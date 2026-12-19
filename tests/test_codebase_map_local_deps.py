@@ -6,7 +6,8 @@ the project and one outside it or at an absolute path: `file:` in `package-lock.
 `requirements.txt`, `editable`/`directory` in `uv.lock`, `directory`/`file` and `develop` in `poetry.lock`. What
 Renovate 44.239.1 (its extraction and the `@yarnpkg/parsers` it pins), `npm query :link` and `uv export --format pylock.toml` answered on it in a Linux container is in
 `tests/fixtures/premap/outputs/local_deps.json`, with `poetry show` and `uv pip compile`, which stop at the missing
-outside paths, and Daodan's npm-installed script on Kiri's restore (`outputs/record.py` records each tool's again).
+outside paths, and Daodan's npm-installed script on the restore Daodan's runner plans, run with the container's open
+network (`outputs/record.py` records each tool's again).
 """
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ import tomllib
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
-from daodan.core import preparation  # noqa: E402
+from daodan.core import container_runner, preparation  # noqa: E402
 from daodan.core.premap import npm, renovate, requirements  # noqa: E402
 
 FIXTURES = Path(__file__).with_name("fixtures") / "premap"
@@ -141,6 +142,19 @@ def test_a_node_restore_with_a_local_dependency_outside_the_copy_does_not_run(tm
     planned = preparation.node_prepare(sorted(inside), inside.get)
     assert planned["restores"] == {"npm": ["npm", "shared/sib"]}
     assert not [gap for gap in planned["gaps"] if gap["kind"] == "local_dependency_refused"]
+
+
+def test_npm_installed_s_first_answer_carries_the_refusals_of_the_restore_the_runner_plans(tmp_path):
+    """The restore Daodan's runner gives npm-installed (`container_runner.prepared`) leaves out each Node folder whose
+    files state a local dependency outside the copy: its first answer carries those gaps, one per entry, as the runner
+    gives them."""
+    [run] = [run for run in RUNS if run["command"]["tool"] == "npm-installed"]
+    planned = container_runner.prepared(_project(tmp_path), [run["command"]])[4]
+    assert run["result"]["gaps"] == planned
+    found: dict[str, set] = {}
+    for gap in planned:
+        found.setdefault(gap["file"], set()).add(gap["entry"])
+    assert found == {rel: entries for rel, entries in REFUSED.items() if not rel.startswith("py-")}
 
 
 def test_a_python_restore_with_a_local_dependency_outside_the_copy_does_not_run(tmp_path):

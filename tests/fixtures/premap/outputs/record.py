@@ -6,18 +6,22 @@ or tests/modal_pytest.py's image locally):
 
 The tool is its name in `container_runner.TOOLS`, and its version what the program of that name, else the one its first
 command runs, answers to `--version`: a tool whose program answers none (angular-workspace's script, go) is not recorded
-here. A case is a project of `projects.json`, whose recording is `<case>.json` beside this file, or a fixture
-of the corpus or a real project of `examples/` (the commit its `source.json` names, fetched with git), whose recording
-is its archive in `results/premap-runs/`, written again compressed: `--fetch` brings back text alone
-(`modal_pytest.run`), so a corpus case is recorded where the checkout is mounted, in that image locally. The case is
-copied to `/work`, and the tool's commands are those the pre-map asks of it there (`premap.write`, the other tools
-answered as the recording holds them: the units and the refusals of the sources before it). The tool is set up as
-`container_runner.plan` sets it up: the recipes of the needs the commands name (Poetry), its files, and where it reads
-the project's Node packages (`TOOLS`' `restores`) the restore the runner gives it (`container_runner._node`) with their
-lifecycle scripts; the files the commands carry go in `IN`, and each command runs in its folder in `/work` with the
-container's environment, those of the preparation first. The project's toolchains are not installed. The tool's runs in
-the recording are replaced by these, where the old ones were, and its `versions` entry says they were made here, not by
-Daodan's engine, whose run the other entries may describe.
+here. A case is a project of `projects.json`, whose recording is `<case>.json` beside this file, or a fixture of the
+corpus or a real project of `examples/` (the commit its `source.json` names, fetched with git), whose recording is its
+archive in `results/premap-runs/`, written again compressed: `--fetch` brings back text alone (`modal_pytest.run`), so a
+corpus case is recorded where the checkout is mounted, in that image locally. The case is copied to `/work`, and the
+tool's commands are those the pre-map asks of it there (`premap.write`, the other tools answered as the recording holds
+them: the units and the refusals of the sources before it). The run is the one Daodan's runner plans for them
+(`container_runner.prepared`), set up as its preparation does: the recipes of the needs the commands name (Poetry), the
+tool's files and those the commands carry in `IN`, the setup in `/work` with, where the tool reads the project's Node
+packages (`TOOLS`' `restores`), the case's restore, refused where the sources before it refused it, and their lifecycle
+scripts after the commands of the preparation; each command runs in its folder in `/work` with the container's
+environment under its own. The network is the container's, not Daodan's proxy, which opens only the registries, the
+tool's hosts and those of the restore: a restore that reaches another host (a `git+https` dependency) installs here what
+it would not in Daodan's run, where it is a gap. The project's toolchains are not installed. The tool's runs in the
+recording are replaced by these, where the old ones were, the first with the gaps the runner gives it
+(`container_runner.prepared`, `setup_gaps`), and its `versions` entry says they were made here, not by Daodan's engine,
+whose run the other entries may describe.
 """
 from __future__ import annotations
 
@@ -60,27 +64,28 @@ def _asked(tool: str, record: dict) -> tuple[list[dict], tuple]:
     return commands, refused
 
 
-def _setup(tool: str, commands: list[dict], refused) -> dict:
-    """The recipes of the needs the plan for `commands` names, as the run's tool phase does, then the tool unpacked in
-    `T` from the checked files it names (Renovate's workflow reader carries its own) and the case's restore where the
-    tool reads it, as the run's first command does; the files the commands carry in `IN`. Its environment, over the
-    image's (its proxy and certificates)."""
-    restored = (container_runner._node(WORK, refused) if container_runner.TOOLS[tool].get("restores") == "node"
-                else {"lines": []})
-    first, files, _, _, tools = container_runner.plan(tool, commands, restores=[*restored["lines"],
-                                                                               *restored.get("generate", ())],
-                                                      needs=restored.get("needs", ()))
+def _unpack(files: list, carried: dict, tools: dict | None) -> str:
+    """The files the setup unpacks and those the commands carry in `IN`, the recipes of the needs as root before it
+    (`container.tool_script`); what those printed, as the preparation's log holds it."""
     shutil.rmtree(container_runner.STATE, ignore_errors=True)
     Path(container_runner.IN).mkdir(parents=True)
     for url, sha256, name in files:
         shutil.copy(container_runner.fetched(url, sha256, name), Path(container_runner.IN) / name)
-    for name, text in {name: text for c in commands for name, text in (c.get("inputs") or {}).items()}.items():
+    for name, text in carried.items():
         (Path(container_runner.IN) / name).write_text(text, encoding="utf-8")
-    if tools and tools["lines"]:
-        subprocess.run(["sh", "-c", container.tool_script(tools)], env={**os.environ, **container_runner.ENV},
-                       check=True)
-    subprocess.run(first["argv"], cwd=WORK, env={**os.environ, **first["env"]}, check=True)
-    return {**os.environ, **container_runner.ENV, **container_runner.TOOLS[tool].get("env", {})}
+    if not (tools and tools["lines"]):
+        return ""
+    done = _run({"argv": ["sh", "-c", container.tool_script(tools)], "cwd": ".", "env": container_runner.ENV})
+    if done["returncode"]:
+        raise SystemExit(f"the needs' recipes failed: {done['stderr'][-4000:]}")
+    return done["stdout"] + done["stderr"]
+
+
+def _run(command: dict) -> dict:
+    """`command` in its folder in `WORK`, with the container's environment under its own."""
+    done = subprocess.run(command["argv"], cwd=WORK / command["cwd"], env={**os.environ, **command["env"]},
+                          capture_output=True, text=True)
+    return {"returncode": done.returncode, "stdout": done.stdout, "stderr": done.stderr, "root": str(WORK)}
 
 
 def _case(name: str) -> tuple[Path, dict]:
@@ -111,26 +116,31 @@ def main(tool: str, *cases: str) -> None:
     for name in cases:
         path, record = _case(name)
         commands, refused = _asked(tool, record)
-        env = _setup(tool, commands, refused)
+        carried, ran, files, _, gaps, tools, shared = container_runner.prepared(WORK, commands, refused=refused)
+        said = _unpack(files, carried, tools)
+        setup = _run(ran[0])
+        if setup["returncode"]:
+            raise SystemExit(f"{name}: the {tool} setup failed: {setup['stderr'][-4000:]}")
+        env = {**os.environ, **ran[1]["env"]}
         program = tool if shutil.which(tool, path=env["PATH"]) else commands[0]["argv"][0]
         version = subprocess.run([program, "--version"], env=env, capture_output=True, text=True,
                                  check=True).stdout.strip()
         results = [None] * len(commands)
         for phase in ("prepare", "execute"):
-            for number, command in enumerate(commands):
+            for number, command in enumerate(ran[1:]):
                 if command["phase"] == phase:
-                    done = subprocess.run(command["argv"], cwd=WORK / command["cwd"], env={**env, **command["env"]},
-                                          capture_output=True, text=True)
-                    results[number] = {"returncode": done.returncode, "stdout": done.stdout, "stderr": done.stderr,
-                                       "root": str(WORK)}
+                    results[number] = _run(command)
+            if phase == "prepare" and shared.get("generate"):  # as `container.run_in_container` runs them
+                done = _run({"argv": ["sh", "-c", shared["generate"]], "cwd": ".", "env": container_runner.ENV})
+                said += done["stdout"] + done["stderr"]
         old = [n for n, run in enumerate(record["runs"]) if run["command"]["tool"] == tool]
-        # The product's runner gives the first answer the gaps of its plan for the project's toolchains
-        # (`container_runner.plan`, `stated`: `toolchain_unavailable`), which this script does not plan: they stay as
-        # they were recorded. The old answer's other gaps were its own run's (its copy, the hosts it asked for).
+        # The runner's first answer has the gaps of its plan for the project's toolchains (`toolchain_unavailable`),
+        # which this script does not install: they stay as they were recorded. The old answer's other gaps came from
+        # its own run (what its copy left out, the hosts it asked for) or this run states them again (the restore's).
         planned = [gap for gap in record["runs"][old[0]]["result"].get("gaps") or ()
-                   if gap["kind"] == "toolchain_unavailable"] if old else None
-        if planned:
-            results[0]["gaps"] = planned
+                   if gap["kind"] == "toolchain_unavailable"] if old else []
+        if stated := [*planned, *gaps, *container_runner.setup_gaps(tools, said, setup["stderr"])]:
+            results[0]["gaps"] = stated
         kept = [run for run in record["runs"] if run["command"]["tool"] != tool]
         at = old[0] if old else len(kept)
         kept[at:at] = [{"command": c, "result": r} for c, r in zip(commands, results)]
