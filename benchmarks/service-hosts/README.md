@@ -76,8 +76,8 @@ Their presence cannot establish a true endpoint or count as an improvement in re
 
 ## Reproduction and decision
 
-- Run the manual `modal.yml` workflow on a revision with `run=tests` and
-  `tests=benchmarks/service-hosts/measure.py -s`. For the old pin see
+- On a checkout of the revision, when the owner asks for the run, start
+  `python tests/modal_pytest.py benchmarks/service-hosts/measure.py -s -q`. For the old pin see
   [b972a8222](https://github.com/acaprino/daodan/actions/runs/49124754904).
   Fetch just the regular files in the sample. No install or command from those projects runs.
 - The example revisions are Atuin `fd95859e`, Healthchecks `6c05a7ad`, Caprine `c3cbcf94`.

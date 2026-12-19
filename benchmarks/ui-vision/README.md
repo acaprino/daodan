@@ -71,7 +71,7 @@ pinned in [the live test image](../../tests/modal_live_llm.py). Vision is enable
    The evaluator compares the reply and prints only profile, status, PNG size and elapsed seconds per attempt.
 
 Run manually from the repository root with Modal credentials and the `daodan-llm` secret containing
-`DAODAN_API_KEY`. The client needs the Modal Python package. On a proxy network install
+`JANURA_LLM_API_KEY`. The client needs the Modal Python package. On a proxy network install
 `modal[api-proxy-support]` and keep the proxy environment.
 
 ```sh
@@ -83,7 +83,7 @@ in the same Modal secret. A provider failure, timeout, missed call, unreadable, 
 permits one separate attempt on the same synthetic frame with `openrouter-sonnet`. Missing credentials, an
 invalid capture or an MCP tool failure stop the test. The product never switches profiles.
 
-The manual Modal workflow accepts `run=vision` with a separate `allow_openrouter` switch, off by default.
+The run starts from a cloud session or the owner's computer, never from GitHub Actions, and only when the owner asks.
 Run and result notices contain no screenshot, code or provider text.
 
 ### Local Linux run on explicit request
@@ -100,7 +100,7 @@ This command skips Janura entirely.
 DAODAN_LIVE_LLM=1 python -B benchmarks/ui-vision/ui_vision.py --local-openrouter --control
 ```
 
-For `janura-fast` (`janura-qwen`), supply `DAODAN_API_KEY` through the environment.
+For `janura-fast` (`janura-qwen`), supply `JANURA_LLM_API_KEY` through the environment.
 This command stays on Janura even if the request fails.
 
 ```sh

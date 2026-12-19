@@ -26,7 +26,7 @@ SCHEMA = "daodan/box/v1"
 STATES = ("ran", "stub", "failed")
 ENV, ENV_EVERY = "DAODAN_TASK_", "DAODAN_TASK"
 # each task's module: `TASK`, `given`, `project`, `ensure`
-TASKS = {name: f"daodan.core.delegated_tasks.{name}" for name in ("commands", "runnable", "hosts")}
+TASKS = {name: f"daodan.core.delegated_tasks.{name}" for name in ("commands", "runnable", "hosts", "stack_review")}
 GAP_TEXT = 300  # the characters of a message a gap keeps
 ANSWER = "Answer with one JSON object of this schema and nothing else:\n"
 
@@ -41,6 +41,7 @@ class Task:
     private: bool = False  # verified snapshots only, with no free-form provider diagnostics
     input_schema: dict | None = None
     auxiliary: dict | None = None
+    settled: tuple[str, ...] = ()  # gap kinds of a private record that no new run removes (a budget's), so not stale
 
     def accepts(self, given: dict) -> bool:
         from jsonschema import Draft202012Validator
@@ -167,7 +168,7 @@ def _record(task: Task, engine, state: str, output: dict | None = None, gaps=())
         from daodan.core.stack_recognition import _identifier
         if not _identifier(model):
             model = None
-        gaps = [gap(g["kind"], "host review unavailable or incomplete") if g["kind"] in (
+        gaps = [gap(g["kind"], f"{task.name} unavailable or incomplete") if g["kind"] in (
             "box_answer_malformed", "box_item_malformed", "box_engine_failed", "box_setting_invalid"
         ) else g for g in gaps]
     return {"schema": SCHEMA, "box": task.name, "version": task.version, "state": state,
@@ -210,7 +211,7 @@ def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, 
         with tempfile.TemporaryDirectory(prefix="daodan-task-") as folder:
             outcome = engine.run(
                 {"system": instruction(system, schema, engine), "prompt": masked, "schema": schema, "cwd": folder,
-                 **({"retry_on_transient": True} if task.name in ("commands", "hosts") else {})},
+                 **({"retry_on_transient": True} if task.name in ("commands", "hosts", "stack_review") else {})},
                 (lambda *_args, **_kwargs: None) if task.private else say, cancelled,
             )
         if outcome["state"] != "done":
@@ -277,8 +278,9 @@ def state(task: Task, path: Path, sources: str, environment=os.environ) -> str:
     there = recorded(path, task)
     if there["state"] == "missing":
         return "missing"
-    if there["state"] == "ran" and (task.private and there["gaps"] or any(
-            g.get("kind") in ("box_engine_failed", "box_modules_unanswered") for g in there["gaps"])):
+    if there["state"] == "ran" and any(task.private and g.get("kind") not in task.settled
+                                       or g.get("kind") in ("box_engine_failed", "box_modules_unanswered")
+                                       for g in there["gaps"]):
         return "stale"
     key = digest(task, sources, raw_setting(task.name, environment))
     return "fresh" if there["state"] != "failed" and there.get("digest") == key else "stale"

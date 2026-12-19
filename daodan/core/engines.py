@@ -36,7 +36,7 @@ import sys
 import tempfile
 import threading
 import time
-from contextlib import closing, nullcontext
+from contextlib import closing, contextmanager, nullcontext
 from pathlib import Path
 
 MUKADE_HARNESSES = ("claude_code", "codex", "opencode", "pi", "hermes", "deepseek_harness", "antigravity")
@@ -52,9 +52,10 @@ MUKADE_EXE_FLAGS = {
 MUKADE_EPHEMERAL = frozenset({"claude_code", "codex", "opencode", "pi"})
 # The Mukade release Daodan is built and tested with: `mukade harnesses --json` says, for each harness, what
 # `--no-tools` takes away (`no_tools`, from 0.1.6), Claude Code's `--no-tools` also denies the tools that read files
-# (0.1.7), and Vago's `vago` comes in the same release (0.1.7). The same tag is in `.github/scripts/bundle-tools.mjs`,
-# `tests/llm_gateway.py` and `tests/modal_live_llm.py`.
-MUKADE_VERSION = "0.1.8"
+# (0.1.7), Vago's `vago` comes in the same release (0.1.7), and `--system-file` takes the system prompt to an endpoint's
+# system role or to a harness's own, where `mukade harnesses --json` (`system`) says it goes (0.1.14). The same tag is in
+# `.github/scripts/bundle-tools.mjs`, `tests/llm_gateway.py` and `tests/modal_live_llm.py`.
+MUKADE_VERSION = "0.1.14"
 MUKADE_PROTOCOLS = ("openai-chat", "openai-responses", "anthropic")
 API_KEY_ENV = "DAODAN_MUKADE_API_KEY"
 # Matches Mukade's `profile::valid_name` (`^[a-z0-9][a-z0-9_-]{0,31}$`, never `all`).
@@ -549,7 +550,8 @@ _NO_TOOLS: dict[tuple[str, str], dict] = {}  # Mukade's `no_tools` of a harness,
 def no_tools(mukade: str, harness: str, environment=None, cancelled=lambda: False) -> dict | None:
     """What `mukade ask <harness> --no-tools` takes away, in Mukade's words (`mukade harnesses <harness> --json`, its
     `no_tools`: `supported`, then `partial` and `how`, with `remaining` where tools stay, or `reason`), read once for
-    each Mukade and harness. None where this Mukade does not say (one before `MUKADE_VERSION`) or did not answer."""
+    each Mukade and harness. None where this Mukade does not say, or does not say where a system prompt goes (`system`,
+    from the release that takes `--system-file`): one before `MUKADE_VERSION`; or where it did not answer."""
     key = (mukade, harness)
     if key not in _NO_TOOLS:
         try:
@@ -559,12 +561,28 @@ def no_tools(mukade: str, harness: str, environment=None, cancelled=lambda: Fals
             return None
         rows = payload.get("harnesses") if (state == "done" and code == 0 and isinstance(payload, dict)
                                             and payload.get("schema") == "mukade.harnesses/1") else None
-        said = next((row.get("no_tools") for row in rows or () if isinstance(row, dict) and row.get("harness") == harness),
-                    None)
-        if not isinstance(said, dict):
+        row = next((row for row in rows or () if isinstance(row, dict) and row.get("harness") == harness), {})
+        said = row.get("no_tools")
+        if not isinstance(said, dict) or not isinstance(row.get("system"), dict):
             return None
         _NO_TOOLS[key] = said
     return _NO_TOOLS[key]
+
+
+@contextmanager
+def _system_file(system: str):
+    """Mukade's `--system-file` for a system prompt, in a folder of its own that goes when the call ends: Mukade sends
+    it in the endpoint's system role, or with a harness's own switch, or ahead of the prompt where a harness has none
+    (`mukade harnesses --json`, `system`); for Hermes and DeepSeek Harness it takes the place of the profile's own
+    persona for that run. A file, never argv, which caps a command's length and reads a leading `-` as an option;
+    written byte for byte (`newline=""`), so a Windows run sends the same text. Nothing without one."""
+    if not system:
+        yield []
+        return
+    with tempfile.TemporaryDirectory(prefix="daodan-system-", ignore_cleanup_errors=True) as folder:
+        path = Path(folder) / "system.txt"
+        path.write_text(system, encoding="utf-8", newline="")
+        yield ["--system-file", str(path)]
 
 
 class MukadeHarness:
@@ -616,9 +634,9 @@ class MukadeHarness:
         if cancelled():
             return _outcome("cancelled")
         if said is None:
-            return _outcome("failed", cause=f"mukade does not say whether {harness} can run with no tool "
-                                            f"(`mukade harnesses --json`, `no_tools`): Mukade {MUKADE_VERSION} or later "
-                                            "is needed")
+            return _outcome("failed", cause=f"mukade does not say whether {harness} can run with no tool and where a "
+                                            f"system prompt goes (`mukade harnesses --json`, `no_tools` and `system`): "
+                                            f"Mukade {MUKADE_VERSION} or later is needed")
         if said.get("supported") is not True:
             return _outcome("failed", cause=f"{harness} cannot run without its tools: {said.get('reason')}")
         # Codex keeps model-provided tools in a read-only sandbox. Its selection is explicit.
@@ -640,7 +658,8 @@ class MukadeHarness:
                 mcp_entry = entry
         given_cwd = task.get("cwd")
         with (nullcontext(given_cwd) if given_cwd
-              else tempfile.TemporaryDirectory(prefix="daodan-engine-", ignore_cleanup_errors=True)) as raw_folder:
+              else tempfile.TemporaryDirectory(prefix="daodan-engine-", ignore_cleanup_errors=True)) as raw_folder, \
+                _system_file(task.get("system") or "") as system_args:
             folder = Path(raw_folder).resolve()
             argv = [mukade, "ask", self.mukade_harness, "-", "--json",
                     "--timeout", str(self.seconds), "--cwd", str(folder)]
@@ -656,6 +675,7 @@ class MukadeHarness:
                 argv += ["--root", self.root]
             if self.exe and self.mukade_harness in MUKADE_EXE_FLAGS:
                 argv += [MUKADE_EXE_FLAGS[self.mukade_harness], self.exe]
+            argv += system_args
             with (tempfile.TemporaryDirectory(prefix="daodan-mcp-", ignore_cleanup_errors=True)
                   if has_mcp and self.mukade_harness == "claude_code"
                   else nullcontext(None)) as mcp_dir:
@@ -684,7 +704,7 @@ class MukadeHarness:
                 else:
                     # For Codex this also selects the read-only sandbox and disables configured MCP servers.
                     argv.append("--no-tools")
-                prompt = (f"{task['system']}\n\n" if task.get("system") else "") + task["prompt"]
+                prompt = task["prompt"]
                 child_env = dict(os.environ if self.environment is None else self.environment)
                 try:
                     state, code, payload, stderr = _run_tool_json(
@@ -845,16 +865,11 @@ class MukadeRemote:
         if self.api_key:
             child_env[API_KEY_ENV] = self.api_key
             argv += ["--key-env", API_KEY_ENV]
-        system = task.get("system") or ""
         prompt = task["prompt"]
-        is_batch = os.name == "nt" and mukade.lower().endswith((".cmd", ".bat"))
-        if system and len(system) <= 8000 and "\x00" not in system and not system.startswith("-") and not is_batch:
-            argv += ["--system", system]
-        elif system:
-            prompt = f"{system}\n\n{prompt}"
         with (tempfile.TemporaryDirectory(prefix="daodan-remote-", ignore_cleanup_errors=True)
               if (has_mcp or has_schema)
-              else nullcontext(None)) as cfg_dir:
+              else nullcontext(None)) as cfg_dir, _system_file(task.get("system") or "") as system_args:
+            argv += system_args
             if has_mcp:
                 if isinstance(mcp_payload, str):
                     argv += ["--mcp", mcp_payload, "--max-tool-rounds", str(TURNS)]

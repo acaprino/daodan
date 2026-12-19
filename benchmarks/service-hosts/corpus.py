@@ -1,4 +1,4 @@
-"""One annotated site per pinned public project. Run through modal.yml, never in the LLM worker."""
+"""One annotated site per pinned public project. Run on Modal (`tests/modal_pytest.py`), never in the LLM worker."""
 import json
 from pathlib import Path
 

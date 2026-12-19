@@ -2,7 +2,11 @@
 
 [Specifications](../README.md#proposed) · [Stack recognition](../../architecture/steps/03-recognize-stack.md) · [Module discovery](../../architecture/steps/04-find-modules.md)
 
-**Status · proposal awaiting a benchmark.** The review would be opt-in.
+**Status · implemented, on by default, benchmark not yet measured.** `find_modules` asks it after the host review,
+with the three guidance texts, and `daodan delegate stack_review <manifest.sqlite>` on request
+([delegated tasks](../../../daodan/core/delegated_tasks/README.md#the-stack_review-task)); with no engine set it
+writes a stub and calls nothing. The owner turned it on by default on 2026-12-18, before the
+[decision rule](#decision-rule) is measured: the benchmark now says whether the review and the guidance stay.
 
 Which technologies might Daodan have missed or assigned to the wrong module? Show the evidence
 for each proposed correction so a person can judge it.
@@ -72,7 +76,9 @@ the module planner as questions. That requires a separate execution comparison.
 
 For the pilot, send at most **one call per module, four calls per snapshot, 12,000 input characters
 per call**, including instructions. Rank questions by conflict, possible omission, then unclear role.
-Rank modules by their first question. Break ties by module ID, source location and candidate.
+An omission of a package or image with no registry entry comes after all of these: it can at most flag a
+catalog gap. (Changed on 2026-12-18, before any model run: in the first frozen inputs, GitHub Actions
+references filled the budget and no labelled error was asked.) Rank modules by their first question. Break ties by module ID, source location and candidate.
 Keep whole questions with their evidence on both sides. Count skipped questions and modules
 as gaps. An empty selection costs no call.
 
@@ -161,8 +167,9 @@ The links record what was studied. No skill is installed, fetched during analysi
 | [Agents Inc · meta-config-stack-detect](https://github.com/agents-inc/skills/blob/845a1f2833eedc494bb82e3172710c06cab547a1/src/skills/meta-config-stack-detect/SKILL.md#L118-L133) | Look for a second, independent signal. Distinguish declaration, resolution and configuration. | External catalog downloads and publishing |
 | [FullStack Pilot · stack-detection](https://github.com/AgenticPawan/FullStack-Pilot/blob/55801da1034a4a69e72b2baaabb4a608fbb59ec9/plugins/pilot-core/skills/stack-detection/SKILL.md) | Cite every judgement. Abstain when the sites cannot resolve a question. | Stack-specific assumptions and writes to the checkout |
 
-Keep these sources under `studio` in the [upstream register](../../reference/upstream-repositories.md)
-until adoption. For an adaptation, record the adopted commit, files, attribution and license.
+The three adapted texts are `stack_review.GUIDANCE`, off by default and turned on only by arm C. The
+[upstream register](../../reference/upstream-repositories.md) records them under `intake` with the adopted commit,
+and `daodan/core/delegated_tasks/NOTICE.txt` holds the attribution and license.
 Review upstream changes against the adopted revision and rerun the comparison before replacing guidance.
 The [startup skills](../../reference/startup-skills.md) and [technology cards](../../reference/planner-cards.md)
 retain their own scope.

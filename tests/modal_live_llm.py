@@ -4,7 +4,7 @@
     python tests/modal_pytest.py --live-llm tests/test_llm_gateway.py -v   # custom pytest args
     modal run tests/modal_live_llm.py --args "tests/test_llm_gateway.py -m live_llm -v"
 
-Requires Modal secret `daodan-llm` containing `DAODAN_API_KEY` for Janura or `OPENROUTER_API_KEY` for OpenRouter.
+Requires Modal secret `daodan-llm` containing `JANURA_LLM_API_KEY` for Janura or `OPENROUTER_API_KEY` for OpenRouter.
 Kept in its own Modal app/image so regular
 offline `tests/modal_pytest.py` runs never compile or download `mukade`.
 """
@@ -22,11 +22,11 @@ REPO = HERE.parent
 REMOTE = "/repo"
 PROXIES = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy")
 
-# Pin the same release as `MUKADE_VERSION` in `daodan/core/engines.py` (tag `v0.1.8`).
+# Pin the same release as `MUKADE_VERSION` in `daodan/core/engines.py` (tag `v0.1.14`).
 # The default Linux build has the chat and the remote calls in `mukade` itself.
 # Built inside Modal's Linux cloud container image (cached layer; never compiled on the owner's machine).
 MUKADE_REPO = "https://github.com/acaprino/mukade.git"
-MUKADE_REF = "v0.1.8"
+MUKADE_REF = "v0.1.14"
 if __name__ == "__main__":
     environment = {key: value for key, value in os.environ.items() if key not in PROXIES}
     environment.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
@@ -65,6 +65,10 @@ if LOCAL:
                  "examples/streamlit-uber-pickups/source.json", "examples/streamlit-uber-pickups/commands.json",
                  "examples/microblog/source.json", "examples/microblog/commands.json"):
         image = image.add_local_file(REPO / file, f"{REMOTE}/{file}")
+    # The stack review's arms read only their frozen inputs and labels: whatever of them is there.
+    review = REPO / "benchmarks/stack-review"
+    for file in sorted([*review.glob("*.py"), *review.glob("cases.json"), *review.glob("inputs/*.json")]):
+        image = image.add_local_file(file, f"{REMOTE}/{file.relative_to(REPO).as_posix()}")
 
 app = modal.App("daodan-live-llm", image=image)
 READER_SECONDS = 30 * 60
@@ -72,8 +76,9 @@ READER_SECONDS = 30 * 60
 READER_HARD_LIMIT = READER_SECONDS + 120
 
 
-# Imported by the corpus harness. Its untrusted project VMs never receive the model secret.
-@app.function(cpu=2, memory=4096, timeout=READER_HARD_LIMIT, max_containers=1,
+# Imported by the corpus harness. Its untrusted project VMs never receive the model secret. One container unless the
+# launcher asks for more readers at once (`KIRI_READERS`, `modal_corpus.main`): the internal gateway has one model slot.
+@app.function(cpu=2, memory=4096, timeout=READER_HARD_LIMIT, max_containers=int(os.environ.get("KIRI_READERS") or 1),
               secrets=[modal.Secret.from_name("daodan-llm")])
 def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *, compare_call: int = 0,
                    runnable_given: dict | None = None, revision: dict | None = None) -> dict:
@@ -117,7 +122,7 @@ def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *,
 @app.function(
     cpu=2,
     memory=4096,
-    timeout=900,
+    timeout=1800,  # a stack-review invocation: up to eight calls of about two minutes (benchmarks/stack-review/ask.py)
     secrets=[modal.Secret.from_name("daodan-llm")],
     single_use_containers=True,
 )

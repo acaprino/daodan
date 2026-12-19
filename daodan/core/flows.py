@@ -2237,8 +2237,11 @@ def units(links: dict, sizes: dict[str, int], perimeter: list[str], limit: int, 
     With `share`, a file is a member of at most that many units: in the others it
     is `context`, a file to consult and not to judge.
     """
-    def inside(file):
-        return _under(file, perimeter)  # `--perimeter` is required: never empty
+    named = set(perimeter)
+    folders = tuple(p.rstrip("/") + "/" for p in named if p not in sizes)  # an inventoried path is a file, not a folder
+
+    def inside(file):  # a set and one prefix test: a review's perimeter can name every file
+        return "." in named or file in named or file.startswith(folders)
 
     files_of = lambda symbols: [s.split("::", 1)[0] for s in symbols if "::" in s]  # noqa: E731
     blocks_of: dict[str, list[str]] = {}

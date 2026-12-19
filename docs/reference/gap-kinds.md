@@ -141,6 +141,12 @@ Emitted through `delegated_tasks.gap` (`daodan/core/delegated_tasks/`).
 | `box_modules_dropped` | `runnable.py` | an answer for a unit that does not exist or is answered twice | |
 | `box_module_inconsistent` | `runnable.py` | an answer breaks the classification constraints | |
 | `box_modules_unanswered` | `runnable.py`, `commands.py`, `module_commands.py` | units left without an answer | none: the next run asks the task again |
+| `box_stack_review_failed` | `pipeline/__init__.py` | the stack review raised inside `find_modules`; only the exception's type is said, and module discovery goes on | analyse again |
+| `box_stack_review_dropped` | `stack_review.py` | an answer cites another question's site, cites a site twice, repeats a question or lacks the sites its decision needs; `detail` names which | |
+| `box_stack_review_unanswered` | `stack_review.py` | questions asked and given no answer | ask again: the next request retries them |
+| `box_stack_review_questions_skipped` | `stack_review.py` | questions left out by the budget (4 calls of 12,000 characters) | |
+| `box_stack_review_modules_skipped` | `stack_review.py` | modules whose questions were not asked, the budget's calls spent | |
+| `box_stack_review_stale` | `stack_review.py` | assignments that rest only on signs kept from an earlier scan, so not reviewed | run `find_modules` again |
 
 ### The UI model
 

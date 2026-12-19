@@ -36,10 +36,30 @@ The entry is the `review-method` skill (`/senior-review:review-method`) with a t
 | `--reviewers` | Reviewers to use, or `auto` (default) |
 | `--base-branch` | Base of the comparison (default `main`) |
 | `--no-context` | Withholds the shared context from the workers (the bound map is `null`); roster and checks stay |
-| `--no-flow-units` | Groups the files of a whole-content review by path. By default, with a bound map, they are grouped by the map's flows and each job gets the links its group cuts |
+| `--no-flow-units` | Groups the files of a whole-content review by path. By default, with a bound map, the review groups them by the map's flows by itself and each job gets the links its group cuts |
 | `--no-map-tools` | Withholds the map's queries. By default, with a bound map, each discovery job of a whole-content review may query that run, read only: the static links around files and one flow from a symbol or a store |
 | `--fast` | Skips optional work only (an optional critic, the follow-up round) |
 | `--rigorous` | Lifts the cost guard and verifies `Low` findings too |
+
+## How much of the map a review uses
+
+A review of a whole content can lean on the Codebase Map at four levels. Each adds one thing to the one before it,
+and the names are those of the [`review-recall`](../../benchmarks/review-recall/README.md) benchmark, which measures
+what each step is worth.
+
+| Level | What the reviewers get | How to get it |
+|---|---|---|
+| `source-only` | The code alone | `--no-context` |
+| `map-docs` | Also the map's two review documents: the interfaces and the risks it found. The files are grouped by folder | `--no-flow-units --no-map-tools` |
+| `flow-groups` | Also groups that follow the map's flows: the code that writes a datum and the code that reads it go to the same reviewer. Where a group still cuts a link, the reviewer is told which file is at the other end | `--no-map-tools` |
+| `map-queries` | Also questions to the map while working: who calls this function, where this datum comes from | No flag: the default with a map |
+
+An example: a server stores a date in UTC and a client reads it as local time. With `map-docs` the two files can go
+to two reviewers, and neither sees both ends. With `flow-groups` they share a job, or the reviewer of one is told of
+the other. With `map-queries` a reviewer can also ask the map who reads what its file writes.
+
+Without a complete and fresh map, or in a review of a change rather than of a whole content, no job carries the map
+and the last three levels do not apply.
 
 ## A review in five steps
 
