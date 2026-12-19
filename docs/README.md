@@ -1,13 +1,29 @@
-# Documentation map
+# Daodan documentation
 
-**[Start here · Follow a missing order →](overview/what-is-daodan.md)**
+[← Daodan](../README.md) · [Find a topic](#find-a-topic) · [Search](#search-the-docs) · [Reading guide](#reading-guide) · [Glossary](concepts/glossary.md) · [Reference](#l4--reference)
 
-A customer placed an order. It never appeared. Which function would you open first?
-Follow the example shop from the web request to the server. You can read the whole example without installing Daodan.
+**New to Daodan?** [Follow a missing order](overview/what-is-daodan.md) from the shop's web request
+to the server function that handles it. You can follow the example without installing anything.
 
-[Make your own map](#make-your-own-map) · [Glossary](concepts/glossary.md) · [Reference](#l4--reference) · [Research](#decisions-research-measures)
+## Find a topic
 
-[Cosa riusiamo in Daodan](reference/upstream-repositories.md) · Stack Analyzer, segreti, esplorazione GUI, avvio dei repository, Kiri, ZAP e le fonti dei revisori.
+| I want to… | Start here | Go deeper |
+| --- | --- | --- |
+| Open a project or build my first map | [Quick start](../README.md#quick-start) | [App, CLI and MCP](overview/surfaces.md) · [Make your own map](#make-your-own-map) |
+| Trace a click to code | [Flows and links](concepts/flows-and-links.md) | [Recorded calls](architecture/steps/07-run-and-observe.md) · [Missing evidence](concepts/gaps.md) |
+| Check .NET, Java, Python or another language | [Support percentages](technology-support.md#languages-and-runtimes) | [Language tools and versions](reference/languages.md) · [Build tools](reference/build-tools/README.md) |
+| Find a framework, library, tool or service | [Stack Analyzer catalog](reference/stack-catalog.md) | [Detection rules and registry](reference/service-registry.md) · [Planner cards](reference/planner-cards.md) |
+| Check web, desktop, Windows, Android or iOS testing | [Interfaces and devices](technology-support.md#interfaces-and-devices) | [GUI technologies](reference/stack-catalog.md#interfaces) · [UI readers and tested controls](architecture/services/ui-agent/lettori.md#copertura-per-interfaccia) |
+| Save AI tokens and protect secrets | [Give an agent context](reference/mcp-tools.md#before-and-after-an-edit) | [Token savings goal](product-brief.md#5-risparmio-di-token) · [MCP tools](reference/mcp-tools.md) · [Secret masking](architecture/services/secrets-and-masking.md) |
+| Review a change before shipping | [Pre-release checks](../README.md#before-you-ship-a-vibe-coded-app) | [Senior Review](../plugins/senior-review/README.md) · [Dependency security](architecture/services/security.md) |
+| Understand or extend the analysis | [Nine pipeline steps](architecture/README.md#steps) | [Analysis playbook](architecture/analysis-playbook.md) · [Decisions and benchmarks](#decisions-research-measures) |
+| Compare Daodan with Repomix, CodeRabbit and other tools | [Comparison](comparison.md) · [AI context and tokens](comparison.md#repomix-and-daodan-for-ai-context) | [Product brief](product-brief.md) · [Roadmap](roadmap.md) · [Open work](technology-support.md#open-work) |
+
+## Search the docs
+
+- **On this page** use **Ctrl+F** or **⌘F**. For a specific framework such as Spring Boot or a toolkit such as WinUI, open the [catalog](reference/stack-catalog.md) and search there.
+- **On GitHub** try [searching for Playwright](https://github.com/search?q=repo%3Aacaprino%2Fdaodan+path%3Adocs%2F+language%3AMarkdown+Playwright&type=code). Replace `Playwright` with your term. GitHub code search uses the default branch (`main`) and may require sign-in.
+- **On your branch** open the checkout in VS Code, press **Ctrl+Shift+F** or **⇧⌘F** and enter `docs/**/*.md` in **Files to include**. To find the writer of a record, search for its filename, such as `stack.json` or `ui.json`.
 
 ## Daodan at a glance
 
@@ -105,7 +121,9 @@ To check the shop example, compare the [relation's status](specs/visual-envelope
 | Understand a plugin | [Codebase Map](reference/plugins/codebase-map.md) · [Senior Review catalog](reference/plugins/senior-review-catalog.md) |
 | Investigate a gap | [Gap kinds](reference/gap-kinds.md) · [Upstream gaps](upstream-gaps.md) |
 | Maintain local guidance | [Local agents](development.md#local-agents) · [Repository startup skills](reference/startup-skills.md) |
-| Check technology support | [Languages and tools](reference/languages.md) · [Build tools](reference/build-tools/README.md) · [Service registry](reference/service-registry.md) · [Planner cards](reference/planner-cards.md) |
+| Check technology support | [Coverage and open work](technology-support.md) · [Stack Analyzer and UI catalog](reference/stack-catalog.md) · [UI readers](architecture/services/ui-agent/lettori.md) |
+| Maintain a technology integration | [Languages and tools](reference/languages.md) · [Build tools](reference/build-tools/README.md) · [Service registry](reference/service-registry.md) · [Planner cards](reference/planner-cards.md) |
+| Trace the tools Daodan reuses | [Upstream repositories](reference/upstream-repositories.md) · Stack Analyzer, GUI exploration, Kiri, ZAP, secret detection and review sources |
 | Compare the map with a real project | [Reference corpus](reference/reference-corpus.md) · [Real cases](real-cases/README.md) |
 | Read a module's own guide | [Formats](../daodan/formats/README.md) · [Secrets](../daodan/secrets/README.md) · [UI detection](../daodan/ui/README.md) · [UI agent](architecture/services/ui-agent/README.md) · [Delegated tasks](../daodan/core/delegated_tasks/README.md) · [Registry notices](../daodan/data/REGISTRY-NOTICES.md) |
 | Use a plugin | [Codebase Map](../plugins/codebase-map/README.md) · [Senior Review](../plugins/senior-review/README.md) |

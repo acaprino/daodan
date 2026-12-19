@@ -14,7 +14,8 @@
 </p>
 
 Daodan builds a local map of your app from source code, test runs and UI interactions.
-You and your AI agent can follow a feature across services, inspect the code behind each step and see what still needs testing.
+Follow a feature across services and see what still needs testing.
+Your AI agent can use the same map to **save tokens** by reading just the code it needs for the task.
 
 ## What you get
 
@@ -22,13 +23,14 @@ You and your AI agent can follow a feature across services, inspect the code beh
 | --- | --- |
 | **Code map** | Explore files, functions, modules and dependencies in [one graph](docs/concepts/map-model.md). |
 | **User flows** | Follow a [button click](docs/concepts/flows-and-links.md) to an API route, its handler and the data it touches. |
+| **AI token savings** | Give your agent a [context budget](docs/reference/mcp-tools.md#before-and-after-an-edit). Fetch relevant symbols, callers and source lines through MCP and reuse the map for follow-up questions. |
 | **Documentation** | Read [project reports](docs/reference/plugins/codebase-map.md#phases) and save notes on cards that flag stale content. |
 | **Project history** | Reopen a `.daodan` file to see [what changed and why](docs/overview/surfaces.md#read-a-projects-history). |
-| **AI context** | Give your agent selected source and callers via [MCP](docs/reference/mcp-tools.md), within a token budget. |
 | **Change impact** | [Compare snapshots](docs/reference/mcp-tools.md#before-and-after-an-edit) to find callers to update and paths to retest. |
 | **Static analysis** | Trace calls and match HTTP requests to routes [before launching the app](docs/overview/how-daodan-works.md). |
 | **Runtime analysis** | Run tests and apps in a [Kiri container](#install) and see which functions ran. |
 | **UI exploration** | Trace controls to code in [web, Electron, Tauri and supported Linux desktop apps](docs/architecture/steps/07-run-and-observe.md#active-surfaces). |
+| **Mobile web testing** | Run web tests with [phone and tablet emulation](docs/architecture/steps/07-run-and-observe.md#mobile-web-testing) configured in your Playwright suite. |
 | **Evidence and gaps** | Distinguish source matches from observed steps and [see what to verify next](docs/concepts/gaps.md#what-can-i-conclude). |
 | **Secret masking** | Keep recognized keys, passwords and [private `.env` values](#safety) out of MCP source reads. |
 | **Dependency security** | Check versions for [known vulnerabilities](docs/architecture/services/security.md). Rescan saved inventories offline. |
@@ -39,9 +41,10 @@ A change can break a caller your tests never reach. [How Daodan compares with ot
 
 <p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> ·
+  <a href="docs/technology-support.md">Supported technologies</a> ·
   <a href="#before-you-ship-a-vibe-coded-app">Before you ship</a> ·
   <a href="#example-for-a-coding-agent">Try an agent prompt</a> ·
-  <a href="docs/README.md">Docs</a> ·
+  <a href="docs/README.md">Docs index</a> ·
   <a href="https://github.com/acaprino/daodan/releases">Releases</a>
 </p>
 
@@ -171,7 +174,7 @@ Read the [masking limits](docs/architecture/services/secrets-and-masking.md#know
 ## Documentation
 
 [Guided tour](docs/overview/what-is-daodan.md) · [How it works](docs/overview/how-daodan-works.md) ·
-[Safety model](docs/overview/safety-model.md) · [Glossary](docs/concepts/glossary.md) · [All docs](docs/README.md)
+[Safety model](docs/overview/safety-model.md) · [Glossary](docs/concepts/glossary.md) · [Find a topic](docs/README.md#find-a-topic) · [Search the docs](docs/README.md#search-the-docs)
 
 [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) · [Development](docs/development.md) · [Repository rules](AGENTS.md)
 

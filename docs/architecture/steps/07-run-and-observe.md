@@ -11,6 +11,8 @@ Plan every test command and application start the project declares. Unless disab
 in Daodan's container under an exact call recorder, and start and explore the picked apps, so that what really ran
 closes holes the static steps left and proves which functions a control of the interface reaches.
 
+Check [which interfaces can launch](../../technology-support.md#interfaces-and-devices) and
+[which controls have been tested](../services/ui-agent/lettori.md#copertura-per-interfaccia) for your toolkit.
 The [UI agent guide](../services/ui-agent/README.md) follows a click on Chromium, Tkinter and GTK.
 The [native gesture benchmark in Kiri](../../../benchmarks/ui-vision/step7.md) uses the step's
 drivers, Python recorder and host-side graph join. The ordinary step keeps its scripted exploration.
@@ -161,6 +163,16 @@ whose observed rows a rebuild of the static graph replaced.
 A container takes the memory the person set for the project on this machine (`commands.memory_gb`, kept in the
 per-user cache), else what the host has free as the container starts (`runner.automatic`). A build, test or start
 during which the kernel's `oom_kill` count rises is the gap `memory_limit_reached` (`module_runtime.memory_kills`).
+
+### Mobile web testing
+
+Daodan runs your project's Playwright test command in Kiri. If your suite selects a
+[mobile device profile](https://playwright.dev/docs/emulation#devices), Playwright emulates its viewport,
+user agent and touch support in the browser. A test can tap **Add to cart** on a phone layout and check
+that the displayed total changes. Your suite defines the profiles, actions and assertions.
+
+When exploring a module, Daodan reports its detected native Android and iOS targets as [gaps](#explicit-gaps-and-edge-cases).
+It does not launch native apps on physical devices, Android emulators or iOS simulators.
 
 ### Active surfaces
 

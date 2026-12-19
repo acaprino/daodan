@@ -12,6 +12,9 @@ line that shows it, from the inventory alone and without executing project code.
 which build-tool sources and framework readers to run
 ([decision on Daodan's internal package](../../adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)).
 
+Look up a technology in the [Stack Analyzer catalog](../../reference/stack-catalog.md).
+The [support guide](../../technology-support.md) explains what Daodan can do once it recognizes that stack.
+
 ## Contract
 
 | Aspect | Value |

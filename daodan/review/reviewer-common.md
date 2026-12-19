@@ -48,6 +48,14 @@ these conventions in the brief. Reuse existing contracts and native report forma
   file relies on. An answer is a lead and never evidence: read the source it
   names, at its `site`, and cite that. A link marked `uncertain` is an
   alternative nobody proved, and an empty or incomplete answer proves nothing.
+  An end whose `confidence` is `observed` was executed by a test or an app
+  visit of that run. The graph lists it in a call's `observations`, beside the
+  proven target where there is one; a trace gives it as a second link, origin
+  `osservato`, at the same site. It shows the call reaches that callee, never
+  that it reaches only that one, and it holds for the code the run saw. Where
+  the candidate changed neither end, name it in `trigger` with its `resolver`.
+  A call with no observed end says nothing about execution: it may be
+  unexecuted, mocked or not joined.
   Such a premise is `shared-context` or `mixed`.
 - Establish a reachable trigger, violated requirement and observable consequence.
   A pattern or missing preferred technique alone proves nothing. Where the

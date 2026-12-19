@@ -2,9 +2,8 @@
 
 ## Status
 
-Not measured yet, and the launcher has never run: nothing is run on the machine that wrote it. Its first run is a
-trial on a small public project, to see that the two sessions load the plugins and leave a report, before any case
-is measured. No case is bound yet.
+Recall is still unmeasured. The trials on `typer` check the method. The first two trials on
+`ethel-app-core` have no judge's verdicts. The defaults stand until two cases have been measured.
 
 ## Question
 
@@ -210,12 +209,16 @@ defect has the cause `use` in two of its three runs. Until then the benchmark is
 
 ## Result
 
-None yet. Fourteen trials on `typer` checked the launcher and the method, not the review's recall: the case lists no
-defect. Trials 1 to 4 ran `map-docs` on Claude Sonnet (12 December 2026), trials 5 to 8 `map-queries`
+### `typer`
+
+Sixteen trials checked the launcher and the method. The case lists no defect, so recall is undefined.
+Trials 1 to 4 ran `map-docs` on Claude Sonnet (12 December 2026), trials 5 to 8 `map-queries`
 (18 December 2026), trials 9 and 10 `map-docs` and `flow-groups` (19 December 2026, Sonnet 5.5 on
 `openrouter-sonnet`, Daodan `a9252f09`), trials 11 to 14 `flow-groups` after the bind began to compute the flow
-units itself (19 December 2026, Daodan `96dd2216`), all through `--endpoint` from trial 5 but 12 and 13. The configurations had letters then, A to D in the order of the table
-above, and the `run.json` of those trials keep them.
+units itself (19 December 2026, Daodan `96dd2216`). Trials 15 and 16 used `janura-bench` on 19 December 2026
+(Daodan `173941b53` and `79444a4f8` respectively, `fastapi/typer` at `6d6383fca42f7f451cc04c49b7bf828e18245a53`, target `typer`,
+`code-auditor` and `python-auditor`). Trials 5 onward used `--endpoint` except 12 and 13. In older `run.json`
+files, letters A to D follow the order of the configuration table above.
 
 | Trial | What happened | Cost |
 | --- | --- | --- |
@@ -230,8 +233,17 @@ above, and the `run.json` of those trials keep them.
 | 9 | `map-docs`. Complete report: 8 jobs on `isolated-worker`, every worker read both map documents (`map_read_rate` 1.0). 30 findings (12 Medium, 18 Low), none verified; 6 of `mixed` provenance. 45 minutes, 41.3 million tokens | 20.71 dollars at list price (map 8.21, review 12.50) |
 | 10 | `flow-groups`: `invalid`, «the bind bound no flow units». The review session never ran `daodan flows units` (step 7 of `code-review.md`): it wrote the bind's input itself, with `map_tools: false` and no `coverage.units`, so its 8 jobs were grouped by path as in `map-docs`. 36 findings (15 Medium, 21 Low), not scored. 59 minutes, 38.4 million tokens | 21.19 dollars at list price (map 7.54, review 13.66) |
 | 11 | `flow-groups`. The bind computed the flow units: 18 jobs, each with its cut links, `brief_rate` 1.0. OpenRouter answered 402 «Insufficient credits» with 11 of the 18 jobs delivered: `review_failed`, no report | 22.79 dollars at list price (map 8.18, review 14.61) |
-| 12, 13 | `flow-groups` on the subscription's Sonnet (secrets `claude-code`, `claude-code-alt`): both sessions ended at their first turn on the weekly limit, `map_failed` | 0 dollars |
+| 12 | `flow-groups` on the subscription's Sonnet. The weekly limit stopped the map session on its first turn (`map_failed`) | 0 dollars |
+| 13 | `flow-groups` on the subscription's Sonnet. The weekly limit again stopped the map session on its first turn (`map_failed`). Trials 12 and 13 used the secrets `claude-code` and `claude-code-alt` | 0 dollars |
 | 14 | `flow-groups`, complete report: three roles over six flow groups, 18 jobs on `isolated-worker`, each with its cut links, and one verifier. 87 findings (30 Medium, 57 Low), 43 of them of the prior-art role, which trial 9 did not choose; one verified. `run.json` says `invalid`, «the bind bound no map»: the review also bound the target's own `SKILL.md` as a document, in a second prepared review without coverage or map, and the launcher read that one, the newest. Since this trial it reads the one that binds a coverage. 51 minutes, 58.4 million tokens | 33.84 dollars at list price (map 8.94, review 24.90) |
+| 15 | `flow-groups`, `janura-qwen`, **invalid**. Both sessions exited successfully but could read neither plugin manifest (`EACCES`). No map server loaded. The launcher found no prepared review, recorded `flow_units: false` and zero discovery jobs. The nine entries in the standalone report were excluded. 52 minutes, 9,650,968 tokens. | Claude Code estimate at Opus rates $52.3958 (map $26.85, review $25.55). Actual gateway and VM charges unknown. |
+| 16 | `flow-groups`, `janura-qwen`, `map_failed`. With readable files the map session loaded both plugins and connected to the MCP server. Claude Code stopped the session at `--max-usd 30` (`error_max_budget_usd`). The review never started. With `map_use: null`, an empty `not_as_claimed` says nothing about flow units. 33 min 38 s, 5,679,006 tokens. | Claude Code estimate at Opus rates $30.0306 (map only). Actual gateway and VM charges unknown. |
+
+Trial 15 ran the static pipeline without a failed step. The unprivileged sessions could not read
+`/repo/daodan/__init__.py` or the two `.claude-plugin/plugin.json` files. Modal copied the checkout's
+owner-only file permissions. Before running from a private checkout, check that the copies of `daodan/`
+and `plugins/` in the image are readable by `runner` and their directories traversable. Keep the case and
+its answers outside those folders.
 
 What the second trial shows for the method: a review of a whole repository's content costs far more than a cap a
 benchmark can repeat twelve times, so a case names the folder the review covers (`target`), the same in every

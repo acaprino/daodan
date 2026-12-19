@@ -5,19 +5,18 @@ quale prova. Le voci segnate «aperto» non sono ancora decise.
 
 ## In una riga
 
-Daodan costruisce una mappa verificabile di un progetto software, perché una persona lo capisca e lo studi, e perché
-un agente lo interroghi invece di rileggerlo.
+Daodan costruisce una mappa verificabile del progetto per aiutare le persone a capirlo e gli agenti AI
+a risparmiare token, selezionando il codice che serve per ogni compito.
 
 ## Per chi
 
 | Chi | Che cosa ci fa | Da dove |
 | --- | --- | --- |
 | Una persona davanti a un progetto che non ha scritto | Lo legge per moduli, punti d'ingresso, chiamate e flussi, e fa domande | L'App |
-| Un agente che scrive codice, e chi lo guida | Trova il codice di un compito, lo legge, vede che cosa tocca una modifica | Il server MCP |
+| Un agente che scrive codice, e chi lo guida | Riusa la mappa per trovare il codice e chi lo chiama, limitando i token spesi in letture ripetute | Il server MCP |
 | Chi rivede una modifica | Rilievi con file e riga, ciascuno messo alla prova da un verificatore | Il plugin `senior-review` |
 
-Aperto: se la persona viene prima dell'agente o stanno alla pari. Oggi il README li mette insieme: «so you and your
-coding agent can follow a change across files and services».
+Resta aperta la priorità tra chi esplora il progetto e chi lavora con un agente. Il [README](../README.md) presenta entrambi.
 
 ## Il problema
 
@@ -55,8 +54,13 @@ dentro, è un rischio.
 
 ### 5. Risparmio di token
 
-13. L'agente interroga la mappa invece di leggere l'albero.
-14. Prima di modificare, sai che cosa tocchi.
+13. L'agente riusa la mappa per evitare di rileggere gli stessi file a ogni domanda.
+14. Un [budget di contesto](reference/mcp-tools.md#before-and-after-an-edit) limita il codice inviato al modello.
+
+L'obiettivo è ridurre i token consumati per completare un compito a parità di qualità.
+Per esempio, per capire perché il totale del carrello è sbagliato servono la risposta del servizio
+e la riga che legge il totale nel menu. Se manca quella riga, il contesto è insufficiente anche se è breve.
+Vedi il [confronto con Repomix](comparison.md#repomix-and-daodan-for-ai-context).
 
 ## Il patto sui segreti
 
@@ -73,7 +77,18 @@ Alfio, 15 dicembre 2026). Per questo lo slogan 5 dice «dove un progetto li tien
 | Sicurezza | Il modello di sicurezza ([`overview/safety-model.md`](overview/safety-model.md)) con una decisione scritta per ogni garanzia | Alcuni canali interni non ancora mascherati, elencati in «Known secret holes» |
 | Container isolati | Kiri di Daodan, su una copia del progetto, dietro il proxy d'uscita | Il container c'è su Windows e su Linux come root; su macOS e su Linux senza root no |
 | Analisi completa | I passi dell'analisi con gli strumenti ufficiali, il controllo delle dipendenze su un catalogo locale, test e app eseguiti su richiesta | L'avvio e l'esplorazione delle interfacce sono in corso (GUI Python, web) |
-| Risparmio di token | Gli strumenti MCP che restituiscono pacchetti limitati e verificati | Una misura «stesso compito, token con e senza mappa» |
+| Risparmio di token | Ricerca, lettura per simbolo o intervallo di righe e analisi dei chiamanti via MCP | Un confronto riproducibile [con e senza mappa](#come-misurare-il-risparmio-di-token) |
+
+## Come misurare il risparmio di token
+
+La misura proposta confronta lo stesso compito sullo stesso commit, con lo stesso modello, con e senza
+la mappa. Si verifica prima la correttezza della risposta o della modifica e si riportano anche i fallimenti.
+Per i compiti riusciti in entrambi i casi si contano i token di ingresso e di uscita di tutti i turni,
+comprese le risposte degli strumenti e le richieste successive. Si distinguono il primo utilizzo e il riuso
+della mappa, riportando a parte tempi e costi effettivi.
+
+Gli [esperimenti sul recupero del contesto](../benchmarks/context-retrieval/README.md) hanno studiato
+quale codice fornire all'agente. Resta da misurare il risparmio complessivo sul compito.
 
 ## Come si misura se Daodan ha ragione
 
@@ -89,4 +104,4 @@ manutenzione dei casi quando cambia uno schema.
 - Quale slogan va nella prima riga del README.
 - Persona prima dell'agente, o alla pari.
 - Come trasformare la distanza dal corpus in un numero per pilastro, mostrato a ogni corsa.
-- Come misurare il risparmio di token.
+- Quali compiti e modelli includere nel primo confronto riproducibile sui token.

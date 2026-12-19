@@ -8,7 +8,8 @@ difference is counted in `coverage.lexical_disagreements`; a definition outside 
 project removes the edge. An end seen in a run (`edge_store.OBSERVED`) answers only a
 reference that neither the store's proven rows nor the lexical resolver answer, with
 confidence `observed`: it proves the call can arrive there, never that a proven edge
-is wrong. A lexical target the caller overrides stays, and its
+is wrong. Every end a run saw, of a proven call too, is listed in the reference's `observations` (`call_ends`).
+A lexical target the caller overrides stays, and its
 divergence from the store is surfaced in `conflicts`. Candidate answers stay outside
 confirmed edges. The store's rows with no reference (`occurrences`) are the index's answers at sites the
 snapshot lists none for, an attribute or a type's member among them: they are handed over whole, by no merge.

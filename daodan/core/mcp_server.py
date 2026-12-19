@@ -127,7 +127,7 @@ def create_server(
         ctx: Context, run_id: str, paths: list[str] | None = None,
         hops: int = 2, limit: int = 100, engine_store: str | None = None,
     ) -> dict:
-        """Query verified static links and diagnostics for a run's source manifest."""
+        """Query verified static links and diagnostics for a run's source manifest. A call a recorded run executed lists the run's ends in `observations`, beside its proven target; edge_view.coverage names, per language, the files whose calls no run executed (`observed.files.not_executed`)."""
         return await _invoke(ctx, service.graph, run_id, paths=paths, hops=hops, limit=limit,
                              engine_store=engine_store)
 
@@ -182,7 +182,20 @@ def create_server(
     @expose(annotations=read_only)
     async def codebase_map_trace(ctx: Context, run_id: str, start: str, direction: str = "from", level: str = "codice",
                                  limit: int = 100, uncertain: bool = False) -> dict:
-        """Follow the bound run's links from start, a node as file::symbol, store:name/key or module:name; it records nothing. direction from follows what start causes, to where its data comes from, through lists the entry points whose flow holds it. level is codice (symbols), moduli, dati (store accesses) or persone. complete describes the search within known links. Read gaps, source_gap_count and stopped. For from/to, evidence_summary counts original steps before grouping and paging. A captured request only proves it was sent. Even all steps observed cannot establish a single end-to-end execution. uncertain=true (from or to, level codice) also follows the alternatives a trace stops at: each link carries uncertain_steps, an uncertain one its reason, and cut counts the links the limit left out. A link is a lead to check in the source, never a fact."""
+        """Follow the bound run's links from start without recording anything.
+
+        Use file::symbol, store:name/key or module:name for start. Direction from follows what start
+        causes, to follows where its data comes from, through lists entry points whose flow holds it.
+        Level is codice (symbols), moduli, dati (store accesses) or persone.
+        complete describes the search within known links. Read gaps, source_gap_count and stopped.
+        For from/to, evidence_summary counts original steps before grouping and paging. Check links
+        against the source. A link with origin osservato means a recorded run executed that call.
+        When the site and target match a proven link, the run executed the proven call. A captured
+        request only proves it was sent. Even observing every step cannot establish a single
+        end-to-end execution without correlating those steps.
+        uncertain=true (from or to, level codice) also follows alternatives where a trace stops.
+        Each link carries uncertain_steps. An uncertain link gives its reason. The cut count tells
+        you how many links the limit left out."""
         return await _invoke(ctx, service.trace, run_id, start, direction=direction, level=level, limit=limit,
                              uncertain=uncertain)
 
