@@ -70,7 +70,9 @@ runs after them on a finished map. What the code leaves to the operating texts i
 `contexts.isolate`, `roles.dispatch`; `execution.parallel` is optional), its one dependency (`codebase-map`), its
 skills and two roles. `isolated-worker` has the tools Read, Write, Glob and Grep and no shell.
 `isolated-worker-map` is the same worker with two read-only tools of the map's server, `codebase_map_graph` and
-`codebase_map_trace`; only a discovery job that carries `map_run` runs on it.
+`codebase_map_trace`; only a discovery job that carries `map_run` runs on it. A link those answers mark
+`observed` was executed in a recorded run: the reviewer cites it in the finding's trigger
+([decision](../../adr/2026-12-19-cite-observed-links-as-evidence-that-a-call-happens.md)).
 
 `hooks/hooks.json` registers one PreToolUse hook, `daodan review_guard --hook`, on the tools Read, Write, Edit,
 Glob, Grep and NotebookEdit. Bash is not matched.
