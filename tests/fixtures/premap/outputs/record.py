@@ -5,12 +5,15 @@ tests/modal_pytest.py's image locally):
         --fetch tests/fixtures/premap/outputs/rust_bin.json
 
 The tool is its name in `container_runner.TOOLS`, and its version what the program of that name, else the one its first
-command runs, answers to `--version`. Not recorded here (`OWN`, with the recorder of its own where there is one): a tool
-whose program answers none (angular-workspace's script and daodan-dockerfile, Daodan's own programs; go and zig, which
-answer `go version` and `zig version`; maven, whose commands run `sh -c` and whose program is `mvn`; profiles, whose
-commands run `sh -c`, kustomize and helm, which answer `version`), Gradle, whose runner runs a command again on the JDK
-its build asks for (`TOOLS`' `asks`), and one that runs on the C compiler, GNU Make or autotools of
-`container_runner.IMAGE`, which tests/modal_pytest.py's image lacks (cmake, meson, make, autotools-model). A case is a
+command runs (a path in the project, `./node_modules/.bin/turbo`, from that command's folder), answers to `--version`.
+Not recorded here (`OWN`, with the recorder of its own where there is one): a tool whose program answers none
+(angular-workspace's script and daodan-dockerfile, Daodan's own programs; go and zig, which answer `go version` and
+`zig version`; maven, whose commands run `sh -c` and whose program is `mvn`; profiles, whose commands run `sh -c`,
+kustomize and helm, which answer `version`), Gradle, whose runner runs a command again on the JDK its build asks for
+(`TOOLS`' `asks`), and one that runs on the C compiler, GNU Make or autotools of `container_runner.IMAGE`, which
+tests/modal_pytest.py's image lacks (cmake, meson, make, autotools-model). Nor are the tools of the entry points
+(angular, astro, next, noir, nuxt, react-router, sveltekit), which `premap.write` never asks: the script stops where
+the pre-map asks the tool nothing. A case is a
 project of `projects.json`, whose recording is `<case>.json` beside this file, or a fixture of the corpus or a real
 project of `examples/` (the commit its `source.json` names, fetched with git), whose recording is its archive in
 `results/premap-runs/`, written again compressed: `--fetch` brings back text alone (`modal_pytest.run`), so a corpus
@@ -83,6 +86,9 @@ def _asked(tool: str, name: str, path: Path, record: dict) -> tuple[list[dict], 
         premap.write(manifest, runner=runner)
     if missing:  # the tests' replay fails that source, and the tool would be asked under a pre-map they do not replay
         raise SystemExit(f"{name}: the recording holds no answer to {sorted(set(missing))}")
+    if not asked:
+        raise SystemExit(f"{name}: the pre-map asks {tool} nothing here: a framework tool of the entry points (their "
+                         "commands do not come from premap.write), or a tool this case does not use")
     [found] = asked
     return found
 
@@ -125,8 +131,8 @@ def main(tool: str, *cases: str) -> None:
             raise SystemExit(f"{name}: the {tool} setup failed: {setup['stderr'][-4000:]}")
         env = {**os.environ, **ran[1]["env"]}
         program = tool if shutil.which(tool, path=env["PATH"]) else commands[0]["argv"][0]
-        version = subprocess.run([program, "--version"], env=env, capture_output=True, text=True,
-                                 check=True).stdout.strip()
+        version = subprocess.run([program, "--version"], cwd=WORK / commands[0]["cwd"], env=env, capture_output=True,
+                                 text=True, check=True).stdout.strip()
         results, printed = answered(ran, shared.get("generate", ""))
         said += printed
         if stated := [*planned, *container_runner.setup_gaps(said, setup["stderr"])]:
