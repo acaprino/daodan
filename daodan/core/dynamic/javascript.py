@@ -562,14 +562,13 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
         return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "sites": [], "runs": [],
                 "gaps": unrun}
     prepared = _text(out_dir / "prepare.log")
-    missing = preparation.missing(prepared)
+    said = preparation.log_gaps(prepared)
     lifecycle = [gap for gap in restored["gaps"] if gap["kind"] == "lifecycle_scripts_not_run"]
-    gaps = [*unrun, *chains["gaps"], *missing, *preparation.restore_gaps(prepared),
-            *preparation.generation_gaps(prepared), *lifecycle,
+    gaps = [*unrun, *chains["gaps"], *said, *lifecycle,
             *(result.get("gaps") or ())]  # and what the copy left out (`container.copy_perimeter`)
     if result["state"] == "failed":
         cause = result.get("cause") or "the container run failed"
-        if any(gap["tool"] == "@babel/core" for gap in missing):
+        if any(gap.get("tool") == "@babel/core" for gap in said):
             cause = f"@babel/core {BABEL} could not be installed in the container (check the network): {cause}"
         return {"state": "failed", "cause": cause, "remedy": f"see prepare.log and execute.log in {out_dir}",
                 "sites": [], "runs": [], "gaps": gaps}

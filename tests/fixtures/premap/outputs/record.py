@@ -124,7 +124,7 @@ def main(tool: str, *cases: str) -> None:
                                  check=True).stdout.strip()
         results, printed = answered(ran, shared.get("generate", ""))
         said += printed
-        if stated := [*planned, *container_runner.setup_gaps(tools, said, setup["stderr"])]:
+        if stated := [*planned, *container_runner.setup_gaps(said, setup["stderr"])]:
             results[0]["gaps"] = stated
         old = [n for n, run in enumerate(record["runs"]) if run["command"]["tool"] == tool]
         kept = [run for run in record["runs"] if run["command"]["tool"] != tool]

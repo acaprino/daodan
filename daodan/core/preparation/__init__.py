@@ -2,8 +2,8 @@
 
 Each technology has a specialist module in this package registered in `TECHNOLOGIES`. This module provides the shared
 container base (`IMAGE`, `PATH`, `ENV`), `NEEDS` tool setup, `mise` toolchain resolution (`toolchains`, `mised_tools`),
-the unified `RESTORES` registry (`restores`, `restore`, `rebuild`), gap parsers (`restore_gaps`, `generation_gaps`,
-`missing`, `unreached`), and sha256-verified artifact downloads (`fetched`).
+the unified `RESTORES` registry (`restores`, `restore`, `rebuild`), gap parsers (`log_gaps`, `restore_gaps`,
+`generation_gaps`, `missing`, `unreached`), and sha256-verified artifact downloads (`fetched`).
 """
 from __future__ import annotations
 
@@ -601,6 +601,13 @@ def missing(stderr: str) -> list[dict]:
         }
         for (tool, version), why in said.items()
     ]
+
+
+def log_gaps(log: str) -> list[dict]:
+    """The gaps a preparation's log states: the toolchains it could not install (`missing`), the restores and the
+    packages' lifecycle scripts that failed (`failure_gaps`)."""
+    restore, generation = failure_gaps(log)
+    return [*missing(log), *restore, *generation]
 
 
 def fetched(url: str, sha256: str, name: str) -> Path:

@@ -262,8 +262,7 @@ def _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner,
             raise container.Gap(row.get("cause") or "Node dependency preparation failed", "see node-restore.log",
                                  [*denied, *closed, *egress.approval_gap(asked)])
         log = Path(began).read_text(encoding="utf-8", errors="replace")  # the restore's, then the scripts'
-        gaps = [*preparation.missing(log), *preparation.restore_gaps(log), *preparation.generation_gaps(log),
-                *denied, *closed]
+        gaps = [*preparation.log_gaps(log), *denied, *closed]
         if not gaps:  # a partial install remains usable by this consumer alone
             ready.write_text(token, encoding="ascii")
         finished = True

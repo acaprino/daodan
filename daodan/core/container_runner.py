@@ -302,12 +302,11 @@ def prepared(project: Path, commands: list[NativeCommand], toolchains=(), refuse
     return carried, ran, files, (*hosts, *restored["hosts"]), [*gaps, *restored["gaps"]], tools, shared
 
 
-def setup_gaps(tools, said: str, stderr: str) -> list[dict]:
-    """The gaps a run's setup states on its first answer: in its `stderr` and in the log of the preparation (`said`:
-    the `tools` that install as root before it, and the packages' lifecycle scripts, `generate`), the toolchains it
-    could not install, the restores and the lifecycle scripts that failed."""
-    return ((preparation.missing(said) if tools else []) + preparation.missing(stderr)
-            + preparation.restore_gaps(stderr) + preparation.generation_gaps(f"{stderr}\n{said}"))
+def setup_gaps(said: str, stderr: str) -> list[dict]:
+    """The gaps a run's setup states on its first answer (`preparation.log_gaps`): in the log of the preparation
+    (`said`: the tools that install as root before it, and the packages' lifecycle scripts, `generate`) and in its
+    `stderr`."""
+    return preparation.log_gaps(f"{said}\n{stderr}")
 
 
 def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandRunner:
@@ -369,7 +368,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
         # of the preparation
         began = Path(result["record"]).parent / "prepare.log" if result.get("record") else None
         said = began.read_text(encoding="utf-8", errors="replace") if began and began.is_file() else ""
-        gaps += setup_gaps(tools, said, answers[0]["stderr"])
+        gaps += setup_gaps(said, answers[0]["stderr"])
         gaps += result.get("gaps") or ()  # what the copy left out (`container.copy_perimeter`)
         runs = [result] * len(answers)  # the run each answer comes from: its copy's root and its memory limit
         if spec.get("named"):

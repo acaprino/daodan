@@ -75,7 +75,7 @@ def record(case: str) -> None:
     carried, ran, files, _, _, tools, _ = container_runner.prepared(WORK, commands)
     said = unpack(files, carried, tools)
     setup = run(ran[0])
-    if setup["returncode"] or container_runner.setup_gaps(tools, said, setup["stderr"]):  # a failing need says so
+    if setup["returncode"] or container_runner.setup_gaps(said, setup["stderr"]):  # a failing need says so
         sys.exit(f"{case}: the setup failed: {(said + setup['stderr'])[-4000:]}")
     runs = [{"command": command, "result": result} for command, result in zip(commands, answered(ran)[0])]
     answers = {"versions": {"cmake": cmake.VERSION}, "image": "tests/modal_pytest.py", "runs": runs}
