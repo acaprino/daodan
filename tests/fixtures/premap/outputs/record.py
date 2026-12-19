@@ -23,7 +23,8 @@ preparation; each command runs in its folder in `/work` with the container's env
 the container's, not Daodan's proxy, which opens only the registries, the tool's hosts and those of the restore: a
 restore that reaches another host (a `git+https` dependency) installs here what it would not in Daodan's run, where it
 is a gap. The project's toolchains are not installed. The tool's runs in the recording are replaced by these, where the
-old ones were, the first with the gaps the runner gives it (`container_runner.prepared`, `setup_gaps`), and its
+old ones were, the first with the gaps the runner gives it (`container_runner.prepared` with the toolchains the pre-map
+states, `setup_gaps`), and its
 `versions` entry says they were made here, not by Daodan's engine, whose run the other entries may describe.
 """
 from __future__ import annotations
@@ -48,18 +49,18 @@ WORK = Path("/work")
 CORPUS = ROOT / "tests/fixtures/benchmarks/project-model"
 
 
-def _asked(tool: str, name: str, path: Path, record: dict) -> tuple[list[dict], tuple]:
-    """The tool's commands as the pre-map asks them of the case in `WORK`, and the `yarn.lock` entries the sources
-    before it refused (`premap.derive`); the other tools answer as the tests replay the case (`recording.answers`, or
-    the runs of its corpus archive)."""
+def _asked(tool: str, name: str, path: Path, record: dict) -> tuple[list[dict], tuple, tuple]:
+    """The tool's commands as the pre-map asks them of the case in `WORK`, the `yarn.lock` entries the sources before
+    it refused and the toolchains the readers state (`premap.derive`); the other tools answer as the tests replay the
+    case (`recording.answers`, or the runs of its corpus archive)."""
     corpus = path.suffix == ".gz"
     held = ({json.dumps(run["command"], sort_keys=True): run["result"] for run in record["runs"]} if corpus
             else answers(name))
     asked, missing = [], []
 
-    def run(commands: list[dict], refused=()) -> list[dict]:
+    def run(commands: list[dict], toolchains=(), refused=()) -> list[dict]:
         if commands[0]["tool"] == tool:
-            asked.append((commands, refused))
+            asked.append((commands, refused, toolchains))
             raise LookupError("recorded after the pre-map")  # the tool's source fails: what it reads is not needed here
         keys = [json.dumps(command, sort_keys=True) for command in commands]
         if all(key in held for key in keys):
@@ -131,8 +132,9 @@ def main(tool: str, *cases: str) -> None:
                          " not set up (maven/, sbt/ and versions/gradle/ have recorders of their own)")
     for name in cases:
         path, record = _case(name)
-        commands, refused = _asked(tool, name, path, record)
-        carried, ran, files, _, gaps, tools, shared = container_runner.prepared(WORK, commands, refused=refused)
+        commands, refused, toolchains = _asked(tool, name, path, record)
+        planned = container_runner.prepared(WORK, commands, toolchains, refused)[4]  # with the toolchains not installed
+        carried, ran, files, _, _, tools, shared = container_runner.prepared(WORK, commands, refused=refused)
         said = _unpack(files, carried, tools)
         setup = _run(ran[0])
         if setup["returncode"]:
@@ -149,14 +151,9 @@ def main(tool: str, *cases: str) -> None:
             if phase == "prepare" and shared.get("generate"):  # as `container.run_in_container` runs them
                 done = _run({"argv": ["sh", "-c", shared["generate"]], "cwd": ".", "env": container_runner.ENV})
                 said += done["stdout"] + done["stderr"]
-        old = [n for n, run in enumerate(record["runs"]) if run["command"]["tool"] == tool]
-        # The runner's first answer has the gaps of its plan for the project's toolchains (`toolchain_unavailable`),
-        # which this script does not install: they stay as they were recorded. The old answer's other gaps came from
-        # its own run (what its copy left out, the hosts it asked for) or this run states them again (the restore's).
-        planned = [gap for gap in record["runs"][old[0]]["result"].get("gaps") or ()
-                   if gap["kind"] == "toolchain_unavailable"] if old else []
-        if stated := [*planned, *gaps, *container_runner.setup_gaps(tools, said, setup["stderr"])]:
+        if stated := [*planned, *container_runner.setup_gaps(tools, said, setup["stderr"])]:
             results[0]["gaps"] = stated
+        old = [n for n, run in enumerate(record["runs"]) if run["command"]["tool"] == tool]
         kept = [run for run in record["runs"] if run["command"]["tool"] != tool]
         at = old[0] if old else len(kept)
         kept[at:at] = [{"command": c, "result": r} for c, r in zip(commands, results)]
