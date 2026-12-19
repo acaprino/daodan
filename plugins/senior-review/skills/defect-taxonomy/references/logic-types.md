@@ -130,3 +130,12 @@ Reference for defect taxonomy categories 3 and 4.
 - **Fix**: Schema registries with compatibility rules, never remove required fields, additive-only changes, field numbering (Protobuf)
 - **Difficulty**: Medium-Hard
 - **Signature**: Server adds required field, old clients send without it -- deserialization fails
+
+### 4.8 Unit and Scale Errors
+- **CWE**: 682
+- **Pattern**: Quantities of different units or scales added, subtracted, compared or assigned without conversion; a scaling factor (percent, basis points, minor units, decimals of a token, ms vs s) missing, applied twice or applied in the wrong direction; integer division before the multiplication it feeds, which truncates early; return paths of one function that give different units; a constant read as unitless that carries a scale; a helper that converts inside while its caller converts again
+- **Detection**: Give each operand its unit and scale from its producer (declaration, column, wire field, helper body) and carry them through the expression; compare both sides of every `+`, `-`, comparison and assignment, and every return path; look for `a / b * c` on integers
+- **Fix**: Unit-carrying types (`Duration`, money types, newtypes), one conversion at the boundary, multiply before dividing in a type wide enough, the unit in the identifier
+- **Difficulty**: Medium-Hard
+- **Signature**: `fee = amount / 10_000 * bps` on integers -- zero for small amounts; `sleep(timeout_ms)` on an API that takes seconds; a percentage multiplied in without dividing by 100
+- **Boundaries**: Which base a rate applies to is a domain rule (`logic-integrity.md`); the unit of a stored column or a wire field belongs to data representation and the API contract
