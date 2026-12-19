@@ -33,10 +33,12 @@ Each verifier opens the relevant source once and runs three checks in order:
    coordinator runs the reproduction test inside Daodan's container and records
    `reproduced`.
 2. **False-positive refutation:** actively try to refute the finding as a false
-   premise, a code misread, a framework convention, an intentional/documented
-   design choice (including declared dev/demo defaults), or preexisting code
-   excluded by a changeset base policy. Check rates/costs against actual
-   deduplication, caps and phase transitions.
+   premise, a code misread, a framework convention or behaviour a named
+   specification requires, an intentional/documented design choice (including
+   declared dev/demo defaults), preexisting code excluded by a changeset base
+   policy, or a trigger only an actor who already holds the authority for the
+   same consequence can cause. Check rates/costs against actual deduplication,
+   caps and phase transitions.
 3. **Severity calibration (only if `REAL`):** calibrate `Critical`, `High`,
    `Medium`, or `Low` against the consequence the evidence shows, not the worst
    it suggests (`derived` numbers alone cannot justify `Critical`).
@@ -49,7 +51,8 @@ Each verifier opens the relevant source once and runs three checks in order:
   shared `SUPPORT` refuted, restate from independent evidence and judge the
   finding on that basis.
 - **`FALSE_POSITIVE`** (requires concrete `file:line` evidence showing the code
-  misread, unreachable path, convention, or intentional design): discard and
+  misread, unreachable path, convention or required behaviour, intentional design,
+  or redundant authority): discard and
   record `filtered`.
 - **`REAL`:** survives as `verified`, using the verifier's calibrated
   `severity_vote`.

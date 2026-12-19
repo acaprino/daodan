@@ -102,9 +102,10 @@ Perform all three steps in one pass (use parallel `Read` calls; no shell):
 2. **False-positive refutation:**
    Try to explain the flagged code away using concrete file:line evidence as one of:
    a. Misread of the code or unreachable path
-   b. Framework convention (correct by design)
+   b. Framework convention, or behaviour that a specification requires of the code implementing it (correct by design). For a specification, cite the file:line that names it and the clause; when the clause is outside the read scope, return `UNCERTAIN` with that clause as the blocker. Judge code or documents that declare a posture stricter than the specification against that posture.
    c. Intentional, documented design choice consistent with surrounding code, docs, or declared dev/demo tier (check rates/costs against actual deduplication, caps, and phase transitions)
    d. For changeset basis only: preexisting code excluded by base policy because the diff neither introduces nor exposes the defect (content findings in scope remain eligible)
+   e. Redundant authority: every actor who can cause the trigger already holds, by an access rule at a cited file:line, the authority to produce the same consequence on the same resources. Judge an actor who causes it through another principal's session, token or process by that actor's own authority.
    Return `FALSE_POSITIVE` ONLY if you cite concrete file:line evidence proving the refutation. Without a concrete file:line counterexample, return `UNCERTAIN` — never kill a finding on suspicion — and name its blocker: the one fact that would decide it and where it can be observed (a test in Daodan's container, a configuration or deployment value, a file outside the read scope).
 
 3. **Severity calibration (only when Verdict is REAL):**
@@ -122,7 +123,7 @@ Respond with EXACTLY:
 - Severity_vote: Critical or High or Medium or Low (when REAL, else original severity)
 - Confidence: 0-100
 - Evidence_class: reproduced or tool-reported or measured or derived
-- Reason: 1-2 sentences citing file:line (if FALSE_POSITIVE, name the refutation category a/b/c/d)
+- Reason: 1-2 sentences citing file:line (if FALSE_POSITIVE, name the refutation category a/b/c/d/e)
 ```
 
 ---
