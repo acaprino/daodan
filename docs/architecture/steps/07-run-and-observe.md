@@ -11,6 +11,8 @@ Plan every test command and application start the project declares. Unless disab
 in Daodan's container under an exact call recorder, and start and explore the picked apps, so that what really ran
 closes holes the static steps left and proves which functions a control of the interface reaches.
 
+Check [which interfaces can launch](../../technology-support.md#interfaces-and-devices) and
+[which controls have been tested](../services/ui-agent/lettori.md#copertura-per-interfaccia) for your toolkit.
 The [UI agent guide](../services/ui-agent/README.md) follows a click on Chromium, Tkinter and GTK.
 The [native gesture benchmark in Kiri](../../../benchmarks/ui-vision/step7.md) uses the step's
 drivers, Python recorder and host-side graph join. The ordinary step keeps its scripted exploration.

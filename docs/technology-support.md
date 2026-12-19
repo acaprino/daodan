@@ -1,6 +1,6 @@
 # Supported technologies
 
-[← Daodan](../README.md) · [Languages](#languages-and-runtimes) · [Frameworks](#frameworks-and-libraries) · [Devices](#interfaces-and-devices) · [Build tools](#build-tools) · [Open work](#open-work)
+[← Docs index](README.md#find-a-topic) · [Languages](#languages-and-runtimes) · [Frameworks](#frameworks-and-libraries) · [Devices](#interfaces-and-devices) · [Build tools](#build-tools) · [Open work](#open-work)
 
 **[Browse the Stack Analyzer catalog](reference/stack-catalog.md)** · [UI targets by technology](reference/stack-catalog.md#interfaces) · [Source registry](../daodan/data/service-registry.json)
 

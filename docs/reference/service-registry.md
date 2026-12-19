@@ -5,11 +5,10 @@
 Browse the [Stack Analyzer and UI catalog](stack-catalog.md) for all technologies or check
 [supported workflows](../technology-support.md) for a specific language, build tool or device.
 
-The service registry (`daodan/data/service-registry.json`) is Daodan's own list of the frameworks, libraries, tools
-and services it can name on a map: for each, an id, a name, a kind, a type, a category, a site and a mark, and
-where Daodan has one, the link to its planner card. Daodan
-authors it and answers for it ([ADR](../adr/2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md)). This page lists where its content is taken from, so that the
-sources can be read again for updates.
+Daodan maintains [`service-registry.json`](../../daodan/data/service-registry.json) to name frameworks,
+libraries, tools and services on the map. Each entry has an ID and a name. It can also carry a category,
+site, mark, UI target and planner card. The [design decision](../adr/2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md)
+explains why Daodan owns this data. The sources below supply the inputs for each update.
 
 ## Sources of supply
 

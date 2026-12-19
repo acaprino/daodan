@@ -43,7 +43,7 @@ A change can break a caller your tests never reach. [How Daodan compares with ot
   <a href="docs/technology-support.md">Supported technologies</a> ·
   <a href="#before-you-ship-a-vibe-coded-app">Before you ship</a> ·
   <a href="#example-for-a-coding-agent">Try an agent prompt</a> ·
-  <a href="docs/README.md">Docs</a> ·
+  <a href="docs/README.md">Docs index</a> ·
   <a href="https://github.com/acaprino/daodan/releases">Releases</a>
 </p>
 
@@ -173,7 +173,7 @@ Read the [masking limits](docs/architecture/services/secrets-and-masking.md#know
 ## Documentation
 
 [Guided tour](docs/overview/what-is-daodan.md) · [How it works](docs/overview/how-daodan-works.md) ·
-[Safety model](docs/overview/safety-model.md) · [Glossary](docs/concepts/glossary.md) · [All docs](docs/README.md)
+[Safety model](docs/overview/safety-model.md) · [Glossary](docs/concepts/glossary.md) · [Find a topic](docs/README.md#find-a-topic) · [Search the docs](docs/README.md#search-the-docs)
 
 [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) · [Development](docs/development.md) · [Repository rules](AGENTS.md)
 
