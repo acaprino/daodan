@@ -88,6 +88,14 @@ def folder_of(rel: str) -> str:
     return posixpath.dirname(rel) or "."
 
 
+def roots_of(one: dict, tool: str) -> list[str]:
+    """Deduplicated normalized roots where `one` invokes `tool` (or its own root when `family == tool`)."""
+    found = [posixpath.normpath(run.get("root") or one.get("root") or ".") for run in invocations(one, tool)]
+    if not found and one.get("family") == tool:
+        found.append(posixpath.normpath(one.get("root") or "."))
+    return list(dict.fromkeys(found))
+
+
 def sq(text: str) -> str:
     """POSIX single-quoted shell literal (always quoted, escaping embedded single quotes)."""
     return "'" + text.replace("'", "'\"'\"'") + "'"

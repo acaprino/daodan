@@ -60,7 +60,19 @@ ARGV = ["cargo", "test", "--workspace", "--no-fail-fast"]
 ENV = {"CARGO_NET_OFFLINE": "true", "CARGO_TERM_COLOR": "never", "CARGO_PROFILE_DEV_DEBUG": "line-tables-only",
        "CARGO_PROFILE_TEST_DEBUG": "line-tables-only"}  # the execution's: Callgrind's columns need line tables
 RUNNER_VARIABLE = "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER"
-TEST = re.compile(r"#\[[\w:]*test\b")
+_TEST_ATTR = re.compile(rb"^#\[\s*[\w:]*test\b")
+
+
+def _has_rust_test(text: str) -> bool:
+    """True when the Rust syntax tree has a `#[...test]` attribute item (ignores comments and strings)."""
+    if "#[" not in text or "test" not in text:
+        return False
+    from daodan.core.languages._treesitter import get_parser, nodes_of_types
+    loaded = get_parser("rust")
+    if loaded is None:
+        return False
+    root = loaded[0].parse(text.encode("utf-8", errors="replace")).root_node
+    return any(_TEST_ATTR.match(attr.text) for attr in nodes_of_types(root, ("attribute_item",)))
 MEMORY = 6 * 2**30
 LIMIT = 3600  # the seconds one root's build and tests under Callgrind may take
 BUILD = 600  # the seconds the execution's own lines may take beside the runs
@@ -94,7 +106,7 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
         own = [rel for rel in files if rel.endswith(".rs") and inside(rel, crate)
                and not any(inside(rel, other) for other in nested)]
         tests = posixpath.normpath(f"{crate}/tests")
-        return any(inside(rel, tests) for rel in own) or any(TEST.search(read(rel) or "") for rel in own)
+        return any(inside(rel, tests) for rel in own) or any(_has_rust_test(read(rel) or "") for rel in own)
 
     runs, gaps, chains = [], [], []
     for root, members in sorted(roots.items()):

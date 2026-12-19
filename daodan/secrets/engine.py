@@ -123,7 +123,11 @@ def _compiled(rule: Rule) -> _Compiled:
     # After a match JavaScript looks again from `lastIndex`, and its lookbehind there reads the character before it.
     # The lookbehind is written `(?:\A|[^…])` (`translate._edge`): searched from offset 0, RE2 takes `\A` and a
     # secret already found, never the character it should read. Past the first match the text's start is no context.
-    resume = re2.compile(rule.expression.replace("\\A|", "", 1).encode("utf-8"), options) if rule.behind is not None else None
+    if rule.behind is not None:
+        resume_expr = rule.expression.replace("\\A|", "", 1)
+        resume = pattern if resume_expr == rule.expression else re2.compile(resume_expr.encode("utf-8"), options)
+    else:
+        resume = None
     return _Compiled(rule, pattern, path, take, names, resume)
 
 
@@ -182,13 +186,19 @@ def _matches(compiled: _Compiled, data: bytes, first=None):
                     return
             start, end = _secret(compiled, match)
             yield match, (start, end)
-            last, match = (end if end > start else max(match.end(), _step(data, match.start(), 1))), None
+            nxt = end if end > start else max(match.end(), _step(data, match.start(), 1))
+            if nxt <= last:
+                return
+            last, match = nxt, None
         return
     last, pattern = 0, compiled.pattern  # JavaScript's `lastIndex`
     while last <= len(data):
         match = pattern.search(data, _step(data, last, -behind))
         while match is not None and match.start(compiled.take) < last:  # a secret before `lastIndex`: further on
-            match = pattern.search(data, _step(data, match.start(), 1))
+            nxt = _step(data, match.start(), 1)
+            if nxt <= match.start():
+                return
+            match = pattern.search(data, nxt)
         if match is None:
             return
         start, end = match.span(compiled.take)
@@ -412,14 +422,14 @@ class Engine:
                     displaced.add((compiled.rule.prefer_over, start, end))
         for key in displaced:
             spans.pop(key, None)
+        if self._placeholder is not None:
+            spans = {span: None for span in spans
+                     if not self._placeholder(data[span[1]:span[2]].decode("utf-8", "surrogatepass"))}
         if self.decode and _depth < DECODE_DEPTH:
             for start, end, decoded in _decoded_runs(data):
                 for found in self.findings(decoded, name, _depth=_depth + 1):
                     first = len(decoded[:found.start].encode("utf-8")) // 3 * 4
                     last = -(-len(decoded[:found.end].encode("utf-8")) // 3) * 4
                     spans.setdefault((found.rule, start + first, min(end, start + last)), None)
-        if self._placeholder is not None:
-            spans = [span for span in spans
-                     if not self._placeholder(data[span[1]:span[2]].decode("utf-8", "surrogatepass"))]
         characters = _characters(data, {offset for _rule, start, end in spans for offset in (start, end)})
         return [Finding(rule, characters[start], characters[end]) for rule, start, end in spans]

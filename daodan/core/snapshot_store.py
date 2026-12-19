@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 import hashlib
-import itertools
 import json
 from pathlib import Path
 import sqlite3
@@ -17,7 +16,6 @@ APPLICATION_ID = 0x444D4150
 STORAGE_VERSION = 1
 FORMATS = frozenset({"sqlite", "json"})
 FACT_KINDS = ("scopes", "declarations", "imports", "exports", "references")
-INDEX_KINDS = frozenset({"coverage", "module_targets", "resolved_references", "graph_metrics"})
 SQLITE_HEADER = b"SQLite format 3\x00"
 
 
@@ -32,30 +30,11 @@ def _encoded(value) -> bytes:
 
 
 def _pack(value) -> bytes:
-    data = _encoded(value)
-    if len(data) > MAX_RECORD_BYTES:
-        raise ValueError("snapshot record exceeds storage limit")
-    compressed = zlib.compress(data, 3)
-    return b"z" + compressed if len(compressed) < len(data) else b"j" + data
+    return _pack_bytes(_encoded(value))
 
 
 def _unpack(data):
-    if not isinstance(data, bytes) or not data:
-        raise ValueError("invalid snapshot record codec")
-    if data[:1] == b"z":
-        inflater = zlib.decompressobj()
-        try:
-            payload = inflater.decompress(data[1:], MAX_RECORD_BYTES + 1)
-        except zlib.error as error:
-            raise ValueError("invalid compressed snapshot record") from error
-        if len(payload) > MAX_RECORD_BYTES or not inflater.eof or inflater.unused_data:
-            raise ValueError("invalid or oversized compressed snapshot record")
-    elif data[:1] == b"j":
-        payload = data[1:]
-    else:
-        raise ValueError("unsupported snapshot record codec")
-    if len(payload) > MAX_RECORD_BYTES:
-        raise ValueError("snapshot record exceeds storage limit")
+    payload = _unpack_bytes(data)
     try:
         return DECODER.decode(payload.decode("utf-8"))
     except (ValueError, RecursionError) as error:
@@ -124,14 +103,11 @@ def _header_sig(header_blob: bytes, semantic_header_blob: bytes | None) -> bytes
 
 
 def _plain(path: Path):
-    import stat
-    for item in (path, *path.parents):
-        try:
-            value = item.lstat()
-        except FileNotFoundError:
-            continue
-        if stat.S_ISLNK(value.st_mode) or getattr(value, "st_file_attributes", 0) & 0x400:
-            raise ValueError("linked snapshot path is forbidden")
+    from daodan.core import confinement
+    try:
+        confinement.reject_link_chain(path)
+    except confinement.ConfinementError as error:
+        raise ValueError("linked snapshot path is forbidden") from error
 
 
 class SnapshotStore:
@@ -502,9 +478,6 @@ class SnapshotWriter:
         self.connection.execute("INSERT INTO inventory VALUES(?,?,?)", (path, self._inventoried, _pack(row)))
         self._inventoried += 1
 
-    def copy_file(self, previous: SnapshotStore, path: str) -> None:
-        self.put_file(path, previous.get_file(path))
-
     def bulk_copy_from_sqlite(
         self,
         previous: SnapshotStore,
@@ -605,14 +578,6 @@ class SnapshotWriter:
                     conn.execute("DETACH DATABASE prev_snap")
                 except sqlite3.Error:
                     pass
-
-    def put_index_records(self, kind: str, records: Iterable[dict]) -> None:
-        self._open()
-        if self.format != "sqlite" or kind not in INDEX_KINDS:
-            raise ValueError("unsupported index record kind or format")
-        self.connection.execute("DELETE FROM index_records WHERE kind=?", (kind,))
-        self.connection.executemany("INSERT INTO index_records VALUES(?,?,?)",
-            ((kind, number, _pack(value)) for number, value in enumerate(records)))
 
     def reader(self) -> SnapshotStore:
         self._open()

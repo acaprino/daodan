@@ -555,6 +555,8 @@ def run(project_dir: Path, runner: ParserRunner, files: list[str] | None = None,
         return graph(project_dir, records, tailwind, files, engines, missing, units, remote, reader=reader)
     finally:
         _RESTORED.pop(project_dir, None)
+        _CHECKOUT.pop(project_dir, None)
+        _ALIASES.pop(project_dir, None)
         if restored["folder"]:
             shutil.rmtree(restored["folder"], ignore_errors=True)
 
@@ -590,13 +592,18 @@ def restored_sheets(answer: tuple) -> dict:
                "peak_mb": None, **({"error": (data or {}).get("error") or run.get("reason")}
                                    if not data or data.get("error") else {})}
     folder = Path(tempfile.mkdtemp(prefix="daodan-sheets-")).resolve() if data and data.get("files") else None
-    for rel, text in ((data or {}).get("files") or {}).items():
-        target = (folder / rel).resolve()
-        # Only a package's file, below the folder: a name is the package's, never a path out of it on this host.
-        if "\\" in rel or ":" in rel or "node_modules" not in rel.split("/") or not target.is_relative_to(folder):
-            continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding="utf-8")
+    try:
+        for rel, text in ((data or {}).get("files") or {}).items():
+            target = (folder / rel).resolve()
+            # Only a package's file, below the folder: a name is the package's, never a path out of it on this host.
+            if "\\" in rel or ":" in rel or "node_modules" not in rel.split("/") or not target.is_relative_to(folder):
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+    except BaseException:
+        if folder is not None:
+            shutil.rmtree(folder, ignore_errors=True)
+        raise
     return {"folder": folder, "indexer": indexer}
 
 
@@ -724,11 +731,6 @@ def component_files(runner: ParserRunner, project_dir: Path, files: list[str], *
     return {"records": records, "missing": missing, "indexers": indexers}
 
 
-def less_sheets(runner: ParserRunner, project_dir: Path, files: list[str]) -> dict:
-    """The Less files through Less's own parser (`css_less`), as records."""
-    return engine_sheets(runner, css_less, "less", project_dir, files)
-
-
 def engine_sheets(runner: ParserRunner, engine: ItemParser, dialect: str, project_dir: Path, files: list[str], words: bool = False,
                   styles: list[dict] = ()) -> dict:
     """The files of one dialect through its own parser, as records. `words`: each item says whether it is a CSS Module
@@ -757,11 +759,6 @@ def engine_sheets(runner: ParserRunner, engine: ItemParser, dialect: str, projec
         except RecursionError:
             missing[style["rel"]] = "partly read: a style text is nested too deep to walk"
     return {"indexer": parsed["indexer"], "records": records, "missing": missing}
-
-
-def sass_sheets(runner: ParserRunner, project_dir: Path, files: list[str]) -> dict:
-    """The SCSS and indented Sass files through the official Sass parser (`css_sass`), as records."""
-    return engine_sheets(runner, css_sass, "scss", project_dir, files)
 
 
 # Reading: stylesheets and markup into records.
@@ -1595,7 +1592,7 @@ def var_refs(text: str, rel: str, line: int, source: str, chain=(), strings: boo
     """Every `var(--x)` of a CSS text, outside its strings unless `strings` is False (a script's literal, quotes
     and all); the line of each counted inside the text."""
     plain = stylesheet.blank_strings(text, preserve_newlines=True) if strings else text
-    return [_ref("custom-property", m.group(1), m.group(1), rel, line + text[:m.start()].count("\n"), source, chain,
+    return [_ref("custom-property", m.group(1), m.group(1), rel, line + text.count("\n", 0, m.start()), source, chain,
                  fallback=(m.group(2) or "").strip() or None) for m in VAR_RE.finditer(plain)]
 
 
@@ -1695,12 +1692,12 @@ class _Markup(html.parser.HTMLParser):
 
         def at(name: str) -> int:
             found = re.search(r"(?<![\w-])" + re.escape(name) + r"\s*=", raw, re.I)
-            return line + raw[:found.start()].count("\n") if found else line
+            return line + raw.count("\n", 0, found.start()) if found else line
         values = {}
         # Angular bindings keep their case only in the raw tag: `[class.isActive]`, `[ngClass]`, `[class]`.
         for match in re.finditer(r"\[(ngClass|class(?:\.([\w-]+))?)\]\s*=\s*(\"([^\"]*)\"|'([^']*)')", raw):
             expr = match.group(4) if match.group(4) is not None else match.group(5)
-            where = line + raw[:match.start()].count("\n")
+            where = line + raw.count("\n", 0, match.start())
             if match.group(2):
                 alts, chain = [[{"s": match.group(2)}]], ["[class.x]"]
             else:
@@ -1714,8 +1711,8 @@ class _Markup(html.parser.HTMLParser):
             if name in ("class", "id"):
                 parts, last = [], 0
                 for match in TAG_RE.finditer(value):
-                    tag = "ejs" if match.group().startswith("<%") else "template-tag"
-                    parts += [{"s": value[last:match.start()]}, {"h": tag, "x": match.group(), "ctx": tag}]
+                    hole_kind = "ejs" if match.group().startswith("<%") else "template-tag"
+                    parts += [{"s": value[last:match.start()]}, {"h": hole_kind, "x": match.group(), "ctx": hole_kind}]
                     last = match.end()
                 parts.append({"s": value[last:]})
                 self.out.append({"t": "classes", "kind": name, "file": self.rel, "line": at(name), "from": self.rel,
@@ -1737,12 +1734,39 @@ class _Markup(html.parser.HTMLParser):
             self._style(data, self.getpos()[0] - 1)
 
 
+_MAX_NG_ALTS = 64
+
+
+def _unwrap_outer_parens(expr: str) -> str:
+    while expr.startswith("(") and expr.endswith(")"):
+        depth, quote, escaped, matched = 0, "", False, True
+        for idx, ch in enumerate(expr):
+            if quote:
+                if escaped:
+                    escaped = False
+                elif ch == "\\":
+                    escaped = True
+                elif ch == quote:
+                    quote = ""
+            elif ch in "'\"":
+                quote = ch
+            elif ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0 and idx < len(expr) - 1:
+                    matched = False
+                    break
+        if not matched or depth != 0:
+            break
+        expr = expr[1:-1].strip()
+    return expr
+
+
 def ng_class(expr: str) -> list:
     """An Angular class binding's alternatives, read as `css_typescript.js` reads a class expression: a string, an
     array (side by side), an object (each key), a condition, `+`; any other value is a hole of its kind."""
-    expr = expr.strip()
-    while expr.startswith("(") and expr.endswith(")"):
-        expr = expr[1:-1].strip()
+    expr = _unwrap_outer_parens(expr.strip())
     quoted = re.fullmatch(r"'([^']*)'|\"([^\"]*)\"", expr)
     if quoted:
         return [[{"s": quoted.group(1) if quoted.group(1) is not None else quoted.group(2)}]]
@@ -1766,7 +1790,10 @@ def ng_class(expr: str) -> list:
     if len(terms) > 1:
         alts = [[]]
         for term in terms:
-            alts = [a + [p if "s" in p else {**p, "ctx": "concatenation"} for p in b] for a in alts for b in ng_class(term)]
+            rhs = ng_class(term)
+            if len(alts) * len(rhs) > _MAX_NG_ALTS:
+                return [[{"h": "expression", "x": expr[:120]}]]
+            alts = [a + [p if "s" in p else {**p, "ctx": "concatenation"} for p in b] for a in alts for b in rhs]
         return alts
     kind = "variable" if re.fullmatch(r"[A-Za-z_$][\w$]*", expr) else \
         "property" if re.fullmatch(r"[\w$.]+", expr) else "expression"
@@ -2048,13 +2075,17 @@ def aliases(project_dir: Path) -> list[tuple[str, list[Path]]]:
         options = data.get("compilerOptions") or {}
         base = (path.parent / options.get("baseUrl", ".")).resolve()
         for pattern, targets in (options.get("paths") or {}).items():
-            if isinstance(targets, list) and pattern not in found:
-                found[pattern.rstrip("*")] = [(base / target.rstrip("*")).resolve() for target in targets
-                                              if isinstance(target, str)]
+            prefix = pattern.rstrip("*")
+            if isinstance(targets, list) and prefix not in found:
+                found[prefix] = [(base / target.rstrip("*")).resolve() for target in targets
+                                 if isinstance(target, str)]
         extends = data.get("extends")
         for parent in ([extends] if isinstance(extends, str) else extends or []):
             if isinstance(parent, str) and parent.startswith("."):
-                read((path.parent / parent).resolve(), depth + 1)
+                resolved = (path.parent / parent).resolve()
+                if not resolved.is_file() and not parent.endswith(".json"):
+                    resolved = (path.parent / f"{parent}.json").resolve()
+                read(resolved, depth + 1)
         for reference in data.get("references") or []:
             if isinstance(reference, dict) and isinstance(reference.get("path"), str):
                 target = (path.parent / reference["path"]).resolve()
@@ -2103,12 +2134,26 @@ def _component_file(project_dir: Path, importer: str, spec: str, name: str, in_s
     if target is None or target.endswith(tuple(COMPONENTS)):
         return target
     try:
-        text = (project_dir / target).read_text(encoding="utf-8")
-    except (OSError, UnicodeError):
+        raw = (project_dir / target).read_bytes()
+    except OSError:
         return None
-    for match in re.finditer(r"export\s*\{([^}]*)\}\s*from\s*['\"]([^'\"]+)['\"]", text):
-        if re.search(r"\bdefault\s+as\s+" + re.escape(name) + r"\b", match.group(1)):
-            return _module_file(project_dir, target, match.group(2), None, in_snapshot)
+    from daodan.core.languages._treesitter import get_parser, nodes_of_types
+    loaded = get_parser("tsx" if target.endswith((".tsx", ".jsx")) else "typescript")
+    if loaded is None:
+        return None
+    root = loaded[0].parse(raw).root_node
+    for stmt in nodes_of_types(root, ("export_statement",)):
+        source_node = stmt.child_by_field_name("source")
+        if source_node is None:
+            continue
+        for spec_node in nodes_of_types(stmt, ("export_specifier",)):
+            exported_name = spec_node.child_by_field_name("name")
+            alias_node = spec_node.child_by_field_name("alias")
+            if (exported_name is not None and alias_node is not None
+                    and exported_name.text == b"default"
+                    and alias_node.text.decode("utf-8", errors="replace") == name):
+                reexport_spec = source_node.text.decode("utf-8", errors="replace").strip("'\"")
+                return _module_file(project_dir, target, reexport_spec, None, in_snapshot)
     return None
 
 

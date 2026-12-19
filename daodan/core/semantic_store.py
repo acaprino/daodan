@@ -438,7 +438,7 @@ def _can_reuse_previous_semantics(previous: SnapshotStore | None, reused_files: 
         if _unpack(dig_row[0]) != logical_digest(previous, ensure_ascii=False):
             return False
         return True
-    except Exception:
+    except (sqlite3.Error, ValueError, TypeError):
         return False
 
 
@@ -1082,13 +1082,6 @@ def install_edge_view(db, store, *, engine_store=None, limit=100):
 def query_graph(store, paths=None, hops=2, limit=100, *, engine_store=None):
     from daodan.core.store_graph import query_graph as query
     return query(store, paths, hops, limit, engine_store=engine_store)
-
-
-def query_references(store, declaration_id, *, engine_store=None):
-    from daodan.core.store_consumers import consumer_reader
-    with consumer_reader(store, engine_store=engine_store) as db:
-        for (payload,) in db.execute("SELECT payload FROM effective_references WHERE target_id=? ORDER BY file,l0,c0,l1,c1,id", (declaration_id,)):
-            yield _unpack(payload)
 
 
 CARD_FRESHNESS = ("fresh", "stale_body", "stale_interface", "stale_callee", "orphan")

@@ -514,7 +514,7 @@ def detect(
     packet: ContextPacket | None = None
     if isinstance(stack, ContextPacket) or _is_context_mapping(stack):
         packet = normalize_context(stack)
-        entries = normalize_stack(packet.stack)
+        entries = packet.stack
     else:
         entries = normalize_stack(stack)
         if context is not None:
@@ -576,7 +576,7 @@ def main(
     stdin: TextIO | None = None,
     stdout: TextIO | None = None,
     stderr: TextIO | None = None,
-    mask: Callable[[str], str] | None = None,
+    mask: Callable[..., str] | None = None,
 ) -> int:
     """CLI entry point for `daodan ui`. `mask` is the secret check every prompt goes through before a model reads it:
     `daodan ui` gives Daodan's, and without one a model receives nothing (`RemoteModel.prompt`)."""

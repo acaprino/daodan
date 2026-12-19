@@ -2,7 +2,6 @@
 // Imago's, with the screens as its views; the app has one context at a time, so there is no sidebar.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
-import { flushSync } from 'react-dom';
 import { FieldDefaults } from '@acaprino/sigrid/components';
 import { AppWindow, focusContent, ScreenBoundary, startApp, useFocusKept, useNotices, useNotify, useWindow } from '@acaprino/sigrid/shell';
 import type { AppView } from '@acaprino/sigrid/shell';
@@ -65,7 +64,6 @@ function useShared(screen: string): { frame: Frame; leave: () => void } {
   const detail = opened && opened.screen === screen ? opened.detail : null;
   const [asking, setAsking] = useState(false);
   const [field, search] = useState<HTMLInputElement | null>(null);
-  const reveal = useRef<(() => void) | null>(null);
   const opener = useRef<HTMLElement | null>(null), back = useRef<HTMLElement | null>(null);
   const show = useCallback((next: Detail) => {
     const at = document.activeElement;
@@ -91,7 +89,7 @@ function useShared(screen: string): { frame: Frame; leave: () => void } {
     if (detail === null) back.current?.focus({ preventScroll: true });
     back.current = null;
   }, [detail]);
-  return { frame: useMemo(() => ({ search, field, reveal, detail, show, close, asking, ask, hush, go }), [field, detail, asking]), leave };
+  return { frame: useMemo(() => ({ search, field, detail, show, close, asking, ask, hush, go }), [field, detail, asking]), leave };
 }
 
 // The key of the graph in view, in the foot: the graph has the room it took.
@@ -111,22 +109,16 @@ function Key() {
 function App() {
   const s = useModel();
   const { frame, leave } = useShared(s.kept.screen);
-  const { field, reveal, detail, close, asking, ask, hush } = frame;
+  const { field, detail, close, asking, ask, hush } = frame;
   const notify = useNotify(), { unread } = useNotices(), window_ = useWindow();
   const narrow = useMedia('(width < 620px)'), tight = useMedia('(width < 1000px)');  // the status row is one line
   const place = PLACES.find(item => item.id === s.kept.screen)!;
   useFocusKept(s.kept.analysisStage);
   useEffect(() => window_.setTitle(document.title), [window_]);  // the window's title is the page's
-  useEffect(() => { model.start(notify); }, [notify]);  // once: the handle of the window is another at each notice kept
+  useEffect(() => model.start(notify), [notify]);  // once: the handle of the window is another at each notice kept
 
-  // Ctrl+F: the search of the screen in view, in sight first where its pane is hidden.
-  const find = (at: HTMLInputElement) => {
-    if (reveal.current) {
-      focusContent();
-      flushSync(reveal.current);
-    }
-    at.focus();
-  };
+  // Ctrl+F: the search of the screen in view.
+  const find = (at: HTMLInputElement) => { at.focus(); };
   // The drawer of the requests opens by itself when something new asks, and moves no focus; closed by the person, it waits for something
   // else. Where it is not beside the page but over it, what asks is said, and the button opens it. With Daodan not in front Windows says it.
   const requests = requestKeys(requestsOf(s)), waiting = WAITING(requests.length), asks = askKeys(s.server?.dialogue);

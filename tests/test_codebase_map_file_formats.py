@@ -87,10 +87,12 @@ def test_daodan_formats_cli_runs_in_a_fresh_subprocess(tmp_path):
 def test_standalone_header_loader_never_executes_project_cwd_module(tmp_path, monkeypatch):
     from daodan.formats.rules import header
     marker = tmp_path / "executed.txt"
-    (tmp_path / "tree_sitter_c.py").write_text(
-        f"from pathlib import Path\nPath({str(marker)!r}).write_text('pwned', encoding='utf-8')\n", encoding="utf-8")
+    payload = f"from pathlib import Path\nPath({str(marker)!r}).write_text('pwned', encoding='utf-8')\n"
+    (tmp_path / "tree_sitter_c.py").write_text(payload, encoding="utf-8")
+    (tmp_path / "tree_sitter.py").write_text(payload, encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     monkeypatch.syspath_prepend("")
+    monkeypatch.delitem(sys.modules, "tree_sitter", raising=False)
     monkeypatch.setitem(header._LANGUAGES, "c", None)
     monkeypatch.delitem(header._LANGUAGES, "c", raising=False)
     header._standalone_language("c")

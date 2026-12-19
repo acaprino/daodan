@@ -868,3 +868,15 @@ def test_an_exploration_of_another_snapshot_gives_no_screen(tmp_path):
     envelope = _explored(tmp_path, digest="another snapshot")
     assert not [item for item in envelope["entities"] if item["type"] in ("applicazione", "schermata")]
     assert not [item for item in envelope["relations"] if item["kind"] == "attiva"]
+
+
+def test_sanitize_address_handles_templated_port_and_ipv6_and_stream_rejects_nan(tmp_path):
+    from daodan.core import app as launcher
+
+    assert visual.sanitize_address("https://[2001:db8::1]:8443/v1?k=secret") == "https://[2001:db8::1]:8443/v1"
+    assert visual.sanitize_address("http://user:pw@host:${PORT}/api") == "http://host:${PORT}/api"
+
+    instance = launcher.App(tmp_path / "app", environment={})
+    stream = instance.stream(lambda _q, _s: [])
+    with pytest.raises(ValueError, match="finite"):
+        next(stream({"max_seconds": "nan"}, lambda: False))

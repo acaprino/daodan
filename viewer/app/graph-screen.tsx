@@ -190,7 +190,7 @@ const Canvas = memo(function Canvas({ graph, visible, flow, compact, minimap, se
   const touch = useMedia('(pointer: coarse)');
   const direction = useMedia('(width < 850px)') ? 'down' : 'right';
   const drawing = useMemo(() => ({ ...visible, open: graph.open, natures: graph.natures, flow, compact }), [visible, graph.open, graph.natures, flow, compact]);
-  const key = `${direction}|${layoutKeyOf(drawing)}`;
+  const key = useMemo(() => `${direction}|${layoutKeyOf(drawing)}`, [direction, drawing]);
   const laid = useLayout(drawing, key, direction === 'down' ? 'DOWN' : 'RIGHT', true, drawing.nodes.length > 0 || drawing.open.length > 0, graphOf);
   const scene = useMemo(() => laid.layout && sceneOf(laid.drawing, model.markUrl, laid.layout), [laid.drawing, laid.layout]);
   const canvas = useRef<GraphCanvasHandle>(null), before = useRef(graph), pending = useRef<string | null>(null);

@@ -1,6 +1,6 @@
 """Shared 20k-char prompt formatter, file tiering, and manifest trimmers for `daodan.ui`.
 
-Zero dependencies on `daodan.core` (uses `daodan.secrets` for secret and environment path classification).
+Standard library only: zero dependencies on `daodan.core` or `daodan.secrets`.
 Used by `daodan.core.ui_context` for runtime inference prompt formatting, file tiering, and budget
 rules (training datasets live in the standalone `minicpm-training` repository).
 """
@@ -49,11 +49,6 @@ UI_CONFIG_NAMES = frozenset({
     "mkdocs.yml", "mkdocs.yaml", "rxconfig.py", "mint.json", "docs.json", "app.json",
     "hugo.toml", "hugo.yaml", "hugo.json",
 })
-UI_CONFIG_PREFIXES = (
-    "vite.config.", "next.config.", "nuxt.config.", "svelte.config.", "astro.config.",
-    "capacitor.config.", "docusaurus.config.", "app.config.", "playwright.config.",
-    "histoire.config.", "docker-compose", "compose.", "dockerfile",
-)
 STRICT_UI_CONFIG_PREFIXES = (
     "vite.config.", "next.config.", "nuxt.config.", "svelte.config.", "astro.config.",
     "capacitor.config.", "docusaurus.config.", "app.config.", "histoire.config.",
@@ -167,7 +162,6 @@ def path_tier(rel: str, manifests: set[str], ui_roots: set[str] | None = None) -
     if not is_noise and (
         (name in DOC_NAMES and depth == 0)
         or (depth <= 1 and name in PRIMARY_COMPOSE_NAMES)
-        or (rel in manifests and depth <= 2)
         or (is_manifest and depth <= 2)
     ):
         return 2
@@ -175,8 +169,6 @@ def path_tier(rel: str, manifests: set[str], ui_roots: set[str] | None = None) -
         is_manifest
         or is_ui_cfg
         or is_primary_orch
-        or (depth <= 1 and is_docker)
-        or (depth <= 1 and is_compose)
         or is_docker
         or is_compose
     ):
@@ -207,11 +199,18 @@ def _prune_scripts_to_fit(slim: dict[str, object], scripts: dict[str, object]) -
     for k, v in scripts.items():
         hay = f"{k} {v}".lower()
         (priority if any(h in hay for h in START_SCRIPT_HINTS) else other).append((k, v))
+    used = len(json.dumps({**base, "scripts": {}}, ensure_ascii=False, separators=(",", ":")))
     kept: dict[str, object] = {}
     for k, v in (*priority, *other):
-        trial = {**base, "scripts": {**kept, k: v}}
-        if len(json.dumps(trial, ensure_ascii=False, separators=(",", ":"))) <= MAX_GENERIC_CHARS:
+        entry_len = (
+            len(json.dumps(k, ensure_ascii=False))
+            + 1
+            + len(json.dumps(v, ensure_ascii=False, separators=(",", ":")))
+        )
+        added = entry_len + (1 if kept else 0)
+        if used + added <= MAX_GENERIC_CHARS:
             kept[k] = v
+            used += added
     result = {**base, "scripts": kept}
     dumped = json.dumps(result, ensure_ascii=False, separators=(",", ":"))
     if len(dumped) <= MAX_GENERIC_CHARS:

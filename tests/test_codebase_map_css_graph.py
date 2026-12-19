@@ -1676,3 +1676,33 @@ def test_the_scripts_program_runs_in_the_container_on_scip_typescripts_typescrip
     assert json.loads(inputs["css_typescript-in.json"].read_text(encoding="utf-8"))["indexer"] == typescript.INDEXER
     assert all(typescript.INSTALL not in later for later, _execute, _inputs in runs[1:])
     assert {engine["name"]: engine["version"] for engine in built["engines"]}["typescript"] == "6.0.3"
+
+
+def test_markup_keeps_link_and_script_with_template_attrs_aliases_and_ng_class(tmp_path):
+    records, styles = css._markup(
+        "index.html",
+        '<link id="{{ id }}" rel="stylesheet" href="/a.css">'
+        '<script class="<%- c %>" src="/a.js"></script>'
+        '<style class="{{ t }}">.x { color: red; }</style>',
+    )
+    refs = {(r["kind"], r["name"]) for r in records if r["t"] == "ref"}
+    assert ("import", "/a.css") in refs and ("script", "/a.js") in refs
+    assert len(styles) == 1 and ".x" in styles[0]["text"]
+
+    alts = css.ng_class("(a ? 'foo' : 'bar') + ' ' + (b ? 'baz' : 'qux')")
+    rendered = {"".join(part["s"] for part in alt if "s" in part) for alt in alts}
+    assert rendered == {"foo baz", "foo qux", "bar baz", "bar qux"}
+
+    overflow = css.ng_class(" + ".join("(a ? 'x' : 'y')" for _ in range(8)))
+    assert overflow == [[{"h": "expression", "x": (" + ".join("(a ? 'x' : 'y')" for _ in range(8)))[:120]}]]
+
+    (tmp_path / "tsconfig.base.json").write_text('{"compilerOptions":{"paths":{"@/*":["legacy/*"]}}}', encoding="utf-8")
+    (tmp_path / "tsconfig.json").write_text(
+        '{"extends":"./tsconfig.base","compilerOptions":{"paths":{"@/*":["src/*"]}}}', encoding="utf-8"
+    )
+    css._ALIASES.pop(tmp_path, None)
+    try:
+        found = dict(css.aliases(tmp_path))
+        assert found["@/"] == [(tmp_path / "src").resolve()]
+    finally:
+        css._ALIASES.pop(tmp_path, None)

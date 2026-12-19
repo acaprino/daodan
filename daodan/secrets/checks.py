@@ -102,6 +102,7 @@ def aws_secret_access_key(match: Match) -> bool:
 BASICAUTH_IGNORED = ("localhost", "127.0.0.1", "password", "mypassword", "myusername", "{password}", "${password}",
                      "{{password}}", "{username}", "${username}", "{{username}}", "YOUR_PASSWORD", "YOUR_USERNAME",
                      "REPLACE_WITH_PASSWORD", "REPLACE_WITH_USERNAME")
+_BASICAUTH_IGNORED_LOWER = tuple(word.lower() for word in BASICAUTH_IGNORED)
 VARIABLES = tuple(re.compile(expression) for expression in (
     r"\$\{[^}]{1,50}\}", r"\{\{[^}]{1,50}\}\}", r"\{[^}]{1,50}\}", r"%[A-Z_]{1,30}%", r"\$[A-Z_]{1,30}"))
 CONNECTION_VARIABLES = (*VARIABLES, re.compile(r"\$\([^)]{1,50}\)"))
@@ -115,11 +116,13 @@ def basicauth(match: Match) -> bool:
         return False
     if len(username) < 2 or any(pattern.search(username) for pattern in VARIABLES):
         return False
-    if any(word.lower() in username.lower() for word in BASICAUTH_IGNORED):
+    username_lower = username.lower()
+    if any(word in username_lower for word in _BASICAUTH_IGNORED_LOWER):
         return False
     if len(password) < 4 or any(pattern.search(password) for pattern in VARIABLES):
         return False
-    if any(word.lower() in password.lower() for word in BASICAUTH_IGNORED):
+    password_lower = password.lower()
+    if any(word in password_lower for word in _BASICAUTH_IGNORED_LOWER):
         return False
     return not REPEATED.fullmatch(password)
 
@@ -128,6 +131,7 @@ CONNECTION_IGNORED = ("localhost", "127.0.0.1", "example.com", "example.org", "t
                       "secret", "mypassword", "myusername", "root", "admin", "user", "pass", "{password}",
                       "${password}", "{{password}}", "{username}", "${username}", "{{username}}", "YOUR_PASSWORD",
                       "YOUR_USERNAME", "REPLACE_WITH_PASSWORD")
+_CONNECTION_IGNORED_LOWER = frozenset(word.lower() for word in CONNECTION_IGNORED)
 
 
 def connection_string(match: Match) -> bool:
@@ -137,7 +141,7 @@ def connection_string(match: Match) -> bool:
         return False
     if any(pattern.search(password) for pattern in CONNECTION_VARIABLES):
         return False
-    if password.lower() in {word.lower() for word in CONNECTION_IGNORED}:
+    if password.lower() in _CONNECTION_IGNORED_LOWER:
         return False
     return not REPEATED.fullmatch(password)
 

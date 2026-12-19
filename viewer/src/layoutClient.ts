@@ -12,6 +12,7 @@ export type WorkerLike = {
   postMessage(message: unknown): void;
   terminate(): void;
   onmessage: ((event: { data: unknown }) => void) | null;
+  onerror?: ((event: { message?: string }) => void) | null;
 };
 
 export class LayoutError extends Error {
@@ -30,6 +31,15 @@ export function createLayoutClient(make: () => WorkerLike, timeoutMs = 5000) {
   let pending: Pending | null = null;
   let sequence = 0;
 
+  const failWorker = (message: string) => {
+    const active = pending;
+    pending = null;
+    if (active) clearTimeout(active.timer);
+    worker?.terminate();
+    worker = null;
+    active?.reject(new LayoutError('failed', message));
+  };
+
   const ensure = (): WorkerLike => {
     if (worker) return worker;
     const created = make();
@@ -41,6 +51,10 @@ export function createLayoutClient(make: () => WorkerLike, timeoutMs = 5000) {
       clearTimeout(timer);
       if (data.error !== undefined || !data.layout) reject(new LayoutError('failed', data.error ?? FAILURE.layoutEmpty));
       else resolve(data.layout);
+    };
+    created.onerror = event => {
+      if (worker !== created) return;
+      failWorker(event?.message || FAILURE.layoutEmpty);
     };
     worker = created;
     return created;
@@ -66,7 +80,11 @@ export function createLayoutClient(make: () => WorkerLike, timeoutMs = 5000) {
           reject(new LayoutError('timeout', FAILURE.layoutSlow(timeoutMs)));
         }, timeoutMs);
         pending = { id, resolve, reject, timer };
-        ensure().postMessage({ id, graph, direction, before });
+        try {
+          ensure().postMessage({ id, graph, direction, before });
+        } catch (error) {
+          failWorker(error instanceof Error ? error.message : String(error));
+        }
       });
     },
     dispose(): void {

@@ -1,6 +1,6 @@
 // The relations of a graph as a list, in the place of its drawing, for who reads it better or cannot see it; and one of them in the
 // details, with what proves it.
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Button, Cell, Cluster, Column, Icon, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Empty } from '@acaprino/sigrid/components';
 import { DataTable } from '@acaprino/sigrid/table';
@@ -9,7 +9,7 @@ import { Listed } from '../src/listed.tsx';
 import { MORE, relationCounts } from '../src/words.ts';
 import { useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
-import { endName, graphEdgeId, isUncertain, proofName } from './graph.ts';
+import { endName, graphEdgeId, isUncertain, nodeName, proofName } from './graph.ts';
 import type { Graph, GraphEdge } from './graph.ts';
 import { siteOf } from './group.ts';
 import { SiteText } from '../src/site.tsx';
@@ -65,8 +65,16 @@ export function RelationsTable({ graph, edges }: { graph: Graph; edges: readonly
     if (current != null && !edges.some((edge, index) => graphEdgeId(edge, index) === current)) close();
   }, [current, edges, close]);
   const tight = useTight(), columns = useColumns(COLUMNS, ['from', 'to']);
-  const rows = edges.map((edge, index): Row => ({ id: graphEdgeId(edge, index), from: endName(graph, edge.source), to: endName(graph, edge.target),
-    what: relationCounts(edge.counts), where: whereOf(edge), proof: proofName(edge), edge }));
+  const rows = useMemo(() => {
+    const names = new Map<string, string>();
+    for (const node of graph.nodes) if (!names.has(node.id)) names.set(node.id, nodeName(node));
+    for (const group of graph.open) if (group.name && !names.has(group.id)) names.set(group.id, group.name);
+    const nameOf = (id: string) => names.get(id) ?? id;
+    return edges.map((edge, index): Row => ({
+      id: graphEdgeId(edge, index), from: nameOf(edge.source), to: nameOf(edge.target),
+      what: relationCounts(edge.counts), where: whereOf(edge), proof: proofName(edge), edge,
+    }));
+  }, [graph, edges]);
   return <Column fill={!tight} pad="lg">
     <Cell grow><DataTable aria-label="Relazioni" columns={columns} rows={rows} rowId={row => row.id} fill virtual={!tight}
       current={current ?? null} empty={<Empty title="Nessuna relazione" />} onRowPress={row => show(relationDetail(graph, row.edge, row.id))} /></Cell>

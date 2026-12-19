@@ -392,16 +392,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
 def from_record(report):
     """The rows this source persisted in the record of the entry points and its gaps there; a record made without the source, or where it was not
     needed, has none. The rows are the attribute reader's shape: `entries.compiled` merges them into the tree reader's."""
-    source = f"{NAME}@{VERSION}"
-    return ([row for row in report.get("framework_entries", ()) if source in row["sources"]],
-            [gap for gap in report["gaps"] if gap.get("source") == source])
+    return frameworks.from_record(report, NAME, VERSION)
 
 
 def recorded(manifest) -> list[dict]:
     """The rows persisted for a snapshot, none where there is no record of the entry points for it."""
-    from pathlib import Path
-    from daodan.core.entry_points import read_record
-    try:
-        return from_record(read_record(Path(manifest)))[0]
-    except (OSError, KeyError, TypeError, ValueError):
-        return []
+    return frameworks.recorded(manifest, NAME, VERSION)

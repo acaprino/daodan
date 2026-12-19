@@ -71,7 +71,7 @@ def git_executable() -> str | None:
     return program("git")
 
 
-def program(name: str) -> str | None:
+def program(name: str, *, path: str | None = None) -> str | None:
     """
     The absolute path of `name` from absolute PATH entries only. Windows process
     creation and `shutil.which` search the working directory before PATH, and a
@@ -79,12 +79,13 @@ def program(name: str) -> str | None:
     or `uv` could run the project's own.
     """
     names = [name + suffix for suffix in (".exe", ".cmd", ".bat")] if os.name == "nt" and "." not in name else [name]
-    for entry in os.environ.get("PATH", "").split(os.pathsep):
+    search = os.environ.get("PATH", "") if path is None else path
+    for entry in search.split(os.pathsep):
         entry = entry.strip('"')
         if not entry or not os.path.isabs(entry):
             continue
-        for name in names:
-            candidate = os.path.join(entry, name)
+        for candidate_name in names:
+            candidate = os.path.join(entry, candidate_name)
             if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
                 return candidate
     return None

@@ -100,10 +100,9 @@ def stated(root: Path, folder: str) -> dict | None:
 def newer(version: str) -> bool:
     """Whether a stated Python excludes Daodan's interpreter and admits a newer one: only a newer grammar accepts
     what Daodan's rejects."""
-    from daodan.core.dynamic import python as observer
+    from daodan.core import versions
     own = sys.version_info[:3]
-    later = [(3, minor, patch) for minor in range(own[1] + 1, 40) for patch in (0, 99)] + [(4, 0, 0)]
-    return observer.admits(version, own) is False and any(observer.admits(version, other) for other in later)
+    return versions.python_admits(version, own) is False and versions.python_at_least(version, (own[0], own[1] + 1, 0)) is True
 
 
 def _interpreter(root: Path, version: str) -> tuple[Path | None, str | None]:

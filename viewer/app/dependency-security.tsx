@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Button, Cluster, Column, Select, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList, FormField, Note, SearchField } from '@acaprino/sigrid/components';
+import { causeOf } from '../src/http.ts';
 import { Fold, List } from '../src/listed.tsx';
 import { againOff, planOf } from './plan.ts';
 import { coordinate, date, receipt, securityRows, words } from './security.ts';
@@ -75,16 +76,16 @@ function Summary({ data }: { data: Receipt }) {
 }
 
 function Check({ saved, run, blocked }: { saved: Receipt; run: string; blocked: boolean }) {
-  const [report, setReport] = useState<SecurityReport>(), [busy, setBusy] = useState(false), [error, failed] = useState(false);
+  const [report, setReport] = useState<SecurityReport>(), [busy, setBusy] = useState(false), [error, failed] = useState('');
   async function check() {
     setBusy(true);
-    failed(false);
+    failed('');
     try {
       const current = await model.recheckSecurity();
-      if (current.run_id !== run) throw new Error();
+      if (current.run_id !== run) throw new Error('Il run attivo è cambiato.');
       setReport(current);
-    } catch {
-      failed(true);
+    } catch (reason) {
+      failed(causeOf(reason) || 'Verifica l’analisi attiva e riprova.');
     } finally {
       setBusy(false);
     }
@@ -99,9 +100,9 @@ function Check({ saved, run, blocked }: { saved: Receipt; run: string; blocked: 
       Il ricontrollo mostra i dettagli usando il catalogo locale. Il rapporto salvato in security.json resta invariato.</Text>
     {!blocked && <Cluster>
       <Button variant="outline" loading={busy} disabled={busy} onClick={check}>Ricontrolla dipendenze</Button>
-      {report && <Button variant="ghost" disabled={busy} onClick={() => { setReport(undefined); failed(false); }}>Torna al risultato salvato</Button>}
+      {report && <Button variant="ghost" disabled={busy} onClick={() => { setReport(undefined); failed(''); }}>Torna al risultato salvato</Button>}
     </Cluster>}
-    {error && <Note tone="warning" title="Ricontrollo non riuscito">Il risultato visualizzato è quello precedente. Verifica l’analisi attiva e riprova.</Note>}
+    {error && <Note tone="warning" title="Ricontrollo non riuscito">Il risultato visualizzato è quello precedente. {error}</Note>}
     {report && (report.state !== 'unavailable' || !!report.components?.length) && !busy && <Details report={report} />}
   </Column>;
 }

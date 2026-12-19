@@ -18,13 +18,13 @@ import posixpath
 import re
 
 from .context import ContextPacket
+from .packet import MAX_PATHS_CHARS, MAX_PATHS_PER_CASE
 
 COMMAND_REJECTED_GAP_KIND = "ui_command_rejected"
-_FULL_PATHS_THRESHOLD = 90
 
 _SHELL_WRAPPERS = frozenset({
     "sh", "bash", "zsh", "dash", "fish", "ksh", "csh", "tcsh",
-    "cmd", "cmd.exe", "powershell", "powershell.exe", "pwsh", "pwsh.exe",
+    "cmd", "powershell", "pwsh",
 })
 _FORBIDDEN_EXECUTABLES = frozenset({
     "rm", "rmdir", "dd", "mkfs", "sudo", "su", "chmod", "chown",
@@ -35,7 +35,7 @@ _SHELL_OPERATOR_TOKENS = frozenset({
     "&&", "||", ";", "|", "&", ">", ">>", "<", "<<", "2>", "2>&1", "&>",
 })
 _SHELL_META_SUBSTRINGS = ("$(", "`", "&&", "||", ";", "|", ">", "<")
-_DRIVE_PREFIX = re.compile(r"^[A-Za-z]:[\\/]")
+_DRIVE_PREFIX = re.compile(r"^[A-Za-z]:")
 _TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9._-]*")
 
 _FILE_EXTENSIONS = frozenset({
@@ -166,7 +166,11 @@ def _check_referenced_files(
         m.manifest for m in context.modules if m.manifest
     }
     can_check_disk = root is not None and root.is_dir()
-    can_check_paths = bool(known_paths) and len(context.paths) < _FULL_PATHS_THRESHOLD
+    can_check_paths = (
+        bool(known_paths)
+        and len(context.paths) < MAX_PATHS_PER_CASE
+        and sum(len(p) + 2 for p in context.paths) < MAX_PATHS_CHARS - 128
+    )
     if not can_check_disk and not can_check_paths:
         return None
     for arg in argv[1:]:

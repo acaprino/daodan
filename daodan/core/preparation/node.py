@@ -799,6 +799,7 @@ def verify(scope: dict) -> str:
 def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -> dict:
     """`{restores, lines, generate, hosts, gaps}` (plus `runtime` when `runtime_roots` is given) for Node packages."""
     files, named, manifests = list(files), {}, {}
+    files_set = set(files)
     for rel in files:
         if posixpath.basename(rel) == "package.json":
             try:
@@ -810,11 +811,18 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
             if manager:
                 named[folder_of(rel)] = manager
 
+    workspace_cache: dict[tuple[str, str], tuple[str, ...]] = {}
+
     def covered(target_folder: str, roots_map: dict[str, str]) -> bool:
         def names(root: str, manager: str) -> bool:
-            yaml_rel = posixpath.normpath(f"{root}/pnpm-workspace.yaml")
+            key = (root, manager)
+            if key not in workspace_cache:
+                yaml_rel = posixpath.normpath(f"{root}/pnpm-workspace.yaml")
+                workspace_cache[key] = _workspaces(
+                    manifests.get(root, {}), read(yaml_rel) if yaml_rel in files_set else "", manager
+                )
             return _names(
-                _workspaces(manifests.get(root, {}), read(yaml_rel) if yaml_rel in files else "", manager),
+                workspace_cache[key],
                 target_folder if root == "." else target_folder[len(root) + 1 :],
             )
 
@@ -867,14 +875,13 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
         if kept
     ]
     generation = found
-    generate = [_rebuild(manager, folders) for manager, folders, _unlocked in generation]
     lerna_versions = {}
     for root in (lerna.keys() & roots.keys()) - blocked:
         lock = next(
             (
                 posixpath.normpath(f"{root}/{name}")
                 for name in (*NPM_LOCKS, "pnpm-lock.yaml", "yarn.lock")
-                if posixpath.normpath(f"{root}/{name}") in files
+                if posixpath.normpath(f"{root}/{name}") in files_set
             ),
             None,
         )
@@ -909,26 +916,6 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
     for manager, folders, _unlocked in found:
         plan_map[manager] = sorted(plan_map.get(manager, []) + folders)
 
-    asked = {
-        (pnpm(target_folder, manifests, read) or {}).get("version")
-        for manager, folders, unlocked in found
-        if manager == "pnpm" and not unlocked
-        for target_folder in folders
-        if not corepack_names(target_folder, manifests)
-    }
-    default_pnpm = asked.pop() if len(asked) == 1 else None
-    default_line = (
-        f"{COREPACK}; corepack install -g pnpm@{default_pnpm} >&2 || echo 'DAODAN-MISSING pnpm@{default_pnpm}' >&2; "
-        if default_pnpm
-        else ""
-    )
-    lines = [
-        (f"{COREPACK_INSTALL}; " if RESTORES[manager].get("before") == COREPACK else "")
-        + (default_line if manager == "pnpm" and not unlocked else "")
-        + (f"{YARN_PROXY}; " if manager == "yarn" else "")
-        + _restore(manager, folders, unlocked)
-        for manager, folders, unlocked in found
-    ]
     gaps = list(local)
     gaps += [
         {
@@ -974,7 +961,6 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
         })
     if bootstrap:
         plan_map["lerna"] = sorted(bootstrap)
-        lines.append(_restore("lerna", sorted(bootstrap)))
     runtime = {}
     if runtime_roots is not None:
         environs = {manager: set(folders) for manager, folders in plan_map.items()}
@@ -1004,6 +990,30 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
             for manager, folders, _unlocked in generation
             for target_folder in folders
         ]
+    else:
+        asked = {
+            (pnpm(target_folder, manifests, read) or {}).get("version")
+            for manager, folders, unlocked in found
+            if manager == "pnpm" and not unlocked
+            for target_folder in folders
+            if not corepack_names(target_folder, manifests)
+        }
+        default_pnpm = asked.pop() if len(asked) == 1 else None
+        default_line = (
+            f"{COREPACK}; corepack install -g pnpm@{default_pnpm} >&2 || echo 'DAODAN-MISSING pnpm@{default_pnpm}' >&2; "
+            if default_pnpm
+            else ""
+        )
+        lines = [
+            (f"{COREPACK_INSTALL}; " if RESTORES[manager].get("before") == COREPACK else "")
+            + (default_line if manager == "pnpm" and not unlocked else "")
+            + (f"{YARN_PROXY}; " if manager == "yarn" else "")
+            + _restore(manager, folders, unlocked)
+            for manager, folders, unlocked in found
+        ]
+        if bootstrap:
+            lines.append(_restore("lerna", sorted(bootstrap)))
+        generate = [_rebuild(manager, folders) for manager, folders, _unlocked in generation]
     return {
         "restores": plan_map,
         "lines": lines,

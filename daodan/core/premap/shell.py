@@ -145,7 +145,9 @@ def direct_commands(script: str):
         for part in _treesitter.descendants(node, descend=lambda n: n.type == "list"):
             if part.type in ("list", "&&"):
                 continue
-            if part.type != "command" or any(c.type == "variable_assignment" for c in part.named_children):
+            if (part.type != "command"
+                    or part.child_by_field_name("name") is None
+                    or any(c.type == "variable_assignment" for c in part.named_children)):
                 break
             group.append((part, _words(part, source)))
         else:

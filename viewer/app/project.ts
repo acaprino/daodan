@@ -89,7 +89,7 @@ export function revisionRow(revision: Revision): { name: string; about: string }
   };
 }
 
-export const producerText = (producer: Producer) => producer.origin === 'manual' && producer.author ? producer.author
+const producerText = (producer: Producer) => producer.origin === 'manual' && producer.author ? producer.author
   : [PROVENANCE_LABEL[producer.origin] ?? producer.origin, producer.producer, producer.version, producer.model].filter(Boolean).join(' · ');
 const ACTION: Record<Edit['action'], string> = { set: 'valore scritto a mano', confirm: 'valore confermato', release: 'torna all’analisi' };
 
@@ -135,7 +135,7 @@ export function objectRow(entry: ObjectEntry): { name: string; about: string } {
   };
 }
 // The fields of a node that are followed and confirmed besides its name and description (`project_file.fact`), as pointers.
-export const NODE_FACTS: readonly { path: string; label: string }[] = [
+const NODE_FACTS: readonly { path: string; label: string }[] = [
   { path: '/status', label: 'Stato' }, { path: '/attributes/module_kind', label: 'Tipo di modulo' },
   { path: '/attributes/module_category', label: 'Categoria del modulo' }, { path: '/attributes/surfaces', label: 'Superfici' },
   { path: '/attributes/runnable', label: 'Si avvia' },
@@ -182,7 +182,7 @@ const FIELD_LABEL: Record<string, string> = {
 const IDENTITY = new Set(['symbol_id', 'symbol', 'file', 'start', 'entry', 'id', 'digests', 'files', 'updated_at']);
 // A card's lists (`card_store.CARD_LIST_KEYS`): written by hand one per line, also when the card does not have them yet.
 const LISTS = new Set(['preconditions', 'postconditions', 'invariants', 'side_effects', 'failure_modes']);
-export const fieldName = (name: string) => FIELD_LABEL[name] ?? name;
+const fieldName = (name: string) => FIELD_LABEL[name] ?? name;
 
 export const recordName = (record: ProjectRecord) => {
   const { name, symbol, file, start, entry } = record.payload;

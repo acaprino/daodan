@@ -24,17 +24,20 @@ class RunControlError(ValueError):
 
 
 def _is_link(path: Path) -> bool:
+    from daodan.core import confinement
     try:
-        metadata = path.lstat()
-    except FileNotFoundError:
-        return False
-    return path.is_symlink() or bool(getattr(metadata, "st_file_attributes", 0) & 0x400)
+        confinement.reject_link(path)
+    except confinement.ConfinementError:
+        return True
+    return False
 
 
 def _reject_links(path: Path) -> None:
-    for part in (path, *path.parents):
-        if _is_link(part):
-            raise RunControlError(f"linked path is not a run-owned regular path: {part}")
+    from daodan.core import confinement
+    try:
+        confinement.reject_link_chain(path)
+    except confinement.ConfinementError as error:
+        raise RunControlError(f"linked path is not a run-owned regular path: {path}") from error
 
 
 def _reject_links_below(folder: Path) -> None:

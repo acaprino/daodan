@@ -21,11 +21,11 @@ const WORD: Record<State, [word: string, tone: ComponentProps<typeof Badge>['ton
 function Start() {
   const notify = useNotify(), window_ = useWindow();
   const [[state, cause], tell] = useState<Told>(['starting', '']);
+  const unanswered = (error: unknown) => notify(String(error), { kind: 'error' });
   useEffect(() => {
     window_.setTitle(DAODAN.name);
-    follow(tell).catch(unanswered);
+    return follow(tell, unanswered);
   }, [notify, window_]);
-  const unanswered = (error: unknown) => notify(String(error), { kind: 'error' });
   const retry = () => { startAgain().catch(unanswered); };
   const [word, tone] = WORD[state];
   return <AppWindow views={VIEWS} view="start" onView={() => {}} status={<Badge tone={tone}>{word}</Badge>}>

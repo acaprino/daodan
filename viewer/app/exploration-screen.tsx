@@ -1,6 +1,6 @@
 // The UI exploration, on a screen of its own: the conversation with it (what it does as it goes, what it asks to go on, the field
 // the person writes to it in) and, beside it, the screen it is looking at, large. Where the two do not fit, the screens are in the thread.
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useFocusKept } from '@acaprino/sigrid/shell';
 import { Button, Card, Cluster, Column, Icon, Input, Picture, Split, Text } from '@acaprino/sigrid/primitives';
 import { Empty, FormField, Lightbox } from '@acaprino/sigrid/components';
@@ -11,7 +11,7 @@ import type { DialogueMessage } from './server.ts';
 import { chatOf, secretAsk, shotsOf, waitingAsks } from './dialogue.ts';
 import type { Shot } from './dialogue.ts';
 import { ScreenPanel } from './frame.tsx';
-import { model, useModel } from './use-model.ts';
+import { model, useModelSlice } from './use-model.ts';
 
 export const explorationActions = () => null;
 
@@ -52,19 +52,22 @@ function Screens({ shots }: { shots: readonly Shot[] }) {
 }
 
 export function ExplorationScreen() {
-  const s = useModel();
+  const dialogue = useModelSlice(s => s.dialogue);
+  const dialogueBusy = useModelSlice(s => s.dialogueBusy);
   const [panes, setPanes] = useState<1 | 2>(2);
   useFocusKept(panes);
-  const secret = secretAsk(s.dialogue), waiting = waitingAsks(s.dialogue).length, shots = shotsOf(s.dialogue);
-  const none = s.dialogue.messages.length === 0;
+  const secret = secretAsk(dialogue), waiting = waitingAsks(dialogue).length;
+  const shots = useMemo(() => shotsOf(dialogue), [dialogue]);
+  const messages = useMemo(() => chatOf(dialogue, { pictures: panes === 1 }), [dialogue, panes]);
+  const none = dialogue.messages.length === 0;
   const chat = <Column pad="lg" gap="md" fill data-selectable="">
-    <Chat label="Conversazione con l’esplorazione" assistantName="Esplorazione" messages={chatOf(s.dialogue, { pictures: panes === 1 })}
+    <Chat label="Conversazione con l’esplorazione" assistantName="Esplorazione" messages={messages}
       placeholder="Scrivi all’esplorazione: un’indicazione, un dato che le serve"
       onSend={text => { void model.tellExplorer({ say: text }); }}
       onAnswerInquiry={(_, inquiry, answer) => { void model.tellExplorer({ ask: inquiry.id, value: answer.kind === 'text' ? answer.text : answer.values[0] ?? null }); }}
       onSkipInquiry={(_, inquiry) => { void model.tellExplorer({ ask: inquiry.id, value: null }); }}
       empty={<Empty title="Nessuna esplorazione in corso" description="Quando l’esplorazione dell’interfaccia parte, qui compaiono i suoi passi e i dati che ti chiede per proseguire." />} />
-    {secret && <SecretRequest key={secret.id} ask={secret} busy={s.dialogueBusy === secret.id} />}
+    {secret && <SecretRequest key={secret.id} ask={secret} busy={dialogueBusy === secret.id} />}
   </Column>;
   return <ScreenPanel title="Esplorazione" subtitle={none ? 'Nessuna in corso' : waiting ? 'Aspetta una tua risposta' : plural(shots.length, 'schermata', 'schermate')}>
     <SplitPane start={chat} startLabel="Conversazione" endLabel="Schermata corrente" label="Ridimensiona: conversazione"

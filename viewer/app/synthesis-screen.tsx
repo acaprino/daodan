@@ -8,7 +8,7 @@ import { Mark } from '../src/mark.tsx';
 import { MORE } from '../src/words.ts';
 import { ExplorerLink } from './explorer-link.tsx';
 import { useFrame } from './frame.tsx';
-import { isUncertain, markOf, nodeFacts, nodeName, relationWords } from './graph.ts';
+import { graphEdgeId, isUncertain, markOf, nodeFacts, nodeName, relationWords } from './graph.ts';
 import type { Graph } from './graph.ts';
 import { Paths } from './paths-section.tsx';
 import { gapRows } from './plan.ts';
@@ -40,11 +40,14 @@ function Starts({ graph }: { graph: Graph }) {
 const FIRST = 12;
 function Uncertain({ graph }: { graph: Graph }) {
   const { show } = useFrame();
-  const edges = graph.edges.filter(isUncertain), rest = edges.length - FIRST;
+  const edges = graph.edges
+    .map((edge, index) => ({ edge, id: graphEdgeId(edge, index) }))
+    .filter(({ edge }) => isUncertain(edge));
+  const rest = edges.length - FIRST;
   if (!edges.length) return null;
   return <Section title="Collegamenti incerti" level={3} icon={<Icon name="alert" />}>
-    <ItemList aria-label="Collegamenti incerti">{edges.slice(0, FIRST).map((edge, index) =>
-      <ItemRow key={index} title={relationName(graph, edge)} wrapTitle description={relationWords(edge)} onClick={() => show(relationDetail(graph, edge, String(index)))} />)}</ItemList>
+    <ItemList aria-label="Collegamenti incerti">{edges.slice(0, FIRST).map(({ edge, id }) =>
+      <ItemRow key={id} title={relationName(graph, edge)} wrapTitle description={relationWords(edge)} onClick={() => show(relationDetail(graph, edge, id))} />)}</ItemList>
     {rest > 0 && <Text as="p" variant="note">{MORE.uncertain(rest)} sul grafo, tratteggiate.</Text>}
   </Section>;
 }

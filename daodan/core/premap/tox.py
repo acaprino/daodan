@@ -96,7 +96,7 @@ def _env_lines(rel: str, text: str) -> dict[str, dict]:
         return {}
     try:
         nodes, _, _ = command_nodes._tox(rel, text, "npm")
-    except Exception:
+    except (ValueError, OSError):
         return {}
     return {node["name"]: node for node in nodes}
 
@@ -111,7 +111,7 @@ def _python(base_python: str) -> tuple[int, int] | None:
     for it when a project names its Python by a path."""
     spec = next(iter(base_python.split()), "").lower().lstrip(string.ascii_lowercase)
     parts = spec[:len(spec) - len(spec.lstrip(string.digits + "."))].split(".")
-    if 2 <= len(parts) <= 3 and parts[0].isdigit() and parts[1].isdigit():
+    if 2 <= len(parts) <= 3 and all(p.isascii() and p.isdigit() for p in parts[:2]):
         return int(parts[0]), int(parts[1])
     if len(parts) == 1 and parts[0].isdigit() and int(parts[0]) > 9:
         return int(parts[0][0]), int(parts[0][1:])

@@ -123,11 +123,6 @@ export type FlowDetail = {
 
 export type FilteredView = { nodes: ViewNode[]; open: OpenGroup[]; edges: ViewEdge[]; filtered: number };
 export type FlowEdge = { id: string; source: string; target: string; kinds: string[]; labels?: string[]; uncertain?: boolean };
-export type FlowOverlay = { edges: FlowEdge[]; steps: Map<string, number[]> };
-
-export const EMPTY_VIEW: View = {
-  grouping: 'modules', nodes: [], open: [], edges: [], files: 0, levels: [], gaps: [], meta: {}, unassigned: { count: 0 },
-};
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -301,33 +296,4 @@ export function filterView(view: View, text: string, selected: string | null = n
   const ids = new Set<string>([...keptNodes.map(n => n.id), ...keptOpen.map(g => g.id)]);
   const edges = view.edges.filter(edge => ids.has(edge.source) && ids.has(edge.target));
   return { nodes: keptNodes, open: keptOpen, edges, filtered: view.nodes.length - keptNodes.length };
-}
-
-// Lifts nothing (the server's `/api/flow` already projected steps to visible ends): builds canvas overlay edges and step badges.
-export function flowOverlay(flow: FlowDetail | null, visibleIds: ReadonlySet<string>): FlowOverlay {
-  const steps = new Map<string, number[]>();
-  if (!flow) return { edges: [], steps };
-  const addStep = (id: string, n: number) => {
-    if (!visibleIds.has(id)) return;
-    const list = steps.get(id);
-    if (!list) steps.set(id, [n]);
-    else if (!list.includes(n)) list.push(n);
-  };
-  const edges = new Map<string, FlowEdge>();
-  for (const step of flow.steps) {
-    addStep(step.source, step.n);
-    addStep(step.target, step.n);
-    if (step.source === step.target || !visibleIds.has(step.source) || !visibleIds.has(step.target)) continue;
-    const uncertain = Boolean(step.relation.conflict) || step.relation.confidence === 'uncertain';
-    const id = `flow:${step.source}->${step.target}${uncertain ? ' uncertain' : ''}`;
-    const edge = edges.get(id) ?? { id, source: step.source, target: step.target, kinds: [], uncertain };
-    if (!edge.kinds.includes(step.relation.type)) edge.kinds.push(step.relation.type);
-    if (step.relation.label) {
-      edge.labels ??= [];
-      if (!edge.labels.includes(step.relation.label)) edge.labels.push(step.relation.label);
-    }
-    edges.set(id, edge);
-  }
-  if (!steps.has(flow.entry) && visibleIds.has(flow.entry)) steps.set(flow.entry, [1]);
-  return { edges: [...edges.values()], steps };
 }

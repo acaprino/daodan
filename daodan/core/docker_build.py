@@ -36,6 +36,7 @@ import os
 import posixpath
 import re
 import shlex
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -89,28 +90,34 @@ def glibc(target: Path | None = None) -> Path:
     if target.is_file():
         return target
     target.parent.mkdir(parents=True, exist_ok=True)
-    partial = target.with_suffix(".partial")
-    with tarfile.open(partial, "w") as out:
-        for url, digest, name in GLIBC:
-            data, at = preparation.fetched(url, digest, name).read_bytes(), 8  # an ar archive: its members
-            while at < len(data):
-                member, size = data[at:at + 16].decode().strip().rstrip("/"), int(data[at + 48:at + 58])
-                if member.startswith("data.tar"):
-                    with tarfile.open(fileobj=io.BytesIO(data[at + 60:at + 60 + size])) as package:
-                        for entry in package.getmembers():
-                            folder, base = posixpath.split(posixpath.normpath(entry.name))
-                            if folder not in (MULTIARCH, MULTIARCH[len("usr/"):]) or not (entry.isfile()
-                                                                                          or entry.issym()):
-                                continue
-                            entry.name = posixpath.join(MULTIARCH, base)
-                            out.addfile(entry, package.extractfile(entry) if entry.isfile() else None)
-                            if posixpath.basename(entry.name) == posixpath.basename(LOADER) and entry.isfile():
-                                loader = copy.copy(entry)
-                                loader.name = LOADER
-                                out.addfile(loader, package.extractfile(entry))
-                at += 60 + size + size % 2
-    os.replace(partial, target)
-    return target
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".partial", dir=target.parent)
+    os.close(fd)
+    partial = Path(tmp_name)
+    try:
+        with tarfile.open(partial, "w") as out:
+            for url, digest, name in GLIBC:
+                data, at = preparation.fetched(url, digest, name).read_bytes(), 8  # an ar archive: its members
+                while at < len(data):
+                    member, size = data[at:at + 16].decode().strip().rstrip("/"), int(data[at + 48:at + 58])
+                    if member.startswith("data.tar"):
+                        with tarfile.open(fileobj=io.BytesIO(data[at + 60:at + 60 + size])) as package:
+                            for entry in package.getmembers():
+                                folder, base = posixpath.split(posixpath.normpath(entry.name))
+                                if folder not in (MULTIARCH, MULTIARCH[len("usr/"):]) or not (entry.isfile()
+                                                                                              or entry.issym()):
+                                    continue
+                                entry.name = posixpath.join(MULTIARCH, base)
+                                out.addfile(entry, package.extractfile(entry) if entry.isfile() else None)
+                                if posixpath.basename(entry.name) == posixpath.basename(LOADER) and entry.isfile():
+                                    loader = copy.copy(entry)
+                                    loader.name = LOADER
+                                    out.addfile(loader, package.extractfile(entry))
+                    at += 60 + size + size % 2
+        os.replace(partial, target)
+        return target
+    except BaseException:
+        partial.unlink(missing_ok=True)
+        raise
 
 
 def pinned(image: str, timeout: float = 60) -> str:
@@ -153,10 +160,20 @@ def pinned(image: str, timeout: float = 60) -> str:
                 network_guard.validate_url(realm, allow_http=False, allow_local=False)
             except ValueError as err:
                 raise RuntimeError(f"{reference}: unsafe registry auth realm: {err}") from err
-            query = urllib.parse.urlencode({k: v for k, v in fields.items() if k in ("service", "scope")})
-            token_url = f"{realm}?{query}" if query else realm
+            parsed_realm = urllib.parse.urlsplit(realm)
+            extra_params = [(k, v) for k, v in fields.items() if k in ("service", "scope")]
+            if extra_params:
+                merged = urllib.parse.parse_qsl(parsed_realm.query, keep_blank_values=True) + extra_params
+                token_url = urllib.parse.urlunsplit(parsed_realm._replace(query=urllib.parse.urlencode(merged)))
+            else:
+                token_url = realm
             with _open(token_url) as answer:
-                token = json.loads(answer.read())
+                raw_token = answer.read((1 << 20) + 1)
+            if len(raw_token) > (1 << 20):
+                raise RuntimeError(f"{reference}: registry auth token response too large") from error
+            token = json.loads(raw_token)
+            if not isinstance(token, dict):
+                raise RuntimeError(f"{reference}: registry auth token response is not a JSON object") from error
             headers = {**headers, "Authorization": f"Bearer {token.get('token') or token.get('access_token')}"}
     if not digest:
         raise RuntimeError(f"{reference}: its registry gave no digest")

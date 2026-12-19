@@ -125,8 +125,8 @@ def _python(stated: list[dict], picked: bool = False) -> tuple[dict | None, dict
         bare = versions.python_series(version)
         admitted = admits(version, PYTHON)
         if bare:
-            numbers = tuple(int(number) for number in bare.split("."))
-            if numbers[:2] < MONITORING[:len(numbers[:2])]:
+            numbers = versions.numeric_release(bare)
+            if numbers is not None and numbers[:2] < MONITORING[:len(numbers[:2])]:
                 admitted = False
             elif not admitted:
                 install = install or {**item, "version": bare}

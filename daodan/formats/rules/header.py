@@ -85,9 +85,10 @@ def _cpp_declared(root) -> bool:
 def _head(content: str) -> str:
     """The text the grammars read, without the comment that runs to its end (`/*` with no `*/`: the grammars read the
     rest of the text again at each one, and `detect` can cut a comment open at its bound)."""
-    head = content
-    last = deque(_C_NOISE_RE.finditer(head), maxlen=1)
-    return head[:last[0].start()] if last and last[0].end() == len(head) and last[0].group().startswith("/*") else head
+    if "/*" not in content:
+        return content
+    last = deque(_C_NOISE_RE.finditer(content), maxlen=1)
+    return content[:last[0].start()] if last and last[0].end() == len(content) and last[0].group().startswith("/*") else content
 
 
 def _safe_search_paths() -> list[str]:
@@ -109,6 +110,24 @@ def _safe_search_paths() -> list[str]:
     return safe
 
 
+def _safe_tree_sitter():
+    """Load `tree_sitter` from already-loaded modules or non-CWD `sys.path` entries only."""
+    existing = sys.modules.get("tree_sitter")
+    if existing is not None:
+        return existing
+    spec = importlib.machinery.PathFinder.find_spec("tree_sitter", _safe_search_paths())
+    if spec is None or spec.loader is None:
+        return None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["tree_sitter"] = mod
+    try:
+        spec.loader.exec_module(mod)
+    except BaseException:
+        sys.modules.pop("tree_sitter", None)
+        raise
+    return mod
+
+
 def _standalone_language(language: str):
     """Load and cache an immutable `tree_sitter.Language` for `c` or `cpp` from an installed non-CWD package."""
     if language in _LANGUAGES:
@@ -122,13 +141,13 @@ def _standalone_language(language: str):
             return None
         try:
             spec = importlib.machinery.PathFinder.find_spec(module_name, _safe_search_paths())
-            if spec is None or spec.loader is None:
+            ts = _safe_tree_sitter() if spec is not None and spec.loader is not None else None
+            if spec is None or spec.loader is None or ts is None:
                 _LANGUAGES[language] = None
                 return None
-            from tree_sitter import Language  # type: ignore
             mod = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(mod)
-            lang = Language(mod.language())
+            lang = ts.Language(mod.language())
         except _LOAD_ERRORS:
             _LANGUAGES[language] = None
             return None
@@ -149,8 +168,8 @@ def _standalone_parser(language: str):
         parsers[language] = None
         return None
     try:
-        from tree_sitter import Parser  # type: ignore
-        pair = (Parser(lang), lang)
+        ts = _safe_tree_sitter()
+        pair = (ts.Parser(lang), lang) if ts is not None else None
     except _LOAD_ERRORS:
         pair = None
     parsers[language] = pair

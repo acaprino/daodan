@@ -56,17 +56,20 @@ export function fileTree(files: readonly CodeFile[], imageOf: (mark: string | un
     at.files.push(file);
   }
   const byName = (a: string, b: string) => a.localeCompare(b, 'it', { numeric: true });
-  const count = (folder: Folder): number => folder.files.length + [...folder.folders.values()].reduce((sum, inner) => sum + count(inner), 0);
-  const rows = (folder: Folder, prefix: string): TreeNode[] => [
-    ...[...folder.folders.entries()].sort(([a], [b]) => byName(a, b)).map(([name, inner]): TreeNode => ({
-      id: `${prefix}${name}${FOLDER}`, name, icon: 'folder', openIcon: 'folderOpen', count: count(inner), children: rows(inner, `${prefix}${name}/`),
-    })),
-    ...folder.files.slice().sort((a, b) => byName(a.path, b.path)).map((file): TreeNode => ({
+  const build = (folder: Folder, prefix: string): { nodes: TreeNode[]; count: number } => {
+    let total = folder.files.length;
+    const folderNodes = [...folder.folders.entries()].sort(([a], [b]) => byName(a, b)).map(([name, inner]): TreeNode => {
+      const built = build(inner, `${prefix}${name}/`);
+      total += built.count;
+      return { id: `${prefix}${name}${FOLDER}`, name, icon: 'folder', openIcon: 'folderOpen', count: built.count, children: built.nodes };
+    });
+    const fileNodes = folder.files.slice().sort((a, b) => byName(a.path, b.path)).map((file): TreeNode => ({
       id: file.path, name: file.path.split('/').pop() ?? file.path, icon: 'file', image: imageOf(file.mark),
       meta: file.lines ? `${number(file.lines)} r.` : undefined,  // lines, told from a folder's count of files
-    })),
-  ];
-  return rows(root, '');
+    }));
+    return { nodes: [...folderNodes, ...fileNodes], count: total };
+  };
+  return build(root, '').nodes;
 }
 
 // The folders that hold a file, outermost first: what the tree opens to show it.
@@ -87,7 +90,9 @@ export const symbolOutline = ({ symbols = [] }: Symbols): OutlineRow[] => symbol
   .sort((a, b) => a.line - b.line);
 // The calls with a place in this file: each where it is written.
 export function callOutline({ symbols = [], calls = [] }: Symbols, path: string): OutlineRow[] {
-  const name = (ref: string) => symbols.find(symbol => symbol.id === ref)?.name ?? ref.replace(/^file:/, '');
+  const names = new Map<string, string>();
+  for (const symbol of symbols) if (!names.has(symbol.id)) names.set(symbol.id, symbol.name);
+  const name = (ref: string) => names.get(ref) ?? ref.replace(/^file:/, '');
   return calls.flatMap((call, at) => call.evidence.filter(site => site.path === path).map((site, n) => ({
     key: `${at}.${n}`, name: `${name(call.source)} → ${name(call.target)}`,
     about: [site.line ? `riga ${site.line}` : '', proofLabel(call.status, call.conflict)].filter(Boolean).join(' · '), line: site.line ?? 0,

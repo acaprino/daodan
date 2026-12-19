@@ -360,6 +360,7 @@ def get_parser(language: str) -> tuple[Any, Any] | None:
         return parsers[language]
     # Language handles are immutable. Load one under the same lock used by
     # invalidation, then give each thread its own mutable Parser instance.
+    loaded = None
     with _EPOCH_LOCK:
         if language not in _GRAMMARS:
             loaded = _load_parser_uncached(language, failures)
@@ -370,8 +371,8 @@ def get_parser(language: str) -> tuple[Any, Any] | None:
         lang_obj, failure = _GRAMMARS[language]
         if failure is not None:
             failures[language] = failure
-    result = None
-    if lang_obj is not None:
+    result = loaded if loaded is not None and loaded[1] is not None else None
+    if result is None and lang_obj is not None:
         try:
             from tree_sitter import Parser  # type: ignore
 

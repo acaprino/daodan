@@ -82,8 +82,23 @@ UNIX = frozenset("aix android darwin dragonfly freebsd hurd illumos ios linux ne
 IMPLIES = {"android": "linux", "illumos": "solaris", "ios": "darwin"}  # a GOOS that builds another's files too
 RESERVED = GOOS | GOARCH | {"cgo", "unix", "gc", "gccgo"}
 TOKENS = re.compile(r"\(|\)|!|&&|\|\||[^\s()!&|]+")
-CGO = re.compile(r'(?m)^import\s+"C"\s*$')
 CGO_COPY = 'a cgo file (`import "C"`): scip-go indexes the copy cgo writes into the build cache, not the file'
+
+
+def _has_cgo_import(text: str) -> bool:
+    """True when the Go file's syntax tree contains an `import "C"` spec (ignores comments and strings)."""
+    if '"C"' not in text:
+        return False
+    from daodan.core.languages._treesitter import get_parser, nodes_of_types
+    loaded = get_parser("go")
+    if loaded is None:
+        return False
+    root = loaded[0].parse(text.encode("utf-8", errors="replace")).root_node
+    for spec in nodes_of_types(root, ("import_spec",)):
+        path_node = spec.child_by_field_name("path")
+        if path_node is not None and path_node.text == b'"C"':
+            return True
+    return False
 PASSES = 8  # the further runs one index takes
 
 
@@ -112,7 +127,7 @@ def _defining_value(node) -> tuple[str, object]:
 
 def _value(index, rel: str, value) -> list:
     while value is not None and value.type == "parenthesized_expression":
-        value = value.named_children[0] if value.named_children else None
+        value = next((c for c in value.named_children if not c.is_extra), None)
     if value is None:
         return []
     if value.type == "func_literal":
@@ -239,10 +254,10 @@ def missing(index, rels: list[str], configs: dict | None = None) -> dict:
             reasons[rel] = constraints[rel]
             continue
         try:
-            head = (index.root / rel).read_text(encoding="utf-8", errors="replace").split("\n")[:20]
+            text = (index.root / rel).read_text(encoding="utf-8", errors="replace")
         except OSError:
-            head = []
-        constraint = next((line.strip() for line in head if line.startswith("//go:build")), None)
+            text = ""
+        constraint = _constraint(text)
         if constraint:
             reasons[rel] = f"build constraint `{constraint}`"
         elif any(word not in target for word in named):
@@ -439,7 +454,7 @@ def _planned(project: Path, files: list[str], roots: set[str]) -> tuple[dict, di
         except OSError:
             continue
         line, named, prefix = _constraint(text), _named(rel), code_graph.owner(rel, roots)
-        if CGO.search(text):
+        if _has_cgo_import(text):
             reasons[rel] = CGO_COPY
             continue
         if prefix is None or not (line or named):

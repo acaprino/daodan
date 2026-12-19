@@ -960,7 +960,7 @@ def test_the_ui_model_reads_the_project_s_text_only_through_the_secret_check(tmp
     assert "GITHUB_TOKEN: " + "*" * 10 in prompt and "services:" in prompt
     sent.unlink()
 
-    def unreadable(text: str) -> str:
+    def unreadable(text: str, _name: str | None = None) -> str:
         raise ValueError(f"could not check {text}")
 
     for mask, detail in ((None, remote_model.NO_SECRET_CHECK), (unreadable, remote_model.SECRET_CHECK_FAILED)):
@@ -1028,3 +1028,41 @@ def test_a_named_setting_reaches_the_ui_model_masked_under_its_own_path(tmp_path
     targets, gaps = ui_context._EngineUIModel(engine)(packet.stack, context=packet)
     assert targets == () and [gap.kind for gap in gaps] == [ui.MODEL_ERROR_GAP_KIND] and len(engine.tasks) == 1
     assert value not in json.dumps([gap.detail for gap in gaps])
+
+
+def test_remote_model_repr_hides_api_key_and_validate_handles_truncated_paths_and_drive_prefix():
+    model = ui.RemoteModel(endpoint="http://127.0.0.1:9", api_key="super-secret-api-key")
+    assert "super-secret-api-key" not in repr(model)
+
+    paths = tuple(f"pkg/file_{i}.py" for i in range(ui.MAX_PATHS_PER_CASE))
+    packet = ui.ContextPacket(stack=ui.normalize_stack(["python"]), paths=paths)
+    cmd = ui.StartCommand(argv=("python", "other/app.py"), cwd=".", source="model")
+    assert ui.validate_command(cmd, context=packet) is None
+
+    drive_cmd = ui.StartCommand(argv=("python", "C:secret.py"), cwd=".", source="model")
+    assert ui.validate_command(drive_cmd, context=packet) is not None
+
+
+def test_download_verified_rejects_redirect_to_non_https_target(tmp_path: Path) -> None:
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    import threading
+
+    class RedirectHandler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):  # noqa: A002
+            return
+
+        def do_GET(self):
+            self.send_response(302)
+            self.send_header("Location", "http://169.254.169.254/latest/meta-data")
+            self.end_headers()
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), RedirectHandler)
+    port = srv.server_address[1]
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        with pytest.raises(ValueError, match="https"):
+            ui.download_verified(f"http://127.0.0.1:{port}/redirect", tmp_path / "out.bin", sha256="0" * 64)
+    finally:
+        srv.shutdown()
+        srv.server_close()

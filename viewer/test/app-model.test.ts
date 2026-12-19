@@ -19,6 +19,7 @@ class FakeSource {
   addEventListener(name: string, listener: (message: { data: string }) => void) { (this.listeners[name] ||= []).push(listener); }
   close() { this.closed = true; }
   send(name: string, frame: unknown) { for (const listener of this.listeners[name] ?? []) listener({ data: JSON.stringify(frame) }); }
+  sendRaw(name: string, data: string) { for (const listener of this.listeners[name] ?? []) listener({ data }); }
 }
 
 type Call = { path: string; query: URLSearchParams; init?: RequestInit; body: any };
@@ -1170,4 +1171,51 @@ test('edits made during save survive and a later setting never changes the autho
   await model.ask('Domanda');
   sources[0].send('app', { ...none, engine: { engine: 'claude_code', engines: ['claude_code'] } });
   assert.deepEqual(now().asked[0].agent, { id: 'remote', name: 'Servizio API · B · api.test' });
+});
+
+test('start closes any prior stream, stop cancels reconnects, and malformed stream frames surface serverError', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { model, sources, now } = setup();
+  const stopFirst = model.start();
+  const stopSecond = model.start();
+  assert.equal(sources.length, 2);
+  assert.equal(sources[0].closed, true);
+  sources[1].sendRaw('app', '{broken');
+  assert.equal(now().serverError, 'risposta dello stream non valida');
+  sources[1].send('app', none);
+  assert.equal(now().serverError, '');
+  sources[1].onerror!();
+  stopSecond();
+  stopFirst();
+  t.mock.timers.tick(5000);
+  assert.equal(sources.length, 2);
+});
+
+test('progress and debug pipeline events are filtered and empty event frames do not notify listeners', () => {
+  const { model, sources, now } = setup();
+  model.start();
+  sources[0].send('app', none);
+  sources[0].send('snapshot', events('r1', [{ kind: 'progress', message: '50%' }, { kind: 'log', level: 'debug', message: 'trace' }]));
+  assert.deepEqual(now().events, []);
+  let updates = 0;
+  const unsub = model.subscribe(() => { updates += 1; });
+  sources[0].send('update', events('r1', [{ kind: 'progress', message: '75%' }]));
+  assert.equal(updates, 0);
+  sources[0].send('update', events('r1', [{ kind: 'log', message: 'visibile' }]));
+  assert.equal(updates, 1);
+  assert.deepEqual(now().events.map(e => e.message), ['visibile']);
+  unsub();
+});
+
+test('graph refusal regex parses only the trailing quoted group id even when earlier text has quotes', async () => {
+  const { model, sources, now } = setup({
+    '/api/app/graph': call => (call.query.get('open')?.includes('gone')
+      ? fails(400, 'run "r1" has no group to open: "gone"')
+      : graph()),
+  }, { ...DEFAULTS, screen: 'graph', runId: 'r1', graphOpen: ['gone', 'keep'] });
+  model.start();
+  sources[0].send('app', ready);
+  await turn();
+  assert.deepEqual(now().kept.graphOpen, ['keep']);
+  assert.equal(now().graphError, '');
 });

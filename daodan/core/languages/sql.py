@@ -91,7 +91,7 @@ _TABLE_REF_RE = re.compile(
 )
 _SQL_REF_KEYWORDS = frozenset({
     "select", "where", "set", "values", "lateral", "only", "dual", "unnest",
-    "unnest", "generate_series", "json_each", "jsonb_each", "information_schema",
+    "generate_series", "json_each", "jsonb_each", "information_schema",
 })
 
 
@@ -134,7 +134,7 @@ def _try_sqlglot_tables(content: str) -> tuple[set[str], set[str], bool]:
 
 
 def _line_no(content: str, idx: int) -> int:
-    return content[:idx].count("\n") + 1
+    return content.count("\n", 0, idx) + 1
 
 
 def _mask_sql_comments(content: str) -> str:

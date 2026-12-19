@@ -163,15 +163,19 @@ def _keyword(node) -> str:
     return _string(node) or f"?{node.type}"
 
 
+def _parsed_taken(named: list[str], files: dict[str, bytes]) -> list[tuple[str, dict]]:
+    chosen = []
+    for folder, source in files.items():
+        rule = source_rule(source)
+        if folder not in SKIPPED and (rule["id"] in named or PRESET in named and rule["recommended"]):
+            chosen.append((folder, rule))
+    return chosen
+
+
 def taken(named: list[str], text: bytes) -> list[str]:
     """The rules, by folder, that `named` (the register's `secretlint`: the recommended preset and rules by id) takes
     from the package `text` (`@secretlint/core`'s tarball), but `SKIPPED`."""
-    chosen = []
-    for folder, source in _files(text).items():
-        rule = source_rule(source)
-        if folder not in SKIPPED and (rule["id"] in named or PRESET in named and rule["recommended"]):
-            chosen.append(folder)
-    return chosen
+    return [folder for folder, _rule in _parsed_taken(named, _files(text))]
 
 
 def _files(text: bytes) -> dict[str, bytes]:
@@ -188,12 +192,12 @@ def read(named: list[str], text: bytes) -> list[dict]:
     if hashlib.sha256(text).hexdigest() != SHA256:
         raise ValueError(f"@secretlint/core {VERSION}: its sha256 differs")
     files, read_rules = _files(text), []
-    for folder in taken(named, text):
+    for folder, rule in _parsed_taken(named, files):
         port = PORTS.get(folder)
         if port is None or hashlib.sha256(files[folder]).hexdigest() != port["sha256"]:
             raise ValueError(f"Secretlint's rule {folder} is not the one daodan.secrets.secretlint ported: "
                              f"read its index.ts again, then its check and sha256 in PORTS")
-        patterns = source_rule(files[folder])["patterns"] or []
+        patterns = rule["patterns"] or []
         written = [{**pattern, **port.get("patterns", {}).get(index, {})} for index, pattern in enumerate(patterns)]
         for index, pattern in enumerate(written + port.get("create", [])):
             if pattern.get("when"):

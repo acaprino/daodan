@@ -197,6 +197,4 @@ def stated_gaps(premap_record) -> list[dict]:
 def from_record(report):
     """The rows this source persisted in the record of the entry points and its gaps there; a record made without the source, or
     where it was not needed, has no rows. The library's gaps are the pre-map's (`stated_gaps`)."""
-    source = f"{NAME}@{VERSION}"
-    return ([row for row in report.get("framework_entries", ()) if source in row["sources"]],
-            [gap for gap in report["gaps"] if gap.get("source") == source])
+    return frameworks.from_record(report, NAME, VERSION)

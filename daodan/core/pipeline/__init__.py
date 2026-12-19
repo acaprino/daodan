@@ -61,11 +61,8 @@ See docs/specs/pipeline-contract.md, «The nine steps».
 from __future__ import annotations
 
 import contextlib
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-
-SCRIPTS = Path(__file__).resolve().parents[1]
 
 from daodan.core import edge_store  # noqa: E402
 from daodan.core.pipeline import events  # noqa: E402
@@ -819,8 +816,10 @@ def _run_steps(context: Context, chosen: tuple) -> None:
         except Exception as error:  # noqa: BLE001 - every step's failure is said, whatever it is
             cause = f"{type(error).__name__}: {error}"
             if step.WITHOUT is None:
-                bus.emit("step.failed", cause, step=step.NAME, level="error", cause=cause,
-                         remedy="an error the step does not foresee: report it with its cause")
+                remedy = "an error the step does not foresee: report it with its cause"
+                bus.emit("step.failed", cause, step=step.NAME, level="error", cause=cause, remedy=remedy)
+                results[step.NAME] = {"failed": cause, "remedy": remedy}
+                context.stopped = True
                 _continue_after_failure(step, context, chosen)
                 raise
             bus.emit("log", f"the {step.NAME} step failed: {error}", step=step.NAME, level="error", cause=cause,

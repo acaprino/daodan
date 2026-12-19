@@ -990,8 +990,7 @@ class MapService:
                 if card is not None or key in cards["cards"]:
                     # The same files can give different proofs after rules or analyzer results change.
                     evidence = hashlib.sha256(json.dumps(flow, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-                    with snapshot.open_snapshot(manifest.path) as store:
-                        hashes = {rel: entry.get("hash") for rel, entry in snapshot.file_headers(store).items()}
+                    hashes = {rel: entry.get("hash") for rel, entry in snapshot.file_headers(manifest).items()}
                 if card is not None:
                     flow_model.check_card(card, flow)
                     cards["cards"][key] = {**card, "evidence": evidence,

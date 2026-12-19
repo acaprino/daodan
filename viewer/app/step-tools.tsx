@@ -61,6 +61,10 @@ export function StepActivity({ stage }: { stage: Stage }) {
   const Own = OWN[stage], now = currentAction(s);
   const { show } = useFrame();
   const rows = actionsOf(s, stage);
+  const stageEvents = useMemo(
+    () => s.events.filter(event => (stage === REPOSITORY ? event.run : !event.run && event.step === stage)),
+    [s.events, stage],
+  );
   return <Column gap="xl">
     <Outcome stage={stage} />
     {now && now.action.step === stage && <Column>
@@ -77,7 +81,7 @@ export function StepActivity({ stage }: { stage: Stage }) {
       </ItemList>
     </Section>}
     <Section title="Eventi" level={3} icon={<Icon name="history" />} gap="md">
-      <Activity events={s.events.filter(event => (stage === REPOSITORY ? event.run : !event.run && event.step === stage))} />
+      <Activity events={stageEvents} />
     </Section>
   </Column>;
 }
@@ -92,7 +96,7 @@ export function useAdvice(stage: Stage): Advice[] {
 
 const ACTIVITY = 'step.activity';
 // `opener`: what takes the focus back, where the control that was pressed goes.
-export function useActivity(stage: Stage, name: string) {
+function useActivity(stage: Stage, name: string) {
   const { detail, show, close, asking } = useFrame();
   const shown = detail?.id === ACTIVITY && !asking;
   const toggle = (opener?: HTMLElement | null) => (shown ? close()

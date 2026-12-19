@@ -62,22 +62,6 @@ def _dial(address, timeout, source_address=None):
     return sock
 
 
-class _PublicHTTPS(urllib.request.HTTPSHandler):
-    def https_open(self, req):
-        # A configured HTTPS proxy owns DNS for its tunnel. Never replace its transport or trust store.
-        if req.has_proxy() or getattr(req, "_tunnel_host", None):
-            return super().https_open(req)
-
-        def connection(*args, **kwargs):
-            client = http.client.HTTPSConnection(*args, **kwargs)
-            # HTTPSConnection has no public dialer argument. This is its stdlib socket factory seam.
-            # Keep the original host for TLS certificate checks, SNI and the Host header.
-            client._create_connection = _dial
-            return client
-
-        return self.do_open(connection, req)
-
-
 def _delay(error, attempt):
     if isinstance(error, urllib.error.HTTPError):
         error.close()
@@ -119,7 +103,7 @@ def _copy(response, output, limit, deadline):
 
 def _get(url, output, *, limit, etag=None, local=False, token=None):
     network_guard.validate_url(url, allow_local=local, allow_http=local)
-    handlers = [urllib.request.ProxyHandler({})] if local else [_PublicHTTPS()]
+    handlers = [urllib.request.ProxyHandler({})] if local else [network_guard.PublicHTTPSHandler(_dial)]
     opener = urllib.request.build_opener(_Redirect(), *handlers)
     headers = {"User-Agent": "Daodan-security/1"}
     if token is not None:

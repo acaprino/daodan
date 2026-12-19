@@ -82,28 +82,38 @@ class Tool:
         publish(home, fill, self.version)
 
     def build_mirror(self, links: dict | None = None) -> Path:
-        mirror = Path(tempfile.mkdtemp(prefix=f"daodan-{self.name}-")) / self.project_root.name
-        mirror.mkdir()
-        # A directory that receives a link is a real directory of the mirror, one link per child.
-        real = {parent.as_posix() for name in links or {} for parent in PurePosixPath(name).parents} - {"."}
+        temp_root = Path(tempfile.mkdtemp(prefix=f"daodan-{self.name}-"))
+        mirror = temp_root / self.project_root.name
+        try:
+            mirror.mkdir()
+            # A directory that receives a link is a real directory of the mirror, one link per child.
+            real = {parent.as_posix() for name in links or {} for parent in PurePosixPath(name).parents} - {"."}
 
-        def fill(source: Path, target: Path, relative: PurePosixPath) -> None:
-            for entry in source.iterdir():
-                if entry.name in self.mirror_skip:
-                    continue
-                if entry.is_dir():
-                    if (relative / entry.name).as_posix() in real:
-                        (target / entry.name).mkdir()
-                        fill(entry, target / entry.name, relative / entry.name)
-                    else:
-                        link_directory(target / entry.name, entry)
-                elif entry.is_file():
-                    shutil.copyfile(entry, target / entry.name)
+            def fill(source: Path, target: Path, relative: PurePosixPath) -> None:
+                for entry in source.iterdir():
+                    if entry.name in self.mirror_skip:
+                        continue
+                    if entry.is_dir():
+                        if (relative / entry.name).as_posix() in real:
+                            (target / entry.name).mkdir()
+                            fill(entry, target / entry.name, relative / entry.name)
+                        else:
+                            link_directory(target / entry.name, entry)
+                    elif entry.is_file():
+                        shutil.copyfile(entry, target / entry.name)
 
-        fill(self.project_root, mirror, PurePosixPath(""))
-        for name, target in (links or {}).items():
-            link_directory(mirror / name, target)
-        return mirror
+            fill(self.project_root, mirror, PurePosixPath(""))
+            for name, target in (links or {}).items():
+                link_directory(mirror / name, target)
+            return mirror
+        except BaseException:
+            if mirror.exists():
+                remove_mirror(mirror)
+            try:
+                temp_root.rmdir()
+            except OSError:
+                pass
+            raise
 
     def cleanup(self) -> None:
         if self.mirror is not None:
@@ -237,19 +247,6 @@ def node(project_dir: Path) -> Path:
         with fetching(f"Node {NODE_VERSION}", "nodejs.org"):
             tool._install(tool.home(), fill)
     return node_directory(tool.home())
-
-
-def node_archive(project_dir: Path, platform: str) -> Path:
-    """Node's release archive for `platform` (`linux-x64`, a key of `NODE_PLATFORMS`), downloaded once and
-    checked like the host's, kept packed: a container unpacks it."""
-    name = NODE_PLATFORMS[platform]
-    tool = Tool(project_dir, "node", f"{NODE_VERSION}-{name}")
-    asset = f"node-{NODE_VERSION}-{name}.tar.gz"
-    if not tool.installed():
-        room()
-        with fetching(f"Node {NODE_VERSION} for {name}", "nodejs.org"):
-            tool._install(tool.home(), lambda partial: _release(asset, partial))
-    return tool.home() / asset
 
 
 def npm_install(directory: Path, prefix: Path, packages: list[str]) -> None:

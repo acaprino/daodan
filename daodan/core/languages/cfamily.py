@@ -141,12 +141,6 @@ def _shape_info(body: str) -> tuple[str, bool]:
     return ("specifiers" if kinds == {"specifier"} else "words"), has_static
 
 
-def _shape(body: str) -> str:
-    """`empty`, `specifiers` (storage classes, qualifiers, `__attribute__((...))`, `__declspec(...)`), `words` (names
-    as well) or `expression` (a number, a string, an operator: never a decoration)."""
-    return _shape_info(body)[0]
-
-
 def decorating(definitions: dict[str, list[Definition]]) -> tuple[set[str], set[str]]:
     """The macros that only decorate a declaration, and those of them that can make it `static`.
 

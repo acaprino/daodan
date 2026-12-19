@@ -5,11 +5,17 @@ import type { Layout, WorkerLike } from '../src/layoutClient.ts';
 
 class FakeWorker implements WorkerLike {
   onmessage: ((event: { data: unknown }) => void) | null = null;
+  onerror: ((event: { message?: string }) => void) | null = null;
   posted: { id: number; before?: Layout }[] = [];
   terminated = false;
-  postMessage(message: unknown) { this.posted.push(message as { id: number; before?: Layout }); }
+  failPost: Error | null = null;
+  postMessage(message: unknown) {
+    if (this.failPost) throw this.failPost;
+    this.posted.push(message as { id: number; before?: Layout });
+  }
   terminate() { this.terminated = true; }
   answer(id: number, layout: Layout) { this.onmessage?.({ data: { id, layout } }); }
+  crash(message: string) { this.onerror?.({ message }); }
 }
 
 const graph = { nodes: [{ id: 'a', width: 10, height: 10 }], edges: [] };
@@ -54,4 +60,35 @@ test('a previous layout is forwarded to the worker so surviving nodes keep their
   assert.deepEqual(workers[0].posted[0].before, prior);
   workers[0].answer(workers[0].posted[0].id, layout(42));
   assert.equal((await pending).nodes.a.x, 42);
+});
+
+test('a worker crash rejects immediately, resets the worker, and lets the next request succeed', async () => {
+  const workers: FakeWorker[] = [];
+  const client = createLayoutClient(() => { const worker = new FakeWorker(); workers.push(worker); return worker; }, 5000);
+  const first = client.request(graph, 'RIGHT');
+  workers[0].crash('worker crashed');
+  await assert.rejects(first, (error: unknown) => error instanceof LayoutError && error.reason === 'failed' && error.message === 'worker crashed');
+  assert.equal(workers[0].terminated, true);
+  const second = client.request(graph, 'RIGHT');
+  assert.equal(workers.length, 2);
+  workers[1].answer(workers[1].posted[0].id, layout(7));
+  assert.equal((await second).nodes.a.x, 7);
+});
+
+test('a synchronous postMessage failure clears the pending request and replaces the worker', async () => {
+  const workers: FakeWorker[] = [];
+  const client = createLayoutClient(() => {
+    const worker = new FakeWorker();
+    if (workers.length === 0) worker.failPost = new Error('clone failed');
+    workers.push(worker);
+    return worker;
+  }, 5000);
+  await assert.rejects(
+    client.request(graph, 'RIGHT'),
+    (error: unknown) => error instanceof LayoutError && error.reason === 'failed' && error.message === 'clone failed',
+  );
+  assert.equal(workers[0].terminated, true);
+  const next = client.request(graph, 'RIGHT');
+  workers[1].answer(workers[1].posted[0].id, layout(9));
+  assert.equal((await next).nodes.a.x, 9);
 });

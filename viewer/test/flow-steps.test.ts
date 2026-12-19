@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  cycleStepsPrefix, edgeForStep, flowEdgeIds, flowPathProjection, flowStepNumbersByEdge, groupCrossings, shortEnd, stepMetaText, stepRows, stepsForEdge, toProveLines,
+  cycleStepsPrefix, flowEdgeIds, flowPathProjection, groupCrossings, shortEnd, stepMetaText, stepRows, stepsForEdge, toProveLines,
 } from '../src/flow-steps.ts';
 import type { FlowDetail } from '../src/projection.ts';
 
@@ -85,17 +85,11 @@ test('a captured request establishes sending even on a complete trace, with conf
 
 test('bidirectional step <-> edge helpers keep parallel edges distinct and group cycle steps', () => {
   assert.deepEqual([...flowEdgeIds(SAMPLE_FLOW)], ['e:web->pay', 'e:web->pay observed']);
-  const byEdge = flowStepNumbersByEdge(SAMPLE_FLOW);
-  assert.deepEqual(byEdge.get('e:web->pay'), [1, 3]);
-  assert.deepEqual(byEdge.get('e:web->pay observed'), [2]);
-  assert.equal(cycleStepsPrefix(byEdge.get('e:web->pay')), 'passi 1, 3');
-  assert.equal(cycleStepsPrefix(byEdge.get('e:web->pay observed')), null);
+  assert.equal(cycleStepsPrefix([1, 3]), 'passi 1, 3');
+  assert.equal(cycleStepsPrefix([2]), null);
   assert.deepEqual([...stepsForEdge(SAMPLE_FLOW, 'e:web->pay')], [1, 3]);
   assert.deepEqual([...stepsForEdge(SAMPLE_FLOW, 'e:web->pay observed')], [2]);
   assert.deepEqual([...stepsForEdge(SAMPLE_FLOW, null)], []);
-  assert.equal(edgeForStep(SAMPLE_FLOW, 1), 'e:web->pay');
-  assert.equal(edgeForStep(SAMPLE_FLOW, 2), 'e:web->pay observed');
-  assert.equal(edgeForStep(SAMPLE_FLOW, 4), null);
 });
 
 test('groupCrossings and toProveLines format closed-group boundaries and unproved paths', () => {

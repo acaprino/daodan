@@ -271,6 +271,32 @@ def test_manifests_are_read_from_nodes_with_no_value_written_out_that_is_no_scal
     assert within["data"]["KEY"][0][0] == ["lol"] * 9 and within["metadata"] == {"name": "app"}
 
 
+def test_profiles_rejects_escaping_helm_deps_malformed_k8s_and_invalid_first_skaffold():
+    malformed = (
+        "kind: Deployment\nmetadata: not-a-dict\nspec: []\n---\n"
+        "kind: Deployment\nmetadata:\n  name: web\nspec:\n  template:\n    spec:\n"
+        "      containers:\n        - name: app\n          ports:\n            - containerPort: '²'\n"
+        "          envFrom:\n            - configMapRef: bad\n"
+    )
+    assert profiles._parse_k8s_manifests(malformed) == {"units": ["web"], "config": {}}
+    assert profiles._local_dependencies(
+        "charts/app/Chart.yaml",
+        {"charts/app/Chart.yaml"},
+        lambda _rel: "dependencies:\n  - name: evil\n    repository: file:///etc\n",
+    ) is None
+    assert profiles._local_dependencies(
+        "charts/app/Chart.yaml",
+        {"charts/app/Chart.yaml"},
+        lambda _rel: "dependencies:\n  - name: evil\n    repository: file://../../../etc\n",
+    ) is None
+    skaffold_texts = {
+        "a/skaffold-notes.yaml": "note: not skaffold\n",
+        "deploy/skaffold.yaml": "apiVersion: skaffold/v4beta6\nkind: Config\n",
+    }
+    cmds = profiles._skaffold_commands(list(skaffold_texts), skaffold_texts.get)
+    assert len(cmds) == 1 and cmds[0]["cwd"] == "deploy"
+
+
 def test_profiles_files_reader_detects_multi_dir_k8s_configmaps_with_lines_and_unsupported_gaps(tmp_path, secretlint_token):
     manifest = _manifest_of(tmp_path, {
         "kubernetes-manifests/config.yaml": (

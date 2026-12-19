@@ -5,14 +5,14 @@
 //! this process is killed. The job lets a process leave it on purpose: the analysis does
 //! (`CREATE_BREAKAWAY_FROM_JOB`, `daodan/core/engine_pass.py`), and goes on when the window closes.
 use std::{
-    fmt, io,
-    io::{BufRead, BufReader},
+    fmt,
+    io::{self, BufRead, BufReader, Read},
     os::windows::{
         io::{AsRawHandle, FromRawHandle, OwnedHandle},
         process::CommandExt,
     },
     process::{Child, ChildStdin, Command, Stdio},
-    sync::mpsc::{channel, Receiver, RecvTimeoutError},
+    sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender},
     thread,
     time::Duration,
 };
@@ -98,18 +98,13 @@ impl Server {
         };
         let (said, events) = channel();
         let reader = said.clone();
-        thread::spawn(move || {
-            for line in BufReader::new(output).lines().map_while(Result::ok) {
-                if reader.send(Event::Line(line)).is_err() {
-                    break;
-                }
-            }
-        });
+        let reading = thread::spawn(move || read_lines(output, &reader));
         let (ending, ended) = channel();
         thread::spawn(move || {
             let code = child.wait().ok().and_then(|status| status.code());
-            let _ = said.send(Event::Ended(code));
             let _ = ending.send(());
+            let _ = reading.join();
+            let _ = said.send(Event::Ended(code));
         });
         Ok((Self { input, ended, job }, Output(events)))
     }
@@ -142,6 +137,30 @@ impl Output {
             Ok(Event::Line(_)) => Fault::Twice,
             Ok(Event::Ended(code)) => Fault::Ended(code),
             Err(_) => Fault::Ended(None),
+        }
+    }
+}
+
+/// Reads raw stdout lines lossily so non-UTF-8 output is reported instead of stalling startup.
+fn read_lines(output: impl Read, reader: &Sender<Event>) {
+    let mut lines = BufReader::new(output);
+    let mut buf = Vec::new();
+    loop {
+        buf.clear();
+        match lines.read_until(b'\n', &mut buf) {
+            Ok(0) | Err(_) => break,
+            Ok(_) => {
+                if buf.ends_with(b"\n") {
+                    buf.pop();
+                    if buf.ends_with(b"\r") {
+                        buf.pop();
+                    }
+                }
+                let line = String::from_utf8_lossy(&buf).into_owned();
+                if reader.send(Event::Line(line)).is_err() {
+                    break;
+                }
+            }
         }
     }
 }
@@ -227,6 +246,9 @@ mod tests {
         // SAFETY: as above.
         unsafe {
             let handle = OpenProcess(PROCESS_TERMINATE, 0, pid);
+            if handle.is_null() {
+                return;
+            }
             TerminateProcess(handle, 0);
             CloseHandle(handle);
         }
@@ -263,6 +285,16 @@ mod tests {
         ] {
             assert!(page(other).is_none(), "{other}");
         }
+    }
+
+    #[test]
+    fn non_utf8_output_is_forwarded_lossily_instead_of_stalling() {
+        let (said, events) = channel();
+        let bytes: &[u8] = b"errore \xe8\r\nhttp://127.0.0.1:50123/app/?token=ok\n";
+        read_lines(bytes, &said);
+        let output = Output(events);
+        assert!(matches!(output.address(SOON), Err(Fault::NotAnAddress)));
+        assert!(matches!(output.fault(), Fault::Twice));
     }
 
     #[test]

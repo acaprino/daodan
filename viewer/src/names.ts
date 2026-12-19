@@ -2,9 +2,9 @@
 import { FLOW_ICON, iconFor } from './icons.ts';
 import type { NodeIcon } from './icons.ts';
 import { isOpenGroup, thingById } from './projection.ts';
-import type { FlowStep, FlowSummary, Thing, View, ViewNode } from './projection.ts';
+import type { FlowSummary, Thing, View, ViewNode } from './projection.ts';
 import { divergenceSummary } from './profiles.ts';
-import { ENTRY_LABEL, stepProofLabel, STATUS_LABEL, TYPE_LABEL } from './words.ts';
+import { ENTRY_LABEL, STATUS_LABEL, TYPE_LABEL } from './words.ts';
 
 export const nodeName = (thing: { kind?: string; name: string }): string =>
   (thing.kind === 'directory' && thing.name === '.' ? 'radice del repository' : thing.name);
@@ -42,16 +42,6 @@ export const flowLine = (flow: Pick<FlowSummary, 'entry_kind' | 'complete' | 'di
 
 export const kindOf = (thing: Thing): string =>
   (!isOpenGroup(thing) && thing.node_type) || TYPE_LABEL[thing.kind ?? ''] || thing.kind || 'gruppo';
-
-export function stepMeta(step: FlowStep): string {
-  const { relation } = step;
-  return [
-    relation.route?.slice(1).join(' '),
-    relation.site,
-    relation.origin,
-    stepProofLabel(relation),
-  ].filter(Boolean).join(' · ');
-}
 
 export function levelsTitle(view: View | null): string {
   return (view?.levels ?? []).map(level => level[0].toUpperCase() + level.slice(1)).join(' · ');

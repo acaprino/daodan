@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 import posixpath
 
-from .base import IN, JAVA_PROXY, JDK_HOME, JDK_IN, T, TEMURIN, UNPACK_JDK, failure_marker, guarded, invocations, runs, unpacked
+from .base import IN, JAVA_PROXY, JDK_HOME, JDK_IN, T, TEMURIN, UNPACK_JDK, failure_marker, guarded, roots_of, runs, unpacked
 
 # Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
 PLANNING = {
@@ -33,10 +33,7 @@ ENV = (f'export JAVA_HOME={JDK_HOME} PATH={HOME}/bin:{JDK_HOME}/bin:$PATH'
 
 
 def _roots(one: dict) -> list[str]:
-    found = [posixpath.normpath(run.get("root") or one.get("root") or ".") for run in invocations(one, "sbt")]
-    if not found and one.get("family") == "sbt":
-        found.append(posixpath.normpath(one.get("root") or "."))
-    return list(dict.fromkeys(found))
+    return roots_of(one, "sbt")
 
 
 def used(one: dict) -> bool:

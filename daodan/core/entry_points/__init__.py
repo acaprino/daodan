@@ -16,7 +16,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import sys
 import tempfile
 
 SCRIPT_DIR = Path(__file__).resolve().parents[1]

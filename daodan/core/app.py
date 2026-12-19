@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import secrets
@@ -83,10 +84,6 @@ WRITING = "the engine is writing the link rules or the system map: wait for it" 
 FINAL = ("fresh", "unavailable", "failed", "off")  # the pass's states that change no more by themselves
 LEVELS = view_cache.LEVELS
 TURN, RECHECK = 0.5, 1.5  # seconds between two reads of the stream, and between two reads of a running pass's state
-
-
-_listed = view_cache.listed
-_opened = view_cache.opened
 
 
 def _cause(error: Exception) -> str:
@@ -542,14 +539,19 @@ class App:
         nothing and the next reads again. The stream ends after `max_seconds` (15, at most 60), and the page opens it
         again from its cursors."""
         def frames(query: dict, should_stop):
-            deadline = time.monotonic() + min(float(query.get("max_seconds", 15)), 60.0)
+            raw_max = float(query.get("max_seconds", 15))
+            if not math.isfinite(raw_max) or raw_max < 0:
+                raise ValueError("max_seconds must be a finite non-negative number")
+            deadline = time.monotonic() + min(raw_max, 60.0)
             run, kind = query.get("run"), "snapshot"
             cursors = {key: int(query.get(key, 0)) for key in ("after", "pipeline_after", "pulse_after")}
             held = shown = seen = None
             checked, news = 0.0, False
             while not should_stop():
                 try:
-                    found, service, context, moved = None, self.service, self.context, cursors
+                    with self._lock:
+                        service, context = self.service, self.context
+                    found, moved = None, cursors
                     if context is not None and service is not None:
                         if context["run_id"] != run:
                             run, kind, cursors = context["run_id"], "snapshot", dict.fromkeys(cursors, 0)
@@ -1370,7 +1372,8 @@ class App:
             needs_review = recorded.get("needs_review")
             prompt = review.prompt()
             if review.counts.get("count") or "effect_coverage" in review.counts or review.counts.get("remaining_shapes"):
-                running["discovery"] = review.counts
+                with self._lock:
+                    running["discovery"] = review.counts
             if prompt:
                 return {"prompt": prompt}, _refusals(refused), finish
             if (not needs_review and not needs_structure(recorded)
@@ -1382,7 +1385,8 @@ class App:
             needs_review = recorded.get("needs_review")
             prompt = MAP.format(run=run)
             if needs_review:
-                running["needs_review"] = needs_review
+                with self._lock:
+                    running["needs_review"] = needs_review
                 prompt = (f"Review the stale or incomplete records in the recorded map of run `{run}`. "
                           "Read their current evidence through codebase_map_flows, then submit corrected records. "
                           "Keep unresolved steps and report what still needs project confirmation. "
@@ -1433,7 +1437,8 @@ class App:
         def reserve():
             if review.current is not None:
                 service.reserve_question(run, review.current, budget)
-                running["discovery"] = review.counts
+                with self._lock:
+                    running["discovery"] = review.counts
             else:
                 service.reserve_question(run, "system-map", budget)
 

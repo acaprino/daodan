@@ -63,8 +63,6 @@ import tempfile
 import time
 from pathlib import Path
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-
 from daodan.core.languages import READERS, SUPPORTED_EXTENSIONS, detect_language, get_adapter  # noqa: E402
 from daodan.core.languages.base import MAX_SYMBOL_LINE as MAX_STYLESHEET_LINE  # noqa: E402,F401
 from daodan.core.tree_scope import Perimeter  # noqa: E402

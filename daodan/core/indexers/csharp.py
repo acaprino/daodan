@@ -281,8 +281,9 @@ def _declaration(index, rel: str, occurrence) -> tuple | None:
         elif node.type == "namespace_declaration" and name is not None:
             namespaces.append(name.text.decode())
         top, node = node, node.parent
-    namespaces += [child.child_by_field_name("name").text.decode() for child in top.children
-                   if child.type == "file_scoped_namespace_declaration"]
+    namespaces += [ns_name.text.decode() for child in top.children
+                   if child.type == "file_scoped_namespace_declaration"
+                   and (ns_name := child.child_by_field_name("name")) is not None]
     return (".".join(reversed(namespaces)), *reversed(types))
 
 

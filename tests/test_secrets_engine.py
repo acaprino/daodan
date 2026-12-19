@@ -183,3 +183,8 @@ def test_a_deeply_nested_payload_is_masked_not_a_crash(check, line):
 def test_a_rule_of_lines_without_keywords_is_refused():
     with pytest.raises(Refused, match="needs keywords"):
         Engine([Rule("t:line", r"key=(\w+)", 1, line=True)])
+
+
+def test_zero_width_match_at_eof_terminates():
+    assert Engine([Rule("t:zw", r"x*", 0)]).findings("a") == []
+    assert Engine([Rule("t:zw_behind", r"a?(b)?", 1, behind=0)]).findings("a") == []

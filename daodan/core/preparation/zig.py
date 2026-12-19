@@ -2,9 +2,8 @@
 from __future__ import annotations
 
 from pathlib import Path
-import posixpath
 
-from .base import IN, STATE, T, failure_marker, guarded, invocations, runs
+from .base import IN, STATE, T, failure_marker, guarded, roots_of, runs
 
 # Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
 PLANNING = {
@@ -31,10 +30,7 @@ ENV = f"export PATH={T}/zig:$PATH NO_COLOR=1 ZIG_GLOBAL_CACHE_DIR={STATE}/zig-ca
 
 
 def _roots(one: dict) -> list[str]:
-    found = [posixpath.normpath(run.get("root") or one.get("root") or ".") for run in invocations(one, "zig")]
-    if not found and one.get("family") == "zig":
-        found.append(posixpath.normpath(one.get("root") or "."))
-    return list(dict.fromkeys(found))
+    return roots_of(one, "zig")
 
 
 def used(one: dict) -> bool:

@@ -59,3 +59,22 @@ def column_bytes(line: str, units: int) -> int:
             return len(line[:index].encode("utf-8"))
         seen += 2 if ord(char) > 0xFFFF else 1
     return len(line.encode("utf-8"))
+
+
+def from_record(report: dict, name: str, version: str) -> tuple[list[dict], list[dict]]:
+    """The rows `name@version` persisted in an entry-points report and its gaps there."""
+    source = f"{name}@{version}"
+    return (
+        [row for row in report.get("framework_entries", ()) if source in row["sources"]],
+        [gap for gap in report["gaps"] if gap.get("source") == source],
+    )
+
+
+def recorded(manifest, name: str, version: str) -> list[dict]:
+    """The rows `name@version` persisted for a snapshot, or `[]` when no readable record exists."""
+    from pathlib import Path
+    from daodan.core.entry_points import read_record
+    try:
+        return from_record(read_record(Path(manifest)), name, version)[0]
+    except (OSError, KeyError, TypeError, ValueError):
+        return []

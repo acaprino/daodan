@@ -77,7 +77,14 @@ def sanitize_address(text: str) -> str:
     parts = urlsplit(text) if isinstance(text, str) else None
     if parts and parts.scheme and parts.netloc:
         host = parts.hostname or ""
-        netloc = f"{host}:{parts.port}" if parts.port else host
+        if ":" in host and not host.startswith("["):
+            host = f"[{host}]"
+        try:
+            port = parts.port
+        except ValueError:
+            netloc = parts.netloc.rsplit("@", 1)[-1]
+        else:
+            netloc = f"{host}:{port}" if port else host
         text = urlunsplit((parts.scheme, netloc, parts.path, "", ""))
     return secret_mask.tool_result({"address": text}).get("address", "")
 
@@ -240,7 +247,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     judged_by = {"origin": "model", "producer": runnable_task.NAME,
                  **({"version": str(runnable_rec["version"])} if type(runnable_rec.get("version")) in (int, str) else {}),
                  **({"model": runnable_rec["model"]} if isinstance(runnable_rec.get("model"), str) and runnable_rec["model"] else {})}
-    by_id = {}
+    by_id = {module["id"]: _module_ref(module) for module in graph.get("modules", [])}
     # Name the input that produced the module. Neither a toolchain it uses nor runnable's model wrote its name.
     module_sources = {
         "declared": {"producer": modules.DECLARED_FILE},
@@ -248,8 +255,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
         "build": {"producer": "module_derive"},
     }
     for module in graph.get("modules", []):
-        ref = _module_ref(module)
-        by_id[module["id"]] = ref
+        ref = by_id[module["id"]]
         external = module.get("location") == "external"
         kind = ref.split(":", 1)[0]
         verdict = classified.get(module["id"])
@@ -311,9 +317,13 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
             parent, child = PurePosixPath(path).parent, file_ref
             while str(parent) not in ("", "."):
                 directory = f"directory:{parent.as_posix()}"
-                entity(directory, "directory", parent.name, path=parent.as_posix(), location="internal")
+                seen = directory in entities
+                if not seen:
+                    entity(directory, "directory", parent.name, path=parent.as_posix(), location="internal")
                 relation("contains", directory, child)
                 memberships.append({"member": child, "group": directory, "view": "physical"})
+                if seen:
+                    break
                 child, parent = directory, parent.parent
         if symbols:
             _symbols(store, paths, cards_path, entity, relation, gaps)
@@ -1285,7 +1295,7 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
             if self.headers.get("Host") not in (origin[7:] for origin in origins):
                 return self._send(421, b"misdirected request", "text/plain; charset=utf-8")
             length = self.headers.get("Content-Length") or ""
-            length = int(length) if length.isdigit() else 0
+            length = int(length) if length.isascii() and length.isdigit() else 0
             if address.path in uploads:
                 if (self.headers.get("Origin") not in origins
                         or self.headers.get("Content-Type") != "application/octet-stream" or not self._authorized()):

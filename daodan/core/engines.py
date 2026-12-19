@@ -79,20 +79,7 @@ def _program_on_path(command: str, path_value: str) -> str | None:
         return None
     if os.path.basename(command) != command or os.path.splitdrive(command)[0]:
         return None
-    names = (
-        [command + suffix for suffix in (".exe", ".cmd", ".bat")]
-        if os.name == "nt" and "." not in command
-        else [command]
-    )
-    for entry in path_value.split(os.pathsep):
-        entry = entry.strip('"')
-        if not entry or not Path(entry).is_absolute():
-            continue
-        for candidate_name in names:
-            candidate = os.path.join(entry, candidate_name)
-            if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
-                return candidate
-    return None
+    return tree_scope.program(command, path=path_value)
 
 
 def _program(command: str) -> str | None:

@@ -108,7 +108,9 @@ export const symbolRows = ({ symbols = [] }: Symbols): Row[] => symbols.map(symb
     .filter(Boolean).join(' · '),
 }));
 export function callRows({ symbols = [], calls = [] }: Symbols): Row[] {
-  const name = (ref: string) => symbols.find(symbol => symbol.id === ref)?.name ?? ref.replace(/^file:/, '');
+  const names = new Map<string, string>();
+  for (const symbol of symbols) if (!names.has(symbol.id)) names.set(symbol.id, symbol.name);
+  const name = (ref: string) => names.get(ref) ?? ref.replace(/^file:/, '');
   const sites = (evidence: Evidence[]) => evidence.map(at => siteOf({ ...at, path: at.path.split('/').pop() ?? at.path })).join(', ');
   return calls.map(call => ({
     name: `${name(call.source)} → ${name(call.target)}`,

@@ -47,7 +47,8 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
     [visible, direction, activeFlow, view?.natures, state.natures, state.compact],
   );
   const hasItems = drawing.nodes.length > 0 || drawing.open.length > 0;
-  const graph = useLayout(drawing, layoutKeyOf(drawing), direction === 'down' ? 'DOWN' : 'RIGHT', ready, hasItems, graphOf);
+  const layoutKey = useMemo(() => layoutKeyOf(drawing), [drawing]);
+  const graph = useLayout(drawing, layoutKey, direction === 'down' ? 'DOWN' : 'RIGHT', ready, hasItems, graphOf);
   const scene = useMemo(() => graph.layout && sceneOf(graph.drawing, graph.layout, imageOf), [graph.drawing, graph.layout]);
   const selected = state.selected && scene?.ids.has(state.selected) ? state.selected : null;
   const selectedEdge = state.selectedEdge && scene?.edges.some(edge => edge.id === state.selectedEdge) ? state.selectedEdge : null;

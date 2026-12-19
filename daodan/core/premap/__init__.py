@@ -29,7 +29,6 @@ import inspect
 import json
 import os
 from pathlib import Path, PurePosixPath
-import sys
 import tempfile
 import time
 

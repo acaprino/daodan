@@ -105,6 +105,22 @@ def test_osv_boundaries_and_disjoint_ranges(version, hit, fix):
     assert scan.affected("npm", version, item) == (hit, fix)
 
 
+def test_osv_single_version_inclusive_range_matches_exact_version():
+    item = _record("npm", "GHSA-single", "a", events=[
+        {"introduced": "1.2.3"}, {"last_affected": "1.2.3"}])["affected"][0]
+    assert scan.affected("npm", "1.2.3", item) == (True, [])
+    assert scan.affected("npm", "1.2.2", item) == (False, [])
+    assert scan.affected("npm", "1.2.4", item) == (False, [])
+
+
+def test_osv_feed_skips_record_without_affected_field():
+    import io
+    raw = io.BytesIO(_zip(**{
+        "GHSA-no-affected.json": json.dumps({"id": "GHSA-no-affected", "modified": "2026-01-01T00:00:00Z"}),
+    }))
+    assert list(sources.rows(raw, "npm")) == []
+
+
 def test_failed_update_keeps_previous_edition_and_marks_age(local, monkeypatch):
     now = int(time.time())
     monkeypatch.setattr(time, "time", lambda: now + 90000)
