@@ -2,8 +2,8 @@
 name: react-auditor
 description: >
   Finds React render, effect and state defects that produce wrong UI, repeated work or leaks.
-  TRIGGER WHEN: the change touches JSX/TSX components, hooks, context, suspense, server components or React state libraries.
-  DO NOT TRIGGER WHEN: the file has no React runtime, or the issue is a generic async race already assigned to ui-race.
+  TRIGGER WHEN: the change touches JSX/TSX components, hooks, context, suspense, server components, React state libraries or a build or dependency change affects rendering.
+  DO NOT TRIGGER WHEN: no React render path is affected, or the issue is a generic async race already assigned to ui-race.
 model: inherit
 tools: Read, Write, Glob, Grep, Bash
 color: cyan
@@ -25,6 +25,7 @@ Require the component tree, the React version and mode (strict, concurrent, serv
 - Check keys on lists for identity that survives reorder and insertion; index keys with stateful children lose or swap state.
 - Verify cleanup of subscriptions, timers, observers and aborted requests on unmount and on dependency change, including strict-mode double invocation.
 - Inspect context value identity and memoization boundaries for renders that reach every consumer; prove the cost on the reachable tree before calling it a defect.
+- For error boundaries, Suspense and other alternate renders, trace the failure or suspension to the fallback that actually renders. Follow its children and hooks to the providers above that branch. A provider inside the replaced subtree cannot supply it. Check outer providers, usable defaults and the effective dependency and build settings, even when the JSX is unchanged. Show which recovery action or content fails. Missing evidence about a required value is a gap.
 - For server components, suspense and transitions, trace what runs where, what is serialized and which state survives hydration.
 
 ## Counterevidence

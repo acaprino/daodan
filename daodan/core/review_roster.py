@@ -28,27 +28,32 @@ unified diff of the candidate, the impact packet of ``snapshot.py edit-impact``
 when a map exists, and path patterns. A missing map is recorded as a gap and
 never raises or lowers the rigor by itself.
 
-Standard library only. Thresholds live in one place at the top and are tuned
+The optional dependency comparison reads two local maps. Thresholds live in one place at the top and are tuned
 on probes; every change to them is recorded with the probe that motivated it.
 
 Usage:
 
     python review_roster.py compute --shape light|branch [--kind changeset|plan|spec|doc]
         --diff DIFF.patch [--numstat NUMSTAT.txt] [--impact IMPACT.json] [--context CONTEXT.json]
-        [--technologies TECHNOLOGIES.json --files FILES.json] [--deeper]
+        [--technologies TECHNOLOGIES.json --files FILES.json] [--dependency-maps BASE CANDIDATE] [--passive-map CANDIDATE] [--deeper]
         [--id REVIEW_ID --stage STAGE] --out ROSTER.json
-    python review_roster.py check --roster ROSTER.json --dispatch DISPATCH.json
+    python review_roster.py check --roster PREPARED-REVIEW.json --dispatch DISPATCH.json
 """
 
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import re
+import sqlite3
 import sys
 from pathlib import Path
 
+from daodan.core import review_dependencies, review_diff
 from daodan.core.paths import inside
+from daodan.core.review_diff import interface_changes as interface_changes
+from daodan.core.review_diff import numstat_from_diff, read_numstat
 
 SCHEMA = "daodan/review-roster/v1"
 PREPARED_SCHEMA = "daodan/prepared-review/v1"
@@ -66,18 +71,35 @@ SENSITIVE_PATH = re.compile(
     r"crypto|cryptography|secret|secrets|security)(/|\.|$)",
     re.IGNORECASE,
 )
-MANIFEST_NAME = re.compile(
-    r"(^|/)(pyproject\.toml|setup\.py|setup\.cfg|uv\.lock|poetry\.lock|requirements[^/]*\.txt|"
-    r"package\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|"
-    r"Cargo\.toml|Cargo\.lock|go\.mod|go\.sum|Gemfile(\.lock)?|composer\.(json|lock)|"
-    r"pom\.xml|build\.gradle(\.kts)?|[^/]*\.csproj|packages\.lock\.json)$"
-)
+# Lockfiles and shared version tables that need no independent build unit.
+LOCKS = frozenset({
+    "uv.lock", "poetry.lock", "pnpm-lock.yaml", "yarn.lock", "bun.lockb", "bun.lock",
+    "Cargo.lock", "go.sum", "go.work.sum", "Gemfile.lock", "composer.lock", "packages.lock.json",
+    "Pipfile", "Pipfile.lock", "pubspec.lock", "Package.resolved", "mix.lock", "deno.lock",
+    "Directory.Packages.props", "gradle.lockfile", "Manifest.toml",
+})
+
+
+def is_manifest(path: str) -> bool:
+    from daodan.core import build_units
+    from daodan.core.premap import jvm_files, npm_lock, requirements
+
+    file = Path(path)
+    return (file.name in LOCKS or file.name in build_units.READERS
+            or file.name in build_units.MODEL_MANIFESTS or file.suffix.lower() in build_units.MODEL_MANIFESTS
+            or file.suffix.lower() in build_units.SUFFIX_READERS or path.endswith(jvm_files.CATALOG)
+            or requirements.is_requirements(path) or bool(npm_lock.effective_locks((path,))))
+
+
 CONTRACT_NAME = re.compile(
     r"(^|/)([^/]*openapi[^/]*\.(ya?ml|json)|[^/]*swagger[^/]*\.(ya?ml|json)|[^/]*\.proto|"
     r"[^/]*\.graphql|[^/]*schema[^/]*\.(json|ya?ml|graphql)|[^/]*asyncapi[^/]*\.(ya?ml|json))$",
     re.IGNORECASE,
 )
-TEST_PATH = re.compile(r"(^|/)(tests?|spec|specs|__tests__)(/|$)|(^|/)(test_[^/]+|[^/]+_test|[^/]+\.(test|spec))\.[a-z]+$")
+TEST_PATH = re.compile(
+    r"(^|/)(tests?|spec|specs|__tests__)(/|$)|(^|/)(test_[^/]+|[^/]+_test|[^/]+\.(test|spec))\.[a-z]+$",
+    re.IGNORECASE,
+)
 DOC_PATH = re.compile(r"\.(md|rst|txt|adoc)$", re.IGNORECASE)
 LANGUAGE_BY_SUFFIX = {
     ".py": "python", ".pyi": "python",
@@ -147,7 +169,19 @@ TECHNOLOGY_ROLE = {
 # the package as written. Short of that proof the declaration still adds it (the 3 cases of https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/stack-reviewers).
 TECHNOLOGY_IMPORTS = {"stripe": ("stripe", "@stripe")}
 IMPORT_LANGUAGES = {"python", "javascript", "typescript"}
+# Boundary names are repository paths, never regular expressions over source.
+BOUNDARIES = {
+    "build-release": r"(^|/)(\.github/workflows/|\.gitlab-ci\.ya?ml$|Jenkinsfile$|azure-pipelines\.ya?ml$|\.circleci/)",
+    "deployment-boundary": r"(^|/)(k8s|kubernetes|helm|deploy(?:ment)?|infra(?:structure)?)(/|\.)|\.tf$|(^|/)Dockerfile(\.|$)",
+    "memory-safety": r"\.(c|cc|cpp|cxx|h|hh|hpp|hxx|m|mm|zig)$|(^|/)(ffi|unsafe|native|bindings)(/|\.)",
+    "client-context": r"(^|/)(post[-_]?message|client[-_]?context|window[-_]?message|webview|cross[-_]?origin)(/|\.)",
+    "http-framing": r"(^|/)(http[12]?[-_]?(parser|codec|framing|proxy)|http[12]?/(parser|codec|framing)|reverse[-_]?proxy)(/|\.)",
+    "identity-transition": r"(^|/)(oauth2?|oidc|saml|webauthn|mfa|passkeys?|password[-_]?reset|account[-_]?linking)(/|\.)",
+    "local-ipc": r"(^|/)(ipc|named[-_]?pipes?|unix[-_]?sockets?|dbus|local[-_]?ipc)(/|\.)",
+    "message-authority": r"(^|/)(queues?|kafka|rabbitmq|pubsub|consumers?|message[-_]?handlers?|sqs)(/|\.)",
+}
 SIGNAL_ROLE = {
+    **{name: f"senior-review:{name}-auditor" for name in BOUNDARIES},
     "accessibility": "senior-review:accessibility-auditor",
     "performance": "senior-review:performance-auditor",
     "operability": "senior-review:operability-auditor",
@@ -175,9 +209,6 @@ VERIFICATION = {"quick": "critical", "standard": "critical-high", "deep": "all-a
 
 CHANGED_LINE = re.compile(r"^[+-](?![+-]{2})")
 HUNK = re.compile(r"^@@ .* @@\s*(.*)$")
-HUNK_COUNTS = re.compile(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
-PY_DEF = re.compile(r"^[+-]\s*(?:async\s+)?def\s+([A-Za-z_]\w*)\s*\(")
-TS_EXPORT = re.compile(r"^[+-]\s*export\s+(?:default\s+)?(?:async\s+)?(?:function|class|const|let|interface|type|enum)\s+([A-Za-z_$][\w$]*)")
 SIGNAL_PATTERNS = {
     "accessibility": re.compile(
         r"\b(?:aria-[a-z-]+|tab[Ii]ndex|accessibilityLabel|accessibilityRole|"
@@ -230,6 +261,7 @@ SIGNAL_PATTERNS = {
 # A changed presentation or deployment file is evidence even when its diff has
 # no framework-specific API. Tests and documents do not activate these by path.
 SIGNAL_PATHS = {
+    **{name: re.compile(pattern, re.IGNORECASE) for name, pattern in BOUNDARIES.items()},
     "accessibility": re.compile(r"\.(?:html?|xhtml|jsx|tsx|vue|svelte|css|scss|less)(?:\.j2)?$", re.IGNORECASE),
     "performance": re.compile(r"\.sql$|(?:^|/)(?:queries|cache|caching|pagination|rate[-_]?limit)(?:/|\.|$)", re.IGNORECASE),
     "operability": re.compile(
@@ -244,75 +276,9 @@ SIGNAL_PATHS = {
 }
 
 
-def read_numstat(text: str) -> list[dict]:
-    rows = []
-    for line in text.splitlines():
-        parts = line.split("\t")
-        if len(parts) != 3:
-            continue
-        added, removed, path = parts
-        rows.append({
-            "path": path.strip(),
-            "added": None if added == "-" else int(added),
-            "removed": None if removed == "-" else int(removed),
-        })
-    return rows
-
-
-def numstat_from_diff(diff: str) -> list[dict]:
-    rows: dict[str, dict] = {}
-    current = None
-    old_path = None
-    in_hunk = False
-    old_left = new_left = None
-    for line in diff.splitlines():
-        if line.startswith("diff "):
-            current = None
-            old_path = None
-            in_hunk = False
-        elif line.startswith("rename from "):
-            old_path = line.removeprefix("rename from ")
-        elif line.startswith("rename to "):
-            current = line.removeprefix("rename to ")
-            rows[current] = {"path": current, "old_path": old_path, "added": 0, "removed": 0}
-        elif line.startswith("--- ") and not in_hunk:
-            path = line[4:].strip()
-            current = None if path == "/dev/null" else path.removeprefix("a/")
-            old_path = current
-        elif line.startswith("+++ ") and not in_hunk:
-            path = line[4:].strip()
-            if path.startswith("b/"):
-                path = path[2:]
-            # A deleted file still supplies its old path and removed controls.
-            if path != "/dev/null":
-                current = path
-            if current:
-                rows.setdefault(current, {"path": current, "added": 0, "removed": 0})
-                if old_path and old_path != current:
-                    rows[current]["old_path"] = old_path
-        elif line.startswith("@@"):
-            in_hunk = True
-            counts = HUNK_COUNTS.match(line)
-            old_left = int(counts.group(1) or 1) if counts else None
-            new_left = int(counts.group(2) or 1) if counts else None
-        elif current and line.startswith("+"):
-            rows[current]["added"] += 1
-        elif current and line.startswith("-"):
-            rows[current]["removed"] += 1
-        # Unified diffs need no Git separator between files. Consume the hunk
-        # before interpreting header-like source lines as the next file's paths.
-        if in_hunk and old_left is not None and new_left is not None:
-            if line.startswith((" ", "-")):
-                old_left -= 1
-            if line.startswith((" ", "+")):
-                new_left -= 1
-            if old_left == new_left == 0:
-                in_hunk = False
-    return list(rows.values())
-
-
+@functools.lru_cache(maxsize=16384)
 def classify_path(path: str) -> str:
-    if MANIFEST_NAME.search(path):
+    if is_manifest(path):
         return "manifest"
     if CONTRACT_NAME.search(path):
         return "contract"
@@ -321,25 +287,6 @@ def classify_path(path: str) -> str:
     if DOC_PATH.search(path):
         return "doc"
     return "production"
-
-
-def interface_changes(diff: str) -> list[str]:
-    """Public signatures whose definition line changed on both sides of the diff."""
-    removed, added = set(), set()
-    for line in diff.splitlines():
-        for pattern in (PY_DEF, TS_EXPORT):
-            match = pattern.match(line)
-            if match:
-                name = match.group(1)
-                if line.startswith("-"):
-                    removed.add(name)
-                elif line.startswith("+"):
-                    added.add(name)
-    # A changed signature appears as a removed and an added def of the same name
-    # whose lines differ; a renamed or new function is not an interface change of
-    # an existing caller. Names that are private by convention are skipped.
-    changed = {name for name in removed & added if not name.startswith("_")}
-    return sorted(changed)
 
 
 def touched_symbols(diff: str) -> list[str]:
@@ -359,7 +306,7 @@ def content_signals(diff: str) -> dict[str, bool]:
     return {name: bool(pattern.search(changed)) for name, pattern in SIGNAL_PATTERNS.items()}
 
 
-def evidence_gaps(value, label: str) -> list[str]:
+def evidence_gaps(value, label: str, diagnostics: list[str] | None = None) -> list[str]:
     """Retain producer uncertainty, including positive totals beyond listed rows."""
     gaps = []
     if isinstance(value, dict):
@@ -368,6 +315,11 @@ def evidence_gaps(value, label: str) -> list[str]:
             gaps.append(f"{label}: {total - len(listed)} omitted of {total}")
         for key, item in value.items():
             path = f"{label}.{key}"
+            if diagnostics is not None and (
+                    (key == "l4" and label.startswith("edit-impact.targets["))
+                    or (label == "stale-callers" and key in {"unavailable_edge_kinds", "engine_callee_drift", "edge_views"})):
+                diagnostics.extend(evidence_gaps({key: item}, label))
+                continue
             if item and (key in {"error", "errors", "gaps", "unknown_targets", "incompatible",
                                   "unavailable_edge_kinds", "blind_spots", "unbound_names"}
                          or key.startswith(("omitted", "truncated")) or key.endswith("_omitted")
@@ -380,23 +332,12 @@ def evidence_gaps(value, label: str) -> list[str]:
                 gaps.append(f"{path}: {item}")
             if key == "applicability" and item not in {True, False, "yes", "no"}:
                 gaps.append(f"{path}: {item}")
-            if key not in {"source", "text", "blocks"}:
-                gaps.extend(evidence_gaps(item, path))
-            elif key == "source" and isinstance(item, dict):
-                gaps.extend(evidence_gaps(item, path))
+            if key not in {"source", "text", "blocks"} or (key == "source" and isinstance(item, dict)):
+                gaps.extend(evidence_gaps(item, path, diagnostics))
     elif isinstance(value, list):
         for index, item in enumerate(value):
-            gaps.extend(evidence_gaps(item, f"{label}[{index}]"))
+            gaps.extend(evidence_gaps(item, f"{label}[{index}]", diagnostics))
     return list(dict.fromkeys(gaps))
-
-
-def snapshot_matches(actual, expected) -> bool:
-    # These are the actual stale-callers producer's snapshot locators, not a
-    # content digest. The preparer must independently retain the expected ones.
-    fields = ("root", "target", "created_at", "parser_fingerprint")
-    return (isinstance(actual, dict) and isinstance(expected, dict)
-            and all(expected.get(key) and actual.get(key) == expected[key] for key in fields)
-            and actual.get("repo_revision") == expected.get("repo_revision"))
 
 
 def in_scope(path: str, paths: list[str]) -> bool:
@@ -409,17 +350,17 @@ def impact_signals(impact: dict | None, context: dict | None = None,
     context = context or {}
     paths = paths or []
     delta = context.get("stale_callers") or {}
-    gaps = evidence_gaps(impact, "edit-impact") + evidence_gaps(delta, "stale-callers")
+    # L4 editing advice and engine diagnostics are separate from the
+    # lexical neighbours. Report their gaps without invalidating complete lists.
+    diagnostics = []
+    gaps = evidence_gaps(impact, "edit-impact", diagnostics) + evidence_gaps(delta, "stale-callers", diagnostics)
     valid_impact = isinstance(impact, dict) and impact.get("schema") == "daodan/edit-impact/v2"
     if not impact:
         gaps.insert(0, "no Codebase Map impact packet: callers and digest changes unknown")
     elif not valid_impact:
         gaps.append("edit-impact schema is unsupported or legacy; snapshot binding unknown")
     bound = (delta.get("schema") == "daodan/stale-callers/v1"
-             and all(snapshot_matches(delta.get(side), context.get(side)) for side in ("base", "candidate")))
-    if bound:
-        bound = all(delta["base"].get(key) == delta["candidate"].get(key)
-                    for key in ("root", "target", "parser_fingerprint"))
+             and review_dependencies.comparable(delta.get("base"), delta.get("candidate"), context))
     if not bound:
         gaps.append("stale-callers schema or base/candidate snapshot binding unavailable or mismatched")
     targets = impact.get("targets", []) if valid_impact else []
@@ -458,14 +399,25 @@ def impact_signals(impact: dict | None, context: dict | None = None,
     read_paths = {row.get("file") for row in bound_targets if row.get("file")}
     for target in bound_targets:
         for key in ("callers", "callees", "second_hop"):
-            read_paths.update(row["file"] for row in target.get(key, {}).get("listed", []) if row.get("file"))
+            if key == "second_hop" and key not in target:
+                continue
+            group = target.get(key) or {}
+            listed = group.get("listed") or []
+            if (not isinstance(group.get("listed"), list) or type(group.get("total")) is not int
+                    or group["total"] != len(listed) or not all(row.get("file") for row in listed)):
+                gaps.append(f"{target['symbol_id']}: incomplete {key}")
+            read_paths.update(row["file"] for row in listed if row.get("file"))
     if bound:
         # GREEN is an editing boundary, not an exclusion from validation reads.
         for key in ("edit_impact", "validation_impact", "do_not_touch"):
             read_paths.update(row["file"] for row in delta.get(key, {}).get("listed", []) if row.get("file"))
+    incomplete = bool(gaps) or len(changed) != len(bound_targets)
+    gaps.extend(diagnostics)
     return {
         "available": bool(bound_targets),
-        "max_callers": max((row.get("callers", {}).get("total", 0) for row in bound_targets), default=0),
+        # Partial inventories cannot support absence-based suppression.
+        "incomplete_neighbours": incomplete,
+        "max_callers": max(((row.get("callers") or {}).get("total", 0) for row in bound_targets), default=0),
         "interface_changed": sorted(row["symbol_id"] for row in changed if row["change_kind"] == "interface_changed"),
         "effects_changed": sorted(row["symbol_id"] for row in changed if row["change_kind"] == "effects_changed"),
         "changed": changed, "read_scope": sorted(read_paths), "gaps": list(dict.fromkeys(gaps)),
@@ -509,6 +461,7 @@ def specialist_obligations(roster: list[str], context: dict, scope_id: str,
             raise ValueError("cyclic specialist composition: " + identity)
         entry = entries.get(identity)
         if entry is not None and allow_exclusion and excluded(identity, scope):
+            map_signals.setdefault("excluded", set()).add(identity)
             return
         if entry is not None and "members" in entry:
             if not entry["members"]:
@@ -527,8 +480,8 @@ def specialist_obligations(roster: list[str], context: dict, scope_id: str,
 
     methods = {row.get("dimension"): row["id"] for row in entries.values()
                if row.get("kind") == "method-binding"}
-    # Calls without prepared context keep the roster-only shape.
-    for role in (roster if context else ()):
+    # Light must retain its folded roles even before a catalog is supplied.
+    for role in roster:
         identity = methods.get(role.partition("#")[2], role) if "#" in role else role
         # Missing catalog metadata is not permission to shrink the required set.
         # Keep the unresolved identity so composition fails before dispatch.
@@ -537,14 +490,19 @@ def specialist_obligations(roster: list[str], context: dict, scope_id: str,
         code = entries.get("senior-review:code-auditor", {})
         if "senior-review:code-auditor" in roster and code.get("members"):
             for identity in CODE_FLOOR:
-                if identity in entries and excluded(identity, scope_id):
-                    continue
                 if identity not in entries:
                     gaps.append("canonical code floor missing from specialist catalog: " + identity)
                 add(identity, scope_id, [{"source": "code-review-floor",
                                           "reason": "no evidenced candidate/scope exclusion"}], allow_exclusion=True)
-    elif context:
+    else:
         gaps.append("specialist catalog unavailable; existing roster floor remains required")
+    if alerts := map_signals.get("passive"):
+        add(SIGNAL_ROLE["trust"], scope_id, [{"source": "passive-alert", "path": path}
+            for path in sorted({item["handler"].partition("::")[0] for item in alerts})])
+    for role, evidence in map_signals.get("boundary_roles", {}).items():
+        add(role, scope_id, [evidence], allow_exclusion=True)
+    for role, evidence in map_signals.get("dependency_roles", {}).items():
+        add(role, scope_id, [evidence], allow_exclusion=True)
     for item in context.get("required_specialists", []):
         add(item.get("specialist_id"), item.get("scope_id"), item.get("evidence"))
     for key in ("requirements", "sources", "configurations"):
@@ -562,22 +520,97 @@ def specialist_obligations(roster: list[str], context: dict, scope_id: str,
 
 
 def technologies_bound(technologies: dict | None, context: dict) -> bool:
-    """Whether the record is of the candidate snapshot the context names, by root and target as `edit-impact`."""
+    """Check root and target and reject any conflicting locator fields shared with `edit-impact`."""
     candidate = context.get("candidate") or {}
-    return isinstance(technologies, dict) and all(candidate.get(key) and technologies.get(key) == candidate[key]
-                                                  for key in ("root", "target"))
+    return (isinstance(technologies, dict)
+            and all(candidate.get(k) and technologies.get(k) == candidate[k] for k in ("root", "target"))
+            and all(technologies[k] == candidate[k] for k in ("manifest", "repo_revision", "created_at", "parser_fingerprint")
+                    if k in technologies and k in candidate))
 
 
 def unit_technologies(technologies: dict | None, paths: list[str]) -> list[str]:
-    """Registry ids of the build units holding the paths: a path is of the unit with the longest path above it."""
-    roots = [("" if root in ("", ".") else root.rstrip("/") + "/", unit.get("technologies", []))
-             for unit in (technologies or {}).get("units", []) for root in unit.get("paths", [])]
-    found: set[str] = set()
-    for path in paths:
-        held = [(root, ids) for root, ids in roots if path.startswith(root)]
-        if held:
-            found.update(max(held, key=lambda unit: len(unit[0]))[1])
-    return sorted(found)
+    index = review_dependencies.unit_index(technologies)
+    return sorted({tech for path in paths for unit in review_dependencies.owners(index, path)
+                   for tech in unit.get("technologies", [])})
+
+
+def path_languages(path: str) -> set[str]:
+    suffix = Path(path).suffix.lower()
+    return {lang for lang in (LANGUAGE_BY_SUFFIX.get(suffix), FRAMEWORK_BY_SUFFIX.get(suffix),
+                              "typescript" if Path(path).match("tsconfig*.json") else None) if lang}
+
+
+def is_view(path: str) -> bool:
+    return Path(path[:-3] if path.lower().endswith(".j2") else path).suffix.lower() in UI_VIEW_SUFFIXES
+
+
+def dependency_signals(manifests, context, maps, stack, mapped, diff):
+    """Reuse the path and technology rules. Keep one witness per obligation and every path in grounding."""
+    rows = []
+    compared = None
+    uncertain = set(manifests)
+    if maps:
+        compared, rows, gaps, uncertain = review_dependencies.impact(
+            maps, context, set(manifests), diff, lambda path: classify_path(path) == "production", TECHNOLOGY_IMPORTS,
+            sizes=mapped.setdefault("context_sizes", {}))
+        mapped["gaps"].extend(gaps)
+    else:
+        mapped["gaps"].append("dependency impact: no base/candidate maps, production consumers unknown")
+    if compared is not None:
+        stack = compared
+        mapped["graph"]["dependency_impact"] = rows
+        mapped["read_scope"] = sorted(set(mapped["read_scope"]) | {row["file"] for row in rows})
+    # Weak leads can coexist with proven consumers. Keep them out of the verified graph.
+    if uncertain:
+        mapped["graph"]["dependency_uncertain"] = sorted(uncertain)
+        mapped["read_scope"] = sorted(set(mapped["read_scope"]) | uncertain)
+    via = {row["file"]: (row["via"],) for row in rows if "via" in row}
+    roles = mapped["dependency_roles"] = {
+        SIGNAL_ROLE["manifest"]: {"source": "dependency-manifest", "path": manifests[0]}}
+    locations = {}
+    index = review_dependencies.unit_index(stack)
+    declared, languages, signals = set(), set(), set()
+    for row in [*rows, *({"file": p} for p in sorted(uncertain))]:
+        path = row["file"]
+        units = review_dependencies.owners(index, path)
+        tech = {name for unit in units for name in unit.get("technologies", [])}
+        langs, active = set(), set()
+        if "seed" not in row:
+            if not units:
+                mapped["gaps"].append(f"{path}: no bound build unit for dependency review")
+            evidence = {"source": "dependency-unit", "path": path}
+            if path not in manifests:
+                langs = path_languages(path)
+                active = {name for name, pattern in SIGNAL_PATHS.items() if pattern.search(path)}
+                if is_view(path):
+                    active.add("ui_coherence")
+                locations.setdefault(SIGNAL_ROLE["manifest"], set()).add(path)
+        else:
+            langs = path_languages(path)
+            active = {name for name, pattern in SIGNAL_PATHS.items() if pattern.search(path)}
+            evidence = {"source": "dependency-impact", "path": path, "seed": row["seed"], "depth": row["depth"]}
+            if "via" in row:
+                evidence["via"] = row["via"]
+            locations.setdefault(SIGNAL_ROLE["manifest"], set()).add(row["seed"])
+            # A library in the same unit alone says nothing about another package's consumers.
+            tech = {name for name in tech if name not in TECHNOLOGY_IMPORTS or name in row.get("used", ())}
+            if is_view(path) or "tauri" in active:
+                active.add("ui_coherence")
+        if tech & UI_TECHNOLOGIES:
+            active.add("ui_coherence")
+        declared.update(tech)
+        languages.update(langs)
+        signals.update(active)
+        for table, names in ((LANGUAGE_ROLE, langs), (TECHNOLOGY_ROLE, tech), (SIGNAL_ROLE, active)):
+            for name in sorted(names & table.keys()):
+                role = table[name]
+                roles.setdefault(role, {**evidence, "signal": name})
+                if path not in manifests:
+                    locations.setdefault(role, set()).add(path)
+    from daodan.core.graph_algorithms import reachable
+    for role, paths in locations.items():
+        roles[role]["context_paths"] = sorted(reachable(paths, lambda p: via.get(p, ())))
+    return stack, declared, languages, signals
 
 
 def unused_technologies(declared: list[str], paths: list[str], map_signals: dict, files: dict | None,
@@ -589,18 +622,27 @@ def unused_technologies(declared: list[str], paths: list[str], map_signals: dict
         if names is None:
             continue
         keep = f"{technology}: %s; its specialist stays from the unit manifest"
-        if not isinstance(files, dict) or not technologies or files.get("manifest") != technologies.get("manifest"):
+        if (not isinstance(files, dict) or files.get("schema") != "codebase-map/files/v1"
+                or not isinstance(files.get("files"), list) or not technologies or not files.get("manifest")
+                or files["manifest"] != technologies.get("manifest")):
             gaps.append(keep % "no file inventory of the candidate snapshot")
             continue
         if not map_signals["available"]:
             gaps.append(keep % "no bound impact packet, one-hop neighbours unknown")
             continue
-        rows = {row.get("path"): row for row in files.get("files", [])}
+        if map_signals["incomplete_neighbours"] or evidence_gaps(
+                {k: v for k, v in files.items() if k != "files"}, "files"):
+            gaps.append(keep % "impact, neighbour list or inventory incomplete")
+            continue
+        rows = {row["path"]: row for row in files.get("files") or () if isinstance(row, dict)
+                and isinstance(row.get("path"), str) and not row.get("imports_incomplete")
+                and isinstance(row.get("imports"), list)
+                and all(isinstance(name, str) for name in row["imports"])}
         checked = sorted(set(paths) | {path for path in map_signals["read_scope"] if classify_path(path) == "production"})
         unknown = [path for path in checked if (rows.get(path) or {}).get("language") not in IMPORT_LANGUAGES
                    or rows[path].get("status") != "parsed"]
-        if any(module == name or module.startswith((name + ".", name + "/"))
-               for path in checked if path not in unknown for module in rows[path].get("imports", []) for name in names):
+        if any(review_dependencies.imports_any(rows[path].get("imports", []), names)
+               for path in checked if path not in unknown):
             continue
         if unknown:
             gaps.append(keep % f"imports unknown for {', '.join(unknown[:5])}")
@@ -630,10 +672,31 @@ def signal_roles(signals: dict, kind: str, roster: list[str]) -> list[str]:
     return added
 
 
+def passive_signals(manifest, context, paths, mapped):
+    """Reuse the map's sanitised passive observations, without starting a scanner."""
+    from daodan.core import confinement, passive, snapshot
+
+    try:
+        manifest = Path(manifest).absolute()
+        confinement.reject_link_chain(manifest)
+        with snapshot.open_snapshot(manifest, expected_format="sqlite") as store:
+            if not review_dependencies.snapshot_matches(snapshot._snapshot_info(store), context.get("candidate")):
+                raise ValueError("candidate snapshot binding mismatched")
+        if gate := snapshot.query_gate(manifest, verify_sources=True):
+            raise ValueError(gate["reason"])
+        alerts, gaps = passive.held(manifest, set())
+        mapped["gaps"].extend(gaps)
+        mapped["passive"] = [alert for alert in alerts if alert["alert"].get("exact") is True
+                             and alert["handler"].partition("::")[0] in paths]
+    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError, AttributeError) as error:
+        mapped["gaps"].append(f"passive observations unavailable: {error}")
+
+
 def compute(shape: str, diff: str, numstat: list[dict] | None, impact: dict | None, deeper: bool,
             kind: str = "changeset", review_id: str | None = None, stage: str | None = None,
             *, context: dict | None = None, rigor: str | None = None, technologies: dict | None = None,
-            files: dict | None = None) -> dict:
+            files: dict | None = None, dependency_maps: tuple[Path, Path] | None = None,
+            passive_map: Path | None = None) -> dict:
     if kind not in KINDS:
         raise ValueError(f"kind must be one of {', '.join(KINDS)}")
     if rigor is not None and rigor not in RIGOR:
@@ -643,11 +706,9 @@ def compute(shape: str, diff: str, numstat: list[dict] | None, impact: dict | No
     if basis not in {"changeset", "content", "claims"}:
         raise ValueError("review_basis must be changeset, content or claims")
     scope_id = context.get("scope_id") or review_id or "candidate"
-    rows = numstat if numstat else numstat_from_diff(diff)
+    interfaces = set() if basis == "changeset" else None
+    rows = review_diff.reconcile_counts(numstat_from_diff(diff, interfaces=interfaces), numstat)
     if basis == "changeset":
-        # Diff metadata keeps both names even when --numstat is supplied.
-        old_paths = {row["path"]: row["old_path"] for row in numstat_from_diff(diff) if row.get("old_path")}
-        rows = [{**row, **({"old_path": old_paths[row["path"]]} if row["path"] in old_paths else {})} for row in rows]
         known = {row["path"] for row in rows}
         rows += [{"path": item["path"], "added": len(item.get("text", "").splitlines()),
                   "removed": 0, "status": "untracked"}
@@ -663,13 +724,19 @@ def compute(shape: str, diff: str, numstat: list[dict] | None, impact: dict | No
     kinds = {row["path"]: classify_path(row["path"]) for row in rows}
     production = [p for p, k in kinds.items() if k == "production"]
     modules = sorted({Path(p).parts[0] if len(Path(p).parts) > 1 else "." for p in production})
-    languages = sorted({role for p in production for role in (
-        LANGUAGE_BY_SUFFIX.get(Path(p).suffix.lower()), FRAMEWORK_BY_SUFFIX.get(Path(p).suffix.lower()),
-        "typescript" if Path(p).match("tsconfig*.json") else None) if role})
+    languages = sorted({lang for path in production for lang in path_languages(path)})
     lines = sum((row["added"] or 0) + (row["removed"] or 0) for row in rows)
-    interfaces = interface_changes(diff) if basis == "changeset" else []
     map_signals = impact_signals(impact, context, conclusion_paths if basis == "changeset" else [])
     bound = technologies_bound(technologies, context)
+    if bound:
+        try:
+            review_dependencies.checked_stack(technologies)
+        except ValueError as error:
+            map_signals["gaps"].append(f"technologies unavailable: {error}")
+            technologies, bound = None, False
+        if technologies and technologies.get("gaps"):
+            map_signals["gaps"].append("candidate technologies report incomplete evidence")
+            map_signals["incomplete_neighbours"] = True
     content = content_signals(diff) if basis != "content" else {name: False for name in SIGNAL_PATTERNS}
     content["testing"] = False
     content["ui_coherence"] = False
@@ -681,24 +748,35 @@ def compute(shape: str, diff: str, numstat: list[dict] | None, impact: dict | No
                      and (basis == "content" or row.get("old_path") or row.get("status") == "untracked"
                           or row["added"] or row["removed"] or row["added"] is None)]
     changed_paths += [row["old_path"] for row in rows if row.get("old_path") and classify_path(row["old_path"]) == "production"]
-    for name, pattern in SIGNAL_PATHS.items():
-        content[name] = content[name] or any(pattern.search(path) for path in changed_paths)
     all_paths = [row["path"] for row in rows] + [row["old_path"] for row in rows if row.get("old_path")]
-    for name in ("tauri", "workspace"):
-        content[name] = content[name] or any(SIGNAL_PATHS[name].search(path) for path in all_paths)
+    manifests = sorted(path for path in set(all_paths) if classify_path(path) == "manifest")
+    for name, pattern in SIGNAL_PATHS.items():
+        paths = changed_paths
+        if name in ("tauri", "workspace"):
+            paths = all_paths
+        elif name in ("deployment-boundary", "operability"):
+            paths = changed_paths + [path for path in manifests if not TEST_PATH.search(path)]
+        witness = next((path for path in paths if pattern.search(path)), None)
+        content[name] = content.get(name, False) or witness is not None
+        if witness and name in BOUNDARIES and kind == "changeset":
+            map_signals.setdefault("boundary_roles", {})[SIGNAL_ROLE[name]] = {
+                "source": "boundary-path", "path": witness}
     content["testing"] = any(kind == "test" for kind in kinds.values())
-    declared = unit_technologies(technologies if bound else None, production)
-    content["ui_coherence"] = (
-        content["ui"]
-        or content["tauri"]
-        or any(
-            Path(p[:-3] if p.lower().endswith(".j2") else p).suffix.lower() in UI_VIEW_SUFFIXES
-            for p in changed_paths
-        )
-        or any(tech in UI_TECHNOLOGIES for tech in declared)
-    )
-    suppressed, usage_gaps = unused_technologies(declared, changed_paths, map_signals, files,
-                                                 technologies if bound else None)
+    stack = technologies if bound else None
+    affected_tech = set()
+    if manifests and kind == basis == "changeset":
+        stack, affected_tech, affected_languages, active = dependency_signals(
+            manifests, context, dependency_maps, stack, map_signals, diff)
+        languages = sorted(set(languages) | affected_languages)
+        content.update(dict.fromkeys(active, True))
+    if passive_map is not None and kind == basis == "changeset":
+        passive_signals(passive_map, context, set(conclusion_paths) | set(map_signals["read_scope"]), map_signals)
+    declared = unit_technologies(stack, production)
+    suppressed, usage_gaps = unused_technologies([t for t in declared if t not in affected_tech],
+                                                 changed_paths, map_signals, files, stack)
+    declared = sorted(set(declared) | affected_tech)
+    content["ui_coherence"] = (content["ui_coherence"] or content["ui"] or content["tauri"]
+                               or any(map(is_view, changed_paths)) or bool(UI_TECHNOLOGIES.intersection(declared)))
     signals = {
         "files": len(rows),
         "production_files": len(production),
@@ -708,11 +786,11 @@ def compute(shape: str, diff: str, numstat: list[dict] | None, impact: dict | No
         "technologies": declared,
         "suppressed": suppressed,
         "symbols": touched_symbols(diff) if basis == "changeset" else [],
-        "interface_changed": sorted(set(interfaces) | set(map_signals["interface_changed"])),
+        "interface_changed": sorted((interfaces or set()) | set(map_signals["interface_changed"])),
         "effects_changed": map_signals["effects_changed"],
         "max_callers": map_signals["max_callers"],
         "sensitive_paths": sorted(p for p in set(production + changed_paths) if SENSITIVE_PATH.search(p)),
-        "manifest": sorted(p for p, k in kinds.items() if k == "manifest"),
+        "manifest": manifests,
         "contract": sorted(p for p, k in kinds.items() if k == "contract"),
         "content": content,
         "applicability": {name: "yes" if present else "unknown" for name, present in content.items()},
@@ -762,6 +840,8 @@ def compute(shape: str, diff: str, numstat: list[dict] | None, impact: dict | No
         reasons += floor
         roster = list(DEEP_ROSTER if level == "deep" else STANDARD_ROSTER)
         roster += signal_roles(signals, kind, roster)
+    if shape == "branch" and map_signals.get("passive") and SIGNAL_ROLE["trust"] not in roster:
+        roster.append(SIGNAL_ROLE["trust"])
     obligation_roles = list(roster)
     if shape == "light" and kind == "changeset":
         # The one discovery job retains applicable domain checks beside the
@@ -770,6 +850,8 @@ def compute(shape: str, diff: str, numstat: list[dict] | None, impact: dict | No
         if signals["sensitive_paths"] and "senior-review:security-auditor" not in obligation_roles:
             obligation_roles.append("senior-review:security-auditor")
     required = specialist_obligations(obligation_roles, context, scope_id, map_signals, gaps)
+    if excluded := map_signals.get("excluded"):
+        roster = [role for role in roster if role not in excluded]
     if not reasons:
         reasons.append("no raising signal")
     review = {} if review_id is None else {"id": review_id, "stage": stage or shape}
@@ -792,6 +874,9 @@ def compute(shape: str, diff: str, numstat: list[dict] | None, impact: dict | No
             "scope_id": scope_id, "conclusion_paths": conclusion_paths,
             **{side: context[side] for side in ("base", "candidate") if context.get(side)},
             "changes": rows if basis == "changeset" else [],
+            "context_sizes": map_signals.get("context_sizes", {}),
+            **({"passive": map_signals["passive"]} if map_signals.get("passive") else {}),
+            "excluded_specialists": sorted(map_signals.get("excluded", ())),
             "read_scope": sorted(set(conclusion_paths) | set(context.get("read_scope", [])) | set(map_signals["read_scope"])),
             "requirements": context.get("requirements", []), "graph": map_signals["graph"],
             "applicability": context.get("applicability", []),
@@ -802,18 +887,58 @@ def compute(shape: str, diff: str, numstat: list[dict] | None, impact: dict | No
 
 
 def check(roster: dict, dispatch: dict) -> list[str]:
-    """Return the reasons a dispatch exceeds the roster or prepared review; empty when it conforms."""
+    """Check the exact discovery wave of a prepared plan. A raw roster is only an allow-list."""
+    if not isinstance(roster, dict) or roster.get("schema") not in (SCHEMA, PREPARED_SCHEMA):
+        return ["unsupported roster schema"]
+    if not isinstance(dispatch, dict):
+        return ["dispatch must be an object"]
     problems = []
-    allowed = (set(roster.get("roster", [])) | set(roster.get("support", []))
-               | {job["role"] for job in roster.get("jobs", [])})
     requested = dispatch.get("roles", [])
-    extra = sorted(set(requested) - allowed)
-    if extra:
-        problems.append("roles outside the computed roster: " + ", ".join(extra))
-    if dispatch.get("critic") and not roster.get("critic"):
+    if not isinstance(requested, list) or not all(isinstance(role, str) for role in requested):
+        return ["dispatch.roles must list identities"]
+    support = set(roster.get("support", []))
+    if type(dispatch.get("critic", False)) is not bool:
+        problems.append("dispatch.critic must be a boolean")
+    elif dispatch.get("critic") and not roster.get("critic"):
         problems.append("the completeness critic is not in this rigor")
-    if roster.get("schema") not in (SCHEMA, PREPARED_SCHEMA):
-        problems.append("roster schema is not " + SCHEMA)
+    if roster["schema"] == SCHEMA:
+        if "jobs" in dispatch:
+            problems.append("bind the roster before checking discovery jobs")
+        allowed = set(roster.get("roster", [])) | support
+    else:
+        def index(source, label):
+            items = source.get("jobs")
+            if not isinstance(items, list) or not items:
+                problems.append(f"{label}.jobs must list the complete discovery wave")
+                return {}
+            indexed = {}
+            for job in items:
+                key = job.get("job_id") if isinstance(job, dict) else None
+                if not isinstance(key, str) or not key or key in indexed:
+                    problems.append(f"{label}: missing or duplicate job ID {key!r}")
+                else:
+                    indexed[key] = job
+            return indexed
+
+        expected, actual = index(roster, "prepared"), index(dispatch, "dispatch")
+        allowed = support | {job["role"] for job in expected.values()}
+        for key in sorted(expected.keys() | actual.keys()):
+            if key not in actual:
+                problems.append(f"missing job: {key}")
+            elif key not in expected:
+                problems.append(f"unexpected job: {key}")
+            elif expected[key].get("status") != "bound" or expected[key].get("unbound"):
+                problems.append(f"unbound job: {key}")
+            elif json.dumps(actual[key], sort_keys=True) != json.dumps(expected[key], sort_keys=True):
+                problems.append(f"job differs from the prepared assignment: {key}")
+        if "roles" in dispatch and any(job["role"] not in requested for job in expected.values()):
+            problems.append("dispatch role summary omits jobs")
+        if requested and len(requested) != len(set(requested)):
+            problems.append("duplicate roles in dispatch summary")
+        if roster.get("critic") and not dispatch.get("critic"):
+            problems.append("missing completeness critic")
+    if extra := sorted(set(requested) - allowed):
+        problems.append("roles outside the computed roster: " + ", ".join(extra))
     return problems
 
 
@@ -830,22 +955,34 @@ def main(argv=None) -> int:
     compute_parser.add_argument("--impact", help="snapshot.py edit-impact JSON for the changed symbols")
     compute_parser.add_argument("--technologies", help="snapshot.py technologies JSON of the candidate's map run")
     compute_parser.add_argument("--files", help="snapshot.py files JSON of the same snapshot: imports per file")
+    compute_parser.add_argument("--dependency-maps", type=Path, nargs=2, metavar=("BASE", "CANDIDATE"),
+                                help="SQLite snapshot manifests for dependency changes, in base then candidate order")
+    compute_parser.add_argument("--passive-map", type=Path, help="candidate SQLite map with passive handler observations")
     compute_parser.add_argument("--context", help="prepared review basis, scope, snapshot locators and evidence JSON")
     compute_parser.add_argument("--rigor", choices=RIGOR, help="how much scrutiny the request asks for, as the model read it; default standard")
     compute_parser.add_argument("--deeper", action="store_true", help="the caller asked for one rigor more")
     compute_parser.add_argument("--out", required=True)
     check_parser = sub.add_parser("check")
     check_parser.add_argument("--roster", required=True)
-    check_parser.add_argument("--dispatch", required=True, help='JSON {"roles": [...], "critic": bool}')
+    check_parser.add_argument("--dispatch", required=True, help="prepared jobs and critic, or roles for raw preflight only")
     args = parser.parse_args(argv)
 
+    try:
+        return execute(args)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        print(json.dumps({"error": f"invalid review input: {error}"}), file=sys.stderr)
+        return 2
+
+
+def execute(args) -> int:
     if args.command == "compute":
         diff = Path(args.diff).read_text(encoding="utf-8", errors="replace")
         numstat = read_numstat(Path(args.numstat).read_text(encoding="utf-8")) if args.numstat else None
         impact = json.loads(Path(args.impact).read_text(encoding="utf-8")) if args.impact else None
         context = json.loads(Path(args.context).read_text(encoding="utf-8")) if args.context else None
         result = compute(args.shape, diff, numstat, impact, args.deeper, args.kind, args.review_id, args.stage,
-                         context=context, rigor=args.rigor,
+                         context=context, rigor=args.rigor, dependency_maps=args.dependency_maps,
+                         passive_map=args.passive_map,
                          technologies=json.loads(Path(args.technologies).read_text(encoding="utf-8")) if args.technologies else None,
                          files=json.loads(Path(args.files).read_text(encoding="utf-8")) if args.files else None)
         Path(args.out).write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -854,7 +991,8 @@ def main(argv=None) -> int:
     roster = json.loads(Path(args.roster).read_text(encoding="utf-8"))
     dispatch = json.loads(Path(args.dispatch).read_text(encoding="utf-8"))
     problems = check(roster, dispatch)
-    print(json.dumps({"conforms": not problems, "problems": problems}))
+    print(json.dumps({"conforms": not problems, "problems": problems,
+                      "dispatch_checked": isinstance(roster, dict) and roster.get("schema") == PREPARED_SCHEMA}))
     return 0 if not problems else 1
 
 

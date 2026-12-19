@@ -102,12 +102,28 @@ documents, the ones its workers did not read and `map_read_rate`, then the files
 links, the ones its workers did not read and `cut_read_rate`, the share read, each job's own files and context, the files each of its workers Read, the files of its record its workers' briefs do not name and `brief_rate`, the share named, each job's `map_run` and the agents its workers ran on, `map_queries`, the discovery workers' calls of a map tool, and `uncertain_queries`, those that asked for uncertain alternatives (`map_use`), the pairs of files a link of the run's map joins (`linked`) and, for each entry point, those the links of its flow join (`flows`; `linked_error` when they could not be computed), and the reasons (`not_as_claimed`);
 `test_modal_review.py` holds the check on a hand-made stream. A failed map session ends the run before the review, which would measure nothing. The Modal secret `--llm-secret` names (`claude-code` unless
 given) gives `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`; `--git-secret` names the one that gives
-`CASE_GIT_TOKEN` for a private repository, used by the checkout alone. `--endpoint PROFILE` with
+`CASE_GIT_TOKEN` for a private repository, used by the checkout alone. Without it the machine that starts the run
+makes the checkout, with its own access to the repository, and sends it to the VM. `--endpoint PROFILE` with
 `--llm-secret daodan-llm` runs both sessions on the model of a profile of `.mukade/endpoints.json` instead
 (`/v1/messages`, every alias and subagent on the profile's model, compaction at its window); `janura-bench`,
 `openrouter-sonnet` and `openrouter-qwen-27b` answered it on 18 December 2026. Claude Code prices a model it does not
 know at Opus's price, so `cost_usd` is not what the gateway bills, and `--max-usd` stops a session on that price: the
 first run on `typer` stopped its review at 30 such dollars.
+
+`--sessions-here` keeps in the VM the static analysis alone, which needs Kiri, and runs the two sessions on the
+machine that starts the run, on the model that machine reaches: a Claude Code cloud session has cgroup v1, so Kiri
+does not start there, but its own model costs no gateway. That machine makes the checkout with its own access to the
+repository (no `--git-secret`), sends it to the VM, takes back `.daodan/` and the shared cache, ends the VM and starts
+the sessions as its own user, each with the model's address and credential, the proxy and nothing else of its
+environment (`KEPT`). It needs what the image holds, at the image's paths: Daodan's dependencies, the `daodan`
+command of the image, Claude Code at the pinned version in `/home/runner/.local/bin/claude`, and no `/work` or
+`/repo` left by an earlier run. The sessions skip permissions outside a VM made for them: on a cloud session the
+owner approves it for the run.
+
+A launcher that stops before its run ends leaves the VM working, and paid, until its limit: a cloud session ends a
+background command after two hours and loses every process when its container restarts. The same command with
+`--attach SANDBOX`, the id the launcher printed, waits for that VM's result, collects it as the launcher would have
+and ends the VM; `run.json` then names the commit checked out where `--attach` runs.
 
 A judge
 who knows the case gives every finding of the consolidated report a verdict in `matches.json`: a known defect, a
@@ -244,6 +260,21 @@ calls, none of a map document.
 Trials 8, 9 and 14 do not compare the configurations: the review chose its roles anew in each (two in trial 9, three
 with prior art in 8 and 14), and the number of findings follows the roles more than the grouping. A comparison needs
 the roles held the same, or enough runs for their choice to even out.
+
+### `ethel-app-core`
+
+The first case with known defects: four confirmed, in `backend/app-core/src` (77 files), with `code-auditor` as its
+one reviewer. Both trials ran on 19 December 2026 with `--sessions-here` from a Claude Code cloud session, on that
+session's Sonnet 5.5 and the pinned Claude Code. No judge wrote `matches.json`: the count of known defects is a
+reading of each finding's title, file and trigger against the case, the suppressed findings included.
+
+| Trial | What happened | Cost |
+| --- | --- | --- |
+| 1 | `source-only`, Daodan `a0b36e8e`. Static analysis in the VM with no failed step, map complete in 28 minutes, review in 8: 11 jobs of `code-auditor` on `isolated-worker`, as the case names (`not_as_claimed` empty). 12 findings (5 Medium, 7 Low) of 29 raised. None is one of the four known defects, nor is any of the 17 suppressed. `run.json` was written `invalid`, because the map server was still `pending` in the map session's first event; the session then called its tools 19 times, and the state was computed again from the saved streams with the rule of `2277e81d` (`run.as-written.json` is the file as written) | 16.61 dollars at list price (map 8.39, review 8.22), on the session's plan |
+| 2 | `map-queries`, Daodan `2277e81d`: `invalid`, «the bind bound no map». Map complete in 27 minutes (17 nodes, 5 flows verified). At the freshness gate the review passed the manifest's path, which `snapshot resolve` prints, as the target of `snapshot diff`; the change set came back `full`, `composition bind` refused the map as not fresh, and the review bound `map` null: 11 jobs on `isolated-worker`, as `source-only` would. 13 findings (4 Medium, 9 Low), none of the four known defects; 7 of them are findings of trial 1 | 14.25 dollars at list price (map 8.04, review 6.20), on the session's plan |
+
+The two trials are two runs without the map: neither found a known defect, and they share 7 of their 12 and 13
+findings. They say nothing yet of what the map adds.
 
 ## Limits
 

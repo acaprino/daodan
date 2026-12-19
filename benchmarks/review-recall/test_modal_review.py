@@ -202,6 +202,34 @@ def test_an_endpoint_sends_every_model_alias_to_the_gateway_with_the_secrets_key
     assert "CLAUDE_CODE_SUBAGENT_MODEL=m" in words and "CLAUDE_CODE_AUTO_COMPACT_WINDOW=131072" in words
 
 
+def test_a_server_pending_when_the_session_opened_is_loaded_once_the_session_called_its_tools(tmp_path):
+    opened = {"type": "system", "subtype": "init", "plugins": [{"name": name} for name in launcher.PLUGINS],
+              "mcp_servers": [{"name": "plugin:codebase-map:codebase-map", "status": "pending"}]}
+    called = {"type": "assistant", "message": {"content": [
+        {"type": "tool_use", "id": "t1", "name": "mcp__plugin_codebase-map_codebase-map__codebase_map_runs"}]}}
+    stream = tmp_path / "map.jsonl"
+    stream.write_text(json.dumps(opened) + "\n", encoding="utf-8")
+    assert not launcher.parse(stream)["loaded"]
+    stream.write_text(json.dumps(opened) + "\n" + json.dumps(called) + "\n", encoding="utf-8")
+    assert launcher.parse(stream)["loaded"]
+
+
+def test_a_session_here_keeps_only_the_models_access_of_this_machines_environment(tmp_path, monkeypatch):
+    seen = tmp_path / "seen"
+    claude = tmp_path / "claude"
+    claude.write_text(f"#!/bin/sh\nenv > {seen}\n", encoding="utf-8")
+    claude.chmod(0o755)
+    monkeypatch.setattr(launcher, "WORK", tmp_path)
+    monkeypatch.setattr(launcher, "CLAUDE", str(claude))
+    monkeypatch.setenv(launcher.HERE, "1")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "the model's")
+    monkeypatch.setenv("MODAL_TOKEN_ID", "this machine's")
+    row = launcher.session(tmp_path, "map", "prompt", "model", 60, 1.0)
+    names = {line.partition("=")[0] for line in seen.read_text(encoding="utf-8").splitlines()}
+    assert row["exit"] == 0 and {"ANTHROPIC_API_KEY", "HOME", "IS_SANDBOX"} <= names
+    assert not {"MODAL_TOKEN_ID", launcher.HERE} & names
+
+
 def test_a_jobs_files_the_ones_its_workers_read_and_the_ones_their_briefs_do_not_name_are_kept(tmp_path):
     root = tmp_path / "project"
     record = prepared(root, bound=True)

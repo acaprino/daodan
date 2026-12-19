@@ -1,0 +1,109 @@
+# Daodan and seven other tools for understanding code
+
+[← Daodan](../README.md) · [Pick a tool](#one-change-eight-questions) · [Compare capabilities](#capability-guide) · [Try it yourself](#try-it-on-your-project)
+
+**A shopper sees “Added to cart” but the total stays wrong.** In the [Robot Shop example](../examples/robot-shop/robot-shop.daodan),
+imagine changing one response from `res.json(cart)` to `res.json({ cart })`.
+The [storefront](https://github.com/instana/robot-shop/blob/55292e2199f2fb00a165b1f7d3045fe7f8922038/web/static/js/controller.js#L200-L209)
+still shows the success message. The [menu](https://github.com/instana/robot-shop/blob/55292e2199f2fb00a165b1f7d3045fe7f8922038/web/static/js/controller.js#L161-L166)
+still reads the old field.
+
+Finding the affected code, explaining the change and checking the displayed total take different kinds of evidence.
+Daodan connects source locations with calls observed during a run. You still need a test that checks the total.
+
+## One change, eight questions
+
+| Start with | What you need to know about the cart | How the tool helps | Core technologies |
+| --- | --- | --- | --- |
+| **[Daodan][daodan]** | Did a test reach the code that updates the menu? | Follow the flow, inspect recorded calls and identify missing evidence. | Python, Tree-sitter, SCIP, SQLite, Kiri |
+| **[Gortex][gortex]** | Which consumers could this edit break across repositories? | Simulate edits against a code graph and inspect affected symbols, contracts and tests. | Go, Tree-sitter, LSP, SQLite |
+| **[SocratiCode][socraticode]** | Where is the response shape described, even under a different name? | Search source, schemas and specs by meaning and exact terms. Follow symbol dependencies. | TypeScript, Qdrant, BM25, optional Ollama |
+| **[Sourcebot][sourcebot]** | Which other teams still read the old response? | Search indexed repos and branches, follow references and open cited code with repository permissions. | MCP, Docker, [PostgreSQL and Redis][sourcebot-stack] |
+| **[Floorplan][floorplan]** | Which screen changed and how does it talk to the server? | Explore screens and requests in plain language. See recent edits and common security mistakes. | Claude Code or Codex, Node.js, HTML |
+| **[Graphify][graphify]** | What connects the implementation to the design notes and demo video? | Query a reusable graph built from code, documents and media. | Python, Tree-sitter, NetworkX |
+| **[Archify][archify]** | How do I explain this change to a reviewer? | Share an interactive diagram or PR walkthrough. Inspect dependency cycles and layer violations. | Node.js, HTML, GitHub Actions |
+| **[JanuScope][januscope]** | What may the agent read or do while investigating? | Filter tools and returned data, inject schema context and record calls at the MCP boundary. | TypeScript, YAML, local MCP proxy |
+
+**Useful pairings.** Use Sourcebot to find a consumer in another repository, then map that checkout with Daodan.
+Use Floorplan to explain the screen to a product owner, then use Daodan to check the calls behind it.
+JanuScope can apply policy across MCP servers. These are suggested workflows, with no direct integration required.
+
+## Capability guide
+
+The links above point to the repository versions reviewed. The comparison covers documented capabilities
+and excludes hosted-only features. The cart example illustrates the differences. We did not benchmark the tools.
+A dash (—) means the cited sources left that capability unclear.
+
+### Understand and document a project
+
+| Project | Structure | Agent context | Saved knowledge | Human exploration | Documentation output |
+| --- | --- | --- | --- | --- | --- |
+| **Daodan** | Modules and calls | Source within a token budget | Revisions and cards | Graph and flows | Reports and cards |
+| **Gortex** | Cross-repo graph | Graph queries | [Session notes][gortex-features] | Web graph | Notes |
+| **SocratiCode** | Dependency graph | Hybrid retrieval | Search index | HTML explorer | Mermaid diagrams |
+| **Sourcebot** | Symbols and references | Cross-repo search | Index and shared chats | Search and navigation | Cited answers and diagrams |
+| **Floorplan** | Screens and services | Map questions | Updated maps | Guided tours | Shareable HTML |
+| **Graphify** | Code and media graph | Graph queries | Saved graph | Interactive graph | Markdown reports |
+| **Archify** | Architecture diagrams | Agent prompts | Editable diagrams | Interactive walkthroughs | HTML and slides |
+| **JanuScope** | — | Schema injection | Audit logs | — | — |
+
+A saved index helps with the next search. [Daodan's history](overview/surfaces.md#read-a-projects-history) keeps
+manual corrections with project revisions. [Gortex][gortex-features] links session notes to the symbols they mention.
+
+### Review a change and protect data
+
+| Project | Change impact | Analysis evidence | Review support | Sensitive data | Dependency advisories |
+| --- | --- | --- | --- | --- | --- |
+| **Daodan** | Snapshot comparison | Source and recorded calls | [Verified, contested and unverified findings][review] | [Secret masking][masking] | [Offline version checks][advisories] |
+| **Gortex** | Edit simulation | Static graph and compiler data | PR and change review | Secret rules and review redaction | — |
+| **SocratiCode** | Symbol impact | Source and dependency graph | — | — | — |
+| **Sourcebot** | Find references | Indexed source | — | Repository permissions | — |
+| **Floorplan** | Recent edits | Source-derived map | Health checks | Exposed key warnings | — |
+| **Graphify** | PR impact | Knowledge graph | PR triage | — | — |
+| **Archify** | Diagram drift | Structural analysis | Architecture diagnosis | — | — |
+| **JanuScope** | — | MCP call records | — | Policy and redaction | — |
+
+Permissions control who can open a repository. Detection flags a possible secret. Redaction changes what the
+agent receives. Daodan masks recognized values in covered outputs, and [some credentials can escape detection][masking].
+Its dependency check separately compares known package versions with advisories and reports missing coverage.
+
+### Check what the user experiences
+
+| Question | Daodan | Where the other tools fit |
+| --- | --- | --- |
+| **Which screen starts the flow?** | Inspect [controls, handlers and links](concepts/flows-and-links.md). | Floorplan maps screens, requests and external services in plain language. |
+| **Which tests matter?** | Inspect [change impact](reference/mcp-tools.md#before-and-after-an-edit) and calls recorded during tests. | Gortex's [pre-commit review][gortex-mcp] lists affected tests. |
+| **Did the interaction run?** | [Explore supported interfaces][runtime] and inspect observed actions. A complete checkout still needs assertions. | A diagram, a code reference or a walkthrough can suggest a test. None establishes that the checkout passed. |
+| **Does it work across devices?** | Native mobile execution and a device matrix are outside [current coverage][runtime]. | A map that displays on a phone does not establish how the target app behaves there. |
+| **Did it run a dynamic security scan?** | [Passive ZAP analysis][zap] is experimental. Ordinary runs do not launch the scanner. | Source checks and MCP policies address different risks. Use a dedicated scanner for this question. |
+
+Daodan's [Kiri container](architecture/services/container-and-egress.md#platforms-without-a-container) runs on Windows
+through WSL 2 or on compatible Linux systems as root. UI exploration covers web apps, Electron, Tauri and supported
+Linux desktop toolkits. A recorded interaction tells you what ran. Usability testing with people is a separate step.
+
+## Try it on your project
+
+1. Pick a change with a known outcome. In Robot Shop, add [Stan](https://github.com/instana/robot-shop/blob/55292e2199f2fb00a165b1f7d3045fe7f8922038/mongo/catalogue.js#L15)
+   twice to an empty cart. Check for **€67.00** and then **€134.00**.
+2. Ask each code analysis tool which part of the UI reads the response. Record the files and lines it cites.
+3. Run the test in your test environment. Keep the result separate from the suggested test and the list of affected files.
+4. If cost matters, repeat with the same model, task and commit. Record first indexing, follow-up time, tokens and actual cost.
+
+[Open the saved map](../README.md#quick-start) · [Review a first release](../README.md#before-you-ship-a-vibe-coded-app)
+
+[daodan]: ../README.md#what-you-get
+[gortex]: https://github.com/zzet/gortex/blob/973efb380bce00b8707131dd485d7c24f3a6fc1c/README.md
+[gortex-features]: https://github.com/zzet/gortex/blob/973efb380bce00b8707131dd485d7c24f3a6fc1c/docs/features.md
+[gortex-mcp]: https://github.com/zzet/gortex/blob/973efb380bce00b8707131dd485d7c24f3a6fc1c/docs/mcp.md
+[socraticode]: https://github.com/giancarloerra/socraticode/blob/5bca5be756459e3c19bfa7d454aa77ef2ee19a7e/README.md
+[sourcebot]: https://github.com/sourcebot-dev/sourcebot/blob/15330842f3cb64fefd1b3d77a6dda3f1cee3f881/README.md
+[sourcebot-stack]: https://github.com/sourcebot-dev/sourcebot/blob/15330842f3cb64fefd1b3d77a6dda3f1cee3f881/docker-compose.yml
+[floorplan]: https://github.com/haydenschmitty/floorplan/blob/94f81b463b7617e06d873ac71323ce71644c8399/README.md
+[graphify]: https://github.com/Graphify-Labs/graphify/blob/05849b4d4fca94a4cba8b70501346720246106ed/README.md
+[archify]: https://github.com/tt-a1i/archify/blob/93151de4b91c4a46eb1f61d63f39b24f2df5b815/README.md
+[januscope]: https://github.com/giancarloerra/januscope/blob/cf88ec40d39506af66ddb3fb81fa5c7ced732a9c/README.md
+[review]: ../plugins/senior-review/README.md
+[masking]: architecture/services/secrets-and-masking.md#known-secret-holes
+[advisories]: architecture/services/security.md
+[runtime]: architecture/steps/07-run-and-observe.md#active-surfaces
+[zap]: specs/proposed/zap-passive-scan.md#current-behaviour
