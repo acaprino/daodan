@@ -26,7 +26,6 @@ could not give site numbers. `read` counts those entries by cause and never plac
 from __future__ import annotations
 
 import collections
-import json
 import posixpath
 import re
 import shlex

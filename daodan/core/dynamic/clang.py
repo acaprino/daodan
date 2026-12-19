@@ -54,7 +54,6 @@ from daodan.core import preparation
 from daodan.core.dynamic import callgrind
 from daodan.core.paths import inside, outermost
 from daodan.core.indexers import clang as index
-from daodan.core.premap import autotools as premap_autotools
 from daodan.core.premap import bazel as premap_bazel
 from daodan.core.premap import cmake as premap_cmake
 from daodan.core.premap import command_nodes

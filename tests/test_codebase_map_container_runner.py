@@ -9,7 +9,6 @@ import json
 import os
 from pathlib import Path
 import shutil
-import sys
 from unittest import mock
 
 import pytest
@@ -518,7 +517,6 @@ def test_uv_reads_the_lock_on_no_python_of_the_project(tmp_path, no_download, un
     Bank of Anthos states Python 3.14, the image holds 3.12, both answer). The project's Python is not installed for
     them, and mise's hosts on GitHub, which ask the user, do not stop the source."""
     from daodan.core import premap
-    from daodan.core.premap import uv
     _, manifest = manifest_of(tmp_path, {"pyproject.toml": "[project]\nname = 'a'\n"})
     calls, fake = recorder()
     commands = [{"tool": "uv", "argv": argv, "cwd": ".", "env": premap.uv.ENV, "phase": "execute"}

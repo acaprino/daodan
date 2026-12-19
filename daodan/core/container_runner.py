@@ -28,7 +28,6 @@ its gap says why. Each run's record lands in `premap-runs/<tool>/` beside the ma
 from __future__ import annotations
 
 from pathlib import Path
-import sys
 import tempfile
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -40,7 +39,7 @@ from daodan.core import preparation  # noqa: E402
 from daodan.core import node_preparation  # noqa: E402
 from daodan.core.preparation import go_modules  # noqa: E402
 from daodan.core.entry_points import noir  # noqa: E402
-from daodan.core.premap import ant, bazel, clojure, cmake, compose, dockerfile, gradle, maven, meson, nx, profiles, renovate, sbt, tsc  # noqa: E402
+from daodan.core.premap import ant, bazel, clojure, cmake, compose, gradle, maven, meson, nx, profiles, renovate, sbt, tsc  # noqa: E402
 
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # gcc, make,
 # python3, git, xz: what the tools and their setup use (`indexers/clang.py` IMAGE)

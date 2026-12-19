@@ -7,7 +7,6 @@ of the pipeline's old spec), on the fixtures of the pre-map with the outputs a L
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 from unittest import mock
 

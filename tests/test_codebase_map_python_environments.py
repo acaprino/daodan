@@ -3,7 +3,6 @@ lockfile of its own, for a folder marked only by a requirements file and for the
 the nearest folder above that was restored, and Poetry's lives in Poetry's own cache. One piece of code says it, for the dynamic step
 of the Python tests (`dynamic/python.py`)."""
 import posixpath
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

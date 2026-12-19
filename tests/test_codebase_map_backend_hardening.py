@@ -1,14 +1,10 @@
 """Targeted regression tests for backend hardening, bug fixes, and modular design patterns (Ondata 1–4)."""
 from __future__ import annotations
 
-import json
-import socket
-import sqlite3
 import sys
 import time
 from pathlib import Path
 from types import SimpleNamespace
-from unittest import mock
 
 import pytest
 
@@ -18,7 +14,6 @@ from daodan.core import analyzer_strategy  # noqa: E402
 from daodan.core import app as app_mod  # noqa: E402
 from daodan.core import build_units  # noqa: E402
 from daodan.core import code_graph  # noqa: E402
-from daodan.core import confinement  # noqa: E402
 from daodan.core import docker_build  # noqa: E402
 from daodan.core import edge_view  # noqa: E402
 from daodan.core import egress  # noqa: E402
@@ -33,7 +28,6 @@ from daodan.core import project_file  # noqa: E402
 from daodan.core import project_rows  # noqa: E402
 from daodan.core import router as router_mod  # noqa: E402
 from daodan.core import sandbox_factory  # noqa: E402
-from daodan.core import secret_mask  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402

@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 import test_codebase_map_indexers as base
-from test_codebase_map_indexers import FIXTURES, Box, _environment, _node_release, _project, _tools
+from test_codebase_map_indexers import FIXTURES, Box, _environment, _project
 from daodan.core import code_graph  # noqa: E402
 from daodan.core import container  # noqa: E402
 from daodan.core import preparation  # noqa: E402
