@@ -9,7 +9,7 @@ Ready libraries evaluated:
   (`generic_bfs_edges`), Tarjan SCC (`strongly_connected_components`), condensation DAG and
   topological ordering (`condensation`, `topological_sort`, `lexicographical_topological_sort`; NetworkX counts
   what one node reaches, `descendants`, or builds the whole closure as a graph, `transitive_closure_dag`, never
-  the count for every node at once: `reach_counts` below),
+  what every node reaches or its count at once: `closure` and `reach_counts` below),
   and Menger's split-vertex node-disjoint paths (`node_disjoint_paths`, `shortest_path`),
   and Dijkstra's least cost from several starts (`multi_source_dijkstra_path_length`), which with
   costs 0 and 1 gives the totals of a 0-1 BFS (NetworkX has no deque form of its own).
