@@ -37,13 +37,15 @@ of the catalog. The catalog also exports the contracts of `daodan/review/contrac
 | Language | `LANGUAGE_ROLE` | Added for a changeset when a changed production file has that language’s suffix or is a TypeScript compiler configuration |
 | Technology | `TECHNOLOGY_ROLE` | Added for a changeset when the map recognizes that technology in the build unit of a changed file |
 | [Dependency consumers](../../architecture/services/review.md#dependency-changes) | `dependency_signals` | Apply language, path and unit rules to reached production files. Keep the required members through team selection. Without a usable map pair the owning unit provides a lead with a gap. |
+| Boundary path | `BOUNDARIES` | An applicable production path or mapped consumer selects the corresponding standalone specialist. See the [examples](#security). |
+| Passive ZAP alert | `passive_signals` | An exact handler in scope on the bound candidate requires the security composition. ZAP supplies evidence and has no separate reviewer identity. |
 | Code floor | `CODE_FLOOR` | Required beside `code-auditor` unless preparation excludes it with evidence bound to the candidate and the scope |
 | Support | `SUPPORT` | Dispatched by the procedure itself, beside the roster: `premise-auditor`, and the plugin's `isolated-worker` and `isolated-worker-map`, which are not identities of the catalog |
 
-In a light review of a changeset the signal, language and technology identities do not become reviewers: they are
-recorded as required specialists of the single job when preparation supplies its context, and a sensitive path adds `security-auditor` the same way. The
-`trust` signal counts only for a plan, a specification or a document; code reaches `security-auditor` through
-sensitive paths, which force the deep rigor.
+In a light changeset review, the single job retains signal, language, technology and
+sensitive-path obligations even when the caller supplied no context. The `trust`
+word pattern applies only to claims. Sensitive paths force deep rigor on a branch.
+An exact passive alert requires security review without changing the rigor.
 
 ## Compositions
 
@@ -96,20 +98,21 @@ enters a review through its compositions or through the coordinator's choice.
 | `audit-trail-auditor` | Missing attribution or tampering in required audit records | `security-auditor` | none |
 | `capacity-quota-auditor` | Admission, aggregate limits and backpressure under legitimate or adversarial workloads | `security-auditor`, `performance-auditor` | none |
 
-The roles below stand outside `security-auditor`, outside every roster and behind no signal: the coordinator
-of a branch review picks them from their mandates
-([ADR](../../adr/2026-11-28-import-security-attack-classes-as-standalone-review-roles.md)).
+The eight roles below stay outside `security-auditor`. Their own paths can require
+them, including in the single light job. The examples illustrate the path rules.
+The coordinator can also choose any of them by mandate when names give no clue.
+See the [selection decision](../../adr/2026-11-28-import-security-attack-classes-as-standalone-review-roles.md).
 
 | Role | Owns | Included in | Own trigger |
 |---|---|---|---|
-| `http-framing-auditor` | One HTTP request, response or cache key read differently by two components, so that it reaches the wrong principal | standalone | Coordinator's choice |
-| `identity-transition-auditor` | Account transitions that bind proof of identity to the wrong account, session or assurance level | standalone | Coordinator's choice |
-| `client-context-auditor` | Browser-side trust decisions that take input from another window, tab, origin or account as their own | standalone | Coordinator's choice |
-| `build-release-auditor` | A lower-trust contributor, job or input reaching trusted build output, release authority or the update channel | standalone | Coordinator's choice |
-| `deployment-boundary-auditor` | Deployment configuration that gives a workload, network peer or tenant authority the application assumes it lacks | standalone | Coordinator's choice |
-| `message-authority-auditor` | Messages and RPC calls acted on with an authority their authenticated sender does not hold | standalone | Coordinator's choice |
-| `local-ipc-auditor` | Another app, page, local user or process invoking a native app, helper or daemon with the app's own authority | standalone | Coordinator's choice |
-| `memory-safety-auditor` | Untrusted input that breaks a bound, lifetime, type or ABI contract in native code | standalone | Coordinator's choice |
+| `http-framing-auditor` | One HTTP request, response or cache key read differently by two components, so that it reaches the wrong principal | standalone | `http-framing`, e.g. `http/parser.go` or `reverse-proxy/` |
+| `identity-transition-auditor` | Account transitions that bind proof of identity to the wrong account, session or assurance level | standalone | `identity-transition`, e.g. `oauth/`, `mfa/` or `password-reset.ts` |
+| `client-context-auditor` | Browser-side trust decisions that take input from another window, tab, origin or account as their own | standalone | `client-context`, e.g. `postMessage.ts` or `webview/` |
+| `build-release-auditor` | A lower-trust contributor, job or input reaching trusted build output, release authority or the update channel | standalone | `build-release`, e.g. `.github/workflows/` or `Jenkinsfile` |
+| `deployment-boundary-auditor` | Deployment configuration that gives a workload, network peer or tenant authority the application assumes it lacks | standalone | `deployment-boundary`, e.g. `k8s/`, `Dockerfile` or `*.tf` |
+| `message-authority-auditor` | Messages and RPC calls acted on with an authority their authenticated sender does not hold | standalone | `message-authority`, e.g. `queues/`, `kafka/` or `pubsub/` |
+| `local-ipc-auditor` | Another app, page, local user or process invoking a native app, helper or daemon with the app's own authority | standalone | `local-ipc`, e.g. `ipc/`, `dbus/` or `named-pipe.ts` |
+| `memory-safety-auditor` | Untrusted input that breaks a bound, lifetime, type or ABI contract in native code | standalone | `memory-safety`, e.g. `*.c`, `*.cpp` or `ffi/` |
 
 ### Data integrity and persistence
 

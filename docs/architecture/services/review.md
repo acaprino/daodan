@@ -114,8 +114,27 @@ Glob, Grep and NotebookEdit. Bash is not matched.
 
 The roster also carries `support` (`premise-auditor`, `isolated-worker` and `isolated-worker-map`), `verification` (`critical` for `quick`,
 `critical-high` for `standard`, `all-above-floor` for `deep`), `critic` (true only for a `deep` branch review), the
-`signals`, the `grounding` and the `gaps`. `check` reports a dispatch that names a role outside roster, support and
-jobs, or the critic when the roster has none.
+`signals`, `grounding` and `gaps`. The [dispatch check](#jobs-compositionpy) uses the prepared jobs.
+
+`review_diff.py` recovers both names of a rename, Git's quoted UTF-8 paths and
+binary changes even without line counts. A patch supplies the actual names when
+plain numstat abbreviates a rename. Prefer `git diff --numstat -z`. The fallback
+for public signatures compares parsed declarations in the same file on both
+sides. A name moved across files supplies no such signal. Use bound symbol
+digests for changes that a fragment cannot establish.
+
+Eight [standalone security roles](../../reference/plugins/senior-review-catalog.md#security)
+can enter from a relevant production path. Deployment also considers deployment
+manifests outside test paths. Each `boundary-path` obligation survives team
+selection. A matched path points to a contract to inspect. A file with a neutral
+name can still require the specialist by source or coordinator decision.
+
+For changesets, `--passive-map CANDIDATE` reuses stored passive ZAP alerts. The
+candidate locator and current sources must match. Only a uniquely bound exact
+handler in the change or its computed read scope can require security review.
+The relevant independent jobs receive the reduced records in `passive`.
+Stale links and incomplete scans remain gaps. This step starts no scanner.
+Content reviews keep their existing map and handler assignment.
 
 ### Dependency changes
 
@@ -142,7 +161,8 @@ flowchart TD
 `base` and `candidate` locators used for `stale-callers`. Root, target and parser
 fingerprint must agree across the pair. Creation time and repository revision
 are checked per side. The two paths must identify distinct files. Only the candidate
-goes through `snapshot.query_gate`. Both sides need current pre-map and technology
+goes through `snapshot.query_gate` with source verification, even outside a
+published or working run. Both sides need current pre-map and technology
 records. A file name in the diff or a JSON packet never tells this comparison
 which database to open.
 
@@ -154,8 +174,11 @@ no version, a declaration line inside a removed or added range is a lead. A pack
 name in an unrelated unit cannot seed the search.
 
 `engine_pass.indexed_dependencies` supplies external references. The second source
-is the snapshot's parsed imports. For JS/TS the match uses an npm package including
-its scope, for Python a normalized top-level module name. A module resolved to a
+is the snapshot's parsed imports. For JS/TS the match uses the local npm name,
+including its scope and any alias. Two aliases for the same package keep separate
+evidence. A literal `import()` inside a callback counts. A computed module name
+leaves the file's imports incomplete. For Python use a normalized top-level
+module name. A module resolved to a
 local file in `sem_modules` is excluded from that lexical match. Distribution and
 import names can differ. The reviewer must verify the binding in source.
 
@@ -170,10 +193,11 @@ between two third-party packages in a lockfile.
 | Record | What a coordinator can check |
 |---|---|
 | `grounding.graph.dependency_impact` | Direct package sites and shortest witnesses. An empty list means no path was established. An absent field means the comparison was unavailable or inapplicable. |
+| `grounding.graph.dependency_uncertain` | Sites needing inspection, including unresolved loaders. These can coexist with proven consumers. |
 | `grounding.read_scope` | Includes reached production files. `conclusion_paths`, `changes`, file totals and line counts still describe the requested delta. |
 | `signals` | Languages, technologies and path signals include affected consumers. The existing `map_available` field still describes symbol impact. |
 | `required_specialists[].evidence` | `dependency-manifest` identifies declaration review. `dependency-impact` gives a consumer and its signal. `dependency-unit` identifies the weaker unit-only basis. |
-| `jobs[].context_paths` | Additional source locations admitted for the assigned members. The dependency reviewer gets direct importers. Each specialist receives relevant consumers, their seeds and immediate predecessors. |
+| `jobs[].context_paths` | The dependency reviewer gets direct importers and unresolved sites. Each specialist receives its relevant consumers and every intermediate file on their recorded paths to the seeds. |
 
 **Example.** A change to `lib/package.json` updates a package imported by
 `lib/colors.ts`. The map says `lib/index.ts` imports that module and
@@ -185,13 +209,14 @@ view, including the providers available when normal children are replaced. Expla
 how the dependency change exposes a failure before attributing it to the candidate.
 
 **Partial evidence.** With no usable pair, bound `--technologies` data can nominate the
-closest owning unit's specialists. No consumer path is invented. With a usable pair,
-a missing package delta, a partial external index or no mapped production import
-remains visible in `gaps`. Check the package manager's evidence, registrations,
-dynamic loaders and build scripts. A dependency used only by tests supplies no
-production seed. A test path only reaches the testing rules of the ordinary review.
-For library-specific checks such as Stripe, a reached file must show use before its
-unit declaration is used for that check. Ordinary diff signals still apply.
+closest owning unit's specialists. A missing package delta, a partial external index,
+incomplete imports or unknown use can retain this lead alongside verified consumers.
+The reason remains in `gaps`. Inspect registrations, dynamic loaders and build scripts.
+Use confined to tests supplies no production seed. For a library such as Stripe,
+a reached file with complete evidence needs an import to trigger its unit's check.
+For ordinary changes, suppress the declared specialist only when bound neighbours
+and their import inventories support that conclusion. Omitted neighbours, unknown
+languages and unresolved loaders keep the check.
 
 See the [selection decision](../../adr/2026-12-19-select-reviewers-from-dependency-consumers.md)
 and [replay](../../../benchmarks/review-dependencies/README.md).
@@ -218,9 +243,24 @@ and [replay](../../../benchmarks/review-dependencies/README.md).
    ([ADR](../../adr/2026-12-19-compute-a-reviews-flow-units-in-the-bind-and-give-each-job-its-cut-links.md)).
 6. `stack_skip` and `reviewer_cells` mark `not-applicable` the files with no sign of a stack-only reviewer's stack;
    a file named by an obligation's evidence keeps the check.
-7. `estimate_tokens` answers the token estimate, with no prices.
+7. `context_batches` partitions the ordered `context_paths` by consecutive counts.
+   The job stays whole. Context uses the group's budget or `GROUP_BYTES`, with
+   4,096 bytes per unknown file. `context_unknown` counts estimates. A single
+   oversized context file gets its own batch and a gap. `estimate_tokens` includes
+   these reads for each job that receives them.
 
-`account` closes the cells after delivery: `covered`, or `open` with the reason (`delivery_problem`: no result, a
+`review_roster check` compares a prepared review with the queued assignments by
+job ID. Each bound job must occur exactly once with its entire record unchanged.
+The critic must match. A raw roster only supports role preflight and returns
+`dispatch_checked: false`. Checking a queue cannot establish that workers finished.
+An evidenced exclusion applies during composition too. Explicit source and
+required obligations still receive a job.
+
+For content coverage, `bind` compares the SHA-256 digest of each present inventory
+file in scope with its current source. A mismatch requires a refresh. `account`
+checks each file again, including skipped cells. A changed or unavailable file
+reopens its cells even after a successful delivery. Otherwise the result determines
+`covered` or `open` with the reason (`delivery_problem`, including no result, a
 result bound to another job, a failed result, incomplete member checks, a file not read or read in part). The
 arguments and exit codes of each command are in the [CLI reference](../../reference/cli.md#tools-the-plugins-call):
 `composition bind` exits 1 when a job is `unbound`, with the prepared review written all the same.

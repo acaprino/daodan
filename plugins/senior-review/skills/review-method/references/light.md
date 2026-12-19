@@ -29,12 +29,15 @@ and requirements, never fabricated additions. Context binds `review_basis`,
 evidence and compiled catalog:
 
 ```text
-daodan review_roster compute --shape light --kind KIND --diff DIFF.patch [--impact IMPACT.json] [--technologies TECHNOLOGIES.json --files FILES.json] [--dependency-maps BASE CANDIDATE] --context CONTEXT.json --id ID --stage STAGE --out ROSTER.json
+daodan review_roster compute --shape light --kind KIND --diff DIFF.patch [--impact IMPACT.json] [--technologies TECHNOLOGIES.json --files FILES.json] [--dependency-maps BASE CANDIDATE] [--passive-map CANDIDATE] --context CONTEXT.json --id ID --stage STAGE --out ROSTER.json
 ```
 
 On a changed manifest or lockfile, pass both SQLite snapshot paths and their
 independent context locators when available. Pass candidate technologies for
 the owning unit. Give the single job its consumer paths and any gaps.
+When context is enabled, pass the current candidate map for stored passive
+alerts. Preserve all signalled members, including boundary checks, in that
+one job. Validate the queued job against the prepared review before dispatch.
 
 Use `senior-review:review-preparation`, `references/composition.md`, with that
 context/catalog. Validate exactly one review job before appending the complete

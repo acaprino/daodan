@@ -162,9 +162,10 @@ The coordinator prepares the review within Phase 0's scope:
 2. Consult the available reviewers' mandates and choose, from the request and the project's evidence, the competencies pertinent to that object and intent, keeping any reviewer or limit the request names. Catalog descriptions shortlist candidates; read those candidates' bodies. Languages and extensions guide the choice but do not decide it alone.
 3. Prepare the selected reviewers to start together in Phase 2, each on the whole scope, or on content basis with `coverage` on its groups of files (`references/composition.md`), with its own mandate and the context of step 1. State any needed competence that is unavailable, including the baseline of a stack the object touches.
 
-For dependency changes, include the required members retained by the bind in the
-plan. Explain which consumer or owning unit triggered each check. Surface any
-conflict with an explicit reviewer limit before dispatch.
+Include all required members retained by the bind. Explain which consumer,
+owning unit, boundary path or passive observation triggered a check. Surface
+any conflict with an explicit reviewer limit before dispatch. Compare the
+whole queued wave with the prepared review as in `references/composition.md`.
 
 Stop when it is clear what is being reviewed and who should review it; defect analysis belongs to the reviewers.
 

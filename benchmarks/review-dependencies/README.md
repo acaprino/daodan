@@ -66,3 +66,35 @@ The project projections measure the fallback in isolation. The SQLite examples
 use small synthetic projects and controlled scanner or preparation answers.
 These numbers say nothing about a reviewer's ability to find a defect, live
 review cost or the completeness of any project's map.
+
+## Completeness replay
+
+Decision rule before measurement. Use the same two independent module
+projections above. Inject each of eight synthetic production paths, its test
+counterpart and a neutral path. A path rule belongs in the selector only when
+both projections miss the relevant existing mandate before the change and
+both select it afterwards, with no activation for its controls. Measure the
+members of the bound job, including the single light job. A code change in
+one unit must leave the unrelated Tauri unit out. These probes test routing,
+not the actual presence of those eight features in the projects.
+
+Run `PYTHONPATH=. python -B benchmarks/review-dependencies/routing.py` from
+the repository root with Daodan's Python dependencies. Use the same script
+against the package at `6979c211b` for the baseline.
+
+On 2026-12-19 the same replay produced the following counts. A hit means that
+the bound job contains the requested specialist. Controls count activations
+of that specialist on the corresponding test and neutral paths.
+
+| Projection | Shape | Hits before | Hits after | Controls before | Controls after |
+|---|---|---:|---:|---:|---:|
+| Daodan viewer | branch | 0/8 | 8/8 | 0/16 | 0/16 |
+| Daodan viewer | light | 0/8 | 8/8 | 0/16 | 0/16 |
+| Actual component library | branch | 0/8 | 8/8 | 0/16 | 0/16 |
+| Actual component library | light | 0/8 | 8/8 | 0/16 | 0/16 |
+
+Across both shapes the sibling never added Tauri. Each light review had
+one job. The [regression cases](../../tests/test_review_dependencies.py)
+also compare one and 1,000 context paths with unknown sizes. The number
+of jobs stays fixed while the estimate grows and the context splits into
+read batches. Actual model consumption depends on what each worker reads.

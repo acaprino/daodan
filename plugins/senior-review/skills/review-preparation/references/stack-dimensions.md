@@ -13,7 +13,7 @@ one dispatch round and ledger, no extra roles or clean skips for unknown signals
 | platform | Roster evidence for browser/PWA storage, service workers, mobile capabilities or an Electron shell | none beyond Tauri; record activation evidence and leave the specialist coverage as a declared gap |
 | python | Target includes `.py` or `.pyi` files (`LANGUAGE_ROLE`) | `senior-review:python-auditor` |
 | stripe | Target calls Stripe (`SIGNAL_PATTERNS`), or its build unit declares it (`TECHNOLOGY_ROLE`) and a changed file or a one-hop neighbour imports `stripe` or `@stripe/*` (`TECHNOLOGY_IMPORTS`); with imports unknown the declaration alone adds it | `senior-review:stripe-auditor` |
-| dependencies | The candidate changes a manifest or lockfile: `pyproject.toml`, `uv.lock`, `poetry.lock`, `requirements*.txt`, `package.json`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `Cargo.toml`, `Cargo.lock`, `go.mod`, `go.sum`, `Gemfile.lock`, `composer.lock`, `pom.xml`, `build.gradle*`, `*.csproj` | `senior-review:dependency-auditor` (usage and provenance members); license tooling does not exist and remains a declared gap |
+| dependencies | `review_roster.is_manifest` uses the project readers, lockfiles and version tables. Examples include `npm-shrinkwrap.json`, `bun.lockb`, `requirements/prod.txt` and `gradle/libs.versions.toml`. Check both names of a rename. | `senior-review:dependency-auditor` (usage and provenance members). License tooling remains a declared gap. |
 
 For changesets, apply the same dimensions to the production consumers identified
 by `--dependency-maps` in candidate grounding. Inspect the package contract at its

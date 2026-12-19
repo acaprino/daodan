@@ -109,7 +109,13 @@ pertinent to the object. `daodan composition bind` turns the choice into jobs, e
   job. After delivery, `daodan composition account` counts the `(file, reviewer)` cells as `covered`, `open` or
   `not-applicable`.
 
-`bind` also attaches `token_estimate`: a low–high range in tokens (`input`, `cache_creation`, `cache_read`,
+Eight [standalone security specialists](../../docs/reference/plugins/senior-review-catalog.md#security)
+can enter from a production path. A changeset can also use stored ZAP observations
+with `--passive-map`. Check all queued assignments and the critic against the
+[prepared review](skills/review-preparation/references/composition.md) before dispatch.
+Content coverage reopens if a source changes, even for an earlier skip.
+
+`bind` also estimates context reads in batches and supplies `token_estimate`, a low–high range in tokens (`input`, `cache_creation`, `cache_read`,
 `output`) for discovery, the verification cap at 25%, and the coordinator, with no prices.
 
 ### Step 3: discovery (Phases 2 and 3)

@@ -22,6 +22,20 @@ def comparable(base, candidate, context: dict) -> bool:
             and all(base[key] == candidate[key] for key in ("root", "target", "parser_fingerprint")))
 
 
+def checked_stack(stack: dict) -> dict:
+    """Validate the unit projection before either selection path uses it."""
+    if not isinstance(stack, dict) or not isinstance(stack.get("units"), list):
+        raise ValueError("missing build units")
+    for unit in stack["units"]:
+        if not isinstance(unit, dict) or not unit.get("paths"):
+            raise ValueError("invalid build unit")
+        for field in ("paths", "technologies"):
+            values = unit.get(field, [])
+            if not isinstance(values, list) or not all(isinstance(v, str) and (v or field == "paths") for v in values):
+                raise ValueError(f"invalid build unit {field}")
+    return stack
+
+
 def unit_index(stack: dict | None) -> dict:
     by_root = defaultdict(list)
     for unit in (stack or {}).get("units", []):
@@ -85,24 +99,27 @@ def imports_any(modules, names):
                for module in modules for name in names)
 
 
-def _consumers(changes, after, store, db, references, production, technology_imports, gaps):
+def _consumers(changes, after, store, db, references, production, technology_imports, gaps, uncertain, sizes):
     from daodan.core import dependency_graph, ecosystems
+    from daodan.core.languages.javascript import COMPUTED_IMPORT
     from daodan.core.source_reader import _relative
 
     # A native index can identify a package even when its import name differs. For
     # lexical evidence use only unplaced modules of the two literal import families.
-    native, lexical = defaultdict(set), defaultdict(set)
-    for site, roots, eco, name, local in changes:
-        native[roots, eco, name].add((site, eco, name))
+    native, lexical, affected = defaultdict(set), defaultdict(set), defaultdict(set)
+    for identity in changes:
+        site, roots, eco, name, local = identity
+        native[roots, eco, name].add(identity)
+        affected[roots].add(site)
         if eco in {"npm", "pypi"}:
-            lexical[roots, eco, ecosystems.key(eco, local)].add((site, eco, name))
+            lexical[roots, eco, ecosystems.key(eco, local)].add(identity)
 
     units = unit_index(after)
     direct, used = defaultdict(set), defaultdict(set)
     reverse = defaultdict(list)
     placed = set(db.execute("SELECT file,module FROM sem_modules"))
-    eligible = {_relative(path) for path, in db.execute("SELECT file FROM sem_coverage WHERE verified=1")
-                if production(path)}
+    verified = {_relative(path) for path, in db.execute("SELECT file FROM sem_coverage WHERE verified=1")}
+    eligible = {path for path in verified if production(path)}
     for source, target in db.execute("SELECT source,target FROM sem_edges"):
         if source in eligible and target in eligible:
             reverse[target].append(source)
@@ -113,35 +130,57 @@ def _consumers(changes, after, store, db, references, production, technology_imp
         eco = ecosystems.canonical(row["manager"])
         for unit in owners(units, path):
             key = tuple(sorted(unit["paths"])), eco, ecosystems.key(eco, row["package"])
-            if key in native:
-                direct[path].update(native[key])
+            matches = native.get(key, ())
+            # A native package name alone cannot choose between two local aliases.
+            if len({item[-1] for item in matches}) == 1:
+                direct[path].update(matches)
+
+    nonproduction = set()
     for path, header in store.iter_file_headers_only():
-        if path not in eligible or header.get("status") != "parsed":
-            continue
+        if type(header.get("size")) is int:
+            sizes[path] = header["size"]
         language = header.get("language")
         if language not in {"javascript", "typescript", "python"}:
+            continue
+        local_roots = [tuple(sorted(unit["paths"])) for unit in owners(units, path)]
+        incomplete = path not in verified or header.get("status") != "parsed"
+        if production(path) and (incomplete or COMPUTED_IMPORT in header.get("parser_notes", ())):
+            sites = {site for roots in local_roots for site in affected.get(roots, ())}
+            if sites:
+                uncertain.update(sites)
+                uncertain.add(path)
+                gaps.append(f"{path}: production imports incomplete, verify loaders and package usage")
+        if incomplete:
             continue
         modules = [module for module in header.get("imports", ())
                    if (path, module) not in placed and not module.startswith((".", "/"))]
         for tech, names in technology_imports.items():
             if imports_any(modules, names):
                 used[path].add(tech)
-        local_roots = [tuple(sorted(unit["paths"])) for unit in owners(units, path)]
         for module in modules:
             if language == "python":
                 eco, local = "pypi", ecosystems.key("pypi", module.partition(".")[0])
             else:
                 eco, local = "npm", "/".join(module.split("/")[:2]) if module.startswith("@") else module.partition("/")[0]
             for roots in local_roots:
-                key = roots, eco, local
-                if key in lexical:
-                    direct[path].update(lexical[key])
+                matches = lexical.get((roots, eco, local))
+                if matches:
+                    if path in eligible:
+                        direct[path].update(matches)
+                    else:
+                        nonproduction.update(matches)
 
     found = {item for items in direct.values() for item in items}
-    for site, eco, name in sorted({(s, e, n) for s, _, e, n, _ in changes} - found):
-        gaps.append(f"{site}: no mapped production import for {eco}:{name}, check loaders and build use")
+    for identity in sorted(set(changes) - found):
+        site, roots, eco, name, local = identity
+        if identity not in nonproduction:
+            uncertain.add(site)
+        label = name if name == local else f"{name} as {local}"
+        gaps.append(f"{site}: no mapped production import for {eco}:{label} in {roots}, check loaders and build use")
     seeds = [{"file": path, "seed": path, "depth": 0, "packages": [
-        {"manifest": site, "ecosystem": eco, "name": name} for site, eco, name in sorted(direct[path])]}
+        {"manifest": site, "ecosystem": eco, "name": name, "roots": list(roots),
+         **({"alias": local} if local != name else {})}
+        for site, roots, eco, name, local in sorted(direct[path])]}
         for path in sorted(direct)]
     rows = seeds + dependency_graph.bfs_importers(reverse, direct)
     for row in rows:
@@ -150,7 +189,7 @@ def _consumers(changes, after, store, db, references, production, technology_imp
     return rows
 
 
-def impact(maps, context, manifests, diff, production, technology_imports):
+def impact(maps, context, manifests, diff, production, technology_imports, *, sizes):
     """Read two complete runs. An older base need not match today's source tree."""
     from daodan.core import confinement, engine_pass, premap, semantic_store, snapshot, technologies
 
@@ -163,9 +202,9 @@ def impact(maps, context, manifests, diff, production, technology_imports):
                       for path in (base, candidate)]
             if base.samefile(candidate) or not comparable(*(snapshot._snapshot_info(store) for store in stores), context):
                 raise ValueError("base or candidate snapshot binding mismatched")
-            if gate := snapshot.query_gate(candidate):
+            if gate := snapshot.query_gate(candidate, verify_sources=True):
                 raise ValueError(gate["reason"])
-            stacks, gaps = [], []
+            stacks, gaps, uncertain = [], [], set()
             for side, manifest in (("base", base), ("candidate", candidate)):
                 if premap.state(manifest)["state"] != "fresh":
                     raise ValueError(f"{side} pre-map unavailable or stale")
@@ -173,16 +212,24 @@ def impact(maps, context, manifests, diff, production, technology_imports):
                 if not stack:
                     raise ValueError(f"{side} technologies unavailable or stale")
                 if stack.get("gaps"):
+                    uncertain.update(manifests)
                     gaps.append(f"dependency impact: {side} technologies report {len(stack['gaps'])} gaps")
-                stacks.append(stack)
+                stacks.append(checked_stack(stack))
             changes = _changes(*stacks, manifests, diff, gaps)
+            uncertain.update(manifests - {item[0] for item in changes})
             if not changes:
-                return stacks[1], [], gaps
+                return stacks[1], [], gaps, uncertain
             _, references, partial = engine_pass.indexed_dependencies(candidate)
             db = opened.enter_context(semantic_store.semantic_reader(stores[1]))
-            rows = _consumers(changes, stacks[1], stores[1], db, references, production, technology_imports, gaps)
+            inventory = {}
+            rows = _consumers(changes, stacks[1], stores[1], db, references, production,
+                              technology_imports, gaps, uncertain, inventory)
+            for path in {row["file"] for row in rows} | uncertain:
+                if path in inventory:
+                    sizes[path] = inventory[path]
             if partial:
+                uncertain.update(manifests)
                 gaps.append("dependency impact: partial external reference index")
-            return stacks[1], rows, gaps
-    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError) as error:
-        return None, [], [f"dependency impact unavailable: {error}"]
+            return stacks[1], rows, gaps, uncertain
+    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError, AttributeError) as error:
+        return None, [], [f"dependency impact unavailable: {error}"], set(manifests)
