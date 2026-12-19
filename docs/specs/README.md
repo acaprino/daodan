@@ -21,13 +21,18 @@ contract» in the [architecture index](../architecture/README.md#where-the-code-
 | [Visual envelope](visual-envelope.md) | The fields of `daodan/visual@1`, the map as the App and the explorer receive it |
 | [Project file](project-file.md) | How the `.daodan` database preserves identities, revisions, manual edits and conflicts |
 
+## Implemented experiments
+
+[AI stack review](proposed/stack-review.md) can flag missing or conflicting technology assignments in step 4.
+With no engine it records a stub. Its [benchmark](../../benchmarks/stack-review/README.md#result)
+did not establish an improvement under the stated decision rule.
+
 ## Proposed
 
 Each proposal distinguishes current behaviour from work still under evaluation.
 
 | Proposal | Proposes |
 |---|---|
-| [Reviewing the technology stack with AI](proposed/stack-review.md) | Review conflicting or missing module assignments using cited evidence, with separate proposals and a benchmark against the programmatic result |
 | [Reviewing by property](proposed/review-by-property.md) | Give each review job the relations the map joins by a key as properties to verify, with a verdict for each and a count beside the files; built only if the benchmark's causes ask for it |
 | [Investigating uncertain paths](proposed/uncertain-paths.md) | Give an LLM a bounded subgraph with the alternatives and their evidence, using 0–1 BFS |
 | [Access and credentials](proposed/access-and-credentials.md) | Recognizing access barriers from protocol signals, passing them the project's way first, then with test credentials a person gives |

@@ -45,6 +45,11 @@ is missing, wrong, or set where the technology has no card.
 | `support` | How far Daodan supports the entry: `full`, `partial` or `none` | Stack Analyzer's rule, the category and `READERS` (`registry_build.support`) |
 | `card` | The technology's [planner card](planner-cards.md): the file of the expert that holds it, from `daodan/core/` | `PLANNING` of the experts in `preparation.TECHNOLOGIES` (`registry_build.cards`) |
 
+For a framework or library, `none` means no detection rule, `partial` means detection alone and
+`full` adds a dedicated reader. For tools and services, detection alone counts as `full`.
+A UI tag identifies a target. Check [launch support](../technology-support.md#interfaces-and-devices)
+and [tested controls](../architecture/services/ui-agent/lettori.md#copertura-per-interfaccia) separately.
+
 An entry without a planner card has no `card`. After a card is added or retired, run
 `python -m daodan.core.registry_build sync-additions FILE` with a `FILE` that holds an empty list (`[]`): it writes
 the links again. A card keyed by a program Stack Analyzer does not recognize has no entry to link it.

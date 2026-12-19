@@ -1,107 +1,106 @@
-# Daodan: product brief
+# Daodan · Product brief
 
-Bozza del 16 dicembre 2026, dalla discussione di prodotto con Alfio. Raccoglie ciò che Daodan promette, a chi, e con
-quale prova. Le voci segnate «aperto» non sono ancora decise.
+[← Indice](README.md#find-a-topic) · [Funzionalità](../README.md#what-you-get) · [Tecnologie](technology-support.md) · [Confronto](comparison.md) · [Roadmap](roadmap.md)
 
 ## In una riga
 
-Daodan costruisce una mappa verificabile del progetto per aiutare le persone a capirlo e gli agenti AI
-a risparmiare token, selezionando il codice che serve per ogni compito.
+Daodan collega il codice alle azioni dell'utente e alle chiamate registrate. La stessa mappa aiuta
+le persone a capire il progetto e gli agenti AI a risparmiare token.
 
 ## Per chi
 
-| Chi | Che cosa ci fa | Da dove |
+| Chi | Domanda | Da dove parte |
 | --- | --- | --- |
-| Una persona davanti a un progetto che non ha scritto | Lo legge per moduli, punti d'ingresso, chiamate e flussi, e fa domande | L'App |
-| Un agente che scrive codice, e chi lo guida | Riusa la mappa per trovare il codice e chi lo chiama, limitando i token spesi in letture ripetute | Il server MCP |
-| Chi rivede una modifica | Rilievi con file e riga, ciascuno messo alla prova da un verificatore | Il plugin `senior-review` |
-
-Resta aperta la priorità tra chi esplora il progetto e chi lavora con un agente. Il [README](../README.md) presenta entrambi.
+| Chi entra in un progetto | Quale funzione gestisce questo pulsante? | [App e mappa](overview/surfaces.md#the-app), flussi e schede |
+| Chi lavora con un agente AI | Quali righe servono per modificare questa funzione senza rompere chi la chiama? | [Strumenti MCP](reference/mcp-tools.md#navigate-and-read) |
+| Chi revisiona o rilascia il codice | Quali problemi hanno prove sufficienti e cosa devo ancora testare? | [Senior Review](../plugins/senior-review/README.md) e [controlli prima del rilascio](../README.md#before-you-ship-a-vibe-coded-app) |
 
 ## Il problema
 
-Per cambiare o rivedere codice altrui serve sapere quali parti esistono, da dove entra una richiesta, che cosa
-raggiunge una chiamata e che cosa tocca un archivio. Una persona lo impara leggendo file. Un agente fa lo stesso con
-una ricerca e un contesto limitato, non ricorda che cosa ha letto e non distingue una chiamata mancata da una che non
-esiste. In più, far girare un progetto sconosciuto sulla propria macchina, o darlo a un modello con i suoi segreti
-dentro, è un rischio.
+Il negozio conferma che un articolo è stato aggiunto, ma il totale nel menu resta invariato.
+Per capire dove intervenire occorre trovare il punto in cui il servizio risponde, la riga in cui
+l'interfaccia legge il totale e una prova del comportamento dopo la modifica.
+L'[esempio Robot Shop](../README.md#quick-start) mostra come risalire ai file. Per verificare
+il risultato bisogna aggiungere due volte l'articolo da 67 € e controllare che il totale passi da 67 € a 134 €.
 
 ## I cinque pilastri e i loro slogan
 
 ### 1. Capire
 
-1. Fatto perché una persona capisca e studi un progetto che non ha scritto.
-2. Ogni fatto ha un file e una riga.
-3. Daodan dice anche che cosa non sa.
-4. Il modello non inventa i collegamenti.
+**Dal clic alla riga di codice.** La mappa collega moduli, funzioni, dati e interfacce.
+I [flussi](concepts/flows-and-links.md) mostrano il percorso. Le [schede e la cronologia](overview/surfaces.md#read-a-projects-history)
+conservano spiegazioni e correzioni fra revisioni. Quando mancano prove, Daodan segnala dove si interrompe la ricostruzione.
 
 ### 2. Sicurezza
 
-5. Usa l'IA sul tuo progetto senza consegnarle i tuoi segreti: Daodan li maschera dove un progetto li tiene.
-6. Nessun host raggiunto senza il tuo sì.
-7. Niente parte da solo: test, app e modelli restano spenti finché non li accendi tu.
+**Controlla quali dati arrivano all'agente.** Daodan maschera i segreti riconosciuti nei canali protetti.
+Separatamente, confronta le versioni delle dipendenze con gli avvisi del catalogo locale e indica
+le lacune di copertura. Una corrispondenza di versione da sola non dimostra che l'app usi la funzione interessata.
 
 ### 3. Container isolati
 
-8. Il codice che non conosci non gira mai sulla tua macchina.
-9. Ogni analisi lavora su una copia, in un container usa e getta.
+**Analizza il progetto su una copia.** Le operazioni che possono eseguire il codice del progetto
+passano da Kiri. In una nuova analisi, test e app possono partire automaticamente in base alle scelte locali
+o alla preselezione. [Disattivare l'osservazione](overview/safety-model.md#what-runs-by-default)
+lascia attive le operazioni di build necessarie. Il proxy consente le destinazioni già autorizzate,
+tra cui i registri dei pacchetti, e gestisce le altre secondo i [permessi di rete](overview/safety-model.md#network).
 
 ### 4. Analisi completa, da più prospettive
 
-10. Statica, di build, dinamica, di sicurezza delle dipendenze e di review: lo stesso progetto visto da ogni lato.
-11. Gli strumenti ufficiali di ogni tecnologia, non regole scritte a mano.
-12. Vede l'app girare, non solo il codice.
+**Confronta il sorgente con ciò che è stato eseguito.** L'analisi statica individua percorsi possibili.
+I registratori raccolgono le chiamate dei test e delle app compatibili. La review cerca problemi di
+correttezza, concorrenza, prestazioni e sicurezza, con riferimenti al codice e un esito di verifica.
+Una traccia completa può derivare dal solo sorgente. Per dimostrare che una richiesta ha prodotto
+un effetto, occorre [correlare le prove nella stessa esecuzione](concepts/gaps.md#what-can-i-conclude).
 
 ### 5. Risparmio di token
 
-13. L'agente riusa la mappa per evitare di rileggere gli stessi file a ogni domanda.
-14. Un [budget di contesto](reference/mcp-tools.md#before-and-after-an-edit) limita il codice inviato al modello.
-
-L'obiettivo è ridurre i token consumati per completare un compito a parità di qualità.
-Per esempio, per capire perché il totale del carrello è sbagliato servono la risposta del servizio
-e la riga che legge il totale nel menu. Se manca quella riga, il contesto è insufficiente anche se è breve.
+**Riusa la mappa a ogni domanda.** L'agente può individuare simboli e chiamanti, chiedere intervalli di righe
+e usare un [budget di contesto](reference/mcp-tools.md#before-and-after-an-edit). Nel caso del carrello,
+una risposta che omette la riga in cui il menu legge il totale è insufficiente anche se è breve.
+L'obiettivo è ridurre i token consumati per completare il compito a parità di qualità.
 Vedi il [confronto con Repomix](comparison.md#repomix-and-daodan-for-ai-context).
 
 ## Il patto sui segreti
 
-Daodan maschera i segreti dove ci si aspetta che stiano: i file di ambiente, gli script di configurazione e di avvio,
-la configurazione dei gestori di pacchetti e degli altri strumenti, e i token di formato noto ovunque siano. Un valore
-scritto a mano in un file qualunque non è riconoscibile da nessun programma: non è un limite di Daodan (decisione di
-Alfio, 15 dicembre 2026). Per questo lo slogan 5 dice «dove un progetto li tiene» e non «in totale sicurezza».
+Le letture del sorgente via MCP omettono le assegnazioni dei file di ambiente privati.
+Se il controllo non riesce a verificare o a mascherare una risposta in sicurezza, la trattiene.
+Un comando autorizzato può ricevere [valori selezionati in Kiri](reference/configuration.md#project-settings-in-kiri).
+Questa autorizzazione non concede all'agente la lettura delle credenziali.
+
+Un segreto in un formato sconosciuto può sfuggire ai controlli. Usare credenziali di prova e controllare
+i [limiti del mascheramento](overview/safety-model.md#remaining-risks) prima di condividere risultati.
 
 ## Che cosa regge ogni pilastro oggi
 
-| Pilastro | Che cosa lo regge | Che cosa manca |
+| Pilastro | Dove verificare | Limite da ricordare |
 | --- | --- | --- |
-| Capire | L'App: Panoramica, Grafo, Codice, i flussi seguiti fino alla riga, le domande in Motore | Nulla di bloccante |
-| Sicurezza | Il modello di sicurezza ([`overview/safety-model.md`](overview/safety-model.md)) con una decisione scritta per ogni garanzia | Alcuni canali interni non ancora mascherati, elencati in «Known secret holes» |
-| Container isolati | Kiri di Daodan, su una copia del progetto, dietro il proxy d'uscita | Il container c'è su Windows e su Linux come root; su macOS e su Linux senza root no |
-| Analisi completa | I passi dell'analisi con gli strumenti ufficiali, il controllo delle dipendenze su un catalogo locale, test e app eseguiti su richiesta | L'avvio e l'esplorazione delle interfacce sono in corso (GUI Python, web) |
-| Risparmio di token | Ricerca, lettura per simbolo o intervallo di righe e analisi dei chiamanti via MCP | Un confronto riproducibile [con e senza mappa](#come-misurare-il-risparmio-di-token) |
+| Capire | [Mappa di esempio](../README.md#quick-start) e [documentazione del progetto](reference/plugins/codebase-map.md#phases) | Una mappa salvata descrive la revisione analizzata. |
+| Sicurezza | [Controllo dipendenze](architecture/services/security.md) e [prove sui segreti](../benchmarks/secret-detection/README.md) | Gli avvisi locali coprono npm, PyPI e crates.io. Controllare la data del catalogo. |
+| Isolamento | [Piattaforme compatibili](overview/safety-model.md#in-the-container) | Kiri richiede WSL 2 su Windows oppure Linux compatibile con privilegi di root. |
+| Analisi | [Interfacce e dispositivi](technology-support.md#interfaces-and-devices) e [lettori provati](architecture/services/ui-agent/lettori.md#copertura-per-interfaccia) | L'emulazione del browser mobile non esegue app native. L'automazione nativa di Windows e Android resta da implementare. |
+| Token | [Contesto per una modifica](reference/mcp-tools.md#before-and-after-an-edit) | Manca una misura riproducibile del risparmio sull'intero compito. |
 
 ## Come misurare il risparmio di token
 
-La misura proposta confronta lo stesso compito sullo stesso commit, con lo stesso modello, con e senza
-la mappa. Si verifica prima la correttezza della risposta o della modifica e si riportano anche i fallimenti.
-Per i compiti riusciti in entrambi i casi si contano i token di ingresso e di uscita di tutti i turni,
-comprese le risposte degli strumenti e le richieste successive. Si distinguono il primo utilizzo e il riuso
-della mappa, riportando a parte tempi e costi effettivi.
+1. Ripetere lo stesso compito sullo stesso commit con lo stesso modello, con e senza mappa.
+2. Verificare la correttezza con lo stesso criterio e riportare anche i fallimenti.
+3. Per i compiti riusciti in entrambi i casi, confrontare i token di ingresso e di uscita di tutti i turni,
+   incluse le risposte degli strumenti. Distinguere il primo utilizzo dal riuso della mappa e riportare
+   separatamente tempi, cache e costi effettivi.
 
 Gli [esperimenti sul recupero del contesto](../benchmarks/context-retrieval/README.md) hanno studiato
 quale codice fornire all'agente. Resta da misurare il risparmio complessivo sul compito.
 
 ## Come si misura se Daodan ha ragione
 
-Il [corpus di riferimento](reference/reference-corpus.md) (`examples/`, 238 casi) tiene per ogni progetto la risposta
-che un'analisi corretta dovrebbe dare, scritta leggendo il sorgente a un commit e mai da Daodan. La distanza tra il
-caso e l'analisi è la misura. A ogni nuovo progetto l'agente di intake (`.claude/agents/reference-intake.md`)
-costruisce il caso: mappa e flussi, moduli, comandi di build, test e avvio, anagrafica dei segreti (`secrets.json`,
-oggi in 2 casi). Restano da aggiungere i risultati attesi dell'esecuzione dinamica (finestre, schermate, click) e la
-manutenzione dei casi quando cambia uno schema.
+Il [corpus di riferimento](reference/reference-corpus.md) descrive i risultati attesi per progetti a una
+revisione precisa. I riferimenti derivano dalla lettura del sorgente. I [benchmark](../benchmarks/README.md)
+documentano separatamente i casi eseguiti, i risultati e i limiti. Una previsione sul codice e
+un'osservazione durante un test rispondono a domande diverse.
 
 ## Domande aperte
 
-- Quale slogan va nella prima riga del README.
-- Persona prima dell'agente, o alla pari.
-- Come trasformare la distanza dal corpus in un numero per pilastro, mostrato a ogni corsa.
-- Quali compiti e modelli includere nel primo confronto riproducibile sui token.
+- Quale compito mettere al centro della prima esperienza per una persona e per un agente?
+- Quali misure del corpus rappresentano meglio ciascun pilastro?
+- Quali compiti e modelli includere nel primo confronto riproducibile sui token?

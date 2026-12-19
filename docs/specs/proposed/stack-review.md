@@ -1,14 +1,15 @@
 # Reviewing the technology stack with AI
 
-[Specifications](../README.md#proposed) · [Stack recognition](../../architecture/steps/03-recognize-stack.md) · [Module discovery](../../architecture/steps/04-find-modules.md)
+[Specifications](../README.md#implemented-experiments) · [Stack recognition](../../architecture/steps/03-recognize-stack.md) · [Module discovery](../../architecture/steps/04-find-modules.md)
 
-**Status · implemented, on by default; benchmark measured on 2026-12-18: neither arm advances**
-([result](../../../benchmarks/stack-review/README.md#result)). `find_modules` asks it after the host review,
-with the three guidance texts, and `daodan delegate stack_review <manifest.sqlite>` on request
-([delegated tasks](../../../daodan/core/delegated_tasks/README.md#the-stack_review-task)); with no engine set it
-writes a stub and calls nothing. The owner turned it on by default on 2026-12-18, before the
-[decision rule](#decision-rule) was measured. By that rule neither the review nor the guidance advances; whether
-it stays on is the owner's decision.
+**Implemented in step 4.** After host review, `find_modules` requests a second opinion on the stack.
+With an engine configured the task uses all three [guidance sources](../../reference/upstream-repositories.md).
+Otherwise it writes a stub and makes no model call. Run the [delegated task](../../../daodan/core/delegated_tasks/README.md#the-stack_review-task)
+separately with `daodan delegate stack_review <manifest.sqlite>`. Suggestions never change the recorded assignments.
+
+The default was enabled on 18 December 2026 before the [benchmark results](../../../benchmarks/stack-review/README.md#result)
+were available. Neither the review nor the added guidance met the [decision rule](#decision-rule).
+Keeping the default remains an open decision.
 
 Which technologies might Daodan have missed or assigned to the wrong module? Show the evidence
 for each proposed correction so a person can judge it.
@@ -32,14 +33,12 @@ that Redis ran.
 
 ## Where the review belongs
 
-**Today** [Step 3](../../architecture/steps/03-recognize-stack.md) runs Stack Analyzer and writes
+[Step 3](../../architecture/steps/03-recognize-stack.md) runs Stack Analyzer and writes
 `stack.json`. Its `declared` and `mentioned` signs have different meanings. [Step 4](../../architecture/steps/04-find-modules.md)
 assigns evidence to modules. Its optional [hosts review](../../../daodan/core/delegated_tasks/README.md#the-hosts-task)
-classifies HTTP(S) sites. Neither step asks a model to review the stack of a module.
+classifies HTTP(S) sites. The stack reviewer then reads the module assignments and their evidence.
 
-**Proposed** — first evaluate a standalone `stack_review` task on verified Step 4 records.
-If it passes the [decision rule](#decision-rule), offer it in `find_modules` after
-`technologies.ensure`, alongside `hosts`. By then Daodan knows which workspace owns a declaration.
+By then Daodan knows which workspace owns a declaration.
 The review cannot recover a build reader that Step 3 did not select during the same analysis.
 Report such a miss to the recognizer's maintainer for independent reproduction.
 
@@ -119,7 +118,7 @@ Daodan renders `fact` from allowlisted fields. The model returns only the follow
 | --- | --- | --- |
 | `support` | Keep an existing assignment in the indicated scope | A site for this candidate in the module |
 | `challenge` | Flag a possible false positive or wrong scope | The original site and a distinct site that casts doubt on it |
-| `suggest` | Propose a missing assignment or flag a catalog gap for an unmapped component | Two independent sites for the candidate, including a declaration or configuration |
+| `suggest` | Propose a missing assignment or flag a catalog gap for an unmapped component | Sites in two different files, including a declaration or configuration |
 | `unclear` | Abstain | Any relevant sites, possibly none, and `scope=unknown` |
 
 `scope` describes what the citations cover. Its values are `application`, `build`, `test`,
@@ -144,8 +143,8 @@ the base plan, tool selection, approvals and graph intact. Kiri alone executes p
 
 ## Failure and reuse
 
-- Require explicit opt-in even when a shared engine is configured. With review off, do no work.
-  With review requested and no engine, use the standard `stub`. Route calls through Mukade.
+- Step 4 uses `DAODAN_TASK_STACK_REVIEW` or the [shared task setting](../../../daodan/core/delegated_tasks/README.md#engines-and-settings).
+  Without an engine it records a `stub`. With no questions it makes no call. Calls go through Mukade.
   Treat all project fields as data. Send no environment values, full URLs, raw files or secrets.
   Withhold input if masking fails. Give the model no tools, checkout access or network actions.
 - Use `daodan/box/v1` in `stack-review-box.json` beside the snapshot. Bind reuse to verified source
@@ -154,9 +153,8 @@ the base plan, tool selection, approvals and graph intact. Kiri alone executes p
 - Missing or stale records, an unavailable scanner, timeouts and malformed answers leave the
   programmatic result available. Keep valid partial answers with explicit gaps. Retry incomplete
   reviews only on a new explicit run. Never reattach a prior proposal to a changed module.
-- Before enabling Step 4 integration, declare the task and optional product in the
-  [analysis catalog](../../architecture/analysis-playbook.md#exchange-data-with-ai). Cover freshness
-  and failure in both Python and JSON sessions. A failed review cannot fail module discovery.
+- A failed review leaves a `box_stack_review_failed` gap. Module discovery continues.
+  See [the step 4 contract](../../architecture/steps/04-find-modules.md#contract) for freshness and failure handling.
 
 ## Three candidate sources
 
@@ -169,7 +167,8 @@ The links record what was studied. No skill is installed, fetched during analysi
 | [Agents Inc · meta-config-stack-detect](https://github.com/agents-inc/skills/blob/845a1f2833eedc494bb82e3172710c06cab547a1/src/skills/meta-config-stack-detect/SKILL.md#L118-L133) | Look for a second, independent signal. Distinguish declaration, resolution and configuration. | External catalog downloads and publishing |
 | [FullStack Pilot · stack-detection](https://github.com/AgenticPawan/FullStack-Pilot/blob/55801da1034a4a69e72b2baaabb4a608fbb59ec9/plugins/pilot-core/skills/stack-detection/SKILL.md) | Cite every judgement. Abstain when the sites cannot resolve a question. | Stack-specific assumptions and writes to the checkout |
 
-The three adapted texts are `stack_review.GUIDANCE`, off by default and turned on only by arm C. The
+The task includes all three adapted texts from `stack_review.GUIDANCE` by default.
+Benchmark arm B omits them and arm C includes them. The
 [upstream register](../../reference/upstream-repositories.md) records them under `intake` with the adopted commit,
 and `daodan/core/delegated_tasks/NOTICE.txt` holds the attribution and license.
 Review upstream changes against the adopted revision and rerun the comparison before replacing guidance.
@@ -178,8 +177,8 @@ retain their own scope.
 
 ## Decision rule
 
-Before any model run, publish the cases, labels, limits and scoring script in a reproducible
-[benchmark](../../../benchmarks/README.md). Start with `actual`, `healthchecks`, `paperless-ngx`,
+The [benchmark](../../../benchmarks/stack-review/README.md) records the cases, labels, limits and scoring script.
+The following protocol was set before the model runs. Start with `actual`, `healthchecks`, `paperless-ngx`,
 `normcap`, `atuin` and `alacritty` at their [reference commits](../../reference/reference-corpus.md).
 Freeze expected module, technology or component, scope and supporting sites by reading the pinned
 sources independently. Include omissions, wrong assignments and controls for both correct presence and correct absence.

@@ -10,8 +10,9 @@ follow the [Senior Review maintainer playbook](../../architecture/review-playboo
 
 ## Terms
 
-- **Identity**: a name a review can choose, written `senior-review:<name>`. The catalog lists them in
-  `[components].roles`. A test fixes their number at 78 (`tests/test_senior_review_composition.py`).
+- **Identity** is a name a review can choose, written `senior-review:<name>`.
+  The [catalog](../../../daodan/review/catalog.toml) lists the available identities in `[components].roles`.
+  Each is either an atomic role or a composition. A review selects a subset based on the change.
 - **Atomic role**: an identity backed by one prompt file, `daodan/review/roles/<name>.md`. Its header states the
   defect class it owns, when to trigger it and when not to. The role file is the normative text; this page only
   indexes it.

@@ -15,24 +15,25 @@ network access and where a model can participate. For installation, see [Getting
 
 ## At a glance
 
+New analyses can run selected tests and apps in Kiri by default. [Check the switch or override](safety-model.md#what-runs-by-default)
+before starting. Opening a saved map starts no analysis.
+
 | Surface | Input | What it gives | Runs project code? | Who answers egress approvals | Models |
 |---|---|---|---|---|---|
 | Desktop window (`Daodan.exe`) | The same as the App | The App in a window of its own | The same as the App | The same as the App | The same as the App |
-| The App (`daodan app`) | A public GitHub repository and branch, or a `.daodan` project file | The analysis, the graph, the code, the entry points and flows, questions to a model, the project file | In the container: build tools and analyzers during the analysis, tests and apps only when the person picks them | The person, in the App, while the connection is held | The engine configured in the App; the two analysis settings below |
-| MCP server (`daodan mcp`) | A local folder | Up to 28 `codebase_map_*` tools and the explorer page | In the container; tests and apps only with `run_commands="preselected"` | No one: an unanswered host is refused | The client's own agent; the two analysis settings below |
+| The App (`daodan app`) | Public GitHub repository and branch, or a saved `.daodan` file | Graph, code, flows, history and questions | Kiri for analysis. The repository switch controls observation. | The person in the App | The App engine and the analysis settings below |
+| MCP server (`daodan mcp`) | Local folder | [Map tools](../reference/mcp-tools.md) and explorer | Kiri for analysis. Set `run_commands="none"` to skip observation. | Unanswered hosts are refused | The client's agent and the analysis settings below |
 | Plugin `codebase-map` | The folder Claude Code is open in | The skill `/codebase-map:map`, the MCP server, a refresh after each edit | The same as the MCP server | No one | Claude Code's agents |
 | Plugin `senior-review` | Files, a diff, a pull request, a document or a request in words, on a finished map | A report of findings anchored to file and line | Only to reproduce a defect, in the container | No one | Claude Code's agents |
-| CLI (`daodan snapshot …`) | A local folder, or the records of a run | The records of an analysis beside `--out`, and queries over them | In the container; tests and apps only with `--run-commands preselected` | No one: an unanswered host is refused. With `--dangerously-allow-all-hosts`, the flag: every public host, for that analysis | The two analysis settings below |
+| CLI (`daodan snapshot …`) | Local folder or saved records | Analysis records and queries | Kiri for analysis. Use `--run-commands none` to skip observation. | Unanswered hosts are refused by default | Analysis settings below |
 | `daodan formats`, `daodan secrets` | Nothing, or file names | A check of Daodan's own data; a classification | No | Does not apply | None |
 | `daodan ui` | A `stack.json` or a context packet | A UI detection record | No | Does not apply | A `llama-server`, if one is named |
 | `daodan delegate` | A snapshot or a JSON input | The record of one delegated task | No | Does not apply | The engine of `DAODAN_TASK_<NAME>`, `DAODAN_TASK` or `--engine` |
 
-"The two analysis settings" are environment variables read by whichever process starts the analysis:
-`DAODAN_TASK_COMMANDS` (or `DAODAN_TASK`) for the `commands` task of step 7, and `DAODAN_UI_ENGINE` for UI detection
-in step 4 ([Turn on a model](getting-started.md#turn-on-a-model)). UI detection also accepts a `llama-server`
-(`DAODAN_UI_MODEL_URL`, `DAODAN_UI_GGUF_PATH`, `DAODAN_UI_GGUF_URL`;
-[AI touchpoints](../architecture/services/ai-touchpoints.md)). With none set, the analysis calls no model. The engine
-configured in the App is not used for these two.
+The [analysis settings](getting-started.md#turn-on-a-model) belong to the process starting the analysis.
+They control [delegated tasks](../../daodan/core/delegated_tasks/README.md#engines-and-settings) and
+[UI detection](../../daodan/ui/README.md) independently of the engine chosen for questions in the App.
+Without an engine, those tasks report missing model support. An external MCP client may still use its own model.
 
 On every surface, project code runs only in Daodan's container, and where there is no container the step ends in a
 gap ([ADR](../adr/2026-12-11-run-project-code-only-in-daodans-container.md), [Safety model](safety-model.md)).
@@ -148,22 +149,22 @@ See [Recording a published run](../specs/project-file.md#recording-a-published-r
 `daodan mcp --project DIR` serves the map of one local folder to a coding agent over stdio
 (`daodan/core/mcp_server.py` is the transport, `mcp_service.py` the operations). Without `--project` the folder is
 the client's `CLAUDE_PROJECT_DIR`, never the folder the server starts in. It is fixed for the life of the server.
-`--store` names another analysis store inside the project, and `--allow-tools a,b,…` exposes only the named tools,
-which is why the count is "up to" 28.
+`--store` names another analysis store inside the project. Use `--allow-tools a,b,…` to expose a subset
+of the [registered tools](../reference/mcp-tools.md#server).
 
 | Group | Tools (`codebase_map_` + name) |
 |---|---|
 | Runs and their life cycle | `scope`, `create_run`, `runs`, `status`, `checkpoint`, `events`, `resume`, `stop`, `publish` |
-| Navigate and read | `stack`, `outline`, `graph`, `modules`, `search`, `index`, `read`, `artifact` |
-| Flows and the system map | `flows` |
+| Navigate and read | `stack`, `outline`, `graph`, `modules`, `search`, `index`, `read`, `artifact`, `security` |
+| Flows and the system map | `flows`, `trace` |
 | Before and after an edit | `context`, `edit_impact`, `symbols_at`, `stale_callers`, `meta_query`, `diff` |
 | Commands | `set_command` |
 | Explorer | `ui`, `ui_requests`, `ui_done` |
 
-Fifteen tools are marked read-only and thirteen as writing. The server also publishes one resource,
+The server also publishes one resource,
 `daodan://project/live`, with the latest events of the store.
 
-- The server starts no model and no agent. The client dispatches its own workers, and writes link rules, module
+- The client dispatches its own workers and writes link rules, module
   proposals and the system map through `codebase_map_modules` and `codebase_map_flows`; Daodan checks each against
   the snapshot.
 - `codebase_map_set_command` only proposes a command, stored as `proposto` (proposed). Only a person confirms it, in

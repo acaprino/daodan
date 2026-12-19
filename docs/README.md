@@ -2,22 +2,24 @@
 
 [← Daodan](../README.md) · [Find a topic](#find-a-topic) · [Search](#search-the-docs) · [Reading guide](#reading-guide) · [Glossary](concepts/glossary.md) · [Reference](#l4--reference)
 
-**New to Daodan?** [Follow a missing order](overview/what-is-daodan.md) from the shop's web request
-to the server function that handles it. You can follow the example without installing anything.
+**New to Daodan?** [Follow a missing order](overview/what-is-daodan.md) through a fictional shop
+without installing anything. To explore a real project, [open the saved Robot Shop map](../README.md#quick-start).
 
 ## Find a topic
 
 | I want to… | Start here | Go deeper |
 | --- | --- | --- |
-| Open a project or build my first map | [Quick start](../README.md#quick-start) | [App, CLI and MCP](overview/surfaces.md) · [Make your own map](#make-your-own-map) |
+| Open a saved map or analyze a project | [Quick start](../README.md#quick-start) | [App, CLI and MCP](overview/surfaces.md) · [What runs by default](overview/safety-model.md#what-runs-by-default) |
 | Trace a click to code | [Flows and links](concepts/flows-and-links.md) | [Recorded calls](architecture/steps/07-run-and-observe.md) · [Missing evidence](concepts/gaps.md) |
 | Check .NET, Java, Python or another language | [Support percentages](technology-support.md#languages-and-runtimes) | [Language tools and versions](reference/languages.md) · [Build tools](reference/build-tools/README.md) |
 | Find a framework, library, tool or service | [Stack Analyzer catalog](reference/stack-catalog.md) | [Detection rules and registry](reference/service-registry.md) · [Planner cards](reference/planner-cards.md) |
 | Check web, desktop, Windows, Android or iOS testing | [Interfaces and devices](technology-support.md#interfaces-and-devices) | [GUI technologies](reference/stack-catalog.md#interfaces) · [UI readers and tested controls](architecture/services/ui-agent/lettori.md#copertura-per-interfaccia) |
 | Save AI tokens and protect secrets | [Give an agent context](reference/mcp-tools.md#before-and-after-an-edit) | [Token savings goal](product-brief.md#5-risparmio-di-token) · [MCP tools](reference/mcp-tools.md) · [Secret masking](architecture/services/secrets-and-masking.md) |
-| Review a change before shipping | [Pre-release checks](../README.md#before-you-ship-a-vibe-coded-app) | [Senior Review](../plugins/senior-review/README.md) · [Dependency security](architecture/services/security.md) |
+| Review a change before shipping | [Pre-release checks](../README.md#before-you-ship-a-vibe-coded-app) | [Senior Review](../plugins/senior-review/README.md) · [Review coverage](architecture/review-playbook.md#decide-what-missing-evidence-changes) |
+| Check dependency versions for advisories | [Update the catalog and scan](architecture/services/security.md#one-machine) | [What step 9 checks](architecture/steps/09-check-dependencies.md) · [Coverage plan](plans/copertura-dipendenze.md) |
 | Understand or extend the analysis | [Nine pipeline steps](architecture/README.md#steps) | [Analysis playbook](architecture/analysis-playbook.md) · [Decisions and benchmarks](#decisions-research-measures) |
-| Compare Daodan with Repomix, CodeRabbit and other tools | [Comparison](comparison.md) · [AI context and tokens](comparison.md#repomix-and-daodan-for-ai-context) | [Product brief](product-brief.md) · [Roadmap](roadmap.md) · [Open work](technology-support.md#open-work) |
+| Compare Daodan with Repomix, CodeRabbit and other tools | [Comparison](comparison.md) | [AI context and tokens](comparison.md#repomix-and-daodan-for-ai-context) · [Product brief](product-brief.md) |
+| See what is planned | [Roadmap](roadmap.md) | [Open work](technology-support.md#open-work) · [Proposals](specs/README.md#proposed) |
 
 ## Search the docs
 
@@ -137,7 +139,15 @@ alternatives, and check the [benchmarks](../benchmarks/README.md) for measured r
 For the shop, see [why two ends need a shared key](adr/2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)
 and [which other connection points were studied](research/flow-connection-points.md).
 
-**UI exploration in step 7.** Follow the [proposed design](plans/esplorazione-ui-guidata-dall-ai.md#in-breve)
+| Question | Where to look | What the evidence covers |
+| --- | --- | --- |
+| How much context does an agent need? | [Context retrieval study](../benchmarks/context-retrieval/README.md) | Historical experiments on code selection. [Token savings per task](product-brief.md#come-misurare-il-risparmio-di-token) remain unmeasured. |
+| Which secrets can Daodan detect? | [Credential probes](../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes) | Offline detection cases and [limits of masking](overview/safety-model.md#remaining-risks). |
+| Does model review improve stack detection? | [Step 4 review](specs/proposed/stack-review.md) | Neither variant met the [benchmark criteria](../benchmarks/stack-review/README.md#result). Proposed corrections are stored separately. |
+| Does a dependency change reach the right reviewer? | [Reviewer selection](../benchmarks/review-dependencies/README.md) | Selection for manifest changes. [Recall on known defects](../benchmarks/review-recall/README.md) remains unmeasured. |
+| Can a click be traced to a function? | [Step 7 drivers](architecture/steps/07-run-and-observe.md#active-surfaces) · [Tested controls](architecture/services/ui-agent/lettori.md) | The [guided Kiri experiment](../benchmarks/ui-vision/step7.md#results) linked presses to Python calls on web and Tk using a simulated model. |
+
+**Guided UI exploration.** Ordinary analyses use scripts. Follow the [proposed design](plans/esplorazione-ui-guidata-dall-ai.md#in-breve)
 from [what Daodan can reuse](plans/esplorazione-ui-guidata-dall-ai/intake.md) through
 [state-graph memory](plans/esplorazione-ui-guidata-dall-ai/memoria-e-stati.md) to
 [one decision on a partly accessible screen](plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md).
@@ -146,13 +156,10 @@ through the [private MCP tools](architecture/services/ui-agent/contratto-mcp.md)
 [web and desktop adapters](architecture/services/ui-agent/adattatore.md). Compare the
 [live results](../benchmarks/ui-vision/agent.md#live-results) with the
 [separate Midscene experiments](research/prompt-ui-tools.md#misure-di-daodan).
-The [next step in Kiri](plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7)
-is to connect each verified gesture to the recorded calls.
+The [integration plan](plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7) covers the work
+needed to bring guided exploration into ordinary analyses.
 
 ## Roadmap
-
-[Reviewing the technology stack with AI](specs/proposed/stack-review.md) proposes a second look at ambiguous
-or missing technologies after module discovery. The review would keep its proposals separate from the facts.
 
 **For LLM investigations.** [Investigating uncertain paths](specs/proposed/uncertain-paths.md)
 uses the shop to show how an LLM could explore both candidate handlers when a trace stops. The extractor is
@@ -160,8 +167,9 @@ uses the shop to show how an LLM could explore both candidate handlers when a tr
 
 The [product brief](product-brief.md) lists what Daodan promises, to whom and on what evidence.
 The [roadmap](roadmap.md) includes the [dependency coverage plan](plans/copertura-dipendenze.md).
-Proposals cover [access and credentials](specs/proposed/access-and-credentials.md) and
-[ZAP passive scanning](specs/proposed/zap-passive-scan.md). Daodan can display saved evidence.
-Live capture is confined to isolated synthetic tests. See the [implementation plan](plans/zap-passive-scan.md).
+Proposals cover [review by property](specs/proposed/review-by-property.md),
+[access and credentials](specs/proposed/access-and-credentials.md) and
+[ZAP passive scanning](specs/proposed/zap-passive-scan.md). Daodan can display saved ZAP evidence.
+Live capture is confined to isolated tests. See the [implementation plan](plans/zap-passive-scan.md).
 
 [↑ Back to the reading guide](#reading-guide)

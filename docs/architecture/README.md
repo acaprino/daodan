@@ -9,8 +9,9 @@ The [shop example](../overview/what-is-daodan.md) crosses three parts of the ana
 
 To study the whole analysis, start at [step 1](steps/01-list-files.md).
 For a particular component, jump to the [steps](#steps), [shared services](#services) or
-[graph algorithms](#graph-algorithms). The [pipeline catalog](../pipeline/index.html) lists the tools used for
-each language and framework.
+[graph algorithms](#graph-algorithms). Use the [pipeline catalog](../pipeline/index.html) for the tools
+in each step. For a specific project, check [technology support](../technology-support.md),
+[stack detection](../reference/stack-catalog.md) and [tested UI controls](services/ui-agent/lettori.md#copertura-per-interfaccia).
 
 ## The pipeline
 

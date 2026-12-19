@@ -1,12 +1,16 @@
 # Roadmap di Daodan
 
-> **Quali dipendenze Daodan riconosce, esegue e verifica?** La [matrice di copertura e delle lacune](plans/copertura-dipendenze.md)
-> elenca anche i gestori senza supporto, con lo stato per fase e le prove che mancano. Aggiornamento del 13 dicembre 2026.
+[← Indice](README.md#find-a-topic) · [Tecnologie supportate](technology-support.md) · [Interfacce e dispositivi](technology-support.md#interfaces-and-devices) · [Lavoro aperto](technology-support.md#open-work)
+
+**Quali dipendenze Daodan riconosce, esegue e verifica?** La [matrice di copertura](plans/copertura-dipendenze.md)
+elenca anche i gestori senza supporto, con lo stato per fase e le prove che mancano.
 
 Per gli altri filoni lo stato di ogni voce si aggiorna nel [piano attivo di refactoring](plans/refactoring.md)
 o nel [backlog differito](backlog.md). La [documentazione tecnica](architecture/README.md) descrive i passi in uso.
 
-La pianificazione generale del 19 novembre 2026 segue qui sotto. Distingue ciò che è in uso nel repository, ciò che è specificato per le prossime iterazioni e ciò che è rimandato come lacuna dichiarata. Vale ovunque la regola invalicabile di [`AGENTS.md`](../AGENTS.md): nessun codice, build, test o interfaccia del progetto analizzato gira mai sull'host, nemmeno su un browser o emulatore installato sulla macchina dell'utente.
+La tabella riassume lo stato attuale. Le [fasi del piano originario](#sequenza-per-le-interfacce-e-lavvio-dei-programmi)
+descrivono anche ipotesi ancora da verificare. In ogni fase, codice, build, test e interfacce del progetto
+analizzato girano esclusivamente nel [container di Daodan](overview/safety-model.md#in-the-container).
 
 ## Stato generale dei filoni
 
@@ -17,8 +21,8 @@ La pianificazione generale del 19 novembre 2026 segue qui sotto. Distingue ciò 
 | Indicizzatori per linguaggio nel container e passo dinamico sui test (`tests`) | In uso | [piano T2–T3](plans/refactoring.md), [architettura tecnica](architecture/README.md) |
 | Flussi, mappa del sistema e grafo dei moduli dai flussi | In uso / prova sui benchmark | [piano T2–T3](plans/refactoring.md) |
 | Registro dell'esecuzione: albero delle chiamate, frontiere, conto di sistema e corsa HTTP | Proposto | [piano T3](plans/refactoring.md) |
-| Esplorazione guidata delle UI nel passo 7 | Nel benchmark un solo agente usa Playwright, Tk, AT-SPI e immagini tramite Mukade. Sonnet ha raggiunto «Salva» anche quando il lettore vedeva solo «Annulla». Restano da provare il recorder in Kiri e la protezione dei pixel. Guida disattivata nelle analisi ordinarie. | [Agente UI](architecture/services/ui-agent/README.md) · [Prove](research/prompt-ui-tools.md#controllo-del-ciclo-mcp) · [Integrazione](plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7) |
-| Riconoscimento statico delle interfacce, `builds` e `starts` risolti con `toolchains` | Proposto (priorità immediata) | [piano T3](plans/refactoring.md) |
+| Esplorazione guidata delle UI nel passo 7 | Sperimentale. Su web e Tk, con un modello simulato, il registratore in Kiri ha collegato tre pressioni alle tre funzioni Python attese. Nell’analisi ordinaria il passo 7 segue uno script. | [Prova in Kiri](../benchmarks/ui-vision/step7.md#results) · [Prove con modelli reali](research/prompt-ui-tools.md#controllo-del-ciclo-mcp) · [Integrazione](plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7) |
+| Riconoscimento di interfacce e comandi di avvio | Il registro associa le tecnologie ai tipi di interfaccia. Il passo 4 raccoglie i comandi dichiarati. La disponibilità di un comando di avvio dipende dal progetto. | [Catalogo UI](reference/stack-catalog.md#interfaces) · [Passo 4](architecture/steps/04-find-modules.md) |
 | Esecuzione dinamica delle interfacce `web` e `webview` | In uso con Playwright per Chromium ed Electron e con WebKitGTK per Tauri. | [Superfici attive del passo 7](architecture/steps/07-run-and-observe.md#active-surfaces) |
 | ZAP come proxy passivo in Kiri nella VM Linux | Acquisizione disabilitata. Daodan legge le evidenze salvate. Verificati recupero della VM su casi sintetici, copie dei file previsti, query mascherate in errori e log, file del driver malformati, puntatori delle evidenze, conteggio degli scambi per visita e consegna al solo revisore del gestore. Il percorso isolato è collegato nel launcher per ogni app web, immagine o processo: in Kiri su Modal Flask ed Express, con e senza un servizio, arrivano a copertura completa con le funzioni lato server intatte, il canary non trova nulla e quattro guasti indotti non danno mai un'analisi pulita. Restano aperti la scelta nell'App e in MCP, le autorizzazioni dei servizi, i percorsi sensibili e il testo libero nei rapporti e il confronto sul campione di Z0 | [Specifica](specs/proposed/zap-passive-scan.md), [piano di implementazione](plans/zap-passive-scan.md) |
 | Accessi e credenziali per ogni adattatore: prima la via del progetto (sessione dai test Playwright, ambiente della CI), poi le lacune `login_not_passed` e `secret_not_given`, infine una finestra nell'App | Proposto, fuori dal piano attivo; nel piano il riconoscimento web (`T3.B.38`), non provato su Modal | [accessi e credenziali](specs/2026-11-29-accessi-e-credenziali.md) |
@@ -27,8 +31,9 @@ La pianificazione generale del 19 novembre 2026 segue qui sotto. Distingue ciò 
 
 ## Sequenza per le interfacce e l'avvio dei programmi
 
-Le fasi seguono il piano originario del 19 novembre. Per sapere quali interfacce Daodan
-può avviare oggi, consulta le [superfici attive del passo 7](architecture/steps/07-run-and-observe.md#active-surfaces).
+Le fasi 1 e 2 riportano il piano del 19 novembre 2026. Gli esempi, i conteggi del corpus e le lacune
+si riferiscono a quella data. Per sapere quali interfacce Daodan può avviare oggi, consulta le
+[superfici attive del passo 7](architecture/steps/07-run-and-observe.md#active-surfaces).
 
 ### Fase 1 — Riconoscimento statico di interfacce, `builds` e `starts`
 
@@ -62,5 +67,5 @@ resta [aperta](plans/esplorazione-ui-guidata-dall-ai.md#decisioni-per-alfio).
 3. **Windows nativo (`surface: "windows"` — WinForms, WPF, WinUI 3, UWP):**
    - **Gradino leggero (`Wine + Xvfb`, ~500 MB, nessun KVM, su consenso utente):** per applicazioni `WinForms` e `WPF` compatibili sotto `.NET` + registratore Mono.Cecil di Daodan.
    - **Gradino completo per `WinUI 3` (`Windows App SDK`), `UWP` e `WPF` non retti da Wine (`dockur/windows`, MIT):** poiché nessun compatibility layer su Linux (`Wine 10`, `Proton`) implementa `DirectComposition`/DWM completi e `AppContainer` WinRT richiesti da `WinUI 3` e `UWP`, l'esecuzione userà una VM Windows 11 isolata in container Docker tramite QEMU/KVM (`dockur/windows`, puro codice MIT che non ridistribuisce Windows ma scarica automaticamente la ISO di valutazione ufficiale Microsoft dopo il consenso dell'utente). Richiede `/dev/kvm`, ~4 GB di RAM e una deroga esplicita dell'utente per ~25–32 GB di spazio disco; senza `/dev/kvm` o senza consenso resta lacuna dichiarata (`kvm_unavailable` / `approval_required`).
-4. **Fuori perimetro attuale — macOS e iOS (`AppKit`, `SwiftUI`, `UIKit`):**
-   - Ignorati sia nel riconoscimento delle superfici sia nell'esecuzione: non esiste un simulatore eseguibile in un container Linux e l'EULA Apple vincola l'esecuzione ad hardware Mac.
+4. **macOS e iOS.** L’esecuzione di app native resta fuori perimetro. Il [catalogo](reference/stack-catalog.md#interfaces)
+   può indicare iOS come destinazione di una tecnologia anche in assenza di un simulatore.

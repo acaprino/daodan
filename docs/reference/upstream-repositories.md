@@ -1,13 +1,15 @@
 # Cosa riusiamo in Daodan
 
+[← Indice](../README.md#tools-and-catalogs) · [Confronto fra prodotti](../comparison.md) · [Registro delle tecnologie](service-registry.md)
+
 `using` usiamo lo strumento · `intake` abbiamo adattato codice, regole o istruzioni · `idea` abbiamo ripreso il metodo · `studio` lo abbiamo solo valutato.
 
 | Area | Repository | Classe | Cosa ne facciamo |
 | --- | --- | --- | --- |
 | Stack | [Specfy / Stack Analyser](https://github.com/specfy/stack-analyser) | `intake` | Da questo progetto deriva [Stack Analyzer](../../stack-analyzer). Abbiamo aggiunto regole e riferimenti ai file che identificano ogni tecnologia. |
-| Stack | [GitHub / Awesome Copilot](https://github.com/github/awesome-copilot/tree/b90a917abab5938d6769ccc57ac4d4ef5dfc1172/skills/acquire-codebase-knowledge) | `intake` | Per la [revisione dello stack](../specs/proposed/stack-review.md) una guida di tre frasi (`stack_review.GUIDANCE`, spenta di default, accesa solo dal braccio C del benchmark) su ogni workspace a sé e i manifesti ambigui; licenza in `daodan/core/delegated_tasks/NOTICE.txt`. |
-| Stack | [Agents Inc / Skills](https://github.com/agents-inc/skills/tree/845a1f2833eedc494bb82e3172710c06cab547a1/src/skills/meta-config-stack-detect) | `intake` | Una guida (spenta di default) sui due riscontri indipendenti e sul lockfile che non dichiara. |
-| Stack | [FullStack Pilot](https://github.com/AgenticPawan/FullStack-Pilot/tree/55801da1034a4a69e72b2baaabb4a608fbb59ec9/plugins/pilot-core/skills/stack-detection) | `intake` | Una guida (spenta di default) sul citare i siti di ogni giudizio e rispondere `unclear` quando non bastano. |
+| Stack | [GitHub / Awesome Copilot](https://github.com/github/awesome-copilot/tree/b90a917abab5938d6769ccc57ac4d4ef5dfc1172/skills/acquire-codebase-knowledge) | `intake` | La [revisione dello stack](../specs/proposed/stack-review.md) considera separatamente ogni workspace e i manifesti ambigui. Con un motore configurato usa di default questa guida e le due successive. Vedi le [licenze](../../daodan/core/delegated_tasks/NOTICE.txt). |
+| Stack | [Agents Inc / Skills](https://github.com/agents-inc/skills/tree/845a1f2833eedc494bb82e3172710c06cab547a1/src/skills/meta-config-stack-detect) | `intake` | Richiedere due riscontri indipendenti e distinguere un pacchetto nel lockfile da una dipendenza dichiarata. |
+| Stack | [FullStack Pilot](https://github.com/AgenticPawan/FullStack-Pilot/tree/55801da1034a4a69e72b2baaabb4a608fbb59ec9/plugins/pilot-core/skills/stack-detection) | `intake` | Citare le posizioni che motivano ogni giudizio e rispondere `unclear` quando le prove sono insufficienti. |
 | Segreti | [Secretlint](https://github.com/secretlint/secretlint) | `intake` | Abbiamo tradotto le regole TypeScript per il motore di Daodan. |
 | Segreti | [Betterleaks](https://github.com/betterleaks/betterleaks) | `intake` | Importiamo le regole TOML e i componenti selezionati. |
 | Segreti | [Gitleaks](https://github.com/gitleaks/gitleaks) | `intake` | Confrontiamo le regole con Betterleaks e uniamo i duplicati. |

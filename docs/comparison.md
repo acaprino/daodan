@@ -1,6 +1,6 @@
 # Daodan and other tools for understanding code
 
-[← Docs index](README.md#find-a-topic) · [Pick a tool](#which-tool-fits-the-change) · [Compare capabilities](#capability-guide) · [Try it yourself](#try-it-on-your-project)
+[← Docs index](README.md#find-a-topic) · [Pick a tool](#which-tool-fits-the-change) · [AI context](#repomix-and-daodan-for-ai-context) · [Review and security](#review-a-change-and-protect-data) · [UI and devices](#check-what-the-user-experiences) · [Try it](#try-it-on-your-project)
 
 **A shopper sees “Added to cart” but the total stays wrong.** In the [Robot Shop example](../examples/robot-shop/robot-shop.daodan),
 imagine changing one response from `res.json(cart)` to `res.json({ cart })`.
@@ -8,8 +8,12 @@ The [storefront](https://github.com/instana/robot-shop/blob/55292e2199f2fb00a165
 still shows the success message. The [menu](https://github.com/instana/robot-shop/blob/55292e2199f2fb00a165b1f7d3045fe7f8922038/web/static/js/controller.js#L161-L166)
 still reads the old field.
 
-Finding the affected code, explaining the change and checking the displayed total take different kinds of evidence.
-Daodan connects source locations with calls observed during a run. You still need a test that checks the total.
+Daodan helps you find the reader of the stale field and inspect calls recorded in a run.
+To verify the fix, [check the total after each click](#try-it-on-your-project).
+
+This comparison covers documented capabilities. The GitHub links identify the revisions reviewed.
+For CodeRabbit we used the vendor's documentation, including its cloud services.
+We did not benchmark the tools against one another.
 
 ## Which tool fits the change?
 
@@ -26,7 +30,9 @@ Daodan connects source locations with calls observed during a run. You still nee
 | **[Archify][archify]** | How do I explain this change to a reviewer? | Share an interactive diagram or PR walkthrough. Inspect dependency cycles and layer violations. | Node.js, HTML, GitHub Actions |
 | **[JanuScope][januscope]** | What may the agent read or do while investigating? | Filter tools and returned data, inject schema context and record calls at the MCP boundary. | TypeScript, YAML, local MCP proxy |
 
-**CodeRabbit and Daodan on the same change.** Review the response change in CodeRabbit. In
+### CodeRabbit and Daodan on the same change
+
+Review the response change in CodeRabbit. In
 [Verify][cr-verify], look for a scenario that adds a €67 item twice and expects €134. If the total stays
 at €67, use [Daodan's map](../README.md#quick-start) to find where the menu reads the total.
 Repeat the action in your own test run and inspect the calls Daodan recorded.
@@ -37,16 +43,14 @@ JanuScope can apply policy across MCP servers. These are suggested workflows, wi
 
 ## Capability guide
 
-The GitHub links point to the revisions reviewed. For CodeRabbit we used the vendor's documentation,
-including its cloud services. Verify and Secure have separate setup and access requirements.
-The cart example illustrates the differences. We did not benchmark the tools.
-A dash (—) means the cited sources left that capability unclear.
+A dash (—) means the cited sources left that capability unclear. CodeRabbit Verify and Secure have
+separate setup and access requirements.
 
 ### Understand and document a project
 
 | Project | Structure | Agent context | Saved knowledge | Human exploration | Documentation output |
 | --- | --- | --- | --- | --- | --- |
-| **Daodan** | Modules and calls | Reuse the map to [save tokens](product-brief.md#5-risparmio-di-token) on source reads | Revisions and cards | Graph and flows | Reports and cards |
+| **Daodan** | Modules and calls | [Budgeted context](reference/mcp-tools.md#before-and-after-an-edit) from the map | Revisions and cards | Graph and flows | Reports and cards |
 | **Repomix** | File tree and optional code outlines | Selected files and [MCP search][repomix-mcp] | Saved source bundle | File tree with token counts | [XML, Markdown, JSON or text][repomix-cli] |
 | **CodeRabbit** | Change grouped by area | Repository and review context | [Review feedback and guidelines][cr-architecture] | [Explain][cr-explain] | [PR walkthroughs][cr-walkthrough] |
 | **Gortex** | Cross-repo graph | Graph queries | [Session notes][gortex-features] | Web graph | Notes |
@@ -71,15 +75,15 @@ Trace the flow, inspect callers and request [context for the edit](reference/mcp
 within a budget. In this example, keep the line that reads `currentUser.cart.total`. Repomix's optional
 [compression][repomix-compress] can omit that line along with the function body.
 
-Daodan aims to save tokens across the whole task. Compare token use only after both answers identify
-the stale field. Count follow-up reads too.
+Daodan aims to [save tokens across the whole task](product-brief.md#come-misurare-il-risparmio-di-token).
+Compare token use only after both answers identify the stale field. Count follow-up reads too.
 
 ### Review a change and protect data
 
 | Project | Change impact | Analysis evidence | Review support | Sensitive data | Dependency advisories |
 | --- | --- | --- | --- | --- | --- |
 | **Daodan** | Snapshot comparison | Source and recorded calls | [Verified, contested and unverified findings][review] | [Secret masking][masking] | [Offline version checks][advisories] |
-| **Repomix** | [Git diffs and history][repomix-cli] | Packed source | Context for an external reviewer | [Secretlint excludes flagged files by default][repomix] | — |
+| **Repomix** | — | Packed source, [Git diffs and history][repomix-cli] | Context for an external reviewer | [Secretlint excludes flagged files by default][repomix] | — |
 | **CodeRabbit** | [Security impact of a PR][cr-secure] | Diff and analyzer findings | [Inline comments and fixes][coderabbit] | [Deep Scan secret detection][cr-secure] | [Advisories and reachability][cr-supply] |
 | **Gortex** | Edit simulation | Static graph and compiler data | PR and change review | Secret rules and review redaction | — |
 | **SocratiCode** | Symbol impact | Source and dependency graph | — | — | — |
@@ -100,7 +104,7 @@ Daodan's dependency check separately compares known package versions with adviso
 | **Which screen starts the flow?** | Inspect [controls, handlers and links](concepts/flows-and-links.md). | Floorplan maps screens, requests and external services in plain language. |
 | **Which tests matter?** | Inspect [change impact](reference/mcp-tools.md#before-and-after-an-edit) and calls recorded during tests. | Gortex's [pre-commit review][gortex-mcp] lists affected tests. [CodeRabbit Verify][cr-verify] generates scenarios from the diff. |
 | **Did the interaction run?** | [Explore supported interfaces][runtime] and inspect recorded calls behind a control. A complete checkout still needs assertions. | [CodeRabbit Verify][cr-verify] runs the app in a cloud sandbox and reports outcomes, blockers, screenshots and browser recordings. |
-| **Does it work across devices?** | Run Playwright tests with [emulated mobile browsers](architecture/steps/07-run-and-observe.md#mobile-web-testing). See [native device limits](technology-support.md#interfaces-and-devices). | [Verify][cr-verify] supports web apps and services. Native mobile apps are outside its scope. |
+| **Does it work across devices?** | Run Playwright tests with [emulated mobile browsers](architecture/steps/07-run-and-observe.md#mobile-web-testing). [Native Android and iOS](technology-support.md#interfaces-and-devices) require separate tests. | [Verify][cr-verify] supports web apps and services. Native mobile apps are outside its scope. |
 | **What runtime security evidence is available?** | [Passive ZAP analysis][zap] is experimental. Ordinary runs do not launch the scanner. | For selected Deep Scan findings, [CodeRabbit Secure][cr-runtime] offers isolated verification in beta on GitHub Cloud. |
 
 Daodan's [Kiri container](architecture/services/container-and-egress.md#platforms-without-a-container) runs on Windows

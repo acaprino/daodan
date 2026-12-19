@@ -11,8 +11,8 @@ the address but never names the Python function. Daodan finds the connection by 
    and identifies the tools the shop uses.
 2. **Find both ends of the request (steps 4–6).** The web app sends `POST /orders`. The server registers
    `create_order` for that same method and path.
-3. **Add observations when requested (step 7).** If you run a test or the app, Daodan can record the calls
-   that execution makes. The code alone is enough to match this example.
+3. **Observe calls (step 7).** Daodan runs selected tests and apps in Kiri by default.
+   You can [skip observation](safety-model.md#what-runs-by-default). Source alone is enough to match this route.
 4. **Connect the pieces (step 8).** A single matching route links the web app to `create_order`. If several
    handlers tie and the deployment settings cannot distinguish them, Daodan records the alternatives in a gap.
 5. **Check dependencies (step 9).** Daodan checks the versions it found against a local advisory catalog and
@@ -24,11 +24,12 @@ For a closer look at the analysis, use the diagram below or [follow the shop fil
 
 ## The nine steps in detail
 
-An analysis is nine steps, always in this order ([ADR](../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)).
+The [nine steps](../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md) describe a full pass.
+Discovery can check dependencies before the full pass, and a later pass can reuse fresh results.
 Each step answers one question and writes its answer where later steps read it, instead of finding the same facts
 again. Between steps 3 and 4 a plan picks the adapters that steps 4–7 run for this project.
 
-Steps 1–3 and 8 run on the host and execute nothing of the project. Steps 4–7 split their work. On the host, Daodan's
+Steps 1–3, 8 and 9 run on the host and execute nothing of the project. Steps 4–7 split their work. On the host, Daodan's
 code reads files, plans and reads results. In Daodan's container run the tools those steps start: the project's build
 tools, OWASP Noir, the compilers' indexers, the project's tests and its app. Everything that can execute the project's
 code is on the container side. The container is a disposable Linux container on Daodan's own engine, Kiri, and its
@@ -60,7 +61,7 @@ flowchart TD
   end
   subgraph P7["7 · run_and_observe"]
     direction LR
-    H7["host: commands task,<br/>list of offers"] <--> C7["container: tests, app, browser<br/>only when asked"]
+    H7["host: commands task,<br/>list of offers"] <--> C7["container: selected tests,<br/>apps and UI exploration"]
   end
   P4 --> P5 --> P6 --> P7 --> R8
 
@@ -91,7 +92,7 @@ Blue runs on the host and executes nothing of the project. Green runs in the con
 | 4 | `find_modules` | Which modules, packages, toolchains and commands exist? | Manifest readers, the merge, the module graph, UI detection | The build tools' own commands | `premap.json`, `modules.json`, `technologies.json`, `ui.json` | [04 · Module discovery](../architecture/steps/04-find-modules.md) |
 | 5 | `link_calls` | Which definition does each call reach? | Stage order, reading each index, the coverage check | Package restores and the SCIP indexers | `engine-edges.sqlite`, `engine-report.json` | [05 · Call resolution](../architecture/steps/05-link-calls.md) |
 | 6 | `find_entry_points` | Where do requests and UI actions enter, and into which function? | Binding each route to its function | OWASP Noir and each framework's own tool | `entry-points.json` | [06 · Entry points](../architecture/steps/06-find-entry-points.md) |
-| 7 | `run_and_observe` | What runs when the tests run or the app's controls are pressed? | The `commands` task, the list of runnable offers | Tests under call recorders, the app and its exploration, only when asked | `commands-box.json`, `dynamic-runs/offered.json`, `dynamic-runs/base.json`; when asked, observed edges and `observed-controls.json` | [07 · Dynamic observation](../architecture/steps/07-run-and-observe.md) |
+| 7 | `run_and_observe` | What ran during tests or UI interactions? | Command discovery and planning | Selected tests, apps and UI exploration | Command plans and, when recorded, calls and `observed-controls.json` | [07 · Dynamic observation](../architecture/steps/07-run-and-observe.md) |
 | 8 | `assemble_graph` | How do modules and routes connect, and what is still missing? | The whole step | — | Module edges in `modules.json`, the gaps, the event `graph.ready` | [08 · Graph assembly](../architecture/steps/08-assemble-graph.md) |
 | 9 | `check_dependencies` | Which recorded versions match advisories, and which remain uncertain? | The whole step | — | `security.json` | [09 · Dependency security](../architecture/steps/09-check-dependencies.md) |
 
@@ -132,26 +133,25 @@ The architecture index lists [where the code departs from these rules](../archit
   ([ADR](../adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)); the full list is in
   [Platforms without a container](../architecture/services/container-and-egress.md#platforms-without-a-container).
   There, the container side of steps 4–7 ends in gaps that say so, and the rest of the analysis runs.
-- **Models are off by default.** Two parts of the pipeline can ask a model: UI detection in step 4 (`ui.json`) and the
-  `commands` task in step 7 (`commands-box.json`). With no engine configured, each writes a stub record and the
-  analysis goes on; UI detection's stub carries the gap `ui_model_unavailable`
-  ([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)). A person configures an
-  engine, a remote endpoint or a local harness, always reached through Mukade
-  ([AI touchpoints](../architecture/services/ai-touchpoints.md)).
-- **Step 7 runs in the container by default.** Disable it before starting or pass `run_commands="none"` for a static
-  map ([ADR](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
+- **Models are off by default.** With an [engine configured](getting-started.md), a model can review hosts and
+  technologies, identify UI targets in step 4 and propose commands in step 7. Without an engine the analysis
+  continues. UI detection records the gap `ui_model_unavailable`. See [AI touchpoints](../architecture/services/ai-touchpoints.md)
+  for the inputs and results of each task.
+- **Observation uses saved choices or the preselection.** [Skip tests and apps](safety-model.md#what-runs-by-default)
+  before starting a pass. Build tools can still run in Kiri during preparation and indexing.
 
 ---
 
 ## Running example: `shop/`
 
-Take a local `shop/` folder and follow two files from step 1 to step 8:
+Follow two files through the nine steps of an illustrative analysis.
 
 ```text
 shop/
 ├── web/package.json              # Next.js + React + TypeScript (pnpm)
 ├── web/app/api/orders/route.ts   # POST /api/orders -> calls fetch("/orders")
 ├── api/pyproject.toml            # FastAPI + SQLAlchemy + pytest (uv)
+├── api/uv.lock                   # resolved Python packages
 ├── api/orders/service.py         # create_order() -> writes to Postgres
 ├── docker-compose.yml            # postgres:16
 ├── .env                          # DATABASE_URL=postgres://...
@@ -259,9 +259,9 @@ steps 4–7 run, instead of running every tool it owns. The plan is not a step: 
 flowchart LR
   S3["Step 3<br/>stack.json"] --> Router["CatalogRouter"]
   Router --> S4["Step 4<br/>matching build tools"]
-  Router --> S5["Step 6<br/>matching frameworks + Noir"]
+  Router --> S6["Step 6<br/>matching frameworks + Noir"]
   S12["Steps 1–2<br/>languages"] --> Plan["pipeline.plan"]
-  Plan --> S6["Step 5<br/>matching indexers, lightest first"]
+  Plan --> S5["Step 5<br/>matching indexers, lightest first"]
   Plan --> S7["Step 7<br/>matching observers, after step 5"]
 ```
 
@@ -297,7 +297,8 @@ packages and the test and start commands. Step 4 asks the build tools for them
 - **Output:** `premap.json`, the pre-map: what the build tools say about the project (units, toolchains, package
   graphs, commands, profiles, CI services) before any call is resolved. `modules.json` holds the module structure,
   `technologies.json` the stack of each module, and `ui.json` the interfaces `daodan.ui` detects (a stub without a
-  model).
+  model). [Host and stack reviews](../architecture/steps/04-find-modules.md#contract) write separate records
+  in `hosts-box.json` and `stack-review-box.json`.
 - **On failure:** the run stops when the module graph or the pre-map fails. It records the cause and goes on when
   `technologies.json` or `ui.json` fails.
 
@@ -385,12 +386,12 @@ In `shop/`:
 
 ## Step 7 of 9 · `run_and_observe`: observe real tests and live UI
 
-The static call graph is complete, but calls through dynamic dispatch and handlers wired at runtime stay unproven.
+Static analysis can miss calls through dynamic dispatch and handlers wired at runtime.
 Running the declared tests and pressing the app's controls in the container records what executes
 ([ADR](../adr/2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)).
 
 - **Input:** the snapshot, `premap.json`, `technologies.json`, `modules.json`, `entry-points.json`,
-  `engine-edges.sqlite`, and `run_commands` set to `none` (static only), `preselected` (each slot's preselected command)
+  `engine-edges.sqlite`, and `run_commands` set to `none` (skip tests and apps), `preselected` (each slot's preselected command)
   or `chosen` (the default, using the local choices or the preselection if none were saved).
 - **Where:** the `commands` task and the planning on the host; every test, app and browser in the container.
 - **Code:** `RunAndObserve` (`dynamic.run`; `daodan/core/dynamic/`,
@@ -408,13 +409,13 @@ Running the declared tests and pressing the app's controls in the container reco
 | **7.3 · Preflight and services** | Host and container | Checks the execution cache and the network approvals, starts the services the CI declares beside its tests (service containers, or the Compose services a CI step starts, such as `postgres:16`) in a shared pod, and runs the CI steps that come before the tests. |
 | **7.4 · Run the tests** | Container | Runs the picked test commands under each language's call recorder and stores the observed calls in `engine-edges.sqlite`. |
 | **7.5 · Build CI test stages** | Container | Builds the Dockerfile stages a CI step names as tests (`--target`) with BuildKit and saves the results to `stages.json`. |
-| **7.6 · Explore the live UI** | Container | Starts web and webview apps and presses their controls with Playwright, or through WebKitGTK's inspector for a Tauri webview, then saves `observed-controls.json`. A start on the `desktop` surface (such as a launcher in `[project.gui-scripts]`) runs on a private X11 display, and Daodan records whether a top-level window opens. |
+| **7.6 · Explore the live UI** | Container | Playwright drives web pages and Electron. Tauri uses WebKitGTK's inspector. On a private Linux display, [desktop readers](../architecture/services/desktop-windows.md#readers) can operate controls exposed through Tk or AT-SPI. A window can open without exposing controls. |
 
 In `shop/`:
-- Default (`none`): writes `pytest` (`api/`) and `pnpm run dev` (`web/`) to `offered.json` and runs nothing.
-- When asked: runs `pytest` under the Python recorder to close dynamic Python holes (`postgres:16` starts beside it
-  only where a CI step starts that Compose file), and presses the Next.js app's controls in Chromium to record live
-  handlers.
+- With no saved selection, the default can run `pytest` in `api/` under the Python recorder and start
+  `pnpm run dev` in `web/` to explore the Next.js app in Chromium.
+- With `none`, step 7 lists those commands in `offered.json` and runs neither.
+- [Read the evidence](../concepts/gaps.md#what-can-i-conclude) to distinguish a recorded call from a completed order.
 
 ---
 
@@ -481,10 +482,10 @@ language's edges as its stage ends.
 
 | Entry point | Project | Steps 1–4, 6 and 9, in the calling process | Steps 5 and 7–9 |
 |---|---|---|---|
-| `daodan snapshot write PROJECT --out OUT/manifest.sqlite` | A local folder | Steps 1–2, then 3–5 with their container commands | Engine pass (`--no-engine` skips it; `--run-commands none` or `preselected`) |
-| MCP: `codebase_map_create_run` of `daodan mcp --project DIR` | A local folder | Steps 1–2, then a fast scan of 3–5 | Engine pass, which also runs the container commands the fast scan left |
+| `daodan snapshot write PROJECT --out OUT/manifest.sqlite` | A local folder | Discovery with the selected build and route tools | Engine pass unless `--no-engine` is set |
+| MCP: `codebase_map_create_run` of `daodan mcp --project DIR` | A local folder | Fast discovery | Engine pass unless `engine=false`, including deferred build and route tools |
 | The App: `daodan app` | A public GitHub repository and branch, cloned shallowly into the App's work folder | As MCP | Engine pass; a pass the person starts again runs what they chose (`chosen`) |
-| After an edit: `daodan mcp --hook`, the Codebase Map plugin's PostToolUse hook | The project of the published MCP run | Steps 1–2, reusing unchanged files, then a fast scan of 3–5 | Engine pass |
+| After an edit: `daodan mcp --hook`, the Codebase Map plugin's PostToolUse hook | The project of the published MCP run | Fast discovery, reusing unchanged files | Engine pass |
 
 A fast scan uses the host readers for steps 3, 4 and 6 and then checks dependencies offline. The container commands of steps 4 and 6 are left `not_run`,
 with the gap `model_not_run`, until the engine pass runs them.
@@ -510,8 +511,8 @@ with the gap `model_not_run`, until the engine pass runs them.
   without an engine, it records the graph, mapped or not, in the repository's project file `project.daodan`: an
   SQLite file beside the checkouts that also keeps the names and descriptions a person edits, the network answers and
   the commands ([ADR](../adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md)).
-- **Ask.** A coding agent queries the map through the MCP server: up to 28 `codebase_map_*` tools (the `@expose`
-  functions of `mcp_server.py`; `--allow-tools` narrows them), such as `codebase_map_search` (entity ids, paths and line
+- **Ask.** A coding agent queries the map through the [MCP tools](../reference/mcp-tools.md#server).
+  An agent can use `codebase_map_search` (entity ids, paths and line
   spans), `codebase_map_read` (hash-verified source), `codebase_map_outline`, `codebase_map_modules` and
   `codebase_map_edit_impact`. The Codebase Map plugin's agents can add semantic cards (`cards.sqlite`, written with
   `daodan snapshot meta-upsert`; the MCP server only reads them): a model's reading of one symbol (purpose, contracts,

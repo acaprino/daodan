@@ -3,18 +3,16 @@
 [← Agente UI](README.md) · [Passo 7](../../steps/07-run-and-observe.md#active-surfaces) · [Come si verifica un clic →](adattatore.md)
 
 Il [catalogo di Stack Analyzer](../../../reference/stack-catalog.md#interfaces) elenca le tecnologie
-associate a ciascuna interfaccia. Qui trovi i controlli provati e i limiti di ogni lettore.
+associate a ciascuna interfaccia. La [tabella di supporto](../../../technology-support.md#interfaces-and-devices)
+indica quali interfacce si possono avviare e pilotare. Qui trovi le prove sui singoli controlli.
 
 ## In breve
 
-**Se il lettore nativo non trova il comando desiderato, il percorso alternativo è visivo.**
-Vale anche quando trova altri comandi. Per esempio, se «Annulla» è un pulsante e «Salva» è
-disegnato, l’agente può chiedere un ritaglio di «Salva» e tornare ai riferimenti nativi
-alla lettura successiva.
+**Nell'analisi ordinaria** il passo 7 usa i lettori dei controlli. La guida tramite immagini è disattivata.
 
-Nel **passo 7 ordinario** la guida visiva è disattivata. Nel **benchmark** l’adattatore
-deve poter identificare il bersaglio e offrire un ritaglio autorizzato. Il modello scelto
-in Daodan interpreta l’immagine tramite Mukade. Il permesso di premere un punto è separato.
+**Nel benchmark** l'agente può chiedere un ritaglio autorizzato quando il lettore non trova un controllo.
+Per esempio, può vedere «Annulla» attraverso il lettore e cercare «Salva» nell'immagine.
+Il modello interpreta il ritaglio tramite Mukade. Serve un'autorizzazione separata per premere un punto.
 
 ## Copertura per interfaccia
 

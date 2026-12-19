@@ -20,7 +20,7 @@ A case is one folder, `examples/<case>/`. A folder counts as a case when it hold
 | `graph.json` | What the steps should give below the map: `modules`, `module_edges`, `externals`, `entry_points`, `routes`, `external_calls`, `stores`, `config`, `gaps` | `daodan/real-graph-expected/v1`, exactly these fields with `schema` and `case` |
 | `commands.json` | What tests, starts, builds, prepares or debugs each module: `commands`, `environment`, `logins`, `gaps` | `daodan/real-commands-expected/v1`, exactly these fields with `schema`, `case`, `commit` and `made` |
 | `expected.json` | The expectation for the pre-map. Every case has `units`, `frameworks`, `services` and `traps`; a case may also have `languages`, `excluded`, `workspace`, `toolchains`, `dependencies`, `needs`, `cases`, `unknown` and `connections` | no schema field; the checkers require the file and its `units` |
-| `secrets.json` | Where the project keeps a credential, or a text that looks like one: `secrets` and `gaps`. Optional: 2 cases have it | `daodan/real-secrets-expected/v1`, exactly these fields with `schema`, `case`, `commit` and `made` |
+| `secrets.json` | Optional locations of credentials or lookalikes, with `secrets` and `gaps`. See [secret detection benchmarks](../../benchmarks/secret-detection/README.md). | `daodan/real-secrets-expected/v1`, exactly these fields with `schema`, `case`, `commit` and `made` |
 | `<case>.daodan` | The project file of the case, generated from `source.json`, `system.json`, `graph.json` and `commands.json` | [Project file](../specs/project-file.md) |
 
 The JSON files are the source. `<case>.daodan` is generated and never edited by hand. It is written from the four

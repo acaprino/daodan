@@ -13,9 +13,9 @@
   </picture>
 </p>
 
-Daodan builds a local map of your app from source code, test runs and UI interactions.
-Follow a feature across services and see what still needs testing.
-Your AI agent can use the same map to **save tokens** by reading just the code it needs for the task.
+Daodan maps your code locally and connects it to calls recorded during tests and UI interactions.
+Follow a feature across services, see what still needs testing and help your AI agent **save tokens**
+by reusing the map.
 
 ## What you get
 
@@ -23,17 +23,17 @@ Your AI agent can use the same map to **save tokens** by reading just the code i
 | --- | --- |
 | **Code map** | Explore files, functions, modules and dependencies in [one graph](docs/concepts/map-model.md). |
 | **User flows** | Follow a [button click](docs/concepts/flows-and-links.md) to an API route, its handler and the data it touches. |
-| **AI token savings** | Give your agent a [context budget](docs/reference/mcp-tools.md#before-and-after-an-edit). Fetch relevant symbols, callers and source lines through MCP and reuse the map for follow-up questions. |
+| **AI token savings** | Set a [context budget](docs/reference/mcp-tools.md#before-and-after-an-edit) and fetch the symbols, callers and lines relevant to the task through MCP. |
 | **Documentation** | Read [project reports](docs/reference/plugins/codebase-map.md#phases) and save notes on cards that flag stale content. |
 | **Project history** | Reopen a `.daodan` file to see [what changed and why](docs/overview/surfaces.md#read-a-projects-history). |
 | **Change impact** | [Compare snapshots](docs/reference/mcp-tools.md#before-and-after-an-edit) to find callers to update and paths to retest. |
 | **Static analysis** | Trace calls and match HTTP requests to routes [before launching the app](docs/overview/how-daodan-works.md). |
 | **Runtime analysis** | Run tests and apps in a [Kiri container](#install) and see which functions ran. |
-| **UI exploration** | Trace controls to code in [web, Electron, Tauri and supported Linux desktop apps](docs/architecture/steps/07-run-and-observe.md#active-surfaces). |
-| **Mobile web testing** | Run web tests with [phone and tablet emulation](docs/architecture/steps/07-run-and-observe.md#mobile-web-testing) configured in your Playwright suite. |
+| **UI exploration** | Trace controls to code in [web, Electron, Tauri and supported Linux desktop apps](docs/technology-support.md#interfaces-and-devices). |
+| **Mobile web testing** | Run Playwright tests with [phone and tablet emulation](docs/architecture/steps/07-run-and-observe.md#mobile-web-testing). Native Android and iOS apps still need separate tests. |
 | **Evidence and gaps** | Distinguish source matches from observed steps and [see what to verify next](docs/concepts/gaps.md#what-can-i-conclude). |
 | **Secret masking** | Keep recognized keys, passwords and [private `.env` values](#safety) out of MCP source reads. |
-| **Dependency security** | Check versions for [known vulnerabilities](docs/architecture/services/security.md). Rescan saved inventories offline. |
+| **Dependency security** | Check npm, PyPI and crates.io versions against [local advisories](docs/architecture/services/security.md). Rescan saved inventories offline. |
 | **Code review** | Investigate performance issues, race conditions and security flaws [by file and line](plugins/senior-review/README.md). |
 | **Pre-release checks** | Turn gaps in critical flows into tests [before shipping a vibe-coded app](#before-you-ship-a-vibe-coded-app). |
 
@@ -87,10 +87,9 @@ You can explore all seven steps without a model or a running shop. This [referen
 comes from reading the source. To verify the totals, run the test against the shop.
 
 > [!IMPORTANT]
-> When you [analyze a public GitHub repository](docs/overview/getting-started.md#in-the-app), Daodan runs selected tests
-> and starts selected apps by default where its [container](#install) is available. To skip both, turn off
-> **Esegui i test e le app del progetto** before analysis or use `--run-commands none` in the CLI.
-> Build tools may still run inside the container.
+> A new analysis can run selected tests and apps in [Kiri](#install) by default. To skip both, turn off
+> **Esegui i test e le app del progetto** before analysis. See the [CLI and MCP settings](docs/overview/safety-model.md#what-runs-by-default)
+> for the same choice. Build tools may still run in Kiri.
 
 ## Before you ship a vibe-coded app
 
@@ -156,7 +155,7 @@ pinned tools. Daodan verifies their SHA-256 digests.
 
 | Platform | Running project code in Kiri, Daodan's disposable container |
 | --- | --- |
-| Windows x64 | Enable WSL 2 as administrator with `wsl --install --no-distribution`, then restart Windows. |
+| Windows x64 | Enable WSL 2 as administrator with `wsl --install --no-distribution`, then restart Windows. Kiri runs Linux workloads. [Native Windows GUI automation](docs/technology-support.md#interfaces-and-devices) is pending. |
 | Linux | Requires Daodan to run as root on a [compatible system](docs/architecture/services/container-and-egress.md#platforms-without-a-container). |
 | macOS or unprivileged Linux | File analysis and saved maps work. Steps that require Kiri report gaps. |
 

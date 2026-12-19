@@ -2,10 +2,11 @@
 
 [Specifications](../README.md#proposed) · [Flows and links](../../concepts/flows-and-links.md) · [Review service](../../architecture/services/review.md) · [Review recall](../../../benchmarks/review-recall/README.md)
 
-**Status · proposed, nothing built.** Today a discovery job is a reviewer and a group of files. The groups follow
-the map's flows, a job is told of the links its group cuts, and `composition account` closes a file when its
-reviewer read it. Whether a reviewer looked at both ends of a relation is counted only by the benchmark
-(`cut_read_rate`, `link_read_rate`, `flow_read_rate`).
+**Status · proposed.** Current discovery jobs assign reviewers to file groups along the map's flows.
+Each job receives the links crossing its group. For content coverage, `composition account` checks
+current file reads, bound results and [required evidence](../../architecture/review-playbook.md#decide-what-missing-evidence-changes).
+A complete read alone cannot close a required check. The benchmark separately measures whether reviewers
+read both ends of a relation (`cut_read_rate`, `link_read_rate`, `flow_read_rate`).
 
 What would a reviewer conclude on, if the unit of its work were a relation the map knows instead of a file?
 

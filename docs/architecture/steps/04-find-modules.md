@@ -30,12 +30,15 @@ retried on the next analysis with a runner. Reading the existing map runs no bui
 |---|---|
 | **Step ID** | `find_modules` (`FindModules` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `inventory`, `stack` (`stack.json`); the project's `codebase-modules.json` and the proposals ledger `proposals.json` beside the snapshot, when present |
-| **Writes** | `premap.json` (`daodan/premap/v1`); `modules.json` (`daodan/module-graph/v1`, marked `structure_only`: no `imports` or `calls` edges) with its view `modules.md`; `technologies.json` (`daodan/technologies/v1`), `hosts-box.json` (`daodan/box/v1`) and `ui.json` (`daodan/ui/v1`). Each model run leaves its record in `premap-runs/<tool>/` |
+| **Writes** | `premap.json` (`daodan/premap/v1`), `modules.json` (`daodan/module-graph/v1`, initially `structure_only` without `imports` or `calls` edges) and its view `modules.md`, `technologies.json` (`daodan/technologies/v1`), `hosts-box.json`, `stack-review-box.json` and `ui.json` (`daodan/ui/v1`). Build tool runs leave records in `premap-runs/<tool>/`. |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`, through `container_runner`). Host readers execute nothing ([ADR](../../adr/2026-12-11-run-project-code-only-in-daodans-container.md)) |
 | **Failure policy** | Fatal (`WITHOUT = None`) when the module structure, the pre-map or their sync cannot be built. A failure of `technologies.ensure` is logged with its remedy and the run goes on; a failure of `ui.json` is a warning |
-| **Freshness** | `FindModules.fresh`: `modules.graph_state`, `premap.state` for the active runner, the graph's `premap_digest`, `technologies.state` and `ui_context.state` are all fresh |
+| **Freshness** | `FindModules.fresh` checks the module graph, the pre-map for the active runner, the matching pre-map digest, the technology record, both review records and the UI record. |
 
-The artifacts and their readers are in the [data model](../../concepts/data-model.md).
+After host review, [stack review](../../specs/proposed/stack-review.md) records suggested corrections
+in `stack-review-box.json` beside the technology record. The suggestions do not overwrite
+`technologies.json`. Without an engine the task records a stub. See the [data model](../../concepts/data-model.md)
+for the records and their readers.
 
 ### Contract departures
 

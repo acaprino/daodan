@@ -4,18 +4,21 @@
 
 **[Browse the Stack Analyzer catalog](reference/stack-catalog.md)** · [UI targets by technology](reference/stack-catalog.md#interfaces) · [Source registry](../daodan/data/service-registry.json)
 
-Daodan can index C#, record calls during `dotnet test` and explore a web checkout. Give the same checkout
-a WPF or native Android interface and Daodan can recognize the stack, but it cannot operate the checkout button.
+**Can Daodan analyze a Windows app?** For a C# project with WPF, the answer depends on the task.
 
-Compare percentages **within each table**. They count available capabilities. A score of 100% means all
-listed capabilities have a supported path. Actual results vary by project, version and configuration.
-See the [benchmarks](../benchmarks/README.md) for measured results.
+| Task | Score | What the score means |
+| --- | ---: | --- |
+| Analyze [C#](#languages-and-runtimes) | 80% | Four of five capabilities have a supported path. Local NuGet advisories are missing. |
+| Recognize [WPF](reference/stack-catalog.md#interfaces) | Detected | Stack Analyzer can label the toolkit and its Windows target. |
+| Operate a [native Windows window](#interfaces-and-devices) | 0% | Daodan cannot launch the native app or press its controls in Kiri. |
+
+Compare percentages **within each table**. Each table defines its own criteria.
+The scores describe available features. For measured results on specific projects, see the [benchmarks](../benchmarks/README.md).
 
 ## Languages and runtimes
 
-Each filled column counts for **20%**. A dash means Daodan lacks that capability for this stack.
-For example, C# scores **80%** because Daodan reads the code, restores packages, indexes calls and records
-test execution. Local NuGet advisory checks are still missing.
+Each filled column counts for **20%**. A dash marks a missing capability. A supported path may require
+a specific build, package source or test runner. Each capability counts once.
 
 | Stack | Coverage | Read source | Restore | Index calls | Trace tests | Advisories |
 | --- | ---: | --- | --- | --- | --- | --- |
@@ -37,9 +40,6 @@ test execution. Local NuGet advisory checks are still missing.
 - **Read and index** use the [language readers and analyzers](reference/languages.md#supported-languages). A project file alone earns no source credit.
 - **Restore and trace** require a [supported package workflow](reference/build-tools/README.md#capability-matrix) and a [call recorder](architecture/steps/07-run-and-observe.md#observers), respectively. A command can run without producing a call trace.
 - **Advisories** require a [local catalog](../daodan/core/ecosystems.py) for the stack's packages. Daodan checks identified versions from npm, PyPI and crates.io. Private packages and unresolved versions can still leave [gaps](architecture/services/security.md).
-
-Each check counts once when a supported path exists. For example, the JVM rows cover Java and Kotlin tests
-in compatible builds. Their scores say nothing about driving an Android screen.
 
 ### Components, styles and data
 
@@ -87,21 +87,23 @@ controls Daodan has operated, with links to the evidence. Experimental visual te
 These two checks count **50%** each. Can Daodan launch the interface in isolation? Can its built-in
 explorer operate supported controls? Recognition alone earns no execution credit.
 
-| Target | Coverage | Launch | Controls | Boundary |
+| Target | UI execution | Launch | Controls | Boundary |
 | --- | ---: | --- | --- | --- |
 | Web | **100%** | Chromium | Playwright | Accessible controls within [exploration limits](architecture/steps/07-run-and-observe.md#the-run) |
 | Electron | **100%** | Electron | Playwright | Desktop webview |
 | Tauri on Linux | **100%** | WebKitGTK | Web Inspector | First window only, excluding frames and shadow roots |
 | Linux desktop with Tk, ttk, Qt 6 or GTK 3/4 | **100%** | Private display | Tk or AT-SPI | Only controls exposed to the [desktop readers](architecture/services/desktop-windows.md#readers) |
 | Linux desktop with Kivy, Dear PyGui or PyQt5 wheels | **50%** | Compatible starts | — | A window can open without exposing usable controls |
-| **Android native** | **0%** | — | — | Android targets can be detected. Emulator and device runs are pending. |
-| **iOS native** | **0%** | — | — | No iOS simulator or physical device runs |
-| **Native Windows** | **0%** | — | — | Daodan runs on Windows and recognizes Windows Forms (WinForms), WPF and WinUI. Driving those apps or an arbitrary `.exe` requires an isolated Windows environment. |
+| **Native Android** | **0%** | — | — | [Gradle](reference/build-tools/gradle.md#in-the-pipeline) can index compatible Android projects with the SDK. No emulator or physical device runs. |
+| Native iOS | **0%** | — | — | No iOS simulator or physical device runs |
+| **Native Windows** | **0%** | — | — | The [Windows app](../README.md#install) hosts Daodan. Stack Analyzer recognizes Windows Forms (WinForms), WPF and WinUI. Kiri cannot drive those native apps. |
 | Native macOS | **0%** | — | — | Native macOS execution is outside the scope of the Linux container |
 | Terminal UI | **0%** | — | — | No interactive terminal driver |
 
 **Mobile web testing** runs the [Playwright profiles your project defines](architecture/steps/07-run-and-observe.md#mobile-web-testing).
-A browser can emulate phone and tablet layouts. An Android or iOS build still needs a native test.
+A browser can emulate phone and tablet layouts. A native build needs a separate device test.
+To check a user journey, assert the result in your test. [A recorded click](concepts/gaps.md#what-can-i-conclude)
+alone cannot tell you whether the task succeeded or whether a person found the interface easy to use.
 
 ## Build tools
 
@@ -119,7 +121,7 @@ while the .NET SDK earns 5/5 for the C# build path. Package advisories are score
 | Task runners | Make, Just, Task, mise | — |
 | Containers and deployment | Docker Compose, BuildKit, Helm, Kustomize, Skaffold | — |
 
-The [37 tool cards](reference/build-tools/README.md#capability-matrix) explain partial paths, including Bazel targets
+The [tool cards](reference/build-tools/README.md#capability-matrix) explain partial paths, including Bazel targets
 and Ant classpaths. [Ninja, Vite and Webpack](reference/build-tools/README.md#tools-without-a-card) run through
 other tools and have no independent rating.
 
