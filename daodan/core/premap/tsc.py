@@ -104,7 +104,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             except ValueError:
                 answer = None
             bases = answer if isinstance(answer, dict) else {}
-            said = (result["stderr"] or ("" if bases else result["stdout"])).strip()[-400:]
+            said = quoted(result["stderr"] or ("" if bases else result["stdout"]))[-400:]
             continue
         rel = _join(command["cwd"], command["argv"][-1])
         data = None

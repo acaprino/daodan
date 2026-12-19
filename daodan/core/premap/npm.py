@@ -173,7 +173,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             gaps += premap._killed([{"tool": "npm", "argv": QUERIES[q], "cwd": folder} for folder, q, _ in asked],
                                    [{**answer, "memory": result.get("memory")} for _, _, answer in asked])
         else:
-            stderr = (result["stderr"] or "").strip()[-400:]
+            stderr = quoted(result["stderr"])[-400:]
             gaps += [{"kind": "model_failed", "path": folder, "detail": f"npm's config and npm query did not answer. "
                       f"Check the bundled npm and retry. {stderr}"} for folder in command["argv"][len(MODEL):]]
     units, workspaces, command_files, covered = [], [], [], set()
