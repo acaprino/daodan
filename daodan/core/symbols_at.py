@@ -1,6 +1,7 @@
 """Line ranges, or a unified diff, mapped to the symbols of one or two snapshots."""
 from __future__ import annotations
 
+import codecs
 import json
 import re
 
@@ -149,15 +150,24 @@ def _validate_symbols_at_requests(requests) -> list[dict]:
 _HUNK_HEADER = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
-def _diff_path(value: str) -> str | None:
-    value = value.strip()
-    if value == "/dev/null":
-        return None
+def git_path(value: str) -> str:
+    """Git core.quotePath uses C escapes and octal UTF-8 bytes."""
     if value.startswith('"') and value.endswith('"'):
         try:
-            value = json.loads(value)
+            return json.loads(value)
         except ValueError:
             pass
+        try:
+            return codecs.escape_decode(value[1:-1].encode("utf-8"))[0].decode("utf-8")
+        except ValueError:
+            return value
+    return value
+
+
+def _diff_path(value: str) -> str | None:
+    value = git_path(value.split("\t", 1)[0])
+    if value == "/dev/null":
+        return None
     for prefix in ("a/", "b/"):
         if value.startswith(prefix):
             return value[2:]
@@ -223,7 +233,7 @@ class _DiffReader:
         """A file header line between hunks: rename, copy, `---` or `+++`."""
         for prefix, key in self._HEADERS:
             if raw.startswith(prefix):
-                self.section[key] = _diff_path(raw[len(prefix):])
+                self.section[key] = git_path(raw[len(prefix):])
                 return True
         if raw.startswith("--- "):
             if self.section["hunks"] or self.section["new_path"] is not None:

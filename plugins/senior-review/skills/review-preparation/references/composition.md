@@ -9,8 +9,8 @@ For **team-review**, Phase 1 chooses the reviewers and `bind` receives them as
 `selection`. They become the roster; `required_specialists` supported only by the
 automatic roster or code floor drop, caller/source-required obligations stay, and
 rigor, verification level, critic, scope and candidate do not change. Validate the
-dispatch with `review_roster.py check --roster PREPARED-REVIEW.json`. The automatic
-floor and exclusions below govern the other review variants.
+dispatch against the prepared jobs as described below. An evidenced exclusion
+applies when expanding the roster as well as when deriving obligations.
 
 Preserve the generalist's boundary floor through canonical members. To narrow a
 computed family, preparation records `applicability` rows: `specialist_id`,
@@ -18,7 +18,11 @@ computed family, preparation records `applicability` rows: `specialist_id`,
 with a source `path` and concrete `reason`. The coordinator reads that evidence;
 the helper validates its binding, not its truth. Missing, unknown, conflicting or
 stale decisions retain the obligation. Explicit required/source obligations and
-the core local checks cannot be removed this way. Preserve exclusions in the
+the core local checks cannot be removed this way. Preserve dependency obligations
+(`dependency-manifest`, `dependency-impact`, `dependency-unit`), `boundary-path`
+and `passive-alert` through selection.
+On a changeset, give each job its bound `context_paths` as source locations to
+check. Supply no map interpretation under `--no-context`. Preserve exclusions in the
 grounding record rather than treating lexical silence as proof.
 
 Turn an evidenced cross-provider handoff into a required receiving specialist
@@ -85,7 +89,9 @@ Build one `BINDINGS.json` from verified values:
   `paths` and one JSON result at `output_path`. A stack reviewer skips only a
   file that clearly lacks its stack; a requested file missing from the inventory
   stays open without a job until the map lists it; a reviewer with no open file
-  has no job.
+  has no job. Each inventoried source in scope must still match its SHA-256.
+  Refresh and rebind if it is missing or changed. Accounting checks the bytes
+  again and reopens affected cells, including previous skips.
 - `map`, required with `coverage`, absent or `null` without it: the `changes.json` the
   map-freshness gate wrote for the run `FILES.json` came from, or `null` to
   withhold the map (`--no-context`, or no usable run; state why). A run that is
@@ -123,7 +129,15 @@ The commands of the installed application:
 daodan composition catalog --out CATALOG.json
 daodan composition bind --roster ROSTER.json --bindings BINDINGS.json --out PREPARED-REVIEW.json
 daodan composition estimate --prepared PREPARED-REVIEW.json
+daodan review_roster check --roster PREPARED-REVIEW.json --dispatch DISPATCH.json
 ```
+
+Build `DISPATCH.json` from the host's actual queue before starting workers.
+Include `jobs` with each full queued assignment once and `critic` with the
+planned boolean. The order of jobs may differ. If supplied, `roles` must list
+the job identities once each and may include support. Require both `conforms`
+and `dispatch_checked` to be true. Checking a raw roster authorizes no wave.
+Resolve any missing, duplicate, extra, unbound or altered assignment first.
 
 An `unbound` job (identity or role file missing) leaves the exit status non-zero
 and its gap in `gaps`; do not dispatch such a plan.
@@ -154,6 +168,10 @@ reads below it. Supply body-free job metadata for accounting; do not make a work
 reload a task body already injected in its initial prompt. Bind the worker role's
 verified provider/root separately from each member's provider/root. A job ID is a
 delivery identity, never an invented agent type.
+Read `context_paths` in order. Each count in `context_batches` gives the number
+of successive paths in the next batch within that job. Keep the same worker
+and delivery. Report any partial read and the reason. The estimate includes
+`context_bytes` and counts unknown file sizes in `context_unknown`.
 Do not load a role as a skill. Qualified named presets and single specialists
 remain invocable through their registered host bindings.
 

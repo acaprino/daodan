@@ -17,6 +17,7 @@ from ._treesitter import (
     extract_ast_calls,
     get_parser,
     node_text,
+    nodes_of_types,
     scan_ast_external_calls,
 )
 from .base import (
@@ -34,6 +35,7 @@ from .semantic import javascript_semantics
 __all__ = ["adapter", "object_bindings"]
 
 _LANGUAGE_NAME = "javascript"
+COMPUTED_IMPORT = "dynamic import: module name unresolved"
 
 
 def object_bindings(pattern):
@@ -443,6 +445,21 @@ def _ts_parse(
     walk_for_decls(tree.root_node, depth=0)
 
     notes = ["parser=tree-sitter"]
+    # The declaration walk does not enter function bodies. Dynamic imports
+    # are expressions even inside a callback. Never evaluate their arguments.
+    for call in nodes_of_types(language, tree.root_node, ("call_expression",)):
+        callee = call.child_by_field_name("function")
+        if callee is None or callee.type != "import":
+            continue
+        args = call.child_by_field_name("arguments")
+        arg = next((n for n in args.named_children if not n.is_extra), None) if args else None
+        if (arg is None or arg.type not in ("string", "template_string") or arg.has_error
+                or any(n.type in ("template_substitution", "escape_sequence") for n in arg.named_children)):
+            if COMPUTED_IMPORT not in notes:
+                notes.append(COMPUTED_IMPORT)
+            continue
+        module = text(arg)[1:-1]
+        imports.append(ImportInfo(module=module, is_internal=_is_internal_module(module)))
     syn_err = check_syntax_errors(tree.root_node)
     if syn_err is not None:
         notes.append(syn_err)

@@ -3,6 +3,16 @@
 - **Status:** Accepted
 - **Date:** 2026-11-28
 
+## Amendment of 2026-12-19
+
+Selective routing supersedes the manual-only selection below. Keep all eight
+roles standalone to avoid adding their prompts to every generalist. A production
+path matching a [boundary](../reference/plugins/senior-review-catalog.md#security)
+now supplies an obligation that survives team selection. Light folds it into the
+single job. A coordinator can still require the role from other evidence.
+The [replay](../../benchmarks/review-dependencies/README.md#completeness-replay)
+measures assignment on synthetic paths. Defect detection remains unmeasured.
+
 ## Context
 
 `cloudflare/security-audit-skill` (MIT, the revision of 2026-09-14 pinned in the research note) lists attack classes
