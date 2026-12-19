@@ -1,609 +1,361 @@
-"""Runs INSIDE the Modal VM Sandbox of `modal_blind.py`, where a real Docker daemon answers.
+"""Runs inside the Modal sandboxes of `modal_blind.py`, in two steps that the launcher starts one after the other.
 
-Executes a genuinely blind system-map discovery run using `@google/gemini-cli` against Daodan's MCP server:
-1. Clones ONLY `/work/real/source.json` at its pinned commit into `/work/project` (zero reference files present).
-2. Runs Daodan's snapshot + full real-Docker pipeline (`pipeline.run(..., run_commands="preselected")`) once.
-3. For each requested Gemini model, restores a clean pre-LLM copy of the run and executes two isolated headless
-   `gemini` sessions as unprivileged user `runner` from an empty session folder (only Daodan's MCP server enabled):
-   - Session 1: link rules (`llm_orchestrator.LINKS`, when `service.flows` answers `needs_rules`).
-   - Session 2: whole-system map (`system-mapper.md` + `llm_orchestrator.MAP`).
-4. Writes full structured results (including `files`, recorded `rules`, recorded `map`, and session stats) to
-   `/work/blind-output.json` so the host launcher scores the output locally against `examples/<case>/system.json`.
+`prepare`, with no key in its environment: the project of `/work/real/source.json` at its pinned commit, the run and
+Daodan's pipeline with the project's commands (`run_commands="preselected"`), in Daodan's container on its Kiri
+(`container.find_engine()` -> `kiri_linux.start()`). The network questions get the answers of the command line's
+`--dangerously-allow-all-hosts` (`pipeline.run(..., allow_all_hosts=True)`): «once» for each public host, «no» for the
+user's own network, for this analysis only, recorded in the journal (AGENTS.md, «Approvazioni di rete nei test Kiri»).
+
+`sessions`, in the sandbox that holds the `daodan-llm` secret and never runs the project's code, on the prepared run
+the launcher carried there: for each endpoint profile, on a fresh copy of the run, Daodan's App (`daodan.core.app.App`)
+finds the links and then maps the system, as `App._follow` chains them after a pass, through the remote engine
+(`MukadeRemote`) and Daodan's MCP server.
+
+Both write under `/work`; the launcher scores `/work/blind-output.json` on its own machine against
+`examples/<case>/system.json`, which never enters a sandbox.
 """
 from __future__ import annotations
 
 import json
 import os
 import shutil
-import subprocess
 import sys
-import threading
 import time
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
-sys.path[:0] = ["/daodan"]
-os.environ["PYTHONPATH"] = "/daodan" + (":" + os.environ["PYTHONPATH"] if os.environ.get("PYTHONPATH") else "")
-os.environ["PATH"] = "/opt/docker:/usr/local/bin:" + os.environ["PATH"]
-os.environ.pop("DAODAN_CONTAINER", None)
-os.environ["DAODAN_SHARED_DIR"] = "/cache/daodan"
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+sys.path[:0] = [str(REPO), str(REPO / "tests")]
 
+from daodan.core import app as launcher  # noqa: E402
 from daodan.core import container  # noqa: E402
-from daodan.core import egress  # noqa: E402
 from daodan.core import engines  # noqa: E402
 from daodan.core import flows  # noqa: E402
-from daodan.core import llm_orchestrator  # noqa: E402
 from daodan.core import mcp_service  # noqa: E402
 from daodan.core import pipeline  # noqa: E402
-from daodan.core import secret_mask  # noqa: E402
 from daodan.core import system_map  # noqa: E402
-from daodan.core.dynamic import APP  # noqa: E402
+import llm_gateway  # noqa: E402
 
 RUN_ID = "sysmap"
-HOME = Path("/home/runner")
-SESSION_DIR = HOME / "session"
-SHARED_DIR = Path("/cache/daodan")
-OUTPUT_FILE = Path("/work/blind-output.json")
-ROLE_FILE = Path("/daodan/plugins/codebase-map/roles/system-mapper.md")
-AS_RUNNER = ["runuser", "-u", "runner", "--"]
-
-EXCLUDED_BUILTIN_TOOLS = [
-    "run_shell_command",
-    "read_file",
-    "write_file",
-    "replace",
-    "list_directory",
-    "glob",
-    "search_file_content",
-    "grep_search",
-    "read_many_files",
-    "web_fetch",
-    "google_web_search",
-    "save_memory",
-    "write_todos",
-    "invoke_agent",
-    "activate_skill",
-    "enter_plan_mode",
-    "list_background_processes",
-    "read_background_output",
-    "update_topic",
-]
-
-TOOLCHAIN_HOSTS = (
-    "github.com",
-    "api.github.com",
-    "objects.githubusercontent.com",
-    "release-assets.githubusercontent.com",
-    "codeload.github.com",
-    "raw.githubusercontent.com",
-    "nodejs.org",
-    "mise.jdx.dev",
-    "mise-versions.jdx.dev",
-    "registry.npmjs.org",
-    "registry.yarnpkg.com",
-    "cdn.playwright.dev",
-    "storage.googleapis.com",
-    "pypi.org",
-    "files.pythonhosted.org",
-    "repo.maven.apache.org",
-    "repo1.maven.org",
-    "services.gradle.org",
-    "plugins.gradle.org",
-    "dl.google.com",
-    "deb.debian.org",
-    "security.debian.org",
-    "archive.ubuntu.com",
-    "security.ubuntu.com",
-)
+WORK = Path("/work")
+CLOSING = 120  # seconds a closed App's engine work gets to end before its state is read as it is
 
 
-def _is_toolchain_host(host: str) -> bool:
-    clean = host.lower().strip(".")
-    return any(clean == allowed or clean.endswith("." + allowed) for allowed in TOOLCHAIN_HOSTS)
+def _paths(work: Path) -> dict[str, Path]:
+    """Where each step reads and writes: the analysis beside the checkout, as the App keeps it (`App._prepare`)."""
+    return {"source": work / "real" / "source.json", "analysis": work / "analysis",
+            "checkout": work / "analysis" / "source", "prepared": work / "prepared-run",
+            "prepared_file": work / "prepared.json", "output": work / "blind-output.json"}
 
 
-def _clone_project(project: Path, commit_override: str = "") -> dict[str, Any]:
-    source_file = Path("/work/real/source.json")
-    source = json.loads(source_file.read_text(encoding="utf-8"))
-    if commit_override:
-        source = {**source, "commit": commit_override}
-    project.mkdir(parents=True, exist_ok=True)
-    commands = (
-        ["git", "init", "-q"],
-        ["git", "config", "core.autocrlf", "false"],
-        ["git", "remote", "add", "origin", source["repo"]],
-        ["git", "fetch", "-q", "--depth", "1", "origin", source["commit"]],
-        ["git", "checkout", "-q", "FETCH_HEAD"],
-    )
-    for cmd in commands:
-        subprocess.run(cmd, cwd=project, check=True)
-    return source
+def _manifest(service: mcp_service.MapService) -> Path:
+    return service.root / "runs" / RUN_ID / "snapshot" / "manifest.sqlite"
 
 
-def _run_pipeline(project: Path, run_commands: str) -> dict[str, Any]:
-    """Create the canonical run and run Daodan's full real-Docker pipeline."""
+def prepare(work: Path, run_commands: str = "preselected", commit: str = "") -> dict[str, Any]:
+    """The checkout, the run and the pipeline, once; a copy of the run for each endpoint's sessions."""
+    from real_build_tools import checkout_source
+
     started = time.monotonic()
-    SHARED_DIR.mkdir(parents=True, exist_ok=True)
-    service = mcp_service.MapService(project)
-    service.create_run(".", RUN_ID, engine=False)
-    manifest = project / f".daodan/map/runs/{RUN_ID}/snapshot/manifest.sqlite"
-
+    # The pipeline turns a Kiri that cannot start into gaps and goes on: a Gap here ends the step before any session.
     engine = container.find_engine()
-    print(f"PREP engine={engine.name} run_commands={run_commands}", flush=True)
-
-    project_key = str(project.resolve())
-    os.environ[egress.ANSWERS] = "app"
-    egress_log: list[dict[str, Any]] = []
-    stop_event = threading.Event()
-
-    def responder() -> None:
-        while not stop_event.is_set():
-            try:
-                rows = egress.pending(project_key)
-                if rows:
-                    allow, deny = [], []
-                    for row in rows:
-                        host = row["host"]
-                        tool = row.get("tool") or ""
-                        decision = "once" if (tool != APP or _is_toolchain_host(host)) else "no"
-                        (allow if decision == "once" else deny).append(host)
-                        entry = {"host": host, "port": row.get("port"), "tool": tool, "decision": decision}
-                        egress_log.append(entry)
-                        print("EGRESS", json.dumps(entry), flush=True)
-                    if allow:
-                        egress.reply(project_key, list(dict.fromkeys(allow)), "once")
-                    if deny:
-                        egress.reply(project_key, list(dict.fromkeys(deny)), "no")
-            except (OSError, ValueError, KeyError) as err:
-                print("EGRESS_ERR", repr(err), flush=True)
-            stop_event.wait(0.3)
-
-    thread = threading.Thread(target=responder, daemon=True)
-    thread.start()
+    engine.stop()  # the pipeline starts its own Kiri, which needs the lock this one holds
+    print(f"PREP engine={engine.name}", flush=True)
+    at = _paths(work)
+    source = json.loads(at["source"].read_text(encoding="utf-8"))
+    if commit:
+        source = {**source, "commit": commit}
+    at["analysis"].mkdir(parents=True, exist_ok=True)
+    checkout_source(at["checkout"], source)
+    service = mcp_service.MapService(at["analysis"])
+    service.create_run(at["checkout"].name, RUN_ID, engine=False)
+    manifest = _manifest(service)
     events: list[dict[str, Any]] = []
-    try:
-        pipe_results = pipeline.run(manifest, listeners=[events.append], run_commands=run_commands)
-    finally:
-        stop_event.set()
-        thread.join(timeout=2)
-
-    secretlint_ready = False
-    try:
-        secret_mask._engine()
-        secretlint_ready = True
-    except (OSError, ValueError, container.Gap) as err:
-        print("SECRETLINT_WARN", repr(err), flush=True)
-
-    files = sorted(system_map._headers(manifest))
-    gaps = [
-        {"step": ev.get("step"), "analyzer": ev.get("analyzer"), **ev["data"]["gap"]}
-        for ev in events
-        if ev.get("kind") == "gap" and isinstance(ev.get("data"), dict) and ev["data"].get("gap")
-    ]
-    errors = [
-        {"step": ev.get("step"), "kind": ev.get("kind"), "message": ev.get("message")}
-        for ev in events
-        if ev.get("level") == "error" or ev.get("kind") == "step.failed"
-    ]
-    return {
-        "manifest": str(manifest),
-        "seconds": round(time.monotonic() - started, 1),
-        "secretlint_ready": secretlint_ready,
-        "files_count": len(files),
-        "files": files,
-        "pipeline": pipe_results,
-        "gaps": gaps,
-        "errors": errors,
-        "egress": egress_log,
-    }
-
-
-def _configure_gemini(project: Path) -> None:
-    """Configure runner's ~/.gemini with Daodan MCP only and all built-in tools excluded."""
-    gdir = HOME / ".gemini"
-    if gdir.exists():
-        shutil.rmtree(gdir)
-    gdir.mkdir(parents=True, exist_ok=True)
-    if SESSION_DIR.exists():
-        shutil.rmtree(SESSION_DIR)
-    SESSION_DIR.mkdir(parents=True, exist_ok=True)
-
-    settings = {
-        "security": {"auth": {"selectedType": "gemini-api-key"}},
-        "tools": {"exclude": EXCLUDED_BUILTIN_TOOLS},
-        "mcpServers": {
-            "daodan": {
-                "command": "/usr/local/bin/daodan",
-                "args": ["mcp", "--project", str(project)],
-                "env": {"DAODAN_SHARED_DIR": str(SHARED_DIR)},
-                "trust": True,
-            }
-        },
-    }
-    (gdir / "settings.json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
-    subprocess.run(["chown", "-R", "runner:runner", str(HOME), str(project / ".daodan"), str(SHARED_DIR)], check=True)
-    subprocess.run(["chmod", "-R", "a+rX", str(project)], check=True)
-
-
-def _strip_frontmatter(text: str) -> str:
-    if text.startswith("---"):
-        parts = text.split("---", 2)
-        if len(parts) == 3:
-            return parts[2].strip()
-    return text.strip()
-
-
-def _parse_stream(raw_text: str) -> dict[str, Any]:
-    """Extract stats, tool call counts, errors, and refused arrows from Gemini CLI stream-json output."""
-    events: list[dict[str, Any]] = []
-    for line in raw_text.splitlines():
-        try:
-            obj = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(obj, dict):
-            events.append(obj)
-
-    tool_counts: Counter[str] = Counter()
-    errors: list[str] = []
-    result_event: dict[str, Any] = {}
-    last_map_report: dict[str, Any] | None = None
-    assistant_chunks: list[str] = []
-
-    for ev in events:
-        etype = ev.get("type")
-        if etype == "tool_use":
-            tool_counts[str(ev.get("tool_name") or "unknown")] += 1
-        elif etype == "tool_result":
-            output = ev.get("output")
-            if isinstance(output, str):
-                try:
-                    parsed = json.loads(output)
-                except ValueError:
-                    parsed = None
-                if isinstance(parsed, dict) and "coverage" in parsed and "flows" in parsed:
-                    last_map_report = parsed
-        elif etype == "message" and ev.get("role") == "assistant":
-            assistant_chunks.append(str(ev.get("content") or ""))
-        elif etype == "error":
-            errors.append(str(ev.get("message") or ev))
-        elif etype == "result":
-            result_event = ev
-
-    refused_arrows = (
-        sum(1 for f in last_map_report.get("flows", ()) for a in f.get("arrows", ()) if a.get("status") == "refused")
-        if last_map_report is not None
-        else None
-    )
-    return {
-        "events_count": len(events),
-        "status": result_event.get("status"),
-        "stats": result_event.get("stats") or {},
-        "tool_counts": dict(tool_counts),
-        "refused_arrows": refused_arrows,
-        "errors": errors[-10:],
-        "final_text": "".join(assistant_chunks)[-2000:],
-    }
-
-
-def _run_gemini_session(model: str, prompt: str, label: str, timeout_s: int) -> dict[str, Any]:
-    """Run one isolated headless `@google/gemini-cli` session as `runner`."""
-    started = time.monotonic()
-    api_key = os.environ.get("GEMINI_API_KEY", "")
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is missing in environment")
-
-    env = {
-        k: v
-        for k, v in os.environ.items()
-        if k not in ("GOOGLE_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI")
-    }
-    env.update({
-        "HOME": str(HOME),
-        "USER": "runner",
-        "NO_BROWSER": "true",
-        "GEMINI_API_KEY": api_key,
-        "DAODAN_SHARED_DIR": str(SHARED_DIR),
-    })
-
-    cmd = [
-        *AS_RUNNER,
-        "gemini",
-        "--skip-trust",
-        "-m",
-        model,
-        "-o",
-        "stream-json",
-        "--approval-mode",
-        "yolo",
-        "--allowed-mcp-server-names",
-        "daodan",
-        "-p",
-        "Follow the instructions provided on standard input. Use only the MCP tools provided by server daodan.",
-    ]
-    print(f"SESSION start label={label} model={model} timeout={timeout_s}s", flush=True)
-    timed_out = False
-    proc = subprocess.Popen(
-        cmd,
-        cwd=SESSION_DIR,
-        env=env,
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    try:
-        stdout, stderr = proc.communicate(prompt, timeout=timeout_s)
-    except subprocess.TimeoutExpired:
-        timed_out = True
-        proc.kill()
-        stdout, stderr = proc.communicate()
-
-    parsed = _parse_stream(stdout or "")
-    elapsed = round(time.monotonic() - started, 1)
-    print(
-        f"SESSION end label={label} rc={proc.returncode} timed_out={timed_out} "
-        f"seconds={elapsed} tools={parsed['tool_counts']} status={parsed['status']}",
-        flush=True,
-    )
-    return {
-        "label": label,
-        "model": model,
-        "returncode": proc.returncode,
-        "timed_out": timed_out,
-        "seconds": elapsed,
-        "stderr_tail": (stderr or "")[-2000:],
-        **parsed,
-    }
-
-
-def _build_rules_prompt(needs: dict[str, Any]) -> tuple[str, str]:
-    """The link-rules session's system prompt and prompt, as the App sends them (`daodan/core/app.py`)."""
-    technologies = needs.get("technologies") or needs.get("technologies_unavailable")
-    if "technologies_remaining" in needs:
-        technologies = {
-            "units": needs["technologies"],
-            "remaining": needs["technologies_remaining"],
-            "lookup": needs["technologies_lookup"],
-        }
-    body = llm_orchestrator.LINKS.format(
-        run=RUN_ID,
-        rounds=llm_orchestrator.ROUNDS,
-        format=needs["format"],
-        technologies=json.dumps(technologies, ensure_ascii=False),
-        shapes=json.dumps(needs.get("shapes", {}), ensure_ascii=False),
-    )
-    return llm_orchestrator.SYSTEM, body
-
-
-def _build_mapper_prompt(has_rules: bool) -> tuple[str, str]:
-    """The mapping session's system prompt (the role file) and prompt."""
-    role = _strip_frontmatter(ROLE_FILE.read_text(encoding="utf-8")) if ROLE_FILE.is_file() else ""
-    rules_note = "has its link rules recorded" if has_rules else "has no link rules yet"
-    task = llm_orchestrator.MAP.format(run=RUN_ID)
-    return role, (
-        f"Run `{RUN_ID}` is bound and {rules_note}.\n"
-        f"{task}\n"
-        "Use ONLY the MCP tools from server `daodan` (`codebase_map_flows`, `codebase_map_search`, "
-        "`codebase_map_read`, `codebase_map_modules`). Never stop to ask questions; complete «Sequence» "
-        "and record the whole-system map with `codebase_map_flows`."
-    )
-
-
-BLIND_MCP_TOOLS = (
-    "codebase_map_flows",
-    "codebase_map_search",
-    "codebase_map_read",
-    "codebase_map_modules",
-    "codebase_map_stack",
-    "codebase_map_graph",
-)
-
-
-def _pasted(system: str, prompt: str) -> str:
-    """One text for `@google/gemini-cli`, which Mukade does not run: the system prompt ahead of the prompt."""
-    return f"{system}\n\n{prompt}"
-
-
-def _run_remote_session(
-    project: Path,
-    endpoint: str,
-    model: str,
-    system: str,
-    prompt: str,
-    label: str,
-    timeout_s: int,
-) -> dict[str, Any]:
-    """Run one isolated stateless session via `MukadeRemote` against the portable `.mukade/endpoints.json`, with the
-    system prompt in Mukade's own (`task["system"]`, `--system-file`)."""
-    started = time.monotonic()
-    tool_counts: Counter[str] = Counter()
-
-    def say(kind: str, **data: Any) -> None:
-        if kind == "tool" and isinstance(data.get("name"), str):
-            tool_counts[data["name"]] += 1
-
-    mukade_data = Path(os.environ.get("MUKADE_DATA_DIR") or "/tmp/daodan-mukade-data")
-    mukade_data.mkdir(parents=True, exist_ok=True)
-    source_endpoints = Path("/daodan/.mukade/endpoints.json")
-    if source_endpoints.is_file():
-        (mukade_data / "endpoints.json").write_bytes(source_endpoints.read_bytes())
-    env = {
-        **os.environ,
-        "DAODAN_SHARED_DIR": str(SHARED_DIR),
-        "MUKADE_DATA_DIR": str(mukade_data),
-    }
-    engine = engines.MukadeRemote(endpoint=endpoint, model=model, seconds=timeout_s, environment=env)
-    task = {
-        "system": system,
-        "prompt": prompt,
-        "mcp": {
-            "command": "/usr/local/bin/daodan",
-            "args": ["mcp", "--project", str(project)],
-            "env": {"DAODAN_SHARED_DIR": str(SHARED_DIR)},
-        },
-        "tools": [{"name": name} for name in BLIND_MCP_TOOLS],
-    }
-    print(f"SESSION start label={label} endpoint={endpoint} model={model or '<profile>'} timeout={timeout_s}s", flush=True)
-    outcome = engine.run(task, say=say)
-    elapsed = round(time.monotonic() - started, 1)
-    status = "success" if outcome["state"] == "done" else outcome["state"]
-    print(f"SESSION end label={label} status={status} seconds={elapsed} tools={dict(tool_counts)}", flush=True)
-    return {
-        "label": label,
-        "endpoint": endpoint,
-        "model": model or endpoint,
-        "returncode": 0 if outcome["state"] == "done" else 1,
-        "timed_out": "timed out" in str(outcome.get("cause") or ""),
-        "seconds": elapsed,
-        "stderr_tail": str(outcome.get("cause") or "")[-2000:],
-        "events_count": sum(tool_counts.values()),
-        "status": status,
-        "stats": {},
-        "tool_counts": dict(tool_counts),
-        "refused_arrows": None,
-        "errors": [outcome["cause"]] if outcome.get("cause") else [],
-        "final_text": str(outcome.get("text") or "")[-2000:],
-    }
-
-
-def _run_model(
-    project: Path,
-    prepared_run: Path,
-    model: str,
-    session_timeout: int,
-    *,
-    engine_kind: str = "remote",
-    endpoint: str = "janura-bench",
-) -> dict[str, Any]:
-    run_dir = project / f".daodan/map/runs/{RUN_ID}"
-    if run_dir.exists():
-        shutil.rmtree(run_dir)
-    shutil.copytree(prepared_run, run_dir)
-    manifest = run_dir / "snapshot/manifest.sqlite"
-
-    if engine_kind == "gemini":
-        _configure_gemini(project)
-        subprocess.run([*AS_RUNNER, "/usr/local/bin/daodan", "mcp", "--help"], cwd=SESSION_DIR, check=True)
-    else:
-        subprocess.run(["/usr/local/bin/daodan", "mcp", "--help"], check=True)
-
-    service = mcp_service.MapService(project)
-    needs = service.flows(RUN_ID)
-    sessions: dict[str, Any] = {}
-    if needs.get("status") == "needs_rules":
-        rules_system, rules_prompt = _build_rules_prompt(needs)
-        sessions["rules"] = (
-            _run_gemini_session(model, _pasted(rules_system, rules_prompt), f"{model}:rules", session_timeout)
-            if engine_kind == "gemini"
-            else _run_remote_session(project, endpoint, model, rules_system, rules_prompt, f"{endpoint}:rules",
-                                     session_timeout)
-        )
-
-    recorded_rules_file = manifest.with_name("flow-rules.json")
-    has_rules = recorded_rules_file.is_file()
-    recorded_rules = json.loads(recorded_rules_file.read_text(encoding="utf-8")) if has_rules else None
-    if has_rules:
-        # Pre-compute cached links so the mapper session's first brief call answers immediately.
-        flows.cached_links(manifest, flows.load_rules(recorded_rules_file))
-        if engine_kind == "gemini":
-            subprocess.run(["chown", "-R", "runner:runner", str(project / ".daodan")], check=True)
-
-    # Start a completely fresh session directory for Session 2 (mapper)
-    if engine_kind == "gemini":
-        _configure_gemini(project)
-    mapper_system, mapper_prompt = _build_mapper_prompt(has_rules)
-    sessions["mapper"] = (
-        _run_gemini_session(model, _pasted(mapper_system, mapper_prompt), f"{model}:mapper", session_timeout)
-        if engine_kind == "gemini"
-        else _run_remote_session(project, endpoint, model, mapper_system, mapper_prompt, f"{endpoint}:mapper",
-                                 session_timeout)
-    )
-
-    loaded_rules = flows.load_rules(recorded_rules_file) if has_rules else []
-    recorded_map = system_map.load(manifest, loaded_rules) or {"nodes": [], "flows": []}
-    if sessions["mapper"].get("refused_arrows") is not None:
-        recorded_map["refused_arrows"] = sessions["mapper"]["refused_arrows"]
-
-    label = model or endpoint
-    print(
-        f"MODEL_DONE model={label} rules_recorded={has_rules} "
-        f"nodes={len(recorded_map.get('nodes', []))} flows={len(recorded_map.get('flows', []))}",
-        flush=True,
-    )
-    return {
-        "model": label,
-        "rules_recorded": has_rules,
-        "rules_count": len(loaded_rules),
-        "rules": recorded_rules,
-        "sessions": sessions,
-        "map": recorded_map,
-    }
-
-
-def main() -> int:
-    started = time.monotonic()
-    payload = json.loads(sys.argv[1]) if len(sys.argv) > 1 else {}
-    engine_kind = str(payload.get("engine") or "remote")
-    endpoint = str(payload.get("endpoint") or "janura-bench")
-    models = payload.get("models") or ([""] if engine_kind == "remote" else ["gemini-4-hydrogen"])
-    run_commands = payload.get("run_commands") or "preselected"
-    session_timeout = int(payload.get("session_timeout") or 1200)
-    commit_override = str(payload.get("commit") or "")
-
-    project = Path("/work/project")
-    source = _clone_project(project, commit_override=commit_override)
-    prep = _run_pipeline(project, run_commands=run_commands)
-
-    prepared_run = Path("/work/prepared-run")
-    if prepared_run.exists():
-        shutil.rmtree(prepared_run)
-    shutil.copytree(project / f".daodan/map/runs/{RUN_ID}", prepared_run)
-
-    model_runs = [
-        _run_model(
-            project,
-            prepared_run,
-            model,
-            session_timeout=session_timeout,
-            engine_kind=engine_kind,
-            endpoint=endpoint,
-        )
-        for model in models
-    ]
-
-    output = {
+    steps = pipeline.run(manifest, listeners=[events.append], run_commands=run_commands, allow_all_hosts=True)
+    shutil.copytree(manifest.parent.parent, at["prepared"])
+    data = [(ev, ev.get("data") or {}) for ev in events]
+    prepared = {
         "source": source,
         "run_commands": run_commands,
-        "prep": {k: v for k, v in prep.items() if k != "files"},
-        "files": prep["files"],
-        "models": model_runs,
-        "total_seconds": round(time.monotonic() - started, 1),
+        "engine": engine.name,
+        "seconds": round(time.monotonic() - started, 1),
+        "files": sorted(system_map._headers(manifest)),
+        "pipeline": steps,
+        "gaps": [{"step": ev.get("step"), "analyzer": ev.get("analyzer"), **said["gap"]} for ev, said in data
+                 if ev.get("kind") == "gap" and isinstance(said.get("gap"), dict)],
+        "errors": [{"step": ev.get("step"), "kind": ev.get("kind"), "message": ev.get("message")} for ev, _ in data
+                   if ev.get("level") == "error" or ev.get("kind") == "step.failed"],
+        # what the flag answered for this analysis, each host with its answer (`pipeline._flagged`)
+        "network": next((said["answers"] for _, said in reversed(data) if "answers" in said), []),
     }
-    OUTPUT_FILE.write_text(json.dumps(output, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"DONE output={OUTPUT_FILE} bytes={OUTPUT_FILE.stat().st_size} total_seconds={output['total_seconds']}", flush=True)
+    at["prepared_file"].write_text(json.dumps(prepared, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"PREPARED seconds={prepared['seconds']} files={len(prepared['files'])} errors={len(prepared['errors'])} "
+          f"gaps={len(prepared['gaps'])} hosts={len(prepared['network'])}", flush=True)
+    return prepared
+
+
+def _counting(counts: Counter, configured, answers: list | None = None):
+    """`configured` (`engines.configured`), with each engine task and each tool call the engine says counted, and each
+    task's outcome in `answers`: the App keeps only a phase's cause, not the answer that led to it."""
+
+    class Counted:
+        def __init__(self, engine):
+            self.engine = engine
+
+        def __getattr__(self, name):
+            return getattr(self.engine, name)
+
+        def run(self, task, say=lambda kind, **data: None, cancelled=lambda: False):
+            counts["(engine tasks)"] += 1
+
+            def heard(kind, **data):
+                if kind == "tool":
+                    counts[str(data.get("name"))] += 1
+                say(kind, **data)
+
+            outcome = self.engine.run(task, heard, cancelled)
+            if answers is not None:
+                answers.append({key: outcome.get(key) for key in ("state", "cause", "text")})
+            return outcome
+
+    return lambda chosen, environment=None: Counted(configured(chosen, environment))
+
+
+def _state(app: launcher.App, held: str) -> str:
+    return getattr(app, held)["state"]
+
+
+def _settled(app: launcher.App, held: str, seconds: float) -> dict[str, Any]:
+    """The App's `held` work once it does not run. Past `seconds` the App is closed, which cancels the engine's work as
+    when the person closes it, and the state is the one it ends in."""
+    started = time.monotonic()
+    while _state(app, held) == "running" and time.monotonic() - started < seconds:
+        time.sleep(launcher.TURN)
+    timed_out = _state(app, held) == "running"
+    if timed_out:
+        app.close()
+        closed = time.monotonic()
+        while _state(app, held) == "running" and time.monotonic() - closed < CLOSING:
+            time.sleep(launcher.TURN)
+    return {**getattr(app, held), "timed_out": timed_out, "seconds": round(time.monotonic() - started, 1)}
+
+
+def _environment(work: Path, endpoint: str) -> dict[str, str]:
+    """The environment of the App for `endpoint`: Daodan's remote engine on that profile of `.mukade/endpoints.json`,
+    whose key the `daodan-llm` secret holds; no other engine setting of Daodan's reaches it."""
+    try:
+        key = llm_gateway.profile_config(endpoint)["key_env"]
+    except KeyError as missing:
+        raise SystemExit(str(missing)) from None
+    if not os.environ.get(key):
+        raise SystemExit(f"{key} is not set: the daodan-llm secret must hold it for {endpoint}")
+    environment = {name: value for name, value in os.environ.items() if not name.startswith("DAODAN_API_")}
+    staged = llm_gateway.mukade_env(environment=environment, data_dir=work / "mukade" / endpoint)
+    return {**staged, "DAODAN_ENGINE": "remote", "DAODAN_API_ENDPOINT": endpoint}
+
+
+def _last(answers: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """A phase's last engine outcome, its text cut to its last 4,000 characters: what the App answered to."""
+    if not answers:
+        return None
+    last = answers[-1]
+    return {**last, "text": (last.get("text") or "")[-4000:]}
+
+
+def _session(work: Path, endpoint: str, seconds: float, configured) -> dict[str, Any]:
+    """The links and then the map of one endpoint on a fresh copy of the prepared run, as `App._follow` chains them."""
+    at = _paths(work)
+    service = mcp_service.MapService(at["analysis"])
+    run = _manifest(service).parent.parent
+    shutil.rmtree(run, ignore_errors=True)
+    shutil.copytree(at["prepared"], run)
+    counts: Counter = Counter()
+    answers: list[dict[str, Any]] = []
+    engines.configured = _counting(counts, configured, answers)
+    app = launcher.App(work / "app" / endpoint, environment=_environment(work, endpoint))
+    # as `App._prepare` leaves them: the App selects a repository by a GitHub branch, the case is pinned at a commit
+    app.service, app.context = service, {"run_id": RUN_ID, "path": str(at["checkout"])}
+    mapped = None
+    try:
+        app.link({})
+        links = {**_settled(app, "linked", seconds), "tools": dict(counts), "last_answer": _last(answers)}
+        # a closed App starts nothing (`App._follow`): links closed at their time leave the map unstarted
+        if links["state"] == "done" and not links["timed_out"]:
+            before, asked = Counter(counts), len(answers)
+            app.map({})
+            mapped = {**_settled(app, "mapped", seconds), "tools": dict(counts - before),
+                      "last_answer": _last(answers[asked:])}
+    finally:
+        app.close()
+    manifest = _manifest(service)
+    rules_file = manifest.with_name("flow-rules.json")
+    rules = flows.load_rules(rules_file) if rules_file.is_file() else []
+    recorded = system_map.load(manifest, rules) or {"nodes": [], "flows": []}
+    print(f"ENDPOINT_DONE endpoint={endpoint} links={links['state']} mapped={(mapped or {}).get('state')} "
+          f"rules={len(rules)} nodes={len(recorded.get('nodes', []))} flows={len(recorded.get('flows', []))}",
+          flush=True)
+    return {"model": endpoint, "links": links, "mapped": mapped, "rules_count": len(rules),
+            "rules": json.loads(rules_file.read_text(encoding="utf-8")) if rules_file.is_file() else None,
+            "map": recorded}
+
+
+def sessions(work: Path, endpoints: list[str], seconds: float) -> dict[str, Any]:
+    started = time.monotonic()
+    at = _paths(work)
+    prepared = json.loads(at["prepared_file"].read_text(encoding="utf-8"))
+    configured = engines.configured
+    try:
+        models = [_session(work, endpoint, seconds, configured) for endpoint in endpoints]
+    finally:
+        engines.configured = configured
+    output = {
+        "source": prepared["source"],
+        "run_commands": prepared["run_commands"],
+        "prep": {key: value for key, value in prepared.items() if key not in ("files", "source", "run_commands")},
+        "files": prepared["files"],
+        "models": models,
+        "sessions_seconds": round(time.monotonic() - started, 1),
+    }
+    at["output"].write_text(json.dumps(output, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"DONE output={at['output']} sessions_seconds={output['sessions_seconds']}", flush=True)
+    return output
+
+
+def main(argv: list[str]) -> int:
+    step, payload = argv[1], json.loads(argv[2])
+    if step == "prepare":
+        prepare(WORK, payload.get("run_commands") or "preselected", payload.get("commit") or "")
+    elif step == "sessions":
+        sessions(WORK, payload["endpoints"], payload["session_timeout"])
+    else:
+        raise SystemExit(f"no step {step!r}: prepare or sessions")
     return 0
 
 
-def test_the_system_prompts_go_through_mukade_and_only_gemini_has_them_pasted(tmp_path, monkeypatch):
-    seen = []
+class _Waiting:
+    """An engine that ends when `go` is set, or cancelled when the App closes."""
+    NAME = "waiting"
 
-    class Remote:
-        def __init__(self, **_):
-            pass
+    def __init__(self, tool: str = ""):
+        import threading
+        self.go, self.tool, self.tasks = threading.Event(), tool, []
 
-        def run(self, task, say):
-            seen.append(task)
-            return {"state": "done", "text": "", "cause": None}
+    def run(self, task, say, cancelled):
+        self.tasks.append(task)
+        if self.tool:
+            say("tool", name=self.tool, arguments="", answer="1ms", is_error=False)
+        while not self.go.wait(0.05):
+            if cancelled():
+                return {"state": "cancelled", "text": "", "session": None, "cause": None}
+        return {"state": "done", "text": "", "session": None, "cause": None}
 
-    monkeypatch.setenv("MUKADE_DATA_DIR", str(tmp_path))
-    monkeypatch.setattr(engines, "MukadeRemote", Remote)
-    system, prompt = _build_rules_prompt({"format": "f", "technologies": {}})
-    _run_remote_session(tmp_path, "janura-bench", "", system, prompt, "rules", 1)
-    assert seen[0]["system"] == llm_orchestrator.SYSTEM and llm_orchestrator.SYSTEM not in seen[0]["prompt"]
-    assert _pasted(system, prompt) == f"{llm_orchestrator.SYSTEM}\n\n{prompt}"  # gemini's text, as it was
+
+def test_each_engine_task_and_tool_call_is_counted_and_the_engine_answers_as_before():
+    engine = _Waiting("codebase_map_flows")
+    engine.go.set()
+    counts: Counter = Counter()
+    heard, answers = [], []
+    counted = _counting(counts, lambda chosen, environment=None: engine, answers)({"engine": "remote"})
+    assert counted.NAME == "waiting"
+    outcome = counted.run({"prompt": "p"}, lambda kind, **data: heard.append(kind), lambda: False)
+    assert outcome["state"] == "done" and heard == ["tool"]
+    assert counts == {"(engine tasks)": 1, "codebase_map_flows": 1}
+    assert answers == [{"state": "done", "cause": None, "text": ""}]
+    assert _last([{"state": "done", "cause": None, "text": "x" * 5000}])["text"] == "x" * 4000
+
+
+def test_a_session_past_its_time_closes_the_app_and_says_it_timed_out(tmp_path, monkeypatch):
+    engine = _Waiting()
+    monkeypatch.setattr(engines, "configured", lambda chosen, environment=None: engine)
+    app = launcher.App(tmp_path / "work", environment={})
+    app.service = type("Flows", (), {"status": lambda self, run, delivery=True: {},
+                                     "flows": lambda self, run: {"status": "needs_rules", "format": "f",
+                                                                 "technologies": {}}})()
+    app.context = {"run_id": RUN_ID, "path": str(tmp_path / "analysis" / "source")}
+    monkeypatch.setattr(app, "_tools", lambda: [])
+    app.link({})
+    told = _settled(app, "linked", 0.3)
+    assert told["timed_out"] and told["state"] != "running" and len(engine.tasks) == 1
+
+
+def test_the_engine_is_the_profile_s_and_a_missing_key_stops_before_any_session(tmp_path, monkeypatch):
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    try:
+        _environment(tmp_path, "openrouter-qwen4-35b")
+    except SystemExit as stop:
+        assert "OPENROUTER_API_KEY" in str(stop)
+    else:
+        raise AssertionError("a missing key must stop the sessions")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    monkeypatch.setenv("DAODAN_API_BASE_URL", "https://elsewhere.example/v1")
+    environment = _environment(tmp_path, "openrouter-qwen4-35b")
+    chosen = engines.setting(environment)
+    assert chosen["engine"] == "remote" and chosen["endpoint"] == "openrouter-qwen4-35b" and not chosen["base_url"]
+    staged = Path(environment["MUKADE_DATA_DIR"]) / "endpoints.json"
+    assert staged.read_bytes() == llm_gateway.ENDPOINTS_FILE.read_bytes()
+
+
+def test_prepare_runs_the_pipeline_with_the_flag_s_answers_and_keeps_a_copy_of_the_run(tmp_path, monkeypatch):
+    import real_build_tools
+
+    (tmp_path / "real").mkdir()
+    (tmp_path / "real" / "source.json").write_text(json.dumps({"repo": "https://github.com/o/n", "commit": "a" * 40}),
+                                                   encoding="utf-8")
+    monkeypatch.setattr(real_build_tools, "checkout_source",
+                        lambda project, source: (project.mkdir(), (project / "main.py").write_text("x = 1\n")))
+    asked = {}
+
+    def run(manifest, listeners=(), **options):
+        if options.get("discovery_only"):  # the run's own discovery pass (`MapService.create_run`)
+            return real(manifest, listeners, **options)
+        asked.update(options)
+        for listener in listeners:
+            listener({"kind": "log", "level": "warning", "step": "s", "analyzer": None, "message": "m",
+                      "data": {"answers": [{"host": "pypi.org", "answer": "once", "by": "flag"}]}})
+        return {"s": {"ok": True}}
+
+    real = pipeline.run
+    monkeypatch.setattr(pipeline, "run", run)
+    stopped = []
+    monkeypatch.setattr(container, "find_engine", lambda: container.Engine("kiri", ("k",), lambda: stopped.append(1)))
+    prepared = prepare(tmp_path)
+    assert asked == {"run_commands": "preselected", "allow_all_hosts": True}
+    assert stopped == [1] and prepared["engine"] == "kiri"  # released before the pipeline starts its own
+    assert prepared["network"] == [{"host": "pypi.org", "answer": "once", "by": "flag"}]
+    assert prepared["files"] == ["main.py"] and (tmp_path / "prepared-run" / "snapshot" / "manifest.sqlite").is_file()
+
+    def no_kiri():
+        raise container.Gap("cgroup v2 is not mounted", "run on a kernel with cgroup v2")
+
+    asked.clear()
+    monkeypatch.setattr(container, "find_engine", no_kiri)
+    try:
+        prepare(tmp_path)
+    except container.Gap:
+        assert asked == {}  # the step ends before the pipeline, so no session is paid for
+    else:
+        raise AssertionError("a Kiri that cannot start must end the preparation")
+
+
+def test_links_closed_at_their_time_leave_the_map_unstarted(tmp_path, monkeypatch):
+    started = []
+    prepared = tmp_path / "prepared-run" / "snapshot"
+    prepared.mkdir(parents=True)
+    (prepared / "manifest.sqlite").write_bytes(b"")
+    (tmp_path / "analysis").mkdir()
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    monkeypatch.setattr(launcher.App, "link", lambda self, data: None)
+    monkeypatch.setattr(launcher.App, "map", lambda self, data: started.append("map"))
+    monkeypatch.setattr(launcher.App, "close", lambda self: None)
+    monkeypatch.setattr(system_map, "load", lambda manifest, rules: None)
+    told = {"state": "done", "timed_out": True}
+    monkeypatch.setitem(globals(), "_settled", lambda app, held, seconds: told)
+    monkeypatch.setattr(engines, "configured", engines.configured)  # `_session` wraps it; undone after the test
+    done = _session(tmp_path, "openrouter-qwen4-35b", 1, engines.configured)
+    assert done["links"]["timed_out"] and done["mapped"] is None and started == []
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv))

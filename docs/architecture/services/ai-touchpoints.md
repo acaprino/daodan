@@ -227,7 +227,10 @@ has no recorded rules. The engine reads the project through six tools of Daodan'
 (`llm_orchestrator.capture_refusals`). The limit of three correction rounds (`ROUNDS`) is stated in the prompt only.
 `App.map` asks one closed question per engine turn (`flow_questions.Review`): entry shapes, then event paths, then
 the system map. A shape answer is bound to the SHA-256 of the question it answers, and conflicting classifications
-of one shape are refused. Only `remote`, `claude_code` and `codex` can reach the MCP server.
+of one shape are refused. An answer the App cannot take (not one bare JSON object, a kind outside the allowed answers,
+a decision the service refuses) gets the same question once more, with the cause; a second refusal ends the map with
+that cause. Only
+`remote`, `claude_code` and `codex` can reach the MCP server.
 
 ### Recorded link rules in the route union
 
