@@ -1,7 +1,8 @@
 """The Meson source of the pre-map: `meson introspect` answers, recorded once in a Linux container, read into units.
 
-The answers are in `tests/fixtures/premap/meson/<fixture>.json`, captured from the benchmark fixture of the same
-name (`tests/fixtures/benchmarks/project-model/fixtures/`) with Meson 1.12.1 in `buildpack-deps:noble`.
+The answers are in `tests/fixtures/premap/meson/<case>.json`, captured with Meson 1.12.1 in tests/modal_pytest.py's
+image (`tests/fixtures/premap/meson/record.py`) from the project beside them (`tests/fixtures/premap/meson/<case>/`),
+else the benchmark fixture of the same name (`tests/fixtures/benchmarks/project-model/fixtures/`).
 """
 from __future__ import annotations
 
@@ -21,23 +22,11 @@ ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "meson"
 LABEL = "meson@1.12.1"
 
 
-def _cmd_key(command: dict) -> tuple:
-    argv = command["argv"]
-    if argv[:2] == ["meson", "introspect"]:
-        return (command["cwd"], "plain", None)
-    if len(argv) > 3:
-        return (command["cwd"], "cross", argv[4])
-    return (command["cwd"], "setup", None)
-
-
 def replay(name, change=None):
     stored = json.loads((ANSWERS / f"{name}.json").read_text(encoding="utf-8"))
-    exact = {json.dumps(run["command"], sort_keys=True): (change or (lambda c, r: r))(run["command"], run["result"])
+    table = {json.dumps(run["command"], sort_keys=True): (change or (lambda c, r: r))(run["command"], run["result"])
              for run in stored["runs"]}
-    by_role = {_cmd_key(run["command"]): (change or (lambda c, r: r))(run["command"], run["result"])
-               for run in stored["runs"]}
-    return lambda commands: [exact.get(json.dumps(command, sort_keys=True)) or by_role[_cmd_key(command)]
-                             for command in commands]
+    return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
 
 
 def build(tmp_path, name, change=None):
