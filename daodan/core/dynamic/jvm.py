@@ -333,7 +333,7 @@ def read(folder: Path) -> dict:
     """
     merged, skipped, classes, jvms = {}, {}, set(), 0
     for path in sorted(Path(folder).glob("*.jsonl")):
-        methods, inside, places, calls, outside = {}, collections.defaultdict(list), {}, \
+        methods, sites_of, places, calls, outside = {}, collections.defaultdict(list), {}, \
             collections.defaultdict(set), set()
         jvms += 1
         try:
@@ -359,7 +359,7 @@ def read(folder: Path) -> dict:
                         "forwards": bool(access & (SYNTHETIC | BRIDGE)) and not body}
                 for identity, method, line, owner, name, desc in row["sites"]:
                     places[identity] = (method, where(line), owner, name, desc)
-                    inside[method].append(identity)
+                    sites_of[method].append(identity)
             elif "call" in row:
                 calls[row["call"][0]].add(row["call"][1])
             elif "outside" in row:
@@ -375,7 +375,7 @@ def read(folder: Path) -> dict:
                 if not methods[method]["forwards"] or method in seen:
                     found.append(method)
                     continue
-                for inner in _forwarded(methods[method]["name"], [(i, places[i][3]) for i in inside[method]]):
+                for inner in _forwarded(methods[method]["name"], [(i, places[i][3]) for i in sites_of[method]]):
                     more, left = ends(inner, seen | {method})
                     found, out = found + more, out or left
             return found, out

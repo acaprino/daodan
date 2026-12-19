@@ -214,16 +214,16 @@ def _flow(record, nodes: set[str], present: set[str] | None, scope: set[str] | N
     arrows = record.get("arrows", [])
     if not isinstance(arrows, list):
         raise ValueError(f"{where}: arrows must be a list")
-    inside = {key(n) for n in out["nodes"]}
+    flow_nodes = {key(n) for n in out["nodes"]}
     if ("entries" in record) != ("effects" in record):
         raise ValueError(f"{where}: declare entries and effects together")
     for field in ("entries", "effects"):
         if field in record:
             endpoints = _texts(record, field, where)
-            if not endpoints or any(key(n) not in inside for n in endpoints):
+            if not endpoints or any(key(n) not in flow_nodes for n in endpoints):
                 raise ValueError(f"{where}: {field} must name one or more nodes of the flow")
             out[field] = endpoints
-    out["arrows"] = [_arrow(arrow, where, inside) for arrow in arrows]
+    out["arrows"] = [_arrow(arrow, where, flow_nodes) for arrow in arrows]
     out["paths"] = _texts(record, "paths", where)
     return out
 
@@ -735,8 +735,8 @@ def _coverage(links: dict, items: dict, holders: list[str]) -> dict:
     owners = [items[i] for i in dict.fromkeys(holders)]
 
     def part(values, strip=0):
-        inside = {v for v in values if any(_owns(o, v) for o in owners)}
-        return {"in": len(inside), "of": len(values), "left": sorted(v[strip:] for v in set(values) - inside)}
+        owned = {v for v in values if any(_owns(o, v) for o in owners)}
+        return {"in": len(owned), "of": len(values), "left": sorted(v[strip:] for v in set(values) - owned)}
 
     entries = sorted({e["symbol"] for e in links["entries"]})
     return {"entries": part(entries), "stores": part(sorted("store:" + k for k in links["stores"]), 6),
@@ -909,9 +909,9 @@ def record(manifest: Path, rules: list[dict], value: object, *, trace: dict | No
     protected = _dependencies(state["nodes"], (n for i in outside for n in state["flows"][i]["nodes"]))
     if protected:
         # A part with no flow of its own belongs to the area that owns its nearest ancestor.
-        inside = _dependencies(state["nodes"], (n for i, f in state["flows"].items() if i not in outside for n in f["nodes"]))
+        scoped = _dependencies(state["nodes"], (n for i, f in state["flows"].items() if i not in outside for n in f["nodes"]))
         parents = {i: n["inside"] for i, n in state["nodes"].items() if n.get("inside")}
-        owners = inside | protected
+        owners = scoped | protected
         for i in state["nodes"].keys() - owners:
             at, visited = i, set()
             while at in parents and at not in owners and at not in visited:
@@ -995,9 +995,9 @@ def _record_nodes(state: dict, proposal: dict, node_names: dict, taken: set[str]
     for i, p in changes.items():
         on = [resolve(o) for o in p["on"]]
         candidate[i] = {**{k: v for k, v in p.items() if k in _STORED}, "id": i, "on": [o for o in on if o]}
-        inside = resolve(p["inside"]) if "inside" in p else None  # like `on`, a refused parent is dropped
+        parent = resolve(p["inside"]) if "inside" in p else None  # like `on`, a refused parent is dropped
         candidate[i].pop("inside", None)
-        candidate[i].update({"inside": inside} if inside else {})
+        candidate[i].update({"inside": parent} if parent else {})
     return ident, node_reports, candidate, resolve
 
 

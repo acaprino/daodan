@@ -2881,8 +2881,8 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
     lie beside the copy (`DOTENV_VALUES`) and the run keeps the check."""
     for item in commands:
         target = posixpath.normpath(posixpath.join(WORKDIR, item.get("cwd") or "."))
-        inside = target == WORKDIR or target.startswith(WORKDIR + "/")
-        if not item.get("argv") or posixpath.isabs(item.get("cwd") or ".") or not inside or (
+        in_copy = target == WORKDIR or target.startswith(WORKDIR + "/")
+        if not item.get("argv") or posixpath.isabs(item.get("cwd") or ".") or not in_copy or (
                 item.get("phase", "execute") not in PHASES):
             raise ValueError(f"a command needs an argv, a folder inside the copy and a phase in {PHASES}: {item}")
     early = [(n, item) for n, item in enumerate(commands) if item.get("phase") == "prepare"]
@@ -2906,9 +2906,9 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
                 encoded = script.encode("utf-8")
                 path.write_bytes(encoded)
                 path.chmod(0o644)
-                inside = f"{destination}/{path.name}"
-                staged[inside] = path
-                argv[name] = ["sh", "-c", SCRIPT_VERIFY, "sh", inside, hashlib.sha256(encoded).hexdigest()]
+                staged_at = f"{destination}/{path.name}"
+                staged[staged_at] = path
+                argv[name] = ["sh", "-c", SCRIPT_VERIFY, "sh", staged_at, hashlib.sha256(encoded).hexdigest()]
 
             def inputs() -> dict[str, Path]:
                 given = carried() if callable(carried) else carried
