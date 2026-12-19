@@ -63,7 +63,7 @@ tool at all. The `context-retrieval` benchmark had shown that more graph neighbo
   documents its job record lists, as hypotheses:
   - `composition.bind` requires `map` in the bindings whenever `coverage` is bound. Its value is the path of the
     `changes.json` that the map's freshness gate writes
-    (`daodan snapshot diff .daodan/map/runs/<run-id> <target> --out <dir> --verify`), or `null` for a review without
+    (`daodan snapshot diff .daodan/map/runs/<run-id> --out <dir> --verify`, the run's own tree), or `null` for a review without
     the map (`--no-context`, or the coordinator's explicit choice). A non-null `map` without `coverage` is refused.
   - `bind` takes the map only when its run is the one the coverage inventory (`coverage.files`) came from, the run is
     `complete`, the gate's `parent_run` names that run and its `recommendation` is `none` or `incremental`. A `full`

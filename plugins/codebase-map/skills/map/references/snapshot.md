@@ -71,10 +71,11 @@ Root/target/fingerprint mismatch rebuilds; malformed input preserves the output.
 
 ```bash
 daodan snapshot diff \
-  <parent-run-dir> <target> --out <run-dir> --verify [--threshold 0.4] [--flags '{"depth":"full"}']
+  <parent-run-dir> [<target>] --out <run-dir> --verify [--threshold 0.4] [--flags '{"depth":"full"}']
 daodan snapshot carry <parent-run-dir> <run-dir>
 ```
 
+Without `<target>` the parent run's own tree is compared.
 Require `--verify` for freshness: it hashes every file. `--threshold` is the affected
 ratio recommending full analysis. Diff normalizes line endings; before reading
 source, always obtain a current `write --reuse`, including `none` and LF/CRLF-only

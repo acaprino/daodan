@@ -298,7 +298,7 @@ def _cut_files(cut: dict) -> list[str]:
 
 def map_scope(value, cover: dict) -> dict:
     """The code-review documents of the map run ``coverage.files`` came from, by path and digest, once its freshness
-    gate (``snapshot diff <run-folder> <target> --out <dir> --verify``) wrote ``value``, its changes.json. A run not
+    gate (``snapshot diff <run-folder> --out <dir> --verify``) wrote ``value``, its changes.json. A run not
     published, another run's change set and a ``full`` change set are refused: a stale map would read as current."""
     try:
         changes = json.loads(Path(value).read_text(encoding="utf-8"))
