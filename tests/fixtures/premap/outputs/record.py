@@ -20,6 +20,7 @@ from __future__ import annotations
 import gzip
 import importlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -39,14 +40,15 @@ CORPUS = ROOT / "tests/fixtures/benchmarks/project-model"
 
 def _setup(tool: str, commands: list[dict]) -> dict:
     """The tool unpacked in `T` from the checked files its plan for `commands` names (Renovate's workflow reader
-    carries its own), as the run's first command does; its environment."""
+    carries its own), as the run's first command does; its environment, over the image's (its proxy and
+    certificates)."""
     first, files, *_ = container_runner.plan(tool, commands)
     shutil.rmtree(container_runner.STATE, ignore_errors=True)
     Path(container_runner.IN).mkdir(parents=True)
     for url, sha256, name in files:
         shutil.copy(container_runner.fetched(url, sha256, name), Path(container_runner.IN) / name)
-    subprocess.run(first["argv"], env=first["env"], check=True)
-    return {**container_runner.ENV, **container_runner.TOOLS[tool].get("env", {})}
+    subprocess.run(first["argv"], env={**os.environ, **first["env"]}, check=True)
+    return {**os.environ, **container_runner.ENV, **container_runner.TOOLS[tool].get("env", {})}
 
 
 def _case(name: str) -> tuple[Path, dict]:
