@@ -49,6 +49,7 @@ from daodan.core import preparation, versions
 from daodan.core.versions import python_admits as admits
 from daodan.core.dynamic import python_record
 from daodan.core.indexers.python import IMAGE  # the image the Python analyzer runs in
+from daodan.core.paths import inside
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-record-python", python_record.VERSION, ("python",)
@@ -103,13 +104,9 @@ def external(callee: dict) -> dict:
     return {"manager": "python", "package": package.lower().replace("_", "-"), "version": callee.get("version")}
 
 
-def _inside(folder: str, root: str) -> bool:
-    return root == "." or folder == root or folder.startswith(root + "/")
-
-
 def _above(folder: str, declared_in: str) -> bool:
     """Whether a file declares for `folder`: it lies in it or in a folder above it."""
-    return _inside(folder, posixpath.dirname(declared_in.split("#", 1)[0]) or ".")
+    return inside(folder, posixpath.dirname(declared_in.split("#", 1)[0]) or ".")
 
 
 def _given(test: dict) -> list[str]:
@@ -215,12 +212,12 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
         root = test["root"]
         # A folder inside what another pytest run is given is collected by that run: a fixture project, or a member.
         if test["runner"] == "pytest" and any(
-                other is not test and other["runner"] == "pytest" and folder != root and _inside(root, folder)
+                other is not test and other["runner"] == "pytest" and folder != root and inside(root, folder)
                 for other in tests for folder in _given(other)):
             continue
         # Outside every Python folder: the project's only one, the manifests inside the test folders apart.
         apart = [folder for folder in held if test["runner"] != "pytest"
-                 or not any(_inside(folder, given) for given in _given(test))]
+                 or not any(inside(folder, given) for given in _given(test))]
         env = preparation.python_environment(held, root)
         if env is None:
             env = apart[0] if len(apart) == 1 else None

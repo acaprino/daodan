@@ -18,7 +18,7 @@ from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
-from daodan.core.preparation.base import inside
+from daodan.core.paths import inside
 
 NAME, VERSION, RANK = "go", "1.27.3", "model"  # the Go release Daodan pins (`resolve_edges.GO_VERSION`)
 CACHE_KEYS = ("go-starts-and-requirements-v2",)

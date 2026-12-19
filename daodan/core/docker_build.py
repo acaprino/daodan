@@ -41,6 +41,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from daodan.core.paths import inside
+
 _DEFAULT_URLOPEN = urllib.request.urlopen
 
 WORK = "/work"  # `container.WORKDIR`: the copy of the checkout
@@ -187,16 +189,16 @@ def within(paths, context: str, excluded=(), walked=()) -> tuple[set[str], set[s
     folders `walked` (each file's own folders besides), less what its .dockerignore leaves out (`excluded`)."""
     base = posixpath.normpath(context)
 
-    def inside(rel: str) -> str | None:
+    def relative(rel: str) -> str | None:
         if base == ".":
             return rel
-        return posixpath.relpath(rel, base) if rel == base or rel.startswith(base + "/") else None
+        return posixpath.relpath(rel, base) if inside(rel, base) else None
 
     left = {entry.rstrip("/") for entry in excluded}
     # left out where it, or a folder above it, is: one lookup a level, as the paths are many and `excluded` may be too
     out = lambda rel: rel in left or any(rel[:at] in left for at, char in enumerate(rel) if char == "/")  # noqa: E731
-    files = {rel for rel in (inside(path) for path in paths) if rel is not None and not out(rel)}
-    folders = {rel for rel in (inside(folder) for folder in walked) if rel is not None}
+    files = {rel for rel in (relative(path) for path in paths) if rel is not None and not out(rel)}
+    folders = {rel for rel in (relative(folder) for folder in walked) if rel is not None}
     folders |= {rel[:at] for rel in files for at, char in enumerate(rel) if char == "/"}  # each file's folders
     return files, {rel for rel in folders if rel == "." or not out(rel)} | {"."}
 
@@ -235,7 +237,7 @@ def absent_sources(stages: list[dict], files: set[str], folders: set[str]) -> li
 
 
 def _under(files: set[str], folder: str) -> list[str]:
-    return sorted(rel for rel in files if folder == "." or rel.startswith(f"{folder}/"))
+    return sorted(rel for rel in files if inside(rel, folder))
 
 
 def plan(build: dict, project: Path, wanted: list[str], builds: str, *, work: str = WORK, root: str = "") -> dict | None:

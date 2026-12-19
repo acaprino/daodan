@@ -33,8 +33,9 @@ def build(tmp_path, name, *, sources=None, extra=None, runner=None):
 
 
 def replay(name):
-    """The runner of the outputs saved from a Linux container (`outputs/<name>.json`, `outputs/record.py` records a
-    tool's again), with TypeScript's answers where `tsc/record.py` recorded the case at `tsc.VERSION` (`tsc/<name>.json`)."""
+    """The runner of the outputs saved from a Linux container (`outputs/<name>.json`, `outputs/record.py` records npm's,
+    cargo's and Renovate's again), with TypeScript's answers where `tsc/record.py` recorded the case at `tsc.VERSION`
+    (`tsc/<name>.json`)."""
     runs = []
     for path in (FIXTURES / "outputs" / f"{name}.json", FIXTURES / "tsc" / f"{name}.json"):
         if path.is_file():

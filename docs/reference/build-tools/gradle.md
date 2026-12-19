@@ -119,8 +119,8 @@ gradle <path>:run
   root build with settings of its own is the root build's project: the root's run answers for its folder, and no run
   happens there. A folder with settings that no run lists (a sample no build includes) is a build of its own.
 - A folder with a settings file among the resources of a project Gradle configured (a TestKit fixture under
-  `src/test/resources`) is data that project's build copies, not a build it loads: no run, no unit, and its Java gap
-  is answered. The module graph names its build files `model_unit_missing`: Gradle's model holds no project there.
+  `src/test/resources`) is data that project's build copies, not a build it loads: no run, no unit there or for a
+  build file below it (the fixture's own projects), and its Java gap is answered.
 - Step 5: a build that stops without `google-services.json` is `build_input_missing`. A build that gives no index and
   states a Java under 17 is built once more with its levels and toolchain raised: `build_edited`; a toolchain under 17
   where the plugin does not load is `jdk_unsupported`.
@@ -133,7 +133,7 @@ gradle <path>:run
 - `tests/test_codebase_map_premap_versions.py` replays Gradle's recorded answers. When the invocation
   or init script changes, run `tests/fixtures/premap/versions/gradle/record.py --all` in a container (Modal,
   or `tests/modal_pytest.py`'s image locally) and replace the recordings with the files from
-  `gradle-answers.json`; a new case is recorded once with `record.py <case>`.
+  `gradle-answers.json`.
 - `tests/test_codebase_map_indexers_jvm.py`
 - `tests/test_codebase_map_dynamic_jvm.py`
 - `tests/test_real_jvm_build_tools.py`

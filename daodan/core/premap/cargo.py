@@ -32,7 +32,9 @@ CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v
 ENV = {"CARGO_TERM_COLOR": "never", "RUSTUP_TOOLCHAIN": VERSION, "RUSTUP_AUTO_INSTALL": "0"}
 MODES = (("--locked", "prepare"), ("--no-deps", "execute"))
 # `cargo metadata` describes the whole workspace from any member: only the workspace's root (its manifest is the one
-# Cargo names, compared as Cargo's own paths are, physical) asks for it, a member prints the root's folder.
+# Cargo names, compared as Cargo's own paths are, physical) asks for it, a member prints the root's folder. Each folder
+# stays a command of its own: one `sh -c` loop per mode would merge every folder's stdout and stderr into one stream
+# that Daodan would have to frame and split by hand.
 GUARD = ('r=$(cargo locate-project --workspace --message-format plain) || exit;'
          ' [ "$r" = "$(pwd -P)/Cargo.toml" ] || { echo "${r%/*}"; exit; };'
          ' exec cargo metadata --format-version 1 "$1"')

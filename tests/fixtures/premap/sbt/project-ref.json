@@ -21,8 +21,8 @@
    },
    "result": {
     "returncode": 0,
-    "stdout": "[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 17.0.21)\n[info] loading project definition from /work/project\n[info] loading settings for project root from build.sbt...\n[info] loading settings for project libcore from build.sbt...\n[info] set current project to app (in build file:/work/)\n[info] In file:/work/\n[info] \t * root\n[info] In file:/work/lib/\n[info] \t   libcore\n[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 17.0.21)\n[info] loading project definition from /work/project\n[info] loading settings for project root from build.sbt...\n[info] loading settings for project libcore from build.sbt...\n[info] set current project to app (in build file:/work/)\n[info] Project(id root, base: /work, dependencies: List(ResolvedClasspathDependency(ProjectRef(file:/work/lib/,libcore),None)), configurations: List(compile, runtime, test, provided, optional), plugins: List(<none>), autoPlugins: List(sbt.plugins.CorePlugin, sbt.plugins.Giter8TemplatePlugin, sbt.plugins.IvyPlugin, sbt.plugins.JvmPlugin, sbt.plugins.JUnitXmlReportPlugin, sbt.plugins.MiniDependencyTreePlugin, sbt.plugins.SemanticdbPlugin))\n[info] Project(id libcore, base: /work/lib, configurations: List(compile, runtime, test, provided, optional), plugins: List(<none>), autoPlugins: List(sbt.plugins.CorePlugin, sbt.plugins.Giter8TemplatePlugin, sbt.plugins.IvyPlugin, sbt.plugins.JvmPlugin, sbt.plugins.JUnitXmlReportPlugin, sbt.plugins.MiniDependencyTreePlugin, sbt.plugins.SemanticdbPlugin))\n",
-    "stderr": "",
+    "stdout": "[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 17.0.21)\n[info] loading project definition from /work/project\n[info] loading settings for project root from build.sbt...\n[info] loading settings for project libcore from build.sbt...\n[info] set current project to app (in build file:/work/)\n[info] In file:/work/\n[info] \t * root\n[info] In file:/work/lib%20dir/\n[info] \t   libcore\n[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 17.0.21)\n[info] loading project definition from /work/project\n[info] loading settings for project root from build.sbt...\n[info] loading settings for project libcore from build.sbt...\n[info] set current project to app (in build file:/work/)\n[info] Project(id root, base: /work, dependencies: List(ResolvedClasspathDependency(ProjectRef(file:/work/lib%20dir/,libcore),None)), configurations: List(compile, runtime, test, provided, optional), plugins: List(<none>), autoPlugins: List(sbt.plugins.CorePlugin, sbt.plugins.Giter8TemplatePlugin, sbt.plugins.IvyPlugin, sbt.plugins.JvmPlugin, sbt.plugins.JUnitXmlReportPlugin, sbt.plugins.MiniDependencyTreePlugin, sbt.plugins.SemanticdbPlugin))\n[info] Project(id libcore, base: /work/lib dir, configurations: List(compile, runtime, test, provided, optional), plugins: List(<none>), autoPlugins: List(sbt.plugins.CorePlugin, sbt.plugins.Giter8TemplatePlugin, sbt.plugins.IvyPlugin, sbt.plugins.JvmPlugin, sbt.plugins.JUnitXmlReportPlugin, sbt.plugins.MiniDependencyTreePlugin, sbt.plugins.SemanticdbPlugin))\n",
+    "stderr": "[info] [launcher] getting org.scala-sbt sbt 1.13.1  (this may take some time)...\n[info] [launcher] getting Scala 2.12.21 (for sbt)...\n",
     "root": "/work"
    }
   }
@@ -34,10 +34,10 @@
     "sbt",
     "-batch",
     "-no-colors",
-    "show {lib}libcore/baseDirectory"
+    "show {lib%20dir}libcore/baseDirectory"
    ],
    "returncode": 0,
-   "stdout": "[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 17.0.21)\n[info] loading project definition from /work/project\n[info] loading settings for project root from build.sbt...\n[info] loading settings for project libcore from build.sbt...\n[info] set current project to app (in build file:/work/)\n[info] /work/lib\n"
+   "stdout": "[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 17.0.21)\n[info] loading project definition from /work/project\n[info] loading settings for project root from build.sbt...\n[info] loading settings for project libcore from build.sbt...\n[info] set current project to app (in build file:/work/)\n[info] /work/lib dir\n"
   }
  ]
 }

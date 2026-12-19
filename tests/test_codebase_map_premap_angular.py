@@ -708,8 +708,10 @@ WORKSPACE = json.loads((Path(__file__).parent / "fixtures/premap/projects.json")
 WORKSPACE_SOURCE = "angular-workspace@daodan/premap/v3"
 # What `angular_workspace.mjs` prints for the case: `readWorkspace` gives each project of `angular.json` in the file's order with
 # its `root` as written and each target (written under `architect` or `targets`) with its `builder` and `options`; the script
-# keeps an integer `options.port`. Written from the script and the reader's documented model, not recorded:
-# `modal_premap.py --store angular_workspace` records it into `tests/fixtures/premap/outputs/angular_workspace.json`.
+# keeps an integer `options.port`. Written from the script and the reader's documented model; it is the answer of the
+# `angular-workspace` run in `tests/fixtures/premap/outputs/angular_workspace.json`, which Daodan's engine gave in Docker
+# (its `versions`) under `modal_premap.py`, no longer in the repository. Nothing records that run again: `outputs/record.py`
+# does not record angular-workspace, whose module is `angular_workspace` and whose program is Daodan's script.
 ANSWER = {"projects": [
     {"name": "shop", "root": "projects/shop", "targets": {"build": {"builder": "@angular/build:application"},
                                                           "serve": {"builder": "@angular/build:dev-server", "port": 4300}}},

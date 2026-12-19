@@ -31,6 +31,7 @@ from daodan.core import flows  # noqa: E402
 from daodan.core import graph_algorithms  # noqa: E402
 from daodan.core.edge_view import uncertainty  # noqa: E402
 from daodan.core import modules  # noqa: E402
+from daodan.core.paths import inside  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
@@ -293,10 +294,6 @@ def validate(value: object, known: set[str] = frozenset()) -> dict:
 # ---------------------------------------------------------------- verification
 # Inside, nodes are keyed by an id and flows, arrows and `on` reference ids.
 
-def _inside(path: str, directory: str) -> bool:
-    return directory == "." or path == directory or path.startswith(directory + "/")
-
-
 def _headers(manifest: Path) -> dict:
     with open_snapshot(manifest) as store:
         return dict(store.iter_file_headers_only())
@@ -352,7 +349,7 @@ def _check_nodes(manifest: Path, links: dict, records: list[dict], headers: dict
             elif not (found := members[member])["resolved"]:
                 problems.append(f"member {member}: {found['reason']}")
             elif found["kind"] == "directory":
-                whole.update(f for f in headers if _inside(f, found["path"]))
+                whole.update(f for f in headers if inside(f, found["path"]))
             elif found["kind"] == "symbol":
                 symbols.add((found["path"], found["symbol"]))
             else:

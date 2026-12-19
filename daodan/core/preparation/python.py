@@ -11,6 +11,7 @@ import tomllib
 from packaging.utils import canonicalize_name
 
 from daodan.core import versions
+from daodan.core.paths import inside
 from daodan.core.test_runners import PYTHON_RUNNERS
 
 from .base import (
@@ -25,7 +26,6 @@ from .base import (
     folder,
     folder_key,
     folder_of,
-    inside,
     invocations,
     local_refusals,
     perimeter_files,

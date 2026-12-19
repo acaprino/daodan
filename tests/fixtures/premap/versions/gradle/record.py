@@ -74,6 +74,9 @@ def record_case(case: str, jdk: Path, bin_dir: Path) -> None:
         raise SystemExit("Pass a fixture name without a path.")
     work = Path("/work") / case
     shutil.rmtree(work, ignore_errors=True)
+    # `gradle.SCRIPT` skips a folder an earlier run listed there: each case starts with neither list
+    for listed in ("/tmp/gradle-answered.txt", "/tmp/gradle-configured.txt"):
+        Path(listed).unlink(missing_ok=True)
     project(case, work)
 
     class Inventory:

@@ -48,6 +48,8 @@ import re
 import sys
 from pathlib import Path
 
+from daodan.core.paths import inside
+
 SCHEMA = "daodan/review-roster/v1"
 PREPARED_SCHEMA = "daodan/prepared-review/v1"
 
@@ -398,8 +400,7 @@ def snapshot_matches(actual, expected) -> bool:
 
 
 def in_scope(path: str, paths: list[str]) -> bool:
-    return any(item in {".", ""} or path == item or path.startswith(item.rstrip("/") + "/")
-               for item in paths)
+    return any(inside(path, item) for item in paths)
 
 
 def impact_signals(impact: dict | None, context: dict | None = None,

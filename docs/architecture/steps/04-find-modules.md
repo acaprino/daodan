@@ -103,7 +103,8 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
    the entry's `conflicts`; a unit's `registries` add up. The header's `excluded` enters as the source `list_files`.
    A source that answers for every unit or gap of a kind at a path (`covers`) closes what the other sources state
    there: their units of that kind become `superseded` gaps and their gaps of that kind go (Gradle's model: the Java
-   version of each build it configured).
+   version of each build it configured); a `model_unit_missing` cover means the module graph asks that source for no
+   unit there (Gradle: a TestKit fixture among a configured project's resources).
 6. **Per-unit `run`.** `_run_facts` marks each unit whose model or index exists only when the build runs project code
    (`EXECUTES` by unit kind).
 7. **Sync.** `modules.ensure_structure` takes the pre-map just obtained and publishes the enriched graph once.
@@ -263,7 +264,7 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | Record | Kind | Cause |
 |---|---|---|
 | `premap.json` | `model_not_run` | A source's model commands did not run: no runner (fast scan), or no container, with its cause and remedy |
-| | `model_unit_missing` | A model supplied no unit or workspace for a manifest that requires one, and named no failure at that file or its folder; while the source has not run, a file a source cannot read has its `manifest_unreadable` instead; the remedy follows the source's state |
+| | `model_unit_missing` | A model supplied no unit or workspace for a manifest that requires one, and named no failure at that file or its folder nor answered that no unit belongs there (`covers`); while the source has not run, a file a source cannot read has its `manifest_unreadable` instead; the remedy follows the source's state |
 | | `source_failed` | A source raised, or stated a facet outside `IDENTITY` |
 | | `source_unavailable` | A source's tool could not be installed; the remedy says how |
 | | `superseded` | A unit that a reader stated in a folder where a model source answers for every unit of that kind without it |

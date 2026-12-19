@@ -47,8 +47,9 @@ cargo metadata --format-version 1 --no-deps    # execution: no resolution
 
 Each folder that holds a `Cargo.toml` first asks Cargo for its workspace (`cargo locate-project --workspace
 --message-format plain`, in `cargo.GUARD`). The workspace's root runs `cargo metadata`, which describes the whole
-workspace; each other member prints the root's folder and has the root's answer, with its gaps. The `--locked` answer
-is kept; where it fails the `--no-deps` one is.
+workspace; each other member prints the root's folder and has the root's answer, with its gaps. Each folder is a
+command of its own: one shell loop over the folders would merge their output and errors into one stream that Daodan
+would have to split by hand. The `--locked` answer is kept; where it fails the `--no-deps` one is.
 
 Restore, in the preparation:
 

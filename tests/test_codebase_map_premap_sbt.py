@@ -91,22 +91,23 @@ def test_sbt_read_emits_command_files_builds_and_tests(tmp_path):
 
 
 def test_a_project_of_another_build_is_shown_with_its_build_s_uri(tmp_path):
-    """`libcore` is a project of the build in `lib/`, which a `ProjectRef` loads beside the root build: `projects` lists
-    it under that build's URI and its `show` names that URI, so it is the unit the root project depends on. Its command
-    nodes name it from the root build by that build's folder, as sbt resolves a bare id in the root build only: sbt's
-    answer to that form, recorded beside the runs, is libcore's folder."""
+    """`libcore` is a project of the build in `lib dir/`, which a `ProjectRef` loads beside the root build: `projects`
+    lists it under that build's URI and its `show` names that URI, so it is the unit the root project depends on. Its
+    command nodes name it from the root build by that build's folder, as sbt resolves a bare id in the root build only,
+    encoded as in the URI (`lib%20dir`): sbt's key parser reads no space. sbt's answer to that form, recorded beside the
+    runs, is libcore's folder."""
     record = build(tmp_path, "project-ref")
     units = {u["name"]: (u["root"], u["manifest"], u["depends_on"]) for u in record["units"] if u["kind"] == "sbt-project"}
-    assert units == {"root": (".", "build.sbt", ["libcore"]), "libcore": ("lib", "lib/build.sbt", [])}
+    assert units == {"root": (".", "build.sbt", ["libcore"]), "libcore": ("lib dir", "lib dir/build.sbt", [])}
     [workspace] = record["workspace"]
-    assert (workspace["root"], workspace["members"]) == (".", ["lib"])
+    assert (workspace["root"], workspace["members"]) == (".", ["lib dir"])
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
     nodes = {n["name"]: n["call"] for cf in record["command_files"] for n in cf["nodes"]}
-    assert (nodes["root:compile"], nodes["libcore:test"]) == (["sbt", "-batch", "-no-colors", "compile"],
-                                                              ["sbt", "-batch", "-no-colors", "{lib}libcore/test"])
+    assert (nodes["root:compile"], nodes["libcore:test"]) == (
+        ["sbt", "-batch", "-no-colors", "compile"], ["sbt", "-batch", "-no-colors", "{lib%20dir}libcore/test"])
     [shown] = json.loads((ANSWERS / "project-ref.json").read_text(encoding="utf-8"))["nodes"]
     assert (shown["cwd"], shown["argv"], shown["returncode"]) == (
-        ".", ["sbt", "-batch", "-no-colors", "show {lib}libcore/baseDirectory"], 0)
+        ".", ["sbt", "-batch", "-no-colors", "show {lib%20dir}libcore/baseDirectory"], 0)
     assert f"[info] /work/{units['libcore'][0]}\n" in shown["stdout"]
 
 

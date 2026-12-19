@@ -4,7 +4,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 import posixpath
 
-from .base import IN, T, inside, invocations
+from daodan.core.paths import inside
+
+from .base import IN, T, invocations
 
 # https://doc.rust-lang.org/cargo/commands/cargo-run.html
 PLANNING = {

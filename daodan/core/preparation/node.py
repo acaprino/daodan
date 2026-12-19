@@ -8,6 +8,7 @@ import posixpath
 import shlex
 
 from daodan.core import versions as versioning
+from daodan.core.paths import inside
 from daodan.core.tree_scope import workspace_glob
 from daodan.formats import detection
 
@@ -20,7 +21,6 @@ from .base import (
     failure_marker,
     folder,
     folder_of,
-    inside,
     local_refusals,
     rebuild_line,
     refused,

@@ -45,6 +45,7 @@ from typing import Callable
 
 from daodan.core import code_graph
 from daodan.core import preparation
+from daodan.core.paths import inside
 from daodan.core.preparation import jvm as jvm_prep
 
 VERSION = "0.14.2"  # org.scip-code:scip-java, released 2026-11-12
@@ -260,7 +261,6 @@ _major = preparation.jdk_major
 daemon_jdk = jvm_prep.daemon_jdk
 for_tool = jvm_prep.for_tool
 wanted_jdk = jvm_prep.wanted_jdk
-inside = jvm_prep.inside
 applying = jvm_prep.applying
 
 
@@ -631,11 +631,10 @@ def modules(record: dict) -> list[list]:
 def modules_line(modules, root: str) -> str:
     """The script line that hands `MAVEN_KOTLIN` the modules of the build in `root` ('' the project's), their
     folders relative to the build's."""
-    inside = [(module, folders) for module, folders in modules
-              if not root or module == root or module.startswith(f"{root}/")]
+    held = [(module, folders) for module, folders in modules if inside(module, root)]
     rows = "\n".join(f"{posixpath.relpath(module or '.', root or '.')}\t"
                      + ":".join(posixpath.relpath(folder, root or ".") for folder in folders)
-                     for module, folders in inside)
+                     for module, folders in held)
     return f"DAODAN_MODULES={shlex.quote(rows)}\n"
 
 
