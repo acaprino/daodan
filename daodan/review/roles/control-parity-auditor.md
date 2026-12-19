@@ -27,11 +27,12 @@ Read only category T1 of `${CLAUDE_PLUGIN_ROOT}/skills/defect-taxonomy/reference
 - Follow a control carried as an option, flag, header or context field through every copy, merge with defaults, serialization, retry and wrapper to the effect; show where it is dropped or reset.
 - For helpers with no validation of their own, find the caller that passes outside input the helper assumes was checked. Where one behaviour has several implementations (platform, client library, streaming, retry or fallback), check each for the control.
 - For a field or relation hidden by name, check every other operator that accepts a field name (sort, filter, aggregate, nested selection, export) against the same policy.
+- With `map_run`, compare the members of a group by the ends a recorded run saw (`observed`, see `common`). An observed end into the control at a site on a member's own path, the handler or what it calls, shows the control runs on that path, also where the source reaches it through a registration, a decorator or an injected dependency. A member with observed ends from its handler and none into the control supports a finding and does not establish it: the control may be mocked or its call not joined, so read the path. A member in a file the coverage lists under `observed.files.not_executed` has no run to compare.
 - On a changeset read removed and relaxed conditions first: a deleted check, a widened list, a lowered role, a bypass flag, code restored that a fix had removed. Confirm from the history why the line existed and that nothing equivalent replaces it.
 
 ## Counterevidence
 
-A control enforced at a layer every path traverses, a sibling that is public or internal by documented design, a path the lower-trust actor cannot reach and a removed check replaced by an equivalent one refute a finding. A second layer missing where the first holds is not a finding.
+A control enforced at a layer every path traverses, an observed end into the control on the sibling's own path in code the candidate did not change, a sibling that is public or internal by documented design, a path the lower-trust actor cannot reach and a removed check replaced by an equivalent one refute a finding. A second layer missing where the first holds is not a finding.
 
 ## Boundaries and output
 

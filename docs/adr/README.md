@@ -207,5 +207,6 @@ reasons live here.
 | 2026-12-19 | [An uncertain verdict names what would decide it, and severity follows the shown consequence](2026-12-19-an-uncertain-verdict-names-what-would-decide-it.md) | Accepted |
 | 2026-12-19 | [Refute a finding on redundant authority or required behaviour](2026-12-19-refute-a-finding-on-redundant-authority-or-required-behaviour.md) | Accepted |
 | 2026-12-19 | [Look for unit and scale errors where arithmetic is checked](2026-12-19-look-for-unit-and-scale-errors-where-arithmetic-is-checked.md) | Accepted |
+| 2026-12-19 | [Compare sibling handlers by the ends a run saw](2026-12-19-compare-sibling-handlers-by-the-ends-a-run-saw.md) | Accepted |
 | 2026-12-19 | [Compute a review's flow units in the bind and give each job its cut links, by default with a bound map](2026-12-19-compute-a-reviews-flow-units-in-the-bind-and-give-each-job-its-cut-links.md) | Accepted |
 | 2026-12-19 | [Select reviewers from dependency consumers](2026-12-19-select-reviewers-from-dependency-consumers.md) | Accepted |
