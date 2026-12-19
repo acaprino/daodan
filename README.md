@@ -29,6 +29,7 @@ You and your AI agent can follow a feature across services, inspect the code beh
 | **Static analysis** | Trace calls and match HTTP requests to routes [before launching the app](docs/overview/how-daodan-works.md). |
 | **Runtime analysis** | Run tests and apps in a [Kiri container](#install) and see which functions ran. |
 | **UI exploration** | Trace controls to code in [web, Electron, Tauri and supported Linux desktop apps](docs/architecture/steps/07-run-and-observe.md#active-surfaces). |
+| **Mobile web testing** | Run web tests with [phone and tablet emulation](docs/architecture/steps/07-run-and-observe.md#mobile-web-testing) configured in your Playwright suite. |
 | **Evidence and gaps** | See what the source shows, what ran and [what remains unknown](docs/concepts/gaps.md). |
 | **Secret masking** | Keep recognized keys, passwords and [private `.env` values](#safety) out of MCP source reads. |
 | **Dependency security** | Check versions for [known vulnerabilities](docs/architecture/services/security.md). Rescan saved inventories offline. |
