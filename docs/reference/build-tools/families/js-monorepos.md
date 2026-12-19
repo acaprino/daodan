@@ -86,8 +86,8 @@ A test entry reaches the observer in one of two ways:
 | a task the runner's own model names (`premap/nx.py`, `premap/turbo.py`), where it depends on other tasks or `premap/npm_tests.py` reads no `test` script of that package (Turborepo) or no test of that project (Nx) | `nx`, `turbo-run` | the entry's argv as written, `sh -c 'exec npx --no <runner> run <task>'` (`dynamic.scripted`) |
 
 With Turborepo, each suite runs once: a package script whose suites those tasks run (the package's `test` script
-where a task with dependencies runs it, a root script whose only command is a Turborepo run where Turborepo's answer to
-that command lists only those tasks and what they depend on) is a `tests_run_elsewhere` gap of the model, and the
+where a task with dependencies runs it, a root script whose only command is a Turborepo run with no pass-through
+arguments (`--`) where Turborepo's answer to that command lists only those tasks and what they depend on) is a `tests_run_elsewhere` gap of the model, and the
 observer does not run it. So is a project's `test`
 script that an Nx `test` target with a `dependsOn` runs (`nx:run-script`). A script that starts Playwright or Bun
 still runs beside the task: the observer installs the browsers and gives the controls, or installs Bun, for the

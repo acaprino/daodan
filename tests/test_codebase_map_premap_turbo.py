@@ -163,10 +163,10 @@ def test_a_package_suite_under_a_root_turbo_run_test_runs_once():
         ctx.stated = npm["facts"]
         asked = turbo.commands(ctx)
         script = ctx.inventory.text("package.json")
-        # Turborepo is asked the root script's own command where that is its only one
+        # Turborepo is asked the root script's own command where that is its only one and passes nothing to the tasks
         assert [query["argv"] for query in asked[1:]] == (
             [["./node_modules/.bin/turbo", *json.loads(script)["scripts"]["test"].split()[1:], "--dry=json"]]
-            if "&&" not in script and "posttest" not in script else [])
+            if "&&" not in script and "posttest" not in script and " -- " not in script else [])
         found = turbo.read(ctx, asked, [{"returncode": 0, "stdout": json.dumps({"tasks": tasks}), "stderr": ""}] * len(asked))
         joined = premap.join([{"source": "npm-tests", "rank": "reader", "facts": npm["facts"]},
                               {"source": "turbo", "rank": "model", "facts": found["facts"]}])
@@ -183,6 +183,9 @@ def test_a_package_suite_under_a_root_turbo_run_test_runs_once():
     assert runs([build, task]) == [("apps/web", "turbo-run")]
     # a task that depends on nothing runs the package's script alone: the suite runs once, through it
     assert runs([{**task, "dependencies": []}]) == [("apps/web", "vitest")]
+    # a root script that passes arguments to the tasks runs as written, unasked: Turborepo would pass `--dry=json` to
+    # the tasks and run them, and the tasks' own runs do not get those arguments
+    assert runs([build, task], {"test": "turbo run test -- --coverage"}) == [(".", "turbo"), ("apps/web", "turbo-run")]
     # a root script that runs a suite beside the tasks runs as written, or that suite would run nowhere: a step of its
     # own, or a task Turborepo's answer to its command lists that no run of its own runs (npm-tests states no run of
     # `test:integration`, as the package's `test` script already starts Vitest there)
