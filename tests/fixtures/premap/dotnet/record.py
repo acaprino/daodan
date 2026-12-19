@@ -1,9 +1,10 @@
-"""Record the MSBuild evaluations of a case beside this file (`<case>/`) into `<case>.json`, on Modal only:
+"""Record the MSBuild evaluations of each case beside this file (`<case>/`) into `<case>.json`, in a container only
+(Modal, or tests/modal_pytest.py's image locally):
 
-    modal run tests/modal_pytest.py --command "python tests/fixtures/premap/dotnet/record.py <case>" \
+    modal run tests/modal_pytest.py --command "python tests/fixtures/premap/dotnet/record.py <case> [<case> ...]" \
         --fetch tests/fixtures/premap/dotnet/<case>.json
 
-The .NET SDK `premap.dotnet` names (`DOWNLOAD`, checked by its sha512) goes where Daodan's container keeps it; the
+The .NET SDK `premap.dotnet` names (`DOWNLOAD`, checked by its sha512) goes where Daodan's container keeps it; each
 case is copied to `/work` and each command of `dotnet.commands` runs in its folder there.
 """
 from __future__ import annotations
@@ -28,12 +29,17 @@ SDK = Path("/daodan/state/tools/dotnet")
 WORK = Path("/work")
 
 
-def main(case: str) -> None:
+def main(cases: list[str]) -> None:
     url, sha512 = dotnet.DOWNLOAD[0]
     data = urllib.request.urlopen(url).read()
     assert hashlib.sha512(data).hexdigest() == sha512
     SDK.mkdir(parents=True, exist_ok=True)
     tarfile.open(fileobj=io.BytesIO(data)).extractall(SDK, filter="data")
+    for case in cases:
+        record(case)
+
+
+def record(case: str) -> None:
     shutil.rmtree(WORK, ignore_errors=True)
     shutil.copytree(HERE / case, WORK)
 
@@ -49,9 +55,9 @@ def main(case: str) -> None:
         done = subprocess.run(command["argv"], cwd=WORK / command["cwd"], env=env, capture_output=True, text=True)
         runs.append({"command": command, "result": {"returncode": done.returncode, "stdout": done.stdout,
                                                     "stderr": done.stderr, "root": str(WORK)}})
-    record = {"versions": {"dotnet": dotnet.VERSION}, "image": "tests/modal_pytest.py", "runs": runs}
-    (HERE / f"{case}.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+    answers = {"versions": {"dotnet": dotnet.VERSION}, "image": "tests/modal_pytest.py", "runs": runs}
+    (HERE / f"{case}.json").write_text(json.dumps(answers, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1:])

@@ -8,19 +8,21 @@
    "command": {
     "tool": "dotnet",
     "argv": [
-     "dotnet",
-     "msbuild",
+     "sh",
+     "-c",
+     "o=$(dotnet msbuild \"$0\" -nologo \"$@\"); s=$?; printf \"%s\\n\" \"$o\"; [ \"$s\" = 0 ] || exit \"$s\"; for f in $(printf \"%s\" \"$o\" | python3 -c 'import json, sys; p = json.load(sys.stdin)[\"Properties\"]; p[\"IsCrossTargetingBuild\"] == \"true\" and print(*p[\"TargetFrameworks\"].split(\";\"))'); do printf \"\\035%s\\n\" \"$f\"; dotnet msbuild \"$0\" -nologo -property:TargetFramework=\"$f\" -getItem:FrameworkReference || exit; done",
      "App.csproj",
-     "-nologo",
      "-getProperty:AssemblyName",
      "-getProperty:OutputType",
      "-getProperty:TargetFramework",
      "-getProperty:TargetFrameworks",
      "-getProperty:ManagePackageVersionsCentrally",
+     "-getProperty:IsCrossTargetingBuild",
      "-getItem:ProjectReference",
      "-getItem:Compile",
      "-getItem:PackageReference",
-     "-getItem:PackageVersion"
+     "-getItem:PackageVersion",
+     "-getItem:FrameworkReference"
     ],
     "cwd": "src/App",
     "env": {
@@ -35,7 +37,7 @@
    },
    "result": {
     "returncode": 0,
-    "stdout": "{\n  \"Properties\": {\n    \"AssemblyName\": \"App\",\n    \"OutputType\": \"Exe\",\n    \"TargetFramework\": \"net8.0\",\n    \"TargetFrameworks\": \"\",\n    \"ManagePackageVersionsCentrally\": \"\"\n  },\n  \"Items\": {\n    \"ProjectReference\": [\n      {\n        \"Identity\": \"/work/src/Lib/Lib.csproj\",\n        \"Targets\": \"\",\n        \"OutputItemType\": \"\",\n        \"ReferenceSourceTarget\": \"ProjectReference\",\n        \"FullPath\": \"/work/src/Lib/Lib.csproj\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Lib\",\n        \"Extension\": \".csproj\",\n        \"RelativeDir\": \"/work/src/Lib/\",\n        \"Directory\": \"work/src/Lib/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"CreatedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"AccessedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"DefiningProjectFullPath\": \"/work/src/App/App.csproj\",\n        \"DefiningProjectDirectory\": \"/work/src/App/\",\n        \"DefiningProjectName\": \"App\",\n        \"DefiningProjectExtension\": \".csproj\"\n      }\n    ],\n    \"Compile\": [\n      {\n        \"Identity\": \"Program.cs\",\n        \"FullPath\": \"/work/src/App/Program.cs\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Program\",\n        \"Extension\": \".cs\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/src/App/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"CreatedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"AccessedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.DefaultItems.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Sdk.DefaultItems\",\n        \"DefiningProjectExtension\": \".props\"\n      }\n    ],\n    \"PackageReference\": [],\n    \"PackageVersion\": []\n  }\n}\n",
+    "stdout": "{\n  \"Properties\": {\n    \"AssemblyName\": \"App\",\n    \"OutputType\": \"Exe\",\n    \"TargetFramework\": \"net8.0\",\n    \"TargetFrameworks\": \"\",\n    \"ManagePackageVersionsCentrally\": \"\",\n    \"IsCrossTargetingBuild\": \"\"\n  },\n  \"Items\": {\n    \"ProjectReference\": [\n      {\n        \"Identity\": \"/work/src/Lib/Lib.csproj\",\n        \"Targets\": \"\",\n        \"OutputItemType\": \"\",\n        \"ReferenceSourceTarget\": \"ProjectReference\",\n        \"FullPath\": \"/work/src/Lib/Lib.csproj\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Lib\",\n        \"Extension\": \".csproj\",\n        \"RelativeDir\": \"/work/src/Lib/\",\n        \"Directory\": \"work/src/Lib/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"2026-12-18 22:31:42.9239838\",\n        \"CreatedTime\": \"2026-12-18 22:31:42.9239838\",\n        \"AccessedTime\": \"2026-12-18 22:32:34.9433038\",\n        \"DefiningProjectFullPath\": \"/work/src/App/App.csproj\",\n        \"DefiningProjectDirectory\": \"/work/src/App/\",\n        \"DefiningProjectName\": \"App\",\n        \"DefiningProjectExtension\": \".csproj\"\n      }\n    ],\n    \"Compile\": [\n      {\n        \"Identity\": \"Program.cs\",\n        \"FullPath\": \"/work/src/App/Program.cs\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Program\",\n        \"Extension\": \".cs\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/src/App/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"2026-12-18 22:31:42.9239585\",\n        \"CreatedTime\": \"2026-12-18 22:31:42.9239585\",\n        \"AccessedTime\": \"2026-12-18 22:32:34.9433038\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.DefaultItems.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Sdk.DefaultItems\",\n        \"DefiningProjectExtension\": \".props\"\n      }\n    ],\n    \"PackageReference\": [],\n    \"PackageVersion\": [],\n    \"FrameworkReference\": [\n      {\n        \"Identity\": \"Microsoft.NETCore.App\",\n        \"IsImplicitlyDefined\": \"true\",\n        \"Pack\": \"false\",\n        \"PrivateAssets\": \"All\",\n        \"FullPath\": \"/work/src/App/Microsoft.NETCore.App\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Microsoft.NETCore\",\n        \"Extension\": \".App\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/src/App/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.DefaultItems.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Sdk.DefaultItems\",\n        \"DefiningProjectExtension\": \".props\"\n      }\n    ]\n  }\n}\n",
     "stderr": "",
     "root": "/work"
    }
@@ -44,19 +46,21 @@
    "command": {
     "tool": "dotnet",
     "argv": [
-     "dotnet",
-     "msbuild",
+     "sh",
+     "-c",
+     "o=$(dotnet msbuild \"$0\" -nologo \"$@\"); s=$?; printf \"%s\\n\" \"$o\"; [ \"$s\" = 0 ] || exit \"$s\"; for f in $(printf \"%s\" \"$o\" | python3 -c 'import json, sys; p = json.load(sys.stdin)[\"Properties\"]; p[\"IsCrossTargetingBuild\"] == \"true\" and print(*p[\"TargetFrameworks\"].split(\";\"))'); do printf \"\\035%s\\n\" \"$f\"; dotnet msbuild \"$0\" -nologo -property:TargetFramework=\"$f\" -getItem:FrameworkReference || exit; done",
      "Lib.csproj",
-     "-nologo",
      "-getProperty:AssemblyName",
      "-getProperty:OutputType",
      "-getProperty:TargetFramework",
      "-getProperty:TargetFrameworks",
      "-getProperty:ManagePackageVersionsCentrally",
+     "-getProperty:IsCrossTargetingBuild",
      "-getItem:ProjectReference",
      "-getItem:Compile",
      "-getItem:PackageReference",
-     "-getItem:PackageVersion"
+     "-getItem:PackageVersion",
+     "-getItem:FrameworkReference"
     ],
     "cwd": "src/Lib",
     "env": {
@@ -71,7 +75,7 @@
    },
    "result": {
     "returncode": 0,
-    "stdout": "{\n  \"Properties\": {\n    \"AssemblyName\": \"Lib\",\n    \"OutputType\": \"Library\",\n    \"TargetFramework\": \"net8.0\",\n    \"TargetFrameworks\": \"\",\n    \"ManagePackageVersionsCentrally\": \"\"\n  },\n  \"Items\": {\n    \"ProjectReference\": [],\n    \"Compile\": [\n      {\n        \"Identity\": \"Greeter.cs\",\n        \"FullPath\": \"/work/src/Lib/Greeter.cs\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Greeter\",\n        \"Extension\": \".cs\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/src/Lib/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"CreatedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"AccessedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.DefaultItems.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Sdk.DefaultItems\",\n        \"DefiningProjectExtension\": \".props\"\n      }\n    ],\n    \"PackageReference\": [],\n    \"PackageVersion\": []\n  }\n}\n",
+    "stdout": "{\n  \"Properties\": {\n    \"AssemblyName\": \"Lib\",\n    \"OutputType\": \"Library\",\n    \"TargetFramework\": \"net8.0\",\n    \"TargetFrameworks\": \"\",\n    \"ManagePackageVersionsCentrally\": \"\",\n    \"IsCrossTargetingBuild\": \"\"\n  },\n  \"Items\": {\n    \"ProjectReference\": [],\n    \"Compile\": [\n      {\n        \"Identity\": \"Greeter.cs\",\n        \"FullPath\": \"/work/src/Lib/Greeter.cs\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Greeter\",\n        \"Extension\": \".cs\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/src/Lib/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"2026-12-18 22:31:42.9239585\",\n        \"CreatedTime\": \"2026-12-18 22:31:42.9239585\",\n        \"AccessedTime\": \"2026-12-18 22:32:34.9433038\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.DefaultItems.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Sdk.DefaultItems\",\n        \"DefiningProjectExtension\": \".props\"\n      }\n    ],\n    \"PackageReference\": [],\n    \"PackageVersion\": [],\n    \"FrameworkReference\": [\n      {\n        \"Identity\": \"Microsoft.NETCore.App\",\n        \"IsImplicitlyDefined\": \"true\",\n        \"Pack\": \"false\",\n        \"PrivateAssets\": \"All\",\n        \"FullPath\": \"/work/src/Lib/Microsoft.NETCore.App\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Microsoft.NETCore\",\n        \"Extension\": \".App\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/src/Lib/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"\",\n        \"CreatedTime\": \"\",\n        \"AccessedTime\": \"\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.DefaultItems.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Sdk.DefaultItems\",\n        \"DefiningProjectExtension\": \".props\"\n      }\n    ]\n  }\n}\n",
     "stderr": "",
     "root": "/work"
    }
