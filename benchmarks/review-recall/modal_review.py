@@ -38,6 +38,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 from collections import Counter
 from pathlib import Path
@@ -566,6 +567,7 @@ else:
         target = Path(out)
         target.mkdir(parents=True, exist_ok=True)
         project, packed = WORK / "project", WORK / "project.tar.gz"
+        local = None  # the checkout this machine makes and sends: with --sessions-here, or without --git-secret
         if sessions_here:  # this machine holds what the image holds, at the image's paths
             if WORK.exists() or Path("/repo").exists():
                 raise SystemExit("/work and /repo are a run's: remove them first")
@@ -578,6 +580,12 @@ else:
             WORK.mkdir()
             checkout(project, source)  # with this machine's own access to the repository
             subprocess.run(["tar", "-C", "/", "-czf", str(packed), "work/project"], check=True)
+            local = packed
+        elif not git_secret:
+            folder = Path(tempfile.mkdtemp())
+            checkout(folder / "work/project", source)
+            local = folder / "project.tar.gz"
+            subprocess.run(["tar", "-C", str(folder), "-czf", str(local), "work/project"], check=True)
         boxes = modal.App.lookup("daodan-review-recall-vms", create_if_missing=True)
         secrets = [modal.Secret.from_name(name) for name in (llm_secret, git_secret) if name]
         routed = []  # an endpoint's key comes from the secret: `--llm-secret daodan-llm` for the profiles of the file
@@ -595,9 +603,10 @@ else:
                   configuration, model, str(max_usd), where, json.dumps(reviewers)]
         read, copy = box.filesystem.read_text, box.filesystem.copy_to_local
         try:
-            if sessions_here:
-                box.filesystem.copy_from_local(packed, str(packed))
+            if local:  # the driver analyses a project it finds in place
+                box.filesystem.copy_from_local(local, str(packed))
                 box.exec("tar", "-C", "/", "-xzf", str(packed)).wait()
+            if sessions_here:
                 process = box.exec(*driver, "static", workdir="/repo", timeout=LIMIT)
             else:
                 process = box.exec(*driver, workdir="/repo", timeout=LIMIT)
