@@ -92,7 +92,7 @@ def test_changed_premap_before_pipeline_sync_replaces_stale_structure(tmp_path):
 
 
 def _fork_packages(*declarations):
-    """The packages the stack step keeps from the fork's sited declarations (`stack_recognition._package`)."""
+    """The packages the stack step keeps from Stack Analyzer's sited declarations (`stack_recognition._package`)."""
     from daodan.core import stack_recognition
 
     packages = []

@@ -155,7 +155,7 @@ def test_a_secondary_compose_file_is_layered_over_its_primary_only_where_compose
     """Two layouts. `compose.full.yaml` adds `accounting` and changes `checkout` of the primary: Compose refuses it
     alone, so its node runs both files, `-f` in Compose's order, and `checkout` stays the primary's node.
     `compose.dev.yml` is a file of its own: Compose reads it alone, and its node names it alone. BuildKit's helper
-    reads the layered file with the same files and gives the build node of the service it adds."""
+    reads the layered file with the same files and gives the build node and the build of the service it adds."""
     at = lambda name: posixpath.join(folder, name) if folder != "." else name  # noqa: E731
     files = {at("compose.yaml"): "services:\n  checkout:\n    build: .\n",
              at("compose.full.yaml"): "services:\n  accounting:\n    image: a\n    build:\n      context: ./\n"
@@ -193,4 +193,7 @@ def test_a_secondary_compose_file_is_layered_over_its_primary_only_where_compose
     assert [(node["id"], node["call"], node["line"]) for node in listing["nodes"]] == [
         (f"{at('compose.full.yaml')}:build:accounting",
          ["docker", "compose", "-f", "compose.yaml", "-f", "compose.full.yaml", "build", "accounting"], 4)]
-    assert "docker_builds" not in read["facts"] and "starts" not in read["facts"]
+    # the build of the service it adds is a fact, so no Dockerfile it builds reads as one nobody builds; no start
+    assert [(build["dockerfile"], build["declared_in"]) for build in read["facts"]["docker_builds"]] == [
+        (at("Dockerfile"), f"{at('compose.full.yaml')}#services.accounting.build")]
+    assert "starts" not in read["facts"]

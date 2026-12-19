@@ -65,6 +65,35 @@ def test_host_validates_the_new_region_and_never_approves_the_same_image_twice()
         generalize.consume_crop(response, available, 1000)
 
 
+def test_hash_only_grant_is_still_single_use_and_bound_to_the_image():
+    from test_ui_hybrid import CROP
+
+    raw = CROP["png"]
+    response = {**CROP, "png": base64.b64encode(raw).decode(), "view": {"structure": "region-0"}}
+    for grant in ({"sha256": "wrong"}, {"region": [10, 12, 40, 20]}):
+        with pytest.raises(ValueError):
+            generalize.consume_crop(response, {"region-0": grant}, 1000)
+    available = {"region-0": {"sha256": sha256(raw).hexdigest()}}
+    assert generalize.consume_crop(response, available, 1000)["png"] == raw
+    with pytest.raises(ValueError):
+        generalize.consume_crop(response, available, 1000)
+
+
+def test_mixed_receipts_require_the_same_gesture_order_and_capture_evidence():
+    def evaluate(order=("ref", "point"), captures=1, protocol=(None,)):
+        row = {"closed": True, "functions": ["a"], "protocol": list(protocol), "automatic": True,
+               "session": {"gestures": {"model": 1, "script": 1}},
+               "visual": {"captures": captures, "confirmed": 1, "bytes": 130, "order": list(order)}}
+        items = [control(role="button"), control(role="point", occurrence=0)]
+        generalize.check_receipt(row, ["Go", "Go"], {"pages": [{"controls": items}]})
+        return row
+
+    assert evaluate()["visual"]["confirmed"] == 1
+    for row in (evaluate(("point", "ref")), evaluate(captures=0), evaluate(protocol=())):
+        assert row["gap"] == "evidence_mismatch" and row["visual"]["confirmed"] == 0
+        assert "functions" not in row
+
+
 def test_two_visual_receipts_in_order_or_keep_the_confirmed_prefix():
     def evaluate(order, intervals):
         row = {"closed": True, "protocol": [None], "sequence": True, "intervals": intervals,

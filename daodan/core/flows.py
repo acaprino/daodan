@@ -85,7 +85,6 @@ import fnmatch
 import hashlib
 import json
 import re
-import sys
 from collections import Counter, defaultdict, deque
 from functools import cache, cached_property
 from pathlib import Path, PurePosixPath
@@ -218,6 +217,7 @@ def validate_rules(rules: list, *, recorded=False) -> list[dict]:
 
 
 def _under(file: str, prefixes) -> bool:
+    # not `paths.inside`, where '' is the root: here an empty prefix (a rule's `in`, `--boundary`) holds no file
     return not prefixes or any(p == "." or file == p or file.startswith(p.rstrip("/") + "/") for p in prefixes)
 
 
@@ -1972,10 +1972,7 @@ def _terminal(direction, edge, nxt):
 
 
 def _inside(boundary, node):
-    if not boundary or "::" not in node:
-        return True
-    file = node.split("::", 1)[0]
-    return any(b == "." or file == b or file.startswith(b.rstrip("/") + "/") for b in boundary)
+    return "::" not in node or _under(node.split("::", 1)[0], boundary)
 
 
 def _reached_gaps(links, seen):
@@ -2240,8 +2237,11 @@ def units(links: dict, sizes: dict[str, int], perimeter: list[str], limit: int, 
     With `share`, a file is a member of at most that many units: in the others it
     is `context`, a file to consult and not to judge.
     """
-    def inside(file):
-        return any(p == "." or file == p or file.startswith(p.rstrip("/") + "/") for p in perimeter)
+    named = set(perimeter)
+    folders = tuple(p.rstrip("/") + "/" for p in named if p not in sizes)  # an inventoried path is a file, not a folder
+
+    def inside(file):  # a set and one prefix test: a review's perimeter can name every file
+        return "." in named or file in named or file.startswith(folders)
 
     files_of = lambda symbols: [s.split("::", 1)[0] for s in symbols if "::" in s]  # noqa: E731
     blocks_of: dict[str, list[str]] = {}

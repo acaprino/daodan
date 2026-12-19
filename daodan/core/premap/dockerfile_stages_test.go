@@ -3,6 +3,7 @@ package main
 import (
 	"maps"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -76,5 +77,66 @@ func TestReadNamesTheArgumentsABaseLacks(t *testing.T) {
 		!slices.Equal(stages[6].Unmatched, []string{"TARGETARCH"}) || stages[6].Base != "build-" ||
 		stages[6].BaseStage == nil || *stages[6].BaseStage != 5 {
 		t.Fatalf("unexpected stages: %+v", stages[4:])
+	}
+}
+
+func TestIgnoredWalksAContextOnceForEveryServiceThatBuildsIt(t *testing.T) {
+	dir := t.TempDir()
+	for name, text := range map[string]string{".dockerignore": "*.log\n", "a.log": "", "Dockerfile": "FROM alpine\n"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	file, first, err := ignored(dir, filepath.Join(dir, "Dockerfile"))
+	if err != nil || file != filepath.Join(dir, ".dockerignore") || !slices.Equal(first, []string{"a.log"}) {
+		t.Fatalf("unexpected exclusions: %q %v %v", file, first, err)
+	}
+	// the context does not change during the run: a second service building it reads the first walk
+	if err := os.WriteFile(filepath.Join(dir, "b.log"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, again, err := ignored(dir, filepath.Join(dir, "Dockerfile")); err != nil || !slices.Equal(again, first) {
+		t.Fatalf("expected the first walk again, got %v %v", again, err)
+	}
+}
+
+func TestComposeModelHoldsTheBuildsOfEveryProfile(t *testing.T) {
+	if _, err := exec.LookPath("docker-compose"); err != nil {
+		t.Skip("docker-compose is not installed")
+	}
+	dir := t.TempDir()
+	text := "services:\n  web:\n    build: .\n  e2e:\n    build: .\n    profiles: [test]\n"
+	if err := os.WriteFile(filepath.Join(dir, "compose.yaml"), []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+	real, _, _, err := models([]string{"compose.yaml"}, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	web, e2e := real.Services["web"], real.Services["e2e"]
+	if web.Build == nil || len(web.Profiles) != 0 || e2e.Build == nil || !slices.Equal(e2e.Profiles, []string{"test"}) {
+		t.Fatalf("expected the profile's build beside the default one: %+v", real.Services)
+	}
+}
+
+func TestComposeModelReadsTheBuildsPastAProfileServicesMissingEnvFile(t *testing.T) {
+	if _, err := exec.LookPath("docker-compose"); err != nil {
+		t.Skip("docker-compose is not installed")
+	}
+	dir := t.TempDir()
+	text := "services:\n  app:\n    build: .\n  e2e:\n    build: .\n    profiles: [test]\n    env_file: e2e.env\n"
+	if err := os.WriteFile(filepath.Join(dir, "compose.yaml"), []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+	real, raw, _, err := models([]string{"compose.yaml"}, dir)
+	if err != nil {
+		t.Fatalf("e2e.env is not in the project, and no build reads it: %v", err)
+	}
+	for _, model := range []composed{real, raw} {
+		if model.Services["app"].Build == nil || model.Services["e2e"].Build == nil {
+			t.Fatalf("expected both builds: %+v", model.Services)
+		}
 	}
 }

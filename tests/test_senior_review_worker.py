@@ -4,8 +4,10 @@ Pinned: the worker is a registered agent with four tools (Read, Write, Glob, Gre
 so reads stay verifiable and no shell/temp escape is available; it is support, never a reviewer
 the catalog offers; the roster lets the coordinator dispatch it; only a verification check it
 delivers counts, never one from the host's generic worker; and the plugin wires PreToolUse guard.
+The worker of a job with `map_run` is the same one plus map tools the server annotates read-only.
 """
 
+import ast
 import json
 import sys
 import unittest
@@ -19,6 +21,7 @@ from daodan.core import review_experience  # noqa: E402
 from daodan.core import review_roster  # noqa: E402
 
 WORKER = "senior-review:isolated-worker"
+MAP_WORKER = "senior-review:isolated-worker-map"
 
 
 def frontmatter(path: Path) -> dict:
@@ -100,8 +103,10 @@ class AdversarialVerificationAndCostGuardTest(unittest.TestCase):
 class IsolatedWorkerTest(unittest.TestCase):
     def test_registered_agents_exist(self):
         manifest = json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["agents"], ["./roles/isolated-worker.md"])  # the reviewers are the application's
-        self.assertTrue((PLUGIN / "roles/isolated-worker.md").is_file())
+        # the reviewers are the application's
+        self.assertEqual(manifest["agents"], ["./roles/isolated-worker.md", "./roles/isolated-worker-map.md"])
+        for agent in manifest["agents"]:
+            self.assertTrue((PLUGIN / agent).is_file())
 
     def test_worker_has_four_read_only_tools_without_bash(self):
         fields = frontmatter(PLUGIN / "roles/isolated-worker.md")
@@ -109,6 +114,27 @@ class IsolatedWorkerTest(unittest.TestCase):
         self.assertEqual(fields["model"], "inherit")
         self.assertEqual(fields["tools"], "Read, Write, Glob, Grep")
         self.assertNotIn("Bash", fields["tools"])
+
+    def test_map_worker_is_the_worker_plus_map_tools_the_server_annotates_read_only(self):
+        fields = frontmatter(PLUGIN / "roles/isolated-worker-map.md")
+        self.assertEqual((fields["name"], fields["model"]), ("isolated-worker-map", "inherit"))
+        own, *queries = fields["tools"].split(", mcp__")
+        self.assertEqual(own, frontmatter(PLUGIN / "roles/isolated-worker.md")["tools"])
+        map_plugin = REPO_ROOT / "plugins/codebase-map"
+        name = json.loads((map_plugin / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))["name"]
+        [server] = json.loads((map_plugin / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
+        asked = {tool.removeprefix(f"plugin_{name}_{server}__") for tool in queries}
+        self.assertEqual(asked, {"codebase_map_graph", "codebase_map_trace"})
+        # No guard sees an MCP call: what keeps this worker from recording is the annotation of each tool it has.
+        module = ast.parse((REPO_ROOT / "daodan/core/mcp_server.py").read_text(encoding="utf-8"))
+        read_only = {node.name for node in ast.walk(module) if isinstance(node, ast.AsyncFunctionDef)
+                     and any(ast.unparse(mark) == "expose(annotations=read_only)" for mark in node.decorator_list)}
+        self.assertLessEqual(asked, read_only)
+        self.assertNotIn("codebase_map_flows", read_only)
+        body = (PLUGIN / "roles/isolated-worker-map.md").read_text(encoding="utf-8").split("---", 2)[2]
+        shared = (PLUGIN / "roles/isolated-worker.md").read_text(encoding="utf-8").split("---", 2)[2].split("\n\n", 2)[2]
+        self.assertIn(shared.strip(), body)
+        self.assertIn("map_run", (REPO_ROOT / "daodan/review/reviewer-common.md").read_text(encoding="utf-8"))
 
     def test_plugin_registers_pretooluse_review_guard_hook(self):
         hooks_path = PLUGIN / "hooks/hooks.json"
@@ -136,12 +162,13 @@ class IsolatedWorkerTest(unittest.TestCase):
 
     def test_roster_allows_dispatch(self):
         self.assertIn(WORKER, review_roster.SUPPORT)
+        self.assertIn(MAP_WORKER, review_roster.SUPPORT)
         roster = {"schema": review_roster.SCHEMA, "roster": [], "support": list(review_roster.SUPPORT), "jobs": []}
-        self.assertEqual(review_roster.check(roster, {"roles": [WORKER]}), [])
+        self.assertEqual(review_roster.check(roster, {"roles": [WORKER, MAP_WORKER]}), [])
 
     def test_only_the_plugin_worker_counts_for_a_lens(self):
         review = {"id": "r1", "support": list(review_roster.SUPPORT), "grounding": {"candidate": "c1"}}
-        for role, counted in ((WORKER, True), ("general-purpose", False)):
+        for role, counted in ((WORKER, True), (MAP_WORKER, False), ("general-purpose", False)):  # a verifier asks no map
             delivery = {"review": "r1", "role": role, "status": "delivered", "coverage": "complete",
                         "gaps": [], "candidate": "c1",
                         "check": {"kind": "verification", "lens": 1, "targets": ["F1"],

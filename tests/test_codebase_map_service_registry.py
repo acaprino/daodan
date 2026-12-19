@@ -48,6 +48,21 @@ class DistributedRegistryTests(unittest.TestCase):
         self.assertIn("django: support is partial", " ".join(registry_build.check(
             {"schema": registry_build.SCHEMA, "entries": [wrong]})))
 
+    def test_every_planner_card_is_linked_from_its_entry(self):
+        """`card` names the expert whose PLANNING holds the planner card, on every card's entry and no other. Every
+        card has an entry: a card keyed by a program Stack Analyzer does not recognize needs a rule for it first."""
+        cards = registry_build.cards()
+        self.assertEqual({e["id"]: e["card"] for e in self.value["entries"] if "card" in e}, cards)
+        self.assertEqual(set(cards) - self.entries.keys(), set())
+        self.assertEqual((self.entries["vite"]["card"], self.entries["cmake"]["card"]),
+                         ("preparation/node.py", "preparation/cmake.py"))
+        self.assertTrue(all((SCRIPTS / path).is_file() for path in cards.values()))
+        unlinked = {k: v for k, v in self.entries["vite"].items() if k != "card"}
+        stray = {**self.entries["stripe"], "card": "preparation/node.py"}
+        problems = " ".join(registry_build.check({"schema": registry_build.SCHEMA, "entries": [unlinked, stray]}))
+        self.assertIn("vite: card is preparation/node.py", problems)
+        self.assertIn("stripe: no card", problems)
+
     def test_it_knows_the_common_ones(self):
         self.assertEqual(self.entries["telegram"]["hosts"], ["api.telegram.org"])
         for ident in ("mongodb", "fastapi", "react", "docker", "stripe"):
@@ -60,7 +75,7 @@ class DistributedRegistryTests(unittest.TestCase):
         self.assertNotIn("webappanalyzer", json.dumps(self.value).lower())
 
     def test_it_is_the_register_of_names_of_the_release_in_use(self):
-        """The rules are the fork's: an entry carries no sign, and the release that made the file is the one pinned."""
+        """The rules are Stack Analyzer's: an entry carries no sign, and the release that made the file is the one pinned."""
         self.assertEqual(self.value["versions"]["stack-analyser"], stack_analyser.VERSION)
         self.assertEqual([i for i, e in self.entries.items() if "signs" in e], [])
 
@@ -106,7 +121,7 @@ class DistributedRegistryTests(unittest.TestCase):
             self.assertIn("stack-analyser", self.entries[ident]["from"], ident)
 
     def test_a_renamed_rule_leaves_no_entry_under_its_old_id_and_its_curated_data_moves_with_it(self):
-        """The fork's renames (`react-email`, `kafka`, `vault`): the old id is no entry, the new one has what was curated."""
+        """Stack Analyzer's renames (`react-email`, `kafka`, `vault`): the old id is no entry, the new one has what was curated."""
         self.assertEqual({"react-email", "kafka", "vault"} & self.entries.keys(), set())
         self.assertEqual(self.entries["reactemail"]["site"], "https://react.email")
         self.assertEqual(self.entries["hashicorp_vault"]["type"], "servizio o API")
@@ -126,7 +141,7 @@ class DistributedRegistryTests(unittest.TestCase):
 
 
 def test_every_rule_of_the_release_has_a_registry_entry(real_stack):
-    """What the fork recognizes the registry names: its id, name, type and hosts, from the release in use."""
+    """What Stack Analyzer recognizes the registry names: its id, name, type and hosts, from the release in use."""
     entries = {e["id"]: e for e in json.loads(REGISTRY.read_text(encoding="utf-8"))["entries"]}
     rules = stack_analyser.catalogue()
     assert len(rules) > 1000
@@ -176,12 +191,12 @@ class CheckTests(unittest.TestCase):
                              [f"e0: surface is one of {', '.join(registry_build.SURFACES)}, or a list of them"])
 
     def test_a_sign_is_refused_in_an_entry_and_in_the_additions(self):
-        """The rules are the fork's: the registry names, it does not recognize."""
+        """The rules are Stack Analyzer's: the registry names, it does not recognize."""
         self.assertIn("e0: no signs", " ".join(self.problems(lambda e: e[0].update(signs={"packages": {"npm": ["stripe"]}}))))
         self.assertIn("e0: no signs", " ".join(self.problems(lambda e: e[0].update(signs=None))))
         for field in ("signs", "wrong_signs"):
             found = self.problems(lambda e: None, additions=[{"id": "stripe", "by": "catalog", field: {"files": ["x"]}}])
-            self.assertEqual(found, [f"additions: stripe has {field}, the rules are the fork's"])
+            self.assertEqual(found, [f"additions: stripe has {field}, the rules are Stack Analyzer's"])
         self.assertEqual(self.problems(lambda e: None, additions=[{"id": "stripe", "category": "service", "by": "catalog"}]), [])
 
 
@@ -205,6 +220,12 @@ class BuildTests(unittest.TestCase):
                   patch.object(registry_build, "simple_icons", return_value=[]),
                   patch.object(registry_build, "rune_brands", return_value=list(brands))):
                 return registry_build.build(root, additions, root)
+
+    def test_an_entry_with_a_planner_card_links_it(self):
+        entries = {e["id"]: e for e in self.build([], rules=self.RULES + [
+            {"tech": "meson", "name": "Meson", "type": "linter"}])["entries"]}
+        self.assertEqual(entries["meson"]["card"], "preparation/meson.py")
+        self.assertNotIn("card", entries["widget"])
 
     def test_an_entry_is_made_of_a_rule_with_its_hosts_its_category_and_no_sign(self):
         value = self.build([])
@@ -555,6 +576,21 @@ class MarkJoinTests(unittest.TestCase):
             self.assertEqual(entries["doctrinephp"]["from"], ["additions", "simple-icons", "stack-analyser"])
             self.assertEqual(sorted(p.name for p in (data / "marks").iterdir()), ["doctrinephp.svg", "stripe.svg"])
 
+    def test_simple_icon_false_keeps_another_brand_s_icon_of_the_same_name_off_the_entry(self):
+        """GNU Make's id is `make`, and Simple Icons' `make` is Make.com's: a record's `simple_icon: false` says so."""
+        icons = [*self.ICONS, {"title": "Make", "slug": "make", "hex": "6D00CC"}]
+        raw = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M1 1h22z"/></svg>'
+        entries = {"make": {"id": "make", "name": "GNU Make", "mark": None, "from": ["additions", "stack-analyser"]}}
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder)
+            official = registry_build._mark_records([{"id": "make", "simple_icon": False, "by": "catalog"}])
+            self.assertEqual(official, {"make": {"simple_icon": False}})
+            self.assertEqual(registry_build.apply_marks(entries, icons, lambda slug: raw, data, official), [])
+            self.assertEqual((entries["make"]["mark"], entries["make"]["from"]), (None, ["additions", "stack-analyser"]))
+            self.assertEqual(list((data / "marks").iterdir()), [])
+            registry_build.apply_marks(entries, icons, lambda slug: raw, data, {})
+            self.assertEqual(entries["make"]["mark"], "marks/make.svg")  # without the record the id joins it
+
 
 class TileTests(unittest.TestCase):
     def test_a_mark_is_centred_whole_in_the_tile_without_its_title_and_with_its_root_s_drawing(self):
@@ -695,6 +731,10 @@ class RuneMarkTests(unittest.TestCase):
         for rune in ("", None, True, 3):
             self.assertEqual(registry_build.check(value, additions=[{"id": "e0", "rune": rune, "by": "catalog"}]),
                              ["additions: e0: rune is the slug of a brand, or false for none"])
+        for slug in ("doctrine", False):
+            self.assertEqual(registry_build.check(value, additions=[{"id": "e0", "simple_icon": slug, "by": "catalog"}]), [])
+        self.assertEqual(registry_build.check(value, additions=[{"id": "e0", "simple_icon": True, "by": "catalog"}]),
+                         ["additions: e0: simple_icon is the slug of a brand, or false for none"])
 
 
 class DistributedMarkTests(unittest.TestCase):
@@ -854,6 +894,24 @@ class PackageMarkTests(unittest.TestCase):
             self.assertEqual(len(written["mark_source"]["sha256"]), 64)
             self.assertFalse((data / "marks").exists())
             self.assertEqual(registry_build.add_package_mark("aws.x", args[1], args[2], "Icons/Nothing.svg", *args[4:]), 1)
+
+    def test_sync_writes_the_card_of_a_planner_card_and_takes_back_a_retired_one(self):
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder)
+            entries = [{**CheckTests.ENTRY, "id": f"e{n}", "mark": None} for n in range(1000)]
+            (data / "service-registry.json").write_text(json.dumps({"schema": registry_build.SCHEMA, "entries": entries}),
+                                                       encoding="utf-8")
+            (data / "registry-additions.json").write_text(json.dumps({"entries": []}), encoding="utf-8")
+            paths = (data / "service-registry.json", data / "registry-additions.json")
+
+            def synced(cards):
+                with patch.object(registry_build, "cards", return_value=cards):
+                    self.assertEqual(registry_build.sync_additions([], *paths), 0)
+                return {e["id"]: e for e in json.loads(paths[0].read_text(encoding="utf-8"))["entries"]}["e7"]
+
+            linked = synced({"e7": "preparation/x.py"})
+            self.assertEqual((linked["card"], linked["support"]), ("preparation/x.py", registry_build.support(linked)))
+            self.assertNotIn("card", synced({}))
 
     def test_a_mark_daodan_drew_takes_the_place_of_the_package_and_says_so(self):
         """A service whose mark was fetched from its owner's package gets a file Daodan drew: the entry names the file

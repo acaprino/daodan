@@ -17,7 +17,6 @@ import os
 import shutil
 import signal
 import subprocess
-import sys
 import time
 from pathlib import Path
 from unittest import mock
@@ -165,7 +164,8 @@ def test_a_runner_the_test_script_does_not_reach_runs_through_its_plainest_scrip
             "test:watch": "npm run frontend:test:watch",
             "test:coverage": "npm run frontend:test:coverage && npm run backend:test:coverage",
             "test:ui": "bash e2e/bin/run-e2e.sh && echo \"Success!\"", "lint": "eslint ."}),
-        # Vitest without `run` watches; `-w` is Jest's --maxWorkers, --watchAll=false turns its watch off
+        # under the observer's CI=true bare Vitest runs once; `-w` is Jest's --maxWorkers, --watchAll=false turns its
+        # watch off
         "web/package.json": package(None, **{"test:unit": "vitest run --coverage", "check": "vitest run",
                                              "test:dev": "vitest", "spec": "jest -w 2 --watchAll=false"}),
         "watch/package.json": package("mocha", **{
@@ -175,7 +175,7 @@ def test_a_runner_the_test_script_does_not_reach_runs_through_its_plainest_scrip
         entry(".", "jest"), {**entry(".", "jest"), "declared_in": "package.json#scripts.frontend:test"},
         {**entry("watch", "mocha")}, {**entry("watch", "jest"), "declared_in": "watch/package.json#scripts.spec:once"},
         {**entry("web", "jest"), "declared_in": "web/package.json#scripts.spec"},
-        {**entry("web", "vitest"), "declared_in": "web/package.json#scripts.check"}]
+        {**entry("web", "vitest"), "declared_in": "web/package.json#scripts.test:dev"}]
     assert not [gap for gap in record["gaps"] if gap["kind"] == "tests_not_declared"]
     record = premapped(tmp_path / "only", {"package.json": package("mocha", **{
         "spec:watch": "jest --watchAll", "spec:dev": "npm run spec:watch -- --coverage",
@@ -185,6 +185,22 @@ def test_a_runner_the_test_script_does_not_reach_runs_through_its_plainest_scrip
     assert (gap["path"], gap["runner"], gap["scripts"]) == ("package.json", "jest",
                                                             ["spec:debug", "spec:dev", "spec:watch"])
     assert "jest in ." in gap["detail"] and "it starts mocha in ." in gap["detail"] and "watch" in gap["detail"]
+
+
+def test_bare_vitest_and_react_scripts_test_run_once_under_the_observers_ci(tmp_path):
+    """The observer runs every script with `CI=true`: Vitest's `watch` defaults to `!process.env.CI &&
+    process.stdin.isTTY` and `react-scripts test` adds `--watch` only without `CI`, so both run once; only an
+    explicit watch flag never ends."""
+    record = premapped(tmp_path, {
+        "package.json": package("cd api && jest", **{"test:web": "vitest", "test:cra": "react-scripts test",
+                                                     "test:watch": "vitest --watch", "test:w": "vitest -w"}),
+        "watch/package.json": package(None, **{"dev:test": "vitest --watch", "w": "vitest -w", "ui": "vitest --ui",
+                                               "cra": "react-scripts test --watchAll"})})
+    assert [(t["root"], t["runner"], t["declared_in"]) for t in record["tests"]] == [
+        (".", "jest", "package.json#scripts.test"), (".", "jest", "package.json#scripts.test:cra"),
+        (".", "vitest", "package.json#scripts.test:web")]
+    assert sorted((g["path"], g["runner"], g["scripts"]) for g in record["gaps"] if g["kind"] == "tests_not_declared") == [
+        ("watch/package.json", "jest", ["cra"]), ("watch/package.json", "vitest", ["dev:test", "ui", "w"])]
 
 
 # --- the plan: from the pre-map alone --------------------------------------------------------------------------

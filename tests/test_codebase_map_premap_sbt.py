@@ -1,14 +1,13 @@
 """The sbt source of the pre-map: sbt's loaded build, recorded once in a Linux container, read into units.
 
-The answers are in `tests/fixtures/premap/sbt/<case>.json`, captured with the sbt 1.13.1 launcher on Temurin 17
-through the pre-map's container runner, from the projects beside them (`tests/fixtures/premap/sbt/<case>/`).
+The answers are in `tests/fixtures/premap/sbt/<case>.json`, recorded with the sbt 1.13.1 launcher on Temurin 17
+by `tests/fixtures/premap/sbt/record.py`, from the projects beside them (`tests/fixtures/premap/sbt/<case>/`).
 """
 from __future__ import annotations
 
 import json
 from pathlib import Path
 import shutil
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -88,3 +87,43 @@ def test_sbt_read_emits_command_files_builds_and_tests(tmp_path):
     nodes = {n["name"]: n for cf in record["command_files"] for n in cf["nodes"]}
     assert {"root:compile", "root:test", "core:compile", "api:test"} <= set(nodes)
     assert nodes["api:test"]["call"] == ["sbt", "-batch", "-no-colors", "api/test"]
+
+
+def test_a_project_of_another_build_is_shown_with_its_build_s_uri(tmp_path):
+    """`libcore` is a project of the build in `lib dir/`, which a `ProjectRef` loads beside the root build: `projects`
+    lists it under that build's URI and its `show` names that URI, so it is the unit the root project depends on. Its
+    command nodes name it from the root build by that build's folder, as sbt resolves a bare id in the root build only,
+    encoded as in the URI (`lib%20dir`): sbt's key parser reads no space. sbt's answer to that form, recorded beside the
+    runs, is libcore's folder."""
+    record = build(tmp_path, "project-ref")
+    units = {u["name"]: (u["root"], u["manifest"], u["depends_on"]) for u in record["units"] if u["kind"] == "sbt-project"}
+    assert units == {"root": (".", "build.sbt", ["libcore"]), "libcore": ("lib dir", "lib dir/build.sbt", [])}
+    [workspace] = record["workspace"]
+    assert (workspace["root"], workspace["members"]) == (".", ["lib dir"])
+    assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
+    nodes = {n["name"]: n["call"] for cf in record["command_files"] for n in cf["nodes"]}
+    assert (nodes["root:compile"], nodes["libcore:test"]) == (
+        ["sbt", "-batch", "-no-colors", "compile"], ["sbt", "-batch", "-no-colors", "{lib%20dir}libcore/test"])
+    [shown] = json.loads((ANSWERS / "project-ref.json").read_text(encoding="utf-8"))["nodes"]
+    assert (shown["cwd"], shown["argv"], shown["returncode"]) == (
+        ".", ["sbt", "-batch", "-no-colors", "show {lib%20dir}libcore/baseDirectory"], 0)
+    assert f"[info] /work/{units['libcore'][0]}\n" in shown["stdout"]
+
+
+def test_a_show_that_fails_keeps_the_projects_sbt_showed_before_it():
+    """sbt stops at the first `show` that fails, `libcore`'s here: `root` and `core`, shown before it, stay units, and
+    the gap names what sbt did not show."""
+    stdout = "\n".join([
+        "[info] set current project to shop (in build file:/work/)", "[info] In file:/work/", "[info] \t   core",
+        "[info] \t * root", "[info] In file:/work/lib/", "[info] \t   libcore",
+        "[info] core / thisProject", "[info] \tProject(id core, base: /work/core, configurations: List(compile))",
+        "[info] thisProject", "[info] \tProject(id root, base: /work, dependencies: List(ResolvedClasspathDependency("
+        "ProjectRef(file:/work/,core),None)), configurations: List(compile))"])
+    command = {"tool": "sbt", "argv": ["sh", "-c", sbt.SCRIPT], "cwd": ".", "env": {}, "phase": "prepare"}
+    record = sbt.read(None, [command], [{"returncode": 1, "root": "/work", "stdout": stdout,
+                                         "stderr": "[error] Not a valid project ID: libcore"}])
+    units = {u["name"]: (u["root"], u["depends_on"], u.get("display_name")) for u in record["facts"]["units"]}
+    assert units == {"core": ("core", [], None), "root": (".", ["core"], "shop")}
+    [gap] = record["gaps"]
+    assert (gap["kind"], gap["path"]) == ("model_partial", ".")
+    assert gap["detail"].startswith("sbt showed no thisProject of libcore: ") and "Not a valid" in gap["detail"]

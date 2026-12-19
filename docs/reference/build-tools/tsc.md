@@ -10,7 +10,7 @@ Family: [Node.js](families/node.md).
 | Support level | [5/5](README.md#support-scale) |
 | Capabilities | each `tsconfig*.json` resolved by `tsc --showConfig` in the container; command nodes `build`, `typecheck`, `compile`; `builds` for project references; restore as the family; step 5 index with scip-typescript; step 7 through the family's recorder |
 | Official site | [typescriptlang.org](https://www.typescriptlang.org/), [`tsc` CLI options](https://www.typescriptlang.org/docs/handbook/compiler-options.html) |
-| Pinned version | the project's own `node_modules/.bin/tsc` first; fallback `typescript@6.0.3` (`TOOLS["tsc"]` in `daodan/core/container_runner.py`, `VERSION` in `daodan/core/premap/tsc.py`). The index is `@sourcegraph/scip-typescript` `0.6.2` (`VERSION` in `daodan/core/indexers/typescript.py`) |
+| Pinned version | the project's own `node_modules/.bin/tsc` first; fallback `typescript@6.0.3` (`VERSION` in `daodan/core/premap/tsc.py`, which `TOOLS["tsc"]` in `daodan/core/container_runner.py` installs). The index is `@sourcegraph/scip-typescript` `0.6.2` (`VERSION` in `daodan/core/indexers/typescript.py`) |
 | Trigger files | every `tsconfig*.json` of the snapshot |
 | `build-tools.json` gate | `typescript` enables `tsc` |
 
@@ -18,8 +18,7 @@ Family: [Node.js](families/node.md).
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host | `tsconfig_info` reads `extends` and whether `compilerOptions.paths` is written, from the tree-sitter `json` tree | the folder an inherited `paths` is resolved from |
-| 4 `find_modules` | container | `tsc --showConfig` per tsconfig, after the family's restore and lifecycle scripts, so an `extends` into `node_modules` or into a generated file resolves | per unit `config.tsconfig`, `config.paths`, `config.references`; `builds`; `command_files` |
+| 4 `find_modules` | container | `tsc --showConfig` per tsconfig, after the family's restore and lifecycle scripts, so an `extends` into `node_modules` or into a generated file resolves; TypeScript's `getPathsBasePath` for every tsconfig in one `node -e` (`BASES`) | per unit `config.tsconfig`, `config.paths`, `config.references`; `builds`; `command_files` |
 | 5 `link_calls` | container | as the [family](families/node.md#index-step-5-scip-typescript), with what the model states | `scip-typescript-0.scip`, `.unbound.jsonl` |
 | 7 `run_and_observe` | container | a `builds` entry is a module's build; tests and starts as the [family](families/node.md#tests-and-apps-step-7) | build logs |
 
@@ -29,8 +28,9 @@ What the model states:
   or `deno.jsonc` (`deno-project`) or a `package.json` (`npm-package`).
 - `config.tsconfig` lists the unit's files: the folder's `tsconfig.json`, then the references it names, then the
   others. `config.references` holds references outside the unit.
-- `config.paths` merges the aliases; a target is resolved against `baseUrl` where the shown configuration has one,
-  else against the folder of the tsconfig that writes `paths`.
+- `config.paths` merges the aliases; a target is resolved against the folder TypeScript itself resolves them from
+  (`getPathsBasePath`): `baseUrl`, else the folder of the tsconfig whose `paths` TypeScript keeps along `extends`, also
+  one the snapshot does not hold (a later entry of an array overrides an earlier one, the file itself all).
 - A `tsconfig.json` with references gives a `builds` entry `npx --no -- tsc -b`.
 - Each shown tsconfig is one command node: `build` where it has references; else `typecheck` where `noEmit` is
   set, else `compile`. A file other than `tsconfig.json` adds its name (`build:tsconfig.app.json`).
@@ -42,11 +42,14 @@ extends, each unit's aliases, and the folder of each package another reaches by 
 
 Step 4, one per tsconfig, in its folder (container least memory 3 GB). `tsc` is Daodan's wrapper
 `/daodan/state/tools/bin/tsc` (`TSC_WRAPPER`): it runs the first `node_modules/.bin/tsc` found from the folder up
-to `/work`, else the fallback.
+to `/work`, else the fallback. Then one `node -e` from the root, over every tsconfig, loads the same TypeScript
+(the first `typescript` found from the tsconfig's folder up, else the fallback) and prints, for each, the folder
+`getPathsBasePath` gives, reading no file list.
 
 ```sh
 npm install -g --prefix /daodan/state/tools/npm --ignore-scripts --no-audit --no-fund --loglevel=error typescript@6.0.3
 tsc --showConfig -p <tsconfig file name>
+node -e <BASES> <tsconfig path>...
 ```
 
 Command nodes and builds the model emits:
@@ -67,7 +70,7 @@ npx --no -- svelte-kit sync
 
 ## Code
 
-- `daodan/core/premap/tsc.py`: `commands`, `read`, `tsconfig_info`, `_written_in`, `CLI`.
+- `daodan/core/premap/tsc.py`: `commands`, `read`, `BASES`, `tsconfig_extends` (the index's `_extending`), `CLI`.
 - `daodan/core/container_runner.py`: `TOOLS["tsc"]`, `TSC_WRAPPER`.
 - `daodan/core/indexers/typescript.py`: `structure`, `_tsconfig`, `_aliases`, `_extending`, `generator`,
   `_not_generated`, `missing`.
@@ -78,6 +81,8 @@ npx --no -- svelte-kit sync
 ## Limits and known gaps
 
 - `model_failed`: `tsc --showConfig` refused a tsconfig (for example an `extends` no restore brought).
+- `model_partial`: TypeScript gave no folder for a tsconfig's `paths` (its error, if any, in the detail): its aliases
+  are not stated.
 - `config_outside_units`: no `package.json`, `deno.json` or `project.json` above the tsconfig.
 - `alias_ambiguous`: two units give one alias different targets; the one program keeps all, and an import resolves
   to the first target that holds the file.
@@ -91,6 +96,10 @@ npx --no -- svelte-kit sync
 ## Tests
 
 - `tests/test_codebase_map_premap_tsc.py`, `tests/test_codebase_map_container_runner.py`.
+- `tests/test_codebase_map_premap.py` replays TypeScript's answers for `tsc_alias`
+  (`tests/fixtures/premap/outputs/tsc_alias.json`), and fails on a recording at another `VERSION`. When the commands
+  or `VERSION` change, run `tests/fixtures/premap/outputs/record.py tsc tsc_alias` in a container (Modal, or
+  `tests/modal_pytest.py`'s image locally): `container_runner.TOOLS["tsc"]` installs `VERSION` itself.
 - `tests/test_codebase_map_indexers_ts_py.py`, `tests/test_codebase_map_components.py`.
 - `tests/test_real_package_build_tools.py`.
 - Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/javascript-and-python.md).

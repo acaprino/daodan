@@ -673,6 +673,11 @@ class App:
         with self._reading() as db:
             return {"head": project_file.head(db), "revisions": project_file.history(db)}
 
+    def project_logs(self, query: dict) -> dict:
+        """The two append-only logs for the file history. Reading them grants no approval."""
+        with self._reading() as db:
+            return {"commands": project_file.command_log(db), "answers": project_file.answer_log(db)}
+
     @staticmethod
     def _field_path(field) -> str | None:
         """The field a history or a confirmation names: `name` or `description` of a node or a flow
@@ -747,11 +752,14 @@ class App:
     def project_edit(self, body: dict) -> dict:
         """A choice made by hand: `{"ref": <node or flow id of the graph, or a record's key>, "field": "name" |
         "description" | "/payload/<field>", "value": <a text, or a list of texts for a card's list>, "base_rev": <the
-        head it was made on, the head if left out>}`, by the person using the app. A node or a flow takes a text in its
+        head it was made on, the head if left out>, "summary": <optional reason on one line>}`, by the person using the app. A node or a flow takes a text in its
         name or description; a record a value its store would take (`project_records.checked`)."""
         field, value = self._field_path(body.get("field")), body.get("value")
         if field is None or not isinstance(body.get("ref"), str):
             raise ValueError(f"an edit is a ref, a field ({', '.join(project_file.FIELDS)}, /payload/<field>) and a value")
+        summary = body.get("summary", "")
+        if not isinstance(summary, str) or len(summary.strip().splitlines()) > 1:
+            raise ValueError("the reason for an edit is a single line of text")
         with self._reading(write=True) as db:
             base = body.get("base_rev", project_file.head(db))
             if type(base) is not int:
@@ -765,7 +773,8 @@ class App:
                 value = self._record_value(db, base, object_id, row, field, value)
             elif not isinstance(value, str):
                 raise ValueError("a name or a description is a text")
-            rev = project_file.edit(db, object_id=object_id, field_path=field, value=value, author=_author(), base_rev=base)
+            rev = project_file.edit(db, object_id=object_id, field_path=field, value=value,
+                                    author=_author(), base_rev=base, summary=summary.strip())
         return {"rev": rev}
 
     def _record_value(self, db, base: int, object_id: str, row: dict | None, field: str, value):
@@ -1432,6 +1441,7 @@ class App:
                   "/api/app/source": self.source,
                   "/api/app/entries": self.entries, "/api/app/unlinked": self.unlinked,
                   "/api/app/flow": self.flow, "/api/app/project/history": self.project_history,
+                  "/api/app/project/logs": self.project_logs,
                   "/api/app/project/conflicts": self.project_conflicts,
                   "/api/app/project/field": self.project_field,
                   "/api/app/project/object": self.project_object, "/api/app/project/records": self.project_records,

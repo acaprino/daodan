@@ -1,9 +1,12 @@
-"""Source: Cargo's package model, `cargo metadata --format-version 1`, in each folder holding a Cargo.toml.
+"""Source: Cargo's package model, `cargo metadata --format-version 1`, once for each workspace.
 
 `commands` describes, for Daodan's container, `--locked` (the lockfile as it is, never rewritten; it reaches
-the registries) and `--no-deps` (no resolution, offline). `RUSTUP_TOOLCHAIN` pins the toolchain, so a
+the registries) and `--no-deps` (no resolution, offline), in each folder holding a Cargo.toml behind `GUARD`: Cargo
+names the folder's workspace (`cargo locate-project --workspace`), whose root asks for the model of the whole workspace
+and whose other members print that root. `RUSTUP_TOOLCHAIN` pins the toolchain, so a
 `rust-toolchain` file of the project never makes rustup install another; no build script runs. `read` keeps the
-`--locked` answer, else the `--no-deps` one (a `model_partial` gap: registries unknown). Units are the
+`--locked` answer, else the `--no-deps` one (a `model_partial` gap: registries unknown), and gives each member the
+gaps of its root's answer. Units are the
 workspace members with their targets, edition, features and build script, and the path dependencies between
 them as edges; registries are the sources of the packages the lockfile resolves. A resolved workspace
 also yields Cargo's package graph, including development, build and target-specific edges. Each `bin` target of a
@@ -25,15 +28,22 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 from daodan.core.test_runners import RUST_RUNNER
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
-CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v1")
+CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v1", "cargo-workspace-roots-v1")
 ENV = {"CARGO_TERM_COLOR": "never", "RUSTUP_TOOLCHAIN": VERSION, "RUSTUP_AUTO_INSTALL": "0"}
 MODES = (("--locked", "prepare"), ("--no-deps", "execute"))
+# `cargo metadata` describes the whole workspace from any member: only the workspace's root (its manifest is the one
+# Cargo names, compared as Cargo's own paths are, physical) asks for it, a member prints the root's folder. Each folder
+# stays a command of its own: one `sh -c` loop per mode would merge every folder's stdout and stderr into one stream
+# that Daodan would have to frame and split by hand.
+GUARD = ('r=$(cargo locate-project --workspace --message-format plain) || exit;'
+         ' [ "$r" = "$(pwd -P)/Cargo.toml" ] || { echo "${r%/*}"; exit; };'
+         ' exec cargo metadata --format-version 1 "$1"')
 
 
 def commands(context: FactContext) -> list[NativeCommand] | None:
     folders = sorted({PurePosixPath(rel).parent.as_posix() if "/" in rel else "." for rel in context.inventory.files
                       if PurePosixPath(rel).name == "Cargo.toml"}, key=lambda f: (f.count("/"), f))
-    return [{"tool": "cargo", "argv": ["cargo", "metadata", "--format-version", "1", mode], "cwd": folder,
+    return [{"tool": "cargo", "argv": ["sh", "-c", GUARD, "cargo", mode], "cwd": folder,
              "env": ENV, "phase": phase} for folder in folders for mode, phase in MODES] or None
 
 
@@ -69,17 +79,22 @@ def _package_graph(data, packages, manifest, rel):
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
-    by_folder: dict[str, dict] = {}
-    for command, result in zip(commands, results):
-        by_folder.setdefault(command["cwd"], {})[command["argv"][-1]] = result
     root = next((r["root"] for r in results if r.get("root")), "/")
-    gaps, units, workspaces, toolchains, seen = [], [], [], [], set()
-    starts, builds, tests = [], [], {}
-    graphs = {}
 
     def rel(path: str) -> str:
         value = posixpath.relpath(path, root)
         return "." if value in ("", ".") else value
+
+    by_folder: dict[str, dict] = {}
+    owners: dict[str, str] = {}  # a member's folder: its workspace root's, whose answer is the member's (`GUARD`)
+    for command, result in zip(commands, results):
+        printed = result["stdout"] or ""
+        if result["returncode"] == 0 and printed.startswith("/"):
+            owners[command["cwd"]] = rel(printed.strip())
+        else:
+            by_folder.setdefault(command["cwd"], {})[command["argv"][-1]] = result
+    gaps, units, workspaces, toolchains = [], [], [], []
+    starts, builds, tests, graphs = [], [], [], []
 
     for folder, answers in sorted(by_folder.items(), key=lambda item: (len(PurePosixPath(item[0]).parts), item[0])):
         locked, plain = answers.get("--locked"), answers.get("--no-deps")
@@ -105,23 +120,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         ws_root = rel(data["workspace_root"])
         ws_manifest = rel(posixpath.join(data["workspace_root"], "Cargo.toml"))
         if data.get("resolve") is not None:
-            # A member can supply the resolved answer even when an earlier command saw only --no-deps.
             try:
-                graph = _package_graph(data, packages, ws_manifest, rel)
+                graphs.append(_package_graph(data, packages, ws_manifest, rel))
             except (KeyError, TypeError, ValueError):
                 gaps.append({"kind": "model_partial", "path": folder,
                              "detail": "cargo metadata returned an incomplete resolved package graph"})
-            else:
-                previous = graphs.get(ws_manifest)
-                if previous is None:
-                    if folder != ws_root:
-                        graph["resolved_in"] = folder
-                    graphs[ws_manifest] = graph
-                elif graph["nodes"] != previous["nodes"]:
-                    gaps.append({"kind": "model_partial", "path": folder,
-                                 "detail": f"cargo metadata resolves a different package graph here; "
-                                           f"the reported graph is from {previous.get('resolved_in', ws_root)}"})
-        if all(rel(p["manifest_path"]) in seen for p in members):
+        if not members:  # a virtual manifest that lists none: no crate, test or workspace
             continue
         registries = sorted({_origin(p["source"]) for p in data["packages"] if p.get("source") and p["id"] not in
                              data["workspace_members"]}) if data.get("resolve") is not None else None
@@ -130,9 +134,6 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             manifest = rel(package["manifest_path"])
             unit_root = PurePosixPath(manifest).parent.as_posix() if "/" in manifest else "."
             member_dirs.append(unit_root)
-            if manifest in seen:
-                continue
-            seen.add(manifest)
             targets = [{"kind": t["kind"][0], "name": t["name"], "path": rel(t["src_path"])} for t in package["targets"]]
             config = {"edition": package.get("edition"), "targets": targets}
             build = [t["path"] for t in targets if t["kind"] == "custom-build"]
@@ -169,12 +170,14 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                                  "declared_in": ws_manifest if isinstance(written, dict) else manifest}
                     if toolchain not in toolchains:
                         toolchains.append(toolchain)
-        tests.setdefault(ws_root, {"root": ws_root, "runner": RUST_RUNNER, "declared_in": ws_manifest,
-                                   "args": ["--workspace"] if len(members) > 1 else []})
-        if (len(member_dirs) > 1 or member_dirs != [ws_root]) and not any(w["root"] == ws_root for w in workspaces):
+        tests.append({"root": ws_root, "runner": RUST_RUNNER, "declared_in": ws_manifest,
+                      "args": ["--workspace"] if len(members) > 1 else []})
+        if len(member_dirs) > 1 or member_dirs != [ws_root]:
             workspaces.append({"tool": "cargo", "root": ws_root, "members": member_dirs})
+    # A member's folder has the gaps its own `cargo metadata` would have given: those of its root's answer.
+    gaps += [{**gap, "path": member} for member, owner in owners.items() for gap in gaps if gap["path"] == owner]
     return {"facts": {"units": units, "workspace": workspaces, "toolchains": toolchains,
-                      **({"package_graphs": list(graphs.values())} if graphs else {}),
+                      **({"package_graphs": graphs} if graphs else {}),
                       **({"starts": sorted(starts, key=lambda e: (e["root"], e["declared_in"])), "builds": builds}
                          if starts else {}),
-                      **({"tests": sorted(tests.values(), key=lambda e: e["root"])} if tests else {})}, "gaps": gaps}
+                      **({"tests": sorted(tests, key=lambda e: e["root"])} if tests else {})}, "gaps": gaps}

@@ -11,6 +11,7 @@ import { FakeProvider } from '../../provider/fake.js';
 import { FSProvider } from '../../provider/fs.js';
 
 import type { Payload } from '../../payload/index.js';
+import type { AllowedKeys } from '../../types/techs.js';
 
 // What a project's own files say, without the declarations another tool used to send: build tools, and the
 // requirements that only those declarations carried.
@@ -45,6 +46,41 @@ describe('build tools', () => {
     expect([...result.techs]).toStrictEqual(
       expect.arrayContaining(['cmake', 'autotools', 'dotnet', 'nuget', 'mix', 'elixir'])
     );
+  });
+
+  it('should name make, Meson, Bazel, just, Task, tox and mise from the files they read', async () => {
+    const result = await scan({
+      'c/GNUmakefile': 'all:\n\t$(CC) main.c\n',
+      'lib/meson.build': "project('demo', 'c')\n",
+      'tools/MODULE.bazel': 'module(name = "demo")\n',
+      'ops/JUSTFILE': 'test:\n  cargo test\n',
+      'web/taskfile.dist.yaml': "version: '3'\ntasks: {}\n",
+      'py/tox.toml': 'env_list = ["3.13"]\n',
+      'env/.mise.toml': '[tools]\nnode = "24"\n',
+    });
+
+    expect([...result.techs]).toStrictEqual(
+      expect.arrayContaining(['make', 'meson', 'bazel', 'just', 'task', 'tox', 'mise'])
+    );
+  });
+
+  it('should leave them out for the near names of other tools', async () => {
+    const result = await scan({
+      'Makefile.am': 'bin_PROGRAMS = demo\n', // Automake's
+      'out/build.ninja': 'rule cc\n', // Ninja's, which Meson writes
+      'api/BUILD': 'python_sources()\n', // Pants'
+      'native/BUCK': 'cxx_binary(name = "demo")\n', // Buck2's
+      'maskfile.md': '## test\n', // mask's
+      'scripts/Taskfile': '#!/bin/bash\nfunction test { :; }\n', // the bash Taskfile convention
+      'noxfile.py': 'import nox\n', // nox's
+      '.tool-versions': 'nodejs 24.0.0\n', // asdf's, which mise also reads
+    });
+
+    const ours: AllowedKeys[] = ['make', 'meson', 'bazel', 'just', 'task', 'tox', 'mise'];
+
+    for (const tech of ours) expect(result.techs.has(tech), tech).toBe(false);
+
+    expect(result.techs.has('asdf')).toBe(true);
   });
 
   it('should name sbt and read the literal module IDs of the .sbt files, not a computed one', async () => {

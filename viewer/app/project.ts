@@ -1,9 +1,10 @@
 // The repository's project file (`.daodan`) as the App reads it: its revisions, the choices made by hand and their conflicts,
 // and the network answers someone else gave that wait for the person, in the words the screens show. It draws nothing and asks
 // nothing: the model asks the server (`/api/app/project/*`).
+import { lineOf, titleOf } from './commands.ts';
 import { REPLIES } from './egress.ts';
 import { plural, PROVENANCE_LABEL } from '../src/words.ts';
-import type { PlanStep } from './server.ts';
+import type { Command, PlanStep } from './server.ts';
 
 // A field's value as the file keeps it: absent is not the same as empty.
 export type Value = { present: boolean; value?: unknown };
@@ -25,6 +26,9 @@ export type Conflict = {
 };
 // A network answer the file keeps for a host (`network_answers`) that someone else gave: it applies once the person confirms it.
 export type NetworkAnswer = { host: string; answer: 'always' | 'block'; author: string; answered_at: string };
+type LoggedCommand = Omit<Command, 'grade'> & { action: 'set' | 'confirm' | 'remove' };
+type LoggedAnswer = Omit<NetworkAnswer, 'answer'> & { answer: NetworkAnswer['answer'] | 'forget' };
+export type ProjectLogs = { commands: LoggedCommand[]; answers: LoggedAnswer[] };
 export type Project = { head: number; revisions: Revision[]; conflicts: Conflict[]; answers: NetworkAnswer[] };
 export type Field = 'name' | 'description';
 // Who wrote a value: a person (`manual`, with the author) or the analysis's producer, with its version and model when it names them.
@@ -95,7 +99,7 @@ export function fieldRow(entry: FieldEntry): { name: string; about: string } {
     name: `R${entry.rev} · ${KIND[entry.kind] ?? entry.kind} · ${entry.author}`,
     about: [dateText(entry.created_at), entry.active ? `valore: ${valueText(entry.value)}` : 'l’oggetto non c’è',
       entry.producer && `scritto da: ${producerText(entry.producer)}`, entry.confirmed_by && `confermato da: ${entry.confirmed_by}`,
-      entry.action && ACTION[entry.action],
+      entry.action && ACTION[entry.action], entry.action === 'set' && entry.summary,
       ...entry.conflicts.map(conflict => conflict.state === 'opened'
         ? `conflitto aperto: in arrivo ${valueText(conflict.incoming)} (${provenanceText(conflict.provenance)})` : 'conflitto risolto'),
     ].filter(Boolean).join(' · '),
@@ -126,6 +130,7 @@ export function objectRow(entry: ObjectEntry): { name: string; about: string } {
       entry.fields.length > 0 && `valori: ${names(entry.fields)}`, entry.producers.length > 0 && `chi li dà: ${names(entry.producers)}`,
       entry.origin && 'cambia l’origine', entry.evidence && 'cambiano le prove',
       ...entry.edits.map(edit => `${fieldLabel(edit.field_path)}: ${ACTION[edit.action]}`),
+      entry.edits.some(edit => edit.action === 'set') && entry.summary,
     ].filter(Boolean).join(' · '),
   };
 }
@@ -210,8 +215,8 @@ export const recordDraft = (record: ProjectRecord, name: string) => {
 };
 export const sentValue = (record: ProjectRecord, name: string, draft: string): string | string[] =>
   isListField(record, name) ? draft.split('\n').map(line => line.trim()).filter(Boolean) : draft.trim();
-export const recordEditBody = (project: Project | null, ref: string, field: string, value: string | string[]) =>
-  ({ ref, field, value, ...(project && { base_rev: project.head }) });
+export const recordEditBody = (project: Project | null, ref: string, field: string, value: string | string[], summary = '') =>
+  ({ ref, field, value, ...(project && { base_rev: project.head }), ...(summary.trim() && { summary: summary.trim() }) });
 
 // What a record says, then who wrote it and, for each field a person wrote or confirmed, who did: beside the assistant, never in its place.
 export function recordFacts(record: ProjectRecord): { name: string; value: string }[] {
@@ -241,8 +246,8 @@ export const openConflicts = (project: Project | null, key?: string): Conflict[]
   (project?.conflicts ?? []).filter(conflict => conflict.open && (key === undefined || conflict.key === key));
 
 // What the person typed for a field, as the server takes it: the head it was made on, so that a change made meanwhile is refused.
-export const editBody = (project: Project | null, ref: string, field: Field, value: string) =>
-  ({ ref, field, value: value.trim(), ...(project && { base_rev: project.head }) });
+export const editBody = (project: Project | null, ref: string, field: Field, value: string, summary = '') =>
+  recordEditBody(project, ref, field, value.trim(), summary);
 
 // Letting a field follow the analysis again (`project_file.release`), or confirming the value it has (`project_file.confirm_field`):
 // checked against the head the person saw.
@@ -293,10 +298,23 @@ export function canReleaseName(project: Project | null, key: string, nodeAnalysi
 // A path typed for «Apri» or «Salva una copia»: the file is on this computer, where the local server runs.
 export const pathError = (path: string) => (path.trim() ? '' : 'Scrivi il percorso del file .daodan.');
 
-// The network answers of a file received from someone, as the window lists them: the host, then the answer, who gave it and when.
-export const answerRow = (item: NetworkAnswer) => ({
-  name: item.host, about: [REPLIES.find(({ reply }) => reply === item.answer)!.label, item.author, dateText(item.answered_at)].join(' · '),
+// The file's logs, separate from revisions and local approvals. Removed entries stay readable.
+const COMMAND_ACTION = { set: 'Comando inserito', remove: 'Comando rimosso', confirm: 'Comando confermato' };
+export const commandLogRow = (item: LoggedCommand) => ({
+  name: [titleOf(item), item.runner].filter(Boolean).join(' · '),
+  about: [dateText(item.stated_at), COMMAND_ACTION[item.action], item.author,
+    (item.by === 'assistant' || item.proposed_by) && 'proposto dall’assistente', lineOf(item)].filter(Boolean).join(' · '),
 });
+export const answerLogRow = (item: LoggedAnswer) => ({
+  name: item.host, about: [item.answer === 'forget' ? 'Risposta rimossa' : REPLIES.find(({ reply }) => reply === item.answer)!.label,
+    item.author, dateText(item.answered_at)].join(' · '),
+});
+
+// The local decision dialog only concerns received answers that have yet to be approved.
+export const answerRow = (item: NetworkAnswer) => {
+  const row = answerLogRow(item);
+  return { ...row, about: row.about + ' · autore non verificato' };
+};
 // Confirmed all, or none: the server keeps the hosts it is given and drops the others, which ask again.
 export const confirmAnswersBody = (answers: readonly NetworkAnswer[], all: boolean) => ({ hosts: all ? answers.map(item => item.host) : [] });
 export const confirmedAnswersWords = (all: boolean) =>

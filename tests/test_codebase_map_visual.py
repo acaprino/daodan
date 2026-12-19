@@ -179,6 +179,7 @@ class EnvelopeTests(unittest.TestCase):
             items = {e["ref"]: e for e in result["entities"]}
             item = items["component:runner"]
             self.assertEqual((item["provenance"], item["status"]), ("declared", "confirmed"))
+            self.assertEqual(item["version_producer"], {"producer": "codebase-modules.json"})
             self.assertEqual(item["field_provenance"], expected)
             self.assertEqual((item["surfaces"], item["runnable"]), ([], False))
             self.assertNotIn("field_provenance", items["component:helpers"])
@@ -502,6 +503,8 @@ class ServiceNodeTests(unittest.TestCase):
         self.assertEqual({k: stripe.get(k) for k in ("type", "name", "location", "node_type", "mark", "provenance")},
                          {"type": "external", "name": "Stripe", "location": "external", "node_type": "gateway",
                           "mark": "stripe", "provenance": "registry"})
+        from daodan.core import technologies
+        self.assertEqual(stripe["version_producer"], {"producer": "technologies", "version": str(technologies.MATCHER_VERSION)})
         self.assertEqual(stripe["evidence"], [{"path": "package.json", "line": self.line}])
         stack_entry = next(item for item in self.envelope["technologies"] if item["id"] == "stripe")
         self.assertEqual(stack_entry["paths"], ["package.json"])
@@ -840,6 +843,7 @@ def test_a_press_that_navigated_is_an_observed_attiva_between_two_screens(tmp_pa
     screens = {item["name"]: item for item in entities.values() if item["type"] == "schermata"}
     assert set(screens) == {"/", "/orders", "/settings"}
     assert all(item["provenance"] == "ui" and item["generators"] == ["run"] for item in screens.values())
+    assert all(item["version_producer"] == {"producer": "observed_entries"} for item in screens.values())
     assert {item["status"] for item in screens.values()} == {"confirmed"}
     assert [item["type"] for item in entities.values() if item["type"] in ("applicazione", "dispositivo")] == ["applicazione"]
     presses = [item for item in envelope["relations"] if item["kind"] == "attiva"]

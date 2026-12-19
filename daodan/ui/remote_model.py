@@ -414,7 +414,6 @@ class RemoteModel:
         timeout_secs = max(1, int(round(self.timeout)))
         child_env = dict(os.environ)
         child_env.pop(ENV_API_KEY, None)
-        is_batch = os.name == "nt" and mukade.lower().endswith((".cmd", ".bat"))
 
         with tempfile.TemporaryDirectory(prefix="daodan-ui-mukade-", ignore_cleanup_errors=True) as work_dir:
             work = Path(work_dir)
@@ -439,10 +438,9 @@ class RemoteModel:
             if self.api_key:
                 child_env[ENV_API_KEY] = self.api_key
                 argv.extend(["--key-env", ENV_API_KEY])
-            if not is_batch:
-                argv.extend(["--system", SYSTEM_PROMPT])
-            else:
-                prompt = f"{SYSTEM_PROMPT}\n\n{prompt}"
+            system_path = work / "system.txt"  # Mukade's --system-file: never argv, which caps a command's length
+            system_path.write_text(SYSTEM_PROMPT, encoding="utf-8", newline="")
+            argv.extend(["--system-file", str(system_path)])
             popen_kwargs: dict[str, Any] = {"start_new_session": True} if os.name != "nt" else {}
             try:
                 process = subprocess.Popen(

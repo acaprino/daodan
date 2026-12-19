@@ -7,6 +7,8 @@ Follow the example shop from the web request to the server. You can read the who
 
 [Make your own map](#make-your-own-map) · [Glossary](concepts/glossary.md) · [Reference](#l4--reference) · [Research](#decisions-research-measures)
 
+[Cosa riusiamo in Daodan](reference/upstream-repositories.md) · Stack Analyzer, segreti, esplorazione GUI, avvio dei repository, Kiri e ZAP.
+
 ## Daodan at a glance
 
 ```mermaid
@@ -101,7 +103,8 @@ To check the shop example, compare the [relation's status](specs/visual-envelope
 | Run or configure Daodan | [Command line](reference/cli.md) · [Configuration](reference/configuration.md) · [Project settings in Kiri](reference/configuration.md#project-settings-in-kiri) · [MCP tools](reference/mcp-tools.md) |
 | Understand a plugin | [Codebase Map](reference/plugins/codebase-map.md) · [Senior Review catalog](reference/plugins/senior-review-catalog.md) |
 | Investigate a gap | [Gap kinds](reference/gap-kinds.md) · [Upstream gaps](upstream-gaps.md) |
-| Check technology support | [Languages and tools](reference/languages.md) · [Build tools](reference/build-tools/README.md) · [Service registry](reference/service-registry.md) |
+| Maintain local guidance | [Local agents](development.md#local-agents) · [Repository startup skills](reference/startup-skills.md) |
+| Check technology support | [Languages and tools](reference/languages.md) · [Build tools](reference/build-tools/README.md) · [Service registry](reference/service-registry.md) · [Planner cards](reference/planner-cards.md) |
 | Compare the map with a real project | [Reference corpus](reference/reference-corpus.md) · [Real cases](real-cases/README.md) |
 | Read a module's own guide | [Formats](../daodan/formats/README.md) · [Secrets](../daodan/secrets/README.md) · [UI detection](../daodan/ui/README.md) · [UI agent](architecture/services/ui-agent/README.md) · [Delegated tasks](../daodan/core/delegated_tasks/README.md) · [Registry notices](../daodan/data/REGISTRY-NOTICES.md) |
 | Use a plugin | [Codebase Map](../plugins/codebase-map/README.md) · [Senior Review](../plugins/senior-review/README.md) |
@@ -129,9 +132,12 @@ is to connect each verified gesture to the recorded calls.
 
 ## Roadmap
 
+[Reviewing the technology stack with AI](specs/proposed/stack-review.md) proposes a second look at ambiguous
+or missing technologies after module discovery. The review would keep its proposals separate from the facts.
+
 **For LLM investigations.** [Investigating uncertain paths](specs/proposed/uncertain-paths.md)
 uses the shop to show how an LLM could explore both candidate handlers when a trace stops. The extractor is
-`flows.investigate`; no tool returns it to the LLM yet.
+`flows.investigate`, and `codebase_map_trace` returns it with `uncertain=true`.
 
 The [product brief](product-brief.md) lists what Daodan promises, to whom and on what evidence.
 The [roadmap](roadmap.md) includes the [dependency coverage plan](plans/copertura-dipendenze.md).

@@ -4,7 +4,17 @@ from __future__ import annotations
 from collections.abc import Sequence
 import posixpath
 
+from daodan.core.paths import inside
+
 from .base import IN, T, invocations, runs
+
+# Guidance for the experimental planner, keyed by the program its commands start with.
+PLANNING = {
+    # https://mise.jdx.dev/tasks/, https://mise.jdx.dev/tasks/running-tasks.html and
+    # https://mise.jdx.dev/tasks/task-configuration.html
+    "mise": "mise run <task> runs a task of mise.toml or of the task folders, after its depends. mise tasks "
+            "ls lists them. A task can set its own dir, env and tools. Use only tasks the project defines.",
+}
 
 VERSION = "2026.11.8"
 BINARY = (
@@ -15,6 +25,10 @@ BINARY = (
 NEED = {"files": [BINARY], "setup": [f"install -m 755 {IN}/mise {T}/bin/mise"], "version": VERSION}
 TOOL_VERSIONS = ".tool-versions"
 ENV = f"export MISE_DATA_DIR={T}/mise MISE_TRUSTED_CONFIG_PATHS=/work MISE_TASK_RUN_AUTO_INSTALL=false MISE_YES=1"
+# `mise run` starts up to `jobs` tasks at once (MISE_JOBS, 8 in the settings.toml of 2026.11.8): a number, not a count
+# of CPUs. Each task runs on the runner's pinned CPUs (`DAODAN_CPUS`, `taskset`) and shares the container's memory;
+# mise sizes nothing by the machine, so no parameter needs its shape. A task the kernel kills for memory is the
+# runner's `memory_limit_reached`.
 
 
 def used(one: dict) -> bool:
@@ -32,7 +46,7 @@ def toolchains_at(stated: Sequence[dict], root: str) -> list[dict]:
         held = command_nodes.folder(path)
         if held == ".":
             return 0
-        return held.count("/") + 1 if root == held or root.startswith(held + "/") else None
+        return held.count("/") + 1 if inside(root, held) else None
 
     found = [(depth, item) for item in stated if (depth := above(item)) is not None]
     nearest: dict[str | None, int] = {}

@@ -73,7 +73,8 @@ execution runs the node's call, `make <target>`.
 - `make -pnk` is a dry run of the default goal, in which Make runs `$(shell …)`, `$(MAKE)` and `+` lines all the
   same: it runs in the container only.
 - `not_executed`: a makefile GNU Make does not read (`makefile.*`, `*.mak`, `*.mms`, `descrip.mms`), and a
-  `Makefile.in` with no configure. [Autotools](autotools.md) reports orphan `Makefile.am` files.
+  `Makefile.in` with no configure. A file of such a name that a dry run read, through `include` or `-f`, is in its
+  database's `MAKEFILE_LIST` and has none. [Autotools](autotools.md) reports orphan `Makefile.am` files.
 - `model_failed`: the output holds no database. `model_partial`: Make exited with an error after printing one.
   A recipe outside the Make or Bash grammar leaves a `model_partial` gap for that target.
 - `command_origin_missing`: the database or a source location is incomplete, such as a target a configure adds

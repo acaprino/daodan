@@ -132,6 +132,9 @@ def measure(manifest, one, folder, result):
     if window:
         result["window"] = {"reader": window.get("by", "atspi"), "apps": window["apps"],
                             "nodes": window["nodes"], "controls": len(window["controls"]), "cut": window.get("cut")}
+        if result.get("automatic"):
+            result["window"]["candidates"] = runner.checked_json(back / "visual-scans.json", {
+                "type": "array", "maxItems": 9, "items": {"type": ["integer", "null"], "minimum": 0, "maximum": 224}})
         reason = runner.checked_json(back / "reader-gap.json", {
             "enum": ["reader_unavailable", "multiple_apps", "missing_app", "incomplete_tree", "unstable_tree"]})
         if reason:
@@ -203,7 +206,8 @@ def compare(frontier, hybrid):
 def approved_crop(response, policy, remaining):
     """Recheck the reviewed, metadata-free bytes outside Kiri, before the model can see them."""
     crop = agent_probe.decode_crop(response, remaining)
-    if (not policy or [crop["width"], crop["height"]] != policy["region"][2:]
+    if (not policy or "sha256" not in policy
+            or ("region" in policy and [crop["width"], crop["height"]] != policy["region"][2:])
             or sha256(crop["png"]).hexdigest() != policy["sha256"]):
         raise ValueError("unapproved crop")
     return crop
@@ -258,11 +262,15 @@ def guided(manifest, one, result):
     driver = app.EXPLORER if web else runner.DRIVER
     actions = []
     policies = []
+    automatic = result.get("automatic", False) and one["surface"] == "desktop" and result["stage"] == "hybrid"
     if result.get("vision") and result["stage"] == "hybrid" and one["surface"] == "desktop":
         policy = json.loads((HERE / "visual-regions.json").read_text()).get(result["commit"])
         if policy:
-            policies = policy.get("sequence", []) if result.get("sequence") else [
+            policies = policy.get("sequence", []) if automatic or result.get("sequence") else [
                 {"region": policy["region"], "sha256": policy["sha256"]}]
+            if automatic:
+                # The worker must find the matching content without a position or size hint.
+                policies = [{"sha256": p["sha256"]} for p in policies]
             if len({p["sha256"] for p in policies}) != len(policies) or len(policies) > 8:
                 raise ValueError("duplicate or excessive crop approvals")
 
@@ -275,7 +283,7 @@ def guided(manifest, one, result):
                 return
 
             available = {f"region-{i}": policy for i, policy in enumerate(policies)}
-            visual = bool(available and first and first.get("capture") and first.get("buttons") == [])
+            visual = bool(available and (automatic or (first and first.get("capture") and first.get("buttons") == [])))
 
             async def adapter(command):
                 if command is None:
@@ -288,15 +296,21 @@ def guided(manifest, one, result):
             tracker = CodeTracker(manifest=manifest, declared_in=one["declared_in"], family=one["family"])
             session = Session(adapter, actions=8, code_tracker=tracker,
                               capture=visual, share_pixels=visual, point=visual)
-            await session.explore(advise if result["stage"] == "hybrid" else None)
+            advisor = advise if result["stage"] == "hybrid" else None
+            if automatic and result.get("scripted"):
+                profile, binary = agent_probe.settings("--offline")
+                advisor = lambda leased: agent_probe.run_loop(leased, profile, binary)
+            await session.explore(advisor)
             if visual:
                 result["visual"] = {"bytes": session.image_bytes, "captures": session.calls.count("ui_screenshot"),
                                     "confirmed": sum(step["via"] == "point" for step in session.steps)}
+                if automatic:
+                    result["visual"]["order"] = [step["via"] for step in session.steps]
             result["session"] = session.summary()
             result["session"].pop("journey_pops")  # keyed by untrusted UI labels
             actions.extend(step["button"] for step in session.steps)
             result["closed"] = await exchange(False) == {"closed": True}
-            result["protocol"] = agent_probe.lease_errors(session, "openrouter-sonnet")
+            result["protocol"] = agent_probe.lease_errors(session, None if result.get("scripted") else "openrouter-sonnet")
             result["usage"] = _usage([lease["reply"] for lease in session.leases])
         except (ValueError, EOFError, TimeoutError, RuntimeError) as error:
             result["driver_error"] = type(error).__name__
@@ -315,16 +329,16 @@ def guided(manifest, one, result):
         inputs = options.pop("inputs")
         drivers = ["agent_driver.cjs", "generalize.cjs"] + (["convertx.cjs"] if web else [])
         extra = ""
-        if policies:
+        if policies or automatic:
             drivers.append("window_pixels.py")
-            extra = "--vision " + shlex.quote(json.dumps(policies)) + " "
+            extra = ("--automatic " if automatic else "--vision ") + shlex.quote(json.dumps(policies)) + " "
         script = script.replace(path, f"{runner.IN}/generalize.cjs").replace(
             output, f"{extra}1>&3 3>&- 2> {runner.OUT}/driver-0.log")
         return original(project, ["sh", "-c", "exec 3>&1 1>/dev/null\n" + script],
                         inputs=lambda: {**inputs(), **{f"{runner.IN}/{d}": HERE / d for d in drivers}},
                         exchange=interact, **options)
 
-    packages = patch.object(display, "WINDOW", (*display.WINDOW, "python3-pil")) if policies else nullcontext()
+    packages = patch.object(display, "WINDOW", (*display.WINDOW, "python3-pil")) if policies or automatic else nullcontext()
     with packages, patch.object(container, "run_in_container", run):
         yield actions
 
@@ -336,7 +350,15 @@ def check_receipt(result, actions, report):
     valid = (result.get("closed") and actions == [c["name"] for c in pressed]
              and not any(result.get("protocol", [])))
     if visual := result.get("visual"):
-        if pressed or visual["confirmed"]:
+        if result.get("automatic"):
+            points = [c for c in pressed if c["role"] == "point"]
+            order = ["point" if c["role"] == "point" else "ref" for c in pressed]
+            valid = (valid and order == visual["order"] and len(points) == visual["confirmed"]
+                     and all(c.get("occurrence") == i for i, c in enumerate(points))
+                     and (not points or (result.get("protocol") and visual["bytes"] > 0
+                          and len(points) <= result["session"]["gestures"].get("model", 0)
+                          and len(points) <= visual["captures"])))
+        elif pressed or visual["confirmed"]:
             count = len(pressed)
             gestures = result["session"]["gestures"]
             # A failed final action or abandoned capture cannot erase a verified prefix.
@@ -374,7 +396,7 @@ def visit(project, manifest, folder, result):
         check_receipt(result, actions, report)
 
 
-def main(case, stage, *, vision=False, sequence=False):
+def main(case, stage, *, vision=False, sequence=False, automatic=False, scripted=False):
     if ROOT != Path("/repo") or os.environ.get("UI_BENCHMARK") != "modal":
         raise SystemExit("run in the benchmark Modal VM")
     work = Path("/work") / case
@@ -385,6 +407,8 @@ def main(case, stage, *, vision=False, sequence=False):
               "engine": container.find_engine().name}
     if vision and stage == "hybrid":
         result["vision"] = True
+        if automatic:
+            result.update(automatic=True, scripted=scripted)
         if sequence:
             result["sequence"] = True
     start = time.monotonic()
@@ -400,7 +424,7 @@ def main(case, stage, *, vision=False, sequence=False):
     if stage != "prepare":
         result["advisor_runs"] = len(result.get("session", {}).get("leases", []))
         if result["advisor_runs"]:
-            result["profile"] = "openrouter-sonnet"
+            result["profile"] = "scripted" if result.get("scripted") else "openrouter-sonnet"
         else:
             result["usage"] = {"total_tokens": 0}
     result["seconds"] = round(time.monotonic() - start, 2)
@@ -414,5 +438,9 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["--brain"]:
         asyncio.run(brain(vision=sys.argv[2:] == ["--vision"]))
     else:
-        main(*sys.argv[1:3], vision=sys.argv[3:] in (["--vision"], ["--sequence"]),
-             sequence=sys.argv[3:] == ["--sequence"])
+        flags = sys.argv[3:]
+        if flags not in ([], ["--vision"], ["--sequence"], ["--automatic"], ["--automatic", "--offline"]):
+            raise SystemExit("Unknown UI benchmark options")
+        main(*sys.argv[1:3], vision=bool(flags), sequence=flags == ["--sequence"],
+             automatic=flags in (["--automatic"], ["--automatic", "--offline"]),
+             scripted=flags == ["--automatic", "--offline"])

@@ -106,6 +106,7 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
             raise ValueError(f"{ref}: stato sconosciuto {status!r}")
         catalog = entity.get("mark") or (ref.split(":", 1)[1] if entity["type"] in ("external", "technology") else None)
         rows.append({"key": ref, "kind": "node", "provenance": provenance, "evidence": _evidence(entity.get("evidence", ())),
+                     **({"version_producer": entity["version_producer"]} if entity.get("version_producer") else {}),
                      "sources": _field_sources(entity),
                      "fields": {"parent_id": parents.get(ref), "name": entity["name"], "species": entity["species"],
                                 "position": POSITION[entity.get("location")], "status": STATUS[status],
@@ -340,7 +341,8 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
     Git, and the symbols of a reconciled file follow it; a copy, whose original is still there, gets a new id; several
     candidates get no automatic match but a `technical_records` `identity_match` (new id, candidates, digest, keys)
     and a gap that names it. An edge, a variant, a step or a gap keeps its id only when its reconciled ends and the
-    rest of its signature are the same (Git's similarity has no part); an edge's grade is no part of it. The nodes of the files of `unread` (paths a
+    rest of its signature are the same (Git's similarity has no part); a unique unmatched edge can follow a line shift in its file
+    (`unique_sites`). Grade is outside the signature. The nodes of the files of `unread` (paths a
     partial analysis did not read) stay as they are, with a gap, and so does what they need; so do the open identity
     proposals. A new observation gets a new UUID."""
     from daodan.core import project_file
@@ -391,30 +393,60 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
     def through(key):
         return ids.get(key, key)
 
-    def match(kind, signature_of):
-        """Ids for the rows of `kind` whose signature, read through `ids`, an old object of that kind has. Of several
-        old edges with one signature, which differ by grade alone, a row takes the one of its own grade first."""
-        olds = {}
-        for row in old.values():
-            if row["kind"] == kind:
-                olds.setdefault(signature_of(row, lambda value: value), []).append(row)
-        for row in rows:
-            if row["kind"] == kind:
-                found = olds.get(signature_of(row, through)) or []
-                same = next((index for index, one in enumerate(found)
-                             if one["fields"].get("grade") == row["fields"].get("grade")), 0)
-                ids[row["key"]] = found.pop(same)["id"] if found else str(uuid.uuid4())
-
     def mapped(row, read):
         fields = {**row["fields"], **{name: read(row["fields"].get(name)) for name in REFERENCES[row["kind"]]}}
         return _signature({**row, "fields": fields})
 
-    match("edge", mapped)
-    match("variant", mapped)
+    def unique_sites(edges, read):
+        """Unmatched calls by file. A second candidate on either side makes the correspondence ambiguous."""
+        sites = {}
+        for edge in edges:
+            fields = edge["fields"]
+            attrs = fields.get("attributes") or {}
+            site = attrs.get("site")
+            if not isinstance(site, str):
+                continue
+            place = _site(site)
+            if "start_line" not in place or not place["locator"]:
+                continue
+            # The full site remains in the version. Only this second lookup omits its line.
+            at_file = {**fields, "attributes": {**attrs, "site": place["locator"]}}
+            key = (mapped({**edge, "fields": at_file}, read),
+                   json.dumps([attrs.get("route"), attrs.get("condition")], sort_keys=True))
+            sites[key] = edge if key not in sites else None
+        return sites
+
+    def match(kind):
+        """Match exact signatures first, preferring the same grade when several edges share a signature."""
+        olds, unmatched = {}, []
+        for row in old.values():
+            if row["kind"] == kind:
+                olds.setdefault(mapped(row, lambda value: value), []).append(row)
+        for row in rows:
+            if row["kind"] != kind:
+                continue
+            found = olds.get(mapped(row, through))
+            if not found:
+                unmatched.append(row)
+                continue
+            same = next((index for index, one in enumerate(found)
+                         if one["fields"].get("grade") == row["fields"].get("grade")), 0)
+            ids[row["key"]] = found.pop(same)["id"]
+        if kind == "edge" and unmatched:
+            previous = unique_sites((edge for group in olds.values() for edge in group), lambda value: value)
+            for key, edge in unique_sites(unmatched, through).items():
+                if edge is not None and previous.get(key) is not None:
+                    ids[edge["key"]] = previous[key]["id"]
+        for row in unmatched:
+            if row["key"] not in ids:
+                ids[row["key"]] = str(uuid.uuid4())
+
+    match("edge")
+    match("variant")
     olds = _step_signatures(list(old.values()), lambda value: value)
     for signature, row in _step_signatures(rows, through).items():
         ids[row["key"]] = olds[signature]["id"] if signature in olds else str(uuid.uuid4())
-    match("gap", mapped)
+    match("gap")
     for path, candidates in proposals:
         record = f"identity_match:{path}"
         rows = rows + [
@@ -568,6 +600,8 @@ def to_envelope(db) -> dict:
             "evidence": _evidence_back(row.get("evidence", ()), records),
             "gaps": [],
         }
+        if "version_producer" in row:
+            entity["version_producer"] = dict(row["version_producer"])
         if node_type is not None:
             entity["node_type"] = node_type
         if f.get("catalog_id"):

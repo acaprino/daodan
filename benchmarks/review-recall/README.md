@@ -10,43 +10,60 @@ is measured. No case is bound yet.
 
 Given a repository at a pinned commit and a list of defects known to be in it, which the reviewers never see, how
 many of them does a Senior Review of the whole content find, and how much do the map's context, the flow units and
-the map's read-only queries each add?
+the map's read-only queries each add? And where a defect is missed, at which step did the map's evidence stop on its
+way to a reviewer?
 
 ## Component
 
 | Part | Code |
 | --- | --- |
 | The review procedure | `plugins/senior-review/skills/` (`review-method`, `review-preparation`, `review-quality-gates`, `review-consolidation`) |
-| The worker of every job | `plugins/senior-review/roles/isolated-worker.md` |
+| The worker of every job | `plugins/senior-review/roles/isolated-worker.md`; in `map-queries`, for discovery jobs, `isolated-worker-map.md` |
 | The reviewers | `daodan/review/catalog.toml`, `daodan/review/roles/`, `daodan/review/reviewer-common.md` |
 | Jobs, groups and coverage | `daodan/core/composition.py` (`coverage_groups`, `account`) |
 | Flow units and cut links | `daodan/core/flows.py` (`units`) |
 | The map's tools | `daodan/core/mcp_server.py` |
+
+## Cases in this repository
+
+`cases/rental-desk-py/` is a test project written for this benchmark: a rental desk in Python 3.12 (FastAPI server,
+Typer command line, SQLite), about 295 kB under `src/`, with its own README, pinned dependencies and tests. It is the
+tree of commit `c59225961b798d559b48afa08c977f1843d4d122` of the case `rental-desk-py`. Its list of known defects,
+their fixes and the tests that prove them are not here: they stay with the case, outside this repository.
 
 ## Method
 
 A case is a repository at a pinned commit and its known defects, in the format `score.py` documents. A case is kept
 outside this repository, which is public: a list of defects that the reviewers, or a model trained later, can read
 is no longer blind, and the defects of a private project are not published here. A defect is `confirmed` once it is
-checked against the project's own contract; an unconfirmed one is reported and stays out of recall.
+checked against the project's own contract; an unconfirmed one is reported and stays out of recall. A defect may
+carry `needs`: the files, from the repository's root, that a reviewer must see together to recognise it, checked by
+hand on the source. They are the defect's relevant part of the map, in its simplest form, and like the defects they
+never enter the VM.
 
 Each run is a review of the whole content (`full` basis) of the case's `target`, a folder of the repository that
 holds the code the known defects are in (the whole repository when the case names none), with the map of the whole
 repository complete and fresh, in one of these configurations. Model, harness, review mode, target and byte budget
 are the same in all of them.
 
-| Configuration | What differs |
-| --- | --- |
-| A | `--no-context`: the shared context is off, and `composition bind` binds `map: null` |
-| B | The review as it is: map and ordinary context, groups packed by path; `composition bind` binds `map` to the `changes.json` of the map's freshness gate, and every discovery job carries its documents |
-| C | B, with `coverage.units` taken from `daodan flows units` and the cut links given to the jobs that hold an end |
-| D | C, with the map's read-only queries among the worker's tools |
+Each configuration adds one thing to the one before it, and its name says what:
 
-C and D are measured when the product can run them. Each configuration is run three times on each case, each run
+| Configuration | What the reviewers get | Flags of the review |
+| --- | --- | --- |
+| `source-only` | The code alone: the shared context is off and `composition bind` binds `map: null` | `--no-context` |
+| `map-docs` | Also the map's two review documents (interfaces and risks) on every discovery job: `composition bind` binds `map` to the `changes.json` of the map's freshness gate. The files are grouped by path | `--no-flow-units --no-map-tools` |
+| `flow-groups` | Also groups that follow the map's flows (`composition bind` computes them from the map's run), so that the writer of a datum and its readers share a job; a link a group cuts is written on the jobs that hold one of its ends | `--no-map-tools` |
+| `map-queries` | Also questions to the map while working (`codebase_map_graph`, `codebase_map_trace`): each discovery job runs on the worker that may query the map's run. It is the review as it is | none |
+
+An example: a server stores a date in UTC and a client reads it as local time. In `map-docs` the two files can go to
+two reviewers, and neither sees both ends. In `flow-groups` they share a job, or the job that holds one is told of
+the other. In `map-queries` a reviewer can also ask the map who reads what its file writes.
+
+Each configuration is run three times on each case, each run
 started by hand, because a run costs the VM and the model's tokens:
 
 ```bash
-modal run benchmarks/review-recall/modal_review.py --case CASE.json --configuration B --model MODEL --out RUN_DIR
+modal run benchmarks/review-recall/modal_review.py --case CASE.json --configuration map-docs --model MODEL --out RUN_DIR
 ```
 
 `modal_review.py` refuses a tree with changes under `daodan/`, `plugins/` or this folder, so `run.json` names the
@@ -66,17 +83,26 @@ the two sessions' event streams, `final-report.json` and the review's HTML and M
 and the map's server is `invalid`, and one whose session ended in error is `map_failed` or `review_failed` with its
 cause; none of these is scored. A run that is not what its configuration claims is `invalid` too. The launcher
 reads the newest prepared review written during the review (the bind's `--out`, known by its schema) and the review's
-stream. A discovery worker is a subagent that wrote the result of a discovery job (its `output_path`). A is invalid
+stream. A discovery worker is a subagent that wrote the result of a discovery job (its `output_path`). `source-only` is invalid
 when the bind bound a map or a discovery worker read a file under `.daodan/map/` (a run's folder or the published
-mirror). B, and C and D when they run, are invalid when no prepared review was written, its `map` is `null`, or a
-discovery job carries no map. Whether the workers then read the map is the review's outcome, not its configuration,
+mirror). The other three are invalid when no prepared review was written, its `map` is `null`, or a
+discovery job carries no map. `source-only` and `map-docs` are invalid when the bind grouped by the map's flows (`coverage.flow_units`),
+`flow-groups` and `map-queries` when it did not. `map-queries` is invalid when the bind gave no job the map's run to
+query (`map_run`) or a worker of such a job ran on another agent than `isolated-worker-map`; the other three are
+invalid when the bind gave it or a discovery worker called a map tool. Whether the workers then read the map, or asked it anything, is the review's outcome, not its configuration,
 and is scored: `map_read_rate` is the share of the workers of the jobs that carry the map that Read each of their
 documents. A job whose result no worker wrote stays open in the review's own coverage. Verifiers and the critic may
 read the map in every configuration and are not counted. `run.json` keeps the bound map, each discovery job's
-documents, the ones its workers did not read and `map_read_rate` (`map_use`), and the reasons (`not_as_claimed`);
+documents, the ones its workers did not read and `map_read_rate`, then the files at the other end of each job's cut
+links, the ones its workers did not read and `cut_read_rate`, the share read, each job's own files and context, the files each of its workers Read, the files of its record its workers' briefs do not name and `brief_rate`, the share named, each job's `map_run` and the agents its workers ran on, `map_queries`, the discovery workers' calls of a map tool, and `uncertain_queries`, those that asked for uncertain alternatives (`map_use`), the pairs of files a link of the run's map joins (`linked`) and, for each entry point, those the links of its flow join (`flows`; `linked_error` when they could not be computed), and the reasons (`not_as_claimed`);
 `test_modal_review.py` holds the check on a hand-made stream. A failed map session ends the run before the review, which would measure nothing. The Modal secret `--llm-secret` names (`claude-code` unless
 given) gives `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`; `--git-secret` names the one that gives
-`CASE_GIT_TOKEN` for a private repository, used by the checkout alone.
+`CASE_GIT_TOKEN` for a private repository, used by the checkout alone. `--endpoint PROFILE` with
+`--llm-secret daodan-llm` runs both sessions on the model of a profile of `.mukade/endpoints.json` instead
+(`/v1/messages`, every alias and subagent on the profile's model, compaction at its window); `janura-bench`,
+`openrouter-sonnet` and `openrouter-qwen-27b` answered it on 18 December 2026. Claude Code prices a model it does not
+know at Opus's price, so `cost_usd` is not what the gateway bills, and `--max-usd` stops a session on that price: the
+first run on `typer` stopped its review at 30 such dollars.
 
 A judge
 who knows the case gives every finding of the consolidated report a verdict in `matches.json`: a known defect, a
@@ -88,40 +114,86 @@ python -m pytest benchmarks/review-recall -q
 ```
 
 The judge also lists, in `named.json`, the case's defects that the run's map documents (`02-interfaces.md`,
-`05-risks.md`) name: each run builds its own map, A's included. Without the file the split below is withheld.
+`05-risks.md`) name: each run builds its own map, a `source-only` run included. Without the file the split below is withheld.
 
 It refuses a run whose `state` is not `reported`. It prints, for each run, the defects found and missed, recall on
 the confirmed defects, recall on the confirmed defects the map named and on those it did not name, precision
 (withheld while a finding has no verdict), false positives, new defects, tokens, seconds and tokens for each real
-defect, the findings for each `premise_provenance` (all `independent` in A), how many cite a line of a map
-document in their evidence (`05-risks.md:42`) and `map_read_rate`; and for each configuration, in how many runs each
-defect was found, the medians and the range of recall. B finding fewer of the defects the map did not name than A is the map anchoring the
+defect, the findings for each `premise_provenance` (all `independent` in `source-only`), how many cite a line of a map
+document in their evidence (`05-risks.md:42`), `map_read_rate`, `cut_read_rate`, `brief_rate`, `link_read_rate`, `flow_read_rate`, `map_queries` and `uncertain_queries`, and the cause of each missed defect that has `needs`; and for each configuration, in how many runs each
+defect was found, in how many each cause explains a miss of it, the medians and the range of recall. `map-docs` finding fewer of the defects the map did not name than `source-only` is the map anchoring the
 workers.
+
+### Files covered, relations seen
+
+A review that closes every file can still leave a relation unseen: the writer of a datum read by one reviewer and
+its reader by another. Two figures say how much of what joins the reviewed files a reviewer saw at both ends, in
+every configuration and whatever the defects. A link is seen when one discovery worker Read both its files.
+`link_read_rate` is the share seen of the map's links between two files of the jobs' paths. `flow_read_rate` is the
+share of the entry points whose flow has such links and whose every one is seen: a behaviour followed from its
+entry, each step by a reviewer that read both sides, not always the same one. Set beside the review's own count of
+covered files, they are the distance between covering files and covering behaviour.
+
+### Why a defect was missed
+
+A confirmed defect with `needs` that a run did not find gets one cause: the step at which the map's evidence stopped
+on its way to a reviewer. `score.py` reads it from `run.json` alone, from the last step back, so the first row that
+holds is the cause:
+
+| Cause | What `run.json` shows | What failed |
+| --- | --- | --- |
+| `interpretation` | A discovery worker Read every file of `needs` | The reviewer saw the evidence and did not recognise the defect |
+| `use` | A job's record names them all (its paths, its context, the other ends of its cut links), the brief of a worker that delivered it names them all, and no worker Read them all | The reviewer had the evidence and did not consult it |
+| `delivery` | A job's record names them all, and no worker that delivered it had them all in its brief | The evidence was selected and did not reach a reviewer |
+| `selection` | No job's record names them all, and the map's links among them join them | The map has the relation and the jobs left it out |
+| `extraction` | No job's record names them all, and the map's links among them do not join them | The map does not have the relation |
+
+A worker's brief is its prompt and the files the prompt names that the worker Read: the coordinator writes a long
+brief to a file. A path counts as named where no character that continues a path stands on either side of it.
+`brief_rate` is the same check on every file of every job's record, whatever the defects: the share the briefs name.
+A defect in one file is joined by itself, so it is never an `extraction`. The links are the ones `flows.cached_links`
+gives for the run, with the link rules the map session recorded, and only links between two files of `needs` count: a
+file that stands between two of them belongs in `needs`. The cause is withheld for a run that does not keep these
+records (the runs before 18 December 2026) and, for the last two rows, when `linked` is missing.
 
 ## Decision rule
 
 Written before any measure; the third condition was changed from tokens to dollars on 12 December 2026, after the
 trial on `typer` and before any measure of the review: of its 11.8 million tokens most were cache reads, which cost
-a tenth of the others, so tokens do not say what a step costs. A step from one configuration to the next (B to C, C to D) is adopted when, on at
-least two cases from different projects, all three hold on each of them:
+a tenth of the others, so tokens do not say what a step costs. On 18 December 2026 the owner decided that the review
+binds the flow units and the map's queries by default with a bound map, before any measure of `flow-groups` or `map-queries`: the
+conditions are unchanged and now decide whether each stays. A step from one configuration to the next (`map-docs` to `flow-groups`,
+`flow-groups` to `map-queries`) stays the default when, on at least two cases from different projects, all three hold on each of them:
 
 1. the lowest recall of the three runs after the step is above the highest recall of the three runs before it;
 2. median precision falls by no more than 10 points;
 3. median cost in dollars grows to no more than 1.5 times.
 
-A step that passes on one case only is not adopted: it stays a gap with its cause. A is the reference for what the
-shared context is worth and decides no step from B onward. A defect found in no run of any configuration is a gap of
+A step measured on two cases that does not pass goes back to a request, off unless a flag asks for it, and stays a
+gap with its cause. Until two cases are measured the default stands. `source-only` is the reference for what the
+shared context is worth and decides no step from `map-docs` onward. A defect found in no run of any configuration is a gap of
 the reviewers or of the map, named with the defect, and never a reason for a rule about that defect.
 
-The rule for the bound map (B against A) is written in the same way, on 12 December 2026, before any measure of B. The bound map
-stays the default when, on at least two cases from different projects, B against A meets the three conditions above
-and B's median `unnamed_recall` is not below A's. Otherwise the coordinator binds `map: null` by default and the
+The rule for the bound map (`map-docs` against `source-only`) is written in the same way, on 12 December 2026, before
+any measure of `map-docs`. The bound map stays the default when, on at least two cases from different projects,
+`map-docs` against `source-only` meets the three conditions above and its median `unnamed_recall` is not below that
+of `source-only`. Otherwise the coordinator binds `map: null` by default and the
 map's binding becomes a gap with its cause.
+
+The rule for the review's own count of relations is written on 18 December 2026, before any measure of
+`link_read_rate` and with one of `cut_read_rate` (0.63, trial 8). Today `composition account` counts files: a cell
+closes when its reviewer read the file, whatever it did with the other end of a link. The account also keeps open a
+cut link whose other end the job's result does not list as read, and the report names it, when on two cases from
+different projects either holds for the default configuration: its median `cut_read_rate` is below 0.9, or a missed
+defect has the cause `use` in two of its three runs. Until then the benchmark is the only count of relations.
 
 ## Result
 
-None yet. Four trials on `typer` (configuration B, Claude Sonnet, 12 December 2026) checked the launcher and the
-method, not the review's recall: the case lists no defect.
+None yet. Ten trials on `typer` checked the launcher and the method, not the review's recall: the case lists no
+defect. Trials 1 to 4 ran `map-docs` on Claude Sonnet (12 December 2026), trials 5 to 8 `map-queries`
+(18 December 2026), trials 9 and 10 `map-docs` and `flow-groups` (19 December 2026, Sonnet 5.5 on
+`openrouter-sonnet`, Daodan `a9252f09`), all through `--endpoint` from trial 5. The configurations had letters then, A to D in the order of the table
+above, and the `run.json` of those trials keep them.
 
 | Trial | What happened | Cost |
 | --- | --- | --- |
@@ -129,12 +201,18 @@ method, not the review's recall: the case lists no defect.
 | 2 | The map skill resumed the run, completed phases 0–7 and published it in 12 minutes, wrote one link rule and a partial system map (292 of 539 entry points). The review of the whole repository bound 205 discovery jobs (14 roles over 765 files, `deep`), estimated 110 to 238 million tokens before verification, and stopped before dispatch because the session's cap of 25 dollars could not finish it: `final-report.json` says `INCOMPLETE`, no finding | 3.35 dollars (map 2.93, review 0.42) |
 | 3 | Target `typer` (35 files). Map as in trial 2. The review chose two roles, bound 8 jobs at `standard` rigor, dispatched them to the plugin's isolated workers and wrote a complete report: 25 findings (8 Medium, 17 Low), none verified, because the rigor verifies only Critical and High. 22 minutes, 29.2 million tokens | 10.03 dollars (map 3.46, review 6.57) |
 | 4 | The same case after the fixes below. The review found the map fresh (no file changed); every worker delivered once and was accepted. 33 findings (11 Medium, 22 Low), none verified; they include 18 of trial 3's 25. 23 minutes, 26.6 million tokens | 8.51 dollars (map 4.08, review 4.43) |
+| 5 | `map-queries` on `janura-bench` (Qwen). Map complete. The review stopped at `--max-usd 30`, priced by Claude Code at Opus's price, with 7 of 10 jobs delivered, all on `isolated-worker-map`. The workers called `codebase_map_trace` and `codebase_map_graph` 6 times: 5 answers, and one `graph` of 6 files (293,863 characters) over Claude Code's limit for a tool's answer | internal gateway |
+| 6 | Trial 5 with `--max-usd 500`. All 10 jobs delivered 51 findings and three verifiers wrote their verdict; then the gateway answered 502 and refused connections through Claude Code's 10 retries, before the consolidation: `review_failed`, no report. 2 map queries | internal gateway |
+| 7 | `map-queries` on `openrouter-sonnet`. Seven minutes into the map OpenRouter refused the key (401 «User not found»): `map_failed` | 0.68 dollars |
+| 8 | Trial 7 with a valid key. Complete report: 15 jobs, each delivered by one worker on `isolated-worker-map`; every worker read both map documents (`map_read_rate` 1.0), 63% of the files at the other end of their cut links, and asked the map nothing (`map_queries` 0, no tool error). 95 findings (25 Medium, 70 Low), none verified; 18 of `mixed` provenance. 46 minutes, 53.4 million tokens | 28.58 dollars at list price (map 7.98, review 20.60) |
+| 9 | `map-docs`. Complete report: 8 jobs on `isolated-worker`, every worker read both map documents (`map_read_rate` 1.0). 30 findings (12 Medium, 18 Low), none verified; 6 of `mixed` provenance. 45 minutes, 41.3 million tokens | 20.71 dollars at list price (map 8.21, review 12.50) |
+| 10 | `flow-groups`: `invalid`, «the bind bound no flow units». The review session never ran `daodan flows units` (step 7 of `code-review.md`): it wrote the bind's input itself, with `map_tools: false` and no `coverage.units`, so its 8 jobs were grouped by path as in `map-docs`. 36 findings (15 Medium, 21 Low), not scored. 59 minutes, 38.4 million tokens | 21.19 dollars at list price (map 7.54, review 13.66) |
 
 What the second trial shows for the method: a review of a whole repository's content costs far more than a cap a
 benchmark can repeat twelve times, so a case names the folder the review covers (`target`), the same in every
 configuration, and the map stays whole.
 
-The third trial did not measure B. The review checks the map's freshness with `daodan snapshot diff`, whose first
+The third trial did not measure `map-docs`. The review checks the map's freshness with `daodan snapshot diff`, whose first
 argument is the run's folder; the review passed the run's name, and the command, which accepts a folder that does
 not exist, reported all 765 files changed. The review then used the map only as leads and no worker opened it,
 although the map session's own check of the same run had found no file changed. Every worker's first delivery was
@@ -145,13 +223,13 @@ fixed. Since this trial `run.json` sums the turns of every wake-up of a session 
 
 Before the fourth trial `snapshot diff` began to refuse a parent folder that does not exist, the review's
 instruction named the run's folder and its target, and the worker's contract the keys of `member_results`. The
-fourth trial did not measure B either: the review put nothing of the map in the workers' briefs (it skipped the
-«Codebase Map Context» step of `code-review.md`) and no worker opened the map, so it ran as A would. Yet the map's
+fourth trial did not measure `map-docs` either: the review put nothing of the map in the workers' briefs (it skipped the
+«Codebase Map Context» step of `code-review.md`) and no worker opened the map, so it ran as `source-only` would. Yet the map's
 own `05-risks.md` already named 11 of its 33 findings, the first five Medium among them. A reading of the source
 upholds the 14 findings trial 3 did not have (13 Low, one latent) and refutes a new claim on one it had; 7 of trial
 3's findings were not found again, so two runs of one configuration differ by about a third of their findings. Since this trial `run.json` keeps
 the guard's refusals, the report's status and both reports. Under the validity rule of `## Method`, written after it,
-trial 4 would have been invalid as B because its prepared review has no `map`; its 8 workers also made 182 Read
+trial 4 would have been invalid as `map-docs` because its prepared review has no `map`; its 8 workers also made 182 Read
 calls, none of a map document.
 
 ## Limits
@@ -173,6 +251,14 @@ calls, none of a map document.
   the review measured.
 - The verdicts of `matches.json` are a judgement. One judge gives them for every run of a case, without knowing the
   configuration of the run.
+- A cause is read from files: a worker that Read a file has not shown it read the lines that matter, so
+  `interpretation` also holds a reviewer that opened the files and looked elsewhere, and `link_read_rate` and
+  `flow_read_rate` count a link as seen on the same ground. `needs` is a judgement of the
+  case's author, as the defects are. The briefs have not been read in a run yet: `brief_rate` and the two causes that
+  rest on it are checked on hand-made data alone (`test_modal_review.py`).
 - Three runs for each configuration show a difference only when the ranges do not overlap; a smaller difference is
   not measured by this benchmark.
 - Two cases decide a step; they do not say how the review does on other stacks.
+- `flow-groups` has never run by itself. `map-queries` has: a worker registered by one plugin gets the two tools of
+  the other plugin's server (trials 5 and 8), and `run.json` keeps the agent each discovery worker ran on and its
+  calls of a map tool.

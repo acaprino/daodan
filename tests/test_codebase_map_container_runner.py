@@ -9,7 +9,6 @@ import json
 import os
 from pathlib import Path
 import shutil
-import sys
 from unittest import mock
 
 import pytest
@@ -132,7 +131,7 @@ def test_a_setup_that_installs_from_a_registry_runs_in_the_preparation(tmp_path,
     with mock.patch.object(container, "run_commands", fake):
         container_runner.runner(manifest)([command("tsc")])
     first = calls[0]["commands"][0]
-    assert first["phase"] == "prepare" and "typescript@6.0.3" in first["argv"][-1]
+    assert first["phase"] == "prepare" and f"typescript@{premap.tsc.VERSION}" in first["argv"][-1]
     assert calls[0]["commands"][1]["phase"] == "execute"
 
 
@@ -145,13 +144,14 @@ def test_tsc_reads_the_tsconfigs_after_the_packages_are_restored_with_what_their
                                                                                                     no_download):
     """A tsconfig extends a file of an installed package, or one a framework generates when the packages are
     installed (SvelteKit's `.svelte-kit/tsconfig.json`): the setup restores each package folder of the snapshot the
-    project's own way, its lifecycle scripts after with no network, before any `tsc --showConfig`; the commands stay tsc's own."""
+    project's own way, its lifecycle scripts after with no network, before any `tsc --showConfig`; the commands stay TypeScript's own."""
     from daodan.core import preparation
     from daodan.core.snapshot_store import open_snapshot
     project, manifest = manifest_of(tmp_path, SVELTEKIT)
     with open_snapshot(manifest) as store:
         asked = premap.tsc.commands(premap.Context(manifest, store))
-    assert [c["argv"] for c in asked] == [["tsc", "--showConfig", "-p", "tsconfig.json"]]
+    assert [c["argv"] for c in asked] == [["tsc", "--showConfig", "-p", "tsconfig.json"],
+                                          [*premap.tsc.BASES, "tsconfig.json"]]
     calls, fake = recorder()
     with mock.patch.object(container, "run_commands", fake):
         container_runner.runner(manifest)(asked)
@@ -162,7 +162,7 @@ def test_tsc_reads_the_tsconfigs_after_the_packages_are_restored_with_what_their
                                     lambda rel: (project / rel).read_text(encoding="utf-8"))
     assert plan["restores"] == {"npm": ["."], "yarn": ["docs"]}
     assert first["phase"] == "prepare" and first["cwd"] == "."
-    assert setup.index("typescript@6.0.3") < setup.index(f"( {plan['lines'][0]} )") < setup.index(
+    assert setup.index(f"typescript@{premap.tsc.VERSION}") < setup.index(f"( {plan['lines'][0]} )") < setup.index(
         f"( {plan['lines'][1]} )")
     assert "npm install --ignore-scripts" in plan["lines"][0]  # the lifecycle scripts after, with no network
     assert calls[0]["generate"] == "\n".join(plan["generate"])
@@ -188,7 +188,7 @@ def test_a_package_with_only_its_manifest_is_installed_by_npm_with_its_lifecycle
         asked = premap.tsc.commands(premap.Context(manifest, store))
     calls, fake = recorder()
     with mock.patch.object(container, "run_commands", fake):
-        [answer] = container_runner.runner(manifest)(asked)
+        answer, *_ = container_runner.runner(manifest)(asked)
     first = calls[0]["commands"][0]
     line = preparation.restore("npm", ["."])
     assert "npm install --ignore-scripts --no-audit --no-fund" in line and "timeout" not in line
@@ -243,8 +243,9 @@ def test_the_pre_map_gives_a_runner_the_yarn_lock_refusals_of_the_sources_before
     def runner(commands, toolchains=(), refused=()):
         seen.append((commands[0]["tool"], [gap["file"] for gap in refused]))
         if commands[0]["tool"] == "renovate":
-            return [{"returncode": 0, "stdout": "{}" if i == 0 else '{"ok/yarn.lock": ["y@file:../../y"]}',
-                     "stderr": "", "root": "/work"} for i in range(len(commands))]
+            yarn = '{"ok/yarn.lock": {"descriptors": ["y@file:../../y"], "origins": []}}'
+            return [{"returncode": 0, "stdout": "{}" if i == 0 else yarn, "stderr": "", "root": "/work"}
+                    for i in range(len(commands))]
         return [{"returncode": 1, "stdout": "", "stderr": "no", "root": "/work"} for _ in commands]
 
     _, manifest = manifest_of(tmp_path, {"ok/package.json": '{"name": "ok"}\n', "ok/yarn.lock": "# yarn lockfile v1\n",
@@ -517,7 +518,6 @@ def test_uv_reads_the_lock_on_no_python_of_the_project(tmp_path, no_download, un
     Bank of Anthos states Python 3.14, the image holds 3.12, both answer). The project's Python is not installed for
     them, and mise's hosts on GitHub, which ask the user, do not stop the source."""
     from daodan.core import premap
-    from daodan.core.premap import uv
     _, manifest = manifest_of(tmp_path, {"pyproject.toml": "[project]\nname = 'a'\n"})
     calls, fake = recorder()
     commands = [{"tool": "uv", "argv": argv, "cwd": ".", "env": premap.uv.ENV, "phase": "execute"}
@@ -546,6 +546,27 @@ def test_a_toolchain_the_preparation_could_not_install_is_a_gap_on_the_answers(t
     gaps = [g for a in answers for g in a.get("gaps", ())]
     assert [(g["kind"], g["tool"], g["version"]) for g in gaps] == [("toolchain_unavailable", "go", "1.99.9")]
     assert "1.99.9" in gaps[0]["detail"]
+
+
+def test_the_log_of_the_preparation_and_the_setup_are_read_as_one_log(tmp_path, no_download):
+    """A toolchain the log of the preparation (`prepare.log`) and the setup's stderr both say is one gap."""
+    _, manifest = manifest_of(tmp_path, {"go.mod": "module m\n"})
+    log = tmp_path / "run" / "prepare.log"
+    log.parent.mkdir()
+    log.write_text("DAODAN-MISSING go@1.99.9 no such version\n", encoding="utf-8")
+    setup = {"returncode": 0, "stdout": "", "stderr": "DAODAN-MISSING go@1.99.9\n"}
+    calls, fake = recorder()
+
+    def run_commands(project, commands, **options):
+        result = fake(project, commands, **options)
+        result["results"][0] = setup
+        return {**result, "record": str(log.parent / container.RECORD_NAME)}
+
+    with mock.patch.object(container, "run_commands", run_commands):
+        answers = container_runner.runner(manifest, toolchains=[{"tool": "go", "version": "1.99.9"}])([command("go")])
+    gaps = [g for a in answers for g in a.get("gaps", ())]
+    assert [(g["kind"], g["tool"], g["version"]) for g in gaps] == [("toolchain_unavailable", "go", "1.99.9")]
+    assert gaps[0]["detail"] == "go 1.99.9: no such version"
 
 
 def test_a_stated_version_that_is_a_range_is_a_gap_and_the_run_goes_on(tmp_path, no_download):
@@ -675,6 +696,41 @@ def test_a_gradle_build_that_asks_for_a_newer_jvm_runs_again_on_the_jdk_the_proj
         assert answer["returncode"] == 0
         assert [g["kind"] for g in answer.get("gaps", [])] == kinds
         assert all("JVM runtime version 21" in g["detail"] for g in answer.get("gaps", []))
+
+
+def test_each_answer_carries_the_memory_limit_of_the_run_it_comes_from_the_run_again_on_a_newer_jdk_too(
+        tmp_path, no_download):
+    """The gap of a command killed at the memory limit of its run names that limit (`premap._killed`): an answer of the run
+    again on the JDK the build asks for has the limit of that run, which the host gave it then."""
+    _, manifest = manifest_of(tmp_path, {"settings.gradle.kts": 'rootProject.name = "k"\n'})
+    asked = {"returncode": 1, "stdout": "", "stderr": "> Dependency requires at least JVM runtime version 21. This "
+                                                      "build uses a Java 17 JVM.\n"}
+    ok, killed = ({"returncode": code, "stdout": "", "stderr": ""} for code in (0, 137))
+    runs = [{"root": "/work", "memory": 3 * 2**30, "results": [ok, asked, ok]},
+            {"root": "/again", "memory": 6 * 2**30, "results": [ok, killed]}]
+
+    def run_commands(project, commands, **options):
+        return {"state": "done", **runs.pop(0)}
+    with mock.patch.object(container, "run_commands", run_commands):
+        answers = container_runner.runner(manifest)([command("gradle", "prepare"), command("gradle", "prepare")])
+    assert not runs and [(a["returncode"], a["root"], a["memory"]) for a in answers] == [
+        (137, "/again", 6 * 2**30), (0, "/work", 3 * 2**30)]
+
+
+def test_a_run_its_time_limit_ended_is_the_source_s_gap_that_names_the_limit(tmp_path, no_download):
+    """The engine ends the execution of a run at its `timeout`, the seconds all its commands have, and writes no cause."""
+    _, manifest = manifest_of(tmp_path, {"Cargo.toml": "[package]\nname = 'a'\nversion = '0.1.0'\n"})
+    calls = []
+
+    def run_commands(project, commands, **options):
+        calls.append(options)
+        return {"state": "timeout", "root": "/work",
+                "results": [{"returncode": None, "stdout": "", "stderr": ""} for _ in commands]}
+    with mock.patch.object(container, "run_commands", run_commands):
+        record = premap.write(manifest, sources=(premap.cargo,), runner=container_runner.runner(manifest))
+    [gap] = [g for g in record["gaps"] if g["kind"] == "source_failed"]
+    assert gap["detail"] == "RuntimeError: the commands of the cargo container run did not end in their 1800 seconds"
+    assert [call["timeout"] for call in calls] == [container_runner.SECONDS] and not record["units"]
 
 
 def test_a_gradle_build_that_fails_runs_once_and_never_opens_the_repositories_its_settings_declare(tmp_path,

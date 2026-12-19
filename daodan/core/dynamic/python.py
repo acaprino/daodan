@@ -49,6 +49,7 @@ from daodan.core import preparation, versions
 from daodan.core.versions import python_admits as admits
 from daodan.core.dynamic import python_record
 from daodan.core.indexers.python import IMAGE  # the image the Python analyzer runs in
+from daodan.core.paths import inside
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-record-python", python_record.VERSION, ("python",)
@@ -61,6 +62,11 @@ PYTHON, PYTHON3 = (3, 12, 3), "/usr/bin/python3"  # CPython in the pinned Ubuntu
 MONITORING = (3, 12)  # sys.monitoring, which the recorder is built on
 VERIFIED = ((3, 12), (3, 13))  # the releases the recorder's placing of a `with` block's exit is verified on
 PYTEST = "9.1.1"  # brought where the project declares pytest and its environment does not hold it
+# CPUs: the tests count them as their Python does (`os.cpu_count()`, the machine's before 3.13); the run is pinned to
+# the shape's CPUs with `taskset` and gets their number in DAODAN_CPUS and Python's caps (`preparation.resources`,
+# `preparation.python.WORKERS`), which a tox run hands its commands (`preparation.tox.PASS_ENV`). Memory: the
+# container's limit, what the host gives and at least `MEMORY`, or the person's setting (`container.granted`). A run
+# the kernel kills for memory before `LIMIT` is `tests_killed`, with that limit in GB and its log's tail (`_outcome`).
 MEMORY = 3 * 2**30
 LIMIT = 3600  # the seconds one run of the tests may take: the recorder costs 6 to 10 times the suite's time
 OUT, SITE = "/daodan/out", "/daodan/site"
@@ -98,13 +104,9 @@ def external(callee: dict) -> dict:
     return {"manager": "python", "package": package.lower().replace("_", "-"), "version": callee.get("version")}
 
 
-def _inside(folder: str, root: str) -> bool:
-    return root == "." or folder == root or folder.startswith(root + "/")
-
-
 def _above(folder: str, declared_in: str) -> bool:
     """Whether a file declares for `folder`: it lies in it or in a folder above it."""
-    return _inside(folder, posixpath.dirname(declared_in.split("#", 1)[0]) or ".")
+    return inside(folder, posixpath.dirname(declared_in.split("#", 1)[0]) or ".")
 
 
 def _given(test: dict) -> list[str]:
@@ -210,12 +212,12 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
         root = test["root"]
         # A folder inside what another pytest run is given is collected by that run: a fixture project, or a member.
         if test["runner"] == "pytest" and any(
-                other is not test and other["runner"] == "pytest" and folder != root and _inside(root, folder)
+                other is not test and other["runner"] == "pytest" and folder != root and inside(root, folder)
                 for other in tests for folder in _given(other)):
             continue
         # Outside every Python folder: the project's only one, the manifests inside the test folders apart.
         apart = [folder for folder in held if test["runner"] != "pytest"
-                 or not any(_inside(folder, given) for given in _given(test))]
+                 or not any(inside(folder, given) for given in _given(test))]
         env = preparation.python_environment(held, root)
         if env is None:
             env = apart[0] if len(apart) == 1 else None
@@ -265,7 +267,7 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
 def _interpreter(number: int, run: dict) -> str:
     """The shell word of a run's Python: its environment's, as the shared restore makes it."""
     if run["env"] is None:
-        return f"{VENVS}/.daodan-{number}/bin/python"
+        return f"{preparation.python.venv(f'.daodan-{number}')}/bin/python"
     return preparation.python_interpreter(run["env"], run["manager"], "/work")
 
 
@@ -278,7 +280,7 @@ def _installs(run: dict, python: str) -> list[tuple[str, str]]:
     named = [word for key, flag in (("groups", "--group"), ("extras", "--extra")) for name in deps.get(key, ())
              for word in (flag, name)]
     if run["manager"] == "uv" and named:
-        venv = shlex.quote(f"{VENVS}/{run['env']}")
+        venv = shlex.quote(preparation.python.venv(run["env"]))
         found.append((run["env"], f"UV_PROJECT_ENVIRONMENT={venv} uv sync -q --locked --inexact --all-packages"
                                   f" --no-install-project {shlex.join(named)}"))
         deps = {"requirements": deps.get("requirements", ())}
@@ -339,7 +341,8 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                   "  start=$(date +%s)",
                   f'  ( cd "/work/$folder" && exec env PYTHONPATH={SITE} DYN_ROOT=/work DYN_OUT={OUT}/observed-$n-%p.json'
                   f' timeout -s INT -k 30 {LIMIT} tox run --workdir "$work" --skip-pkg-install'
-                  ' -x testenv.pass_env+=PYTHONPATH -x testenv.pass_env+=DYN_ROOT -x testenv.pass_env+=DYN_OUT "$@" )'
+                  ' -x testenv.pass_env+=PYTHONPATH -x testenv.pass_env+=DYN_ROOT -x testenv.pass_env+=DYN_OUT'
+                  f' -x {preparation.tox.PASS_ENV} "$@" )'
                   f' > {OUT}/tests-$n.log 2>&1',
                   '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', "}"]
                  if has_tox else ())]
@@ -356,7 +359,7 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
             continue
         python = _interpreter(number, run)
         if run["env"] is None:
-            prepare.append(f"uv venv -q --python python3 {VENVS}/.daodan-{number} >&2")
+            prepare.append(f"uv venv -q --python python3 {preparation.python.venv(f'.daodan-{number}')} >&2")
         for folder, command in _installs(run, python):
             prepare.append(f"( cd {shlex.quote('/work/' + folder)} && {command} ) > /tmp/daodan-deps.log 2>&1 || {{"
                            f" echo 'DAODAN-DYNAMIC {number} deps-failed'; tail -n 8 /tmp/daodan-deps.log;"
@@ -549,7 +552,7 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
         return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "sites": [], "runs": [],
                 "gaps": []}
     prepared = _text(out_dir / "prepare.log")
-    gaps = [*needs["gaps"], *preparation.missing(prepared), *preparation.restore_gaps(prepared),
+    gaps = [*needs["gaps"], *preparation.log_gaps(prepared),
             *(result.get("gaps") or ())]  # and what the copy left out (`container.copy_perimeter`)
     if result["state"] == "failed":
         return {"state": "failed", "cause": result.get("cause") or "the container run failed",

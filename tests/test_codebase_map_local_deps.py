@@ -5,19 +5,20 @@ the project and one outside it or at an absolute path: `file:` in `package-lock.
 `pnpm-lock.yaml`, `file:` in a Yarn 1 `yarn.lock`, `portal:`/`link:` in a Berry one, `-e`, bare paths and `file:` in
 `requirements.txt`, `editable`/`directory` in `uv.lock`, `directory`/`file` and `develop` in `poetry.lock`. What
 Renovate 44.239.1 (its extraction and the `@yarnpkg/parsers` it pins), `npm query :link` and `uv export --format pylock.toml` answered on it in a Linux container is in
-`tests/fixtures/premap/outputs/local_deps.json` (`benchmarks/project-model/modal_premap.py --store local_deps`).
+`tests/fixtures/premap/outputs/local_deps.json`, with `poetry show` and `uv pip compile`, which stop at the missing
+outside paths, and Daodan's npm-installed script on the restore Daodan's runner plans, run with the container's open
+network (`outputs/record.py` records each tool's again).
 """
 from __future__ import annotations
 
 import json
 from pathlib import Path
-import sys
 import tomllib
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
-from daodan.core import preparation  # noqa: E402
-from daodan.core.premap import renovate, requirements  # noqa: E402
+from daodan.core import container_runner, preparation  # noqa: E402
+from daodan.core.premap import npm, renovate, requirements  # noqa: E402
 
 FIXTURES = Path(__file__).with_name("fixtures") / "premap"
 CASE = json.loads((FIXTURES / "projects.json").read_text(encoding="utf-8"))["local_deps"]
@@ -73,12 +74,13 @@ def test_renovate_names_each_local_dependency_but_states_the_path_of_the_node_on
 
 
 def test_npm_query_link_and_uv_export_state_the_paths_of_their_lockfiles():
-    """npm's own `npm query :link --package-lock-only` (Arborist) gives each linked package's location from the
-    lockfile; `uv export --format pylock.toml` each local package's directory and whether it is editable."""
-    linked = {node["name"]: node["location"] for node in json.loads(_answer("npm", "npm", "query", ":link")["stdout"])}
+    """npm's own `npm query :link --package-lock-only` (Arborist, in `npm.MODEL`) gives each linked package's location
+    from the lockfile; `uv export --format pylock.toml` each local package's directory and whether it is editable."""
+    answers = json.loads(_answer("node", ".", *npm.MODEL[1:])["stdout"])
+    linked = {node["name"]: node["location"] for node in json.loads(answers["npm"]["links"]["stdout"])}
     assert linked == {"in": "packages/in", "sib": "../shared/sib", "out": "../../outside/out", "abs": "../../srv/abs/npm"}
     for folder in ("pnpm", "yarn1", "berry"):  # no package-lock.json: npm reads nothing there
-        assert _answer("npm", folder, "query", ":link")["returncode"] != 0
+        assert answers[folder]["links"]["returncode"] != 0
     exported = tomllib.loads(_answer("uv", "py-uv", "export")["stdout"])
     assert {p["name"]: p["directory"] for p in exported["packages"]} == {
         "absolute": {"path": "/srv/abs/pkg", "editable": False}, "inside": {"path": "inside", "editable": True},
@@ -142,6 +144,19 @@ def test_a_node_restore_with_a_local_dependency_outside_the_copy_does_not_run(tm
     assert not [gap for gap in planned["gaps"] if gap["kind"] == "local_dependency_refused"]
 
 
+def test_npm_installed_s_first_answer_carries_the_refusals_of_the_restore_the_runner_plans(tmp_path):
+    """The restore Daodan's runner gives npm-installed (`container_runner.prepared`) leaves out each Node folder whose
+    files state a local dependency outside the copy: its first answer carries those gaps, one per entry, as the runner
+    gives them."""
+    [run] = [run for run in RUNS if run["command"]["tool"] == "npm-installed"]
+    planned = container_runner.prepared(_project(tmp_path), [run["command"]])[4]
+    assert run["result"]["gaps"] == planned
+    found: dict[str, set] = {}
+    for gap in planned:
+        found.setdefault(gap["file"], set()).add(gap["entry"])
+    assert found == {rel: entries for rel, entries in REFUSED.items() if not rel.startswith("py-")}
+
+
 def test_a_python_restore_with_a_local_dependency_outside_the_copy_does_not_run(tmp_path):
     """The folders of the Python managers whose restore does not run (`local_dependencies`, `refused`, as `dynamic/python.py` takes
     them): here all but the package of its own `shared-py`, and with the outside requirements gone none is refused."""
@@ -182,10 +197,12 @@ def _yarn() -> dict:
 
 def test_yarn_s_parser_states_the_folder_descriptors_of_both_lockfiles():
     """`@yarnpkg/parsers` (the one Renovate pins, in its container) reads a Yarn 1 and a Berry `yarn.lock`: the
-    descriptors whose range names a folder, with Berry's `locator` parameter."""
+    descriptors whose range names a folder, with Berry's `locator` parameter, and the origins of the entries resolved
+    from a registry (none here)."""
     answered = _yarn()
     assert answered["returncode"] == 0, answered["stderr"]
-    assert json.loads(answered["stdout"]) == {"yarn1/yarn.lock": YARN1, "berry/yarn.lock": BERRY}
+    assert json.loads(answered["stdout"]) == {"yarn1/yarn.lock": {"descriptors": YARN1, "origins": []},
+                                              "berry/yarn.lock": {"descriptors": BERRY, "origins": []}}
 
 
 def test_a_yarn_lock_entry_outside_the_copy_is_refused():
@@ -208,7 +225,8 @@ def test_a_local_dependency_only_yarn_lock_states_keeps_its_restore_from_running
                               '"y@file:../../outside/y":\n  version "1.0.0"\n'}
     assert preparation.node_prepare(sorted(files), files.get)["restores"] == {"yarn": ["app"]}
     stated = renovate._yarn_refused({"returncode": 0, "stderr": "",
-                                     "stdout": json.dumps({"app/yarn.lock": ["y@file:../../outside/y"]})})
+                                     "stdout": json.dumps({"app/yarn.lock": {"descriptors": ["y@file:../../outside/y"],
+                                                                           "origins": []}})})
     record = {"gaps": [{**gap, "source": "renovate@44.239.1"} for gap in stated]}
     planned = preparation.node_prepare(sorted(files), files.get, preparation.refusals(record))
     assert planned["restores"] == {} and planned["lines"] == []

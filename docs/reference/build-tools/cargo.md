@@ -38,15 +38,18 @@ A `rust-version` in `Cargo.toml` is a minimum and is never installed.
 
 ## Commands Daodan runs
 
-Step 4, in each folder that holds a `Cargo.toml`, with `CARGO_TERM_COLOR=never RUSTUP_TOOLCHAIN=1.99.1
-RUSTUP_AUTO_INSTALL=0`:
+Step 4, once for each workspace, with `CARGO_TERM_COLOR=never RUSTUP_TOOLCHAIN=1.99.1 RUSTUP_AUTO_INSTALL=0`:
 
 ```sh
 cargo metadata --format-version 1 --locked     # preparation: reaches the registries, never rewrites Cargo.lock
 cargo metadata --format-version 1 --no-deps    # execution: no resolution
 ```
 
-The `--locked` answer is kept; where it fails the `--no-deps` one is.
+Each folder that holds a `Cargo.toml` first asks Cargo for its workspace (`cargo locate-project --workspace
+--message-format plain`, in `cargo.GUARD`). The workspace's root runs `cargo metadata`, which describes the whole
+workspace; each other member prints the root's folder and has the root's answer, with its gaps. Each folder is a
+command of its own: one shell loop over the folders would merge their output and errors into one stream that Daodan
+would have to split by hand. The `--locked` answer is kept; where it fails the `--no-deps` one is.
 
 Restore, in the preparation:
 
@@ -89,7 +92,8 @@ cargo run --bin <name>                   # the start
   Cargo has no entry in `VERSION_RULES`
   ([Version rules: how they are maintained](../../upstream-gaps.md#version-rules-how-they-are-maintained)).
 - **How a process killed for memory reaches the person.**
-  - Step 4: the killed command is a `model_failed` gap with the end of its error output.
+  - Step 4: the killed command is a `model_failed` gap with the end of its error output, and a second one on its
+    folder whose cause names the memory limit of its run in GB.
   - Step 5: the analyzer does not start with less than 8 GB free, and says the free and the needed memory. A check
     that ends with an exit code and no message is a `build_scripts_not_run` gap with that code; a root with no index
     is a failed run with its exit code. An analyzer that runs out of memory stops the heavier ones after it
@@ -102,7 +106,7 @@ cargo run --bin <name>                   # the start
 ## Code
 
 - The dependency tables as written (version spelling, table as `group`, `target`, `alias`, `inherited` and line) come
-  from the stack step: the stack-analyser fork declares them (`premap.stack_packages`). Daodan reads no Cargo.toml for
+  from the stack step: Stack Analyzer declares them (`premap.stack_packages`). Daodan reads no Cargo.toml for
   packages. Crates, workspace members and local path edges wait for Cargo. A missing model leaves a gap for the
   manifest; a crate without a usable `Cargo.lock` keeps the `--no-deps` model with the cause and remedy.
 - [`daodan/core/premap/cargo.py`](../../../daodan/core/premap/cargo.py): the model source.

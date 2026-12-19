@@ -6,8 +6,21 @@ import posixpath
 
 from .base import failure_marker, guarded, invocations
 
+# Guidance for the experimental planner, keyed by the program its commands start with.
+PLANNING = {
+    # GNU Make manual 4.4.1, «Arguments to Specify the Goals», «Standard Targets», «Summary of Options»
+    # https://www.gnu.org/software/make/manual/make.html
+    "make": "make with no goal builds the first target of the first makefile, or .DEFAULT_GOAL. check and test "
+            "are the standard names for self tests. -C <dir> reads the makefiles there. Use only targets the "
+            "makefile defines. A generated Makefile needs its configure step first.",
+}
+
 NEED = None
 ENV = None
+# GNU Make runs one job at a time unless a recipe or MAKEFLAGS asks `-j`, and counts no CPUs; a recipe's `nproc` counts
+# those of the runner's pin (`DAODAN_CPUS`, `taskset`). Make sizes nothing by the machine, so no parameter needs the
+# container's shape. A recipe the kernel kills for memory is the runner's `memory_limit_reached`; a `./configure` that
+# fails is `restore_failed`.
 
 
 def _roots(one: dict) -> list[str]:

@@ -1,9 +1,13 @@
 // Daodan's pre-map: Gradle's project tree once the settings are evaluated, then per configured project the
 // projects it depends on, the platforms it imports, the Java and Kotlin targets the build sets and the plugins among
 // Spring Boot's and `application` it applies; with each, the URLs of the repositories it resolves from. Each record is
-// a line starting with \u001e.
+// a line starting with \u001e. The folders this run answers for are listed, one per line, for `gradle.SCRIPT` to skip a
+// later command there: each project's folder but its build's root, and each folder with a settings file among a
+// configured project's resources (data its build copies, not a build it loads), in `answered`; the root of each build
+// it configured in `configured`, which SCRIPT adds to `answered` only when the run ends well.
 import groovy.json.JsonOutput
 def emit(record) { println '\u001e' + JsonOutput.toJson(record) }
+def answer(list, folders) { if (folders) { new File("/tmp/gradle-${list}.txt") << folders.join('\n') + '\n' } }
 def urls(Closure repositories) {  // the Maven and Ivy repositories' URLs; none where the container does not exist
     try { return repositories().findAll { it.hasProperty('url') && it.url != null }.collect { it.url.toString() } }
     catch (Throwable ignored) { return [] }
@@ -35,10 +39,14 @@ def category(dependency) {  // the `org.gradle.category` attribute a dependency 
 def jvmTarget(options) {
     options != null && options.hasProperty('jvmTarget') ? text(explicitValue(options.jvmTarget)) : null
 }
+def root  // this build's root folder, as its settings give it
 settingsEvaluated { s ->
-    emit([kind: 'build', root: s.rootDir.absolutePath, name: s.rootProject.name, nested: s.gradle.parent != null,
-          gradle: s.gradle.gradleVersion, projects: tree(s.rootProject),
+    root = s.rootDir.absolutePath
+    def projects = tree(s.rootProject)
+    emit([kind: 'build', root: root, name: s.rootProject.name, nested: s.gradle.parent != null,
+          gradle: s.gradle.gradleVersion, projects: projects,
           repositories: urls { s.pluginManagement.repositories } + urls { s.dependencyResolutionManagement.repositories }])
+    answer('answered', projects.findAll { it.path != ':' }*.dir)
 }
 gradle.projectsEvaluated { g ->
     def build = g.parent == null ? null : g.rootProject.name
@@ -88,8 +96,15 @@ gradle.projectsEvaluated { g ->
         uses.remove(p.path)
         // the plugins that give the project a task to start it (`gradle.STARTS`), by their ids
         def applies = ['org.springframework.boot', 'application'].findAll { p.pluginManager.hasPlugin(it) }
+        def sets = p.extensions.findByName('sourceSets')
+        def resourceBuilds = (sets == null ? [] : sets.collectMany { it.resources.srcDirs as List }).collectMany { dir ->
+            p.fileTree(dir) { include '**/settings.gradle', '**/settings.gradle.kts' }.files*.parentFile*.absolutePath
+        }.unique()
         emit([kind: 'project', build: build, path: p.path, buildFile: p.buildFile.absolutePath,
               uses: uses as List, platforms: platforms as List, facts: facts.findAll { it.value != null },
-              applies: applies, repositories: urls { p.repositories } + urls { p.buildscript.repositories }])
+              applies: applies, repositories: urls { p.repositories } + urls { p.buildscript.repositories },
+              resourceBuilds: resourceBuilds])
+        answer('answered', resourceBuilds)
     }
+    answer('configured', [root])
 }

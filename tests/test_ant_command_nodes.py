@@ -83,6 +83,28 @@ def test_a_target_whose_own_tasks_include_ant_s_junit_task_is_the_folder_s_tests
         ".", "ant", ["ant", "test"], "build.xml", 3)
 
 
+def test_the_folder_s_tests_are_the_first_junit_target_in_declaration_order_not_by_name(tmp_path):
+    """build.xml declares `test` first and `coverage` after it, both with `junit`, and imports `ci.xml`, whose
+    `all-tests` comes first by path: the model lists them by name (`all-tests`, `coverage`, `test`), and the tests
+    entry is `ant test`, the build file's own first."""
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "build.xml").write_text('<project>\n  <import file="ci.xml"/>\n  <target name="test"/>\n'
+                                       '  <target name="coverage"/>\n</project>\n', encoding="utf-8")
+    (project / "ci.xml").write_text('<project>\n  <target name="all-tests"/>\n</project>\n', encoding="utf-8")
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(ant,), runner=lambda commands: [{"returncode": 0, "stdout": f"""
+        <targets>
+          <target line="2"><name>all-tests</name><file>{container.WORKDIR}/ci.xml</file><task>junit</task></target>
+          <target line="4"><name>coverage</name><file>{container.WORKDIR}/build.xml</file><task>jacoco:coverage</task>
+            <task>junit</task></target>
+          <target line="3"><name>test</name><file>{container.WORKDIR}/build.xml</file><task>junit</task></target>
+        </targets>"""}])
+    [test] = record["tests"]
+    assert (test["argv"], test["declared_in"], test["line"]) == (["ant", "test"], "build.xml", 3)
+
+
 def test_ant_model_reports_why_a_build_xml_could_not_load(tmp_path):
     project = tmp_path / "project"
     (project / "nested").mkdir(parents=True)

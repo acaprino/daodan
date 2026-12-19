@@ -4,7 +4,7 @@
 selects the reviewers whose mandates fit it, collects findings anchored to `file:line`, and puts the selected findings
 through an adversarial verification with a bounded spend.
 
-The plugin holds seven skills, one agent (`isolated-worker`) and one hook. The reviewer catalogue
+The plugin holds seven skills, two agents (`isolated-worker` and `isolated-worker-map`) and one hook. The reviewer catalogue
 (`daodan/review/catalog.toml`), the role files (`daodan/review/roles/`) and the contracts (`daodan/review/contracts/`)
 live in the Daodan application, with the helpers the skills call (`daodan review_roster`, `composition`,
 `review_guard`, `review_experience`, `review_html`).
@@ -13,7 +13,7 @@ The design choices are recorded in
 [Anchor review findings to file and line and verify them in isolation](../../docs/adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md),
 [Verify each review finding with one adversarial verifier under a dynamic budget](../../docs/adr/2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md)
 and
-[Run review jobs in waves on one isolated worker without a shell, and give discovery jobs the gated map documents](../../docs/adr/2026-12-12-run-review-jobs-in-waves-on-one-isolated-worker-with-the-gated-map-documents.md).
+[Run review jobs in waves on an isolated worker without a shell, and give discovery jobs the gated map documents and two read-only map queries](../../docs/adr/2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-its-read-only-queries.md).
 
 
 ## Prerequisite
@@ -36,8 +36,30 @@ The entry is the `review-method` skill (`/senior-review:review-method`) with a t
 | `--reviewers` | Reviewers to use, or `auto` (default) |
 | `--base-branch` | Base of the comparison (default `main`) |
 | `--no-context` | Withholds the shared context from the workers (the bound map is `null`); roster and checks stay |
+| `--no-flow-units` | Groups the files of a whole-content review by path. By default, with a bound map, the review groups them by the map's flows by itself and each job gets the links its group cuts |
+| `--no-map-tools` | Withholds the map's queries. By default, with a bound map, each discovery job of a whole-content review may query that run, read only: the static links around files and one flow from a symbol or a store |
 | `--fast` | Skips optional work only (an optional critic, the follow-up round) |
 | `--rigorous` | Lifts the cost guard and verifies `Low` findings too |
+
+## How much of the map a review uses
+
+A review of a whole content can lean on the Codebase Map at four levels. Each adds one thing to the one before it,
+and the names are those of the [`review-recall`](../../benchmarks/review-recall/README.md) benchmark, which measures
+what each step is worth.
+
+| Level | What the reviewers get | How to get it |
+|---|---|---|
+| `source-only` | The code alone | `--no-context` |
+| `map-docs` | Also the map's two review documents: the interfaces and the risks it found. The files are grouped by folder | `--no-flow-units --no-map-tools` |
+| `flow-groups` | Also groups that follow the map's flows: the code that writes a datum and the code that reads it go to the same reviewer. Where a group still cuts a link, the reviewer is told which file is at the other end | `--no-map-tools` |
+| `map-queries` | Also questions to the map while working: who calls this function, where this datum comes from | No flag: the default with a map |
+
+An example: a server stores a date in UTC and a client reads it as local time. With `map-docs` the two files can go
+to two reviewers, and neither sees both ends. With `flow-groups` they share a job, or the reviewer of one is told of
+the other. With `map-queries` a reviewer can also ask the map who reads what its file writes.
+
+Without a complete and fresh map, or in a review of a change rather than of a whole content, no job carries the map
+and the last three levels do not apply.
 
 ## A review in five steps
 
@@ -179,8 +201,11 @@ discovery jobs, and only them, the premises that earlier reviews refuted on the 
 ## Execution: one isolated worker, waves and mechanical blocks
 
 **One worker.** Discovery jobs, the verifier and the critic all run on `senior-review:isolated-worker`
-([roles/isolated-worker.md](roles/isolated-worker.md)), the only agent the plugin registers. It has four tools
-(`Read`, `Write`, `Glob`, `Grep`) and no `Bash`, so it cannot execute code. Actions that need a shell or a container
+([roles/isolated-worker.md](roles/isolated-worker.md)). It has four tools
+(`Read`, `Write`, `Glob`, `Grep`) and no `Bash`, so it cannot execute code. With a bound map, unless `--no-map-tools`, a discovery job runs
+instead on `senior-review:isolated-worker-map` ([roles/isolated-worker-map.md](roles/isolated-worker-map.md)): the
+same worker, plus the map's read-only `codebase_map_graph` and `codebase_map_trace` on the run its job names. Its
+answers are leads the worker checks in the source. The plugin registers no other agent. Actions that need a shell or a container
 (`git`, reproductions in Daodan's container, fixes) stay with the coordinator. A catalogue identity
 (`senior-review:<name>`) is a role file of `daodan/review/roles/` that the worker reads, not a separate agent.
 
@@ -193,7 +218,7 @@ the next.
 `daodan review_guard write` walks the project and scans its text files with Secretlint: the files where it finds a
 secret, and the paths given with `--forbid`, are forbidden. No file is forbidden for its name
 ([ADR](../../docs/adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)). While
-the guard is active, and for every call of `isolated-worker`, the hook blocks before the tool opens the file:
+the guard is active, and for every such call of either worker, the hook blocks before the tool opens the file:
 
 - `Read`, `Write`, `Edit` and `NotebookEdit` on a forbidden file, and `Grep` and `Glob` whose search path is one;
 - `Read` of a file that was not scanned at the start or changed since, when Secretlint finds a secret in it, does not

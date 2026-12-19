@@ -78,7 +78,7 @@ on request (`daodan delegate runnable`)
 
 | Variable | Meaning | Values and default |
 | --- | --- | --- |
-| `DAODAN_TASK_<NAME>` | The engine of one task: `DAODAN_TASK_COMMANDS`, `DAODAN_TASK_RUNNABLE` | A JSON object with `engine` and the fields of an engine setting (`base_url`, `model`, `endpoint`, `protocol`, `effort`). `api_key_env` names the variable that holds the key: the key itself is never in the object |
+| `DAODAN_TASK_<NAME>` | The engine of one task: `DAODAN_TASK_COMMANDS`, `DAODAN_TASK_RUNNABLE`, `DAODAN_TASK_HOSTS`, `DAODAN_TASK_STACK_REVIEW` | A JSON object with `engine` and the fields of an engine setting (`base_url`, `model`, `endpoint`, `protocol`, `effort`). `api_key_env` names the variable that holds the key: the key itself is never in the object |
 | `DAODAN_TASK` | The engine of every task that has no setting of its own | The same JSON object |
 | `DAODAN_BOX_<NAME>`, `DAODAN_BOX` | Accepted alternative names of the two above | The same JSON object |
 
@@ -216,9 +216,9 @@ None of these is read by the product. Each is read under `tests/` or `.github/`.
 | Variable | Read by | Meaning |
 | --- | --- | --- |
 | `MODAL_TASK_ID` | many tests under `tests/` | Set by Modal inside its containers: a test that needs the real tools runs only there |
-| `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET` | `.github/workflows/modal.yml` | The repository secrets that let the workflow start runs on Modal |
+| `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET` | the `modal` client | The Modal account's token, in the environment of the cloud session or the computer that starts a run; no workflow starts one |
 | `DAODAN_CONTAINER_SMOKE`, `DAODAN_PREMAP_SMOKE`, `DAODAN_BUILD_TOOLS_SMOKE`, `DAODAN_MODULE_RUNTIME_SMOKE`, `DAODAN_INDEXER_SMOKE`, `DAODAN_JVM_SMOKE`, `DAODAN_CLANG_SMOKE`, `DAODAN_ZIG_SMOKE` | tests under `tests/` | `1` runs the tests that start a real container engine or a real indexer |
-| `DAODAN_LIVE_LLM` | `tests/llm_gateway.py`, `tests/test_llm_gateway.py` | `1`, with `DAODAN_API_KEY` and a real `mukade`, runs the tests that call a model |
+| `DAODAN_LIVE_LLM` | `tests/llm_gateway.py`, `tests/test_llm_gateway.py` | `1`, with `JANURA_LLM_API_KEY` and a real `mukade`, runs the tests that call a model |
 | `DAODAN_LIVE_LLAMA_TEST` | `tests/test_ui_pipeline_and_runner.py` | `1` runs the download of the pinned `llama-server` |
 | `DAODAN_WHEEL` | `tests/test_daodan_package.py`, set in `.github/release.json` | The wheel the package test installs |
 | `DAODAN_STACK_ANALYSER` | `tests/test_codebase_map_host_programs.py` | A real stack-analyser release to test against |

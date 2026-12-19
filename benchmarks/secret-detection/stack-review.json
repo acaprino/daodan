@@ -73,9 +73,9 @@
     "auth": ["mock-oauth2-server", "passport"],
     "automation": ["playwright", "puppeteer", "selenium"],
     "builder": [
-      "ant", "astro-compiler", "autotools", "babel", "cmake", "esbuild", "grunt", "gulp", "hatchling", "less",
-      "parceljs", "rolldown", "rollup", "rspack", "setuptools", "sqldelight", "stylus", "swc", "unocss", "vite",
-      "vite-plus", "vue-sfc-compiler", "webpack", "webpack-encore"
+      "ant", "astro-compiler", "autotools", "babel", "bazel", "cmake", "esbuild", "grunt", "gulp", "hatchling",
+      "just", "less", "make", "meson", "parceljs", "rolldown", "rollup", "rspack", "setuptools", "sqldelight",
+      "stylus", "swc", "task", "unocss", "vite", "vite-plus", "vue-sfc-compiler", "webpack", "webpack-encore"
     ],
     "ci": ["codesandboxci", "styleci", "trufflesecurity"],
     "db": ["apache_iceberg", "duckdb", "h2", "hsqldb", "libsql", "litefs", "sqlite"],
@@ -116,7 +116,7 @@
       "hibernate-reactive", "jooq", "knex", "kysely", "mongoose", "mybatis", "panache", "prisma", "qmgo",
       "sea-orm", "sequelruby", "sqlmodel", "sqlx-go", "sqlx-rust", "typeorm"
     ],
-    "package_manager": ["asdf", "goenv", "nvm", "phpenv", "rubyenv"],
+    "package_manager": ["asdf", "goenv", "mise", "nvm", "phpenv", "rubyenv"],
     "runtime": ["bunsh", "electron", "nodejs", "tsnode"],
     "saas": [
       "diagrams-net", "duckduckgo-icons", "eideasy", "firepit", "flagd", "gotenberg",
@@ -134,7 +134,7 @@
       "locust", "mochajs", "mockall", "mockito", "mockk", "mockserver", "mstest", "nunit", "phppest",
       "phpunit", "proptest", "protractor", "pytest", "reqnroll", "rest-assured", "robolectric", "rspec",
       "rstest", "scalatest", "sharpfuzz", "storybook", "testify", "testinglibrary", "testng",
-      "vitest", "wiremock-java", "wiremock-rs", "xunit"
+      "tox", "vitest", "wiremock-java", "wiremock-rs", "xunit"
     ],
     "tool": [
       "alembic", "apache-beam", "apache_thrift", "avro", "axios", "broadway", "casbin", "cats", "clap", "click",

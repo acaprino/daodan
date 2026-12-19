@@ -237,9 +237,8 @@ def test_c10_2_a_suite_that_runs_no_test_is_no_tests_in_the_observer_and_in_the_
         {"path": "package.json#scripts.test", "state": "passed", "exit": 0},  # another runner: code 0, said so
         {"path": "pyproject.toml", "state": "no_tests", "exit": 5},
         {"path": "tests", "state": "no_tests", "exit": 0}]
-    [line] = [line for line in module_runtime.test_lines({"root": ".", "verify": [verified[1]]}, 0, {}, "/o")
-              if line.startswith("if ")]
-    assert '[ "$t" != 5 ]' in line  # the start goes on after pytest's 5
+    lines = module_runtime.test_lines({"root": ".", "verify": [verified[1]]}, 0, {}, "/o")
+    assert not [line for line in lines if line.startswith("if ")]  # no code of a test is a condition of the start
 
 
 def test_c10_2_a_module_whose_pytest_collects_nothing_still_starts_unverified_with_its_report(tmp_path):
@@ -274,9 +273,8 @@ def test_c10_2_the_5_of_unittest_and_of_a_typed_pytest_does_not_block_and_a_pyte
                 {"path": "tox.ini", "runner": "unittest", "argv": ["python", "-m", "unittest"]},
                 {"path": "Makefile#lint", "runner": "make", "argv": ["make", "lint"]},
                 {"path": "Makefile#test", "runner": "make", "argv": ["make", "test"]}]
-    gates = [line for line in module_runtime.test_lines({"root": ".", "verify": verified}, 0, {}, "/o")
-             if line.startswith("if ")]
-    assert ['[ "$t" != 5 ]' in line for line in gates] == [False, True, False, False]
+    lines = module_runtime.test_lines({"root": ".", "verify": verified}, 0, {}, "/o")
+    assert not [line for line in lines if line.startswith("if ") or "c=" in line]  # no suite gates the start
     execute_log = "".join(f"DAODAN-MODULE 0 test {index} {code}\n" for index, code in enumerate((0, 5, 5, 0)))
     skipped = "== 4 skipped, 2 deselected in 0.10s ==\n"
     logs = {0: skipped, 3: f"Tests:       40 passed, 40 total\n{skipped}"}  # jest's 40, then pytest's skips
@@ -307,7 +305,7 @@ def test_the_report_voice_by_voice_names_the_failed_voice_the_next_ones_waited_f
         {"voice": "test:0", "path": "package.json#scripts.test", "state": "failed", "exit_code": 1,
          "gap": "module_test_failed"},
         {"voice": "test:1", "path": "package.json#scripts.check", "state": "passed", "exit_code": 0},  # tests all run
-        {"voice": "start", "state": "not_run", "after": "test:0"}]
+        {"voice": "start", "state": "failed", "gap": "app_not_started"}]  # tried after the failed test: no result here
     environment = module_runtime.voices([{"voice": "environment", "state": "failed", "gap": "module_environment_failed"},
                                          {"voice": "build", "state": "not_run"},
                                          {"voice": "test:0", "state": "not_run"}, {"voice": "start", "state": "failed"}])

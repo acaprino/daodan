@@ -355,6 +355,7 @@ class _EngineUIModel:
 
     def __init__(self, engine: object) -> None:
         self.engine = engine
+        self.model_name = getattr(engine, "model", None)
 
     def __call__(
         self,
@@ -488,6 +489,10 @@ def ensure(
     else:
         detected = ui.detect(packet, root=root, model=active_model)
     record: dict[str, object] = {**detected.to_dict(), "inputs_digest": digest}
+    # Keep only the explicit model id with its own result. A cached run never borrows today's settings.
+    name = getattr(active_model, "model_name", None)
+    if detected.state == "ran" and stack_recognition._identifier(name) and name and name.isprintable():
+        record["model"] = name
 
     target = path(manifest)
     confinement.reject_link_chain(target)

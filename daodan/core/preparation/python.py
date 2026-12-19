@@ -11,6 +11,7 @@ import tomllib
 from packaging.utils import canonicalize_name
 
 from daodan.core import versions
+from daodan.core.paths import inside
 from daodan.core.test_runners import PYTHON_RUNNERS
 
 from .base import (
@@ -23,8 +24,8 @@ from .base import (
     WITHOUT,
     failure_marker,
     folder,
+    folder_key,
     folder_of,
-    inside,
     invocations,
     local_refusals,
     perimeter_files,
@@ -45,6 +46,33 @@ PLANNING = {
     # https://docs.djangoproject.com/en/stable/topics/testing/overview/
     "django": "Tests: confirm the settings and database backend for this suite. Django's test runner normally "
               "creates its own test database. Check access first and never migrate a live database.",
+    # https://pip.pypa.io/en/stable/cli/pip_install/
+    "pip": "Restore: install the requirements file or the project the module declares. An editable install "
+           "of the project itself is what makes its package and console scripts available.",
+    # https://python-poetry.org/docs/cli/#install
+    "poetry": "Restore: poetry install also installs the project itself unless --no-root. --with, --only and "
+              "--extras select groups and extras. Run commands with poetry run in that environment.",
+    # https://flask.palletsprojects.com/en/stable/cli/
+    "flask": "Start: flask run finds the application from --app or FLASK_APP, else app.py or wsgi.py, as app, "
+             "application or a create_app factory. Cite where the project sets it.",
+    # https://fastapi.tiangolo.com/fastapi-cli/
+    "fastapi": "Start: fastapi dev reloads and listens on 127.0.0.1:8000. fastapi run is production mode on "
+               "0.0.0.0. Either needs the module that holds the app. Cite where it is defined.",
+    # https://docs.streamlit.io/develop/api-reference/configuration/config.toml
+    "streamlit": "Start: streamlit run <script> serves on port 8501. Its first run can prompt for an email "
+                 "and wait unless server.headless is set. Check .streamlit/config.toml.",
+    # https://gunicorn.org/reference/settings/
+    "gunicorn": "Start: gunicorn <module>:<application> binds 127.0.0.1:8000 by default and reads "
+                "./gunicorn.conf.py when present. Read that file before choosing a bind or workers.",
+    # https://docs.celeryq.dev/en/stable/userguide/workers.html
+    "celery": "A Celery worker (celery -A <app> worker) is a background process, not a web start, and needs "
+              "its broker reachable. Check which service supplies the broker.",
+    # https://alembic.sqlalchemy.org/en/latest/tutorial.html
+    "alembic": "alembic upgrade head changes the database that sqlalchemy.url or env.py names. It is a "
+               "migration, not a build. Run it only against a service this run created.",
+    # https://www.gradio.app/docs/gradio/blocks#launch
+    "gradio": "Start: run the script that calls launch(). It blocks and serves on the first free port from "
+              "7860, or GRADIO_SERVER_PORT. Read the port it prints.",
 }
 
 UV_VERSION = "0.11.28"
@@ -84,8 +112,21 @@ SOURCE_BUILDS = {
     "pygobject": ("libgirepository-2.0-dev", "gcc", "libcairo2-dev", "pkg-config", "python3-dev", "gir1.2-gtk-4.0"),
 }
 VENVS = f"{STATE}/venvs"
+
+
+def venv(env: str) -> str:
+    """The environment of folder `env` (or of a run of the observer): a leaf of `VENVS` of its own, so that no
+    environment lies inside another (the root's, named by its path, would be `VENVS` itself)."""
+    return f"{VENVS}/{folder_key(env)[:16]}"
+
+
+def _venv_line(env: str) -> str:
+    """The restore lines' `$v`: the environment of the folder they restore (`base.restore_line`, `each`)."""
+    return f"v={shlex.quote(venv(env))}"
+
+
 UV_ENV = "export UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1"
-UV_SYNC = f'UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="{VENVS}/$f"'
+UV_SYNC = 'UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="$v"'
 UV_CAUSES = "^ *[×│├╰]|^ *Caused by"
 PYTHON_LOCAL = ("pyproject.toml", "uv.lock", "poetry.lock")
 PIP_FILES = (
@@ -110,11 +151,11 @@ POETRY_PYTHON = (
 )
 
 
-def _pip_restore(venv: str) -> str:
+def _pip_restore(make: str) -> str:
     return (
-        f'{PIP_FILES}; {venv} "{VENVS}/$f"'
-        f' && {{ uv pip install -q --python "{VENVS}/$f" $a || {{ [ "$a" != "-r $r" ]'
-        f' && uv pip install -q --python "{VENVS}/$f" -r "$r"; }}; }}'
+        f'{PIP_FILES}; {make} "$v"'
+        ' && { uv pip install -q --python "$v" $a || { [ "$a" != "-r $r" ]'
+        ' && uv pip install -q --python "$v" -r "$r"; }; }'
     )
 
 
@@ -127,6 +168,7 @@ RESTORES = {
         "before": UV_ENV,
         "error": f"^error|needs to be updated|No solution|{UV_CAUSES}",
         "hosts": ("releases.astral.sh",),
+        "each": _venv_line,
         "line": f"{UV_SYNC} uv sync --locked --all-packages --no-install-project",
         "without": (
             f"{UV_SYNC} uv sync --locked --all-packages --no-install-project"
@@ -151,9 +193,10 @@ RESTORES = {
         "before": UV_ENV,
         "error": f"^error|No solution|not found|{UV_CAUSES}",
         "hosts": (),
+        "each": _venv_line,
         "line": _pip_restore("uv venv -q --python python3"),
         "project_line": _pip_restore("UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed"),
-        "without": f'{PIP_FILES}; uv pip install -q --python "{VENVS}/$f" $a --overrides {WITHOUT}',
+        "without": f'{PIP_FILES}; uv pip install -q --python "$v" $a --overrides {WITHOUT}',
     },
 }
 
@@ -250,7 +293,7 @@ def python_interpreter(env: str, manager: str, workdir: str) -> str:
     """Shell expression resolving the Python interpreter binary of `env` restored by `manager`."""
     if manager == "poetry":
         return f'"$(cd {shlex.quote(posixpath.join(workdir, env))} && poetry env info -e)"'
-    return shlex.quote(f"{VENVS}/{env}/bin/python")
+    return shlex.quote(f"{venv(env)}/bin/python")
 
 
 def pip_prefix(words):
@@ -526,7 +569,7 @@ def plan(
     needs = [need for manager in restores for need in RESTORES[manager].get("needs", ()) if need not in mised]
     if empty:
         needs.append("uv")
-        restore_lines.extend(f"uv venv -q --python python3 {shlex.quote(f'{VENVS}/{env}')}" for env in sorted(empty))
+        restore_lines.extend(f"uv venv -q --python python3 {shlex.quote(venv(env))}" for env in sorted(empty))
     hosts = (
         *(RESTORES["uv"]["hosts"] if any("project_line" in RESTORES[manager] for manager in restores) else ()),
         *(host for manager in restores for host in RESTORES[manager]["hosts"]),

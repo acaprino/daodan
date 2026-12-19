@@ -60,6 +60,10 @@ pressed control. Sharing its recording interval does not establish which functio
 
 ## Readers
 
+The [UI reader registry](ui-agent/lettori.md) lists native and visual coverage separately.
+The table below describes the native readers in ordinary step 7. A window with no accessible
+controls can still be a candidate for the [opt-in visual experiment](../../../benchmarks/ui-vision/window-vision.md).
+
 A reader runs under the system interpreter in isolated mode (`/usr/bin/python3 -I`), outside the project's
 environment, and puts no code in the app. All print the same object (`apps`, `nodes`, `controls`), which the host
 checks before use (`app.WINDOW_READING`); the reader that read a window is the one that presses it.

@@ -3,6 +3,8 @@ import csv
 import json
 from pathlib import Path
 import runpy
+import subprocess
+from types import SimpleNamespace
 
 import pytest
 
@@ -38,11 +40,41 @@ def test_supplement_fills_missing_projects_and_counts_repeated_measurements_once
         assert [(r["progetto"], r["secondi"]) for r in csv.DictReader(stream)] == [("alpha", "2"), ("beta", "7")]
 
 
+def test_a_module_that_started_with_a_test_not_passed_is_counted_apart_from_the_ready_ones(tmp_path, runs):
+    first, _ = runs
+    row = {"commit": "alpha", "state": "ran", "starts": [{"root": "."}],
+           "apps": [{"state": "not_verified", "tests": [{"path": "package.json#scripts.test", "state": "failed"}]}]}
+    shard(first, {"alpha": row})
+    assert SUMMARY(tmp_path, first, tmp_path / "report", only="alpha")["esiti"] == {"avviato_non_verificato": 1}
+    with (tmp_path / "report/kiri-corpus.csv").open(encoding="utf-8", newline="") as stream:
+        [entry] = csv.DictReader(stream)
+    assert (entry["esito"], entry["pronti"], entry["avviati_non_verificati"]) == ("avviato_non_verificato", "0", "1")
+
+
 def test_the_report_says_the_memory_the_projects_containers_were_given(tmp_path, runs):
     first, _ = runs
     assert "memoria_gb" not in SUMMARY(tmp_path, first, tmp_path / "report")  # Daodan's own limit
     shard(first, {"alpha": {"commit": "alpha", "state": "ran", "seconds": 2}}, memory_gb=12)
     assert SUMMARY(tmp_path, first, tmp_path / "report")["memoria_gb"] == 12
+
+
+def test_missing_folder_keeps_its_passed_suite_in_the_csv_without_claiming_recovery(tmp_path, runs, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
+    import correction
+
+    first, _ = runs
+    app = {"root": ".", "state": "not_started", "tests": [{"path": "Cargo.toml", "state": "passed"}]}
+    observed = {"state": "ran", "commit": "alpha", "starts": [{"root": "."}], "apps": [app],
+                "reports": {".": {"text": "start failed", "failed": "start"}}}
+    row, _, history, ended = correction.correct(
+        observed, {"output": {"revision": "a"}}, lambda *_: {"state": "ran", "output": {"revision": "b"}},
+        lambda *_: {"state": "ran", "apps": []}, 1)
+    shard(first, {"alpha": {**row, "rounds": history, "correction": ended}}, correct=1)
+    SUMMARY(tmp_path, first, tmp_path / "report", only="alpha")
+    with (tmp_path / "report/kiri-corpus.csv").open(encoding="utf-8", newline="") as stream:
+        [entry] = csv.DictReader(stream)
+    assert (entry["comandi_test"], entry["test_passati"]) == ("1", "1")
+    assert (entry["pronti"], entry["fine_correzione"]) == ("0", "incomplete")
 
 
 @pytest.mark.parametrize(("settings", "message"), [
@@ -227,3 +259,38 @@ def test_a_catalogue_of_two_folders_reads_each_case_where_it_is_and_refuses_a_na
     (tmp_path / "benchmarks/gui-python/cases/alpha/source.json").write_text("{}", encoding="utf-8")
     with pytest.raises(ValueError, match="alpha is in two folders"):
         SUMMARY(tmp_path, first, tmp_path / "report")
+
+
+def test_a_pilot_group_asks_the_model_only_outside_the_base_plan_and_a_wrong_name_stops_the_launch():
+    environment = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime/pilot.py"))["environment"]
+    base = environment("base-2", "both", "3", 5)
+    assert (base["KIRI_CORPUS_LLM"], base["KIRI_PLANNER"], base["KIRI_SKILLS"], base["KIRI_CORRECT"]) == ("0", "0", "off", "0")
+    assert (base["KIRI_PILOT_REPEAT"], base["KIRI_CORPUS_ENDPOINT"], base["KIRI_READERS"]) == ("2", "base", "1")
+    large = environment("27b-3", "both", "3", 5)
+    assert large["KIRI_CORPUS_ENDPOINT"] == "openrouter-qwen-27b" and large["KIRI_READERS"] == "5"
+    assert (large["KIRI_CORPUS_LLM"], large["KIRI_PLANNER"], large["KIRI_SKILLS"], large["KIRI_CORRECT"]) == ("1", "1", "both", "3")
+    with pytest.raises(ValueError, match="a group is one of"):
+        environment("27b-4", "both", "3", 5)
+
+
+def test_a_corpus_launch_runs_every_shard_and_the_report_and_the_planner_alone_asks_correction_rounds(tmp_path, monkeypatch):
+    corpus = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime/corpus.py"))
+    environment, launch = corpus["environment"], corpus["launch"]
+    planned = environment(False, True, {})
+    assert (planned["KIRI_CORPUS_LLM"], planned["KIRI_PLANNER"], planned["KIRI_CORRECT"]) == ("1", "1", "3")
+    assert environment(False, True, {"KIRI_CORRECT": "1"})["KIRI_CORRECT"] == "1"
+    base = environment(False, False, {"KIRI_CORRECT": "3", "KIRI_MEMORY_GB": "4"})
+    assert (base["KIRI_CORPUS_LLM"], base["KIRI_PLANNER"], base["KIRI_CORRECT"], base["KIRI_MEMORY_GB"]) == ("0", "0", "0", "4")
+    calls = []
+
+    def run(argv, **_):
+        calls.append(argv)
+        return SimpleNamespace(returncode=1 if "--shard" in argv and argv[argv.index("--shard") + 1] == "1" else 0)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    assert launch(tmp_path / "run", "alpha,beta", 3, 2, 2, {}) == 1  # one shard failed: the run is incomplete
+    shards = sorted(argv[argv.index("--shard") + 1:] for argv in calls if "--shard" in argv)
+    assert shards == [[str(index), "--shards", "3", "--parallel", "2", "--out", str(tmp_path / f"run/kiri-corpus-{index}.json")]
+                      for index in range(3)]
+    assert calls[-1][1].endswith("summarize.py") and calls[-1][2:] == [
+        "--inputs", str(tmp_path / "run"), "--out", str(tmp_path / "run"), "--only", "alpha,beta"]

@@ -28,7 +28,6 @@ its gap says why. Each run's record lands in `premap-runs/<tool>/` beside the ma
 from __future__ import annotations
 
 from pathlib import Path
-import sys
 import tempfile
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -40,10 +39,11 @@ from daodan.core import preparation  # noqa: E402
 from daodan.core import node_preparation  # noqa: E402
 from daodan.core.preparation import go_modules  # noqa: E402
 from daodan.core.entry_points import noir  # noqa: E402
-from daodan.core.premap import ant, bazel, clojure, cmake, compose, dockerfile, gradle, maven, meson, nx, profiles, renovate, sbt  # noqa: E402
+from daodan.core.premap import ant, bazel, clojure, cmake, compose, gradle, maven, meson, nx, profiles, renovate, sbt, tsc  # noqa: E402
 
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # gcc, make,
 # python3, git, xz: what the tools and their setup use (`indexers/clang.py` IMAGE)
+SECONDS = 1800  # what the commands of one run have together, in its execution
 STATE, IN, T = preparation.STATE, preparation.IN, preparation.T
 PATH, ENV = preparation.PATH, preparation.ENV
 NODE, GO = preparation.NODE, preparation.GO
@@ -128,8 +128,8 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
               "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
     # a tsconfig extends files of the installed packages and files their install generates: `restores`, the
     # family of `preparation.RESTORES` whose packages the setup restores first, their lifecycle scripts after
-    "tsc": {"files": [NODE], "setup": [UNPACK["node"], _npm("typescript@6.0.3"), TSC_WRAPPER], "registries": True,
-            "runs_on": ("node",), "restores": "node", "memory": 3},
+    "tsc": {"files": [NODE], "setup": [UNPACK["node"], _npm(f"typescript@{tsc.VERSION}"), TSC_WRAPPER],
+            "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
     # the project's own `next` is in the packages the setup restores: no install of its own, but a preparation, where
     # an analysis' shared restore is taken (`node_preparation.clone`)
     "next": {"files": [NODE], "setup": [UNPACK["node"]], "registries": True, "runs_on": ("node",),
@@ -275,6 +275,40 @@ def _node(project: Path, refused=()) -> dict:
                                     lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace"), refused)
 
 
+def prepared(project: Path, commands: list[NativeCommand], toolchains=(), refused=()) -> tuple:
+    """What one container run of a tool's `commands` over `project` is given before it starts (`runner`): the files
+    the commands carry (`{name: text}`, at `IN/name` beside the tool's own: a list too long for an argument), the
+    commands it runs (the setup of `plan`, with the restore of `_node` where the tool `restores` the Node packages,
+    then each command in the container's environment, a JVM tool's on the JDK it unpacks, with Java's proxy), the
+    files the setup unpacks, the hosts beside the registries, the gaps known before it runs (the toolchains, a package
+    folder no restore installs), the tools that install as root first and the options of the restore
+    (`node_preparation.options`)."""
+    tool = commands[0]["tool"]
+    if tool not in TOOLS or any(c["tool"] != tool for c in commands):
+        raise ValueError(f"no container setup for the tool {tool}")
+    spec = TOOLS[tool]
+    carried = {name: text for c in commands for name, text in (c.get("inputs") or {}).items()}
+    if any("/" in name or name in ("", ".", "..") for name in carried):
+        raise ValueError(f"a file a command carries is a name, not a path: {sorted(carried)}")
+    commands = [{k: v for k, v in c.items() if k != "inputs"} for c in commands]
+    restored = _node(project, refused) if spec.get("restores") == "node" else {"lines": [], "hosts": (), "gaps": []}
+    restore_lines, shared = (node_preparation.options(restored, toolchains) if spec.get("restores") == "node"
+                             else (restored["lines"], {}))
+    first, files, hosts, gaps, tools = plan(tool, commands, toolchains, restore_lines, restored.get("needs", ()))
+    ran = [first, *({**c, "env": {**ENV, **spec.get("env", {}), **(c.get("env") or {})},
+                     **({"argv": ["sh", "-c", f'{preparation.UNPACK_JDK}{preparation.JAVA_PROXY}; exec "$@"',
+                                 c["tool"], *c["argv"]]}
+                        if spec.get("java") else {})} for c in commands)]
+    return carried, ran, files, (*hosts, *restored["hosts"]), [*gaps, *restored["gaps"]], tools, shared
+
+
+def setup_gaps(said: str, stderr: str) -> list[dict]:
+    """The gaps a run's setup states on its first answer (`preparation.log_gaps`): in the log of the preparation
+    (`said`: the tools that install as root before it, and the packages' lifecycle scripts, `generate`) and in its
+    `stderr`."""
+    return preparation.log_gaps(f"{said}\n{stderr}")
+
+
 def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandRunner:
     """`runner(commands, toolchains) -> results` for `premap.derive`: see the module's docstring. `toolchains`,
     entries of the pre-map's facet, are installed by mise first where the tool runs on them; `toolchains` given
@@ -289,26 +323,10 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
 
     def run(commands: list[NativeCommand], toolchains=(), refused=()) -> list[CommandResult]:
         toolchains = toolchains or default
+        carried, ran, files, hosts, gaps, tools, shared = prepared(project, commands, toolchains, refused)
         tool = commands[0]["tool"]
-        if tool not in TOOLS or any(c["tool"] != tool for c in commands):
-            raise ValueError(f"no container setup for the tool {tool}")
         spec = TOOLS[tool]
-        # a command may carry files, `{name: text}`: what the container is given at `IN/name` beside the tool's own (a list too
-        # long for an argument); the engine is asked to run the command alone
-        carried = {name: text for c in commands for name, text in (c.get("inputs") or {}).items()}
-        if any("/" in name or name in ("", ".", "..") for name in carried):
-            raise ValueError(f"a file a command carries is a name, not a path: {sorted(carried)}")
-        commands = [{k: v for k, v in c.items() if k != "inputs"} for c in commands]
-        restored = _node(project, refused) if spec.get("restores") == "node" else {"lines": [], "hosts": (), "gaps": []}
-        restore_lines, shared = (node_preparation.options(restored, toolchains) if spec.get("restores") == "node"
-                                 else (restored["lines"], {}))
-        first, files, hosts, gaps, tools = plan(tool, commands, toolchains, restore_lines, restored.get("needs", ()))
-        gaps += restored["gaps"]  # a package folder no restore installs
-        hosts = (*hosts, *restored["hosts"])
-        ran = [first, *({**c, "env": {**ENV, **spec.get("env", {}), **(c.get("env") or {})},
-                         **({"argv": ["sh", "-c", f'{preparation.UNPACK_JDK}{preparation.JAVA_PROXY}; exec "$@"',
-                                     c["tool"], *c["argv"]]}
-                            if spec.get("java") else {})} for c in commands)]
+
         def reach(named, answers: list[dict]) -> list[dict]:
             """The hosts the answers name (`TOOLS`' `named`): the user's requests (`approval_required`, the result
             standing) or `host_denied` (`egress.collect`). A command no longer runs again for an approved one: every
@@ -329,7 +347,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
                     values=spec.get("values", False), engine=engine, env=ENV,
                     inputs=lambda: {**{f"{IN}/{name}": fetched(url, sha, name) for url, sha, name in files}, **written},
                     registries=container.REGISTRIES + tuple(dict.fromkeys(allowed)),
-                    memory=int(spec.get("memory", 2) * 2**30), timeout=1800, tools=tools, **shared)
+                    memory=int(spec.get("memory", 2) * 2**30), timeout=SECONDS, tools=tools, **shared)
 
         from daodan.core import egress
         waiting, said = egress.preflight(str(project.resolve()), hosts)  # a host of the tool nobody decided: no run
@@ -338,11 +356,11 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
         result = contained(ran, hosts, tool)
         if result["state"] == "gap":
             raise container.Gap(result["cause"], result["remedy"], result.get("gaps") or ())
-        answers = result.get("results") or []
-        if result.get("memory"):  # the run's limit, on each answer: what the gap of a killed command says
-            answers = [{**answer, "memory": result["memory"]} for answer in answers]
+        if result["state"] == "timeout":  # the execution's own limit: the phase writes no cause for it
+            raise RuntimeError(f"the commands of the {tool} container run did not end in their {SECONDS} seconds")
         if result["state"] != "done":
             raise RuntimeError(f"the {tool} container run ended {result['state']}: {result.get('cause')}")
+        answers = result.get("results") or []
         if not answers or answers[0]["returncode"] != 0:
             raise RuntimeError(f"the {tool} setup failed: "
                                f"{(answers[0]['stderr'] if answers else '').strip()[-400:] or 'no answer'}")
@@ -350,11 +368,9 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
         # of the preparation
         began = Path(result["record"]).parent / "prepare.log" if result.get("record") else None
         said = began.read_text(encoding="utf-8", errors="replace") if began and began.is_file() else ""
-        gaps += ((preparation.missing(said) if tools else []) + preparation.missing(answers[0]["stderr"])
-                 + preparation.restore_gaps(answers[0]["stderr"])
-                 + preparation.generation_gaps(f"{answers[0]['stderr']}\n{said}")
-                 + list(result.get("gaps") or ()))  # and what the copy left out (`container.copy_perimeter`)
-        roots = [result["root"]] * len(answers)
+        gaps += setup_gaps(said, answers[0]["stderr"])
+        gaps += result.get("gaps") or ()  # what the copy left out (`container.copy_perimeter`)
+        runs = [result] * len(answers)  # the run each answer comes from: its copy's root and its memory limit
         if spec.get("named"):
             gaps += reach(spec["named"], answers)
         # A command whose build needs a newer JVM than the image's (`asks`) runs once more on the JDK it names:
@@ -379,9 +395,11 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
             else:
                 gaps += preparation.missing(again["results"][0]["stderr"])
                 for (n, _), answer in zip(asked, again["results"][1:]):
-                    answers[n], roots[n] = answer, again["root"]
-        return [{**answer, "root": roots[n + 1], **({"gaps": gaps} if n == 0 and gaps else {})}
-                for n, answer in enumerate(answers[1:])]
+                    answers[n], runs[n] = answer, again
+        # the limit of its run on each answer: what the gap of a killed command says
+        return [{**answer, "root": runs[n + 1]["root"],
+                 **({"memory": runs[n + 1]["memory"]} if runs[n + 1].get("memory") else {}),
+                 **({"gaps": gaps} if n == 0 and gaps else {})} for n, answer in enumerate(answers[1:])]
 
     def by_tool(commands: list[NativeCommand], toolchains=(), refused=()) -> list[CommandResult]:
         from daodan.core import egress

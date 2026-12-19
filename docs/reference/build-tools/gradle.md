@@ -20,7 +20,7 @@ Gradle is the programmable JVM and Android build tool whose builds are Groovy or
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 3 `recognize_stack` | host | as the [family](families/jvm.md#recognition) | the `gradle` source is enabled |
-| 4 `find_modules` | host (`jvm-files`), container (`gradle`, phase `prepare`) | `gradle help` with the init script `gradle_model.gradle` in each top folder with a settings or build script: Gradle's own model of every build it loads (root, included builds, `buildSrc`) | `units` of kind `gradle-project` named by path, a `gradle` `workspace` per build, `toolchains` (`java`, `android-sdk`, `android-build-tools`), `packages` with `role` `bom` for each platform, `starts` |
+| 4 `find_modules` | host (`jvm-files`), container (`gradle`, phase `prepare`) | `gradle help` with the init script `gradle_model.gradle` in each folder with a settings script (each is a build's root) and each top folder with only a build script: Gradle's own model of every build it loads (root, included builds, `buildSrc`); a folder whose build an earlier command configured, a project of a build it printed and a build among a configured project's resources run no Gradle of their own | `units` of kind `gradle-project` named by path, a `gradle` `workspace` per build, `toolchains` (`java`, `android-sdk`, `android-build-tools`), `packages` with `role` `bom` for each platform, `starts` |
 | 5 `link_calls` | container | as the [family](families/jvm.md#step-5-analyzers): scip-java's own Gradle tasks with Daodan's init script; with an Android SDK installed, each project's debug compile tasks too | `index.scip`, `index-forward.scip`, `javap.json`, `kotlin-configs/`, `kotlin-answers.jsonl` |
 | 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the Test tasks an init script names, run offline under the agent; a start by `bootRun` or `run` | observed call sites, test counts, running apps |
 
@@ -46,9 +46,16 @@ The wrapper can state a tool version before Gradle supplies the root unit that o
 Step 4 (`GRADLE_OPTS=-Xmx512m`, `LC_ALL=C.UTF-8`; `$1` is the init script's text):
 
 ```sh
-i=$(mktemp) && printf %s "$1" > "$i" && exec gradle --no-daemon --console=plain -q --no-configure-on-demand \
-  --init-script "$i" help
+grep -qsxF "$PWD" /tmp/gradle-answered.txt && exit 0; rm -f /tmp/gradle-configured.txt
+i=$(mktemp) && printf %s "$1" > "$i" && gradle --no-daemon --console=plain -q --no-configure-on-demand \
+  --init-script "$i" help; r=$?
+[ $r -eq 0 ] && cat /tmp/gradle-configured.txt >> /tmp/gradle-answered.txt 2>/dev/null; exit $r
 ```
+
+The init script lists the folders a run answers for: each project's folder but its build's root, and each folder with
+a settings file among a configured project's resources, in `gradle-answered.txt`; the root of each build it
+configured in `gradle-configured.txt`, which joins the first list only when the run exits 0. A later command in a
+listed folder exits 0 with no output.
 
 Restore, and the Android packages the pre-map states:
 
@@ -93,7 +100,8 @@ gradle <path>:run
 ## Limits and known gaps
 
 - A build whose settings did not evaluate is `model_failed`. One that failed while configuring keeps its projects
-  and is `model_partial`: its edges, targets and starts are unknown.
+  and is `model_partial`: its edges, targets and starts are unknown. An included build whose own run stops before its
+  settings, after an earlier run printed them, keeps that run's projects and is `model_partial` too.
 - Step 4 always runs Gradle `9.9.1`; the wrapper's version applies from step 5, as the
   [family](families/jvm.md#official-distributions-and-wrappers) says.
 - A step 4 command that fails because a plugin needs a newer JVM runs once more on the JDK Gradle names:
@@ -106,7 +114,13 @@ gradle <path>:run
   `gradle/gradle-daemon-jvm.properties`, else `toolchain_undeclared` at the build's folder. A build that configures
   in the background run closes that gap: Gradle's model states the targets the build sets, or the build sets none.
   The model runs with configure on demand off, so every project of the root build is configured; an included build
-  that no project record shows configured (one the root build does not need) keeps its gap.
+  that no project record shows configured (one the root build does not need), or that a failed run configured, is
+  configured in its own folder by its own settings, and keeps its gap only when that run fails too. A project of the
+  root build with settings of its own is the root build's project: the root's run answers for its folder, and no run
+  happens there. A folder with settings that no run lists (a sample no build includes) is a build of its own.
+- A folder with a settings file among the resources of a project Gradle configured (a TestKit fixture under
+  `src/test/resources`) is data that project's build copies, not a build it loads: no run, no unit there or for a
+  build file below it (the fixture's own projects), and its Java gap is answered.
 - Step 5: a build that stops without `google-services.json` is `build_input_missing`. A build that gives no index and
   states a Java under 17 is built once more with its levels and toolchain raised: `build_edited`; a toolchain under 17
   where the plugin does not load is `jdk_unsupported`.
@@ -117,8 +131,9 @@ gradle <path>:run
 ## Tests
 
 - `tests/test_codebase_map_premap_versions.py` replays Gradle's recorded answers. When the invocation
-  or init script changes, run `tests/fixtures/premap/versions/gradle/record.py --all` on Modal and
-  replace the recordings with the files from `gradle-answers.json`.
+  or init script changes, run `tests/fixtures/premap/versions/gradle/record.py --all` in a container (Modal,
+  or `tests/modal_pytest.py`'s image locally) and replace the recordings with the files from
+  `gradle-answers.json`.
 - `tests/test_codebase_map_indexers_jvm.py`
 - `tests/test_codebase_map_dynamic_jvm.py`
 - `tests/test_real_jvm_build_tools.py`

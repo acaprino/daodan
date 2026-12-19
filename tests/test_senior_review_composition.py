@@ -24,6 +24,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_ROOT = REPO_ROOT / "daodan/review"  # the catalog, its roles and contracts
@@ -371,6 +372,32 @@ class CoverageBindTest(CoverageCase):
                          [["app/a.py"], [], ["app/a.py"], []])
         with self.assertRaisesRegex(ValueError, "coverage.units"):
             self.bind([CODE], units=["app/a.py"])
+
+    def test_flow_units_file_gives_each_cut_link_to_the_jobs_holding_an_end(self):
+        edge = {"edge": ["web/c.ts::start", "app/a.py::handle"], "type": "chiama"}
+        store = {"type": "store", "store": "orders", "writer_file": "app/a.py", "reader_files": ["app/b.py"]}
+        outside = {"entry": "web/c.ts::start", "edge": ["app/a.py::handle", "outside.py::send"], "type": "chiama"}
+        printed = self.root / "UNITS.json"
+        printed.write_text(json.dumps({
+            "units": [{"files": ["web/c.ts"], "entries": ["web/c.ts::start"]}, {"files": ["app/a.py"]},
+                      {"files": ["app/b.py", "docs/d.md"]}],
+            "cuts": [{"entry": "web/c.ts::start", **edge}, {"entry": "web/c.ts::other", **edge}, store, outside,
+                     {"entry": "app/b.py::job", "edge": ["app/b.py::job", "docs/d.md::text"], "type": "chiama"}],
+        }), encoding="utf-8")
+        prepared = self.bind([CODE], budget=60000, units=str(printed))
+        self.assertEqual(self.groups(prepared, CODE), [["web/c.ts"], ["app/a.py"], ["app/b.py", "docs/d.md"]])
+        first = {"entry": "web/c.ts::start", **edge}
+        self.assertEqual([job.get("cut_links") for job in prepared["jobs"]],
+                         [[first], [first, store, outside], [store]])
+        self.assertEqual([job["context_paths"] for job in prepared["jobs"]],
+                         [["app/a.py"], ["app/b.py", "web/c.ts"], ["app/a.py"]])
+        self.assertEqual(prepared["coverage"]["flow_units"], printed.as_posix())
+        self.assertNotIn("flow_units", self.bind([CODE], units=[["web/c.ts"]])["coverage"])
+        with self.assertRaisesRegex(ValueError, "output of flows units"):
+            self.bind([CODE], units=str(self.root / "absent.json"))
+        printed.write_text(json.dumps({"units": [], "cuts": [{"edge": ["web/c.ts::start"]}]}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "cuts need"):
+            self.bind([CODE], units=str(printed))
 
     def test_map_context_stays_a_reference_and_only_inside_the_perimeter(self):
         units = [{"files": ["web/c.ts", "web/c.ts"], "context": ["app/a.py", "outside.py", "app/b.py"],
@@ -765,6 +792,84 @@ class MapBindTest(MapCase):
         other = [job for job in prepared["jobs"] if job["scope_id"] == "elsewhere"]
         self.assertEqual([("paths" in job, "map" in job) for job in other], [(False, False)])
         self.assertTrue(all("map" in job for job in prepared["jobs"] if job["scope_id"] != "elsewhere"))
+
+    def test_a_bound_map_writes_its_run_on_the_jobs_that_carry_it_unless_map_tools_is_false(self):
+        required = [{"specialist_id": TESTING, "scope_id": "elsewhere",
+                     "evidence": [{"source": "requirements", "path": "app/a.py", "reason": "tests are in scope"}]}]
+        for extra in ({}, {"map_tools": True}):
+            prepared = self.bind([CODE], required=required, extra=extra)
+            self.assertTrue(any("map" in job for job in prepared["jobs"]))
+            self.assertEqual([job.get("map_run") for job in prepared["jobs"]],
+                             ["r1" if "map" in job else None for job in prepared["jobs"]])
+        withheld = self.bind([CODE], extra={"map_tools": False})["jobs"]
+        self.assertTrue(any("map" in job for job in withheld))
+        self.assertFalse(any("map_run" in job for job in withheld))
+        self.assertFalse(any("map_run" in job for job in self.bind(
+            [CODE], extra={"input_mode": "verification", "map_tools": True})["jobs"]))
+        with self.assertRaisesRegex(ValueError, "map_tools is true or false"):
+            self.bind([CODE], extra={"map_tools": "yes"})
+        self.bound_map = None
+        with self.assertRaisesRegex(ValueError, "true needs a bound map"):
+            self.bind([CODE], extra={"map_tools": True})
+        for extra in ({}, {"map_tools": False}):  # no map, no run to query
+            self.assertFalse(any("map_run" in job for job in self.bind([CODE], extra=extra)["jobs"]))
+
+    def test_a_bound_map_groups_by_its_flows_without_a_step_of_the_coordinator_unless_flow_units_is_false(self):
+        edge = {"entry": "web/c.ts::start", "edge": ["web/c.ts::start", "app/a.py::handle"], "type": "chiama"}
+        printed = {"units": [{"files": ["web/c.ts"], "entries": ["web/c.ts::start"]}, {"files": ["app/a.py"]},
+                             {"files": ["app/b.py", "docs/d.md"]}], "cuts": [edge]}
+        manifest = self.run / "snapshot/manifest.sqlite"
+        by_path = [["app/a.py"], ["app/b.py", "docs/d.md"], ["web/c.ts"]]
+        with mock.patch.object(composition, "flow_units", return_value=printed) as asked:
+            prepared = self.bind([CODE], budget=60000)
+            asked.assert_called_once_with(manifest, self.paths, 60000)
+            self.assertEqual(self.groups(prepared, CODE), [["web/c.ts"], ["app/a.py"], ["app/b.py", "docs/d.md"]])
+            self.assertEqual([job.get("cut_links") for job in prepared["jobs"]], [[edge], [edge], None])
+            self.assertEqual(prepared["coverage"]["flow_units"], manifest.as_posix())
+            self.assertFalse([gap for gap in prepared["gaps"] if gap.startswith("flow units")])
+            asked.reset_mock()
+            withheld = self.bind([CODE], budget=60000, extra={"flow_units": False})
+            bound = self.bind([CODE], units=[["app/b.py", "web/c.ts"]])  # the units the caller bound stay
+            asked.assert_not_called()
+        self.assertEqual(self.groups(withheld, CODE), by_path)
+        self.assertNotIn("flow_units", withheld["coverage"])
+        self.assertFalse([gap for gap in withheld["gaps"] if gap.startswith("flow units")])
+        self.assertEqual(self.groups(bound, CODE)[0], ["app/b.py", "web/c.ts"])
+        # A run whose links cannot be read is a gap, and the files are grouped by path.
+        with mock.patch.object(composition, "flow_units", side_effect=ValueError("run r1 cannot be queried: stale")):
+            failed = self.bind([CODE], budget=60000)
+        self.assertEqual(self.groups(failed, CODE), by_path)
+        self.assertIn("flow units withheld: run r1 cannot be queried: stale", failed["gaps"])
+        with self.assertRaisesRegex(ValueError, "flow_units is true or false"):
+            self.bind([CODE], extra={"flow_units": "yes"})
+        self.bound_map = None
+        with self.assertRaisesRegex(ValueError, "flow_units is true or false, and true needs a bound map"):
+            self.bind([CODE], extra={"flow_units": True})
+        with mock.patch.object(composition, "flow_units") as asked:  # no map, no flows to follow
+            self.assertEqual(self.groups(self.bind([CODE], budget=60000), CODE), by_path)
+            asked.assert_not_called()
+
+    def test_the_units_are_the_ones_flows_units_prints_for_the_run_and_a_run_not_to_query_is_refused(self):
+        from daodan.core import flows, snapshot
+
+        links = {"edges": [{"from": "web/c.ts::start", "to": "app/a.py::handle", "type": "chiama", "origin": "dedotto"}],
+                 "entries": [{"symbol": "web/c.ts::start"}], "stores": {}, "gaps": []}
+        sizes = {path: size for path, _language, size in FIXTURE}
+        manifest = self.run / "snapshot/manifest.sqlite"
+        with mock.patch.object(snapshot, "query_gate", return_value=None), \
+                mock.patch.object(flows, "cached_links", return_value=links) as read, \
+                mock.patch.object(flows, "file_sizes", return_value=sizes):
+            printed = composition.flow_units(manifest, ["app", "web"], 60000)
+            read.assert_called_once_with(manifest, [])
+            # The review's perimeter names files: a file or its folder selects the same.
+            self.assertEqual(composition.flow_units(manifest, ["app/a.py", "app/b.py", "web/"], 60000), printed)
+        self.assertEqual(printed, flows.units(links, sizes, ["app", "web"], 60000))
+        self.assertEqual([unit["files"] for unit in printed["units"]], [["app/a.py"], ["web/c.ts"], ["app/b.py"]])
+        self.assertEqual([cut["edge"] for cut in printed["cuts"]], [["web/c.ts::start", "app/a.py::handle"]])
+        gate = {"state": "needs_refresh", "run_id": "r1", "reason": "source changed"}
+        with mock.patch.object(snapshot, "query_gate", return_value=gate):
+            with self.assertRaisesRegex(ValueError, "run r1 cannot be queried: source changed"):
+                composition.flow_units(manifest, ["."], 60000)
 
     def test_a_withheld_map_is_a_gap_and_changes_no_body(self):
         bound = self.bind([CODE])

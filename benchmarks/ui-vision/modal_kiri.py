@@ -39,6 +39,7 @@ if modal.is_local():
     # Mukade before any file of the checkout: a change to the code never rebuilds it.
     image = (base.apt_install(*MUKADE_PACKAGES).run_commands(*MUKADE_BUILD)
              .pip_install_from_requirements(str(REPO / "daodan/core/requirements.txt"))
+             .pip_install_from_requirements(str(HERE / "requirements.txt"))
              .pip_install("mcp>=2.0.0,<3"))
     skipped = ["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**"]
     for folder in ("daodan", "tests", "benchmarks/ui-vision"):

@@ -154,21 +154,26 @@ def test_existing_settings_and_snapshot_survive_the_rename(tmp_path):
 
 
 def test_the_engine_reads_each_call_masked_and_answers_in_words_around_its_json(tmp_path):
-    write(tmp_path, {"package.json": PACKAGE, "README.md": f"token {SECRET}\n"})
+    readme = f"token {SECRET}\n"
+    write(tmp_path, {"package.json": PACKAGE, "README.md": readme})
     engine = Said("Here it is:\n```json\n" + json.dumps(answer(command())) + "\n```\nDone.", picked=("package.json", "README.md"))
-    asked = given(evidence={"shop": {"package.json": len(PACKAGE), "README.md": 30_000}})  # more than a unit reads
+    asked = given(evidence={"shop": {"package.json": len(PACKAGE), "README.md": len(readme),
+                                     "CHANGELOG.md": 30_000}})  # more than a unit reads
     record = delegated_tasks.run(box.TASK, asked, engine, box.project(tmp_path))
     assert record["state"] == "ran" and record["engine"] == "said" and record["gaps"] == []
     assert record["output"]["commands"][0]["argv"] == ["npm", "run", "dev"]
     pick, read = engine.tasks
     # the model chooses in an index of paths and sizes, then reads the files it chose, each line after its number
-    assert pick["schema"] == box.PICKED and pick["prompt"] == "UNIT: shop\nroot=.\nFILES:\nREADME.md 30000\npackage.json 97\n"
+    assert pick["schema"] == box.PICKED and pick["prompt"] == (
+        f"UNIT: shop\nroot=.\nFILES:\nCHANGELOG.md 30000\nREADME.md {len(readme)}\npackage.json 97\n")
     assert read["schema"] == box.OUTPUT and read["prompt"].startswith('UNIT: shop\nroot=.\n=== package.json ===\n1| {\n')
     assert '4|     "dev": "vite --port 5173",\n' in read["prompt"] and read["prompt"].endswith("SO FAR: -\nLAST")
     assert SECRET not in read["prompt"] and "=== README.md ===\n1| token ***" in read["prompt"]
     # an engine that does not decode to the schema reads it after the call's instruction
     assert read["system"] == f"{box.SYSTEM}\n{delegated_tasks.ANSWER}{json.dumps(box.OUTPUT, separators=(',', ':'))}"
     assert pick["system"] == f"{box.PICK.format(read=box.READ)}\n{delegated_tasks.ANSWER}{json.dumps(box.PICKED, separators=(',', ':'))}"
+    # the index's unit (the snapshot's sizes), which the read checks and counts by
+    assert "its size in bytes" in pick["system"] and f"at most {box.READ} bytes in all" in pick["system"]
     assert delegated_tasks.first(box.TASK, asked) == [pick["prompt"]]  # what the first calls cost, nothing asked
     small = Said(json.dumps(answer(command())))
     assert delegated_tasks.run(box.TASK, given(), small, box.project(tmp_path))["state"] == "ran"
@@ -292,9 +297,140 @@ def test_a_unit_s_calls_hold_its_header_the_files_chosen_within_the_count_and_on
     assert [rel for text in reads for rel in ("a.yml", "b.yml", "huge.md", "c.yml") if f"=== {rel} ===" in text] == ["b.yml", "a.yml"]
     assert "40| run: make b\n" in reads[0] and "LAST" not in reads[0]
     assert reads[-1].endswith("SO FAR: starts make b\nLAST")  # only the unit's last call may propose, knowing what was found
-    assert [one["argv"] for one in output["commands"]] == [["make", "b"], ["make", "a"]]  # joined, each once
+    assert [one["argv"] for one in output["commands"]] == [["make", "b"], ["make", "a"]]  # each call's, in order
     assert box.asked(asked, lambda *_: None, there) is None  # calls made, none answered
     assert box.asked(asked, ask, None)["commands"] == []  # without a project no file is read
+
+
+def test_a_pick_that_names_no_file_of_the_index_reads_the_index_in_its_order(monkeypatch):
+    monkeypatch.setattr(box, "READ", 100)
+    texts = {"a.yml": "run: make a\n", "b.yml": "x" * 200}  # more than a unit reads: a pick chooses
+    asked = given(evidence={"shop": {rel: len(text) for rel, text in texts.items()}})
+    reads = []
+
+    def ask(system, schema, text):
+        if schema == box.PICKED:
+            return {"files": ["./a.yml"]}  # no path of the index
+        reads.append(text)
+        return answer(command(argv=["make", "a"]))
+    output = box.asked(asked, ask, box.Project(frozenset(texts), frozenset({"."}), texts.get))
+    assert ["=== a.yml ===" in text and "=== b.yml ===" not in text for text in reads] == [True]  # b.yml is over READ
+    assert [one["argv"] for one in output["commands"]] == [["make", "a"]]
+
+
+def test_a_pick_that_names_no_file_reads_no_text_over_what_is_left_by_its_size_in_the_index():
+    """With an empty pick the index is read in its order: once what is left of READ is under a file's size in the
+    index, the model's own count, that file's text is never read, however many follow."""
+    texts = {f"ci/{n:04}.yml": "x" * 5_000 for n in range(3_000)}
+    asked = given(evidence={"shop": {rel: len(text) for rel, text in texts.items()}})
+    read = []
+
+    def text(rel):
+        read.append(rel)
+        return texts.get(rel)
+    box.asked(asked, lambda system, schema, prompt: {"files": []} if schema == box.PICKED else answer(),
+              box.Project(frozenset(texts), frozenset({"."}), text))
+    assert read == sorted(texts)[:box.READ // 5_000]
+
+
+def test_what_is_left_of_a_units_read_is_counted_in_bytes_as_the_index(monkeypatch):
+    """A file's text takes its bytes from READ, the unit the index and the pick give: a file of 40 two-byte characters
+    leaves 20 of 100, under the 30 of the next."""
+    monkeypatch.setattr(box, "READ", 100)
+    texts = {"a.yml": "é" * 40, "b.yml": "x" * 30}
+    asked = given(evidence={"shop": {rel: len(text.encode("utf-8")) for rel, text in texts.items()}})
+    reads = []
+
+    def ask(system, schema, text):
+        if schema == box.PICKED:
+            return {"files": []}
+        reads.append(text)
+        return answer()
+    box.asked(asked, ask, box.Project(frozenset(texts), frozenset({"."}), texts.get))
+    assert ["=== a.yml ===" in text and "=== b.yml ===" not in text for text in reads] == [True]
+
+
+def test_a_unit_no_call_answers_is_named_in_a_gap_and_its_record_is_asked_again(tmp_path):
+    write(tmp_path, {"package.json": PACKAGE, "api/package.json": PACKAGE})
+    asked = given(modules=("shop", "api"), evidence={"shop": {"package.json": len(PACKAGE)},
+                                                     "api": {"api/package.json": len(PACKAGE)}})
+
+    class Halves:
+        NAME = "halves"
+
+        def run(self, task, say=lambda kind, **data: None, cancelled=lambda: False):
+            text = json.dumps(answer(command())) if task["prompt"].startswith("UNIT: shop") else "no json here"
+            return {"state": "done", "text": text, "session": None, "cause": None}
+    path = tmp_path / box.FILE
+    record = delegated_tasks.ensure(box.TASK, path, "sources", lambda: asked, box.project(tmp_path),
+                                    environment={}, engine=Halves())
+    assert record["state"] == "ran" and [one["unit"] for one in record["output"]["commands"]] == ["shop"]
+    assert [(gap["kind"], gap["detail"]) for gap in record["gaps"] if gap["kind"] != "box_answer_malformed"] == [
+        ("box_modules_unanswered", "no answer: api")]
+    assert delegated_tasks.state(box.TASK, path, "sources", {}) == "stale"
+    assert record["version"] == box.VERSION > 8  # a record of 8, which may have left a unit with no gap, is not read
+    names = [f"unit-{index}-{'x' * 40}" for index in range(10)]  # more than one gap's text holds
+    gaps = box.check(asked, {**answer(), "unanswered": names}, None)[1]
+    details = [gap["detail"] for gap in gaps if gap["kind"] == "box_modules_unanswered"]
+    assert len(details) > 1 and all(len(detail) <= delegated_tasks.GAP_TEXT for detail in details)
+    assert [name for detail in details for name in detail.removeprefix("no answer: ").split(", ")] == names  # whole
+
+
+def test_a_long_found_command_is_whole_or_its_first_word_partial_and_never_offered_cut(tmp_path):
+    long = ["java", *(f"-Dp{index}=v" for index in range(27)), "-jar", "app.jar"]  # more than 20 words
+    script = ["sh", "-c", "x" * box.FOUND_CHARS]  # more than a FOUND command's characters
+    suites = [f"tests/t{index}" for index in range(30)]
+    record = {"starts": [{"root": ".", "argv": long, "declared_in": "Makefile:2"},
+                         {"root": ".", "argv": script, "declared_in": "Makefile:4"}],
+              "tests": [{"root": ".", "runner": "pytest", "args": suites, "declared_in": "pytest.ini"}]}
+    found = box.declared(record)
+    assert [one["argv"] for one in found["starts"]] == [long, ["sh"]] and found["starts"][1]["partial"]
+    assert found["tests"] == [{"root": ".", "runner": "pytest", "args": suites, "declared_in": "pytest.ini"}]
+    write(tmp_path, {"Makefile": "start:\n\tjava -jar app.jar\nshell:\n\tsh -c x\n"})
+    confirmed = command(status="confirmed", argv=long, declared_in="Makefile:2", has=None, surface=None, port=None)
+    echoed = {**confirmed, "argv": ["sh"], "declared_in": "Makefile:4"}
+    # the echo from another spelling of its folder, and a command at the cut one's place that quotes nothing
+    unquoted = {**echoed, "status": "corrected", "argv": ["sh", "-c"]}
+    output, gaps = box.check(given(found=found), answer(confirmed, echoed, {**echoed, "root": "./"}, unquoted),
+                             box.project(tmp_path))
+    assert output["commands"] == [confirmed]
+    assert [gap["kind"] for gap in gaps] == ["box_commands_dropped"] * 3
+    assert ["partial" in gap["detail"] for gap in gaps] == [True, True, False]
+    assert "'Makefile:4' does not hold None" in gaps[2]["detail"]
+    assert box.merged(record, {"state": "ran", "output": output})["starts"] == record["starts"]  # the record's own
+
+
+def test_a_command_two_units_give_is_kept_once_from_the_copy_the_project_shows(tmp_path):
+    write(tmp_path, {"apps/web/package.json": PACKAGE, "README.md": "# Shop\n"})
+    asked = given(modules=("web",), evidence={"": {"README.md": 7}, "web": {"apps/web/package.json": len(PACKAGE)}})
+    dev = command(root="apps/web", declared_in="apps/web/package.json:4")
+
+    def ask(system, schema, text):
+        if text.startswith(f"UNIT: {box.WHOLE}"):  # asked first, as "" sorts first
+            return answer({**dev, "declared_in": "apps/web/package.json:9"})  # a line the file has not
+        return answer(dev, dev)
+    there = box.project(tmp_path)
+    output, gaps = box.check(asked, box.asked(asked, ask, there), there)
+    assert [(one["unit"], one["declared_in"]) for one in output["commands"]] == [("web", "apps/web/package.json:4")]
+    assert [gap["kind"] for gap in gaps] == ["box_commands_dropped"] and "package.json:9" in gaps[0]["detail"]
+
+
+def test_a_line_ends_at_a_newline_alone_as_tree_sitter_and_the_pre_map_count_lines(tmp_path):
+    assert box._numbered("a\n\fb\nc\u2028d\n") == "1| a\n2| \fb\n3| c\u2028d\n"
+    assert box._pieces(box._numbered("x\na\u2028b\n"), 10) == ["1| x\n", "2| a\u2028b\n"]  # a piece ends at a line's end
+    write(tmp_path, {"package.json": '{\n  "description": "one\u2028two",\n  "scripts": {\n    "dev": "vite"\n  }\n}\n'})
+    grounds = box._Grounds({}, box.project(tmp_path), exact_manifests=True)
+    assert grounds.cited("package.json:4", '"dev": "vite"') and not grounds.cited("package.json:5", '"dev": "vite"')
+
+
+def test_with_no_engine_and_no_setting_the_stub_reads_nothing_of_the_snapshot(tmp_path, monkeypatch):
+    def read(*_args, **_kwargs):
+        raise AssertionError("the snapshot is read")
+    monkeypatch.setattr(box, "_read", read)
+    manifest = tmp_path / "manifest.sqlite"
+    record = box.ensure(manifest, environment={})
+    assert record["state"] == "stub" and record["gaps"][0]["kind"] == "box_engine_unavailable"
+    assert box.state(manifest, environment={}) == "fresh" and box.ensure(manifest, environment={}) == record
 
 
 def test_the_entries_are_each_module_s_processes_a_line_each_within_a_count(monkeypatch, tmp_path):
@@ -395,7 +531,8 @@ def test_a_local_harness_answers_from_an_empty_folder_and_runs_nothing_of_the_pr
         "args = sys.argv[1:]\n"
         "if args[:1] == ['harnesses']:  # `--no-tools` takes every tool away\n"
         "    print(json.dumps({'schema': 'mukade.harnesses/1', 'harnesses': [{'harness': args[1],\n"
-        "        'no_tools': {'supported': True, 'partial': False, 'how': 'switches'}}]}))\n"
+        "        'no_tools': {'supported': True, 'partial': False, 'how': 'switches'},\n"
+        "        'system': {'mode': 'native', 'how': 'its switch'}}]}))\n"
         "    sys.exit(0)\n"
         "prompt = sys.stdin.read()\n"
         "cwd = args[args.index('--cwd') + 1]\n"

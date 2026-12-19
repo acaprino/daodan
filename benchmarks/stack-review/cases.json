@@ -1,0 +1,4675 @@
+{
+ "cases": [
+  {
+   "case": "actual",
+   "commit": "9f046e7d638b0e775d678af3c15380fa43a2f3d3",
+   "labels": [
+    {
+     "module": ".",
+     "ids": [
+      "vitest",
+      "npm:vitest"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "package.json:93",
+      "vitest.config.ts:1"
+     ],
+     "basis": "declaration",
+     "note": "The root declares Vitest as a devDependency. Its vitest.config.ts only collects the members' test projects for the workspace-wide test run."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "npm:lage"
+     ],
+     "present": true,
+     "scope": "mixed",
+     "sites": [
+      "package.json:83",
+      "package.json:36",
+      "package.json:52",
+      "lage.config.js:5"
+     ],
+     "basis": "declaration",
+     "note": "The lage task runner drives both the root build script and the root test script, so it is used for build and for tests."
+    },
+    {
+     "module": "packages/api",
+     "ids": [
+      "playwright",
+      "npm:@playwright/test"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "packages/api/package.json:66",
+      "packages/api/playwright.config.ts:1",
+      "packages/api/e2e/browser.test.ts:1",
+      ".github/workflows/api-browser-test.yml:26"
+     ],
+     "basis": "declaration",
+     "note": "A devDependency used only by the browser e2e suite, which CI runs inside the Playwright container image."
+    },
+    {
+     "module": "packages/api",
+     "ids": [
+      "sqlite",
+      "npm:better-sqlite3"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/api/package.json:60",
+      "packages/api/vite.config.mts:45",
+      "packages/loot-core/package.json:61",
+      "packages/loot-core/src/platform/server/sqlite/index.electron.ts:2"
+     ],
+     "basis": "declaration",
+     "note": "A runtime dependency. The bundle keeps it external because the bundled loot-core 'api' condition loads better-sqlite3 when the published package runs."
+    },
+    {
+     "module": "packages/ci-actions",
+     "ids": [
+      "vitest",
+      "npm:vitest"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "packages/ci-actions/package.json:16",
+      "packages/ci-actions/vitest.config.mts:1",
+      "packages/ci-actions/src/build-runs/resolve.test.js:1"
+     ],
+     "basis": "declaration",
+     "note": "Vitest runs only this CI-tooling package's own unit tests."
+    },
+    {
+     "module": "packages/cli",
+     "ids": [
+      "npm:commander"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/cli/package.json:37",
+      "packages/cli/src/index.ts:1"
+     ],
+     "basis": "declaration",
+     "note": "A plain runtime dependency: the shipped CLI entry builds its commands with Commander."
+    },
+    {
+     "module": "packages/component-library",
+     "ids": [
+      "react",
+      "npm:react"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/component-library/package.json:82",
+      "packages/component-library/package.json:89",
+      "packages/component-library/src/Button.tsx:1"
+     ],
+     "basis": "declaration",
+     "note": "React is declared only as a devDependency and a peerDependency, but the library's shipped components import it."
+    },
+    {
+     "module": "packages/component-library",
+     "ids": [
+      "storybook",
+      "npm:storybook"
+     ],
+     "present": true,
+     "scope": "example",
+     "sites": [
+      "packages/component-library/package.json:84",
+      "packages/component-library/package.json:57",
+      "packages/component-library/.storybook/main.ts:5",
+      "packages/component-library/src/Button.stories.tsx:1"
+     ],
+     "basis": "declaration",
+     "note": "Storybook only serves the component stories and MDX docs. No test or runtime path uses it."
+    },
+    {
+     "module": "packages/component-library",
+     "ids": [
+      "chromatic"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "packages/component-library/package.json:68",
+      "packages/component-library/.storybook/main.ts:28"
+     ],
+     "basis": "absence",
+     "note": "The Chromatic Storybook addon is loaded, but the Chromatic service is never used: there is no CI publish step, project config or token anywhere."
+    },
+    {
+     "module": "packages/component-library",
+     "ids": [
+      "npm:jsdom"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "packages/component-library/vitest.web.config.ts:12",
+      "packages/desktop-client/package.json:201"
+     ],
+     "basis": "configuration",
+     "note": "The web test config selects the jsdom environment, but this package does not declare jsdom. It resolves the copy hoisted from @actual-app/web's devDependencies."
+    },
+    {
+     "module": "packages/component-library",
+     "ids": [
+      "npm:@svgr/cli"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "packages/component-library/package.json:74",
+      "packages/component-library/package.json:55"
+     ],
+     "basis": "declaration",
+     "note": "The SVGR CLI only generates the icon components (the generate:icons code-generation script)."
+    },
+    {
+     "module": "packages/crdt",
+     "ids": [
+      "protobuf",
+      "npm:@bufbuild/protobuf"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/crdt/package.json:42",
+      "packages/crdt/src/index.ts:26",
+      "packages/crdt/src/proto/sync_pb.ts:7"
+     ],
+     "basis": "declaration",
+     "note": "The protobuf runtime is re-exported and used by the generated sync messages that the package ships."
+    },
+    {
+     "module": "packages/crdt",
+     "ids": [
+      "npm:@bufbuild/protoc-gen-es"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "packages/crdt/package.json:47",
+      "packages/crdt/package.json:36",
+      "packages/crdt/bin/generate-proto:11"
+     ],
+     "basis": "declaration",
+     "note": "A devDependency used only as a protoc plugin by the proto:generate code-generation script. The protoc binary it needs is not declared."
+    },
+    {
+     "module": "packages/desktop-client",
+     "ids": [
+      "react",
+      "npm:react"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/desktop-client/package.json:206",
+      "packages/desktop-client/src/index.tsx:6"
+     ],
+     "basis": "declaration",
+     "note": "Listed under devDependencies, like every dependency of this package, because Vite bundles them. The shipped web app is built on it."
+    },
+    {
+     "module": "packages/desktop-client",
+     "ids": [
+      "reactrouterdom",
+      "npm:react-router"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/desktop-client/package.json:219",
+      "packages/desktop-client/src/components/App.tsx:8"
+     ],
+     "basis": "declaration",
+     "note": "A devDependency imported by the app's runtime routing, so the bundled app uses it."
+    },
+    {
+     "module": "packages/desktop-client",
+     "ids": [
+      "capacitorjs",
+      "npm:@capacitor/core"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/desktop-client/package.json:157",
+      "packages/desktop-client/src/util/haptics.ts:1"
+     ],
+     "basis": "declaration",
+     "note": "The Capacitor core and its plugins are devDependencies, but the bundled client imports them at runtime for the mobile build."
+    },
+    {
+     "module": "packages/desktop-client",
+     "ids": [
+      "playwright",
+      "npm:@playwright/test"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "packages/desktop-client/package.json:170",
+      "packages/desktop-client/playwright.config.ts:3",
+      ".github/workflows/e2e-test.yml:68"
+     ],
+     "basis": "declaration",
+     "note": "Used only by the e2e and visual-regression suites, which CI runs in the Playwright container."
+    },
+    {
+     "module": "packages/desktop-client",
+     "ids": [
+      "npm:jsdom"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "packages/desktop-client/package.json:201",
+      "packages/desktop-client/vite.config.mts:445"
+     ],
+     "basis": "declaration",
+     "note": "jsdom is only the Vitest environment in the test block of the Vite config."
+    },
+    {
+     "module": "packages/desktop-client",
+     "ids": [
+      "npm:i18next-parser"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "packages/desktop-client/package.json:199",
+      "packages/desktop-client/package.json:144",
+      "packages/desktop-client/i18next-parser.config.js:1",
+      ".github/workflows/i18n-string-extract-master.yml:79"
+     ],
+     "basis": "declaration",
+     "note": "The parser's i18next binary only extracts the translation strings into locale files, in the generate:i18n script and its CI job."
+    },
+    {
+     "module": "packages/desktop-client",
+     "ids": [
+      "npm:vite-plugin-pwa"
+     ],
+     "present": true,
+     "scope": "mixed",
+     "sites": [
+      "packages/desktop-client/package.json:234",
+      "packages/desktop-client/vite.config.mts:22",
+      "packages/desktop-client/vite.config.mts:383",
+      "packages/desktop-client/src/browser-preload.js:6"
+     ],
+     "basis": "configuration",
+     "note": "A Vite plugin that generates the service worker at bundling time (outside desktop builds) and also supplies the virtual:pwa-register module, which the shipped browser preload imports to register that worker."
+    },
+    {
+     "module": "packages/desktop-client",
+     "ids": [
+      "swc",
+      "npm:@swc/core"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "packages/desktop-client/.swcrc:1",
+      "packages/desktop-client/.gitignore:27",
+      "packages/desktop-client/package.json:233"
+     ],
+     "basis": "absence",
+     "note": "A leftover .swcrc and an ignore entry name SWC, but no manifest declares @swc/core and the bundler is Vite. The lockfile holds only @swc/helpers and optional peers."
+    },
+    {
+     "module": "packages/desktop-client",
+     "ids": [
+      "webpack",
+      "npm:webpack"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "packages/desktop-client/src/components/responsive/index.tsx:9",
+      "yarn.lock:28066"
+     ],
+     "basis": "absence",
+     "note": "Only leftover webpackChunkName comments name webpack here. The package bundles with Vite, and webpack is in the shared lockfile only through Docusaurus."
+    },
+    {
+     "module": "packages/desktop-client",
+     "ids": [
+      "simplefin"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "packages/desktop-client/src/components/modals/SimpleFinInitialiseModal.tsx:117",
+      "packages/desktop-client/src/components/accounts/AccountSyncCheck.tsx:76",
+      "packages/loot-core/src/server/server-config.ts:48"
+     ],
+     "basis": "absence",
+     "note": "The client only shows links to the SimpleFIN Bridge website. Its bank-sync calls go to the sync server's /simplefin routes, never to the SimpleFIN API."
+    },
+    {
+     "module": "packages/desktop-electron",
+     "ids": [
+      "electron",
+      "npm:electron"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/desktop-electron/package.json:33",
+      "packages/desktop-electron/index.ts:27"
+     ],
+     "basis": "declaration",
+     "note": "Electron is pinned as a devDependency because electron-builder packages it, but the shipped main process imports it."
+    },
+    {
+     "module": "packages/desktop-electron",
+     "ids": [
+      "npm:electron-builder"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "packages/desktop-electron/package.json:34",
+      "packages/desktop-electron/package.json:10",
+      "packages/desktop-electron/beforePackHook.ts:3"
+     ],
+     "basis": "declaration",
+     "note": "Used only to package installers: the build script and the pack hook."
+    },
+    {
+     "module": "packages/desktop-electron",
+     "ids": [
+      "npm:@electron/rebuild"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "packages/desktop-electron/package.json:27",
+      "packages/desktop-electron/beforePackHook.ts:1",
+      "package.json:59"
+     ],
+     "basis": "declaration",
+     "note": "Rebuilds the native modules for Electron during packaging, and in the root rebuild-electron script that targets this package."
+    },
+    {
+     "module": "packages/desktop-electron",
+     "ids": [
+      "playwright",
+      "npm:@playwright/test"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "packages/desktop-electron/package.json:28",
+      "packages/desktop-electron/e2e/fixtures.ts:4",
+      ".github/workflows/e2e-test.yml:186"
+     ],
+     "basis": "declaration",
+     "note": "Used only by the Electron e2e fixtures (_electron.launch), which CI runs in the Playwright container."
+    },
+    {
+     "module": "packages/desktop-electron",
+     "ids": [
+      "sqlite",
+      "npm:better-sqlite3"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/desktop-electron/package.json:22",
+      "packages/loot-core/vite.desktop.config.mts:14",
+      "packages/loot-core/src/platform/server/sqlite/index.electron.ts:2"
+     ],
+     "basis": "declaration",
+     "note": "A runtime dependency. The loot-core desktop bundle that the app loads keeps better-sqlite3 external, so the Electron app must supply it."
+    },
+    {
+     "module": "packages/desktop-electron",
+     "ids": [
+      "babel",
+      "npm:babel-plugin-transform-es2015-modules-commonjs"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "packages/desktop-electron/.babelrc:2"
+     ],
+     "basis": "absence",
+     "note": "A stale .babelrc names a Babel plugin that no manifest declares and the lockfile lacks. The package compiles with tsgo (build:dist)."
+    },
+    {
+     "module": "packages/docs",
+     "ids": [
+      "docusaurus",
+      "npm:@docusaurus/core"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/docs/package.json:17",
+      "packages/docs/package.json:8",
+      "packages/docs/src/pages/index.jsx:1"
+     ],
+     "basis": "declaration",
+     "note": "Docusaurus is the framework of the documentation site, the only thing this module ships."
+    },
+    {
+     "module": "packages/docs",
+     "ids": [
+      "webpack",
+      "npm:webpack"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "yarn.lock:3107",
+      "packages/docs/package.json:8"
+     ],
+     "basis": "declaration",
+     "note": "Not declared by docs: @docusaurus/core depends on webpack, and docusaurus build bundles the site with it (no faster/rspack option is set)."
+    },
+    {
+     "module": "packages/docs",
+     "ids": [
+      "flyio"
+     ],
+     "present": true,
+     "scope": "example",
+     "sites": [
+      "packages/docs/static/fly.toml:1",
+      "packages/docs/docs/install/fly.md:90"
+     ],
+     "basis": "configuration",
+     "note": "fly.toml is a template that the install guide offers to users as a download. It does not deploy this repository."
+    },
+    {
+     "module": "packages/eslint-plugin-actual",
+     "ids": [
+      "eslint",
+      "npm:eslint"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "package.json:78",
+      "packages/eslint-plugin-actual/package.json:13",
+      "packages/eslint-plugin-actual/lib/rules/__tests__/prefer-if-statement.test.js:5",
+      "yarn.lock:14717"
+     ],
+     "basis": "source",
+     "note": "ESLint is declared only at the root. The plugin's rule tests use eslint-vitest-rule-tester, which needs eslint as a peer. Linting itself runs on oxlint."
+    },
+    {
+     "module": "packages/eslint-plugin-actual",
+     "ids": [
+      "vitest",
+      "npm:vitest"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "packages/eslint-plugin-actual/package.json:14",
+      "packages/eslint-plugin-actual/vitest.config.mts:1"
+     ],
+     "basis": "declaration",
+     "note": "Vitest runs only the rule tests."
+    },
+    {
+     "module": "packages/loot-core",
+     "ids": [
+      "sqlite",
+      "npm:better-sqlite3",
+      "npm:@sqlite.org/sqlite-wasm",
+      "npm:@jlongster/sql.js"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/loot-core/package.json:204",
+      "packages/loot-core/package.json:202",
+      "packages/loot-core/package.json:199",
+      "packages/loot-core/src/platform/server/sqlite/index.electron.ts:2",
+      "packages/loot-core/src/platform/server/sqlite/wasm.ts:1",
+      "packages/loot-core/src/platform/server/sqlite/engine.sqljs.legacy.ts:2"
+     ],
+     "basis": "declaration",
+     "note": "The client's budget store is SQLite, through better-sqlite3 (electron and api) and through sqlite-wasm or sql.js (browser)."
+    },
+    {
+     "module": "packages/loot-core",
+     "ids": [
+      "npm:fast-check"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "packages/loot-core/package.json:230",
+      "packages/loot-core/src/server/sync/migrate.test.ts:3",
+      "packages/loot-core/src/mocks/arbitrary-schema.ts:2"
+     ],
+     "basis": "declaration",
+     "note": "Imported only by property tests and by a mocks helper that only tests import."
+    },
+    {
+     "module": "packages/loot-core",
+     "ids": [
+      "npm:jsdom"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "packages/loot-core/vitest.web.config.ts:6",
+      "packages/desktop-client/package.json:201"
+     ],
+     "basis": "configuration",
+     "note": "The web test project uses the jsdom environment, which loot-core does not declare. It resolves the copy from @actual-app/web."
+    },
+    {
+     "module": "packages/loot-core",
+     "ids": [
+      "jest",
+      "npm:jest"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "packages/loot-core/package.json:231",
+      "packages/loot-core/src/mocks/util.ts:6",
+      "packages/loot-core/package.json:243"
+     ],
+     "basis": "absence",
+     "note": "Only the jest-diff helper is used, in a test mock. The test runner is Vitest, and jest itself is not in the lockfile."
+    },
+    {
+     "module": "packages/loot-core",
+     "ids": [
+      "swc",
+      "npm:@swc/core"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "packages/loot-core/.swcrc:1"
+     ],
+     "basis": "absence",
+     "note": "A leftover .swcrc with no SWC dependency anywhere. The package builds with tsgo and Vite."
+    },
+    {
+     "module": "packages/loot-core",
+     "ids": [
+      "akahu",
+      "npm:akahu"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "packages/loot-core/src/server/server-config.ts:50",
+      "packages/loot-core/src/server/accounts/sync.ts:331"
+     ],
+     "basis": "absence",
+     "note": "loot-core names Akahu but calls only the sync server's /akahu routes. The Akahu SDK and API are used by @actual-app/sync-server."
+    },
+    {
+     "module": "packages/loot-core",
+     "ids": [
+      "npm:peggy",
+      "npm:@actual-app/vite-plugin-peggy"
+     ],
+     "present": true,
+     "scope": "mixed",
+     "sites": [
+      "packages/loot-core/package.json:219",
+      "packages/loot-core/vite.desktop.config.mts:46",
+      "packages/loot-core/vitest.config.ts:41",
+      "packages/loot-core/src/server/budget/template-notes.ts:4"
+     ],
+     "basis": "configuration",
+     "note": "The .pegjs grammars are compiled by the workspace Peggy plugin in both the bundle configs and the Vitest configs. No runtime import of peggy remains."
+    },
+    {
+     "module": "packages/mobile-client",
+     "ids": [
+      "npm:@capacitor/cli"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "packages/mobile-client/package.json:32",
+      "packages/mobile-client/package.json:10",
+      "packages/mobile-client/capacitor.config.ts:1"
+     ],
+     "basis": "declaration",
+     "note": "The Capacitor CLI is used only by the sync, build and run scripts, and for the config type."
+    },
+    {
+     "module": "packages/mobile-client/android/app",
+     "ids": [
+      "capacitorjs",
+      "npm:@capacitor/android"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/mobile-client/android/app/build.gradle:38",
+      "packages/mobile-client/android/capacitor.settings.gradle:3",
+      "packages/mobile-client/android/app/src/main/java/org/actualbudget/MainActivity.java:3"
+     ],
+     "basis": "declaration",
+     "note": "The app links the Capacitor Android project from node_modules, and its main activity extends BridgeActivity."
+    },
+    {
+     "module": "packages/mobile-client/android/app",
+     "ids": [
+      "junit",
+      "maven:junit:junit"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "packages/mobile-client/android/app/build.gradle:39",
+      "packages/mobile-client/android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java:5"
+     ],
+     "basis": "declaration",
+     "note": "A testImplementation dependency, used only by the template unit test."
+    },
+    {
+     "module": "packages/mobile-client/android/app",
+     "ids": [
+      "firebase",
+      "maven:com.google.gms:google-services"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "packages/mobile-client/android/build.gradle:11",
+      "packages/mobile-client/android/app/build.gradle:48",
+      "packages/mobile-client/android/app/build.gradle:50"
+     ],
+     "basis": "absence",
+     "note": "The google-services plugin is applied only if google-services.json exists. The repository has no such file and no Firebase code."
+    },
+    {
+     "module": "packages/mobile-client/ios/App",
+     "ids": [
+      "capacitorjs",
+      "npm:@capacitor/ios"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/mobile-client/ios/App/Podfile:12",
+      "packages/mobile-client/ios/App/App/AppDelegate.swift:2"
+     ],
+     "basis": "declaration",
+     "note": "The Capacitor pods are taken from node_modules and imported by the app delegate."
+    },
+    {
+     "module": "packages/plugins-service",
+     "ids": [
+      "npm:workbox-precaching"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/plugins-service/package.json:15",
+      "packages/plugins-service/src/plugin-service-worker.ts:2"
+     ],
+     "basis": "declaration",
+     "note": "A plain runtime dependency of the shipped plugin service worker."
+    },
+    {
+     "module": "packages/sync-server",
+     "ids": [
+      "express",
+      "npm:express"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/sync-server/package.json:101",
+      "packages/sync-server/src/app.ts:7"
+     ],
+     "basis": "declaration",
+     "note": "The server's HTTP framework."
+    },
+    {
+     "module": "packages/sync-server",
+     "ids": [
+      "sqlite",
+      "npm:better-sqlite3"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/sync-server/package.json:96",
+      "packages/sync-server/src/db.js:1"
+     ],
+     "basis": "declaration",
+     "note": "The server's account and sync databases are SQLite, through better-sqlite3."
+    },
+    {
+     "module": "packages/sync-server",
+     "ids": [
+      "gocardless-bank-account-data"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/sync-server/src/app-gocardless/services/gocardless-api.ts:21"
+     ],
+     "basis": "source",
+     "note": "Called through a plain base URL with no SDK. Nothing in a manifest declares it."
+    },
+    {
+     "module": "packages/sync-server",
+     "ids": [
+      "enable-banking"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/sync-server/src/app-enablebanking/services/enablebanking-service.ts:18"
+     ],
+     "basis": "source",
+     "note": "Called through a plain base URL with no SDK. Nothing in a manifest declares it."
+    },
+    {
+     "module": "packages/sync-server",
+     "ids": [
+      "akahu",
+      "npm:akahu"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/sync-server/package.json:93",
+      "packages/sync-server/src/app-akahu/app-akahu.ts:1"
+     ],
+     "basis": "declaration",
+     "note": "The Akahu SDK is a runtime dependency of the bank-sync route."
+    },
+    {
+     "module": "packages/sync-server",
+     "ids": [
+      "pluggy",
+      "npm:pluggy-sdk"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/sync-server/package.json:108",
+      "packages/sync-server/src/app-pluggyai/pluggyai-service.js:2"
+     ],
+     "basis": "declaration",
+     "note": "The Pluggy SDK is a runtime dependency of the bank-sync route."
+    },
+    {
+     "module": "packages/sync-server",
+     "ids": [
+      "simplefin"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/sync-server/src/app-simplefin/app-simplefin.js:104",
+      "packages/sync-server/src/app-simplefin/app-simplefin.js:421"
+     ],
+     "basis": "source",
+     "note": "The server claims the setup token's URL and fetches accounts from SimpleFIN Bridge with undici, without an SDK."
+    },
+    {
+     "module": "packages/sync-server",
+     "ids": [
+      "npm:openid-client"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/sync-server/package.json:107",
+      "packages/sync-server/src/accounts/openid.ts:3"
+     ],
+     "basis": "declaration",
+     "note": "The OpenID Connect login runs on openid-client at runtime."
+    },
+    {
+     "module": "packages/sync-server",
+     "ids": [
+      "npm:supertest"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "packages/sync-server/package.json:126",
+      "packages/sync-server/src/app-sync.test.ts:12"
+     ],
+     "basis": "declaration",
+     "note": "A devDependency imported only by the HTTP tests."
+    },
+    {
+     "module": "packages/sync-server",
+     "ids": [
+      "npm:http-proxy-middleware"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/sync-server/package.json:124",
+      "packages/sync-server/src/app.ts:163",
+      "packages/sync-server/src/app.ts:169"
+     ],
+     "basis": "source",
+     "note": "A devDependency that the server's runtime entry imports dynamically, only when NODE_ENV=development, to proxy the frontend dev server. Production installs omit it."
+    },
+    {
+     "module": "packages/sync-server",
+     "ids": [
+      "docker"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "packages/sync-server/docker/ubuntu.Dockerfile:1",
+      ".github/workflows/docker-release.yml:96"
+     ],
+     "basis": "ci",
+     "note": "The server is packaged into container images by its Dockerfiles in the release workflows. Its code never uses Docker."
+    },
+    {
+     "module": "packages/sync-server",
+     "ids": [
+      "flyio"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "packages/sync-server/.gitignore:12",
+      "packages/docs/static/fly.toml:1"
+     ],
+     "basis": "absence",
+     "note": "fly.toml is git-ignored here. The only one is the user template in the docs module, so the server is not deployed to Fly.io from this repository."
+    },
+    {
+     "module": "packages/vite-plugin-peggy",
+     "ids": [
+      "npm:peggy"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "packages/vite-plugin-peggy/package.json:10",
+      "packages/vite-plugin-peggy/index.js:1"
+     ],
+     "basis": "declaration",
+     "note": "peggy is the runtime dependency of this plugin's own code. Its consumers use the plugin at build time."
+    }
+   ],
+   "limits": "How the source was fetched: codeload.github.com and github.com archive downloads returned 403 through the proxy. add_repo said anonymous git reads were available, so the pinned commit 9f046e7d was fetched with git (depth 1) into the scratchpad src folder, and git rev-parse HEAD confirmed it. No project code was run.\n\nLeft out as doubtful or outside the scope categories:\n- Netlify deploy of the web build (netlify-release.yml) and fastlane deliver for iOS (publish-ios.yml): these are release/deploy steps with no clear scope among application/build/test/example.\n- Root devDependencies used only by CI or maintainer scripts: @octokit/rest (.github/scripts/count-points.mjs), prompts, husky, oxlint/oxfmt (lint), and the root eslint declaration seen from the root itself. ESLint is labelled only for eslint-plugin-actual.\n- @octokit/rest in ci-actions: CI tooling, with no matching scope.\n- Root Playwright and e2e scripts, which only delegate to members.\n- uuid declared by packages/api without a direct import (it is bundled through loot-core).\n- Espresso, declared in androidTestImplementation but never imported.\n- The Cordova compatibility layer (CapacitorCordova pod, capacitor-cordova-android-plugins).\n- Babel in desktop-client (one Vite config shared by build and Vitest).\n- nodemon (dev watch).\n- The docs Mermaid theme.\n- Docker Compose for sync-server: the compose file is a user sample, but CI also reads its healthcheck with yq.\n- Per-module Vite/Vitest declarations beyond the ones listed.\n\nNot labelled at all: the packages/mobile-client/android workspace module (its google-services classpath is cited in the app module's Firebase label).\n\nScope calls a reviewer may dispute:\n- Docusaurus in docs is labelled application because the site is the module's only output.\n- The deploy template fly.toml in docs is labelled example.\n- Peggy in loot-core is mixed because both the bundle configs and the Vitest configs compile the grammars.\n- http-proxy-middleware is application, although only the development-mode branch of the server entry loads it.\n\nCapped at 60 labels. Not labelled for that reason: Redux Toolkit and Handlebars runtime controls, Testing Library and fake-indexeddb test controls, rollup-plugin-visualizer and Vite build controls."
+  },
+  {
+   "case": "healthchecks",
+   "commit": "6c05a7adf266efb70f9517727bef9ea8b2bbf52f",
+   "labels": [
+    {
+     "module": ".",
+     "ids": [
+      "pypi:apprise"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "requirements-dev.txt:1",
+      "hc/integrations/apprise/transport.py:9",
+      "docker/Dockerfile:15",
+      "hc/settings.py:358"
+     ],
+     "basis": "source",
+     "note": "Declared only in the dev requirements file, but the shipped Apprise transport imports it and the Docker image installs it on purpose, so it is an optional runtime dependency."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:minio",
+      "minio"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "requirements-dev.txt:4",
+      "hc/lib/s3.py:13",
+      "hc/api/management/commands/pruneobjects.py:8",
+      "docker/Dockerfile:15"
+     ],
+     "basis": "source",
+     "note": "The MinIO client is declared in the dev file, but the runtime S3 offloading of ping bodies (hc/lib/s3.py) imports it and the Docker image installs it, pinned."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:markdown"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "requirements-dev.txt:3",
+      "hc/front/management/commands/render_docs.py:22",
+      "hc/front/management/commands/render_docs.py:40",
+      "CONTRIBUTING.md:36"
+     ],
+     "basis": "source",
+     "note": "Only the maintainer command render_docs imports it, to generate the committed templates/docs/*.html-fragment files. The Docker image does not install it and no runtime view imports it."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:pygments"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "requirements-dev.txt:6",
+      "hc/front/management/commands/pygmentize.py:8",
+      "hc/front/management/commands/render_docs.py:15"
+     ],
+     "basis": "source",
+     "note": "Used only by the pygmentize and render_docs code-generation commands, which write committed HTML snippets and docs. No runtime code imports it."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:time-machine"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "requirements-dev.txt:7",
+      "hc/api/tests/test_check_model.py:7"
+     ],
+     "basis": "source",
+     "note": "Imported only under */tests/ directories, so it is a test-only dependency."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "mypy",
+      "pypi:mypy"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "requirements-dev.txt:5",
+      "mypy.ini:2",
+      ".github/workflows/mypy.yml:28"
+     ],
+     "basis": "ci",
+     "note": "A static type checker that runs only in the Mypy CI job, configured by mypy.ini. Nothing imports it; it is labelled test as the closest scope for verification tooling."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:django-stubs-ext"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "requirements.txt:4",
+      "hc/settings.py:17",
+      "hc/settings.py:21",
+      "hc/front/views.py:39"
+     ],
+     "basis": "source",
+     "note": "Its name suggests typing only, but settings.py calls django_stubs_ext.monkeypatch() at runtime and views import WithAnnotations, so it is a real runtime dependency."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:argon2-cffi"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "requirements.txt:2",
+      "hc/settings.py:260"
+     ],
+     "basis": "configuration",
+     "note": "Brought in by the Django[argon2] extra and used as the first PASSWORD_HASHERS entry. Test runs replace it with MD5 (settings.py:457)."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:pyjwt"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "requirements.txt:11",
+      "hc/integrations/github/client.py:4",
+      "hc/integrations/github/client.py:126"
+     ],
+     "basis": "source",
+     "note": "The GitHub App client signs RS256 JWTs, which is why the [crypto] extra is declared."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:mysqlclient"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "docker/Dockerfile:15",
+      "hc/settings.py:245",
+      ".github/workflows/tests.yml:52"
+     ],
+     "basis": "configuration",
+     "note": "Not in requirements.txt. The Docker image and the CI install it for Django's MySQL backend, which settings.py selects when DB is mysql or mariadb."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "gunicorn",
+      "pypi:gunicorn"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "docker/Dockerfile:15",
+      "docker/run.sh:27",
+      "docker/gunicorn.conf.py:11"
+     ],
+     "basis": "configuration",
+     "note": "No manifest declares it, but the Docker image installs it and run.sh starts it as the production HTTP server."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:coverage"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      ".github/workflows/coverage.yml:26",
+      ".github/workflows/coverage.yml:30"
+     ],
+     "basis": "ci",
+     "note": "Installed and run only in the Coverage CI job around manage.py test; it is in no manifest."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "coveralls",
+      "pypi:coveralls"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      ".github/workflows/coverage.yml:26",
+      ".github/workflows/coverage.yml:32",
+      "README.md:4"
+     ],
+     "basis": "ci",
+     "note": "The Coverage CI job uploads test coverage to the Coveralls service. It is in no manifest."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "less",
+      "npm:less"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "stuff/bootstrap.sh:1",
+      "docker/Dockerfile:21"
+     ],
+     "basis": "source",
+     "note": "lessc compiles the vendored Bootstrap LESS sources into static/css/bootstrap.css. It is in no manifest, and the stuff/ folder is removed from the image."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "docker-hub"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      ".github/workflows/publish_docker_image.yml:18",
+      ".github/workflows/publish_docker_image.yml:28",
+      ".github/workflows/publish_docker_image.yml:42"
+     ],
+     "basis": "ci",
+     "note": "Only the release workflow logs in to Docker Hub and pushes the healthchecks/healthchecks image. No runtime code talks to it."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "github.actions"
+     ],
+     "present": true,
+     "scope": "mixed",
+     "sites": [
+      ".github/workflows/tests.yml:59",
+      ".github/workflows/mypy.yml:28",
+      ".github/workflows/publish_docker_image.yml:37"
+     ],
+     "basis": "ci",
+     "note": "GitHub Actions runs the test, type-check and coverage jobs (test) and builds and publishes the Docker image (build)."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "postgresql",
+      "postgresql-cncf",
+      "docker:postgres"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "hc/settings.py:224",
+      "docker/docker-compose.yml:6",
+      ".github/workflows/tests.yml:42"
+     ],
+     "basis": "configuration",
+     "note": "An optional runtime database selected with DB=postgres through psycopg. The compose file starts postgres:16 and a CI matrix leg starts it for tests."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "mysql"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "hc/settings.py:242",
+      "hc/settings.py:245",
+      ".github/workflows/tests.yml:38"
+     ],
+     "basis": "configuration",
+     "note": "An optional runtime database selected with DB=mysql. The CI starts the runner's MySQL for one matrix leg, and no compose file starts it."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "mariadb"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "hc/settings.py:242",
+      ".github/workflows/tests.yml:45"
+     ],
+     "basis": "configuration",
+     "note": "DB=mariadb is an accepted alias for the MySQL backend, and CI starts MariaDB with ankane/setup-mariadb for one matrix leg."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "sqlite"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "hc/settings.py:210",
+      "hc/front/views.py:517"
+     ],
+     "basis": "source",
+     "note": "SQLite is the default Django database, and the docs search queries the committed search.db FTS5 file with sqlite3 at runtime."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "aws.s3"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "hc/settings.py:345",
+      "hc/lib/s3.py:36"
+     ],
+     "basis": "configuration",
+     "note": "Optional S3-compatible object storage for large ping bodies, reached through the MinIO client when S3_BUCKET and S3_ENDPOINT are set."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:statsd"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "requirements.txt:14",
+      "hc/lib/statsd.py:5",
+      "hc/settings.py:353"
+     ],
+     "basis": "source",
+     "note": "The runtime metrics client sends to STATSD_HOST when it is set and falls back to a no-op client otherwise."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "prometheus"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "hc/integrations/prometheus/views.py:38",
+      "hc/settings.py:395"
+     ],
+     "basis": "source",
+     "note": "The app serves a Prometheus-format metrics endpoint for external scrapers. It uses no Prometheus client library."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "twilio"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "hc/integrations/call/transport.py:18",
+      "hc/integrations/sms/transport.py:17",
+      "hc/integrations/whatsapp/transport.py:18",
+      "hc/settings.py:429"
+     ],
+     "basis": "source",
+     "note": "The call, sms and whatsapp integrations all post to the Twilio REST API, so these three folder names are one service."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pagerduty"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "hc/integrations/pd/transport.py:12"
+     ],
+     "basis": "source",
+     "note": "The integration folder 'pd' is PagerDuty, and its transport posts events to events.pagerduty.com."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pushover"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "hc/integrations/po/transport.py:17"
+     ],
+     "basis": "source",
+     "note": "The integration folder 'po' is Pushover, and its transport posts to api.pushover.net."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "django",
+      "pypi:django"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "requirements.txt:2",
+      "manage.py:9",
+      "hc/settings.py:92"
+     ],
+     "basis": "declaration",
+     "note": "The web framework of the whole application."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pydantic",
+      "pypi:pydantic"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "requirements.txt:10",
+      "hc/api/models.py:29"
+     ],
+     "basis": "source",
+     "note": "Used at runtime for API and integration payload validation."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:psycopg"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "requirements.txt:8",
+      "docker/Dockerfile:15",
+      "hc/settings.py:224"
+     ],
+     "basis": "declaration",
+     "note": "The PostgreSQL driver behind Django's postgresql backend. The image builds psycopg[c]."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "bootstrap",
+      "npm:bootstrap"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "static/css/bootstrap.css:2",
+      "templates/base.html:241"
+     ],
+     "basis": "source",
+     "note": "Bootstrap 3.4.1 is vendored under static/ and loaded by the base template. No package manager declares it."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "jquery",
+      "npm:jquery"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "static/js/jquery-3.6.0.min.js:1",
+      "templates/base.html:240"
+     ],
+     "basis": "source",
+     "note": "jQuery 3.6.0 is vendored under static/js and loaded on every page by the base template."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:whitenoise"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "requirements.txt:15",
+      "hc/settings.py:141"
+     ],
+     "basis": "configuration",
+     "note": "Serves static files through WhiteNoiseMiddleware."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:django-compressor"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "requirements.txt:3",
+      "hc/settings.py:101",
+      "templates/base.html:17",
+      "docker/Dockerfile:48"
+     ],
+     "basis": "configuration",
+     "note": "Installed as an app and used by the {% compress %} template tags. The image also precompresses assets offline at build time."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:pycurl"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "requirements.txt:9",
+      "hc/lib/curl.py:12",
+      "hc/lib/curl.py:138"
+     ],
+     "basis": "source",
+     "note": "The HTTP client behind every outbound integration call."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:fido2"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "requirements.txt:5",
+      "hc/lib/webauthn.py:8"
+     ],
+     "basis": "source",
+     "note": "Provides the WebAuthn server for security-key two-factor login."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:minismtpd"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "requirements.txt:6",
+      "hc/api/management/commands/smtpd.py:15",
+      "docker/run.sh:23"
+     ],
+     "basis": "source",
+     "note": "The project's own inbound SMTP listener, started only when SMTPD_PORT is set. It is not an external mail service."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:cronsim"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "requirements.txt:1",
+      "hc/api/models.py:16"
+     ],
+     "basis": "source",
+     "note": "Evaluates cron schedules for checks at runtime."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "zendesk"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "hc/api/migrations/0110_delete_hipchat_pagerteam_zendesk.py:15",
+      "hc/api/migrations/0101_alter_channel_kind.py:46"
+     ],
+     "basis": "absence",
+     "note": "A removed integration. Only historical migrations name it, and the current channel kinds (0123_alter_channel_kind.py:16) do not include it."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "line"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "hc/api/migrations/0122_delete_msteams_linenotify.py:12",
+      "CHANGELOG.md:272"
+     ],
+     "basis": "absence",
+     "note": "The LINE Notify integration was removed. Only a deletion migration and the changelog name it."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:uwsgi"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "docker/gunicorn.conf.py:11",
+      "CHANGELOG.md:68",
+      "README.md:570"
+     ],
+     "basis": "absence",
+     "note": "The image replaced uWSGI with gunicorn. Only a backward-compatible UWSGI_PROCESSES env var, the changelog and a README option remain, and no manifest or image installs uwsgi."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "sentry",
+      "pypi:sentry-sdk"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "README.md:550"
+     ],
+     "basis": "absence",
+     "note": "Only a README suggestion to set up Sentry. No dependency, setting or import exists."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "nginx"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "README.md:552",
+      "docker/README.md:122"
+     ],
+     "basis": "absence",
+     "note": "Named only in documentation as an example reverse proxy. No configuration of it ships."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "haproxy"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "README.md:552",
+      "docker/README.md:128"
+     ],
+     "basis": "absence",
+     "note": "Named only in documentation as an example reverse proxy."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "caddy"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "README.md:552"
+     ],
+     "basis": "absence",
+     "note": "Named only in the README as an example reverse proxy."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "travisci"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "hc/settings.py:220"
+     ],
+     "basis": "absence",
+     "note": "A stale code comment. CI runs on GitHub Actions and there is no Travis configuration."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:psycopg2"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "CHANGELOG.md:287"
+     ],
+     "basis": "absence",
+     "note": "Named only in the changelog, which records the move from psycopg2 to psycopg 3. requirements.txt pins psycopg."
+    }
+   ],
+   "limits": "The case has one module (root '.'), so no cross-module or workspace labels were possible. codeload.github.com returned 403, so I fetched the source with a shallow git fetch of the pinned commit. Read only, no project code run. Left out as doubtful: Docker and Docker Compose (docker/README.md calls the compose setup a 'sample configuration', so application, example and build all fit); ruff (named only in CONTRIBUTING.md:24, with no config or CI, but the maintainer does use it); bcrypt (BCryptSHA256PasswordHasher is listed at hc/settings.py:263, but no manifest or the image installs bcrypt); django-stubs and types-* (same type-check scope question as mypy); the outbound SMTP server (EMAIL_HOST, no registry id); Signal via signal-cli and Microsoft Teams (msteamsw), which have no registry id. HipChat and Pager Team (removed integrations, migrations only) have no registry id or package, so they are not labelled. Only some notification integrations (Twilio, PagerDuty, Pushover) are labelled; Slack, Discord, Telegram, Matrix, Opsgenie and the others are not. Redis, Celery and pytest never appear, so there is nothing to cite for an absence. mypy's scope is given as test because the schema has no lint scope."
+  },
+  {
+   "case": "paperless-ngx",
+   "commit": "c3fa454ffad47388277823f90ea48e1abd17b7a0",
+   "labels": [
+    {
+     "module": ".",
+     "ids": [
+      "pytest",
+      "pypi:pytest"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:116",
+      "pyproject.toml:282",
+      "src/conftest.py:12",
+      ".github/workflows/ci-backend.yml:123",
+      ".github/workflows/ci-backend.yml:137"
+     ],
+     "basis": "declaration",
+     "note": "Declared only in the testing dependency group, configured in [tool.pytest] and run by the backend CI job; no runtime code imports it."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:pytest-django"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:118",
+      "src/conftest.py:21",
+      "pyproject.toml:297"
+     ],
+     "basis": "declaration",
+     "note": "Testing-group plugin used by conftest fixtures and the DJANGO_SETTINGS_MODULE key of the pytest config."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:pytest-xdist"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:125",
+      "pyproject.toml:288"
+     ],
+     "basis": "configuration",
+     "note": "Testing-group plugin activated only through the --numprocesses pytest addopts."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:pytest-cov"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:117",
+      "pyproject.toml:285"
+     ],
+     "basis": "configuration",
+     "note": "Testing-group plugin activated only through the --cov pytest addopts."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:pytest-env"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:119",
+      "pyproject.toml:323"
+     ],
+     "basis": "configuration",
+     "note": "Testing-group plugin whose [tool.pytest_env] table swaps cache and channel layers for tests."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:pytest-httpx"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:120",
+      "src/paperless/tests/parsers/test_tika_parser.py:9",
+      "src/documents/tests/test_workflows.py:26"
+     ],
+     "basis": "declaration",
+     "note": "Testing-group dependency imported only by test modules (parser, workflow and remote-version API tests)."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:factory-boy"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:113",
+      "src/paperless_testing/typed_factory.py:11",
+      "src/paperless_mail/tests/factories.py:3"
+     ],
+     "basis": "declaration",
+     "note": "Testing-group dependency used only by tests and the shared test package src/paperless_testing (omitted from coverage as test infrastructure)."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "faker",
+      "pypi:faker"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:114",
+      "src/documents/tests/test_document_model.py:10"
+     ],
+     "basis": "declaration",
+     "note": "Testing-group dependency imported only under tests."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:time-machine"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:126",
+      "src/documents/tests/search/test_query.py:9"
+     ],
+     "basis": "declaration",
+     "note": "Testing-group dependency imported only by tests."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:imagehash"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:115",
+      "src/paperless/tests/parsers/test_mail_parser_live.py:9"
+     ],
+     "basis": "declaration",
+     "note": "Testing-group dependency imported only by the live mail parser test."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:daphne"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:112",
+      "src/paperless/tests/test_websockets.py:3"
+     ],
+     "basis": "declaration",
+     "note": "Declared only in the testing group and never imported directly; it serves the channels.testing import of the websocket tests, not the shipped server (granian)."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:zensical"
+     ],
+     "present": true,
+     "scope": "example",
+     "sites": [
+      "pyproject.toml:105",
+      "zensical.toml:3",
+      ".github/workflows/ci-docs.yml:96"
+     ],
+     "basis": "declaration",
+     "note": "Docs dependency group tool that builds the documentation site only."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "greenmail",
+      "docker:greenmail/standalone"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "docker/compose/docker-compose.ci-test.yml:27",
+      ".github/workflows/ci-backend.yml:100",
+      "src/paperless_mail/tests/test_live_mail.py:10",
+      "pyproject.toml:303"
+     ],
+     "basis": "ci",
+     "note": "IMAP server started only by the CI test compose file for tests marked greenmail; undeclared in the manifest."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "nginx",
+      "docker:nginx"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "docker/compose/docker-compose.ci-test.yml:38",
+      "src/paperless/tests/parsers/conftest.py:415",
+      "src/paperless/tests/parsers/test_mail_parser_live.py:48",
+      "pyproject.toml:300"
+     ],
+     "basis": "ci",
+     "note": "Static file server started only by the CI test compose for tests marked nginx; docs mention nginx only as a user reverse proxy."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "codecov"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      ".github/workflows/ci-backend.yml:140",
+      ".github/workflows/ci-backend.yml:146",
+      ".codecov.yml:9"
+     ],
+     "basis": "ci",
+     "note": "Receives backend test results and coverage from CI only."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "gotenberg",
+      "pypi:gotenberg-client",
+      "docker:gotenberg/gotenberg"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:47",
+      "src/paperless/parsers/tika.py:23",
+      "docker/compose/docker-compose.postgres-tika.yml:70",
+      "docker/compose/docker-compose.ci-test.yml:7"
+     ],
+     "basis": "source",
+     "note": "Runtime client used by the Tika and mail parsers and run in the -tika compose files; CI also starts it for live tests."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "apachetika",
+      "pypi:tika-client",
+      "docker:apache/tika"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:76",
+      "src/paperless/parsers/tika.py:25",
+      "src/paperless/settings/__init__.py:1049",
+      "docker/compose/docker-compose.postgres-tika.yml:79",
+      "docker/compose/docker-compose.ci-test.yml:21"
+     ],
+     "basis": "source",
+     "note": "Runtime client used when PAPERLESS_TIKA_ENABLED is set, with the server in the -tika compose files; CI also starts it for live tests."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "redis",
+      "pypi:redis",
+      "docker:redis"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:69",
+      "src/documents/views.py:82",
+      "src/paperless/settings/__init__.py:250",
+      "src/paperless/settings/__init__.py:707",
+      ".devcontainer/docker-compose.devcontainer.sqlite-tika.yml:25"
+     ],
+     "basis": "source",
+     "note": "Runtime Redis client and PAPERLESS_REDIS broker for Celery, channels and cache; tests replace cache and channel layer with in-memory backends."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "valkey",
+      "docker:valkey/valkey"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "docker/compose/docker-compose.postgres-tika.yml:33",
+      "docker/compose/docker-compose.postgres-tika.yml:63",
+      "docker/compose/docker-compose.sqlite.yml:26"
+     ],
+     "basis": "configuration",
+     "note": "Every deployment compose file runs Valkey as the broker reached through PAPERLESS_REDIS; no manifest declares it."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "postgresql",
+      "pypi:psycopg",
+      "docker:postgres"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:89",
+      "src/paperless/settings/custom.py:270",
+      "docker/compose/docker-compose.postgres.yml:34",
+      "Dockerfile:195"
+     ],
+     "basis": "declaration",
+     "note": "Optional postgres extra installed in the image via --all-extras and selected by PAPERLESS_DBENGINE or PAPERLESS_DBHOST."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "mariadb",
+      "pypi:mysqlclient",
+      "docker:mariadb"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:86",
+      "src/paperless/settings/custom.py:296",
+      "src/paperless/settings/__init__.py:566",
+      "docker/compose/docker-compose.mariadb.yml:34"
+     ],
+     "basis": "declaration",
+     "note": "Optional mariadb extra installed in the image and selected by PAPERLESS_DBENGINE=mariadb."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "sqlite"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "src/paperless/settings/custom.py:239",
+      "src/paperless/settings/custom.py:247"
+     ],
+     "basis": "source",
+     "note": "Default database engine when neither PAPERLESS_DBENGINE nor PAPERLESS_DBHOST is set."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:granian"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:95",
+      "Dockerfile:195",
+      "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run:17"
+     ],
+     "basis": "declaration",
+     "note": "Optional webserver extra that the image installs and its s6 webserver service runs."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:flower"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:46",
+      "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-flower/run:24"
+     ],
+     "basis": "declaration",
+     "note": "Runtime dependency started by the image's s6 service only when PAPERLESS_ENABLE_FLOWER is set."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "celery",
+      "pypi:celery"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:22",
+      "src/paperless/celery.py:3"
+     ],
+     "basis": "declaration",
+     "note": "Plain runtime declaration used for the task queue."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "django",
+      "pypi:django"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:29",
+      "src/paperless/urls.py:6"
+     ],
+     "basis": "declaration",
+     "note": "Plain runtime web framework declaration and use."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "django-rest-framework",
+      "pypi:djangorestframework"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:41",
+      "src/paperless/views.py:29"
+     ],
+     "basis": "declaration",
+     "note": "Plain runtime declaration imported by the API views."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "django-channels",
+      "pypi:channels"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:23",
+      "src/paperless/asgi.py:12"
+     ],
+     "basis": "declaration",
+     "note": "Plain runtime declaration used by the ASGI application."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:channels-redis"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:24",
+      "src/paperless/settings/__init__.py:273"
+     ],
+     "basis": "declaration",
+     "note": "Runtime channel layer chosen by settings; tests override it with InMemoryChannelLayer."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:whitenoise"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:80",
+      "src/paperless/settings/__init__.py:191"
+     ],
+     "basis": "declaration",
+     "note": "Plain runtime middleware serving static files."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "openai",
+      "pypi:openai",
+      "pypi:llama-index-llms-openai-like"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:60",
+      "pyproject.toml:58",
+      "src/paperless_ai/client.py:91",
+      "src/paperless_ai/client.py:197"
+     ],
+     "basis": "source",
+     "note": "Runtime OpenAI-compatible LLM back end reached when the AI back end selects it."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "ollama",
+      "pypi:llama-index-llms-ollama",
+      "pypi:llama-index-embeddings-ollama"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:57",
+      "pyproject.toml:55",
+      "src/paperless_ai/client.py:57",
+      "src/paperless_ai/embedding.py:76"
+     ],
+     "basis": "source",
+     "note": "Runtime Ollama LLM and embedding back end, selected by configuration."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "huggingface",
+      "pypi:llama-index-embeddings-huggingface"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:54",
+      "src/paperless_ai/embedding.py:64"
+     ],
+     "basis": "source",
+     "note": "Runtime Hugging Face embedding back end, selected by configuration."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "azure.documentintelligence",
+      "pypi:azure-ai-documentintelligence"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:20",
+      "src/paperless/parsers/remote.py:435"
+     ],
+     "basis": "source",
+     "note": "Runtime remote OCR client imported lazily by the remote parser."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "google.gmail",
+      "pypi:httpx-oauth"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "src/paperless/settings/__init__.py:1176",
+      "src/paperless_mail/oauth.py:8",
+      "src/paperless_mail/oauth.py:25",
+      "src/paperless_mail/views.py:298"
+     ],
+     "basis": "source",
+     "note": "Runtime Gmail OAuth mail accounts enabled by PAPERLESS_GMAIL_OAUTH_* settings."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "microsoft.outlook",
+      "pypi:httpx-oauth"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "src/paperless/settings/__init__.py:1183",
+      "src/paperless_mail/oauth.py:9",
+      "src/paperless_mail/oauth.py:34"
+     ],
+     "basis": "source",
+     "note": "Runtime Outlook OAuth mail accounts enabled by PAPERLESS_OUTLOOK_OAUTH_* settings."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "jest",
+      "npm:jest"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "src-ui/package.json:66"
+     ],
+     "basis": "absence",
+     "note": "Jest belongs to the src-ui module's manifest; the Python root declares and runs only pytest."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "playwright",
+      "npm:@playwright/test"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "src-ui/package.json:59",
+      ".github/workflows/ci-frontend.yml:246"
+     ],
+     "basis": "absence",
+     "note": "Playwright is declared and run in src-ui only; the root's Python backend is merely driven by it and has no Playwright package in pyproject or uv.lock."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "tailwind",
+      "npm:tailwindcss"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "src/paperless_mail/templates/package.json:3",
+      "src/paperless/parsers/mail.py:711"
+     ],
+     "basis": "absence",
+     "note": "Tailwind is declared in the nested templates module; the Python root only reads the committed generated output.css and never runs Tailwind."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "gunicorn",
+      "pypi:gunicorn"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "docs/changelog.md:4962",
+      "docs/changelog.md:7873"
+     ],
+     "basis": "absence",
+     "note": "Named only in the changelog; the current web server is granian and uv.lock has no gunicorn."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:uvicorn"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "docs/changelog.md:8566"
+     ],
+     "basis": "absence",
+     "note": "Mentioned only in an old changelog note; absent from pyproject and uv.lock."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "mkdocs",
+      "mkdocs-material",
+      "pypi:mkdocs",
+      "pypi:mkdocs-material"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "docs/changelog.md:7417",
+      "docs/changelog.md:3481"
+     ],
+     "basis": "absence",
+     "note": "Changelog-only; docs are now built with zensical and uv.lock holds no mkdocs package."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "portainer"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "docker/compose/docker-compose.portainer.yml:20"
+     ],
+     "basis": "absence",
+     "note": "The name appears in a compose file meant to be pasted into a user's Portainer; the file runs no Portainer service and the module never talks to it."
+    },
+    {
+     "module": "src-ui",
+     "ids": [
+      "angular",
+      "npm:@angular/core"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "src-ui/package.json:21",
+      "src-ui/src/main.ts:6"
+     ],
+     "basis": "declaration",
+     "note": "Plain runtime framework declaration and use."
+    },
+    {
+     "module": "src-ui",
+     "ids": [
+      "bootstrap",
+      "npm:bootstrap"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "src-ui/package.json:30",
+      "src-ui/src/styles.scss:10"
+     ],
+     "basis": "declaration",
+     "note": "Runtime dependency imported by the global stylesheet."
+    },
+    {
+     "module": "src-ui",
+     "ids": [
+      "ng-bootstrap",
+      "npm:@ng-bootstrap/ng-bootstrap"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "src-ui/package.json:26",
+      "src-ui/src/main.ts:23"
+     ],
+     "basis": "declaration",
+     "note": "Runtime component library imported at bootstrap."
+    },
+    {
+     "module": "src-ui",
+     "ids": [
+      "jest",
+      "npm:jest",
+      "npm:@angular-builders/jest"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "src-ui/package.json:66",
+      "src-ui/angular.json:192",
+      "src-ui/jest.config.js:1",
+      ".github/workflows/ci-frontend.yml:176"
+     ],
+     "basis": "configuration",
+     "note": "Dev dependency run through the @angular-builders/jest test builder for unit tests."
+    },
+    {
+     "module": "src-ui",
+     "ids": [
+      "playwright",
+      "npm:@playwright/test"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "src-ui/package.json:59",
+      "src-ui/playwright.config.ts:1",
+      "src-ui/e2e/admin/settings.spec.ts:1",
+      ".github/workflows/ci-frontend.yml:246"
+     ],
+     "basis": "configuration",
+     "note": "Dev dependency used only by the e2e suite."
+    },
+    {
+     "module": "src-ui",
+     "ids": [
+      "npm:jest-websocket-mock"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "src-ui/package.json:70",
+      "src-ui/src/app/services/websocket-status.service.spec.ts:12"
+     ],
+     "basis": "declaration",
+     "note": "Dev dependency imported only by a spec file."
+    },
+    {
+     "module": "src-ui",
+     "ids": [
+      "npm:@angular/build"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "src-ui/package.json:56",
+      "src-ui/angular.json:59",
+      "src-ui/angular.json:172",
+      "Dockerfile:27"
+     ],
+     "basis": "configuration",
+     "note": "Dev dependency providing the application and dev-server builders used by ng build and ng serve."
+    },
+    {
+     "module": "src-ui",
+     "ids": [
+      "codecov"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      ".github/workflows/ci-frontend.yml:179",
+      ".github/workflows/ci-frontend.yml:185",
+      ".codecov.yml:12"
+     ],
+     "basis": "ci",
+     "note": "Receives frontend Jest results and coverage from CI only; undeclared in package.json."
+    },
+    {
+     "module": "src-ui",
+     "ids": [
+      "django",
+      "pypi:django"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "src-ui/e2e/backend.py:224",
+      "src-ui/package.json:10",
+      "src-ui/playwright.config.ts:25",
+      ".github/workflows/ci-frontend.yml:244"
+     ],
+     "basis": "source",
+     "note": "The e2e harness starts a disposable Django backend from the root project through uv; package.json does not declare it."
+    },
+    {
+     "module": "src-ui",
+     "ids": [
+      "sqlite"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "src-ui/playwright.config.ts:17",
+      "src/paperless/settings/custom.py:239"
+     ],
+     "basis": "source",
+     "note": "The e2e backend sets no database variables, so it runs on the default SQLite engine during Playwright tests only."
+    },
+    {
+     "module": "src-ui",
+     "ids": [
+      "pytest",
+      "pypi:pytest"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "pyproject.toml:116",
+      "pyproject.toml:310"
+     ],
+     "basis": "absence",
+     "note": "pytest is the root module's test runner and its config excludes src-ui via norecursedirs; src-ui tests run on Jest and Playwright."
+    },
+    {
+     "module": "src-ui",
+     "ids": [
+      "npm:karma"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "src-ui/README.md:19",
+      "src-ui/pnpm-lock.yaml:320"
+     ],
+     "basis": "absence",
+     "note": "Only a stale README line and an optional peer of @angular/build in the lockfile; the test builder is @angular-builders/jest."
+    },
+    {
+     "module": "src-ui",
+     "ids": [
+      "vitest",
+      "npm:vitest"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "src-ui/pnpm-lock.yaml:328"
+     ],
+     "basis": "absence",
+     "note": "Lockfile-only optional peer of @angular/build, never installed or configured."
+    },
+    {
+     "module": "src-ui",
+     "ids": [
+      "tailwind",
+      "npm:tailwindcss"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "src-ui/pnpm-lock.yaml:325",
+      "src-ui/pnpm-lock.yaml:354"
+     ],
+     "basis": "absence",
+     "note": "Lockfile-only optional peer of @angular/build; Tailwind is declared only in src/paperless_mail/templates."
+    },
+    {
+     "module": "src-ui",
+     "ids": [
+      "cypressci",
+      "npm:cypress"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "src-ui/.gitignore:49",
+      "docs/changelog.md:6827"
+     ],
+     "basis": "absence",
+     "note": "Leftover gitignore entry and changelog only; e2e tests now use Playwright."
+    },
+    {
+     "module": "src/paperless_mail/templates",
+     "ids": [
+      "tailwind",
+      "npm:tailwindcss"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "src/paperless_mail/templates/package.json:3",
+      "src/paperless_mail/templates/tailwind.config.js:2",
+      "src/paperless_mail/templates/input.css:1",
+      "src/paperless_mail/templates/output.css:2"
+     ],
+     "basis": "configuration",
+     "note": "Sole devDependency, used only to generate the committed output.css that email_msg_template.html links; no runtime code of this module runs it."
+    }
+   ],
+   "limits": "Not labelled, by choice: lint and type tools (ruff, prek, mypy, pyrefly, ESLint, Prettier), because lint fits none of the scope values. Package managers uv and pnpm, because their scope could be build or test. GitHub Actions and Docker, which serve every role. Also skipped, as doubtful: Bootstrap and Angular for the root module (Django templates link a vendored bootstrap.min.css and Django serves the compiled frontend); MySQL as distinct from MariaDB (the mysql Django backend is used only for PAPERLESS_DBENGINE=mariadb); IMAP and SMTP, which are protocols with no registry id; Vite, a transitive dependency of @angular/build that the lockfile only overrides; Crowdin; Tesseract and Ghostscript, which have no allowed ecosystem id; and Redis for the src-ui e2e backend, which is unclear. Caveats: the daphne label assumes that channels.testing (imported by the websocket tests) pulls in daphne; I did not check this in the installed package because no code was run. The committed output.css header says tailwindcss v3.0.24 while package.json declares ^4.3.3; the build-scope label still holds. Scope rule: a dependency is labelled application when shipped runtime code uses it, even when tests or CI services exercise it too (Tika, Gotenberg). No mixed label was assigned. The source came from a shallow git fetch of the pinned commit, because codeload.github.com returned 403. No project code was run."
+  },
+  {
+   "case": "normcap",
+   "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
+   "labels": [
+    {
+     "module": ".",
+     "ids": [
+      "pypi:typing-extensions"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:80",
+      "normcap/gui/language_manager.py:7",
+      "uv.lock:915"
+     ],
+     "basis": "source",
+     "note": "Declared only in the dev group, yet the shipped language manager imports it unconditionally; in uv.lock only anyio and pytest-qt pull it in, so no runtime dependency brings it."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:babel"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "pyproject.toml:40",
+      "pyproject.toml:59",
+      "bundle/l10n.py:13",
+      "pyproject.toml:89"
+     ],
+     "basis": "source",
+     "note": "Declared as the 'build' extra and in the dev group, used only by bundle/l10n.py to compile and update locale catalogs; the app itself uses stdlib gettext."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:retry2"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "pyproject.toml:75",
+      "bundle/platforms/utils.py:14",
+      "bundle/platforms/macos_briefcase.py:7"
+     ],
+     "basis": "source",
+     "note": "Dev-group package whose retry module is imported only by the Briefcase packaging scripts under bundle/."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:briefcase"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "pyproject.toml:60",
+      "pyproject.toml:244",
+      "bundle/platforms/linux_briefcase.py:6",
+      "bundle/platforms/linux_briefcase.py:74",
+      ".github/workflows/cicd.yaml:210"
+     ],
+     "basis": "source",
+     "note": "Dev-group packaging tool, configured under [tool.briefcase] and driven by bundle/build.py through poe bundle in CI, that makes the AppImage, DMG and MSI/zip packages."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:std-nslog"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:301"
+     ],
+     "basis": "configuration",
+     "note": "Target-specific requirement of the macOS Briefcase app that ships inside the macOS bundle only; it is not in [project.dependencies] or uv.lock."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:pytest",
+      "pytest"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:74",
+      "pyproject.toml:212",
+      "pyproject.toml:109",
+      "tests/conftest.py:24"
+     ],
+     "basis": "source",
+     "note": "Dev-group test runner configured in [tool.pytest.ini_options] and imported by the test suite only."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:pytest-qt"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:72",
+      "pyproject.toml:214",
+      "tests/tests_gui/test_downloader.py:5"
+     ],
+     "basis": "source",
+     "note": "Dev-group pytest plugin set to qt_api=pyside6, whose qtbot fixture the GUI tests use."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:pytest-xvfb"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:73",
+      "pyproject.toml:215",
+      ".github/workflows/cicd.yaml:61"
+     ],
+     "basis": "configuration",
+     "note": "Dev-group pytest plugin configured with xvfb_width/xvfb_height for headless GUI tests; CI installs xvfb for it."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:pytest-cov"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:70",
+      "pyproject.toml:222"
+     ],
+     "basis": "configuration",
+     "note": "Dev-group plugin turned on by --cov in the pytest addopts; used only when tests run."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:coverage"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:61",
+      "pyproject.toml:110",
+      "pyproject.toml:228"
+     ],
+     "basis": "configuration",
+     "note": "Dev-group coverage tool configured in [tool.coverage.run] and run by the poe test task to write lcov/xml reports."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:pytest-instafail"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:71",
+      "pyproject.toml:221"
+     ],
+     "basis": "configuration",
+     "note": "Dev-group pytest plugin turned on by --instafail in the pytest addopts."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "coveralls",
+      "pypi:coveralls"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      ".github/workflows/cicd.yaml:117",
+      ".github/workflows/cicd.yaml:260",
+      "pyproject.toml:62"
+     ],
+     "basis": "ci",
+     "note": "The CI test job uploads the test coverage to Coveralls through coverallsapp/github-action; nothing invokes the coveralls CLI declared in the dev group."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:zensical"
+     ],
+     "present": true,
+     "scope": "example",
+     "sites": [
+      "pyproject.toml:67",
+      "pyproject.toml:106",
+      "mkdocs.yml:78",
+      ".github/workflows/cicd.yaml:245"
+     ],
+     "basis": "configuration",
+     "note": "Dev-group static site generator that builds the documentation from mkdocs.yml (poe docs-build in CI); used for docs only."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "github.pages"
+     ],
+     "present": true,
+     "scope": "example",
+     "sites": [
+      ".github/workflows/cicd.yaml:393",
+      "pyproject.toml:43"
+     ],
+     "basis": "ci",
+     "note": "The release-documentation job deploys the built docs site to GitHub Pages, which hosts the project homepage."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:poethepoet"
+     ],
+     "present": true,
+     "scope": "mixed",
+     "sites": [
+      "pyproject.toml:81",
+      "pyproject.toml:87",
+      ".github/workflows/cicd.yaml:111",
+      ".github/workflows/cicd.yaml:318",
+      ".github/workflows/cicd.yaml:391"
+     ],
+     "basis": "ci",
+     "note": "Dev-group task runner whose [tool.poe.tasks] drive the checks and tests, the Briefcase packaging and the docs build in CI."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "uv"
+     ],
+     "present": true,
+     "scope": "mixed",
+     "sites": [
+      "uv.lock:1",
+      ".github/actions/setup-python-uv/action.yaml:9",
+      ".github/actions/setup-python-uv/action.yaml:19",
+      ".github/workflows/cicd.yaml:111",
+      ".github/workflows/cicd.yaml:141"
+     ],
+     "basis": "ci",
+     "note": "The project manager behind uv.lock and the dependency groups; CI installs it to sync the environment, run checks and tests, and build the wheel. The app does not use it at runtime."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "hatchling",
+      "pypi:hatchling"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "pyproject.toml:2",
+      "pyproject.toml:3",
+      "pyproject.toml:53",
+      ".github/workflows/cicd.yaml:141"
+     ],
+     "basis": "declaration",
+     "note": "PEP 517 build backend of the package, configured under [tool.hatch.build] and invoked by uv build in CI."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "ruff",
+      "pypi:ruff"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "pyproject.toml:77",
+      "pyproject.toml:150",
+      "pyproject.toml:115"
+     ],
+     "basis": "configuration",
+     "note": "Dev-group linter and formatter configured in [tool.ruff] and run by poe check in the CI Lint & Test job; this is static checking that is never shipped, so it is classed with test tooling."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "github.codeql"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      ".github/workflows/cicd.yaml:282"
+     ],
+     "basis": "ci",
+     "note": "A CI job runs a CodeQL security-extended analysis of the Python sources; this is static checking, classed with test tooling."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "github.actions"
+     ],
+     "present": true,
+     "scope": "mixed",
+     "sites": [
+      ".github/workflows/cicd.yaml:111",
+      ".github/workflows/cicd.yaml:318",
+      ".github/workflows/cicd.yaml:391"
+     ],
+     "basis": "ci",
+     "note": "The CI/CD workflow runs the tests, builds and publishes the packages and deploys the docs."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pyside",
+      "pypi:pyside6-essentials"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:34",
+      "normcap/app.py:8",
+      "normcap/gui/application.py:10"
+     ],
+     "basis": "source",
+     "note": "PySide6-Essentials is a pinned runtime dependency, and the shipped Qt GUI imports PySide6 throughout."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:shiboken6"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:33",
+      "uv.lock:877",
+      "pyproject.toml:356"
+     ],
+     "basis": "declaration",
+     "note": "Pinned runtime dependency with no direct import: it is the binding runtime PySide6-Essentials needs, and the AppImage library path also points to it."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:jeepney"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:35",
+      "normcap/notification/handlers/dbus_portal.py:5",
+      "normcap/positioning/handlers/kscript.py:8"
+     ],
+     "basis": "source",
+     "note": "Runtime dependency that the Linux notification and window-positioning handlers use for D-Bus calls."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:zxing-cpp"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:36",
+      "normcap/detection/codes/detector.py:7",
+      "normcap/detection/codes/detector.py:71"
+     ],
+     "basis": "source",
+     "note": "Runtime dependency imported by the shipped barcode/QR detector."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "python"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "pyproject.toml:11",
+      ".github/actions/setup-python-uv/action.yaml:16"
+     ],
+     "basis": "declaration",
+     "note": "The shipped app is a Python package requiring Python >=3.11; CI provisions 3.13."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "docker"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "pyproject.toml:328",
+      "pyproject.toml:313",
+      "bundle/platforms/linux_briefcase.py:76"
+     ],
+     "basis": "configuration",
+     "note": "Briefcase builds the Linux AppImage in a manylinux Docker container customised by dockerfile_extra_content; it is used for packaging only."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "mkdocs",
+      "pypi:mkdocs"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "mkdocs.yml:1",
+      "pyproject.toml:106",
+      "pyproject.toml:65"
+     ],
+     "basis": "absence",
+     "note": "Zensical reads mkdocs.yml (docs-build runs zensical build, and the file references zensical extensions); MkDocs itself is not declared or in uv.lock, and mdformat-mkdocs is only an mdformat plugin."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "mkdocs-material",
+      "pypi:mkdocs-material"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "mkdocs.yml:8",
+      "mkdocs.yml:9"
+     ],
+     "basis": "absence",
+     "note": "The 'material' theme with variant 'classic' is Zensical's built-in theme; Material for MkDocs is not declared or locked."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pillow",
+      "pypi:pillow"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      ".github/workflows/cicd.yaml:54",
+      "CHANGELOG:260"
+     ],
+     "basis": "absence",
+     "note": "It appears only as an apt package in the CI Linux setup and in an old changelog entry; nothing imports PIL, and neither pyproject.toml nor uv.lock has Pillow."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "poetry",
+      "pypi:poetry"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "adr/005-use-hatch-instead-poetry.md:9",
+      "adr/007-use-uv-instead-hatch.md:80"
+     ],
+     "basis": "absence",
+     "note": "Named only in ADRs that record its replacement by hatch and then uv; there is no Poetry config or lock."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:pyinstaller"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "CHANGELOG:492",
+      ".gitignore:68"
+     ],
+     "basis": "absence",
+     "note": "The former Windows packager is named only in the changelog and a template .gitignore; packaging now uses Briefcase, and PyInstaller is not declared or locked."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:pyperclip"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "normcap/clipboard/handlers/windll.py:1"
+     ],
+     "basis": "absence",
+     "note": "The Windows clipboard handler contains code adapted from PyperClip; the package is never imported, declared or locked."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:retry"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "bundle/platforms/utils.py:14",
+      "pyproject.toml:75"
+     ],
+     "basis": "absence",
+     "note": "The declared retry2 fork provides the retry import name; the PyPI package retry is not declared or in uv.lock."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pyqt",
+      "pypi:pyqt5",
+      "pypi:pyqt6"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "docs/contribute.md:34"
+     ],
+     "basis": "absence",
+     "note": "Mentioned only in the contributor docs; the GUI uses PySide6, and no PyQt package is declared or locked."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:pyside2"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "adr/002-choose-windows-with-screenshots-as-main-gui.md:35"
+     ],
+     "basis": "absence",
+     "note": "Named only in an ADR about the move to PySide6; it is not declared or locked."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "numpy",
+      "pypi:numpy"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "tests/tests_detection/tests_codes/test_detector.py:44"
+     ],
+     "basis": "absence",
+     "note": "Named only in a test docstring saying the helper avoids it; it is not declared, imported or in uv.lock."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "mypy",
+      "pypi:mypy"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      ".gitignore:156",
+      "pyproject.toml:82"
+     ],
+     "basis": "absence",
+     "note": "Only a template .gitignore entry: type checking uses ty from the dev group, and mypy is not declared or locked."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "pypi:tesserocr"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "normcap/detection/ocr/models.py:17"
+     ],
+     "basis": "absence",
+     "note": "Named only in a code comment about a default value; Tesseract runs as a subprocess, and tesserocr is not declared or locked."
+    }
+   ],
+   "limits": "Single module ('.'), so no cross-module labels. Source fetched with git fetch of the pinned commit because codeload.github.com returned 403; no project code was run. Dev tools left out because their scope does not fit the enum cleanly (dev/lint/release/analysis): mdformat-* plugins, prek, pydeps, rope (declared but never invoked), tbump, types-retry, ty, zizmor and the analysis group (radon, viztracer, vulture). pre-commit left out: .pre-commit-config.yaml exists, but README.md:173 registers the hooks with prek, so whether pre-commit is 'used' is ambiguous. Registry id 'babel' is Babel JS (babeljs.io), so the Python Babel label uses only pypi:babel. A Daodan 'babel' candidate linked to pypi:babel would still match that label. Not labelled: sigstore (only a comment beside the PyPI publish action, cicd.yaml:354), PyPI and GitHub as runtime hosts (update check, tessdata downloads; this is the hosts review's area), the PyPI publish and FTP deploy actions, Windows packaging tools (WiX/7-Zip), and the other optional runtime system tools (xsel, notify-send, grim, gnome-screenshot, spectacle, pbcopy). hatch_build.py defines a custom hatchling build hook, but pyproject.toml has no hooks table enabling it, so it was not cited as a babel/build site. Plain ids such as tesseract, xclip, wl-clipboard, dylibbundler, flatpak, briefcase, zensical and poethepoet have no registry entry or ecosystem package and are given as names. Classing ruff and CodeQL as test tooling is a judgement call. Dropped after verification: 5 of 43 labels."
+  },
+  {
+   "case": "atuin",
+   "commit": "fd95859eb5caf78850914493641c56f1f7481312",
+   "labels": [
+    {
+     "module": ".",
+     "ids": [
+      "cargo:cargo-nextest"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      ".config/nextest.toml:1",
+      ".buildkite/scripts/toolchain.sh:19",
+      ".buildkite/scripts/run-tests.sh:47",
+      "devenv.nix:170"
+     ],
+     "basis": "configuration",
+     "note": "cargo-nextest is configured at the root and installed by the CI toolchain script only to run the workspace tests; no manifest declares it."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "cargo:cargo-dist"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "dist-workspace.toml:9",
+      ".github/workflows/release.yml:172"
+     ],
+     "basis": "configuration",
+     "note": "cargo-dist (dist) is pinned in dist-workspace.toml and runs only in the release workflow to build and package installers."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "docker"
+     ],
+     "present": true,
+     "scope": "mixed",
+     "sites": [
+      "Dockerfile:25",
+      ".github/workflows/docker.yaml:73",
+      ".buildkite/scripts/start-postgres.sh:7"
+     ],
+     "basis": "configuration",
+     "note": "Docker packages the server image (build) and starts the Postgres container for the CI integration tests (test)."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "kubernetes"
+     ],
+     "present": true,
+     "scope": "example",
+     "sites": [
+      "k8s/atuin.yaml:3",
+      "k8s/atuin.yaml:32",
+      "docs/docs/self-hosting/kubernetes.md:30"
+     ],
+     "basis": "configuration",
+     "note": "The k8s manifests are a sample deployment with a placeholder image tag, referenced by the self-hosting docs; no pipeline applies them."
+    },
+    {
+     "module": "crates/atuin",
+     "ids": [
+      "cargo:atuin-server"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "crates/atuin/Cargo.toml:186",
+      "crates/atuin/tests/common/ai.rs:58"
+     ],
+     "basis": "declaration",
+     "note": "atuin-server is only a dev-dependency of the client, launched in-process by the AI session e2e tests."
+    },
+    {
+     "module": "crates/atuin",
+     "ids": [
+      "cargo:rusqlite"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "crates/atuin/Cargo.toml:191",
+      "crates/atuin/tests/e2e_fresh_install.rs:138"
+     ],
+     "basis": "declaration",
+     "note": "rusqlite is a dev-dependency used only by e2e tests that write SQLite files as other tools do."
+    },
+    {
+     "module": "crates/atuin",
+     "ids": [
+      "cargo:nix"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "crates/atuin/Cargo.toml:199",
+      "crates/atuin/tests/common/pty.rs:8"
+     ],
+     "basis": "declaration",
+     "note": "The nix crate (renamed nix-pty) is a unix-only dev-dependency used by the PTY test helpers."
+    },
+    {
+     "module": "crates/atuin",
+     "ids": [
+      "cargo:portable-pty"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "crates/atuin/Cargo.toml:200",
+      "crates/atuin/tests/e2e_pty_proxy_foreground.rs:20"
+     ],
+     "basis": "declaration",
+     "note": "portable-pty is a unix dev-dependency of the atuin crate used only in its PTY e2e tests (its runtime use is in atuin-pty-proxy)."
+    },
+    {
+     "module": "crates/atuin",
+     "ids": [
+      "opentelemetry",
+      "cargo:opentelemetry",
+      "cargo:opentelemetry-otlp"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin/Cargo.toml:85",
+      "crates/atuin/Cargo.toml:132",
+      "crates/atuin/src/logs/otel/enabled.rs:8",
+      ".cargo/config.toml:2"
+     ],
+     "basis": "declaration",
+     "note": "Optional OpenTelemetry export compiled into runtime code only with the non-default profiling-traced feature (cargo build-traced alias)."
+    },
+    {
+     "module": "crates/atuin",
+     "ids": [
+      "cargo:axoupdater"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin/Cargo.toml:84",
+      "crates/atuin/Cargo.toml:112",
+      "dist-workspace.toml:37",
+      "crates/atuin/src/command/client/update.rs:3"
+     ],
+     "basis": "declaration",
+     "note": "axoupdater is optional (self-update feature), enabled for the release artifacts by dist and used by the atuin update command."
+    },
+    {
+     "module": "crates/atuin",
+     "ids": [
+      "ratatui",
+      "cargo:ratatui"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin/Cargo.toml:136",
+      "crates/atuin/src/command/client/search/whats_new.rs:5"
+     ],
+     "basis": "declaration",
+     "note": "Ratatui draws the interactive search TUI of the shipped binary."
+    },
+    {
+     "module": "crates/atuin",
+     "ids": [
+      "tree-sitter",
+      "cargo:tree-sitter"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin/Cargo.toml:173",
+      "crates/atuin/Cargo.toml:175",
+      "crates/atuin/src/command/client/search/syntax.rs:37"
+     ],
+     "basis": "declaration",
+     "note": "tree-sitter is a target-specific runtime dependency used for shell syntax highlighting in search."
+    },
+    {
+     "module": "crates/atuin",
+     "ids": [
+      "cargo:arboard"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin/Cargo.toml:75",
+      "crates/atuin/Cargo.toml:165",
+      "crates/atuin/Cargo.toml:168",
+      "crates/atuin/src/command/client/search/interactive.rs:2442"
+     ],
+     "basis": "declaration",
+     "note": "arboard is an optional, target-specific dependency behind the default clipboard feature, used to copy from search."
+    },
+    {
+     "module": "crates/atuin",
+     "ids": [
+      "postgresql"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      ".buildkite/pipeline.yml:107",
+      "crates/atuin/tests/common/ai.rs:45"
+     ],
+     "basis": "absence",
+     "note": "The CI test step exports a Postgres ATUIN_DB_URI for the whole workspace, but the atuin crate never reads it: its in-process test server uses SQLite."
+    },
+    {
+     "module": "crates/atuin",
+     "ids": [
+      "cargo:rustls",
+      "cargo:aws-lc-rs"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "crates/atuin/Cargo.toml:82",
+      "Cargo.toml:248"
+     ],
+     "basis": "absence",
+     "note": "rustls/aws-lc-rs appear only in comments explaining how they are kept out; neither is in Cargo.lock."
+    },
+    {
+     "module": "crates/atuin",
+     "ids": [
+      "cargo:skim",
+      "cargo:fuzzy-matcher"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "CHANGELOG.md:838",
+      "crates/atuin/src/command/client/search/interactive.rs:1380"
+     ],
+     "basis": "absence",
+     "note": "The skim engine was removed (changelog); only a fallback warning for the old setting remains and no skim crate is declared or locked."
+    },
+    {
+     "module": "crates/atuin-ai",
+     "ids": [
+      "mcp",
+      "cargo:rmcp"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-ai/Cargo.toml:52",
+      "crates/atuin-ai/src/mcp.rs:24"
+     ],
+     "basis": "declaration",
+     "note": "rmcp, the Rust MCP SDK, implements the MCP server and client of the AI crate at runtime."
+    },
+    {
+     "module": "crates/atuin-ai",
+     "ids": [
+      "cargo:eye_declare_engine"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "crates/atuin-ai/Cargo.toml:90",
+      "crates/atuin-ai/src/tui/app.rs:1283"
+     ],
+     "basis": "declaration",
+     "note": "eye_declare_engine (with test-util) is a dev-dependency used only for the TestTerminal in unit tests."
+    },
+    {
+     "module": "crates/atuin-ai",
+     "ids": [
+      "tree-sitter",
+      "cargo:tree-sitter"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-ai/Cargo.toml:18",
+      "crates/atuin-ai/Cargo.toml:68",
+      "crates/atuin-ai/src/permissions/shell.rs:61",
+      "crates/atuin/Cargo.toml:174"
+     ],
+     "basis": "declaration",
+     "note": "Optional tree-sitter feature, enabled by the atuin crate on supported targets, parses shell commands for AI tool permissions."
+    },
+    {
+     "module": "crates/atuin-ai",
+     "ids": [
+      "cargo:typed-builder"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "crates/atuin-ai/Cargo.toml:72"
+     ],
+     "basis": "absence",
+     "note": "typed-builder is declared as a dependency but nothing in the crate imports or derives it."
+    },
+    {
+     "module": "crates/atuin-client",
+     "ids": [
+      "wiremock-rs",
+      "cargo:wiremock"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "crates/atuin-client/Cargo.toml:107",
+      "crates/atuin-client/src/api_client.rs:824"
+     ],
+     "basis": "declaration",
+     "note": "wiremock is a dev-dependency used only inside the api_client test module."
+    },
+    {
+     "module": "crates/atuin-client",
+     "ids": [
+      "lua",
+      "cargo:mlua"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-client/Cargo.toml:20",
+      "crates/atuin-client/Cargo.toml:51",
+      "crates/atuin-client/src/lib.rs:21",
+      "crates/atuin-client/src/lua_config/vm.rs:7"
+     ],
+     "basis": "declaration",
+     "note": "mlua (Luau) is optional behind the octavo feature, which the default atuin build enables, and runs project Lua config files."
+    },
+    {
+     "module": "crates/atuin-client",
+     "ids": [
+      "protobuf",
+      "cargo:prost"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-client/Cargo.toml:23",
+      "crates/atuin-client/Cargo.toml:53",
+      "crates/atuin-client/src/ai_session/model.rs:23",
+      "crates/atuin-daemon/Cargo.toml:19"
+     ],
+     "basis": "declaration",
+     "note": "prost is optional behind the proto feature, turned on by atuin-daemon, to derive protobuf enum traits on domain types."
+    },
+    {
+     "module": "crates/atuin-client",
+     "ids": [
+      "cargo:rusqlite"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-client/Cargo.toml:67",
+      "crates/atuin-client/src/ai_session/database/write.rs:14"
+     ],
+     "basis": "declaration",
+     "note": "rusqlite is the runtime synchronous writer of the AI session database, unlike its test-only use in the atuin crate."
+    },
+    {
+     "module": "crates/atuin-client",
+     "ids": [
+      "mysql",
+      "cargo:sqlx-mysql"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "Cargo.lock:6199",
+      "crates/atuin-client/Cargo.toml:66"
+     ],
+     "basis": "absence",
+     "note": "sqlx-mysql is in the shared lockfile for atuin-server; atuin-client enables only the sqlite driver and never mentions MySQL."
+    },
+    {
+     "module": "crates/atuin-common",
+     "ids": [
+      "protobuf",
+      "cargo:prost"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-common/Cargo.toml:32",
+      "crates/atuin-common/Cargo.toml:70",
+      "crates/atuin-common/src/string/highlighted.rs:418"
+     ],
+     "basis": "declaration",
+     "note": "prost is optional behind the proto feature and derives protobuf messages in library code used by the daemon and octavo."
+    },
+    {
+     "module": "crates/atuin-common",
+     "ids": [
+      "cargo:objc2",
+      "cargo:objc2-service-management"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-common/Cargo.toml:118",
+      "crates/atuin-common/Cargo.toml:120",
+      "crates/atuin-common/src/os/macos/login_items.rs:7"
+     ],
+     "basis": "declaration",
+     "note": "objc2 crates are macOS-only optional dependencies (os feature) used to manage login items."
+    },
+    {
+     "module": "crates/atuin-common",
+     "ids": [
+      "cargo:rmp-serde"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "crates/atuin-common/Cargo.toml:128",
+      "crates/atuin-common/src/harnesstools/session/model.rs:467"
+     ],
+     "basis": "declaration",
+     "note": "rmp-serde is only a dev-dependency here, used in the model tests; runtime code uses rmp."
+    },
+    {
+     "module": "crates/atuin-common",
+     "ids": [
+      "cargo:eyre"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "crates/atuin-common/deny.toml:21"
+     ],
+     "basis": "absence",
+     "note": "eyre appears only as a banned crate in the crate-scoped deny.toml; atuin-common neither declares nor uses it."
+    },
+    {
+     "module": "crates/atuin-daemon",
+     "ids": [
+      "cargo:protox"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "crates/atuin-daemon/Cargo.toml:85",
+      "crates/atuin-daemon/build.rs:41"
+     ],
+     "basis": "declaration",
+     "note": "protox is a build-dependency that compiles the .proto files in build.rs."
+    },
+    {
+     "module": "crates/atuin-daemon",
+     "ids": [
+      "cargo:tonic-prost-build"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "crates/atuin-daemon/Cargo.toml:86",
+      "crates/atuin-daemon/build.rs:51"
+     ],
+     "basis": "declaration",
+     "note": "tonic-prost-build is a build-dependency that generates the gRPC code in build.rs."
+    },
+    {
+     "module": "crates/atuin-daemon",
+     "ids": [
+      "grpc",
+      "cargo:tonic"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-daemon/Cargo.toml:57",
+      "crates/atuin-daemon/src/server.rs:52"
+     ],
+     "basis": "declaration",
+     "note": "tonic serves the daemon gRPC services at runtime."
+    },
+    {
+     "module": "crates/atuin-daemon",
+     "ids": [
+      "cargo:fjall"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-daemon/Cargo.toml:33",
+      "crates/atuin-daemon/src/output_capture/persistence/blob/fjall/schema/v2.rs:82"
+     ],
+     "basis": "declaration",
+     "note": "fjall is the runtime key-value store for captured output blobs."
+    },
+    {
+     "module": "crates/atuin-daemon",
+     "ids": [
+      "cargo:listenfd"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-daemon/Cargo.toml:67",
+      "crates/atuin-daemon/Cargo.toml:68",
+      "crates/atuin-daemon/src/service/systemd/linux.rs:21"
+     ],
+     "basis": "declaration",
+     "note": "listenfd is a Linux-only runtime dependency that takes the systemd-activated socket."
+    },
+    {
+     "module": "crates/atuin-daemon",
+     "ids": [
+      "cargo:reqwest"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "crates/atuin-daemon/Cargo.toml:46",
+      "crates/atuin-daemon/src/history_journal.rs:830"
+     ],
+     "basis": "declaration",
+     "note": "reqwest is declared as a normal dependency but the daemon uses it only inside a test module."
+    },
+    {
+     "module": "crates/atuin-domain",
+     "ids": [
+      "axum",
+      "cargo:axum"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-domain/Cargo.toml:18",
+      "crates/atuin-domain/Cargo.toml:43",
+      "crates/atuin-domain/src/caps/axum.rs:10",
+      "crates/atuin-server/Cargo.toml:34"
+     ],
+     "basis": "declaration",
+     "note": "axum is optional behind the axum feature, enabled by atuin-server, for the capability handlers."
+    },
+    {
+     "module": "crates/atuin-domain",
+     "ids": [
+      "wiremock-rs",
+      "cargo:wiremock"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "crates/atuin-domain/Cargo.toml:51",
+      "crates/atuin-domain/src/caps/client.rs:256"
+     ],
+     "basis": "declaration",
+     "note": "wiremock is a dev-dependency used only in the caps client tests."
+    },
+    {
+     "module": "crates/atuin-dotfiles",
+     "ids": [
+      "cargo:crypto_secretbox"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "crates/atuin-dotfiles/Cargo.toml:19",
+      "crates/atuin-dotfiles/src/store.rs:351"
+     ],
+     "basis": "declaration",
+     "note": "crypto_secretbox is a normal dependency but is used only in the test modules to generate keys."
+    },
+    {
+     "module": "crates/atuin-history",
+     "ids": [
+      "rstest",
+      "cargo:rstest"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "crates/atuin-history/Cargo.toml:24",
+      "crates/atuin-history/src/stats.rs:337"
+     ],
+     "basis": "declaration",
+     "note": "rstest is a dev-dependency used in the stats tests."
+    },
+    {
+     "module": "crates/atuin-octavo",
+     "ids": [
+      "grpc",
+      "cargo:tonic"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-octavo/Cargo.toml:31",
+      "crates/atuin-octavo/src/hub.rs:12"
+     ],
+     "basis": "declaration",
+     "note": "tonic is the runtime gRPC client of the hub API."
+    },
+    {
+     "module": "crates/atuin-octavo",
+     "ids": [
+      "cargo:protox"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "crates/atuin-octavo/Cargo.toml:49",
+      "crates/atuin-octavo/build.rs:11"
+     ],
+     "basis": "declaration",
+     "note": "protox is a build-dependency compiling the hub proto in build.rs."
+    },
+    {
+     "module": "crates/atuin-octavo",
+     "ids": [
+      "cargo:time"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "crates/atuin-octavo/Cargo.toml:45",
+      "crates/atuin-octavo/src/pb/threads.rs:511"
+     ],
+     "basis": "declaration",
+     "note": "time is only a dev-dependency of atuin-octavo, used in the threads tests."
+    },
+    {
+     "module": "crates/atuin-pty-proxy",
+     "ids": [
+      "cargo:portable-pty"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-pty-proxy/Cargo.toml:18",
+      "crates/atuin-pty-proxy/Cargo.toml:26",
+      "crates/atuin-pty-proxy/src/runtime.rs:15"
+     ],
+     "basis": "declaration",
+     "note": "portable-pty is a unix-only runtime dependency that spawns the proxied shell."
+    },
+    {
+     "module": "crates/atuin-scripts",
+     "ids": [
+      "minijinja",
+      "cargo:minijinja"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-scripts/Cargo.toml:23",
+      "crates/atuin-scripts/src/execution.rs:50"
+     ],
+     "basis": "declaration",
+     "note": "MiniJinja renders script templates at runtime."
+    },
+    {
+     "module": "crates/atuin-scripts",
+     "ids": [
+      "cargo:sql-builder"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "crates/atuin-scripts/Cargo.toml:29"
+     ],
+     "basis": "absence",
+     "note": "sql-builder is declared but never used in atuin-scripts (it is used by atuin-client)."
+    },
+    {
+     "module": "crates/atuin-server",
+     "ids": [
+      "cargo:atuin-client"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "crates/atuin-server/Cargo.toml:71",
+      "crates/atuin-server/tests/sync.rs:4"
+     ],
+     "basis": "declaration",
+     "note": "atuin-client is deliberately only a dev-dependency used by the integration tests."
+    },
+    {
+     "module": "crates/atuin-server",
+     "ids": [
+      "postgresql",
+      "cargo:sqlx-postgres"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-server/Cargo.toml:55",
+      "crates/atuin-server/src/db/postgres/mod.rs:4",
+      "crates/atuin-server/src/lib.rs:76",
+      ".buildkite/scripts/start-postgres.sh:10",
+      "crates/atuin-server/tests/common/mod.rs:20"
+     ],
+     "basis": "declaration",
+     "note": "Postgres is a runtime database backend of the server; CI also starts a Postgres container for its integration tests."
+    },
+    {
+     "module": "crates/atuin-server",
+     "ids": [
+      "mysql",
+      "cargo:sqlx-mysql"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-server/Cargo.toml:55",
+      "crates/atuin-server/src/db/mysql/mod.rs:6",
+      "crates/atuin-server/src/lib.rs:77"
+     ],
+     "basis": "declaration",
+     "note": "MySQL is a runtime database backend of the server; no CI or test service starts it."
+    },
+    {
+     "module": "crates/atuin-server",
+     "ids": [
+      "prometheus",
+      "cargo:metrics-exporter-prometheus"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "crates/atuin-server/Cargo.toml:48",
+      "crates/atuin-server/src/metrics.rs:13"
+     ],
+     "basis": "declaration",
+     "note": "The server exposes Prometheus metrics at runtime."
+    },
+    {
+     "module": "crates/atuin-server",
+     "ids": [
+      "docker"
+     ],
+     "present": true,
+     "scope": "mixed",
+     "sites": [
+      "Dockerfile:25",
+      "Dockerfile:48",
+      ".github/workflows/docker.yaml:73",
+      ".buildkite/pipeline.yml:113",
+      ".buildkite/scripts/start-postgres.sh:7"
+     ],
+     "basis": "configuration",
+     "note": "The root Dockerfile builds and packages only the atuin-server binary (build), and the CI test step starts with docker run the Postgres container its integration tests connect to (test)."
+    },
+    {
+     "module": "crates/atuin-server",
+     "ids": [
+      "grpc",
+      "cargo:tonic"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "Cargo.toml:172",
+      "crates/atuin-octavo/Cargo.toml:4"
+     ],
+     "basis": "absence",
+     "note": "tonic is in the workspace dependencies and the gRPC hub client is atuin-octavo; atuin-server is an Axum HTTP server and never declares tonic."
+    },
+    {
+     "module": "vendor/axoasset",
+     "ids": [
+      "clap",
+      "cargo:clap"
+     ],
+     "present": true,
+     "scope": "example",
+     "sites": [
+      "vendor/axoasset/Cargo.toml:58",
+      "vendor/axoasset/examples/compress.rs:15"
+     ],
+     "basis": "declaration",
+     "note": "clap is a dev-dependency used only by the compress example."
+    },
+    {
+     "module": "vendor/axoasset",
+     "ids": [
+      "wiremock-rs",
+      "cargo:wiremock"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "vendor/axoasset/Cargo.toml:57",
+      "vendor/axoasset/tests/remote_copy.rs:8"
+     ],
+     "basis": "declaration",
+     "note": "wiremock is a dev-dependency used only by the remote tests."
+    },
+    {
+     "module": "vendor/axoasset",
+     "ids": [
+      "tokio",
+      "cargo:tokio"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "vendor/axoasset/Cargo.toml:56",
+      "vendor/axoasset/tests/remote_copy.rs:11"
+     ],
+     "basis": "declaration",
+     "note": "tokio is only a dev-dependency here, for async tests; the library code does not use it."
+    },
+    {
+     "module": "vendor/axoasset",
+     "ids": [
+      "cargo:reqwest"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "vendor/axoasset/Cargo.toml:11",
+      "vendor/axoasset/Cargo.toml:36",
+      "vendor/axoasset/src/remote.rs:19"
+     ],
+     "basis": "declaration",
+     "note": "reqwest is optional behind the default remote features and is the HTTP client of the library."
+    },
+    {
+     "module": "vendor/axoasset",
+     "ids": [
+      "github.actions"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "vendor/axoasset/.github/workflows/rust.yml:1"
+     ],
+     "basis": "absence",
+     "note": "The vendored upstream workflows sit under vendor/ where GitHub never runs them, and axoasset is not a workspace member whose tests CI runs."
+    },
+    {
+     "module": "docs",
+     "ids": [
+      "mkdocs-material",
+      "pypi:mkdocs-material"
+     ],
+     "present": true,
+     "scope": "example",
+     "sites": [
+      "docs/pyproject.toml:7",
+      "docs/mkdocs.yml:9"
+     ],
+     "basis": "declaration",
+     "note": "Material for MkDocs is the theme of the documentation site; the module only builds docs."
+    },
+    {
+     "module": "docs",
+     "ids": [
+      "postgresql"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "docs/docs/self-hosting/docker.md:43"
+     ],
+     "basis": "absence",
+     "note": "Postgres appears only in a docker-compose snippet of the self-hosting guide; the docs module never uses it."
+    }
+   ],
+   "limits": "The pinned commit was read file by file, not from the tarball: codeload.github.com and api.github.com both refused this session with 403. Instead, the file list for the exact commit came from jsDelivr (data.jsdelivr.com, 1153 entries; every path cited in graph.json was present), and each file was downloaded from raw.githubusercontent.com at fd95859e into the scratchpad src/ folder. Not downloaded: images, fonts and other binary assets; most of docs/docs/*.md (only the self-hosting pages were fetched); and two ghostty theme files whose names contain spaces. No project code was run.\n\nScope choices that could be read another way: cargo-deny (crate-scoped deny.toml checked in CI) is labelled test, as verification tooling. Material for MkDocs in the docs-only module is labelled example. Postgres for atuin-server is labelled application although CI also starts it for its tests. The feature-gated OpenTelemetry in crates/atuin (profiling builds only, not release artifacts) is labelled application. The root docker label is mixed (image packaging plus the CI Postgres container). vendor/axoasset github.actions is labelled absent, even though the root release workflow does compile axoasset through axoupdater.\n\nLeft out as doubtful or over budget:\n- Root CI services (buildkite, github.actions), nix/devenv, cachix and depot: their usage spans several scopes.\n- The systemd unit and the git call in the atuin-daemon build.rs: no registry id or ecosystem identity.\n- The docs tools mike and uv: their scope is ambiguous.\n- atuin-kv tokio: only referenced in #[tokio::test], but it is the async runtime underneath sqlx.\n- Further unused or test-only declarations: rand in atuin-dotfiles (test only); serde and tracing-subscriber in atuin-scripts and tracing-subscriber in atuin-ai (declared, no use found).\n- atuin-octavo's vendored buf/validate proto, and the zip/tar compression features of axoasset that atuin never enables.\n\nRegistry: postgresql, mysql, docker, kubernetes, grpc, protobuf, axum, ratatui, clap, tokio, wiremock-rs, rstest, opentelemetry, prometheus, mcp, lua, minijinja, tree-sitter, mkdocs-material and github.actions exist. Entries were not found for cargo-nextest, cargo-dist, cargo-deny, tonic, rmcp, mlua, fjall, protox, reqwest, rustls or eyre, so those labels carry only cargo: or pypi: identities. Dropped after verification: 1 of 59 labels."
+  },
+  {
+   "case": "alacritty",
+   "commit": "791efff6d74c66bee390c259e322626ca93aadb6",
+   "labels": [
+    {
+     "module": "alacritty",
+     "ids": [
+      "cargo:clap_complete"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "alacritty/Cargo.toml:52",
+      "alacritty/src/cli.rs:439",
+      "alacritty/src/cli.rs:548"
+     ],
+     "basis": "declaration",
+     "note": "Declared under [dev-dependencies]. It is used only in the #[cfg(test)] completions test, which checks extra/completions against generated output."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "cargo:gl_generator"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "alacritty/Cargo.toml:49",
+      "alacritty/build.rs:6",
+      "alacritty/build.rs:18"
+     ],
+     "basis": "declaration",
+     "note": "A build-dependency that build.rs uses to write gl_bindings.rs into OUT_DIR. main.rs:53 includes the generated file, but the crate itself never ships."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "cargo:embed-resource"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      "alacritty/Cargo.toml:85",
+      "alacritty/Cargo.toml:86",
+      "alacritty/build.rs:27"
+     ],
+     "basis": "declaration",
+     "note": "A Windows-only build-dependency that build.rs calls to compile windows/alacritty.rc (icon and manifest)."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "cargo:serde_yaml"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty/Cargo.toml:40",
+      "alacritty/src/config/mod.rs:226"
+     ],
+     "basis": "declaration",
+     "note": "YAML is no longer the config format, but shipped code still parses legacy .yml/.yaml configs with serde_yaml and the migrate subcommand converts them."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "cargo:toml_edit"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "Cargo.toml:21",
+      "alacritty/Cargo.toml:44",
+      "alacritty/src/migrate/mod.rs:8"
+     ],
+     "basis": "declaration",
+     "note": "The version comes from [workspace.dependencies] and alacritty inherits it. It is used by the shipped `alacritty migrate` subcommand (main.rs:87)."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "tempfile-rust",
+      "cargo:tempfile"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty/Cargo.toml:42",
+      "alacritty/src/migrate/mod.rs:7",
+      "alacritty/src/migrate/mod.rs:239"
+     ],
+     "basis": "declaration",
+     "note": "tempfile is often test-only, but here it is a normal dependency: the migrate code writes the converted config through a NamedTempFile outside any test module."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "serde-json",
+      "cargo:serde_json"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty/Cargo.toml:38",
+      "alacritty/src/polling/ipc.rs:62"
+     ],
+     "basis": "declaration",
+     "note": "A runtime dependency used for the IPC socket messages. The ui_config tests also use it, but the runtime use decides the scope."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "cargo:png"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty/Cargo.toml:58",
+      "alacritty/Cargo.toml:95",
+      "alacritty/src/display/window.rs:18"
+     ],
+     "basis": "declaration",
+     "note": "An optional dependency for every target except macOS, enabled by the default x11 feature. It decodes the embedded window icon at runtime."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "cargo:xdg"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty/Cargo.toml:55",
+      "alacritty/src/config/mod.rs:377"
+     ],
+     "basis": "declaration",
+     "note": "A dependency only for non-Windows targets, used at runtime to find config files and the IPC socket directory."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "cargo:objc2"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty/Cargo.toml:61",
+      "alacritty/src/macos/mod.rs:1"
+     ],
+     "basis": "declaration",
+     "note": "A macOS-only target dependency, used by the macos module that main.rs compiles on that target."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "cargo:windows-sys"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty/Cargo.toml:78",
+      "alacritty/src/main.rs:23"
+     ],
+     "basis": "declaration",
+     "note": "A Windows-only target dependency, used in shipped code to attach to or free the console."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "cargo:x11-clipboard"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "Cargo.toml:25",
+      "alacritty/Cargo.toml:91",
+      "Cargo.lock:432",
+      "alacritty/src/clipboard.rs:13"
+     ],
+     "basis": "configuration",
+     "note": "No crate declares it directly: copypasta pulls it in through alacritty's x11 feature, the root [patch.crates-io] pins it to a git revision, and the X11 clipboard code uses it through copypasta::x11_clipboard."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "cargo:winit"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty/Cargo.toml:46",
+      "alacritty/src/main.rs:24"
+     ],
+     "basis": "declaration",
+     "note": "Presence control: winit is the windowing and event-loop framework of the shipped binary."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "cargo:glutin"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty/Cargo.toml:31",
+      "alacritty/src/renderer/platform.rs:5"
+     ],
+     "basis": "declaration",
+     "note": "Presence control: glutin creates the OpenGL context that the renderer uses."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "clap",
+      "cargo:clap"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty/Cargo.toml:28",
+      "alacritty/src/cli.rs:8"
+     ],
+     "basis": "declaration",
+     "note": "Presence control: clap derives the shipped command-line interface."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "glsl"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty/src/renderer/rects.rs:230",
+      "alacritty/src/renderer/text/glsl3.rs:23",
+      "alacritty/res/rect.f.glsl:1"
+     ],
+     "basis": "source",
+     "note": "The GLSL shaders under res/ are embedded with include_str! and compiled by the GPU driver at runtime."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "github.actions"
+     ],
+     "present": true,
+     "scope": "mixed",
+     "sites": [
+      ".github/workflows/ci.yml:19",
+      ".github/workflows/release.yml:26",
+      ".github/workflows/release.yml:64"
+     ],
+     "basis": "ci",
+     "note": "ci.yml runs the workspace tests and clippy (test), and release.yml builds and packages the alacritty DMG and MSI (build)."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "github"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      ".github/workflows/upload_asset.sh:35",
+      ".github/workflows/release.yml:30"
+     ],
+     "basis": "ci",
+     "note": "The release job calls the GitHub Releases API to create a draft release and upload alacritty's packaged assets. The application never calls it."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "nuget:wix"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      ".github/workflows/release.yml:59",
+      ".github/workflows/release.yml:64",
+      "alacritty/windows/wix/alacritty.wxs:1"
+     ],
+     "basis": "ci",
+     "note": "WiX 4.0.5 is installed as a dotnet tool in the release job and builds the MSI installer from alacritty/windows/wix/alacritty.wxs; packaging only."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "dotnet"
+     ],
+     "present": true,
+     "scope": "build",
+     "sites": [
+      ".github/workflows/release.yml:59"
+     ],
+     "basis": "ci",
+     "note": "The .NET SDK is used only to install the WiX tool in the Windows release job."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "python"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "INSTALL.md:167",
+      ".github/workflows/release.yml:79",
+      ".builds/freebsd.yml:6"
+     ],
+     "basis": "absence",
+     "note": "INSTALL.md says Python 3 builds the XCB dependency and CI images install it. Cargo.lock has no xcb crate, though (X11 goes through the pure-Rust x11rb), and nothing in the tree calls Python."
+    },
+    {
+     "module": "alacritty",
+     "ids": [
+      "cargo:rusttype"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "CHANGELOG.md:1369"
+     ],
+     "basis": "absence",
+     "note": "Only an old changelog entry names the RustType backend. Cargo.lock has no rusttype; fonts go through crossfont."
+    },
+    {
+     "module": "alacritty_terminal",
+     "ids": [
+      "serde-json",
+      "cargo:serde_json"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "alacritty_terminal/Cargo.toml:51",
+      "alacritty_terminal/tests/ref.rs:3",
+      "alacritty_terminal/src/term/mod.rs:2743"
+     ],
+     "basis": "declaration",
+     "note": "A dev-dependency used only by the ref tests and the grid_serde unit test, although the shared Cargo.lock lists it like a normal dependency and alacritty uses it at runtime."
+    },
+    {
+     "module": "alacritty_terminal",
+     "ids": [
+      "serde",
+      "cargo:serde"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty_terminal/Cargo.toml:14",
+      "alacritty_terminal/Cargo.toml:15",
+      "alacritty_terminal/Cargo.toml:26",
+      "alacritty_terminal/src/index.rs:9"
+     ],
+     "basis": "declaration",
+     "note": "Optional, but switched on by the default serde feature, and used in library code behind cfg(feature = \"serde\"). CI also tests without it (ci.yml:21)."
+    },
+    {
+     "module": "alacritty_terminal",
+     "ids": [
+      "cargo:vte"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty_terminal/Cargo.toml:25",
+      "alacritty_terminal/src/lib.rs:23"
+     ],
+     "basis": "declaration",
+     "note": "Presence control: vte parses the escape sequences and the library re-exports it."
+    },
+    {
+     "module": "alacritty_terminal",
+     "ids": [
+      "cargo:regex-automata"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty_terminal/Cargo.toml:23",
+      "alacritty_terminal/src/term/search.rs:8"
+     ],
+     "basis": "declaration",
+     "note": "Presence control: the regex search code of the library uses regex-automata's DFA."
+    },
+    {
+     "module": "alacritty_terminal",
+     "ids": [
+      "cargo:miow"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty_terminal/Cargo.toml:40",
+      "alacritty_terminal/src/tty/windows/conpty.rs:118"
+     ],
+     "basis": "declaration",
+     "note": "A Windows-only target dependency that the ConPTY backend uses for anonymous pipes."
+    },
+    {
+     "module": "alacritty_terminal",
+     "ids": [
+      "cargo:piper"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty_terminal/Cargo.toml:39",
+      "alacritty_terminal/src/tty/windows/blocking.rs:9"
+     ],
+     "basis": "declaration",
+     "note": "A Windows-only target dependency used by the blocking pipe wrapper of the Windows tty."
+    },
+    {
+     "module": "alacritty_terminal",
+     "ids": [
+      "cargo:rustix-openpty"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty_terminal/Cargo.toml:34",
+      "alacritty_terminal/src/tty/unix.rs:21"
+     ],
+     "basis": "declaration",
+     "note": "A Unix-only target dependency that opens the PTY."
+    },
+    {
+     "module": "alacritty_terminal",
+     "ids": [
+      "cargo:rustix"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty_terminal/Cargo.toml:35",
+      "alacritty_terminal/src/tty/unix.rs:24",
+      "Cargo.lock:1679"
+     ],
+     "basis": "source",
+     "note": "It is declared directly, but the code reaches it through rustix_openpty's re-export (rustix_openpty::rustix::termios), and both resolve to the same rustix 1.1.2."
+    },
+    {
+     "module": "alacritty_terminal",
+     "ids": [
+      "github.actions"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      ".github/workflows/ci.yml:21",
+      ".github/workflows/ci.yml:19"
+     ],
+     "basis": "ci",
+     "note": "CI tests this crate in the workspace run and again with --no-default-features. It is never packaged on its own."
+    },
+    {
+     "module": "alacritty_terminal",
+     "ids": [
+      "cargo:x11-clipboard"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "Cargo.toml:25",
+      "Cargo.lock:2728"
+     ],
+     "basis": "absence",
+     "note": "The root [patch.crates-io] and the shared lockfile name it. Only alacritty reaches it, through copypasta; alacritty_terminal has no clipboard dependency."
+    },
+    {
+     "module": "alacritty_terminal",
+     "ids": [
+      "cargo:mio"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "Cargo.lock:1074",
+      "Cargo.lock:1136",
+      "alacritty_terminal/src/event_loop.rs:128"
+     ],
+     "basis": "absence",
+     "note": "mio is in the lockfile only as a dependency of notify (alacritty's), and a stale comment names it. The event loop here uses polling."
+    },
+    {
+     "module": "alacritty_terminal",
+     "ids": [
+      "cargo:toml"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "Cargo.toml:20"
+     ],
+     "basis": "absence",
+     "note": "toml is declared in [workspace.dependencies], but this member does not inherit or import it. Its test fixtures are JSON."
+    },
+    {
+     "module": "alacritty_terminal",
+     "ids": [
+      "cargo:winpty"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "CHANGELOG.md:687",
+      "CHANGELOG.md:778",
+      "alacritty_terminal/tests/ref/scroll_up_reset/alacritty.recording:33"
+     ],
+     "basis": "absence",
+     "note": "The WinPTY backend and its winpty cargo flag were removed (changelog). Cargo.lock has no winpty crate, and the Windows PTY is ConPTY only."
+    },
+    {
+     "module": "alacritty_terminal",
+     "ids": [
+      "travisci"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "alacritty_terminal/tests/ref/scroll_up_reset/alacritty.recording:32"
+     ],
+     "basis": "absence",
+     "note": ".travis.yml appears only inside a recorded `ls -lah` in the ref-test data. The repository has no Travis config; its CI is GitHub Actions and SourceHut."
+    },
+    {
+     "module": "alacritty_config",
+     "ids": [
+      "cargo:toml"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "Cargo.toml:20",
+      "alacritty_config/Cargo.toml:15",
+      "alacritty_config/src/lib.rs:7"
+     ],
+     "basis": "declaration",
+     "note": "Inherited from [workspace.dependencies], and the library's SerdeReplace trait uses toml::Value."
+    },
+    {
+     "module": "alacritty_config",
+     "ids": [
+      "serde",
+      "cargo:serde"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty_config/Cargo.toml:14",
+      "alacritty_config/src/lib.rs:6"
+     ],
+     "basis": "declaration",
+     "note": "A runtime dependency used by the library code. Only the derive feature is added in [dev-dependencies] for tests (Cargo.toml:19)."
+    },
+    {
+     "module": "alacritty_config",
+     "ids": [
+      "cargo:alacritty_config_derive"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "alacritty_config/Cargo.toml:18",
+      "alacritty_config/src/lib.rs:76",
+      "alacritty_config/src/lib.rs:81"
+     ],
+     "basis": "declaration",
+     "note": "The internal proc-macro crate is a dev-dependency here, imported only in the #[cfg(test)] module, so the normal graph has no cycle."
+    },
+    {
+     "module": "alacritty_config",
+     "ids": [
+      "cargo:toml_edit"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "Cargo.toml:21",
+      "alacritty/Cargo.toml:44",
+      "Cargo.lock:66"
+     ],
+     "basis": "absence",
+     "note": "toml_edit is declared in [workspace.dependencies] but only alacritty inherits it (and only alacritty's lockfile entry lists it). This crate does not."
+    },
+    {
+     "module": "alacritty_config",
+     "ids": [
+      "cargo:serde_yaml"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "alacritty/Cargo.toml:40"
+     ],
+     "basis": "absence",
+     "note": "Legacy YAML config is parsed by the alacritty crate. The config abstraction library neither declares nor uses serde_yaml."
+    },
+    {
+     "module": "alacritty_config_derive",
+     "ids": [
+      "cargo:syn"
+     ],
+     "present": true,
+     "scope": "application",
+     "sites": [
+      "alacritty_config_derive/Cargo.toml:13",
+      "alacritty_config_derive/Cargo.toml:18",
+      "alacritty_config_derive/src/lib.rs:7"
+     ],
+     "basis": "declaration",
+     "note": "A normal dependency of the proc-macro crate, used by its shipped macro code, which runs inside the compiler of the crates that derive."
+    },
+    {
+     "module": "alacritty_config_derive",
+     "ids": [
+      "cargo:toml"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "alacritty_config_derive/Cargo.toml:27",
+      "alacritty_config_derive/tests/config.rs:92"
+     ],
+     "basis": "declaration",
+     "note": "A dev-dependency inherited from the workspace and used only by tests/config.rs. The toml:: paths in the macro source (de_struct.rs:48) are quoted output tokens, not a link-time dependency."
+    },
+    {
+     "module": "alacritty_config_derive",
+     "ids": [
+      "cargo:log"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "alacritty_config_derive/Cargo.toml:25",
+      "alacritty_config_derive/tests/config.rs:3"
+     ],
+     "basis": "declaration",
+     "note": "A dev-dependency only, used by the test logger. The generated code's log::warn! is resolved in the consumer crate."
+    },
+    {
+     "module": "alacritty_config_derive",
+     "ids": [
+      "serde",
+      "cargo:serde"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "alacritty_config_derive/Cargo.toml:26",
+      "alacritty_config_derive/tests/config.rs:4"
+     ],
+     "basis": "declaration",
+     "note": "A dev-dependency only. The serde:: paths in the macro are emitted tokens; the crate itself links serde only for its tests."
+    },
+    {
+     "module": "alacritty_config_derive",
+     "ids": [
+      "cargo:alacritty_config"
+     ],
+     "present": true,
+     "scope": "test",
+     "sites": [
+      "alacritty_config_derive/Cargo.toml:20",
+      "alacritty_config_derive/tests/config.rs:6"
+     ],
+     "basis": "declaration",
+     "note": "Declared as [dev-dependencies.alacritty_config] and used only by the integration test."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "cargo:toml_edit"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "Cargo.toml:21"
+     ],
+     "basis": "absence",
+     "note": "The root is a virtual workspace manifest with no [package] and no code. It only sets the version that alacritty inherits."
+    },
+    {
+     "module": ".",
+     "ids": [
+      "cargo:x11-clipboard"
+     ],
+     "present": false,
+     "scope": null,
+     "sites": [
+      "Cargo.toml:25"
+     ],
+     "basis": "absence",
+     "note": "The root [patch.crates-io] only replaces the source of a transitive crate that alacritty uses through copypasta. The workspace root itself compiles nothing."
+    }
+   ],
+   "limits": "The source was fetched with a shallow git fetch of the pinned commit from github.com, and `git rev-parse` confirmed the commit: the proxy refused codeload.github.com with a 403. None of the project's code was run. Only graph.json, expected.json and the service registry were read from Daodan.\n\nThe registry has no entry for several items, so these ids use Daodan's technology names instead: sourcehut-builds, scdoc, wix, make, terminfo, nix, snapcraft and winpty. Crates use the cargo:<name> form, and nuget:wix covers the WiX dotnet tool.\n\nLeft out on purpose:\n- **rustfmt and clippy** (rustfmt.toml, the CI fmt and clippy steps): lint and format checks fit none of the scope classes cleanly.\n- **cmake and pkg-config:** CI images and INSTALL.md list them, and the lockfile has no cmake crate. Absence would hold only if no dependency's build script calls cmake directly, and those build scripts were not read.\n- **freetype, fontconfig, wayland and x11:** these are reached through crossfont, winit, glutin and the default features. Most of them have no direct use site and no registry id.\n- **alacritty_config_derive as a dependency of alacritty:** a proc-macro dependency could be either code generation (build) or application, so this one is doubtful.\n- **quote and proc-macro2:** they follow the same reasoning as syn.\n- **Profiling and packaging tools:** cargo-flamegraph and perf in scripts/create-flamegraph.sh, Homebrew, codesign, hdiutil/dmg and lipo.\n- **Plain duplicates:** alacritty_config log, the base64, polling, notify and signal-hook presence controls, and SourceHut and GitHub Actions for the two config crates. They repeat labels already given. Dropped after verification: 7 of 55 labels."
+  }
+ ]
+}

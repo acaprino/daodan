@@ -218,10 +218,46 @@ bilancio. La chiave per scegliere c'è già: la riga UNIT porta tecnologie, libr
       sua manutenzione. Ogni riga entra come una riga di `VERSION_RULES`: fonte ufficiale, misura su un progetto
       reale, prova nel benchmark. Gli esperti oggi sono codice che prepara, non testo: non c'è nulla da copiare.
 
-Il planner v11 offre nel benchmark quattro modalità (`off`, `method`, `technology`, `both`). Le sette schede
-sperimentali per Playwright, pnpm, Angular, uv, pytest, Django e Cargo sono in `PLANNING` negli esperti.
-Restano disattivate per impostazione predefinita. Il controllo statico sui tre progetti Playwright verifica
-quali file il modello può chiedere. Per adottare una scheda servono ancora le misure di Kiri previste sopra.
+Il planner offre cinque modalità: `both`, il default, con le due skill di avvio adattate, il metodo e le schede,
+poi `repository` (le sole skill di avvio), `off`, `method` e `technology`. Tutta la guida è accesa per impostazione
+predefinita (la regola del proprietario, 18 dicembre 2026). Le schede sono in `PLANNING` negli esperti. Il controllo
+statico sui tre progetti Playwright verifica quali file il modello può chiedere. Per adottare una scheda servono
+ancora le misure di Kiri previste sopra.
+
+**Le schede, 56 (il proprietario, 18 dicembre).** Il proprietario ha poi chiesto altre tecnologie: 11 schede
+per Make, Meson, Bazel, just, Task, tox, mise, Android, PySide, PyQt e tkinter. Make, Meson, Bazel, just, Task, tox
+e mise hanno un esperto ma nessun ID di Stack Analyzer: la loro chiave è il programma con cui inizia il comando. Una
+seconda lettura delle pagine, frase per frase, ha portato sei di queste schede alla revisione 2 (il
+[registro](../reference/planner-cards.md#register) dice che cosa è cambiato). Su richiesta del proprietario l'anagrafica delle
+tecnologie (`service-registry.json`) collega le schede: la voce della tecnologia porta `card`, il file
+dell'esperto che la tiene. Tutte le 56 schede hanno il collegamento: dalla versione `1.27.6-daodan.19` Stack Analyzer
+riconosce anche i sette programmi (make, Meson, Bazel, just, Task, tox e mise), che quindi hanno una voce.
+
+**Le prime 45.** Alle prime sette (Playwright, pnpm, Angular, uv, pytest, Django,
+Cargo) il proprietario ha chiesto di aggiungerne una per ogni tecnologia per cui ha senso, fra quelle che Stack
+Analyzer riconosce, scritta apposta dalla documentazione ufficiale e solo su come si costruisce, si prova e si avvia.
+La richiesta precede i fallimenti della prova a tre bracci: le 38 schede nuove sono candidate, e la regola di
+decisione le tiene o le toglie una per una.
+
+| Esperto | Schede nuove |
+|---|---|
+| `node.py` | npm, Yarn, Bun, Next.js, Nuxt, SvelteKit, Astro, NestJS, Electron, Vite, Vitest, Jest, Cypress, Turborepo, Nx, Storybook |
+| `python.py` | pip, Poetry, Flask, FastAPI, Streamlit, Gunicorn, Celery, Alembic, Gradio |
+| `jvm.py`, `sbt.py`, `ant.py`, `clojure.py` | Maven, Gradle, Spring Boot, Quarkus, sbt, Ant, Clojure CLI |
+| `rust.py`, `go.py`, `dotnet.py`, `cmake.py`, `zig.py` | Tauri, Go, .NET, ASP.NET Core, CMake, Zig |
+
+- Una scheda entra solo se la tecnologia ha un esperto in `preparation/`: senza esperto Kiri non la prepara, e un
+  consiglio non avrebbe dove eseguirsi. Per questo restano fuori Ruby e Rails, PHP e Laravel, Elixir e Phoenix, Dart
+  e Flutter, Swift e Deno. La chiave è l'ID di Stack Analyzer o, dove manca, il programma con cui inizia il comando.
+  Autotools resta fuori perché l'esperto genera e lancia già `configure`, Micronaut perché la sua documentazione non
+  era leggibile al momento della scrittura.
+- Ogni scheda porta accanto la pagina ufficiale da cui viene e sta in un sesto del bilancio (333 caratteri con il suo
+  prefisso), così in un modulo ne entrano almeno sei (`tests/test_planner_context.py`).
+- Il [registro](../reference/planner-cards.md) tiene per ogni scheda la revisione, le pagine ufficiali, la versione
+  dello strumento e la data dell'ultimo controllo. Lo mantiene l'agente `planner-cards`.
+- Dalla v12 il planner adatta due [skill di avvio](../reference/startup-skills.md) valide per ogni tecnologia.
+  L’agente `startup-skills` ne segue gli aggiornamenti. Le schede aggiungono le conoscenze specifiche
+  della tecnologia. La ricerca preliminare, limitata ai risultati, non ha individuato skill pronte per questo scopo.
 
 ### P · Prova pilota, subito dopo F2
 

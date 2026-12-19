@@ -65,6 +65,7 @@ from daodan.core.analysis_services import IndexResult
 
 from daodan.core import code_graph
 from daodan.core import preparation
+from daodan.core.paths import inside
 
 VERSION = "0.6.8"  # @sourcegraph/scip-python on npm
 # A second Pyright beside the one inside scip-python, kept on purpose: it alone gives the cause of a hole (its
@@ -606,10 +607,10 @@ def tasks(configs) -> list[str]:
 
 def missing(index, rels: list[str], roots: list[str] | None = None) -> dict:
     """Why a Python file has no document: it lies outside every project the runs read (`roots`)."""
-    if not roots or "" in roots:
+    if not roots:
         return {}
     return {rel: "outside every Python project the pre-map states" for rel in rels
-            if not any(rel.startswith(f"{root}/") for root in roots)}
+            if not any(inside(rel, root) for root in roots)}
 
 
 def _outcome(runs: list[dict], units: list[dict]) -> dict:

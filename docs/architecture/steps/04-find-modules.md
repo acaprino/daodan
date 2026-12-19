@@ -74,7 +74,13 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
 4. **Model sources.** A source with `commands(context)` returns command specifications as data; the runner executes
    them in the container and `read` turns the output into facts. The split is on `commands`, not on `RANK`
    (`renovate` has `RANK = "reader"` and runs commands). They run in `SOURCES`' order; each sees the join of what the
-   earlier ones stated (`Context.stated`), and the toolchains stated so far go to the runner. Among the commands:
+   earlier ones stated (`Context.stated`), and the toolchains stated so far go to the runner. A command the memory
+   limit of its run killed (exit 137 outside `timeout`, or no exit status) is also a `model_failed` gap of its
+   source, on its folder, whose cause names that limit in GB; where the kill ended the run's shell, only the first
+   command without a status has it, as the ones after it never started. Where the run had the most memory a pre-map
+   run gets (`container.MEMORY`, 16 GB), its remedy says the tool needs more, not to free memory. A run whose
+   commands do not end in their 1800 seconds (`container_runner.SECONDS`) is the source's `source_failed` gap, which
+   names those seconds. Among the commands:
    `npm query`, `tsc --showConfig`, `cargo metadata`, `go`, a Gradle init script, `mvn help:effective-pom`, `sbt`,
    `dotnet msbuild`, the CMake file API, `meson introspect`, `bazel query`, `make -pnk`, `zig build --list-steps`,
    `just --dump`, `mise tasks ls`, `task --list-all`, `docker-compose config`, BuildKit's Dockerfile frontend
@@ -97,7 +103,8 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
    the entry's `conflicts`; a unit's `registries` add up. The header's `excluded` enters as the source `list_files`.
    A source that answers for every unit or gap of a kind at a path (`covers`) closes what the other sources state
    there: their units of that kind become `superseded` gaps and their gaps of that kind go (Gradle's model: the Java
-   version of each build it configured).
+   version of each build it configured); a `model_unit_missing` cover means the module graph asks that source for no
+   unit there (Gradle: a TestKit fixture among a configured project's resources).
 6. **Per-unit `run`.** `_run_facts` marks each unit whose model or index exists only when the build runs project code
    (`EXECUTES` by unit kind).
 7. **Sync.** `modules.ensure_structure` takes the pre-map just obtained and publishes the enriched graph once.
@@ -142,7 +149,7 @@ person sees when opening a map before the container pass. The full scan replaces
 
 | Family | Available when the map opens | Supplied by the tool in the container |
 |---|---|---|
-| Go and Rust | Manifest paths in gaps; Cargo tables, constraints, targets, aliases and lines from the stack step's fork | Go modules, crates, workspace members and local dependencies |
+| Go and Rust | Manifest paths in gaps; Cargo tables, constraints, targets, aliases and lines from the stack step's Stack Analyzer | Go modules, crates, workspace members and local dependencies |
 | Maven, Gradle, sbt and Clojure | Literal package and toolchain declarations where supported | Reactor and build projects, sbt project names and edges, tools.deps units |
 | .NET and Visual C++ | XML package references and Visual C++ project declarations | Solution membership for `.sln` and `.slnx`, SDK projects and MSBuild references |
 | CMake, Autotools, Meson, Make and Bazel | Static configuration and commands where available | Configured projects, targets and build relationships |
@@ -257,7 +264,7 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | Record | Kind | Cause |
 |---|---|---|
 | `premap.json` | `model_not_run` | A source's model commands did not run: no runner (fast scan), or no container, with its cause and remedy |
-| | `model_unit_missing` | A model supplied no unit or workspace for a manifest that requires one, and named no failure at that file or its folder; while the source has not run, a file a source cannot read has its `manifest_unreadable` instead; the remedy follows the source's state |
+| | `model_unit_missing` | A model supplied no unit or workspace for a manifest that requires one, and named no failure at that file or its folder nor answered that no unit belongs there (`covers`); while the source has not run, a file a source cannot read has its `manifest_unreadable` instead; the remedy follows the source's state |
 | | `source_failed` | A source raised, or stated a facet outside `IDENTITY` |
 | | `source_unavailable` | A source's tool could not be installed; the remedy says how |
 | | `superseded` | A unit that a reader stated in a folder where a model source answers for every unit of that kind without it |

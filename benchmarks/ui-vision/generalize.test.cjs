@@ -33,6 +33,58 @@ test('only an explicitly guided empty reading can offer pixels', async () => {
   assert.deepEqual(report.pages[0].controls[0].server_sites, []);
 });
 
+test('mixed dispatch requires explicit opt-in and one complete healthy reading', async () => {
+  const offers = [];
+  const guide = async (_, read, invoke, visual) => offers.push(visual?.windowId);
+  const visit = view => pressWindow(view, {}, {}, '', null, guide, 'w');
+  await visit(before);
+  guide.mixed = true;
+  for (const invalid of [{ cut: true }, { apps: 2 }, { failed: true }, { tk_failed: true }]) {
+    await visit({ ...before, ...invalid });
+  }
+  await visit(before);
+  assert.deepEqual(offers, [undefined, undefined, undefined, undefined, undefined, 'w']);
+});
+
+test('a visual action refreshes native targets and discards both old identifiers', async () => {
+  let reading = before;
+  const events = [];
+  const native = windowAdapter(before, () => reading, async (target, proof) => {
+    assert.ok(await proof.current());
+    events.push(target.name);
+    reading = changed;
+    return proof.delivered();
+  }, async () => {});
+  const adapter = visualAdapter(async send => await send() && { name: 'Point' }, async (request, consumed) => {
+    if (!request) return consumed.size ? null : { slot: 0, stamp: 'local', region: [50, 20, 40, 20] };
+    if (!('x' in request)) return { png: 'AA==', width: 40, height: 20, stamp: 'local' };
+    events.push('Point');
+    reading = { ...changed, controls: [{ ...control, name: 'Next' }] };
+    return { status: 'executed' };
+  }, native);
+  const view = await adapter.observe();
+  assert.equal(view.buttons[0].name, control.name);
+  assert.equal(view.capture, true);
+  assert.ok(!('region' in view) && !('stamp' in view));
+  const frame = await adapter.capture();
+  const point = await adapter.point({ x: 3, y: 6 }, frame);
+  assert.equal(point.view.buttons[0].name, 'Next');
+  assert.equal(point.view.capture, false);
+  assert.equal((await adapter.point({ x: 3, y: 6 }, frame)).status, 'stale');
+  assert.equal((await adapter.press({ snapshot_id: view.snapshot_id, ref: 'r0' })).status, 'stale');
+  const next = await adapter.press({ snapshot_id: point.view.snapshot_id, ref: 'r0' });
+  assert.equal(next.status, 'executed');
+  assert.deepEqual(events, ['Point', 'Next']);
+});
+
+test('a native change during a scan invalidates the combined observation', async () => {
+  for (const reading of [changed, { ...before, failed: true }, { ...before, cut: true }]) {
+    const native = windowAdapter(before, () => reading, assert.fail);
+    const adapter = visualAdapter(assert.fail, async () => ({ slot: 0, stamp: 'local' }), native);
+    assert.equal(await adapter.observe(), null);
+  }
+});
+
 test('a visual point is bound to the latest reviewed capture and consumed even on a lost receipt', async () => {
   for (const fault of ['ok', 'expired', 'outside', 'lost', 'no effect']) {
     let attempts = 0;

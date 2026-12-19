@@ -22,6 +22,7 @@ from pathlib import PurePosixPath
 from typing import Any
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
+from daodan.core.paths import inside
 
 NAME, VERSION, RANK = "profiles", "daodan/premap/v2", "model"
 
@@ -511,7 +512,7 @@ def _is_kustomize_or_helm_folder(folder: str, kustomize_dirs: set[str], helm_dir
     parts = PurePosixPath(folder).parts if folder != "." else ()
     if "templates" in parts:
         return True
-    return any(folder == hd or folder.startswith(("" if hd == "." else hd + "/")) for hd in helm_dirs)
+    return any(inside(folder, hd) for hd in helm_dirs)
 
 
 def read_files(context) -> dict[str, Any] | None:

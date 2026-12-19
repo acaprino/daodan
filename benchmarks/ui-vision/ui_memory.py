@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field, replace
-import hashlib
+import io
 from pathlib import Path
 import sqlite3
 import struct
@@ -23,15 +23,22 @@ from typing import Literal
 from urllib.parse import urlsplit
 import zlib
 
-from daodan.core import graph_algorithms
+from PIL.PngImagePlugin import ChunkStream
 
-SIMHASH_THRESHOLD = 6
-DHASH_THRESHOLD = 8
+from daodan.core import graph_algorithms
+from flowstate_identity import (
+    DHASH_MAX_HAMMING as DHASH_THRESHOLD,
+    SIMHASH_MAX_HAMMING as SIMHASH_THRESHOLD,
+    hamming_distance as hamming64,
+    normalize_segment,
+    screenshot_dhash,
+    text_simhash as simhash64,
+)
+
 FAMILY_MIN_SIZE = 3
 FAMILY_MIN_SAMPLES = 2
 FAMILY_MAX_SAMPLES = 3
 
-HEX_CHARS = frozenset("0123456789abcdefABCDEF")
 ABORT_WORDS = frozenset({
     "cancel", "close", "back", "logout", "log out", "logoff", "sign out", "signout", "remove account",
 })
@@ -54,17 +61,6 @@ ControlKey = tuple[str, str, str, str]
 FamilyKey = tuple[str, str, str, str, str]
 
 
-def _is_dynamic_segment(segment: str) -> bool:
-    if not segment:
-        return False
-    if segment.isdigit():
-        return True
-    if len(segment) == 36 and segment.count("-") == 4:
-        compact = segment.replace("-", "")
-        return len(compact) == 32 and all(ch in HEX_CHARS for ch in compact)
-    return len(segment) >= 16 and all(ch in HEX_CHARS for ch in segment)
-
-
 def normalize_route(location: str) -> str:
     """Strip query/fragment and canonicalize numeric, UUID, or long-hex path segments to `:id`."""
     if not location:
@@ -74,7 +70,7 @@ def normalize_route(location: str) -> str:
     except ValueError:
         # A malformed URL must never alias a valid route.
         return ""
-    parts = [":id" if _is_dynamic_segment(seg) else seg for seg in raw_path.split("/") if seg]
+    parts = [normalize_segment(seg) for seg in raw_path.split("/") if seg]
     return "/" + "/".join(parts) if parts else "/"
 
 
@@ -83,191 +79,70 @@ def _label_shape(name: str) -> str:
     return " ".join(":n" if tok.isdigit() else tok for tok in tokens)
 
 
-def normalize_text_tokens(text: str) -> list[str]:
-    """Extract lowercase alphanumeric tokens while dropping volatile pure-digit counters/timestamps."""
-    words = [tok for tok in "".join(ch.lower() if ch.isalnum() else " " for ch in text).split() if not tok.isdigit()]
-    shingles = [f"{words[i]}_{words[i + 1]}" for i in range(len(words) - 1)]
-    return words + shingles
-
-
-def simhash64(text: str) -> int:
-    """Charikar (2002) 64-bit SimHash over normalized text tokens using stdlib `blake2b`.
-
-    Evaluated third-party `simhash` package: omitted because it is not in `pyproject.toml`
-    and stdlib `hashlib.blake2b` computes the exact 64-bit token projection in 14 lines.
-    """
-    tokens = normalize_text_tokens(text)
-    if not tokens:
-        return 0
-    weights = [0] * 64
-    for token in tokens:
-        digest = int.from_bytes(hashlib.blake2b(token.encode("utf-8"), digest_size=8).digest(), "big")
-        for bit in range(64):
-            weights[bit] += 1 if (digest >> bit) & 1 else -1
-    result = 0
-    for bit, score in enumerate(weights):
-        if score > 0:
-            result |= 1 << bit
-    return result
-
-
-def _paeth(left: int, above: int, upper_left: int) -> int:
-    est = left + above - upper_left
-    dl, da, dul = abs(est - left), abs(est - above), abs(est - upper_left)
-    if dl <= da and dl <= dul:
-        return left
-    return above if da <= dul else upper_left
-
-
-def _unfilter_png_rows(raw: bytes, width: int, height: int, stride: int, bpp: int) -> list[bytes] | None:
-    expected = height * (1 + stride)
-    if len(raw) < expected:
-        return None
-    rows: list[bytes] = []
-    prev = bytes(stride)
-    offset = 0
-    for _ in range(height):
-        kind = raw[offset]
-        line = bytearray(raw[offset + 1 : offset + 1 + stride])
-        offset += 1 + stride
-        if kind == 1:
-            for i in range(bpp, stride):
-                line[i] = (line[i] + line[i - bpp]) & 0xFF
-        elif kind == 2:
-            for i in range(stride):
-                line[i] = (line[i] + prev[i]) & 0xFF
-        elif kind == 3:
-            for i in range(stride):
-                left = line[i - bpp] if i >= bpp else 0
-                line[i] = (line[i] + ((left + prev[i]) >> 1)) & 0xFF
-        elif kind == 4:
-            for i in range(stride):
-                left = line[i - bpp] if i >= bpp else 0
-                ul = prev[i - bpp] if i >= bpp else 0
-                line[i] = (line[i] + _paeth(left, prev[i], ul)) & 0xFF
-        elif kind != 0:
-            return None
-        prev = bytes(line)
-        rows.append(prev)
-    return rows
-
-
 def _is_strict_int(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def _read_png_chunks(png: bytes) -> tuple[int, int, int, bytes, bytes] | None:
+def _validated_png(png: bytes) -> bytes | None:
+    """Bound the crop before decoding. Pillow.verify skips the IEND CRC and
+    Pillow.load can accept surplus inflated bytes. Never inflate metadata.
+    """
     if not 33 <= len(png) <= 128 * 1024 or not png.startswith(b"\x89PNG\r\n\x1a\n"):
         return None
-    pos = 8
-    width = height = bit_depth = color_type = interlace = -1
-    palette = b""
+    stream = io.BytesIO(png)
+    pixels = bytearray(stream.read(8))
     idat = bytearray()
-    while pos + 8 <= len(png):
-        length, chunk_type = struct.unpack_from(">I4s", png, pos)
-        pos += 8
-        if pos + length + 4 > len(png):
+    palette = False
+    with ChunkStream(stream) as chunks:
+        tag, _, length = chunks.read()
+        if tag != b"IHDR" or length != 13:
             return None
-        payload = png[pos : pos + length]
-        if zlib.crc32(chunk_type + payload) != struct.unpack_from(">I", png, pos + length)[0]:
+        header = stream.read(length)
+        chunks.crc(tag, header)
+        width, height, depth, mode, comp, filt, interlace = struct.unpack(">IIBBBBB", header)
+        channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(mode)
+        if not channels or depth != 8 or comp or filt or interlace:
             return None
-        pos += length + 4
-        if chunk_type == b"IHDR" and length == 13:
-            width, height, bit_depth, color_type, comp, filt, interlace = struct.unpack(">IIBBBBB", payload)
-            if comp != 0 or filt != 0:
+        if not width or not height or max(width, height) > 8192 or width * height > 2_097_152:
+            return None
+        pixels.extend(png[8:stream.tell()])
+        while True:
+            tag, pos, length = chunks.read()
+            if pos + length + 4 > len(png):
                 return None
-        elif chunk_type == b"PLTE":
-            palette = payload
-        elif chunk_type == b"IDAT":
-            idat.extend(payload)
-        elif chunk_type == b"IEND":
-            if length or pos != len(png):
+            data = stream.read(length)
+            chunks.crc(tag, data)
+            if tag == b"PLTE":
+                if palette or idat or not 0 < length <= 768 or length % 3:
+                    return None
+                palette = True
+            elif tag == b"IDAT":
+                idat.extend(data)
+            elif tag != b"IEND":
+                if tag[0] & 32:  # Ancillary chunks can contain compressed profiles or text.
+                    continue
                 return None
-            break
-    else:
-        return None
-    if width <= 0 or height <= 0 or bit_depth != 8 or interlace != 0 or not idat:
-        return None
-    return width, height, color_type, palette, bytes(idat)
-
-
-def _png_luminance_grid(png: bytes) -> list[list[int]] | None:
-    """Decode an 8-bit non-interlaced PNG into a 9x8 grid of cell means (luminance x 256), stdlib only.
-
-    Evaluated `Pillow` and `imagehash`: neither is in Daodan's `pyproject.toml` dependencies.
-    """
-    parsed = _read_png_chunks(png)
-    if parsed is None:
-        return None
-    width, height, color_type, palette, idat = parsed
-    channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(color_type)
-    if channels is None or (color_type == 3 and len(palette) < 3):
-        return None
-    # Cap both the number of row objects and the decompressed byte count.
-    if max(width, height) > 8192 or width * height > 2_097_152:
-        return None
+            pixels.extend(png[pos - 8:stream.tell()])
+            if tag == b"IEND":
+                if length or stream.tell() != len(png) or (mode == 3 and not palette):
+                    return None
+                break
     expected = height * (1 + width * channels)
-    try:
-        decoder = zlib.decompressobj()
-        raw = decoder.decompress(idat, expected + 1)
-        if len(raw) != expected or not decoder.eof or decoder.unused_data:
-            return None
-    except zlib.error:
+    decoder = zlib.decompressobj()
+    if len(decoder.decompress(idat, expected + 1)) != expected or not decoder.eof or decoder.unused_data:
         return None
-    rows = _unfilter_png_rows(raw, width, height, width * channels, channels)
-    if rows is None:
-        return None
-
-    # dHash compares the mean of each cell (Krawetz 2013: shrink to 9x8, then compare neighbours).
-    # One sampled pixel per cell saw 72 pixels of the crop and nothing between them.
-    if color_type == 3:
-        table = bytes(
-            (77 * palette[i * 3] + 150 * palette[i * 3 + 1] + 29 * palette[i * 3 + 2]) >> 8
-            if i * 3 + 3 <= len(palette) else 0
-            for i in range(256)
-        )
-        rows = [row.translate(table) for row in rows]
-    weights = ((77, 0), (150, 1), (29, 2)) if color_type in (2, 6) else ((256, 0),)
-    edges_x = [(col * width) // 9 for col in range(10)]
-    edges_y = [(r_idx * height) // 8 for r_idx in range(9)]
-    grid: list[list[int]] = []
-    for r_idx in range(8):
-        top = min(edges_y[r_idx], height - 1)
-        band = rows[top : max(top + 1, edges_y[r_idx + 1])]
-        cells: list[int] = []
-        for col in range(9):
-            left = min(edges_x[col], width - 1)
-            right = max(left + 1, edges_x[col + 1])
-            total = sum(
-                weight * sum(row[left * channels + offset : right * channels : channels])
-                for row in band
-                for weight, offset in weights
-            )
-            cells.append(total // ((right - left) * len(band)))
-        grid.append(cells)
-    return grid
+    return bytes(pixels)
 
 
 def dhash64_png(png: bytes | None) -> int | None:
-    """Compute a 64-bit horizontal difference hash (dHash) from PNG bytes, or None if unavailable."""
+    """Missing or invalid pixels supply no visual evidence."""
     if not png:
         return None
-    grid = _png_luminance_grid(png)
-    if grid is None:
+    try:
+        crop = _validated_png(png)
+        return screenshot_dhash(crop) if crop is not None else None
+    except (OSError, SyntaxError, ValueError, struct.error, zlib.error):
         return None
-    digest = 0
-    bit = 0
-    for row in grid:
-        for col in range(8):
-            if row[col] < row[col + 1]:
-                digest |= 1 << bit
-            bit += 1
-    return digest
-
-
-def hamming64(left: int, right: int) -> int:
-    """Bitwise Hamming distance on 64-bit unsigned fingerprints."""
-    return ((left ^ right) & 0xFFFFFFFFFFFFFFFF).bit_count()
 
 
 @dataclass(frozen=True)
@@ -964,6 +839,9 @@ class SessionMemory:
         self.code = code_tracker or CodeTracker()
         self.families = FamilyTracker()
         self.nodes: dict[str, StateNode] = {}
+        # FlowState IdentityIndex.add/find (LICENSE.flowstate), adapted to desktop
+        # contexts. Keep live nodes so late screenshots update the same candidate.
+        self._buckets: dict[tuple[str, ContextKind], list[StateNode]] = {}
         self.edges: list[ActionEdge] = []
         self.intervals: list[CodeOutcome] = []
         self.match_history: list[tuple[str, MatchKind]] = []
@@ -995,7 +873,8 @@ class SessionMemory:
         )
         matched_node: StateNode | None = None
         matched_kind: MatchKind = "new"
-        for existing in self.nodes.values():
+        bucket = self._buckets.setdefault((sig.container, sig.context), [])
+        for existing in bucket:
             verdict = match_signatures(existing.signature, sig, self.identity)
             if verdict == "exact":
                 matched_node, matched_kind = existing, "exact"
@@ -1036,6 +915,7 @@ class SessionMemory:
             node.slot_refs[ck] = idx
             node.ledger[ck] = self._initial_record(sig, spec, location)
         self.nodes[state_id] = node
+        bucket.append(node)
         self.families.register_state(node)
         self.match_history.append((state_id, "new"))
         return node, "new"

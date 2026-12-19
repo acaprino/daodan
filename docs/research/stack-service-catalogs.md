@@ -82,8 +82,8 @@ others do not see.
 - The registry is built from the catalogs above, with the sources and their versions in `registry_build.SOURCES` and
   in the `versions` field of the registry; Simple Icons is pinned at 16.37.0 (`SIMPLE_ICONS`) and the CNCF Landscape
   at a commit (`CNCF_COMMIT`).
-- The base is the rule catalogue of the fork release Daodan runs (`stack_analyser.catalogue`), not the rules of
-  specfy/stack-analyser. A registry entry holds no signs: recognizing is the release's.
+- The base is the rule catalogue of the Stack Analyzer release Daodan runs (`stack_analyser.catalogue`), not the rules
+  of specfy/stack-analyser. A registry entry holds no signs: recognizing is the release's.
 - Rune Icons Brands is one more source of sites and marks, and `registry-additions.json` holds what the catalogs
   lack.
 - The licence notices are in `daodan/data/REGISTRY-NOTICES.md`.

@@ -11,14 +11,14 @@ import { Fold, List, Listed } from '../src/listed.tsx';
 import { plural } from '../src/words.ts';
 import type { Detail } from './frame.tsx';
 import {
-  analysisNameOf, canReleaseName, confirmable, fieldKey, fieldRow, FIELDS, fieldLabel, historyOf, isListField, KEEPS, objectRow, openConflicts,
+  analysisNameOf, answerLogRow, canReleaseName, commandLogRow, confirmable, fieldKey, fieldRow, FIELDS, fieldLabel, historyOf, isListField, KEEPS, objectRow, openConflicts,
   provenanceText,
   RECORD_KINDS, recordDraft, recordedText, recordFacts, recordFields, recordMatches, recordName, recordPointer, revisionRow, sentValue, valueText,
 } from './project.ts';
-import type { Conflict, Field, ProjectRecord, RecordKind } from './project.ts';
+import type { Conflict, Field, ProjectLogs, ProjectRecord, RecordKind } from './project.ts';
 import { recordedStep } from './plan.ts';
 import { RunName } from './provenance.tsx';
-import { ctx, isOpenedFile } from './snapshot.ts';
+import { ctx, isOpenedFile, openedRevision } from './snapshot.ts';
 import { model, useModel, useModelSlice } from './use-model.ts';
 
 const muted = (text: string) => <Text as="p" variant="muted">{text}</Text>;
@@ -41,11 +41,25 @@ export function ConflictNote({ conflict }: { conflict: Conflict }) {
   </Note>;
 }
 
+export function FileAuthors() {
+  const rev = useModelSlice(openedRevision);
+  return rev === null ? null : <Note tone="warning" announce={false} title="File aperto · autori non verificati">
+    La cronologia ricevuta arriva a R{rev}. Daodan non verifica le identità già presenti nel file all’apertura.
+  </Note>;
+}
+
+function EditReason({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return <FormField label="Motivo della modifica (facoltativo)" help="Chi riceve il file potrà leggerlo nella cronologia.">
+    <Input value={value} onChange={event => onChange(event.target.value)} />
+  </FormField>;
+}
+
 // The window that changes a name or a description: what is written is kept in the file, by the person who wrote it.
 function EditDialog({ id, field, now, onClose }: { id: string; field: Field; now: string; onClose: () => void }) {
   const [value, setValue] = useState(now);
+  const [summary, setSummary] = useState('');
   const busy = useModelSlice(s => s.projectBusy) === 'edit';
-  const save = async () => { if (await model.changeNode(id, field, value)) onClose(); };
+  const save = async () => { if (await model.changeNode(id, field, value, summary)) onClose(); };
   return <Dialog drawer open onOpenChange={open => { if (!open) onClose(); }} title={`Modifica: ${FIELDS[field].label.toLowerCase()}`}
     description="La modifica si salva nel file di progetto, con il tuo nome e la revisione di partenza. L’analisi seguente la conserva."
     footer={<>
@@ -57,6 +71,7 @@ function EditDialog({ id, field, now, onClose }: { id: string; field: Field; now
         ? <Textarea autoFocus maxRows={8} value={value} onChange={event => setValue(event.target.value)} />
         : <Input autoFocus value={value} onChange={event => setValue(event.target.value)} />}
     </FormField>
+    <EditReason value={summary} onChange={setSummary} />
   </Dialog>;
 }
 
@@ -91,6 +106,7 @@ function ObjectProject({ id, label, node = false }: { id: string; label: string;
   if (!info) return muted('Leggo la cronologia…');
   const fields = info.fields, field = fields.includes(selected) ? selected : fields[0];
   return <Column gap="sm">
+    <FileAuthors />
     {!node && openConflicts(project, id).map(conflict => <ConflictNote key={conflict.conflict_id} conflict={conflict} />)}
     <Listed label={label} items={[...info.history].reverse().map(entry => line(objectRow(entry)))} more={MORE} />
     {field && <Fold label="Chi ha scritto e confermato un campo">
@@ -151,12 +167,45 @@ export function NodeProject({ id, name, description, analysisName }: {
   </Section>;
 }
 
+// Opening the fold reads the logs again, even if the project's revision is the same.
+function Logs() {
+  const [logs, setLogs] = useState<ProjectLogs | null>(null);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const busy = useModelSlice(s => Boolean(s.commandBusy || s.hostsReplying || s.projectBusy));
+  useEffect(() => {
+    if (busy) return;
+    let active = true;
+    model.loadProjectLogs().then(found => {
+      if (active) { setLogs(found); setError(''); }
+    }, reason => {
+      if (active) { setLogs(null); setError(causeOf(reason)); }
+    });
+    return () => { active = false; };
+  }, [busy, attempt]);
+  if (error) return <Note tone="warning" title="Registri non disponibili" announce={false}
+    actions={<Button variant="outline" size="sm" onClick={() => { setError(''); setAttempt(attempt + 1); }}>Rileggi</Button>}>{error}</Note>;
+  if (!logs) return muted('Leggo i registri…');
+  const more = (count: number) => `Altre ${count} voci`;
+  return <Column gap="sm">
+    <Text as="p" variant="muted">Questi registri sono separati dalle revisioni. Le approvazioni valgono solo sul computer che le ha date.</Text>
+    <Text variant="strong">Comandi</Text>
+    {logs.commands.length ? <Listed label="Registro dei comandi" items={[...logs.commands].reverse().map(item => line(commandLogRow(item)))} more={more} />
+      : muted('Nessun comando registrato.')}
+    <Text variant="strong">Risposte di rete</Text>
+    {logs.answers.length ? <Listed label="Registro delle risposte di rete" items={[...logs.answers].reverse().map(item => line(answerLogRow(item)))} more={more} />
+      : muted('Nessuna risposta registrata.')}
+  </Column>;
+}
+
 function ProjectHistory() {
   const s = useModel();
   const project = s.project, conflicts = openConflicts(project);
   if (!project) return muted(s.projectError || recordedText(s.server?.project));
   return <>
-    <Text as="p" variant="muted">{recordedText(s.server?.project)} Ogni revisione dice chi l’ha fatta e da quale revisione è partita.</Text>
+    <FileAuthors />
+    <Text as="p" variant="muted">{s.server?.project?.state === 'failed' ? recordedText(s.server.project) : `File di progetto alla revisione ${project.head}.`} Ogni revisione indica l’autore e la revisione di partenza.</Text>
+    <Fold label="Registri dei comandi e delle risposte di rete"><Logs key={ctx(s)?.run_id} /></Fold>
     {conflicts.length > 0 && <Section title="Conflitti aperti" level={3} icon={<Icon name="alert" />}>
       {conflicts.map(conflict => <Column key={conflict.conflict_id}>
         <Text variant="strong" pre>{conflict.key ?? conflict.object_id}</Text>
@@ -183,6 +232,7 @@ function RecordEditDialog({ record, name, label, choices, onClose }: {
   record: ProjectRecord; name: string; label: string; choices?: readonly string[]; onClose: () => void;
 }) {
   const [draft, setDraft] = useState(() => recordDraft(record, name));
+  const [summary, setSummary] = useState('');
   const [picked, setPicked] = useState<readonly string[]>(() => {
     const value = record.payload[name];
     return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : typeof value === 'string' ? [value] : [];
@@ -190,7 +240,7 @@ function RecordEditDialog({ record, name, label, choices, onClose }: {
   const busy = useModelSlice(s => s.projectBusy) === 'edit', list = isListField(record, name);
   const value = choices ? (list ? [...picked] : picked[0] ?? '') : sentValue(record, name, draft);
   const empty = choices ? picked.length === 0 : !list && !draft.trim();
-  const save = async () => { if (await model.editRecord(record.key, recordPointer(name), value)) onClose(); };
+  const save = async () => { if (await model.editRecord(record.key, recordPointer(name), value, summary)) onClose(); };
   const toggle = (item: string) => setPicked(picked.includes(item) ? picked.filter(other => other !== item) : [...picked, item]);
   return <Dialog drawer open onOpenChange={open => { if (!open) onClose(); }} title={`Modifica: ${label.toLowerCase()}`}
     description="Si salva nel file di progetto con il tuo nome. Se l’assistente scrive poi un altro valore, il file lo mostra come conflitto."
@@ -209,6 +259,7 @@ function RecordEditDialog({ record, name, label, choices, onClose }: {
       : <FormField label={label}>
         <Select value={picked[0] ?? ''} options={choices.map(item => ({ value: item, label: item }))} onValueChange={item => setPicked([item])} />
       </FormField>}
+    <EditReason value={summary} onChange={setSummary} />
   </Dialog>;
 }
 
@@ -251,6 +302,7 @@ function RecordDetails({ record, editable, choices }: {
   const [name, setName] = useState(() => fields[0]?.name ?? '');
   const field = fields.find(item => item.name === name) ?? fields[0];
   return <Column gap="md">
+    <FileAuthors />
     <DescriptionList aria-label={recordName(record)} items={recordFacts(record)} />
     {conflicts.map(conflict => <ConflictNote key={conflict.conflict_id} conflict={conflict} />)}
     {field && <>

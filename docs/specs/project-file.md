@@ -217,6 +217,11 @@ The history, one row per change.
 A `resolution` revision settles a conflict or an identity proposal. The schema admits `import`; no function of
 `project_file.py` writes it.
 
+The file carries account labels without proof of identity. On opening a copy, the server records the
+head in `state.project.rev`. While `context.opened_file` is set, the App uses this number to mark where
+the received history ends. The copy's current head comes from `/api/app/project/history`. A local edit
+advances that head. Neither a matching name nor the revision number counts as approval.
+
 Four version numbers are distinct: `user_version` is the on-disk format, `analyses.daodan_version` the analyser,
 `source_snapshots` the version of the sources, `revision_uuid` the revision of the map. To compare two copies use
 `project_uuid` and `revision_uuid`: numeric ids are valid inside one copy.
@@ -289,8 +294,26 @@ producer names it in `version_fields`. Both point at `producers`, so no fact has
   over it and never rewrites it; an edit of one field leaves the rows of the others.
 - A field with no row has the producer of its version. Nothing is deduced for it.
 
-`project_file.state` gives the rows of a version as `sources`: field → `{origin, producer, version, model}`, without
-what is not recorded.
+The visual envelope and `project_file.state` carry the version's optional `version_producer` beside its
+`provenance`. It holds the recorded `producer`, `version` and `model`. Field overrides are in
+`field_provenance` in the envelope and `sources` in the state. They include their own `origin`.
+
+| Node | Source of the version |
+| --- | --- |
+| Declared or proposed module | `codebase-modules.json` or `proposals.json`. The proposals ledger has no model id. |
+| Build unit | `module_derive`, which assembles units from declarations and build models |
+| Registry service or technology | `technologies` and its matcher version |
+| UI target, device and fallback screen | `daodan.ui` with the model id if recorded, or `observed_entries` for a target from execution |
+| Other screen | `observed_entries` if seen only at runtime, otherwise `visual` with the contributing generators in the node's attributes |
+
+The UI cache records the explicit model id on a successful detection. Reuse reads that record as it stands.
+A later configuration change cannot supply a missing name. The model that classifies a module still applies
+only to its classification fields.
+
+Format 4 already has these columns. The first analysis that supplies the additional details opens a version
+for each affected object. Older revisions retain the attribution they had. Under a confirmed value, a new
+producer is visible when it supplies the same value. When a different value conflicts, the held field
+retains its previous producer and the proposal names its own.
 
 ## Content tables
 
@@ -514,6 +537,13 @@ ids:
 | step | variant, first edge, and its occurrence among the steps of that variant on that edge |
 | gap | subject, description and cause |
 
+Exact sites match first. For the remaining flow edges with a `path:line` site, the writer compares the same
+signature using the path alone, also requiring equal route and condition. Only one old and one new candidate
+may share that signature. A match keeps the edge id and lets its steps keep theirs. The new version records
+the new line, and the previous version keeps the old citation. A confirmation on the grade still holds.
+Confirming the location itself can produce a conflict when the line moves. Several unmatched calls between
+the same endpoints in the same file get separate new ids when their other attributes cannot distinguish them.
+
 Open identity proposals are carried to the next revision until a person settles them:
 
 - `project_file.confirm(match, same)` writes a `resolution` revision. With `same` (one of the candidates) the new node
@@ -623,6 +653,11 @@ The response to `/api/app/project/object` includes the field pointers and the st
 A confirmation sends the value's `ref`, `field` and `base_rev` to `/api/app/project/confirm`. “Torna all’analisi”
 releases the choice. Open conflicts show the incoming proposal separately from the value the person kept.
 
+A request to `/api/app/project/edit` may include `summary`, the reason for the change as a single line of
+text. The server trims the ends and rejects a non-string or multiple lines of content before writing.
+Omitting the reason or sending a blank string keeps the default summary. The project, object and field
+histories show the same revision summary. Copies of the file include it.
+
 The graph's «Schede» lists the records of the head of one kind at a time (`/api/app/project/records`, `kind`: one of
 `project_records.KINDS`, `card` if left out), with a search over their key and texts. Each record says who wrote it
 and, by pointer, who wrote and confirmed the fields a choice holds on; the answer names the fields of the kind a
@@ -690,6 +725,11 @@ Three tables hold choices that are not map. They have no versions and may have r
 Each is a log in addition only: a row is never changed or deleted, so who gave an answer, stated a command or chose
 what runs, and when, stays as it was. What holds is the last row of its key. The writer has no `UPDATE` and no
 `DELETE` on these tables.
+
+Opening the logs in the App calls `GET /api/app/project/logs`. Its `commands` and `answers` arrays are
+the complete `command_log` and `answer_log` in insertion order, including `remove` and `forget`.
+The App displays each in reverse order and reads them again on opening, since a new row can leave the
+revision number unchanged. This read is independent of the pending approvals at `/api/app/project/network`.
 
 The file tells who did what. It never says whether a row applies on a computer: the person's approvals are kept on
 their computer, outside the file, by the place of the file and the fingerprint of the row

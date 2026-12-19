@@ -82,6 +82,7 @@ from daodan.core.analysis_services import Observation, ObservationFailure, Obser
 from daodan.core import dynamic
 from daodan.core import preparation
 from daodan.core.indexers import jvm
+from daodan.core.paths import inside
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-record-jvm", "1", ("java", "kotlin")
@@ -163,7 +164,7 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
     runs, gaps, listed = [], [], set(files)
     for root, tools in sorted(builds.items()):
         for tool in tools:
-            if any(jvm.inside(rel, root) and rel.endswith((*SOURCES, ".groovy")) and TESTS.search(read(rel) or "")
+            if any(inside(rel, root) and rel.endswith((*SOURCES, ".groovy")) and TESTS.search(read(rel) or "")
                    for rel in files):
                 program, wrapper = PROGRAMS[tool]
                 runner = wrapper if posixpath.join(root, wrapper) in listed else program
@@ -332,7 +333,7 @@ def read(folder: Path) -> dict:
     """
     merged, skipped, classes, jvms = {}, {}, set(), 0
     for path in sorted(Path(folder).glob("*.jsonl")):
-        methods, inside, places, calls, outside = {}, collections.defaultdict(list), {}, \
+        methods, sites_of, places, calls, outside = {}, collections.defaultdict(list), {}, \
             collections.defaultdict(set), set()
         jvms += 1
         try:
@@ -358,7 +359,7 @@ def read(folder: Path) -> dict:
                         "forwards": bool(access & (SYNTHETIC | BRIDGE)) and not body}
                 for identity, method, line, owner, name, desc in row["sites"]:
                     places[identity] = (method, where(line), owner, name, desc)
-                    inside[method].append(identity)
+                    sites_of[method].append(identity)
             elif "call" in row:
                 calls[row["call"][0]].add(row["call"][1])
             elif "outside" in row:
@@ -374,7 +375,7 @@ def read(folder: Path) -> dict:
                 if not methods[method]["forwards"] or method in seen:
                     found.append(method)
                     continue
-                for inner in _forwarded(methods[method]["name"], [(i, places[i][3]) for i in inside[method]]):
+                for inner in _forwarded(methods[method]["name"], [(i, places[i][3]) for i in sites_of[method]]):
                     more, left = ends(inner, seen | {method})
                     found, out = found + more, out or left
             return found, out
@@ -430,7 +431,7 @@ def place(observed: dict, root: str, sources: list[str], text) -> tuple[list[dic
     `recorded`, `placed`, `ambiguous` (count and examples) and `unplaced` by cause (see the module docstring)."""
     from daodan.core import languages
     from daodan.core.edge_grading import callee_column
-    files = [rel for rel in sources if jvm.inside(rel, root)]
+    files = [rel for rel in sources if inside(rel, root)]
     parsed, packages = {}, {}
     project = set(observed.get("classes") or ())
 
@@ -461,7 +462,7 @@ def place(observed: dict, root: str, sources: list[str], text) -> tuple[list[dic
             parts = origin.split("/")
             module = "/".join(parts[:next((at for at, part in enumerate(parts) if part in ("target", "build")),
                                           len(parts))])
-            named = [rel for rel in named if jvm.inside(rel, posixpath.join(root, module) if module else root)] or named
+            named = [rel for rel in named if inside(rel, posixpath.join(root, module) if module else root)] or named
         return named[0] if len(named) == 1 else None
 
     def callee(entry: dict) -> dict:

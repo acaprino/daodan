@@ -121,7 +121,7 @@ async function ruleFiles() {
 
 const normal = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-/** The rule of the fork that is the same technology as an entry the fork does not have: same name or a shared package. */
+/** The rule of the analyzer that is the same technology as an entry the analyzer does not have: same name or a shared package. */
 function duplicateOf(entry, signs, fork) {
   const names = new Set([normal(entry.name), normal(entry.id)]);
   const packages = new Set(signs.filter((s) => s.kind === 'package').map((s) => `${s.type}:${s.value.toLowerCase()}`));
@@ -160,7 +160,7 @@ function judge(sign, target, rule, ctx) {
     if (Array.isArray(files) && (files.includes(bare) || files.includes(`${bare}/`))) return 'covered';
     return { add: quote(sign.value) };
   }
-  return 'a source sign is read by the fork, not listed in a rule';
+  return 'a source sign is read by the analyzer, not listed in a rule';
 }
 
 function judgePackage(sign, target, rule, { fork, claims }) {
@@ -171,7 +171,7 @@ function judgePackage(sign, target, rule, { fork, claims }) {
   const spelt = (rule?.dependencies ?? []).some((dep) => dep.type === sign.type && typeof dep.name === 'string'
     && dep.name.toLowerCase() === sign.value.toLowerCase());
   if (spelt) return 'covered';
-  if (hits.length) return `the fork identifies it as ${hits.join(', ')}`;
+  if (hits.length) return `the analyzer identifies it as ${hits.join(', ')}`;
   const name = fork.comparable(sign.value, sign.type);
   const exact = fork.exact(sign.value, sign.type);
   for (const claim of claims) {
@@ -194,7 +194,7 @@ function judgePattern(sign, target, rule, { fork, claims, names }) {
   }
   const matches = (name) => expression.test(fork.comparable(name, sign.type));
   const other = fork.owned.find((dep) => dep.tech !== target && dep.type === sign.type && matches(dep.example));
-  if (other) return `it would also match ${other.example}, which the fork gives to ${other.tech}`;
+  if (other) return `it would also match ${other.example}, which the analyzer gives to ${other.tech}`;
   const claimed = claims.find((claim) => claim.type === sign.type && claim.target !== target && matches(claim.example));
   if (claimed) return `it would also match ${claimed.example}, which the registry gives to ${claimed.target}`;
   // The example is a name the expression was written for that nothing recognises yet. A rule that has an
@@ -206,7 +206,7 @@ function judgePattern(sign, target, rule, { fork, claims, names }) {
   if (!example && own.length === 0 && literal !== null && expression.test(literal) && fork.detect(literal, sign.type).length === 0) {
     example = literal;
   }
-  if (!example) return 'the fork already recognises every name it matches here';
+  if (!example) return 'the analyzer already recognises every name it matches here';
   const fields = [`type: ${quote(sign.type)}`, `name: /${expression.source}/`, `example: ${quote(example)}`];
   return { add: `{ ${fields.join(', ')} }`, claim: { example, test: (n) => expression.test(n) } };
 }
@@ -238,7 +238,7 @@ function makePlan(registry, fork, differences) {
         target = same.tech;
         rule = same;
       } else if (same) {
-        // The fork's rule was born after the older release, so the registry's id stays and the rule is renamed.
+        // The analyzer's rule was born after the older release, so the registry's id stays and the rule is renamed.
         plan.renames.push({ from: same.tech, to: entry.id });
         continue;
       } else if (used.has(entry.name)) {
@@ -475,7 +475,7 @@ function summarise(plan, differences) {
   const count = (list, prefix) => list.filter((label) => label.startsWith(prefix)).length;
   const kinds = (list) => `${count(list, 'pattern:')} patterns, ${count(list, 'env:')} variables, ${count(list, 'host:')} hosts, ${count(list, 'file:')} files`;
   const lines = [
-    `new rules: ${plan.fresh.length}; entries that join a rule of the fork under another id: ${Object.keys(plan.renamed).length}`,
+    `new rules: ${plan.fresh.length}; entries that join a rule of the analyzer under another id: ${Object.keys(plan.renamed).length}`,
     `to add: ${added.length} signs in ${plan.fresh.length + plan.extended.size} rules (${kinds(added)}; the rest are packages)`,
     `covered already: ${plan.covered}; differences: ${plan.settled.size} of ${differences.length}; unsettled: ${plan.unsettled.length}`,
   ];

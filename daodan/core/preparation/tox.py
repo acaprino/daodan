@@ -1,12 +1,20 @@
 """tox in a container run: its pin, the environment of its commands and the restore of a project."""
 from __future__ import annotations
 
-import hashlib
 import posixpath
 import shlex
 from pathlib import Path
 
-from .base import STATE, T, TAR, UNPACK_UV, UV, failure_marker, guarded, invocations
+from . import python
+from .base import STATE, T, TAR, UNPACK_UV, UV, failure_marker, folder_key, guarded, invocations
+
+# Guidance for the experimental planner, keyed by the program its commands start with.
+PLANNING = {
+    # https://tox.wiki/en/latest/reference/cli.html and https://tox.wiki/en/latest/reference/config.html
+    "tox": "tox run -e <env> runs one environment, and with no -e the env_list of the configuration. "
+           "--notest builds the environments without running their commands. An environment whose "
+           "interpreter is missing fails unless skip_missing_interpreters is set. Use the project's names.",
+}
 
 VERSION = "4.67.21"  # tox 4: offline `tox list`/`tox config` and `--notest`/`--skip-pkg-install`
 NEED = {"files": [UV], "setup": [
@@ -15,7 +23,15 @@ NEED = {"files": [UV], "setup": [
     "registries": True, "version": VERSION,
     "caps": TAR}
 WORK = f"{STATE}/tox-work"  # the environments, outside the copy: made in the preparation, run offline in the execution
-ENV = "export TOX_SKIP_PKG_INSTALL=1"
+# tox counts CPUs, for `tox run-parallel`, by affinity (`auto_detect_cpus` in `tox/util/cpu.py` of 4.67.21), so the
+# pin reaches it; it sets no memory. What it runs are Python's tools: a module that runs tox gets Python's caps, and
+# tox hands a command only its `pass_env`, so `PASS_ENV` adds them there (`-x`; TOX_OVERRIDE is its default).
+# A command the kernel kills for memory is the runner's `memory_limit_reached`, `tests_killed` under the recorder.
+# shortcut: the `[testenv]` of an INI configuration, as `dynamic/python.py` passes PYTHONPATH; an environment that
+# sets its own pass_env, or a TOML one (`env_run_base`), keeps its list: name those sections when a measured case has one.
+WORKERS = python.WORKERS
+PASS_ENV = f"testenv.pass_env+={','.join(WORKERS)}"
+ENV = f"export TOX_SKIP_PKG_INSTALL=1 TOX_OVERRIDE={PASS_ENV}"
 
 
 def _run_root(one: dict, run: dict) -> str:
@@ -29,8 +45,7 @@ def runs(one: dict) -> list[dict]:
 
 def workdir(root: str) -> str:
     """Separate identically named tox environments belonging to different modules."""
-    key = hashlib.sha256(posixpath.normpath(root or ".").encode()).hexdigest()
-    return f"{WORK}/{key}"
+    return f"{WORK}/{folder_key(root)}"
 
 
 def used(one: dict) -> bool:

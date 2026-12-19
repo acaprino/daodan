@@ -49,7 +49,7 @@ freshness gate, the map run's code-review documents and its current flow links (
 - A learned fact is never stored: it is computed from the ledger each time (`review_experience.evaluate`).
 
 Decisions: [light review as one job](../../adr/2026-10-19-run-the-light-review-as-one-job-with-folded-specialists.md),
-[waves on one isolated worker without a shell, with the gated map documents](../../adr/2026-12-12-run-review-jobs-in-waves-on-one-isolated-worker-with-the-gated-map-documents.md),
+[waves on an isolated worker without a shell, with the gated map documents and its read-only queries](../../adr/2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-its-read-only-queries.md),
 [findings anchored to file and line](../../adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md),
 [one adversarial verifier under a dynamic budget](../../adr/2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md),
 [attack classes as standalone roles](../../adr/2026-11-28-import-security-attack-classes-as-standalone-review-roles.md).
@@ -66,7 +66,9 @@ runs after them on a finished map. What the code leaves to the operating texts i
 
 `plugin.toml` declares the plugin's required capabilities (`repository.read`, `shell.execute`, `repository.write`,
 `contexts.isolate`, `roles.dispatch`; `execution.parallel` is optional), its one dependency (`codebase-map`), its
-skills and one role, `isolated-worker`. The role's own tools are Read, Write, Glob and Grep: it has no shell.
+skills and two roles. `isolated-worker` has the tools Read, Write, Glob and Grep and no shell.
+`isolated-worker-map` is the same worker with two read-only tools of the map's server, `codebase_map_graph` and
+`codebase_map_trace`; only a discovery job that carries `map_run` runs on it.
 
 `hooks/hooks.json` registers one PreToolUse hook, `daodan review_guard --hook`, on the tools Read, Write, Edit,
 Glob, Grep and NotebookEdit. Bash is not matched.
@@ -109,7 +111,7 @@ Glob, Grep and NotebookEdit. Bash is not matched.
 - **Obligations.** `required_specialists` lists what a roster must check, each with its evidence
   (`specialist_obligations`); for a changeset they include the generalist's floor (`CODE_FLOOR`).
 
-The roster also carries `support` (`premise-auditor` and `isolated-worker`), `verification` (`critical` for `quick`,
+The roster also carries `support` (`premise-auditor`, `isolated-worker` and `isolated-worker-map`), `verification` (`critical` for `quick`,
 `critical-high` for `standard`, `all-above-floor` for `deep`), `critic` (true only for a `deep` branch review), the
 `signals`, the `grounding` and the `gaps`. `check` reports a dispatch that names a role outside roster, support and
 jobs, or the critic when the roster has none.
@@ -130,7 +132,10 @@ jobs, or the critic when the roster has none.
    `bound`, or `unbound` when an identity is absent from the catalog or its role file is missing.
 5. `coverage_scope` (a branch review on content basis only) gives every file of the resolved perimeter one cell per
    planned reviewer; `pack` and `coverage_groups` put each job's files into groups under a byte budget
-   (`GROUP_BYTES`, 120 000, or the binding's own), one job per group, a larger file alone.
+   (`GROUP_BYTES`, 120 000, or the binding's own), one job per group, a larger file alone. With a bound map,
+   unless the bindings set `flow_units` to `false` (`--no-flow-units`), `bind` computes the map's flow units
+   (`flow_units`), the groups follow them and each job carries the links its group cuts
+   ([ADR](../../adr/2026-12-19-compute-a-reviews-flow-units-in-the-bind-and-give-each-job-its-cut-links.md)).
 6. `stack_skip` and `reviewer_cells` mark `not-applicable` the files with no sign of a stack-only reviewer's stack;
    a file named by an obligation's evidence keeps the check.
 7. `estimate_tokens` answers the token estimate, with no prices.
@@ -149,8 +154,8 @@ file. `close` sets `active` to false.
 
 The hook (`--hook`) reads the tool event from standard input and calls `evaluate`. It exits 2 with the reason on
 standard error to refuse, 0 to allow. It acts when a guard file is found and active (`DAODAN_REVIEW_GUARD`, or
-`.team-review/guard.json` in the working folder, the project folder or a parent), or when the caller is the
-`isolated-worker`; otherwise it allows everything. A guard file that cannot be read refuses the tool.
+`.team-review/guard.json` in the working folder, the project folder or a parent), or when the caller is
+`isolated-worker` or `isolated-worker-map`; otherwise it allows everything. A guard file that cannot be read refuses the tool.
 
 | Tool | Refused when |
 |---|---|
@@ -226,8 +231,9 @@ No document text enters the prepared review. `estimate_tokens` adds each job's d
 initial context, which every turn reads again. `account` keeps every cell of a job open, noted
 `map changed: <path>` while a listed document no longer matches its SHA-256, and `map not read: <path>` while it is in
 neither `read` nor `partial` of the job's result. The worker reads
-the documents with `Read`, as hypotheses
-([ADR](../../adr/2026-12-12-run-review-jobs-in-waves-on-one-isolated-worker-with-the-gated-map-documents.md)).
+the documents with `Read`, as hypotheses. Unless the bindings set `map_tools` to `false`, each of those jobs also carries
+`map_run` and runs on `isolated-worker-map`, which may query that run
+([ADR](../../adr/2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-its-read-only-queries.md)).
 
 The same discovery jobs carry `passive`: the alerts the map run's links gave a handler (`passive.bind`), each with
 its `handler`, for the job whose `paths` hold the handler's file (`passive.held`). The flow card and the MCP answer

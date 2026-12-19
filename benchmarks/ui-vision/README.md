@@ -1,5 +1,11 @@
 # Reading a synthetic canvas through Mukade
 
+The [source reuse comparison](upstream-reuse.md) tests the original FlowState identity
+module in Kiri and an MIT extraction in this benchmark. It covers Unicode labels, noisy
+crops, exact-match precedence and replay. All 212 original checks, five new regressions
+and 86 additional UI checks passed on Modal. The two benchmark host images install
+[Pillow](requirements.txt) separately from the product.
+
 The [three-project comparison](generalization.md) runs the script and the shared planner
 after steps 1–6 on Django, CustomTkinter and Dear PyGui. Both planner arms have eight
 gestures. The ordinary script retains its own limits. Coverage comes from the Python
@@ -15,6 +21,10 @@ click. CTk Theme Builder stayed on the native path without an image or a model c
 In the [two-click run](window-sequence.md), the first gesture opened Tools. The second
 opened a local window and reached `showSimbadIDsWindow` for the first time. Both crops
 were reviewed independently. Each showed a single control.
+
+The [automatic localization trial](automatic-vision.md) uses the same content approvals
+without giving the reader any saved coordinates. It tests pointer feedback on a private
+display and native priority with a scripted Mukade endpoint. Ordinary step 7 stays unchanged.
 
 The [button experiment](click.md) tests whether Playwright can act on a point supplied by the model.
 The [navigation experiment](navigation.md) tests three consecutive actions and a final confirmation
@@ -61,7 +71,7 @@ pinned in [the live test image](../../tests/modal_live_llm.py). Vision is enable
    The evaluator compares the reply and prints only profile, status, PNG size and elapsed seconds per attempt.
 
 Run manually from the repository root with Modal credentials and the `daodan-llm` secret containing
-`DAODAN_API_KEY`. The client needs the Modal Python package. On a proxy network install
+`JANURA_LLM_API_KEY`. The client needs the Modal Python package. On a proxy network install
 `modal[api-proxy-support]` and keep the proxy environment.
 
 ```sh
@@ -73,7 +83,7 @@ in the same Modal secret. A provider failure, timeout, missed call, unreadable, 
 permits one separate attempt on the same synthetic frame with `openrouter-sonnet`. Missing credentials, an
 invalid capture or an MCP tool failure stop the test. The product never switches profiles.
 
-The manual Modal workflow accepts `run=vision` with a separate `allow_openrouter` switch, off by default.
+The run starts from a cloud session or the owner's computer, never from GitHub Actions, and only when the owner asks.
 Run and result notices contain no screenshot, code or provider text.
 
 ### Local Linux run on explicit request
@@ -90,7 +100,7 @@ This command skips Janura entirely.
 DAODAN_LIVE_LLM=1 python -B benchmarks/ui-vision/ui_vision.py --local-openrouter --control
 ```
 
-For `janura-fast` (`janura-qwen`), supply `DAODAN_API_KEY` through the environment.
+For `janura-fast` (`janura-qwen`), supply `JANURA_LLM_API_KEY` through the environment.
 This command stays on Janura even if the request fails.
 
 ```sh

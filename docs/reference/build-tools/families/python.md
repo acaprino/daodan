@@ -83,8 +83,9 @@ environment when it holds `pyproject.toml` or `requirements.txt`; the lockfile b
 | `poetry` | `poetry.lock` | `poetry install --no-root --no-interaction` | none |
 | `pip` | no lockfile | `uv venv` then `uv pip install -r ...` | none |
 
-- uv and pip environments live in `/daodan/state/venvs/<folder>`; Poetry keeps its own and is asked for the interpreter
-  (`poetry env info -e`, `python_interpreter`).
+- uv and pip environments live in `/daodan/state/venvs/<key>`, the key being the first 16 hexadecimal digits of the
+  SHA-256 of the folder's path (`python.venv`): one folder of its own each, so that the root's never holds another's.
+  Poetry keeps its own and is asked for the interpreter (`poetry env info -e`, `python_interpreter`).
 - A folder with `setup.py` or a `[build-system]` table is also installed into its environment, editable and without
   dependencies: `uv pip install -q --python <python> --no-deps -e <folder>`.
 - A VCS requirement that cannot be installed: the restore of uv and pip is tried again without the project's VCS
@@ -114,7 +115,7 @@ The image is `buildpack-deps:noble` at a pinned digest (`IMAGE` in `daodan/core/
 | pip folder of a module the step 7 runner prepares (start, build or test, verified or not) | `UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed` (`project_line`): uv chooses and may download |
 | Poetry folder of a module the step 7 runner prepares | Poetry's own choice where the path holds a Python for the project (`uv python find --no-managed-python`); otherwise the one uv picks for it, downloaded when none is installed, given with `poetry env use` (`project_line`, `POETRY_PYTHON`) |
 | Poetry folder, tests under the recorder | The one of the environment Poetry made (`poetry env info -e`); an exact stated version the image does not hold is installed by mise before the restore |
-| No environment folder | An empty environment `uv venv -q --python python3 /daodan/state/venvs/.daodan-<n>` |
+| No environment folder | An empty environment `uv venv -q --python python3 /daodan/state/venvs/<key>`, the key of `.daodan-<n>` |
 | Step 5 | The Python the unit's folder states first, as uv reads it (`stated_python`); the image's `python3` when uv cannot provide it |
 
 Gaps: `python_too_old` (the project states a Python below 3.12, which the recorder cannot run on),
@@ -192,14 +193,21 @@ restore left no failure marker and that the interpreter is executable. See
 
 ## CPU and memory in the container
 
-No Python specialist (`preparation/python.py`, `preparation/tox.py`) declares `VERSION_RULES`, and none passes the
-container's shape (`container.shape`) to a Python tool as a parameter. The register and the rule for adding one are in
+No Python specialist (`preparation/python.py`, `preparation/tox.py`) declares `VERSION_RULES`. The register and the
+rule for adding one are in
 [Version rules: how they are maintained](../../../upstream-gaps.md#version-rules-how-they-are-maintained).
+The shape's CPUs (`container.shape`) reach Python's tools as worker caps: both specialists name the same ones
+(`WORKERS`: `PYTHON_CPU_COUNT`, `PYTEST_XDIST_AUTO_NUM_WORKERS`, `UV_CONCURRENT_BUILDS`), each set to the CPUs the run
+is pinned to (`DAODAN_CPUS`) unless the project asks fewer, because `os.cpu_count()` counts the machine's CPUs and
+Python reads `PYTHON_CPU_COUNT` in its place only from 3.13. A module that runs tox gets them too; tox hands a command
+only the variables of its `pass_env`, and Daodan adds the caps there (`TOX_OVERRIDE` for a module, `-x` under the
+recorder; see [tox](../tox.md#commands-daodan-runs)). No parameter receives the shape's memory: these tools size
+nothing by it, and the container's limit holds them (the table below).
 
 | Run | Memory | CPUs | A process killed for memory |
 | --- | --- | --- | --- |
-| Step 5, scip-python | At least 2 GiB (`CONTAINER_MEMORY`), raised to what the host gives (`container.granted`); Node's heap is capped at 1536 MB. The analyzer does not start with less than 1920 MiB free on the host (`MIN_FREE`) | Not limited | The run has no index: the analyzer is `failed` with the exit code and the end of the log. The peak the kernel measured is kept as `peak_mb` |
-| Step 7, tests under the recorder | At least 3 GiB (`MEMORY`), raised to what the host gives | Not limited | `tests_killed`: the run was killed before its time limit, with the limit it ran with in GB and the end of the tests' log |
+| Step 5, scip-python | At least 2 GiB (`CONTAINER_MEMORY`), raised to what the host gives (`container.granted`); Node's heap is capped at 1536 MB. The analyzer does not start with less than 1920 MiB free on the host (`MIN_FREE`) | The shape's CPUs (`container.granted`): the preparation and the index are pinned to them with `taskset`, and get the number in `DAODAN_CPUS` and the worker caps | The run has no index: the analyzer is `failed` with the exit code and the end of the log. The peak the kernel measured is kept as `peak_mb` |
+| Step 7, tests under the recorder | At least 3 GiB (`MEMORY`), raised to what the host gives | The shape's CPUs (`container.granted`): the preparation and the tests are pinned to them with `taskset`, and get the number in `DAODAN_CPUS` | `tests_killed`: the run was killed before its time limit, with the limit it ran with in GB and the end of the tests' log |
 | Step 7, a module's build, tests and start | The memory the person set for the project, else the shape of the host's free memory (`runner.shape`) | The shape's CPUs: the script is pinned to them with `taskset`, and gets the number in `DAODAN_CPUS` | `memory_limit_reached`: the kernel's count of killed processes rose during the step; the gap gives the limit, the log and, where the machine shows more CPUs than the step was given, both numbers |
 
 The sizing rule is in

@@ -404,7 +404,7 @@ def _python_command(tmp_path: Path, case: tuple, manager: str, phase: str, argv:
     setup = preparation.setup(plan["needs"])
     prep = " && ".join(f"( {line} )" for line in plan["lines"])
     if manager == "pip":
-        prep += f' && "{preparation.VENVS}/bin/python" -c "import peppercorn; print(\'Imported peppercorn\')"'
+        prep += f' && "{preparation.python.venv(".")}/bin/python" -c "import peppercorn; print(\'Imported peppercorn\')"'
     else:
         prep += ' && poetry --version && poetry run python -c "import poetry.core; print(\'Imported poetry.core\')"'
     commands = [{"tool": manager, "phase": "prepare", "argv": ["sh", "-c", prep]},
@@ -438,7 +438,7 @@ def _python_command(tmp_path: Path, case: tuple, manager: str, phase: str, argv:
 
 
 def test_real_pip_restores_pyproject_dependencies_and_runs_unittest(tmp_path):
-    python = f"{preparation.VENVS}/bin/python"
+    python = f"{preparation.python.venv('.')}/bin/python"
     result = _python_command(tmp_path, PYPA_SAMPLE, "pip", "test", [python, "-m", "unittest", "discover", "-s", "tests"],
                              env={"PYTHONPATH": "/work/src"})
     assert "Ran " in result["stderr"] and "Ran 0 tests" not in result["stderr"], result

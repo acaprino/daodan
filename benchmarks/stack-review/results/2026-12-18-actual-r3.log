@@ -1,0 +1,39 @@
+✓ Initialized. View run at https://modal.com/apps/alfio-caprino/main/ap-sQYI3qFno2Vnppkjn9Z60i
+✓ Created objects.
+├── ✓ Uploaded /home/user/daodan/tests/modal_live_llm.py
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/score.py
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/inputs/paperless-ngx.js
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/inputs/normcap.json
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/inputs/healthchecks.jso
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/inputs/atuin.json
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/inputs/alacritty.json
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/discover.py
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/inputs/actual.json
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/corpus.py
+├── ✓ Uploaded /home/user/daodan/examples/microblog/commands.json
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/ask.py
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/cases.json
+├── ✓ Uploaded /home/user/daodan/examples/microblog/source.json
+├── ✓ Uploaded /home/user/daodan/examples/streamlit-uber-pickups/commands.json
+├── ✓ Uploaded /home/user/daodan/examples/streamlit-uber-pickups/source.json
+├── ✓ Uploaded /home/user/daodan/benchmarks/service-hosts/judgement.py
+├── ✓ Uploaded /home/user/daodan/benchmarks/service-hosts/review.py
+├── ✓ Uploaded /home/user/daodan/benchmarks/service-hosts/cases.json
+├── ✓ Uploaded /home/user/daodan/benchmarks/service-hosts/corpus.py
+├── ✓ Uploaded /home/user/daodan/.mukade/README.md
+├── ✓ Uploaded /home/user/daodan/.mukade/.gitignore
+├── ✓ Uploaded /home/user/daodan/pyproject.toml
+├── ✓ Uploaded /home/user/daodan/.mukade/endpoints.json
+├── ✓ Uploaded /home/user/daodan/AGENTS.md
+├── ✓ Uploaded /home/user/daodan/plugins
+├── ✓ Uploaded /home/user/daodan/daodan
+├── ✓ Uploaded /home/user/daodan/tests
+├── ✓ Created Function infer_commands.
+└── ✓ Created Function run_live.
+$ /usr/local/bin/python -B -m pytest -p no:cacheprovider benchmarks/stack-review/ask.py -m live_llm -s -q -k actual-r3
+STACK-REVIEW-RUN {"arm": "B", "calls": [{"call": 0, "code": 4, "failure": "answer", "ms": 83784, "state": "done"}, {"call": 1, "code": 0, "input_tokens": 472, "ms": 23473, "output_tokens": 3934, "reasoning_tokens": 3893, "state": "done"}], "case": "actual", "gaps": [{"detail": "stack_review unavailable or incomplete", "kind": "box_engine_failed"}, {"detail": "10 questions have no answer", "kind": "box_stack_review_unanswered"}, {"detail": "61 questions left out by the budget of 4 calls of 12000 characters", "kind": "box_stack_review_questions_skipped"}], "ms": 107394, "output": {"proposals": [{"assignment": "declared", "candidate": "android", "cited": [{"fact": "maven package com.android.application:com.android.application.gradle.plugin", "kind": "declaration", "line": null, "path": "packages/mobile-client/android/app/build.gradle", "source": "premap", "sources": ["premap", "stack"]}], "component": false, "decision": "support", "issue": "scope", "module": "app", "scope": "build", "uncited": []}, {"assignment": "declared", "candidate": "junit", "cited": [{"fact": "maven package junit:junit", "kind": "declaration", "line": 39, "path": "packages/mobile-client/android/app/build.gradle", "source": "premap", "sources": ["premap", "stack"]}], "component": false, "decision": "support", "issue": "scope", "module": "app", "scope": "build", "uncited": []}]}, "profile": "openrouter-qwen4-35b", "repeat": 3, "state": "ran"}
+STACK-REVIEW-RUN {"arm": "C", "calls": [{"call": 0, "code": 4, "failure": "answer", "ms": 87438, "state": "done"}, {"call": 1, "code": 0, "input_tokens": 635, "ms": 63565, "output_tokens": 13711, "reasoning_tokens": 13670, "state": "done"}], "case": "actual", "gaps": [{"detail": "stack_review unavailable or incomplete", "kind": "box_engine_failed"}, {"detail": "10 questions have no answer", "kind": "box_stack_review_unanswered"}, {"detail": "61 questions left out by the budget of 4 calls of 12000 characters", "kind": "box_stack_review_questions_skipped"}], "ms": 151018, "output": {"proposals": [{"assignment": "declared", "candidate": "android", "cited": [{"fact": "maven package com.android.application:com.android.application.gradle.plugin", "kind": "declaration", "line": null, "path": "packages/mobile-client/android/app/build.gradle", "source": "premap", "sources": ["premap", "stack"]}], "component": false, "decision": "support", "issue": "scope", "module": "app", "scope": "build", "uncited": []}, {"assignment": "declared", "candidate": "junit", "cited": [{"fact": "maven package junit:junit", "kind": "declaration", "line": 39, "path": "packages/mobile-client/android/app/build.gradle", "source": "premap", "sources": ["premap", "stack"]}], "component": false, "decision": "support", "issue": "scope", "module": "app", "scope": "test", "uncited": []}]}, "profile": "openrouter-qwen4-35b", "repeat": 3, "state": "ran"}
+.
+1 passed, 19 deselected in 260.90s (0:04:20)
+Stopping app - local entrypoint completed.
+✓ App completed. View run at https://modal.com/apps/alfio-caprino/main/ap-sQYI3qFno2Vnppkjn9Z60i

@@ -32,8 +32,8 @@ that was not possible it says **not verified**. Nothing of the surveyed tools wa
   included, runs in the container and never on the host (section 1).
 - **Toolchain versions.** The pre-map reports the versions the project declares, read by Renovate
   (`premap/renovate.py`), and the preparation installs exactly those in the container with mise
-  (`preparation/mise.py`); a range such as `>=20` is a `toolchain_unavailable` gap. Frameworks come from the
-  stack-analyser fork.
+  (`preparation/mise.py`); a range such as `>=20` is a `toolchain_unavailable` gap. Frameworks come from
+  Stack Analyzer.
 - **Projects without a build tool.** Honest readers exist: uv for PEP 723 scripts; deptry for Python,
   dependency-cruiser for JS/TS and `go list` for Go, when there are only imports. Each however guesses or runs
   something at a precise point, written below. For an unpinned list (`requests>=2`), only OSV-SCALIBR keeps the
@@ -137,7 +137,7 @@ None reads the Java release of `pom.xml` or the `toolchain` block of Gradle with
 
 | Tool | Constraints | Note |
 | --- | --- | --- |
-| [Specfy stack-analyser](https://github.com/specfy/stack-analyser) | MIT, 1.27.6 of 2026-01-18, no release since; Node; offline with `FSProvider` | Over 700 technologies, SaaS included, over several ecosystems; Java and C# partial. Daodan uses a pinned fork of it |
+| [Specfy stack-analyser](https://github.com/specfy/stack-analyser) | MIT, 1.27.6 of 2026-01-18, no release since; Node; offline with `FSProvider` | Over 700 technologies, SaaS included, over several ecosystems; Java and C# partial. Daodan's Stack Analyzer is derived from it |
 | [@vercel/fs-detectors](https://registry.npmjs.org/@vercel%2ffs-detectors/latest) | Apache-2.0, 7.12.1 of 2026-11-13; Node; offline | JS frameworks with version, workspaces and monorepos, JS ecosystem only |
 | [@netlify/build-info](https://github.com/netlify/build/tree/main/packages/build-info) | MIT, 11.3.1 of 2026-10-23; Node 22.12 or later | JS only |
 | [devfile/alizer](https://github.com/devfile/alizer) | Apache-2.0, v1.11.0; Go binary for Windows | Languages, frameworks, ports; the matching to devfiles calls a registry on the network |
@@ -172,7 +172,7 @@ The first three columns are the survey's proposal; the last says what Daodan doe
 | Configuration for the indexers | `tsc --showConfig -p` for each `tsconfig`; `cargo metadata` for the targets; `go list` for the packages; in the container, the source folders of BSP | Follows the `references` of the root `tsconfig` and launches `--showConfig` on each | The options Vite or webpack add at runtime (aliases, `additionalData` of the CSS) exist only by running their configuration: a declared gap | `tsc --showConfig`, `cargo metadata` and `go list` are pre-map sources, in the container; no BSP server |
 | Toolchain versions | mise (`MISE_SAFE`, `MISE_OFFLINE`, idiomatic files on) to read; `GOTOOLCHAIN`, uv and rustup's semantics to honour | Passes the version read to a verified download, or to the native mechanism | Java release of the pom, Gradle `toolchain`, `go X.Y` without patch, ranges such as `>=18` or `lts/*` (the network is needed). The Java version is read only from the native model in the container: **nothing fits on the host** | Renovate reads, mise installs in the container; a range is a `toolchain_unavailable` gap |
 | Dependencies and files on disk | Inventory: Trivy or Syft. Files on disk: the native commands, plus the project's package manager (pnpm, yarn) with `--ignore-scripts` and lockfile | Converts the inventory into the list to install; chooses the manager from the lockfile | Gradle without a lockfile (only the native model in the container); no SBOM downloads the files | No scanner; the preparation restores with each ecosystem's own tool ([ADR](../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)) |
-| Frameworks and services | Specfy stack-analyser for all the ecosystems; @vercel/fs-detectors if the version of the JS framework is needed | The registry is the adapter (data from Specfy's rules) | Specfy has no release since January 2026; Java and C# partial; no maintained catalog covers code-side services for all the languages | The pinned stack-analyser fork; @vercel/fs-detectors is not used |
+| Frameworks and services | Specfy stack-analyser for all the ecosystems; @vercel/fs-detectors if the version of the JS framework is needed | The registry is the adapter (data from Specfy's rules) | Specfy has no release since January 2026; Java and C# partial; no maintained catalog covers code-side services for all the languages | Daodan's pinned Stack Analyzer; @vercel/fs-detectors is not used |
 | Project with only a list of dependencies | uv (`--script`, `--frozen`, `--no-build`) for Python; OSV-SCALIBR to keep the constraints | Marks "declared, not pinned" every line without `==` | No tool reports by itself that a version is not pinned | Not adopted; the `requirements` source reads the list |
 | Project that declares nothing | deptry (Python), dependency-cruiser without JS configuration (JS and TS), `go list` on the files (Go) | Reports the imported module as a gap "imported, not declared", never a guessed package name | HTML import maps, Deno without network, Groovy `@Grab`: nothing fits | Not adopted; the files are a `code_outside_units` gap |
 

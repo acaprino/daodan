@@ -36,8 +36,8 @@ the languages are `unavailable`, with the gap's cause and remedy.
   (`typescript_unbound.js`): the members it binds no declaration to, where the index has no occurrence, and why
   (`unanswered`). Both come back as the run's output.
 
-What the run lacks is a gap of its contract (`gaps`): a restore that failed (`preparation.restore_gaps`), an
-install whose lifecycle scripts failed (`preparation.generation_gaps`), a Node the preparation could not install,
+What the run lacks is a gap of its contract (`gaps`): a restore that failed, an install whose lifecycle scripts
+failed, a Node the preparation could not install (the preparation's log, `preparation.log_gaps`),
 a package folder no restore serves, an alias two units give different targets, a tsconfig that extends a file no
 install step generated (`_not_generated`).
 
@@ -68,7 +68,9 @@ from pathlib import Path
 from daodan.core.analysis_services import IndexResult
 
 from daodan.core import code_graph
+from daodan.core.build_units import _yaml
 from daodan.core import preparation
+from daodan.core import versions
 from daodan.core.indexers import components
 from daodan.core.languages._treesitter import descendants
 
@@ -437,7 +439,7 @@ def _extending(project_dir: Path, tsconfigs: list[str] | None = None):
         path for path in _project_files(project_dir) if path.match("tsconfig*.json"))
     for config in sorted(configs):
         here = config.relative_to(project_dir).as_posix()
-        extends, _ = tsc.tsconfig_info(config.read_text(encoding="utf-8", errors="replace"))
+        extends = tsc.tsconfig_extends(config.read_text(encoding="utf-8", errors="replace"))
         folder = posixpath.dirname(here) or "."
         for target in extends:
             yield (here, folder, posixpath.normpath(posixpath.join(folder, target)),
@@ -559,10 +561,7 @@ def node_modules(project_dir: Path, restored: dict, why: str) -> dict:
     and later use Plug'n'Play unless .yarnrc.yml says otherwise, and what reads the packages here reads no
     .pnp.cjs (`why`): the index's restore lays the same lockfile out in node_modules, in the container's copy only,
     and a `build_edited` gap per folder says so. The dynamic step keeps the project's own linker."""
-    plug = [folder for folder in restored["restores"].get("yarn", ())
-            if (project_dir / folder / ".yarnrc.yml").is_file() and not re.search(
-                r"(?m)^\s*nodeLinker:\s*[\"']?(node-modules|pnpm)",
-                (project_dir / folder / ".yarnrc.yml").read_text(encoding="utf-8", errors="replace"))]
+    plug = [folder for folder in restored["restores"].get("yarn", ()) if _plug_n_play(project_dir / folder)]
     if not plug:
         return restored
     linked = [f"export YARN_NODE_LINKER=node-modules; {line}" if "corepack yarn" in line else line
@@ -572,6 +571,27 @@ def node_modules(project_dir: Path, restored: dict, why: str) -> dict:
                 "Yarn's Plug'n'Play (.yarnrc.yml sets no nodeLinker, or pnp): the index's restore lays the same "
                 f"lockfile out in node_modules (YARN_NODE_LINKER=node-modules) in the container's copy, as {why}")}
                 for folder in plug)]}
+
+
+def _plug_n_play(folder: Path) -> bool:
+    """Whether Yarn lays `folder` out on Plug'n'Play: a .yarnrc.yml with no nodeLinker of node-modules or pnpm, or none
+    where the `packageManager` Corepack runs is Yarn 2 or later."""
+    rc = folder / ".yarnrc.yml"
+    if rc.is_file():
+        try:
+            linker = _yaml(rc.read_text(encoding="utf-8", errors="replace")).get("nodeLinker")
+        except (OSError, ValueError):  # Yarn refuses a file it cannot read, and the restore says so
+            return False
+        return linker not in ("node-modules", "pnpm")
+    # shortcut: the folder's own `packageManager`, as `preparation.node_prepare` names a manager, not Corepack's walk
+    # up to a parent's; follow it when a measured project keeps Yarn's version above its lockfile.
+    try:
+        manifest = json.loads((folder / "package.json").read_text(encoding="utf-8", errors="replace"))
+    except (OSError, ValueError):
+        return False
+    named = manifest.get("packageManager") if isinstance(manifest, dict) else None
+    name, _, version = str(named or "").partition("@")
+    return name == "yarn" and (versions.npm_major("", locked=version) or 0) >= 2
 
 
 def _runs(out_dir: Path, cause: str | None) -> list[dict]:
@@ -618,7 +638,6 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     gaps += [gap for gap in restored["gaps"] if gap["path"] not in reached]
     # Resolve a range that excludes the image just as the dependency installer does. A range
     # already met by the bundled interpreter needs no additional tool or network permission.
-    from daodan.core import versions
     bundled = preparation.NEEDS["node"]["version"]
     requested = [t for t in toolchains if t.get("tool") == "node" and t.get("version")]
     use_bundled = all(versions.tool_request(str(t["version"])) == "range"
@@ -671,19 +690,18 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     runs = _runs(out_dir, result.get("cause") or cut)
     log = out_dir / "prepare.log"
     prepared = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
-    missing = preparation.missing(prepared)
-    if any(gap["tool"] == "scip-typescript" for gap in missing):
+    said = preparation.log_gaps(prepared)
+    if any(gap.get("tool") == "scip-typescript" for gap in said):
         cause = f"scip-typescript {VERSION} could not be installed in the container: {runtime.excerpt(prepared)}"
         return runtime.refused("scip-typescript", VERSION, runtime.Unavailable(
             cause, "check the network: Daodan installs scip-typescript from the npm registry"))
     gaps += result.get("gaps") or []  # what the container run reports itself (a tracked link it did not copy)
-    restore_errors, generation_errors = preparation.failure_gaps(prepared)
-    gaps += chains["gaps"] + missing + restore_errors + generation_errors
+    gaps += chains["gaps"] + said
     generated = [{"command": command, "path": folder, "version": version}
                  for folder, version, command in GENERATED.findall(prepared)]
     ran = {item["path"] for item in generated} | {
-        error["path"] for error in generation_errors
-        if any(command.startswith(error["manager"] + " ") for _f, command in generators)}
+        error["path"] for error in said if error["kind"] == "generation_failed"
+        and any(command.startswith(error["manager"] + " ") for _f, command in generators)}
     log = out_dir / "execute.log"
     gaps += _not_generated(project_dir, log.read_text(encoding="utf-8", errors="replace") if log.is_file() else "",
                            ran, extensions=extensions)

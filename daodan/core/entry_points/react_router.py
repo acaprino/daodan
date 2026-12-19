@@ -38,7 +38,7 @@ APP = "app"  # the app directory the tool prints its files against, by default
 ENV = {"npm_config_offline": "true"}
 TOTAL, EACH = 900, 300  # seconds the command may take in all the folders together, and in one: it loads the project's config, 1.1 to 1.7
 # seconds measured (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/react-router-routes/`), and a config that waits for what never comes would keep the run's 1800 seconds
-ENDED = (124, 137)  # `timeout`'s own codes: it ended the command, or had to kill it
+MEMORY_GB = 3  # what the run has (`container_runner.TOOLS["react-router"]`, a test keeps the two equal)
 
 
 def seconds(folders: int) -> int:
@@ -123,12 +123,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     gaps, routes = [], []  # the routes to bind: (route, file)
     for command, result in zip(commands, results):
         folder, tool = command["cwd"], f"{command['argv'][-3]} routes --json"
-        if result["returncode"] in ENDED:
-            gaps.append({"kind": "model_failed", "path": folder, "detail": f"{tool} did not end in {command['argv'][2]} seconds (exit {result['returncode']}): "
-                                                                           f"its config waits for something, or does not stop"})
-            continue
         if result["returncode"] != 0:
-            gaps.append({"kind": "model_failed", "path": folder, "detail": f"{tool} exited with {result['returncode']}: {frameworks.excerpt(result)}"})
+            gaps.append({"kind": "model_failed", "path": folder, "detail": frameworks.stopped(result, tool, command["argv"][2], MEMORY_GB)})
             continue
         try:
             # shortcut: the standard output is read as one JSON text, so a line the project's config prints to it makes the whole folder a gap

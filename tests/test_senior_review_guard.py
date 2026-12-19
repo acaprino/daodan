@@ -190,6 +190,12 @@ class ReviewGuardTest(unittest.TestCase):
 
     def test_isolated_worker_enforces_defaults_and_secretlint_even_without_guard_file(self):
         worker_ev = {"cwd": str(self.root), "agent_type": "senior-review:isolated-worker"}
+        for agent, guarded in (("senior-review:isolated-worker-map", True), ("isolated-worker-map", True),
+                               ("senior-review:isolated-worker-other", False)):
+            with self.subTest(agent=agent):  # the worker with the map's queries reads under the same guard
+                read = {"cwd": str(self.root), "agent_type": agent, "tool_name": "Read",
+                        "tool_input": {"file_path": str(self.tree / ".env")}}
+                self.assertEqual(review_guard.evaluate(read, env={}) is not None, guarded)
         for blocked in (
             self.tree / ".env",
             self.tree / "config/deploy.yaml",

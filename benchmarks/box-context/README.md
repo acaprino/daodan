@@ -128,7 +128,7 @@ Where the definition was not enough, the choice is this. Sources are read at the
 ## Engine and models
 
 `ask.py` and `selection.py` call a real model through Mukade: by default the endpoint `janura-bench` of
-`.mukade/endpoints.json` (key in `DAODAN_API_KEY`), or a local harness with `--engine claude_code --model sonnet`.
+`.mukade/endpoints.json` (key in `JANURA_LLM_API_KEY`), or a local harness with `--engine claude_code --model sonnet`.
 Every call is masked by Secretlint first (`daodan.core.secret_mask`); without masking nothing is sent. The results
 kept here record the model as `sonnet` or `haiku`; a run is asked only on explicit request.
 

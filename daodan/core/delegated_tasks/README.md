@@ -4,7 +4,7 @@ A delegated task is a question Daodan gives to a tool the person chose, an engin
 agent, always called through Mukade). Daodan builds the input from the analysis records, fixes the JSON schema of the
 answer, checks the answer against the project and keeps the result as a record beside the snapshot. The code gathers
 facts, the model judges, and only a person confirms
-([ADR](../../../docs/adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)). `TASKS` lists `commands`, `runnable` and `hosts`.
+([ADR](../../../docs/adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)). `TASKS` lists `commands`, `runnable`, `hosts` and `stack_review`.
 
 ## The record
 
@@ -13,7 +13,7 @@ Every task answers with the same record, schema `daodan/box/v1`:
 | Field | Value |
 | --- | --- |
 | `schema` | `daodan/box/v1` |
-| `box` | `commands`, `runnable` or `hosts` |
+| `box` | `commands`, `runnable`, `hosts` or `stack_review` |
 | `version` | the task's `VERSION`; a record of another version is read as `missing` |
 | `state` | `ran`, `stub` or `failed` |
 | `engine` | the name of the engine that answered (`remote`, or a harness such as `claude_code` or `codex`); `null` without one |
@@ -70,7 +70,8 @@ DAODAN_TASK='{"engine": "claude_code"}'
 
 `ensure` returns the record on disk while it is `fresh`, and otherwise asks again and replaces the file whole. The
 digest covers the record schema, the task's name and version, a digest of the input's sources and the text of the
-setting. A `failed` record is never fresh. A `stub` is kept and becomes stale once a setting is there.
+setting. A `failed` record is never fresh, nor is a `ran` one with a call that failed (`box_engine_failed`) or a unit
+no call answered (`box_modules_unanswered`). A `stub` is kept and becomes stale once a setting is there.
 
 ## The `hosts` task
 
@@ -90,24 +91,73 @@ setting govern reuse. A failed or partial review is retried on the next pass. Pr
 and events cannot supply free text. Read `host_review.output.proposals` on the global stack.
 No proposal selects a tool, configures a service, creates an edge or establishes use.
 
+## The `stack_review` task
+
+A review of Step 4's technologies per physical module ([spec](../../../docs/specs/proposed/stack-review.md)), on by
+default: `find_modules` asks it after the host review, with the three guidance texts, and `daodan delegate
+stack_review <manifest.sqlite>` asks it on request. It needs a fresh pre-map and the `technologies.json` derived from
+exactly it, and it accepts no raw JSON or project root. With no setting (`DAODAN_TASK_STACK_REVIEW` or the shared
+setting) it writes a stub and calls nothing; with no question it makes no call. A failure is the gap
+`box_stack_review_failed` and never fails module discovery.
+
+- **Questions**, ranked: `conflict` (the site an assignment rests on is another module's assignment too, or two readers
+  disagree on the declaration), `omission` (a candidate with sites in two files, one a declaration or a configuration,
+  and no assignment; a package keeps the registry id another module's declaration of it has, else its
+  `ecosystem:name`, an unmapped image its `docker:<key>`), `scope` (the role of an assignment); the omissions of such
+  unmapped packages and images come last, since they can at most flag a catalogue gap. An assignment resting
+  on a file name or suffix alone is no question; one whose file suffix is only the first file Step 4 met is asked with
+  that file name first and the module's other sites after it. One resting only on a sign of an earlier scan is counted
+  as `box_stack_review_stale`.
+- **Sites** of a module: its declarations (`unit.libraries`, with group, optional, marker, target, role and readers'
+  conflicts), the stack signs of this scan in its files (one per site, `technologies.sites`; what Step 4 takes for no
+  module's declaration, a version catalog's package, is none here), its configured services (a compose service only
+  its own image), the CI services of the jobs that run its tests (`dynamic.test_jobs`, the join `module_commands`
+  uses) and the tests runs that install a group it declares. One declaration read by the pre-map and the scanner is
+  one site; the same package in two groups is two; a service is at its own image line, and the scanner's sign joins
+  the service whose image it read.
+- **Coverage**: each call also counts, one row per gap kind with at most `SHOWN` (3) of its paths, the pre-map's and
+  the technologies record's gaps on the module's files (a fragment aside), on its folders or a folder above them (the
+  root `.` above every module, so a folder above two modules reaches both), and those of no place, which bear on every
+  module and count one by one: no site there reads as no evidence. A service's image line is the pre-map's.
+- **Budget**: one call per module, `CALLS` (4) a snapshot, `CHARS` (12,000) characters a call with the longest
+  instructions counted. Whole questions only, in rank order; a later question is still taken when an earlier one does
+  not fit. What is left out is `box_stack_review_questions_skipped` and `box_stack_review_modules_skipped`. These
+  budget gaps and `box_stack_review_stale` are the task's `settled` kinds: no new run removes them, so they do not make
+  a record stale.
+- **Answer**: per question a `decision` (`support`, `challenge`, `suggest`, `unclear`), a `scope` (`application`,
+  `build`, `test`, `example`, `mixed`, `unknown`) and the site numbers it rests on. `check` keeps an answer only when its
+  citations are the question's own and the decision has what it needs: `support` a site beyond a mention or a file
+  name, `challenge` the original site and another, `suggest` sites in two files with one declaration or
+  configuration, `unclear` the scope `unknown`. Each rejected answer is a `box_stack_review_dropped` gap; the questions
+  with no answer are counted in `box_stack_review_unanswered`.
+- **Output**: `proposals`, each the module, candidate, current assignment, issue, decision, scope and the `cited` and
+  `uncited` rows, all joined locally. `stack-review-box.json` is the only file written: `stack.json`,
+  `technologies.json`, plans, tools, approvals and graphs stay as they are.
+- **Guidance**: `GUIDANCE` holds three short texts adapted from MIT sources, on by default (`ON`); `guidance=()` turns
+  them off, as the benchmark's arm B does. They go into the instructions and the input; the selection does not
+  change. The record's digest covers the
+  instructions' text, so an edit of `SYSTEM` or a guidance text asks again.
+
 ## The `commands` task
 
 For each module, how the dynamic step prepares, starts and tests it
 ([ADR](../../../docs/adr/2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md)). The
 pre-map reports commands and prerequisites from build tools and CI. The model validates or corrects them and
-can construct a missing installation from project evidence. `VERSION` is 8 and the record is `commands-box.json`.
+can construct a missing installation from project evidence. `VERSION` is 10 and the record is `commands-box.json`.
 
 - **Input** (`daodan/box/commands-input/v3`): `modules`, the modules a file can belong to, each named by its
   `unit_key` (see [Modules](../../../docs/concepts/modules.md)) with folder, manifest and tools; `entries`, the
-  processes that start each module (at most 8 a module, then a count), `found`, the pre-map's starts, tests and installations,
+  processes that start each module (at most 8 a module, then a count), `found`, the pre-map's starts, tests and
+  installations, each command's words whole within 1,000 characters, else its first word marked `partial`;
   `evidence`, per unit (`""` is the whole system) the index of files that may write a command, each a path and a size
   with no text. A module also sees the indexed files declaring its commands outside its folder.
   `evidence_partial` explains an incomplete index. Optional fields include `calls` for invocations listed by
   the project's tools and `gui_imports` for desktop toolkit imports in the unit's source files.
 - **Calls**: one unit at a time, 4 units side by side, each call at most 24,000 characters. Where a unit's files fit
-  in 24,000 characters all are read; otherwise a first call picks from the index
-  ([ADR](../../../docs/adr/2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md)). File lines carry
-  their numbers. Only the last call of a unit (`LAST`, after `SO FAR`) may propose a command.
+  in 24,000 bytes, the index's sizes, all are read; otherwise a first call picks from the index
+  ([ADR](../../../docs/adr/2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md)); a pick that
+  names no file of the index reads the index in its order. File lines carry their numbers, a line ended by a newline
+  alone, as the pre-map counts them. Only the last call of a unit (`LAST`, after `SO FAR`) may propose a command.
 - **Output**: `commands`, each with `kind` (`starts`, `tests` or `prepares`), `status` (`confirmed`, `corrected`,
   `added`), `root`, `argv`, `source` (the keys of `SOURCES`: `ci`, `project`, `convention`, `proposal`),
   `declared_in`, `has`, `rests_on`, `why`, `surface`, `port`, `runner`, and the `unit` Daodan adds; `gaps`, each `kind`
@@ -115,18 +165,42 @@ can construct a missing installation from project evidence. `VERSION` is 8 and t
   grade `dichiarato` (declared) and `proposal` to `proposto` (proposed).
 - **Checks**: a command is dropped with `box_commands_dropped` when `argv` is empty or holds a control character,
   `root` is no folder of the project, the port is out of range, the cited line (3 lines around it) does not hold
-  `has`, or a proposal rests on a place the project lacks. A confirmed installation must match a complete
-  finding by module root, arguments and source. A correction or addition cites the command and explains it.
-  An inferred installation uses `proposal` with its evidence in `rests_on`. Other gaps: `box_evidence_partial`, and
-  `box_places_unchecked` when no project was given.
+  `has`, or a proposal rests on a place the project lacks, or the command repeats the first word of a `partial`
+  finding at its place, in any spelling of its folder; any other command at that place quotes `has`. A confirmed
+  installation must match a complete finding by module root, arguments and source.
+  A correction or addition cites the command and explains it. An inferred installation uses `proposal` with its
+  evidence in `rests_on`. Each unit's copy of a command is checked, and the first that holds is kept. Other gaps:
+  `box_evidence_partial`, `box_modules_unanswered` for the units asked and never answered (each name whole, in as
+  many gaps of 300 characters as the names take), and `box_places_unchecked` when no project was given.
 - **In the pipeline**: `run_and_observe` asks the task before it runs anything (`RunAndObserve.discover_commands`,
-  `script_discovery.assist`), on every pass. `commands.merged` then offers the record's commands to the plan
-  as `proposto`, by `assistant`, `proposed_by` `daodan.box.commands`, never preselected: none runs until the person
-  confirms it. A new installation appears under the module's CI steps and needs a fresh choice if its arguments
-  change. A folder whose command the person set is left as it is. See
+  `script_discovery.assist`), on every pass. With no engine and no setting the stub is kept and the snapshot is not
+  read. `commands.merged` then offers the record's commands to the plan as `proposto`, by `assistant`, `proposed_by`
+  `daodan.box.commands`, never preselected: none runs until the person confirms it. A new installation appears under
+  the module's CI steps and needs a fresh choice if its arguments change. A folder whose command the person set is
+  left as it is. See
   [07 · `run_and_observe`](../../../docs/architecture/steps/07-run-and-observe.md).
 - **Corpus label**: `commands.label(reference)` turns a reference `examples/<case>/commands.json` into the answer the
   task should give.
+
+### Reviewing the native plan
+
+Daodan computes the base plan before asking the optional module planner to review it. Each unit
+includes the relevant restore roots and lockfiles, tool versions and local service declarations.
+CI evidence names the environment keys for the matching job and omits their values.
+
+For a selected container start, version 13 adds `IMAGE` lines keyed by its `base:<i>` reference.
+They show the build context and Dockerfile, services, their direct dependencies, optional edges,
+readiness conditions, TCP ports and environment key names. Daodan uses the existing Compose and
+BuildKit records. This view cannot grant access to more files or select a service for execution.
+Omitted names and blocks that exceed the input budget are recorded as evidence gaps.
+
+The planner uses two local adaptations by default when enabled. `run-this-repo`
+guides the review of commands, services, variables and ports. `repo-runner` guides checks of
+versions and setup, with diagnosis by phase on correction. See [sources and licenses](NOTICE.txt)
+and the [startup-skills agent's review log](../../../docs/reference/startup-skills.md).
+The planner never loads skills from the project. Daodan checks proposals and Kiri alone runs the
+project and verifies readiness. The [benchmark](../../../benchmarks/module-runtime/README.md)
+can switch off both adaptations while keeping the same evidence.
 
 ## The `runnable` task
 
@@ -137,8 +211,8 @@ input alone. `VERSION` is 10 and the record is `runnable-box.json`.
 
 - **Input** (`daodan/box/runnable-input/v1`): `modules`, one row per module under the same unit name `commands` uses:
   graph id, folder, manifest, kind, the manifest's description (`says`), languages, source file count, tools,
-  frameworks, surfaces, entries, the pre-map's starts, the names of its declared commands, and the modules it uses and
-  is used by.
+  frameworks, surfaces, entries, the pre-map's starts (one past the 1,000 characters of `commands` is its first word
+  and `…`), the names of its declared commands, and the modules it uses and is used by.
 - **Calls**: one JSON line per row, as many rows a call as 24,000 characters hold.
 - **Output**: `modules`, each `unit`, `category` (`module`, `support` or `null`), `kind` (`app`, `service`, `worker`,
   `cli`, `library`, `plugin` for a module; `workspace`, `config`, `tooling`, `test`, `benchmark`, `example`, `docs`
@@ -146,7 +220,8 @@ input alone. `VERSION` is 10 and the record is `runnable-box.json`.
   meaning of each axis is in [04 · `find_modules`](../../../docs/architecture/steps/04-find-modules.md).
 - **Checks**: an answer for no module of the project, or a second one for the same module, is dropped
   (`box_modules_dropped`); a contradiction with `module_taxonomy` is told (`box_module_inconsistent`) and the model's
-  words stay; modules without an answer are told (`box_modules_unanswered`).
+  words stay; modules without an answer are told (`box_modules_unanswered`, each name whole, in as many gaps as the
+  names take).
 - **Where there is no judgement the module stays in** (`runnable.units`): every module when the record did not run,
   and each module without an answer. `runnable.registry` joins each row with the model's words by id.
 - **Who runs it**: only a request does, `daodan delegate runnable`; no pipeline step asks it. When the record exists
@@ -164,6 +239,7 @@ daodan delegate commands <manifest.sqlite> --prompt   # the texts of the first c
 daodan delegate commands input.json --root <project> --engine '{"engine": "claude_code"}'
 daodan delegate runnable <manifest.sqlite> --prompt
 daodan delegate hosts <manifest.sqlite> --input
+daodan delegate stack_review <manifest.sqlite> --prompt
 ```
 
 For commands and runnable, `SOURCE` is a manifest (a path ending in `.sqlite`) or an input JSON file (`-` for standard input); an input file's
@@ -175,13 +251,17 @@ accepted as another name of the command, and `daodan.core.boxes` as another impo
 
 - The opt-in `commands` variant `module_commands` plans each unit selected by `runnable` and the system unit.
   Version 11 distinguishes prerequisites, invocations and textual mentions. It links tests to matching CI steps,
-  services and candidate runner configuration files. Optional guidance uses the remaining input budget.
+  services and candidate runner configuration files. Optional guidance uses the remaining input budget: the method and the
+  [planner cards](../../../docs/reference/planner-cards.md) of the unit's technologies, at most 2,000 characters.
+  A card that does not fit is named under `left`.
   The model answers with `plan`, `set_aside` and `read`. Each plan item gives a `root`, an `action` containing the
   fields of its type and a single `source` (node and arguments, citation and quote, or project paths and reason).
   After schema validation, `_unit` converts each item to the same fields as the base plan. `check` resolves
   references and checks the evidence before an item can be offered. The same checks apply after a read or a correction.
+  A unit with no valid answer is named in `box_modules_unanswered`, and the record is asked again on the next run.
   The [pilot](../../../benchmarks/module-runtime/README.md) measures this variant separately.
 - Tests: `tests/test_boxes.py` (the record, engines, settings and `commands`), `tests/test_box_runnable.py`
-  (`runnable`), `tests/test_box_hosts.py` (`hosts`), `tests/test_module_commands.py` (`module_commands`).
+  (`runnable`), `tests/test_box_hosts.py` (`hosts`), `tests/test_box_stack_review.py` (`stack_review`),
+  `tests/test_module_commands.py` (`module_commands`).
 - Limits: Secretlint masks the token and key shapes it knows, not a password a project chose. Without Git's listing
   the evidence index holds the snapshot's files only (`box_evidence_partial`).

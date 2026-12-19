@@ -55,6 +55,7 @@ import hashlib
 import json
 import math
 import os
+import sqlite3
 import sys
 import tomllib
 from collections import Counter
@@ -223,17 +224,17 @@ def coverage_scope(roster: dict, coverage: dict, entries: dict) -> dict:
                 if evidence.get("source") == "configurations":
                     configured.append(evidence["path"])
     stacks = {**review_roster.LANGUAGE_ROLE, **review_roster.TECHNOLOGY_ROLE}
-    supplied_units = coverage.get("units", [])
-    if not isinstance(supplied_units, list):
-        raise ValueError("coverage.units must be a list")
-    units = []
-    for unit in supplied_units:
-        files_in_unit = unit.get("files") if isinstance(unit, dict) else unit
-        context = unit.get("context", []) if isinstance(unit, dict) else []
-        if not all(isinstance(items, list) and all(isinstance(path, str) for path in items)
-                   for items in (files_in_unit, context)):
-            raise ValueError("coverage.units entries need a path list or files and optional context lists")
-        units.append((list(dict.fromkeys(files_in_unit)), context))
+    supplied_units, flow_units = coverage.get("units", []), None
+    if isinstance(supplied_units, str):
+        # The file `daodan flows units` printed: its units, and the links they cut for the jobs that hold an end.
+        flow_units = Path(supplied_units).resolve().as_posix()
+        try:
+            supplied_units = json.loads(Path(supplied_units).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            raise ValueError(f"coverage.units must name the output of flows units: {error}") from None
+        if not isinstance(supplied_units, dict):
+            raise ValueError("coverage.units must name the output of flows units: not an object")
+    units, cuts = bound_units(supplied_units)
     has_ts = any(
         row.get("language") == "typescript"
         or Path(path).suffix.lower() in TS_SUFFIXES
@@ -241,9 +242,58 @@ def coverage_scope(roster: dict, coverage: dict, entries: dict) -> dict:
         for path, row in inventory.items()
     )
     return {"files": files.resolve().as_posix(), "manifest": payload.get("manifest"), "root": root, "budget": budget,
-            "inventory": inventory, "units": units,
+            "inventory": inventory, "units": units, "cuts": cuts, "flow_units": flow_units,
             "paths": sorted(paths), "configured": configured, "obliged": obliged, "texts": {}, "has_ts": has_ts,
             "stack_of": {leaf: stack for stack, role in stacks.items() for leaf in leaf_roles(role, entries)}}
+
+
+def bound_units(supplied) -> tuple[list[tuple[list[str], list[str]]], list[dict]]:
+    """The units as files and context, and the links they cut: from what `flows units` prints (its `units` and
+    `cuts`), or from a list of unit records or path lists, which carries no cut."""
+    cuts: list[dict] = []
+    if isinstance(supplied, dict):
+        try:
+            supplied, cuts = supplied["units"], supplied["cuts"]
+        except KeyError as error:
+            raise ValueError(f"coverage.units must name the output of flows units: {error}") from None
+        if not isinstance(cuts, list) or not all(isinstance(cut, dict) and _cut_files(cut) for cut in cuts):
+            raise ValueError("coverage.units cuts need an edge of two symbols, or a store's writer_file and reader_files")
+    if not isinstance(supplied, list):
+        raise ValueError("coverage.units must be a list, or the path of the output of flows units")
+    units = []
+    for unit in supplied:
+        files_in_unit = unit.get("files") if isinstance(unit, dict) else unit
+        context = unit.get("context", []) if isinstance(unit, dict) else []
+        if not all(isinstance(items, list) and all(isinstance(path, str) for path in items)
+                   for items in (files_in_unit, context)):
+            raise ValueError("coverage.units entries need a path list or files and optional context lists")
+        units.append((list(dict.fromkeys(files_in_unit)), context))
+    return units, cuts
+
+
+def flow_units(manifest: Path, perimeter: list[str], budget: int) -> dict:
+    """What `daodan flows units <manifest> --perimeter ... --limit <budget>` prints, with the link rules recorded
+    beside the snapshot: the perimeter's files in units that follow the map's flows, and the links the units cut.
+    A run that cannot be queried is a ValueError with the reason."""
+    from daodan.core import flows, snapshot  # the links' readers load only for a review that binds a map
+
+    if gate := snapshot.query_gate(manifest):
+        raise ValueError(f"run {gate.get('run_id')} cannot be queried: {gate.get('reason')}")
+    rules = manifest.with_name("flow-rules.json")
+    links = flows.cached_links(manifest, flows.load_rules(rules) if rules.is_file() else [])
+    return flows.units(links, flows.file_sizes(manifest), perimeter, budget)
+
+
+def _cut_files(cut: dict) -> list[str]:
+    """The files a cut link of `flows.units` joins: the two ends of a flow's edge, or a store's writer and the readers
+    apart from it. Empty when the record has neither form."""
+    edge = cut.get("edge")
+    if isinstance(edge, list) and len(edge) == 2 and all(isinstance(end, str) and "::" in end for end in edge):
+        return [end.partition("::")[0] for end in edge]
+    readers = cut.get("reader_files")
+    if isinstance(cut.get("writer_file"), str) and isinstance(readers, list) and all(isinstance(f, str) for f in readers):
+        return [cut["writer_file"], *readers]
+    return []
 
 
 def map_scope(value, cover: dict) -> dict:
@@ -367,7 +417,8 @@ def reviewer_cells(cover: dict, role: str, members: list[str]) -> list[dict]:
 
 
 def coverage_groups(cover: dict, pending: dict):
-    """Assign each open file once. Shared flow members remain readable from the other jobs."""
+    """Assign each open file once. Shared flow members remain readable from the other jobs, and so do the other ends
+    of the links the units cut."""
     inventory, budget = cover["inventory"], cover["budget"]
     units = cover["units"]
     assigned = set()
@@ -387,7 +438,17 @@ def coverage_groups(cover: dict, pending: dict):
         for index in {owner[p] for p in members if p in owner}:
             contexts[index].update(references)
     for group, context in zip(groups, contexts):
-        yield group, sorted(context.difference(row["path"] for row in group))
+        held = {row["path"] for row in group}
+        # A cut link reaches the job that holds one of its ends and not all of them; the other ends are context.
+        links, seen = [], set()
+        for cut in cover["cuts"]:
+            ends = set(_cut_files(cut))
+            link = json.dumps({key: value for key, value in cut.items() if key != "entry"}, sort_keys=True)
+            if held & ends and not held >= ends and link not in seen:  # one edge in several entries' flows is one link
+                seen.add(link)
+                links.append(cut)
+        context.update(file for cut in links for file in _cut_files(cut) if file in allowed)
+        yield group, sorted(context.difference(held)), links
 
 
 def deduplicate_plan(plan: list[dict], stack_leaves: set[str]) -> list[dict]:
@@ -450,9 +511,24 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
         raise ValueError("bindings.map needs coverage: only a coverage review binds the map to its jobs; "
                          "without coverage bind map null")
     review_map = map_scope(bindings["map"], cover) if cover is not None and bindings["map"] is not None else None
+    map_tools = bindings.get("map_tools", review_map is not None)  # on with a bound map; false withholds them
+    if not isinstance(map_tools, bool) or map_tools and review_map is None:
+        raise ValueError("bindings.map_tools is true or false, and true needs a bound map: its queries answer on that run")
+    by_flows = bindings.get("flow_units", review_map is not None)  # on with a bound map; false groups by path
+    if not isinstance(by_flows, bool) or by_flows and review_map is None:
+        raise ValueError("bindings.flow_units is true or false, and true needs a bound map: the units follow its flows")
     common_path = plugin_root / COMMON
     common = {"path": COMMON.as_posix(), "sha256": sha256(common_path)}
     gaps: list[str] = list(roster.get("gaps", []))
+    if by_flows and not cover["units"]:  # units the caller bound stay as bound
+        # The bind computes them: a step left to the coordinator can be skipped, and the review then groups by path.
+        manifest = Path(cover["manifest"])
+        try:
+            cover["units"], cover["cuts"] = bound_units(
+                flow_units(manifest, grounding["conclusion_paths"], cover["budget"]))
+            cover["flow_units"] = manifest.resolve().as_posix()
+        except (OSError, KeyError, ValueError, sqlite3.Error) as error:
+            gaps.append(f"flow units withheld: {error}")
     jobs: list[dict] = []
 
     def scope_of(scope_id: str) -> dict:
@@ -478,7 +554,7 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
         return source_bindings, unbound, digest.hexdigest()
 
     def add_job(role: str, scope_id: str, members: list[str], group: list[dict] | None = None,
-                context_paths: list[str] | None = None) -> str:
+                context_paths: list[str] | None = None, cut_links: list[dict] | None = None) -> str:
         scope = scope_of(scope_id)
         source_bindings, unbound, body = sources(members)
         for member in unbound:
@@ -498,6 +574,8 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
                        output_path=f"{output}.json")
             if context_paths:
                 job["context_paths"] = context_paths
+            if cut_links:
+                job["cut_links"] = cut_links
             if job["bytes"] > cover["budget"]:
                 job["over_budget_bytes"] = job["bytes"] - cover["budget"]
         jobs.append(job)
@@ -541,8 +619,8 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
         cells += own
         reviewers[job["role"]] = sources(job["members"])[2]
         pending = {cell["path"]: cell for cell in own if cell["status"] == "open" and cell["sha256"] is not None}
-        for group, context_paths in coverage_groups(cover, pending):
-            job_id = add_job(job["role"], job["scope_id"], job["members"], group, context_paths)
+        for group, context_paths, cut_links in coverage_groups(cover, pending):
+            job_id = add_job(job["role"], job["scope_id"], job["members"], group, context_paths, cut_links)
             for row in group:
                 pending[row["path"]]["job_id"] = job_id
     if review_map is not None:
@@ -553,6 +631,8 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
         for job in jobs:
             if "paths" in job and job["job_id"] in discovery:
                 job["map"] = review_map["documents"]
+                if map_tools:  # the job runs on the worker that may query this run (`isolated-worker-map`)
+                    job["map_run"] = review_map["run_id"]
                 if own := [item for item in alerts if item["handler"].partition("::")[0] in job["paths"]]:
                     job["passive"] = own
     elif cover is not None:
@@ -563,6 +643,8 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
     if cover is not None:
         result["coverage"] = {"schema": COVERAGE_SCHEMA, "files": cover["files"], "root": cover["root"].as_posix(),
                               "budget": cover["budget"], "reviewers": reviewers, "cells": cells}
+        if cover["flow_units"]:
+            result["coverage"]["flow_units"] = cover["flow_units"]
         result["map"] = review_map
     result["token_estimate"] = estimate_tokens(result, plugin_root)
     return result

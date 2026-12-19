@@ -3,6 +3,16 @@ from __future__ import annotations
 
 from .base import IN, T, TAR, runs
 
+# Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
+PLANNING = {
+    # https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-run
+    "dotnet": "Start: dotnet run takes --project where the folder holds several projects or only a solution. "
+              "Properties/launchSettings.json gives the launch profile and its URLs.",
+    # https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel/endpoints
+    "aspnetcore": "Start: with no endpoint configuration Kestrel listens on http://localhost:5000. "
+                  "ASPNETCORE_URLS, --urls or the launch profile change it. An HTTPS endpoint needs a certificate.",
+}
+
 VERSION = "10.0.404"
 ARCHIVE = (
     f"https://builds.dotnet.microsoft.com/dotnet/Sdk/{VERSION}/dotnet-sdk-{VERSION}-linux-x64.tar.gz",
@@ -23,7 +33,7 @@ RESTORE = {
     "before": "export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1",
     "error": "error",
     "hosts": (),
-    "line": "{ s=$(ls *.slnx *.sln 2>/dev/null | head -n 1); dotnet restore $s || { [ -n \"$s\" ] &&"
+    "line": "{ s=$(ls *.slnx *.sln 2>/dev/null | head -n 1); dotnet restore ${s:+\"$s\"} || { [ -n \"$s\" ] &&"
             " dotnet sln \"$s\" list | tail -n +3 | tr '\\\\' / | while read -r p; do dotnet restore"
             " \"$p\"; done; false; }; }",
 }

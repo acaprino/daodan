@@ -7,6 +7,13 @@ import shlex
 
 from .base import IN, JAVA_PROXY, JDK_HOME, JDK_IN, T, TEMURIN, UNPACK_JDK, failure_marker, guarded, invocations, runs
 
+# Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
+PLANNING = {
+    # https://clojure.org/reference/clojure_cli
+    "clojure": "The Clojure CLI has no fixed build, test or run. Aliases of deps.edn define them: -M:<alias> "
+               "runs a main namespace, -X:<alias> a function, -T a tool. Use the aliases the project declares.",
+}
+
 VERSION = "1.12.8.1686"
 HOME = f"{T}/clojure"
 ARCHIVE = (f"https://github.com/clojure/brew-install/releases/download/{VERSION}/clojure-tools-{VERSION}.tar.gz",
@@ -18,6 +25,10 @@ SETUP = (f"mkdir -p {HOME}/libexec {T}/bin && "
 NEED = {"files": [(*TEMURIN, posixpath.basename(JDK_IN)), ARCHIVE],
         "setup": [UNPACK_JDK.rstrip(), SETUP],
         "hosts": ("repo.clojars.org",), "version": VERSION}
+# The JVM counts the CPUs of its affinity and sizes its default heap from the container's memory limit (JDK 17's
+# container support), so the runner's pin (`DAODAN_CPUS`, `taskset`) and the container reach it; no parameter of the
+# CLI receives the shape. A heap that runs out is an OutOfMemoryError in the step's log (`restore_failed` with its tail
+# in the restore); a process the kernel kills for memory is the runner's `memory_limit_reached`.
 ENV = (f'export JAVA_HOME={JDK_HOME} PATH={JDK_HOME}/bin:$PATH'
        ' CLJ_CACHE="$HOME/.cache/clojure" JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME"')
 ALIASES = ("-M:", "-X:", "-A:")  # the options of a start that name the aliases whose dependencies it needs

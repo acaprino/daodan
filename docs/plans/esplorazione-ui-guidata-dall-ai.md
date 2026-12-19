@@ -40,8 +40,9 @@ non esegue funzioni del browser ma dieci siti del server.
 **[Guida del modulo Agente UI](../architecture/services/ui-agent/README.md)** · Segui un clic nel codice e leggi l’esito della sessione.
 
 Da Alumnium prendiamo obiettivi e pianificazione, da Midscene la continuità della sessione,
-da Agent TARS l’alternanza fra strumenti nativi e visivi e da FlowState la memoria con grafo degli stati,
-famiglie di controlli e frontiera autonoma. Playwright legge e aziona le pagine web.
+da Agent TARS l’alternanza fra strumenti nativi e visivi. Da FlowState riusiamo
+[codice per riconoscere gli stati](../../benchmarks/ui-vision/upstream-reuse.md) e i criteri per
+campionare i controlli e distribuire le mosse. Playwright legge e aziona le pagine web.
 Daodan aggiunge la correlazione con il codice eseguito,
 la misura separata di novità della GUI e novità del codice e la verifica della copertura.
 Abbiamo [provato Midscene](../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers)
@@ -231,14 +232,17 @@ Nel percorso visivo sono esclusi inserimento di segreti, effetti esterni e azion
 
 ## Il ponte su ogni piattaforma
 
-| Bersaglio | Strumento da riusare o valutare | Limite attuale |
-| --- | --- | --- |
-| Web | [API Playwright](../../daodan/core/dynamic/ui_buttons.cjs) sulla scheda di `explore.cjs`. Il server MCP della prova è di Daodan. | Riuso della stessa scheda verificato su pagina sintetica. L’eventuale server Playwright MCP sullo stesso contesto resta da provare. |
-| Tk e ttk | [Lettore Tk](../../daodan/core/dynamic/window_tk.py) con `send` e `invoke` | I pulsanti disegnati possono sfuggire alla lettura. Il [caso misto](../../benchmarks/ui-vision/agent.md#live-results) ha alternato lettura nativa, immagine e di nuovo lettura nativa. |
-| Qt, GTK e altri toolkit Linux | [Lettore AT-SPI](../../daodan/core/dynamic/window_reader.py) se l’app pubblica controlli utilizzabili. Valutare le API ufficiali del toolkit per le lacune misurate. | Nel [corpus desktop](../../benchmarks/gui-python/README.md) 39 dei 44 gestori raggiunti passano da Tk. PyQt5 da wheel e Dear PyGui sono fra i casi senza albero utilizzabile. |
-| UI solo grafica | La [finestra sintetica](../../benchmarks/ui-vision/agent_desktop.cjs) usa `ComputerDevice` di Midscene. La [prova su Dear PyGui](../../benchmarks/ui-vision/window-vision.md) usa XTEST e X RECORD sullo schermo privato di Kiri. Il modello interpreta l’immagine tramite Mukade. | Su Dear PyGui, [due clic consecutivi](../../benchmarks/ui-vision/window-sequence.md) con due ritagli autorizzati e una nuova funzione Python. Da misurare la scelta tra percorsi diversi. |
-| Windows, compresi `.exe` generici | Valutare UI Automation e Win32, anche tramite i due backend di pywinauto, per ciascuna finestra. Eventuale percorso visivo con gli stessi vincoli. | L’estensione non rivela il toolkit. Occorre un ambiente GUI isolato ammesso. Una VM Windows richiede una decisione del proprietario. Escluso il desktop dell’utente. |
-| Android | Valutare UI Automator tramite Appium o un ponte mobile mantenuto | Da verificare isolamento, emulatore, accesso a KVM e supporto agli input. |
+Il **[registro dei lettori UI](../architecture/services/ui-agent/lettori.md)** raccoglie in un’unica tabella
+lettore nativo, fallback visivo, prove e limiti per piattaforma. Se il lettore nativo non raggiunge
+il comando desiderato, la sessione valuta la via visiva anche quando sono presenti altri controlli.
+Il [caso misto Tk](../../benchmarks/ui-vision/agent.md#live-results) lo dimostra su una finestra sintetica.
+Su [Dear PyGui](../../benchmarks/ui-vision/window-sequence.md) la prova parte invece da zero controlli
+e usa due ritagli autorizzati. La scelta tra percorsi visivi diversi resta da misurare.
+
+Nel [corpus desktop](../../benchmarks/gui-python/README.md) 39 dei 44 gestori raggiunti passano da Tk.
+Per le lacune misurate valutare anche le API ufficiali dei toolkit. Una VM Windows richiede una
+decisione del proprietario. Il desktop della persona resta escluso. Su Android resta da verificare
+anche l’accesso a KVM per l’emulatore.
 
 Un programma senza sorgenti né recorder può, in prospettiva, lasciare un percorso di schermate e azioni verificabili. Questo richiede un launcher autorizzato e un driver utilizzabile. Nel desktop attuale le pressioni dipendono dal recorder. Il contratto separa la capacità di navigare dalla capacità di associare una pressione al codice.
 

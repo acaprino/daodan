@@ -159,11 +159,14 @@ async function pressWindow(reading, recorder, app, title, ask = askReader, guide
     const refresh = reading.by === 'tk' ? () => ask(['read'], WINDOW_READ, WINDOW_READERS.tk)
       : () => ask([String(WINDOW_READ)], WINDOW_READ, WINDOW_READERS.atspi);
     try {
-      if (reading.controls.length) await guide(reading, refresh, (control, proof) => press(control, proof));
-      else if (windowId && reading.cut === false && !reading.failed && !reading.tk_failed
-               && [0, 1].includes(reading.apps) && typeof guide.empty === 'function') {
-        // The opt-in pilot owns capture and revalidation. The same limits and recorder surround its gesture.
-        await guide.empty(windowId, dispatch => press({ role: 'point', name: 'Visual action' }, null, dispatch));
+      const point = dispatch => press({ role: 'point', name: 'Visual action' }, null, dispatch);
+      const safe = windowId && reading.cut === false && !reading.failed && !reading.tk_failed;
+      if (reading.controls.length) {
+        // Only a pilot opting into mixed views receives a second dispatch method.
+        const visual = safe && reading.apps === 1 && guide.mixed === true ? { windowId, point } : undefined;
+        await guide(reading, refresh, (control, proof) => press(control, proof), visual);
+      } else if (safe && [0, 1].includes(reading.apps) && typeof guide.empty === 'function') {
+        await guide.empty(windowId, point);
       }
     } catch { gaps.push({ kind: 'window_not_explored', detail: 'The guided window visit stopped.' }); }
   } else {

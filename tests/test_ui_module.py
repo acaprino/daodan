@@ -520,6 +520,10 @@ def test_remote_model_end_to_end_http_validation_error_fallback_and_cli(tmp_path
         assert seen_requests[0]["body"]["temperature"] == 0.0
         assert seen_requests[0]["body"]["max_tokens"] == 1024
         assert seen_requests[0]["body"]["response_format"]["type"] == "json_schema"
+        from daodan.ui import remote_model  # its system prompt in the system role, not in the prompt
+        system, user = seen_requests[0]["body"]["messages"]
+        assert system == {"role": "system", "content": remote_model.SYSTEM_PROMPT}
+        assert user["role"] == "user" and remote_model.SYSTEM_PROMPT not in user["content"]
 
         # CLI --model-url invokes RemoteModel through Mukade end-to-end.
         pkt_file = tmp_path / "pkt.json"
@@ -638,7 +642,8 @@ max_tokens = int(args[args.index("--max-tokens") + 1]) if "--max-tokens" in args
 schema_path = args[args.index("--schema") + 1]
 schema = json.loads(pathlib.Path(schema_path).read_text(encoding="utf-8"))
 schema_name = args[args.index("--schema-name") + 1] if "--schema-name" in args else "answer"
-system = args[args.index("--system") + 1] if "--system" in args else ""
+assert "--system" not in args, args  # the system prompt goes by file, never argv
+system = pathlib.Path(args[args.index("--system-file") + 1]).read_text(encoding="utf-8") if "--system-file" in args else ""
 key_env = args[args.index("--key-env") + 1] if "--key-env" in args else None
 api_key = os.environ.get(key_env) if key_env else None
 prompt = sys.stdin.read()

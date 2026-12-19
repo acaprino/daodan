@@ -358,7 +358,8 @@ def _run_gemini_session(model: str, prompt: str, label: str, timeout_s: int) -> 
     }
 
 
-def _build_rules_prompt(needs: dict[str, Any]) -> str:
+def _build_rules_prompt(needs: dict[str, Any]) -> tuple[str, str]:
+    """The link-rules session's system prompt and prompt, as the App sends them (`daodan/core/app.py`)."""
     technologies = needs.get("technologies") or needs.get("technologies_unavailable")
     if "technologies_remaining" in needs:
         technologies = {
@@ -373,15 +374,15 @@ def _build_rules_prompt(needs: dict[str, Any]) -> str:
         technologies=json.dumps(technologies, ensure_ascii=False),
         shapes=json.dumps(needs.get("shapes", {}), ensure_ascii=False),
     )
-    return f"{llm_orchestrator.SYSTEM}\n\n{body}"
+    return llm_orchestrator.SYSTEM, body
 
 
-def _build_mapper_prompt(has_rules: bool) -> str:
+def _build_mapper_prompt(has_rules: bool) -> tuple[str, str]:
+    """The mapping session's system prompt (the role file) and prompt."""
     role = _strip_frontmatter(ROLE_FILE.read_text(encoding="utf-8")) if ROLE_FILE.is_file() else ""
     rules_note = "has its link rules recorded" if has_rules else "has no link rules yet"
     task = llm_orchestrator.MAP.format(run=RUN_ID)
-    return (
-        f"{role}\n\n"
+    return role, (
         f"Run `{RUN_ID}` is bound and {rules_note}.\n"
         f"{task}\n"
         "Use ONLY the MCP tools from server `daodan` (`codebase_map_flows`, `codebase_map_search`, "
@@ -400,15 +401,22 @@ BLIND_MCP_TOOLS = (
 )
 
 
+def _pasted(system: str, prompt: str) -> str:
+    """One text for `@google/gemini-cli`, which Mukade does not run: the system prompt ahead of the prompt."""
+    return f"{system}\n\n{prompt}"
+
+
 def _run_remote_session(
     project: Path,
     endpoint: str,
     model: str,
+    system: str,
     prompt: str,
     label: str,
     timeout_s: int,
 ) -> dict[str, Any]:
-    """Run one isolated stateless session via `MukadeRemote` against the portable `.mukade/endpoints.json`."""
+    """Run one isolated stateless session via `MukadeRemote` against the portable `.mukade/endpoints.json`, with the
+    system prompt in Mukade's own (`task["system"]`, `--system-file`)."""
     started = time.monotonic()
     tool_counts: Counter[str] = Counter()
 
@@ -428,6 +436,7 @@ def _run_remote_session(
     }
     engine = engines.MukadeRemote(endpoint=endpoint, model=model, seconds=timeout_s, environment=env)
     task = {
+        "system": system,
         "prompt": prompt,
         "mcp": {
             "command": "/usr/local/bin/daodan",
@@ -484,11 +493,12 @@ def _run_model(
     needs = service.flows(RUN_ID)
     sessions: dict[str, Any] = {}
     if needs.get("status") == "needs_rules":
-        rules_prompt = _build_rules_prompt(needs)
+        rules_system, rules_prompt = _build_rules_prompt(needs)
         sessions["rules"] = (
-            _run_gemini_session(model, rules_prompt, f"{model}:rules", session_timeout)
+            _run_gemini_session(model, _pasted(rules_system, rules_prompt), f"{model}:rules", session_timeout)
             if engine_kind == "gemini"
-            else _run_remote_session(project, endpoint, model, rules_prompt, f"{endpoint}:rules", session_timeout)
+            else _run_remote_session(project, endpoint, model, rules_system, rules_prompt, f"{endpoint}:rules",
+                                     session_timeout)
         )
 
     recorded_rules_file = manifest.with_name("flow-rules.json")
@@ -503,11 +513,12 @@ def _run_model(
     # Start a completely fresh session directory for Session 2 (mapper)
     if engine_kind == "gemini":
         _configure_gemini(project)
-    mapper_prompt = _build_mapper_prompt(has_rules)
+    mapper_system, mapper_prompt = _build_mapper_prompt(has_rules)
     sessions["mapper"] = (
-        _run_gemini_session(model, mapper_prompt, f"{model}:mapper", session_timeout)
+        _run_gemini_session(model, _pasted(mapper_system, mapper_prompt), f"{model}:mapper", session_timeout)
         if engine_kind == "gemini"
-        else _run_remote_session(project, endpoint, model, mapper_prompt, f"{endpoint}:mapper", session_timeout)
+        else _run_remote_session(project, endpoint, model, mapper_system, mapper_prompt, f"{endpoint}:mapper",
+                                 session_timeout)
     )
 
     loaded_rules = flows.load_rules(recorded_rules_file) if has_rules else []
@@ -573,6 +584,25 @@ def main() -> int:
     OUTPUT_FILE.write_text(json.dumps(output, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"DONE output={OUTPUT_FILE} bytes={OUTPUT_FILE.stat().st_size} total_seconds={output['total_seconds']}", flush=True)
     return 0
+
+
+def test_the_system_prompts_go_through_mukade_and_only_gemini_has_them_pasted(tmp_path, monkeypatch):
+    seen = []
+
+    class Remote:
+        def __init__(self, **_):
+            pass
+
+        def run(self, task, say):
+            seen.append(task)
+            return {"state": "done", "text": "", "cause": None}
+
+    monkeypatch.setenv("MUKADE_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(engines, "MukadeRemote", Remote)
+    system, prompt = _build_rules_prompt({"format": "f", "technologies": {}})
+    _run_remote_session(tmp_path, "janura-bench", "", system, prompt, "rules", 1)
+    assert seen[0]["system"] == llm_orchestrator.SYSTEM and llm_orchestrator.SYSTEM not in seen[0]["prompt"]
+    assert _pasted(system, prompt) == f"{llm_orchestrator.SYSTEM}\n\n{prompt}"  # gemini's text, as it was
 
 
 if __name__ == "__main__":

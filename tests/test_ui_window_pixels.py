@@ -7,6 +7,7 @@ import sys
 import threading
 import time
 import unittest
+from unittest.mock import patch
 
 
 @unittest.skipUnless(os.environ.get("DAODAN_TEST_XVFB") == "1", "needs a private Xvfb display")
@@ -47,6 +48,79 @@ class WindowPixels(unittest.TestCase):
         self.client.sync()
         with self.assertRaises(ValueError):
             self.pilot.main(self.window.id, choices, selected)
+
+    def test_unapproved_or_ambiguous_candidates_never_return_pixels_or_a_target(self):
+        geometry, image = self.pilot.frame(self.client, self.window.id)
+        first, second = (20, 10, 180, 60), (200, 150, 360, 200)
+        grant = {"sha256": self.region[0]["sha256"]}
+        for boxes, policies in (([first], []), ([first], [{"sha256": "wrong"}]), ([first, second], [grant])):
+            with patch.object(self.pilot, "discover", return_value=(geometry, image, boxes)):
+                self.assertEqual(self.pilot.locate(self.client, self.window.id, policies),
+                                 {"candidates": len(boxes), "selected": None})
+
+    def test_find_the_same_painted_target_after_relocation_without_a_position_hint(self):
+        from Xlib import X
+
+        self.window.change_attributes(event_mask=X.PointerMotionMask | X.ButtonPressMask | X.ButtonReleaseMask)
+        black = self.window.create_gc(foreground=0)
+        grey = self.window.create_gc(foreground=0x808080)
+        grants, clicks = [], []
+        places = ([15, 10, 90, 35], [235, 126, 90, 35])
+        for left, top, width, height in places:
+            area = [left, top, width, height]
+            self.window.clear_area()
+            self.window.fill_rectangle(black, *area)
+            self.client.sync()
+            if not grants:
+                png = self.pilot.capture(*self.pilot.frame(self.client, self.window.id), area)["png"]
+                grants.append({"sha256": hashlib.sha256(base64.b64decode(png)).hexdigest()})
+            stopped = threading.Event()
+
+            def paint():
+                active = False
+                while not stopped.is_set():
+                    if not self.client.pending_events():
+                        stopped.wait(.002)
+                        continue
+                    event = self.client.next_event()
+                    if event.type == X.MotionNotify:
+                        inside = left <= event.event_x < left + width and top <= event.event_y < top + height
+                        if active != inside:
+                            active = inside
+                            self.window.fill_rectangle(grey if active else black, *area)
+                            self.client.sync()
+                    elif event.type == X.ButtonRelease:
+                        clicks.append((event.event_x, event.event_y))
+                        self.window.fill_rectangle(black, 0, 280, 25, 10)
+                        self.client.sync()
+
+            responder = threading.Thread(target=paint)
+            responder.start()
+            try:
+                match = self.pilot.main(self.window.id, grants, None, automatic=True)
+                self.assertEqual(match["candidates"], 1)
+                target = match["selected"]
+                self.assertEqual(target["region"], area)
+                self.assertEqual(clicks, [])
+                if area == places[-1]:
+                    fresh = self.pilot.main(self.window.id, grants, target, automatic=True)
+                    self.assertEqual(fresh["png"], png)
+                    command = dict(target, x=28, y=15)
+                    reply = self.pilot.main(self.window.id, grants, command, automatic=True)
+                    self.assertEqual(reply["status"], "executed")
+                    self.assertEqual(clicks, [(left + 28, top + 15)])
+                    self.assertEqual(tuple(reply["effect"]["bounds"]), (0, 280, 25, 290))
+                    probe = {"effect": reply["effect"]}
+                    self.assertEqual(self.pilot.main(self.window.id, grants, probe, automatic=True),
+                                     {"candidates": 0, "selected": None})
+                    with self.assertRaises(ValueError):
+                        self.pilot.main(self.window.id, grants, {"effect": dict(reply["effect"], stamp="old")},
+                                        automatic=True)
+                    with self.assertRaises(ValueError):
+                        self.pilot.main(self.window.id, grants, command, automatic=True)
+            finally:
+                stopped.set()
+                responder.join()
 
     def test_delivery_and_effect_are_both_required(self):
         from Xlib import X
