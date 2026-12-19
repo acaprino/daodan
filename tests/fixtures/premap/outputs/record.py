@@ -6,16 +6,17 @@ tests/modal_pytest.py's image locally):
 
 The tool is its name in `container_runner.TOOLS`, and its version what the program of that name, else the one its first
 command runs, answers to `--version`: a tool whose program answers none (angular-workspace's script, go) is not recorded
-here, nor one that runs on the JDK the runner unpacks or on an image of its own (`TOOLS`' `java`, `image`: the JVM build
-tools). A case is a project of `projects.json`, whose recording is `<case>.json` beside this file, or a fixture of the
-corpus or a real project of `examples/` (the commit its `source.json` names, fetched with git), whose recording is its
-archive in `results/premap-runs/`, written again compressed: `--fetch` brings back text alone (`modal_pytest.run`), so a
-corpus case is recorded where the checkout is mounted, in that image locally. The case is copied to `/work`, and the
-tool's commands are those the pre-map asks of it there (`premap.write`, the other tools answered as the tests replay the
-case: a case of `projects.json` from `recording.answers`, where a command asked before the tool's that it holds no
-answer to stops the script; a corpus archive from its runs, where a command it does not hold leaves its source
-`model_not_run`, as in tests/test_findings_premap.py). The run is the one Daodan's runner plans for them
-(`container_runner.prepared`), set up as its
+here, nor Gradle, whose runner runs a command again on the JDK its build asks for (`TOOLS`' `asks`), nor one that runs
+on the C compiler, GNU Make or autotools of `container_runner.IMAGE`, which tests/modal_pytest.py's image lacks (cmake,
+meson, make, autotools-model). A case is a project of `projects.json`, whose recording is `<case>.json` beside this
+file, or a fixture of the corpus or a real project of `examples/` (the commit its `source.json` names, fetched with
+git), whose recording is its archive in `results/premap-runs/`, written again compressed: `--fetch` brings back text
+alone (`modal_pytest.run`), so a corpus case is recorded where the checkout is mounted, in that image locally. The case
+is copied to `/work`, and the tool's commands are those the pre-map asks of it there (`premap.write`, the other tools
+answered as the tests replay the case: a case of `projects.json` from `recording.answers`, where a command asked before
+the tool's that it holds no answer to stops the script; a corpus archive from its runs, where a command it does not
+hold leaves its source `model_not_run`, as in tests/test_findings_premap.py). The run is the one Daodan's runner plans
+for them (`container_runner.prepared`), set up as its
 preparation does: the recipes of the needs the commands name (Poetry), the tool's files and those the commands carry in
 `IN`, the setup in `/work` with, where the tool reads the project's Node packages (`TOOLS`' `restores`), the case's
 restore, refused where the sources before it refused it, and their lifecycle scripts after the commands of the
@@ -127,9 +128,11 @@ def _case(name: str) -> tuple[Path, dict]:
 
 def main(tool: str, *cases: str) -> None:
     require_container("the tools' answers")
-    if container_runner.TOOLS[tool].get("java") or "image" in container_runner.TOOLS[tool]:
-        raise SystemExit(f"{tool} runs on the JDK the runner unpacks or on an image of its own, which this script does"
-                         " not set up (maven/, sbt/ and versions/gradle/ have recorders of their own)")
+    # Gradle's runner runs a command again on the JDK its build asks for; the others run on what
+    # `container_runner.IMAGE` carries (a C compiler, GNU Make, autotools), which tests/modal_pytest.py's image lacks
+    if container_runner.TOOLS[tool].get("asks") or tool in ("cmake", "meson", "make", "autotools-model"):
+        raise SystemExit(f"{tool} needs what this script does not set up: cmake/, meson/ and versions/gradle/ have "
+                         "recorders of their own")
     for name in cases:
         path, record = _case(name)
         commands, refused, toolchains = _asked(tool, name, path, record)
