@@ -45,7 +45,7 @@ Each configuration adds one thing to the one before it, and its name says what:
 | --- | --- | --- |
 | `source-only` | The code alone: the shared context is off and `composition bind` binds `map: null` | `--no-context` |
 | `map-docs` | Also the map's two review documents (interfaces and risks) on every discovery job: `composition bind` binds `map` to the `changes.json` of the map's freshness gate. The files are grouped by path | `--no-flow-units --no-map-tools` |
-| `flow-groups` | Also groups that follow the map's flows (`coverage.units` from `daodan flows units`), so that the writer of a datum and its readers share a job; a link a group cuts is written on the jobs that hold one of its ends | `--no-map-tools` |
+| `flow-groups` | Also groups that follow the map's flows (`composition bind` computes them from the map's run), so that the writer of a datum and its readers share a job; a link a group cuts is written on the jobs that hold one of its ends | `--no-map-tools` |
 | `map-queries` | Also questions to the map while working (`codebase_map_graph`, `codebase_map_trace`): each discovery job runs on the worker that may query the map's run. It is the review as it is | none |
 
 An example: a server stores a date in UTC and a client reads it as local time. In `map-docs` the two files can go to
@@ -79,7 +79,7 @@ reads the newest prepared review written during the review (the bind's `--out`, 
 stream. A discovery worker is a subagent that wrote the result of a discovery job (its `output_path`). `source-only` is invalid
 when the bind bound a map or a discovery worker read a file under `.daodan/map/` (a run's folder or the published
 mirror). The other three are invalid when no prepared review was written, its `map` is `null`, or a
-discovery job carries no map. `source-only` and `map-docs` are invalid when the bind bound the units of `flows units`,
+discovery job carries no map. `source-only` and `map-docs` are invalid when the bind grouped by the map's flows (`coverage.flow_units`),
 `flow-groups` and `map-queries` when it did not. `map-queries` is invalid when the bind gave no job the map's run to
 query (`map_run`) or a worker of such a job ran on another agent than `isolated-worker-map`; the other three are
 invalid when the bind gave it or a discovery worker called a map tool. Whether the workers then read the map, or asked it anything, is the review's outcome, not its configuration,

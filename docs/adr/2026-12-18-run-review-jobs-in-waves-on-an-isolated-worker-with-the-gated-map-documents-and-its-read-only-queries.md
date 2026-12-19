@@ -177,7 +177,7 @@ tool at all. The `context-retrieval` benchmark had shown that more graph neighbo
 
 ## Related
 
-- [Group a review's files by the map's flows and give each job its cut links, by default with a bound map](2026-12-18-group-review-files-by-the-maps-flows-and-give-each-job-its-cut-links-by-default.md)
+- [Compute a review's flow units in the bind and give each job its cut links, by default with a bound map](2026-12-19-compute-a-reviews-flow-units-in-the-bind-and-give-each-job-its-cut-links.md)
 
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
 - [Leave no project file out for its name; mask secrets with Secretlint, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)

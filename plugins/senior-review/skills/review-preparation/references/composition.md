@@ -64,8 +64,9 @@ Build one `BINDINGS.json` from verified values:
 - `coverage`, bound by every branch review on content basis and by no other:
   `{"files": "FILES.json", "root": ".", "budget": 120000}`. `budget` defaults
   to `GROUP_BYTES`; a budget the caller states replaces it. `units`, optional,
-  accepts the map's unit records (`files` and optional `context`) or path lists,
-  or the path of the file `daodan flows units` printed: then each link in its
+  replaces the units the bind computes from a bound map (`flow_units`, below): it
+  accepts unit records (`files` and optional `context`) or path lists,
+  or the path of a file holding what `daodan flows units` prints: then each link in its
   `cuts` also reaches, as `cut_links`, the jobs that hold one of its ends and
   not all of them, with the other ends' files in their `context_paths`.
   Each unit splits at the byte budget. An individually larger file has its own
@@ -98,6 +99,13 @@ Build one `BINDINGS.json` from verified values:
 - `map_tools`, optional, `true` when omitted with a bound `map`: each
   discovery job that lists the map also carries `map_run`, the run its worker
   may query. `false` withholds it; `true` without a bound `map` is refused.
+- `flow_units`, optional, `true` when omitted with a bound `map`: the bind
+  computes the run's flow units for the perimeter under `coverage.budget`
+  (what `daodan flows units` prints) and groups the files by them, with their
+  `cuts` as above; the prepared review names the run's manifest in
+  `coverage.flow_units`. No step of the caller is needed. A run whose links
+  cannot be read is the gap `flow units withheld: <reason>`, and the files are
+  packed by path. `false` packs by path; `true` without a bound `map` is refused.
 
 The helper makes one job per roster identity (support roles are not jobs),
 expands compositions to leaf role files, adds one job per required specialist
