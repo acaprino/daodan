@@ -15,7 +15,7 @@ import type { Evidence, FlowSummary, ScreenFlow, Technology, Thing } from './pro
 import { imageOf } from './server.ts';
 import { Failed } from './states.tsx';
 import { shownDetails, viewEdgeId } from './state.ts';
-import { passiveAlert, passiveSummary } from './words.ts';
+import { gapDescription, passiveAlert, passiveSummary } from './words.ts';
 import { CATEGORY_LABEL, FRESHNESS_LABEL, MORE, number, plural, proofLabel, relationCounts, sourceFacts, STATUS_LABEL, SURFACE_LABEL, UI_KIND_LABEL } from './words.ts';
 
 const LINKS = 20;
@@ -41,6 +41,7 @@ function ProjectDetails({ model }: { model: Model }) {
   const { view, visible, flows } = model;
   if (!view) return null;
   const technologies = collectTechnologies(view);
+  const sources = (view.gaps ?? []).filter(gap => gap.scope === 'entry_source');
   return <>
     <Text as="p" variant="soft">Scegli un elemento per vederne il ruolo e le relazioni. «Apri» e «Chiudi», o un doppio clic su un gruppo, aprono e chiudono il gruppo sul posto. Un elemento si sposta trascinandolo o con Alt e una freccia, e «Riordina» rimette tutto a posto. Nei flussi leggi il sito e la provenienza della prova di ogni passaggio.</Text>
     <DescriptionList items={[
@@ -50,6 +51,7 @@ function ProjectDetails({ model }: { model: Model }) {
       (view.profiles?.length ?? 0) > 0 ? { name: 'Profili', value: view.profiles!.join(', ') } : null,
       { name: 'Lacune dichiarate', value: number((view.gaps ?? []).length) },
     ]} />
+    {sources.length > 0 && <Note tone="warning" announce={false} title="Fonti incomplete" items={sources.map(gapDescription)} />}
     <Section title="In questa vista" level={3} icon={<Icon name="graph" />}>
       <DescriptionList items={[
         { name: 'Nodi', value: number(visible.nodes.length) },
@@ -134,7 +136,7 @@ function NodeDetails({ model, thing }: { model: Model; thing: Thing }) {
     {related.length > 0 && <Section title="Relazioni visibili" level={3} icon={<Icon name="link" />}>
       <Listed label="Relazioni visibili" first={LINKS} more={MORE.links} items={related.map(edge => {
         const outgoing = edge.source === thing.id;
-        const summary = [relationCounts(edge.counts), proofLabel(edge.status, edge.conflict)].filter(Boolean).join(' · ');
+        const summary = [relationCounts(edge.counts), proofLabel(edge.status, edge.conflict, edge.generators)].filter(Boolean).join(' · ');
         return <Text pre>{outgoing ? '→' : '←'} {thingName(view, outgoing ? edge.target : edge.source)} <Text variant="muted">{summary}</Text></Text>;
       })} />
     </Section>}
@@ -147,7 +149,7 @@ function NodeDetails({ model, thing }: { model: Model; thing: Thing }) {
     {node && node.kind !== 'file' && node.kind !== 'symbol' && node.files.length > 0 && <Section title="File del gruppo" level={3} icon={<Icon name="file" />}>
       <Listed label="File del gruppo" more={MORE.files} items={node.files.map(path => <Text variant="note" pre>{path}</Text>)} />
     </Section>}
-    {gaps.length > 0 && <Note tone="warning" announce={false} title="Lacune" items={gaps.map(gap => gap.reason)} />}
+    {gaps.length > 0 && <Note tone="warning" announce={false} title="Lacune" items={gaps.map(gapDescription)} />}
   </>;
 }
 

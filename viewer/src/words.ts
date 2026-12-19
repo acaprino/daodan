@@ -2,7 +2,7 @@
 // only the terms Daodan says its own way (steps as «passo», the map's graph controls, and steering for the analysis);
 // below are the model's closed lists, how things are counted, and what is said of what failed.
 import type { WordsOverride } from '@acaprino/sigrid';
-import type { NodeSources } from './projection.ts';
+import type { FlowRelation, NodeSources, ViewGap } from './projection.ts';
 
 const risks = new Map([['High', 'alto'], ['Medium', 'medio'], ['Low', 'basso'], ['Informational', 'informativo']]);
 
@@ -161,8 +161,30 @@ export const relationCounts = (counts: Record<string, number>) => [...byKind(cou
 
 const PROOF: Record<string, string> = { observed: 'osservata in esecuzione', uncertain: 'incerta', declared: 'dichiarata' };
 // What proves a relation or a step, where it is not the code alone.
-export const proofLabel = (status: string | undefined, conflict = false) =>
-  [PROOF[status ?? ''] ?? '', conflict && 'destinazioni in conflitto'].filter(Boolean).join(' · ');
+export function proofLabel(status: string | undefined, conflict = false, generators?: string[]): string {
+  const sources = status === 'confirmed' && generators?.includes('run')
+    ? 'dal codice, con osservazioni in esecuzione' : '';
+  return [PROOF[status ?? ''] ?? '', conflict && 'destinazioni in conflitto', sources,
+    generators?.includes('model') && 'regola proposta da IA'].filter(Boolean).join(' · ');
+}
+
+export function stepProofLabel(relation: FlowRelation): string {
+  const uncertain = relation.handler_confidence === 'uncertain' || relation.confidence === 'uncertain';
+  const observed = relation.grades?.includes('observed') || relation.origin === 'osservato'
+    || relation.handler_confidence === 'observed' || relation.confidence === 'observed';
+  if (!uncertain && !relation.conflict && observed && relation.route?.length) {
+    return 'richiesta inviata, esito sul server da verificare';
+  }
+  const proof = uncertain ? 'uncertain' : observed ? 'observed' : relation.confidence;
+  return proofLabel(proof, relation.conflict, relation.generators);
+}
+
+export function gapDescription(gap: ViewGap): string {
+  return [gap.source, gap.site && !gap.reason.includes(gap.site) && gap.site, gap.reason,
+    gap.cause && !gap.reason.includes(gap.cause) && gap.cause,
+    gap.candidates?.length && `Possibili destinazioni · ${gap.candidates.join(', ')}`,
+    gap.remedy && `Rimedio · ${gap.remedy}`].filter(Boolean).join(' · ');
+}
 
 // The events of a run's own journal.
 export const EVENT_LABEL: Record<string, string> = {

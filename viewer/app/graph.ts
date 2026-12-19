@@ -4,7 +4,7 @@ import { natureParams, normalizeNatures, viaLabel } from '../src/natures.ts';
 import type { Nature } from '../src/natures.ts';
 import { edgeProfileLabel, normalizeProfile, profileParam } from '../src/profiles.ts';
 import { isMoreBlock, openWithout as openWithoutShared, toggledGroup as toggledGroupShared } from '../src/projection.ts';
-import type { NodeSources, ScreenFlow } from '../src/projection.ts';
+import type { NodeSources, ScreenFlow, ViewGap } from '../src/projection.ts';
 import { number, plural, proofLabel, relationCounts, relationKind, STATUS_LABEL, SURFACE_LABEL } from '../src/words.ts';
 import { analysisNameOf } from './project.ts';
 import type { Project } from './project.ts';
@@ -24,7 +24,7 @@ export type GraphNode = NodeSources & {
 };
 export type GraphEdge = {
   id?: string; source: string; target: string; counts: Record<string, number>; status?: string; conflict?: boolean; evidence: EdgeEvidence[];
-  relations?: string[]; through?: string[]; steps?: GraphEdge[];
+  relations?: string[]; through?: string[]; steps?: GraphEdge[]; generators?: string[];
   profile?: string; condition?: string;
 };
 // A group open in place: `parent` is the open group that holds it, which comes before it.
@@ -36,7 +36,7 @@ export type Graph = {
   grouping: string; nodes: GraphNode[]; open: OpenGroup[]; edges: GraphEdge[]; files: number; levels?: string[];
   natures?: string[]; mode?: string; absent?: string[];
   profile?: string; profiles?: string[];
-  gaps?: { reason: string }[]; meta?: { created_at?: string; snapshot_digest?: string }; unassigned: { count: number };
+  gaps?: ViewGap[]; meta?: { created_at?: string; snapshot_digest?: string }; unassigned: { count: number };
 };
 
 export const graphEdgeId = (edge: GraphEdge, index: number): string => edge.id ?? String(index);
@@ -150,11 +150,11 @@ const nodeCount = (graph: Graph) => levelLabel(graph) === 'Nodi' ? plural(graph.
 export const levelsName = (graph: Graph | null) => (graph?.levels ?? []).map(level => level[0].toUpperCase() + level.slice(1)).join(' · ');
 
 // What a relation counts, and what proves it: «attraverso 1 · profilo k8s · 2 chiamate, 1 import · osservata in esecuzione».
-export const relationWords = (edge: Pick<GraphEdge, 'counts' | 'status' | 'conflict' | 'through' | 'profile' | 'condition'>) =>
-  [viaLabel(edge.through), edgeProfileLabel(edge), relationCounts(edge.counts), proofLabel(edge.status, edge.conflict)].filter(Boolean).join(' · ');
+export const relationWords = (edge: Pick<GraphEdge, 'counts' | 'status' | 'conflict' | 'through' | 'profile' | 'condition' | 'generators'>) =>
+  [viaLabel(edge.through), edgeProfileLabel(edge), relationCounts(edge.counts), proofLabel(edge.status, edge.conflict, edge.generators)].filter(Boolean).join(' · ');
 export const isUncertain = (edge: Pick<GraphEdge, 'status' | 'conflict'>) => edge.status === 'uncertain' || Boolean(edge.conflict);
 // What proves a relation, in words: the code, where nothing else does.
-export const proofName = (edge: Pick<GraphEdge, 'status' | 'conflict'>) => proofLabel(edge.status, edge.conflict) || 'dal codice';
+export const proofName = (edge: Pick<GraphEdge, 'status' | 'conflict' | 'generators'>) => proofLabel(edge.status, edge.conflict, edge.generators) || 'dal codice';
 // What the graph holds, and what in it is not sure or is missing.
 export function graphVerdict(graph: Graph, missing: number): { sure: boolean; title: string } {
   const uncertain = graph.edges.filter(isUncertain).length;

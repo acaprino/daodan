@@ -13,7 +13,7 @@ import { divergenceRows } from './profiles.ts';
 import type { FlowDetail, FlowSummary } from './projection.ts';
 import type { OpenSite } from './site.tsx';
 import { Loading } from './states.tsx';
-import { MORE } from './words.ts';
+import { gapDescription, MORE } from './words.ts';
 
 const FIRST_STEPS = 40;
 
@@ -66,6 +66,7 @@ export function FlowDetailsContent({
   const selectedDiv = openDivergence !== null ? divergences.find(item => item.key === openDivergence) ?? null : null;
 
   const complete = detail ? detail.complete : summary.complete;
+  const evidence = detail?.evidence_summary;
   const stepCount = detail ? detail.steps.length : summary.steps;
   const hasProfiles = Boolean(activeProfile || (detail?.variants?.length ?? 0) > 0 || divergences.length > 0);
 
@@ -110,8 +111,14 @@ export function FlowDetailsContent({
       { name: 'Passi', value: stepCount },
       divergences.length > 0 ? { name: 'Divergenze', value: divergences.length } : null,
       detail && detail.groups.length > 0 ? { name: 'Gruppi attraversati', value: detail.groups.length } : null,
-      complete ? null : { name: 'Stato', value: 'incompleto' },
+      { name: 'Ricerca nei collegamenti', value: complete ? 'conclusa' : 'incompleta' },
+      evidence ? { name: 'Passi osservati', value: `${evidence.observed_steps} su ${evidence.steps}` } : null,
+      evidence?.uncertain_steps ? { name: 'Passi incerti', value: evidence.uncertain_steps } : null,
+      evidence?.observed_requests ? { name: 'Passi con richiesta osservata', value: evidence.observed_requests } : null,
     ]} />
+    {evidence && <Text as="p" variant="note">{evidence.observed_steps
+      ? 'Le osservazioni possono provenire da esecuzioni diverse. Verifica gli effetti nella stessa esecuzione.'
+      : 'Nessun passo osservato in esecuzione per questo percorso.'}</Text>}
     {!detail ? <Loading label="Carico i passi…" /> : <>
       {divergences.length > 0 && (
         <Section title="Divergenze tra profili" level={3} icon={<Icon name="branch" />}>
@@ -217,7 +224,7 @@ export function FlowDetailsContent({
       )}
       {detail.gaps.length > 0 && (
         <Section title="Dove si ferma la prova" level={3} icon={<Icon name="alert" />}>
-          <List label="Dove si ferma la prova" items={detail.gaps.map(gap => <>{gap.site && <Text variant="note" pre>{gap.site}</Text>}<Text pre>{gap.reason}</Text></>)} />
+          <List label="Dove si ferma la prova" items={detail.gaps.map(gap => <Text pre>{gapDescription(gap)}</Text>)} />
         </Section>
       )}
     </>}

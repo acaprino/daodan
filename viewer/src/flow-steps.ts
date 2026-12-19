@@ -1,6 +1,6 @@
 // Pure flow step projection and bidirectional step <-> edge selection shared by the map and the App.
 import type { Evidence, FlowDetail, FlowEdge, FlowStep } from './projection.ts';
-import { LINK_LABEL, proofLabel } from './words.ts';
+import { LINK_LABEL, stepProofLabel } from './words.ts';
 
 export type StepRow = {
   n: number;
@@ -73,7 +73,7 @@ export function stepRowOf(step: FlowStep): StepRow {
     proofs: stepProofSites(step),
     origin: relation.origin ?? null,
     route: relation.route?.length ? relation.route.slice(1).join(' ') || relation.route.join(' ') : null,
-    proofNote: proofLabel(relation.confidence, relation.conflict) || null,
+    proofNote: stepProofLabel(relation) || null,
     condition: condition || null,
     profile: profile || null,
     relationSource: relation.source,
@@ -223,7 +223,8 @@ export function flowPathProjection(
     if (step.edge === null && step.edge_reason) continue;
     const pairKey = `${step.source}->${step.target}`;
     const existing = fallbackByPair.get(pairKey);
-    const uncertain = Boolean(step.relation.conflict) || step.relation.confidence === 'uncertain';
+    const uncertain = Boolean(step.relation.conflict) || step.relation.confidence === 'uncertain'
+      || step.relation.handler_confidence === 'uncertain';
     if (existing) {
       if (!existing.kinds.includes(step.relation.type)) existing.kinds.push(step.relation.type);
       if (step.relation.label && !existing.labels?.includes(step.relation.label)) {

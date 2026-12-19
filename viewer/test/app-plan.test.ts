@@ -148,6 +148,16 @@ test('the gaps are the plan\'s and the graph\'s, never the events\'', () => {
   assert.equal(gapRows(s)[2].detail, 'no container engine answers · Rimedio: run the analysis on Windows with WSL 2');
 });
 
+test('the gap list keeps different scopes and recovery advice, even for equal reasons', () => {
+  const s = { ...of({ ...PLAN, gaps: [], actions: [] }),
+    graph: { unassigned: { count: 0 }, gaps: ['a.ts:1', 'b.ts:2'].map(site => ({
+      site, reason: 'destinazione incerta', candidates: ['handler'], remedy: 'controlla il profilo',
+    })) } } as unknown as Snapshot;
+  const graph = gapRows(s).filter(row => row.what === 'Grafo');
+  assert.equal(graph.length, 2);
+  assert.match(graph[0].detail, /a.ts:1.*handler.*controlla il profilo/);
+});
+
 test('the status row follows the plan, and the policy is said before anything runs', () => {
   assert.deepEqual(statusOf(of(PLAN)), { state: 'Analisi in corso', tone: 'info', text: 'Chiamate', percent: Math.round(100 * 4 / PLAN.steps.length) });
   const over = of({ ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) }, { pass: { state: 'fresh' } });

@@ -81,6 +81,9 @@ test('profile helpers normalize, reconcile, format options, params, edge labels 
   assert.equal(edgeProfileLabel({ profile: 'k8s', condition: 'ADDR=balancereader' }), 'profilo k8s · se ADDR=balancereader');
   assert.equal(edgeProfileLabel({}), '');
   assert.equal(proofLabel('declared'), 'dichiarata');
+  assert.match(proofLabel('confirmed', false, ['analysis', 'run']), /osservazioni in esecuzione/);
+  assert.match(proofLabel('confirmed', false, ['model']), /regola proposta da IA/);
+  assert.equal(proofLabel('confirmed', false, ['analysis']), '');
   assert.deepEqual([divergenceSummary(undefined), divergenceSummary(0), divergenceSummary(1), divergenceSummary(2)], [null, null, '1 divergenza', '2 divergenze']);
 });
 

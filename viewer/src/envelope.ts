@@ -1,4 +1,5 @@
 // The export the viewer draws (`daodan/visual@1`, written by visual.py). Nothing is inferred here.
+import type { ViewGap } from './projection.ts';
 import { NO_EXPORT } from './words.ts';
 
 export const SCHEMA = 'daodan/visual@1';
@@ -17,20 +18,21 @@ export type Entity = {
 export type Technology = { id: string; name: string; type: string; category?: string; paths: string[]; mark?: string };
 export type Relation = {
   ref: string; kind: string; source: string; target: string; status: string;
-  counts?: Record<string, number>; evidence: Evidence[]; conflict?: boolean;
+  counts?: Record<string, number>; evidence: Evidence[]; conflict?: boolean; grades?: string[]; generators?: string[];
 };
 export type View = 'logical' | 'physical';
 export type Membership = { member: string; group: string; view: View };
 export type FlowStep = {
   source: string; target: string; type: string; origin: string; site: string;
   label?: string; route?: string[]; confidence?: string; conflict?: boolean;
+  grades?: string[]; generators?: string[]; handler_confidence?: string;
 };
 export type Flow = {
   ref: string; entry: string; entry_kind: string; complete: boolean; nodes: string[]; steps: FlowStep[];
   site?: string; column?: number; label?: string; event?: string; shape?: string;
-  gaps?: { site: string; reason: string }[];
+  gaps?: ViewGap[];
 };
-export type Gap = { refs: string[]; reason: string };
+export type Gap = ViewGap & { refs: string[] };
 export type Envelope = {
   schema: typeof SCHEMA; meta: Record<string, unknown>; entities: Entity[]; relations: Relation[];
   memberships: Membership[]; gaps: Gap[]; flows: Flow[]; technologies: Technology[];

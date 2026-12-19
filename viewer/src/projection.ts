@@ -27,7 +27,7 @@ export type ViewNode = NodeSources & {
 };
 export type ViewEdge = {
   id?: string; source: string; target: string; counts: Record<string, number>; status?: string; conflict?: boolean;
-  evidence: EdgeEvidence[]; relations?: string[];
+  evidence: EdgeEvidence[]; relations?: string[]; generators?: string[];
   through?: string[]; steps?: ViewEdge[];
   profile?: string; condition?: string;
 };
@@ -36,7 +36,10 @@ export type OpenGroup = NodeSources & {
   projects?: Technology[]; other_dependencies?: number;
   surface?: string; ui_kind?: string; technology?: string; root?: string; analysis_name?: string;
 };
-export type ViewGap = { refs?: string[]; reason: string; site?: string };
+export type ViewGap = {
+  refs?: string[]; reason: string; cause?: string; remedy?: string; site?: string; source?: string;
+  scope?: string; kind?: string; candidates?: string[]; offered?: string[];
+};
 export type View = {
   grouping: string; nodes: ViewNode[]; open: OpenGroup[]; edges: ViewEdge[]; files: number;
   levels?: string[]; natures?: string[]; mode?: string; absent?: string[];
@@ -74,7 +77,8 @@ export type FlowList = { flows: FlowSummary[]; profile?: string; profiles?: stri
 
 export type FlowRelation = {
   source: string; target: string; type: string; origin?: string; site?: string;
-  route?: string[]; confidence?: string; conflict?: boolean; label?: string;
+  route?: string[]; confidence?: string; handler_confidence?: string; conflict?: boolean; label?: string;
+  grades?: string[]; generators?: string[];
   profile?: string; condition?: string; profile_site?: string;
 };
 export type FlowStep = {
@@ -92,7 +96,7 @@ export type FlowGroup = {
 export type FlowToProve = {
   group: string; from: string; to: string; enters: string[]; leaves: string[]; reason: string;
 };
-export type FlowGap = { site?: string; reason: string };
+export type FlowGap = ViewGap;
 export type FlowDivergenceBranch = {
   profile: string;
   target: string;
@@ -110,6 +114,7 @@ export type FlowDivergence = {
 };
 export type FlowDetail = {
   flow: string; entry: string; complete: boolean; steps: FlowStep[];
+  evidence_summary?: { steps: number; observed_steps: number; observed_requests: number; uncertain_steps: number; gap_count: number };
   profile?: string;
   variants?: { name: string; profile?: string; condition?: string }[];
   divergences?: FlowDivergence[];

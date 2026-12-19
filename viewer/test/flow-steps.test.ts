@@ -72,6 +72,17 @@ test('stepRows preserves proofs, omits absent condition/profile, and exposes edg
   assert.deepEqual([rows[3].edge, rows[3].edgeReason], [null, 'interno al gruppo chiuso']);
 });
 
+test('a captured request establishes sending even on a complete trace, with conflict taking priority', () => {
+  const flow = structuredClone(SAMPLE_FLOW);
+  const relation = flow.steps[0].relation;
+  relation.grades = ['confirmed', 'observed'];
+  relation.route = ['shop', 'POST', '/checkout'];
+  assert.match(stepRows(flow)[0].proofNote ?? '', /richiesta inviata/);
+  relation.conflict = true;
+  assert.match(stepRows(flow)[0].proofNote ?? '', /conflitto/);
+  assert.doesNotMatch(stepRows(flow)[0].proofNote ?? '', /richiesta inviata/);
+});
+
 test('bidirectional step <-> edge helpers keep parallel edges distinct and group cycle steps', () => {
   assert.deepEqual([...flowEdgeIds(SAMPLE_FLOW)], ['e:web->pay', 'e:web->pay observed']);
   const byEdge = flowStepNumbersByEdge(SAMPLE_FLOW);

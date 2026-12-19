@@ -133,7 +133,7 @@ function viewLineOf(edge: ViewEdge, index: number, layout: Layout, onPath: boole
   const via = viaLabel(edge.through);
   const cycle = cycleStepsPrefix(stepNumbers);
   const profile = edgeProfileLabel(edge);
-  const label = [cycle, via, profile, relationCounts(edge.counts), proofLabel(edge.status, edge.conflict)].filter(Boolean).join(' · ');
+  const label = [cycle, via, profile, relationCounts(edge.counts), proofLabel(edge.status, edge.conflict, edge.generators)].filter(Boolean).join(' · ');
   return {
     id, from: edge.source, to: edge.target, points: layout.edges[id], directed: true, style, tone,
     path: onPath, label, labelShown: onPath || isViaEdge(edge) || Boolean(edge.profile) ? 'always' : 'chosen',

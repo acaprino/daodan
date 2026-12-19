@@ -3,7 +3,7 @@
 // steps are the plan's, their words are those of the page of the pipeline (`STEPS`, by `id`), and nothing is counted from the events.
 import type { BadgeTone, IconName } from '@acaprino/sigrid/primitives';
 import { STEPS } from '../pipeline/data.ts';
-import { number, plural } from '../src/words.ts';
+import { gapDescription, number, plural } from '../src/words.ts';
 import { isPreparing, preparation } from './repository.ts';
 import { MEMORY_REMEDY, memoryWords, passAlert, passWord } from './notices.ts';
 import type { CommandKind, Plan, PlanAction, PlanStep, Policy } from './server.ts';
@@ -199,7 +199,7 @@ export function gapRows(s: Run & Pick<Snapshot, 'graph'>): GapRow[] {
   const security = plan?.steps.find(step => step.state === 'done' && step.security)?.security;
   if (security && security.state !== 'ready') named('Sicurezza dipendenze',
     security.state === 'partial' ? 'Copertura parziale' : 'Verifica non disponibile');
-  for (const gap of plan?.gaps ?? []) alone(GAP[gap.kind] ?? 'Analisi', gap.detail);
+  for (const gap of plan?.gaps ?? []) alone(GAP[gap.kind] ?? 'Analisi', gapDescription({ reason: gap.detail || gap.kind, remedy: gap.remedy }));
   for (const step of plan?.steps ?? []) if (step.state === 'failed') named(wordsOf(step.id).title, cause(step) || 'non riuscita');
   for (const action of plan?.actions ?? []) {
     if (action.state === 'failed' || action.state === 'not_possible') named(actionRow(action).title, cause(action) || actionRow(action).state);
@@ -207,7 +207,7 @@ export function gapRows(s: Run & Pick<Snapshot, 'graph'>): GapRow[] {
   const { memory, reason } = pass(s);
   if (passAlert(s)) named('Grafo delle chiamate non rifinito', memory ? memoryWords(memory) : reason || passWord(s));
   if (s.graph?.unassigned.count) alone('File senza modulo', `${number(s.graph.unassigned.count)} file non assegnati a un modulo.`);
-  for (const gap of s.graph?.gaps ?? []) alone('Grafo', gap.reason);
+  for (const gap of s.graph?.gaps ?? []) alone('Grafo', gapDescription(gap));
   return [...new Map(rows.map(row => [row.line, row])).values()];
 }
 export const planGaps = (s: Run & Pick<Snapshot, 'graph'>): string[] => gapRows(s).map(row => row.line);
