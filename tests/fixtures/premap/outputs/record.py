@@ -62,7 +62,7 @@ def _asked(tool: str, name: str, path: Path, record: dict) -> tuple[list[dict], 
     case (`recording.answers`, or the runs of its corpus archive)."""
     corpus = path.suffix == ".gz"
     held = ({json.dumps(run["command"], sort_keys=True): run["result"] for run in record["runs"]} if corpus
-            else answers(name))
+            else answers(name, checked=False))
     asked, missing = [], []
 
     def runner(commands: list[dict], toolchains=(), refused=()) -> list[dict]:

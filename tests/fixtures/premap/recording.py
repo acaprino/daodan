@@ -29,12 +29,14 @@ def require_container(what: str) -> None:
         raise SystemExit(f"Record {what} in a container only (Modal, or tests/modal_pytest.py's image).")
 
 
-def answers(name: str) -> dict:
+def answers(name: str, *, checked: bool = True) -> dict:
     """The answers the tests replay for a case of `projects.json`, by the whole command: the outputs saved from a Linux
-    container (`outputs/<name>.json`), TypeScript's at `tsc.VERSION`."""
+    container (`outputs/<name>.json`), TypeScript's at `tsc.VERSION` where `checked`. The outputs recorder reads them
+    unchecked: it records TypeScript's again after a bump, and the other tools' answers do not depend on it."""
     path = HERE / "outputs" / f"{name}.json"
     stored = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"versions": {}, "runs": []}
-    assert not stored["versions"].get("tsc") or stored["versions"]["tsc"].startswith(f"Version {tsc.VERSION}:"), \
+    said = stored["versions"].get("tsc")
+    assert not (checked and said) or said.startswith(f"Version {tsc.VERSION}:"), \
         f"the recording is not at tsc.VERSION: record it again, tests/fixtures/premap/outputs/record.py tsc {name}"
     return {json.dumps(run["command"], sort_keys=True): run["result"] for run in stored["runs"]}
 

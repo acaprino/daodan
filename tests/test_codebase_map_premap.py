@@ -40,6 +40,15 @@ def replay(name):
     return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
 
 
+def test_the_tests_replay_the_answers_of_typescript_only_at_tsc_version(monkeypatch):
+    """After a bump of TypeScript the tests refuse the recording, and the outputs recorder still reads the case's answers
+    (`checked=False`), as it records TypeScript's again first."""
+    monkeypatch.setattr(tsc, "VERSION", "0.0.0")
+    with pytest.raises(AssertionError, match="record it again, tests/fixtures/premap/outputs/record.py tsc tsc_alias"):
+        answers("tsc_alias")
+    assert any(json.loads(command)["tool"] == "tsc" for command in answers("tsc_alias", checked=False))
+
+
 def part(source, rank, **facts):
     return {"source": source, "rank": rank, "facts": facts}
 
