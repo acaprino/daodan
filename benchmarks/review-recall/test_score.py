@@ -63,6 +63,19 @@ def test_the_matrix_counts_each_defect_over_the_runs_of_a_configuration():
     assert table["flow-groups"]["recall"] == 1.0 and table["flow-groups"]["precision"] == 1.0
 
 
+def test_the_matrix_lists_each_set_of_reviewers_its_runs_had():
+    def with_roles(*roles):
+        return score.score(CASE, run("map-docs", "f1") | {"map_use": {"roles": list(roles)}}, {"f1": "D1"})
+
+    rows = [with_roles("code-auditor", "python-auditor"), with_roles("code-auditor", "python-auditor"),
+            with_roles("code-auditor", "prior-art-auditor", "python-auditor"),
+            score.score(CASE, run("map-docs", "f1"), {"f1": "D1"})]  # a run before the record: no roles
+    assert rows[0]["roles"] == ["code-auditor", "python-auditor"] and rows[-1]["roles"] is None
+    assert score.matrix(CASE, rows)["map-docs"]["roles"] == [
+        ["code-auditor", "prior-art-auditor", "python-auditor"], ["code-auditor", "python-auditor"]]
+    assert score.matrix(CASE, rows[-1:])["map-docs"]["roles"] == []
+
+
 def test_findings_are_counted_by_provenance_and_by_a_cited_map_line():
     findings = [
         {"id": "f1", "premise_provenance": "shared-context", "evidence": ".daodan/map/runs/review/05-risks.md:42"},

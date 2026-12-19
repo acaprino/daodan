@@ -59,6 +59,8 @@ REVIEW = ("/senior-review:review-method {target} {flags} Review the whole curren
 # itself with a bound map: `map-docs` and `flow-groups` withhold them.
 FLAGS = {"source-only": "--no-context", "map-docs": "--no-flow-units --no-map-tools", "flow-groups": "--no-map-tools",
          "map-queries": ""}
+# A case that names its reviewers has them in every run: the review's own choice changes from run to run.
+ONLY = " --reviewers {names}: use these reviewers and no other."
 MAP_WORKER = "isolated-worker-map"  # the agent of a job with `map_run` (plugins/senior-review/roles)
 # A reviewer that searches the web could meet the case's defects: the review reads the checkout and the map only.
 NO_WEB = ("WebSearch", "WebFetch")
@@ -197,7 +199,8 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
     discovery workers' calls of a map tool and `uncertain_queries` those that asked for uncertain alternatives.
     A job's `paths` and `context` are its record's, `read` the project's files each of its workers Read, and
     `unbriefed` the files of its record (paths, context and `cut_files`) a worker's brief does not name
-    (`brief_text`); `brief_rate` is the share of those files the briefs name, over every worker."""
+    (`brief_text`); `brief_rate` is the share of those files the briefs name, over every worker. `roles` are the
+    reviewers of the discovery jobs, as the bind recorded them."""
     root = Path(((prepared or {}).get("coverage") or {}).get("root") or WORK / "project")
 
     def where(path: str) -> str:
@@ -271,6 +274,7 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
                      "cut_files": cut_files,
                      "cut_unread": {worker: missed for worker, missed in cut_unread.items() if missed}})
     return {"prepared": prepared is not None,
+            "roles": sorted({job["role"] for job in jobs if isinstance(job.get("role"), str)}),
             "flow_units": bool(((prepared or {}).get("coverage") or {}).get("flow_units")),
             "cut_read_rate": followed / ends if ends else None,
             "brief_rate": briefed / recorded if recorded else None,
@@ -297,17 +301,22 @@ def linked(manifest: Path) -> tuple[list[list[str]], dict[str, list[list[str]]]]
     return file_pairs(links), {symbol: pairs for symbol, pairs in traced.items() if pairs}
 
 
-def as_claimed(configuration: str, use: dict) -> list[str]:
+def as_claimed(configuration: str, use: dict, reviewers: list[str] | tuple[str, ...] = ()) -> list[str]:
     """Why the review is not the configuration it claims; none when it is. `source-only` binds no map and no discovery
     worker reads one. `map-docs`, and `flow-groups` and `map-queries` after it, give the map to every discovery job.
     Only `flow-groups`, and `map-queries` after it, bind the units of `flows units`. Only `map-queries` gives the jobs
     the map's run to query, each on the worker that can; in the others no
     discovery worker calls a map tool. Whether the workers read the map or the other end of a cut link, whether they
     asked the map anything, and whether a worker delivered at all, is the review's outcome (`map_read_rate`,
-    `cut_read_rate`, `map_queries`, the coverage), not its configuration."""
+    `cut_read_rate`, `map_queries`, the coverage), not its configuration. The `reviewers` a case names are the
+    reviewers of the discovery jobs, no more and no fewer."""
     if not use["prepared"]:
         return ["no prepared review was written after the review started"]
-    units = ["the bind bound flow units"] if use["flow_units"] and configuration in ("source-only", "map-docs") else []
+    bound = sorted(role.rpartition(":")[2] for role in use["roles"])  # a catalog identity is `plugin:role`
+    units = [f"the bind bound the reviewers {', '.join(bound) or 'none'}, the case names "
+             f"{', '.join(sorted(reviewers))}"] if reviewers and bound != sorted(reviewers) else []
+    if use["flow_units"] and configuration in ("source-only", "map-docs"):
+        units.append("the bind bound flow units")
     if configuration != "map-queries":
         units += (["the bind gave the jobs the map's run to query"] if use["map_tools"] else []) + (
             [f"discovery workers called a map tool {use['map_queries']} times"] if use["map_queries"] else [])
@@ -325,6 +334,12 @@ def as_claimed(configuration: str, use: dict) -> list[str]:
             f"{job['job_id']} ran on {agent}" for job in use["jobs"] if job["map_run"]
             for agent in job["agents"] if agent.rpartition(":")[2] != MAP_WORKER]
     return units + [f"{job['job_id']} carries no map" for job in use["jobs"] if not job["documents"]]
+
+
+def review_prompt(target: str, configuration: str, reviewers: list[str] | tuple[str, ...] = ()) -> str:
+    """The review session's request: the configuration's flags, and the reviewers when the case names them."""
+    flags = FLAGS[configuration] + (ONLY.format(names=",".join(reviewers)) if reviewers else "")
+    return REVIEW.format(target=target, flags=flags.strip())
 
 
 def gateway(environ: dict) -> list[str]:
@@ -372,7 +387,8 @@ def written_after(project: Path, name: str, since: float) -> Path | None:
     return max(found, key=lambda path: path.stat().st_mtime) if found else None
 
 
-def measure(source: dict, configuration: str, model: str, max_usd: float, target: str) -> dict:
+def measure(source: dict, configuration: str, model: str, max_usd: float, target: str,
+            reviewers: list[str] | tuple[str, ...] = ()) -> dict:
     deadline = time.monotonic() + LIMIT - 900  # room to collect and print before the exec's limit
     os.environ["DAODAN_SHARED_DIR"] = "/cache/daodan"
     from daodan.core import mcp_service, pipeline, secret_mask
@@ -400,7 +416,7 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
     subprocess.run(["chown", "-R", "runner:runner", str(project), "/cache/daodan"], check=True)
     started = time.time()
     sessions = []
-    for label, prompt in (("map", MAP), ("review", REVIEW.format(target=target, flags=FLAGS[configuration]))):
+    for label, prompt in (("map", MAP), ("review", review_prompt(target, configuration, reviewers))):
         limit = int(min(SESSION_LIMIT, deadline - time.monotonic()))
         if limit < 600:
             break
@@ -425,7 +441,7 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
     known = lambda key: all(one[key] is not None for one in sessions)  # noqa: E731
     prepared = prepared_review((project, Path("/tmp")), started) if len(sessions) == 2 else None
     use = map_use(WORK / "review.jsonl", prepared) if len(sessions) == 2 else None
-    mismatch = as_claimed(configuration, use) if use else []
+    mismatch = as_claimed(configuration, use, reviewers) if use else []
     pairs = flow_pairs = unlinked = None
     if use:
         try:
@@ -437,7 +453,7 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
             else "invalid" if mismatch else "reported" if report and len(sessions) == 2 else "no_report",
             "cause": failed and (failed["answer"] or failed["subtype"] or f"exit {failed['exit']}")
             or "; ".join(mismatch) or None,
-            "map_use": use, "not_as_claimed": mismatch, "linked": pairs, "flows": flow_pairs, "linked_error": unlinked,
+            "map_use": use, "reviewers": list(reviewers), "not_as_claimed": mismatch, "linked": pairs, "flows": flow_pairs, "linked_error": unlinked,
             "findings": findings,
             "tokens": sum(one["tokens"] for one in sessions) if sessions and known("tokens") else None,
             "cost_usd": round(sum(one["cost_usd"] for one in sessions), 4) if sessions and known("cost_usd") else None,
@@ -450,7 +466,8 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
 if __name__ == "__main__":
     if os.environ.get(MARKER) != "1" or Path(__file__).resolve() != Path(DRIVER):
         raise SystemExit("use modal run benchmarks/review-recall/modal_review.py")
-    row = measure(json.loads(sys.argv[1]), sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5])
+    row = measure(json.loads(sys.argv[1]), sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5],
+                  json.loads(sys.argv[6]))
     text = json.dumps(row, default=str)  # ASCII: no line separator can split the RESULT line
     (WORK / "result.json").write_text(text, encoding="utf-8")
     print("RESULT " + text, flush=True)
@@ -490,6 +507,10 @@ else:
         source, where = bound["source"], bound.get("target", ".")
         if Path(where).is_absolute() or ".." in Path(where).parts:
             raise SystemExit("the case's target is a folder of the repository, relative to its root")
+        reviewers = bound.get("reviewers", [])
+        if not isinstance(reviewers, list) or not all(
+                isinstance(name, str) and name.replace("-", "").isalnum() for name in reviewers):
+            raise SystemExit("the case's reviewers are role names of the review's catalog, such as code-auditor")
         target = Path(out)
         target.mkdir(parents=True, exist_ok=True)
         boxes = modal.App.lookup("daodan-review-recall-vms", create_if_missing=True)
@@ -507,7 +528,8 @@ else:
         print("sandbox", box.object_id, flush=True)
         try:
             process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", *routed, "python", "-B", DRIVER,
-                               json.dumps(source), configuration, model, str(max_usd), where, workdir="/repo",
+                               json.dumps(source), configuration, model, str(max_usd), where,
+                               json.dumps(reviewers), workdir="/repo",
                                timeout=LIMIT)
             code = process.wait()  # first: a read held open for hours fails on a short network outage
             try:
