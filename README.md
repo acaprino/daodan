@@ -1,30 +1,39 @@
 <h1 align="center">
-  <img src="docs/assets/branding/daodan-logo-xenotron-glow.png" alt="Daodan" width="396">
+  <img src="docs/assets/branding/daodan-logo-xenotron-glow.png" alt="Daodan" width="340">
 </h1>
 
 <p align="center">
-  <strong>Trace a click to code. See what to retest.</strong><br>
-  Daodan maps your app locally so you and your AI agent can follow changes across services.
+  <strong>Trace a click to code. See what to retest.</strong>
 </p>
 
-<a name="what-you-get"></a>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/robot-shop-dark.png">
+    <img src="docs/images/robot-shop-light.png" alt="Daodan highlights the Add to cart flow in Robot Shop, from the cart service in server.js to the catalogue and its data source." width="800">
+  </picture>
+</p>
 
-| What Daodan does | What you get |
+Daodan builds a local map of your app from source code, test runs and UI interactions.
+You and your AI agent can follow a feature across services, inspect the code behind each step and see what still needs testing.
+
+## What you get
+
+| Feature | What you can do |
 | --- | --- |
-| **[Code mapping](docs/concepts/map-model.md)** | Explore files, functions, modules and their dependencies in one local graph. |
-| **[User flows](docs/concepts/flows-and-links.md)** | Follow a click from the screen to an API route, its handler and the data it touches. |
-| **[AI context](docs/reference/mcp-tools.md#before-and-after-an-edit)** | Give your agent selected source and callers via MCP, within a token budget. |
-| **[Secret masking](#safety)** | Keep recognized keys, passwords and private `.env` values out of MCP source reads. |
-| **[Change impact](docs/reference/plugins/codebase-map.md#digests-cards-and-impact)** | Compare snapshots to find callers that need edits and paths to retest. |
-| **[Static analysis](docs/overview/how-daodan-works.md)** | Trace calls and match HTTP requests to routes before launching the app. |
-| **[Runtime analysis](docs/architecture/steps/07-run-and-observe.md)** | Run tests and apps in a disposable [Kiri container](#install) and see which functions ran. |
-| **[UI exploration](docs/architecture/steps/07-run-and-observe.md#active-surfaces)** | Trace controls to code in web, Electron, Tauri and supported Linux desktop apps. |
-| **[Dependency security](docs/architecture/services/security.md)** | Check versions for known vulnerabilities. Rescan saved inventories offline. |
-| **[Code review](plugins/senior-review/README.md)** | Investigate performance issues, race conditions and security flaws by file and line. |
-| **[Evidence and gaps](docs/concepts/gaps.md)** | See which links come from source, which a run confirmed and what remains unknown. |
-| **[Documentation](docs/reference/plugins/codebase-map.md#phases)** | Read reports on architecture and risks. Save notes on cards that flag stale content. |
-| **[Project history](docs/overview/surfaces.md#read-a-projects-history)** | Reopen a `.daodan` file to inspect past revisions, corrections and their sources. |
-| **[Pre-release checks](#before-you-ship-a-vibe-coded-app)** | Review a vibe-coded app and turn gaps in critical flows into tests before launch. |
+| **Code map** | Explore files, functions, modules and dependencies in [one graph](docs/concepts/map-model.md). |
+| **User flows** | Follow a [button click](docs/concepts/flows-and-links.md) to an API route, its handler and the data it touches. |
+| **Documentation** | Read [project reports](docs/reference/plugins/codebase-map.md#phases) and save notes on cards that flag stale content. |
+| **Project history** | Reopen a `.daodan` file to see [what changed and why](docs/overview/surfaces.md#read-a-projects-history). |
+| **AI context** | Give your agent selected source and callers via [MCP](docs/reference/mcp-tools.md), within a token budget. |
+| **Change impact** | [Compare snapshots](docs/reference/mcp-tools.md#before-and-after-an-edit) to find callers to update and paths to retest. |
+| **Static analysis** | Trace calls and match HTTP requests to routes [before launching the app](docs/overview/how-daodan-works.md). |
+| **Runtime analysis** | Run tests and apps in a [Kiri container](#install) and see which functions ran. |
+| **UI exploration** | Trace controls to code in [web, Electron, Tauri and supported Linux desktop apps](docs/architecture/steps/07-run-and-observe.md#active-surfaces). |
+| **Evidence and gaps** | See what the source shows, what ran and [what remains unknown](docs/concepts/gaps.md). |
+| **Secret masking** | Keep recognized keys, passwords and [private `.env` values](#safety) out of MCP source reads. |
+| **Dependency security** | Check versions for [known vulnerabilities](docs/architecture/services/security.md). Rescan saved inventories offline. |
+| **Code review** | Investigate performance issues, race conditions and security flaws [by file and line](plugins/senior-review/README.md). |
+| **Pre-release checks** | Turn gaps in critical flows into tests [before shipping a vibe-coded app](#before-you-ship-a-vibe-coded-app). |
 
 <p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> ·
@@ -33,11 +42,6 @@
   <a href="docs/README.md">Docs</a> ·
   <a href="https://github.com/acaprino/daodan/releases">Releases</a>
 </p>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/robot-shop-dark.png">
-  <img src="docs/images/robot-shop-light.png" alt="Daodan highlights the Add to cart flow in Robot Shop, from the cart service in server.js to the catalogue and its data source." width="100%">
-</picture>
 
 ## “Added to cart” looks good. Did the total change?
 
@@ -48,7 +52,7 @@ Suppose your coding agent changes one line in [Robot Shop's cart service][cart].
 + res.json({ cart });
 ```
 
-Follow [Add to cart][button] through the [map above](examples/robot-shop/robot-shop.daodan).
+Follow [Add to cart][button] through the [Robot Shop map](examples/robot-shop/robot-shop.daodan).
 The [storefront][response] stores the response in `currentUser.cart` and shows a success message.
 The [menu][watcher] still watches `currentUser.cart.total`. Your edit moved the value to `currentUser.cart.cart.total`.
 
