@@ -10,10 +10,12 @@ tries to refute it the same way. Reading is weakest where a call is dispatched a
 handler table, an injected dependency.
 
 The map already knows more. Step 7 runs the project's tests and visits its apps under exact recorders, and
-`edge_view` gives a link the confidence `observed` when a recorded run saw the call arrive at a callee that
-neither the proven edges nor the lexical resolver answer. A discovery job that carries `map_run` reads such a
-link in the answers of `codebase_map_graph` and `codebase_map_trace`. The review texts called every answer of
-those tools a lead and said nothing of the difference.
+the join saves an end with the confidence `observed` for every call a recorded run executed, a statically
+proven one too. `edge_view` lists those ends in the call's `observations`; an observed end answers the
+reference only where neither the proven edges nor the lexical resolver do. A discovery job that carries
+`map_run` reads them in the answers of `codebase_map_graph` (the call keeps its proven target and lists the
+run's ends) and `codebase_map_trace` (a second link, origin `osservato`, at the same site). The review texts
+called every answer of those tools a lead and said nothing of the difference.
 
 ## Decision
 
@@ -32,10 +34,10 @@ those tools a lead and said nothing of the difference.
   field added to the result is a contract change with no measured need.
 - Map tools for the verifier: rejected for now. The verifier reads one file and the finding; the reviewer that
   holds `map_run` carries the observation into the finding.
-- Saying which statically proven calls a test executed, and comparing two sibling handlers by what their runs
-  called: not possible with what the map exposes. The store marks `observed` only the ends that static analysis
-  left open, and reports the files whose calls no test executed as a count and a gap. Exposing executed sites is
-  a change of the analysis, with its owner and its measure, and is recorded in the backlog.
+- Comparing two sibling handlers by what their runs called, for the lens `control-parity`: left to its own
+  decision. The data is there: a proven call a run executed has an observed end at the same site, and the
+  coverage names the files whose calls no run executed (`observed.files.not_executed`). Only the absence of an
+  observed end says nothing: the call may be unexecuted, mocked or not joined.
 
 ## Consequences
 
@@ -45,7 +47,8 @@ those tools a lead and said nothing of the difference.
 
 ## Evidence
 
-- `daodan/core/edge_view.py`: the meaning of `observed`.
+- `daodan/core/edge_view.py`: the meaning of `observed`, and `call_ends`, which gives the proven end of a call
+  and each end a run saw.
 - `tests/test_codebase_map_graph_observations.py`: the graph answer and the trace carry `confidence` and
   `resolver` on an observed end.
 - [`daodan/review/reviewer-common.md`](../../daodan/review/reviewer-common.md),
