@@ -16,16 +16,18 @@ is copied to `/work`, and the tool's commands are those the pre-map asks of it t
 answered as the tests replay the case: a case of `projects.json` from `recording.answers`, where a command asked before
 the tool's that it holds no answer to stops the script; a corpus archive from its runs, where a command it does not
 hold leaves its source `model_not_run`, as in tests/test_findings_premap.py). The run is the one Daodan's runner plans
-for them (`container_runner.prepared`), set up as its
-preparation does: the recipes of the needs the commands name (Poetry), the tool's files and those the commands carry in
-`IN`, the setup in `/work` with, where the tool reads the project's Node packages (`TOOLS`' `restores`), the case's
-restore, refused where the sources before it refused it, and their lifecycle scripts after the commands of the
-preparation; each command runs in its folder in `/work` with the container's environment under its own. The network is
-the container's, not Daodan's proxy, which opens only the registries, the tool's hosts and those of the restore: a
-restore that reaches another host (a `git+https` dependency) installs here what it would not in Daodan's run, where it
-is a gap. The project's toolchains are not installed. The tool's runs in the recording are replaced by these, where the
-old ones were, the first with the gaps the runner gives it (`container_runner.prepared` with the toolchains the pre-map
-states, `setup_gaps`), and its
+for them (`container_runner.prepared`, with the toolchains the pre-map states), set up as its preparation does: the
+recipes of the needs the commands name (Poetry), the tool's files and those the commands carry in `IN`, the setup in
+`/work`, which installs through mise the toolchains the tool runs on (`TOOLS`' `runs_on`: one that needs a library of
+`container_runner.IMAGE` the tests' image lacks, as Node 26 needs libatomic, is a `toolchain_unavailable` gap of the
+first answer, the commands on the bundled Node), with, where the tool reads the project's Node packages (`TOOLS`'
+`restores`), the case's restore, refused where the sources before it refused it, and their lifecycle scripts after the
+commands of the preparation; each command runs in its folder in `/work` with the container's environment under its own.
+The network is the container's, not Daodan's proxy, which opens only the registries, the tool's hosts and those of the
+restore: a restore that reaches another host (a `git+https` dependency) installs here what it would not in Daodan's run,
+where it is a gap. The copy is the case's files as they are, not `container.copy_perimeter`'s, so its gaps (a link
+outside) and the placeholders of tracked .env files are not here. The tool's runs in the recording are replaced by
+these, where the old ones were, the first with the gaps the runner gives it (the plan's and `setup_gaps`), and its
 `versions` entry says they were made here, not by Daodan's engine, whose run the other entries may describe.
 """
 from __future__ import annotations
@@ -112,8 +114,7 @@ def main(tool: str, *cases: str) -> None:
     for name in cases:
         path, record = _case(name)
         commands, refused, toolchains = _asked(tool, name, path, record)
-        planned = container_runner.prepared(WORK, commands, toolchains, refused)[4]  # with the toolchains not installed
-        carried, ran, files, _, _, tools, shared = container_runner.prepared(WORK, commands, refused=refused)
+        carried, ran, files, _, planned, tools, shared = container_runner.prepared(WORK, commands, toolchains, refused)
         said = unpack(files, carried, tools)
         setup = run(ran[0])
         if setup["returncode"]:
