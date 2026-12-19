@@ -3,11 +3,13 @@
     python benchmarks/review-recall/score.py CASE.json RUN_DIR [RUN_DIR ...]
 
 CASE.json    {"name", "source": {"repo", "commit"}, "target": "<folder the review covers, . by default>",
+              "reviewers": ["<role name>", ...],
               "defects": [{"id", "title", "confirmed": true|false, "needs": ["<file>", ...]}]}
+             `reviewers`, optional, is the launcher's: the reviewers every run of the case has.
              `needs`, optional: the files, from the repository's root, a reviewer must see together to recognise
              the defect, checked by hand. A missed defect that has them gets its cause (`cause`).
 RUN_DIR      run.json      {"configuration", "state", "findings": [{"id", "premise_provenance", "evidence", ...}],
-                           "cost_usd", "tokens", "seconds", "map_use": {"map_read_rate", "cut_read_rate", "brief_rate",
+                           "cost_usd", "tokens", "seconds", "map_use": {"roles", "map_read_rate", "cut_read_rate", "brief_rate",
                            "map_queries", "uncertain_queries", "jobs": [{"paths", "context", "cut_files", "read",
                            "unbriefed"}]}, "linked": [["<file>", "<file>"], ...],
                            "flows": {"<entry point>": [["<file>", "<file>"], ...]}}; a run whose `state` is
@@ -100,7 +102,8 @@ def score(case: dict, run: dict, matches: dict[str, str], named: list[str] | Non
     map tool and `uncertain_queries` those that asked for uncertain alternatives; `brief_rate` its share of the
     files of the jobs' records that their workers' briefs name; `link_read_rate` and `flow_read_rate` are the
     shares of the map's links and of the entry points' flows that a worker saw at both ends (`seen`). `causes` gives each missed confirmed defect that has
-    `needs` its cause (`cause`), where the run keeps what the rule reads."""
+    `needs` its cause (`cause`), where the run keeps what the rule reads. `roles` are the reviewers of the run's
+    discovery jobs, None for a run that does not record them."""
     if run.get("state") != "reported":
         raise ValueError(f"run is {run.get('state')!r}, not reported: {run.get('cause')}")
     known = {defect["id"]: bool(defect.get("confirmed")) for defect in case["defects"]}
@@ -133,6 +136,7 @@ def score(case: dict, run: dict, matches: dict[str, str], named: list[str] | Non
 
     return {
         "configuration": run["configuration"],
+        "roles": (run.get("map_use") or {}).get("roles"),
         "found": found,
         "missed": missed,
         "causes": {defect: why for defect, why in causes.items() if why},
@@ -163,7 +167,8 @@ def score(case: dict, run: dict, matches: dict[str, str], named: list[str] | Non
 
 def matrix(case: dict, scored: list[dict]) -> dict:
     """Per configuration: in how many of its runs each defect was found, in how many each cause explains a miss of
-    it, and the medians of the figures."""
+    it, the medians of the figures, and each set of reviewers its runs had (`roles`): more than one says the runs
+    are not of one review."""
     by_configuration: dict[str, list[dict]] = {}
     for row in scored:
         by_configuration.setdefault(row["configuration"], []).append(row)
@@ -174,6 +179,7 @@ def matrix(case: dict, scored: list[dict]) -> dict:
 
     return {name: {
         "runs": len(rows),
+        "roles": [list(roles) for roles in sorted({tuple(row["roles"]) for row in rows if row["roles"] is not None})],
         "defects": {defect["id"]: sum(defect["id"] in row["found"] for row in rows) for defect in case["defects"]},
         "causes": {defect: dict(Counter(row["causes"][defect] for row in rows if defect in row["causes"]))
                    for defect in sorted({defect for row in rows for defect in row["causes"]})},

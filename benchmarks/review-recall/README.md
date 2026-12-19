@@ -39,7 +39,11 @@ is no longer blind, and the defects of a private project are not published here.
 checked against the project's own contract; an unconfirmed one is reported and stays out of recall. A defect may
 carry `needs`: the files, from the repository's root, that a reviewer must see together to recognise it, checked by
 hand on the source. They are the defect's relevant part of the map, in its simplest form, and like the defects they
-never enter the VM.
+never enter the VM. A case may name its `reviewers`, role names of the review's catalog: the launcher then asks the
+review for those and no other (`--reviewers`), and a run whose discovery jobs have other reviewers is `invalid`.
+On 19 December 2026 the owner decided that every case measured names them: the roster `review_roster compute` gives
+its target at `standard` rigor (`code-auditor`, and the auditor of the target's language where the review has one),
+so that the configurations of a case differ in what the map adds and in nothing else.
 
 Each run is a review of the whole content (`full` basis) of the case's `target`, a folder of the repository that
 holds the code the known defects are in (the whole repository when the case names none), with the map of the whole
@@ -89,7 +93,8 @@ mirror). The other three are invalid when no prepared review was written, its `m
 discovery job carries no map. `source-only` and `map-docs` are invalid when the bind grouped by the map's flows (`coverage.flow_units`),
 `flow-groups` and `map-queries` when it did not. `map-queries` is invalid when the bind gave no job the map's run to
 query (`map_run`) or a worker of such a job ran on another agent than `isolated-worker-map`; the other three are
-invalid when the bind gave it or a discovery worker called a map tool. Whether the workers then read the map, or asked it anything, is the review's outcome, not its configuration,
+invalid when the bind gave it or a discovery worker called a map tool. `run.json` keeps the reviewers of the discovery
+jobs (`map_use.roles`), and `score.py` lists for each configuration every set of reviewers its runs had. Whether the workers then read the map, or asked it anything, is the review's outcome, not its configuration,
 and is scored: `map_read_rate` is the share of the workers of the jobs that carry the map that Read each of their
 documents. A job whose result no worker wrote stays open in the review's own coverage. Verifiers and the critic may
 read the map in every configuration and are not counted. `run.json` keeps the bound map, each discovery job's
@@ -264,6 +269,12 @@ the roles held the same, or enough runs for their choice to even out.
   `flow_read_rate` count a link as seen on the same ground. `needs` is a judgement of the
   case's author, as the defects are. The briefs have not been read in a run yet: `brief_rate` and the two causes that
   rest on it are checked on hand-made data alone (`test_modal_review.py`).
+- The review chooses its reviewers itself, and the choice changed between runs of one case. On `typer`, trial 9
+  chose `code-auditor` and `python-auditor`; trials 8 and 14 also `prior-art-auditor`, which took part in 52 of trial
+  8's 95 findings and in 43 of trial 14's 87, and alone gave 35 and 34 of them. Between two runs with different
+  reviewers, a difference in findings, recall or cost is not the configuration's alone. A case that names its
+  `reviewers` removes it, and from 19 December 2026 every case does; the trials before it named none. What the
+  review's own choice of reviewers is worth is not measured.
 - Three runs for each configuration show a difference only when the ranges do not overlap; a smaller difference is
   not measured by this benchmark.
 - Two cases decide a step; they do not say how the review does on other stacks.

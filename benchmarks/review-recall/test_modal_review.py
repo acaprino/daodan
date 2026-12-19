@@ -150,6 +150,30 @@ def test_a_refuses_a_bound_map_and_a_discovery_workers_read_of_the_mirror_but_no
     assert launcher.as_claimed("source-only", use) == ["the bind bound map run review"]
 
 
+def test_the_reviewers_of_the_discovery_jobs_are_kept_and_a_case_that_names_them_refuses_others(tmp_path):
+    root = tmp_path / "project"
+    record = prepared(root, bound=True)
+    for job, role in zip(record["jobs"], ("code-auditor", "prior-art-auditor", "verifier")):
+        job["role"] = f"senior-review:{role}"  # the third job verifies: it is no reviewer of the content
+    use = launcher.map_use(stream(tmp_path / "review.jsonl", []), record)
+    assert use["roles"] == ["senior-review:code-auditor", "senior-review:prior-art-auditor"]
+    assert launcher.as_claimed("map-docs", use) == []  # a case that names none takes the review's own choice
+    assert launcher.as_claimed("map-docs", use, ["prior-art-auditor", "code-auditor"]) == []
+    assert launcher.as_claimed("map-docs", use, ["code-auditor"]) == [
+        "the bind bound the reviewers code-auditor, prior-art-auditor, the case names code-auditor"]
+    assert launcher.as_claimed("map-docs", use, ["code-auditor", "python-auditor", "prior-art-auditor"]) == [
+        "the bind bound the reviewers code-auditor, prior-art-auditor, the case names"
+        " code-auditor, prior-art-auditor, python-auditor"]
+    plain = launcher.map_use(stream(tmp_path / "review.jsonl", []), prepared(root, bound=False))
+    assert plain["roles"] == [] and launcher.as_claimed("source-only", plain, ["code-auditor"]) == [
+        "the bind bound the reviewers none, the case names code-auditor"]
+    asked = launcher.review_prompt("typer", "flow-groups", ["code-auditor", "python-auditor"])
+    assert "typer --no-map-tools --reviewers code-auditor,python-auditor: use these reviewers and no other. " in asked
+    assert "--reviewers" not in launcher.review_prompt("typer", "flow-groups")
+    assert launcher.review_prompt("typer", "map-queries", ["code-auditor"]).startswith(
+        "/senior-review:review-method typer --reviewers code-auditor: use these")
+
+
 def test_the_prepared_review_is_the_newest_file_of_its_schema_written_after_the_start(tmp_path):
     def write(name: str, payload: dict, when: float) -> None:
         path = tmp_path / name
