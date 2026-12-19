@@ -2376,6 +2376,40 @@ def test_review_accepts_tool_then_text_once_per_question(tmp_path):
     assert review.counts["reviewed"] == {"accepted": 0, "excluded": 0, "unresolved": 1}
 
 
+def test_review_asks_a_refused_question_once_more_with_the_cause(tmp_path):
+    from daodan.core import flow_paths, flow_questions
+    from daodan.core import mcp_service
+    project = tmp_path / "repo"
+    project.mkdir()
+    (project / "panel.py").write_text("def subscribe(callback): pass\ndef save(): pass\nsubscribe(save)\n")
+    git(project, "init", "-q")
+    service = mcp_service.MapService(project)
+    service.create_run(".", "again", engine=False)
+    service.flows("again", rules=[])
+    unknown = flow_questions.Review(service, "again")
+    shape = unknown.prompt()
+    assert "no code fence and no text around it" in shape
+    wrong = {"text": '{"kind":"nonsense"}'}
+    again = unknown.advance(wrong)
+    assert again.endswith(shape) and "the kind 'nonsense' is not one of the allowed answers" in again
+    with pytest.raises(ValueError, match="entry form still unanswered: the kind 'nonsense' is not one"):
+        unknown.advance(wrong)
+
+    review = flow_questions.Review(service, "again")
+    assert review.prompt() == shape  # a refused answer recorded nothing
+    # Qwen 4's answer in the third blind-discovery run: an allowed kind, then a note
+    again = review.advance({"text": '{"kind":"controllo dell\'interfaccia"}\n\nThe evidence confirms this.'})
+    assert again.endswith(shape) and flow_questions.NOT_JSON in again
+    trace = review.advance({"text": '{"kind":"controllo dell\'interfaccia"}'})
+    assert "numbered step" in trace
+    long = {"text": json.dumps({"disposition": "unresolved", "reason": "r" * (flow_paths.REASON_LIMIT + 1)})}
+    again = review.advance(long)
+    assert again.endswith(trace) and "requires a short reason" in again
+    with pytest.raises(ValueError, match="the current entry is still unanswered: a disposition"):
+        review.advance(long)
+    assert review.counts["reviewed"] == {"accepted": 0, "excluded": 0, "unresolved": 0}
+
+
 def test_graph_keeps_a_conflicting_call_at_the_twenty_first_site():
     relations = {}
     for line in range(1, 22):

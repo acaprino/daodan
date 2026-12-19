@@ -74,8 +74,9 @@ Three runs on 2026-12-19 from a cloud session, on one preparation: `bank-of-anth
 
 **In all three runs the App ended the map at an answer it could not take, so the score is an empty map's: 0 of 47
 nodes, 0 of 26 flows.** The App takes an answer only as one bare JSON object (`json.loads` of the whole text,
-`Review.advance`) and a decision's reason only up to 400 characters (`flow_paths.review_reason`), and it ends the map
-at the first answer it cannot take.
+`Review.advance`) and a decision's reason only up to 400 characters (`flow_paths.review_reason`), and in these runs it
+ended the map at the first answer it could not take. It now asks that question once more with the cause and ends the
+map at a second refusal (`Review._again`).
 
 - Runs 1 and 2 ended at the first trace question, which then said neither that nothing may surround the object nor how
   long a reason may be. In run 2 Qwen 4 wrote its decision inside a ```` ```json ```` fence followed by a note, with a
