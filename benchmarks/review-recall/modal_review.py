@@ -34,6 +34,8 @@ import base64
 import json
 import os
 import re
+import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -61,6 +63,15 @@ FLAGS = {"source-only": "--no-context", "map-docs": "--no-flow-units --no-map-to
          "map-queries": ""}
 # A case that names its reviewers has them in every run: the review's own choice changes from run to run.
 ONLY = " --reviewers {names}: use these reviewers and no other."
+# `--sessions-here`: the VM does the static analysis alone and the two sessions run on the machine that started the
+# run, with the model that machine reaches. A session there keeps of its environment the model's address and
+# credential and the way out, and nothing else: no token of that machine reaches a reviewer.
+HERE = "REVIEW_SESSIONS_HERE"
+KEPT = ("PATH", "ANTHROPIC_BASE_URL", "ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_SESSION_INGRESS_TOKEN_FILE",
+        "HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy", "NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE",
+        "DAODAN_SHARED_DIR")
+STATIC = WORK / "static.json"
+PACKED = WORK / "static.tar.gz"
 MAP_WORKER = "isolated-worker-map"  # the agent of a job with `map_run` (plugins/senior-review/roles)
 # A reviewer that searches the web could meet the case's defects: the review reads the checkout and the map only.
 NO_WEB = ("WebSearch", "WebFetch")
@@ -362,11 +373,16 @@ def gateway(environ: dict) -> list[str]:
 
 def session(project: Path, label: str, prompt: str, model: str, limit: int, max_usd: float) -> dict:
     """One `claude -p` session as `runner`, its stream in WORK. `timeout` ends claude through runuser; whatever of
-    runner's is left (a server, a hook's refresh) is ended before the next session starts."""
+    runner's is left (a server, a hook's refresh) is ended before the next session starts. With HERE the session
+    is this user's, in a session of its own and with the variables of KEPT alone; its process group is ended."""
     started = time.monotonic()
     stream, errors = WORK / f"{label}.jsonl", WORK / f"{label}.stderr"
-    command = ["timeout", "-k", "60", str(limit), "runuser", "-u", "runner", "--",
-               "env", "-u", "CASE_GIT_TOKEN", "HOME=/home/runner", "DISABLE_AUTOUPDATER=1", *gateway(os.environ),
+    here = bool(os.environ.get(HERE))
+    # IS_SANDBOX: Claude Code refuses to skip permissions as root anywhere else.
+    who = (["env", "-i", "IS_SANDBOX=1", *(f"{name}={os.environ[name]}" for name in KEPT if name in os.environ)]
+           if here else ["runuser", "-u", "runner", "--", "env", "-u", "CASE_GIT_TOKEN"])
+    command = ["timeout", "-k", "60", str(limit), *who, "HOME=/home/runner", "DISABLE_AUTOUPDATER=1",
+               *gateway(os.environ),
                # The fork subagent is on by default only in `-p`: off, as in an interactive session.
                "CLAUDE_CODE_FORK_SUBAGENT=0",
                # `-p` stops background subagents after 10 idle minutes: a review wave can be quieter than that.
@@ -378,8 +394,16 @@ def session(project: Path, label: str, prompt: str, model: str, limit: int, max_
                "--plugin-dir", "/repo/plugins/codebase-map", "--plugin-dir", "/repo/plugins/senior-review",
                "--dangerously-skip-permissions", "--disallowedTools", *NO_WEB]
     with stream.open("wb") as out, errors.open("wb") as err:
-        code = subprocess.run(command, cwd=project, stdin=subprocess.DEVNULL, stdout=out, stderr=err).returncode
-    subprocess.run(["pkill", "-KILL", "-u", "runner"], check=False)
+        process = subprocess.Popen(command, cwd=project, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+                                   start_new_session=here)
+        code = process.wait()
+    if here:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    else:
+        subprocess.run(["pkill", "-KILL", "-u", "runner"], check=False)
     return {"label": label, "exit": code, "timed_out": code in (124, 137), "limit": limit,
             "seconds": round(time.monotonic() - started, 1), **parse(stream),
             "stderr": errors.read_text(encoding="utf-8", errors="replace")[-2000:]}
@@ -390,15 +414,15 @@ def written_after(project: Path, name: str, since: float) -> Path | None:
     return max(found, key=lambda path: path.stat().st_mtime) if found else None
 
 
-def measure(source: dict, configuration: str, model: str, max_usd: float, target: str,
-            reviewers: list[str] | tuple[str, ...] = ()) -> dict:
-    deadline = time.monotonic() + LIMIT - 900  # room to collect and print before the exec's limit
+def analysis(project: Path, source: dict) -> dict:
+    """The checkout, unless the project came with the run (`--sessions-here`), and Daodan's static analysis of it in
+    Kiri: its `static` account, or the `state` and `cause` that end the run before a session."""
     os.environ["DAODAN_SHARED_DIR"] = "/cache/daodan"
     from daodan.core import mcp_service, pipeline, secret_mask
     from daodan.core.container import Gap
 
-    project = WORK / "project"
-    checkout(project, source)
+    if not project.exists():
+        checkout(project, source)
     if (project / ".mcp.json").exists():
         return {"state": "refused", "cause": "the case has a root .mcp.json: Claude Code would start its servers"
                 " on the VM, outside Kiri"}
@@ -416,7 +440,22 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
         secret_mask._engine()  # the map's answers and the review's reads go through it: its rules load before paying
     except Gap as gap:
         return {"state": "blocked", "cause": f"secret check: {gap}", "static": static}
-    subprocess.run(["chown", "-R", "runner:runner", str(project), "/cache/daodan"], check=True)
+    return {"static": static}
+
+
+def measure(source: dict, configuration: str, model: str, max_usd: float, target: str,
+            reviewers: list[str] | tuple[str, ...] = ()) -> dict:
+    deadline = time.monotonic() + LIMIT - 900  # room to collect and print before the exec's limit
+    os.environ["DAODAN_SHARED_DIR"] = "/cache/daodan"
+    project = WORK / "project"
+    if os.environ.get(HERE):  # the VM analysed the project and sent it back with its account
+        static = json.loads(STATIC.read_text(encoding="utf-8"))
+    else:
+        analysed = analysis(project, source)
+        if "state" in analysed:
+            return analysed
+        static = analysed["static"]
+        subprocess.run(["chown", "-R", "runner:runner", str(project), "/cache/daodan"], check=True)
     started = time.time()
     sessions = []
     for label, prompt in (("map", MAP), ("review", review_prompt(target, configuration, reviewers))):
@@ -448,7 +487,7 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
     pairs = flow_pairs = unlinked = None
     if use:
         try:
-            pairs, flow_pairs = linked(manifest)
+            pairs, flow_pairs = linked(project / f".daodan/map/runs/{RUN_ID}/snapshot/manifest.sqlite")
         except Exception as error:  # noqa: BLE001 - a paid review is not lost to an account of the map's links
             unlinked = repr(error)
     return {"configuration": configuration, "model": model, "claude_code": CLAUDE_CODE,
@@ -469,8 +508,15 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
 if __name__ == "__main__":
     if os.environ.get(MARKER) != "1" or Path(__file__).resolve() != Path(DRIVER):
         raise SystemExit("use modal run benchmarks/review-recall/modal_review.py")
-    row = measure(json.loads(sys.argv[1]), sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5],
-                  json.loads(sys.argv[6]))
+    if sys.argv[7:] == ["static"]:  # `--sessions-here`: the analysis alone, packed for the machine that asked
+        row = analysis(WORK / "project", json.loads(sys.argv[1]))
+        if "static" in row:
+            STATIC.write_text(json.dumps(row["static"], default=str), encoding="utf-8")
+            subprocess.run(["tar", "-C", "/", "-czf", str(PACKED), "work/project/.daodan", "work/static.json",
+                            "cache/daodan"], check=True)
+    else:
+        row = measure(json.loads(sys.argv[1]), sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5],
+                      json.loads(sys.argv[6]))
     text = json.dumps(row, default=str)  # ASCII: no line separator can split the RESULT line
     (WORK / "result.json").write_text(text, encoding="utf-8")
     print("RESULT " + text, flush=True)
@@ -500,7 +546,8 @@ else:
 
     @app.local_entrypoint()
     def main(case: str, configuration: str, model: str, out: str, max_usd: float = 30.0,
-             llm_secret: str = "claude-code", git_secret: str = "", endpoint: str = ""):
+             llm_secret: str = "claude-code", git_secret: str = "", endpoint: str = "",
+             sessions_here: bool = False):
         if configuration not in FLAGS:
             raise SystemExit(f"configuration must be one of {', '.join(FLAGS)}")
         if _git("status", "--porcelain", "--", "daodan", "plugins", "benchmarks/review-recall"):
@@ -516,6 +563,19 @@ else:
             raise SystemExit("the case's reviewers are role names of the review's catalog, such as code-auditor")
         target = Path(out)
         target.mkdir(parents=True, exist_ok=True)
+        project, packed = WORK / "project", WORK / "project.tar.gz"
+        if sessions_here:  # this machine holds what the image holds, at the image's paths
+            if WORK.exists() or Path("/repo").exists():
+                raise SystemExit("/work and /repo are a run's: remove them first")
+            if not Path(CLAUDE).exists() or not shutil.which("daodan"):
+                raise SystemExit(f"--sessions-here needs {CLAUDE} and the `daodan` command of the image (README)")
+            for name in ("daodan", "plugins"):
+                shutil.copytree(REPO / name, Path("/repo") / name, ignore=shutil.ignore_patterns("__pycache__"))
+            Path(DRIVER).parent.mkdir(parents=True)
+            shutil.copy(__file__, DRIVER)
+            WORK.mkdir()
+            checkout(project, source)  # with this machine's own access to the repository
+            subprocess.run(["tar", "-C", "/", "-czf", str(packed), "work/project"], check=True)
         boxes = modal.App.lookup("daodan-review-recall-vms", create_if_missing=True)
         secrets = [modal.Secret.from_name(name) for name in (llm_secret, git_secret) if name]
         routed = []  # an endpoint's key comes from the secret: `--llm-secret daodan-llm` for the profiles of the file
@@ -529,28 +589,49 @@ else:
         box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=LIMIT + 900,
                                    secrets=secrets)
         print("sandbox", box.object_id, flush=True)
+        driver = ["env", "PYTHONPATH=/repo", f"{MARKER}=1", *routed, "python", "-B", DRIVER, json.dumps(source),
+                  configuration, model, str(max_usd), where, json.dumps(reviewers)]
+        read, copy = box.filesystem.read_text, box.filesystem.copy_to_local
         try:
-            process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", *routed, "python", "-B", DRIVER,
-                               json.dumps(source), configuration, model, str(max_usd), where,
-                               json.dumps(reviewers), workdir="/repo",
-                               timeout=LIMIT)
+            if sessions_here:
+                box.filesystem.copy_from_local(packed, str(packed))
+                box.exec("tar", "-C", "/", "-xzf", str(packed)).wait()
+                process = box.exec(*driver, "static", workdir="/repo", timeout=LIMIT)
+            else:
+                process = box.exec(*driver, workdir="/repo", timeout=LIMIT)
             code = process.wait()  # first: a read held open for hours fails on a short network outage
+            failure = process.stderr.read()[-2000:]
             try:
-                row = json.loads(box.filesystem.read_text(str(WORK / "result.json")))
+                row = json.loads(read(str(WORK / "result.json")))
             except Exception:  # no result file: the driver stopped before it wrote one
                 row = None
+            if sessions_here and row and "static" in row and "state" not in row:
+                copy(str(PACKED), PACKED)
+                box.terminate()  # the VM is paid by the second: the sessions need this machine alone
+                box = None
+                subprocess.run(["tar", "-C", "/", "-xzf", str(PACKED)], check=True)
+                (WORK / "result.json").unlink(missing_ok=True)
+                done = subprocess.run(["env", f"{HERE}=1", *driver[1:]], cwd="/repo", stdout=subprocess.DEVNULL,
+                                      stderr=subprocess.PIPE, text=True, errors="replace")
+                code, failure = done.returncode, done.stderr[-2000:]
+                read, copy = (lambda path: Path(path).read_text(encoding="utf-8")), shutil.copy
+                try:
+                    row = json.loads(read(str(WORK / "result.json")))
+                except Exception:
+                    row = None
             for label in ("map", "review"):
                 try:
-                    box.filesystem.copy_to_local(str(WORK / f"{label}.jsonl"), target / f"{label}.jsonl")
+                    copy(str(WORK / f"{label}.jsonl"), target / f"{label}.jsonl")
                 except Exception:  # a session that never started has no stream
                     pass
             if row is None:
-                raise SystemExit(f"exit {code}: {process.stderr.read()[-2000:]}")
+                raise SystemExit(f"exit {code}: {failure}")
             for path in filter(None, [row.get("final_report"), *(row.get("reports") or ())]):
-                box.filesystem.copy_to_local(path, target / Path(path).name)
+                copy(path, target / Path(path).name)
         finally:
-            box.terminate()
-        row["daodan"] = daodan
+            if box:
+                box.terminate()
+        row["daodan"], row["sessions_here"] = daodan, sessions_here
         (target / "run.json").write_text(json.dumps(row, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(json.dumps({key: row.get(key) for key in ("state", "cause", "map_use", "tokens", "cost_usd", "seconds")}
                          | {"findings": len(row.get("findings") or ())}))

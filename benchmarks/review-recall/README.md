@@ -109,6 +109,16 @@ given) gives `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`; `--git-secret` na
 know at Opus's price, so `cost_usd` is not what the gateway bills, and `--max-usd` stops a session on that price: the
 first run on `typer` stopped its review at 30 such dollars.
 
+`--sessions-here` keeps in the VM the static analysis alone, which needs Kiri, and runs the two sessions on the
+machine that starts the run, on the model that machine reaches: a Claude Code cloud session has cgroup v1, so Kiri
+does not start there, but its own model costs no gateway. That machine makes the checkout with its own access to the
+repository (no `--git-secret`), sends it to the VM, takes back `.daodan/` and the shared cache, ends the VM and starts
+the sessions as its own user, each with the model's address and credential, the proxy and nothing else of its
+environment (`KEPT`). It needs what the image holds, at the image's paths: Daodan's dependencies, the `daodan`
+command of the image, Claude Code at the pinned version in `/home/runner/.local/bin/claude`, and no `/work` or
+`/repo` left by an earlier run. The sessions skip permissions outside a VM made for them: on a cloud session the
+owner approves it for the run.
+
 A judge
 who knows the case gives every finding of the consolidated report a verdict in `matches.json`: a known defect, a
 real defect the case does not list (`new`), or not a defect (`false`). Then:

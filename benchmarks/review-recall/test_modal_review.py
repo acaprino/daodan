@@ -202,6 +202,22 @@ def test_an_endpoint_sends_every_model_alias_to_the_gateway_with_the_secrets_key
     assert "CLAUDE_CODE_SUBAGENT_MODEL=m" in words and "CLAUDE_CODE_AUTO_COMPACT_WINDOW=131072" in words
 
 
+def test_a_session_here_keeps_only_the_models_access_of_this_machines_environment(tmp_path, monkeypatch):
+    seen = tmp_path / "seen"
+    claude = tmp_path / "claude"
+    claude.write_text(f"#!/bin/sh\nenv > {seen}\n", encoding="utf-8")
+    claude.chmod(0o755)
+    monkeypatch.setattr(launcher, "WORK", tmp_path)
+    monkeypatch.setattr(launcher, "CLAUDE", str(claude))
+    monkeypatch.setenv(launcher.HERE, "1")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "the model's")
+    monkeypatch.setenv("MODAL_TOKEN_ID", "this machine's")
+    row = launcher.session(tmp_path, "map", "prompt", "model", 60, 1.0)
+    names = {line.partition("=")[0] for line in seen.read_text(encoding="utf-8").splitlines()}
+    assert row["exit"] == 0 and {"ANTHROPIC_API_KEY", "HOME", "IS_SANDBOX"} <= names
+    assert not {"MODAL_TOKEN_ID", launcher.HERE} & names
+
+
 def test_a_jobs_files_the_ones_its_workers_read_and_the_ones_their_briefs_do_not_name_are_kept(tmp_path):
     root = tmp_path / "project"
     record = prepared(root, bound=True)
