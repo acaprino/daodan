@@ -1,0 +1,112 @@
+{
+ "versions": {
+  "typescript": "6.0.3",
+  "node": "24.22.3"
+ },
+ "image": "tests/modal_pytest.py",
+ "runs": [
+  {
+   "command": {
+    "tool": "tsc",
+    "argv": [
+     "tsc",
+     "--showConfig",
+     "-p",
+     "tsconfig.json"
+    ],
+    "cwd": "tools",
+    "env": {},
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 1,
+    "stdout": "tsconfig.json(1,13): error TS6053: File '@tsconfig/node20/tsconfig.json' not found.\nerror TS18003: No inputs were found in config file '/work/tools/tsconfig.json'. Specified 'include' paths were '[\"**/*\"]' and 'exclude' paths were '[]'.\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "tsc",
+    "argv": [
+     "tsc",
+     "--showConfig",
+     "-p",
+     "tsconfig.app.json"
+    ],
+    "cwd": ".",
+    "env": {},
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\n    \"compilerOptions\": {\n        \"target\": \"es2022\",\n        \"module\": \"esnext\",\n        \"moduleResolution\": \"bundler\",\n        \"baseUrl\": \"./\",\n        \"paths\": {\n            \"@/*\": [\n                \"./src/*\"\n            ]\n        }\n    },\n    \"files\": [\n        \"./src/lib.ts\",\n        \"./src/main.ts\"\n    ],\n    \"include\": [\n        \"src\"\n    ]\n}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "tsc",
+    "argv": [
+     "tsc",
+     "--showConfig",
+     "-p",
+     "tsconfig.json"
+    ],
+    "cwd": ".",
+    "env": {},
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\n    \"compilerOptions\": {},\n    \"references\": [\n        {\n            \"path\": \"./tsconfig.app.json\"\n        },\n        {\n            \"path\": \"./tsconfig.node.json\"\n        }\n    ]\n}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "tsc",
+    "argv": [
+     "tsc",
+     "--showConfig",
+     "-p",
+     "tsconfig.node.json"
+    ],
+    "cwd": ".",
+    "env": {},
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\n    \"compilerOptions\": {\n        \"module\": \"esnext\",\n        \"moduleResolution\": \"bundler\"\n    },\n    \"files\": [\n        \"./vite.config.ts\"\n    ],\n    \"include\": [\n        \"vite.config.ts\"\n    ]\n}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "tsc",
+    "argv": [
+     "node",
+     "-e",
+     "const path = require('node:path'); const out = {};for (const file of process.argv.slice(1)) {  out[file] = null;  try {    const ts = require(require.resolve('typescript',      {paths: [path.dirname(path.resolve(file)), '/daodan/state/tools/npm/lib']}));    const host = {...ts.sys, readDirectory: () => [], onUnRecoverableConfigFileDiagnostic() {}};    const parsed = ts.getParsedCommandLineOfConfigFile(file, {}, host);    const base = parsed && ts.getPathsBasePath(parsed.options, host);    if (base) out[file] = path.relative(process.cwd(), base).split(path.sep).join('/') || '.';  } catch (error) { console.error(`${file}: ${error.message}`); }} process.stdout.write(JSON.stringify(out));",
+     "tools/tsconfig.json",
+     "tsconfig.app.json",
+     "tsconfig.json",
+     "tsconfig.node.json"
+    ],
+    "cwd": ".",
+    "env": {},
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\"tools/tsconfig.json\":null,\"tsconfig.app.json\":\".\",\"tsconfig.json\":null,\"tsconfig.node.json\":null}",
+    "stderr": "",
+    "root": "/work"
+   }
+  }
+ ]
+}

@@ -33,13 +33,20 @@ def build(tmp_path, name, *, sources=None, extra=None, runner=None):
 
 
 def replay(name):
-    """The runner of the outputs saved from a Linux container (`outputs/record.py` records a tool's again)."""
-    stored = json.loads((FIXTURES / "outputs" / f"{name}.json").read_text(encoding="utf-8"))
-    for run in stored["runs"]:
+    """The runner of the outputs saved from a Linux container (`outputs/<name>.json`, `outputs/record.py` records a
+    tool's again), with TypeScript's answers where `tsc/record.py` recorded the case at `tsc.VERSION` (`tsc/<name>.json`)."""
+    runs = []
+    for path in (FIXTURES / "outputs" / f"{name}.json", FIXTURES / "tsc" / f"{name}.json"):
+        if path.is_file():
+            stored = json.loads(path.read_text(encoding="utf-8"))
+            assert stored["versions"].get("typescript", tsc.VERSION) == tsc.VERSION, \
+                f"the recording is not at tsc.VERSION: record it again, tests/fixtures/premap/tsc/record.py {name}"
+            runs += stored["runs"]
+    for run in runs:
         argv = run["command"]["argv"]
         if argv[3:4] == [renovate.YARN_NAME]:  # the capture has the descriptor-only form of Yarn's answer
             argv[2] = renovate.YARN_LOCKS
-    table = {json.dumps(run["command"], sort_keys=True): run["result"] for run in stored["runs"]}
+    table = {json.dumps(run["command"], sort_keys=True): run["result"] for run in runs}
     return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
 
 

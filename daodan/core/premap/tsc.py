@@ -25,7 +25,8 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
 
-NAME, VERSION, RANK = "tsc", "6.0.3", "model"  # typescript@6.0.3 fallback; container wrapper prefers local tsc
+NAME, VERSION, RANK = "tsc", "6.0.3", "model"  # the TypeScript `container_runner.TOOLS` installs, run when the
+# project has none
 CACHE_KEYS = ("tsc-paths-base-typescript-gives-v1",)
 COMMAND_NODES = True
 MODEL_FACETS = ("units", "builds")
