@@ -172,6 +172,7 @@ def test_the_engine_reads_each_call_masked_and_answers_in_words_around_its_json(
     # an engine that does not decode to the schema reads it after the call's instruction
     assert read["system"] == f"{box.SYSTEM}\n{delegated_tasks.ANSWER}{json.dumps(box.OUTPUT, separators=(',', ':'))}"
     assert pick["system"] == f"{box.PICK.format(read=box.READ)}\n{delegated_tasks.ANSWER}{json.dumps(box.PICKED, separators=(',', ':'))}"
+    assert "its size in bytes" in pick["system"]  # the index's unit (the snapshot's sizes), which the read checks by
     assert delegated_tasks.first(box.TASK, asked) == [pick["prompt"]]  # what the first calls cost, nothing asked
     small = Said(json.dumps(answer(command())))
     assert delegated_tasks.run(box.TASK, given(), small, box.project(tmp_path))["state"] == "ran"

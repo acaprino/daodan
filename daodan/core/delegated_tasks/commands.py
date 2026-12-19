@@ -141,7 +141,7 @@ SYSTEM = (
 PICK = (
     "You help find how one module of a software project is prepared, starts and runs its tests. You see UNIT (a module of its "
     "graph, or the whole system), what Daodan already found, and FILES, the index of its files that may say so: each "
-    "a path and its size in characters, no text. Choose the files to read, the most telling for prerequisites, starts and tests: the manifest, task "
+    "a path and its size in bytes, no text. Choose the files to read, the most telling for prerequisites, starts and tests: the manifest, task "
     "runners, CI workflows, container files, the documents that say how to run. You may read at most {read} "
     "characters in all.")
 PICKED = _object(files={"type": "array", "items": {"type": "string"}})
@@ -533,10 +533,10 @@ def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_on
     chosen = chosen or sorted(files)  # a pick that names no file of the index: the index in its order, within READ
     blocks, left = [], READ
     for rel in chosen:
-        if files[rel] > left:  # the model knows the sizes and the count: a file over what is left is not read
+        if files[rel] > left:  # the model knows the sizes (bytes) and the count: a file over what is left is not read
             continue
         body = text(rel)
-        if body is None or len(body) > left:  # what is read may differ: an .env file's example, a file changed since
+        if body is None or len(body) > left:  # a file changed since the index
             continue
         left -= len(body)
         blocks += [f"=== {rel} ===\n{part}" for part in _pieces(_numbered(body), room - len(rel) - 9)]
