@@ -316,7 +316,9 @@ def test_real_turborepo_answers_a_root_turbo_run_test(tmp_path):
     """vercel/turborepo (`examples/with-vitest`), whose root `test` script is `turbo run test`: Turborepo's dry run of
     that command lists each package's `test` task with what it depends on, `@repo/vitest-config#build` and a `transit`
     task no package has a script for (`<NONEXISTENT>`), with its own dependencies. Each `test` task runs on its own
-    (`turbo-run`), so `premap.turbo` says the root script's suites run elsewhere."""
+    (`turbo-run`), so `premap.turbo` says the root script's suites run elsewhere. The `transit` tasks reach only other
+    `transit` tasks (`dependsOn: ["^transit"]`), all `<NONEXISTENT>`: that a task with a command reached only through
+    one is followed, tests/test_codebase_map_premap_turbo.py proves alone."""
     subfolder = "examples/with-vitest"
     _, manifest, run = _read(tmp_path, TURBO, subfolder)
     asked = []

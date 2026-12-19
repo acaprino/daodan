@@ -190,7 +190,8 @@ def test_a_package_suite_under_a_root_turbo_run_test_runs_once():
 
     assert runs([build, task]) == [("apps/web", "turbo-run")]
     # Turborepo runs what a task without the script (`<NONEXISTENT>`) depends on: web#test after web#lint, which ui's
-    # build precedes (Turborepo 2.5.4's answer to `test: dependsOn [lint]`, `lint: dependsOn [^build]`)
+    # build precedes (Turborepo's answer to `test: dependsOn [lint]`, `lint: dependsOn [^build]`, from 1.13.4 to
+    # 2.11.10 in tests/modal_pytest.py's image; the `transit` tasks of the real-tool test's with-vitest reach none)
     lint = {**task, "taskId": "web#lint", "task": "lint", "command": "<NONEXISTENT>", "dependencies": ["@acme/ui#build"]}
     assert runs([build, {**task, "dependencies": ["web#lint"]}, lint]) == [("apps/web", "turbo-run")]
     # a task that depends on nothing runs the package's script alone: the suite runs once, through it
