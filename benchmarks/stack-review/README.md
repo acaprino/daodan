@@ -1,7 +1,7 @@
 # Stack review
 
-**Status · not measured.** The labels, the frozen inputs' script, the arms and the scoring are published before any
-model run, as the [spec](../../docs/specs/proposed/stack-review.md#decision-rule) asks. No arm has run yet.
+**Status · measured, 2026-12-18: neither arm advances.** The labels, the frozen inputs' script, the arms and the scoring are published before any
+model run, as the [spec](../../docs/specs/proposed/stack-review.md#decision-rule) asks. Run on 2026-12-18, see [Result](#result).
 
 ## Question
 
@@ -105,14 +105,17 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    would ask with no budget (`askable_errors`), each with a question whose decisions can correct it (an omission
    question only suggests); the rest are blind spots, errors no question reaches, unscored labels
    and proposals, failed runs and failed calls, tokens, cost and time. Each case also says what its input counts show:
-   `guidance_unread`, C calls not above the B call of their repetition, and `input_unproven`, counted calls that no
-   count of the same call in the other arm, in any repetition, sets apart by exactly the guidance's 163 tokens
-   (`GUIDANCE_TOKENS` in `corpus.py`, for `PROFILE`'s model), the one sign in the counts that both system messages were
-   read whole. Either above zero, no arm is measured. `input_varies`, calls of an arm whose count changes between
+   `guidance_unread`, C calls not above the B call of their repetition, and `input_unproven`, counted calls whose
+   differences from the same call's counts in the other arm are not all the guidance's 163 tokens (`GUIDANCE_TOKENS`
+   in `corpus.py`, for `PROFILE`'s model), alone or with a shift: a route may add text of its own, the same number of
+   tokens wherever it adds it, and the shifts are the differences between counts of one call. A difference that is a
+   shift alone, nothing, or could be either, proves nothing. Either above zero, no arm is measured. `input_varies`, calls of an arm whose count changes between
    repetitions of the same call (another provider), is only reported. Changed on 2026-12-18 after `actual-r1` and
    `actual-r2` on `qwen/qwen4-35b-a3b`, whose `score.py` output had been read: `input_varies` stopped on a B call that
    counted 161 tokens more in one repetition, and let through a call routed the same way in every repetition, such as
-   a B call whose system message is dropped while C's is read. An arm is scored only with its three repetitions in
+   a B call whose system message is dropped while C's is read. Changed again on 2026-12-19, after the 18 logs of
+   2026-12-18 had been scored: an exact 163 left 11 calls unproven, every one of them 161 tokens (the one shift seen)
+   above or below a pair that is 163 apart, so no arm was measured though no count showed a system message unread. An arm is scored only with its three repetitions in
    every case, and a repetition logged twice (two logs of one case) is refused: pass one log per case.
    `pytest benchmarks/stack-review/score.py benchmarks/stack-review/ask.py benchmarks/stack-review/discover.py` runs
    their offline checks.
@@ -131,7 +134,28 @@ it and the guidance earn their place.
 
 ## Result
 
-None yet: no arm has run.
+2026-12-18, `qwen/qwen4-35b-a3b` through OpenRouter (`openrouter-qwen4-35b`, Mukade 0.1.8), three repetitions per
+arm and case: the 18 logs in `results/`, the attempts replaced by a rerun in `results/retried/`, the earlier routes in
+`results/unpinned/`. `actual` r1–r3, `normcap-r1` and two attempts of `healthchecks-r1` ran on Modal's live worker, the
+rest in a cloud session with the same Mukade, key and environment. Every count shows both system messages read
+(`guidance_unread` and `input_unproven` 0 in every case).
+
+**Neither arm advances.** B: rejected, a false challenge on a control (`normcap`). C: rejected, it beats A in no
+repository. Neither corrects a labelled error in any run (median 0 everywhere), and only one labelled error, in
+`paperless-ngx`, is reached by a question at all (`askable_errors`, `asked_errors`): the review asks about what Step 4
+assigned, while the labelled errors are omissions no question names.
+
+| Case | Errors | Asked | B corrected | C corrected | B false on controls | C false on controls | Failed calls B / C |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| actual | 2 | 0 | 0 0 0 | 0 0 0 | 0 | 0 | 1 / 2 |
+| healthchecks | 31 | 0 | 0 0 0 | 0 0 0 | 0 | 0 | 1 / 1 |
+| paperless-ngx | 23 | 1 | 0 0 0 | 0 0 0 | 0 | 0 | 2 / 3 |
+| normcap | 18 | 0 | 0 0 0 | 0 0 0 | 1 | 0 | 1 / 1 |
+| atuin | 29 | 0 | 0 0 0 | 0 0 0 | 0 | 0 | 0 / 0 |
+| alacritty | 29 | 0 | 0 0 0 | 0 0 0 | 0 | 0 | 0 / 0 |
+
+A failed call is a malformed answer (`answer`), kept in its log; one run per arm in `normcap` failed whole. The step
+the decision rule names next, Step 4 integration, is not considered.
 
 ## Limits
 

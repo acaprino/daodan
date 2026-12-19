@@ -186,10 +186,12 @@ def _ratio(part: int, whole: int):
 def unread(runs: list[dict], name: str) -> dict:
     """What the input counts say about the system message, which only they show: B and C send the same calls and C's
     system message is longer by the guidance, `GUIDANCE_TOKENS` in `PROFILE`'s model. `guidance_unread` counts the C
-    calls not above the B call of their repetition; `input_unproven` the counted calls that no count of the same call in
-    the other arm, in any repetition, sets apart by exactly the guidance, the one sign that both system messages were
-    read whole; `input_varies`, reported only, the calls of an arm whose count changes between repetitions of the same
-    text, another provider's (benchmarks README, steps 3 and 4)."""
+    calls not above the B call of their repetition; `input_unproven` the counted calls whose differences from the same
+    call's counts in the other arm are not all the guidance. A route may add text of its own to a count, the same shift
+    wherever it adds it: the shifts are the differences between counts of one call, so a difference is the guidance
+    with or without a shift, never a shift alone or nothing, and one that could be either proves nothing.
+    `input_varies`, reported only, the calls of an arm whose count changes between repetitions of the same text,
+    another provider's (benchmarks README, steps 3 and 4)."""
     count = lambda call: call.get("input_tokens") if type(call.get("input_tokens")) is int else None
     counted = [(run, call.get("call", index), count(call)) for run in runs if run["case"] == name
                for index, call in enumerate(run.get("calls") or []) if count(call) is not None]
@@ -197,11 +199,18 @@ def unread(runs: list[dict], name: str) -> dict:
     by_call: dict[tuple[str, int], set[int]] = {}
     for run, call, n in counted:
         by_call.setdefault((run["arm"], call), set()).add(n)
-    other = {"B": ("C", GUIDANCE_TOKENS), "C": ("B", -GUIDANCE_TOKENS)}
+    shifts = {abs(a - b) for values in by_call.values() for a in values for b in values if a != b}
+    unread_gap = {0, *shifts, *(-s for s in shifts)}
+    read_gap = {GUIDANCE_TOKENS + d for d in unread_gap} - unread_gap
+
+    def proven(arm: str, call: int, n: int) -> bool:
+        others = by_call.get(("C" if arm == "B" else "B", call), set())
+        return bool(others) and all((n - m if arm == "C" else m - n) in read_gap for m in others)
+
     return {"guidance_unread": sum(1 for (arm, repeat, call), n in by_repeat.items()
                                    if arm == "C" and by_repeat.get(("B", repeat, call), -1) >= n),
-            "input_unproven": sum(1 for run, call, n in counted if run.get("profile") != PROFILE
-                                  or n + other[run["arm"]][1] not in by_call.get((other[run["arm"]][0], call), ())),
+            "input_unproven": sum(1 for run, call, n in counted
+                                  if run.get("profile") != PROFILE or not proven(run["arm"], call, n)),
             "input_varies": sum(len(values) - 1 for values in by_call.values())}
 
 
@@ -353,11 +362,16 @@ def test_input_counts_that_leave_the_system_message_out_are_flagged():
     assert unread(read, "p") == {"guidance_unread": 0, "input_unproven": 0, "input_varies": 0}
     seen = [run("B", 1, 2712, 402), run("C", 1, 2712, 402), run("B", 2, 2770, 402), run("C", 2, 2933)]
     seen[-1]["calls"].append({"failure": "failed"})  # the logs of 2026-12-18 on an unpinned route
-    assert unread(seen, "p") == {"guidance_unread": 2, "input_unproven": 5, "input_varies": 2}
-    # actual-r1 and r2 on qwen4-35b: B's second call counts 161 more in r1, a count no C count pairs
+    assert unread(seen, "p") == {"guidance_unread": 2, "input_unproven": 7, "input_varies": 2}
+    # actual-r1 and r2 on qwen4-35b: B's second call counts 161 more in r1, the guidance less that shift from C's 635
     logged = [run("B", 1, 2782, 633), run("C", 1, 635), run("B", 2, 2782, 472), run("C", 2, 2945, 635)]
     logged[1]["calls"].insert(0, {"failure": "answer"})
-    assert unread(logged, "p") == {"guidance_unread": 0, "input_unproven": 1, "input_varies": 1}
+    assert unread(logged, "p") == {"guidance_unread": 0, "input_unproven": 0, "input_varies": 1}
+    # alacritty's first call: B shifted in every repetition, C in one; and C's guidance lost on the shifted route
+    shifted = [run("B", k, 801) for k in (1, 2, 3)] + [run("C", 1, 803), run("C", 2, 964), run("C", 3, 803)]
+    assert unread(shifted, "p") == {"guidance_unread": 0, "input_unproven": 0, "input_varies": 1}
+    lost = [*shifted[:5], run("C", 3, 640 + 161)]
+    assert unread(lost, "p")["input_unproven"] == 6 and unread(lost, "p")["guidance_unread"] == 1
     # another provider in both arms of a repetition (a template 4 tokens shorter) is read; a B call left without its
     # system message in every repetition, C's read, is not, though no count varies and C stays above B
     paired = [run("B", 1, 2782, 472), run("C", 1, 2945, 635), run("B", 2, 2778, 468), run("C", 2, 2941, 631)]
