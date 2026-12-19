@@ -88,7 +88,9 @@ A test entry reaches the observer in one of two ways:
 With Turborepo, each suite runs once: a package script whose suites those tasks run (the package's `test` script
 where a task with dependencies runs it, a root script whose only command is `turbo run test` where the dry run lists
 its tasks) is a `tests_run_elsewhere` gap of the model, and the observer does not run it. So is a project's `test`
-script that an Nx `test` target with a `dependsOn` runs (`nx:run-script`). A root `nx run-many`, `nx affected` or
+script that an Nx `test` target with a `dependsOn` runs (`nx:run-script`). A script that starts Playwright or Bun
+still runs beside the task: the observer installs the browsers and gives the controls, or installs Bun, for the
+script alone, so the suite may run twice and none is lost. A root `nx run-many`, `nx affected` or
 `lerna run test` script runs as written, so the suites of the projects it selects run there again: the projects an
 Nx command's flags select are Nx's answer to that command, which no source asks for.
 

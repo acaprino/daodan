@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from types import SimpleNamespace
 
-from daodan.core import premap
+from daodan.core import premap, preparation
 from daodan.core.dynamic import javascript as dynamic_js
 from daodan.core.dynamic import runner as dynamic_runner
 from daodan.core.premap import command_nodes, npm_tests, turbo
@@ -146,15 +146,15 @@ def test_a_package_suite_under_a_root_turbo_run_test_runs_once():
             "dependencies": ["@acme/ui#build"], "resolvedTaskDefinition": {"persistent": False}}
     units = [{"root": root, "kind": "npm-package"} for root in (".", "apps/web", "packages/ui")]
 
-    def planned(tasks, root_scripts=None):
+    def planned(tasks, root_scripts=None, web="vitest run"):
         ctx = _ctx({
             "turbo.json": {"tasks": {"build": {"dependsOn": ["^build"]}, "test": {"dependsOn": ["^build"]}}},
             "package.json": {"name": "root", "scripts": root_scripts or {"test": "turbo run test"}},
             "packages/ui/package.json": {"name": "@acme/ui", "scripts": {"build": "tsc"}},
-            "apps/web/package.json": {"name": "web", "scripts": {"build": "tsc", "test": "vitest run"}},
+            "apps/web/package.json": {"name": "web", "scripts": {"build": "tsc", "test": web}},
         })
         npm = npm_tests.run(ctx)
-        assert [(t["root"], t["runner"]) for t in npm["facts"]["tests"]] == [(".", "turbo"), ("apps/web", "vitest")]
+        assert [(t["root"], t["runner"]) for t in npm["facts"]["tests"]] == [(".", "turbo"), ("apps/web", web.split()[0])]
         ctx.stated = npm["facts"]
         found = turbo.read(ctx, turbo.commands(ctx), [{"returncode": 0, "stdout": json.dumps({"tasks": tasks}),
                                                         "stderr": ""}])
@@ -162,17 +162,30 @@ def test_a_package_suite_under_a_root_turbo_run_test_runs_once():
                               {"source": "turbo", "rank": "model", "facts": found["facts"]}])
         record = {**joined, "units": units, "gaps": [*npm["gaps"], *found["gaps"]]}
         plan = dynamic_js.plan(record, sorted(ctx.inventory.files), ctx.inventory.text)
+        ran = {run["declared_in"] for run in plan["runs"]}
         assert sorted(gap["path"] for gap in plan["unrun"]) == sorted(
-            gap["path"] for gap in found["gaps"] if gap["kind"] == "tests_run_elsewhere")
-        return [(run["root"], run["runner"]) for run in plan["runs"]]
+            gap["path"] for gap in found["gaps"] if gap["kind"] == "tests_run_elsewhere" and gap["path"] not in ran)
+        return plan
 
-    assert planned([task]) == [("apps/web", "turbo-run")]
+    def runs(*args):
+        return [(run["root"], run["runner"]) for run in planned(*args)["runs"]]
+
+    assert runs([task]) == [("apps/web", "turbo-run")]
     # a task that depends on nothing runs the package's script alone: the suite runs once, through it
-    assert planned([{**task, "dependencies": []}]) == [("apps/web", "vitest")]
+    assert runs([{**task, "dependencies": []}]) == [("apps/web", "vitest")]
     # a root script that runs a suite beside the tasks runs as written, or that suite would run nowhere
     for scripts in ({"test": "turbo run test && playwright test"},
                     {"test": "turbo run test", "posttest": "playwright test"}):
-        assert planned([task], scripts) == [(".", "turbo"), ("apps/web", "turbo-run")]
+        assert runs([task], scripts) == [(".", "turbo"), ("apps/web", "turbo-run")]
+    # a script the observer prepares (Playwright's browsers and controls, Bun) runs beside the task, which gets none of
+    # that: the suite may run twice, and none is lost
+    plan = planned([task], None, "playwright test")
+    assert [(run["root"], run["runner"]) for run in plan["runs"]] == [("apps/web", "playwright"), ("apps/web", "turbo-run")]
+    prepare, execute, _ = dynamic_js.scripts(plan, [])
+    assert dynamic_js.PLAYWRIGHT_PREPARE.name in prepare and dynamic_js.PLAYWRIGHT_CONTROLS.name in execute
+    plan = planned([task], None, "bun test")
+    assert [(run["root"], run["runner"]) for run in plan["runs"]] == [("apps/web", "bun"), ("apps/web", "turbo-run")]
+    assert "apps/web" in plan["roots"] and preparation.BUN_INSTALL in dynamic_js.scripts(plan, [])[0]
 
 
 def test_turbo_read_reports_model_failed_on_nonzero():

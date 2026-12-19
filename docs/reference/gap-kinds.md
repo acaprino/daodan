@@ -102,7 +102,7 @@ A source's gap that states no remedy takes the one `_REMEDIES` (`premap/__init__
 | `shell_grammar_unavailable` | `shell.py` | the Bash grammar could not read package scripts | restore the bundled grammar and scan again |
 | `deno_specifier_unread` | `daodan/core/build_units.py` | JSON gives the alias but cannot parse Deno's `npm:`, `jsr:` and URL specifiers: their packages and versions are not stated | check the import mapping in `deno.json`, `deno.jsonc` or the import map |
 | `tests_not_declared` | `npm_tests.py` | a script starts a test runner only in a watch mode | |
-| `tests_run_elsewhere` | `turbo.py`, `nx.py` | a package script whose suites a Turborepo or Nx task run runs (a package's `test` script that a Turborepo task with dependencies runs, or that an Nx `test` target with a `dependsOn` runs (`nx:run-script`, `script: test`), a root script whose only command is `turbo run test`): step 7 does not run it again | |
+| `tests_run_elsewhere` | `turbo.py`, `nx.py` | a package script whose suites a Turborepo or Nx task run runs (a package's `test` script that a Turborepo task with dependencies runs, or that an Nx `test` target with a `dependsOn` runs (`nx:run-script`, `script: test`), a root script whose only command is `turbo run test`): step 7 does not run it again, unless it starts Playwright or Bun, which step 7 prepares for the script alone | |
 | `test_script_placeholder` | `npm_tests.py` | the test script runs no suite | |
 | `no_tests` | `cmake.py`, `meson.py`, and the observers of step 7 | the build tool registers no test | |
 | `choice` | `cmake.py` | a choice the configure made, said with the command | |

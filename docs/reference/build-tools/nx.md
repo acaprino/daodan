@@ -37,7 +37,9 @@ What the model states from each project:
   the suite runs once, through that script;
 - a `tests_run_elsewhere` gap on the project's `test` script where the target has a `dependsOn` and Nx's answer is
   that the target runs the script (`nx:run-script`, `script: test`): step 7 runs the suite once, through
-  `nx run <project>:test`. A target of another executor runs beside the script, which `npm test` still runs;
+  `nx run <project>:test`, unless the script starts Playwright or Bun
+  ([JavaScript monorepos](families/js-monorepos.md)). A target of another executor runs beside the script, which
+  `npm test` still runs;
 - a target whose executor is `nx:noop` is neither a build, a start nor a test.
 
 ## Commands Daodan runs

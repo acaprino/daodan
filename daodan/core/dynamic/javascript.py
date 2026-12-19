@@ -24,8 +24,9 @@ as containers, the `tests_need_container_engine` gap of a C# test project that i
 `web_server`). Any other webServer runs, and its process inherits the recorder. Where every script of a runner
 watches (the pre-map's `tests_not_declared`), none runs; nor does a script whose suites other runs run (its
 `tests_run_elsewhere`: a package's `test` script a Turborepo or Nx task with dependencies runs, a root script whose
-only command is `turbo run test`, whose tasks each run on their own). Their gaps come back with the runs', which explain
-a language's outcome.
+only command is `turbo run test`, whose tasks each run on their own), unless it starts Playwright or Bun (`PREPARED`):
+the task that runs it gets none of the browsers, controls and Bun this observer gives the script, so it runs beside
+the task. Their gaps come back with the runs', which explain a language's outcome.
 
 `observe` is one container run (`container.run_in_container`, the TypeScript analyzer's image). The preparation,
 with the registries: Daodan's Node, the Babel the recorder prints with (from npm without its install scripts),
@@ -98,6 +99,7 @@ BROWSER_HOSTS = ("cdn.playwright.dev", "playwright.download.prss.microsoft.com",
                  "playwright.azureedge.net", "playwright-akamai.azureedge.net", "playwright-verizon.azureedge.net",
                  *ARCHIVES)
 from daodan.core.test_runners import JAVASCRIPT_RUNNERS as RUNNERS  # the pre-map's, run as their script
+PREPARED = ("playwright", "bun")  # the runners whose script `scripts` prepares itself: browsers and controls, Bun
 # Where `playwright test` reads its configuration (the folder it runs in), and a webServer command that runs a .NET
 # project, whose path is relative to that configuration's folder.
 PLAYWRIGHT_CONFIGS = tuple(f"playwright.config.{ext}" for ext in ("ts", "js", "mts", "mjs", "cts", "cjs"))
@@ -178,9 +180,11 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
     and the Bun the project states (a script may run Bun, which starts its tests' runner on Node)."""
     from daodan.core import premap
     # the pre-map's: tests of scripts no declared command runs, or whose suites other runs run (Turborepo's and Nx's
-    # tasks), said again where the tests' outcome is
+    # tasks), said again where the tests' outcome is; a script of a runner it prepares still runs
+    prepared = {test.get("declared_in") for test in record.get("tests", []) if test.get("runner") in PREPARED}
     unrun = [{key: value for key, value in gap.items() if key != "source"} for gap in record.get("gaps", [])
-             if gap.get("kind") in ("tests_not_declared", "tests_run_elsewhere")]
+             if gap.get("kind") == "tests_not_declared"
+             or gap.get("kind") == "tests_run_elsewhere" and gap.get("path") not in prepared]
     elsewhere = {gap["path"] for gap in unrun if gap["kind"] == "tests_run_elsewhere"}
     tests = sorted((test for test in record.get("tests", []) if test.get("runner") in RUNNERS
                     and test.get("declared_in") not in elsewhere), key=lambda test: test["root"])
