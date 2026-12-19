@@ -1,0 +1,57 @@
+[project]
+name = "rental-desk"
+version = "0.9.3"
+description = "Counter software for a small equipment rental shop: catalogue, bookings, check-out, returns and deposits."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi==0.115.6",
+    "uvicorn==0.34.0",
+    "pydantic==2.10.4",
+    "typer==0.15.1",
+    "click==8.1.8",
+    "rich==13.9.4",
+    "httpx==0.28.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.4",
+    "ruff==0.8.6",
+    "mypy==1.14.1",
+]
+
+[project.scripts]
+rentdesk-server = "shop_api.main:run"
+rentdesk = "shop_cli.main:app"
+rentdesk-jobs = "shop_jobs.runner:main"
+rentdesk-transfer = "shop_transfer.cli:app"
+
+[build-system]
+requires = ["setuptools==75.6.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["B008"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+packages = ["shop_config", "shop_store", "shop_domain", "shop_api", "shop_jobs", "shop_transfer", "shop_cli"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+warn_unused_ignores = true
+no_implicit_optional = true

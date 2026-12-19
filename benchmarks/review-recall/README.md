@@ -24,6 +24,13 @@ way to a reviewer?
 | Flow units and cut links | `daodan/core/flows.py` (`units`) |
 | The map's tools | `daodan/core/mcp_server.py` |
 
+## Cases in this repository
+
+`cases/rental-desk-py/` is a test project written for this benchmark: a rental desk in Python 3.12 (FastAPI server,
+Typer command line, SQLite), about 295 kB under `src/`, with its own README, pinned dependencies and tests. It is the
+tree of commit `c59225961b798d559b48afa08c977f1843d4d122` of the case `rental-desk-py`. Its list of known defects,
+their fixes and the tests that prove them are not here: they stay with the case, outside this repository.
+
 ## Method
 
 A case is a repository at a pinned commit and its known defects, in the format `score.py` documents. A case is kept
