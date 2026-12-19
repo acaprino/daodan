@@ -7,7 +7,9 @@ count, and sorts them when the order of discovery must be deterministic.
 Ready libraries evaluated:
 - `networkx` (BSD-3-Clause, pure Python, zero transitive dependencies): used here for BFS
   (`generic_bfs_edges`), Tarjan SCC (`strongly_connected_components`), condensation DAG and
-  topological ordering (`condensation`, `topological_sort`, `lexicographical_topological_sort`),
+  topological ordering (`condensation`, `topological_sort`, `lexicographical_topological_sort`; NetworkX counts
+  what one node reaches, `descendants`, or builds the whole closure as a graph, `transitive_closure_dag`, never
+  the count for every node at once: `reach_counts` below),
   and Menger's split-vertex node-disjoint paths (`node_disjoint_paths`, `shortest_path`),
   and Dijkstra's least cost from several starts (`multi_source_dijkstra_path_length`), which with
   costs 0 and 1 gives the totals of a 0-1 BFS (NetworkX has no deque form of its own).
@@ -35,6 +37,7 @@ __all__ = [
     "least_cost",
     "lexicographical_topological_sort",
     "pagerank",
+    "reach_counts",
     "reachable",
     "strongly_connected_components",
 ]
@@ -102,6 +105,28 @@ def breadth_first_search(
 def reachable(starts: Iterable[Hashable], successors: Callable[[Hashable], Iterable[Hashable]]) -> set:
     """Every node that a path leads to from `starts`, the starts included (`breadth_first_search`)."""
     return set(breadth_first_search(starts, successors))
+
+
+def reach_counts(nodes: Iterable[Hashable], successors: Callable[[Hashable], Iterable[Hashable]]) -> dict:
+    """How many of `nodes` each one reaches, itself included (the size of `reachable` from it), for all at once: the
+    transitive closure over the condensation (`nx.condensation`), each component's the union of its own members and of
+    its successors' in reverse topological order. A closure is kept as the bits of an integer, the members of a component
+    on consecutive bits, so that a union is one `|` and memory stays one bit per pair of nodes, where `reachable` from
+    each node would walk the shared part of the graph again. Only edges between `nodes` count."""
+    inside = set(nodes)
+    graph = nx.DiGraph()
+    graph.add_nodes_from(inside)
+    graph.add_edges_from((node, target) for node in inside for target in successors(node) if target in inside)
+    condensed = nx.condensation(graph)
+    closure, start = {}, 0
+    for component in reversed(list(nx.topological_sort(condensed))):
+        size = len(condensed.nodes[component]["members"])
+        bits, start = ((1 << size) - 1) << start, start + size
+        for successor in condensed.successors(component):
+            bits |= closure[successor]
+        closure[component] = bits
+    mapping = condensed.graph["mapping"]
+    return {node: closure[mapping[node]].bit_count() for node in inside}
 
 
 def least_cost(starts: Iterable[Hashable], edges: Iterable[tuple[Hashable, Hashable, int]]) -> dict:

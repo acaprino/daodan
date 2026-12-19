@@ -42,6 +42,26 @@ def test_module_graph_retains_rank_and_reaches_only_within_the_module():
     assert asked == {"app": facts["app"]}  # only the units asked, each as it is among all
 
 
+def test_the_import_roots_of_a_large_module_are_ordered_in_one_pass_not_a_walk_from_each(monkeypatch):
+    """2,000 unimported tests each import one file of a chain of 500: each root reaches the rest of the chain from
+    its file, and the roots come by that count, then by rank, from one pass over the module (`reach_counts`): no
+    walk from each root (`reachable`, which only the entry files take)."""
+    graph = {"modules": [{"id": "p", "paths": ["pkg"], "excluded": [], "provenance": "build"}], "edges": []}
+    chain = [f"pkg/lib/{n:03}.py" for n in range(500)]
+    tests = [f"pkg/tests/{n:04}.py" for n in range(2_000)]
+    walks = []
+    monkeypatch.setattr(module_graph, "reachable", lambda *given: walks.append(given) or set())
+    with sqlite3.connect(":memory:") as db:
+        db.execute("CREATE TABLE sem_rank(node, score)")
+        db.executemany("INSERT INTO sem_rank VALUES (?, 0.5)", [(path,) for path in chain + tests])
+        db.execute("CREATE TABLE sem_edges(source, target)")
+        db.executemany("INSERT INTO sem_edges VALUES (?, ?)", [*zip(chain, chain[1:]),
+                                                               *((test, chain[n % 500]) for n, test in enumerate(tests))])
+        [fact] = module_graph.collect(db, graph, {"p": "app"}, [], ["app"]).values()
+    assert walks == []
+    assert fact["roots"] == sorted(tests, key=lambda test: (int(test[-7:-3]) % 500, test))
+
+
 def _command(file, line, name, call, runs, **more):
     return {"id": f"{file}:{name}", "by": "static", "file": file, "line": line, "name": name, "params": [],
             "root": file.rpartition("/")[0] or ".", "call": call, "runs": runs, "needs": [], "open": [], **more}

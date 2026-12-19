@@ -75,6 +75,18 @@ class GraphAlgorithmsTest(unittest.TestCase):
                          [["bottom"], ["middle"], ["top"]])
         self.assertEqual(algorithms.strongly_connected_components(["a", "b"], successors(graph)), [["b"], ["a"]])
 
+    def test_reach_counts_are_the_sizes_of_what_each_node_reaches_through_cycles_and_shared_parts(self):
+        graph = {"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": ["e"], "e": ["d"], "f": ["outside"], "g": []}
+        self.assertEqual(algorithms.reach_counts(graph, successors(graph)),
+                         {"a": 5, "b": 3, "c": 3, "d": 2, "e": 2, "f": 1, "g": 1})
+        self.assertEqual(algorithms.reach_counts([], successors(graph)), {})
+        random = Random(1)
+        for _ in range(200):
+            nodes = list(range(random.randint(1, 12)))
+            graph = {node: [random.choice(nodes) for _ in range(random.randint(0, 3))] for node in nodes}
+            self.assertEqual(algorithms.reach_counts(nodes, graph.__getitem__),
+                             {node: len(algorithms.reachable([node], graph.__getitem__)) for node in nodes})
+
     def test_strongly_connected_components_survive_a_chain_deeper_than_the_recursion_limit(self):
         graph = {index: [index + 1] for index in range(5000)}
         graph[5000] = [0]
