@@ -35,7 +35,7 @@ def build(tmp_path, name, *, sources=None, extra=None, runner=None):
 
 def replay(name):
     """The runner of the case's recorded answers (`recording.answers`: `outputs/record.py` records each tool's again
-    but Go's and angular-workspace's, with the same answers for the other tools)."""
+    but those it refuses, `OWN`, with the same answers for the other tools)."""
     table = answers(name)
     return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
 

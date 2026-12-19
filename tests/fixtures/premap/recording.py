@@ -31,16 +31,12 @@ def require_container(what: str) -> None:
 
 def answers(name: str) -> dict:
     """The answers the tests replay for a case of `projects.json`, by the whole command: the outputs saved from a Linux
-    container (`outputs/<name>.json`), with TypeScript's where `tsc/record.py` recorded the case at `tsc.VERSION`
-    (`tsc/<name>.json`)."""
-    runs = []
-    for path in (HERE / "outputs" / f"{name}.json", HERE / "tsc" / f"{name}.json"):
-        if path.is_file():
-            stored = json.loads(path.read_text(encoding="utf-8"))
-            assert stored["versions"].get("typescript", tsc.VERSION) == tsc.VERSION, \
-                f"the recording is not at tsc.VERSION: record it again, tests/fixtures/premap/tsc/record.py {name}"
-            runs += stored["runs"]
-    return {json.dumps(run["command"], sort_keys=True): run["result"] for run in runs}
+    container (`outputs/<name>.json`), TypeScript's at `tsc.VERSION`."""
+    path = HERE / "outputs" / f"{name}.json"
+    stored = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"versions": {}, "runs": []}
+    assert not stored["versions"].get("tsc") or stored["versions"]["tsc"].startswith(f"Version {tsc.VERSION}:"), \
+        f"the recording is not at tsc.VERSION: record it again, tests/fixtures/premap/outputs/record.py tsc {name}"
+    return {json.dumps(run["command"], sort_keys=True): run["result"] for run in stored["runs"]}
 
 
 def unpack(files: list, carried: dict, tools: dict | None) -> str:
