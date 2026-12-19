@@ -142,22 +142,32 @@ def test_turbo_read_emits_command_files_builds_starts_and_tests():
 def test_a_package_suite_under_a_root_turbo_run_test_runs_once():
     """The root's `test` runs `turbo run test` and apps/web's `vitest run`; web#test depends on a build. Step 7 runs
     apps/web's suite once, through `turbo run web#test`: neither the root's script nor the package's runs it again."""
+    build = {"taskId": "@acme/ui#build", "task": "build", "package": "@acme/ui", "directory": "packages/ui",
+             "command": "tsc", "dependencies": [], "resolvedTaskDefinition": {"persistent": False}}
     task = {"taskId": "web#test", "task": "test", "package": "web", "directory": "apps/web", "command": "vitest run",
             "dependencies": ["@acme/ui#build"], "resolvedTaskDefinition": {"persistent": False}}
     units = [{"root": root, "kind": "npm-package"} for root in (".", "apps/web", "packages/ui")]
 
-    def planned(tasks, root_scripts=None, web="vitest run"):
+    def planned(tasks, root_scripts=None, web="vitest run", more=None):
+        """`tasks`: Turborepo's answer to Daodan's dry run and to the root script's command, apps/web's `test` script
+        `web` beside its `more` scripts."""
         ctx = _ctx({
-            "turbo.json": {"tasks": {"build": {"dependsOn": ["^build"]}, "test": {"dependsOn": ["^build"]}}},
+            "turbo.json": {"tasks": {"build": {"dependsOn": ["^build"]}, "test": {"dependsOn": ["^build"]},
+                                     "test:integration": {}}},
             "package.json": {"name": "root", "scripts": root_scripts or {"test": "turbo run test"}},
             "packages/ui/package.json": {"name": "@acme/ui", "scripts": {"build": "tsc"}},
-            "apps/web/package.json": {"name": "web", "scripts": {"build": "tsc", "test": web}},
+            "apps/web/package.json": {"name": "web", "scripts": {"build": "tsc", "test": web, **(more or {})}},
         })
         npm = npm_tests.run(ctx)
         assert [(t["root"], t["runner"]) for t in npm["facts"]["tests"]] == [(".", "turbo"), ("apps/web", web.split()[0])]
         ctx.stated = npm["facts"]
-        found = turbo.read(ctx, turbo.commands(ctx), [{"returncode": 0, "stdout": json.dumps({"tasks": tasks}),
-                                                        "stderr": ""}])
+        asked = turbo.commands(ctx)
+        script = ctx.inventory.text("package.json")
+        # Turborepo is asked the root script's own command where that is its only one
+        assert [query["argv"] for query in asked[1:]] == (
+            [["./node_modules/.bin/turbo", *json.loads(script)["scripts"]["test"].split()[1:], "--dry=json"]]
+            if "&&" not in script and "posttest" not in script else [])
+        found = turbo.read(ctx, asked, [{"returncode": 0, "stdout": json.dumps({"tasks": tasks}), "stderr": ""}] * len(asked))
         joined = premap.join([{"source": "npm-tests", "rank": "reader", "facts": npm["facts"]},
                               {"source": "turbo", "rank": "model", "facts": found["facts"]}])
         record = {**joined, "units": units, "gaps": [*npm["gaps"], *found["gaps"]]}
@@ -170,20 +180,26 @@ def test_a_package_suite_under_a_root_turbo_run_test_runs_once():
     def runs(*args):
         return [(run["root"], run["runner"]) for run in planned(*args)["runs"]]
 
-    assert runs([task]) == [("apps/web", "turbo-run")]
+    assert runs([build, task]) == [("apps/web", "turbo-run")]
     # a task that depends on nothing runs the package's script alone: the suite runs once, through it
     assert runs([{**task, "dependencies": []}]) == [("apps/web", "vitest")]
-    # a root script that runs a suite beside the tasks runs as written, or that suite would run nowhere
+    # a root script that runs a suite beside the tasks runs as written, or that suite would run nowhere: a step of its
+    # own, or a task Turborepo's answer to its command lists that no run of its own runs (npm-tests states no run of
+    # `test:integration`, as the package's `test` script already starts Vitest there)
+    integration = {**task, "taskId": "web#test:integration", "task": "test:integration", "dependencies": [],
+                   "command": "vitest run --config vitest.integration.ts"}
     for scripts in ({"test": "turbo run test && playwright test"},
-                    {"test": "turbo run test", "posttest": "playwright test"}):
-        assert runs([task], scripts) == [(".", "turbo"), ("apps/web", "turbo-run")]
+                    {"test": "turbo run test", "posttest": "playwright test"},
+                    {"test": "turbo run test test:integration"}):
+        assert runs([build, task, integration], scripts, "vitest run",
+                    {"test:integration": integration["command"]}) == [(".", "turbo"), ("apps/web", "turbo-run")]
     # a script the observer prepares (Playwright's browsers and controls, Bun) runs beside the task, which gets none of
     # that: the suite may run twice, and none is lost
-    plan = planned([task], None, "playwright test")
+    plan = planned([build, task], None, "playwright test")
     assert [(run["root"], run["runner"]) for run in plan["runs"]] == [("apps/web", "playwright"), ("apps/web", "turbo-run")]
     prepare, execute, _ = dynamic_js.scripts(plan, [])
     assert dynamic_js.PLAYWRIGHT_PREPARE.name in prepare and dynamic_js.PLAYWRIGHT_CONTROLS.name in execute
-    plan = planned([task], None, "bun test")
+    plan = planned([build, task], None, "bun test")
     assert [(run["root"], run["runner"]) for run in plan["runs"]] == [("apps/web", "bun"), ("apps/web", "turbo-run")]
     assert "apps/web" in plan["roots"] and preparation.BUN_INSTALL in dynamic_js.scripts(plan, [])[0]
 

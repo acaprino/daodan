@@ -41,9 +41,11 @@ What the model states from the dry run:
   the task depends on nothing, the suite runs once, through that script;
 - a `tests_run_elsewhere` gap on each command whose suites those runs run, which step 7 does not run again unless
   it starts Playwright or Bun ([JavaScript monorepos](families/js-monorepos.md)): the
-  package's `test` script where `turbo-run` runs it, and a root script whose only command is `turbo run test`
-  (`npm-tests` runner `turbo`, no `pre` or `post` script) where the dry run lists its test tasks, each of which then
-  runs on its own. A root script that runs anything beside it (`turbo run test && playwright test`) runs as written;
+  package's `test` script where `turbo-run` runs it, and a root script whose only command is a Turborepo run
+  (`npm-tests` runner `turbo`, no `pre` or `post` script) where Turborepo's dry run of that command lists only `test`
+  tasks the dry run of the declared tasks lists, each of which then runs on its own, and the tasks they depend on. A
+  root script that runs anything beside them (`turbo run test && playwright test`, `turbo run test test:integration`)
+  runs as written;
 - a task whose command is empty or `<NONEXISTENT>`, or whose directory leaves the workspace, is skipped.
 
 The source states no `units` and no `workspace`: those come from the package manager
@@ -51,10 +53,12 @@ The source states no `units` and no `workspace`: those come from the package man
 
 ## Commands Daodan runs
 
-Step 4, one per root configuration, in its folder, with `TURBO_TELEMETRY_DISABLED=1 npm_config_offline=true`:
+Step 4, one per root configuration, in its folder, with `TURBO_TELEMETRY_DISABLED=1 npm_config_offline=true`, and
+one per stated script of that folder whose only command is a Turborepo run, with that run's words:
 
 ```sh
 ./node_modules/.bin/turbo run <task>... --dry=json
+./node_modules/.bin/turbo <the script's words after turbo> --dry=json
 ```
 
 Calls recorded in nodes, `builds`, `starts` and `tests`:
@@ -74,7 +78,7 @@ A recorded test of runner `turbo` is the package's script: `npm run <script>`.
 
 ## Code
 
-- [`daodan/core/premap/turbo.py`](../../../daodan/core/premap/turbo.py) (`turbo@daodan/premap/v2`).
+- [`daodan/core/premap/turbo.py`](../../../daodan/core/premap/turbo.py) (`turbo@daodan/premap/v4`).
 - [`daodan/core/premap/command_nodes.py`](../../../daodan/core/premap/command_nodes.py): `_turbo`, `TURBOFILES`.
 - [`daodan/core/premap/npm_tests.py`](../../../daodan/core/premap/npm_tests.py) checks runner `turbo` and its watch mode.
 - [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py): `TOOLS["turbo"]`, whose `PATH`
