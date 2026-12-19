@@ -1,8 +1,10 @@
 """Record the MSBuild evaluations of each case beside this file (`<case>/`) into `<case>.json`, in a container only.
-Locally, which costs nothing, in an image with the packages of tests/modal_pytest.py's `image`, the checkout mounted
-at `/repo`:
+Locally, which costs nothing, in an image built as tests/modal_pytest.py's `image` is (Python 3.13 with its pip
+packages, git, xz and Node 24.22.3), with the checkout mounted at `/repo` and, behind a proxy, its variables and the
+host's network:
 
-    docker run --rm -v "$PWD":/repo -w /repo <image> python tests/fixtures/premap/dotnet/record.py <case> [<case> ...]
+    docker run --rm -e HTTP_PROXY -e HTTPS_PROXY --network host -v "$PWD":/repo -w /repo <image> \
+        python tests/fixtures/premap/dotnet/record.py <case> [<case> ...]
 
 or on Modal, whose `--fetch` takes the recordings to bring back as one comma-separated list:
 
@@ -35,6 +37,8 @@ WORK = Path("/work")
 
 
 def main(cases: list[str]) -> None:
+    if not (os.environ.get("MODAL_TASK_ID") or Path("/.dockerenv").is_file()):
+        raise SystemExit("Record MSBuild's evaluations in a container only (Modal, or tests/modal_pytest.py's image).")
     url, sha512 = dotnet.DOWNLOAD[0]
     data = urllib.request.urlopen(url).read()
     assert hashlib.sha512(data).hexdigest() == sha512

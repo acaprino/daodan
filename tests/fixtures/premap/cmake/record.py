@@ -1,7 +1,9 @@
 """Record CMake's answers for each case into `<case>.json`, in a container only. Locally, which costs nothing, in an
-image with the packages of tests/modal_pytest.py's `image`, the checkout mounted at `/repo`:
+image built as tests/modal_pytest.py's `image` is (Python 3.13 with its pip packages, git, xz and Node 24.22.3), with
+the checkout mounted at `/repo` and, behind a proxy, its variables and the host's network:
 
-    docker run --rm -v "$PWD":/repo -w /repo <image> python tests/fixtures/premap/cmake/record.py <case> [<case> ...]
+    docker run --rm -e HTTP_PROXY -e HTTPS_PROXY --network host -v "$PWD":/repo -w /repo <image> \
+        python tests/fixtures/premap/cmake/record.py <case> [<case> ...]
 
 or on Modal, whose `--fetch` takes the recordings to bring back as one comma-separated list:
 
@@ -39,6 +41,8 @@ APT = 'apt-get -qq -o Acquire::http::Proxy="$HTTP_PROXY"'
 
 
 def main(cases: list[str]) -> None:
+    if not (os.environ.get("MODAL_TASK_ID") or Path("/.dockerenv").is_file()):
+        raise SystemExit("Record CMake's answers in a container only (Modal, or tests/modal_pytest.py's image).")
     subprocess.run(["sh", "-c", f"{APT} update && {APT} install -y --no-install-recommends {' '.join(PACKAGES)}"],
                    check=True)
     asked = {need for case in cases for command in cmake.commands(_context(_source(case)))
