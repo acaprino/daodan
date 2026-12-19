@@ -15,6 +15,13 @@ Prima di creare o modificare qualsiasi componente della pipeline, **leggi e segu
 linguaggi, servizi, adapter e agenti AI. Per ogni passo usa le interfacce e i meccanismi di registrazione
 previsti e rispetta i contratti di input e output sia nelle chiamate programmatiche sia negli scambi con l’AI.
 
+## Senior Review
+
+Prima di creare o modificare un componente di Senior Review, **leggi e segui il
+[playbook di Senior Review](docs/architecture/review-playbook.md)**. Vale per ruoli, skill, catalogo,
+selezione, assegnazione degli incarichi, copertura, verifica e rendicontazione. Se manca un dato della
+mappa, segui anche il playbook dei servizi di analisi nel passo che produce quel dato.
+
 ## Regole per versione degli esperti (la regola del proprietario, 2026-12-11)
 
 «Gli esperti devono saper gestire anche le singole minor e major version con regole apposite», con «un protocollo di manutenzione e aggiornamento man mano che le tecnologie si aggiornano». L'esperto di una tecnologia (il suo specialista in `daodan/core/preparation/`) conosce le versioni del suo strumento: dove un intervallo di versioni si comporta in modo diverso, la regola sta nella tabella dell'esperto (`VERSION_RULES`), una riga per intervallo. È l'eccezione dichiarata alla regola d'oro e al divieto di overfitting: la regola è dello strumento e delle sue versioni, mai del progetto su cui è stata vista.

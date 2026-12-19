@@ -5,7 +5,8 @@
 Level 4 reference for the reviewers of the `senior-review` plugin: every identity of `daodan/review/catalog.toml`,
 what it owns and when a review includes it. To run a review read the
 [plugin README](../../../plugins/senior-review/README.md); for how rosters, jobs and verification work read
-[Review (`senior-review`)](../../architecture/services/review.md).
+[Review (`senior-review`)](../../architecture/services/review.md). To add a role or change its selection,
+follow the [Senior Review maintainer playbook](../../architecture/review-playbook.md).
 
 ## Terms
 

@@ -9,6 +9,9 @@ The plugin holds seven skills, two agents (`isolated-worker` and `isolated-worke
 live in the Daodan application, with the helpers the skills call (`daodan review_roster`, `composition`,
 `review_guard`, `review_experience`, `review_html`).
 
+Before changing Senior Review, follow the [maintainer playbook](../../docs/architecture/review-playbook.md).
+It traces a missed defect from the first signal through reviewer selection, delivery and verification.
+
 The design choices are recorded in
 [Anchor review findings to file and line and verify them in isolation](../../docs/adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md),
 [Verify each review finding with one adversarial verifier under a dynamic budget](../../docs/adr/2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md)

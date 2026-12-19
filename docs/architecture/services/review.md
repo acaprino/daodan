@@ -5,6 +5,7 @@
 > **Role:** The code behind the `senior-review` plugin: what computes the roster, binds the jobs, guards the worker,
 > keeps the learned facts and renders the report, and what is left to the plugin's operating texts.  
 > **What it is and how to use it:** [`plugins/senior-review/README.md`](../../../plugins/senior-review/README.md) ·
+> [Maintaining Senior Review](../review-playbook.md) ·
 > **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [AI touchpoints](ai-touchpoints.md) ·
 > [Secrets and masking](secrets-and-masking.md) · [Reviewer catalog](../../reference/plugins/senior-review-catalog.md)
 

@@ -73,7 +73,7 @@ The last column is the step's `EXECUTES` (`no` or `container`). No step runs any
 | How filtered views preserve connections and their evidence | [Arrows through hidden nodes](services/hidden-node-projection.md) | `daodan/core/app_view.py`, `system_levels.py`, `graph_algorithms.py` |
 | Desktop windows: from a Python start to the calls a click runs, with the reader of each toolkit | [Desktop windows](services/desktop-windows.md) | `daodan/core/script_discovery/launchers.py`, `preparation/display.py`, `dynamic/app.cjs`, `window_probe.py`, `window_reader.py`, `window_tk.py`, `python_record.py` |
 | UI agent benchmark on Chromium, Tkinter and GTK | [UI agent](services/ui-agent/README.md) · [Private MCP tools](services/ui-agent/contratto-mcp.md) · [Adapters](services/ui-agent/adattatore.md) | [Session](../../benchmarks/ui-vision/ui_agent.py), [shared driver](../../benchmarks/ui-vision/agent_driver.cjs), [web](../../benchmarks/ui-vision/agent.cjs), [desktop](../../benchmarks/ui-vision/agent_desktop.cjs), [verdict](../../benchmarks/ui-vision/agent_probe.py) |
-| Review | [Review](services/review.md) | `daodan/review/`, `daodan/core/review_roster.py`, `review_guard.py`, `review_html.py`, `plugins/senior-review/` |
+| Review | [Review](services/review.md) · [Maintainer playbook](review-playbook.md) | `daodan/review/`, `daodan/core/review_roster.py`, `review_guard.py`, `review_html.py`, `plugins/senior-review/` |
 
 Standalone packages, each with its own README:
 

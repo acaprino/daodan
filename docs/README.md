@@ -84,6 +84,7 @@ Start with the [architecture index](architecture/README.md). Follow all nine ste
   [Views and project file](architecture/services/views-and-project-file.md) · [Arrows through hidden nodes](architecture/services/hidden-node-projection.md)
 - **Inspect the results.** [AI touchpoints](architecture/services/ai-touchpoints.md) ·
   [Review](architecture/services/review.md) · [Review a dependency change](architecture/services/review.md#dependency-changes) · [Dependency security](architecture/services/security.md)
+- **Maintain Senior Review.** [Review playbook](architecture/review-playbook.md) · [Reviewer catalog](reference/plugins/senior-review-catalog.md)
 
 ## L4 · Reference
 
