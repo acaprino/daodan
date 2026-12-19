@@ -38,8 +38,8 @@ Each verifier opens the relevant source once and runs three checks in order:
    excluded by a changeset base policy. Check rates/costs against actual
    deduplication, caps and phase transitions.
 3. **Severity calibration (only if `REAL`):** calibrate `Critical`, `High`,
-   `Medium`, or `Low` against actual impact (`derived` numbers alone cannot
-   justify `Critical`).
+   `Medium`, or `Low` against the consequence the evidence shows, not the worst
+   it suggests (`derived` numbers alone cannot justify `Critical`).
 
 ### Evidence and survival rule
 
@@ -57,7 +57,9 @@ Each verifier opens the relevant source once and runs three checks in order:
   **without a `file:line` counterexample**: survives as `contested` (fail-open),
   retaining the reviewer's original severity. Record `premise_form: non-compliant`
   whenever the declared premise was a paraphrase rather than a falsifiable
-  proposition.
+  proposition. An `UNCERTAIN` verdict names its `blocker`, the one fact that
+  would decide the finding and where it can be observed; the report shows it
+  beside the contested finding.
 
 Universal absence claims over shared/multi-instance state follow the same
 counterexample rule: a located counterexample becomes a contested coverage gap,

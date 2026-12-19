@@ -105,9 +105,10 @@ Perform all three steps in one pass (use parallel `Read` calls; no shell):
    b. Framework convention (correct by design)
    c. Intentional, documented design choice consistent with surrounding code, docs, or declared dev/demo tier (check rates/costs against actual deduplication, caps, and phase transitions)
    d. For changeset basis only: preexisting code excluded by base policy because the diff neither introduces nor exposes the defect (content findings in scope remain eligible)
-   Return `FALSE_POSITIVE` ONLY if you cite concrete file:line evidence proving the refutation. Without a concrete file:line counterexample, return `UNCERTAIN` — never kill a finding on suspicion.
+   Return `FALSE_POSITIVE` ONLY if you cite concrete file:line evidence proving the refutation. Without a concrete file:line counterexample, return `UNCERTAIN` — never kill a finding on suspicion — and name its blocker: the one fact that would decide it and where it can be observed (a test in Daodan's container, a configuration or deployment value, a file outside the read scope).
 
 3. **Severity calibration (only when Verdict is REAL):**
+   Vote for the consequence the evidence shows, not the worst it suggests: a crash is not code execution, work spent for one caller is not unavailability for the others, an action the principal may already take is not a gain of privilege.
    - Critical: data loss, security breach, complete failure; certain or very likely (a derived number alone cannot justify Critical without measurement)
    - High: significant functionality impact or degradation; likely
    - Medium: partial impact, workaround exists; possible
@@ -116,6 +117,7 @@ Perform all three steps in one pass (use parallel `Read` calls; no shell):
 Respond with EXACTLY:
 - Verdict: REAL or FALSE_POSITIVE or PREMISE_REFUTED or UNCERTAIN
 - Counterexample: file:line (required when FALSE_POSITIVE or PREMISE_REFUTED, else none)
+- Blocker: the deciding fact and where to observe it (required when UNCERTAIN, else none)
 - Premise_form: compliant or non-compliant
 - Severity_vote: Critical or High or Medium or Low (when REAL, else original severity)
 - Confidence: 0-100
