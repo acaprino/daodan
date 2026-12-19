@@ -4,13 +4,31 @@
 
 <p align="center">
   <strong>Trace a click to code. See what to retest.</strong><br>
-  Explore a local map of your app and give your AI agent the code it needs for each change.
+  Daodan maps your app locally so you and your AI agent can follow changes across services.
 </p>
+
+<a name="what-you-get"></a>
+
+| What Daodan does | What you get |
+| --- | --- |
+| **[Code mapping](docs/concepts/map-model.md)** | Explore files, functions, modules and their dependencies in one local graph. |
+| **[User flows](docs/concepts/flows-and-links.md)** | Follow a click from the screen to an API route, its handler and the data it touches. |
+| **[AI context](docs/reference/mcp-tools.md#before-and-after-an-edit)** | Give your agent selected source and callers via MCP, within a token budget. |
+| **[Secret masking](#safety)** | Keep recognized keys, passwords and private `.env` values out of MCP source reads. |
+| **[Change impact](docs/reference/plugins/codebase-map.md#digests-cards-and-impact)** | Compare snapshots to find callers that need edits and paths to retest. |
+| **[Static analysis](docs/overview/how-daodan-works.md)** | Trace calls and match HTTP requests to routes before launching the app. |
+| **[Runtime analysis](docs/architecture/steps/07-run-and-observe.md)** | Run tests and apps in a disposable [Kiri container](#install) and see which functions ran. |
+| **[UI exploration](docs/architecture/steps/07-run-and-observe.md#active-surfaces)** | Trace controls to code in web, Electron, Tauri and supported Linux desktop apps. |
+| **[Dependency security](docs/architecture/services/security.md)** | Check versions for known vulnerabilities. Rescan saved inventories offline. |
+| **[Code review](plugins/senior-review/README.md)** | Investigate performance issues, race conditions and security flaws by file and line. |
+| **[Evidence and gaps](docs/concepts/gaps.md)** | See which links come from source, which a run confirmed and what remains unknown. |
+| **[Documentation](docs/reference/plugins/codebase-map.md#phases)** | Read reports on architecture and risks. Save notes on cards that flag stale content. |
+| **[Project history](docs/overview/surfaces.md#read-a-projects-history)** | Reopen a `.daodan` file to inspect past revisions, corrections and their sources. |
+| **[Pre-release checks](#before-you-ship-a-vibe-coded-app)** | Review a vibe-coded app and turn gaps in critical flows into tests before launch. |
 
 <p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> ·
   <a href="#before-you-ship-a-vibe-coded-app">Before you ship</a> ·
-  <a href="#what-you-get">Features</a> ·
   <a href="#example-for-a-coding-agent">Try an agent prompt</a> ·
   <a href="docs/README.md">Docs</a> ·
   <a href="https://github.com/acaprino/daodan/releases">Releases</a>
@@ -80,17 +98,7 @@ Start with checkout. **If the order goes through but the confirmation never arri
 
 Turn any [gaps](docs/concepts/gaps.md) on critical paths into tests to run before release.
 
-## What you get
-
-| Your question | Where to look |
-| --- | --- |
-| **How does this work?** | Follow a [flow](docs/concepts/flows-and-links.md) across services. Document functions on [cards](docs/reference/plugins/codebase-map.md#digests-cards-and-impact). Daodan flags stale cards after edits. |
-| **What actually ran?** | Compare the static map with calls recorded during tests and [web and desktop UI exploration](docs/architecture/steps/07-run-and-observe.md#active-surfaces). [Gaps](docs/concepts/gaps.md) show what's still unknown. |
-| **What does my agent need?** | Pick relevant source and callers within a [token budget](docs/reference/mcp-tools.md#before-and-after-an-edit). Daodan [masks recognized secrets](#safety) in MCP results. |
-| **What could break?** | Compare snapshots to find callers to inspect and code to retest. [Senior Review](plugins/senior-review/README.md) checks issues such as race conditions and security flaws, with file and line references. |
-| **Which dependencies are at risk?** | Run `daodan security update` to refresh the [local advisory catalog](docs/architecture/services/security.md). Check findings and coverage in `security.json` after analysis. |
-
-### Example for a coding agent
+## Example for a coding agent
 
 Try this prompt with [Codebase Map](plugins/codebase-map/README.md) in a [Robot Shop checkout][shop].
 
@@ -125,6 +133,7 @@ contested and unverified findings and lists gaps in coverage.
 | A GitHub repository or saved map | `daodan app` in a browser or `Daodan.exe` on Windows |
 | An MCP client | Configure it to launch `daodan mcp --project .` over stdio from your project root |
 | A local folder | Run `daodan snapshot write . --out ../daodan-map/manifest.sqlite --run-commands none` from your project root to skip tests and app launches |
+| Dependency advisories | Run `daodan security update` before analysis. Check findings and coverage in `security.json` beside the snapshot. |
 
 [Compare interfaces and approvals](docs/overview/surfaces.md) · [CLI reference](docs/reference/cli.md)
 
