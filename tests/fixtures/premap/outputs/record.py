@@ -1,5 +1,5 @@
-"""Record npm's or cargo's answers again in the recordings the tests replay, in a container only (Modal, or
-tests/modal_pytest.py's image locally):
+"""Record npm's, cargo's or Renovate's answers again in the recordings the tests replay, in a container only (Modal,
+or tests/modal_pytest.py's image locally):
 
     modal run tests/modal_pytest.py --command "python tests/fixtures/premap/outputs/record.py cargo rust_bin" \
         --fetch tests/fixtures/premap/outputs/rust_bin.json
@@ -37,9 +37,10 @@ WORK = Path("/work")
 CORPUS = ROOT / "tests/fixtures/benchmarks/project-model"
 
 
-def _setup(tool: str) -> dict:
-    """The tool unpacked in `T` from its checked files, as the run's first command does; its environment."""
-    first, files, *_ = container_runner.plan(tool, [])
+def _setup(tool: str, commands: list[dict]) -> dict:
+    """The tool unpacked in `T` from the checked files its plan for `commands` names (Renovate's workflow reader
+    carries its own), as the run's first command does; its environment."""
+    first, files, *_ = container_runner.plan(tool, commands)
     shutil.rmtree(container_runner.STATE, ignore_errors=True)
     Path(container_runner.IN).mkdir(parents=True)
     for url, sha256, name in files:
@@ -73,8 +74,6 @@ def _case(name: str) -> tuple[Path, dict]:
 
 def main(tool: str, *cases: str) -> None:
     source = importlib.import_module(f"daodan.core.premap.{tool}")
-    env = _setup(tool)
-    version = subprocess.run([tool, "--version"], env=env, capture_output=True, text=True, check=True).stdout.strip()
     for name in cases:
         path, record = _case(name)
         with tempfile.TemporaryDirectory() as out:
@@ -82,6 +81,9 @@ def main(tool: str, *cases: str) -> None:
             snapshot.read_project(WORK, manifest)
             with open_snapshot(manifest) as store:
                 commands = source.commands(premap.Context(manifest, store))
+        env = _setup(tool, commands)
+        version = subprocess.run([tool, "--version"], env=env, capture_output=True, text=True,
+                                 check=True).stdout.strip()
         results = [None] * len(commands)
         for phase in ("prepare", "execute"):
             for number, command in enumerate(commands):
@@ -92,8 +94,10 @@ def main(tool: str, *cases: str) -> None:
                                        "root": str(WORK)}
         old = [n for n, run in enumerate(record["runs"]) if run["command"]["tool"] == tool]
         # The product's runner gives the first answer the gaps of its plan for the project's toolchains
-        # (`container_runner.plan`, `stated`), which this script does not plan: they stay as they were recorded.
-        planned = record["runs"][old[0]]["result"].get("gaps") if old else None
+        # (`container_runner.plan`, `stated`: `toolchain_unavailable`), which this script does not plan: they stay as
+        # they were recorded. The old answer's other gaps were its own run's (its copy, the hosts it asked for).
+        planned = [gap for gap in record["runs"][old[0]]["result"].get("gaps") or ()
+                   if gap["kind"] == "toolchain_unavailable"] if old else None
         if planned:
             results[0]["gaps"] = planned
         kept = [run for run in record["runs"] if run["command"]["tool"] != tool]

@@ -33,7 +33,8 @@ def build(tmp_path, name, *, sources=None, extra=None, runner=None):
 
 
 def replay(name):
-    """The runner of the outputs saved from a Linux container (`outputs/record.py` records npm's and cargo's again)."""
+    """The runner of the outputs saved from a Linux container (`outputs/record.py` records npm's, cargo's and
+    Renovate's again)."""
     stored = json.loads((FIXTURES / "outputs" / f"{name}.json").read_text(encoding="utf-8"))
     for run in stored["runs"]:
         argv = run["command"]["argv"]
