@@ -1,107 +1,173 @@
-# Daodan
+<h1 align="center">
+  <img src="docs/assets/branding/daodan-logo-xenotron-glow.png" alt="Daodan" width="396">
+</h1>
 
 <p align="center">
-  <img src="docs/assets/branding/daodan-logo-xenotron-glow.png" alt="Daodan logo" width="560">
+  <strong>Trace a click to code. See what to retest.</strong><br>
+  Explore a local map of your app and give your AI agent the code it needs for each change.
 </p>
 
 <p align="center">
-  <strong>Code Intelligence Platform</strong><br>
-  Explore code and review changes with your coding agent.
+  <a href="#quick-start"><strong>Quick start</strong></a> ·
+  <a href="#before-you-ship-a-vibe-coded-app">Before you ship</a> ·
+  <a href="#what-you-get">Features</a> ·
+  <a href="#example-for-a-coding-agent">Try an agent prompt</a> ·
+  <a href="docs/README.md">Docs</a> ·
+  <a href="https://github.com/acaprino/daodan/releases">Releases</a>
 </p>
 
-Daodan builds a local map of your code so you and your coding agent can follow a change across files and services.
-You can refresh the map after each edit.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/robot-shop-dark.png">
+  <img src="docs/images/robot-shop-light.png" alt="Daodan highlights the Add to cart flow in Robot Shop, from the cart service in server.js to the catalogue and its data source." width="100%">
+</picture>
 
-**Where does an order go when a customer submits it?** In the [example shop](docs/overview/what-is-daodan.md),
-Daodan connects the web request to the server function that handles it. You can open the source behind each
-step. To check whether a particular order was saved, you still need a record of that write.
+## “Added to cart” looks good. Did the total change?
 
-**[Start here · Guided tour](docs/README.md)** · [Make your first map](docs/overview/getting-started.md) ·
-[Look up a tool](docs/README.md#l4--reference)
+Suppose your coding agent changes one line in [Robot Shop's cart service][cart].
+
+```diff
+- res.json(cart);
++ res.json({ cart });
+```
+
+Follow [Add to cart][button] through the [map above](examples/robot-shop/robot-shop.daodan).
+The [storefront][response] stores the response in `currentUser.cart` and shows a success message.
+The [menu][watcher] still watches `currentUser.cart.total`. Your edit moved the value to `currentUser.cart.cart.total`.
+
+**What to retest** · Start with an empty cart and add [Stan, a €67 robot][stan], twice.
+The [menu total][total] should read **€67.00** after the first click and **€134.00** after the second.
+A test that checks only the success message would miss the bug.
+
+## Quick start
+
+You'll need Git on your `PATH`, Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+On Windows you can also [use the desktop app](#install).
+
+```sh
+uv tool install git+https://github.com/acaprino/daodan
+daodan app
+```
+
+Open the local URL printed in your terminal. Keep it private because it contains an access token.
+
+1. Download [`robot-shop.daodan`](examples/robot-shop/robot-shop.daodan) with **Download raw file**.
+2. In Daodan, choose **Apri un file .daodan** and open the file. The interface is in Italian.
+3. Under **Panoramica → Flussi**, select **Product addition to the cart**. Click **Prova** on steps 6 and 7.
+   You'll see [`cart/server.js:197`][cart] where the service saves the cart and [`controller.js:208`][response]
+   where the storefront reads the response.
+
+You can explore all seven steps without a model or a running shop. This [reference map](docs/reference/reference-corpus.md)
+comes from reading the source. To verify the totals, run the test against the shop.
+
+> [!IMPORTANT]
+> When you [analyze a public GitHub repository](docs/overview/getting-started.md#in-the-app), Daodan runs selected tests
+> and starts selected apps by default where its [container](#install) is available. To skip both, turn off
+> **Esegui i test e le app del progetto** before analysis or use `--run-commands none` in the CLI.
+> Build tools may still run inside the container.
+
+## Before you ship a vibe-coded app
+
+You can review a whole user flow before your first release, even without a previous version to compare.
+Start with checkout. **If the order goes through but the confirmation never arrives, can a retry create a second order?**
+
+1. **Trace the flow.** In [Robot Shop](examples/robot-shop/robot-shop.daodan), open **Order payment**.
+   Follow **Pay Now** to the order queue and the customer's order history.
+2. **Review your own app.** After [Codebase Map](plugins/codebase-map/README.md) maps the full project,
+   ask [Senior Review](plugins/senior-review/README.md) what prevents duplicate orders. Look for file and
+   line references and any assumptions about external services.
+3. **Test the outcome.** In a test environment, simulate a lost response and retry. Check that the customer
+   sees one order and the fulfillment system processes it once.
+
+Turn any [gaps](docs/concepts/gaps.md) on critical paths into tests to run before release.
 
 ## What you get
 
-- **[The map](docs/concepts/map-model.md)** shows how files, functions and modules connect. Each link carries
-  evidence. A [gap](docs/concepts/gaps.md) explains what Daodan could not establish. Daodan checks
-  [rules supplied by a model](docs/concepts/flows-and-links.md#link-rules) against the code. By default,
-  it also records calls as tests and apps run in its container. Switch this off before starting for a static map.
-  If an app reads a private `.env` file,
-  see [Project settings in Kiri](docs/reference/configuration.md#project-settings-in-kiri).
-- **[Queries over MCP](docs/reference/mcp-tools.md)** let a coding agent search, read source and check what a
-  change could affect.
-- **[Review](plugins/senior-review/README.md)** uses the map to check a change. The report cites files and lines,
-  separates verified, contested and unverified findings, and lists coverage gaps.
-- **[Dependency security](docs/architecture/services/security.md)** checks recorded versions against an offline
-  catalog, even when observation is off. Findings and coverage are in `security.json` beside the snapshot.
+| Your question | Where to look |
+| --- | --- |
+| **How does this work?** | Follow a [flow](docs/concepts/flows-and-links.md) across services. Document functions on [cards](docs/reference/plugins/codebase-map.md#digests-cards-and-impact). Daodan flags stale cards after edits. |
+| **What actually ran?** | Compare the static map with calls recorded during tests and [web and desktop UI exploration](docs/architecture/steps/07-run-and-observe.md#active-surfaces). [Gaps](docs/concepts/gaps.md) show what's still unknown. |
+| **What does my agent need?** | Pick relevant source and callers within a [token budget](docs/reference/mcp-tools.md#before-and-after-an-edit). Daodan [masks recognized secrets](#safety) in MCP results. |
+| **What could break?** | Compare snapshots to find callers to inspect and code to retest. [Senior Review](plugins/senior-review/README.md) checks issues such as race conditions and security flaws, with file and line references. |
+| **Which dependencies are at risk?** | Run `daodan security update` to refresh the [local advisory catalog](docs/architecture/services/security.md). Check findings and coverage in `security.json` after analysis. |
 
 ### Example for a coding agent
 
-Before editing the shop's order handler, an agent can use three tools.
+Try this prompt with [Codebase Map](plugins/codebase-map/README.md) in a [Robot Shop checkout][shop].
 
-1. Find `create_order` with `codebase_map_search` to get its file and line numbers.
-2. Check `codebase_map_edit_impact` for the function's source, its callers and the functions it calls.
-3. Read any extra lines with `codebase_map_read`. Daodan checks the source against the saved snapshot.
+> I want to wrap the cart response in an object. Find the first place the UI reads the total.
+> Show me the relevant lines, suggest one regression test and tell me what you couldn't verify.
 
-## Surfaces
+The agent can locate the handler with `codebase_map_search`, inspect callers with `codebase_map_edit_impact`
+and request specific lines with `codebase_map_read`. Daodan checks those lines against the snapshot.
 
-- **Desktop window (Windows).** `Daodan.exe`, from the release zip, shows the App in a window of its own. It carries
-  its own Python runtime and the Mukade and Vago command-line tools, through which Daodan reaches models.
-- **The App (`daodan app`).** A local page on `127.0.0.1`: give it a public GitHub repository and branch, and it
-  clones, analyzes and shows the graph, the code and the flows. Network approvals are answered here, and a model
-  engine can be configured here; the interface is in Italian.
-- **MCP server and plugins.** `daodan mcp --project DIR` serves the map of a local folder to a coding agent over stdio.
-  The Claude Code plugins `codebase-map` (the skill `/codebase-map:map`, the server, a refresh hook after edits) and
-  `senior-review` use it; [Codebase Map](plugins/codebase-map/README.md) stands alone, and
-  [senior-review](plugins/senior-review/README.md) needs it.
-- **CLI.** `daodan snapshot write PROJECT --out OUT/manifest.sqlite` analyzes a local folder without a server.
-  `daodan security update --watch` maintains the offline catalog. `daodan security serve` distributes signed
-  updates without collecting project inventories.
-  `daodan formats`, `daodan secrets` and `daodan ui` each run one standalone module, and `daodan delegate` one
-  delegated task.
+<details>
+<summary><strong>Connect Claude Code</strong></summary>
 
-What each surface does, and who answers its approvals: [Surfaces](docs/overview/surfaces.md).
+Install the Python package above and make sure `daodan` is on your `PATH`. The last line adds the optional review plugin.
 
-## Install
-
-Daodan needs Python 3.12 or later and [uv](https://docs.astral.sh/uv/); the Windows zip needs neither. It downloads its
-own pinned tools when first needed (Node, the stack analyser, the Kiri container engine), each checked against a
-SHA-256 digest.
-
-| Platform | Install | Container, where project code runs |
-|---|---|---|
-| Windows | Unzip `Daodan-<version>-windows-x64.zip` from [Releases](https://github.com/acaprino/daodan/releases) and run `Daodan.exe`; or `uv tool install git+https://github.com/acaprino/daodan` | WSL 2, enabled once as administrator: `wsl --install --no-distribution`, then restart Windows |
-| Linux | `uv tool install git+https://github.com/acaprino/daodan` | Only when Daodan runs as root, with [these conditions](docs/architecture/services/container-and-egress.md#platforms-without-a-container) |
-| macOS | `uv tool install git+https://github.com/acaprino/daodan` | None: the steps that run project code end in gaps |
-
-`daodan app` prints the App's address, with its access token; open it in a browser. For Claude Code, add the plugins;
-they start the `daodan` command that `uv tool install` puts on the `PATH`:
-
-```text
+```sh
 claude plugin marketplace add acaprino/daodan
 claude plugin install codebase-map@daodan
 claude plugin install senior-review@daodan
 ```
 
-From a clone, pass its folder to `uv tool install` and to `claude plugin marketplace add`. Each surface step by step,
-and a first map: [Getting started](docs/overview/getting-started.md).
+Open Claude Code in your project and run `/codebase-map:map analyze this project`.
+Codebase Map refreshes the map after edits. Once the full map is ready, try
+`/senior-review:review-method main...HEAD` on a branch based on `main`. The report separates verified,
+contested and unverified findings and lists gaps in coverage.
+
+</details>
+
+## Surfaces
+
+| Work with | Start here |
+| --- | --- |
+| A GitHub repository or saved map | `daodan app` in a browser or `Daodan.exe` on Windows |
+| An MCP client | Configure it to launch `daodan mcp --project .` over stdio from your project root |
+| A local folder | Run `daodan snapshot write . --out ../daodan-map/manifest.sqlite --run-commands none` from your project root to skip tests and app launches |
+
+[Compare interfaces and approvals](docs/overview/surfaces.md) · [CLI reference](docs/reference/cli.md)
+
+## Install
+
+The [quick start](#quick-start) works on Windows, Linux and macOS. First use needs internet access to download
+pinned tools. Daodan verifies their SHA-256 digests.
+
+**Windows x64** · For the desktop app, unzip `Daodan-<version>-windows-x64.zip` from
+[Releases](https://github.com/acaprino/daodan/releases) and launch `Daodan.exe`. Python is bundled. Keep Git on your `PATH`.
+
+| Platform | Running project code in Kiri, Daodan's disposable container |
+| --- | --- |
+| Windows x64 | Enable WSL 2 as administrator with `wsl --install --no-distribution`, then restart Windows. |
+| Linux | Requires Daodan to run as root on a [compatible system](docs/architecture/services/container-and-egress.md#platforms-without-a-container). |
+| macOS or unprivileged Linux | File analysis and saved maps work. Steps that require Kiri report gaps. |
 
 ## Safety
 
-Daodan treats the analyzed project as untrusted. On the host it only reads the project's files; project code (builds,
-install scripts, tests and the app) runs only in Daodan's disposable container, on a copy of the project
-([ADR](docs/adr/2026-12-11-run-project-code-only-in-daodans-container.md)), and where there is no container those
-steps end in a gap. The container reaches the network only through Daodan's egress proxy, tests and apps run only
-when asked, and models are off until a person configures an engine. The guarantees, the threat model and the accepted
-limits: [Safety model](docs/overview/safety-model.md).
+Daodan reads project files on the host. It [runs project code only on a copy inside Kiri](docs/adr/2026-12-11-run-project-code-only-in-daodans-container.md).
+The [network proxy](docs/architecture/services/container-and-egress.md) controls outbound connections.
+Daodan's own model engines are off until configured.
+
+Daodan masks recognized secrets in MCP responses and withholds private `.env` values from source reads.
+Some credentials can escape detection.
+Read the [masking limits](docs/architecture/services/secrets-and-masking.md#known-secret-holes) and
+[project settings](docs/reference/configuration.md#project-settings-in-kiri) before using private configuration.
 
 ## Documentation
 
-The [documentation map](docs/README.md) leads from the example shop to the rules, implementation and file formats.
-See the [glossary](docs/concepts/glossary.md) for terms and [AGENTS.md](AGENTS.md) for the repository's working
-rules in Italian.
+[Guided tour](docs/overview/what-is-daodan.md) · [How it works](docs/overview/how-daodan-works.md) ·
+[Safety model](docs/overview/safety-model.md) · [Glossary](docs/concepts/glossary.md) · [All docs](docs/README.md)
 
-[Start the tour with the missing order →](docs/overview/what-is-daodan.md)
+[Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) · [Development](docs/development.md) · [Repository rules](AGENTS.md)
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) · Alfio Caprino
+
+[shop]: https://github.com/instana/robot-shop/tree/55292e2199f2fb00a165b1f7d3045fe7f8922038
+[stan]: https://github.com/instana/robot-shop/blob/55292e2199f2fb00a165b1f7d3045fe7f8922038/mongo/catalogue.js#L15
+[button]: https://github.com/instana/robot-shop/blob/55292e2199f2fb00a165b1f7d3045fe7f8922038/web/static/product.html#L35
+[cart]: https://github.com/instana/robot-shop/blob/55292e2199f2fb00a165b1f7d3045fe7f8922038/cart/server.js#L197-L199
+[response]: https://github.com/instana/robot-shop/blob/55292e2199f2fb00a165b1f7d3045fe7f8922038/web/static/js/controller.js#L200-L209
+[watcher]: https://github.com/instana/robot-shop/blob/55292e2199f2fb00a165b1f7d3045fe7f8922038/web/static/js/controller.js#L161-L166
+[total]: https://github.com/instana/robot-shop/blob/55292e2199f2fb00a165b1f7d3045fe7f8922038/web/static/index.html#L33-L39
