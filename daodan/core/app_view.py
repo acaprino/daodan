@@ -753,10 +753,10 @@ def flow(
     to_prove = []
     for group in sorted(crossed):
         inner = {end for item in pool for end in (item["source"], item["target"]) if seen(end) == group}
-        inside = defaultdict(set)
+        arcs = defaultdict(set)
         for item in pool:
             if item["source"] in inner and item["target"] in inner:
-                inside[item["source"]].add(item["target"])
+                arcs[item["source"]].add(item["target"])
 
         paths: dict[tuple, dict] = {}
         for entry in crossed[group]["entries"]:
@@ -766,7 +766,7 @@ def flow(
                     path = paths.setdefault((first["source"], seen(item["target"])), {"enters": set(), "leaves": set(), "joined": False})
                     path["enters"].add(entry["end"])
                     path["leaves"].add(item["source"])
-                    path["joined"] = path["joined"] or _joined(inside, entry["end"], item["source"])
+                    path["joined"] = path["joined"] or _joined(arcs, entry["end"], item["source"])
         to_prove += [{"group": group, "from": start, "to": stop, "enters": sorted(path["enters"]),
                       "leaves": sorted(path["leaves"]),
                       "reason": f"no arc inside {group} joins what enters it to what leaves it"}
@@ -809,9 +809,9 @@ def _block(group: str, block: int, children: dict, rest: dict) -> dict:
     return shown
 
 
-def _joined(inside: dict, start: str, stop: str) -> bool:
-    """Whether the arcs `inside` (end to the ends it reaches) lead from `start` to `stop`."""
-    return stop in graph_algorithms.reachable([start], inside.__getitem__)
+def _joined(arcs: dict, start: str, stop: str) -> bool:
+    """Whether the `arcs` (end to the ends it reaches) lead from `start` to `stop`."""
+    return stop in graph_algorithms.reachable([start], arcs.__getitem__)
 
 
 def _screen_flows(item: dict, flows_by_ref: dict[str, dict], entities: dict) -> list[dict]:

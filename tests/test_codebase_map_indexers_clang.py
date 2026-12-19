@@ -15,7 +15,6 @@ import posixpath
 import re
 import shlex
 import shutil
-import sys
 import tarfile
 from pathlib import Path, PurePosixPath
 from unittest import mock

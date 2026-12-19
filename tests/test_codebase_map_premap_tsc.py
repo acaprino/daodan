@@ -11,14 +11,12 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-import sys
 from types import SimpleNamespace
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
-from daodan.core import container_runner  # noqa: E402
 from daodan.core.premap import tsc  # noqa: E402
 
 
@@ -175,12 +173,6 @@ def test_tsc_read_emits_composite_builds_cross_unit_references_and_command_files
     assert nodes["tsconfig.json"]["needs"] == ["packages/core/tsconfig.json", "packages/app/tsconfig.json"]
     assert nodes["packages/core/tsconfig.json"]["call"] == ["npx", "--no", "--", "tsc", "-p", "tsconfig.json"]
     assert nodes["packages/app/tsconfig.json"]["call"] == ["npx", "--no", "--", "tsc", "-b"]
-
-
-def test_the_container_installs_the_typescript_of_version():
-    """`VERSION` names the source (`premap.label`) and is what `tests/fixtures/premap/tsc/record.py` records: the
-    container installs that TypeScript for a project that has none."""
-    assert container_runner._npm(f"typescript@{tsc.VERSION}") in container_runner.TOOLS["tsc"]["setup"]
 
 
 NODE_BIN = Path(os.path.realpath(shutil.which("node"))).parent if shutil.which("node") else Path("/nowhere")

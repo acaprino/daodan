@@ -28,7 +28,6 @@ its gap says why. Each run's record lands in `premap-runs/<tool>/` beside the ma
 from __future__ import annotations
 
 from pathlib import Path
-import sys
 import tempfile
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -40,7 +39,7 @@ from daodan.core import preparation  # noqa: E402
 from daodan.core import node_preparation  # noqa: E402
 from daodan.core.preparation import go_modules  # noqa: E402
 from daodan.core.entry_points import noir  # noqa: E402
-from daodan.core.premap import ant, bazel, clojure, cmake, compose, dockerfile, gradle, maven, meson, nx, profiles, renovate, sbt  # noqa: E402
+from daodan.core.premap import ant, bazel, clojure, cmake, compose, gradle, maven, meson, nx, profiles, renovate, sbt, tsc  # noqa: E402
 
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # gcc, make,
 # python3, git, xz: what the tools and their setup use (`indexers/clang.py` IMAGE)
@@ -129,8 +128,8 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
               "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
     # a tsconfig extends files of the installed packages and files their install generates: `restores`, the
     # family of `preparation.RESTORES` whose packages the setup restores first, their lifecycle scripts after
-    "tsc": {"files": [NODE], "setup": [UNPACK["node"], _npm("typescript@6.0.3"), TSC_WRAPPER], "registries": True,
-            "runs_on": ("node",), "restores": "node", "memory": 3},
+    "tsc": {"files": [NODE], "setup": [UNPACK["node"], _npm(f"typescript@{tsc.VERSION}"), TSC_WRAPPER],
+            "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
     # the project's own `next` is in the packages the setup restores: no install of its own, but a preparation, where
     # an analysis' shared restore is taken (`node_preparation.clone`)
     "next": {"files": [NODE], "setup": [UNPACK["node"]], "registries": True, "runs_on": ("node",),

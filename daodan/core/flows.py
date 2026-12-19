@@ -85,7 +85,6 @@ import fnmatch
 import hashlib
 import json
 import re
-import sys
 from collections import Counter, defaultdict, deque
 from functools import cache, cached_property
 from pathlib import Path, PurePosixPath

@@ -7,7 +7,6 @@ the latter with Compose's OPENTELEMETRY_CPP_VERSION (1.28.0, its `.env`) and wit
 """
 import json
 import os
-import sys
 import tarfile
 import time
 from pathlib import Path

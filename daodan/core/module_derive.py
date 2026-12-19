@@ -7,7 +7,6 @@ derived): the envelope turns it into `concrete` (`node_model.concrete`). It keep
 the cache and a dozen tests with no new reader."""
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path, PurePosixPath
 

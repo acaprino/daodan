@@ -77,11 +77,11 @@ def collect(connection, graph: dict, names: Mapping[str, str], entry_rows, units
         order = {path: index for index, path in enumerate(fact["ranked"])}
         files = set(order)
         fact["unimported"] = [path for path in fact["ranked"] if incoming.get(path, set()).isdisjoint(files)]
-        inside = lambda path: imports.get(path, set()) & files  # noqa: E731
-        reach = {path: len(reachable([path], inside)) for path in fact["unimported"] if inside(path)}
+        imported = lambda path: imports.get(path, set()) & files  # noqa: E731
+        reach = {path: len(reachable([path], imported)) for path in fact["unimported"] if imported(path)}
         fact["roots"] = sorted(reach, key=lambda path: (-reach[path], order[path]))
         for entry in sorted(fact["entries"]):
-            reached = reachable([entry], inside)
+            reached = reachable([entry], imported)
             fact["entries"][entry] = sorted(reached - {entry}, key=order.__getitem__)
         fact["uses"] = sorted(uses[name])
         fact["used_by"] = sorted(used_by[name])
