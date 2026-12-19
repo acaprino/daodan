@@ -23,7 +23,7 @@ the language is `unavailable`, with the gap's cause and remedy.
   `ANDROID_HOME` in both phases, the restore of the dependencies with Gradle's or Maven's own command), then the
   build and `scip-java index`. The build
   downloads the project's dependencies and its Gradle plugins; its scripts run there and stay in the container
-  (spec, section 4). What a step could not do (`preparation.missing`, `preparation.restore_gaps`) is a gap of
+  (spec, section 4). What a step could not do (`preparation.log_gaps`) is a gap of
   the contract, and the build goes on.
 - Execution, behind the run's proxy, from the same image: what reads the build's output, and every output copied
   under `OUT`, which comes back into `<work_dir>/container/out`. What the preparation keeps for it lies in the
@@ -561,14 +561,14 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
             text = log.read_text(encoding="utf-8", errors="replace")
             prepared = text if phase == "prepare" else prepared
             runs += steps(text, phase)
-    missing = preparation.missing(prepared)
+    said = preparation.log_gaps(prepared)
     # The JDK that was to run the build did not install (mise failed, or has none of the vendor): the head took
     # the image's.
-    left =bool(jdk) and any(gap["tool"] == "java" and gap["version"] in (jdk["version"], preparation.mise_version(jdk))
-                             for gap in [*missing, *chains["gaps"]])
+    left =bool(jdk) and any(gap.get("tool") == "java" and gap["version"] in (jdk["version"], preparation.mise_version(jdk))
+                             for gap in [*said, *chains["gaps"]])
     used = JDK if left else used
     has = None if left or not jdk else jdk.get("vendor")  # the vendor of the JDK the build ran on
-    gaps = (chains["gaps"] + sdk["gaps"] + missing + preparation.restore_gaps(prepared)
+    gaps = (chains["gaps"] + sdk["gaps"] + said
             + list(result.get("gaps") or ())  # and what the copy left out (`container.copy_perimeter`)
             + missing_inputs(runs, root))
     # A build that needs a newer JVM than it ran on, or the same one of another vendor, runs once more on the JDK it

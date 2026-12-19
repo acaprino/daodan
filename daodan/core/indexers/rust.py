@@ -547,7 +547,7 @@ def _boxed(project_dir: Path, work_dir: Path, boxes: list[str], toolchains: list
         return {"state": "unavailable", "reason": f"rust-analyzer runs only in Daodan's container: {result['cause']}",
                 "install": result["remedy"], "gaps": []}
     prepared = _text(out / "prepare.log")
-    gaps = [*needs["gaps"], *preparation.missing(prepared), *preparation.restore_gaps(prepared),
+    gaps = [*needs["gaps"], *preparation.log_gaps(prepared),
             *(result.get("gaps") or ())]  # and what the copy left out (`container.copy_perimeter`)
     if result["state"] != "done":
         return {"state": "failed", "gaps": gaps, "reason": f"the container run of rust-analyzer ended {result['state']}"

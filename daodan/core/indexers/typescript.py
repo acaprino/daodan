@@ -36,8 +36,8 @@ the languages are `unavailable`, with the gap's cause and remedy.
   (`typescript_unbound.js`): the members it binds no declaration to, where the index has no occurrence, and why
   (`unanswered`). Both come back as the run's output.
 
-What the run lacks is a gap of its contract (`gaps`): a restore that failed (`preparation.restore_gaps`), an
-install whose lifecycle scripts failed (`preparation.generation_gaps`), a Node the preparation could not install,
+What the run lacks is a gap of its contract (`gaps`): a restore that failed, an install whose lifecycle scripts
+failed, a Node the preparation could not install (the preparation's log, `preparation.log_gaps`),
 a package folder no restore serves, an alias two units give different targets, a tsconfig that extends a file no
 install step generated (`_not_generated`).
 
@@ -690,19 +690,18 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     runs = _runs(out_dir, result.get("cause") or cut)
     log = out_dir / "prepare.log"
     prepared = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
-    missing = preparation.missing(prepared)
-    if any(gap["tool"] == "scip-typescript" for gap in missing):
+    said = preparation.log_gaps(prepared)
+    if any(gap.get("tool") == "scip-typescript" for gap in said):
         cause = f"scip-typescript {VERSION} could not be installed in the container: {runtime.excerpt(prepared)}"
         return runtime.refused("scip-typescript", VERSION, runtime.Unavailable(
             cause, "check the network: Daodan installs scip-typescript from the npm registry"))
     gaps += result.get("gaps") or []  # what the container run reports itself (a tracked link it did not copy)
-    restore_errors, generation_errors = preparation.failure_gaps(prepared)
-    gaps += chains["gaps"] + missing + restore_errors + generation_errors
+    gaps += chains["gaps"] + said
     generated = [{"command": command, "path": folder, "version": version}
                  for folder, version, command in GENERATED.findall(prepared)]
     ran = {item["path"] for item in generated} | {
-        error["path"] for error in generation_errors
-        if any(command.startswith(error["manager"] + " ") for _f, command in generators)}
+        error["path"] for error in said if error["kind"] == "generation_failed"
+        and any(command.startswith(error["manager"] + " ") for _f, command in generators)}
     log = out_dir / "execute.log"
     gaps += _not_generated(project_dir, log.read_text(encoding="utf-8", errors="replace") if log.is_file() else "",
                            ran, extensions=extensions)
