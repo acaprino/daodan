@@ -82,7 +82,7 @@ the review's use of the map),
 the two sessions' event streams, `final-report.json` and the review's HTML and Markdown reports. A run whose sessions did not load both plugins
 and the map's server is `invalid`, and one whose session ended in error is `map_failed` or `review_failed` with its
 cause; none of these is scored. A run that is not what its configuration claims is `invalid` too. The launcher
-reads the newest prepared review written during the review (the bind's `--out`, known by its schema) and the review's
+reads the newest prepared review written during the review that binds a coverage (the bind's `--out`, known by its schema; a review also binds on its own a document it finds in the target, without coverage or map) and the review's
 stream. A discovery worker is a subagent that wrote the result of a discovery job (its `output_path`). `source-only` is invalid
 when the bind bound a map or a discovery worker read a file under `.daodan/map/` (a run's folder or the published
 mirror). The other three are invalid when no prepared review was written, its `map` is `null`, or a
@@ -189,10 +189,11 @@ defect has the cause `use` in two of its three runs. Until then the benchmark is
 
 ## Result
 
-None yet. Ten trials on `typer` checked the launcher and the method, not the review's recall: the case lists no
+None yet. Fourteen trials on `typer` checked the launcher and the method, not the review's recall: the case lists no
 defect. Trials 1 to 4 ran `map-docs` on Claude Sonnet (12 December 2026), trials 5 to 8 `map-queries`
 (18 December 2026), trials 9 and 10 `map-docs` and `flow-groups` (19 December 2026, Sonnet 5.5 on
-`openrouter-sonnet`, Daodan `a9252f09`), all through `--endpoint` from trial 5. The configurations had letters then, A to D in the order of the table
+`openrouter-sonnet`, Daodan `a9252f09`), trials 11 to 14 `flow-groups` after the bind began to compute the flow
+units itself (19 December 2026, Daodan `96dd2216`), all through `--endpoint` from trial 5 but 12 and 13. The configurations had letters then, A to D in the order of the table
 above, and the `run.json` of those trials keep them.
 
 | Trial | What happened | Cost |
@@ -207,6 +208,9 @@ above, and the `run.json` of those trials keep them.
 | 8 | Trial 7 with a valid key. Complete report: 15 jobs, each delivered by one worker on `isolated-worker-map`; every worker read both map documents (`map_read_rate` 1.0), 63% of the files at the other end of their cut links, and asked the map nothing (`map_queries` 0, no tool error). 95 findings (25 Medium, 70 Low), none verified; 18 of `mixed` provenance. 46 minutes, 53.4 million tokens | 28.58 dollars at list price (map 7.98, review 20.60) |
 | 9 | `map-docs`. Complete report: 8 jobs on `isolated-worker`, every worker read both map documents (`map_read_rate` 1.0). 30 findings (12 Medium, 18 Low), none verified; 6 of `mixed` provenance. 45 minutes, 41.3 million tokens | 20.71 dollars at list price (map 8.21, review 12.50) |
 | 10 | `flow-groups`: `invalid`, «the bind bound no flow units». The review session never ran `daodan flows units` (step 7 of `code-review.md`): it wrote the bind's input itself, with `map_tools: false` and no `coverage.units`, so its 8 jobs were grouped by path as in `map-docs`. 36 findings (15 Medium, 21 Low), not scored. 59 minutes, 38.4 million tokens | 21.19 dollars at list price (map 7.54, review 13.66) |
+| 11 | `flow-groups`. The bind computed the flow units: 18 jobs, each with its cut links, `brief_rate` 1.0. OpenRouter answered 402 «Insufficient credits» with 11 of the 18 jobs delivered: `review_failed`, no report | 22.79 dollars at list price (map 8.18, review 14.61) |
+| 12, 13 | `flow-groups` on the subscription's Sonnet (secrets `claude-code`, `claude-code-alt`): both sessions ended at their first turn on the weekly limit, `map_failed` | 0 dollars |
+| 14 | `flow-groups`, complete report: three roles over six flow groups, 18 jobs on `isolated-worker`, each with its cut links, and one verifier. 87 findings (30 Medium, 57 Low), 43 of them of the prior-art role, which trial 9 did not choose; one verified. `run.json` says `invalid`, «the bind bound no map»: the review also bound the target's own `SKILL.md` as a document, in a second prepared review without coverage or map, and the launcher read that one, the newest. Since this trial it reads the one that binds a coverage. 51 minutes, 58.4 million tokens | 33.84 dollars at list price (map 8.94, review 24.90) |
 
 What the second trial shows for the method: a review of a whole repository's content costs far more than a cap a
 benchmark can repeat twelve times, so a case names the folder the review covers (`target`), the same in every
@@ -231,6 +235,10 @@ upholds the 14 findings trial 3 did not have (13 Low, one latent) and refutes a 
 the guard's refusals, the report's status and both reports. Under the validity rule of `## Method`, written after it,
 trial 4 would have been invalid as `map-docs` because its prepared review has no `map`; its 8 workers also made 182 Read
 calls, none of a map document.
+
+Trials 8, 9 and 14 do not compare the configurations: the review chose its roles anew in each (two in trial 9, three
+with prior art in 8 and 14), and the number of findings follows the roles more than the grouping. A comparison needs
+the roles held the same, or enough runs for their choice to even out.
 
 ## Limits
 
