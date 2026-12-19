@@ -13,7 +13,7 @@ import zipfile
 import pytest
 from cryptography.exceptions import InvalidSignature
 
-from daodan.security import catalog, cli, distribution, scan, service
+from daodan.security import catalog, cli, distribution, scan, service, sources
 
 
 def _record(eco, ident, name, *, events=None, versions=(), aliases=(), withdrawn=False):
@@ -114,10 +114,10 @@ def test_osv_single_version_inclusive_range_matches_exact_version():
 
 
 def test_osv_feed_skips_record_without_affected_field():
-    import io
-    raw = io.BytesIO(_zip(**{
-        "GHSA-no-affected.json": json.dumps({"id": "GHSA-no-affected", "modified": "2026-01-01T00:00:00Z"}),
-    }))
+    raw = io.BytesIO(_zip(
+        {"id": "GHSA-no-affected", "modified": "2026-01-01T00:00:00Z"},
+        {"id": "GHSA-no-pkg", "modified": "2026-01-01T00:00:00Z", "affected": [{}]},
+    ))
     assert list(sources.rows(raw, "npm")) == []
 
 
