@@ -100,6 +100,8 @@ CACHE_KEYS = (
     "renovate-preset-hosts-v1",
     "gitlab-computed-services-v1",
     "ci-unstarted-services-v1",
+    "ci-builds-computed-v1",
+    "ci-builds-lookups-v1",
 )
 NODE = "24.22.3"  # the Node release Renovate runs on (it needs `RegExp.escape`), installed with `--ignore-scripts`
 # The report goes to stdout, the log to stderr: nothing else is printed on stdout.
@@ -295,13 +297,11 @@ def _yarn_refused(result: dict, declarations: list[dict] | None = None) -> list[
     gaps = []
     for lock, answer in json.loads(result["stdout"]).items():
         folder = posixpath.dirname(lock) or "."
-        # Stored extraction reports can give just a list of folder descriptors.
-        descriptors = answer if isinstance(answer, list) else answer["descriptors"]
-        if declarations is not None and isinstance(answer, dict) and answer.get("origins"):
+        if declarations is not None and answer["origins"]:
             registries = sorted({url for item in answer["origins"] if (url := origin(item))})
             if registries:
                 declarations.append({"root": folder, "registries": registries})
-        for descriptor in descriptors:
+        for descriptor in answer["descriptors"]:
             path, _, params = descriptor[descriptor.index("@", 1) + 1:].partition(":")[2].partition("::")
             locator = (parse_qs(params).get("locator") or [""])[0]
             base = posixpath.normpath(posixpath.join(folder, locator.partition("@workspace:")[2] or "."))
@@ -427,6 +427,7 @@ def _npm_script(words: list[str], scripts: dict) -> str | None:
 
 
 def _inside(path: str, folder: str) -> bool:
+    # not `paths.inside`, which holds every path in '/', a CI step's absolute working-directory
     return folder == "." or path == folder or path.startswith(folder + "/")
 
 
@@ -552,11 +553,14 @@ def _ci_tests(rel: str, doc, tests: list[dict], read, runners: list[str], resolv
 
 
 def _ci_builds(rel: str, doc) -> list[dict]:
-    """Each `docker` command a step of the workflow `doc` runs (Docker Compose's aside), and each step that uses
-    `docker/build-push-action` as the `docker buildx build` it runs (`BUILD_ACTION`; its context, else the checkout),
-    as the `ci_builds` facet states them: `{declared_in, cwd, argv}`, `cwd` the folder GitHub runs the step in. Which
-    of them builds, and what, Buildx's own `build` command reads (`premap/dockerfile.py`). A command with a word the
-    shell or the CI computes is not one: what it builds is not written."""
+    """Each `docker` command a step of the workflow `doc` runs (Docker Compose's aside), past the variables it sets and
+    the programs that run the next word (`compose.programs`), and each step that uses `docker/build-push-action` as the
+    `docker buildx build` it runs (`BUILD_ACTION`; its context, else the checkout), as the `ci_builds` facet states
+    them: `{declared_in, cwd, argv}`, `cwd` the folder GitHub runs the step in. Which of them builds, and what,
+    Buildx's own `build` command reads (`premap/dockerfile.py`). One with a word the shell or the CI computes, or with
+    no whole syntax tree, has `computed`; one in a folder the CI computes or outside the checkout has it too, its
+    `folder` that one and `cwd` the checkout: `dockerfile` writes a gap for such a build where Buildx does not read it
+    as written."""
     if not isinstance(doc, dict) or not isinstance(doc.get("jobs"), dict):
         return []
     found, where = [], _directory(doc)
@@ -573,15 +577,20 @@ def _ci_builds(rel: str, doc) -> list[dict]:
                 options = [word for key, flag in BUILD_ACTION[1].items() for value in _text(given.get(key) or "")
                            .splitlines() if value.strip() for word in (flag, value.strip())]
                 argv = ["docker", "buildx", "build", *options, _text(given.get("context") or ".")]
-                found += [{"declared_in": path, "cwd": ".", "argv": argv}] if "${{" not in " ".join(argv) else []
+                found.append({"declared_in": path, "cwd": ".", "argv": argv,
+                              **({"computed": True} if "${{" in " ".join(argv) else {})})
+                continue
+            if not isinstance(script, str):
                 continue
             cwd = posixpath.normpath(str(step.get("working-directory") or folder or "."))
-            if not isinstance(script, str) or "${{" in cwd or cwd.startswith(("/", "..")):
-                continue
-            for sets, words, _line, whole in shell.written(script) or ():
-                if (whole and not sets and words[:1] == ["docker"] and words[1:2] != ["compose"]
-                        and not any("$" in word or "`" in word for word in words)):
-                    found.append({"declared_in": path, "cwd": cwd, "argv": words})
+            # a folder the CI computes, or outside the checkout: Buildx still says which command builds
+            unknown = {"folder": cwd} if "${{" in cwd or cwd.startswith(("/", "..")) else {}
+            for _sets, words, _line, whole in shell.written(script) or ():
+                at = next((at for at in compose.programs(words) if words[at:at + 1] == ["docker"]), None)
+                if at is not None and words[at + 1:at + 2] != ["compose"]:
+                    computed = unknown or not whole or any("$" in word or "`" in word for word in words[at:])
+                    found.append({"declared_in": path, "cwd": "." if unknown else cwd, "argv": words[at:],
+                                  **({"computed": True} if computed else {}), **unknown})
     return found
 
 

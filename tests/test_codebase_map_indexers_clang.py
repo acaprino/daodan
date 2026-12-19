@@ -15,7 +15,6 @@ import posixpath
 import re
 import shlex
 import shutil
-import sys
 import tarfile
 from pathlib import Path, PurePosixPath
 from unittest import mock
@@ -699,6 +698,39 @@ def test_a_root_that_declares_vcpkg_is_restored_as_the_pre_maps_configure_restor
         "DAODAN-RESTORE-FAILED vcpkg .\nerror: building fmt:x64-linux failed\nDAODAN-RESTORE-END\n"))
     assert failed["gaps"] == [{"kind": "restore_failed", "manager": "vcpkg", "path": ".",
                                "detail": "error: building fmt:x64-linux failed"}]
+
+
+def test_the_vcpkg_checkout_builds_the_pinned_ports_and_resolves_a_newer_baseline(tmp_path):
+    """The registry is pinned at a release: its ports and scripts are the ones a manifest without builtin-baseline
+    builds. Its versions database is the newest, from which vcpkg reads a baseline's port versions, so a manifest
+    whose baseline is newer than the pin still resolves."""
+    import subprocess
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "init.defaultBranch=master"]
+    registry = tmp_path / "registry"
+    commits = []
+    for release in ("pinned", "newer"):
+        for rel in ("ports/fmt/portfile.cmake", "versions/f-/fmt.json"):
+            (registry / rel).parent.mkdir(parents=True, exist_ok=True)
+            (registry / rel).write_text(release, encoding="utf-8")
+        if not commits:
+            subprocess.run([*git, "init", "-q", str(registry)], check=True)
+        subprocess.run([*git, "-C", str(registry), "add", "-A"], check=True)
+        subprocess.run([*git, "-C", str(registry), "commit", "-q", "-m", release], check=True)
+        commits.append(subprocess.run(["git", "-C", str(registry), "rev-parse", "HEAD"], check=True,
+                                      capture_output=True, text=True).stdout.strip())
+    tools, given = tmp_path / "tools", tmp_path / "in"
+    (tools / "bin").mkdir(parents=True)
+    given.mkdir()
+    (given / "vcpkg").write_text("", encoding="utf-8")
+    [line] = preparation.cmake.VCPKG_NEED["setup"]
+    line = (line.replace("https://github.com/microsoft/vcpkg", f"file://{registry}")
+            .replace(preparation.cmake.VCPKG_REGISTRY, commits[0])
+            .replace(preparation.T, str(tools)).replace(preparation.IN, str(given)))
+    subprocess.run(["sh", "-c", line], check=True, capture_output=True, timeout=60)
+    checkout = tools / "vcpkg"
+    assert (checkout / "ports/fmt/portfile.cmake").read_text(encoding="utf-8") == "pinned"
+    assert (checkout / "versions/f-/fmt.json").read_text(encoding="utf-8") == "newer"
+    assert (tools / "bin/vcpkg").resolve() == checkout / "vcpkg"
 
 
 def test_a_root_that_declares_both_managers_is_restored_by_the_one_the_pre_map_chose(tmp_path):

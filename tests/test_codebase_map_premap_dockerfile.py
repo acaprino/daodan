@@ -7,8 +7,8 @@ the latter with Compose's OPENTELEMETRY_CPP_VERSION (1.28.0, its `.env`) and wit
 """
 import json
 import os
-import sys
 import tarfile
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -224,6 +224,21 @@ def test_a_dockerfile_no_one_builds_is_no_start_where_its_folder_lacks_a_source_
     assert "line 5 copies *.go, which dispatch does not hold" in gap["detail"]
 
 
+def test_a_dockerignore_that_leaves_out_most_of_a_large_checkout_is_read_in_a_moment():
+    """`*` and `!*.csproj`: BuildKit's matcher then lists each file it leaves out (`excluded`), here 20,000 of 20,000;
+    what the context holds is still found at once (a lookup for each folder above a path), and the copy of the kept
+    project file is a start."""
+    files = [f"src/m{n // 100}/f{n}.cs" for n in range(20_000)]
+    stages = [{"name": "", "base": "mcr.microsoft.com/dotnet/sdk:10.0", "base_stage": None, "line": 1, "commands": [
+        {"kind": "COPY", "line": 2, "sources": ["app.csproj"], "dest": "."}]}]
+    answer = {"stages": stages, "dockerignore": ".dockerignore", "excluded": files}
+    started = time.perf_counter()
+    out = dockerfile.read(context("Dockerfile", ".dockerignore", "app.csproj", *files), [command("Dockerfile")],
+                          [{"returncode": 0, "stdout": json.dumps(answer), "stderr": ""}])
+    assert time.perf_counter() - started < 2
+    assert [start["declared_in"] for start in out["facts"]["starts"]] == ["Dockerfile"]
+
+
 def test_a_dockerfile_buildkit_does_not_read_is_a_gap_naming_it():
     out = dockerfile.read(context("dispatch/Dockerfile"), [command("dispatch/Dockerfile")],
                           [{"returncode": 1, "stdout": "", "stderr": "dockerfile parse error on line 3: unknown "
@@ -407,26 +422,99 @@ def test_dockerfile_and_compose_emit_image_starts_with_ports_siblings_and_masked
 
 
 def test_a_ci_step_s_docker_commands_and_a_build_push_action_are_stated_for_buildx_to_read():
-    """Renovate's reading of a workflow states each `docker` command a step runs where its words are written
-    (Compose's aside, and one whose words the shell computes), and a `docker/build-push-action` step as the
-    `docker buildx build` its inputs give; which builds, and what, is Buildx's to say."""
+    """Renovate's reading of a workflow states each `docker` command a step runs (Compose's aside), past the variables
+    it sets and `sudo` (`compose.programs`), and a `docker/build-push-action` step as the `docker buildx build` its
+    inputs give; one with a word the shell or the CI computes has `computed`, and so does one in a folder the CI
+    computes, with that `folder`. `command -v docker` looks Docker up and runs nothing. Which builds, and what, is
+    Buildx's to say."""
     from daodan.core.premap import renovate
     doc = {"jobs": {
         "test": {"steps": [
             {"uses": "actions/checkout@v4"},
-            {"run": "docker build --target runtime .\ndocker build --target test .", "working-directory": "app"},
-            {"run": "docker compose up -d\ndocker push $IMAGE"},
+            {"run": "docker build --target runtime .\nDOCKER_BUILDKIT=1 docker build --target test .\n"
+                    "sudo docker build --target lint .", "working-directory": "app"},
+            {"run": "command -v docker || exit 1\nsudo command -pV docker\ndocker compose up -d\ndocker push $IMAGE"},
             {"uses": "docker/build-push-action@v7", "with": {"context": ".", "target": "test",
                                                              "build-args": "A=1\nB=2"}},
             {"uses": "docker/build-push-action@v7", "with": {"tags": "${{ env.TAG }}", "file": "${{ env.F }}"}},
+            {"run": "docker build --target test .", "working-directory": "${{ matrix.dir }}"},
         ]}}}
+    step = ".github/workflows/t.yml#jobs.test.steps."
     assert renovate._ci_builds(".github/workflows/t.yml", doc) == [
-        {"declared_in": ".github/workflows/t.yml#jobs.test.steps.1", "cwd": "app",
-         "argv": ["docker", "build", "--target", "runtime", "."]},
-        {"declared_in": ".github/workflows/t.yml#jobs.test.steps.1", "cwd": "app",
-         "argv": ["docker", "build", "--target", "test", "."]},
-        {"declared_in": ".github/workflows/t.yml#jobs.test.steps.3", "cwd": ".",
-         "argv": ["docker", "buildx", "build", "--target", "test", "--build-arg", "A=1", "--build-arg", "B=2", "."]}]
+        {"declared_in": step + "1", "cwd": "app", "argv": ["docker", "build", "--target", "runtime", "."]},
+        {"declared_in": step + "1", "cwd": "app", "argv": ["docker", "build", "--target", "test", "."]},
+        {"declared_in": step + "1", "cwd": "app", "argv": ["docker", "build", "--target", "lint", "."]},
+        {"declared_in": step + "2", "cwd": ".", "argv": ["docker", "push", "$IMAGE"], "computed": True},
+        {"declared_in": step + "3", "cwd": ".",
+         "argv": ["docker", "buildx", "build", "--target", "test", "--build-arg", "A=1", "--build-arg", "B=2", "."]},
+        {"declared_in": step + "4", "cwd": ".", "argv": ["docker", "buildx", "build", "--file", "${{ env.F }}", "."],
+         "computed": True},
+        {"declared_in": step + "5", "cwd": ".", "argv": ["docker", "build", "--target", "test", "."], "computed": True,
+         "folder": "${{ matrix.dir }}"}]
+
+
+def test_a_ci_build_with_a_word_the_shell_computes_is_read_as_written_only_where_buildkit_reads_none_of_it():
+    """Buildx places each word of a `computed` command: a computed tag changes nothing BuildKit reads, and the build is
+    read as written (a start, its Dockerfile not read alone with its own folder); a computed argument, a word Buildx
+    fails on, or a folder the CI computes is a `model_partial` gap naming the step, and a Dockerfile Buildx found is
+    not read alone either; one Buildx reads as no build (`docker push $IMAGE`) is nothing."""
+    step = ".github/workflows/t.yml#jobs.image.steps."
+    ctx = SimpleNamespace(inventory=SimpleNamespace(files=["Dockerfile", "api/Dockerfile", "docker/Dockerfile",
+                                                           "package.json"]), stated={"ci_builds": [
+        {"declared_in": step + "1", "cwd": ".", "argv": ["docker", "build", "-t", "app:$GITHUB_SHA", "-f",
+                                                         "docker/Dockerfile", "."], "computed": True},
+        {"declared_in": step + "2", "cwd": ".", "argv": ["docker", "build", "--build-arg", "V=$V", "api"],
+         "computed": True},
+        {"declared_in": step + "3", "cwd": ".", "argv": ["docker", "buildx", "build", "--file", "${{ env.F }}", "."],
+         "computed": True},
+        {"declared_in": step + "4", "cwd": ".", "argv": ["docker", "build", "."], "computed": True,
+         "folder": "${{ matrix.dir }}"},
+        {"declared_in": step + "5", "cwd": ".", "argv": ["docker", "push", "$IMAGE"], "computed": True}]})
+    commands = dockerfile.commands(ctx)
+    assert [c["argv"][1] for c in commands] == [*["--cli"] * 5, "Dockerfile", "api/Dockerfile", "docker/Dockerfile"]
+    assert commands[3]["folder"] == "${{ matrix.dir }}"
+    copies = [{"name": "", "base": "node:24", "base_stage": None, "line": 1, "commands": [
+        {"kind": "COPY", "line": 2, "sources": ["package.json"], "dest": "."},
+        {"kind": "EXPOSE", "line": 3, "ports": ["3000"]}]}]
+    plain = [{"name": "", "base": "alpine:3.24", "base_stage": None, "line": 1, "commands": []}]
+
+    def built(dockerfile, context, args=None, stages=plain):
+        return {"returncode": 0, "stdout": json.dumps({"dockerfile": dockerfile, "context": context, "target": "",
+                                                       "args": args or {}, "stages": stages}), "stderr": ""}
+    out = dockerfile.read(ctx, commands, [
+        built("docker/Dockerfile", ".", stages=copies), built("api/Dockerfile", "api", {"V": "$V"}),
+        {"returncode": 1, "stdout": "", "stderr": "/work/${{ env.F }} is no file or folder of the checkout\n"},
+        built("Dockerfile", "."), {"returncode": 0, "stdout": "{}\n", "stderr": ""},
+        *({"returncode": 0, "stdout": json.dumps({"stages": stages}), "stderr": ""} for stages in (
+            plain, plain, copies))])
+    assert [(gap["kind"], gap["path"]) for gap in out["gaps"]] == [("model_partial", step + n) for n in "234"]
+    assert out["gaps"][0]["detail"] == ("buildkit: `docker build --build-arg 'V=$V' api` builds with a word the shell "
+                                        "or the CI computes: what it builds is not written, and Daodan does not read it")
+    assert "runs in `${{ matrix.dir }}`, a folder the CI computes or outside the checkout" in out["gaps"][2]["detail"]
+    assert [(b["dockerfile"], b["context"], b.get("declared_in")) for b in out["facts"]["docker_builds"]] == [
+        ("docker/Dockerfile", ".", step + "1"), ("Dockerfile", ".", None)]
+    assert [(start["declared_in"], start["root"], start["port"]) for start in out["facts"]["starts"]] == [
+        (step + "1", ".", 3000), ("Dockerfile", ".", None)]
+
+
+def test_the_image_a_ci_step_builds_is_a_start_with_the_step_s_context_and_arguments():
+    """A CI build that names no stage is the image the CI makes: a start from Buildx's reading, its context and
+    arguments the step's, once where two steps build it; the Dockerfile is not read again alone."""
+    step = ".github/workflows/t.yml#jobs.image.steps."
+    ctx = SimpleNamespace(inventory=SimpleNamespace(files=["Dockerfile", "package.json"]), stated={"ci_builds": [
+        {"declared_in": step + n, "cwd": ".", "argv": ["docker", "build", "-t", "app", "--build-arg", "MODE=prod", "."]}
+        for n in "12"]})
+    stages = [{"name": "", "base": "node:24", "base_stage": None, "line": 1, "commands": [
+        {"kind": "COPY", "line": 2, "sources": ["package.json"], "dest": "."},
+        {"kind": "EXPOSE", "line": 3, "ports": ["3000"]}]}]
+    answer = {"dockerfile": "Dockerfile", "context": ".", "target": "", "args": {"MODE": "prod"}, "stages": stages}
+    out = dockerfile.read(ctx, dockerfile.commands(ctx), [
+        *({"returncode": 0, "stdout": json.dumps(answer), "stderr": ""} for _ in "12"),
+        {"returncode": 0, "stdout": json.dumps({"stages": stages}), "stderr": ""}])
+    assert out["facts"]["starts"] == [{
+        "root": ".", "mode": "image", "runner": "docker", "argv": None, "declared_in": step + "1", "port": 3000,
+        "needs_build": False, "image": {"dockerfile": "Dockerfile", "context": ".", "args": {"MODE": "prod"}}}]
+    assert [b["declared_in"] for b in out["facts"]["docker_builds"]] == [step + "1"] and not out.get("gaps")
 
 
 def test_a_stage_a_ci_step_builds_by_name_is_a_tests_entry_of_buildkit():
@@ -442,30 +530,74 @@ def test_a_stage_a_ci_step_builds_by_name_is_a_tests_entry_of_buildkit():
         {"declared_in": step, "cwd": "app", "argv": ["docker", "build", "-"]}]})
     commands = dockerfile.commands(ctx)
     assert [c["argv"] for c in commands] == [
-        ["daodan-dockerfile", "app/Dockerfile", "{}"],
         ["daodan-dockerfile", "--cli", "docker", "build", "--target", "test", "."],
         ["daodan-dockerfile", "--cli", "docker", "push", "x"],
         ["daodan-dockerfile", "--cli", "docker", "build", "--target", "test", "app"],
-        ["daodan-dockerfile", "--cli", "docker", "build", "-"]]
-    assert commands[1]["cwd"] == "app" and commands[1]["declared_in"] == step
+        ["daodan-dockerfile", "--cli", "docker", "build", "-"],
+        ["daodan-dockerfile", "app/Dockerfile", "{}"]]
+    assert commands[0]["cwd"] == "app" and commands[0]["declared_in"] == step
     stages = [{"name": "base", "base": "alpine:3.24", "base_stage": None, "line": 1, "commands": []},
               {"name": "test", "base": "base", "base_stage": 0, "line": 2, "commands": []}]
-    answers = [{"returncode": 0, "stdout": json.dumps({"stages": stages}), "stderr": ""},
-               {"returncode": 0, "stdout": json.dumps({"dockerfile": "Dockerfile", "context": ".", "target": "test",
+    answers = [{"returncode": 0, "stdout": json.dumps({"dockerfile": "Dockerfile", "context": ".", "target": "test",
                                                        "args": {}, "stages": stages}), "stderr": ""},
                {"returncode": 0, "stdout": "{}\n", "stderr": ""},
                # another workflow builds the same stage from the checkout's root: one entry, the first step's
                {"returncode": 0, "stdout": json.dumps({"dockerfile": "app/Dockerfile", "context": "app", "target": "test",
                                                        "args": {}, "stages": stages}), "stderr": ""},
-               {"returncode": 1, "stdout": "", "stderr": "/work/app/- is no file or folder of the checkout\n"}]
+               {"returncode": 1, "stdout": "", "stderr": "/work/app/- is no file or folder of the checkout\n"},
+               {"returncode": 0, "stdout": json.dumps({"stages": stages}), "stderr": ""}]
     out = dockerfile.read(ctx, commands, answers)
     assert out["facts"]["tests"] == [{"root": "app", "runner": "buildkit", "declared_in": step, "source": "ci",
                                       "image": {"dockerfile": "app/Dockerfile", "context": "app", "args": {},
                                                 "target": "test"}}]
-    assert [(b["dockerfile"], b["context"]) for b in out["facts"]["docker_builds"]] == [("app/Dockerfile", "app")]
+    assert [(b["dockerfile"], b["context"], b["declared_in"]) for b in out["facts"]["docker_builds"]] == [
+        ("app/Dockerfile", "app", step)]
     assert out["facts"]["packages"] == [{"ecosystem": "docker", "name": "alpine", "declared_in": "app/Dockerfile#L1"}]
     [gap] = out["gaps"]
     assert gap["kind"] == "model_failed" and gap["path"] == step and "docker build -" in gap["detail"]
+
+
+def test_a_dockerfile_a_ci_step_builds_from_another_folder_is_not_one_nobody_builds():
+    """`docker build -f docker/Dockerfile .` builds from the checkout's root: that is the build, and its start, and the
+    Dockerfile is not read again with its own folder as the context, which lacks the package.json it copies."""
+    step = ".github/workflows/t.yml#jobs.image.steps.1"
+    ctx = SimpleNamespace(inventory=SimpleNamespace(files=["docker/Dockerfile", "package.json"]), stated={
+        "ci_builds": [{"declared_in": step, "cwd": ".", "argv": ["docker", "build", "-f", "docker/Dockerfile", "."]}]})
+    commands = dockerfile.commands(ctx)
+    stages = [{"name": "", "base": "node:24", "base_stage": None, "line": 1, "commands": [
+        {"kind": "COPY", "line": 2, "sources": ["package.json"], "dest": "."}]}]
+    out = dockerfile.read(ctx, commands, [
+        {"returncode": 0, "stdout": json.dumps({"dockerfile": "docker/Dockerfile", "context": ".", "target": "",
+                                                "args": {}, "stages": stages}), "stderr": ""},
+        {"returncode": 0, "stdout": json.dumps({"stages": stages}), "stderr": ""}])
+    assert [(b["dockerfile"], b["context"], b["declared_in"]) for b in out["facts"]["docker_builds"]] == [
+        ("docker/Dockerfile", ".", step)]
+    assert not out.get("gaps") and [(start["root"], start["declared_in"], start["image"]["dockerfile"])
+                                    for start in out["facts"]["starts"]] == [(".", step, "docker/Dockerfile")]
+
+
+def test_a_build_only_a_profile_or_a_secondary_file_declares_is_compose_s_and_no_start_of_its_own():
+    """The helper reads every profile's services: `debug`'s build is a fact, and no start, as in `compose`; the build
+    of the service a secondary file adds is a fact too. Neither Dockerfile is then read alone."""
+    files = ["compose.yaml", "compose.e2e.yaml", "Dockerfile", "tools/Dockerfile", "e2e/Dockerfile"]
+    node = {"name": "e2e", "call": ["docker", "compose", "-f", "compose.yaml", "-f", "compose.e2e.yaml", "up", "e2e"]}
+    ctx = SimpleNamespace(inventory=SimpleNamespace(files=files, text=lambda rel: ""),
+                          stated={"command_files": [{"path": "compose.e2e.yaml", "nodes": [node]}]})
+    commands = dockerfile.commands(ctx)
+    assert [c["argv"][2].rpartition("--compose ")[2] for c in commands[:2]] == [
+        "compose.yaml", "compose.yaml compose.e2e.yaml"]
+
+    def build(service, folder, **more):
+        return {"service": service, "dockerfile": f"{folder}/Dockerfile", "context": folder, "args": {}, "target": "",
+                "stages": [], **more}
+    answers = [{"returncode": 0, "stdout": json.dumps({"builds": builds, "errors": []}), "stderr": ""} for builds in (
+        [build("web", "."), build("debug", "tools", profiles=["debug"])], [build("web", "."), build("e2e", "e2e")])]
+    answers += [{"returncode": 0, "stdout": json.dumps({"stages": []}), "stderr": ""} for _ in commands[2:]]
+    out = dockerfile.read(ctx, commands, answers)
+    assert sorted((b["dockerfile"], b["declared_in"]) for b in out["facts"]["docker_builds"]) == [
+        ("Dockerfile", "compose.yaml#services.web.build"), ("e2e/Dockerfile", "compose.e2e.yaml#services.e2e.build"),
+        ("tools/Dockerfile", "compose.yaml#services.debug.build")]
+    assert [start["declared_in"] for start in out["facts"]["starts"]] == ["compose.yaml#services.web"]
 
 
 def test_the_dynamic_step_builds_each_stage_the_ci_builds_by_name_and_says_how_it_ended(monkeypatch, tmp_path):

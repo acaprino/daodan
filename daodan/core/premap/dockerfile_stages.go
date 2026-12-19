@@ -116,10 +116,12 @@ func lines(location []parser.Range) (int, int) {
 	return location[0].Start.Line, location[len(location)-1].End.Line
 }
 
-// A build Compose declares: what `docker-compose config --format json` gives of a service's `build`.
+// A build Compose declares: what `docker-compose config --format json` gives of a service's `build`, and the profiles
+// that start the service (none: Compose starts it by default).
 type composed struct {
 	Services map[string]struct {
-		Build *struct {
+		Profiles []string `json:"profiles"`
+		Build    *struct {
 			Context    string             `json:"context"`
 			Dockerfile string             `json:"dockerfile"`
 			Args       map[string]*string `json:"args"`
@@ -159,9 +161,11 @@ func fileArgs(files []string) []string {
 	return args
 }
 
-// Compose's model of `file`, in its folder: once with the values of its folder's tracked .env in the environment,
-// which Compose prefers to the file's placeholders (the model the build reads), once with nothing interpolated (what
-// names a variable). An error is Compose's own words of the run without the values, which hold none.
+// Compose's model of `file`, in its folder, with every profile's services (compose-go's profile `*`) and no service's
+// env_file read (`--no-env-resolution`: a build reads none, and a profile's missing one would fail the whole file):
+// once with the values of its folder's tracked .env in the environment, which Compose prefers to the file's
+// placeholders (the model the build reads), once with nothing interpolated (what names a variable). An error is
+// Compose's own words of the run without the values, which hold none.
 func models(files []string, root string) (real, raw composed, values map[string]string, err error) {
 	known := map[string]map[string]string{}
 	if data, readErr := os.ReadFile(dotenvValues); readErr == nil {
@@ -171,7 +175,8 @@ func models(files []string, root string) (real, raw composed, values map[string]
 	env, _ := filepath.Rel(root, filepath.Join(here, ".env"))
 	values = known[filepath.ToSlash(env)]
 	run := func(into *composed, extra []string, more ...string) error {
-		command := exec.Command("docker-compose", append(append(fileArgs(files), "config", "--format", "json"), more...)...)
+		command := exec.Command("docker-compose", append(append(fileArgs(files), "--profile", "*", "config", "--format",
+			"json", "--no-env-resolution"), more...)...)
 		command.Env = append(os.Environ(), extra...)
 		out, err := command.Output()
 		if err == nil {
@@ -184,7 +189,8 @@ func models(files []string, root string) (real, raw composed, values map[string]
 		given = append(given, name+"="+value)
 	}
 	if err = run(&real, given); err != nil {
-		command := exec.Command("docker-compose", append(fileArgs(files), "config", "--format", "json")...)
+		command := exec.Command("docker-compose", append(fileArgs(files), "--profile", "*", "config", "--format", "json",
+			"--no-env-resolution")...)
 		if _, plain := command.Output(); plain != nil {
 			if exit, ok := plain.(*exec.ExitError); ok {
 				return real, raw, values, errors.New(strings.TrimSpace(string(exit.Stderr)))
@@ -219,12 +225,12 @@ func emit(value any) {
 
 // With `--compose <file>...`, each service's build of the Compose model of the files in the working folder (`models`),
 // its paths relative to that folder: {builds: [{service, dockerfile, context, args, target, stages, dockerignore,
-// excluded, dotenv}], errors: [{service, dockerfile, error}]}, a build whose Dockerfile or ignore file does not read
-// an error; otherwise {stages, dockerignore, excluded}, the context the Dockerfile's folder. `dockerignore` and
-// `excluded` (`ignored`) only where an ignore file is. A value of the tracked .env never reaches the output: an
-// argument or a target that names one of its variables is that `${NAME}`, which the stage's container interpolates;
-// a context or a Dockerfile that does is read where it names a path of the checkout, else it is an error naming the
-// variable; `dotenv` ({name: file}) names those variables.
+// excluded, dotenv, profiles}], errors: [{service, dockerfile, error}]}, a build whose Dockerfile or ignore file does
+// not read an error; otherwise {stages, dockerignore, excluded}, the context the Dockerfile's folder. `dockerignore` and
+// `excluded` (`ignored`) only where an ignore file is, `profiles` only for a service a profile starts. A value of the
+// tracked .env never reaches the output: an argument or a target that names one of its variables is that `${NAME}`,
+// which the stage's container interpolates; a context or a Dockerfile that does is read where it names a path of the
+// checkout, else it is an error naming the variable; `dotenv` ({name: file}) names those variables.
 func main() {
 	if len(os.Args) >= 3 && os.Args[1] == "--cli" {
 		cli(os.Args[2:])
@@ -321,6 +327,9 @@ func main() {
 			if len(used) > 0 {
 				item["dotenv"] = used
 			}
+			if profiles := model.Services[name].Profiles; len(profiles) > 0 {
+				item["profiles"] = profiles
+			}
 			if ignore != "" {
 				ignore, _ = filepath.Rel(here, ignore)
 				item["dockerignore"], item["excluded"] = filepath.ToSlash(ignore), excluded
@@ -354,6 +363,10 @@ func main() {
 	emit(out)
 }
 
+// What `ignored` left out of each context with each ignore file in this run: the services of a Compose file that
+// share a context walk it once.
+var exclusions = map[[2]string][]string{}
+
 // The ignore file BuildKit reads for the Dockerfile at `dockerfile` built from `context` (its frontend's
 // dockerui: `<Dockerfile>.dockerignore` beside it, else the context's .dockerignore, read with ignorefile.ReadAll),
 // "" for none, and the paths of the context it leaves out, relative to it: what fsutil's walk with those exclude
@@ -369,6 +382,10 @@ func ignored(context, dockerfile string) (string, []string, error) {
 		return "", nil, nil
 	} else if err != nil {
 		return "", nil, err
+	}
+	key := [2]string{context, file}
+	if excluded, ok := exclusions[key]; ok {
+		return file, excluded, nil
 	}
 	patterns, err := ignorefile.ReadAll(bytes.NewReader(data))
 	if err != nil {
@@ -418,6 +435,9 @@ func ignored(context, dockerfile string) (string, []string, error) {
 		excluded = append(excluded, filepath.ToSlash(rel)+"/")
 		return filepath.SkipDir
 	})
+	if err == nil {
+		exclusions[key] = excluded
+	}
 	return file, excluded, err
 }
 

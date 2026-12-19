@@ -21,6 +21,13 @@ NEED = {"files": [ARCHIVE], "setup": [f"mkdir -p {T}/zig && tar -xJf {IN}/{ARCHI
                                       " --strip-components=1 --no-same-owner"],
         "version": VERSION}
 ENV = f"export PATH={T}/zig:$PATH NO_COLOR=1 ZIG_GLOBAL_CACHE_DIR={STATE}/zig-cache"
+# `zig build` sizes its parallelism by the CPUs of its affinity (`std.Thread.getCpuCount`, `sched_getaffinity`), so the
+# runner's pin (`DAODAN_CPUS`, `taskset`) reaches it and Daodan passes no `-j`. Its memory option, `--maxrss`, is the
+# machine's memory where none is given (`process.totalSystemMemory`, `sysinfo`, in `lib/compiler/build_runner.zig` of
+# 0.16.0), and only schedules the steps a build declares with a `max_rss`. A process the kernel kills for memory is the
+# runner's `memory_limit_reached`.
+# shortcut: Daodan passes no `--maxrss`, so such steps run side by side by the machine's memory; pass the shape's
+# memory once a measured project has one killed for memory.
 
 
 def _roots(one: dict) -> list[str]:

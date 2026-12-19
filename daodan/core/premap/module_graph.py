@@ -254,10 +254,11 @@ REMEDIES = {  # what the person does about a manifest no unit holds, by the stat
 }
 
 
-def missing_units(record: dict, inventory, gaps=()) -> list[dict]:
+def missing_units(record: dict, inventory, gaps=(), covers=None) -> list[dict]:
     """Account for each expected model even when stack selection omitted its source. A manifest has no gap here where
-    its source named a failure at it or its folder, or where its source did not run and any source could not read that
-    very file (`manifest_unreadable`): that gap stands for the file, and the source's `model_not_run` gives the tool's
+    its source named a failure at it or its folder, where its source answers for its folder having no unit (`covers`
+    `model_unit_missing`, `premap._covered`), or where its source did not run and any source could not read that very
+    file (`manifest_unreadable`): that gap stands for the file, and the source's `model_not_run` gives the tool's
     remedy. When the tool ran, its own answer decides."""
     locked = python_manifests.uv_manifests(inventory)
     labels = {s["source"].partition("@")[0]: s for s in record["sources"]}
@@ -291,6 +292,8 @@ def missing_units(record: dict, inventory, gaps=()) -> list[dict]:
         if (tool, path) in named or (tool, file.parent.as_posix()) in named:
             continue  # the source's own gap names this file already
         source = labels.get(tool, {})
+        if source and (covers or {}).get(("model_unit_missing", file.parent.as_posix())) == source["source"]:
+            continue  # the tool answered for this folder: no unit belongs there
         state = source.get("state", "not selected")
         if tool == "cmake" and state == "ran":
             continue  # included scripts can configure without defining a project or target

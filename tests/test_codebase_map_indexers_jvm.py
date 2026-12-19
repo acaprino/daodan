@@ -916,14 +916,15 @@ class JavaContainerTests(PreparationTests, EachBuildTests, FakeEngineTest):
                 self.assertEqual(result["state"], "unavailable")
                 self.assertEqual(result["reason"], cause)
                 self.assertEqual(result["install"], remedy)
-                self.assertEqual((result["indexes"], Recorder.calls, self.asked), ([], [], []))
+                ran = [argv for argv in Recorder.calls if Path(argv[0]).stem.lower() != "git"]  # git: what the copy holds
+                self.assertEqual((result["indexes"], ran, self.asked), ([], [], []))
 
     def test_memory_below_the_container_limit_is_unavailable(self):
         with mock.patch.object(container, "free_memory", return_value=2**30), mock.patch("subprocess.Popen", Recorder):
             result = java.index(self.project, self.work, roots={""}, engine=self.engine)
         self.assertEqual(result["state"], "unavailable")
         self.assertIn("1.0 GB of memory free", result["reason"])
-        self.assertEqual(Recorder.calls, [])
+        self.assertEqual([argv for argv in Recorder.calls if Path(argv[0]).stem.lower() != "git"], [])
 
     def test_a_build_failure_is_failed_with_the_output_tail(self):
         tail = "[ERROR] COMPILATION ERROR : fx/Use.java:[3,1] cannot find symbol\n12:00 ERROR scip-java: no index"
@@ -1671,7 +1672,7 @@ def test_the_head_runs_on_the_jdk_it_was_given_and_hands_gradle_every_jdk_there(
                                                                                      "JAVA_HOME": str(tools / "x")})
     installs = tools / "mise/installs/java"
     assert ran.stdout.split()[-2:] == [str(installs / "21.0.9+10"), "21"], ran.stdout + ran.stderr
-    written = jvm.properties(home / ".gradle/gradle.properties")
+    written = jvm.properties(home / ".gradle/gradle.properties")[0]
     assert written["org.gradle.java.installations.paths"].split(",") == [
         "/daodan/state/jdk", *(str(installs / name) for name in ("11.0.29+7", "21.0.9+10", "8.0.512+9"))]
     assert written["org.gradle.java.installations.auto-download"] == "false"

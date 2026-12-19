@@ -51,7 +51,7 @@ no phase of this pipeline analyzes the project to establish the prerequisite.
    - `--base-branch`: base branch for diff comparison (default: `main`)
    - `--all`: record a request for all dimensions; reconcile it with the computed roster before dispatch
    - `--no-context`: withhold shared analytical context without removing required roles or gates
-   - `--no-flow-units`: group a coverage review's files by path; by default, with a bound map, they are grouped by the map's flows and each job gets the links its group cuts (`references/code-review.md`, step 7)
+   - `--no-flow-units`: group a coverage review's files by path; by default, with a bound map, `composition bind` groups them by the map's flows and gives each job the links its group cuts (`references/code-review.md`, step 7)
    - `--no-map-tools`: withhold the map's queries; by default, with a bound map, each discovery job of a coverage review may query that run, read only (`references/code-review.md`, step 8)
    - `--fast`: request reduced optional verification work; retain every gate required by the roster
    - `--rigorous`: lift the 25% dynamic cost guard and include `Low`, verifying every finding above the confidence floor

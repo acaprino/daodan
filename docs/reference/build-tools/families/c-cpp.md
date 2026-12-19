@@ -27,7 +27,7 @@ Autotools configure first, into a build folder outside the project's copy:
 | Build | What answers | Unit kind |
 | --- | --- | --- |
 | CMake | the file API (`codemodel-v2`, `cache-v2`) and `ctest --show-only=json-v1` | `cmake-target` |
-| Meson | `meson introspect --targets --projectinfo --tests` | `meson-target` |
+| Meson | `meson introspect --targets --projectinfo --tests --buildsystem-files` | `meson-target` |
 | Autotools | `autoconf --trace`, the project's `configure`, `make -pnk` | `autotools-project` |
 | Make | `make -pnk` (see [GNU Make](../make.md)) | `make-target` |
 

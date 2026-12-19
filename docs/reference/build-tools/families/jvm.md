@@ -41,8 +41,9 @@ Gradle and Maven come only from verified official distributions
 
 - Step 4 always runs the pinned versions (`TOOLS` in `daodan/core/container_runner.py`).
 - Steps 5 and 7 follow the wrapper (`wanted`, `builders` in `daodan/core/preparation/jvm.py`): the `distributionUrl`
-  of `gradle/wrapper/gradle-wrapper.properties` or `.mvn/wrapper/maven-wrapper.properties`; without a wrapper, the
-  pinned version.
+  of `gradle/wrapper/gradle-wrapper.properties` or `.mvn/wrapper/maven-wrapper.properties`, read with the properties
+  grammar as `java.util.Properties` reads it; without a wrapper, the pinned version. A wrapper whose
+  `distributionUrl` the grammar does not read is a gap, never the pinned version.
 - A Gradle URL must be `https://services.gradle.org/distributions/gradle-<version>-(bin|all).zip`; a Maven URL must be
   `apache-maven-<version>-bin.zip` on `repo.maven.apache.org` or `repo1.maven.org`. Any other site raises a gap and
   nothing is fetched from it.
@@ -63,7 +64,8 @@ Each tool has a model source in `daodan/core/premap/` that asks the tool itself 
 `premap/jvm_files.py` (source `jvm-files`) reads, without running anything, what the files of a Gradle or Maven
 build declare: the wrapper and its version, the Java levels and the `kotlin-maven-plugin` version of a pom, the JDK of
 `gradle/gradle-daemon-jvm.properties`, and the packages a pom, a Gradle script or `gradle/libs.versions.toml` names.
-The properties grammar identifies each wrapper and daemon setting, including its line. Wrapper configuration
+The properties grammar identifies each wrapper and daemon setting, including its line; a line it does not read is a
+`manifest_unreadable` gap, and the settings it read stand. Wrapper configuration
 belongs to the unit that the corresponding model supplies. The fast scan can report the tool version on its own.
 A toolchain value it cannot resolve is a `toolchain_undeclared` gap; so is the Java version of a Gradle build with
 settings and no daemon JVM file, at the build's folder, until Gradle's model configures the build and answers for it
@@ -151,11 +153,15 @@ Every kind is defined in [gap kinds](../../gap-kinds.md).
 
 **What the JVM counts.** Every script of `preparation/jvm.py` (`HEAD`) exports
 `JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=$HOME"`: each JVM of a Gradle or
-Maven build, in steps 5 and 7, sizes its heap from the container's memory limit, not the machine's. No parameter
-receives the container's shape: the JVM reads the limit itself, so the family has no `VERSION_RULES` (the register
-is [Version rules: how they are maintained](../../../upstream-gaps.md#version-rules-how-they-are-maintained)).
+Maven build, in steps 5 and 7, sizes its heap from the container's memory limit, not the machine's: the JVM reads
+the limit itself, and no parameter carries the memory. Where the run has its shape's CPUs (`DAODAN_CPUS`), the same
+variable gets `-XX:ActiveProcessorCount=$DAODAN_CPUS`, the CPUs HotSpot sizes its pools by, and
+`-Dorg.gradle.workers.max=$DAODAN_CPUS`, Gradle's worker pool, which Gradle sizes apart. These reach every version
+alike, so the family has no `VERSION_RULES` (the register is
+[Version rules: how they are maintained](../../../upstream-gaps.md#version-rules-how-they-are-maintained)).
 
-**Fixed heaps.** Where a step sets a heap, it is a constant:
+**Fixed heaps.** Where a step sets a heap, it is a constant under the least memory of its run (below), so it
+needs no shape:
 
 | Where | Setting |
 | --- | --- |
@@ -182,7 +188,9 @@ inherit that affinity. A JVM run allows 4,096 processes (`PIDS`).
 
 **A process killed for memory.**
 
-- Step 4: each answer carries the limit the run had (`memory`).
+- Step 4: each answer carries the limit the run had (`memory`); a command killed at it (exit 137 outside `timeout`,
+  or no exit status, the first only where the kill ended the run's shell) is a `model_failed` gap on its folder whose
+  cause names that limit in GB.
 - Step 5: every phase log ends with the container's memory peak (`DAODAN_PEAK`, from cgroup `memory.peak`), kept as
   `peak_mb` on each run. A stage whose log says it ran out of memory stops the heavier analyzers after it, with the
   remedy to close programs and analyze again

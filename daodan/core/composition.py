@@ -55,6 +55,7 @@ import hashlib
 import json
 import math
 import os
+import sqlite3
 import sys
 import tomllib
 from collections import Counter
@@ -223,27 +224,17 @@ def coverage_scope(roster: dict, coverage: dict, entries: dict) -> dict:
                 if evidence.get("source") == "configurations":
                     configured.append(evidence["path"])
     stacks = {**review_roster.LANGUAGE_ROLE, **review_roster.TECHNOLOGY_ROLE}
-    supplied_units, cuts, flow_units = coverage.get("units", []), [], None
+    supplied_units, flow_units = coverage.get("units", []), None
     if isinstance(supplied_units, str):
         # The file `daodan flows units` printed: its units, and the links they cut for the jobs that hold an end.
         flow_units = Path(supplied_units).resolve().as_posix()
         try:
-            printed = json.loads(Path(supplied_units).read_text(encoding="utf-8"))
-            supplied_units, cuts = printed["units"], printed["cuts"]
-        except (KeyError, TypeError, OSError, ValueError) as error:
+            supplied_units = json.loads(Path(supplied_units).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
             raise ValueError(f"coverage.units must name the output of flows units: {error}") from None
-        if not isinstance(cuts, list) or not all(isinstance(cut, dict) and _cut_files(cut) for cut in cuts):
-            raise ValueError("coverage.units cuts need an edge of two symbols, or a store's writer_file and reader_files")
-    if not isinstance(supplied_units, list):
-        raise ValueError("coverage.units must be a list, or the path of the output of flows units")
-    units = []
-    for unit in supplied_units:
-        files_in_unit = unit.get("files") if isinstance(unit, dict) else unit
-        context = unit.get("context", []) if isinstance(unit, dict) else []
-        if not all(isinstance(items, list) and all(isinstance(path, str) for path in items)
-                   for items in (files_in_unit, context)):
-            raise ValueError("coverage.units entries need a path list or files and optional context lists")
-        units.append((list(dict.fromkeys(files_in_unit)), context))
+        if not isinstance(supplied_units, dict):
+            raise ValueError("coverage.units must name the output of flows units: not an object")
+    units, cuts = bound_units(supplied_units)
     has_ts = any(
         row.get("language") == "typescript"
         or Path(path).suffix.lower() in TS_SUFFIXES
@@ -254,6 +245,43 @@ def coverage_scope(roster: dict, coverage: dict, entries: dict) -> dict:
             "inventory": inventory, "units": units, "cuts": cuts, "flow_units": flow_units,
             "paths": sorted(paths), "configured": configured, "obliged": obliged, "texts": {}, "has_ts": has_ts,
             "stack_of": {leaf: stack for stack, role in stacks.items() for leaf in leaf_roles(role, entries)}}
+
+
+def bound_units(supplied) -> tuple[list[tuple[list[str], list[str]]], list[dict]]:
+    """The units as files and context, and the links they cut: from what `flows units` prints (its `units` and
+    `cuts`), or from a list of unit records or path lists, which carries no cut."""
+    cuts: list[dict] = []
+    if isinstance(supplied, dict):
+        try:
+            supplied, cuts = supplied["units"], supplied["cuts"]
+        except KeyError as error:
+            raise ValueError(f"coverage.units must name the output of flows units: {error}") from None
+        if not isinstance(cuts, list) or not all(isinstance(cut, dict) and _cut_files(cut) for cut in cuts):
+            raise ValueError("coverage.units cuts need an edge of two symbols, or a store's writer_file and reader_files")
+    if not isinstance(supplied, list):
+        raise ValueError("coverage.units must be a list, or the path of the output of flows units")
+    units = []
+    for unit in supplied:
+        files_in_unit = unit.get("files") if isinstance(unit, dict) else unit
+        context = unit.get("context", []) if isinstance(unit, dict) else []
+        if not all(isinstance(items, list) and all(isinstance(path, str) for path in items)
+                   for items in (files_in_unit, context)):
+            raise ValueError("coverage.units entries need a path list or files and optional context lists")
+        units.append((list(dict.fromkeys(files_in_unit)), context))
+    return units, cuts
+
+
+def flow_units(manifest: Path, perimeter: list[str], budget: int) -> dict:
+    """What `daodan flows units <manifest> --perimeter ... --limit <budget>` prints, with the link rules recorded
+    beside the snapshot: the perimeter's files in units that follow the map's flows, and the links the units cut.
+    A run that cannot be queried is a ValueError with the reason."""
+    from daodan.core import flows, snapshot  # the links' readers load only for a review that binds a map
+
+    if gate := snapshot.query_gate(manifest):
+        raise ValueError(f"run {gate.get('run_id')} cannot be queried: {gate.get('reason')}")
+    rules = manifest.with_name("flow-rules.json")
+    links = flows.cached_links(manifest, flows.load_rules(rules) if rules.is_file() else [])
+    return flows.units(links, flows.file_sizes(manifest), perimeter, budget)
 
 
 def _cut_files(cut: dict) -> list[str]:
@@ -486,9 +514,21 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
     map_tools = bindings.get("map_tools", review_map is not None)  # on with a bound map; false withholds them
     if not isinstance(map_tools, bool) or map_tools and review_map is None:
         raise ValueError("bindings.map_tools is true or false, and true needs a bound map: its queries answer on that run")
+    by_flows = bindings.get("flow_units", review_map is not None)  # on with a bound map; false groups by path
+    if not isinstance(by_flows, bool) or by_flows and review_map is None:
+        raise ValueError("bindings.flow_units is true or false, and true needs a bound map: the units follow its flows")
     common_path = plugin_root / COMMON
     common = {"path": COMMON.as_posix(), "sha256": sha256(common_path)}
     gaps: list[str] = list(roster.get("gaps", []))
+    if by_flows and not cover["units"]:  # units the caller bound stay as bound
+        # The bind computes them: a step left to the coordinator can be skipped, and the review then groups by path.
+        manifest = Path(cover["manifest"])
+        try:
+            cover["units"], cover["cuts"] = bound_units(
+                flow_units(manifest, grounding["conclusion_paths"], cover["budget"]))
+            cover["flow_units"] = manifest.resolve().as_posix()
+        except (OSError, KeyError, ValueError, sqlite3.Error) as error:
+            gaps.append(f"flow units withheld: {error}")
     jobs: list[dict] = []
 
     def scope_of(scope_id: str) -> dict:

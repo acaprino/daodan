@@ -11,7 +11,6 @@ import json
 import os
 import shlex
 import shutil
-import signal
 import socket
 import subprocess
 import sys
@@ -917,7 +916,7 @@ def test_a_python_app_runs_in_the_environment_of_its_folder_with_the_project_ins
         app.observe(project, planned, tmp_path / "runs")
         inputs = played.given["inputs"]()
     prepare, execute = played.given["prepare"][2], played.given["command"][2]
-    venv = f"{preparation.VENVS}/py/bin/python"
+    venv = f"{preparation.python.venv('py')}/bin/python"
     assert preparation.restore("uv", ["py"]) in prepare and f"uv pip install -q --python {venv} --no-deps -e /work/py" in prepare
     assert f'PATH="$(dirname {venv})":"$PATH" timeout' in execute and " serve > " in execute
     assert f"{app.IN}/uv.tar.gz" in inputs and f"{app.IN}/node.tar.gz" in inputs  # uv for the restore, Node for the driver

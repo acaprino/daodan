@@ -74,6 +74,59 @@ def test_a_resolution_that_fails_is_a_model_failed_gap_with_uv_s_words(tmp_path)
     assert gap["path"] == "." and "No solution" in gap["detail"]
 
 
+def test_a_parent_whose_name_starts_with_via_keeps_its_edge():
+    nodes = uv_pip._graph("grpclib==0.4.7\n    # via\n    #   viam-sdk\n    #   other\nother==1\n    # via -r requirements.txt\n"
+                          "viam-sdk==0.1\n    # via -r requirements.txt\n", "requirements.txt")
+    edges = {(nodes[i]["name"], nodes[e["to"]]["name"]) for i, node in enumerate(nodes) if i for e in node["dependencies"]}
+    assert edges == {("viam-sdk", "grpclib"), ("other", "grpclib")}
+
+
+def test_nested_includes_are_read_to_the_last_and_one_the_snapshot_lacks_is_a_gap(tmp_path):
+    manifest = project(tmp_path, {"requirements.txt": "-r base.txt\nflask\n",
+                                  "base.txt": "-r common.txt\n-r gone.txt\nrequests\n", "common.txt": "django==4.2\n"})
+    record = premap.write(manifest, sources=(requirements,))
+    assert {(p["name"], p["declared_in"]) for p in record["packages"]} == {
+        ("flask", "requirements.txt#L2"), ("requests", "base.txt#L3"), ("django", "common.txt#L1")}
+    [unit] = record["units"]
+    assert unit["config"]["requirements"] == ["base.txt", "common.txt", "requirements.txt"]
+    [gap] = [g for g in record["gaps"] if g["kind"] == "manifest_partial"]
+    assert gap["path"] == "base.txt" and "-r gone.txt" in gap["detail"] and gap["remedy"]
+
+
+def test_an_included_in_file_beside_the_others_is_read_and_a_url_include_is_named_by_its_origin(tmp_path):
+    manifest = project(tmp_path, {"requirements.txt": "-r https://deploy:ghp_SECRET123@git.example.com/reqs.txt\n"
+                                                      "flask\n"})
+    (tmp_path / "proj" / "requirements.in").write_text("-r base.in\nrequests\n", encoding="utf-8")
+    (tmp_path / "proj" / "base.in").write_text("django==4.2\n", encoding="utf-8")
+    record = premap.write(manifest, sources=(requirements,))
+    assert ("django", "base.in#L1") in {(p["name"], p["declared_in"]) for p in record["packages"]}
+    assert "base.in" in record["units"][0]["config"]["requirements"]
+    [gap] = [g for g in record["gaps"] if g["kind"] == "manifest_partial"]
+    assert gap["path"] == "requirements.txt" and "https://git.example.com" in gap["detail"]
+    assert "ghp_SECRET123" not in str(record["gaps"]) and "deploy" not in str(record["gaps"])
+
+
+def test_a_linked_requirements_in_is_its_own_gap_and_the_other_files_are_read_and_resolved(tmp_path):
+    shared = tmp_path / "shared" / "requirements.in"
+    shared.parent.mkdir()
+    shared.write_text("django==4.2\n", encoding="utf-8")
+    (tmp_path / "proj" / "svc").mkdir(parents=True)
+    (tmp_path / "proj" / "svc" / "requirements.in").symlink_to(shared)
+    manifest = project(tmp_path, {"requirements.txt": "flask\n", "svc/requirements.txt": "requests\n"})
+    asked = []
+
+    def run(commands, **_):
+        asked.extend(commands)
+        return [{"returncode": 0, "stdout": "", "stderr": "", "root": "/work"} for _ in commands]
+
+    record = premap.write(manifest, sources=(requirements, uv_pip), runner=run)
+    assert not [g for g in record["gaps"] if g["kind"] == "source_failed"]
+    assert sorted(p["name"] for p in record["packages"]) == ["flask", "requests"]
+    [gap] = [g for g in record["gaps"] if g["kind"] == "manifest_unreadable"]
+    assert gap["path"] == "svc/requirements.in" and gap["remedy"] and str(tmp_path) not in str(gap)  # no host path
+    assert [(c["cwd"], c["argv"][-1]) for c in asked] == [(".", "requirements.txt"), ("svc", "requirements.txt")]
+
+
 def test_uv_sites_stay_within_the_units_recorded_requirements():
     nodes = uv_pip._graph("one==1\n    # via -r ../other/requirements.txt\n"
                           "two==2\n    # via\n    #   -r /work/api/requirements/base.txt\n    #   -r requirements.txt\n",

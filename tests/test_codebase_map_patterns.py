@@ -26,7 +26,7 @@ ALLOWED = {
     "engine_tools.py": 1, "flows.py": 4, "import_resolution.py": 1, "link_types.py": 3, "indexers/clang.py": 12,
     "indexers/clang_run.py": 6, "indexers/csharp.py": 8, "indexers/css.py": 58, "indexers/go.py": 7,
     "indexers/java.py": 6, "indexers/jvm.py": 6, "indexers/kotlin.py": 1, "indexers/python.py": 11,
-    "indexers/python_unbound.py": 1, "indexers/rust.py": 8, "indexers/typescript.py": 6,
+    "indexers/python_unbound.py": 1, "indexers/rust.py": 8, "indexers/typescript.py": 4,
     "languages/cfamily.py": 14, "languages/csharp.py": 5,
     "languages/go.py": 5, "languages/java.py": 5,
     "languages/javascript.py": 5, "languages/kotlin.py": 8, "languages/plsql.py": 9,
@@ -62,6 +62,6 @@ def test_no_file_of_the_core_has_more_regular_expressions_than_it_had():
 
 
 def test_the_count_only_goes_down():
-    assert sum(ALLOWED.values()) <= 446
+    assert sum(ALLOWED.values()) <= 444
     assert sum(FORMATS_ALLOWED.values()) <= 7  # Linguist's path expressions moved here from file_inventory.py
-    assert sum(ALLOWED.values()) + sum(FORMATS_ALLOWED.values()) <= 461
+    assert sum(ALLOWED.values()) + sum(FORMATS_ALLOWED.values()) <= 459

@@ -2,13 +2,13 @@
 
 [Specifications](../README.md#proposed) · [Stack recognition](../../architecture/steps/03-recognize-stack.md) · [Module discovery](../../architecture/steps/04-find-modules.md)
 
-**Status · implemented, on by default; the [benchmark](../../../benchmarks/stack-review/README.md#result) ran on
-2026-12-18 and measured no arm.** `find_modules` asks it after the host review, with the three guidance texts, and
-`daodan delegate stack_review <manifest.sqlite>` on request ([delegated
-tasks](../../../daodan/core/delegated_tasks/README.md#the-stack_review-task)); with no engine set it writes a stub and
-calls nothing. The owner turned it on by default on 2026-12-18, before the [decision rule](#decision-rule) is measured.
-The run found the questions reach one labelled error of 132 (the omissions of the labels are of candidates no question
-reaches), so no arm can meet the rule until `build` asks about them.
+**Status · implemented, on by default; benchmark measured on 2026-12-18: neither arm advances**
+([result](../../../benchmarks/stack-review/README.md#result)). `find_modules` asks it after the host review,
+with the three guidance texts, and `daodan delegate stack_review <manifest.sqlite>` on request
+([delegated tasks](../../../daodan/core/delegated_tasks/README.md#the-stack_review-task)); with no engine set it
+writes a stub and calls nothing. The owner turned it on by default on 2026-12-18, before the
+[decision rule](#decision-rule) was measured. By that rule neither the review nor the guidance advances; whether
+it stays on is the owner's decision.
 
 Which technologies might Daodan have missed or assigned to the wrong module? Show the evidence
 for each proposed correction so a person can judge it.

@@ -3,7 +3,9 @@
 `commands` describes, for the execution of Daodan's container, a configure into a build folder outside the
 copy, with a codemodel-v2 query: of each CMakeLists.txt that no other one's folder holds, of each one below them
 that calls `project()` (a project of its own, which the top may never add), and, where a CMakePresets.json sits
-beside it, of each configure preset it names (not hidden). Configuring runs the project's CMake scripts. The
+beside it, of each configure preset CMake lists in the same command (`LISTED`: `cmake --list-presets=configure`, which
+reads the files `include` names and leaves out a hidden preset and one whose `condition` is false); presets CMake
+cannot read are a `manifest_unreadable` gap with its error. Configuring runs the project's CMake scripts. The
 command prints the reply files, each after a record separator line naming it. `read` turns each target CMake
 reports, interface libraries included (not `UTILITY` or imported ones), into a `cmake-target` unit named by the
 target: its folder, the CMakeLists.txt of that folder, the folders of its sources, the targets it links as
@@ -21,9 +23,10 @@ every configure of that folder reads. Both declared: the one a preset's `CMAKE_T
 with a `choice` gap. Each Conan profile the project keeps (a file with a `[settings]` section in a `profiles`
 folder) is one more install (`-pr:h`, at the build type it states) and one more configure, with the compilers it
 names brought like a preset's; its targets carry `config.conan_profiles`, its gaps the `profile`. An install
-that fails is a `restore_failed` gap naming the manager and its error, and the configures run without it. A
-preset's toolchain file whose `CMAKE_<LANG>_COMPILER` is in `preparation.COMPILERS` brings that compiler onto the
-path; any other stays the configure's gap, which names it.
+that fails is a `restore_failed` gap naming the manager and its error, and the configures run without it. The
+toolchain file a preset of CMakePresets.json names whose `CMAKE_<LANG>_COMPILER` is in `preparation.COMPILERS` brings
+that compiler onto the path; any other, and one a preset of an included file names, stays the configure's gap, which
+names it.
 """
 from __future__ import annotations
 
@@ -33,6 +36,7 @@ import hashlib
 import json
 import posixpath
 import re
+import shlex
 from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
@@ -40,10 +44,11 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 from daodan.core import graph_algorithms, manifest_syntax, preparation
 from daodan.core.languages import _treesitter
 from daodan.core.premap import command_nodes, meson
+from daodan.core.paths import inside, outermost
 from daodan.core.test_runners import CLANG_RUNNER
 
 NAME, VERSION, RANK = "cmake", "4.4.5", "model"
-CACHE_KEYS = ("cmake-file-api-projects-v2",)
+CACHE_KEYS = ("cmake-file-api-projects-v4",)
 COMMAND_NODES = True  # its codemodel (2.11) lists interface libraries too
 DOWNLOAD = (("https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-linux-x86_64.tar.gz",
              "ed85135c5a5135b45e50423cb406dea04ca3338da0b8ef3c9ede963559680be0"),
@@ -60,6 +65,16 @@ SCRIPT = ('b=$(mktemp -d) && q="$b/.cmake/api/v1" && mkdir -p "$q/query" && : > 
           ' && for f in *.json; do printf "\\036%s\\n" "$f"; cat "$f"; done'
           f' && printf "\\036{CTEST}\\n" && {{ ctest --test-dir "$b" --show-only=json-v1 2>/dev/null || echo null; }}')
 # $1: the preset or empty, $2: key; CTest's own listing of the tests the configure registered last
+GROUP = "\x1d"  # starts the answer of each preset in `LISTED`'s output
+LISTED = ('e=$(mktemp) && o=$(mktemp) && l=$(cmake --list-presets=configure) && printf "%s\\n" "$l"'
+          # CMake lists the presets as text only, each name in quotes at the start of its line
+          ' | sed -n \'s/^  "\\([^"]*\\)".*/\\1/p\' | { k=0; while IFS= read -r p; do'
+          f' sh -c {shlex.quote(SCRIPT)} cmake "$p" "$1" >"$o" 2>"$e" </dev/null; s=$?;'
+          ' printf "\\035%s\\n%s\\n" "$p" "$s"; if [ "$s" = 0 ]; then cat "$o"; else cat "$e";'
+          ' [ "$s" != 137 ] || k=137; fi; done; exit "$k"; }')
+# $1: key; each preset CMake lists, configured by `SCRIPT`: a `GROUP` line naming it, its status, then its answer, or
+# its diagnostics where it failed; a configure the run's memory limit killed (137) is the command's status, the one
+# `premap._killed` reads
 VCPKG = (f'vcpkg install --x-manifest-root=. --x-install-root="{PREP}/$1/vcpkg_installed" --triplet=x64-linux'
          ' >&2 && printf \'%s\\n\''
          ' "set(CMAKE_TOOLCHAIN_FILE \\"$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake\\" CACHE FILEPATH \\"\\")"'
@@ -114,10 +129,6 @@ def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
 
 
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
-
-
 # Restore and configure emit unstructured diagnostics on stderr.
 CMAKE_ERROR = re.compile(r"CMake Error")
 RESTORE_ERROR = re.compile(r"(?mi)^error:")  # vcpkg's and Conan's error lines
@@ -131,12 +142,22 @@ def _error(stderr: str | None, first=CMAKE_ERROR) -> str:
 
 
 def _preset_data(context, top: str) -> dict:
+    """The presets file beside `top`'s CMakeLists.txt, as the needs and the restore are planned from it before CMake
+    answers (`LISTED`); {} for none, and for one that is no JSON, or no object whose `configurePresets` is a list of
+    presets with a name, which CMake refuses too."""
     rel = posixpath.join(top, PRESETS).removeprefix("./")
-    return json.loads(context.inventory.text(rel)) if rel in context.inventory.headers else {}
-
-
-def _presets(context, top: str) -> list[str]:
-    return [p["name"] for p in _preset_data(context, top).get("configurePresets", []) if not p.get("hidden")]
+    if rel not in context.inventory.headers:
+        return {}
+    try:
+        data = json.loads(context.inventory.text(rel))
+    except ValueError:
+        return {}
+    # shortcut: the object, its list and each preset's name are checked, not the other fields CMake's schema types
+    # (`inherits`, `toolchainFile`, `cacheVariables`), until a project writes one of another type.
+    presets = data.get("configurePresets", []) if isinstance(data, dict) else None
+    if isinstance(presets, list) and all(isinstance(p, dict) and isinstance(p.get("name"), str) for p in presets):
+        return data
+    return {}
 
 
 def _key(top: str) -> str:
@@ -251,26 +272,23 @@ def _unread(path: str, detail: str) -> dict:
             "remedy": "Check the syntax and declare the toolchain explicitly before configuring in the container."}
 
 
-def _compilers(context, top: str, preset: str, gaps: list) -> list[str]:
-    """The needs that bring the compilers a preset's toolchain file sets."""
+def _compilers(context, top: str, gaps: list) -> list[str]:
+    """The needs that bring the compilers the toolchain files of `top`'s presets set, whichever of them CMake lists."""
     presets = {p["name"]: p for p in _preset_data(context, top).get("configurePresets", [])}
-    file = _preset_field(presets, preset, "toolchainFile")
-    if not file:
-        return []
-    rel = posixpath.normpath(posixpath.join(top, file.replace("${sourceDir}", ".").lstrip("/")))
-    if rel not in context.inventory.headers:
-        return []
+    files = {posixpath.normpath(posixpath.join(top, file.replace("${sourceDir}", ".").lstrip("/")))
+             for name in presets for file in [_preset_field(presets, name, "toolchainFile")] if file}
     found = set()
-    try:
-        for args in _calls(context.inventory.text(rel), "set"):
-            if len(args) < 2 or args[0] not in ("CMAKE_C_COMPILER", "CMAKE_CXX_COMPILER"):
-                continue
-            if args[1] is None:
-                gaps.append(_unread(rel, f"{args[0]} requires evaluation by CMake"))
-            else:
-                found.add(posixpath.basename(args[1]))
-    except ValueError as error:
-        gaps.append(_unread(rel, f"Could not read the CMake toolchain: {error}"))
+    for rel in sorted(files & set(context.inventory.headers)):
+        try:
+            for args in _calls(context.inventory.text(rel), "set"):
+                if len(args) < 2 or args[0] not in ("CMAKE_C_COMPILER", "CMAKE_CXX_COMPILER"):
+                    continue
+                if args[1] is None:
+                    gaps.append(_unread(rel, f"{args[0]} requires evaluation by CMake"))
+                else:
+                    found.add(posixpath.basename(args[1]))
+        except ValueError as error:
+            gaps.append(_unread(rel, f"Could not read the CMake toolchain: {error}"))
     return sorted({preparation.COMPILERS[c] for c in found if c in preparation.COMPILERS})
 
 
@@ -290,7 +308,7 @@ def _profiles(context, top: str, gaps: list):
     """Conan evaluates includes and templates in the container. Compiler preparation comes
     first and can use only the literal entries in [buildenv] and [conf]."""
     for rel in sorted(context.inventory.files):
-        if not _inside(rel, top) or PurePosixPath(rel).parent.name != PROFILES:
+        if not inside(rel, top) or PurePosixPath(rel).parent.name != PROFILES:
             continue
         data = configparser.ConfigParser(delimiters=("=",), interpolation=None, allow_no_value=True, strict=False)
         data.optionxform = str
@@ -325,7 +343,7 @@ def _profiles(context, top: str, gaps: list):
 def commands(context: FactContext) -> list[NativeCommand] | None:
     lists = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == FILE},
                    key=lambda f: (f.count("/"), f))
-    tops = [f for f in lists if not any(o != f and _inside(f, o) for o in lists)]
+    tops = outermost(lists)
     out, gaps = [], []
     for folder in lists:
         if folder in tops:
@@ -346,10 +364,12 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
                                                   _key(top)],
                         "cwd": top, "env": {}, "phase": "prepare", "needs": [manager[0]], "graph": manager[0],
                         **({"choice": choice} if choice else {})})
-        for preset in ["", *_presets(context, top)]:
-            needs = _compilers(context, top, preset, gaps) if preset else []
-            out.append({"tool": "cmake", "argv": ["sh", "-c", SCRIPT, "cmake", preset, _key(top)], "cwd": top,
-                        "env": {}, "phase": "execute", **({"needs": needs} if needs else {})})
+        out.append({"tool": "cmake", "argv": ["sh", "-c", SCRIPT, "cmake", "", _key(top)], "cwd": top, "env": {},
+                    "phase": "execute"})
+        if posixpath.join(top, PRESETS).removeprefix("./") in context.inventory.headers:
+            needs = _compilers(context, top, gaps)
+            out.append({"tool": "cmake", "argv": ["sh", "-c", LISTED, "presets", _key(top)], "cwd": top, "env": {},
+                        "phase": "execute", **({"needs": needs} if needs else {})})
         for profile, needs in (_profiles(context, top, gaps) if manager and manager[0] == "conan" else []):
             key = f"{_key(top)}--{_key(profile)}"
             out.append({"tool": "cmake", "argv": ["sh", "-c", f'mkdir -p "{PREP}/$1" && {CONAN_PROFILE}', "prepare",
@@ -371,6 +391,26 @@ def replies(stdout: str) -> dict[str, dict]:
     return out
 
 
+def _listed(command: NativeCommand, result: CommandResult, gaps: list) -> list[tuple]:
+    """The command and its result; for `LISTED`, the configure of each preset CMake listed as a command and result of
+    its own, and presets CMake cannot read the gap of the presets file."""
+    if command["argv"][3] != "presets":
+        return [(command, result)]
+    groups = (result["stdout"] or "").split(GROUP)[1:]
+    if result["returncode"] and not groups:  # a run that ends without a status is `premap._killed`'s
+        gaps.append({"kind": "manifest_unreadable", "path": posixpath.join(command["cwd"], PRESETS).removeprefix("./"),
+                     "detail": "cmake --list-presets=configure: "
+                               + (_error(result["stderr"]) or f"exit {result['returncode']}"),
+                     "remedy": "Fix the presets file: none of its configure presets is configured."})
+    out = []
+    for group in groups:
+        preset, status, said = group.split("\n", 2)
+        out.append(({**command, "argv": ["sh", "-c", SCRIPT, "cmake", preset, command["argv"][4]]},
+                    {**result, "returncode": int(status), "stdout": said if status == "0" else "",
+                     "stderr": "" if status == "0" else said}))
+    return out
+
+
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     root = next((r["root"] for r in results if r.get("root")), "/")
     units: dict[tuple, dict] = {}
@@ -384,7 +424,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         value = posixpath.relpath(full, root)
         return None if value.startswith("..") else "." if value == "." else value
 
-    for command, result in zip(commands, results):
+    for command, result in [pair for answer in zip(commands, results) for pair in _listed(*answer, gaps)]:
         if command["argv"][3] == "prepare":
             if command.get("choice"):
                 gaps.append({"kind": "choice", "path": command["cwd"], "detail": command["choice"]})

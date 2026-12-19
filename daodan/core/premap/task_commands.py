@@ -14,6 +14,7 @@ import posixpath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
 from daodan.core import preparation
+from daodan.core.paths import inside
 from daodan.core.premap import command_nodes
 
 
@@ -136,7 +137,7 @@ class Source:
         nodes, gaps, parsed = [], [], {}
         for item in self.decode(json.loads(output)):
             file = _in_project(cwd, item.source)
-            if self.NAME == "mise" and file and cwd != "." and not file.startswith(cwd + "/"):
+            if self.NAME == "mise" and file and not inside(file, cwd):
                 continue  # Mise also lists parent's tasks, recorded at their own invocation folder.
             if file not in inventory.headers:
                 gaps.append({"kind": "command_origin_missing", "path": entry,

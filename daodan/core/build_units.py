@@ -33,11 +33,12 @@ def parse_error(error: BaseException) -> str:
 
 
 def _yaml(text: str) -> dict:
-    """Parse YAML workspace/package manifests with PyYAML (safe, null -> None, all other scalars kept as strings)."""
+    """Parse YAML workspace/package manifests with PyYAML (safe, null -> None, all other scalars kept as strings), on
+    libyaml where PyYAML has it, as the other YAML readers do: a whole `pnpm-lock.yaml` is read at every map open."""
     global _YAML_LOADER
     import yaml
     if _YAML_LOADER is None:
-        class _Loader(yaml.BaseLoader):
+        class _Loader(getattr(yaml, "CBaseLoader", yaml.BaseLoader)):
             pass
         _Loader.add_constructor("tag:yaml.org,2002:null", lambda _loader, _node: None)
         for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items():

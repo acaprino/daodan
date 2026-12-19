@@ -90,6 +90,7 @@ from daodan.core import egress  # noqa: E402
 from daodan.core import egress_proxy  # noqa: E402
 from daodan.core import run_store  # noqa: E402
 from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
+from daodan.core.paths import inside  # noqa: E402
 from daodan.core import engine_pass  # noqa: E402
 from daodan.core.resolve_edges import _platform, download, free_memory, shared_engine_dir  # noqa: E402
 from daodan.core.tree_scope import GIT_OPTIONS, Perimeter, git_executable, program  # noqa: E402
@@ -1219,7 +1220,7 @@ def filled(service: dict, values: dict[str, dict[str, str]]) -> dict:
     def put(text: str) -> str:
         return MARKER.sub(lambda found: resolved.get(found.group(1), found.group()), str(text))
 
-    def inside(source: str) -> str:
+    def bind_source(source: str) -> str:
         given = posixpath.normpath(put(source))
         return source if posixpath.isabs(given) or given.split("/")[0] == ".." else given
 
@@ -1227,7 +1228,7 @@ def filled(service: dict, values: dict[str, dict[str, str]]) -> dict:
     return {**service, "env": {key: put(value) for key, value in (service.get("env") or {}).items()},
             "args": [put(arg) for arg in service.get("args") or ()],
             "command": [put(word) for word in service.get("command") or ()],
-            **({"files": [[inside(source), target] for source, target in service["files"]]}
+            **({"files": [[bind_source(source), target] for source, target in service["files"]]}
                if service.get("files") else {}),
             **({"pull": image} if image != (service.get("image") or "") else {})}
 
@@ -2059,6 +2060,7 @@ def bound(copy: Path, files: list[list[str]], readable: bool = False, *, binary:
         for origin, destination in files:
             prefix, root = posixpath.normpath(posixpath.join("work", origin)), destination.strip("/")
             one = by_name.get(prefix)
+            # not `paths.inside`, which holds every member in `.`: a source above the project (`./..`) is `.` here
             held = [one] if one is not None and not one.isdir() else [
                 member for member in members if member.name == prefix or member.name.startswith(prefix + "/")]
             for member in held:
@@ -2551,8 +2553,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     service = filled(item, values)  # the values only here, never on record
                     if app_service and service["name"] == app_service:
                         for path in selected:
-                            if not any(path == src or src == "." or path.startswith(src + "/")
-                                       for src, _ in service.get("files", ())):
+                            if not any(inside(path, src) for src, _ in service.get("files", ())):
                                 raise Gap(f"{app_service}: no bind mount for {path}", "select a mounted .env file")
                         service_files[app_service] = selected
                         service = {**service, "env": {**exported_values, **service.get("env", {}), **merged_secrets}}
@@ -2700,11 +2701,11 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     # execution keeps the image's identity (observers need its /daodan/out), so root writes them with
                     # DAC_OVERRIDE: without it a build or an app cannot write its own checkout or its HOME (EACCES).
                     execute_flags = (*CAPLESS, "--cap-add", "DAC_OVERRIDE")
-                inside = steps and not generate  # with `generate`, the steps run after it, in a phase of their own
+                folded = steps and not generate  # with `generate`, the steps run after it, in a phase of their own
                 row = phase(found, "prepare", image=image, network=joined or network,
-                            command=["sh", "-c", steps_script(steps, timeout, token, workers), "sh", *prepare] if inside
+                            command=["sh", "-c", steps_script(steps, timeout, token, workers), "sh", *prepare] if folded
                             else prepare, env=proxied, limits=limits,
-                            timeout=prepare_timeout + (timeout if inside else 0), copy=prepare_copy, outputs=[],
+                            timeout=prepare_timeout + (timeout if folded else 0), copy=prepare_copy, outputs=[],
                             out_dir=out_dir, volumes=mounts, commit=kept_image, flags=user, log="prepare",
                             paused=paused(), entrypoint=entrypoint)
                 append_record(record, {**row, "copy": digest})
@@ -2880,8 +2881,7 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
     lie beside the copy (`DOTENV_VALUES`) and the run keeps the check."""
     for item in commands:
         target = posixpath.normpath(posixpath.join(WORKDIR, item.get("cwd") or "."))
-        inside = target == WORKDIR or target.startswith(WORKDIR + "/")
-        if not item.get("argv") or posixpath.isabs(item.get("cwd") or ".") or not inside or (
+        if not item.get("argv") or posixpath.isabs(item.get("cwd") or ".") or not inside(target, WORKDIR) or (
                 item.get("phase", "execute") not in PHASES):
             raise ValueError(f"a command needs an argv, a folder inside the copy and a phase in {PHASES}: {item}")
     early = [(n, item) for n, item in enumerate(commands) if item.get("phase") == "prepare"]
@@ -2905,9 +2905,9 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
                 encoded = script.encode("utf-8")
                 path.write_bytes(encoded)
                 path.chmod(0o644)
-                inside = f"{destination}/{path.name}"
-                staged[inside] = path
-                argv[name] = ["sh", "-c", SCRIPT_VERIFY, "sh", inside, hashlib.sha256(encoded).hexdigest()]
+                staged_at = f"{destination}/{path.name}"
+                staged[staged_at] = path
+                argv[name] = ["sh", "-c", SCRIPT_VERIFY, "sh", staged_at, hashlib.sha256(encoded).hexdigest()]
 
             def inputs() -> dict[str, Path]:
                 given = carried() if callable(carried) else carried

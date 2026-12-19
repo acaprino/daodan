@@ -2,8 +2,8 @@
 
 Each technology has a specialist module in this package registered in `TECHNOLOGIES`. This module provides the shared
 container base (`IMAGE`, `PATH`, `ENV`), `NEEDS` tool setup, `mise` toolchain resolution (`toolchains`, `mised_tools`),
-the unified `RESTORES` registry (`restores`, `restore`, `rebuild`), gap parsers (`restore_gaps`, `generation_gaps`,
-`missing`, `unreached`), and sha256-verified artifact downloads (`fetched`).
+the unified `RESTORES` registry (`restores`, `restore`, `rebuild`), gap parsers (`log_gaps`, `restore_gaps`,
+`generation_gaps`, `missing`, `unreached`), and sha256-verified artifact downloads (`fetched`).
 """
 from __future__ import annotations
 
@@ -182,8 +182,9 @@ def resources(*experts, project: Path | None = None, least: int = 0, env: dict |
     cpus, memory = shape or container.granted(max(least, container.WORKER), project)
     if max_cpus is not None:
         cpus = min(cpus, max_cpus)
-    variables = tuple(key for expert in experts for key in getattr(expert, "WORKERS", ()))
-    overrides = tuple(key for expert in experts for key in getattr(expert, "WORKER_OVERRIDES", ()))
+    # once each: two experts of one project can share a control (tox's are Python's)
+    variables = tuple(dict.fromkeys(key for expert in experts for key in getattr(expert, "WORKERS", ())))
+    overrides = tuple(dict.fromkeys(key for expert in experts for key in getattr(expert, "WORKER_OVERRIDES", ())))
     return {"env": {**(ENV if env is None else env), CPUS_ENV: str(cpus)}, "memory": memory, "memory_exact": True,
             "workers": {"count": cpus, "variables": variables, **({"overrides": overrides} if overrides else {})}}
 
@@ -600,6 +601,13 @@ def missing(stderr: str) -> list[dict]:
         }
         for (tool, version), why in said.items()
     ]
+
+
+def log_gaps(log: str) -> list[dict]:
+    """The gaps a preparation's log states: the toolchains it could not install (`missing`), the restores and the
+    packages' lifecycle scripts that failed (`failure_gaps`)."""
+    restore, generation = failure_gaps(log)
+    return [*missing(log), *restore, *generation]
 
 
 def fetched(url: str, sha256: str, name: str) -> Path:

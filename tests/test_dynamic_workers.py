@@ -21,6 +21,13 @@ def test_workers_follow_free_memory_even_if_the_tool_needs_more(monkeypatch, fre
         "workers": {"count": workers, "variables": ("GOMAXPROCS",)}}
 
 
+def test_a_control_two_experts_share_is_capped_once():
+    """tox and Python both apply to a tox project, and tox's controls are Python's: each is exported once."""
+    workers = preparation.resources(preparation.python, preparation.tox, shape=(2, 3 * GIB))["workers"]
+    assert workers["variables"] == preparation.python.WORKERS
+    assert preparation.worker_limits(workers["variables"]).count("export PYTHON_CPU_COUNT=") == 1
+
+
 @pytest.mark.skipif(not hasattr(os, "sched_getaffinity"), reason="Linux CPU affinity")
 def test_worker_limits_follow_allowed_cpu_ids_and_keep_smaller_settings():
     ids = sorted(os.sched_getaffinity(0))

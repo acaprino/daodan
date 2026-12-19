@@ -12,7 +12,7 @@ Basic projects (`.sln`, `.slnx`, `.csproj`). It belongs to no family page: this 
 | Capabilities | Read on host: yes. Model: yes. Command nodes: partial (no `command_files`; the model states `starts` and `tests`). Restore: yes. Index: yes (C#). Run and test: yes (C#) |
 | Official site | [dotnet.microsoft.com](https://dotnet.microsoft.com/) |
 | Pinned version | .NET SDK `10.0.404` (`VERSION` in `daodan/core/preparation/dotnet.py`; the same in `daodan/core/premap/dotnet.py`), scip-dotnet `0.2.16` built from the owner's fork at `COMMIT` (`daodan/core/indexers/csharp.py`), Mono.Cecil `0.11.6` (`CECIL` in `daodan/core/dynamic/dotnet.py`) |
-| Trigger files | `.csproj`, `.fsproj`, `.vbproj` (model, restore), `.sln`, `.slnx` (restore, index, tests), `nuget.config` (registries), `global.json` (the SDK and the test runner) |
+| Trigger files | `.csproj`, `.fsproj`, `.vbproj` (model, restore), `.sln`, `.slnx` (restore, index, tests), `nuget.config` (registries, through `dotnet nuget list source`), `global.json` (the SDK and the test runner) |
 | Gate | None: `daodan/data/build-tools.json` does not name the `dotnet` source, so it runs on every project and emits a command only where a project or solution file exists |
 
 ## In the pipeline
@@ -22,12 +22,14 @@ Every `dotnet` command runs in Daodan's container: evaluating a project runs its
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (XML declarations), then container (`dotnet msbuild`, `dotnet sln <solution> list`) | One evaluation per project file, with no restore and no build: the imports and the SDK expanded, `ProjectReference`, `Compile`, `PackageReference` and central package versions, the NuGet sources of the `nuget.config` files from the root down | `units` (`dotnet-project`), `packages` (ecosystem `nuget`, for centrally managed versions), a `starts` entry (`dotnet run --project <file>`) for each project whose `OutputType` is `Exe`, a `tests` entry (`dotnet test`) for the test projects (those that reference `Microsoft.NET.Test.Sdk`), in the nearest folder at or above each that holds one solution file, else in the project's folder |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (XML declarations), then container (`dotnet msbuild`, `dotnet sln <solution> list`, `dotnet nuget list source`) | One evaluation per project file, with no restore and no build: the imports and the SDK expanded, `ProjectReference`, `Compile`, `PackageReference`, central package versions and `FrameworkReference`, with each inner build's `FrameworkReference` for a project that sets `TargetFrameworks`; the enabled package sources NuGet lists in each project folder | `units` (`dotnet-project`), `packages` (ecosystem `nuget`, for centrally managed versions and for the shared frameworks a project references, itself or through its SDK, each used in the projects whose evaluation holds it where a file they import, a `Directory.Build.props`, references it), a `starts` entry (`dotnet run --project <file>`) for each project whose `OutputType` is `Exe`, a `tests` entry (`dotnet test`) for the test projects (those that reference `Microsoft.NET.Test.Sdk`), in the nearest folder at or above each that holds one solution file, else in the project's folder |
 | [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Container (analyzer `scip-dotnet`, `NEEDS_CONTAINER = True`) | scip-dotnet is built in the preparation from the fork's source, the project is restored, then one run indexes each solution file and each `.csproj` or `.vbproj` no solution lists | One SCIP index per run |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-record-dotnet`; `dynamic/runner.py` for starts) | The preparation builds Daodan's recorder and each C# test project; the execution rewrites the built assemblies with Mono.Cecil and runs `dotnet test --no-build` with the recorder as a startup hook; `dotnet run` for a start | One record file per process, read as observed call sites; the start of an executable project |
 
-The fast scan keeps XML package declarations and their element locations. Solution membership for `.sln` and
-`.slnx` waits for the SDK listing. Project names and references wait for MSBuild. A missing listing leaves a gap.
+The fast scan keeps XML package declarations and their element locations: what a project's SDK references for it (the
+Web SDK's `Microsoft.AspNetCore.App`) waits for MSBuild, and Stack Analyzer recognizes ASP.NET Core from the SDK name
+meanwhile. Solution membership for `.sln` and `.slnx` waits for the SDK listing. Project names and references wait for
+MSBuild. A missing listing leaves a gap.
 
 The restore is `dotnet restore`, in the preparation
 ([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
@@ -47,8 +49,13 @@ MSBUILDDISABLENODEREUSE=1`:
 ```sh
 dotnet msbuild <project file> -nologo \
   -getProperty:AssemblyName -getProperty:OutputType -getProperty:TargetFramework \
-  -getProperty:TargetFrameworks -getProperty:ManagePackageVersionsCentrally \
-  -getItem:ProjectReference -getItem:Compile -getItem:PackageReference -getItem:PackageVersion
+  -getProperty:TargetFrameworks -getProperty:ManagePackageVersionsCentrally -getProperty:IsCrossTargetingBuild \
+  -getItem:ProjectReference -getItem:Compile -getItem:PackageReference -getItem:PackageVersion \
+  -getItem:FrameworkReference
+# in the same command, where IsCrossTargetingBuild is true (MSBuild's outer build), for each of TargetFrameworks:
+dotnet msbuild <project file> -nologo -property:TargetFramework=<framework> -getItem:FrameworkReference
+dotnet sln <solution> list                    # in the folder of each solution
+dotnet nuget list source --format short       # once per project folder
 ```
 
 Restore, in the preparation, in each folder that holds a solution or a project file: the first solution of the
@@ -98,7 +105,8 @@ pre-map that declares its own `dotnet test` command runs in place of the convent
   .NET has no entry in `VERSION_RULES`
   ([Version rules: how they are maintained](../../upstream-gaps.md#version-rules-how-they-are-maintained)).
 - **How a process killed for memory reaches the person.**
-  - Step 4: the killed evaluation is a `model_failed` gap on its project file, with the end of its output.
+  - Step 4: the killed evaluation is a `model_failed` gap on its project file, with the end of its output, and a
+    second one on its folder whose cause names the memory limit of its run in GB.
   - Step 5: the analyzer does not start with less than 4 GB free, and says the free and the needed memory. Each
     phase's script prints the container's peak memory when it ends (`DAODAN_PEAK`), and a run with no index is a
     failed run with its step's exit code. An analyzer that runs out of memory stops the heavier ones after it
@@ -124,6 +132,16 @@ pre-map that declares its own `dotnet test` command runs in place of the convent
   `.csproj` test projects. An F# project is modelled at step 4 only.
 - An evaluation that fails is a `model_failed` gap. A project in the format of Visual Studio .NET 2002 or 2003 is not
   indexed (`unavailable`); a project the workspace cannot load is a `workspace_failure` gap.
+- A project that sets `TargetFrameworks` (one value included) is evaluated outside them, as MSBuild's outer build. Its
+  unit, references and packages are that evaluation's, which holds no `Compile` item (the outer build globs none): the
+  unit has no source roots. Its shared frameworks come from each inner build, evaluated with that `TargetFramework`. An
+  inner build that fails is a `model_failed` gap naming its target framework, and the ones after it are not evaluated.
+- Step 9: a shared framework (`FrameworkReference`) is a `nuget` component without a version, proven by MSBuild's
+  evaluation. Its version is the runtime's, which `TargetFramework` selects, never a NuGet resolution. The identity is
+  the `nuget` ecosystem of `daodan/core/ecosystems.py`, and with no version `daodan/core/versions.py` has nothing to
+  compare. No advisory source covers NuGet, so every NuGet component stays visible as `unsupported_ecosystem`. Stack
+  Analyzer names `Microsoft.AspNetCore.App` ASP.NET Core; `Microsoft.NETCore.App` is a library of each module with no
+  technology.
 - A test project that is an Aspire app host, or tests one with `Aspire.Hosting.Testing`, does not run:
   `tests_need_container_engine`. The execution gives the tests no container engine.
 - A test framework that only a `Directory.Build.props` adds is not seen by the observer's plan.
@@ -134,7 +152,13 @@ pre-map that declares its own `dotnet test` command runs in place of the convent
 - NuGet packages are read from `api.nuget.org`; another feed opens only after the person approves it
   ([Open only package registries and toolchain hosts without asking](../../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)).
 - A failed restore is `restore_failed`; an SDK that mise cannot install is `toolchain_unavailable`.
-- A `nuget.config` whose XML cannot be read is a `manifest_unreadable` gap: its package sources are not known.
+- The registries of a project are the hosts of the enabled sources NuGet lists in its folder, as the restore merges
+  them: its `nuget.config` files, with `<clear />` and the disabled sources applied, and the container's user
+  configuration, which brings `api.nuget.org` unless a `<clear />` drops it. Daodan reads no `nuget.config` itself.
+- A listing NuGet refuses (a `nuget.config` that is no XML) is a `model_failed` gap of the folder: its package sources
+  are not known, and the projects are read all the same.
+- A source whose host names an environment variable (`%NAME%`) the container does not set is no registry. It is a
+  `manifest_partial` gap of the folder, which never writes the source.
 
 ## Tests
 

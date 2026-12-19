@@ -78,7 +78,8 @@ def test_a_test_subcommand_does_not_require_the_sibling_named_test(name, script,
     assert links[f"package.json:{name}"][1] == {"package.json:test": "mentions"}
     assert links["package.json:ci"][1] == {f"package.json:{name}": "calls"}
     graph = {"modules": [{"id": "m", "paths": ["."], "excluded": [], "provenance": "build"}]}
-    pool = module_graph.subgraph(nodes, links, graph["modules"][0], graph, {"m": "client"})
+    units = {"m": "client"}
+    pool = module_graph.subgraph(nodes, links, graph["modules"][0], module_graph.node_owners(nodes, graph, units), units)
     text, _, _ = module_graph.text("client", "{}", [], [], {}, pool, {}, [], 60_000)
     assert " mentions test" in text and f" calls {name}" in text and " needs test" not in text
 
@@ -348,7 +349,9 @@ def test_tight_node_budget_follows_calls_from_the_test_declaration_but_not_menti
              for line, (name, script) in enumerate([
                  ("test", "vitest"), ("install", "npm ci"), ("browser", "playwright test"),
                  ("e2e", "npm run browser")], 1)]
-    pool = module_graph.subgraph(nodes, module_graph.links(nodes), graph["modules"][0], graph, {"m": "client"})
+    units = {"m": "client"}
+    pool = module_graph.subgraph(nodes, module_graph.links(nodes), graph["modules"][0],
+                                 module_graph.node_owners(nodes, graph, units), units)
     facts = {"tests:2": {"root": ".", "kind": "tests", "argv": ["playwright"],
                          "declared_in": "package.json#scripts.e2e"}}
     text, _, _ = module_graph.text("client", "{}", [], [], facts, pool, {}, [], 60_000)
@@ -371,21 +374,28 @@ def test_launch_files_follow_the_declared_commands_and_take_words_as_args():
              *command_nodes.read("long.sh", long)[0],
              _command("package.json", 3, "lint", ["npm", "run", "lint"], [[3, "eslint ."]])]
     units = {"m": "app", "w": "web"}
-    pool = module_graph.subgraph(nodes, module_graph.links(nodes), graph["modules"][0], graph, units)
+    owners = module_graph.node_owners(nodes, graph, units)
+    pool = module_graph.subgraph(nodes, module_graph.links(nodes), graph["modules"][0], owners, units)
     text, citable, shown = module_graph.text("app", "{}", [], [], {}, pool, {}, [], 60_000)
     assert ("== docker/run.sh | bash docker/run.sh | root . | static | in UNIT\n run.sh(args) @1\n"
             "   1| ./manage.py migrate\n   2| gunicorn hc.wsgi:application\n") in text
     assert "== manage.py | python <name> | root . | static | in UNIT\n manage.py(args) @1\n   2| main()\n" in text
     assert f"   {module_graph.SCRIPT_LINES}| echo {module_graph.SCRIPT_LINES - 1}\n   +5\n" in text
     # the project's folder is above every unit, yet another unit's launch file is none of this one's
-    other = module_graph.subgraph(nodes, module_graph.links(nodes), graph["modules"][1], graph, units)
+    other = module_graph.subgraph(nodes, module_graph.links(nodes), graph["modules"][1], owners, units)
     assert [node["id"] for node in other["nodes"]] == ["package.json:lint"]
     # a tight budget keeps the declared command and names the launch files in one line
     head = len(text.partition("NODES:")[0]) + module_graph.VAR_CHARS
     tight, _, kept = module_graph.text("app", "{}", [], [], {}, pool, {}, [], head + len(" lint @3\n   3| eslint .\n") + 1)
     assert kept == ["package.json:lint"]
-    assert tight.endswith("== launch files\n also: docker/run.sh long.sh manage.py")
+    listed = tight.rpartition("== launch files\n also: ")[2].split()
+    assert listed == ["docker/run.sh:run.sh", "long.sh:long.sh", "manage.py:manage.py"]
     unit = {"nodes": citable, "found": {}}
+    for ident in listed:  # what the line names is what an item cites: a path alone is no node (LLDAP, pilot of 19 December)
+        named = {**dict.fromkeys(module_commands.ITEM), "type": "command", "node": ident, "args": None,
+                 "names": None}
+        assert module_commands._resolved(unit, named)[1] is None
+    assert module_commands._resolved(unit, {**named, "node": "long.sh"})[1] == "'long.sh' is no node of this module's text"
     item = {**dict.fromkeys(module_commands.ITEM), "type": "test", "node": "manage.py:manage.py", "args": ["test"],
             "names": None}
     resolved, why = module_commands._resolved(unit, item)

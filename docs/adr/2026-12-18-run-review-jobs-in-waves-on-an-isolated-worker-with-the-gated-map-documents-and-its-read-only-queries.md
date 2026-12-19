@@ -24,7 +24,7 @@ A map run holds two documents that the map itself names for code review, `02-int
 optional step of the coordinator. In two trials of the `review-recall` benchmark on `typer` no worker opened the map.
 In the third trial the freshness check, given the run's name instead of its folder, reported every file changed, and
 the review kept the map as leads that no worker read. In the fourth the map was fresh, but the coordinator skipped the
-«Codebase Map Context» step of `code-review.md`, so configuration B ran as A would. The map's own `05-risks.md` already
+«Codebase Map Context» step of `code-review.md`, so configuration `map-docs` ran as `source-only` would. The map's own `05-risks.md` already
 named 11 of that review's 33 findings, the first five Medium ones among them.
 
 The documents are text written once. The map's graph also answers questions about one symbol: who calls it, what it
@@ -55,8 +55,8 @@ tool at all. The `context-retrieval` benchmark had shown that more graph neighbo
   - The worker asks only when a check on its `paths` depends on code the job did not give. An answer is a lead: the
     worker reads the source it names and cites that, with `premise_provenance` `shared-context` or `mixed`
     (`daodan/review/reviewer-common.md`).
-  - It is the default by the owner's decision of 18 December 2026, taken before `review-recall` measured C
-    against D. That measure, on cases from two projects, decides whether it stays.
+  - It is the default by the owner's decision of 18 December 2026, taken before `review-recall` measured
+    `flow-groups` against `map-queries`. That measure, on cases from two projects, decides whether it stays.
 - All discovery jobs start together in one wave. Each job is blind to the others. Verification runs in severity
   waves.
 - With coverage, unless the bind sets `map` to null, each discovery job reads the gated map run's code-review
@@ -101,8 +101,8 @@ tool at all. The `context-retrieval` benchmark had shown that more graph neighbo
 - `05-risks.md` alone: rejected. It loses the interfaces and their contracts.
 - The four documents of the coordinator's former step (`01`, `03`, `04`, `05`): rejected. A lite map has no `03` and
   no `04`.
-- Each job's part of the documents: not designed. The choice is reopened if configuration B of `review-recall` costs
-  more than 1.5 times A.
+- Each job's part of the documents: not designed. The choice is reopened if `map-docs` of `review-recall` costs
+  more than 1.5 times `source-only`.
 - Refusing an `incremental` map: rejected. Its unchanged lines still hold, and the changed ones are `stale`.
 - A map digest in the reviewer result as proof of reading: rejected. A worker without a shell can only copy the
   digest its job carries. `account` checks what the result declares in `read` or `partial`; the reads themselves are
@@ -115,8 +115,8 @@ tool at all. The `context-retrieval` benchmark had shown that more graph neighbo
   `Grep` and `NotebookEdit` and sees no MCP call, and the rule would be written by hand on the form of one call.
 - Every read-only tool of the server: rejected. Each description is reread every turn, and more context given up
   front lowered the result in `context-retrieval`.
-- One worker that always has the two queries: rejected. `--no-map-tools` would withhold nothing, and configurations
-  A, B and C of `review-recall`, which run without the queries, could not be measured.
+- One worker that always has the two queries: rejected. `--no-map-tools` would withhold nothing, and the three configurations
+  of `review-recall` that run without the queries could not be measured.
 - The queries only on request until measured: the first version of this decision, replaced by the owner's on
   18 December 2026.
 - The coordinator answering the workers' questions: rejected. The jobs run in one blind wave, and a question would
@@ -138,7 +138,7 @@ tool at all. The `context-retrieval` benchmark had shown that more graph neighbo
   `map withheld: no job carries the Codebase Map`, and the output of `bind` says it.
 - Every discovery job reads the same documents, so two roles that confirm the same line of the map are an echo, not a
   corroboration. At `standard` rigor a `Medium` or `Low` finding the map suggested stays unverified, like any other.
-- The workers may follow `05-risks.md` and find less elsewhere. Only A against B of `review-recall`, on cases from two
+- The workers may follow `05-risks.md` and find less elsewhere. Only `source-only` against `map-docs` of `review-recall`, on cases from two
   projects, measures it, and its decision rule says whether the map stays bound by default.
 - In a deep review `premise-auditor` is a discovery role of the roster, so its coverage jobs carry the map like the
   others. A blind `input_mode` would keep the map from it; it is not part of this decision.
@@ -169,7 +169,7 @@ tool at all. The `context-retrieval` benchmark had shown that more graph neighbo
   answers what `codebase_map_flows` answers for a start, and records nothing
 - [Claude Code subagents](https://code.claude.com/docs/en/sub-agents): `tools` takes MCP tools available in the main
   conversation, and a plugin's agent ignores only `hooks`, `mcpServers` and `permissionMode`. An agent of one plugin
-  naming the server of another is not stated there. The first trial of configuration D (18 December 2026, `typer`,
+  naming the server of another is not stated there. The first trial of configuration `map-queries` (18 December 2026, `typer`,
   the internal gateway's model) showed it works: its seven discovery workers ran on `isolated-worker-map` and called
   the two tools six times. That review stopped at its spending cap before its report. The eighth trial (Claude
   Sonnet 5.5) finished with its report: its fifteen discovery workers ran on `isolated-worker-map`, read every map
@@ -177,7 +177,7 @@ tool at all. The `context-retrieval` benchmark had shown that more graph neighbo
 
 ## Related
 
-- [Group a review's files by the map's flows and give each job its cut links, by default with a bound map](2026-12-18-group-review-files-by-the-maps-flows-and-give-each-job-its-cut-links-by-default.md)
+- [Compute a review's flow units in the bind and give each job its cut links, by default with a bound map](2026-12-19-compute-a-reviews-flow-units-in-the-bind-and-give-each-job-its-cut-links.md)
 
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
 - [Leave no project file out for its name; mask secrets with Secretlint, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)

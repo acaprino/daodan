@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 import test_codebase_map_indexers as base
-from test_codebase_map_indexers import FIXTURES, Box, _environment, _node_release, _project, _tools
+from test_codebase_map_indexers import FIXTURES, Box, _environment, _project
 from daodan.core import code_graph  # noqa: E402
 from daodan.core import container  # noqa: E402
 from daodan.core import preparation  # noqa: E402
@@ -424,7 +424,7 @@ def test_a_restore_runs_no_lifecycle_script_and_the_manager_s_rebuild_runs_them_
     assert all(line.startswith(preparation.node.SCRIPTS_PROXY) for line in (line, pnpm))
     assert "NODE_USE_ENV_PROXY=1" in line and 'npm_config_https_proxy="$HTTPS_PROXY"' in line and "YARN_HTTPS_PROXY" in line
     # Yarn 1 has no `rebuild`: npm's walks the node_modules it lays out.
-    assert "'if [ -f .yarnrc.yml ]; then corepack yarn rebuild; else npm rebuild; fi'" in preparation.rebuild("yarn", ["."])
+    assert "1.*) npm rebuild ;; *) corepack yarn rebuild ;; esac'" in preparation.rebuild("yarn", ["."])
     stderr = ("DAODAN-GENERATE-FAILED npm web/app\nnpm error code 1\nnpm error command sh -c svelte-kit sync\n"
               "DAODAN-GENERATE-END\nDAODAN-RESTORE-FAILED npm api\nnpm error code E404\nDAODAN-RESTORE-END\n")
     assert preparation.generation_gaps(stderr) == [{
@@ -473,6 +473,36 @@ def test_a_yarn_project_on_plug_n_play_is_laid_out_in_node_modules_for_the_index
             "Yarn's Plug'n'Play (.yarnrc.yml sets no nodeLinker, or pnp): the index's restore lays the same lockfile "
             "out in node_modules (YARN_NODE_LINKER=node-modules) in the container's copy, as TypeScript's resolver "
             "reads no .pnp.cjs")}]
+
+
+def test_the_linker_is_the_top_level_node_linker_yarn_reads_from_its_yaml(tmp_path):
+    """.yarnrc.yml is YAML: only its top-level `nodeLinker` chooses the linker, quoted or not; a key of the same name
+    under another one (a package extension, a plugin's settings) does not; a file YAML cannot parse is Yarn's to
+    refuse, and the restore is left as it is."""
+    for name, text, plug in (("quoted", 'nodeLinker: "node-modules"\n', False), ("pnpm", "nodeLinker: pnpm\n", False),
+                             ("pnp", "nodeLinker: pnp\n", True),
+                             ("nested", "packageExtensions:\n  nodeLinker: node-modules\n", True),
+                             ("broken", "nodeLinker: [\n", False)):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / ".yarnrc.yml").write_text(text, encoding="utf-8")
+        assert typescript._plug_n_play(tmp_path / name) is plug, name
+
+
+def test_a_berry_project_without_a_yarnrc_is_on_plug_n_play_too_and_yarn_1_keeps_its_restore(sandbox):
+    """The restore takes Berry's line from the Yarn Corepack runs, so `packageManager: yarn@4` with no .yarnrc.yml
+    installs on Berry's default linker, Plug'n'Play: the index lays it out in node_modules and says so. A Yarn 1
+    folder (`yarn@1.22.22`, or no `packageManager`, Corepack's default) gets no gap."""
+    project = _written(sandbox["root"] / "project" / "berry", {
+        "package.json": {"name": "app", "packageManager": "yarn@4.6.0+sha512.5383cc12", "dependencies": {"clsx": "2.1.1"}},
+        "yarn.lock": "", "src/a.ts": "import clsx from 'clsx';\n",
+        "classic/package.json": {"name": "classic", "packageManager": "yarn@1.22.22"}, "classic/yarn.lock": "",
+        "plain/package.json": {"name": "plain"}, "plain/yarn.lock": ""})
+    box = _contained(sandbox, index=FIXTURES / "ts/index.scip")
+    result = typescript.index(project, sandbox["root"] / "work", roots={"", "classic", "plain"})
+    assert result["restores"] == {"yarn": [".", "classic", "plain"]}
+    lines = box.asked[0]["prepare"][2]
+    assert lines.index("export YARN_NODE_LINKER=node-modules") < lines.index("corepack yarn install")
+    assert [gap["path"] for gap in result.get("gaps", ()) if gap["kind"] == "build_edited"] == ["."]
 
 
 def test_the_project_runs_on_the_node_it_states_and_the_indexer_on_daodans(sandbox):

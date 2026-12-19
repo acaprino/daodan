@@ -66,6 +66,17 @@ def gap(kind: str, detail: str, remedy: str | None = None) -> dict:
     return {"kind": kind, "detail": detail, **({"remedy": remedy} if remedy else {})}
 
 
+def named(head: str, names: list[str]) -> list[str]:
+    """`head` and `names` in as many details of a gap's `GAP_TEXT` characters as they take, each name whole in one."""
+    details, said = [], []
+    for item in names:
+        if said and len(head) + len(", ".join([*said, item])) > GAP_TEXT:
+            details.append(head + ", ".join(said))
+            said = []
+        said.append(item)
+    return [detail[:GAP_TEXT] for detail in [*details, *([head + ", ".join(said)] if said else [])]]
+
+
 def raw_setting(name: str, environment=os.environ) -> str | None:
     """The text of the setting of the task `name`, as the environment holds it: its own, else every task's."""
     return (environment.get(f"{ENV}{name.upper()}") or environment.get(f"DAODAN_BOX_{name.upper()}")
@@ -262,13 +273,14 @@ def recorded(path: Path, task: Task) -> dict:
 
 
 def state(task: Task, path: Path, sources: str, environment=os.environ) -> str:
-    """`fresh` where the record at `path` answers these sources with this setting and did not fail (a failed one is
-    asked again), `stale` where not, `missing`."""
+    """`fresh` where the record at `path` answers these sources with this setting and did not fail (a failed one, or
+    one with a call that failed or a unit no call answered, is asked again), `stale` where not, `missing`."""
     there = recorded(path, task)
     if there["state"] == "missing":
         return "missing"
     if there["state"] == "ran" and any(task.private and g.get("kind") not in task.settled
-                                       or g.get("kind") == "box_engine_failed" for g in there["gaps"]):
+                                       or g.get("kind") in ("box_engine_failed", "box_modules_unanswered")
+                                       for g in there["gaps"]):
         return "stale"
     key = digest(task, sources, raw_setting(task.name, environment))
     return "fresh" if there["state"] != "failed" and there.get("digest") == key else "stale"

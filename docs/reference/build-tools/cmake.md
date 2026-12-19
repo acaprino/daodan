@@ -24,8 +24,8 @@ where mise cannot install it, that is a gap and the configure runs with the pin.
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host (`premap/cmake.py`) | uses the CMake syntax tree for nested `project()` calls and preset compiler assignments | a configure plan and `model_not_run` until the container answers |
-| 4 `find_modules` | container (`premap/cmake.py`) | configures each top folder, each folder below it that calls `project()`, each configure preset that is not hidden and each Conan profile; reads the file API and CTest's listing | `cmake-project` units, `workspace` membership, `units` (`cmake-target`: type, sources, include folders, definitions, links, `presets`, `conan_profiles`), `toolchains` (`cmake`, `c`, `c++`), `command_files`, `builds`, `starts`, `tests` (runner `ctest`, with `count`), `package_graphs` |
+| 4 `find_modules` | host (`premap/cmake.py`) | uses the CMake syntax tree for nested `project()` calls and the compilers the presets' toolchain files set | a configure plan and `model_not_run` until the container answers |
+| 4 `find_modules` | container (`premap/cmake.py`) | configures each top folder, each folder below it that calls `project()`, each configure preset CMake lists for it and each Conan profile; reads the file API and CTest's listing | `cmake-project` units, `workspace` membership, `units` (`cmake-target`: type, sources, include folders, definitions, links, `presets`, `conan_profiles`), `toolchains` (`cmake`, `c`, `c++`), `command_files`, `builds`, `starts`, `tests` (runner `ctest`, with `count`), `package_graphs` |
 | 5 `link_calls` | container | as the [family](families/c-cpp.md#the-index-in-step-5); a dependency FetchContent asks for is recorded and not downloaded | `compile_commands.json`, then the SCIP index |
 | 7 `run_and_observe` | container (`dynamic/clang.py`) | a Debug build with `BUILD_TESTING=ON`, then CTest under Callgrind; a root where CTest registers no test is skipped | call sites of observer `dynamic-callgrind-clang` |
 | 7 `run_and_observe` | container (`dynamic/runner.py`, `preparation/cmake.py`) | starts an executable: configure in the preparation, build and artifact in the execution | the outcome of the start |
@@ -44,9 +44,11 @@ libraries and excludes `UTILITY` and imported targets. The fast scan waits for t
 
 ## Commands Daodan runs
 
-Step 4, per top folder, preset or profile (`SCRIPT`; `$i` is the restore's `init.cmake`, read when it exists):
+Step 4, per top folder, preset or profile (`SCRIPT`; `$i` is the restore's `init.cmake`, read when it exists), the
+presets in the same command as CMake lists them beside a `CMakePresets.json` (`LISTED`):
 
 ```sh
+cmake --list-presets=configure                   # LISTED: the two below for each preset "$p" it lists
 cmake [-C "$i"] -S . -B "$b" [--preset "$p"]     # with the queries codemodel-v2 and cache-v2 in "$b/.cmake/api/v1/query"
 ctest --test-dir "$b" --show-only=json-v1
 ```
@@ -112,6 +114,11 @@ cmake --build /daodan/state/build/cmake-<key>                                   
 7. A started program that ends at once is `app_not_started`, with its exit code.
 8. With vcpkg and Conan both declared and no preset naming either toolchain file, vcpkg prepares the configure and a
    `choice` gap says so.
+9. The presets configured are those `cmake --list-presets=configure` lists: with the files `include` names, without
+   a hidden preset or one whose `condition` is false on Linux. Presets CMake cannot read are a `manifest_unreadable`
+   gap of `CMakePresets.json` with CMake's error; the plain configure runs. The compilers are planned before CMake
+   lists the presets, from the toolchain files the presets of `CMakePresets.json` name: a compiler only a preset of an
+   included file names stays that configure's `model_failed`.
 
 ## Tests
 

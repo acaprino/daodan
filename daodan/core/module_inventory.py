@@ -13,6 +13,7 @@ import re
 from daodan.core import confinement
 from daodan.core import snapshot
 from daodan.core import source_files
+from daodan.core.paths import inside
 from daodan.core.tree_scope import DEPENDENCY_DIRS, READ_DOT_DIRECTORIES, Perimeter, workspace_glob
 
 EMPTY_DIRECTORY = "directory holds no inventoried file"
@@ -37,10 +38,6 @@ def _posix(value: str) -> str:
 
 def _dirname(rel: str) -> str:
     return rel.rsplit("/", 1)[0] if "/" in rel else "."
-
-
-def _inside(path: str, prefix: str) -> bool:
-    return prefix == "." or path == prefix or path.startswith(prefix + "/")
 
 
 def _join(base: str, relative: str) -> str:
@@ -109,8 +106,8 @@ class _Inventory:
         return self._lines[path].get(value)
 
     def files_under(self, paths: list[str], excluded: list[str] = ()) -> list[str]:
-        return [rel for rel in self.files if any(_inside(rel, p) for p in paths)
-                and not any(_inside(rel, p) for p in excluded)]
+        return [rel for rel in self.files if any(inside(rel, p) for p in paths)
+                and not any(inside(rel, p) for p in excluded)]
 
     def glob_directories(self, base: str, pattern: str) -> list[str]:
         """Directories matching a workspace pattern: `*` stays inside one segment, `**` crosses segments."""

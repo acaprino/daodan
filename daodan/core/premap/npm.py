@@ -1,8 +1,9 @@
 """Source: npm's own model of the packages, `npm query ":root, .workspace"`, run in Daodan's container.
 
-`commands` describes, in each folder holding a `package.json`, the query from the lockfile
-(`--package-lock-only`) and without it (npm then reads the manifests, since nothing is installed); neither
-installs, runs a script or reaches a registry. `read` keeps the lockfile's answer, else the other, and gives
+`commands` describes the query from the lockfile (`--package-lock-only`) and without it (npm then reads the
+manifests, since nothing is installed) for the folders holding a `package.json`, in one process (`MODEL`) that runs
+them once for each workspace root; neither installs, runs a script or reaches a registry. `read` keeps the lockfile's
+answer, else the other, and gives
 the units (the root and the workspaces npm resolves), from the lockfile only the workspace with its members
 and the edges between units, also to a package a `file:` dependency links to a folder of the project
 (`npm query ":link"`; without a lockfile npm links nothing: a `model_partial` gap, which names the manager when
@@ -23,7 +24,7 @@ from daodan.core.premap import npm_lock, npm_start
 from daodan.core.premap.origins import origin
 
 NAME, VERSION, RANK = "npm", "bundled with Node", "model"  # the version that answers (`npm --version`) labels the facts
-CACHE_KEYS = ("npm-registry-aliases-v2", "npm-command-files-v2", "npm-manager-gaps-v1")
+CACHE_KEYS = ("npm-registry-aliases-v2", "npm-command-files-v2", "npm-manager-gaps-v1", "npm-workspace-roots-v2")
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("package.json",)
 MODEL_FACETS = ("units", "workspace")
@@ -31,9 +32,40 @@ QUERY = ["npm", "query", ":root, .workspace"]
 # The packages a `file:` dependency links to a folder of the project: outside any workspace npm lists them
 # only here, and an edge to one is an edge between units.
 LINKS = ["npm", "query", ":link", "--package-lock-only"]
+QUERIES = {"lock": [*QUERY, "--package-lock-only"], "tree": QUERY, "links": LINKS}
+NPM = f"{preparation.T}/node/lib/node_modules/npm"  # the npm of the pinned Node, the one `npm` runs
+# npm answers a folder from the tree of its workspace's root, which npm's config names as `npm query` there does
+# (`loadLocalPrefix`, with `@npmcli/map-workspaces`): `QUERIES` run once for each root, in its first folder (parents
+# first: the root's own), and each other folder of the root prints that folder. A query's code is the one the runner's
+# shell records for a command (`container.command_lines`): 128 + the number of the signal that ended it (137, the
+# memory limit's kill: `premap._killed`), 127 where it did not start. `{folder: {query: {returncode, stdout, stderr}} |
+# folder}`.
+MODEL = ["node", "-e",
+         "const { spawnSync } = require('node:child_process'), path = require('node:path'),"
+         " { signals } = require('node:os').constants;"
+         f"const Config = require('{NPM}/node_modules/@npmcli/config');"
+         f"const {{ definitions, flatten, shorthands }} = require('{NPM}/node_modules/@npmcli/config/lib/definitions');"
+         f"const queries = Object.entries({json.dumps(QUERIES)});"
+         "(async () => {"
+         "  const out = {}, asked = new Map();"
+         "  for (const folder of process.argv.slice(1)) {"
+         f"    const config = new Config({{ npmPath: '{NPM}', definitions, flatten, shorthands, argv: [],"
+         "      cwd: path.resolve(folder) });"
+         "    const prefix = await config.loadLocalPrefix().then(() => config.localPrefix, () => null);"
+         "    if (asked.has(prefix)) { out[folder] = asked.get(prefix); continue; }"
+         "    if (prefix) asked.set(prefix, folder);"
+         "    out[folder] = Object.fromEntries(queries.map(([query, [command, ...args]]) => {"
+         "      const { status, signal, stdout, stderr, error } = spawnSync(command, args, { cwd: folder,"
+         "        encoding: 'utf8', maxBuffer: Infinity });"
+         "      return [query, { returncode: signal ? 128 + signals[signal] : status ?? 127, stdout: stdout || '',"
+         "        stderr: error ? error.message : stderr }];"
+         "    }));"
+         "  }"
+         "  process.stdout.write(JSON.stringify(out));"
+         "})();"]
 # npm query returns Git shorthands as written. Use the same npm-package-arg npm installs with the pinned Node.
 HOSTS = ["node", "-e",
-         f"const npa = require('{preparation.T}/node/lib/node_modules/npm/node_modules/npm-package-arg');"
+         f"const npa = require('{NPM}/node_modules/npm-package-arg');"
          "const pkg = JSON.parse(require('node:fs').readFileSync('package.json', 'utf8'));"
          "const hosts = new Set();"
          f"for (const group of {json.dumps(npm_lock.DECLARED)}) "
@@ -55,10 +87,10 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
     if not folders:
         return None
     env = {"npm_config_update_notifier": "false"}
-    return [{"tool": "npm", "argv": ["npm", "--version"], "cwd": ".", "env": env, "phase": "execute"}] + [
-        {"tool": "npm", "argv": argv, "cwd": folder, "env": env, "phase": "execute"}
-        for folder in folders for argv in (QUERY + ["--package-lock-only"], QUERY, LINKS, HOSTS)
-        if argv != HOSTS or npm_lock.needs_host_parser(manifests[folder])]
+    return [{"tool": "npm", "argv": ["npm", "--version"], "cwd": ".", "env": env, "phase": "execute"},
+            {"tool": "npm", "argv": [*MODEL, *folders], "cwd": ".", "env": env, "phase": "execute"},
+            *({"tool": "npm", "argv": HOSTS, "cwd": folder, "env": env, "phase": "execute"}
+              for folder in folders if npm_lock.needs_host_parser(manifests[folder]))]
 
 
 def _strings(value) -> list[str]:
@@ -79,12 +111,17 @@ def _entries(node: dict, root: str) -> list[str]:
     return sorted({_join(root, path) for path in declared if not path.startswith(("http:", "https:"))})
 
 
-def _nodes(result) -> list | None:
-    """npm's answer, or None when the command gave none."""
+def _json(result):
+    """What a command printed, or None when it gave nothing."""
     try:
-        nodes = json.loads(result["stdout"]) if result and result["returncode"] == 0 else None
+        return json.loads(result["stdout"]) if result and result["returncode"] == 0 else None
     except ValueError:
         return None
+
+
+def _nodes(result) -> list | None:
+    """npm's answer, or None when the command gave none."""
+    nodes = _json(result)
     return nodes if isinstance(nodes, list) else None
 
 
@@ -109,11 +146,13 @@ def _scripts(context, node: dict, root: str, manifest: dict, managers: dict) -> 
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
+    from daodan.core import premap
+
     manifests = npm_lock.manifests(context)
     managers = npm_start.named(manifests)
-    answers: dict[str, dict] = {}
+    answers: dict[str, dict | str] = {}
     version = results[0]["stdout"].strip() if results[0]["returncode"] == 0 else None
-    declarations, gaps = [], []
+    declarations, gaps, base = [], [], None
     for command, result in zip(commands[1:], results[1:]):
         if command["argv"] == HOSTS:
             hosts = _nodes(result)
@@ -125,25 +164,36 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 declarations.append({"root": command["cwd"], "registries": sorted(
                     {address for host in hosts if isinstance(host, str) and (address := origin(host))})})
             continue
-        locked = "--package-lock-only" in command["argv"]
-        mode = "links" if command["argv"] == LINKS else "lock" if locked else "tree"
-        answers.setdefault(command["cwd"], {})[mode] = result
+        said, base = _json(result), result.get("root")  # `MODEL`
+        if isinstance(said, dict):
+            answers = said
+            # A query the run's memory limit killed: the gap of a killed command, on each folder it is the answer of.
+            asked = [(folder, query, answer) for folder, own in said.items()
+                     for query, answer in (own if isinstance(own, dict) else said[own]).items()]
+            gaps += premap._killed([{"tool": "npm", "argv": QUERIES[q], "cwd": folder} for folder, q, _ in asked],
+                                   [{**answer, "memory": result.get("memory")} for _, _, answer in asked])
+        else:
+            stderr = (result["stderr"] or "").strip()[-400:]
+            gaps += [{"kind": "model_failed", "path": folder, "detail": f"npm's config and npm query did not answer. "
+                      f"Check the bundled npm and retry. {stderr}"} for folder in command["argv"][len(MODEL):]]
     units, workspaces, command_files, covered = [], [], [], set()
     for folder in sorted(answers, key=lambda f: (f.count("/"), f)):
         if folder in covered:
             continue
+        # A folder of a root `MODEL` asked elsewhere: npm answers it from that tree, which then lists no package here.
+        said = answers[folder] if isinstance(answers[folder], dict) else None
         nodes, mode = None, None
-        for mode in ("lock", "tree"):
-            result = answers[folder].get(mode)
+        for mode in ("lock", "tree") if said else ():
+            result = said.get(mode)
             nodes = _nodes(result)
             if nodes and _local(nodes):
                 break
         if not nodes or not _local(nodes):
-            stderr = "; ".join((answers[folder][m]["stderr"] or "").strip()[-200:] for m in ("lock", "tree"))
+            asked = said or answers[answers[folder]]
+            stderr = "; ".join((asked[m]["stderr"] or "").strip()[-200:] for m in ("lock", "tree"))
             gaps.append({"kind": "model_failed", "path": folder,
                          "detail": f"npm query returned no local package. Check package.json and retry. {stderr}"})
             continue
-        base = result.get("root")
 
         def place(node: dict) -> str:
             """The node's folder: npm answers for the whole workspace even from a member's folder."""
