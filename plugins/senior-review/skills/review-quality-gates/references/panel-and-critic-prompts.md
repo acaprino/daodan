@@ -158,6 +158,8 @@ Produce a "## Coverage Gaps" list across these categories, each item actionable 
    user see when this happens?" -- if the answer is missing or is "nothing, silently",
    re-open it as a gap; also flag any quantitative closure whose number is derived
    from reading the code rather than measured
+6. Siblings of a verified finding: other in-scope places that share its mechanism (the same
+   helper, the same missing check, the same assumption) and that no report examined
 
 Then, if and ONLY if one gap is a high-risk uncovered area, name the single most valuable
 follow-up: which dimension/agent should review which files. Output it under

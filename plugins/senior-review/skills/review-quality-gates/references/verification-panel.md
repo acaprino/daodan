@@ -118,6 +118,7 @@ Emit `## Coverage Gaps` for:
 3. Hypotheses of `01-context.md` left unverified.
 4. Unexamined high-risk scoped files; zero findings alone is not a gap.
 5. Findings accepted on derived metrics alone or without user-visible consequences.
+6. Siblings of a verified finding left unexamined: other in-scope places with the same helper, missing check or assumption.
 
 For high-risk uncovered scope, allow one targeted follow-up round with an
 already-permitted reviewer; deduplicate and verify its findings. Cost guard/`--fast`

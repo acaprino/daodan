@@ -110,6 +110,19 @@ of a branch review picks them from their mandates
 | `local-ipc-auditor` | Another app, page, local user or process invoking a native app, helper or daemon with the app's own authority | standalone | Coordinator's choice |
 | `memory-safety-auditor` | Untrusted input that breaks a bound, lifetime, type or ABI contract in native code | standalone | Coordinator's choice |
 
+Five more roles stand outside in the same way. The first three are lenses: each follows one mechanism across
+every domain instead of owning a domain. All five load only their category of the taxonomy reference
+`trust-boundaries.md`
+([ADR](../../adr/2026-12-19-bring-security-classes-in-by-mechanism.md)).
+
+| Role | Owns | Included in | Own trigger |
+|---|---|---|---|
+| `control-parity-auditor` | A control that holds on one path and is missing on a sibling, on a second route to the same effect or after a change | standalone | Coordinator's choice |
+| `secure-default-auditor` | A security control whose unconfigured, degenerate or failed state is the permissive one | standalone | Coordinator's choice |
+| `value-abuse-auditor` | A legitimate actor obtaining money, goods, credit or paid capacity that the product's rules do not grant | standalone | Coordinator's choice |
+| `execution-containment-auditor` | Code the program runs without having written it reaching the host, the network or another run beyond its containment | standalone | Coordinator's choice |
+| `agent-harness-auditor` | Text from a workspace, a tool or a model run taking the authority of the person or pipeline that operates an agent | standalone | Coordinator's choice |
+
 ### Data integrity and persistence
 
 | Role | Owns | Included in | Own trigger |
