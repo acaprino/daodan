@@ -270,19 +270,19 @@ def test_filter_env_paths_and_find_env_shell():
 # 4. The secret rules: Secretlint's own and Daodan's in Secretlint, the catalogues' in Daodan's engine (`patterns`)
 # ---------------------------------------------------------------------------
 
-TOKEN_TAIL = r"""(?:\\?['"\x60]|[\s;]|\\[nr]|$)"""  # Betterleaks's `secretSuffix`
+TOKEN_TAIL = r"""(?:\\?['"\x60]|[\s;)]|\\[nr]|$)"""  # Betterleaks 2.0's `secretSuffix`
 
 # An expression as its catalogue writes it, as `translate.re2` writes it for the engine, and a text with its secret
 # (the first group that matched, as Betterleaks takes it).
 WRITTEN = [
     # a token rule of `GenerateUniqueTokenRegex`: RE2's ASCII classes, `$` the end of the text, the suffix widened by
-    # `<>&,)]}` (rule 26 of the benchmark)
+    # `<>&,)]}` and `:[{#@` (rules 26 and 41 of the benchmark)
     (r"\b(AIza[\w-]{35})" + TOKEN_TAIL,
-     r"""\b(AIza[0-9A-Za-z_\-]{35})(?:\\?['"`]|[\t\n\f\r ;<>&,)\]}]|\\[nr]|\z)""",
+     r"""\b(AIza[0-9A-Za-z_\-]{35})(?:\\?['"`]|[\t\n\f\r ;<>&,)\]}:\[{#@]|\\[nr]|\z)""",
      '<string>AIza' + "B" * 35 + '</string>', "AIza" + "B" * 35),
     # the name-bound form keeps the suffix: its value has no prefix of its own
     (r"(?i)(?:dropbox)[\s'\"]{0,3}(?:=|,)[\x60'\"\s=]{0,5}([a-z0-9]{15})" + TOKEN_TAIL,
-     r"""(?i)dropbox[\t\n\f\r '"]{0,3}[=,][`'"\t\n\f\r =]{0,5}([a-z0-9]{15})(?:\\?['"`]|[\t\n\f\r ;]|\\[nr]|\z)""",
+     r"""(?i)dropbox[\t\n\f\r '"]{0,3}[=,][`'"\t\n\f\r =]{0,5}([a-z0-9]{15})(?:\\?['"`]|[\t\n\f\r ;)]|\\[nr]|\z)""",
      None, None),
     # a flag group that does not lead holds to the end of its group, over each alternative
     (r"dp\.pt\.(?i)[a-z0-9]{43}", r"dp\.pt\.(?i:[a-z0-9]{43})", "dp.pt." + "A" * 43, "dp.pt." + "A" * 43),
@@ -411,6 +411,41 @@ def test_tituss_rules_are_read_from_its_module_with_the_secret_titus_takes():
         ("titus:t.spaced", "123456789")]
 
 
+def test_betterleaks_rules_take_the_value_its_scanner_takes():
+    """Betterleaks 2.0 takes a match's value as `captureSpan` does (`scan/spans.go`): the group `valueGroup` names
+    (`config/rule.go`), nothing when that group does not take part, else the first group that matched with some text,
+    else the whole match."""
+    from daodan.secrets import patterns
+    from daodan.secrets.engine import Engine
+
+    rules = patterns.READERS["betterleaks"]([b"""
+[[rules]]
+id = 'b.named'
+regex = '(login|token)=(\\w{12})'
+valueGroup = 2
+[[rules]]
+id = 'b.first'
+regex = 'pw=(\\w*);(\\w{12})'
+[[rules]]
+id = 'b.zero'
+regex = 'id=(\\w{12})'
+valueGroup = 0
+[[rules]]
+id = 'b.absent'
+regex = 'k=(?:([0-9]{12})|([a-z]{12}))'
+valueGroup = 1
+"""])
+    taken = patterns.entries({"betterleaks": {"except": {}}}, "betterleaks", rules)
+    assert [(rule["name"], rule["take"]) for rule in taken] == [
+        ("betterleaks:b.named", 2), ("betterleaks:b.first", "first"), ("betterleaks:b.zero", "first"),
+        ("betterleaks:b.absent", 1)]
+    engine = Engine(patterns.rules_of(taken))
+    text = "token=abcdefghijkl pw=;ABCDEFGHIJKL id=mnopqrstuvwx k=123456789012 k=yzabcdefghij"
+    assert [(found.rule, text[found.start:found.end]) for found in engine.findings(text)] == [
+        ("betterleaks:b.named", "abcdefghijkl"), ("betterleaks:b.first", "ABCDEFGHIJKL"),
+        ("betterleaks:b.zero", "mnopqrstuvwx"), ("betterleaks:b.absent", "123456789012")]
+
+
 def _titus_module(rule: str) -> bytes:
     import zipfile
 
@@ -424,8 +459,8 @@ def _titus_module(rule: str) -> bytes:
 
 
 @pytest.mark.parametrize("source, files", [
-    # Betterleaks 2.0 writes the group of the secret as `valueGroup`: read as 1.x, `sonar-api-token` masks `login`
-    ("betterleaks", [b"[[rules]]\nid = 'sonar-api-token'\nregex = '(login|token)=(\\w{40})'\nvalueGroup = 2\n"]),
+    # Betterleaks 1.x wrote the group of the secret as `secretGroup`, which 2.0 refuses: a 1.x catalogue stops here
+    ("betterleaks", [b"[[rules]]\nid = 'sonar-api-token'\nregex = '(login|token)=(\\w{40})'\nsecretGroup = 2\n"]),
     ("gitleaks", [b"[[rules]]\nid = 'g.one'\nregex = 'key=(\\w+)'\nkeywords = ['key=']\nvalueGroup = 1\n"]),
     ("kingfisher", [b"rules:\n- {id: k.one, pattern: 'key=(\\w+)', secret_group: 1}\n"]),
     ("titus", [_titus_module("{id: t.one, pattern: 'key=(\\w+)', capture_group: 1}")]),
@@ -434,7 +469,8 @@ def test_a_reader_refuses_a_rule_key_it_does_not_know(source, files):
     """A key the reader neither takes nor knowingly leaves can move the secret: `build` stops until it is reviewed."""
     from daodan.secrets import patterns
 
-    with pytest.raises(ValueError, match=f"{source}: rule [gkt.a-z-]+ has `(valueGroup|secret_group|capture_group)`"):
+    with pytest.raises(ValueError,
+                       match=f"{source}: rule [gkt.a-z-]+ has `(secretGroup|valueGroup|secret_group|capture_group)`"):
         patterns.READERS[source](files)
 
 
@@ -466,7 +502,8 @@ def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_
     own = {"id": "sample", "regex": "smp_[a-z]{20}", "keywords": ["smp_"], "source": "https://example.com/format"}
     register = {"secretlint": ["@secretlint/secretlint-rule-preset-recommend"],
                 "betterleaks": {"except": {"slack-legacy-token": "masks code: measured in benchmarks/secret-detection"}},
-                "kingfisher": {"except": {}}, "titus": {"except": {}}, "patterns": [own]}
+                "kingfisher": {"except": {}}, "titus": {"except": {}}, "security-utilities": {"except": {}},
+                "patterns": [own]}
     rules = [{"id": "github-pat", "regex": "ghp_[0-9a-zA-Z]{36}", "keywords": ["ghp_"], "path": r"\.env$"},
              {"id": "slack-legacy-token", "regex": "xox[os]-\\d+-\\d+-\\d+-[a-fA-F\\d]+"},
              {"id": "sentry-org", "regex": "o[0-9]{6}", "skipReport": True},
@@ -537,6 +574,110 @@ def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_
     other.write_text("[[rules]]\nid = 'x'\nregex = 'y'\n", encoding="utf-8")
     with pytest.raises(ValueError, match="sha256 differs"):
         patterns.build([other])
+
+
+def test_a_part_of_a_rule_is_taken_or_left_out_never_both():
+    """`components` takes a part of another rule that is a secret itself, `except` leaves a rule out with its harm: a
+    part named in both lists is refused, so the intake reports it under one reason (INTAKE-10)."""
+    from daodan.secrets import patterns
+
+    register = patterns.load()
+    patterns._validate(register)
+    for source in ("betterleaks", "gitleaks", "kingfisher", "titus"):
+        assert not set(register[source].get("components", ())) & set(register[source]["except"]), source
+    named = register["betterleaks"]["components"][0]
+    both = dict(register, betterleaks={**register["betterleaks"],
+                                       "except": {**register["betterleaks"]["except"], named: "a harm"}})
+    with pytest.raises(ValueError, match=f"`betterleaks` names {named} both under `components` and under `except`"):
+        patterns._validate(both)
+
+
+def test_check_writes_daodans_own_variants_and_the_overrides_again_and_names_the_rebuild_for_the_rest(tmp_path,
+                                                                                                     monkeypatch):
+    """A hand edit of the shipped catalog with its checksum written again (INTAKE-09): `check` writes Daodan's own
+    variants and every override again from the register and refuses one that differs. A variant read from a pinned
+    catalogue needs that file: the workflow `check` names rebuilds the catalog and compares it with the committed one."""
+    import yaml
+    from daodan.secrets import catalog, patterns
+
+    said = io.StringIO()
+    assert secrets.main(["check"], stdout=said) == 0
+    assert f"build` in {patterns.WORKFLOW}, on each pull request into develop" in said.getvalue()
+    workflow = yaml.safe_load((REPO_ROOT / patterns.WORKFLOW).read_text(encoding="utf-8"))
+    pulls = workflow[True]["pull_request"]  # YAML 1.1 reads the key `on` as true
+    assert pulls["branches"] == ["develop"] and "daodan/data/secret-patterns.json" in pulls["paths"]
+    runs = [step.get("run", "") for job in workflow["jobs"].values() for step in job["steps"]]
+    rebuilt = next(at for at, run in enumerate(runs) if "python -m daodan.secrets build" in run)
+    assert any("git diff --exit-code" in run and "daodan/data/secret-patterns.json" in run for run in runs[rebuilt:])
+
+    register, shipped = patterns.load(), catalog.read(patterns.RULES)
+
+    def edited(ref: str, key: str, value: object) -> list[str]:
+        return _check_edited(tmp_path, monkeypatch, shipped, ref, key, value)
+
+    own = f"daodan:{register['patterns'][0]['id']}"
+    variant = _variant(shipped, own)
+    assert edited(own, "take", variant["take"]) == []  # the same catalog, written again
+    stale = "secret-patterns.json is not what `daodan secrets build` writes from secret-rules.json and its catalogues"
+    for key, value in (("expression", variant["expression"] + "never"), ("keywords", ["never"]), ("take", 9)):
+        assert edited(own, key, value) == [f"{stale}: {own} is not the variant the register writes"], key
+    ref, override = next((ref, held) for ref, held in register["overrides"].items() if not ref.startswith("daodan:"))
+    for key in override:
+        assert edited(ref, key, ["changed"]) == [f"{stale}: {ref} does not hold its override"], key
+
+
+def test_check_writes_the_yaml_forms_of_a_named_setting_again(tmp_path, monkeypatch):
+    """A named setting's YAML forms (`patterns.FORMS`, `daodan:<id>#<form>`) are Daodan's own variants too: `check`
+    writes them again as `build` reads them and refuses a hand edit of one, as it does the setting's own pattern."""
+    from daodan.secrets import catalog, patterns
+
+    shipped = catalog.read(patterns.RULES)
+    named = next(pattern["id"] for pattern in patterns.load()["patterns"] if pattern.get("dotenv") is True)
+    stale = "secret-patterns.json is not what `daodan secrets build` writes from secret-rules.json and its catalogues"
+    for form in patterns.FORMS:
+        ref = f"daodan:{named}#{form}"
+        variant = _variant(shipped, ref)
+        assert _check_edited(tmp_path, monkeypatch, shipped, ref, "take", variant["take"]) == [], form
+        for key, value in (("expression", variant["expression"] + "never"), ("keywords", ["never"])):
+            assert _check_edited(tmp_path, monkeypatch, shipped, ref, key, value) == [
+                f"{stale}: {ref} is not the variant the register writes"], (form, key)
+
+
+@pytest.mark.xfail(strict=True, reason="INTAKE-09's rest: offline, `check` cannot write again a variant read from a "
+                   "pinned catalogue, which needs the catalogue's file; the rebuild of `patterns.WORKFLOW` compares it "
+                   "on each pull request into develop, and a direct push to develop is not rebuilt")
+@pytest.mark.parametrize("key", ["expression", "keywords"])
+def test_check_refuses_a_hand_edit_of_a_variant_read_from_a_pinned_catalogue(tmp_path, monkeypatch, key):
+    from daodan.secrets import catalog, patterns
+
+    register, shipped = patterns.load(), catalog.read(patterns.RULES)
+    upstream = next(ref for rows in shipped["rules"].values() for row in rows for ref in row["from"]
+                    if not ref.startswith("daodan:") and ref not in register["overrides"])
+    value = _variant(shipped, upstream)["expression"] + "never" if key == "expression" else ["never"]
+    stale = "secret-patterns.json is not what `daodan secrets build` writes from secret-rules.json and its catalogues"
+    # the message that names the edited variant, so that another complaint of `check` cannot pass for this one
+    assert f"{stale}: {upstream} is not the variant the register writes" in _check_edited(
+        tmp_path, monkeypatch, shipped, upstream, key, value)
+
+
+def _variant(data: dict, ref: str) -> dict:
+    return next(variant for rows in data["rules"].values() for variant in rows if ref in variant["from"])
+
+
+def _check_edited(tmp_path, monkeypatch, shipped: dict, ref: str, key: str, value: object) -> list[str]:
+    """What `check` says of the `shipped` catalog with `key` of `ref`'s variant set to `value` and its checksum written
+    again, as a hand edit would leave it."""
+    import copy
+
+    from daodan.secrets import catalog, patterns
+
+    data = copy.deepcopy(shipped)
+    _variant(data, ref)[key] = value
+    data["sha256"] = catalog.digest({name: held for name, held in data.items() if name != "sha256"})
+    path = tmp_path / "secret-patterns.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(patterns, "RULES", path)
+    return patterns.check()
 
 
 def test_build_says_in_one_line_when_the_catalogue_cannot_be_fetched(monkeypatch):

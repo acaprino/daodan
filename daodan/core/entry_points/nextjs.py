@@ -14,7 +14,7 @@ from __future__ import annotations
 import posixpath
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.entry_points import frameworks
 
@@ -68,7 +68,7 @@ def typegen(text: str) -> tuple[list[dict], int | None, list[dict]]:
 
 
 def _tail(result: dict) -> str:
-    return (result["stderr"] or result["stdout"]).strip()[-400:]
+    return quoted(result["stderr"] or result["stdout"])[-400:]
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
@@ -107,7 +107,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             files = by_stem.get((path.parent.as_posix(), path.stem), [])
             gaps.append({"kind": "model_partial", "path": files[0] if len(files) == 1 else imported,
                          "detail": f"next typegen checks {imported} in a block with no route in its config type, which this "
-                                   f"reader does not read: {block['block'][:300]}"})
+                                   f"reader does not read: {quoted(block['block'])[:300]}"})
         for block in blocks:
             imported = posixpath.normpath(posixpath.join(folder, TYPES, block["import"]))
             path = PurePosixPath(imported)

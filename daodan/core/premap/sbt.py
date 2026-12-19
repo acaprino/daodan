@@ -19,7 +19,7 @@ import posixpath
 import re
 from urllib.parse import urlsplit
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.premap import command_nodes
 from daodan.core.paths import outermost
@@ -83,7 +83,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 if not base.startswith(".."):
                     dependencies = match.group(3).split("dependencies: List(", 1)
                     found[match.group(1)] = (base, DEPENDENCY.findall(dependencies[1]) if len(dependencies) > 1 else [])
-        said = (result["stderr"] or result["stdout"] or "").strip()[-300:]
+        said = quoted(result["stderr"] or result["stdout"])[-300:]
         if not found:
             gaps.append({"kind": "model_failed", "path": command["cwd"], "detail": f"sbt: {said}"})
             continue

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import uuid
 
 import pytest
 
@@ -98,6 +99,66 @@ def test_second_opinion_intake_counts_missing_providers_by_project_without_value
     assert json.loads(intake.read_text()) == {"trufflehog:Example": 1}
     counts = json.loads(summary.read_text())["by_label"]["provider_token"]
     assert counts["missed_by_canary"] == 3 and counts["missed_by_daodan"] == 2
+
+
+def test_the_corpus_report_counts_a_secret_masked_whole_apart_from_one_found(tmp_path, monkeypatch):
+    """ENG-9: a group with a finding of Daodan's is found (detection); it is masked whole only when every place each
+    member's value is written comes out of `secret_mask.masked` masked, line breaks aside. A value masked at its
+    setting and written again in the clear is found, not masked whole; a key block masked across its line breaks is
+    masked whole. A value in a binary file is `not_in_text`: found by its scanner, never masked whole."""
+    import hashlib
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    from secret_formats import ALNUM, BY_NAME, Draw
+
+    path = Path(__file__).resolve().parents[1] / "benchmarks" / "secret-detection" / "report.py"
+    spec = importlib.util.spec_from_file_location("secret_report_masking", path)
+    report = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(report)
+    monkeypatch.setattr(report, "HERE", tmp_path)
+    found, other, apart = ("ghp" + "_" + chars * 9 for chars in ("a1B2", "c3D4", "e5F6"))
+    word = "abcdefghijklmnopqrst"  # no rule masks it: Daodan's finding below spans part of it and masks nothing
+    chosen = Draw("report-masking").chars(ALNUM, 23) + "7"  # values built at run time, never operative
+    block = BY_NAME["pkcs8-private-key"].value("report-masking").replace("\n", "\r\n")
+    project = tmp_path / "synthetic" / "project"
+    project.mkdir(parents=True)
+    # The setting comes first: a count that stopped at the first place `chosen` is written would call it masked.
+    (project / "app.env").write_text(f"GITHUB_TOKEN={found}\ncolour = \"{word}\"\nDEPLOY_TOKEN={other}\n"
+                                     f"SECRET_KEY={chosen}\n# rotated from {chosen}\n", encoding="utf-8")
+    (project / "id.pem").write_bytes(block.encode() + b"\r\n")
+    (project / "blob.bin").write_bytes(b"\0" + apart.encode())
+    texts = {name: report.mask_of(project, name)[1].decode("utf-16-le") for name in ("app.env", "id.pem")}
+    assert f"SECRET_KEY={'*' * 24}\n# rotated from {chosen}\n" in texts["app.env"]  # the setting alone is masked
+    assert set(texts["id.pem"]) == {"*", "\r", "\n"}  # the whole block is masked, its line breaks kept
+
+    def item(file, line, value):
+        return {"file": file, "line": line, "rule": "synthetic", "value": value,
+                "sha256": hashlib.sha256(value.encode()).hexdigest()[:16]}
+
+    raw = {"daodan": [item("app.env", 1, found), item("app.env", 2, word[:8]), item("app.env", 4, chosen),
+                      item("id.pem", 1, block)],
+           "gitleaks": [item("app.env", 2, word), item("blob.bin", 1, apart)],
+           "trufflehog": [item("app.env", 1, found), item("app.env", 3, other)]}
+    (tmp_path / "synthetic" / "secrets.json").write_text(json.dumps(raw), encoding="utf-8")
+    keys = {name: f"synthetic:{one['file']}:{one['line']}:{one['sha256']}" for name, one in (
+        ("found", raw["daodan"][0]), ("word", raw["daodan"][1]), ("chosen", raw["daodan"][2]),
+        ("block", raw["daodan"][3]), ("other", raw["trufflehog"][1]), ("apart", raw["gitleaks"][1]))}
+    labels = {key: {"label": "chosen_secret" if name == "chosen" else "provider_token"} for name, key in keys.items()}
+    (tmp_path / "labels.json").write_text(json.dumps(labels), encoding="utf-8")
+    summary = tmp_path / "summary.json"
+    monkeypatch.setattr(sys, "argv", ["report.py", str(tmp_path), "--out", str(summary)])
+    assert report.main() == 0
+    result = json.loads(summary.read_text())
+    tokens, chosen_secrets = result["by_label"]["provider_token"], result["by_label"]["chosen_secret"]
+    assert tokens["found_by_daodan"] == 3 and tokens["missed_by_daodan"] == 2
+    assert tokens["found_by_gitleaks"] == 2  # `word`, and `apart`, which is in no text but still found
+    assert tokens["masked_whole_by_daodan"] == 3 and tokens["not_in_text"] == 1  # found, other, block; apart
+    assert chosen_secrets["found_by_daodan"] == 1 and chosen_secrets["masked_whole_by_daodan"] == 0
+    assert chosen_secrets["not_in_text"] == 0
+    assert result["found_not_masked_whole"] == {"provider_token": [[keys["word"], "gitleaks", 20, 20]],
+                                                "chosen_secret": [[keys["chosen"], "daodan", 24, 24]]}
 
 
 def test_failed_intake_preserves_the_shipped_file(tmp_path, monkeypatch):
@@ -334,23 +395,69 @@ def test_an_authress_key_is_masked_to_its_last_character(scanner, last):
     assert secret_mask.masked(text, ".env")["text"] == text.replace(key, "*" * len(key))
 
 
+def _fly_macaroon(seed: str) -> str:
+    import base64
+    import hashlib
+
+    return base64.b64encode(hashlib.sha256(seed.encode()).digest() * 4).decode()[:120]
+
+
+@pytest.mark.parametrize("token", ["fo1_" + _hex("synthetic fly org token", 43),
+                                   "fm2_" + _fly_macaroon("synthetic fly macaroon"),
+                                   "fm1r_" + _fly_macaroon("synthetic fly read-only macaroon")])
+def test_a_bare_flyio_token_is_masked(scanner, token):
+    """Rule 31: Betterleaks's `flyio-access-token` reads a token only after `FlyV1 `; Gitleaks's, taken by the owner's
+    choice of 17 December 2026 (rule 10), reads the bare `fo1_`, `fm1a_`, `fm1r_` and `fm2_` tokens too."""
+    text = f'FLY_API_TOKEN="{token}"\n'
+    start = text.index(token)
+    assert engine.Finding("flyio.access-token", start, start + len(token)) in scanner.findings(text, "deploy.sh")
+
+
+@pytest.mark.parametrize("name, value", [
+    ("db.rb", "#{pw}"), ("db.py", "{password}"), ("db.py", "%(password)s"), ("deploy.sh", "$(cat /run/secrets/db)"),
+    ("database.yml.erb", "<%= ENV[pw] %>"), ("db.py", "getpass()"), ("form.ts", "Password"),
+    ("form.ts", "At least 8 characters"), ("db.py", "${DB_PASSWORD}"),
+])
+def test_code_and_text_after_a_quoted_user_name_are_left_alone(scanner, name, value):
+    """Rule 31: Titus's `np.generic.3` stays out. After a quoted user name it reads any 5 to 30 characters between
+    quotes as the password: an interpolation, a format verb, a command, a call or the text of a form, a mask of code
+    being a `not_secret` (rule 9). The test passwords and the sample password it would add are no harm (rule 10)."""
+    for text in (f'user = "admin"\npassword = "{value}"\n', f"username = 'admin'\npassword = '{value}'\n"):
+        assert scanner.findings(text, name) == [], text
+
+
+@pytest.mark.parametrize("name, text", [
+    ("Db.cs", 'var cs = "Server=db;Database=app;User Id=sa;Password=" + password + ";";'),
+    ("db.php", '$cs = "Server=db;Database=app;Password=" . $pw . ";";'),
+    ("db.py", "cs = f'Server=db;Database=app;Password=\"{pw}\";'"),
+    ("db.ps1", "$cs = 'Server=db;Database=app;Password=\"$Password\";'"),
+])
+def test_code_between_double_quotes_after_a_password_is_left_alone(scanner, name, text):
+    """Rule 31: Kingfisher's `connection-string.password.double-quoted` stays out: without its filter it masks code
+    and references between double quotes, as `single-quoted` does between single ones."""
+    assert scanner.findings(text, name) == []
+
+
 def test_every_generated_token_ends_at_markup():
-    """Rule 26: every unique token Betterleaks's generator closes with `secretSuffix` is taken with the suffix widened
-    by `<>&,)]}`; its name-bound rules keep it. A pin whose generator writes another suffix leaves the tokens narrow and
-    fails here: `patterns.SUFFIXES` then gets the new suffix, measured again."""
+    """Rules 26 and 41: every unique token Betterleaks's and Gitleaks's generators close with their suffix is taken
+    with the suffix widened by `<>&,)]}` and `:[{#@`; their name-bound rules keep it. A pin whose generator writes
+    another suffix leaves the tokens narrow and fails here: `patterns.SUFFIXES` then gets the new suffix, measured
+    again. 141 of Betterleaks's tokens and 2 of Gitleaks's are widened."""
     from daodan.secrets import translate
 
-    narrow = translate.re2("x" + patterns.SUFFIXES["betterleaks"][0])[1:]
-    wide = translate.re2("x" + patterns.SUFFIXES["betterleaks"][1])[1:]
     tokens = [variant["expression"] for variants in catalog.read()["rules"].values() for variant in variants
               if any(origin.startswith(("betterleaks:", "gitleaks:")) for origin in variant["from"])
               and variant["expression"].startswith(patterns.UNIQUE_TOKEN)]
-    assert not [expression for expression in tokens if expression.endswith(narrow)]
-    assert sum(expression.endswith(wide) for expression in tokens) >= 120
+    for source, widened in (("betterleaks", 120), ("gitleaks", 2)):
+        narrow, wide = (translate.re2("x" + suffix)[1:] for suffix in patterns.SUFFIXES[source])
+        assert not [expression for expression in tokens if expression.endswith(narrow)], source
+        assert sum(expression.endswith(wide) for expression in tokens) >= widened, source
 
 
 @pytest.mark.parametrize("before, after", [("<key>", "</key>"), ("?token=", "&page=2"), ("[", ", 2]"), ("f(", ")"),
-                                           ("{k: ", "}"), ("<", ">")])
+                                           ("{k: ", "}"), ("<", ">"), ("curl -u ", ": https://api.example.com"),
+                                           ("", "@example.com"), ("?token=", "#top"), ("", "[1]"),
+                                           ("", "{}")])
 def test_a_generated_token_closed_by_markup_is_masked_exactly(scanner, before, after):
     from daodan.core import secret_mask
 
@@ -381,3 +488,305 @@ def test_a_gitlab_token_right_after_an_escaped_line_break_is_masked(scanner):
     before = '"first line\\n'
     text = before + token + '"'
     assert engine.Finding("gitlab.pat", len(before), len(before) + len(token)) in scanner.findings(text)
+
+
+@pytest.mark.xfail(strict=True, reason=(
+    "Titus's `np.html.1`, which `translate.re2` writes since rule 28 of the benchmark, is under `except` (rules 9 and "
+    "14): without Titus's `ignore_if_contains` it masks template expressions among its own negative examples; the "
+    "owner's choice"))
+def test_a_password_in_an_html_password_field_is_masked(scanner):
+    password = _hex("html password field", 12)
+    for text in (f'<input type="password" name="pw" value="{password}">',
+                 f"<INPUT name=pw value='{password}' type=password />"):
+        start = text.index(password)
+        assert engine.Finding("html.password-input", start, start + len(password)) in scanner.findings(text)
+
+
+@pytest.mark.parametrize("value", ["${config.password}", "<%= dbPassword %>", "<?= $password ?>",
+                                   "{% block password %}{% endblock %}"])
+def test_a_template_expression_in_an_html_password_field_is_left_alone(scanner, value):
+    """Titus's own negative examples of `np.html.1`: a template expression is code a model reads (rule 14)."""
+    assert scanner.findings(f'<input type="password" value="{value}" />', "login.html") == []
+
+
+def test_a_phpmailer_password_is_masked(scanner):
+    """Titus's `np.phpmailer.1` (`[^\\S\\n]`), which `translate.re2` writes since rule 28 of the benchmark."""
+    secret = _hex("phpmailer password", 16)
+    text = ("$mail->Host = 'smtp.example.com';\n$mail->SMTPAuth = true;\n"
+            f"$mail->Username = 'mailer@example.com';  // the account\n$mail->Password = '{secret}';\n")
+    start = text.index(secret)
+    assert engine.Finding("phpmailer.password", start, start + len(secret)) in scanner.findings(text)
+
+
+def test_an_ibm_cloud_key_is_masked_and_what_betterleaks_2_filters_out_is_left_alone(scanner):
+    """Rule 27 of the benchmark: without their filters, Betterleaks 2.0.3's `ibm-cloud-user-api-key` (whose value also
+    ends at `)`) and `curl-auth-header` (which also reads a header without quotes) mask a macro argument after `,` and
+    the scheme of a header, Betterleaks's own negative examples. Both stay out: Titus's `kingfisher.ibm.1` holds the
+    IBM Cloud key where it reads it, here, and Gitleaks's `curl-auth-header` the quoted headers. What they lose is in
+    the strict `xfail`s below (rule 29)."""
+    key = _hex("ibm cloud api key", 44)
+    for text in (f"ibmcloud_apikey = {key}\n", f'ibm_platform_key="{key}"'):
+        start = text.index(key)
+        assert engine.Finding("ibm-cloud.user-api-key", start, start + len(key)) in scanner.findings(text)
+    token = _hex("curl bearer token", 32)
+    text = f'curl -H "Authorization: Bearer {token}" https://api.example.com'
+    start = text.index(token)
+    assert engine.Finding("curl.auth-header", start, start + len(token)) in scanner.findings(text)
+    for text in ("{ HID_USB_DEVICE(USB_VENDOR_ID_IBM, USB_DEVICE_ID_IBM_SCROLLPOINT_800DPI_OPTICAL) },",
+                 "curl -H Authorization: AWS4-HMAC-SHA256 Credential=placeholder https://s3.amazonaws.com"):
+        assert scanner.findings(text) == []
+
+
+@pytest.mark.xfail(strict=True, reason=(
+    "Betterleaks 2.0.3's `curl-auth-header`, which reads a header without quotes, is under `except` (rule 27): without "
+    "its filter it masks the scheme of a SigV4 header; Gitleaks's reads quoted headers only"))
+def test_a_token_in_a_curl_header_without_quotes_is_masked(scanner):
+    token = _hex("curl bearer token", 32)
+    text = f"curl -H Authorization: Bearer {token} https://api.example.com"
+    start = text.index(token)
+    assert engine.Finding("curl.auth-header", start, start + len(token)) in scanner.findings(text)
+
+
+IBM_NAMES = ("Titus's `kingfisher.ibm.1` reads an IBM Cloud key only where `ibm`, `ibmcloud` or `bx` starts a word and "
+             "`key`, `token`, `secret`, `access` or `private` follows; Betterleaks 2.0.3's `ibm-cloud-user-api-key`, "
+             "which reads these names, is under `except` (rule 27: without its filter it masks a macro argument in its "
+             "own negative example). Rule 29 measured the loss; taking the rule back is the owner's choice")
+NAMED = ("Betterleaks 2.0.3 reads the provider's name in an assignment with 2.0's grammar: a name that goes on after "
+         "it (`CO_API_KEY_PROD`, `PINECONE_API_KEY_DEV`) or Endor Labs's without `key` or `secret` is no longer read. "
+         "Gitleaks's `cohere-api-token`, under `except` by rule 23, would keep Cohere's; the others only generic rules, "
+         "which mask code (rules 8 and 9). Rule 29 measured the loss: the owner's choice")
+
+
+@pytest.mark.parametrize("name, line", [
+    pytest.param("deploy.sh", "export TF_VAR_ibmcloud_api_key={}\n", id="ibm-tf-var-export"),
+    pytest.param(".github/workflows/deploy.yml", "env:\n  TF_VAR_ibmcloud_api_key: {}\n", id="ibm-tf-var-workflow"),
+    pytest.param(".env", "APP_IBM_API_KEY={}\n", id="ibm-app-prefix"),
+    pytest.param(".env", "MY_IBM_CLOUD_KEY={}\n", id="ibm-my-prefix"),
+    pytest.param(".env", "IBM_CLOUD_PASSWORD={}\n", id="ibm-password"),
+    pytest.param("config.yml", "ibmcloud_iam: {}\n", id="ibm-iam"),
+])
+@pytest.mark.xfail(strict=True, reason=IBM_NAMES)
+def test_an_ibm_cloud_key_after_a_name_betterleaks_read_is_masked(scanner, name, line):
+    """Forms the catalog of Betterleaks 1.10.1 masked whole (rule 29 of the benchmark)."""
+    key = _hex("ibm cloud api key", 44)
+    text = line.format(key)
+    start = text.index(key)
+    assert any(hit.start <= start and hit.end >= start + len(key) for hit in scanner.findings(text, name))
+
+
+@pytest.mark.parametrize("line, value", [
+    pytest.param("CO_API_KEY_PROD={}\n", _hex("cohere api key", 40), id="cohere"),
+    pytest.param("PINECONE_API_KEY_DEV={}\n", str(uuid.UUID(_hex("pinecone api key", 32))), id="pinecone"),
+    pytest.param("ENDOR_TOKEN={}\n", "endr+" + _hex("endor labs key", 16), id="endorlabs"),
+])
+@pytest.mark.xfail(strict=True, reason=NAMED)
+def test_a_key_after_a_name_betterleaks_2_no_longer_reads_is_masked(scanner, line, value):
+    """Forms the catalog of Betterleaks 1.10.1 masked whole (rule 29 of the benchmark)."""
+    text = line.format(value)
+    start = text.index(value)
+    assert any(hit.start <= start and hit.end >= start + len(value) for hit in scanner.findings(text, ".env"))
+
+
+@pytest.mark.parametrize("name, line", [
+    ("app.js", "const fb = {{app_id: '{app}', app_secret: '{secret}'}};\n"),
+    ("config.py", "fb_config = dict(client_id='{app}', client_secret='{secret}')\n"),
+])
+def test_facebook_app_credentials_on_one_line_are_masked(scanner, name, line):
+    """Titus's `np.facebook.3`, which rule 17 left out after the move to Betterleaks 2.0.3 (whose `facebook-secret`
+    reads the secret in a scope `facebook` owns) and rule 29 takes again: with `fb` or on one line no other rule reads
+    it."""
+    secret = _hex("facebook app secret", 32)
+    text = line.format(app=str(int(_hex("facebook app id", 12), 16))[:15], secret=secret)
+    start = text.index(secret)
+    assert engine.Finding("facebook.app-credentials", start, start + len(secret)) in scanner.findings(text, name)
+
+
+@pytest.mark.parametrize("after", [".", ":", "|", "(", "#", "/"])
+def test_a_jina_key_is_masked_before_a_character_betterleaks_does_not_end_it_at(scanner, after):
+    """Titus's `np.jina.1` ends the key at `\\b`; Betterleaks 2.0.3's `jina-ai-api-key` only at its suffix. Rule 29's
+    samples and oracle show no loss without the Titus rule, which stays the owner's choice of rule 27: kept, it keeps
+    these."""
+    key = "jina_" + _hex("jina api key", 60)
+    text = f"JINA_API_KEY={key}{after}x\n"
+    start = text.index(key)
+    assert engine.Finding("jina.search-foundation-api-key", start, start + len(key)) in scanner.findings(text, ".env")
+
+
+POSTHOG_43 = ("Titus's `kingfisher.posthog.1` reads `phc_` and 43 characters, and Betterleaks 2.0 dropped the rule that read 41 "
+              "to 44 (`rules/generic/filter.go` lists the key among public ones): the 44th character stays")
+POSTHOG_SHORT = ("Titus's `kingfisher.posthog.1` reads `phc_` and exactly 43 characters, and Betterleaks 2.0 dropped the "
+                 "rule that read 41 to 44 (`rules/generic/filter.go` lists the key among public ones): a key of 41 or 42 "
+                 "characters is not masked at all (rule 29)")
+
+
+@pytest.mark.parametrize("size", [
+    pytest.param(41, marks=pytest.mark.xfail(strict=True, reason=POSTHOG_SHORT)),
+    pytest.param(42, marks=pytest.mark.xfail(strict=True, reason=POSTHOG_SHORT)),
+    43,
+    pytest.param(44, marks=pytest.mark.xfail(strict=True, reason=POSTHOG_43)),
+])
+def test_a_posthog_project_key_is_masked_whole(scanner, size):
+    key = "phc_" + _hex("posthog project key", size)
+    text = f"posthog.init('{key}', {{api_host: 'https://eu.i.posthog.com'}})"
+    start = text.index(key)
+    assert engine.Finding("posthog.project-api-key", start, start + len(key)) in scanner.findings(text)
+
+
+def test_a_mapbox_secret_token_of_its_own_shape_is_masked_whole_with_an_underscore(scanner):
+    """Betterleaks 2.0's `mapbox-secret-token` reads a token by its shape in base64url: `sk.`, the token's JSON
+    (`eyJ1Ijoi` is `{"u":"`) and a signature of 16 bytes. A token with `_`, which Titus's `np.mapbox.2` does not read,
+    is masked whole."""
+    import base64
+    import hashlib
+
+    def b64(data: bytes) -> str:
+        return base64.urlsafe_b64encode(data).decode().rstrip("=")
+
+    tokens = []
+    for seed in range(40):
+        digest = hashlib.sha256(f"mapbox token {seed}".encode()).digest()
+        payload = b64(json.dumps({"u": f"user{seed}", "a": b64(digest[:18])}, separators=(",", ":")).encode())
+        tokens.append("sk." + payload + "." + b64(hashlib.sha256(f"mapbox signature {seed}".encode()).digest()[:16]))
+    underscored = [token for token in tokens if "_" in token]
+    assert len(underscored) >= 5
+    for token in underscored:
+        text = f'MAPBOX_TOKEN="{token}"\n'
+        start = text.index(token)
+        assert any(hit.rule == "mapbox.secret-access-token" and hit.start <= start and hit.end >= start + len(token)
+                   for hit in scanner.findings(text))
+
+
+def test_a_mapbox_secret_token_with_an_underscore_is_masked_whole():
+    """COV-08: a secret token is `sk.`, the base64url of its JSON payload, a dot and the base64url of a 16-byte
+    signature (22 characters, as the sample token of Mapbox's Tokens API writes it)."""
+    import base64
+    import hashlib
+
+    from daodan.core import secret_mask
+
+    def b64url(data: bytes) -> str:
+        return base64.urlsafe_b64encode(data).decode().rstrip("=")
+
+    payload = b64url(json.dumps({"u": "synthetic", "a": _hex("mapbox account", 25)}, separators=(",", ":")).encode())
+    signature = next(b64url(hashlib.sha256(f"mapbox signature {n}".encode()).digest()[:16]) for n in range(1000)
+                     if "_" in b64url(hashlib.sha256(f"mapbox signature {n}".encode()).digest()[:16])[:12])
+    token = "sk." + payload + "." + signature
+    text = f"MAPBOX_SECRET_TOKEN={token}\n"
+    assert secret_mask.masked(text, ".env")["text"] == text.replace(token, "*" * len(token))
+
+
+BOX_TOKEN = _hex("box synthetic developer token", 32)
+
+
+@pytest.mark.parametrize("name, text", [
+    (".env", f"BOX_ACCESS_TOKEN={BOX_TOKEN}\n"), (".env", f"MY_BOX_DEVELOPER_TOKEN={BOX_TOKEN}\n"),
+    ("config.yml", f"box_client_secret: '{BOX_TOKEN}'\n"), ("app.js", f'const boxToken = "{BOX_TOKEN}";\n'),
+])
+def test_a_box_developer_token_is_masked(name, text):
+    """Betterleaks's `box-api-access-token` reads Box's 32-character developer token after a name with `box`."""
+    from daodan.core import secret_mask
+
+    checked = secret_mask.masked(text, name)
+    assert checked["text"] == text.replace(BOX_TOKEN, "*" * 32) and "box.api-access-token" in checked["kinds"]
+
+
+@pytest.mark.xfail(strict=True, reason="Betterleaks's `box-api-access-token` has no boundary before `box` (COV-09), and "
+                   "an override cannot add one; a rule of Daodan's own needs a Box token seen in 2 projects (rule 11), "
+                   "and none of the 105 holds one (rule 34 of the benchmark, docs/upstream-gaps.md)")
+@pytest.mark.parametrize("name, text", [
+    (".env", f"TYPEBOX_TOKEN={BOX_TOKEN}\n"), (".env", f"CODESANDBOX_API_KEY={BOX_TOKEN}\n"),
+    (".env", f"NETBOX_TOKEN={BOX_TOKEN}\n"), (".env", f"BRAINTREE_SANDBOX_PRIVATE_KEY={BOX_TOKEN}\n"),
+    (".env", f"DROPBOX_KEY={BOX_TOKEN}\n"),
+    ("Panel.vue", "  components: { InboxActions, Inbox, "
+                  + BOX_TOKEN.translate(str.maketrans("0123456789", "ghijklmnop")) + " },\n"),
+])
+def test_a_name_that_only_ends_in_box_is_not_box(scanner, name, text):
+    assert [hit for hit in scanner.findings(text, name) if hit.rule == "box.api-access-token"] == []
+
+
+@pytest.mark.parametrize("url", [
+    "jdbc:sqlserver://sql.example.com:1433;databaseName=inventory;user=sa;password={password}",
+    "jdbc:jtds:sqlserver://db.example.com:1433/app;user=svc;password={password};ssl=require",
+])
+def test_a_jdbc_password_in_semicolon_properties_is_masked(scanner, url):
+    """Rule 48 of the benchmark: Titus's `kingfisher.jdbc.3`, taking the password alone (`take: password`), so the
+    placeholders keep a reference where Titus keeps it by a filter the engine does not run."""
+    password = _hex("jdbc properties " + url, 16)
+    text = 'String url = "' + url.format(password=password) + '";'
+    start = text.index(password)
+    assert engine.Finding("jdbc.credentials", start, start + len(password)) in scanner.findings(text, "App.java")
+    assert not scanner.findings(text.replace(password, "${SQL_PASS}"), "App.java")
+
+
+@pytest.mark.parametrize("separator", ["", ";"])
+def test_a_braced_sql_server_jdbc_password_is_masked_whole_under_two_labels(separator):
+    """The SQL Server driver lets a value stand in braces (`password={…}`), `;` included. `kingfisher.jdbc.3` takes
+    the braces with the value, up to a `;`, and Kingfisher's `connection-string.password.odbc-braced` the value inside
+    them: two extents, so both labels stay (`prefer_over` drops only an identical interval, README.md of
+    `daodan/secrets`), and no character of the password stays readable."""
+    from daodan.core import secret_mask
+
+    first, second = _hex("braced jdbc first", 8), _hex("braced jdbc second", 8)
+    text = ('String url = "jdbc:sqlserver://sql.example.com:1433;databaseName=app;user=sa;password={'
+            + first + separator + second + '};encrypt=true";')
+    checked = secret_mask.masked(text, "App.java")
+    start = text.index(first)
+    assert set(checked["text"][start:start + len(first + separator + second)]) <= {"*"}
+    assert checked["kinds"] == ["connection-string.password.odbc-braced", "jdbc.credentials"]
+
+
+def test_a_kubernetes_registry_secret_in_base64_is_masked_where_it_encodes_the_credential():
+    """TC2-14: a `kubernetes.io/dockerconfigjson` Secret's `data:` is base64 of Docker's `config.json`; the decoding
+    reads Kingfisher's `docker.1` in it and masks the characters that encode the credential."""
+    import base64
+
+    from daodan.core import secret_mask
+
+    auth = base64.b64encode(("ci:" + _hex("registry password", 32)).encode()).decode()
+    config = json.dumps({"auths": {"registry.example.com": {"auth": auth}}})
+    data = base64.b64encode(config.encode()).decode()
+    before = "apiVersion: v1\nkind: Secret\ntype: kubernetes.io/dockerconfigjson\ndata:\n  .dockerconfigjson: "
+    text = before + data + "\n"
+    first, last = config.index(auth), config.index(auth) + len(auth)
+    encoding = [index for index in range(len(data)) if 6 * index // 8 >= first and (6 * index + 5) // 8 < last]
+    masked = secret_mask.masked(text, "k8s/registry-secret.yaml")["text"]
+    assert len(encoding) >= 50 and all(masked[len(before) + index] == "*" for index in encoding)
+
+
+@pytest.mark.xfail(strict=True, reason="rule 48 of the benchmark: Titus's `kingfisher.jdbc.2` would mask it, but also a "
+                   "sample password of Kingfisher's negatives (`?PASSWORD=` in capitals): the owner's choice; Betterleaks's "
+                   "`generic-credential-uri` reads `redis://:…@` but masks references split at `${VAR:-default}` "
+                   "(rule 9); Titus's `np.redis.1` needs a user name")
+@pytest.mark.parametrize("name, template", [
+    ("App.java", 'String url = "jdbc:postgresql://db:5432/app?user=app&password={value}";'),
+    ("App.java", 'String url = "jdbc:mysql://db:3306/app?useSSL=true&password={value}";'),
+    ("celery.py", 'broker_url = "redis://:{value}@cache:6379/0"'),
+    (".env", "REDIS_URL=rediss://:{value}@cache.example.com:6380/0"),
+])
+def test_database_urls_left_to_the_owner_or_under_except_are_a_known_gap(scanner, name, template):
+    value = _hex("owner " + template, 24)
+    text = template.format(value=value)
+    assert any(text[hit.start:hit.end] == value for hit in scanner.findings(text, name))
+
+
+@pytest.mark.xfail(strict=True, reason="rule 49 of the benchmark: no rule Daodan runs reads these forms (Prisma's "
+                   "URL, the Polkadot JSON seed, `.npmrc` and containerd only the generic rules under `except`), and "
+                   "none holds a literal value in 2 of the 105 projects (`mssql://` 1, the others 0)")
+@pytest.mark.parametrize("name, template, value", [
+    ("README.md", "mssql://sa:{value}@db:1433/app", _hex("mssql", 20)),
+    (".env", 'DATABASE_URL="sqlserver://db:1433;database=app;user=sa;password={value};encrypt=true"', _hex("prisma", 20)),
+    ("user.creds", "-----BEGIN USER NKEY SEED-----\n{value}\n------END USER NKEY SEED------\n",
+     "SU" + "".join("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[int(c, 16) * 2] for c in _hex("nats seed", 56))),
+    ("wallet.json", '{{"mnemonic": "{value}"}}', " ".join(["zexample"] * 12)),
+    ("hardhat.config.js", "accounts: {{ mnemonic: \"{value}\" }},", " ".join(["zexample"] * 24)),
+    ("chain.json", '{{"secretSeed": "{value}"}}', "0x" + _hex("polkadot seed", 64)),
+    ("id.json", "[{value}]", ",".join(str(int(_hex(f"solana keypair {i}", 2), 16)) for i in range(64))),
+    (".npmrc", "//registry.example.com/:_auth={value}", _hex("npm auth", 24) + "=="),
+    (".npmrc", "//registry.example.com/:_password={value}", _hex("npm password", 24) + "=="),
+    ("config.toml", '[plugins."io.containerd.grpc.v1.cri".registry.configs."registry.example.com".auth]\n'
+                    '  password = "{value}"', _hex("containerd", 24)),
+])
+def test_wallet_registry_and_connection_forms_without_a_rule_are_a_known_gap(scanner, name, template, value):
+    text = template.format(value=value)
+    assert any(hit.start <= text.index(value) and text.index(value) + len(value) <= hit.end
+               for hit in scanner.findings(text, name))

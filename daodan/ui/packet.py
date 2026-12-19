@@ -487,6 +487,16 @@ def compact_prompt(
     return out
 
 
+def masked_prompt(packet: ContextPacket, mask: Callable[..., str]) -> str:
+    """`compact_prompt(packet)` as a model reads it, through the secret check `mask`. A rule scoped to a path (a named
+    setting of a `.env` or a Compose file) reads a text only under that path, so each file is checked first under its
+    own (`mask(text, path)`), then the whole prompt (`mask(text)`)."""
+    files = tuple(FileSnippet(path=snippet.path, content=mask(snippet.content, snippet.path))
+                  for snippet in packet.files)
+    return mask(compact_prompt(ContextPacket(stack=packet.stack, modules=packet.modules, edges=packet.edges,
+                                             paths=packet.paths, files=files)))
+
+
 def select_budgeted_snippets(
     ranked_paths: Sequence[str],
     read_text: Callable[[str], str | None],

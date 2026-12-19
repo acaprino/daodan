@@ -14,12 +14,17 @@ as one line) is no secret to a rule, and as plain to a reader as the text it enc
 characters, finds the secrets of that text with the same rules, at most `DECODE_DEPTH` times nested, and reports each
 under its rule at the base64 characters that encode it: the groups of four that hold its bytes. As gitleaks
 (`--max-decode-depth`, 5 by default in 8.30.1), Betterleaks, Kingfisher and TruffleHog do, which report a decoded
-secret at its encoded place. A run is found by an expression (base64 has no grammar) and decoded by Python's `base64`;
+secret at its encoded place. A run is found by an expression (base64 has no grammar) and decoded by Python's `binascii`;
 gitleaks's decoder is Go code that Python cannot call. Not decoded: a run broken across lines (MIME's 76 columns),
-percent-encoding and hex.
+percent-encoding and hex. Of the 4.3 million runs of the 80 projects of the benchmark, 300 are text: the expression
+leaves out a run whose first digit cannot begin text (`_runs`), and a length one more than a multiple of four is no
+base64, before any run is decoded (rule 38 of `benchmarks/secret-detection/README.md`).
 
 Memory and time: RE2 matches in time linear in the text, and each expression keeps the memory RE2's options give it
-(`MEMORY`); a rule that needs more falls back to RE2's slower matcher, never to backtracking.
+(`MEMORY`); a rule that needs more falls back to RE2's slower matcher, never to backtracking. Beside a text the engine
+holds its UTF-8 bytes, and its lower case in bytes while a rule of lines runs; the keywords are looked for a piece of
+the text at a time (`PIECE`), as CPython lowers a text outside ASCII and pyahocorasick reads one in four bytes a
+character.
 
 Evaluated: Python's `re` (it backtracks, and the catalogues are written for RE2); `re2.Set`, every rule in one pass
 (measured on 16 December 2026: 17.9 s on a 3 MB bundle, against 4.2 s rule by rule); keywords checked rule by rule
@@ -28,7 +33,6 @@ Windows).
 """
 from __future__ import annotations
 
-import base64
 import binascii
 import functools
 from collections.abc import Iterable
@@ -41,7 +45,9 @@ from . import checks
 
 MEMORY = 64 << 20  # bytes each expression may use for its automata before RE2 falls back to its slower matcher
 DECODE_DEPTH = 2  # base64 inside base64: a `.dockerconfigjson` holds an `auth` in base64 of its own
+PIECE = 1 << 20  # characters of a text the keyword automaton reads at a time (`Engine._candidates`)
 BASE64_RUN = rb"[A-Za-z0-9+/_\-]{16,}={0,2}"  # gitleaks's run (`detect/codec/encodings.go`): 12 bytes or more
+DIGITS = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"  # RFC 4648's, each at its value
 TAKES = ("first", "participating")  # a tool's choice of the secret among the groups that matched (`Rule.take`)
 
 
@@ -52,7 +58,7 @@ class Refused(ValueError):
 @dataclass(frozen=True)
 class Rule:
     """One rule as its catalogue writes it. `take` is the group that holds the secret, by number or name; or `first`,
-    the first group that matched with some text (Betterleaks's `detect.go`), else the whole match; or `participating`, as
+    the first group that matched with some text (Betterleaks's `captureSpan`), else the whole match; or `participating`, as
     Titus's `SecretCapture` takes it (`_participating_secret`). `path` is an RE2 expression on the text's file name.
 
     A rule written from JavaScript (`translate.javascript`, Secretlint's) has `behind`, how many characters before the
@@ -159,22 +165,24 @@ def _step(data: bytes, offset: int, characters: int) -> int:
     return offset
 
 
-def _matches(compiled: _Compiled, data: bytes):
-    """Each match of `compiled` in `data` with its secret's span, as the rule's own engine walks the text."""
+def _matches(compiled: _Compiled, data: bytes, first=None):
+    """Each match of `compiled` in `data` with its secret's span, as the rule's own engine walks the text. `first`: its
+    first match, already searched from the text's start."""
     behind = compiled.rule.behind
     if behind is None:
         # Go's and Rust's `FindAll` look again from the match's end. A rule that reads the character after its secret
         # (`(?:['"\s;]|\z)`) would then take the separator of two adjacent secrets, and the second secret, which needs
         # it before itself, would be lost: the search goes on from the secret's end. RE2 reads the text before the
         # offset as context, so `\A` and `\b` keep their meaning there.
-        last = 0
+        last, match = 0, first
         while last <= len(data):
-            match = compiled.pattern.search(data, last)
             if match is None:
-                return
+                match = compiled.pattern.search(data, last)
+                if match is None:
+                    return
             start, end = _secret(compiled, match)
             yield match, (start, end)
-            last = end if end > start else max(match.end(), _step(data, match.start(), 1))
+            last, match = (end if end > start else max(match.end(), _step(data, match.start(), 1))), None
         return
     last, pattern = 0, compiled.pattern  # JavaScript's `lastIndex`
     while last <= len(data):
@@ -220,12 +228,18 @@ def _passes(check, match: checks.Match) -> bool:
         return True
 
 
-def spans_of(compiled: _Compiled, data: bytes, lowered: bytes, name: str) -> list[tuple[int, int]]:
-    """The secrets one rule finds in `data` (the text's UTF-8 bytes; `lowered`, them in ASCII lower case), which
-    comes under the file name `name`: their spans in bytes, each passed by the rule's check."""
+def spans_of(compiled: _Compiled, data: bytes, lowered: bytes | None, name: str) -> list[tuple[int, int]]:
+    """The secrets one rule finds in `data` (the text's UTF-8 bytes; `lowered`, them in ASCII lower case, which only a
+    rule of lines reads), which comes under the file name `name`: their spans in bytes, each passed by the rule's
+    check."""
+    first = None
+    if not compiled.rule.line and compiled.rule.behind is None:
+        first = compiled.pattern.search(data)  # most rules find nothing in a text: then nothing more is set up
+        if first is None:
+            return []
     check, spans = checks.CHECKS.get(compiled.rule.check), []
     for offset, window in _windows(compiled, data, lowered):
-        for match, (start, end) in _matches(compiled, window):
+        for match, (start, end) in _matches(compiled, window, first):
             # A class that lets base64 wrap over lines (`jwt-base64`'s `[…\r\n]{40,}`) takes the line break after the
             # secret too: the mask keeps line breaks, so the secret is said to end before them.
             while end > start and window[end - 1] in b"\r\n":
@@ -237,6 +251,8 @@ def spans_of(compiled: _Compiled, data: bytes, lowered: bytes, name: str) -> lis
 
 def _characters(data: bytes, offsets: set[int]) -> dict[int, int]:
     """Each byte offset of `offsets`, a character boundary of `data`, as an offset in characters."""
+    if data.isascii():  # one byte, one character: no copy of the text before each offset (benchmark rule 39)
+        return {offset: offset for offset in offsets}
     found, characters, last = {}, 0, 0
     for offset in sorted(offsets):
         characters += len(data[last:offset].decode("utf-8", "surrogatepass"))
@@ -244,11 +260,28 @@ def _characters(data: bytes, offsets: set[int]) -> dict[int, int]:
     return found
 
 
+def _begins_text(value: int) -> bool:
+    """Whether a run of base64 whose first digit has `value` can be text (`_decoded_runs`): the first byte it encodes,
+    `value` times four plus two bits of the next digit, is a tab, a line break, printable ASCII or a lead byte of
+    UTF-8. So no run that starts with `A`, `B`, `E` to `H`, `g` to `v`, `+`, `/`, `-` or `_` is."""
+    return any(byte in b"\t\n\r" or 0x20 <= byte < 0x7f or 0xc2 <= byte <= 0xf4
+               for byte in range(value << 2, (value + 1) << 2))
+
+
+RUN_DIGITS = frozenset(DIGITS + b"-_")  # base64url writes 62 and 63 as `-` and `_`
+STANDARD = bytes.maketrans(b"-_", b"+/")
+CONTROLS = bytes(range(0x20)).translate(None, b"\t\n\r") + b"\x7f"  # ASCII: never a byte of a longer UTF-8 character
+
+
 @functools.cache
 def _runs():
+    """Each run of `BASE64_RUN` whose first digit can begin text, with the character before it (RE2 has no
+    lookbehind) unless it starts the text. Read as Latin-1, a byte a character: the run is ASCII, the rest any byte."""
+    values = {**{digit: value for value, digit in enumerate(DIGITS)}, ord("-"): 62, ord("_"): 63}
+    first = "".join(f"\\x{digit:02x}" for digit in sorted(values) if _begins_text(values[digit]))
     options = re2.Options()
-    options.log_errors, options.max_mem = False, MEMORY
-    return re2.compile(BASE64_RUN, options)
+    options.log_errors, options.max_mem, options.encoding = False, MEMORY, re2.Options.Encoding.LATIN1
+    return re2.compile(rf"(?:\A|[^A-Za-z0-9+/_\-])[{first}][A-Za-z0-9+/_\-]{{15,}}".encode("ascii"), options)
 
 
 # A run of UTF-16 or UTF-32 text read as UTF-8: each character with one or three NULs after it (little endian) or
@@ -273,15 +306,25 @@ def wide_runs(text: str) -> list[tuple[int, int]]:
 def _decoded_runs(data: bytes):
     """Each run of base64 or of base64url in `data` whose bytes are UTF-8 text without control characters other than
     tab and line breaks (binary is no text, as gitleaks keeps only a printable decoded value): `(start, end, text)`,
-    its offsets in bytes."""
+    its offsets in bytes, `end` after the run's padding. The runs that cannot be text are left out first (`_runs`)."""
     for match in _runs().finditer(data):
-        body = match.group().rstrip(b"=")
-        try:  # base64url's `-` and `_` read as `+` and `/`; a length one more than a multiple of four is no base64
-            text = base64.b64decode(body + b"=" * (-len(body) % 4), b"-_", validate=True).decode("utf-8")
-        except (binascii.Error, UnicodeDecodeError):
+        start, end = match.span()
+        start += data[start] not in RUN_DIGITS  # the character before the run, which the expression reads
+        if (end - start) % 4 == 1:  # no base64: four digits write three bytes, and one digit alone writes none
             continue
-        if not any(char < " " and char not in "\t\n\r" or char == "\x7f" for char in text):
-            yield match.start(), match.end(), text
+        body = data[start:end].translate(STANDARD)  # base64url's `-` and `_` read as `+` and `/`
+        try:  # `base64.b64decode(…, validate=True)` is this call, after its checks of the argument
+            raw = binascii.a2b_base64(body + b"=" * (-len(body) % 4), strict_mode=True)
+        except binascii.Error:
+            continue
+        if len(raw.translate(None, CONTROLS)) < len(raw):
+            continue
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        padding = data[end:end + 2]  # `BASE64_RUN`'s `={0,2}`
+        yield start, end + len(padding) - len(padding.lstrip(b"=")), text
 
 
 @dataclass(frozen=True)
@@ -333,12 +376,20 @@ class Engine:
             self._keywords.add_word(keyword, tuple(indexes))
         if by_keyword:
             self._keywords.make_automaton()
+        self._longest = max(map(len, by_keyword), default=1)
 
     def _candidates(self, text: str, name: str) -> list[_Compiled]:
         indexes = set(self._always)
         if self._keywords.kind == ahocorasick.AHOCORASICK:
-            for _end, found in self._keywords.iter(text.lower()):
-                indexes.update(found)
+            # `PIECE` characters at a time, and a keyword more, so each keyword of the text is whole in one piece:
+            # `str.lower` reserves three UCS-4 characters for each character outside ASCII, and pyahocorasick copies
+            # what it reads in UCS-4. A text with `Σ` is lowered whole: CPython lowers it by the characters around it.
+            whole = text.lower() if "\u03a3" in text else None
+            source = text if whole is None else whole
+            for at in range(0, len(source), PIECE):
+                piece = source[at:at + PIECE + self._longest - 1]
+                for _end, found in self._keywords.iter(piece.lower() if whole is None else piece):
+                    indexes.update(found)
         return [self.rules[index] for index in sorted(indexes)
                 if self.rules[index].path is None or (name and self.rules[index].path.search(name))]
 
@@ -349,10 +400,12 @@ class Engine:
     def findings(self, text: str, name: str = "", *, _depth: int = 0) -> list[Finding]:
         """The secrets of `text`, which comes under the file name `name`, in the order of the rules and of the text;
         with `decode`, then those of its base64 (see the module)."""
+        candidates = self._candidates(text, name)  # before the UTF-8 copy: its pieces in lower case are gone by then
         data = text.encode("utf-8", "surrogatepass")
-        lowered = data.lower()  # ASCII only, so its offsets are the text's
+        # ASCII only, so its offsets are the text's; only a rule of lines reads it (`_windows`)
+        lowered = data.lower() if any(compiled.rule.line for compiled in candidates) else None
         spans, displaced = {}, set()
-        for compiled in self._candidates(text, name):
+        for compiled in candidates:
             for start, end in spans_of(compiled, data, lowered, name):
                 spans[compiled.rule.name, start, end] = None
                 if compiled.rule.prefer_over:

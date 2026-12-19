@@ -1,11 +1,11 @@
 {
  "decisions": {
-  "out: masks a not_secret (9)": 19,
-  "out: the configuration masks its examples (17)": 180,
+  "out: masks a not_secret (9)": 21,
+  "out: the configuration masks its examples (17)": 190,
   "out: the engines differ (8)": 2,
-  "taken (7, 10, 18)": 266
+  "taken (7, 10, 18)": 257
  },
- "refused": 7,
+ "refused": 4,
  "rules": {
   "kingfisher.1password.1": {
    "decision": "out: the configuration masks its examples (17)",
@@ -186,12 +186,16 @@
    "token_projects": []
   },
   "kingfisher.azurestorage.2": {
+   "alone": {
+    "placeholder": 1
+   },
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "placeholder": 1
    },
+   "negatives_left": 0,
    "not_secret": [],
    "token_projects": []
   },
@@ -444,7 +448,7 @@
    "token_projects": []
   },
   "kingfisher.contentful.1": {
-   "decision": "taken (7, 10, 18)",
+   "decision": "out: the configuration masks its examples (17)",
    "differs": 0,
    "differs_first": [],
    "findings": {},
@@ -476,6 +480,10 @@
    "token_projects": []
   },
   "kingfisher.credentials.1": {
+   "alone": {
+    "chosen_secret": 2,
+    "placeholder": 10
+   },
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -485,10 +493,17 @@
     "placeholder": 7,
     "placeholder+canary": 9
    },
+   "negatives_left": 0,
    "not_secret": [],
    "token_projects": []
   },
   "kingfisher.curl.1": {
+   "alone": {
+    "chosen_secret": 4,
+    "not_secret": 3,
+    "placeholder": 1,
+    "unlabelled": 2
+   },
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
@@ -499,6 +514,7 @@
     "placeholder": 2,
     "unlabelled": 2
    },
+   "negatives_left": 0,
    "not_secret": [
     [
      "bank-of-anthos",
@@ -606,12 +622,14 @@
    "token_projects": []
   },
   "kingfisher.dbconn.perl.1": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "placeholder": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -648,12 +666,14 @@
    "token_projects": []
   },
   "kingfisher.dbconn.ruby.1": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "placeholder": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -674,12 +694,14 @@
    "token_projects": []
   },
   "kingfisher.deviantart.1": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "chosen_secret": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -692,7 +714,7 @@
    "token_projects": []
   },
   "kingfisher.discord.1": {
-   "decision": "taken (7, 10, 18)",
+   "decision": "out: the configuration masks its examples (17)",
    "differs": 0,
    "differs_first": [],
    "findings": {},
@@ -700,7 +722,7 @@
    "token_projects": []
   },
   "kingfisher.discord.2": {
-   "decision": "taken (7, 10, 18)",
+   "decision": "out: the configuration masks its examples (17)",
    "differs": 0,
    "differs_first": [],
    "findings": {},
@@ -724,6 +746,10 @@
    "token_projects": []
   },
   "kingfisher.dotnet.connstring.1": {
+   "alone": {
+    "chosen_secret": 4,
+    "placeholder": 3
+   },
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -731,10 +757,12 @@
     "chosen_secret": 5,
     "placeholder": 3
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
   "kingfisher.dotnet.connstring.2": {
+   "alone": {},
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
@@ -742,6 +770,7 @@
     "chosen_secret": 1,
     "not_secret": 1
    },
+   "negatives_left": 2,
    "not_secret": [
     [
      "titus-examples",
@@ -967,6 +996,24 @@
    "not_secret": [],
    "token_projects": []
   },
+  "kingfisher.gcp.1": {
+   "alone": {},
+   "decision": "out: masks a not_secret (9)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {
+    "not_secret": 1
+   },
+   "negatives_left": 1,
+   "not_secret": [
+    [
+     "titus-examples",
+     "kingfisher.gcp.1/neg-0.txt",
+     1
+    ]
+   ],
+   "token_projects": []
+  },
   "kingfisher.gcp.3": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
@@ -1002,12 +1049,14 @@
    "token_projects": []
   },
   "kingfisher.gpp.1": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "placeholder": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -1060,7 +1109,7 @@
    "token_projects": []
   },
   "kingfisher.ibm.1": {
-   "decision": "out: the configuration masks its examples (17)",
+   "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {},
@@ -1140,12 +1189,14 @@
    "token_projects": []
   },
   "kingfisher.jdbc.2": {
+   "alone": {},
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "not_secret": 1
    },
+   "negatives_left": 1,
    "not_secret": [
     [
      "titus-examples",
@@ -1156,12 +1207,14 @@
    "token_projects": []
   },
   "kingfisher.jdbc.3": {
+   "alone": {},
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "not_secret": 1
    },
+   "negatives_left": 1,
    "not_secret": [
     [
      "titus-examples",
@@ -1204,7 +1257,7 @@
    "token_projects": []
   },
   "kingfisher.kickbox.1": {
-   "decision": "taken (7, 10, 18)",
+   "decision": "out: the configuration masks its examples (17)",
    "differs": 0,
    "differs_first": [],
    "findings": {},
@@ -1244,7 +1297,7 @@
    "token_projects": []
   },
   "kingfisher.lark.1": {
-   "decision": "taken (7, 10, 18)",
+   "decision": "out: the configuration masks its examples (17)",
    "differs": 0,
    "differs_first": [],
    "findings": {},
@@ -1430,6 +1483,10 @@
    "token_projects": []
   },
   "kingfisher.mongodb.3": {
+   "alone": {
+    "not_secret": 1,
+    "placeholder": 2
+   },
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
@@ -1438,6 +1495,7 @@
     "placeholder": 2,
     "unlabelled": 1
    },
+   "negatives_left": 0,
    "not_secret": [
     [
      "nestjs-boilerplate",
@@ -1456,6 +1514,10 @@
    "token_projects": []
   },
   "kingfisher.mysql.1": {
+   "alone": {
+    "chosen_secret": 3,
+    "placeholder": 6
+   },
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
@@ -1465,6 +1527,7 @@
     "not_secret": 1,
     "placeholder": 6
    },
+   "negatives_left": 1,
    "not_secret": [
     [
      "titus-examples",
@@ -1563,12 +1626,16 @@
    "token_projects": []
   },
   "kingfisher.openweather.1": {
+   "alone": {
+    "not_secret": 1
+   },
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "not_secret": 1
    },
+   "negatives_left": 0,
    "not_secret": [
     [
      "actual",
@@ -1587,7 +1654,7 @@
    "token_projects": []
   },
   "kingfisher.optimizely.1": {
-   "decision": "taken (7, 10, 18)",
+   "decision": "out: the configuration masks its examples (17)",
    "differs": 0,
    "differs_first": [],
    "findings": {},
@@ -1707,12 +1774,16 @@
    "token_projects": []
   },
   "kingfisher.posthog.1": {
-   "decision": "out: the configuration masks its examples (17)",
+   "alone": {
+    "provider_token": 2
+   },
+   "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "provider_token": 2
    },
+   "negatives_left": 0,
    "not_secret": [],
    "token_projects": [
     "atuin",
@@ -1728,12 +1799,16 @@
    "token_projects": []
   },
   "kingfisher.powershell.1": {
+   "alone": {
+    "not_secret": 1
+   },
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "not_secret": 2
    },
+   "negatives_left": 1,
    "not_secret": [
     [
      "eartrumpet",
@@ -1749,12 +1824,14 @@
    "token_projects": []
   },
   "kingfisher.powershell.2": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "placeholder": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -1835,6 +1912,7 @@
    ]
   },
   "kingfisher.rabbitmq.1": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -1842,6 +1920,7 @@
     "chosen_secret": 1,
     "placeholder": 2
    },
+   "negatives_left": 2,
    "not_secret": [],
    "token_projects": []
   },
@@ -1990,12 +2069,16 @@
    "token_projects": []
   },
   "kingfisher.sentry.4": {
+   "alone": {
+    "provider_token": 3
+   },
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "provider_token": 3
    },
+   "negatives_left": 0,
    "not_secret": [],
    "token_projects": [
     "codex-monitor",
@@ -2036,12 +2119,16 @@
    "token_projects": []
   },
   "kingfisher.sqlddl.1": {
+   "alone": {
+    "not_secret": 1
+   },
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "not_secret": 1
    },
+   "negatives_left": 0,
    "not_secret": [
     [
      "openbudgeteer",
@@ -2148,6 +2235,10 @@
    "token_projects": []
   },
   "kingfisher.uri.1": {
+   "alone": {
+    "chosen_secret": 5,
+    "placeholder": 16
+   },
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -2157,6 +2248,7 @@
     "placeholder": 7,
     "placeholder+canary": 9
    },
+   "negatives_left": 0,
    "not_secret": [],
    "token_projects": []
   },
@@ -2257,7 +2349,7 @@
    "token_projects": []
   },
   "np.adobe.1": {
-   "decision": "taken (7, 10, 18)",
+   "decision": "out: the configuration masks its examples (17)",
    "differs": 0,
    "differs_first": [],
    "findings": {},
@@ -2297,12 +2389,14 @@
    "token_projects": []
   },
   "np.appcenter.1": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "placeholder": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -2339,12 +2433,16 @@
    "token_projects": []
   },
   "np.aws.2": {
+   "alone": {
+    "placeholder": 1
+   },
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "placeholder": 2
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -2399,12 +2497,14 @@
    "token_projects": []
   },
   "np.azure.5": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "placeholder": 2
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -2427,12 +2527,14 @@
    "token_projects": []
   },
   "np.azure.8": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "placeholder": 3
    },
+   "negatives_left": 3,
    "not_secret": [],
    "token_projects": []
   },
@@ -2535,6 +2637,9 @@
    "token_projects": []
   },
   "np.cypress.1": {
+   "alone": {
+    "chosen_secret": 1
+   },
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -2542,6 +2647,7 @@
     "chosen_secret": 1,
     "placeholder": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -2700,7 +2806,7 @@
    "token_projects": []
   },
   "np.facebook.3": {
-   "decision": "taken (7, 10, 18)",
+   "decision": "out: the configuration masks its examples (17)",
    "differs": 0,
    "differs_first": [],
    "findings": {},
@@ -2732,6 +2838,12 @@
    "token_projects": []
   },
   "np.generic.1": {
+   "alone": {
+    "chosen_secret": 2,
+    "not_secret": 12,
+    "placeholder": 2,
+    "provider_token": 1
+   },
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
@@ -2741,6 +2853,7 @@
     "placeholder": 9,
     "provider_token": 1
    },
+   "negatives_left": 7,
    "not_secret": [
     [
      "atuin",
@@ -2838,6 +2951,10 @@
    "token_projects": []
   },
   "np.generic.15": {
+   "alone": {
+    "chosen_secret": 1,
+    "not_secret": 1
+   },
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
@@ -2845,6 +2962,7 @@
     "chosen_secret": 1,
     "not_secret": 1
    },
+   "negatives_left": 0,
    "not_secret": [
     [
      "uptime-kuma",
@@ -2855,6 +2973,10 @@
    "token_projects": []
   },
   "np.generic.16": {
+   "alone": {
+    "chosen_secret": 1,
+    "not_secret": 1
+   },
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
@@ -2862,6 +2984,7 @@
     "chosen_secret": 1,
     "not_secret": 1
    },
+   "negatives_left": 0,
    "not_secret": [
     [
      "tududi",
@@ -2872,16 +2995,26 @@
    "token_projects": []
   },
   "np.generic.19": {
+   "alone": {
+    "chosen_secret": 1
+   },
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "chosen_secret": 1
    },
+   "negatives_left": 0,
    "not_secret": [],
    "token_projects": []
   },
   "np.generic.2": {
+   "alone": {
+    "not_secret": 1,
+    "placeholder": 5,
+    "provider_token": 1,
+    "unlabelled": 75
+   },
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
@@ -2892,6 +3025,7 @@
     "provider_token": 5,
     "unlabelled": 82
    },
+   "negatives_left": 14,
    "not_secret": [
     [
      "karakeep",
@@ -2905,14 +3039,19 @@
    ]
   },
   "np.generic.3": {
+   "alone": {
+    "chosen_secret": 2,
+    "placeholder": 1
+   },
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "chosen_secret": 3,
     "not_secret": 1,
-    "unlabelled": 1
+    "placeholder": 1
    },
+   "negatives_left": 1,
    "not_secret": [
     [
      "harlequin",
@@ -2923,6 +3062,11 @@
    "token_projects": []
   },
   "np.generic.4": {
+   "alone": {
+    "chosen_secret": 4,
+    "not_secret": 5,
+    "placeholder": 9
+   },
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
@@ -2932,6 +3076,7 @@
     "placeholder": 9,
     "placeholder+canary": 1
    },
+   "negatives_left": 2,
    "not_secret": [
     [
      "antennapod",
@@ -2978,12 +3123,14 @@
    "token_projects": []
   },
   "np.generic.9": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "chosen_secret": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -3026,22 +3173,30 @@
    "token_projects": []
   },
   "np.github.4": {
+   "alone": {
+    "placeholder": 1
+   },
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "placeholder": 1
    },
+   "negatives_left": 0,
    "not_secret": [],
    "token_projects": []
   },
   "np.github.6": {
+   "alone": {
+    "not_secret": 2
+   },
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "not_secret": 2
    },
+   "negatives_left": 0,
    "not_secret": [
     [
      "bluesky-social-app",
@@ -3109,12 +3264,16 @@
    "token_projects": []
   },
   "np.google.2": {
+   "alone": {
+    "provider_token": 2
+   },
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "provider_token": 2
    },
+   "negatives_left": 0,
    "not_secret": [],
    "token_projects": [
     "hoppscotch",
@@ -3122,6 +3281,9 @@
    ]
   },
   "np.google.3": {
+   "alone": {
+    "unlabelled": 4
+   },
    "decision": "out: the engines differ (8)",
    "differs": 1,
    "differs_first": [
@@ -3136,6 +3298,7 @@
    "findings": {
     "unlabelled": 4
    },
+   "negatives_left": 0,
    "not_secret": [],
    "token_projects": []
   },
@@ -3161,12 +3324,16 @@
    ]
   },
   "np.google.6": {
+   "alone": {
+    "provider_token": 1
+   },
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "provider_token": 1
    },
+   "negatives_left": 0,
    "not_secret": [],
    "token_projects": [
     "plausible"
@@ -3189,12 +3356,14 @@
    "token_projects": []
   },
   "np.gradle.1": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "placeholder": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -3265,32 +3434,38 @@
    "token_projects": []
   },
   "np.hashicorp.4": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "provider_token": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
   "np.hashicorp.5": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "provider_token": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
   "np.hashicorp.6": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "provider_token": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -3303,6 +3478,9 @@
    "token_projects": []
   },
   "np.helpscout.1": {
+   "alone": {
+    "chosen_secret": 1
+   },
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -3310,6 +3488,7 @@
     "chosen_secret": 1,
     "placeholder": 1
    },
+   "negatives_left": 0,
    "not_secret": [],
    "token_projects": []
   },
@@ -3321,7 +3500,61 @@
    "not_secret": [],
    "token_projects": []
   },
+  "np.html.1": {
+   "alone": {},
+   "decision": "out: masks a not_secret (9)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {
+    "chosen_secret": 1,
+    "not_secret": 7,
+    "placeholder": 4
+   },
+   "negatives_left": 8,
+   "not_secret": [
+    [
+     "bank-of-anthos",
+     "src/frontend/templates/login.html",
+     73
+    ],
+    [
+     "titus-examples",
+     "np.html.1/neg-10.txt",
+     1
+    ],
+    [
+     "titus-examples",
+     "np.html.1/neg-11.txt",
+     1
+    ],
+    [
+     "titus-examples",
+     "np.html.1/neg-12.txt",
+     1
+    ],
+    [
+     "titus-examples",
+     "np.html.1/neg-13.txt",
+     1
+    ],
+    [
+     "titus-examples",
+     "np.html.1/neg-14.txt",
+     1
+    ],
+    [
+     "titus-examples",
+     "np.html.1/neg-9.txt",
+     1
+    ]
+   ],
+   "token_projects": []
+  },
   "np.http.1": {
+   "alone": {
+    "chosen_secret": 1,
+    "placeholder": 2
+   },
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -3329,10 +3562,16 @@
     "chosen_secret": 3,
     "placeholder": 3
    },
+   "negatives_left": 0,
    "not_secret": [],
    "token_projects": []
   },
   "np.http.2": {
+   "alone": {
+    "chosen_secret": 4,
+    "not_secret": 2,
+    "placeholder": 9
+   },
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
@@ -3341,6 +3580,7 @@
     "not_secret": 2,
     "placeholder": 18
    },
+   "negatives_left": 3,
    "not_secret": [
     [
      "mediamtx",
@@ -3372,6 +3612,7 @@
    "token_projects": []
   },
   "np.iterable.1": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -3379,16 +3620,19 @@
     "chosen_secret": 1,
     "placeholder": 1
    },
+   "negatives_left": 2,
    "not_secret": [],
    "token_projects": []
   },
   "np.jenkins.1": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "chosen_secret": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -3401,7 +3645,7 @@
    "token_projects": []
   },
   "np.jina.1": {
-   "decision": "taken (7, 10, 18)",
+   "decision": "out: the configuration masks its examples (17)",
    "differs": 0,
    "differs_first": [],
    "findings": {},
@@ -3443,12 +3687,14 @@
    "token_projects": []
   },
   "np.keenio.1": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "placeholder": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -3485,12 +3731,14 @@
    "token_projects": []
   },
   "np.lokalise.1": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "placeholder": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -3511,7 +3759,7 @@
    "token_projects": []
   },
   "np.mapbox.2": {
-   "decision": "taken (7, 10, 18)",
+   "decision": "out: the configuration masks its examples (17)",
    "differs": 0,
    "differs_first": [],
    "findings": {},
@@ -3535,6 +3783,10 @@
    "token_projects": []
   },
   "np.maven.1": {
+   "alone": {
+    "not_secret": 1,
+    "placeholder": 1
+   },
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
@@ -3542,6 +3794,7 @@
     "not_secret": 1,
     "placeholder": 1
    },
+   "negatives_left": 0,
    "not_secret": [
     [
      "javapoet",
@@ -3552,12 +3805,16 @@
    "token_projects": []
   },
   "np.mongodb.1": {
+   "alone": {
+    "placeholder": 2
+   },
    "decision": "out: the configuration masks its examples (17)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "placeholder": 2
    },
+   "negatives_left": 0,
    "not_secret": [],
    "token_projects": []
   },
@@ -3586,12 +3843,14 @@
    "token_projects": []
   },
   "np.newrelic.1": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "provider_token": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -3678,6 +3937,9 @@
    "token_projects": []
   },
   "np.odbc.1": {
+   "alone": {
+    "not_secret": 1
+   },
    "decision": "out: masks a not_secret (9)",
    "differs": 0,
    "differs_first": [],
@@ -3685,6 +3947,7 @@
     "chosen_secret": 1,
     "not_secret": 1
    },
+   "negatives_left": 0,
    "not_secret": [
     [
      "mremoteng",
@@ -3743,12 +4006,16 @@
    ]
   },
   "np.pem.2": {
+   "alone": {
+    "provider_token": 1
+   },
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "provider_token": 1
    },
+   "negatives_left": 0,
    "not_secret": [],
    "token_projects": [
     "bank-of-anthos"
@@ -3764,7 +4031,19 @@
    "not_secret": [],
    "token_projects": []
   },
+  "np.phpmailer.1": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
   "np.postgres.1": {
+   "alone": {
+    "chosen_secret": 3,
+    "placeholder": 12
+   },
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -3774,6 +4053,7 @@
     "placeholder": 13,
     "placeholder+canary": 5
    },
+   "negatives_left": 0,
    "not_secret": [],
    "token_projects": []
   },
@@ -3826,12 +4106,14 @@
    "token_projects": []
   },
   "np.reactapp.1": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "chosen_secret": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -3844,12 +4126,16 @@
    "token_projects": []
   },
   "np.redis.1": {
+   "alone": {
+    "placeholder": 1
+   },
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "placeholder": 3
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -4056,7 +4342,7 @@
    "token_projects": []
   },
   "np.tavily.1": {
-   "decision": "taken (7, 10, 18)",
+   "decision": "out: the configuration masks its examples (17)",
    "differs": 0,
    "differs_first": [],
    "findings": {},
@@ -4064,12 +4350,14 @@
    "token_projects": []
   },
   "np.teamcity.1": {
+   "alone": {},
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
    "findings": {
     "provider_token": 1
    },
+   "negatives_left": 1,
    "not_secret": [],
    "token_projects": []
   },
@@ -4162,7 +4450,7 @@
    "token_projects": []
   },
   "np.twitter.4": {
-   "decision": "taken (7, 10, 18)",
+   "decision": "out: the configuration masks its examples (17)",
    "differs": 0,
    "differs_first": [],
    "findings": {},
@@ -4254,9 +4542,9 @@
   }
  },
  "seconds": {
-  "engine": 73.25
+  "engine": 61.98000000000002
  },
- "taken": 467,
+ "taken": 470,
  "titus": "1.3.1",
  "unlabelled": 0,
  "unreported": 70

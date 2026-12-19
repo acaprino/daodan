@@ -837,6 +837,32 @@ def test_a_package_the_go_command_names_main_is_a_start_of_its_module_and_anothe
     assert "starts" not in published  # packages `app` and `use`
 
 
+@pytest.mark.parametrize("cut", [1, 4, 20])
+def test_a_token_that_a_go_gap_s_cut_falls_in_is_masked_whole(tmp_path, cut):
+    """A failed go command's gap keeps the last 400 characters of what it printed. A cut inside a token leaves a part of
+    it that no rule reads, so the source checks the whole output before it cuts it (`analysis_services.quoted`)."""
+    from secret_formats import BY_NAME
+
+    token = BY_NAME["github-classic-pat"].value(f"go-cut/{cut}")
+    tail = " while resolving the module proxy"
+    said = "go: " + "w" * 600 + " GOPROXY=https://x:" + token + tail + "." * (400 - len(token) + cut - len(tail))
+    assert said.strip()[-400:].startswith(token[cut:])
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "go.mod").write_text("module example.com/m\n\ngo 1.22\n", encoding="utf-8")
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    ctx = premap.Context(manifest, open_snapshot(manifest))
+
+    def runner(commands):
+        return [{"returncode": 1, "stdout": "", "stderr": said, "root": "/work"} for _ in commands]
+
+    status, _, gaps = premap._run(go, ctx, runner)
+    quoting = [gap for gap in gaps if gap["detail"].endswith(said[-60:])]
+    assert quoting and all("*" * (len(token) - cut) + tail in gap["detail"] for gap in quoting)
+    assert token[cut:][:24] not in repr((status, gaps)) and token[-12:] not in repr((status, gaps))
+
+
 def test_the_scripts_of_a_pyproject_are_starts_of_its_folder_and_a_gui_script_is_on_the_desktop_surface(tmp_path):
     """PEP 621's `[project.scripts]` and `[project.gui-scripts]`, read with `tomllib`: the script by its name, the program the
     project's install puts in its environment."""

@@ -472,24 +472,27 @@ def sourced(plan: dict, out_dir: Path, *, engine=None) -> dict:
     behind the run's proxy). apt's plain HTTP sources are `http://<host>` hosts, which the preparation's proxy opens for
     apt's archive paths only (`container.PROXY_SCRIPT`: apt verifies the signed Release files and each package's
     hash); a step that runs apk where the image names a plain HTTP source is not reproduced, a `not_reproduced`
-    gap at that RUN naming the sources. A plan with gaps, a registry that does not answer and an image that does not run leave
-    `plan` as it is: `run` says why."""
+    gap at that RUN naming the sources. The sources are read as the image prints them, before the check of the
+    execution's log (`container.phase_reporting`), which masks a source URL with a user and password whole, its host
+    too; the gap that names them is checked where it is recorded. A plan with gaps, a registry that does not answer
+    and an image that does not run leave `plan` as it is: `run` says why."""
     import tempfile
     from daodan.core import container
+    from daodan.core.analysis_services import quoted
     if plan["gaps"]:
         return plan
     try:
         image = pinned(plan["image"])
     except (OSError, RuntimeError):
         return plan
-    with tempfile.TemporaryDirectory() as empty:
+    printed = []
+    with tempfile.TemporaryDirectory() as empty, container.phase_reporting(None, read_status=printed.append):
         result = container.run_in_container(Path(empty), ["sh", "-c", SOURCES], image=image, out_dir=Path(out_dir),
                                             timeout=300, engine=engine, entrypoint="")
-    log = Path(out_dir) / "execute.log"
-    if result.get("state") != "done" or not log.is_file():
+    if result.get("state") != "done" or not printed:
         return plan
     hosts, plain, file = set(plan["hosts"]), {}, None
-    for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+    for line in printed[-1].splitlines():  # the last execution's, when a host allowed later ran it again
         if line.startswith(f"{SOURCES_MARK} "):
             file = line[len(SOURCES_MARK) + 1:].strip()
         elif file and not line.lstrip().startswith("#"):
@@ -508,7 +511,7 @@ def sourced(plan: dict, out_dir: Path, *, engine=None) -> dict:
         if manager == "apt":  # its signed archives: the proxy opens `http://<host>` for their paths only
             hosts.update(f"http://{SOURCE.match(url).group(2).lower()}" for url in urls)
         else:
-            gaps.append({"kind": "not_reproduced", "path": f"{plan['dockerfile']}:{step['line']}", "detail": (
+            gaps.append({"kind": "not_reproduced", "path": f"{plan['dockerfile']}:{step['line']}", "detail": quoted(
                 f"{step['original']}: {manager} reads {', '.join(urls)} ({', '.join(named)} of {image}), plain "
                 f"HTTP, which the preparation opens for apt's archives only")})
     return {**plan, "image": image, "hosts": sorted(hosts), **({"gaps": gaps, "lines": []} if gaps else {})}

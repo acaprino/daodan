@@ -30,7 +30,7 @@ import posixpath
 import re
 from pathlib import Path, PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import graph_algorithms, manifest_syntax
 from daodan.core.premap import shell
@@ -242,11 +242,11 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         ran = "./configure, then make -pn" if folder in own else "make -pn"
         if START not in stdout:
             gaps.append({"kind": "model_failed", "path": folder,
-                         "detail": f"{ran}: {(result['stderr'] or '').strip()[-300:]}"})
+                         "detail": f"{ran}: {quoted(result['stderr'])[-300:]}"})
             continue
         if result["returncode"] != 0:
             gaps.append({"kind": "model_partial", "path": folder,
-                         "detail": f"{ran}: {(result['stderr'] or '').strip()[-300:]}"})
+                         "detail": f"{ran}: {quoted(result['stderr'])[-300:]}"})
         read_files |= makefiles(stdout, result.get("root") or WORKDIR)
         rules = database(stdout)
         chosen = set()

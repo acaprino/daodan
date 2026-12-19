@@ -23,7 +23,7 @@ import posixpath
 from pathlib import PurePosixPath
 import tomllib
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.test_runners import RUST_RUNNER
 
@@ -101,7 +101,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         chosen = locked if locked and locked["returncode"] == 0 else plain if plain and plain["returncode"] == 0 else None
         if chosen is None:
             gaps.append({"kind": "model_failed", "path": folder, "detail": "; ".join(
-                f"cargo metadata {m}: {(a['stderr'] or '').strip()[-300:]}" for m, a in answers.items())})
+                f"cargo metadata {m}: {quoted(a['stderr'])[-300:]}" for m, a in answers.items())})
             continue
         if chosen is plain and locked is not None:
             stderr = (locked["stderr"] or "").strip()
@@ -110,7 +110,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             # (a registry, a credential) keeps its stderr alone.
             lockfile = "--locked was passed" in stderr
             gaps.append({"kind": "model_partial", "path": folder,
-                         "detail": f"package resolution and registries unknown: cargo metadata --locked: {stderr[-300:]}",
+                         "detail": f"package resolution and registries unknown: cargo metadata --locked: {quoted(stderr)[-300:]}",
                          **({"cause": "no usable Cargo.lock",
                              "remedy": "Commit an up-to-date Cargo.lock for this workspace: Daodan never resolves "
                                        "crates without one."} if lockfile else {})})

@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 import posixpath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
 from daodan.core.premap import npm_lock, npm_start
@@ -173,7 +173,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             gaps += premap._killed([{"tool": "npm", "argv": QUERIES[q], "cwd": folder} for folder, q, _ in asked],
                                    [{**answer, "memory": result.get("memory")} for _, _, answer in asked])
         else:
-            stderr = (result["stderr"] or "").strip()[-400:]
+            stderr = quoted(result["stderr"])[-400:]
             gaps += [{"kind": "model_failed", "path": folder, "detail": f"npm's config and npm query did not answer. "
                       f"Check the bundled npm and retry. {stderr}"} for folder in command["argv"][len(MODEL):]]
     units, workspaces, command_files, covered = [], [], [], set()
@@ -190,7 +190,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 break
         if not nodes or not _local(nodes):
             asked = said or answers[answers[folder]]
-            stderr = "; ".join((asked[m]["stderr"] or "").strip()[-200:] for m in ("lock", "tree"))
+            stderr = "; ".join(quoted(asked[m]["stderr"])[-200:] for m in ("lock", "tree"))
             gaps.append({"kind": "model_failed", "path": folder,
                          "detail": f"npm query returned no local package. Check package.json and retry. {stderr}"})
             continue

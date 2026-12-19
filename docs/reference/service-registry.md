@@ -14,7 +14,7 @@ sources can be read again for updates.
 
 | Source | What it supplies | Pinned at | Where the pin is |
 |---|---|---|---|
-| Stack Analyzer, bundled | The base entries: id, name, type, hosts | `1.27.6-daodan.19` | `VERSION`, `ARCHIVE`, `SHA256` in `daodan/core/stack_analyser.py` |
+| Stack Analyzer, bundled | The base entries: id, name, type, hosts | `1.27.6-daodan.20` | `VERSION`, `ARCHIVE`, `SHA256` in `daodan/core/stack_analyser.py` |
 | Simple Icons | Marks, joined by name | `16.37.0` | `SIMPLE_ICONS` in `daodan/core/registry_build.py` |
 | CNCF Landscape | Infrastructure entries: name, site, and a kind and type read from the subcategory | commit `75b47639d132` | `CNCF_COMMIT` in `registry_build.py` |
 | Rune Icons Brands | A site where an entry has none, and a mark where no other source gives one | `0.1.0` | `RUNE_BRANDS` in `registry_build.py` |

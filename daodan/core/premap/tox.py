@@ -20,13 +20,14 @@ import string
 import tomllib
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import build_units, preparation
 from daodan.core.premap import command_nodes, python_tests
 
 NAME, VERSION, RANK = "tox", preparation.tox.VERSION, "model"
-CACHE_KEYS = ("locked-uv-and-tox-models-v6",)
+# the second: a parse error said by its line, never its text (`build_units.parse_error`)
+CACHE_KEYS = ("locked-uv-and-tox-models-v6", "tox-parse-errors-by-line-v1")
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("tox.ini", "tox.toml")
 # tox 4 precedence order inside a folder (tox.wiki/en/latest/config.html)
@@ -156,7 +157,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if not cfg_res or cfg_res["returncode"] != 0:
             # its output holds what tox resolved, `set_env` values too: by its lines' count only, as below
             printed = len(((cfg_res or {}).get("stdout") or "").splitlines())
-            said = ((cfg_res or {}).get("stderr") or "").strip()[-400:] or f"no error output, {printed} lines of output"
+            said = quoted((cfg_res or {}).get("stderr"))[-400:] or f"no error output, {printed} lines of output"
             rc = (cfg_res or {}).get("returncode")
             gaps.append({"kind": "model_failed", "path": rel,
                          "cause": "tox config failed", "detail": f"tox config failed (status {rc}): {said}",
@@ -167,7 +168,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             parser.read_string(cfg_res["stdout"])
         except configparser.Error as exc:  # its lines hold what tox resolved, `set_env` values too: by line only
             gaps.append({"kind": "model_failed", "path": rel, "cause": "invalid tox output",
-                         "detail": f"tox config output was not valid INI: {build_units.parse_error(exc)}",
+                         "detail": f"tox config output: {build_units.parse_error(exc)}",
                          "remedy": "Check the tox config output in the container."})
             continue
 

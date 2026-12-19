@@ -40,7 +40,7 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.premap.origins import origin
 from daodan.core.test_runners import DOTNET_RUNNER
@@ -109,7 +109,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             start = next((i + 1 for i, line in enumerate(lines) if line and set(line.strip()) == {"-"}), None)
             if result["returncode"] or start is None:
                 gaps.append({"kind": "model_failed", "path": manifest,
-                             "detail": f"dotnet sln list: {(result['stderr'] or text or 'no project list')[-300:]}",
+                             "detail": f"dotnet sln list: {quoted(result['stderr'] or text or 'no project list')[-300:]}",
                              "remedy": "Check the solution with dotnet sln list in the container."})
                 continue
             projects = [posixpath.normpath(posixpath.join(command["cwd"], line.strip().replace("\\", "/")))
@@ -121,7 +121,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         text = outer.strip()
         if (result["returncode"] and not inner) or not text.startswith("{"):
             gaps.append({"kind": "model_failed", "path": manifest,
-                         "detail": f"dotnet msbuild: {(text or result['stderr'] or '').strip()[-300:]}",
+                         "detail": f"dotnet msbuild: {quoted(text or result['stderr'])[-300:]}",
                          "remedy": "Check the .NET SDK, project imports and MSBuild diagnostics."})
             continue
         try:
@@ -137,7 +137,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             except ValueError:  # MSBuild wrote its error to stderr, and the command ended there
                 gaps.append({"kind": "model_failed", "path": manifest,
                              "detail": f"dotnet msbuild -property:TargetFramework={framework}: "
-                                       f"{(said.strip() or result['stderr'] or '').strip()[-300:]}",
+                                       f"{quoted(said.strip() or result['stderr'])[-300:]}",
                              "remedy": "Check the .NET SDK, project imports and MSBuild diagnostics."})
                 continue
             evaluated[manifest].setdefault("Items", {}).setdefault("FrameworkReference", []).extend(found)
@@ -209,7 +209,7 @@ def _feeds(folder: str, result: CommandResult, gaps: list[dict]) -> list[str]:
     """The origins of the enabled sources `dotnet nuget list source --format short` lists for `folder`: one line per
     source, a legend (`E` enabled or `D` disabled, then `M` machine-wide, `O` official), a space and the source."""
     if result["returncode"]:
-        said = (result["stderr"] or result["stdout"] or "").strip()[-300:]
+        said = quoted(result["stderr"] or result["stdout"])[-300:]
         gaps.append({"kind": "model_failed", "path": folder, "detail": f"dotnet nuget list source: {said}",
                      "remedy": "Fix the NuGet configuration NuGet names: the folder's package sources are not known."})
         return []

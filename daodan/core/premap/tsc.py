@@ -20,7 +20,7 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
@@ -104,7 +104,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             except ValueError:
                 answer = None
             bases = answer if isinstance(answer, dict) else {}
-            said = (result["stderr"] or ("" if bases else result["stdout"])).strip()[-400:]
+            said = quoted(result["stderr"] or ("" if bases else result["stdout"]))[-400:]
             continue
         rel = _join(command["cwd"], command["argv"][-1])
         data = None
@@ -117,7 +117,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             shown[rel] = data
         else:
             gaps.append({"kind": "model_failed", "path": rel,
-                         "detail": f"tsc --showConfig: {(result['stderr'] or result['stdout']).strip()[-400:]}"})
+                         "detail": f"tsc --showConfig: {quoted(result['stderr'] or result['stdout'])[-400:]}"})
     units: dict[tuple, dict] = {}
     for rel in sorted({_join(c["cwd"], c["argv"][-1]) for c in commands if c["argv"][:len(BASES)] != BASES}):
         owner = _owner(context, rel)

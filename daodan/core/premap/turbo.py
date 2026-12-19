@@ -26,7 +26,7 @@ import posixpath
 import shlex
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import graph_algorithms
 from daodan.core.premap import command_nodes, npm_lock, npm_start, npm_tests, shell
@@ -142,7 +142,7 @@ def _tasks(answer: CommandResult) -> tuple[list[dict], dict[str, list[str]]] | N
 
 def _said(answer: CommandResult) -> str:
     """The end of what a dry run that gave no answer printed."""
-    return (answer["stderr"] or answer["stdout"] or "").strip()[-400:]
+    return quoted(answer["stderr"] or answer["stdout"])[-400:]
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:

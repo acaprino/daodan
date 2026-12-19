@@ -2,8 +2,9 @@
 
 Pinned: every finding has an index entry and an anchored article, ordered by
 severity; each finding opens with its plain example; a missing field reads `unknown`; an unplaced field is kept; text from a
-record is escaped; `--root` adds the cited source line and never reads outside
-the root, never shows a credential file, masks the secrets Secretlint finds and shows no line it could not check; an input without a findings list fails; a final report adds its degraded
+record is escaped, and masked where the secret check finds a secret, or `Not shown` when it cannot read it; `--root` adds the
+cited source line and never reads outside the root, shows an environment file like any other, masks the secrets the check
+finds and shows no line it could not check; an input without a findings list fails; a final report adds its degraded
 dimensions, filtered count and coverage, a reviewer result is marked unverified, and a
 single gap is never split into characters.
 """
@@ -69,14 +70,16 @@ class RenderTests(unittest.TestCase):
             findings = [{**HIGH, "file": path.name, "line": line} for line in (1, 2)]
             with mock.patch.object(secret_mask, "masked", wraps=secret_mask.masked) as scan:
                 page = review_html.render(findings, [], root=root)
-                scan.assert_called_once_with("before\nsecond\n", path.name)
+            # One scan of the cited file for both citations (the records' texts have their own, `checked_records`).
+            self.assertEqual([call for call in scan.call_args_list if call.args[1] == path.name],
+                             [mock.call("before\nsecond\n", path.name, secrets=set())])
             self.assertIn("<mark>   1  before</mark>", page)
             self.assertIn("<mark>   2  second</mark>", page)
             path.write_text("after\nsecond\n", encoding="utf-8")
             self.assertIn("<mark>   1  after</mark>", review_html.render(findings, [], root=root))
             with mock.patch.object(secret_mask, "_engine", side_effect=Gap("offline", "retry")) as failed:
                 page = review_html.render(findings, [], root=root)
-            failed.assert_called_once()
+            self.assertEqual(failed.call_count, 2)  # one failed scan for both citations, then the records' scan
             self.assertEqual(page.count("Not shown: offline"), 2)
             self.assertNotIn("<mark>", page)
 
@@ -97,6 +100,78 @@ class RenderTests(unittest.TestCase):
                 unchecked = review_html.render([{**HIGH, "file": "signing.py", "line": 2}], [], root=root)
             self.assertNotIn(key, unchecked)
             self.assertIn("Not shown: no secret rules here", unchecked)
+
+    def test_a_link_s_cited_lines_are_checked_under_its_name_and_the_name_of_the_file_it_is(self):
+        """A rule can read a file for its name (an environment file's named settings): a `.env` that is a link to
+        `settings.conf`, or the reverse, is checked under the name it is cited by and the name of the file it is."""
+        from secret_formats import ALNUM, Draw
+
+        draw = Draw("review-page-env-link")  # values built at run time, never operative
+        values = {"DB_PASSWORD": draw.chars(ALNUM, 24), "POSTGRES_PASSWORD": draw.chars(ALNUM, 24),
+                  "SECRET_KEY": draw.chars(ALNUM, 40)}
+        text = "".join(f"{name}={value}\n" for name, value in values.items())
+        self.assertEqual(secret_mask.masked(text, ".env")["found"], 3)  # the rules read these for the file's name
+        self.assertEqual(secret_mask.masked(text, "settings.conf")["found"], 0)
+        for real, link in (("settings.conf", ".env"), (".env", "settings.conf")):
+            with self.subTest(link=f"{link} -> {real}"), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                (root / real).write_text(text, encoding="utf-8")
+                (root / link).symlink_to(real)
+                for number, value in enumerate(values.values(), 1):
+                    page = review_html.render([{**HIGH, "file": link, "line": number}], [], root=root)
+                    self.assertNotIn(value, page)
+                    self.assertIn("*" * len(value) + "</mark>", page)
+
+    def test_a_named_setting_the_cited_lines_mask_is_masked_where_a_record_quotes_it(self):
+        """A rule that reads a file for its name (an environment file's or a Compose file's named settings) finds the
+        value in the cited lines only: the page masks it there, and so wherever a reviewer's text, another finding or a
+        gap quotes it, which the check of the records under one name does not read as a setting."""
+        from secret_formats import ALNUM, Draw
+
+        for name, setting, cited in ((".env", "DB_PASSWORD", 1), ("compose.yaml", "POSTGRES_PASSWORD", 4)):
+            value = Draw(f"review-page-quoted/{name}").chars(ALNUM, 24)  # built at run time, never operative
+            line = (f"{setting}={value}" if name == ".env"
+                    else f"services:\n  db:\n    environment:\n      {setting}: {value}")
+            quoted = line.splitlines()[-1].strip()
+            self.assertEqual(secret_mask.masked(quoted, "tool-output.txt")["found"], 0)  # a setting for its file only
+            with self.subTest(file=name), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                (root / name).write_text(line + "\n", encoding="utf-8")
+                finding = {**HIGH, "file": name, "line": cited, "evidence": f"{name}:{cited} sets `{quoted}`",
+                           "fix": f"Remove `{quoted}` and rotate it.", "counterevidence_checked": [f"no use of {value}"]}
+                other = {**LOW, "evidence": f"the same password ({value}) in a test"}
+                page = review_html.render([finding, other], [f"gap quoting {quoted}"], root=root)
+                self.assertNotIn(value, page)
+                self.assertIn("*" * len(value) + "</mark>", page)  # the cited line
+                self.assertIn(f"sets `{quoted.replace(value, '*' * len(value))}`</pre>", page)  # its evidence
+                self.assertGreaterEqual(page.count("*" * len(value)), 6)
+
+    def test_the_reviewer_s_texts_and_the_gaps_never_carry_a_secret_into_the_page(self):
+        """A reviewer quotes what it read (its evidence, its fix) and a tool's gap can quote a line: the page is a file a
+        person shares, so each text goes through the secret check, as the cited lines do."""
+        from secret_formats import BY_NAME
+
+        token = BY_NAME["github-classic-pat"].value("review-page")  # built at run time, never operative
+        quoted = {**HIGH, "file": f"keys/{token}.txt", "title": f"hard-coded {token}", "example": f"Anna reads {token}",
+                  "evidence": f"app.py:1 TOKEN = '{token}'", "counterevidence_checked": [f"no rotation of {token}"],
+                  "fix": f"rotate {token}", "lens_votes": {"quote": token}}
+        page = review_html.render([quoted, LOW], [f"gap quoting {token}", f"coverage: {token}"])
+        self.assertNotIn(token, page)
+        self.assertGreaterEqual(page.count("*" * len(token)), 10)
+        self.assertIn("Anna reads " + "*" * len(token), page)
+        self.assertIn("low premise", page)  # a text without a secret is shown as written
+        self.assertIn("2 findings (1 High, 1 Low) · 2 gaps", page)
+        with self.subTest("a field name that holds a secret"):
+            page = review_html.render([{**LOW, token: "named by the secret"}], [])
+            self.assertNotIn(token, page)
+            self.assertIn(review_html.NOT_SHOWN, page)
+        with self.subTest("the check cannot read the records"):
+            with mock.patch.object(secret_mask, "_engine", side_effect=Gap("no secret rules here", "build them")):
+                page = review_html.render([quoted], [f"gap quoting {token}"])
+            self.assertNotIn(token, page)
+            self.assertNotIn("Anna reads", page)
+            self.assertIn(f"<h3>Premise</h3><p>{review_html.NOT_SHOWN}</p>", page)
+            self.assertIn("F-01 · High", page)  # the page still lists the finding, by its severity
 
 
 class CommandTests(unittest.TestCase):

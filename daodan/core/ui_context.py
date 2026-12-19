@@ -221,8 +221,12 @@ def _select_paths_and_snippets(
         if secrets.is_env_file(rel):
             return secret_mask.example_text(inv.root, rel, inv.hash(rel) or "")
         try:
-            return inv.text(rel)
+            text = inv.text(rel)
         except (StaleSource, OSError, ValueError):
+            return None
+        try:  # checked whole under its own name before the packet cuts it: a token cut in two is no longer read
+            return secret_mask.masked(text, rel)["text"]
+        except Exception:  # noqa: BLE001 - a file the check cannot read is no snippet
             return None
 
     snippets = ui_packet.select_budgeted_snippets(
@@ -364,9 +368,8 @@ class _EngineUIModel:
         from daodan.ui import remote_model as ui_remote_model
 
         active_packet = context if context is not None else ui.ContextPacket(stack=tuple(stack))
-        prompt = ui.compact_prompt(active_packet)
         try:
-            masked = llm_orchestrator.mask_prompt(prompt)
+            masked = ui_packet.masked_prompt(active_packet, llm_orchestrator.mask_prompt)
         except ValueError as error:
             return (), (ui.Gap(
                 kind=ui.MODEL_ERROR_GAP_KIND,

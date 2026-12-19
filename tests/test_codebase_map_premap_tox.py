@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 from daodan.core import container, premap, preparation, snapshot
 from daodan.core.dynamic import app, python as dynamic_python, runner
 from daodan.core.snapshot_store import open_snapshot
@@ -136,6 +138,77 @@ def test_tox_read_records_model_failed_gap(tmp_path):
     out = premap.tox.read(ctx, cmds, results)
     assert not out["facts"]
     assert out["gaps"][0]["kind"] == "model_failed" and out["gaps"][0]["path"] == "tox.toml"
+
+
+def test_tox_read_says_an_unreadable_config_output_by_its_line_never_its_text(tmp_path):
+    """configparser quotes each line it cannot read, and `tox config` prints the resolved `set_env` and `commands`:
+    the gap says the line (`build_units.parse_error`), as the other parser-message sites do."""
+    from secret_formats import BY_NAME
+
+    token = BY_NAME["github-classic-pat"].value("tox-config")
+    ctx = _context(tmp_path, {"tox.ini": "[testenv]\ncommands = pytest\n"})
+    cmds = premap.tox.commands(ctx)
+    for stdout, line in ((f"[testenv:py313]\nset_env =\n  CI=1\n{token}\ncommands = pytest\n", 4),
+                         (f"{token}\n[testenv:py313]\ncommands = pytest\n", 1)):
+        results = [{"returncode": 0, "stdout": "py313\n", "stderr": ""},
+                   {"returncode": 0, "stdout": stdout, "stderr": ""}]
+        out = premap.tox.read(ctx, cmds, results)
+        [gap] = out["gaps"]
+        assert token not in repr(out)
+        assert (gap["kind"], gap["cause"]) == ("model_failed", "invalid tox output")
+        assert gap["detail"] == f"tox config output: invalid INI on line {line}"
+
+
+def test_a_failed_tox_config_s_words_are_checked_where_the_pre_map_keeps_them(tmp_path):
+    """`tox config` prints the resolved `set_env`, and a run with no private value brings its streams back as printed
+    for the readers (`container.RunOutput`): the end of what it said when it failed reaches the gap, which the pre-map
+    checks before it keeps it (`premap._run`), as every source's words and failure."""
+    from secret_formats import BY_NAME
+
+    token = BY_NAME["github-classic-pat"].value("tox-config-failed")
+    ctx = _context(tmp_path, {"tox.ini": "[testenv]\ncommands = pytest\n"})
+    said = f"ERROR: set_env TOKEN={token} could not be resolved\n"
+
+    def runner(commands):
+        return [{"returncode": 0, "stdout": "py313\n", "stderr": "", "root": str(tmp_path)},
+                {"returncode": 1, "stdout": "", "stderr": said, "root": str(tmp_path)}]
+
+    status, _, gaps = premap._run(premap.tox, ctx, runner)
+    [gap] = gaps
+    assert token not in repr((status, gaps))
+    assert (gap["kind"], gap["cause"], gap["source"]) == ("model_failed", "tox config failed", premap.label(premap.tox))
+    assert gap["detail"].startswith("tox config failed (status 1): ERROR: set_env TOKEN=")
+    assert gap["detail"].endswith(" could not be resolved") and len(gap["detail"]) == len(
+        f"tox config failed (status 1): {said.strip()}")
+
+    def failing(commands):
+        raise RuntimeError(f"the tox setup failed: {said}")
+
+    status, _, [gap] = premap._run(premap.tox, ctx, failing)
+    assert token not in repr((status, gap))
+    assert (status["state"], gap["kind"]) == ("failed", "source_failed")
+    assert status["reason"].startswith("RuntimeError: the tox setup failed: ERROR: set_env TOKEN=")
+
+
+@pytest.mark.parametrize("cut", [1, 4, 20])
+def test_a_token_that_the_gap_s_cut_falls_in_is_masked_whole(tmp_path, cut):
+    """The gap keeps the last 400 characters of what `tox config` printed. A cut inside a token leaves a part of it that
+    no rule reads, so the source checks the whole output before it cuts it (`analysis_services.quoted`)."""
+    from secret_formats import BY_NAME
+
+    token = BY_NAME["github-classic-pat"].value(f"tox-cut/{cut}")
+    tail = " could not be resolved"
+    said = "ERROR: " + "w" * 600 + " TOKEN=" + token + tail + "." * (400 - len(token) + cut - len(tail)) + "\n"
+    assert said.strip()[-400:].startswith(token[cut:])
+    ctx = _context(tmp_path, {"tox.ini": "[testenv]\ncommands = pytest\n"})
+
+    def runner(commands):
+        return [{"returncode": 0, "stdout": "py313\n", "stderr": "", "root": str(tmp_path)},
+                {"returncode": 1, "stdout": "", "stderr": said, "root": str(tmp_path)}]
+
+    status, _, [gap] = premap._run(premap.tox, ctx, runner)
+    assert token[cut:][:24] not in repr((status, gap)) and token[-12:] not in repr((status, gap))
+    assert gap["detail"].startswith("tox config failed (status 1): " + "*" * (len(token) - cut) + tail)
 
 
 def test_a_tox_config_that_fails_with_no_error_output_never_puts_its_output_in_the_gap(tmp_path):

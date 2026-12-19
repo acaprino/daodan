@@ -2,17 +2,17 @@
  "examples": {
   "kingfisher": 360,
   "titus": 554,
-  "betterleaks": 721
+  "betterleaks": 1070
  },
- "built_by_go_code": 348,
+ "built_by_go_code": 107,
  "masked": {
   "kingfisher": 54,
-  "titus": 66,
-  "betterleaks": 171
+  "titus": 67,
+  "betterleaks": 229
  },
  "causes": {
-  "own": 214,
-  "other": 77
+  "own": 266,
+  "other": 84
  },
  "found": [
   {
@@ -38,7 +38,6 @@
   {
    "example": "kingfisher:kingfisher.azure-openai.api-key#3",
    "rules": [
-    "betterleaks:curl-auth-header",
     "gitleaks:curl-auth-header"
    ],
    "values": [
@@ -49,7 +48,6 @@
   {
    "example": "kingfisher:kingfisher.azure-openai.api-key#4",
    "rules": [
-    "betterleaks:curl-auth-header",
     "gitleaks:curl-auth-header"
    ],
    "values": [
@@ -58,19 +56,34 @@
    "cause": "other"
   },
   {
+   "example": "kingfisher:kingfisher.azure-openai.api-key#9",
+   "rules": [
+    "security-utilities:SEC101/200.UnclassifiedLegacyCommonAnnotatedSecurityKey",
+    "security-utilities:SEC101/205.AzureAIServicesLegacyCommonAnnotatedSecurityKey"
+   ],
+   "values": [
+    "8b8882c82dd3b376"
+   ],
+   "cause": "other"
+  },
+  {
    "example": "kingfisher:kingfisher.azure-openai.api-key#10",
    "rules": [
+    "security-utilities:SEC101/200.UnclassifiedLegacyCommonAnnotatedSecurityKey",
+    "security-utilities:SEC101/206.AzureOpenAILegacyCommonAnnotatedSecurityKey",
     "titus:kingfisher.azureopenai.2",
     "titus:kingfisher.azurestorage.2"
    ],
    "values": [
-    "8a8b95f0a975e0c0"
+    "8a8b95f0a975e0c0",
+    "ec43fec69c2af873"
    ],
    "cause": "other"
   },
   {
    "example": "kingfisher:kingfisher.azure-openai.api-key#11",
    "rules": [
+    "security-utilities:SEC101/200.UnclassifiedLegacyCommonAnnotatedSecurityKey",
     "titus:kingfisher.azureopenai.2"
    ],
    "values": [
@@ -82,6 +95,8 @@
    "example": "kingfisher:kingfisher.azure-openai.api-key#12",
    "rules": [
     "kingfisher:kingfisher.azure-openai.api-key",
+    "security-utilities:SEC101/200.UnclassifiedLegacyCommonAnnotatedSecurityKey",
+    "security-utilities:SEC101/206.AzureOpenAILegacyCommonAnnotatedSecurityKey",
     "titus:kingfisher.azureopenai.2"
    ],
    "values": [
@@ -180,16 +195,6 @@
    "cause": "own"
   },
   {
-   "example": "kingfisher:kingfisher.connection-string.password.unquoted#3",
-   "rules": [
-    "titus:kingfisher.dotnet.connstring.1"
-   ],
-   "values": [
-    "b2bb38f6a2e0bbbd"
-   ],
-   "cause": "other"
-  },
-  {
    "example": "kingfisher:kingfisher.convex-cli-access-token#2",
    "rules": [
     "kingfisher:kingfisher.convex-deploy-key"
@@ -232,7 +237,6 @@
   {
    "example": "kingfisher:kingfisher.exa-api-key#4",
    "rules": [
-    "betterleaks:curl-auth-header",
     "gitleaks:curl-auth-header",
     "kingfisher:kingfisher.exa-eu-api-key",
     "titus:kingfisher.exa.1"
@@ -245,7 +249,6 @@
   {
    "example": "kingfisher:kingfisher.exa-api-key#5",
    "rules": [
-    "betterleaks:curl-auth-header",
     "gitleaks:curl-auth-header",
     "titus:kingfisher.exa.1"
    ],
@@ -257,7 +260,6 @@
   {
    "example": "kingfisher:kingfisher.exa-api-key#6",
    "rules": [
-    "betterleaks:curl-auth-header",
     "gitleaks:curl-auth-header",
     "titus:kingfisher.exa.1"
    ],
@@ -301,7 +303,6 @@
   {
    "example": "kingfisher:kingfisher.exa-eu-api-key#3",
    "rules": [
-    "betterleaks:curl-auth-header",
     "gitleaks:curl-auth-header",
     "kingfisher:kingfisher.exa-api-key",
     "titus:kingfisher.exa.1"
@@ -314,7 +315,6 @@
   {
    "example": "kingfisher:kingfisher.exa-eu-api-key#4",
    "rules": [
-    "betterleaks:curl-auth-header",
     "gitleaks:curl-auth-header",
     "titus:kingfisher.exa.1"
    ],
@@ -771,17 +771,18 @@
   {
    "example": "titus:kingfisher.dotnet.connstring.2#2",
    "rules": [
-    "titus:kingfisher.dotnet.connstring.1"
+    "daodan:connection-string-password"
    ],
    "values": [
-    "8d1eabe3f6c79f9d"
+    "9f86d081884c7d65"
    ],
-   "cause": "own"
+   "cause": "other"
   },
   {
    "example": "titus:np.generic.1#1",
    "rules": [
-    "betterleaks:azure-ad-client-secret"
+    "betterleaks:azure-ad-client-secret",
+    "security-utilities:SEC101/156.AadClientAppIdentifiableCredentials"
    ],
    "values": [
     "19cd6409ac54fe71"
@@ -791,12 +792,12 @@
   {
    "example": "titus:np.generic.9#1",
    "rules": [
-    "titus:kingfisher.dotnet.connstring.1",
+    "daodan:connection-string-password",
     "titus:np.generic.10"
    ],
    "values": [
-    "b8b42ec849aae1ae",
-    "d41555975a0a2f72"
+    "4730405fa058b515",
+    "b8b42ec849aae1ae"
    ],
    "cause": "own"
   },
@@ -819,6 +820,16 @@
     "3afe777ac3a780e8"
    ],
    "cause": "own"
+  },
+  {
+   "example": "titus:np.gitalk.1#2",
+   "rules": [
+    "betterleaks:github-legacy-oauth-client-secret"
+   ],
+   "values": [
+    "45eb632300eaf86c"
+   ],
+   "cause": "other"
   },
   {
    "example": "titus:np.github.8#1",
@@ -1173,7 +1184,6 @@
   {
    "example": "titus:np.slack.6#3",
    "rules": [
-    "betterleaks:curl-auth-header",
     "betterleaks:slack-user-token",
     "gitleaks:curl-auth-header",
     "gitleaks:slack-user-token",
@@ -1284,7 +1294,7 @@
    "cause": "other"
   },
   {
-   "example": "betterleaks:1password.go#1",
+   "example": "betterleaks:1password.go#2",
    "rules": [
     "betterleaks:1password-secret-key",
     "gitleaks:1password-secret-key"
@@ -1295,7 +1305,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:1password.go#5",
+   "example": "betterleaks:1password.go#3",
    "rules": [
     "betterleaks:1password-service-account-token"
    ],
@@ -1305,7 +1315,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:abuseipdb.go#2",
+   "example": "betterleaks:abuseipdb.go#1",
    "rules": [
     "betterleaks:abuseipdb-api-key.1"
    ],
@@ -1315,7 +1325,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:airtable.go#2",
+   "example": "betterleaks:airtable.go#1",
    "rules": [
     "titus:kingfisher.airtable.2"
    ],
@@ -1325,7 +1335,47 @@
    "cause": "other"
   },
   {
-   "example": "betterleaks:anthropic.go#3",
+   "example": "betterleaks:anthropic.go#1",
+   "rules": [
+    "betterleaks:anthropic-oauth-access-token"
+   ],
+   "values": [
+    "5b00bad50c3d9765"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:anthropic.go#2",
+   "rules": [
+    "betterleaks:anthropic-oauth-refresh-token"
+   ],
+   "values": [
+    "012ae69778d0c554"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:anthropic.go#4",
+   "rules": [
+    "betterleaks:anthropic-oauth-refresh-token"
+   ],
+   "values": [
+    "18d08fdaf47d1736"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:anthropic.go#5",
+   "rules": [
+    "betterleaks:anthropic-oauth-access-token"
+   ],
+   "values": [
+    "a9b91897ade2e57b"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:anthropic.go#7",
    "rules": [
     "betterleaks:anthropic-api-key",
     "secretlint:anthropic"
@@ -1336,7 +1386,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:anthropic.go#6",
+   "example": "betterleaks:anthropic.go#10",
    "rules": [
     "betterleaks:anthropic-admin-api-key"
    ],
@@ -1346,7 +1396,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:apollo.go#1",
+   "example": "betterleaks:apollo.go#2",
    "rules": [
     "betterleaks:apollo-api-key.1",
     "titus:kingfisher.apollo.1"
@@ -1357,28 +1407,28 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:artifactory.go#3",
+   "example": "betterleaks:artifactory.go#4",
    "rules": [
     "betterleaks:artifactory-reference-token",
     "gitleaks:artifactory-reference-token"
    ],
    "values": [
-    "15c1622d6a6b77ab"
+    "c42b0340ebe1007e"
    ],
    "cause": "own"
   },
   {
-   "example": "betterleaks:artifactory.go#4",
+   "example": "betterleaks:artifactory.go#5",
    "rules": [
     "betterleaks:artifactory-api-key"
    ],
    "values": [
-    "e3560746b569df75"
+    "b1d9faa296f8d2e0"
    ],
    "cause": "own"
   },
   {
-   "example": "betterleaks:atlassian.go#1",
+   "example": "betterleaks:atlassian.go#5",
    "rules": [
     "titus:kingfisher.jira.2"
    ],
@@ -1388,7 +1438,7 @@
    "cause": "other"
   },
   {
-   "example": "betterleaks:auth0.go#2",
+   "example": "betterleaks:auth0.go#1",
    "rules": [
     "betterleaks:auth0-client-secret.1"
    ],
@@ -1398,18 +1448,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:aws.go#6",
-   "rules": [
-    "betterleaks:aws-access-token",
-    "gitleaks:aws-access-token"
-   ],
-   "values": [
-    "3f0911f20f6b9854"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:aws.go#7",
+   "example": "betterleaks:aws.go#9",
    "rules": [
     "betterleaks:aws-access-token",
     "gitleaks:aws-access-token"
@@ -1420,12 +1459,44 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:azure.go#3",
+   "example": "betterleaks:aws.go#10",
    "rules": [
-    "betterleaks:azure-ad-client-secret"
+    "betterleaks:aws-access-token",
+    "gitleaks:aws-access-token"
+   ],
+   "values": [
+    "3f0911f20f6b9854"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:azure.go#1",
+   "rules": [
+    "betterleaks:azure-ad-client-secret",
+    "security-utilities:SEC101/156.AadClientAppIdentifiableCredentials"
    ],
    "values": [
     "1dffd6a4c363da91"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:box.go#1",
+   "rules": [
+    "betterleaks:box-api-access-token"
+   ],
+   "values": [
+    "b3f45fd194fb5886"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:box.go#2",
+   "rules": [
+    "betterleaks:box-api-access-token"
+   ],
+   "values": [
+    "93f77ec5db8d9cde"
    ],
    "cause": "own"
   },
@@ -1440,7 +1511,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:box.go#4",
+   "example": "betterleaks:box.go#5",
    "rules": [
     "betterleaks:box-api-access-token"
    ],
@@ -1450,7 +1521,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:box.go#5",
+   "example": "betterleaks:box.go#6",
    "rules": [
     "betterleaks:box-api-access-token"
    ],
@@ -1470,27 +1541,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:box.go#8",
-   "rules": [
-    "betterleaks:box-api-access-token"
-   ],
-   "values": [
-    "93f77ec5db8d9cde"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:box.go#9",
-   "rules": [
-    "betterleaks:box-api-access-token"
-   ],
-   "values": [
-    "b3f45fd194fb5886"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:browserstack.go#2",
+   "example": "betterleaks:browserstack.go#1",
    "rules": [
     "betterleaks:browserstack-access-key.1"
    ],
@@ -1500,7 +1551,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:cartesia.go#2",
+   "example": "betterleaks:cartesia.go#1",
    "rules": [
     "betterleaks:cartesia-api-key.1"
    ],
@@ -1510,7 +1561,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:clickhouse.go#3",
+   "example": "betterleaks:clickhouse.go#4",
    "rules": [
     "betterleaks:clickhouse-cloud-api-secret-key",
     "gitleaks:clickhouse-cloud-api-secret-key"
@@ -1521,7 +1572,179 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:curl.go#9",
+   "example": "betterleaks:cloudflare.go#1",
+   "rules": [
+    "betterleaks:cloudflare-api-key.1"
+   ],
+   "values": [
+    "e2db5243d54fc10f"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:cloudflare.go#2",
+   "rules": [
+    "betterleaks:cloudflare-api-key.1",
+    "kingfisher:veles.secrets/cloudflareapitoken",
+    "titus:kingfisher.cloudflare.1"
+   ],
+   "values": [
+    "ebb36b7219a66ac0"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:cloudflare.go#3",
+   "rules": [
+    "betterleaks:cloudflare-api-key.1",
+    "kingfisher:veles.secrets/cloudflareapitoken",
+    "titus:kingfisher.cloudflare.1"
+   ],
+   "values": [
+    "9badb8c25530ecf9"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:cloudflare.go#4",
+   "rules": [
+    "betterleaks:cloudflare-global-api-key"
+   ],
+   "values": [
+    "5864554afb524418"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:cloudflare.go#5",
+   "rules": [
+    "betterleaks:cloudflare-global-api-key"
+   ],
+   "values": [
+    "3fc9a84885ad0d53"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:cloudflare.go#6",
+   "rules": [
+    "betterleaks:cloudflare-global-api-key"
+   ],
+   "values": [
+    "ae1d951e81d061c3"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:cloudflare.go#9",
+   "rules": [
+    "betterleaks:cloudflare-origin-ca-key",
+    "titus:kingfisher.cloudflare.2"
+   ],
+   "values": [
+    "c9930714c768d4c1"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:cloudflare.go#10",
+   "rules": [
+    "betterleaks:cloudflare-origin-ca-key",
+    "titus:kingfisher.cloudflare.2"
+   ],
+   "values": [
+    "b7d870f204a61f50"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:cloudflare.go#11",
+   "rules": [
+    "betterleaks:cloudflare-global-api-key"
+   ],
+   "values": [
+    "5864554afb524418"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:cloudflare.go#12",
+   "rules": [
+    "betterleaks:cloudflare-global-api-key"
+   ],
+   "values": [
+    "3fc9a84885ad0d53"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:cloudflare.go#13",
+   "rules": [
+    "betterleaks:cloudflare-global-api-key"
+   ],
+   "values": [
+    "ae1d951e81d061c3"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:cloudflare.go#14",
+   "rules": [
+    "betterleaks:cloudflare-origin-ca-key",
+    "titus:kingfisher.cloudflare.2"
+   ],
+   "values": [
+    "c9930714c768d4c1"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:cloudflare.go#15",
+   "rules": [
+    "betterleaks:cloudflare-origin-ca-key",
+    "titus:kingfisher.cloudflare.2"
+   ],
+   "values": [
+    "b7d870f204a61f50"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:cloudflare.go#16",
+   "rules": [
+    "betterleaks:cloudflare-api-key.1"
+   ],
+   "values": [
+    "e2db5243d54fc10f"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:cloudflare.go#17",
+   "rules": [
+    "betterleaks:cloudflare-api-key.1",
+    "kingfisher:veles.secrets/cloudflareapitoken",
+    "titus:kingfisher.cloudflare.1"
+   ],
+   "values": [
+    "ebb36b7219a66ac0"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:cloudflare.go#18",
+   "rules": [
+    "betterleaks:cloudflare-api-key.1",
+    "kingfisher:veles.secrets/cloudflareapitoken",
+    "titus:kingfisher.cloudflare.1"
+   ],
+   "values": [
+    "9badb8c25530ecf9"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:curl.go#1",
    "rules": [
     "betterleaks:jwt",
     "titus:np.http.1"
@@ -1533,7 +1756,19 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:deepgram.go#2",
+   "example": "betterleaks:curl.go#8",
+   "rules": [
+    "betterleaks:jwt",
+    "titus:np.http.1"
+   ],
+   "values": [
+    "aa3d640a20598003",
+    "d328d517e09060d1"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:deepgram.go#3",
    "rules": [
     "betterleaks:deepgram-api-key"
    ],
@@ -1543,7 +1778,17 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:deepseek.go#2",
+   "example": "betterleaks:deepgram.go#10",
+   "rules": [
+    "betterleaks:deepgram-api-key"
+   ],
+   "values": [
+    "9692e67b8378a6f6"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:deepseek.go#1",
    "rules": [
     "betterleaks:deepseek-api-key"
    ],
@@ -1563,7 +1808,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:discord.go#1",
+   "example": "betterleaks:discord.go#17",
    "rules": [
     "betterleaks:discord-client-secret"
    ],
@@ -1573,7 +1818,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:discord.go#2",
+   "example": "betterleaks:discord.go#18",
    "rules": [
     "betterleaks:discord-client-id"
    ],
@@ -1583,7 +1828,37 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:falai.go#2",
+   "example": "betterleaks:ebay.go#2",
+   "rules": [
+    "betterleaks:ebay-client-secret"
+   ],
+   "values": [
+    "8e97e1274da7465d"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:endorlabs.go#1",
+   "rules": [
+    "betterleaks:endorlabs-api-key"
+   ],
+   "values": [
+    "52b420986da317f5"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:endorlabs.go#3",
+   "rules": [
+    "betterleaks:endorlabs-api-secret"
+   ],
+   "values": [
+    "52b420986da317f5"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:falai.go#1",
    "rules": [
     "betterleaks:fal-api-key.1"
    ],
@@ -1593,172 +1868,17 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:gcp.go#5",
+   "example": "betterleaks:flyio.go#1",
    "rules": [
-    "betterleaks:gcp-api-key",
-    "titus:np.google.5"
+    "betterleaks:flyio-access-token"
    ],
    "values": [
-    "f3082ce9d6992144"
+    "c2129712780862c8"
    ],
    "cause": "own"
   },
   {
-   "example": "betterleaks:gcp.go#8",
-   "rules": [
-    "betterleaks:gcp-api-key",
-    "titus:np.google.5"
-   ],
-   "values": [
-    "2037abcaffb2b777"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:gcp.go#9",
-   "rules": [
-    "betterleaks:gcp-api-key",
-    "titus:np.google.5"
-   ],
-   "values": [
-    "3f370c9dd8225c63"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:gcp.go#10",
-   "rules": [
-    "betterleaks:gcp-api-key",
-    "titus:np.google.5"
-   ],
-   "values": [
-    "e4a5542bb7fd7b67"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:gcp.go#11",
-   "rules": [
-    "betterleaks:gcp-api-key",
-    "titus:np.google.5"
-   ],
-   "values": [
-    "a19f89ab3555eac1"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:gcp.go#12",
-   "rules": [
-    "betterleaks:gcp-api-key",
-    "titus:np.google.5"
-   ],
-   "values": [
-    "0b476bdf9acf2123"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:gcp.go#13",
-   "rules": [
-    "betterleaks:gcp-api-key",
-    "titus:np.google.5"
-   ],
-   "values": [
-    "eb540d2b6ee2a0a4"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:gcp.go#14",
-   "rules": [
-    "betterleaks:gcp-api-key",
-    "titus:np.google.5"
-   ],
-   "values": [
-    "37f8f09bdf12c2f2"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:gcp.go#15",
-   "rules": [
-    "betterleaks:gcp-api-key",
-    "titus:np.google.5"
-   ],
-   "values": [
-    "8731261cb72d8626"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:gcp.go#16",
-   "rules": [
-    "betterleaks:gcp-api-key",
-    "titus:np.google.5"
-   ],
-   "values": [
-    "49f777db995e8260"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:gcp.go#17",
-   "rules": [
-    "betterleaks:gcp-api-key",
-    "titus:np.google.5"
-   ],
-   "values": [
-    "27a9a42931dff7eb"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:gcp.go#18",
-   "rules": [
-    "betterleaks:gcp-api-key",
-    "titus:np.google.5"
-   ],
-   "values": [
-    "dc0fcf046c61640c"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:gcp.go#19",
-   "rules": [
-    "betterleaks:gcp-api-key",
-    "titus:np.google.5"
-   ],
-   "values": [
-    "4c98242dcadc8b29"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:gcp.go#20",
-   "rules": [
-    "betterleaks:gcp-api-key",
-    "titus:np.google.5"
-   ],
-   "values": [
-    "ea9bb1082cf95663"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:gcp.go#21",
-   "rules": [
-    "betterleaks:gcp-api-key",
-    "titus:np.google.5"
-   ],
-   "values": [
-    "3a8b61d0f636b007"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:gcp.go#22",
+   "example": "betterleaks:gcp.go#3",
    "rules": [
     "betterleaks:gcp-api-key",
     "titus:np.google.5"
@@ -1769,93 +1889,194 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:generic_credential_uri.go#6",
+   "example": "betterleaks:gcp.go#4",
    "rules": [
-    "secretlint:database-connection-string"
+    "betterleaks:gcp-api-key",
+    "titus:np.google.5"
    ],
    "values": [
-    "33e054266db89d25"
+    "3a8b61d0f636b007"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:gcp.go#5",
+   "rules": [
+    "betterleaks:gcp-api-key",
+    "titus:np.google.5"
+   ],
+   "values": [
+    "ea9bb1082cf95663"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:gcp.go#6",
+   "rules": [
+    "betterleaks:gcp-api-key",
+    "titus:np.google.5"
+   ],
+   "values": [
+    "4c98242dcadc8b29"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:gcp.go#7",
+   "rules": [
+    "betterleaks:gcp-api-key",
+    "titus:np.google.5"
+   ],
+   "values": [
+    "dc0fcf046c61640c"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:gcp.go#8",
+   "rules": [
+    "betterleaks:gcp-api-key",
+    "titus:np.google.5"
+   ],
+   "values": [
+    "27a9a42931dff7eb"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:gcp.go#9",
+   "rules": [
+    "betterleaks:gcp-api-key",
+    "titus:np.google.5"
+   ],
+   "values": [
+    "49f777db995e8260"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:gcp.go#10",
+   "rules": [
+    "betterleaks:gcp-api-key",
+    "titus:np.google.5"
+   ],
+   "values": [
+    "8731261cb72d8626"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:gcp.go#11",
+   "rules": [
+    "betterleaks:gcp-api-key",
+    "titus:np.google.5"
+   ],
+   "values": [
+    "37f8f09bdf12c2f2"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:gcp.go#12",
+   "rules": [
+    "betterleaks:gcp-api-key",
+    "titus:np.google.5"
+   ],
+   "values": [
+    "eb540d2b6ee2a0a4"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:gcp.go#13",
+   "rules": [
+    "betterleaks:gcp-api-key",
+    "titus:np.google.5"
+   ],
+   "values": [
+    "0b476bdf9acf2123"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:gcp.go#14",
+   "rules": [
+    "betterleaks:gcp-api-key",
+    "titus:np.google.5"
+   ],
+   "values": [
+    "a19f89ab3555eac1"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:gcp.go#15",
+   "rules": [
+    "betterleaks:gcp-api-key",
+    "titus:np.google.5"
+   ],
+   "values": [
+    "e4a5542bb7fd7b67"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:gcp.go#16",
+   "rules": [
+    "betterleaks:gcp-api-key",
+    "titus:np.google.5"
+   ],
+   "values": [
+    "3f370c9dd8225c63"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:gcp.go#17",
+   "rules": [
+    "betterleaks:gcp-api-key",
+    "titus:np.google.5"
+   ],
+   "values": [
+    "2037abcaffb2b777"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:gcp.go#20",
+   "rules": [
+    "betterleaks:gcp-api-key",
+    "titus:np.google.5"
+   ],
+   "values": [
+    "f3082ce9d6992144"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:generic/api_key.go#80",
+   "rules": [
+    "gitleaks:flutterwave-public-key"
+   ],
+   "values": [
+    "7a5eb50c6afe51d0"
    ],
    "cause": "other"
   },
   {
-   "example": "betterleaks:generic_credential_uri.go#10",
-   "rules": [
-    "titus:np.postgres.1"
-   ],
-   "values": [
-    "5e884898da280471"
-   ],
-   "cause": "other"
-  },
-  {
-   "example": "betterleaks:generic_credential_uri.go#11",
-   "rules": [
-    "secretlint:basicauth",
-    "titus:kingfisher.credentials.1",
-    "titus:kingfisher.uri.1"
-   ],
-   "values": [
-    "12311ab52ce85af9",
-    "4e738ca5563c06cf",
-    "d09a5509401e5807"
-   ],
-   "cause": "other"
-  },
-  {
-   "example": "betterleaks:generic_credential_uri.go#12",
+   "example": "betterleaks:generic/credential_uri.go#2",
    "rules": [
     "secretlint:database-connection-string",
     "titus:np.postgres.1"
    ],
    "values": [
-    "a23e3f139b643104",
-    "f52fbd32b2b3b86f"
+    "7e87aeda4c1af26b",
+    "ac32a1dfd4f4e0ab"
    ],
    "cause": "other"
   },
   {
-   "example": "betterleaks:generic_credential_uri.go#15",
-   "rules": [
-    "secretlint:basicauth",
-    "titus:kingfisher.credentials.1",
-    "titus:kingfisher.uri.1"
-   ],
-   "values": [
-    "4e738ca5563c06cf",
-    "89d683c8ec4f7018",
-    "e7c2f5db35eac914"
-   ],
-   "cause": "other"
-  },
-  {
-   "example": "betterleaks:generic_credential_uri.go#16",
-   "rules": [
-    "secretlint:basicauth",
-    "titus:kingfisher.credentials.1",
-    "titus:kingfisher.uri.1"
-   ],
-   "values": [
-    "4e738ca5563c06cf",
-    "73519232f8f6f663",
-    "e7c2f5db35eac914"
-   ],
-   "cause": "other"
-  },
-  {
-   "example": "betterleaks:generic_credential_uri.go#17",
-   "rules": [
-    "secretlint:database-connection-string",
-    "titus:np.postgres.1"
-   ],
-   "values": [
-    "652683ae86a3167c",
-    "f52fbd32b2b3b86f"
-   ],
-   "cause": "other"
-  },
-  {
-   "example": "betterleaks:generic_credential_uri.go#18",
+   "example": "betterleaks:generic/credential_uri.go#3",
    "rules": [
     "secretlint:basicauth",
     "titus:kingfisher.credentials.1",
@@ -1871,19 +2092,93 @@
    "cause": "other"
   },
   {
-   "example": "betterleaks:generic_credential_uri.go#19",
+   "example": "betterleaks:generic/credential_uri.go#4",
    "rules": [
     "secretlint:database-connection-string",
     "titus:np.postgres.1"
    ],
    "values": [
-    "7e87aeda4c1af26b",
-    "ac32a1dfd4f4e0ab"
+    "652683ae86a3167c",
+    "f52fbd32b2b3b86f"
    ],
    "cause": "other"
   },
   {
-   "example": "betterleaks:generic_password.go#8",
+   "example": "betterleaks:generic/credential_uri.go#5",
+   "rules": [
+    "secretlint:basicauth",
+    "titus:kingfisher.credentials.1",
+    "titus:kingfisher.uri.1"
+   ],
+   "values": [
+    "4e738ca5563c06cf",
+    "73519232f8f6f663",
+    "e7c2f5db35eac914"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:generic/credential_uri.go#6",
+   "rules": [
+    "secretlint:basicauth",
+    "titus:kingfisher.credentials.1",
+    "titus:kingfisher.uri.1"
+   ],
+   "values": [
+    "4e738ca5563c06cf",
+    "89d683c8ec4f7018",
+    "e7c2f5db35eac914"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:generic/credential_uri.go#9",
+   "rules": [
+    "secretlint:database-connection-string",
+    "titus:np.postgres.1"
+   ],
+   "values": [
+    "a23e3f139b643104",
+    "f52fbd32b2b3b86f"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:generic/credential_uri.go#10",
+   "rules": [
+    "secretlint:basicauth",
+    "titus:kingfisher.credentials.1",
+    "titus:kingfisher.uri.1"
+   ],
+   "values": [
+    "12311ab52ce85af9",
+    "4e738ca5563c06cf",
+    "d09a5509401e5807"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:generic/credential_uri.go#11",
+   "rules": [
+    "titus:np.postgres.1"
+   ],
+   "values": [
+    "5e884898da280471"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:generic/credential_uri.go#15",
+   "rules": [
+    "secretlint:database-connection-string"
+   ],
+   "values": [
+    "33e054266db89d25"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:generic/password.go#31",
    "rules": [
     "secretlint:database-connection-string",
     "titus:np.postgres.1"
@@ -1895,7 +2190,7 @@
    "cause": "other"
   },
   {
-   "example": "betterleaks:gitea.go#2",
+   "example": "betterleaks:gitea.go#3",
    "rules": [
     "betterleaks:gitea-access-token"
    ],
@@ -1905,7 +2200,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:github.go#1",
+   "example": "betterleaks:github.go#10",
    "rules": [
     "betterleaks:github-refresh-token",
     "gitleaks:github-refresh-token",
@@ -1917,19 +2212,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:github.go#2",
-   "rules": [
-    "betterleaks:github-app-token",
-    "gitleaks:github-app-token",
-    "secretlint:github"
-   ],
-   "values": [
-    "48d1fdb8893821ba"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:github.go#3",
+   "example": "betterleaks:github.go#11",
    "rules": [
     "betterleaks:github-app-token",
     "gitleaks:github-app-token",
@@ -1941,7 +2224,19 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:github.go#4",
+   "example": "betterleaks:github.go#12",
+   "rules": [
+    "betterleaks:github-app-token",
+    "gitleaks:github-app-token",
+    "secretlint:github"
+   ],
+   "values": [
+    "48d1fdb8893821ba"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:github.go#13",
    "rules": [
     "betterleaks:github-oauth",
     "gitleaks:github-oauth",
@@ -1953,7 +2248,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:github.go#5",
+   "example": "betterleaks:github.go#14",
    "rules": [
     "betterleaks:github-fine-grained-pat",
     "gitleaks:github-fine-grained-pat",
@@ -1965,7 +2260,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:github.go#6",
+   "example": "betterleaks:github.go#15",
    "rules": [
     "betterleaks:github-pat",
     "gitleaks:github-pat",
@@ -1994,7 +2289,7 @@
     "gitleaks:gitlab-rrt"
    ],
    "values": [
-    "fc5260da3d00d09f"
+    "428da20b2f054006"
    ],
    "cause": "own"
   },
@@ -2005,7 +2300,7 @@
     "gitleaks:gitlab-rrt"
    ],
    "values": [
-    "428da20b2f054006"
+    "fc5260da3d00d09f"
    ],
    "cause": "own"
   },
@@ -2062,18 +2357,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:grafana.go#2",
-   "rules": [
-    "betterleaks:grafana-cloud-api-token",
-    "secretlint:grafana"
-   ],
-   "values": [
-    "a3b22f3267c3e5f8"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:grafana.go#3",
+   "example": "betterleaks:grafana.go#4",
    "rules": [
     "betterleaks:grafana-cloud-api-token",
     "secretlint:grafana"
@@ -2084,7 +2368,18 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:hashicorp.go#1",
+   "example": "betterleaks:grafana.go#5",
+   "rules": [
+    "betterleaks:grafana-cloud-api-token",
+    "secretlint:grafana"
+   ],
+   "values": [
+    "a3b22f3267c3e5f8"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:hashicorp.go#4",
    "rules": [
     "betterleaks:hashicorp-tf-api-token",
     "gitleaks:hashicorp-tf-api-token"
@@ -2095,62 +2390,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:hashicorp_vault.go#3",
-   "rules": [
-    "betterleaks:vault-service-token",
-    "titus:np.hashicorp.1"
-   ],
-   "values": [
-    "659ce84ccb76fb45"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:hashicorp_vault.go#4",
-   "rules": [
-    "betterleaks:vault-service-token",
-    "titus:np.hashicorp.1"
-   ],
-   "values": [
-    "1193440adc6df891"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:hashicorp_vault.go#5",
-   "rules": [
-    "betterleaks:vault-service-token",
-    "titus:np.hashicorp.1"
-   ],
-   "values": [
-    "866e9ef960729e91"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:hashicorp_vault.go#6",
-   "rules": [
-    "betterleaks:vault-service-token",
-    "titus:np.hashicorp.1"
-   ],
-   "values": [
-    "2fc5a0afd5cfe400"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:hashicorp_vault.go#7",
-   "rules": [
-    "betterleaks:vault-service-token",
-    "titus:np.hashicorp.1"
-   ],
-   "values": [
-    "2bbe04bfb3fb6a93"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:hashicorp_vault.go#8",
+   "example": "betterleaks:hashicorp_vault.go#1",
    "rules": [
     "betterleaks:vault-service-token",
     "secretlint:hashicorp-vault",
@@ -2162,7 +2402,62 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:highnote.go#2",
+   "example": "betterleaks:hashicorp_vault.go#2",
+   "rules": [
+    "betterleaks:vault-service-token",
+    "titus:np.hashicorp.1"
+   ],
+   "values": [
+    "2bbe04bfb3fb6a93"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:hashicorp_vault.go#3",
+   "rules": [
+    "betterleaks:vault-service-token",
+    "titus:np.hashicorp.1"
+   ],
+   "values": [
+    "2fc5a0afd5cfe400"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:hashicorp_vault.go#4",
+   "rules": [
+    "betterleaks:vault-service-token",
+    "titus:np.hashicorp.1"
+   ],
+   "values": [
+    "866e9ef960729e91"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:hashicorp_vault.go#5",
+   "rules": [
+    "betterleaks:vault-service-token",
+    "titus:np.hashicorp.1"
+   ],
+   "values": [
+    "1193440adc6df891"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:hashicorp_vault.go#6",
+   "rules": [
+    "betterleaks:vault-service-token",
+    "titus:np.hashicorp.1"
+   ],
+   "values": [
+    "659ce84ccb76fb45"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:highnote.go#1",
    "rules": [
     "betterleaks:stripe-access-token",
     "betterleaks:workos-production-api-key.1",
@@ -2174,17 +2469,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:huggingface.go#6",
-   "rules": [
-    "betterleaks:huggingface-organization-api-token"
-   ],
-   "values": [
-    "7401c1c98737dda3"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:huggingface.go#7",
+   "example": "betterleaks:huggingface.go#1",
    "rules": [
     "betterleaks:huggingface-organization-api-token"
    ],
@@ -2194,7 +2479,17 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:huggingface.go#16",
+   "example": "betterleaks:huggingface.go#2",
+   "rules": [
+    "betterleaks:huggingface-organization-api-token"
+   ],
+   "values": [
+    "7401c1c98737dda3"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:huggingface.go#9",
    "rules": [
     "betterleaks:huggingface-access-token",
     "secretlint:huggingface"
@@ -2205,7 +2500,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:hunter.go#2",
+   "example": "betterleaks:hunter.go#1",
    "rules": [
     "betterleaks:hunter-api-key.1"
    ],
@@ -2215,7 +2510,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:infracost.go#1",
+   "example": "betterleaks:infracost.go#4",
    "rules": [
     "betterleaks:infracost-api-token"
    ],
@@ -2225,7 +2520,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:instantly.go#2",
+   "example": "betterleaks:instantly.go#1",
    "rules": [
     "betterleaks:instantly-api-key.1"
    ],
@@ -2235,7 +2530,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:kimi.go#3",
+   "example": "betterleaks:kimi.go#1",
    "rules": [
     "betterleaks:kimi-api-key"
    ],
@@ -2245,7 +2540,17 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:langfuse.go#1",
+   "example": "betterleaks:labelbox.go#5",
+   "rules": [
+    "betterleaks:labelbox-api-key"
+   ],
+   "values": [
+    "e87e908fcf8c7e14"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:langfuse.go#2",
    "rules": [
     "betterleaks:langfuse-secret-key.1"
    ],
@@ -2255,7 +2560,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:llamacloud.go#2",
+   "example": "betterleaks:llamacloud.go#1",
    "rules": [
     "betterleaks:llama-cloud-api-key.1"
    ],
@@ -2265,7 +2570,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:mailersend.go#2",
+   "example": "betterleaks:mailersend.go#1",
    "rules": [
     "betterleaks:mailersend-api-token"
    ],
@@ -2275,7 +2580,107 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:mem0.go#2",
+   "example": "betterleaks:mapbox.go#1",
+   "rules": [
+    "betterleaks:mapbox-secret-token"
+   ],
+   "values": [
+    "ef9134845d21e88c"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:mapbox.go#2",
+   "rules": [
+    "betterleaks:mapbox-secret-token"
+   ],
+   "values": [
+    "a4cba36da3b52f2b"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:mapbox.go#4",
+   "rules": [
+    "betterleaks:mapbox-secret-token"
+   ],
+   "values": [
+    "6622227a19a33d86"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:mapbox.go#5",
+   "rules": [
+    "betterleaks:mapbox-secret-token"
+   ],
+   "values": [
+    "6530fd101f4b4f7d"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:mapbox.go#6",
+   "rules": [
+    "betterleaks:mapbox-secret-token"
+   ],
+   "values": [
+    "fe124cfff66862c5"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:mapbox.go#13",
+   "rules": [
+    "betterleaks:mapbox-api-token"
+   ],
+   "values": [
+    "10c5e14c33c184ed"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:mapbox.go#14",
+   "rules": [
+    "betterleaks:mapbox-api-token"
+   ],
+   "values": [
+    "8d27e749430b76d1"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:mapbox.go#16",
+   "rules": [
+    "betterleaks:mapbox-api-token"
+   ],
+   "values": [
+    "b1aec878f70a567c"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:mapbox.go#17",
+   "rules": [
+    "betterleaks:mapbox-api-token"
+   ],
+   "values": [
+    "ca10fe1bf71568be"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:mapbox.go#18",
+   "rules": [
+    "betterleaks:mapbox-api-token"
+   ],
+   "values": [
+    "991e7eeb90dd0910"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:mem0.go#1",
    "rules": [
     "betterleaks:mem0-api-key.1"
    ],
@@ -2285,7 +2690,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:meraki.go#1",
+   "example": "betterleaks:meraki.go#5",
    "rules": [
     "betterleaks:cisco-meraki-api-key"
    ],
@@ -2295,7 +2700,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:mergify.go#2",
+   "example": "betterleaks:mergify.go#1",
    "rules": [
     "betterleaks:mergify-application-key"
    ],
@@ -2305,7 +2710,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:minimax.go#3",
+   "example": "betterleaks:minimax.go#1",
    "rules": [
     "titus:np.twitter.2"
    ],
@@ -2315,7 +2720,7 @@
    "cause": "other"
   },
   {
-   "example": "betterleaks:mongodb.go#2",
+   "example": "betterleaks:mongodb.go#4",
    "rules": [
     "secretlint:database-connection-string"
    ],
@@ -2325,7 +2730,27 @@
    "cause": "other"
   },
   {
-   "example": "betterleaks:neon.go#2",
+   "example": "betterleaks:mongodb.go#6",
+   "rules": [
+    "betterleaks:mongodb-atlas-service-account-secret"
+   ],
+   "values": [
+    "7c43ea370a37424b"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:mongodb.go#7",
+   "rules": [
+    "betterleaks:mongodb-atlas-service-account-secret"
+   ],
+   "values": [
+    "5dd1f41519a2db43"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:neon.go#1",
    "rules": [
     "titus:np.postgres.1"
    ],
@@ -2335,7 +2760,7 @@
    "cause": "other"
   },
   {
-   "example": "betterleaks:neon.go#4",
+   "example": "betterleaks:neon.go#3",
    "rules": [
     "betterleaks:neon-api-key"
    ],
@@ -2345,7 +2770,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:ngrok.go#2",
+   "example": "betterleaks:ngrok.go#1",
    "rules": [
     "betterleaks:ngrok-api-key.1"
    ],
@@ -2355,7 +2780,108 @@
    "cause": "own"
   },
   {
+   "example": "betterleaks:nuget.go#1",
+   "rules": [
+    "betterleaks:nuget-config-password",
+    "gitleaks:nuget-config-password",
+    "titus:np.generic.9"
+   ],
+   "values": [
+    "a0702bc91d699f60"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:nuget.go#2",
+   "rules": [
+    "betterleaks:nuget-config-password",
+    "gitleaks:nuget-config-password",
+    "titus:np.generic.9"
+   ],
+   "values": [
+    "dba72c00f41f4e4c"
+   ],
+   "cause": "own"
+  },
+  {
    "example": "betterleaks:nuget.go#3",
+   "rules": [
+    "betterleaks:nuget-config-password",
+    "gitleaks:nuget-config-password",
+    "titus:np.generic.9"
+   ],
+   "values": [
+    "3808469451a27586"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:nuget.go#4",
+   "rules": [
+    "titus:np.generic.9"
+   ],
+   "values": [
+    "ba7816bf8f01cfea"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:nuget.go#6",
+   "rules": [
+    "titus:np.generic.9"
+   ],
+   "values": [
+    "1909ae4612529372"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:nuget.go#8",
+   "rules": [
+    "betterleaks:nuget-api-key",
+    "security-utilities:SEC101/031.NuGetApiKey",
+    "titus:np.nuget.1"
+   ],
+   "values": [
+    "c52bbc637fea1262"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:nuget.go#10",
+   "rules": [
+    "security-utilities:SEC101/031.NuGetApiKey",
+    "titus:np.nuget.1"
+   ],
+   "values": [
+    "ab74ba439e1dfc44"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:nuget.go#11",
+   "rules": [
+    "security-utilities:SEC101/031.NuGetApiKey",
+    "titus:np.nuget.1"
+   ],
+   "values": [
+    "cbd9338cdf97b76b"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:nuget.go#12",
+   "rules": [
+    "security-utilities:SEC101/031.NuGetApiKey",
+    "titus:np.nuget.1"
+   ],
+   "values": [
+    "86b6413e9dbae473"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:nuget.go#13",
    "rules": [
     "titus:np.nuget.1"
    ],
@@ -2365,45 +2891,14 @@
    "cause": "other"
   },
   {
-   "example": "betterleaks:nuget.go#4",
+   "example": "betterleaks:nylas.go#1",
    "rules": [
-    "titus:np.nuget.1"
+    "titus:kingfisher.nylas.1"
    ],
    "values": [
-    "86b6413e9dbae473"
+    "adfe39ae7cc97774"
    ],
    "cause": "other"
-  },
-  {
-   "example": "betterleaks:nuget.go#5",
-   "rules": [
-    "titus:np.nuget.1"
-   ],
-   "values": [
-    "cbd9338cdf97b76b"
-   ],
-   "cause": "other"
-  },
-  {
-   "example": "betterleaks:nuget.go#6",
-   "rules": [
-    "titus:np.nuget.1"
-   ],
-   "values": [
-    "ab74ba439e1dfc44"
-   ],
-   "cause": "other"
-  },
-  {
-   "example": "betterleaks:nuget.go#8",
-   "rules": [
-    "betterleaks:nuget-api-key",
-    "titus:np.nuget.1"
-   ],
-   "values": [
-    "c52bbc637fea1262"
-   ],
-   "cause": "own"
   },
   {
    "example": "betterleaks:nylas.go#2",
@@ -2419,6 +2914,16 @@
   {
    "example": "betterleaks:okta.go#1",
    "rules": [
+    "titus:np.okta.1"
+   ],
+   "values": [
+    "6de13913ceec8bbb"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:okta.go#2",
+   "rules": [
     "betterleaks:okta-access-token",
     "titus:np.okta.1"
    ],
@@ -2428,28 +2933,37 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:okta.go#2",
+   "example": "betterleaks:onfido.go#1",
    "rules": [
-    "titus:np.okta.1"
+    "betterleaks:onfido-live-api-token-ca"
    ],
    "values": [
-    "6de13913ceec8bbb"
-   ],
-   "cause": "other"
-  },
-  {
-   "example": "betterleaks:openshift.go#1",
-   "rules": [
-    "betterleaks:openshift-user-token",
-    "gitleaks:openshift-user-token"
-   ],
-   "values": [
-    "afdf09f5d9f8d00f"
+    "7cbb3cb96aae74fc"
    ],
    "cause": "own"
   },
   {
-   "example": "betterleaks:openshift.go#2",
+   "example": "betterleaks:onfido.go#3",
+   "rules": [
+    "betterleaks:onfido-live-api-token-us"
+   ],
+   "values": [
+    "578b887eb0b80e84"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:onfido.go#5",
+   "rules": [
+    "betterleaks:onfido-live-api-token-eu"
+   ],
+   "values": [
+    "4c0526f52f5c5d20"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:openshift.go#1",
    "rules": [
     "betterleaks:openshift-user-token",
     "gitleaks:openshift-user-token"
@@ -2460,7 +2974,18 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:openweather.go#2",
+   "example": "betterleaks:openshift.go#2",
+   "rules": [
+    "betterleaks:openshift-user-token",
+    "gitleaks:openshift-user-token"
+   ],
+   "values": [
+    "afdf09f5d9f8d00f"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:openweather.go#1",
    "rules": [
     "betterleaks:openweather-api-key"
    ],
@@ -2470,7 +2995,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:opsgenie.go#1",
+   "example": "betterleaks:opsgenie.go#2",
    "rules": [
     "betterleaks:opsgenie-api-key.1"
    ],
@@ -2480,7 +3005,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:pagerduty.go#2",
+   "example": "betterleaks:pagerduty.go#1",
    "rules": [
     "betterleaks:pagerduty-authorization-token.1"
    ],
@@ -2490,7 +3015,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:paypal.go#2",
+   "example": "betterleaks:paypal.go#1",
    "rules": [
     "betterleaks:paypal-client-secret.1"
    ],
@@ -2511,7 +3036,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:pinecone.go#2",
+   "example": "betterleaks:pinecone.go#1",
    "rules": [
     "betterleaks:pinecone-api-key.2"
    ],
@@ -2521,7 +3046,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:pinecone.go#4",
+   "example": "betterleaks:pinecone.go#3",
    "rules": [
     "betterleaks:pinecone-api-key.1"
    ],
@@ -2531,7 +3056,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:pinterest.go#2",
+   "example": "betterleaks:pinterest.go#1",
    "rules": [
     "betterleaks:pinterest-access-token"
    ],
@@ -2541,7 +3066,37 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:postmark.go#1",
+   "example": "betterleaks:polar.go#1",
+   "rules": [
+    "betterleaks:polar-oauth-access-token"
+   ],
+   "values": [
+    "e70f7775d029ddb1"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:polar.go#3",
+   "rules": [
+    "betterleaks:polar-personal-access-token"
+   ],
+   "values": [
+    "476a8a5292109f94"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:polar.go#5",
+   "rules": [
+    "betterleaks:polar-organization-access-token"
+   ],
+   "values": [
+    "b20fb5ed851c3bf5"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:postmark.go#2",
    "rules": [
     "betterleaks:postmark-api-token.1"
    ],
@@ -2561,7 +3116,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:rainforestpay.go#3",
+   "example": "betterleaks:rainforestpay.go#1",
    "rules": [
     "betterleaks:rainforest-pay-production-api-key"
    ],
@@ -2571,7 +3126,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:ramp.go#2",
+   "example": "betterleaks:ramp.go#1",
    "rules": [
     "betterleaks:ramp-client-secret"
    ],
@@ -2581,7 +3136,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:razorpay.go#2",
+   "example": "betterleaks:razorpay.go#1",
    "rules": [
     "betterleaks:razorpay-key-secret.1"
    ],
@@ -2591,7 +3146,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:razorpay.go#4",
+   "example": "betterleaks:razorpay.go#5",
    "rules": [
     "titus:np.razorpay.1"
    ],
@@ -2599,6 +3154,16 @@
     "3b0b00bf3f09168f"
    ],
    "cause": "other"
+  },
+  {
+   "example": "betterleaks:redirectpizza.go#1",
+   "rules": [
+    "betterleaks:runpod-api-key.1"
+   ],
+   "values": [
+    "6997f356f48badea"
+   ],
+   "cause": "own"
   },
   {
    "example": "betterleaks:redirectpizza.go#2",
@@ -2611,12 +3176,13 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:redirectpizza.go#3",
+   "example": "betterleaks:resend.go#1",
    "rules": [
-    "betterleaks:runpod-api-key.1"
+    "betterleaks:resend-api-key.1",
+    "titus:kingfisher.resend.api_key.1"
    ],
    "values": [
-    "6997f356f48badea"
+    "0ee53b6277a5809b"
    ],
    "cause": "own"
   },
@@ -2631,18 +3197,7 @@
    "cause": "other"
   },
   {
-   "example": "betterleaks:resend.go#3",
-   "rules": [
-    "betterleaks:resend-api-key.1",
-    "titus:kingfisher.resend.api_key.1"
-   ],
-   "values": [
-    "0ee53b6277a5809b"
-   ],
-   "cause": "own"
-  },
-  {
-   "example": "betterleaks:retell.go#2",
+   "example": "betterleaks:retell.go#1",
    "rules": [
     "betterleaks:retell-api-key.1",
     "titus:kingfisher.retellai.api_key.1"
@@ -2653,7 +3208,17 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:rootly.go#2",
+   "example": "betterleaks:retell.go#3",
+   "rules": [
+    "titus:kingfisher.retellai.api_key.1"
+   ],
+   "values": [
+    "0964b89e38f0858f"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:rootly.go#1",
    "rules": [
     "betterleaks:rootly-api-key.1"
    ],
@@ -2663,7 +3228,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:runpod.go#2",
+   "example": "betterleaks:runpod.go#1",
    "rules": [
     "betterleaks:redirect-pizza-api-token.1"
    ],
@@ -2684,7 +3249,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:samsara.go#2",
+   "example": "betterleaks:samsara.go#1",
    "rules": [
     "betterleaks:samsara-api-token.1"
    ],
@@ -2694,7 +3259,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:scalr.go#1",
+   "example": "betterleaks:scalr.go#2",
    "rules": [
     "betterleaks:jwt"
    ],
@@ -2704,13 +3269,24 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:segment.go#2",
+   "example": "betterleaks:segment.go#1",
    "rules": [
     "betterleaks:sourcegraph-access-token",
     "titus:np.sourcegraph.1"
    ],
    "values": [
     "166fe17cbc516497"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:sentry.go#1",
+   "rules": [
+    "betterleaks:sentry-user-token",
+    "secretlint:sentry"
+   ],
+   "values": [
+    "d7444760f7a6e151"
    ],
    "cause": "own"
   },
@@ -2725,17 +3301,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:slack.go#19",
-   "rules": [
-    "secretlint:slack"
-   ],
-   "values": [
-    "96613cb1548493f5"
-   ],
-   "cause": "other"
-  },
-  {
-   "example": "betterleaks:slack.go#20",
+   "example": "betterleaks:slack.go#16",
    "rules": [
     "secretlint:slack"
    ],
@@ -2745,7 +3311,17 @@
    "cause": "other"
   },
   {
-   "example": "betterleaks:slack.go#23",
+   "example": "betterleaks:slack.go#17",
+   "rules": [
+    "secretlint:slack"
+   ],
+   "values": [
+    "96613cb1548493f5"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:slack.go#22",
    "rules": [
     "secretlint:slack"
    ],
@@ -2755,7 +3331,7 @@
    "cause": "other"
   },
   {
-   "example": "betterleaks:sourcegraph.go#1",
+   "example": "betterleaks:sourcegraph.go#4",
    "rules": [
     "betterleaks:sourcegraph-access-token",
     "titus:np.sourcegraph.1"
@@ -2766,7 +3342,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:stabilityai.go#2",
+   "example": "betterleaks:stabilityai.go#1",
    "rules": [
     "betterleaks:stability-ai-api-key",
     "titus:kingfisher.stabilityai.1"
@@ -2789,7 +3365,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:supabase.go#3",
+   "example": "betterleaks:supabase.go#4",
    "rules": [
     "betterleaks:supabase-project-api-key"
    ],
@@ -2799,17 +3375,28 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:tailscale.go#2",
+   "example": "betterleaks:tailscale.go#6",
+   "rules": [
+    "betterleaks:tailscale-auth-key",
+    "secretlint:tailscale"
+   ],
+   "values": [
+    "8dfdacb4bf793aab"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:tailscale.go#8",
    "rules": [
     "secretlint:tailscale"
    ],
    "values": [
-    "980f49562833f036"
+    "f87ccb7f21cfc65b"
    ],
    "cause": "other"
   },
   {
-   "example": "betterleaks:telnyx.go#3",
+   "example": "betterleaks:telnyx.go#1",
    "rules": [
     "betterleaks:telnyx-api-v2-key.1"
    ],
@@ -2819,7 +3406,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:temporal.go#1",
+   "example": "betterleaks:temporal.go#2",
    "rules": [
     "betterleaks:jwt"
    ],
@@ -2839,7 +3426,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:upstash.go#2",
+   "example": "betterleaks:upstash.go#1",
    "rules": [
     "betterleaks:upstash-redis-rest-token.1"
    ],
@@ -2849,17 +3436,29 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:vercel.go#1",
+   "example": "betterleaks:upstash.go#8",
    "rules": [
-    "secretlint:vercel"
+    "betterleaks:upstash-developer-api-key.1",
+    "gitleaks:curl-auth-header",
+    "titus:np.http.1"
    ],
    "values": [
-    "703ae8683d901046"
+    "420d03ec0b6a1e48"
    ],
-   "cause": "other"
+   "cause": "own"
   },
   {
-   "example": "betterleaks:vercel.go#2",
+   "example": "betterleaks:upstash.go#11",
+   "rules": [
+    "betterleaks:upstash-developer-api-key.1"
+   ],
+   "values": [
+    "4359fe368356cb34"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:vercel.go#1",
    "rules": [
     "betterleaks:vercel-personal-access-token",
     "secretlint:vercel"
@@ -2870,17 +3469,17 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:vercel.go#3",
+   "example": "betterleaks:vercel.go#2",
    "rules": [
     "secretlint:vercel"
    ],
    "values": [
-    "6555e49e9e7b505f"
+    "703ae8683d901046"
    ],
    "cause": "other"
   },
   {
-   "example": "betterleaks:vercel.go#4",
+   "example": "betterleaks:vercel.go#3",
    "rules": [
     "betterleaks:vercel-personal-access-token",
     "secretlint:vercel"
@@ -2891,7 +3490,17 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:vercel.go#5",
+   "example": "betterleaks:vercel.go#4",
+   "rules": [
+    "secretlint:vercel"
+   ],
+   "values": [
+    "6555e49e9e7b505f"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:vercel.go#6",
    "rules": [
     "secretlint:vercel"
    ],
@@ -2903,16 +3512,6 @@
   {
    "example": "betterleaks:vercel.go#7",
    "rules": [
-    "secretlint:vercel"
-   ],
-   "values": [
-    "4f0cb0dbcbcf56de"
-   ],
-   "cause": "other"
-  },
-  {
-   "example": "betterleaks:vercel.go#8",
-   "rules": [
     "betterleaks:vercel-personal-access-token",
     "secretlint:vercel"
    ],
@@ -2922,7 +3521,17 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:vercel.go#9",
+   "example": "betterleaks:vercel.go#8",
+   "rules": [
+    "secretlint:vercel"
+   ],
+   "values": [
+    "4f0cb0dbcbcf56de"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:vercel.go#10",
    "rules": [
     "secretlint:vercel"
    ],
@@ -2932,7 +3541,7 @@
    "cause": "other"
   },
   {
-   "example": "betterleaks:virustotal.go#2",
+   "example": "betterleaks:virustotal.go#1",
    "rules": [
     "betterleaks:virustotal-api-key.1"
    ],
@@ -2942,7 +3551,18 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:vultr.go#2",
+   "example": "betterleaks:voyageai.go#1",
+   "rules": [
+    "betterleaks:voyageai-api-key",
+    "titus:kingfisher.voyageai.api_key"
+   ],
+   "values": [
+    "5acbcd28f6d5d32b"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:vultr.go#1",
    "rules": [
     "betterleaks:vultr-api-key.1"
    ],
@@ -2952,7 +3572,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:wakatime.go#2",
+   "example": "betterleaks:wakatime.go#1",
    "rules": [
     "betterleaks:wakatime-api-key.2"
    ],
@@ -2962,7 +3582,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:wakatime.go#4",
+   "example": "betterleaks:wakatime.go#3",
    "rules": [
     "betterleaks:wakatime-api-key.1"
    ],
@@ -2972,7 +3592,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:weatherstack.go#3",
+   "example": "betterleaks:weatherstack.go#1",
    "rules": [
     "betterleaks:weatherstack-api-key.1"
    ],
@@ -2982,7 +3602,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:weightsandbiases.go#4",
+   "example": "betterleaks:weightsandbiases.go#3",
    "rules": [
     "betterleaks:weights-and-biases-api-key"
    ],
@@ -2992,7 +3612,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:wiz.go#2",
+   "example": "betterleaks:wiz.go#1",
    "rules": [
     "betterleaks:wiz-client-secret.1"
    ],
@@ -3008,7 +3628,7 @@
     "secretlint:stripe"
    ],
    "values": [
-    "ffa517a9098db8c2"
+    "e4990140665c3439"
    ],
    "cause": "own"
   },
@@ -3019,17 +3639,27 @@
     "secretlint:stripe"
    ],
    "values": [
-    "e4990140665c3439"
+    "ffa517a9098db8c2"
    ],
    "cause": "own"
   },
   {
-   "example": "betterleaks:xendit.go#3",
+   "example": "betterleaks:xendit.go#1",
    "rules": [
     "betterleaks:xendit-production-api-key.1"
    ],
    "values": [
     "31f83692a33f9fbd"
+   ],
+   "cause": "own"
+  },
+  {
+   "example": "betterleaks:zoho.go#1",
+   "rules": [
+    "betterleaks:zoho-zapi-key.1"
+   ],
+   "values": [
+    "840abe5c51d17b63"
    ],
    "cause": "own"
   },
@@ -3045,16 +3675,6 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:zoho.go#3",
-   "rules": [
-    "betterleaks:zoho-zapi-key.1"
-   ],
-   "values": [
-    "840abe5c51d17b63"
-   ],
-   "cause": "own"
-  },
-  {
    "example": "betterleaks:zoho.go#5",
    "rules": [
     "betterleaks:zoho-client-secret.1"
@@ -3065,7 +3685,7 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:zoho.go#7",
+   "example": "betterleaks:zoho.go#9",
    "rules": [
     "betterleaks:zoho-oauth-token.1",
     "titus:kingfisher.zohocrm.1"
@@ -3074,16 +3694,6 @@
     "a1d3938a306aed87"
    ],
    "cause": "own"
-  },
-  {
-   "example": "betterleaks:zoho.go#9",
-   "rules": [
-    "titus:kingfisher.zohocrm.1"
-   ],
-   "values": [
-    "3a9bdc9736889f45"
-   ],
-   "cause": "other"
   },
   {
    "example": "betterleaks:zoho.go#12",
@@ -3097,7 +3707,17 @@
    "cause": "own"
   },
   {
-   "example": "betterleaks:zuplo.go#2",
+   "example": "betterleaks:zoho.go#15",
+   "rules": [
+    "titus:kingfisher.zohocrm.1"
+   ],
+   "values": [
+    "3a9bdc9736889f45"
+   ],
+   "cause": "other"
+  },
+  {
+   "example": "betterleaks:zuplo.go#1",
    "rules": [
     "betterleaks:zuplo-consumer-api-key.1"
    ],
