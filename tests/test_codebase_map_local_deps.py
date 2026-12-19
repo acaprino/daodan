@@ -5,7 +5,7 @@ the project and one outside it or at an absolute path: `file:` in `package-lock.
 `pnpm-lock.yaml`, `file:` in a Yarn 1 `yarn.lock`, `portal:`/`link:` in a Berry one, `-e`, bare paths and `file:` in
 `requirements.txt`, `editable`/`directory` in `uv.lock`, `directory`/`file` and `develop` in `poetry.lock`. What
 Renovate 44.239.1 (its extraction and the `@yarnpkg/parsers` it pins), `npm query :link` and `uv export --format pylock.toml` answered on it in a Linux container is in
-`tests/fixtures/premap/outputs/local_deps.json` (`outputs/record.py` records npm's again).
+`tests/fixtures/premap/outputs/local_deps.json` (`outputs/record.py` records npm's and Renovate's again).
 """
 from __future__ import annotations
 
@@ -183,10 +183,12 @@ def _yarn() -> dict:
 
 def test_yarn_s_parser_states_the_folder_descriptors_of_both_lockfiles():
     """`@yarnpkg/parsers` (the one Renovate pins, in its container) reads a Yarn 1 and a Berry `yarn.lock`: the
-    descriptors whose range names a folder, with Berry's `locator` parameter."""
+    descriptors whose range names a folder, with Berry's `locator` parameter, and the origins of the entries resolved
+    from a registry (none here)."""
     answered = _yarn()
     assert answered["returncode"] == 0, answered["stderr"]
-    assert json.loads(answered["stdout"]) == {"yarn1/yarn.lock": YARN1, "berry/yarn.lock": BERRY}
+    assert json.loads(answered["stdout"]) == {"yarn1/yarn.lock": {"descriptors": YARN1, "origins": []},
+                                              "berry/yarn.lock": {"descriptors": BERRY, "origins": []}}
 
 
 def test_a_yarn_lock_entry_outside_the_copy_is_refused():
@@ -209,7 +211,8 @@ def test_a_local_dependency_only_yarn_lock_states_keeps_its_restore_from_running
                               '"y@file:../../outside/y":\n  version "1.0.0"\n'}
     assert preparation.node_prepare(sorted(files), files.get)["restores"] == {"yarn": ["app"]}
     stated = renovate._yarn_refused({"returncode": 0, "stderr": "",
-                                     "stdout": json.dumps({"app/yarn.lock": ["y@file:../../outside/y"]})})
+                                     "stdout": json.dumps({"app/yarn.lock": {"descriptors": ["y@file:../../outside/y"],
+                                                                           "origins": []}})})
     record = {"gaps": [{**gap, "source": "renovate@44.239.1"} for gap in stated]}
     planned = preparation.node_prepare(sorted(files), files.get, preparation.refusals(record))
     assert planned["restores"] == {} and planned["lines"] == []

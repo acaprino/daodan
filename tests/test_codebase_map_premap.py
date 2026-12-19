@@ -43,10 +43,6 @@ def replay(name):
             assert stored["versions"].get("typescript", tsc.VERSION) == tsc.VERSION, \
                 f"the recording is not at tsc.VERSION: record it again, tests/fixtures/premap/tsc/record.py {name}"
             runs += stored["runs"]
-    for run in runs:
-        argv = run["command"]["argv"]
-        if argv[3:4] == [renovate.YARN_NAME]:  # the capture has the descriptor-only form of Yarn's answer
-            argv[2] = renovate.YARN_LOCKS
     table = {json.dumps(run["command"], sort_keys=True): run["result"] for run in runs}
     return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
 
@@ -968,10 +964,6 @@ def test_a_command_that_did_not_answer_never_states_a_fact_empty(tmp_path):
                 commands = source.commands(context)
                 if not commands:
                     continue
-                if case == "enry_files" and source is renovate:
-                    # This historical Linux capture contains the extraction only. Its on: push file now
-                    # selects a second YAML command, exercised separately by the workflow-entry replay.
-                    commands = [c for c in commands if c["argv"] != ["sh", "-c", renovate.EACH]]
                 results = runner(commands)
                 answered = _stated_empty(source.read(context, commands, results).get("facts"))
                 # One command failing, and one kind of command failing in every folder (a project without the
@@ -1317,7 +1309,7 @@ def test_a_repository_renovate_ends_before_reading_its_files_is_a_gap_not_an_emp
         assert gap["detail"].startswith("renovate ended the repository (") and said in gap["detail"], gap
         # the host of the URL the preset was asked at, which the runner asks the user about (`container_runner.reach`)
         assert renovate.asked(answer) == (["api.github.com"] if case == "preset" else [])
-    for other in ({"stdout": '{"yarn.lock": []}'}, {"stdout": ".github/workflows/ci.yml\nnull\n"}, {"stdout": ""}):
+    for other in ({"stdout": '{"yarn.lock": {"descriptors": [], "origins": []}}'}, {"stdout": ".github/workflows/ci.yml\nnull\n"}, {"stdout": ""}):
         assert renovate.asked(other) == []  # the answers of the other commands name no host
 
 
