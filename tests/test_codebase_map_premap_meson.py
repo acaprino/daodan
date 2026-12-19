@@ -75,6 +75,14 @@ def test_a_meson_build_no_configure_read_is_named_from_the_files_meson_read(tmp_
         ("model_partial", "examples/meson.build")]
 
 
+def test_a_meson_build_a_subdir_reads_is_read_though_it_declares_no_target(tmp_path):
+    """`data/meson.build`, which `subdir('data')` reads to install a file, declares no target, yet it is among the build
+    files Meson's recorded configure read: no gap names it, while `examples/meson.build`, which nothing reads, has one."""
+    record = build(tmp_path, "data-subdir", extra={"examples/meson.build": "executable('demo', 'demo.c')\n"})
+    assert set(targets(record)) == {"viewer"}
+    assert [g["path"] for g in record["gaps"] if g["kind"] == "model_partial"] == ["examples/meson.build"]
+
+
 def test_a_failed_setup_falls_back_to_the_source_tree_answer_with_a_gap(tmp_path):
     """`meson setup` fails (a dependency it cannot find, a wrap it may not download): the targets come from
     `meson introspect meson.build`, which reads the build files without configuring, and a gap says so."""

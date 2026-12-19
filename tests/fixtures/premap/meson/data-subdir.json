@@ -1,0 +1,50 @@
+{
+ "versions": {
+  "meson": "1.12.1"
+ },
+ "image": "tests/modal_pytest.py",
+ "runs": [
+  {
+   "command": {
+    "tool": "meson",
+    "argv": [
+     "sh",
+     "-c",
+     "b=$(mktemp -d) && meson setup --wrap-mode nodownload \"$b\" >&2 && meson introspect \"$b\" --targets --projectinfo --tests --buildsystem-files"
+    ],
+    "cwd": ".",
+    "env": {},
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\"buildsystem_files\": [\"/work/meson.build\", \"/work/data/meson.build\"], \"projectinfo\": {\"version\": \"undefined\", \"descriptive_name\": \"viewer\", \"license\": [\"unknown\"], \"license_files\": [], \"subproject_dir\": \"subprojects\", \"subprojects\": []}, \"targets\": [{\"name\": \"viewer\", \"id\": \"viewer@exe\", \"type\": \"executable\", \"defined_in\": \"/work/meson.build\", \"filename\": [\"/tmp/tmp.dC44Y5I20h/viewer\"], \"build_by_default\": true, \"target_sources\": [{\"language\": \"c\", \"machine\": \"host\", \"compiler\": [\"cc\"], \"parameters\": [\"-I/tmp/tmp.dC44Y5I20h/viewer.p\", \"-I/tmp/tmp.dC44Y5I20h\", \"-I/work\", \"-fdiagnostics-color=always\", \"-D_FILE_OFFSET_BITS=64\", \"-Wall\", \"-Winvalid-pch\", \"-O0\", \"-g\"], \"sources\": [\"/work/main.c\"], \"generated_sources\": [], \"unity_sources\": []}, {\"linker\": [\"cc\"], \"parameters\": [\"-Wl,--as-needed\", \"-Wl,--no-undefined\"]}], \"extra_files\": [], \"subproject\": null, \"dependencies\": [], \"depends\": [], \"win_subsystem\": \"console\", \"installed\": true, \"install_filename\": [\"/usr/local/bin/viewer\"]}], \"tests\": []}\n",
+    "stderr": "The Meson build system\nVersion: 1.12.1\nSource dir: /work\nBuild dir: /tmp/tmp.dC44Y5I20h\nBuild type: native build\nProject name: viewer\nProject version: undefined\nC compiler for the host machine: cc (gcc 14.2.0 \"cc (Debian 14.2.0-19) 14.2.0\")\nC linker for the host machine: cc ld.bfd 2.44\nHost machine cpu family: x86_64\nHost machine cpu: x86_64\nBuild targets in project: 1\n\nviewer undefined\n\n  User defined options\n    wrap_mode: nodownload\n\nFound ninja-1.13.2.git.kitware.jobserver-pipe-1 at /daodan/state/tools/bin/ninja\n",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "meson",
+    "argv": [
+     "meson",
+     "introspect",
+     "meson.build",
+     "--targets",
+     "--projectinfo",
+     "--tests",
+     "--buildsystem-files"
+    ],
+    "cwd": ".",
+    "env": {},
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\"projectinfo\": {\"descriptive_name\": \"viewer\", \"version\": \"undefined\", \"license\": [\"unknown\"], \"license_files\": [], \"subprojects\": [], \"buildsystem_files\": [\"meson.build\", \"data/meson.build\"], \"subproject_dir\": \"subprojects\"}, \"targets\": [{\"name\": \"viewer\", \"id\": \"viewer@exe\", \"type\": \"executable\", \"defined_in\": \"meson.build\", \"filename\": [\"viewer\"], \"build_by_default\": true, \"target_sources\": [{\"language\": \"unknown\", \"machine\": \"host\", \"compiler\": [], \"parameters\": [], \"sources\": [\"/work/main.c\"], \"generated_sources\": []}], \"depends\": [], \"extra_files\": [], \"subproject\": null, \"installed\": true}]}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  }
+ ]
+}
