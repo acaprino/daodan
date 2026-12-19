@@ -180,6 +180,11 @@ BOUNDARIES = {
     "identity-transition": r"(^|/)(oauth2?|oidc|saml|webauthn|mfa|passkeys?|password[-_]?reset|account[-_]?linking)(/|\.)",
     "local-ipc": r"(^|/)(ipc|named[-_]?pipes?|unix[-_]?sockets?|dbus|local[-_]?ipc)(/|\.)",
     "message-authority": r"(^|/)(queues?|kafka|rabbitmq|pubsub|consumers?|message[-_]?handlers?|sqs)(/|\.)",
+    "agent-harness": r"(^|/)(agent[-_]?(harness|runner|loop|hooks?)|\.?mcp|mcp[-_]?servers?|tool[-_]?(approvals?|permissions?)|permission[-_]?rules?)(/|\.)",
+    "execution-containment": r"(^|/)(sandbox(es|ing)?|seccomp|jails?|wasm[-_]?host|plugin[-_]?host|code[-_]?(runner|exec(utor)?)|untrusted[-_]?code)(/|\.)",
+    "control-parity": r"(^|/)(middlewares?|guards?|interceptors?|policies|access[-_]?control)(/|\.)",
+    "secure-default": r"(^|/)(defaults?|fallbacks?|first[-_]?run|setup[-_]?wizard|security[-_]?(config|settings))(/|\.)",
+    "value-abuse": r"(^|/)(checkout|coupons?|promo[-_]?codes?|refunds?|entitlements?|payouts?|referrals?)(/|\.)",
 }
 SIGNAL_ROLE = {
     **{name: f"senior-review:{name}-auditor" for name in BOUNDARIES},

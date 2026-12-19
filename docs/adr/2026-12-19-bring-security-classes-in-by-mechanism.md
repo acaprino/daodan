@@ -35,8 +35,11 @@ sections for the classes of the new roles.
     `secure-default-auditor`, `value-abuse-auditor`;
   - two domain roles: `agent-harness-auditor`, `execution-containment-auditor`.
 
-  Like the eight roles of November they are in no composition and in no automatic roster, and no signal of
-  `review_roster.py` activates them: the coordinator picks them from their mandates.
+  Like the eight roles of November they are in no composition, so their prompts are not added to every
+  generalist. Each has a path rule in `review_roster.BOUNDARIES`, as the
+  [amendment of the same day](2026-11-28-import-security-attack-classes-as-standalone-review-roles.md#amendment-of-2026-12-19)
+  gave the eight: a production path that matches requires the role, also in the single light job. The
+  coordinator can still pick a role from its mandate when names give no clue.
 - Six of the eight November roles gain one sentence that names the classes of `trust-boundaries.md` they load.
   This closes the consequence left open in November.
 - Forms whose owner is a member of `security-auditor` enter `security.md`, which those roles already load on
@@ -58,7 +61,7 @@ enter some precedents on what is not a finding, as anti-patterns for the reviewe
 
 | What | Size | Who pays |
 |---|---|---|
-| Five new roles | 3,045 words | Only a review whose coordinator picks them |
+| Five new roles | 3,045 words | Only a review that changes a matching path, or whose coordinator picks them |
 | `trust-boundaries.md` | 34.6 KB, read by category | Only the roles that name a category |
 | `security.md` | from 11.2 KB to 17.5 KB | A review whose security roles load it, as before |
 | Body of every `code-auditor` job | 17 words more, in `ai-boundary` | Every review |
@@ -78,7 +81,11 @@ enter some precedents on what is not a finding, as anti-patterns for the reviewe
   safety: not imported. Daodan has an owner for each.
 - Firmware and devices, smart contracts and consensus, kernel, boot and bus interfaces, link-layer pairing and
   field protocols: left out. They are outside the software Daodan reviews.
-- Signals in `review_roster.py` for the new roles: not added. A signal is code and needs a measured need.
+- Leaving the five roles to the coordinator's choice alone: rejected when the work met `develop`. Selective
+  routing, decided the same day, requires an automatic route for every atomic role
+  (`test_automatic_routes_reach_all_atomic_catalog_roles`). The path rules are narrow names of directories and
+  files; a lens has no path of its own, so `control-parity` and `secure-default` take the places where a shared
+  control or a default is written (`middleware/`, `guards/`, `policies/`; `defaults.*`, `fallbacks/`).
 
 ## Consequences
 
@@ -88,6 +95,9 @@ enter some precedents on what is not a finding, as anti-patterns for the reviewe
 - The tests prove only that the catalogue lists the roles, that their files exist and that every taxonomy
   reference is named by a role.
 - The catalogue has 84 identities.
+- The [routing replay](../../benchmarks/review-dependencies/README.md#completeness-replay) selects each of the
+  five roles on its synthetic path and on none of its controls. It measures assignment, not detection. How
+  often the path rules fire on real projects is not measured: `middleware/` and `defaults.*` are common names.
 - A lens and a domain role can report the same cause. Consolidation merges findings with the same root cause
   and trigger; if a measure shows the pair repeating, the second role is narrowed, as decided in November.
 

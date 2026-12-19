@@ -114,18 +114,19 @@ See the [selection decision](../../adr/2026-11-28-import-security-attack-classes
 | `local-ipc-auditor` | Another app, page, local user or process invoking a native app, helper or daemon with the app's own authority | standalone | `local-ipc`, e.g. `ipc/`, `dbus/` or `named-pipe.ts` |
 | `memory-safety-auditor` | Untrusted input that breaks a bound, lifetime, type or ABI contract in native code | standalone | `memory-safety`, e.g. `*.c`, `*.cpp` or `ffi/` |
 
-Five more roles stand outside in the same way. The first three are lenses: each follows one mechanism across
-every domain instead of owning a domain. All five load only their category of the taxonomy reference
+Five more roles stand outside in the same way, each with its own path rule. The first three are lenses: each
+follows one mechanism across every domain instead of owning a domain, so its path names where a shared control,
+a default or a price is written. All five load only their category of the taxonomy reference
 `trust-boundaries.md`
 ([ADR](../../adr/2026-12-19-bring-security-classes-in-by-mechanism.md)).
 
 | Role | Owns | Included in | Own trigger |
 |---|---|---|---|
-| `control-parity-auditor` | A control that holds on one path and is missing on a sibling, on a second route to the same effect or after a change | standalone | Coordinator's choice |
-| `secure-default-auditor` | A security control whose unconfigured, degenerate or failed state is the permissive one | standalone | Coordinator's choice |
-| `value-abuse-auditor` | A legitimate actor obtaining money, goods, credit or paid capacity that the product's rules do not grant | standalone | Coordinator's choice |
-| `execution-containment-auditor` | Code the program runs without having written it reaching the host, the network or another run beyond its containment | standalone | Coordinator's choice |
-| `agent-harness-auditor` | Text from a workspace, a tool or a model run taking the authority of the person or pipeline that operates an agent | standalone | Coordinator's choice |
+| `control-parity-auditor` | A control that holds on one path and is missing on a sibling, on a second route to the same effect or after a change | standalone | `control-parity`, e.g. `middleware/`, `guards/` or `policies/` |
+| `secure-default-auditor` | A security control whose unconfigured, degenerate or failed state is the permissive one | standalone | `secure-default`, e.g. `defaults.py`, `fallbacks/` or `first-run/` |
+| `value-abuse-auditor` | A legitimate actor obtaining money, goods, credit or paid capacity that the product's rules do not grant | standalone | `value-abuse`, e.g. `checkout/`, `coupons/` or `refunds.ts` |
+| `execution-containment-auditor` | Code the program runs without having written it reaching the host, the network or another run beyond its containment | standalone | `execution-containment`, e.g. `sandbox/`, `seccomp/` or `plugin-host/` |
+| `agent-harness-auditor` | Text from a workspace, a tool or a model run taking the authority of the person or pipeline that operates an agent | standalone | `agent-harness`, e.g. `mcp/`, `agent-hooks/` or `permission-rules.ts` |
 
 ### Data integrity and persistence
 

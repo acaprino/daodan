@@ -70,7 +70,8 @@ server-side prototype pollution (`input-validation`).
 - **The eight roles stand alone in the catalogue, outside `security-auditor`.** A member of `security-auditor`
   enters the body of every `code-auditor` job: eight roles are about 4,000 more words in every review. So the
   coordinator of the branch review picks them by reading their mandates; the automatic rosters (light, `quick`,
-  `standard`, `deep`) do not include them. No signal of `review_roster.py` activates them.
+  `standard`, `deep`) do not include them. Since 19 December 2026 a production path that matches a rule of
+  `review_roster.BOUNDARIES` requires the role; the coordinator can still pick one by mandate.
 - **Taxonomy:** closed on 19 December 2026. Six of the eight roles name the classes of
   `defect-taxonomy/references/trust-boundaries.md` they load.
 - **`capacity-quota-auditor`** is a member of `security-auditor` with the skeleton and the colour of the performance
@@ -178,7 +179,10 @@ lives only in tests or documentation is not the product's; a missing hardening l
 - **No measure.** `benchmarks/review-recall` has never run; nothing shows that a lens finds what the domain
   roles miss, or that it does not repeat them.
 - **A lens next to a domain role** can report one cause twice. Consolidation merges by root cause and trigger.
-- **No signal** of `review_roster.py` activates the five roles.
+- **Path rules.** Each of the five roles has a rule in `review_roster.BOUNDARIES`, added when the work met
+  the selective routing of `develop`, which requires an automatic route for every atomic role. The routing
+  replay selects each role on its path and on no control. How often the rules fire on real projects is not
+  measured.
 - **Size:** the five roles hold 3,045 words; `trust-boundaries.md` is 34.6 KB, read by category; `security.md`
   went from 11.2 KB to 17.5 KB; the body of a `code-auditor` job gains 17 words.
 - `tests/test_senior_review_composition.py` proves that the catalogue lists 84 identities, that the role files

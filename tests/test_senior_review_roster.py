@@ -265,7 +265,10 @@ class RigorTest(unittest.TestCase):
         for role, path in (("memory-safety", "src/api.cpp"), ("local-ipc", "lib/ipc.rs"),
                            ("build-release", ".github/workflows/test.yml"), ("deployment-boundary", "infra/main.tf"),
                            ("client-context", "web/post-message.ts"), ("message-authority", "jobs/kafka.py"),
-                           ("http-framing", "src/http/parser.go"), ("identity-transition", "auth/oidc.ts")):
+                           ("http-framing", "src/http/parser.go"), ("identity-transition", "auth/oidc.ts"),
+                           ("agent-harness", "cli/mcp/server.ts"), ("execution-containment", "runner/sandbox.py"),
+                           ("control-parity", "api/middleware/auth.ts"), ("secure-default", "config/defaults.py"),
+                           ("value-abuse", "shop/checkout.py")):
             with self.subTest(role=role):
                 identity = f"senior-review:{role}-auditor"
                 self.assertIn(identity, compute(diff_of(path))["roster"])

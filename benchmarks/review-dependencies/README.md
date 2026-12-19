@@ -93,6 +93,10 @@ of that specialist on the corresponding test and neutral paths.
 | Actual component library | branch | 0/8 | 8/8 | 0/16 | 0/16 |
 | Actual component library | light | 0/8 | 8/8 | 0/16 | 0/16 |
 
+The same day five more path rules entered with their roles (`agent-harness`, `execution-containment`,
+`control-parity`, `secure-default`, `value-abuse`). Before, no automatic route reached those roles. The replay
+with thirteen paths gave 13/13 hits and 0/26 controls on both projections and both shapes.
+
 Across both shapes the sibling never added Tauri. Each light review had
 one job. The [regression cases](../../tests/test_review_dependencies.py)
 also compare one and 1,000 context paths with unknown sizes. The number
