@@ -44,9 +44,9 @@ What the model states from the dry run:
   package's `test` script where `turbo-run` runs it, and a root script whose only command is a Turborepo run with no
   pass-through arguments (`npm-tests` runner `turbo`, no `pre` or `post` script, no `--`) where Turborepo's dry run of
   that command lists only `test` tasks the dry run of the declared tasks lists, each of which then runs on its own, and
-  the tasks they depend on. A root script that runs anything beside them (`turbo run test && playwright test`,
-  `turbo run test test:integration`), or passes arguments to the tasks (`turbo run test -- --coverage`), runs as
-  written;
+  the tasks they depend on (followed through a `<NONEXISTENT>` task, whose dependencies Turborepo still runs). A root
+  script that runs anything beside them (`turbo run test && playwright test`, `turbo run test test:integration`), or
+  passes arguments to the tasks (`turbo run test -- --coverage`), runs as written;
 - a task whose command is empty or `<NONEXISTENT>`, or whose directory leaves the workspace, is skipped.
 
 The source states no `units` and no `workspace`: those come from the package manager
@@ -56,7 +56,8 @@ The source states no `units` and no `workspace`: those come from the package man
 
 Step 4, one per root configuration, in its folder, with `TURBO_TELEMETRY_DISABLED=1 npm_config_offline=true`, and
 one per stated script of that folder whose only command is a Turborepo run with no pass-through arguments (`--`:
-Turborepo would hand `--dry=json` to the tasks and run them), with that run's words:
+Turborepo would hand `--dry=json` to the tasks and run them), with that run's words; where Turborepo gives no answer
+to it, the script is a `model_failed` gap and runs as written:
 
 ```sh
 ./node_modules/.bin/turbo run <task>... --dry=json

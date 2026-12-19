@@ -181,6 +181,10 @@ def test_a_package_suite_under_a_root_turbo_run_test_runs_once():
         return [(run["root"], run["runner"]) for run in planned(*args)["runs"]]
 
     assert runs([build, task]) == [("apps/web", "turbo-run")]
+    # Turborepo runs what a task without the script (`<NONEXISTENT>`) depends on: web#test after web#lint, which ui's
+    # build precedes (Turborepo 2.5.4's answer to `test: dependsOn [lint]`, `lint: dependsOn [^build]`)
+    lint = {**task, "taskId": "web#lint", "task": "lint", "command": "<NONEXISTENT>", "dependencies": ["@acme/ui#build"]}
+    assert runs([build, {**task, "dependencies": ["web#lint"]}, lint]) == [("apps/web", "turbo-run")]
     # a task that depends on nothing runs the package's script alone: the suite runs once, through it
     assert runs([{**task, "dependencies": []}]) == [("apps/web", "vitest")]
     # a root script that passes arguments to the tasks runs as written, unasked: Turborepo would pass `--dry=json` to
@@ -213,6 +217,15 @@ def test_turbo_read_reports_model_failed_on_nonzero():
     read = turbo.read(ctx, cmds, [{"returncode": 1, "stdout": "", "stderr": "Could not find packageManager"}])
     assert read["facts"] == {}
     assert len(read["gaps"]) == 1 and read["gaps"][0]["kind"] == "model_failed"
+    # where the dry run of a root script's command gives no answer, the script runs as written, and the failure says so
+    ctx = _ctx({"turbo.json": {"tasks": {"test": {}}}, "package.json": {"name": "root", "scripts": {"test": "turbo test"}}})
+    ctx.stated = npm_tests.run(ctx)["facts"]
+    cmds = turbo.commands(ctx)
+    read = turbo.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps({"tasks": []}), "stderr": ""},
+                                  {"returncode": 1, "stdout": "", "stderr": "x Missing tasks in project"}])
+    assert read["gaps"] == [{"kind": "model_failed", "path": "package.json#scripts.test",
+                             "detail": "turbo test --dry=json failed (status 1): x Missing tasks in project; the script "
+                                       "runs as written"}]
 
 
 def test_bun_stack_routing_and_npm_tests_bun_run_through():

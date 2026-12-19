@@ -120,8 +120,9 @@ def _needs(item: dict) -> list[str]:
     return [task_id for task_id in item.get("dependencies") or () if isinstance(task_id, str)]
 
 
-def _tasks(answer: CommandResult) -> list[dict] | None:
-    """The tasks a dry run lists that run a command (a package without the script is `<NONEXISTENT>`), None where
+def _tasks(answer: CommandResult) -> tuple[list[dict], dict[str, list[str]]] | None:
+    """The tasks a dry run lists that run a command (a package without the script is `<NONEXISTENT>`), and the task ids
+    each task it lists depends on, `<NONEXISTENT>` ones included: Turborepo runs what they depend on. None where
     Turborepo gives no answer."""
     try:
         document = json.loads(answer["stdout"]) if answer["returncode"] == 0 else None
@@ -129,10 +130,17 @@ def _tasks(answer: CommandResult) -> list[dict] | None:
         return None
     if not isinstance(document, dict) or not isinstance(document.get("tasks"), list):
         return None
-    return [item for item in document["tasks"] if isinstance(item, dict)
-            and isinstance(item.get("command"), str) and item["command"].strip() and item["command"] != "<NONEXISTENT>"
-            and isinstance(item.get("taskId"), str) and item["taskId"]
-            and isinstance(item.get("task"), str) and item["task"]]
+    listed = [item for item in document["tasks"]
+              if isinstance(item, dict) and isinstance(item.get("taskId"), str) and item["taskId"]]
+    return ([item for item in listed
+             if isinstance(item.get("command"), str) and item["command"].strip() and item["command"] != "<NONEXISTENT>"
+             and isinstance(item.get("task"), str) and item["task"]],
+            {item["taskId"]: _needs(item) for item in listed})
+
+
+def _said(answer: CommandResult) -> str:
+    """The end of what a dry run that gave no answer printed."""
+    return (answer["stderr"] or answer["stdout"] or "").strip()[-400:]
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
@@ -145,12 +153,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         workspace = query["cwd"]
         marker, declared_tasks, root_lines = by_folder.get(
             workspace, (posixpath.normpath(posixpath.join(workspace, "turbo.json")), [], {}))
-        items = _tasks(answer)
-        if items is None:
-            said = (answer["stderr"] or answer["stdout"] or "").strip()[-400:]
+        parsed = _tasks(answer)
+        if parsed is None:
             gaps.append({"kind": "model_failed", "path": marker,
-                         "detail": f"turbo run --dry=json failed (status {answer['returncode']}): {said}"})
+                         "detail": f"turbo run --dry=json failed (status {answer['returncode']}): {_said(answer)}"})
             continue
+        items, needs = parsed
 
         if marker in context.inventory.headers:
             static_nodes, _, _ = command_nodes.read(marker, context.inventory.text(marker) or "")
@@ -174,7 +182,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             if root is None:
                 continue
             pkg_rel = posixpath.normpath(posixpath.join(root, "package.json"))
-            deps = _needs(item)
+            deps = needs[task_id]
             if pkg_rel in context.inventory.headers:
                 if pkg_rel not in pkg_lines_cache:
                     pkg_lines_cache[pkg_rel] = command_nodes.json_lines(context.inventory.text(pkg_rel) or "{}")
@@ -220,10 +228,16 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     # a root script that runs only test tasks with a run of their own, and what they depend on, would repeat them; one
     # that runs more keeps its run, or what it runs beside them would run nowhere
     for (test, query), answer in zip(_scripted(context, set(by_folder)), results[len(by_folder):]):
-        runs = {item["taskId"]: item for item in _tasks(answer) or ()}
-        own = sorted(listed.get(query["cwd"], set()) & set(runs))
-        needed = graph_algorithms.reachable(own, lambda task_id: _needs(runs.get(task_id, {})))
-        if own and set(runs) <= needed:
+        parsed = _tasks(answer)
+        if parsed is None:
+            gaps.append({"kind": "model_failed", "path": test["declared_in"],
+                         "detail": f"turbo {shlex.join(query['argv'][1:])} failed (status {answer['returncode']}): "
+                                   f"{_said(answer)}; the script runs as written"})
+            continue
+        items, deps = parsed
+        runs = {item["taskId"] for item in items}
+        own = sorted(listed.get(query["cwd"], set()) & runs)
+        if own and runs <= graph_algorithms.reachable(own, lambda task_id: deps.get(task_id, ())):
             gaps.append({"kind": "tests_run_elsewhere", "path": test["declared_in"],
                          "detail": f"{test['declared_in']} runs `turbo {shlex.join(query['argv'][1:-1])}`, whose tasks "
                                    f"Turborepo lists as {', '.join(own)} and those they depend on: each runs on its "
