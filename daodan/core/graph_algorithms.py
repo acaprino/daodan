@@ -144,26 +144,10 @@ def closure(nodes: Iterable[Hashable], successors: Callable[[Hashable], Iterable
 
 def reach_counts(nodes: Iterable[Hashable], successors: Callable[[Hashable], Iterable[Hashable]]) -> dict:
     """How many of `nodes` each one reaches, itself included (the size of `reachable` from it), for all at once: the
-    transitive closure over the condensation (`_closure` on `nx.condensation`). A closure is kept as the bits of an
-    integer, the members of a component on the bits after those of the components it reaches, so that a union is one
-    `|` and memory stays one bit per pair of nodes, where `reachable` from each node would walk the shared part of the
-    graph again. Only edges between `nodes` count."""
-    inside = set(nodes)
-    graph = nx.DiGraph()
-    graph.add_nodes_from(inside)
-    graph.add_edges_from((node, target) for node in inside for target in successors(node) if target in inside)
-    condensed = nx.condensation(graph)
-    start = 0
-
-    def members(component: int) -> int:  # the next bits, in the order `_closure` asks
-        nonlocal start
-        size = len(condensed.nodes[component]["members"])
-        start += size
-        return ((1 << size) - 1) << (start - size)
-
-    closure = _closure(condensed, members)
-    mapping = condensed.graph["mapping"]
-    return {node: closure[mapping[node]].bit_count() for node in inside}
+    `closure` with one bit per node, so that a union is one `|` and memory stays one bit per pair of nodes, where
+    `reachable` from each node would walk the shared part of the graph again. Only edges between `nodes` count."""
+    bits = {node: 1 << index for index, node in enumerate(set(nodes))}
+    return {node: value.bit_count() for node, value in closure(bits, successors, bits.__getitem__).items()}
 
 
 def least_cost(starts: Iterable[Hashable], edges: Iterable[tuple[Hashable, Hashable, int]]) -> dict:
