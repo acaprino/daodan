@@ -172,7 +172,8 @@ def test_the_engine_reads_each_call_masked_and_answers_in_words_around_its_json(
     # an engine that does not decode to the schema reads it after the call's instruction
     assert read["system"] == f"{box.SYSTEM}\n{delegated_tasks.ANSWER}{json.dumps(box.OUTPUT, separators=(',', ':'))}"
     assert pick["system"] == f"{box.PICK.format(read=box.READ)}\n{delegated_tasks.ANSWER}{json.dumps(box.PICKED, separators=(',', ':'))}"
-    assert "its size in bytes" in pick["system"]  # the index's unit (the snapshot's sizes), which the read checks by
+    # the index's unit (the snapshot's sizes), which the read checks and counts by
+    assert "its size in bytes" in pick["system"] and f"at most {box.READ} bytes in all" in pick["system"]
     assert delegated_tasks.first(box.TASK, asked) == [pick["prompt"]]  # what the first calls cost, nothing asked
     small = Said(json.dumps(answer(command())))
     assert delegated_tasks.run(box.TASK, given(), small, box.project(tmp_path))["state"] == "ran"
@@ -332,6 +333,23 @@ def test_a_pick_that_names_no_file_reads_no_text_over_what_is_left_by_its_size_i
     assert read == sorted(texts)[:box.READ // 5_000]
 
 
+def test_what_is_left_of_a_units_read_is_counted_in_bytes_as_the_index(monkeypatch):
+    """A file's text takes its bytes from READ, the unit the index and the pick give: a file of 40 two-byte characters
+    leaves 20 of 100, under the 30 of the next."""
+    monkeypatch.setattr(box, "READ", 100)
+    texts = {"a.yml": "é" * 40, "b.yml": "x" * 30}
+    asked = given(evidence={"shop": {rel: len(text.encode("utf-8")) for rel, text in texts.items()}})
+    reads = []
+
+    def ask(system, schema, text):
+        if schema == box.PICKED:
+            return {"files": []}
+        reads.append(text)
+        return answer()
+    box.asked(asked, ask, box.Project(frozenset(texts), frozenset({"."}), texts.get))
+    assert ["=== a.yml ===" in text and "=== b.yml ===" not in text for text in reads] == [True]
+
+
 def test_a_unit_no_call_answers_is_named_in_a_gap_and_its_record_is_asked_again(tmp_path):
     write(tmp_path, {"package.json": PACKAGE, "api/package.json": PACKAGE})
     asked = given(modules=("shop", "api"), evidence={"shop": {"package.json": len(PACKAGE)},
@@ -350,7 +368,7 @@ def test_a_unit_no_call_answers_is_named_in_a_gap_and_its_record_is_asked_again(
     assert [(gap["kind"], gap["detail"]) for gap in record["gaps"] if gap["kind"] != "box_answer_malformed"] == [
         ("box_modules_unanswered", "no answer: api")]
     assert delegated_tasks.state(box.TASK, path, "sources", {}) == "stale"
-    assert record["version"] == box.VERSION == 9  # a record of 8, which may have left a unit with no gap, is not read
+    assert record["version"] == box.VERSION > 8  # a record of 8, which may have left a unit with no gap, is not read
     names = [f"unit-{index}-{'x' * 40}" for index in range(10)]  # more than one gap's text holds
     gaps = box.check(asked, {**answer(), "unanswered": names}, None)[1]
     details = [gap["detail"] for gap in gaps if gap["kind"] == "box_modules_unanswered"]

@@ -16,7 +16,7 @@ sources of that language. `evidence_partial` explains a missing Git listing.
 
 The calls (`asked`), a unit at a time and `WORKERS` units side by side, each of at most `PIECE` characters, on the
 unit's header (`header`: its module line, its entries and what the pre-map found): where its files fit in `READ`
-characters they are all read, else a `pick` call on the index chooses which; then `read` calls on them, each line after
+bytes they are all read, else a `pick` call on the index chooses which; then `read` calls on them, each line after
 its number, as many files a call as it holds (a longer file in pieces); a pick that names no file of the index reads
 the index in its order. The last call of a unit says so (`LAST`) with what the earlier ones gave (`SO FAR`): only there
 may the model propose. The answers are joined, each with its unit, and `check` keeps a command once, from the first
@@ -52,7 +52,7 @@ from daodan import secrets
 from daodan.core import delegated_tasks, secret_mask
 from daodan.core.preparation import system_packages
 
-NAME, VERSION = "commands", 9  # A unit no call answered is a gap, asked again; FOUND commands are whole or partial.
+NAME, VERSION = "commands", 10  # READ counts bytes, as the index does; a unit no call answered is a gap, asked again.
 INPUT = "daodan/box/commands-input/v3"
 FILE = "commands-box.json"
 PROPOSED_BY = "daodan.box.commands"
@@ -70,7 +70,7 @@ FOUND = ASKED  # the pre-map's facts the model reads (`references/premap.md`)
 FACT_ITEMS, LIST_ITEMS, TEXT_CHARS = 40, 20, 200  # entries of a fact, items of a list, characters of a text
 ENTRY_ITEMS = 8  # the entries of a module, then a count of the others
 PIECE = 24_000  # the characters of a call's text (`benchmarks/box-context`)
-READ = 24_000  # the characters of the files of a unit the model may read
+READ = 24_000  # the bytes of the files of a unit the model may read, the index's unit
 HEAD_ITEMS = 20  # the found commands of a header
 FOUND_CHARS = 1_000  # of what a unit's earlier calls found, said to its last
 WORKERS = 4  # the units asked side by side
@@ -143,7 +143,7 @@ PICK = (
     "graph, or the whole system), what Daodan already found, and FILES, the index of its files that may say so: each "
     "a path and its size in bytes, no text. Choose the files to read, the most telling for prerequisites, starts and tests: the manifest, task "
     "runners, CI workflows, container files, the documents that say how to run. You may read at most {read} "
-    "characters in all.")
+    "bytes in all.")
 PICKED = _object(files={"type": "array", "items": {"type": "string"}})
 
 
@@ -536,9 +536,9 @@ def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_on
         if files[rel] > left:  # the model knows the sizes (bytes) and the count: a file over what is left is not read
             continue
         body = text(rel)
-        if body is None or len(body) > left:  # a file changed since the index
+        if body is None or (size := len(body.encode("utf-8"))) > left:  # a file changed since the index
             continue
-        left -= len(body)
+        left -= size
         blocks += [f"=== {rel} ===\n{part}" for part in _pieces(_numbered(body), room - len(rel) - 9)]
     if unread is not None and chosen and not blocks and not facts_only:
         unread.append(unit_name or WHOLE)

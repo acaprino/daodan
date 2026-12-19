@@ -107,7 +107,7 @@ can construct a missing installation from project evidence. `VERSION` is 9 and t
   `evidence_partial` explains an incomplete index. Optional fields include `calls` for invocations listed by
   the project's tools and `gui_imports` for desktop toolkit imports in the unit's source files.
 - **Calls**: one unit at a time, 4 units side by side, each call at most 24,000 characters. Where a unit's files fit
-  in 24,000 characters all are read; otherwise a first call picks from the index
+  in 24,000 bytes, the index's sizes, all are read; otherwise a first call picks from the index
   ([ADR](../../../docs/adr/2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md)); a pick that
   names no file of the index reads the index in its order. File lines carry their numbers, a line ended by a newline
   alone, as the pre-map counts them. Only the last call of a unit (`LAST`, after `SO FAR`) may propose a command.
