@@ -74,7 +74,7 @@ Its dependency check separately compares known package versions with advisories 
 | **Which screen starts the flow?** | Inspect [controls, handlers and links](concepts/flows-and-links.md). | Floorplan maps screens, requests and external services in plain language. |
 | **Which tests matter?** | Inspect [change impact](reference/mcp-tools.md#before-and-after-an-edit) and calls recorded during tests. | Gortex's [pre-commit review][gortex-mcp] lists affected tests. |
 | **Did the interaction run?** | [Explore supported interfaces][runtime] and inspect observed actions. A complete checkout still needs assertions. | A diagram, a code reference or a walkthrough can suggest a test. None establishes that the checkout passed. |
-| **Does it work across devices?** | Native mobile execution and a device matrix are outside [current coverage][runtime]. | A map that displays on a phone does not establish how the target app behaves there. |
+| **Does it work across devices?** | Run your project's Playwright tests with [emulated mobile browsers](architecture/steps/07-run-and-observe.md#mobile-web-testing). Native Android and iOS apps still need separate testing. | A map that displays on a phone does not establish how the target app behaves there. |
 | **Did it run a dynamic security scan?** | [Passive ZAP analysis][zap] is experimental. Ordinary runs do not launch the scanner. | Source checks and MCP policies address different risks. Use a dedicated scanner for this question. |
 
 Daodan's [Kiri container](architecture/services/container-and-egress.md#platforms-without-a-container) runs on Windows
