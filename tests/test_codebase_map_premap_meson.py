@@ -29,10 +29,13 @@ def replay(name, change=None):
     return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
 
 
-def build(tmp_path, name, change=None):
+def build(tmp_path, name, change=None, extra=None):
     project = tmp_path / "proj"
     own = ANSWERS / name  # a project written for this source, beside its answers
     shutil.copytree(own if own.is_dir() else CORPUS / name, project, ignore=shutil.ignore_patterns("expected.json"))
+    for rel, text in (extra or {}).items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     return premap.write(manifest, sources=(meson,), runner=replay(name, change))
@@ -59,6 +62,18 @@ def test_each_configured_target_is_a_unit_with_its_build_file_sources_and_links(
     assert lib["config"]["build_tags"] == ["IMG_MAX_SIDE=4096", "_FILE_OFFSET_BITS=64"]
     assert all(u["sources"] == [LABEL] and u["run"]["executes_project_code"] for u in units.values())
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
+    # Meson's registered test runs roundtrip (`--tests`): the test binary is no start of the project
+    assert [(t["root"], t["declared_in"], t["count"]) for t in record["tests"]] == [(".", "meson.build", 1)]
+    assert [s["argv"] for s in record["starts"]] == [[f"{meson.build_folder('.')}/imgconv"]]
+
+
+def test_a_meson_build_no_configure_read_is_named_from_the_files_meson_read(tmp_path):
+    """`examples/meson.build`, which no `subdir()` reaches, is not among the build files Meson's recorded configure
+    read (`--buildsystem-files`: meson.build, meson.options, libimg's and tests'): a gap names it alone."""
+    record = build(tmp_path, "sys-meson", extra={"examples/meson.build": "executable('demo', 'demo.c')\n"})
+    assert set(targets(record)) == {"imgconv", "img", "roundtrip"}
+    assert [(g["kind"], g["path"]) for g in record["gaps"] if g["kind"] == "model_partial"] == [
+        ("model_partial", "examples/meson.build")]
 
 
 def test_a_failed_setup_falls_back_to_the_source_tree_answer_with_a_gap(tmp_path):
@@ -100,6 +115,7 @@ def test_each_cross_file_is_configured_with_the_compiler_it_names_and_its_target
     assert "cross_files" not in units["host_tests"]["config"]
     [gap] = [g for g in record["gaps"] if g["kind"] == "model_failed"]
     assert gap["cross_file"] == "cross/riscv.ini" and "riscv64-unknown-elf-gcc" in gap["detail"]
+    assert [g["path"] for g in record["gaps"] if g["kind"] == "no_tests"] == ["meson.build"]
 
 
 def test_commands_configure_each_cross_file_with_the_needs_of_its_compilers():
