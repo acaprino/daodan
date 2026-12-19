@@ -154,15 +154,18 @@ def test_existing_settings_and_snapshot_survive_the_rename(tmp_path):
 
 
 def test_the_engine_reads_each_call_masked_and_answers_in_words_around_its_json(tmp_path):
-    write(tmp_path, {"package.json": PACKAGE, "README.md": f"token {SECRET}\n"})
+    readme = f"token {SECRET}\n"
+    write(tmp_path, {"package.json": PACKAGE, "README.md": readme})
     engine = Said("Here it is:\n```json\n" + json.dumps(answer(command())) + "\n```\nDone.", picked=("package.json", "README.md"))
-    asked = given(evidence={"shop": {"package.json": len(PACKAGE), "README.md": 30_000}})  # more than a unit reads
+    asked = given(evidence={"shop": {"package.json": len(PACKAGE), "README.md": len(readme),
+                                     "CHANGELOG.md": 30_000}})  # more than a unit reads
     record = delegated_tasks.run(box.TASK, asked, engine, box.project(tmp_path))
     assert record["state"] == "ran" and record["engine"] == "said" and record["gaps"] == []
     assert record["output"]["commands"][0]["argv"] == ["npm", "run", "dev"]
     pick, read = engine.tasks
     # the model chooses in an index of paths and sizes, then reads the files it chose, each line after its number
-    assert pick["schema"] == box.PICKED and pick["prompt"] == "UNIT: shop\nroot=.\nFILES:\nREADME.md 30000\npackage.json 97\n"
+    assert pick["schema"] == box.PICKED and pick["prompt"] == (
+        f"UNIT: shop\nroot=.\nFILES:\nCHANGELOG.md 30000\nREADME.md {len(readme)}\npackage.json 97\n")
     assert read["schema"] == box.OUTPUT and read["prompt"].startswith('UNIT: shop\nroot=.\n=== package.json ===\n1| {\n')
     assert '4|     "dev": "vite --port 5173",\n' in read["prompt"] and read["prompt"].endswith("SO FAR: -\nLAST")
     assert SECRET not in read["prompt"] and "=== README.md ===\n1| token ***" in read["prompt"]
@@ -311,6 +314,21 @@ def test_a_pick_that_names_no_file_of_the_index_reads_the_index_in_its_order(mon
     output = box.asked(asked, ask, box.Project(frozenset(texts), frozenset({"."}), texts.get))
     assert ["=== a.yml ===" in text and "=== b.yml ===" not in text for text in reads] == [True]  # b.yml is over READ
     assert [one["argv"] for one in output["commands"]] == [["make", "a"]]
+
+
+def test_a_pick_that_names_no_file_reads_no_text_over_what_is_left_by_its_size_in_the_index():
+    """With an empty pick the index is read in its order: once what is left of READ is under a file's size in the
+    index, the model's own count, that file's text is never read, however many follow."""
+    texts = {f"ci/{n:04}.yml": "x" * 5_000 for n in range(3_000)}
+    asked = given(evidence={"shop": {rel: len(text) for rel, text in texts.items()}})
+    read = []
+
+    def text(rel):
+        read.append(rel)
+        return texts.get(rel)
+    box.asked(asked, lambda system, schema, prompt: {"files": []} if schema == box.PICKED else answer(),
+              box.Project(frozenset(texts), frozenset({"."}), text))
+    assert read == sorted(texts)[:box.READ // 5_000]
 
 
 def test_a_unit_no_call_answers_is_named_in_a_gap_and_its_record_is_asked_again(tmp_path):

@@ -533,9 +533,11 @@ def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_on
     chosen = chosen or sorted(files)  # a pick that names no file of the index: the index in its order, within READ
     blocks, left = [], READ
     for rel in chosen:
+        if files[rel] > left:  # the model knows the sizes and the count: a file over what is left is not read
+            continue
         body = text(rel)
-        if body is None or len(body) > left:
-            continue  # the model knows the sizes and the count: a file over what is left is not read
+        if body is None or len(body) > left:  # what is read may differ: an .env file's example, a file changed since
+            continue
         left -= len(body)
         blocks += [f"=== {rel} ===\n{part}" for part in _pieces(_numbered(body), room - len(rel) - 9)]
     if unread is not None and chosen and not blocks and not facts_only:
