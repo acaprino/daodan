@@ -1,14 +1,20 @@
-"""What the recorders of the pre-map's answers share with the tests that replay them: the recorders run the tools, so
-they run in a container only, and they answer the other tools of a case as the tests do."""
+"""What the recorders of the pre-map's answers share, with each other and with the tests that replay them: the
+recorders run the tools, so they run in a container only; they run a tool's commands in `WORK` as Daodan's runner
+plans them (`container_runner.prepared`) and its container runs them; and they answer the other tools of a case as the
+tests do."""
 from __future__ import annotations
 
 import json
 import os
 from pathlib import Path
+import shutil
+import subprocess
 
+from daodan.core import container, container_runner
 from daodan.core.premap import tsc
 
 HERE = Path(__file__).resolve().parent
+WORK = Path("/work")
 
 
 class NotRecorded(Exception):
@@ -35,3 +41,42 @@ def answers(name: str) -> dict:
                 f"the recording is not at tsc.VERSION: record it again, tests/fixtures/premap/tsc/record.py {name}"
             runs += stored["runs"]
     return {json.dumps(run["command"], sort_keys=True): run["result"] for run in runs}
+
+
+def unpack(files: list, carried: dict, tools: dict | None) -> str:
+    """The files the setup unpacks and those the commands carry in `IN`, the recipes of the needs as root before it
+    (`container.tool_script`); what those printed, as the preparation's log holds it."""
+    shutil.rmtree(container_runner.STATE, ignore_errors=True)
+    Path(container_runner.IN).mkdir(parents=True)
+    for url, sha256, name in files:
+        shutil.copy(container_runner.fetched(url, sha256, name), Path(container_runner.IN) / name)
+    for name, text in carried.items():
+        (Path(container_runner.IN) / name).write_text(text, encoding="utf-8")
+    if not (tools and tools["lines"]):
+        return ""
+    done = run({"argv": ["sh", "-c", container.tool_script(tools)], "cwd": ".", "env": container_runner.ENV})
+    if done["returncode"]:
+        raise SystemExit(f"the needs' recipes failed: {done['stderr'][-4000:]}")
+    return done["stdout"] + done["stderr"]
+
+
+def run(command: dict) -> dict:
+    """`command` in its folder in `WORK`, with the container's environment under its own."""
+    done = subprocess.run(command["argv"], cwd=WORK / command["cwd"], env={**os.environ, **command["env"]},
+                          capture_output=True, text=True)
+    return {"returncode": done.returncode, "stdout": done.stdout, "stderr": done.stderr, "root": str(WORK)}
+
+
+def answered(ran: list[dict], generate: str = "") -> tuple[list[dict], str]:
+    """The answers to the commands after the setup (`ran[1:]`), run in the order of `container.run_commands`: those of
+    the preparation (`prepare`) first, then the packages' lifecycle scripts (`generate`, as `container.run_in_container`
+    runs them), then the others; and what the scripts printed."""
+    results, said = [None] * (len(ran) - 1), ""
+    for phase in ("prepare", "execute"):
+        for number, command in enumerate(ran[1:]):
+            if command.get("phase", "execute") == phase:
+                results[number] = run(command)
+        if phase == "prepare" and generate:
+            done = run({"argv": ["sh", "-c", generate], "cwd": ".", "env": container_runner.ENV})
+            said += done["stdout"] + done["stderr"]
+    return results, said

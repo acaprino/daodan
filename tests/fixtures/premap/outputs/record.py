@@ -43,10 +43,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT))
 
-from daodan.core import container, container_runner, premap, snapshot  # noqa: E402
-from tests.fixtures.premap.recording import NotRecorded, answers, require_container  # noqa: E402
+from daodan.core import container_runner, premap, snapshot  # noqa: E402
+from tests.fixtures.premap.recording import (  # noqa: E402
+    WORK, NotRecorded, answered, answers, require_container, run, unpack)
 
-WORK = Path("/work")
 CORPUS = ROOT / "tests/fixtures/benchmarks/project-model"
 
 
@@ -59,7 +59,7 @@ def _asked(tool: str, name: str, path: Path, record: dict) -> tuple[list[dict], 
             else answers(name))
     asked, missing = [], []
 
-    def run(commands: list[dict], toolchains=(), refused=()) -> list[dict]:
+    def runner(commands: list[dict], toolchains=(), refused=()) -> list[dict]:
         if commands[0]["tool"] == tool:
             asked.append((commands, refused, toolchains))
             raise LookupError("recorded after the pre-map")  # the tool's source fails: what it reads is not needed here
@@ -72,35 +72,11 @@ def _asked(tool: str, name: str, path: Path, record: dict) -> tuple[list[dict], 
     with tempfile.TemporaryDirectory() as out:
         manifest = Path(out) / "manifest.sqlite"
         snapshot.read_project(WORK, manifest)
-        premap.write(manifest, runner=run)
+        premap.write(manifest, runner=runner)
     if missing:  # the tests' replay fails that source, and the tool would be asked under a pre-map they do not replay
         raise SystemExit(f"{name}: the recording holds no answer to {sorted(set(missing))}")
     [found] = asked
     return found
-
-
-def _unpack(files: list, carried: dict, tools: dict | None) -> str:
-    """The files the setup unpacks and those the commands carry in `IN`, the recipes of the needs as root before it
-    (`container.tool_script`); what those printed, as the preparation's log holds it."""
-    shutil.rmtree(container_runner.STATE, ignore_errors=True)
-    Path(container_runner.IN).mkdir(parents=True)
-    for url, sha256, name in files:
-        shutil.copy(container_runner.fetched(url, sha256, name), Path(container_runner.IN) / name)
-    for name, text in carried.items():
-        (Path(container_runner.IN) / name).write_text(text, encoding="utf-8")
-    if not (tools and tools["lines"]):
-        return ""
-    done = _run({"argv": ["sh", "-c", container.tool_script(tools)], "cwd": ".", "env": container_runner.ENV})
-    if done["returncode"]:
-        raise SystemExit(f"the needs' recipes failed: {done['stderr'][-4000:]}")
-    return done["stdout"] + done["stderr"]
-
-
-def _run(command: dict) -> dict:
-    """`command` in its folder in `WORK`, with the container's environment under its own."""
-    done = subprocess.run(command["argv"], cwd=WORK / command["cwd"], env={**os.environ, **command["env"]},
-                          capture_output=True, text=True)
-    return {"returncode": done.returncode, "stdout": done.stdout, "stderr": done.stderr, "root": str(WORK)}
 
 
 def _case(name: str) -> tuple[Path, dict]:
@@ -138,22 +114,16 @@ def main(tool: str, *cases: str) -> None:
         commands, refused, toolchains = _asked(tool, name, path, record)
         planned = container_runner.prepared(WORK, commands, toolchains, refused)[4]  # with the toolchains not installed
         carried, ran, files, _, _, tools, shared = container_runner.prepared(WORK, commands, refused=refused)
-        said = _unpack(files, carried, tools)
-        setup = _run(ran[0])
+        said = unpack(files, carried, tools)
+        setup = run(ran[0])
         if setup["returncode"]:
             raise SystemExit(f"{name}: the {tool} setup failed: {setup['stderr'][-4000:]}")
         env = {**os.environ, **ran[1]["env"]}
         program = tool if shutil.which(tool, path=env["PATH"]) else commands[0]["argv"][0]
         version = subprocess.run([program, "--version"], env=env, capture_output=True, text=True,
                                  check=True).stdout.strip()
-        results = [None] * len(commands)
-        for phase in ("prepare", "execute"):
-            for number, command in enumerate(ran[1:]):
-                if command["phase"] == phase:
-                    results[number] = _run(command)
-            if phase == "prepare" and shared.get("generate"):  # as `container.run_in_container` runs them
-                done = _run({"argv": ["sh", "-c", shared["generate"]], "cwd": ".", "env": container_runner.ENV})
-                said += done["stdout"] + done["stderr"]
+        results, printed = answered(ran, shared.get("generate", ""))
+        said += printed
         if stated := [*planned, *container_runner.setup_gaps(tools, said, setup["stderr"])]:
             results[0]["gaps"] = stated
         old = [n for n, run in enumerate(record["runs"]) if run["command"]["tool"] == tool]
