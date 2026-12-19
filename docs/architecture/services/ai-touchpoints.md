@@ -196,7 +196,7 @@ incompatible file as a gap.
 
 ### Module planner variant
 
-[`module_commands.py`](../../../daodan/core/delegated_tasks/module_commands.py) (`VERSION = 15`) is the per-module variant of command discovery. It is not in
+[`module_commands.py`](../../../daodan/core/delegated_tasks/module_commands.py) (`VERSION = 16`) is the per-module variant of command discovery. It is not in
 `delegated_tasks.TASKS`: the catalog lists it under `tasks.commands.variants.module_commands`. It stays behind
 its setting until the [plan](../../plans/avvio-guidato-dal-modello.md) promotes it.
 

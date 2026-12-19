@@ -21,7 +21,7 @@ SKELETON_KINDS = ("function", "method", "class")
 NEAR_LINES = 4  # the lines of a node that names the unit; of another node of the folders above, one
 LINE_CHARS = 160  # of a line of a file above the unit; a node of the unit's own files is whole, within the call
 SCRIPT_LINES = 40  # the lines of a launch file of the unit's own (a node that is the file itself); past it a count
-LAUNCH_ITEMS = 20  # the launch files named without their lines, then a count of the others
+LAUNCH_ITEMS = 20  # the launch files named without their lines, by the id an item cites; then a count of the others
 
 
 def available(connection) -> bool:
@@ -237,7 +237,8 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
     the other sections take set aside), laid out first; one of a folder above is cut (`NEAR_LINES`, `LINE_CHARS`)
     and has what the own nodes leave, `NODE_CHARS` at most. A launch file (`script`: a node that is the file itself)
     has `SCRIPT_LINES` lines at most and the room the declared commands leave. A node past either is a name under
-    `also:`, a launch file's under the last header, `LAUNCH_ITEMS` at most. Sections:
+    `also:`, a launch file's whole id under the last header (no header of its file gives the id's first half),
+    `LAUNCH_ITEMS` at most. Sections:
     UNIT, `meta`, `evidence`, ENTRY, FOUND (`base`, a fact the base plan preselects), BASE (`planned`, the lines of
     the base plan's other items), NODES, VARS, SKELETON (`declared`)."""
     nodes, edges = pool["nodes"], pool["edges"]
@@ -318,7 +319,7 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
     blocks, shown, launch = {}, [], []
     for node in nodes:
         if node.get("script") and node["id"] not in fits:
-            launch.append(node["file"])  # one line for them all: a header each would cost what the cut saves
+            launch.append(node["id"])  # one line for them all: a header each would cost what the cut saves
             continue
         full, also = blocks.setdefault(entry_file(node), ([], []))
         if node["id"] in fits:
