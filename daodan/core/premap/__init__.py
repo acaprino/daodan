@@ -16,7 +16,9 @@ Where two sources give a field different values, the value of the source with pr
 model command, a file reader, a scanner; between equals, the earlier in `SOURCES`) and the other goes to the
 entry's `conflicts` with its source; a unit's `registries`, where some of its dependencies come from as each
 source reads it, add up. A source that answers for every unit or gap of a kind at a path (`covers`) closes what the
-others state there of that kind: their units are `superseded`, their gaps go. What no source establishes is a gap
+others state there of that kind: their units are `superseded`, their gaps go; a `model_unit_missing` cover means the
+module graph asks that source for no unit there (Gradle: a TestKit fixture among a configured project's resources).
+What no source establishes is a gap
 with its class. Deterministic for the same snapshot, source versions and command outputs.
 """
 from __future__ import annotations

@@ -103,7 +103,8 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
    the entry's `conflicts`; a unit's `registries` add up. The header's `excluded` enters as the source `list_files`.
    A source that answers for every unit or gap of a kind at a path (`covers`) closes what the other sources state
    there: their units of that kind become `superseded` gaps and their gaps of that kind go (Gradle's model: the Java
-   version of each build it configured).
+   version of each build it configured); a `model_unit_missing` cover means the module graph asks that source for no
+   unit there (Gradle: a TestKit fixture among a configured project's resources).
 6. **Per-unit `run`.** `_run_facts` marks each unit whose model or index exists only when the build runs project code
    (`EXECUTES` by unit kind).
 7. **Sync.** `modules.ensure_structure` takes the pre-map just obtained and publishes the enriched graph once.
