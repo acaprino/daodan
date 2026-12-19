@@ -27,7 +27,9 @@ Each verifier opens the relevant source once and runs three checks in order:
    load-bearing premise across callers and alternate paths (especially when
    `premise_provenance` is `shared-context`/`mixed` or carries universal/negative
    quantifiers like `no`, `never`, `cannot`, `always`, `only`), and confirm the
-   buggy path is reachable. When a container reproduction grant is active, the
+   buggy path is reachable. A link the trigger cites as `observed` was executed
+   in a recorded run of the map; a link no run observed proves nothing about
+   execution. When a container reproduction grant is active, the
    coordinator runs the reproduction test inside Daodan's container and records
    `reproduced`.
 2. **False-positive refutation:** actively try to refute the finding as a false

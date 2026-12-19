@@ -95,7 +95,7 @@ Perform all three steps in one pass (use parallel `Read` calls; no shell):
 
 1. **Premise & reachability:**
    - Locate the exact file:line. Confirm the citation and check whether the load-bearing premise holds across callers, guards and alternate paths (especially when provenance is shared-context/mixed or uses universal words like no/never/cannot/always/only). If the premise is a vague paraphrase rather than a falsifiable proposition, mark Premise_form: non-compliant, derive the real premise, and test it.
-   - Trace the control/data flow: is the buggy path reachable under the trigger?
+   - Trace the control/data flow: is the buggy path reachable under the trigger? A link the trigger cites as `observed` was executed in a recorded run of the Codebase Map: on ends the candidate did not change, source reading alone does not refute it. A link no run observed is no evidence of an unreachable path.
    - If a container reproduction grant is active, specify the minimal test case for the coordinator to run on base and candidate inside Daodan's container. Never run project code on the host.
    - If you find a concrete file:line counterexample that falsifies the load-bearing premise itself (or shared-context support), return `PREMISE_REFUTED` with that counterexample. (If only shared support of a mixed finding is refuted, judge the finding on its remaining independent evidence.)
 
