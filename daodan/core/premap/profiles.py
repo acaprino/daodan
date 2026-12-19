@@ -21,7 +21,8 @@ from collections import defaultdict
 from pathlib import PurePosixPath
 from typing import Any
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
+from daodan.core.paths import inside
 
 NAME, VERSION, RANK = "profiles", "daodan/premap/v2", "model"
 
@@ -422,7 +423,7 @@ def read(context: FactContext, described: list[NativeCommand], results: list[Com
         prof = cmd_meta["_profile"]
         declared_in = cmd_meta["_declared_in"]
         if res.get("returncode", 1) != 0:
-            detail = (res.get("stderr") or "").strip()[-400:] or f"exit {res.get('returncode')}"
+            detail = quoted(res.get("stderr"))[-400:] or f"exit {res.get('returncode')}"
             gaps.append({
                 "kind": "model_failed",
                 "path": declared_in,
@@ -511,7 +512,7 @@ def _is_kustomize_or_helm_folder(folder: str, kustomize_dirs: set[str], helm_dir
     parts = PurePosixPath(folder).parts if folder != "." else ()
     if "templates" in parts:
         return True
-    return any(folder == hd or folder.startswith(("" if hd == "." else hd + "/")) for hd in helm_dirs)
+    return any(inside(folder, hd) for hd in helm_dirs)
 
 
 def read_files(context) -> dict[str, Any] | None:

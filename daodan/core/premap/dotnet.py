@@ -4,16 +4,27 @@
 (`.csproj`, `.fsproj`, `.vbproj`) with the .NET SDK Daodan carries: MSBuild imports `Directory.Build.props`,
 `Directory.Build.targets`, `Directory.Packages.props` and the SDK, expands every property, and prints as JSON the
 properties and items asked, without a restore or a build. Evaluating runs the project's MSBuild logic (property
-functions, imports). `read` turns each project into a `dotnet-project` unit named by its `AssemblyName`, rooted at
-its folder, with the project file as manifest, the projects its `ProjectReference` items reach as edges (also
-through a property only the evaluation expands), its `Compile` items' folders as source roots, its
-`OutputType` and target frameworks in `config`, and as registries the origins of the package sources NuGet restores
-it from: those of the nuget.config of each folder from the root down to the project's, read from the file, a
-`<clear />` dropping the ones above, a disabled source left out. With central package management
+functions, imports). In each project folder NuGet lists the package sources it restores from there
+(`dotnet nuget list source`), merging its configurations as the restore does. `read` turns each project into a
+`dotnet-project` unit named by its `AssemblyName`, rooted at its folder, with the project file as manifest, the
+projects its `ProjectReference` items reach as edges (also through a property only the evaluation expands), its
+`Compile` items' folders as source roots, its `OutputType` and target frameworks in `config`, and as registries the
+origins of the enabled sources NuGet lists for its folder (the nuget.config of that folder and of each above it,
+`<clear />` and disabled sources applied, and the container's user configuration, nuget.org's). A source whose host
+names an environment variable NuGet did not expand is a `manifest_partial` gap, a listing that failed a
+`model_failed` gap of the folder. With central package management
 (`ManagePackageVersionsCentrally`), a `PackageReference` without a version of its own takes the `PackageVersion` of the
 same name the evaluation holds: one `packages` fact per package and file that defines it (each item's
-`DefiningProjectFullPath`), with its `Version` and, in `used_in`, the project files whose references take it. An
-evaluation that failed is a `model_failed` gap. A project whose evaluated `OutputType` is `Exe` is a start,
+`DefiningProjectFullPath`), with its `Version` and, in `used_in`, the project files whose references take it. Each
+`FrameworkReference` the evaluation holds, the shared framework a project references itself or through its SDK (the
+base SDK's `Microsoft.NETCore.App`, the Web SDK's `Microsoft.AspNetCore.App`), is a `packages` fact of the file that
+defines it, the project file where that is the SDK's own; where that is a file the project imports (a
+`Directory.Build.props`), `used_in` names each project file whose evaluation holds it. A project that sets
+`TargetFrameworks` (one value included)
+is evaluated outside them, MSBuild's outer build (`IsCrossTargetingBuild`), where its SDK references none and globs
+no `Compile` item: the same command evaluates the `FrameworkReference` items of each inner build, with that
+`TargetFramework`, as MSBuild dispatches them (`EVALUATE`). An evaluation that failed is a `model_failed` gap, the
+inner build's naming its target framework. A project whose evaluated `OutputType` is `Exe` is a start,
 `dotnet run --project <file>` in its folder, declared by its project file; no port, no surface, no build first
 (`dotnet run` builds). The Web SDK needs no property of its own: it sets `OutputType` to `Exe` where the project writes
 none, and the evaluation gives that value (`UsingMicrosoftNETSdkWeb` would add no project that runs: one of the Web SDK
@@ -28,23 +39,32 @@ from __future__ import annotations
 import json
 import posixpath
 from pathlib import PurePosixPath
-import xml.etree.ElementTree as ET
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
-from daodan.core.premap.origins import disk_text, origin
+from daodan.core.premap.origins import origin
 from daodan.core.test_runners import DOTNET_RUNNER
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
-CACHE_KEYS = ("dotnet-solutions-v3",)
+CACHE_KEYS = ("dotnet-solutions-v6",)
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
 PROJECTS = (".csproj", ".fsproj", ".vbproj")
-PROPERTIES = ("AssemblyName", "OutputType", "TargetFramework", "TargetFrameworks", "ManagePackageVersionsCentrally")
+PROPERTIES = ("AssemblyName", "OutputType", "TargetFramework", "TargetFrameworks", "ManagePackageVersionsCentrally",
+              "IsCrossTargetingBuild")
 SOLUTIONS = (".sln", ".slnx")  # what `dotnet sln list` reads, and `dotnet test` runs where a folder holds one
 TEST_SDK = "microsoft.net.test.sdk"  # the package that makes a project one `dotnet test` runs (VSTest), case folded
-ITEMS = ("ProjectReference", "Compile", "PackageReference", "PackageVersion")
+ITEMS = ("ProjectReference", "Compile", "PackageReference", "PackageVersion", "FrameworkReference")
+INNER = "\x1d"  # starts the answer of each inner build in `EVALUATE`'s output
+EVALUATE = ('o=$(dotnet msbuild "$0" -nologo "$@"); s=$?; printf "%s\\n" "$o"; [ "$s" = 0 ] || exit "$s"; for f in'
+            ' $(printf "%s" "$o" | python3 -c \'import json, sys; p = json.load(sys.stdin)["Properties"];'
+            ' p["IsCrossTargetingBuild"] == "true" and print(*p["TargetFrameworks"].split(";"))\');'
+            ' do printf "\\035%s\\n" "$f"; dotnet msbuild "$0" -nologo -property:TargetFramework="$f"'
+            ' -getItem:FrameworkReference || exit; done')
+# $0: the project file, then the properties and items asked. Its evaluation; where that is MSBuild's outer build, for
+# each of its `TargetFrameworks` an `INNER` line naming it, then the `FrameworkReference` items of that inner build. The
+# first evaluation that fails ends the command with its status (a memory kill's 137 is the one `premap._killed` reads).
 ENV = {"DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
        "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1", "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
        "MSBUILDDISABLENODEREUSE": "1"}
@@ -57,33 +77,39 @@ def _folder(rel: str) -> str:
 def commands(context: FactContext) -> list[NativeCommand] | None:
     projects = sorted((rel for rel in context.inventory.files if PurePosixPath(rel).suffix.lower() in PROJECTS),
                       key=lambda r: (r.count("/"), r))
-    queries = [{"tool": "dotnet", "argv": ["dotnet", "msbuild", PurePosixPath(rel).name, "-nologo",
+    queries = [{"tool": "dotnet", "argv": ["sh", "-c", EVALUATE, PurePosixPath(rel).name,
                                         *(f"-getProperty:{p}" for p in PROPERTIES), *(f"-getItem:{i}" for i in ITEMS)],
              "cwd": _folder(rel), "env": ENV, "phase": "execute"} for rel in projects]
     queries.extend({"tool": NAME, "argv": ["dotnet", "sln", PurePosixPath(path).name, "list"],
                     "cwd": _folder(path), "env": ENV, "phase": "execute"}
                    for path in sorted(context.inventory.files) if PurePosixPath(path).suffix.lower() in SOLUTIONS)
+    queries.extend({"tool": NAME, "argv": ["dotnet", "nuget", "list", "source", "--format", "short"], "cwd": folder,
+                    "env": ENV, "phase": "execute"} for folder in dict.fromkeys(_folder(rel) for rel in projects))
     return queries or None
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     root = next((r["root"] for r in results if r.get("root")), "/")
-    evaluated, gaps, workspaces = {}, [], []
+    evaluated, gaps, workspaces, registries = {}, [], [], {}
 
     def rel(path: str) -> str | None:
         value = posixpath.relpath(posixpath.normpath(path.replace("\\", "/")), root)
         return None if value.startswith("..") else value
 
     for command, result in zip(commands, results):
-        manifest = posixpath.join(command["cwd"], command["argv"][2]).removeprefix("./")
-        text = (result["stdout"] or "").strip()
+        if command["argv"][1] == "nuget":
+            registries[command["cwd"]] = _feeds(command["cwd"], result, gaps)
+            continue
+        file = command["argv"][2] if command["argv"][1] == "sln" else command["argv"][3]  # `EVALUATE`'s $0
+        manifest = posixpath.join(command["cwd"], file).removeprefix("./")
         if command["argv"][1] == "sln":
+            text = (result["stdout"] or "").strip()
             # The SDK prints a localized heading, a dashed rule and one solution-relative path per row.
             lines = text.splitlines()
             start = next((i + 1 for i, line in enumerate(lines) if line and set(line.strip()) == {"-"}), None)
             if result["returncode"] or start is None:
                 gaps.append({"kind": "model_failed", "path": manifest,
-                             "detail": f"dotnet sln list: {(result['stderr'] or text or 'no project list')[-300:]}",
+                             "detail": f"dotnet sln list: {quoted(result['stderr'] or text or 'no project list')[-300:]}",
                              "remedy": "Check the solution with dotnet sln list in the container."})
                 continue
             projects = [posixpath.normpath(posixpath.join(command["cwd"], line.strip().replace("\\", "/")))
@@ -91,9 +117,11 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             workspaces.append({"tool": NAME, "root": command["cwd"], "manifest": manifest,
                                "projects": projects, "members": sorted({_folder(p) for p in projects})})
             continue
-        if result["returncode"] != 0 or not text.startswith("{"):
+        outer, *inner = (result["stdout"] or "").split(INNER)
+        text = outer.strip()
+        if (result["returncode"] and not inner) or not text.startswith("{"):
             gaps.append({"kind": "model_failed", "path": manifest,
-                         "detail": f"dotnet msbuild: {(text or result['stderr'] or '').strip()[-300:]}",
+                         "detail": f"dotnet msbuild: {quoted(text or result['stderr'])[-300:]}",
                          "remedy": "Check the .NET SDK, project imports and MSBuild diagnostics."})
             continue
         try:
@@ -101,12 +129,24 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         except ValueError as error:
             gaps.append({"kind": "model_failed", "path": manifest, "detail": f"MSBuild JSON: {error}",
                          "remedy": "Check the MSBuild output for this project."})
+            continue
+        for answer in inner:
+            framework, _, said = answer.partition("\n")
+            try:
+                found = json.loads(said)["Items"]["FrameworkReference"]
+            except ValueError:  # MSBuild wrote its error to stderr, and the command ended there
+                gaps.append({"kind": "model_failed", "path": manifest,
+                             "detail": f"dotnet msbuild -property:TargetFramework={framework}: "
+                                       f"{quoted(said.strip() or result['stderr'])[-300:]}",
+                             "remedy": "Check the .NET SDK, project imports and MSBuild diagnostics."})
+                continue
+            evaluated[manifest].setdefault("Items", {}).setdefault("FrameworkReference", []).extend(found)
     names = {m: (e["Properties"].get("AssemblyName") or PurePosixPath(m).stem) for m, e in evaluated.items()}
     solutions: dict[str, list[str]] = {}
     for file in sorted(context.inventory.files):
         if PurePosixPath(file).suffix.lower() in SOLUTIONS:
             solutions.setdefault(_folder(file), []).append(file)
-    units, central, starts, tests = [], {}, [], {}
+    units, central, shared, starts, tests = [], {}, {}, [], {}
     for manifest, data in evaluated.items():
         properties, items = data["Properties"], data.get("Items", {})
         if any(item["Identity"].casefold() == TEST_SDK for item in items.get("PackageReference", [])):
@@ -134,10 +174,16 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                                   "").split(";") if f]
         config = {key: value for key, value in (("type", properties.get("OutputType")),
                                                 ("target_frameworks", frameworks)) if value}
-        feeds = _feeds(context, _folder(manifest), gaps)
+        feeds = registries.get(_folder(manifest))
         units.append({"name": names[manifest], "kind": "dotnet-project", "root": _folder(manifest),
                       "manifest": manifest, "source_roots": sorted({_folder(s) for s in sources}),
                       "depends_on": sorted(edges), "config": config, **({"registries": feeds} if feeds else {})})
+        for item in items.get("FrameworkReference", []):
+            where = rel(item["DefiningProjectFullPath"]) or manifest  # the SDK's file is outside the project
+            fact = shared.setdefault((item["Identity"].casefold(), where),
+                                     {"ecosystem": "nuget", "name": item["Identity"], "declared_in": where})
+            if where != manifest:
+                fact["used_in"] = sorted({*fact.get("used_in", ()), manifest})
         if (properties.get("ManagePackageVersionsCentrally") or "").lower() != "true":
             continue
         versions = {item["Identity"].casefold(): item for item in items.get("PackageVersion", [])}
@@ -152,39 +198,33 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     **({"version": written["Version"]} if written.get("Version") else {}), "used_in": []})
                 if user not in fact["used_in"]:
                     fact["used_in"].append(user)
-    packages = [{**fact, "used_in": sorted(fact["used_in"])} for fact in central.values()]
+    packages = [*shared.values(), *({**fact, "used_in": sorted(fact["used_in"])} for fact in central.values())]
     facts = {**({"workspace": workspaces} if workspaces else {}), **({"units": units} if units else {}), **({"packages": packages} if packages else {}),
              **({"starts": starts} if starts else {}), **({"tests": sorted(tests.values(), key=lambda t: t["root"])}
                                                          if tests else {})}
     return {"facts": facts, "gaps": gaps}
 
 
-CONFIGS = ("nuget.config", "NuGet.config", "NuGet.Config")  # the names NuGet looks for on Linux
-
-
-def _feeds(context, folder: str, gaps: list[dict]) -> list[str]:
-    """The package sources of the nuget.config files from the root down to `folder`; one XML cannot read is a gap."""
-    sources, disabled = {}, set()
-    parts = [] if folder == "." else folder.split("/")
-    for depth in range(len(parts) + 1):
-        here = "/".join(parts[:depth]) or "."
-        path, text = next(((rel, t) for name in CONFIGS for rel in [name if here == "." else f"{here}/{name}"]
-                           for t in [disk_text(context, rel)] if t is not None), (None, None))
-        try:
-            tree = ET.fromstring(text) if text else None
-        except ET.ParseError as error:
-            gap = {"kind": "manifest_unreadable", "path": path, "detail": f"nuget.config: {error}",
-                   "remedy": "Fix the XML of the NuGet configuration: its package sources are not known."}
-            if gap not in gaps:
-                gaps.append(gap)
-            tree = None
-        if tree is None:
+def _feeds(folder: str, result: CommandResult, gaps: list[dict]) -> list[str]:
+    """The origins of the enabled sources `dotnet nuget list source --format short` lists for `folder`: one line per
+    source, a legend (`E` enabled or `D` disabled, then `M` machine-wide, `O` official), a space and the source."""
+    if result["returncode"]:
+        said = quoted(result["stderr"] or result["stdout"])[-300:]
+        gaps.append({"kind": "model_failed", "path": folder, "detail": f"dotnet nuget list source: {said}",
+                     "remedy": "Fix the NuGet configuration NuGet names: the folder's package sources are not known."})
+        return []
+    feeds, unexpanded = set(), False
+    for line in (result["stdout"] or "").splitlines():
+        legend, _, source = line.strip().partition(" ")
+        if legend[:1] != "E" or not set(legend) <= set("EMO"):
             continue
-        for node in tree.find("packageSources") if tree.find("packageSources") is not None else ():
-            if node.tag == "clear":
-                sources.clear()
-            elif node.tag == "add" and node.get("key"):
-                sources[node.get("key")] = node.get("value")
-        disabled |= {node.get("key") for node in tree.iterfind("disabledPackageSources/add")
-                     if (node.get("value") or "").lower() == "true"}
-    return sorted({o for key, value in sources.items() if key not in disabled for o in [origin(value)] if o})
+        if (found := origin(source)) and "%" not in found:
+            feeds.add(found)
+        elif any(source.split("%")[1:-1]):  # `%NAME%`, which NuGet expands from the environment where it is set
+            unexpanded = True
+    if unexpanded:  # the source is not written: a URL may carry a credential
+        gaps.append({"kind": "manifest_partial", "path": folder, "cause": "package source not read",
+                     "detail": "A package source NuGet lists here names an environment variable the container does not "
+                               "set: its host is not known.",
+                     "remedy": "Write the source's URL in the nuget.config: the container has no variable of yours."})
+    return sorted(feeds)

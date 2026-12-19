@@ -47,10 +47,10 @@ function readList(
   return stop;
 }
 
-function readManifest(content: string): { name: string; packages: Map<string, string> } {
+function readManifest(content: string): { name: null | string; packages: Map<string, string> } {
   const items = tokens(content, 'elixir');
   const packages = new Map<string, string>();
-  let name = 'virtual';
+  let name: null | string = null;
   for (let i = 0; i < items.length; i++) {
     if (items[i].kind !== 'word') continue;
     if (
@@ -130,7 +130,7 @@ export const detectHexComponent: ComponentMatcher = async (files, provider) => {
     const content = await sourceText(provider, file.fp);
     if (!content?.includes('ExUnit')) continue;
     const items = tokens(content, 'elixir');
-    const pl = payloads.at(0) ?? new Payload({ name: 'virtual', folderPath: file.fp });
+    const pl = payloads.at(0) ?? new Payload({ name: null, folderPath: file.fp });
     for (let i = 0; i + 2 < items.length; i++) {
       if (items[i].kind !== 'word' || items[i].value !== 'ExUnit' || items[i - 1]?.value === '.')
         continue;

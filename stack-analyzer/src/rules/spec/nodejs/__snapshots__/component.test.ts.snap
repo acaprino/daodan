@@ -139,6 +139,7 @@ exports[`npm > should match everything 1`] = `
   "braintree",
   "braintrust",
   "brevo",
+  "browerbase",
   "browserstack",
   "bugsnag",
   "bullmq",
@@ -237,6 +238,7 @@ exports[`npm > should match everything 1`] = `
   "figma",
   "firebase",
   "firebase.functions",
+  "firecrawl",
   "fluentui",
   "fontawesome",
   "formbricks",
@@ -1575,6 +1577,11 @@ exports[`npm > should match everything 2`] = `
   ],
   [
     "npm",
+    "@browserbasehq/sdk",
+    "0.0.0",
+  ],
+  [
+    "npm",
     "@bufbuild/protobuf",
     "0.0.0",
   ],
@@ -2646,6 +2653,11 @@ exports[`npm > should match everything 2`] = `
   [
     "npm",
     "@meilisearch/instant-meilisearch",
+    "0.0.0",
+  ],
+  [
+    "npm",
+    "@mendable/firecrawl-js",
     "0.0.0",
   ],
   [

@@ -23,11 +23,12 @@ with pip's own parser and lets uv resolve and install them.
 | 4 `find_modules` | Host | `requirements` reads each file with `pip-requirements-parser`, never running it | `units` (`python-project`, with `config.requirements`, `config.wheel_requirements`, `registries`, `depends_on` for local paths), `packages` (`pypi`) |
 | 4 `find_modules` | Container | `uv-pip` resolves each root `.txt` file as pip would install it, for every platform, writing nothing in the project | One `package_graphs` entry (`pypi`) per file |
 | 5 `link_calls` | Container | The indexer passes the pre-map's parsed registry requirements to the [wheel-only environment](families/python.md#the-index-step-5) | The environment `scip-python` reads |
-| 7 `run_and_observe` | Container | `uv venv` and `uv pip install` restore the folder | `/daodan/state/venvs/<folder>` |
+| 7 `run_and_observe` | Container | `uv venv` and `uv pip install` restore the folder | `/daodan/state/venvs/<key>`, the folder's [own](families/python.md#restore-restores) |
 
 How a file belongs to a unit: a folder whose only Python manifest is a requirements file is a unit of its own; a file
 beside a `pyproject.toml` or below a Python unit adds to that unit. A `-r` include belongs to the unit of the file
-that includes it, a `-c` constraint to none. A file `pip-compile` wrote goes with the `.in` its header names.
+that includes it, a `-c` constraint to none. Includes are followed to the last, as pip reads them, each file read by
+pip's parser. A file `pip-compile` wrote goes with the `.in` its header names.
 
 A root file, for `uv-pip`, is a `.txt` that no other file of the unit includes and no other `.txt` constrains.
 
@@ -46,20 +47,20 @@ uv pip compile --universal --no-header --quiet <file>.txt
 Step 5: the commands of the [uv card](uv.md#commands-daodan-runs), without the export.
 
 Step 7, in the container's preparation (`RESTORES["pip"]`, after `export UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1`),
-in each folder `$f`:
+in each folder `$f`, with `$v` its environment (`v=/daodan/state/venvs/<key>`, written before each folder):
 
 ```sh
 r=requirements.txt; [ -f $r ] || r=pyproject.toml; a="-r $r"
 for x in *requirements*.txt requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ] && a="$a -r $x"; done
-uv venv -q --python python3 "/daodan/state/venvs/$f" \
-  && { uv pip install -q --python "/daodan/state/venvs/$f" $a \
-       || { [ "$a" != "-r $r" ] && uv pip install -q --python "/daodan/state/venvs/$f" -r "$r"; }; }
+uv venv -q --python python3 "$v" \
+  && { uv pip install -q --python "$v" $a \
+       || { [ "$a" != "-r $r" ] && uv pip install -q --python "$v" -r "$r"; }; }
 # second attempt, when the project declares VCS requirements and the first fails:
-uv pip install -q --python "/daodan/state/venvs/$f" $a --overrides /daodan/state/without-vcs.txt
+uv pip install -q --python "$v" $a --overrides /daodan/state/without-vcs.txt
 ```
 
 For a module the step 7 runner prepares (a start, a build or a test, verified or not), the first command is
-`UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed "/daodan/state/venvs/$f"` (`project_line`). `releases.astral.sh`
+`UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed "$v"` (`project_line`). `releases.astral.sh`
 is opened beside the registries only when one of the module's tests is verified.
 
 ## Code
@@ -86,6 +87,10 @@ is opened beside the registries only when one of the module's tests is verified.
   installs, local paths, URLs and option lines of a file stay out of the environment.
 - A `-e` or bare local path that is absolute or leaves the copy: `local_dependency_refused`. A local path with no
   build unit at it: `dependency_unresolved`.
+- A `-r` include not read (missing, ignored by Git, outside the copy, a link, a URL): `manifest_partial`, cause
+  `include not read`, on the including file. A URL is named by its origin only, never with its user or token. An
+  included `.in` is read from disk like the others, whatever its name.
+- A `.in` file that is a link, or cannot be read: `manifest_unreadable` on that file; the other files are still read.
 
 ## Tests
 

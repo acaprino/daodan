@@ -68,6 +68,7 @@ from daodan.core.analysis_services import IndexResult
 from daodan.core import code_graph
 from daodan.core import preparation, versions
 from daodan.core.languages._treesitter import nodes_of_types
+from daodan.core.paths import inside
 
 VERSION = "v0.4.1"  # github.com/sourcegraph/scip-clang, released 2026-10-22, LLVM 21
 URL = f"https://github.com/sourcegraph/scip-clang/releases/download/{VERSION}/scip-clang-x86_64-linux"
@@ -695,7 +696,7 @@ def tasks(configs) -> dict:
 
 def _unit(rel: str, units: list[dict]) -> dict | None:
     """The innermost unit holding a file, by its root; where two builds share a folder, the indexed one."""
-    holding = [unit for unit in units if unit["root"] in (".", "") or rel.startswith(unit["root"].rstrip("/") + "/")]
+    holding = [unit for unit in units if inside(rel, unit["root"])]
     return max(holding, key=lambda unit: (len(unit["root"].strip(".")), unit["state"] == "indexed"), default=None)
 
 
@@ -1027,7 +1028,7 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
                            for url, digest, name in [*chains["files"], *needs["files"]]}})
     log = out_dir / "prepare.log"
     prepared = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
-    gaps = chains["gaps"] + preparation.missing(prepared) + preparation.restore_gaps(prepared) + list(
+    gaps = chains["gaps"] + preparation.log_gaps(prepared) + list(
         result.get("gaps") or ())  # and what the copy left out (`container.copy_perimeter`)
     if result.get("asked") and not any(gap.get("kind") == "approval_required" for gap in gaps):
         gaps += egress.approval_gap(result["asked"], "ran")  # a preparation that went on past a refusal

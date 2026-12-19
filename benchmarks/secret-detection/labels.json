@@ -116,6 +116,9 @@
  "ardalis-cleanarchitecture:MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:14:c1841204d0199d1f": {
   "label": "placeholder"
  },
+ "ardalis-cleanarchitecture:MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:14:f4617ba48c63cb6a": {
+  "label": "placeholder"
+ },
  "ardalis-cleanarchitecture:MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:27:451a86c75ff6a655": {
   "label": "chosen_secret"
  },
@@ -371,6 +374,9 @@
  "atuin:docs/docs/self-hosting/server-setup.md:39:31a0938bb33dbf34": {
   "label": "placeholder"
  },
+ "atuin:docs/overrides/main.html:6:02377495c2cc3436": {
+  "label": "provider_token"
+ },
  "atuin:docs/overrides/main.html:6:364604c5b3d60638": {
   "label": "provider_token"
  },
@@ -456,6 +462,9 @@
   "label": "not_secret"
  },
  "bank-of-anthos:mvnw:247:c414fb047cff5380": {
+  "label": "not_secret"
+ },
+ "bank-of-anthos:src/frontend/templates/login.html:73:5cc30eb21a008f6c": {
   "label": "not_secret"
  },
  "bank-of-anthos:src/ledgermonolith/init/ledgermonolith.env:9:e15b2a418cce2ded": {
@@ -2084,7 +2093,22 @@
  "sharex:ShareX.UploadersLib/FileUploaders/FileSonic.cs:44:dcfaf1145c91fb96": {
   "label": "not_secret"
  },
+ "sqlmodel:.github/workflows/test.yml:39:964cbf907554ac70": {
+  "label": "chosen_secret"
+ },
+ "sqlmodel:.github/workflows/test.yml:43:964cbf907554ac70": {
+  "label": "chosen_secret"
+ },
+ "sqlmodel:.github/workflows/test.yml:47:964cbf907554ac70": {
+  "label": "chosen_secret"
+ },
  "sqlmodel:.github/workflows/test.yml:47:e4d73197b6894b7a": {
+  "label": "chosen_secret"
+ },
+ "sqlmodel:.github/workflows/test.yml:52:964cbf907554ac70": {
+  "label": "chosen_secret"
+ },
+ "sqlmodel:.github/workflows/test.yml:66:964cbf907554ac70": {
   "label": "chosen_secret"
  },
  "sqlmodel:.github/workflows/test.yml:66:c3d2271ff3f6739a": {
@@ -2165,6 +2189,9 @@
  "teslamate:website/docs/advanced_guides/apache.md:105:9e077d76d1ae1092": {
   "label": "not_secret"
  },
+ "teslamate:website/docs/import/teslafi.md:33:5e884898da280471": {
+  "label": "placeholder"
+ },
  "teslamate:website/docs/upgrading.mdx:99:ac36e8d26bd00b06": {
   "label": "placeholder"
  },
@@ -2188,6 +2215,9 @@
  },
  "titus-examples:kingfisher.dotnet.connstring.2/neg-1.txt:1:8d1eabe3f6c79f9d": {
   "label": "chosen_secret"
+ },
+ "titus-examples:kingfisher.gcp.1/neg-0.txt:1:2963df5f55d326c5": {
+  "label": "not_secret"
  },
  "titus-examples:kingfisher.gcp.3/neg-0.txt:1:bd913ff68243d41b": {
   "label": "placeholder"
@@ -2302,6 +2332,39 @@
  },
  "titus-examples:np.helpscout.1/neg-2.txt:1:1e98a405718c430a": {
   "label": "placeholder"
+ },
+ "titus-examples:np.html.1/neg-10.txt:1:980b50e23840b900": {
+  "label": "not_secret"
+ },
+ "titus-examples:np.html.1/neg-11.txt:1:8560c19d48e89c5d": {
+  "label": "not_secret"
+ },
+ "titus-examples:np.html.1/neg-12.txt:1:c0bf934c67334713": {
+  "label": "not_secret"
+ },
+ "titus-examples:np.html.1/neg-13.txt:1:e01f0b459ba22606": {
+  "label": "not_secret"
+ },
+ "titus-examples:np.html.1/neg-14.txt:1:77c9921f5597adf0": {
+  "label": "not_secret"
+ },
+ "titus-examples:np.html.1/neg-2.txt:1:07ab59f4731b0790": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.html.1/neg-3.txt:1:2cf1a77b862b1051": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.html.1/neg-4.txt:1:0ce63c2bd0e80b33": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.html.1/neg-7.txt:1:4097889236a2af26": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.html.1/neg-8.txt:1:057ba03d6c441048": {
+  "label": "chosen_secret"
+ },
+ "titus-examples:np.html.1/neg-9.txt:1:b0ee4e999e81f9f6": {
+  "label": "not_secret"
  },
  "titus-examples:np.keenio.1/neg-2.txt:1:60e05bd1b195af2f": {
   "label": "placeholder"
@@ -2523,6 +2586,9 @@
   "label": "not_secret"
  },
  "uptime-kuma:src/pages/EditMonitor.vue:3407:111ca2f3a450d9c5": {
+  "label": "placeholder"
+ },
+ "uptime-kuma:src/pages/EditMonitor.vue:3407:7d368bb9ecdcf988": {
   "label": "placeholder"
  },
  "uptime-kuma:src/pages/EditMonitor.vue:3408:5e884898da280471": {

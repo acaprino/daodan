@@ -1,0 +1,895 @@
+{
+ "case": "alacritty",
+ "checkers": [
+  {
+   "checker": "stack-analyser",
+   "state": "ran"
+  }
+ ],
+ "commit": "791efff6d74c66bee390c259e322626ca93aadb6",
+ "container": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+ "gaps": [
+  {
+   "kind": "host_values_unreadable",
+   "path": "alacritty_terminal/tests/ref/history/grid.json",
+   "reason": "too-large"
+  },
+  {
+   "kind": "host_values_unreadable",
+   "path": "alacritty_terminal/tests/ref/row_reset/grid.json",
+   "reason": "too-large"
+  },
+  {
+   "count": 1,
+   "kind": "evidence_outside_snapshot",
+   "paths": [
+    ".github"
+   ]
+  }
+ ],
+ "given": {
+  "calls": [
+   {
+    "coverage": [
+     {
+      "count": 4,
+      "kind": "no_analyzer",
+      "paths": []
+     },
+     {
+      "count": 1,
+      "kind": "not_executed",
+      "paths": [
+       "alacritty/build.rs"
+      ]
+     }
+    ],
+    "module": "alacritty",
+    "questions": [
+     {
+      "assignment": "declared",
+      "candidate": "clap",
+      "component": false,
+      "evidence": [
+       1
+      ],
+      "id": 1,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "serde-json",
+      "component": false,
+      "evidence": [
+       2
+      ],
+      "id": 2,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "serde",
+      "component": false,
+      "evidence": [
+       3
+      ],
+      "id": 3,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "tempfile-rust",
+      "component": false,
+      "evidence": [
+       4
+      ],
+      "id": 4,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "windows-rs",
+      "component": false,
+      "evidence": [
+       5
+      ],
+      "id": 5,
+      "issue": "scope"
+     }
+    ],
+    "sites": [
+     {
+      "fact": "crates package clap; group dependencies",
+      "id": 1,
+      "kind": "declaration",
+      "line": 28,
+      "path": "alacritty/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package serde_json; group dependencies",
+      "id": 2,
+      "kind": "declaration",
+      "line": 38,
+      "path": "alacritty/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package serde; group dependencies",
+      "id": 3,
+      "kind": "declaration",
+      "line": 39,
+      "path": "alacritty/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package tempfile; group dependencies",
+      "id": 4,
+      "kind": "declaration",
+      "line": 42,
+      "path": "alacritty/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package windows-sys; group dependencies; target cfg(windows)",
+      "id": 5,
+      "kind": "declaration",
+      "line": 78,
+      "path": "alacritty/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     }
+    ]
+   },
+   {
+    "coverage": [
+     {
+      "count": 4,
+      "kind": "no_analyzer",
+      "paths": []
+     }
+    ],
+    "module": "alacritty-config",
+    "questions": [
+     {
+      "assignment": "declared",
+      "candidate": "serde",
+      "component": false,
+      "evidence": [
+       1,
+       2
+      ],
+      "id": 1,
+      "issue": "scope"
+     }
+    ],
+    "sites": [
+     {
+      "fact": "crates package serde; group dependencies",
+      "id": 1,
+      "kind": "declaration",
+      "line": 14,
+      "path": "alacritty_config/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package serde; group dev-dependencies",
+      "id": 2,
+      "kind": "declaration",
+      "line": 19,
+      "path": "alacritty_config/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap"
+      ]
+     }
+    ]
+   },
+   {
+    "coverage": [
+     {
+      "count": 4,
+      "kind": "no_analyzer",
+      "paths": []
+     }
+    ],
+    "module": "alacritty-config-derive",
+    "questions": [
+     {
+      "assignment": "declared",
+      "candidate": "serde",
+      "component": false,
+      "evidence": [
+       1
+      ],
+      "id": 1,
+      "issue": "scope"
+     }
+    ],
+    "sites": [
+     {
+      "fact": "crates package serde; group dev-dependencies",
+      "id": 1,
+      "kind": "declaration",
+      "line": 26,
+      "path": "alacritty_config_derive/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     }
+    ]
+   },
+   {
+    "coverage": [
+     {
+      "count": 2,
+      "kind": "host_values_unreadable",
+      "paths": [
+       "alacritty_terminal/tests/ref/history/grid.json",
+       "alacritty_terminal/tests/ref/row_reset/grid.json"
+      ]
+     },
+     {
+      "count": 4,
+      "kind": "no_analyzer",
+      "paths": []
+     }
+    ],
+    "module": "alacritty-terminal",
+    "questions": [
+     {
+      "assignment": "declared",
+      "candidate": "serde",
+      "component": false,
+      "evidence": [
+       1
+      ],
+      "id": 1,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "windows-rs",
+      "component": false,
+      "evidence": [
+       2
+      ],
+      "id": 2,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "serde-json",
+      "component": false,
+      "evidence": [
+       3
+      ],
+      "id": 3,
+      "issue": "scope"
+     }
+    ],
+    "sites": [
+     {
+      "fact": "crates package serde; group dependencies",
+      "id": 1,
+      "kind": "declaration",
+      "line": 26,
+      "path": "alacritty_terminal/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package windows-sys; group dependencies; target cfg(windows)",
+      "id": 2,
+      "kind": "declaration",
+      "line": 41,
+      "path": "alacritty_terminal/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package serde_json; group dev-dependencies",
+      "id": 3,
+      "kind": "declaration",
+      "line": 51,
+      "path": "alacritty_terminal/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     }
+    ]
+   }
+  ],
+  "gaps": [
+   {
+    "detail": "2 questions left out by the budget of 4 calls of 12000 characters",
+    "kind": "box_stack_review_questions_skipped"
+   },
+   {
+    "detail": "1 modules with questions not asked",
+    "kind": "box_stack_review_modules_skipped"
+   }
+  ],
+  "guidance": [],
+  "schema": "daodan/box/stack-review-input/v1"
+ },
+ "made": "2026-12-18",
+ "modules": {
+  "alacritty": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "ahash"
+    ],
+    [
+     "",
+     "crates",
+     "bitflags"
+    ],
+    [
+     "",
+     "crates",
+     "clap_complete"
+    ],
+    [
+     "",
+     "crates",
+     "copypasta"
+    ],
+    [
+     "",
+     "crates",
+     "crossfont"
+    ],
+    [
+     "",
+     "crates",
+     "dirs"
+    ],
+    [
+     "",
+     "crates",
+     "embed-resource"
+    ],
+    [
+     "",
+     "crates",
+     "gl_generator"
+    ],
+    [
+     "",
+     "crates",
+     "glutin"
+    ],
+    [
+     "",
+     "crates",
+     "home"
+    ],
+    [
+     "",
+     "crates",
+     "libc"
+    ],
+    [
+     "",
+     "crates",
+     "log"
+    ],
+    [
+     "",
+     "crates",
+     "notify"
+    ],
+    [
+     "",
+     "crates",
+     "objc2"
+    ],
+    [
+     "",
+     "crates",
+     "objc2-app-kit"
+    ],
+    [
+     "",
+     "crates",
+     "objc2-foundation"
+    ],
+    [
+     "",
+     "crates",
+     "parking_lot"
+    ],
+    [
+     "",
+     "crates",
+     "png"
+    ],
+    [
+     "",
+     "crates",
+     "polling"
+    ],
+    [
+     "",
+     "crates",
+     "serde_yaml"
+    ],
+    [
+     "",
+     "crates",
+     "signal-hook"
+    ],
+    [
+     "",
+     "crates",
+     "toml"
+    ],
+    [
+     "",
+     "crates",
+     "toml_edit"
+    ],
+    [
+     "",
+     "crates",
+     "unicode-width"
+    ],
+    [
+     "",
+     "crates",
+     "winit"
+    ],
+    [
+     "",
+     "crates",
+     "xdg"
+    ],
+    [
+     "clap",
+     "crates",
+     "clap"
+    ],
+    [
+     "serde",
+     "crates",
+     "serde"
+    ],
+    [
+     "serde-json",
+     "crates",
+     "serde_json"
+    ],
+    [
+     "tempfile-rust",
+     "crates",
+     "tempfile"
+    ],
+    [
+     "windows-rs",
+     "crates",
+     "windows-sys"
+    ]
+   ],
+   "paths": [
+    "alacritty"
+   ],
+   "technologies": [
+    "cargo",
+    "clap",
+    "rust",
+    "serde",
+    "serde-json",
+    "tempfile-rust",
+    "windows-rs"
+   ]
+  },
+  "alacritty-config": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "log"
+    ],
+    [
+     "",
+     "crates",
+     "toml"
+    ],
+    [
+     "serde",
+     "crates",
+     "serde"
+    ]
+   ],
+   "paths": [
+    "alacritty_config"
+   ],
+   "technologies": [
+    "cargo",
+    "rust",
+    "serde"
+   ]
+  },
+  "alacritty-config-derive": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "log"
+    ],
+    [
+     "",
+     "crates",
+     "proc-macro2"
+    ],
+    [
+     "",
+     "crates",
+     "quote"
+    ],
+    [
+     "",
+     "crates",
+     "syn"
+    ],
+    [
+     "",
+     "crates",
+     "toml"
+    ],
+    [
+     "serde",
+     "crates",
+     "serde"
+    ]
+   ],
+   "paths": [
+    "alacritty_config_derive"
+   ],
+   "technologies": [
+    "cargo",
+    "rust",
+    "serde"
+   ]
+  },
+  "alacritty-terminal": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "arrayvec"
+    ],
+    [
+     "",
+     "crates",
+     "base64"
+    ],
+    [
+     "",
+     "crates",
+     "bitflags"
+    ],
+    [
+     "",
+     "crates",
+     "home"
+    ],
+    [
+     "",
+     "crates",
+     "libc"
+    ],
+    [
+     "",
+     "crates",
+     "log"
+    ],
+    [
+     "",
+     "crates",
+     "miow"
+    ],
+    [
+     "",
+     "crates",
+     "parking_lot"
+    ],
+    [
+     "",
+     "crates",
+     "piper"
+    ],
+    [
+     "",
+     "crates",
+     "polling"
+    ],
+    [
+     "",
+     "crates",
+     "regex-automata"
+    ],
+    [
+     "",
+     "crates",
+     "rustix"
+    ],
+    [
+     "",
+     "crates",
+     "rustix-openpty"
+    ],
+    [
+     "",
+     "crates",
+     "signal-hook"
+    ],
+    [
+     "",
+     "crates",
+     "unicode-width"
+    ],
+    [
+     "",
+     "crates",
+     "vte"
+    ],
+    [
+     "serde",
+     "crates",
+     "serde"
+    ],
+    [
+     "serde-json",
+     "crates",
+     "serde_json"
+    ],
+    [
+     "windows-rs",
+     "crates",
+     "windows-sys"
+    ]
+   ],
+   "paths": [
+    "alacritty_terminal"
+   ],
+   "technologies": [
+    "cargo",
+    "rust",
+    "serde",
+    "serde-json",
+    "windows-rs"
+   ]
+  },
+  "project": {
+   "libraries": [
+    [
+     "",
+     "apt",
+     "cmake"
+    ],
+    [
+     "",
+     "apt",
+     "libfontconfig1-dev"
+    ],
+    [
+     "",
+     "apt",
+     "libfreetype6-dev"
+    ],
+    [
+     "",
+     "apt",
+     "libxcb-xfixes0-dev"
+    ],
+    [
+     "",
+     "apt",
+     "libxkbcommon-dev"
+    ],
+    [
+     "",
+     "apt",
+     "pkg-config"
+    ],
+    [
+     "",
+     "apt",
+     "python3"
+    ],
+    [
+     "",
+     "apt",
+     "scdoc"
+    ],
+    [
+     "",
+     "crates",
+     "toml"
+    ],
+    [
+     "",
+     "crates",
+     "toml_edit"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/checkout"
+    ],
+    [
+     "",
+     "github-actions",
+     "macos"
+    ],
+    [
+     "",
+     "github-actions",
+     "ubuntu"
+    ]
+   ],
+   "paths": [
+    "."
+   ],
+   "technologies": [
+    "bash",
+    "cargo",
+    "github.actions",
+    "rust"
+   ]
+  }
+ },
+ "network": [
+  {
+   "host": "github.com",
+   "port": "443",
+   "reply": "once",
+   "tool": "cargo"
+  }
+ ],
+ "open": [
+  {
+   "candidate": "clap",
+   "component": false,
+   "issue": "scope",
+   "module": "alacritty"
+  },
+  {
+   "candidate": "serde-json",
+   "component": false,
+   "issue": "scope",
+   "module": "alacritty"
+  },
+  {
+   "candidate": "serde",
+   "component": false,
+   "issue": "scope",
+   "module": "alacritty"
+  },
+  {
+   "candidate": "tempfile-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "alacritty"
+  },
+  {
+   "candidate": "windows-rs",
+   "component": false,
+   "issue": "scope",
+   "module": "alacritty"
+  },
+  {
+   "candidate": "serde",
+   "component": false,
+   "issue": "scope",
+   "module": "alacritty-config"
+  },
+  {
+   "candidate": "serde",
+   "component": false,
+   "issue": "scope",
+   "module": "alacritty-config-derive"
+  },
+  {
+   "candidate": "serde",
+   "component": false,
+   "issue": "scope",
+   "module": "alacritty-terminal"
+  },
+  {
+   "candidate": "windows-rs",
+   "component": false,
+   "issue": "scope",
+   "module": "alacritty-terminal"
+  },
+  {
+   "candidate": "serde-json",
+   "component": false,
+   "issue": "scope",
+   "module": "alacritty-terminal"
+  },
+  {
+   "candidate": "github-actions:actions/checkout",
+   "component": true,
+   "issue": "omission",
+   "module": "project"
+  },
+  {
+   "candidate": "github-actions:macos",
+   "component": true,
+   "issue": "omission",
+   "module": "project"
+  }
+ ],
+ "repo": "https://github.com/alacritty/alacritty",
+ "sources": {
+  "angular-workspace": "not_needed",
+  "ant": "not_needed",
+  "autotools": "not_needed",
+  "autotools-model": "not_needed",
+  "bazel": "not_needed",
+  "buildkit": "not_needed",
+  "cargo": "ran",
+  "clojure": "not_needed",
+  "cmake": "not_needed",
+  "compose": "not_needed",
+  "dotnet": "not_needed",
+  "gitmodules": "not_needed",
+  "just": "not_needed",
+  "jvm-files": "not_needed",
+  "lerna": "not_needed",
+  "make": "ran",
+  "meson": "not_needed",
+  "mise": "not_needed",
+  "modules.py": "ran",
+  "nx": "not_needed",
+  "profiles": "not_needed",
+  "profiles-files": "not_needed",
+  "project-files": "not_needed",
+  "python-build": "not_needed",
+  "renovate": "ran",
+  "sbt": "not_needed",
+  "stack-analyser": "ran",
+  "task": "not_needed",
+  "turbo": "not_needed",
+  "vcpkg": "not_needed",
+  "zig": "not_needed"
+ }
+}

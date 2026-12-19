@@ -163,6 +163,10 @@ gh api repos/{owner}/{repo}/pulls/{number}/comments --jq '.[].path' | sort -u
 
 6. **Codebase Map** -- with `coverage` (`references/composition.md`), bind `map` to the `changes.json` of the map-freshness gate (`references/candidate-grounding.md`): `composition bind` lists the run's code-review documents on each discovery job, and `account` keeps open every file of a job that lists them in neither `read` nor `partial`. Copy no map excerpt into a prompt and never narrow a worker's reads below its job record. Under `--no-context`, or without a usable run, bind `"map": null` and state why. Without `coverage`, no job carries map documents.
 
+7. **Flow units** -- nothing to run: with a bound `map`, `composition bind` reads the run's links itself and groups the files by the flows the map found. Each flow's files share a job, and every job that holds one end of a cut link carries that link (`cut_links`) and the file of its other end (`context_paths`). The prepared review names the run's manifest in `coverage.flow_units`; a run whose links cannot be read is the gap `flow units withheld: <reason>`, which the bind writes, and its files are grouped by path. Under `--no-flow-units` bind `"flow_units": false`. Under `--no-context`, or with `"map": null`, there are no flows to follow: bind no `flow_units`.
+
+8. **Map queries** (with a bound `map`, unless `--no-map-tools`) -- `composition bind` writes the map's run on each discovery job that carries the map (`map_run`), and such a job is dispatched on `senior-review:isolated-worker-map`, the worker that may also call `codebase_map_graph` and `codebase_map_trace` on that run. Under `--no-map-tools` bind `"map_tools": false`: no job carries `map_run` and every job runs on `senior-review:isolated-worker`. Under `--no-context`, or with `"map": null`, there is no run to query: bind no `map_tools`.
+
 ## Step 2b: Large Change Set Handling
 
 Before proceeding, check the total size of changed code:

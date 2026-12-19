@@ -69,8 +69,9 @@ to see which implementations the project needs. A plan alone grants no permissio
   The pre-map reads static facts first and retains registration order to break ties within a rank.
   Validate the fields the join needs inside the source boundary. Units require a `kind` and a `root`,
   packages an `ecosystem` and a `name`. The join owns `sources`, `_from` and `conflicts`. A malformed
-  report produces a `source_failed` gap and the other sources continue. Entry sources declare `ENTRY_KIND` as `scanner`,
-  `route` or `template` and implement `from_record`.
+  report produces a `source_failed` gap and the other sources continue. A gap that quotes part of a command's output
+  takes it from `quoted(output)`, which checks it whole for secrets before the cut. Entry sources declare `ENTRY_KIND`
+  as `scanner`, `route` or `template` and implement `from_record`.
 - **Freshness.** Keep implementation revisions in `VERSION`, extra tool identities in `CACHE_KEYS` and
   stack-dependent evidence in `stack_inputs(stack)`. The cache key includes source order, rank and
   execution mode. Existing pre-map and entry records refresh once when upgrading to these keys.
@@ -107,7 +108,8 @@ A planner card is a short text on how a technology is built, tested or started. 
    comment above. State only what no project file gives. A fact Daodan reads with the official tool goes to the
    model as a fact. A difference between releases is a `VERSION_RULES` row.
 3. **Register.** Add the row with revision 1, the pages, the release and the date. Raise the revision whenever
-   the text changes.
+   the text changes. Link the card from the [service registry](../reference/service-registry.md#fields-daodans-code-decides):
+   `registry_build sync-additions` with an empty list writes the entry's `card`.
 4. **Measure before adopting.** `tests/test_planner_context.py` checks key, uniqueness and size. Only the
    [benchmark's rule](../../benchmarks/module-runtime/README.md#operational-context-and-skills) keeps a card.
 

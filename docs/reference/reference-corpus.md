@@ -163,7 +163,7 @@ whole of `source.json`, `system.json`, `graph.json` and `commands.json` in 18 fi
 | Where | What | When |
 | --- | --- | --- |
 | Verify, job `linux` (`.github/verify.json`) | `pytest` on `tests/test_module_taxonomy.py` and the five test files of `tests/references/`: `test_reference.py`, `test_real_references.py`, `test_case_pages.py`, `test_project_files.py`, `test_verify_corpus.py` | every push to `develop`, every pull request into `develop`, and by hand (`.github/workflows/verify.yml`) |
-| Modal (`.github/workflows/modal.yml`, input `run: corpus`) | `benchmarks/module-runtime/modal_corpus.py` on shards of the cases of `examples/`, then `benchmarks/module-runtime/summarize.py`; the input `run: report` summarizes an earlier corpus run | by hand only |
+| Modal, started by `benchmarks/module-runtime/corpus.py` from a cloud session or the owner's computer | `benchmarks/module-runtime/modal_corpus.py` on shards of the cases of `examples/`, then `benchmarks/module-runtime/summarize.py`, which alone summarizes an earlier run | only when the owner asks for it |
 
 In Verify, `test_real_references.py` requires the five cases of its `COMPLETE` tuple to be there and checks every
 case of `examples/` on the files alone: `source.json` has its four

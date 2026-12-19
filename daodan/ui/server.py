@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import atexit
 from collections import deque
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 import hashlib
 import os
 from pathlib import Path, PurePosixPath
@@ -202,7 +202,8 @@ def _sanitized_env(binary_dir: Path | None = None) -> dict[str, str]:
 
 
 class ManagedLlamaServer:
-    """Start, health-check, and cleanly terminate a local loopback `llama-server` subprocess."""
+    """Start, health-check, and cleanly terminate a local loopback `llama-server` subprocess. Its client sends a prompt
+    only through `mask`, the secret check its caller gives (`RemoteModel.prompt`)."""
 
     def __init__(
         self,
@@ -218,6 +219,7 @@ class ManagedLlamaServer:
         start_timeout: float = 60.0,
         request_timeout: float = DEFAULT_TIMEOUT,
         poll_interval: float = 0.15,
+        mask: Callable[[str], str] | None = None,
     ) -> None:
         self.binary = Path(binary).resolve()
         self.model_path = Path(model_path).resolve()
@@ -238,6 +240,7 @@ class ManagedLlamaServer:
         self.start_timeout = float(start_timeout)
         self.request_timeout = float(request_timeout)
         self.poll_interval = max(0.02, float(poll_interval))
+        self.mask = mask
 
         self._lock = threading.Lock()
         self._proc: subprocess.Popen[bytes] | None = None
@@ -324,6 +327,7 @@ class ManagedLlamaServer:
                 endpoint=f"http://127.0.0.1:{port}",
                 model_name=self.model_name,
                 timeout=self.request_timeout,
+                mask=self.mask,
             )
             if proc.stdout is not None:
                 thread = threading.Thread(

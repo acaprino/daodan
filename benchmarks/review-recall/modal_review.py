@@ -1,6 +1,6 @@
 """One blind Senior Review of a case's repository, by Claude Code without a person, in a Modal VM with Kiri.
 
-    modal run benchmarks/review-recall/modal_review.py --case CASE.json --configuration B --model MODEL --out RUN_DIR
+    modal run benchmarks/review-recall/modal_review.py --case CASE.json --configuration map-docs --model MODEL --out RUN_DIR
 
 Only the case's `source` (repository and commit) enters the VM: its defects stay on the machine that starts the run.
 Every run costs (the VM and the model's tokens): ask the owner before starting one. A tree with changes under
@@ -16,18 +16,24 @@ map covers the whole repository; the review covers the case's `target` (`.` unle
 
 A run that is not the configuration it claims is `invalid` (README, `## Method`). The prepared review the bind wrote
 and the review's stream say what it was: `run.json` keeps the bound map, each discovery job's map documents, the ones
-its workers did not Read and the share of workers that read them all (`map_use`), and the reasons a run is not what it
-claims (`not_as_claimed`).
+its workers did not Read and the share of workers that read them all, then the files at the other end of each job's
+cut links and the share of them its workers Read, the files of each job's record its workers' briefs do not name
+and the files each worker Read (`map_use`), the pairs of files a link of the map joins (`linked`) and, for each entry
+point, those the links of its flow join (`flows`), and the reasons a run is not what it claims (`not_as_claimed`).
 
 Secrets: `--llm-secret NAME` (default `claude-code`) gives ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN, which Claude
 Code reads itself; `--git-secret NAME` names one that gives CASE_GIT_TOKEN, for a private repository. The token
-serves the checkout alone and never reaches a session.
+serves the checkout alone and never reaches a session. `--endpoint PROFILE` (a profile of
+`.mukade/endpoints.json`, with `--llm-secret daodan-llm`) sends both sessions to that gateway's `/v1/messages` with
+its model for every alias; `--model` is then the profile's. Claude Code prices a model it does not know at Opus's
+price, so `cost_usd` is not what the gateway bills and `--max-usd` stops a session on that price.
 """
 from __future__ import annotations
 
 import base64
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -49,14 +55,20 @@ MAP = (f"/codebase-map:map . --resume-from --run-name {RUN_ID} The run `{RUN_ID}
        " the static analysis of the whole project: complete its map, link rules included." + ASKED)
 REVIEW = ("/senior-review:review-method {target} {flags} Review the whole current content of `{target}` (`full` basis),"
           " not a change. Save the final-report record as final-report.json and render the HTML report." + ASKED)
-# C and D enter when the product can run them (README, `## Method`).
-FLAGS = {"A": "--no-context", "B": ""}
+# Each configuration adds one thing to the one before it. The review binds the flow units and the map queries by
+# itself with a bound map: `map-docs` and `flow-groups` withhold them.
+FLAGS = {"source-only": "--no-context", "map-docs": "--no-flow-units --no-map-tools", "flow-groups": "--no-map-tools",
+         "map-queries": ""}
+# A case that names its reviewers has them in every run: the review's own choice changes from run to run.
+ONLY = " --reviewers {names}: use these reviewers and no other."
+MAP_WORKER = "isolated-worker-map"  # the agent of a job with `map_run` (plugins/senior-review/roles)
 # A reviewer that searches the web could meet the case's defects: the review reads the checkout and the map only.
 NO_WEB = ("WebSearch", "WebFetch")
 PLUGINS = ("codebase-map", "senior-review")
 TOKENS = ("inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens")
 PREPARED = "daodan/prepared-review/v1"  # composition.SCHEMA: the file `composition bind --out` writes
 MAX_PREPARED = 64 << 20  # bytes: a larger JSON file is not read looking for it
+MAX_BRIEF = 1 << 20  # bytes: a larger file a prompt names is not read as the worker's brief
 
 
 def checkout(project: Path, source: dict) -> None:
@@ -122,21 +134,59 @@ def parse(stream: Path) -> dict:
 
 def prepared_review(folders: tuple[Path, ...], since: float) -> dict | None:
     """The newest prepared review written after `since`, known by its schema: the coordinator names the bind's
-    `--out`, in the project or in /tmp."""
-    newest = None
+    `--out`, in the project or in /tmp. One that binds a coverage, the review of the target's content, comes before
+    a newer one that binds none: a review also binds the documents it finds in the target on their own (trial 14)."""
+    newest: dict[bool, tuple[float, dict]] = {}
     for folder in folders:
         for path in folder.rglob("*.json"):
             try:
                 stat = path.stat()
-                if (".git" in path.parts or stat.st_mtime < since or stat.st_size > MAX_PREPARED
-                        or (newest and stat.st_mtime <= newest[0])):
+                if ".git" in path.parts or stat.st_mtime < since or stat.st_size > MAX_PREPARED:
                     continue
                 payload = json.loads(path.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 continue
             if isinstance(payload, dict) and payload.get("schema") == PREPARED:
-                newest = (stat.st_mtime, payload)
-    return newest[1] if newest else None
+                covers = isinstance(payload.get("coverage"), dict)
+                if covers not in newest or stat.st_mtime > newest[covers][0]:
+                    newest[covers] = (stat.st_mtime, payload)
+    found = newest.get(True) or newest.get(False)
+    return found[1] if found else None
+
+
+def file_pairs(links: dict) -> list[list[str]]:
+    """The pairs of different files a link joins (`flows.cached_links`): the two ends of an edge, and a store's
+    writers with its readers. An end that is no symbol of a file (a module) joins nothing."""
+    def files(symbols) -> set[str]:
+        return {symbol.split("::", 1)[0] for symbol in symbols if "::" in symbol}
+
+    pairs = {(a, b) for edge in links.get("edges") or () for a in files([edge["from"]]) for b in files([edge["to"]])}
+    pairs |= {(a, b) for store in (links.get("stores") or {}).values()
+              for a in files(store.get("writes") or ()) for b in files(store.get("reads") or ())}
+    return sorted([*pair] for pair in {tuple(sorted(pair)) for pair in pairs if pair[0] != pair[1]})
+
+
+def brief_text(prompt: str, read: list[str], record: set[str], root: Path) -> str:
+    """What a worker was told: its prompt, and the files the prompt names that the worker Read (a coordinator
+    writes a long brief to a file). A file of the job's own record is source, not brief. Paths in it are written
+    from the project's root."""
+    prefix = str(root) + os.sep
+    texts = [prompt]
+    for path in dict.fromkeys(read):
+        if path.removeprefix(prefix) in record or not (path in prompt or path.removeprefix(prefix) in prompt):
+            continue
+        try:
+            if os.path.isfile(path) and os.path.getsize(path) <= MAX_BRIEF:
+                texts.append(Path(path).read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            continue
+    return "\n".join(texts).replace(prefix, "")
+
+
+def names(text: str, file: str) -> bool:
+    """A brief is prose with no grammar to parse: a path is named where no character that continues a path
+    stands on either side of it."""
+    return re.search(r"(?<![\w./-])" + re.escape(file) + r"(?![\w/-])", text) is not None
 
 
 def map_use(stream: Path, prepared: dict | None) -> dict:
@@ -145,7 +195,15 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
     of the prepared review (`output_path`). For each such job: its map documents, the workers that wrote its result
     and the documents each of them did not Read. `map_read_rate` is the share of the workers of the jobs that carry
     the map that read each of their documents, None where no such worker wrote; `map_reads` counts the discovery
-    workers' Reads under `.daodan/map/`, a run's folder or the published mirror."""
+    workers' Reads under `.daodan/map/`, a run's folder or the published mirror. A job's `cut_files` are the files at
+    the other end of its `cut_links`; `cut_read_rate` is the share of them its workers Read, over every worker of a
+    job that has some. A job's `agents` are the agents its workers ran on (`subagent_type` of the call that started
+    each); `map_tools` says the bind gave some job the map's run to query (`map_run`), `map_queries` counts the
+    discovery workers' calls of a map tool and `uncertain_queries` those that asked for uncertain alternatives.
+    A job's `paths` and `context` are its record's, `read` the project's files each of its workers Read, and
+    `unbriefed` the files of its record (paths, context and `cut_files`) a worker's brief does not name
+    (`brief_text`); `brief_rate` is the share of those files the briefs name, over every worker. `roles` are the
+    reviewers of the discovery jobs, as the bind recorded them."""
     root = Path(((prepared or {}).get("coverage") or {}).get("root") or WORK / "project")
 
     def where(path: str) -> str:
@@ -156,34 +214,76 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
     owner = {where(job["output_path"]): job["job_id"] for job in jobs if job.get("output_path")}
     reads: dict[str, list[str]] = {}
     writers: dict[str, set[str]] = {}
+    agents: dict[str, str] = {}
+    prompts: dict[str, str] = {}
+    queries: dict[str, list[bool]] = {}
     for event in stream_events(stream):
         worker, message = event.get("parent_tool_use_id"), event.get("message")
         content = message.get("content") if isinstance(message, dict) else None
-        for part in content if worker and isinstance(content, list) else ():
+        for part in content if isinstance(content, list) else ():
             arguments = part.get("input") if isinstance(part, dict) else None
-            if not isinstance(arguments, dict) or part.get("type") != "tool_use" \
-                    or not isinstance(arguments.get("file_path"), str):
+            if not isinstance(arguments, dict) or part.get("type") != "tool_use":
+                continue
+            if isinstance(arguments.get("subagent_type"), str) and part.get("id"):
+                agents[part["id"]] = arguments["subagent_type"]  # the call that starts a worker is the worker's id
+                prompts[part["id"]] = str(arguments.get("prompt") or "")
+            if not worker:
+                continue
+            if "__codebase_map_" in str(part.get("name")):
+                queries.setdefault(worker, []).append(arguments.get("uncertain") is True)
+            if not isinstance(arguments.get("file_path"), str):
                 continue
             path = where(arguments["file_path"])
             if part.get("name") == "Read":
                 reads.setdefault(worker, []).append(path)
             elif part.get("name") == "Write" and path in owner:
                 writers.setdefault(owner[path], set()).add(worker)
-    tree = where(".daodan/map") + os.sep
+    tree, prefix = where(".daodan/map") + os.sep, str(root) + os.sep
     discovery = {worker for ids in writers.values() for worker in ids}
     bound = (prepared or {}).get("map")
     rows = []
-    given = whole = 0
+    given = whole = ends = followed = recorded = briefed = 0
     for job in jobs:
         documents = [document["path"] for document in job.get("map") or () if isinstance(document, dict)]
+        workers = sorted(writers.get(job["job_id"], ()))
         unread = {worker: [document for document in documents if where(document) not in reads.get(worker, ())]
-                  for worker in sorted(writers.get(job["job_id"], ()))}
+                  for worker in workers}
         if documents:
             given += len(unread)
             whole += sum(not missed for missed in unread.values())
+        # A cut link is a flow's edge (two `file::symbol` ends) or a store's writer and readers (composition.py).
+        cut_files = sorted({file for link in job.get("cut_links") or () if isinstance(link, dict)
+                            for file in (*(end.partition("::")[0] for end in link.get("edge") or ()),
+                                         *filter(None, [link.get("writer_file")]), *(link.get("reader_files") or ()))
+                            } - set(job["paths"]))
+        cut_unread = {worker: [file for file in cut_files if where(file) not in reads.get(worker, ())]
+                      for worker in workers}
+        ends += len(cut_files) * len(workers)
+        followed += sum(len(cut_files) - len(missed) for missed in cut_unread.values())
+        context = [path for path in job.get("context_paths") or () if isinstance(path, str)]
+        record = {*job["paths"], *context, *cut_files}
+        told = {worker: brief_text(prompts.get(worker, ""), reads.get(worker, []), record, root) for worker in workers}
+        unbriefed = {worker: [file for file in sorted(record) if not names(text, file)]
+                     for worker, text in told.items()}
+        recorded += len(record) * len(workers)
+        briefed += sum(len(record) - len(missed) for missed in unbriefed.values())
         rows.append({"job_id": job["job_id"], "documents": documents, "workers": len(unread),
-                     "unread": {worker: missed for worker, missed in unread.items() if missed}})
+                     "paths": job["paths"], "context": context,
+                     "read": {worker: sorted({path.removeprefix(prefix) for path in reads.get(worker, ())
+                                              if path.startswith(prefix)}) for worker in workers},
+                     "unbriefed": {worker: missed for worker, missed in unbriefed.items() if missed},
+                     "map_run": job.get("map_run"), "agents": sorted({str(agents.get(worker)) for worker in workers}),
+                     "unread": {worker: missed for worker, missed in unread.items() if missed},
+                     "cut_files": cut_files,
+                     "cut_unread": {worker: missed for worker, missed in cut_unread.items() if missed}})
     return {"prepared": prepared is not None,
+            "roles": sorted({job["role"] for job in jobs if isinstance(job.get("role"), str)}),
+            "flow_units": bool(((prepared or {}).get("coverage") or {}).get("flow_units")),
+            "cut_read_rate": followed / ends if ends else None,
+            "brief_rate": briefed / recorded if recorded else None,
+            "map_tools": any(job.get("map_run") for job in jobs),
+            "map_queries": sum(len(queries.get(worker, ())) for worker in discovery),
+            "uncertain_queries": sum(sum(queries.get(worker, ())) for worker in discovery),
             "map": {"run_id": bound.get("run_id"), "recommendation": bound.get("recommendation"),
                     "documents": [document.get("path") for document in bound.get("documents") or ()]}
             if isinstance(bound, dict) else None,
@@ -192,20 +292,72 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
             "map_reads": sum(path.startswith(tree) for worker in discovery for path in reads.get(worker, ()))}
 
 
-def as_claimed(configuration: str, use: dict) -> list[str]:
-    """Why the review is not the configuration it claims; none when it is. A binds no map and no discovery worker
-    reads one. B, and C and D after it, give the map to every discovery job. Whether the workers read it, and whether
-    a worker delivered at all, is the review's outcome (`map_read_rate`, the coverage), not its configuration."""
+def linked(manifest: Path) -> tuple[list[list[str]], dict[str, list[list[str]]]]:
+    """The pairs of files the run's links join, with the link rules the map session recorded or none; and for each
+    entry point the pairs the links of its flow join (`flows.trace`, `from`), left out when the flow stays in one
+    file."""
+    from daodan.core import flows
+    rules = manifest.with_name("flow-rules.json")
+    links = flows.cached_links(manifest, flows.load_rules(rules) if rules.is_file() else [])
+    traced = {symbol: file_pairs({"edges": flows.trace(links, symbol, "from")["edges"]})
+              for symbol in dict.fromkeys(entry["symbol"] for entry in links["entries"])}
+    return file_pairs(links), {symbol: pairs for symbol, pairs in traced.items() if pairs}
+
+
+def as_claimed(configuration: str, use: dict, reviewers: list[str] | tuple[str, ...] = ()) -> list[str]:
+    """Why the review is not the configuration it claims; none when it is. `source-only` binds no map and no discovery
+    worker reads one. `map-docs`, and `flow-groups` and `map-queries` after it, give the map to every discovery job.
+    Only `flow-groups`, and `map-queries` after it, bind the units of `flows units`. Only `map-queries` gives the jobs
+    the map's run to query, each on the worker that can; in the others no
+    discovery worker calls a map tool. Whether the workers read the map or the other end of a cut link, whether they
+    asked the map anything, and whether a worker delivered at all, is the review's outcome (`map_read_rate`,
+    `cut_read_rate`, `map_queries`, the coverage), not its configuration. The `reviewers` a case names are the
+    reviewers of the discovery jobs, no more and no fewer."""
     if not use["prepared"]:
         return ["no prepared review was written after the review started"]
-    if configuration == "A":
-        return ([f"the bind bound map run {use['map']['run_id']}"] if use["map"] else []) + (
+    bound = sorted(role.rpartition(":")[2] for role in use["roles"])  # a catalog identity is `plugin:role`
+    units = [f"the bind bound the reviewers {', '.join(bound) or 'none'}, the case names "
+             f"{', '.join(sorted(reviewers))}"] if reviewers and bound != sorted(reviewers) else []
+    if use["flow_units"] and configuration in ("source-only", "map-docs"):
+        units.append("the bind bound flow units")
+    if configuration != "map-queries":
+        units += (["the bind gave the jobs the map's run to query"] if use["map_tools"] else []) + (
+            [f"discovery workers called a map tool {use['map_queries']} times"] if use["map_queries"] else [])
+    if configuration == "source-only":
+        return units + ([f"the bind bound map run {use['map']['run_id']}"] if use["map"] else []) + (
             [f"discovery workers read the map {use['map_reads']} times"] if use["map_reads"] else [])
     if not use["map"]:
         return ["the bind bound no map"]
     if not use["jobs"]:
         return ["the prepared review has no discovery job"]
-    return [f"{job['job_id']} carries no map" for job in use["jobs"] if not job["documents"]]
+    if configuration != "map-docs" and not use["flow_units"]:
+        units.append("the bind bound no flow units")
+    if configuration == "map-queries":
+        units += ["the bind gave no job the map's run to query"] if not use["map_tools"] else [
+            f"{job['job_id']} ran on {agent}" for job in use["jobs"] if job["map_run"]
+            for agent in job["agents"] if agent.rpartition(":")[2] != MAP_WORKER]
+    return units + [f"{job['job_id']} carries no map" for job in use["jobs"] if not job["documents"]]
+
+
+def review_prompt(target: str, configuration: str, reviewers: list[str] | tuple[str, ...] = ()) -> str:
+    """The review session's request: the configuration's flags, and the reviewers when the case names them."""
+    flags = FLAGS[configuration] + (ONLY.format(names=",".join(reviewers)) if reviewers else "")
+    return REVIEW.format(target=target, flags=flags.strip())
+
+
+def gateway(environ: dict) -> list[str]:
+    """The `env` words that send Claude Code to an Anthropic-compatible gateway (`--endpoint`, a profile of
+    `.mukade/endpoints.json`): every model alias, subagents' included, names the gateway's model, and compaction and
+    output follow its window. None without an endpoint, so Claude Code reads its own key from the secret."""
+    url = environ.get("REVIEW_GATEWAY_URL")
+    if not url:
+        return []
+    model = environ["REVIEW_GATEWAY_MODEL"]
+    return [f"ANTHROPIC_BASE_URL={url}", f"ANTHROPIC_AUTH_TOKEN={environ[environ['REVIEW_GATEWAY_KEY_ENV']]}",
+            *(f"ANTHROPIC_DEFAULT_{size}_MODEL={model}" for size in ("OPUS", "SONNET", "HAIKU")),
+            f"CLAUDE_CODE_SUBAGENT_MODEL={model}",
+            f"CLAUDE_CODE_AUTO_COMPACT_WINDOW={environ['REVIEW_GATEWAY_WINDOW']}",
+            f"CLAUDE_CODE_MAX_OUTPUT_TOKENS={environ['REVIEW_GATEWAY_OUTPUT']}"]
 
 
 def session(project: Path, label: str, prompt: str, model: str, limit: int, max_usd: float) -> dict:
@@ -214,7 +366,7 @@ def session(project: Path, label: str, prompt: str, model: str, limit: int, max_
     started = time.monotonic()
     stream, errors = WORK / f"{label}.jsonl", WORK / f"{label}.stderr"
     command = ["timeout", "-k", "60", str(limit), "runuser", "-u", "runner", "--",
-               "env", "-u", "CASE_GIT_TOKEN", "HOME=/home/runner", "DISABLE_AUTOUPDATER=1",
+               "env", "-u", "CASE_GIT_TOKEN", "HOME=/home/runner", "DISABLE_AUTOUPDATER=1", *gateway(os.environ),
                # The fork subagent is on by default only in `-p`: off, as in an interactive session.
                "CLAUDE_CODE_FORK_SUBAGENT=0",
                # `-p` stops background subagents after 10 idle minutes: a review wave can be quieter than that.
@@ -238,7 +390,8 @@ def written_after(project: Path, name: str, since: float) -> Path | None:
     return max(found, key=lambda path: path.stat().st_mtime) if found else None
 
 
-def measure(source: dict, configuration: str, model: str, max_usd: float, target: str) -> dict:
+def measure(source: dict, configuration: str, model: str, max_usd: float, target: str,
+            reviewers: list[str] | tuple[str, ...] = ()) -> dict:
     deadline = time.monotonic() + LIMIT - 900  # room to collect and print before the exec's limit
     os.environ["DAODAN_SHARED_DIR"] = "/cache/daodan"
     from daodan.core import mcp_service, pipeline, secret_mask
@@ -266,7 +419,7 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
     subprocess.run(["chown", "-R", "runner:runner", str(project), "/cache/daodan"], check=True)
     started = time.time()
     sessions = []
-    for label, prompt in (("map", MAP), ("review", REVIEW.format(target=target, flags=FLAGS[configuration]))):
+    for label, prompt in (("map", MAP), ("review", review_prompt(target, configuration, reviewers))):
         limit = int(min(SESSION_LIMIT, deadline - time.monotonic()))
         if limit < 600:
             break
@@ -291,13 +444,19 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
     known = lambda key: all(one[key] is not None for one in sessions)  # noqa: E731
     prepared = prepared_review((project, Path("/tmp")), started) if len(sessions) == 2 else None
     use = map_use(WORK / "review.jsonl", prepared) if len(sessions) == 2 else None
-    mismatch = as_claimed(configuration, use) if use else []
+    mismatch = as_claimed(configuration, use, reviewers) if use else []
+    pairs = flow_pairs = unlinked = None
+    if use:
+        try:
+            pairs, flow_pairs = linked(manifest)
+        except Exception as error:  # noqa: BLE001 - a paid review is not lost to an account of the map's links
+            unlinked = repr(error)
     return {"configuration": configuration, "model": model, "claude_code": CLAUDE_CODE,
             "state": "invalid" if not loaded else f"{failed['label']}_failed" if failed
             else "invalid" if mismatch else "reported" if report and len(sessions) == 2 else "no_report",
             "cause": failed and (failed["answer"] or failed["subtype"] or f"exit {failed['exit']}")
             or "; ".join(mismatch) or None,
-            "map_use": use, "not_as_claimed": mismatch,
+            "map_use": use, "reviewers": list(reviewers), "not_as_claimed": mismatch, "linked": pairs, "flows": flow_pairs, "linked_error": unlinked,
             "findings": findings,
             "tokens": sum(one["tokens"] for one in sessions) if sessions and known("tokens") else None,
             "cost_usd": round(sum(one["cost_usd"] for one in sessions), 4) if sessions and known("cost_usd") else None,
@@ -310,7 +469,8 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
 if __name__ == "__main__":
     if os.environ.get(MARKER) != "1" or Path(__file__).resolve() != Path(DRIVER):
         raise SystemExit("use modal run benchmarks/review-recall/modal_review.py")
-    row = measure(json.loads(sys.argv[1]), sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5])
+    row = measure(json.loads(sys.argv[1]), sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5],
+                  json.loads(sys.argv[6]))
     text = json.dumps(row, default=str)  # ASCII: no line separator can split the RESULT line
     (WORK / "result.json").write_text(text, encoding="utf-8")
     print("RESULT " + text, flush=True)
@@ -340,7 +500,7 @@ else:
 
     @app.local_entrypoint()
     def main(case: str, configuration: str, model: str, out: str, max_usd: float = 30.0,
-             llm_secret: str = "claude-code", git_secret: str = ""):
+             llm_secret: str = "claude-code", git_secret: str = "", endpoint: str = ""):
         if configuration not in FLAGS:
             raise SystemExit(f"configuration must be one of {', '.join(FLAGS)}")
         if _git("status", "--porcelain", "--", "daodan", "plugins", "benchmarks/review-recall"):
@@ -350,16 +510,29 @@ else:
         source, where = bound["source"], bound.get("target", ".")
         if Path(where).is_absolute() or ".." in Path(where).parts:
             raise SystemExit("the case's target is a folder of the repository, relative to its root")
+        reviewers = bound.get("reviewers", [])
+        if not isinstance(reviewers, list) or not all(
+                isinstance(name, str) and name.replace("-", "").isalnum() for name in reviewers):
+            raise SystemExit("the case's reviewers are role names of the review's catalog, such as code-auditor")
         target = Path(out)
         target.mkdir(parents=True, exist_ok=True)
         boxes = modal.App.lookup("daodan-review-recall-vms", create_if_missing=True)
         secrets = [modal.Secret.from_name(name) for name in (llm_secret, git_secret) if name]
+        routed = []  # an endpoint's key comes from the secret: `--llm-secret daodan-llm` for the profiles of the file
+        if endpoint:
+            profile = json.loads((REPO / ".mukade/endpoints.json").read_text(encoding="utf-8"))["endpoints"][endpoint]
+            routed = [f"REVIEW_GATEWAY_URL={profile['base_url'].rstrip('/').removesuffix('/v1')}",
+                      f"REVIEW_GATEWAY_MODEL={profile['model']}", f"REVIEW_GATEWAY_KEY_ENV={profile['key_env']}",
+                      f"REVIEW_GATEWAY_WINDOW={profile['context_window']}",
+                      f"REVIEW_GATEWAY_OUTPUT={profile['max_output']}"]
+            model = profile["model"]
         box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=LIMIT + 900,
                                    secrets=secrets)
         print("sandbox", box.object_id, flush=True)
         try:
-            process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", "python", "-B", DRIVER,
-                               json.dumps(source), configuration, model, str(max_usd), where, workdir="/repo",
+            process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", *routed, "python", "-B", DRIVER,
+                               json.dumps(source), configuration, model, str(max_usd), where,
+                               json.dumps(reviewers), workdir="/repo",
                                timeout=LIMIT)
             code = process.wait()  # first: a read held open for hours fails on a short network outage
             try:

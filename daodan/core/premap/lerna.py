@@ -16,7 +16,7 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.premap import command_nodes, npm_lock
 
@@ -75,7 +75,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         except ValueError:
             items = None
         if not isinstance(items, list):
-            said = ((list_res or {}).get("stderr") or (list_res or {}).get("stdout") or "").strip()[-400:]
+            said = quoted((list_res or {}).get("stderr") or (list_res or {}).get("stdout"))[-400:]
             rc = (list_res or {}).get("returncode")
             gaps.append({"kind": "model_failed", "path": marker,
                          "detail": f"lerna list --all --json failed (status {rc}): {said}. "

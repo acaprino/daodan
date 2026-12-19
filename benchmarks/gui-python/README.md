@@ -80,23 +80,23 @@ opens none, so any desktop surface there is a false one.
 
 ### Runs
 
-Each configuration is a run of the Kiri corpus (`benchmarks/module-runtime/modal_corpus.py`) on this catalogue,
-with one-time network approvals (`approve_network`):
+Each configuration is a run of the Kiri corpus on this catalogue, with one-time network approvals (the default),
+launched by [`corpus.py`](../module-runtime/README.md#rerun) from a cloud session or the owner's computer, never from
+GitHub Actions, and only when the owner asks for it:
 
 ```sh
 CASES=ctk-theme-builder,porcupine,fluent-m3u8,normcap,suncal,pyfa,gtimelog,dialect,gaphor,katrain,ibackep,\
 tap-adql-sandbox,syncplay,elia,frogmouth,mitmproxy
-gh workflow run modal.yml --ref develop -f run=corpus -f catalogue="examples benchmarks/gui-python/cases" \
-  -f only="$CASES" -f verify=false
-gh workflow run modal.yml --ref develop -f run=corpus -f catalogue="examples benchmarks/gui-python/cases" \
-  -f only="$CASES" -f verify=false -f discovery=true
+launch="uv run --with modal[api-proxy-support] python benchmarks/module-runtime/corpus.py"
+export KIRI_CATALOGUE="examples benchmarks/gui-python/cases" KIRI_VERIFY=0
+$launch --out runs/<name> --only "$CASES"
+$launch --out runs/<name> --only "$CASES" --discovery
 # F4, the presses: the cases that open their own window, explored
-gh workflow run modal.yml --ref develop -f run=corpus -f catalogue="examples benchmarks/gui-python/cases" \
-  -f only=ctk-theme-builder,gtimelog,normcap,porcupine,suncal,syncplay,tap-adql-sandbox -f verify=false -f explore=true
-# B0: develop without the recorder on desktop starts, on the cases of examples/ only (its catalogue)
-gh workflow run modal.yml --ref develop -f run=corpus -f corpus_revision=9699f66e4702d9f0ae95448cd38a4e9c6ddee440 \
-  -f only=ctk-theme-builder,fluent-m3u8,normcap,pyfa,dialect
-gh run download <run id> -p 'kiri-corpus-[0-9]*' -D runs/<name>
+KIRI_EXPLORE=1 $launch --out runs/<name> --only ctk-theme-builder,gtimelog,normcap,porcupine,suncal,syncplay,tap-adql-sandbox
+# B0: develop without the recorder on desktop starts, on the cases of examples/ only (its catalogue): in a checkout
+# of 9699f66e4702d9f0ae95448cd38a4e9c6ddee440, which has no launcher, with neither variable set
+modal run benchmarks/module-runtime/modal_corpus.py --out runs/<base name>/kiri-corpus-0.json \
+  --only ctk-theme-builder,fluent-m3u8,normcap,pyfa,dialect
 python benchmarks/gui-python/score.py runs/<name> --base runs/<base name>
 ```
 
@@ -127,8 +127,8 @@ without the recorder: their F3 measure is the calls alone.
 
 ### Static handlers and the presses
 
-Repeat the seven-case F4 command above with `-f discovery=false -f approve_network=true -f wide=true`.
-Use the revision under test as `--ref`. Download **both** numbered shards to one empty folder and run
+Repeat the seven-case F4 command above with `--wide`, without discovery.
+Launch from a checkout of the revision under test: **both** numbered shards land in the launch's folder; run
 `score.py` on that folder. Each VM measures the graph before the app starts. The comparison needs no model,
 new project instrumentation or change to the presses.
 
@@ -217,7 +217,7 @@ gateway down, a failed checkout) leaves both sides of the comparison.
 
 ## Result
 
-Runs of 14 December 2026 (`modal.yml`, run ids in brackets), scored with `score.py`:
+Runs of 14 December 2026 (the workflow `modal.yml`, since removed; run ids in brackets), scored with `score.py`:
 
 | Configuration | Cases measured | `avvio_locale` | `superficie_locale` | `avvio_modello` | `finestra_sua` | `regressioni` |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -641,13 +641,14 @@ The review adds no toolkit-specific rules to the product or scorer.
 
 [49760639687](https://github.com/acaprino/daodan/actions/runs/49760639687) returned four projects and
 failed on two calls at the same column in Suncal. The [Suncal retry](https://github.com/acaprino/daodan/actions/runs/49761148694)
-used the SCIP callee to disambiguate them. The workflow checks the pinned revision and stops after the syntax
-snapshot. It does not prepare or start the application. To repeat from a branch containing this change, run
+used the SCIP callee to disambiguate them. The run checks the pinned revision and stops after the syntax
+snapshot. It does not prepare or start the application. To repeat from a checkout containing this change, when the
+owner asks for it, run
 
 ```sh
-gh workflow run modal.yml --ref "$(git branch --show-current)" -f run=corpus -f handler_audit=49752491758 \
-  -f catalogue="examples benchmarks/gui-python/cases" -f verify=false -f wide=true \
-  -f only=ctk-theme-builder,normcap,porcupine,suncal,tap-adql-sandbox
+KIRI_HANDLER_AUDIT=49752491758 KIRI_CATALOGUE="examples benchmarks/gui-python/cases" KIRI_VERIFY=0 \
+  uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/corpus.py --out runs/handlers --wide \
+  --only ctk-theme-builder,normcap,porcupine,suncal,tap-adql-sandbox
 uv run --frozen --no-progress --with pytest pytest benchmarks/gui-python/test_score.py benchmarks/gui-python/test_window_handlers.py -q
 ```
 

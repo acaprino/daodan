@@ -2,8 +2,10 @@ import path from 'node:path';
 
 import { matchDependencies } from '../../../matchDependencies.js';
 import { Payload } from '../../../payload/index.js';
+import { bundledParser } from '../hosts/source.js';
 
 import type { BaseProvider, ProviderFile } from '../../../provider/base.js';
+import type { Node } from 'web-tree-sitter';
 
 // A page, or a server template that writes one, loads a package from a CDN with a <script src> or a <link href>.
 const pageFile =
@@ -80,30 +82,41 @@ export function cdnPackage(address: string): { name: string; version: string } |
   return undefined;
 }
 
-const scriptSource = /(?:^|\s)src\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i;
-const linkTarget = /(?:^|\s)href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i;
+const loadsResource = new Set(['stylesheet', 'preload', 'modulepreload', 'prefetch', 'icon']);
 
-/** Each address a <script src> or a <link href> of `content` loads, with its line. A comment loads nothing. */
-export function pageReferences(content: string): { address: string; line: number }[] {
-  // Blank the comments, keeping their line breaks so that the lines stay true.
-  const text = content.replaceAll(/<!--[\s\S]*?(?:-->|$)/g, (comment) =>
-    comment.replaceAll(/[^\n]/g, ' ')
-  );
+function attribute(tag: Node, key: string): Node | undefined {
+  return tag.namedChildren
+    .find(
+      (child) => child.type === 'attribute' && child.firstNamedChild?.text.toLowerCase() === key
+    )
+    ?.descendantsOfType('attribute_value')[0];
+}
+
+/** The bundled Vue grammar reads HTML start tags, including those in server templates. */
+export async function pageReferences(
+  content: string
+): Promise<{ address: string; line: number }[]> {
+  const parser = await bundledParser('vue');
+  const tree = parser.parse(content);
+  if (!tree) return [];
   const found: { address: string; line: number }[] = [];
-  let line = 1;
-  let cursor = 0;
-  // A quoted value can hold `>`, as a template expression does: the tag ends at the first `>` outside one.
-  for (const tag of text.matchAll(/<(script|link)\b((?:"[^"]*"|'[^']*'|[^"'>])*)>/gi)) {
-    const value = (tag[1].toLowerCase() === 'script' ? scriptSource : linkTarget).exec(tag[2]);
-    if (!value) continue;
-    // The tags come in order: count the line breaks since the previous one.
-    const offset = tag.index + tag[0].indexOf(value[0]);
-    for (; cursor < offset; cursor++) if (text[cursor] === '\n') line++;
-    // Only the group of the quoting that matched is set.
-    const [, double, single, bare] = value as (string | undefined)[];
-    found.push({ address: (double ?? single ?? bare ?? '').trim(), line });
+  try {
+    for (const tag of tree.rootNode.descendantsOfType(['start_tag', 'self_closing_tag'])) {
+      const name = tag.firstNamedChild?.text.toLowerCase();
+      if (name !== 'script' && name !== 'link') continue;
+      if (name === 'link') {
+        const rel = attribute(tag, 'rel')?.text.toLowerCase().split(/\s+/);
+        if (!rel?.some((part) => loadsResource.has(part))) continue;
+      }
+      const resource = attribute(tag, name === 'script' ? 'src' : 'href');
+      if (resource?.text.trim()) {
+        found.push({ address: resource.text.trim(), line: resource.startPosition.row + 1 });
+      }
+    }
+    return found;
+  } finally {
+    tree.delete();
   }
-  return found;
 }
 
 /** The npm packages that the pages of a folder load from a CDN, as evidence of the technologies they are. */
@@ -118,12 +131,12 @@ export async function detectPageReferences(
     if (notTheProject.test(path.posix.dirname(relative))) continue;
     const content = await provider.open(file.fp, maxFileSize);
     if (!content || content.includes('\0') || !cdnHost.test(content)) continue;
-    for (const { address, line } of pageReferences(content)) {
+    for (const { address, line } of await pageReferences(content)) {
       const served = cdnPackage(address);
       if (!served) continue;
       // Only a page that gives a technology is a path of the module.
       if (matchDependencies([served.name], 'npm').size === 0) continue;
-      payload ??= new Payload({ name: 'virtual', folderPath: file.fp });
+      payload ??= new Payload({ name: null, folderPath: file.fp });
       payload.path.add(file.fp);
       payload.addDependencyTechs([served.name], { type: 'npm', file: file.fp, line });
     }

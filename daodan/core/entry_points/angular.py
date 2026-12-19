@@ -29,7 +29,7 @@ from __future__ import annotations
 import json
 import posixpath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, memory_gb, quoted
 
 from daodan.core.entry_points import frameworks
 
@@ -234,7 +234,7 @@ def _declarations(store, file: str) -> list[dict]:
 
 
 def _tail(result: dict) -> str:
-    return (result["stderr"] or result["stdout"]).strip()[-400:]
+    return quoted(result["stderr"] or result["stdout"])[-400:]
 
 
 def _types(result: dict | None, seconds: str, folder: str, gaps: list[dict]) -> tuple[dict, str | None]:
@@ -245,7 +245,7 @@ def _types(result: dict | None, seconds: str, folder: str, gaps: list[dict]) -> 
     elif result["returncode"] == 124:  # `timeout` ended the command
         cause = f"the type-checker did not end in {seconds} seconds"
     elif result["returncode"] == 137:  # `timeout` had to kill it, or the memory of the run did: the signal does not say which
-        cause = (f"the type-checker was killed (exit 137): it did not end in {seconds} seconds, or it ran out of memory ({frameworks.memory_gb(result, MEMORY_GB)} GB)")
+        cause = (f"the type-checker was killed (exit 137): it did not end in {seconds} seconds, or it ran out of memory ({memory_gb(result, MEMORY_GB)} GB)")
     elif result["returncode"] != 0:
         cause = f"{SCRIPT} --types exited with {result['returncode']}: {_tail(result)}"
     else:
@@ -382,7 +382,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 continue
             if template.get("errors"):
                 gaps.append({"kind": "model_partial", "path": path, "detail": f"parseTemplate reported {len(template['errors'])} errors in "
-                                                                             f"{path}, so events may be missing: {template['errors'][0][:200]}"})
+                                                                             f"{path}, so events may be missing: {quoted(template['errors'][0])[:200]}"})
             for component in members:
                 for event in template["events"]:
                     rows += _rows(context, folder, job, component, event, types)

@@ -86,7 +86,8 @@ bazel --output_user_root=/daodan/state/home/.cache/bazel-root --batch <build|run
   Bazel has no entry in `VERSION_RULES`
   ([Version rules: how they are maintained](../../upstream-gaps.md#version-rules-how-they-are-maintained)).
 - **How a process killed for memory reaches the person.**
-  - Step 4: a killed `bazel query` or `bazel mod graph` is a `model_failed` gap with the end of its error output.
+  - Step 4: a killed `bazel query` or `bazel mod graph` is a `model_failed` gap with the end of its error output,
+    and a second one on its folder whose cause names the memory limit of its run in GB.
   - Step 5: a killed `bazel aquery` leaves the unit without a compilation database; the unit is `failed` with the
     exit code of the aquery and keeps its static facts.
   - Step 7, tests: an exit code 137 before the time limit is the `tests_killed` gap, which states the container's

@@ -3,13 +3,13 @@
 Run only on Modal with the named test file `benchmarks/service-hosts/measure.py -s`.
 Use the commit in each example's source.json for Atuin, Healthchecks and Caprine.
 Extract regular source/config files up to 2 MB, never run them. Compare those projects
-and the synthetic sites at the same revisions before and after the fork change.
+and the synthetic sites at the same revisions before and after the Stack Analyzer change.
 Only file, line, registered technology and hostname count as a site. Report counts and
 digests, never publication of project values. A difference on a real project requires
 inspection before treating it as a gain. The synthetic expected sites are the oracle.
 
 Keep a single host detector if it preserves the eleven original grammars, valid JSON and
-YAML sites, handles the fork's four additional grammars and environment templates, has no
+YAML sites, handles Stack Analyzer's four additional grammars and environment templates, has no
 false positives on negative controls, and the same rule works on multiple real projects.
 Compare median of three fresh stack runs excluding inventory creation and downloads,
 peak RSS for Node and the Python worker separately, candidate files and gaps. No
@@ -76,8 +76,8 @@ Their presence cannot establish a true endpoint or count as an improvement in re
 
 ## Reproduction and decision
 
-- Run the manual `modal.yml` workflow on a revision with `run=tests` and
-  `tests=benchmarks/service-hosts/measure.py -s`. For the old pin see
+- On a checkout of the revision, when the owner asks for the run, start
+  `python tests/modal_pytest.py benchmarks/service-hosts/measure.py -s -q`. For the old pin see
   [b972a8222](https://github.com/acaprino/daodan/actions/runs/49124754904).
   Fetch just the regular files in the sample. No install or command from those projects runs.
 - The example revisions are Atuin `fd95859e`, Healthchecks `6c05a7ad`, Caprine `c3cbcf94`.
@@ -91,21 +91,21 @@ Their presence cannot establish a true endpoint or count as an improvement in re
 
 ## What changed
 
-The .12 fork already indexed rule hosts in `loader.ts`, exported them via `catalogue.ts` and collected
+Stack Analyzer .12 already indexed rule hosts in `loader.ts`, exported them via `catalogue.ts` and collected
 `HostMention` in the recursive payload. But `findings` in `cli.ts` selected only evidence, declarations
 and children. Calling the full CLI to recover mentions would have serialized private dependency URLs.
 Daodan therefore had two host passes over eligible files, including its own 119-line recognizer.
 On failure of Node it could even report new Python-only results from a different read.
 
 In [.14](https://github.com/acaprino/stack-analyzer-daodan/releases/tag/v1.27.6-daodan.14)
-one fork invocation and one host pass operate on the hash-verified inventory. A valid cache hit costs
+one Stack Analyzer invocation and one host pass operate on the hash-verified inventory. A valid cache hit costs
 zero invocations. Staging and independent readers of imports and manifests still read files.
-The registry contains 40 distinct hosts for 35 ids, all supplied by the fork. Daodan verifies each
+The registry contains 40 distinct hosts for 35 ids, all supplied by Stack Analyzer. Daodan verifies each
 association and file before keeping the site as `host`, `mentioned`, `stack-analyser@1.27.6-daodan.14`.
 It never infers installation, configuration, use or execution from it, even with a declaration elsewhere.
 The same input does not create another history observation on a cache hit.
 
-| Concern | Daodan before | Fork .12 | Fork .14 |
+| Concern | Daodan before | Stack Analyzer .12 | Stack Analyzer .14 |
 |---|---|---|---|
 | Source | 11 Tree-sitter grammars | Regex over comments and strings | 15 bundled [Web Tree-sitter](https://github.com/tree-sitter/tree-sitter/blob/master/lib/binding_web/README.md) grammars |
 | Config | PyYAML also accepted non-JSON | YAML with positions, dotenv token matching | JSON.parse validation, YAML document positions and [dotenv.parse](https://www.npmjs.com/package/dotenv) on templates |
@@ -118,7 +118,7 @@ The same input does not create another history observation on a cache hit.
 
 - Against `82199a43d`, the five Daodan runtime modules for the scanner, recognition, registry,
   host detection and attribution changed by +154/−270 lines including deletion of `registry_hosts.py`.
-  The fork's two host modules total 298 lines including grammar maps and comments (previously 167).
+  Stack Analyzer's two host modules total 298 lines including grammar maps and comments (previously 167).
   Across those seven files the net change is +15 lines. The gain is a single detector. Tree-sitter supplies
   syntax. Selecting literal nodes, Vue script language, Dart delimiters and safe interpolation boundaries
   still requires grammar-specific knowledge. The adapter uses AST positions,
@@ -140,7 +140,7 @@ The same input does not create another history observation on a cache hit.
 
 ## Results on 13 December 2026
 
-[Original fork tests](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49106767499)
+[Original Stack Analyzer tests](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49106767499)
 passed 3,293 tests. [The .13 suite](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49126098762)
 passed 3,323. A [new regression test](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49128535794)
 reproduced a YAML tag warning that included a source excerpt on stderr. The manifest readers now suppress
@@ -200,7 +200,7 @@ The cells give **median milliseconds / peak Node KiB / peak Python worker KiB**.
 three independent starts on the same runtime. Use [the original Modal image run](https://github.com/acaprino/daodan/actions/runs/49124754904),
 [the product runtime replay](https://github.com/acaprino/daodan/actions/runs/49129962244) at `ff84f1c78` and
 [the .14 replay](https://github.com/acaprino/daodan/actions/runs/49129345044) at `517d0031c`.
-The original fork plus Python and the new fork see the same real files. The full synthetic set gained
+The original Stack Analyzer plus Python and the new Stack Analyzer see the same real files. The full synthetic set gained
 Ruby and Dart. The two Node versions produce exactly the same new sites.
 
 | Sample | .12 on Node 22.23.4 | .14 on Node 22.23.4 | .12 on Node 24.22.3 | .14 on Node 24.22.3 |
@@ -239,7 +239,7 @@ and do not isolate the cost of each parser.
   and 28 subtests at `9e2e68728` with pytest-cov in a separate Modal image. The nine test files cover
   1,243 of 1,465 statements (85%) across five modules. Coverage was 96% for `stack_analyser`, 94% for
   `stack_recognition`, 85% for `technologies`, 84% for `service_registry` and 75% for `registry_build`.
-  These are statement counts on the focused selection. The fork workflow runs Vitest without coverage.
+  These are statement counts on the focused selection. The Stack Analyzer workflow runs Vitest without coverage.
 - [Verify on develop](https://github.com/acaprino/daodan/actions/runs/49130827566) passed on Linux
   and Windows, including 262 viewer checks, 48 taxonomy and reference tests and 132 security
   and version tests with 14 integration cases deselected.
@@ -274,7 +274,7 @@ at the mixed-grammar peak. Timings on distinct containers do not predict product
 
 ### Why these adapters remain
 
-- Compared with `a7238947`, the fork adds 84 lines and removes 12 across five runtime files.
+- Compared with `a7238947`, Stack Analyzer adds 84 lines and removes 12 across five runtime files.
   Tree-sitter identifies an interpolation and its boundaries. A placeholder lets WHATWG validate
   the remaining authority without expansion. Only a unique endpoint from an existing rule or
   fixed DNS suffix can cross the CLI. There is no second parser or separate project walk.

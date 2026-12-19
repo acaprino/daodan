@@ -9,6 +9,7 @@ import json
 import subprocess
 import sys
 import tarfile
+import tracemalloc
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -56,6 +57,26 @@ def test_a_text_without_secrets_passes_as_it_is_and_a_blank_one_asks_nothing(see
     assert secret_mask.masked("\ufeffx = 1\n", "a.py") == {"text": "\ufeffx = 1\n", "found": 0, "kinds": []}
     assert seen == [("x = 1\n", "a.py")]  # the BOM stays here, the ranges stay right
     assert secret_mask.masked(" \n", "b.py")["found"] == 0 and len(seen) == 1
+
+
+@pytest.mark.parametrize("head, secret, times", [
+    ("", f"token={KEY}\n", 3), ("", "", 3), ("caf\u00e9\n", f"token={KEY}\n", 6), ("caf\u00e9\n", "", 6),
+], ids=["ascii-with-a-secret", "ascii", "latin-with-a-secret", "latin"])
+def test_a_large_text_is_masked_in_a_few_times_its_size(head, secret, times):
+    """ENG-12: a 4 MB log took 7 times its size, 15 with an `é`: its UTF-8 and lower-case copies, CPython's three UCS-4
+    characters a character to lower a text outside ASCII, the keyword automaton's UCS-4 copy of all of it, the copies
+    before each offset, and the mask's UTF-16 copy and its edit (rules 38 to 40 of the benchmark)."""
+    line = "2026-12-17T11:00:00Z INFO request id=0123456789abcdef user=alice host=api.local status=200\n"
+    text = head + line * ((4 << 20) // len(line)) + secret + line * 100
+    secret_mask._engine()  # compiled before the measure
+    tracemalloc.start()
+    try:
+        checked = secret_mask.masked(text, "logs/app.log")
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert checked["found"] == bool(secret) and KEY not in checked["text"]
+    assert peak < times * len(text)
 
 
 def test_a_project_comment_cannot_turn_a_rule_off():
@@ -321,7 +342,16 @@ def test_env_example_cannot_be_a_default_or_reused_from_cache_if_unsafe(
     assert runner.examples(root, [{"root": "."}]) == ([] if offline else [("*", ".env.sample")])
     inventory = SimpleNamespace(files=["compose.yaml", ".env.example"],
                                 text=lambda rel: "services:\n  db:\n    image: db\n    env_file: .env\n")
-    assert compose.env_examples(SimpleNamespace(inventory=inventory, root=root, store={})) == []
+    # no copy of the example, and a gap that says why Compose finds no .env: the cause, never the text
+    context = SimpleNamespace(inventory=inventory, root=root, store={}, stated={})
+    copies, [withheld] = compose.env_examples(context)
+    assert not copies and (withheld["kind"], withheld["path"]) == ("model_partial", "compose.yaml")
+    assert withheld["detail"].startswith("compose.yaml: .env is not in the project, and Compose reads no copy of the "
+                                         "example beside it: The secret check") and ".env.example" in withheld["detail"]
+    commands = compose.commands(context)
+    failed = {"returncode": 1, "stdout": "", "stderr": "env file /work/.env not found", "root": "/work"}
+    out = compose.read(context, commands, [failed] * len(commands))
+    assert withheld in out["gaps"] and secretlint_token not in json.dumps(out)
 
 
 def test_env_scanner_failure_never_returns_the_input_or_the_diagnostic(tmp_path, monkeypatch):

@@ -1013,6 +1013,19 @@ def _step_order(item: dict) -> tuple:
     return where, int(number) if number.isdigit() else 0
 
 
+def test_jobs(record: dict, fact: dict) -> set[str]:
+    """The CI jobs that run the tests of `fact`: the jobs of the steps run before them (`ci_steps`) and of their own
+    test steps. A service belongs to one of these jobs where its `_job_prefix` is one."""
+    from daodan.core.preparation import system_packages
+    site = fact.get("declared_in")
+    if not site:
+        return set()
+    jobs = {system_packages.job_of(step["declared_in"]) for step in ci_steps(record, [fact])["steps"]}
+    jobs.update(system_packages.job_of(step["declared_in"]) for step in record.get("ci_steps") or ()
+                if step.get("tests") == site and step.get("test") and not step.get("optional"))
+    return jobs
+
+
 def _job_prefix(declared_in: str) -> str:
     from daodan.core.preparation import system_packages
     if ".services." in declared_in:
@@ -1884,7 +1897,7 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
     from daodan.core import egress
     from daodan.core import entry_points
     from daodan.core.snapshot_store import logical_digest
-    from . import app
+    from . import app, module_runtime
     project = str(Path(snapshot.store["root"]).resolve())  # the name `egress` asks under (`egress.project_of`)
     digest = logical_digest(snapshot.store)
     if record.get("starts") and not picks:  # nothing of it was asked: nothing starts, no gap
@@ -1922,16 +1935,16 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
                    ("analyzer.unavailable", f"{APP} cannot run here")), step=STEP, analyzer=APP,
                  level="error" if seen["state"] == "failed" else "warning", cause=seen["cause"], remedy=seen["remedy"])
     elif seen["apps"]:
-        ready = sum(one.get("state") == "ready" for one in seen["apps"])
-        bus.emit("analyzer.finished", f"{APP}: {ready} apps started, {seen['kept']} explored", step=STEP,
+        started = sum(one.get("state") in module_runtime.STARTED for one in seen["apps"])
+        bus.emit("analyzer.finished", f"{APP}: {started} apps started, {seen['kept']} explored", step=STEP,
                  analyzer=APP, fresh=bool(seen.get("reused")))
     roots = {slot(one)[0] for one in picks}
     unexplored = {gap["path"] for gap in seen["gaps"] if gap["kind"] == "explore_failed" and gap.get("path")}
     for one in seen["apps"]:
         root = slot(one)[0]
         roots.discard(root)
-        outcome = ("none" if one["state"] != "ready" else
-                   "partial" if one.get("declared_in") in unexplored else "total")
+        outcome = ("none" if one["state"] not in module_runtime.STARTED else
+                   "partial" if one["state"] != "ready" or one.get("declared_in") in unexplored else "total")
         tests = [{key: check[key] for key in ("path", "state", "exit") if key in check}
                  for check in one.get("tests", ())]
         if outcome == "none" and any(check["state"] == "passed" for check in tests):

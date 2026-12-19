@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { flowDetailUrl, flowListUrl, viewUrl } from '../src/model.ts';
 import {
-  blockCount, blockGroupOf, filterView, findNodeForFile, flowOverlay, focusIdsFor, isMoreBlock, openWithout, parseFlowDetail, parseFlowList, parseView, toggledGroup,
+  blockCount, blockGroupOf, collectTechnologies, filterView, findNodeForFile, flowOverlay, focusIdsFor, isMoreBlock, openWithout, parseFlowDetail, parseFlowList, parseView, toggledGroup,
 } from '../src/projection.ts';
 import type { FlowDetail, View } from '../src/projection.ts';
 
@@ -168,4 +168,21 @@ test('view and flow URL builders target /api/view and /api/flow with sorted open
   assert.equal(flowListUrl('demo'), './api/flow?run=demo');
   assert.equal(flowListUrl(''), './api/flow');
   assert.equal(flowDetailUrl('demo', 'flow:pay', ['b', 'a']), './api/flow?run=demo&id=flow%3Apay&open=%5B%22a%22%2C%22b%22%5D');
+});
+
+test('flow steps and their visible graph have identical projection parameters', () => {
+  const graph = viewUrl('run', ['b', 'a'], ['dati'], 'hide', 'admin');
+  const flow = flowDetailUrl('run', 'f', ['a', 'b'], 'admin', ['dati'], 'hide');
+  const query = (url: string) => Object.fromEntries(new URLSearchParams(url.split('?')[1]));
+  assert.deepEqual(query(flow), { ...query(graph), id: 'f' });
+});
+
+test('project technologies combine declaration sites from nodes and open groups once', () => {
+  const item = { mark: 'react', name: 'React', category: 'framework', evidence: [{ path: 'package.json', line: 2 }] };
+  const more = { ...item, evidence: [...item.evidence, { path: 'web/package.json', line: 4 }] };
+  assert.deepEqual(collectTechnologies({
+    nodes: [{ ...SAMPLE_VIEW.nodes[0], projects: [item] }],
+    open: [{ ...SAMPLE_VIEW.open[0], projects: [more] }],
+  }), [more]);
+  assert.equal(item.evidence.length, 1);
 });

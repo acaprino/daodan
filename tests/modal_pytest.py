@@ -87,10 +87,11 @@ OBSERVER = REPO / "daodan/core/dynamic/javascript.py"
 BABEL = (re.search(r'^BABEL = "([^"]+)"', OBSERVER.read_text(encoding="utf-8"), re.M)[1] if LOCAL else "",
          "/opt/babel/node_modules/@babel/core")
 # Debian's headless JDK 17 builds and runs the JVM recorder in its own tests (test_codebase_map_dynamic_jvm.py);
-# its package wants the manual folder the slim image leaves out.
+# its package wants the manual folder the slim image leaves out. libatomic1, which `container_runner.IMAGE` carries,
+# runs the Node 26 that the outputs recorder installs through mise as Daodan's runner does.
 image = (modal.Image.debian_slim(python_version="3.13")
          .run_commands("mkdir -p /usr/share/man/man1")
-         .apt_install("git", "ca-certificates", "xz-utils", "openjdk-17-jdk-headless",
+         .apt_install("git", "ca-certificates", "xz-utils", "libatomic1", "openjdk-17-jdk-headless",
                       "xvfb", "xauth", "python3-xlib", "python3-pil", "python3-tk", "python3-pyqt5",
                       "dbus-daemon", "at-spi2-core", "python3-gi", "gir1.2-atspi-2.0")
          .run_commands(FETCH_NODE, "tar -xzf /tmp/node.tar.gz -C /opt && rm /tmp/node.tar.gz",
@@ -209,6 +210,7 @@ def main(args: str = "", command: str = "", fetch: str = ""):
         wanted = [name for name in fetch.split(",") if name]
         code, texts = run.remote(shlex.split(command), wanted)
         for name, text in texts.items():
+            (REPO / name).parent.mkdir(parents=True, exist_ok=True)
             (REPO / name).write_text(text, encoding="utf-8", newline="\n")
             print(f"{name} written")
         if code or len(texts) < len(wanted):

@@ -116,6 +116,38 @@ def test_ui_context_build_packet_names_every_file_and_never_executes_project_cod
     assert '"dev": "vite --port 5173"' in pkg_snippet
 
 
+@pytest.mark.parametrize("kept", [12, 20, 36])
+def test_a_file_is_checked_whole_before_the_ui_packet_cuts_it(tmp_path: Path, kept: int) -> None:
+    """The packet keeps the first `MAX_COMPOSE_CHARS` of a Compose file. A token that the cut leaves in part is no
+    longer of its shape, so each file is checked whole, under its own name, before it is cut."""
+    from secret_formats import BY_NAME
+
+    from daodan.ui import packet as ui_packet
+
+    token = BY_NAME["github-classic-pat"].value(f"ui-cut/{kept}")
+    head = "services:\n  web:\n    image: node:20\n    environment:\n      GITHUB_TOKEN: "
+    filler = "# " + "x" * (ui_packet.MAX_COMPOSE_CHARS - len(head) - kept - 3) + "\n"
+    compose = filler + head + token + "\n"
+    assert compose[:ui_packet.MAX_COMPOSE_CHARS].endswith(head + token[:kept])
+    project = tmp_path / "cut"
+    write(project, {
+        "package.json": json.dumps({"name": "cut", "scripts": {"dev": "vite"}, "dependencies": {"react": "^18"}}),
+        "compose.yaml": compose,
+    })
+    _git_commit(project)
+    service = mcp_service.MapService(project)
+    service.create_run(".", "c1", engine=False)
+    manifest = resolve_run_snapshot(
+        project / ".daodan/map/runs/c1",
+        json.loads((project / ".daodan/map/runs/c1/state.json").read_text(encoding="utf-8")),
+    )
+
+    packet = ui_context.build_packet(manifest)
+    snippet = next(s.content for s in packet.files if s.path == "compose.yaml")
+    assert snippet.endswith("GITHUB_TOKEN: " + "*" * kept)
+    assert token[4:kept] not in json.dumps(packet.to_dict())
+
+
 def test_ui_context_ensure_caches_stub_and_custom_model_and_reads_fast(tmp_path: Path) -> None:
     project = tmp_path / "app"
     write(project, {

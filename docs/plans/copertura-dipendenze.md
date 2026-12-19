@@ -38,7 +38,7 @@ correzioni corrisponda il port prima di associare un avviso.
 | JVM · Ant e sbt | Modello e comandi | Ant senza ripristino generale, sbt con ripristino | Nessun indice dedicato ai due strumenti | Test JVM compatibili | No | Scala senza osservatore dedicato, classpath e indice incompleti |
 | Clojure CLI · Zig | Modello nativo | Sì | No per questi linguaggi | Avvii/build, senza registratore dedicato | No | Indice, registratore e identità delle dipendenze |
 | Go Modules | Moduli, workspace e sostituzioni | Go | Go | `go test` | No | Grafo selezionato con `replace`, versioni del runtime e avvisi Go |
-| .NET · NuGet | MSBuild e riferimenti anche centralizzati | SDK .NET | C# | `dotnet test` per C# | No | Risoluzione per framework e piattaforma, confronto NuGet, copertura F# e VB |
+| .NET · NuGet | MSBuild: riferimenti anche centralizzati e framework condivisi (`FrameworkReference`, senza versione) | SDK .NET | C# | `dotnet test` per C# | No | Risoluzione per framework e piattaforma, versione dei framework condivisi (quella del runtime scelto da `TargetFramework`), confronto NuGet, copertura F# e VB |
 | C/C++ · CMake, Conan, vcpkg | Grafo Conan o installato vcpkg tramite CMake | Ripristino nel percorso CMake | Clang | CTest e Callgrind | No | Provenienza, revisione e patch di ciascun artefatto, profili e target |
 | C/C++ · Meson, Make, Autotools, Bazel | Modelli e comandi di compilazione secondo il tool | Sì, secondo il progetto | Clang, parziale per Bazel | Percorsi supportati da Callgrind | No | Identità delle librerie collegate, vendorizzate o compilate da sorgente |
 

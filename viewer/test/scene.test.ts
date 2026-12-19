@@ -264,3 +264,10 @@ test('compact view omits node detail, shrinks ELK node boxes, keeps logo and spe
   assert.deepEqual([node(drawn, 'external:stripe')?.image, node(drawn, 'external:stripe')?.icon], ['./api/mark?id=stripe&token=tok', 'service']);
   assert.deepEqual([node(drawn, 'store:db/orders')?.image, node(drawn, 'store:db/orders')?.icon], [undefined, 'data']);
 });
+
+test('a change of parent invalidates a layout even when nodes stay in the same order', () => {
+  const parent = { id: 'a', name: 'A', kind: 'component', parent: null };
+  const at = (group: string | null) => drawing({ nodes: [{ ...NODES[0], group }], open: [parent], edges: [] });
+  assert.deepEqual(graphOf(at(null)).nodes.map(n => n.id), graphOf(at('a')).nodes.map(n => n.id));
+  assert.notEqual(layoutKeyOf(at(null)), layoutKeyOf(at('a')));
+});

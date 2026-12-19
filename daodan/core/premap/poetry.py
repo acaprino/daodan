@@ -15,7 +15,7 @@ import posixpath
 from pathlib import PurePosixPath
 import tomllib
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
 from daodan.core.build_units import normalize_pypi_name as canonicalize_name
@@ -53,7 +53,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     answers = {(c["cwd"], c["argv"][-1]): r for c, r in zip(commands, results)}
     graphs, gaps = [], []
     for folder in sorted({c["cwd"] for c in commands}, key=lambda f: (f.count("/"), f)):
-        failed = [f"poetry show {last}: {(answers[(folder, last)]['stderr'] or '').strip()[-300:]}"
+        failed = [f"poetry show {last}: {quoted(answers[(folder, last)]['stderr'])[-300:]}"
                   for last in (WHY, TOP) if answers[(folder, last)]["returncode"] != 0]
         if failed:
             gaps.append({"kind": "model_failed", "path": folder, "detail": "; ".join(failed)})

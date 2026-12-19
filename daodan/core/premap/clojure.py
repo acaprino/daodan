@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import posixpath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
@@ -53,7 +53,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if result["returncode"] != 0 or lines[:1] != [HEADER] or any(
                 not option.startswith(("-M:", "-X:")) or len(option) <= 3
                 or not option.isprintable() or len(option.split()) != 1 for option in options):
-            detail = (result.get("stderr") or "").strip()[-300:]
+            detail = quoted(result.get("stderr"))[-300:]
             gaps.append({"kind": "model_failed", "path": path,
                          "detail": detail or "Clojure CLI did not return a readable project alias model"})
             continue

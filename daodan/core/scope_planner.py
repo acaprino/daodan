@@ -23,6 +23,7 @@ from daodan.core import retrieval
 from daodan.core import semantic_store as semantics
 from daodan.core import snapshot
 from daodan.core import source_reader
+from daodan.core.paths import inside
 from daodan.core.snapshot_store import artifact_digest, logical_digest, open_snapshot
 
 SCHEMA = "daodan/scope-plan/v1"
@@ -39,7 +40,7 @@ def _relative(path):
 
 
 def _inside(path, boundaries):
-    return any(b == "." or path == b or path.startswith(b + "/") for b in boundaries)
+    return any(inside(path, b) for b in boundaries)
 
 
 def _boundaries(values):

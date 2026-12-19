@@ -5,7 +5,7 @@ register({
   name: 'Browserbase',
   type: 'automation',
   dependencies: [
-    { type: 'php', name: '@browserbasehq/sdk' },
+    { type: 'npm', name: '@browserbasehq/sdk' },
     { type: 'python', name: 'browserbase' },
   ],
 });

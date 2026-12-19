@@ -10,9 +10,10 @@ import { Listed } from './listed.tsx';
 import { Mark } from './mark.tsx';
 import type { Model } from './model.ts';
 import { headOf, kindOf, nodeName, thingName } from './names.ts';
-import { isOpenGroup, markOf, opens, thingById } from './projection.ts';
-import type { Evidence, FlowSummary, ScreenFlow, Technology, Thing, View } from './projection.ts';
+import { collectTechnologies, isOpenGroup, markOf, opens, thingById } from './projection.ts';
+import type { Evidence, FlowSummary, ScreenFlow, Technology, Thing } from './projection.ts';
 import { imageOf } from './server.ts';
+import { Failed } from './states.tsx';
 import { shownDetails, viewEdgeId } from './state.ts';
 import { passiveAlert, passiveSummary } from './words.ts';
 import { CATEGORY_LABEL, FRESHNESS_LABEL, MORE, number, plural, proofLabel, relationCounts, sourceFacts, STATUS_LABEL, SURFACE_LABEL, UI_KIND_LABEL } from './words.ts';
@@ -20,17 +21,6 @@ import { CATEGORY_LABEL, FRESHNESS_LABEL, MORE, number, plural, proofLabel, rela
 const LINKS = 20;
 
 const siteOf = (at: Evidence): string => `${at.path}${at.line ? `:${at.line}` : ''}`;
-
-function collectTechnologies(view: View): Technology[] {
-  const seen = new Map<string, Technology>();
-  for (const thing of [...view.nodes, ...view.open]) {
-    for (const item of thing.projects ?? []) {
-      const key = item.mark || item.name;
-      if (!seen.has(key)) seen.set(key, item);
-    }
-  }
-  return [...seen.values()];
-}
 
 // Drawn only when there is something to list: the callers check `items` and `others` (sigrid-check R15).
 function Technologies({ items, others = 0 }: { items: Technology[]; others?: number }) {
@@ -56,7 +46,7 @@ function ProjectDetails({ model }: { model: Model }) {
     <DescriptionList items={[
       { name: 'File analizzati', value: number(view.files) },
       { name: 'Gruppi aperti', value: number(view.open.length) },
-      { name: "Flussi dai punti d'ingresso", value: number(flows.length) },
+      { name: "Flussi dai punti d'ingresso", value: model.flowListFailure === '' ? number(flows.length) : '—' },
       (view.profiles?.length ?? 0) > 0 ? { name: 'Profili', value: view.profiles!.join(', ') } : null,
       { name: 'Lacune dichiarate', value: number((view.gaps ?? []).length) },
     ]} />
@@ -73,6 +63,7 @@ function ProjectDetails({ model }: { model: Model }) {
 
 function FlowDetails({ model, summary }: { model: Model; summary: FlowSummary }) {
   const { state, dispatch, view, activeFlow } = model;
+  if (model.flowFailure) return <Failed title="Passi non letti" cause={model.flowFailure} retry={model.retry} />;
   return <FlowDetailsContent
     summary={summary}
     detail={activeFlow}

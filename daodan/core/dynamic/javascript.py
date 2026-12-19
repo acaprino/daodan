@@ -22,8 +22,11 @@ where no package declares one is a `no_test_command` gap, never a command of our
 configuration's webServer is `dotnet run` of an Aspire app host does not run: the host starts its services
 as containers, the `tests_need_container_engine` gap of a C# test project that is one (`dynamic/dotnet.py`,
 `web_server`). Any other webServer runs, and its process inherits the recorder. Where every script of a runner
-watches (the pre-map's `tests_not_declared`), none runs: their gaps come back with the runs', which explain a
-language's outcome.
+watches (the pre-map's `tests_not_declared`), none runs; nor does a script whose suites other runs run (its
+`tests_run_elsewhere`: a package's `test` script a Turborepo or Nx task with dependencies runs, a root script whose
+only command is a Turborepo run of tasks that each run on their own, to which Turborepo gives no arguments), unless it
+starts Playwright or Bun (`PREPARED`): the task that runs it gets none of the browsers, controls and Bun this observer
+gives the script, so it runs beside the task. Their gaps come back with the runs', which explain a language's outcome.
 
 `observe` is one container run (`container.run_in_container`, the TypeScript analyzer's image). The preparation,
 with the registries: Daodan's Node, the Babel the recorder prints with (from npm without its install scripts),
@@ -96,6 +99,7 @@ BROWSER_HOSTS = ("cdn.playwright.dev", "playwright.download.prss.microsoft.com",
                  "playwright.azureedge.net", "playwright-akamai.azureedge.net", "playwright-verizon.azureedge.net",
                  *ARCHIVES)
 from daodan.core.test_runners import JAVASCRIPT_RUNNERS as RUNNERS  # the pre-map's, run as their script
+PREPARED = ("playwright", "bun")  # the runners whose script `scripts` prepares itself: browsers and controls, Bun
 # Where `playwright test` reads its configuration (the folder it runs in), and a webServer command that runs a .NET
 # project, whose path is relative to that configuration's folder.
 PLAYWRIGHT_CONFIGS = tuple(f"playwright.config.{ext}" for ext in ("ts", "js", "mts", "mjs", "cts", "cjs"))
@@ -175,13 +179,17 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
     `{root, runner, declared_in}`; `roots` are the package folders the restores run in and `toolchains` the Node
     and the Bun the project states (a script may run Bun, which starts its tests' runner on Node)."""
     from daodan.core import premap
-    tests = sorted((test for test in record.get("tests", []) if test.get("runner") in RUNNERS),
-                   key=lambda test: test["root"])
+    # the pre-map's: tests of scripts no declared command runs, or whose suites other runs run (Turborepo's and Nx's
+    # tasks), said again where the tests' outcome is; a script of a runner it prepares still runs
+    prepared = {test.get("declared_in") for test in record.get("tests", []) if test.get("runner") in PREPARED}
+    unrun = [{key: value for key, value in gap.items() if key != "source"} for gap in record.get("gaps", [])
+             if gap.get("kind") == "tests_not_declared"
+             or gap.get("kind") == "tests_run_elsewhere" and gap.get("path") not in prepared]
+    elsewhere = {gap["path"] for gap in unrun if gap["kind"] == "tests_run_elsewhere"}
+    tests = sorted((test for test in record.get("tests", []) if test.get("runner") in RUNNERS
+                    and test.get("declared_in") not in elsewhere), key=lambda test: test["root"])
     roots = premap.roots(record, typescript.UNIT_KINDS, typescript.WORKSPACES)
     scripted = dynamic.scripted(record, [root or "." for root in roots])
-    # the pre-map's: tests of scripts no declared command runs, said again where the tests' outcome is
-    unrun = [{key: value for key, value in gap.items() if key != "source"} for gap in record.get("gaps", [])
-             if gap.get("kind") == "tests_not_declared"]
     if not tests and not scripted:
         return {"runs": [], "roots": [], "toolchains": [], "gaps": [{
             "kind": "no_test_command",
@@ -558,14 +566,13 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
         return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "sites": [], "runs": [],
                 "gaps": unrun}
     prepared = _text(out_dir / "prepare.log")
-    missing = preparation.missing(prepared)
+    said = preparation.log_gaps(prepared)
     lifecycle = [gap for gap in restored["gaps"] if gap["kind"] == "lifecycle_scripts_not_run"]
-    gaps = [*unrun, *chains["gaps"], *missing, *preparation.restore_gaps(prepared),
-            *preparation.generation_gaps(prepared), *lifecycle,
+    gaps = [*unrun, *chains["gaps"], *said, *lifecycle,
             *(result.get("gaps") or ())]  # and what the copy left out (`container.copy_perimeter`)
     if result["state"] == "failed":
         cause = result.get("cause") or "the container run failed"
-        if any(gap["tool"] == "@babel/core" for gap in missing):
+        if any(gap.get("tool") == "@babel/core" for gap in said):
             cause = f"@babel/core {BABEL} could not be installed in the container (check the network): {cause}"
         return {"state": "failed", "cause": cause, "remedy": f"see prepare.log and execute.log in {out_dir}",
                 "sites": [], "runs": [], "gaps": gaps}

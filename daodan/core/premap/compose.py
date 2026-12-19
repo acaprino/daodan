@@ -28,18 +28,19 @@ read as its variable (and none where the name is one).
 or `docker-compose` command whose subcommand is `up`, from the variables it sets on, past `sudo` and the other
 programs that run the next word (`WRAPPERS`); one behind words those do not read (`sudo -E`, `env X=1`, Docker's
 global options) is a `compose_not_read` gap. `started` reads them in a script and in the shell scripts of the
-checkout it runs (a word that names one: `.sh`, or a shell's `#!`), three levels deep, each from its caller's folder: one that changes folder and runs
-Compose is a `compose_not_read` gap.
+checkout it runs (a word that names one: `.sh`, or a shell's `#!`), three levels deep, each once and from its
+caller's folder: one that changes folder and runs Compose is a `compose_not_read` gap.
 """
 from __future__ import annotations
 
+import functools
 import json
 from pathlib import PurePosixPath
 import posixpath
 import re
 import shlex
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import confinement
 from daodan.core import graph_algorithms, source_files
@@ -129,44 +130,59 @@ def _env_files(yaml, node) -> list[str]:
     return found
 
 
-def env_examples(context) -> list[dict]:
+def env_examples(context) -> tuple[list[dict], list[dict]]:
     """For each environment file a Compose file of the project requires (`env_file`) that the project does not hold,
     so that the copy in the container lacks it and `config` fails, the one example the project publishes beside it
     and the secret check clears, as the command that copies it there before Compose reads
     the files: what the project's README asks of a person who starts it. The project's environment files are those
     the snapshot lists, by their names (`secrets.is_env_file`): no program starts on the host. Measured on
     four projects before this rule (`benchmarks/box-context/compose_env.py`): with the copy Compose reads three. None
-    where two examples are beside it: which one is the project's choice."""
+    where two examples are beside it: which one is the project's choice. Beside the commands, a `model_partial` gap
+    for each one the secret check withholds, with its cause, which names the example and never its text: Compose
+    then reads no copy of it."""
     from daodan import secrets
     from daodan.core import secret_mask
+    from daodan.core.container import Gap
 
     inventory = getattr(context, "inventory", None)
     read_text = getattr(inventory, "text", None)
     store = getattr(context, "store", None)
     if not callable(read_text) or store is None:
-        return []
+        return [], []
     held = secrets.filter_env_paths(getattr(inventory, "files", None) or ())
     present = {rel for rel, _ in held}
     examples = [rel for rel, example in held if example]
     pairs: dict[str, tuple[str, str]] = {}
+    withheld: dict[str, dict] = {}
     for rel in sorted(getattr(inventory, "files", None) or ()):
         if not is_compose_file(posixpath.basename(rel)):
             continue
         for service in file_services(rel, read_text(rel))[0]:
             for name in service.get("env_files") or ():
                 path = posixpath.normpath(posixpath.join(posixpath.dirname(rel), name))
-                if path in present or path in pairs or posixpath.isabs(path) or path.split("/")[0] == "..":
+                if (path in present or path in pairs or path in withheld or posixpath.isabs(path)
+                        or path.split("/")[0] == ".."):
                     continue
                 beside = [one for one in examples if posixpath.dirname(one) == posixpath.dirname(path)]
-                if len(beside) == 1 and secret_mask.example_text(context.root, beside[0]) is not None:
+                if len(beside) != 1:
+                    continue
+                try:
+                    secret_mask.read_env(context.root, beside[0])
+                except Gap as gap:
+                    withheld[path] = {"kind": "model_partial", "path": rel, "remedy": gap.remedy, "detail": (
+                        f"{rel}: {path} is not in the project, and Compose reads no copy of the example beside it: "
+                        f"{gap.cause}")}
+                except (OSError, ValueError):
+                    continue
+                else:
                     pairs[path] = (rel, beside[0])
     return [{"tool": NAME, "argv": ["cp", example, path], "cwd": ".", "env": {}, "phase": "execute",
-             "declared_in": rel} for path, (rel, example) in sorted(pairs.items())]
+             "declared_in": rel} for path, (rel, example) in sorted(pairs.items())], list(withheld.values())
 
 
-def prepared(commands: list[dict], results: list[dict]) -> tuple[list[dict], list[dict], list[dict]]:
-    """The commands of a source that reads Compose files and their results without the copies of `env_examples`,
-    and a `model_partial` gap for each copy made: the model reads the example's values."""
+def _prepared(commands: list[dict], results: list[dict]) -> tuple[list[dict], list[dict], list[dict]]:
+    """The commands of `compose` and their results without the copies of `env_examples`, and a `model_partial` gap
+    for each copy made: the model reads the example's values."""
     gaps = [{"kind": "model_partial", "path": command["declared_in"],
              "detail": f"{command['declared_in']}: {command['argv'][2]} is not in the project: Compose reads the "
                        f"example {command['argv'][1]} beside it, which the project publishes, in its place"}
@@ -176,8 +192,8 @@ def prepared(commands: list[dict], results: list[dict]) -> tuple[list[dict], lis
 
 
 NAME, VERSION, RANK = "compose", "5.6.1", "model"
-CACHE_KEYS = ("compose-command-files-v6",)
-COMPOSE_FILES = ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")  # Compose's order  # Compose's own command reads its files
+CACHE_KEYS = ("compose-command-files-v7",)
+COMPOSE_FILES = ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")  # Compose's order
 COMMAND_NODES = True
 SERVICE_NAMES = ("--services", "--no-interpolate", "--no-normalize", "--no-consistency", "--no-env-resolution")
 COMMAND_MANIFESTS = COMPOSE_FILES
@@ -189,13 +205,17 @@ OVERRIDE_FILES = ("compose.override.yml", "compose.override.yaml", "docker-compo
 DOWNLOAD = ("https://github.com/docker/compose/releases/download/v5.6.1/docker-compose-linux-x86_64",
             "47737f4236e6d3ccea7291995203f8f018058783b4c3a9469119811a0b5db8c0")
 WRAPPERS = {"sudo", "exec", "time", "command", "nohup"}  # programs that run the next word as a program
+# Evaluated: Compose's own flag set (cobra and pflag, `cmd/compose` of docker/compose at the release `DOWNLOAD` pins),
+# which answers only as `--help` text for people, in the container, while these words are read on the host from the
+# scripts that run Compose. Read both sets again when `DOWNLOAD` moves.
 VALUED = {"-f", "--file", "-p", "--project-name", "--project-directory", "--env-file", "--profile", "--parallel",
           "--ansi", "--progress"}  # Compose's global options that take a value
 UP_VALUED = {"--attach", "--exit-code-from", "--no-attach", "--pull", "--scale", "-t", "--timeout", "--wait-timeout"}
 USED = {"image", "environment", "ports", "healthcheck", "command", "entrypoint", "volumes", "build", "depends_on"}
 INERT = {"networks", "restart", "container_name", "labels", "logging", "profiles", "pull_policy",
          "deploy", "expose", "stop_grace_period", "stop_signal", "hostname", "domainname"}  # nothing the tests reach
-UNSET = re.compile(r"variable is not set", re.I)  # Compose's warning for a variable it interpolates blank
+# Compose prints unstructured diagnostics on stderr: its warning for a variable it interpolates blank, with its name
+UNSET = re.compile(r'The \\?"(\w+)\\?" variable is not set')
 MOVES = {"cd", "pushd"}  # the commands that change folder
 DEPTH = 3  # the shell scripts a script runs, and the Makefiles a recipe's make runs, followed this deep
 MAKE = {"make", "gmake"}  # programs that run a Makefile's targets
@@ -217,10 +237,16 @@ def is_command(words: list[str]) -> bool:
 
 def programs(words: list[str]) -> tuple[int, ...]:
     """Where the program a simple command runs may stand among its words: past `WRAPPERS` and `env`, the options and
-    variables after one, and the one value after its last option (`sudo -u root make`), which no word says is one."""
-    at = 0
+    variables after one, and the one value after its last option (`sudo -u root make`), which no word says is one.
+    None of them where `command` has `-v` or `-V` among its options (`command -pv docker`): it looks the program up
+    and runs nothing."""
+    at, wrapper = 0, None
     while at < len(words) and (words[at] in (*WRAPPERS, "env") or at and (words[at].startswith("-")
                                                                         or _assignment(words[at]))):
+        if words[at] in (*WRAPPERS, "env"):
+            wrapper = words[at]
+        elif wrapper == "command" and words[at].startswith("-") and {"v", "V"} & set(words[at][1:]):
+            return ()
         at += 1
     return (at, at + 1) if at and words[at - 1].startswith("-") else (at,)
 
@@ -229,10 +255,8 @@ def _started(words: list[str]) -> list[str] | None:
     """A simple command's words from Docker Compose's own on (`docker compose …`, `docker-compose …`), where they
     start it: as their program (`programs`); or past Docker's own global options (`docker --context x compose`). None
     for any other command, `command -v docker-compose` among them."""
-    if words[:1] == ["command"] and words[1:2] in (["-v"], ["-V"]):
-        return None  # a lookup of the program, not a run
     starts = programs(words)
-    if words[starts[0]:starts[0] + 1] == ["docker"]:
+    if starts and words[starts[0]:starts[0] + 1] == ["docker"]:
         rest = words[starts[0] + 1:]
         if rest[:1] == ["compose"] or rest[:1] and rest[0].startswith("-") and "compose" in rest[1:]:
             return ["docker", *rest[rest.index("compose"):]]
@@ -292,13 +316,11 @@ def assigned(script: str) -> list[tuple[dict, list[str]]]:
     return found
 
 
-def followed(text: str, cwd: str, read, depth: int = 0) -> list[str]:
+def followed(text: str, cwd: str, read) -> dict:
     """The shell scripts of the checkout a shell `text` run from `cwd` runs (`_runs`), and those they run, `DEPTH`
-    deep, each once."""
-    found: list[str] = []
-    for rel in _runs(text, cwd, read) if depth < DEPTH else ():
-        found += [item for item in (rel, *followed(read(rel), cwd, read, depth + 1)) if item not in found]
-    return found
+    deep, each once (`graph_algorithms.breadth_first_search`): `{script: (depth, the script that runs it first)}`."""
+    return graph_algorithms.breadth_first_search(_runs(text, cwd, read), lambda rel: _runs(read(rel), cwd, read),
+                                                 limit=DEPTH - 1)
 
 
 def invocations(script: str) -> tuple[list[list[str]], list[str]]:
@@ -339,6 +361,24 @@ def options(argv: list[str]) -> tuple[list[str], list[str], bool, dict]:
             services.append(rest[i])
         i += 2 if rest[i] in UP_VALUED else 1
     return given, services, no_deps, env
+
+
+def _first_file(given: list[str], env: dict) -> str | None:
+    """The first Compose file a command's global options (`options`) name, in the forms pflag reads for Compose
+    (`-f x`, `-fx`, `-f=x`, `--file x`, `--file=x`), else the first of `COMPOSE_FILE` in its environment, split on
+    `COMPOSE_PATH_SEPARATOR` (`:` on Linux), as compose-go's `cli.WithConfigFileEnv` does; None for neither."""
+    # compose-go's `cli.ProjectOptions.ConfigPaths` is the official answer, but this source runs only Compose's
+    # binary, whose `config` prints no file it read, and the helper that links compose-go is another tool's run.
+    # shortcut: a COMPOSE_FILE that the project's .env sets is not read, upgrade when a measured project needs it.
+    for at, word in enumerate(given):
+        if word in ("-f", "--file"):
+            return given[at + 1] if at + 1 < len(given) else None
+        if word.startswith("--file="):
+            return word.removeprefix("--file=")
+        if word.startswith("-f"):
+            return word[2:].removeprefix("=")
+    files = env.get("COMPOSE_FILE")
+    return files.split(env.get("COMPOSE_PATH_SEPARATOR") or ":")[0] if files else None
 
 
 def not_read(path: str, line: str) -> dict:
@@ -440,27 +480,38 @@ def makes(path: str, text: str, cwd: str, read) -> list[dict]:
     return gaps
 
 
-def started(path: str, text: str, cwd: str, read, depth: int = 0) -> tuple[list[tuple[str, list[str]]], list[dict]]:
+def started(path: str, text: str, cwd: str, read) -> tuple[list[tuple[str, list[str]]], list[dict]]:
     """The `docker compose up` commands (`invocations`) a shell `text` written at `path` runs from `cwd`, each with
-    the path it is written at: `text`'s, and the shell scripts' of the checkout it runs (`_runs`), which run from
-    the same folder; `read(rel)` is a file's text or None. A gap for a line Daodan does not read, and for a script
-    that changes folder and runs Compose."""
+    the path it is written at: `text`'s, and the shell scripts' of the checkout it runs (`_runs`, `DEPTH` deep, each
+    once), which run from the same folder; `read(rel)` is a file's text or None. A gap for a line Daodan does not read,
+    and for a script that changes folder and runs Compose, or runs a script that does; a script reached past no change
+    of folder is read where its caller runs, whatever other way reaches it."""
     written = shell.written(text)
     if written is None:
         return [], [{"kind": "source_unavailable", "path": path, "detail": "the Bash grammar is not available",
                      "remedy": "Install the tree-sitter Bash grammar to inspect CI commands."}]
-    words, unread = _invocations(written)
-    found, gaps = [(path, argv) for argv in words], [not_read(path, line) for line in unread]
-    gaps += makes(path, text, cwd, read)
-    for rel in _runs(text, cwd, read) if depth < DEPTH else ():
-        body = read(rel)
-        more, said = started(rel, body, cwd, read, depth + 1)
-        if (more or said) and any(words[0] in MOVES for words in simple_commands(body)):
-            more, said = [], [{"kind": "compose_not_read", "path": rel,
-                               "detail": f"{rel} changes folder and runs Docker Compose, or a script that does, in "
-                                         "a folder Daodan does not follow: the services it starts do not start beside "
-                                         "the tests"}]
-        found, gaps = found + more, gaps + said
+    body = functools.cache(lambda rel: text if rel == path else read(rel))
+    runs = functools.cache(lambda rel: _runs(body(rel), cwd, read))
+    moves = functools.cache(lambda rel: rel != path and any(words[0] in MOVES for words in simple_commands(body(rel))))
+
+    @functools.cache
+    def said(rel: str) -> tuple[list[tuple[str, list[str]]], list[dict]]:
+        words, unread = _invocations(written if rel == path else shell.written(body(rel)) or ())
+        gaps = [not_read(rel, line) for line in unread] + makes(rel, body(rel), cwd, read)
+        return [(rel, argv) for argv in words], gaps
+
+    # the scripts reached past no change of folder (`breadth_first_search`, not past a script that changes it)
+    clear = {path: (0, None), **graph_algorithms.breadth_first_search(
+        runs(path), lambda rel: () if moves(rel) else runs(rel), limit=DEPTH - 1)}
+    found, gaps = [], []
+    for rel, (depth, _) in clear.items():
+        if not moves(rel):
+            more, told = said(rel)
+            found, gaps = found + more, gaps + told
+        elif any(any(said(one)) for one in graph_algorithms.breadth_first_search([rel], runs, limit=DEPTH - 1 - depth)):
+            gaps.append({"kind": "compose_not_read", "path": rel,
+                         "detail": f"{rel} changes folder and runs Docker Compose, or a script that does, in a folder "
+                                   "Daodan does not follow: the services it starts do not start beside the tests"})
     return found, gaps
 
 
@@ -568,12 +619,13 @@ def _secondary_commands(context) -> list[dict]:
 
 def _profile_commands(context) -> list[dict]:
     """One `docker-compose -f <file> --profile <p> config --format json` per profile declared in Compose files; a
-    primary file with its override (`_overrides`), which is never read alone."""
+    primary file with its override (`_overrides`), which is never read alone; a secondary file (`_secondaries`) in
+    the two forms of `_secondary_commands`, of which `read` keeps the one `_layer` keeps for the file."""
     files = getattr(getattr(context, "inventory", None), "files", None) or ()
     read_text = getattr(getattr(context, "inventory", None), "text", None)
     if not files or not callable(read_text):
         return []
-    overrides = _overrides(context)
+    overrides, secondaries = _overrides(context), _secondaries(context)
     out: list[dict] = []
     for rel in sorted(files):
         name = posixpath.basename(rel)
@@ -583,15 +635,12 @@ def _profile_commands(context) -> list[dict]:
         services = [svc for path in merged for svc in file_services(path, read_text(path))[0]]
         profiles = sorted({p for svc in services for p in (svc.get("profiles") or ()) if p})
         cwd = posixpath.dirname(rel) or "."
-        given = [word for path in merged for word in ("-f", posixpath.basename(path))]
+        forms = [merged, *([[secondaries[rel], rel]] if rel in secondaries else [])]
         for prof in profiles:
-            out.append({
-                "tool": NAME,
-                "argv": ["docker-compose", *given, "--profile", prof, "config", "--format", "json"],
-                "cwd": cwd,
-                "env": {},
-                "phase": "execute",
-            })
+            for form in forms:
+                given = [word for path in form for word in ("-f", posixpath.basename(path))]
+                out.append({"tool": NAME, "argv": ["docker-compose", *given, "--profile", prof, "config", "--format",
+                                                   "json"], "cwd": cwd, "env": {}, "phase": "execute"})
     return out
 
 
@@ -610,7 +659,7 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
     profile_cmds = _profile_commands(context)
     names = [{**command, "argv": [*command["argv"][:-2], *SERVICE_NAMES]} for command in project_cmds]
     queries = [*ci_cmds, *project_cmds, *profile_cmds, *names, *_secondary_commands(context)]
-    return [*(env_examples(context) if queries else ()), *queries] or None
+    return [*(env_examples(context)[0] if queries else ()), *queries] or None
 
 
 def _relative(path: str, root: str) -> str:
@@ -804,26 +853,27 @@ def _command_listing(context, entry: str, argv: list[str], services: dict, *, na
             "partial": names_only or partial or bool(missing) or declared.keys() != services.keys()}, missing
 
 
-def _layer(context, commands: list[dict], results: list[dict]) -> tuple[list[dict], list[dict]]:
+def _layer(context, commands: list[dict], results: list[dict]) -> tuple[list[dict], list[dict], dict[str, list[str]]]:
     """The listing of each secondary file from its two `config` runs (`_secondary_commands`): alone where Compose
     accepts it alone, a file of its own; else after its primary, where Compose accepts that, a layer; else a gap with
-    Compose's words of the layered run."""
-    listings, gaps, runs = [], [], {}
+    Compose's words of the layered run. Beside them, the `-f` words of the run kept for each file."""
+    listings, gaps, runs, kept = [], [], {}, {}
     for command, result in zip(commands, results):
         files = command["argv"][2:command["argv"].index("config"):2]
         rel = posixpath.normpath(posixpath.join(command.get("cwd") or ".", files[-1]))
         runs.setdefault(rel, []).append((command["argv"], result))
     for rel, tried in sorted(runs.items()):
         argv, result = next(((argv, result) for argv, result in tried if result["returncode"] == 0), tried[-1])
+        kept[rel] = argv[1:argv.index("config")]
         if result["returncode"] != 0:
-            said = _named((result.get("stderr") or "").strip(), {})
+            said = _named(quoted(result.get("stderr")), {})
             gaps.append({"kind": "model_failed", "path": rel, "detail": f"{rel}: docker compose config: {said[-400:]}"})
             continue
         services = (json.loads(result["stdout"]) or {}).get("services") or {}
         listing, missing = _command_listing(context, rel, argv, services)
         listings += [listing] if listing is not None else []
         gaps += missing
-    return listings, gaps
+    return listings, gaps, kept
 
 
 def _image_lines(context, files: list[str]) -> dict[str, str]:
@@ -847,7 +897,8 @@ def _image_lines(context, files: list[str]) -> dict[str, str]:
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     from daodan.core.premap.module_graph import declared_image  # module_graph reads Compose files with this module
     steps = (getattr(context, "stated", None) or {}).get("compose") or []
-    commands, results, gaps = prepared(commands, results)
+    commands, results, gaps = _prepared(commands, results)
+    gaps += env_examples(context)[1]  # the examples the secret check withholds: why Compose finds no file there
     facts, starts, profile_facts, command_files, seen_starts = [], [], [], [], set()
     packages: dict[tuple[str, str], dict] = {}
     units = {}
@@ -865,7 +916,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     **({"origin": {"path": site["file"], "line": site["line"]}} if site else {})}
 
     for step, result in zip(steps, results[:len(steps)]):
-        path, said = step["declared_in"], (result.get("stderr") or "").strip()
+        path, said = step["declared_in"], _named(quoted(result.get("stderr")), {})
         if result["returncode"] != 0:
             gaps.append({"kind": "model_failed", "path": path,
                          "detail": f"{path}: docker compose config in {step['cwd']}: {said[-400:]}"})
@@ -874,8 +925,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if unset:
             gaps.append({"kind": "model_partial", "path": path,
                          "detail": f"{path}: docker compose config: {' | '.join(unset)[-400:]}"})
-        given, named, no_deps, _ = options(step["argv"])
-        first = next((given[i + 1] for i, flag in enumerate(given[:-1]) if flag in ("-f", "--file")), None)
+        given, named, no_deps, env = options(step["argv"])
+        first = _first_file(given, {**(step.get("env") or {}), **env})  # the environment `commands` runs it with
         cwd = PurePosixPath(step["cwd"])
         compose_rel = (posixpath.normpath(cwd / first) if first else
                        next((primaries[p] for p in (cwd, *cwd.parents) if p in primaries), None))
@@ -892,7 +943,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     resolved = set()
     secondary = len(_secondary_commands(context))
     ending = len(commands) - secondary
-    listings, missing = _layer(context, commands[ending:], results[ending:])
+    listings, missing, layered = _layer(context, commands[ending:], results[ending:])
     command_files += listings
     gaps += missing
     for command, result in zip(commands[len(steps):ending], results[len(steps):ending]):
@@ -908,17 +959,23 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     command_files.append(listing)
                 gaps.extend(missing)
             continue
-        said = _named((result.get("stderr") or "").strip(), {})
+        said = _named(quoted(result.get("stderr")), {})
         prof = argv[argv.index("--profile") + 1] if "--profile" in argv else None
+        # a secondary file's profile is the file's (its last `-f`), read with the `-f` words `_layer` keeps for it
+        own = posixpath.normpath(posixpath.join(cwd, argv[argv.index("--profile") - 1])) if prof else None
+        if own in layered and argv[1:argv.index("--profile")] != layered[own]:
+            continue
+        owner = own if own in layered else compose_rel
         if result["returncode"] != 0:
             label_p = f" (--profile {prof})" if prof else ""
-            gaps.append({"kind": "model_failed", "path": compose_rel,
-                         "detail": f"{compose_rel}: docker compose config{label_p}: {said[-400:]}"})
+            gaps.append({"kind": "model_failed", "path": owner,
+                         "detail": f"{owner}: docker compose config{label_p}: {said[-400:]}"})
             continue
         services = (json.loads(result["stdout"]) or {}).get("services") or {}
         if prof is not None:
+            # the services of a run are its first file's stack, as a CI step's are: a layer's join its primary's
             remember(compose_rel, services)
-            profile_facts.append(_profile_fact(compose_rel, prof, services))
+            profile_facts.append(_profile_fact(owner, prof, services))
             continue
         resolved.add(compose_rel)
         listing, missing = _command_listing(context, compose_rel, argv, services)

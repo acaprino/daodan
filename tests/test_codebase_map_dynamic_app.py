@@ -11,7 +11,6 @@ import json
 import os
 import shlex
 import shutil
-import signal
 import socket
 import subprocess
 import sys
@@ -111,35 +110,38 @@ def test_only_the_selected_model_test_gates_the_module_start():
     assert suite["argv"] == ["node", "--test"]
 
 
-def test_failed_module_check_prevents_a_reported_start_and_describes_the_test(tmp_path):
-    log = "DAODAN-MODULE 0 test 0\nDAODAN-MODULE 0 test 0 1\nDAODAN-MODULE 0 test 1 0\n"
-    played = Played({}, {"execute.log": log})
+def test_a_failed_module_check_stops_no_start_and_the_module_is_not_verified(tmp_path):
+    log = ("DAODAN-MODULE 0 test 0\nDAODAN-MODULE 0 test 0 1\nDAODAN-MODULE 0 test 1 0\nDAODAN-MODULE 0 start -\n"
+           "DAODAN-APP 0 exit 0 4\n")
+    played = Played({"app-0.json": result()}, {"execute.log": log})
     checked = [{"path": "package.json#scripts.test", "argv": ["npm", "test"]},
                {"path": "package.json#scripts.check", "argv": ["npm", "run", "check"]}]
     seen = observe(tmp_path, played, apps=[{**start(".", "start"), "verify": checked}])
     [one] = seen["apps"]
-    assert one["state"] == "not_started"
+    assert one["state"] == "not_verified" and one["address"] == "http://localhost:5173/"  # it started all the same
     assert [test["state"] for test in one["tests"]] == ["failed", "passed"]
-    held, gap = seen["gaps"]
-    assert gap["kind"] == "module_test_failed" and gap["path"] == "package.json#scripts.test"
-    # the start says why it did not run, on its own place
-    assert held == {"kind": "app_not_started", "path": "package.json#scripts.start",
-                    "detail": "npm run start in . was not started: its required test package.json#scripts.test "
-                              "exited with code 1"}
+    assert seen["gaps"] == [{"kind": "module_test_failed", "path": "package.json#scripts.test",
+                             "detail": ".: the test exited with code 1; see verify-0-0.log"}]
+    execute = played.given["command"][2]  # a test's exit code is printed, and is no condition of the start
+    assert 'echo "DAODAN-MODULE 0 test 0 $t"' in execute and "c=$t" not in execute
+    # a start that fails after a failed test has its own gap after the test's
+    failed = Played({}, {"execute.log": log})
+    seen = observe(tmp_path / "failed", failed, apps=[{**start(".", "start"), "verify": checked}])
+    assert seen["apps"][0]["state"] == "not_started"
+    assert [gap["kind"] for gap in seen["gaps"]] == ["module_test_failed", "app_not_started"]
+    assert "its required test" not in seen["gaps"][1]["detail"]
 
 
-def test_a_required_test_that_does_not_end_in_time_is_said_as_such_on_the_test_and_on_the_start(tmp_path):
+def test_a_required_test_that_does_not_end_in_time_is_said_as_such_on_the_test(tmp_path):
     from daodan.core.dynamic import module_runtime
     log = f"DAODAN-MODULE 0 test 0\nDAODAN-MODULE 0 test 0 {module_runtime.TIMED_OUT}\n"
     played = Played({}, {"execute.log": log})
     checked = [{"path": "package.json#scripts.test", "argv": ["npm", "test"]}]
     seen = observe(tmp_path, played, apps=[{**start(".", "start"), "verify": checked}])
-    held, gap = seen["gaps"]
+    gap, _start = seen["gaps"]  # the test's gap, then the start's own: this run brought no result of the start back
     assert gap["kind"] == "module_test_failed" and gap["remedy"].startswith("choose a test command that ends")
     assert f"did not end within {module_runtime.TEST_TIMEOUT} s" in gap["detail"]
-    assert held["kind"] == "app_not_started" and held["detail"].endswith(
-        f"package.json#scripts.test did not end within {module_runtime.TEST_TIMEOUT} s")
-    assert seen["apps"][0]["state"] == "not_started"
+    assert _start["kind"] == "app_not_started" and "required test" not in _start["detail"]
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
@@ -914,7 +916,7 @@ def test_a_python_app_runs_in_the_environment_of_its_folder_with_the_project_ins
         app.observe(project, planned, tmp_path / "runs")
         inputs = played.given["inputs"]()
     prepare, execute = played.given["prepare"][2], played.given["command"][2]
-    venv = f"{preparation.VENVS}/py/bin/python"
+    venv = f"{preparation.python.venv('py')}/bin/python"
     assert preparation.restore("uv", ["py"]) in prepare and f"uv pip install -q --python {venv} --no-deps -e /work/py" in prepare
     assert f'PATH="$(dirname {venv})":"$PATH" timeout' in execute and " serve > " in execute
     assert f"{app.IN}/uv.tar.gz" in inputs and f"{app.IN}/node.tar.gz" in inputs  # uv for the restore, Node for the driver
@@ -2078,16 +2080,14 @@ def test_a_test_killed_at_the_memory_limit_is_said_as_such_with_the_remedy_and_a
     checked = [{"path": "package.json#scripts.test", "argv": ["npm", "test"]},
                {"path": "package.json#scripts.check", "argv": ["npm", "run", "check"]}]
     seen = observe(tmp_path, played, apps=[{**start(".", "start"), "verify": checked}])
-    held, memory, failed = seen["gaps"]
-    assert held["kind"] == "app_not_started" and held["detail"].endswith(
-        "tests package.json#scripts.test was killed at the memory limit; package.json#scripts.check exited with code 1")
+    memory, failed, _start = seen["gaps"]  # each test's gap, then the start's own
     assert memory == {"kind": "memory_limit_reached", "path": "package.json#scripts.test",
                       "detail": ".: the kernel killed a process of the test at the container's memory limit (16 GB); "
                                 "see verify-0-0.log",
                       "remedy": "give the project's containers more memory, or free some on this machine, then run the "
                                 "commands again"}
     assert failed["kind"] == "module_test_failed" and "exited with code 1" in failed["detail"]
-    assert seen["apps"][0]["state"] == "not_started"
+    assert _start["kind"] == "app_not_started" and "required test" not in _start["detail"]
     execute = played.given["command"][2]  # the script defines the reader and marks the start of the count
     assert "daodan_memory() {" in execute and "daodan_memory - begin -" in execute
     assert "daodan_memory 0 test 0" in execute and "daodan_memory 0 start -" in execute
@@ -3208,3 +3208,40 @@ def test_image_app_emits_image_build_failed_image_port_missing_and_approval_requ
     }), mock.patch.object(container, "run_in_container") as run_mock:
         out3 = app.observe(project, planned, tmp_path / "runs3", engine=fake_eng)
     assert [g["kind"] for g in out3["gaps"]] == ["approval_required"] and run_mock.call_count == 0
+
+
+def test_an_image_whose_module_has_tests_starts_without_them_and_is_not_verified(tmp_path):
+    """The image runs no test of its module (healthchecks: a test the model adds to the folder of the Compose image).
+    The start is tried all the same; the tests are `not_run` and the module `not_verified`, with the gap that says
+    why."""
+    suite = {"path": ".github/workflows/tests.yml#jobs.test.steps.6", "argv": ["python", "manage.py", "test"]}
+    planned = app.plan({"starts": [image_start(".", service="web", port=8000)]}, explore=True)
+    planned["apps"][0] = {**planned["apps"][0], "verify": [suite]}
+    project = write(tmp_path / "proj", {"Dockerfile": "FROM python:3.12-slim\nEXPOSE 8000\n"})
+
+    def fake_run(proj, cmd, **kwargs):
+        beside_ctx = container.BESIDE.get()
+        beside_ctx[3].services.extend([{"name": s["name"], "image": s["image"], "outcome": "ready"} for s in beside_ctx[0]])
+        out_dir = Path(kwargs["out_dir"])
+        (out_dir / "out").mkdir(parents=True, exist_ok=True)
+        (out_dir / "out" / "app-0.json").write_text(result(port=8000), encoding="utf-8")
+        (out_dir / "execute.log").write_text("DAODAN-APP 0 exit 0 3\n", encoding="utf-8")
+        return {"state": "done", "exit_code": 0, "outputs": [], "gaps": []}
+
+    with mock.patch.object(container, "build_image", return_value={
+        "state": "built", "image": "daodan-app-0123456789ab", "exposed_ports": [8000],
+        "registry_entry": str(tmp_path / "reg.json"), "gaps": [],
+    }) as build_mock, mock.patch.object(container, "remove_image"), \
+            mock.patch.object(container, "run_in_container", side_effect=fake_run) as run_mock, \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        out = app.observe(project, planned, tmp_path / "runs", engine=container.Engine("fake", ("fake",)))
+
+    assert build_mock.call_count == 1 and run_mock.call_count == 1  # built and started, as with no test
+    assert "manage.py" not in run_mock.call_args.args[1][2]  # its test is no line of the run: the image has no runner
+    [one] = out["apps"]
+    assert one["state"] == "not_verified" and one["port"] == 8000
+    assert one["tests"] == [{"path": suite["path"], "state": "not_run"}]
+    [gap] = [gap for gap in out["gaps"] if gap["kind"] == "module_tests_need_image_runner"]
+    assert gap["path"] == "docker-compose.yml#services.web" and gap["detail"].endswith("it is started without them")
+    assert [(voice["voice"], voice["state"]) for voice in one["voices"]] == [
+        ("environment", "not_run"), ("test:0", "not_run"), ("start", "passed")]

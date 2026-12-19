@@ -3,7 +3,9 @@
 `read(rel, text)` gives `(nodes, variables, gaps)` for a file `READERS` knows, by its name. A node is
 `{id, by, file, line, name, params, root, call, runs, needs, open}`, plus `dir` where mise or Taskfile sets one:
 `id` `<file>:<name>`; `by` `static` (a tool's node, `tool`, replaces the one with its id); `root` the file's folder
-and `call` the argv that runs the node there; `runs` its lines `[line, text]` as written (for Compose, `key: value`);
+and `call` the argv that runs the node there (a shell script's: the project's folder and its path from it); `script`
+true where the node is the file itself, a launch file, which declares no command of a tool; `runs` its lines
+`[line, text]` as written (for Compose, `key: value`);
 `owner_file` is the resolved Dockerfile of a Compose service where it identifies the owning module;
 `build_site` on a native Compose service lists the file and line of its `build` key across the selected files;
 `needs` the format's own dependencies; `open` what the text leaves unresolved (make's variable names, just's
@@ -34,6 +36,19 @@ These readers are the static fallback and supply source lines the native listing
   each task of a target a line of its body.
 - Turborepo: `turbo run <tasks> --dry=json` (`premap/turbo.py` runs it in the container). It resolves task graphs,
   workspace filters and `extends`. Here: grammar `json`, the `tasks` (v2) or `pipeline` (v1) keys of the file alone.
+- Shell script (`SCRIPTS`): a launch file, a source of commands by the owner's rule of 18 December 2026
+  (`docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md`). No tool lists what a script runs
+  without running it. Here: grammar `bash` (`shell.run_lines`), one node for the file, `bash <path>` with the words
+  its caller adds (`args`), and the lines that run when it starts.
+- Python: a file Python runs as a program, the same rule's exception for a file with a `main`. `python -m <package>`
+  for a `__main__.py` (docs.python.org/3/library/__main__.html) and `python <file>` for a file with a top-level
+  `if __name__ == "__main__":`, whose lines are the node's. No tool lists them: packaging metadata declares only the
+  scripts a project installs (`premap/python_build.py`). Here: grammar `python`.
+
+Not read, each with its cause: a Windows launch file (`.bat`, `.cmd`, `.ps1`), which Daodan's Ubuntu does not run (50
+reference commands of 13 projects are declared in one, `examples/`: the model reads the file where it asks); a script
+with no suffix, which only its first line tells from any other file; a JavaScript file, which has no mark of a
+program of its own (`scripts` and `bin` of its `package.json` declare it).
 """
 from __future__ import annotations
 
@@ -47,7 +62,7 @@ import tomllib
 from daodan.core.build_units import parse_error
 from daodan.core.languages import _treesitter
 from daodan.core.manifest_syntax import tree
-from daodan.core.premap import compose, make
+from daodan.core.premap import compose, make, shell
 
 COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "env_file",
                 "profiles")  # a service's `runs`
@@ -64,6 +79,8 @@ MISEFILES = ("mise.toml", ".mise.toml", "mise/config.toml", ".mise/config.toml",
 TASKFILES = ("Taskfile.yml", "taskfile.yml", "Taskfile.yaml", "taskfile.yaml", "Taskfile.dist.yml", "taskfile.dist.yml",
              "Taskfile.dist.yaml", "taskfile.dist.yaml")
 TURBOFILES = ("turbo.json", "turbo.jsonc")
+SCRIPTS = (".sh", ".bash")  # the shell scripts bash runs; a file name has no grammar
+MAIN = "__main__"  # the name Python gives the module it runs as a program, and the file a package runs as one
 
 
 _tree = partial(tree, strict=False)
@@ -193,7 +210,11 @@ def _make(file: str, text: str, npm: str, *, recipes: dict | None = None):
     variables: dict[str, list] = {}
 
     def define(under, said=said, line=None) -> None:
-        for one in picked(under, ["variable_assignment"]):  # anywhere, also in a conditional: every branch is read
+        # anywhere, also in a conditional: every branch is read; the value of `!=` and of `define … endef` is the
+        # shell's or many lines, never a recipe's literal
+        # shortcut: the grammar keeps a define's body as raw text, which refers to no name here; read it as a
+        # variable's value when a planner needs the definitions a body uses
+        for one in picked(under, ["variable_assignment", "shell_assignment", "define_directive"]):
             name, operator = one.child_by_field_name("name"), one.child_by_field_name("operator")
             if name is not None:
                 # `NAME?=` and `NAME+=`: the grammar leaves the operator's first sign in the name, GNU make does not
@@ -203,7 +224,8 @@ def _make(file: str, text: str, npm: str, *, recipes: dict | None = None):
                 if recipes is not None:
                     value = one.child_by_field_name("value")
                     literals.pop(key, None)
-                    if (len(variables[key]) == 1 and one.child_by_field_name("target_or_pattern") is None
+                    if (one.type == "variable_assignment" and len(variables[key]) == 1
+                            and one.child_by_field_name("target_or_pattern") is None
                             and value is not None and "$" not in said(value)):
                         literals[key] = said(value).replace("\\\n", " ")
     define(root)
@@ -552,6 +574,65 @@ def _taskfile(file: str, text: str, npm: str):
     return nodes, {}, []
 
 
+def is_script(name: str) -> bool:
+    return name.endswith(SCRIPTS)
+
+
+def is_python(name: str) -> bool:
+    return name.endswith(".py")
+
+
+def _script(file: str, text: str, npm: str):
+    """A shell script is one node, itself, with the lines that run when it starts (`shell.run_lines`) and the words
+    its caller adds (`args`): `bash <its path>` in the project's folder. Of the 174 reference commands that run a
+    script of a subfolder (`examples/`, 238 projects), 121 run it from the project's folder, 38 from its own and 15
+    from a module's.
+
+    shortcut: a script written for its own folder or a module's fails from the project's, upgrade when the node can
+    say which folder its callers (a CI step, a Makefile, a Dockerfile) run it in."""
+    runs = shell.run_lines(text)
+    if runs is None:
+        return [], {}, ["the bash grammar is not available"]
+    return [_node(file, 1, posixpath.basename(file), ["bash", file], runs, params=["args"], root=".",
+                  script=True)], {}, []
+
+
+def _main_block(root, said):
+    """The block of a top-level `if __name__ == "__main__":` of a Python module, None where it has none."""
+    for node in root.children:
+        test = node.child_by_field_name("condition") if node.type == "if_statement" else None
+        if test is None or test.type != "comparison_operator" or not any(part.type == "==" for part in test.children):
+            continue
+        sides = sorted("".join(said(piece) for piece in side.named_children if piece.type == "string_content")
+                       if side.type == "string" else said(side) for side in test.named_children)
+        if sides == [MAIN, "__name__"]:
+            return node.child_by_field_name("consequence")
+    return None
+
+
+def _python(file: str, text: str, npm: str):
+    """A Python file is one node, itself, where Python runs it as a program (the module's docstring), with the lines
+    of its `if __name__ == "__main__":` block and the words its caller adds (`args`): `python <file>` in its own
+    folder, or `python -m <package>` in the folder that holds the package for a `__main__.py`.
+
+    shortcut: a package inside another (`a/b/__main__.py`) is named by its own folder (`python -m b` in `a`), which
+    fails where it imports its parent relatively, upgrade when a project needs `python -m a.b`."""
+    name, package = posixpath.basename(file), posixpath.dirname(file)
+    if name != f"{MAIN}.py" and MAIN not in text:
+        return [], {}, []  # no parse of a file that cannot hold the block: the tree decides the others
+    root, said, _ = _tree("python", text)
+    block = _main_block(root, said)
+    runs = [(_line(one), said(one)) for one in block.named_children] if block is not None else []
+    line = _line(block.parent) if block is not None else 1
+    if name == f"{MAIN}.py":
+        call = ["python", "-m", posixpath.basename(package)] if package else ["python", "."]
+        return [_node(file, line, name, call, runs, params=["args"], root=posixpath.dirname(package) or ".",
+                      script=True)], {}, []
+    if block is None:
+        return [], {}, []
+    return [_node(file, line, name, ["python", name], runs, params=["args"], script=True)], {}, []
+
+
 # whether a file's name is the format's, and its reader
 READERS = (
     (make.MAKEFILES.__contains__, _make),
@@ -564,6 +645,8 @@ READERS = (
     (compose.is_compose_file, _compose),
     (("build.xml",).__contains__, _ant),
     (TURBOFILES.__contains__, _turbo),
+    (is_script, _script),
+    (is_python, _python),
 )
 
 

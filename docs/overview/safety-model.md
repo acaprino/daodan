@@ -46,7 +46,7 @@ nothing of the project. The main ones:
 |---|---|---|
 | tree-sitter grammars | Parse source files into syntax trees | A parser reads text and executes nothing |
 | Git | Says which files are tracked and ignored | Every command starts with the file-system monitor and the hooks turned off, and Daodan runs no Git command that reads a file through a filter the project declares |
-| The pinned `stack-analyser` fork | Recognises technologies from the inventory | It runs on Daodan's own pinned Node, in a folder of its own |
+| Daodan's pinned Stack Analyzer | Recognises technologies from the inventory | It runs on Daodan's own pinned Node, in a folder of its own |
 | Model engine CLIs, when configured | Call a model | They start by default in an empty temporary folder |
 
 A host program is found only through an absolute `PATH` entry, never in the working directory, so a project cannot
@@ -155,12 +155,17 @@ Daodan treats the two uses separately.
   [selected keys in the file or the process](../reference/configuration.md#project-settings-in-kiri).
   Each module with private start inputs gets its own copy after preparation. Services and Dockerfile build
   arguments use their own declared references. The project's files on disk stay unchanged.
-- **When a private run prints a value.** Daodan replaces known values, including short PINs, with references
-  such as `[.env:DATABASE_URL]`. The secret check reads the remaining text before Daodan publishes the log or
-  result. A failed check leaves an `output_withheld` gap. If a network request would reveal a private
-  setting, Daodan refuses the request without displaying the destination.
+- **When a run prints a value.** In a private run Daodan replaces known values, including short PINs, with
+  references such as `[.env:DATABASE_URL]`. The secret check reads what every run says, its log, record, result and
+  gaps, before Daodan keeps or shows it, and a private run's files too. Another run brings its files back as printed,
+  because Daodan's readers parse them: what a reader states from them reaches a model only through the checks
+  below, and the pre-map and the entry points check the gaps they keep. A failed check leaves an `output_withheld`
+  gap. If a network request would reveal a private setting, Daodan refuses the request without displaying the
+  destination.
 - **When reading source.** Private environment files retain their paths and line numbers. Daodan withholds
   the assignments even when the secret check finds nothing. Only checked examples can supply source text.
+  The review page is the exception: it shows the lines a finding cites in any file, an environment file too, as the
+  project wrote them, with what the secret check finds masked under the file's name and the name it is cited by.
 - **When sending text.** The secret check masks recognised secrets in pipeline and App prompts, MCP results and
   errors, saved context packets and source reader output. If it cannot check a guarded text, Daodan withholds it.
 
@@ -169,8 +174,12 @@ Daodan treats the two uses separately.
 - Use test credentials. The secret check can miss an unknown password. Encoding a known value or printing it
   in separate pieces can defeat literal matching. A short PIN can also hide unrelated digits.
 - Other project files can still be indexed on disk without a full secret scan.
-- The local embedding model, standalone `daodan ui detect`, explorer HTTP routes, some command-line outputs,
-  on-disk journals and exported `.daodan` files lack a complete secret check.
+- The review page shows the environment-file lines a finding cites as the project wrote them, masked only by the
+  secret check: a short chosen password stays readable there.
+- A run with no private value keeps the files it brings back as printed. What Daodan's readers derive from them
+  enters the map without a secret check, except the gaps the pre-map and the entry points keep.
+- The local embedding model, explorer HTTP routes, some command-line outputs, on-disk journals and exported
+  `.daodan` files lack a complete secret check.
 - A coding assistant's own file tools are outside Daodan.
 
 The full list is in [Known secret holes](../architecture/services/secrets-and-masking.md#known-secret-holes).
@@ -205,8 +214,8 @@ client sends the text it receives is outside Daodan's control.
 ## Downloads
 
 Daodan downloads its own tools on first use. The ones that run on the host are pinned to a version and checked by
-SHA-256 before use: the Kiri engine and the base of its WSL distribution, the stack-analyser fork, Node
-and uv. A file whose hash differs is not used. Daodan's own container images are named by digest. Gradle and Maven
+SHA-256 before use: the Kiri engine and the base of its WSL distribution, Node and uv. Stack Analyzer comes inside
+Daodan's package and is checked the same way before it is unpacked. A file whose hash differs is not used. Daodan's own container images are named by digest. Gradle and Maven
 come only from verified official distributions
 ([ADR](../adr/2026-12-11-take-gradle-and-maven-only-from-verified-official-distributions.md)), and long command
 scripts enter the container as SHA-256-verified files

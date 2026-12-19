@@ -57,6 +57,20 @@ class PathIndexTests(unittest.TestCase):
                          [("A", "store:E", "effetto"), ("C", "B", "lacuna")])
         self.assertEqual(steps[-1]["reason"], "cycle without a proven effect")
 
+    def test_a_cycle_proves_an_effect_it_reaches(self):
+        """A cycle that writes a store reaches an effect: its return edge is no gap, and an edge into it sorts before
+        one into a callee that proves nothing, whatever their sites. A cycle that reaches no store proves none."""
+        links = {"entries": [entry("A"), entry("C")], "gaps": [],
+                 "edges": [{**edge("A", "B"), "site": "a.py:9"}, edge("A", "X"), edge("B", "A"),
+                           edge("B", "store:x", True), edge("C", "D"), edge("D", "C")]}
+        graph = paths._PathGraph(links)
+        effected, looping = (paths._bfs_steps(graph, card) for card in paths._inventory(links, graph).values())
+        self.assertEqual([(s["from"], s["to"], s["end"], s.get("reason")) for s in effected],
+                         [("A", "B", None, None), ("A", "X", None, None), ("B", "A", None, None),
+                          ("B", "store:x", "effetto", None), ("X", None, "lacuna", "no outgoing evidence for this handler")])
+        self.assertEqual([(s["from"], s["to"], s.get("reason")) for s in looping if s["end"]],
+                         [("D", "C", "cycle without a proven effect")])
+
     def test_legacy_dispositions_require_matching_saved_details(self):
         with tempfile.TemporaryDirectory() as temp:
             manifest = Path(temp) / "manifest.sqlite"

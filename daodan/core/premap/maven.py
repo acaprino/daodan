@@ -31,9 +31,10 @@ import posixpath
 from pathlib import PurePosixPath
 import xml.etree.ElementTree as ET
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.premap.origins import origin
+from daodan.core.paths import outermost
 
 NAME, VERSION, RANK = "maven", "3.10.0", "model"  # `indexers/jvm.py` MAVEN
 CACHE_KEYS = (
@@ -65,14 +66,10 @@ def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
 
 
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
-
-
 def commands(context: FactContext) -> list[NativeCommand] | None:
     folders = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == FILE},
                      key=lambda f: (f.count("/"), f))
-    tops = [f for f in folders if not any(o != f and _inside(f, o) for o in folders)]
+    tops = outermost(folders)
     return [{"tool": "maven", "argv": ["sh", "-c", SCRIPT], "cwd": top, "env": {"MAVEN_OPTS": "-Xmx512m"},
              "phase": "prepare"} for top in tops] or None
 
@@ -107,7 +104,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         text = result["stdout"] or ""
         if result["returncode"] != 0 or "<project" not in text:
             gaps.append({"kind": "model_failed", "path": command["cwd"],
-                         "detail": f"mvn help:effective-pom: {(result['stderr'] or text).strip()[-300:]}"})
+                         "detail": f"mvn help:effective-pom: {quoted(result['stderr'] or text)[-300:]}"})
             continue
         tree = ET.fromstring(text[text.index("<"):], ET.XMLParser(target=ET.TreeBuilder(insert_comments=True)))
         projects = [tree] if tree.tag == f"{NS}project" else tree.findall(f"{NS}project")

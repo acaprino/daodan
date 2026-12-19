@@ -1,0 +1,39 @@
+✓ Initialized. View run at https://modal.com/apps/alfio-caprino/main/ap-pKSGqzPlOQJMqwnRoSKN4H
+✓ Created objects.
+├── ✓ Uploaded /home/user/daodan/tests/modal_live_llm.py
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/score.py
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/inputs/paperless-ngx.js
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/inputs/healthchecks.jso
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/inputs/normcap.json
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/inputs/atuin.json
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/inputs/alacritty.json
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/inputs/actual.json
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/discover.py
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/corpus.py
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/cases.json
+├── ✓ Uploaded /home/user/daodan/examples/microblog/source.json
+├── ✓ Uploaded /home/user/daodan/examples/streamlit-uber-pickups/source.json
+├── ✓ Uploaded /home/user/daodan/examples/streamlit-uber-pickups/commands.json
+├── ✓ Uploaded /home/user/daodan/examples/microblog/commands.json
+├── ✓ Uploaded /home/user/daodan/benchmarks/stack-review/ask.py
+├── ✓ Uploaded /home/user/daodan/benchmarks/service-hosts/judgement.py
+├── ✓ Uploaded /home/user/daodan/benchmarks/service-hosts/review.py
+├── ✓ Uploaded /home/user/daodan/benchmarks/service-hosts/corpus.py
+├── ✓ Uploaded /home/user/daodan/benchmarks/service-hosts/cases.json
+├── ✓ Uploaded /home/user/daodan/.mukade/README.md
+├── ✓ Uploaded /home/user/daodan/.mukade/.gitignore
+├── ✓ Uploaded /home/user/daodan/pyproject.toml
+├── ✓ Uploaded /home/user/daodan/.mukade/endpoints.json
+├── ✓ Uploaded /home/user/daodan/AGENTS.md
+├── ✓ Uploaded /home/user/daodan/plugins
+├── ✓ Uploaded /home/user/daodan/daodan
+├── ✓ Uploaded /home/user/daodan/tests
+├── ✓ Created Function infer_commands.
+└── ✓ Created Function run_live.
+$ /usr/local/bin/python -B -m pytest -p no:cacheprovider benchmarks/stack-review/ask.py -m live_llm -s -q -k normcap-r1
+STACK-REVIEW-RUN {"arm": "B", "calls": [{"call": 0, "code": 0, "input_tokens": 1322, "ms": 63984, "output_tokens": 12521, "reasoning_tokens": 12319, "state": "done"}], "case": "normcap", "gaps": [{"detail": "1 questions left out by the budget of 4 calls of 12000 characters", "kind": "box_stack_review_questions_skipped"}], "ms": 64072, "output": {"proposals": [{"assignment": "declared", "candidate": "coveralls", "cited": [{"fact": "github-actions package coverallsapp/github-action", "kind": "declaration", "line": null, "path": ".github/workflows/cicd.yaml", "source": "premap", "sources": ["premap", "stack"]}], "component": false, "decision": "support", "issue": "scope", "module": "normcap", "scope": "build", "uncited": []}, {"assignment": "declared", "candidate": "github.codeql", "cited": [{"fact": "github-actions package github/codeql-action/analyze", "kind": "declaration", "line": null, "path": ".github/workflows/cicd.yaml", "source": "premap", "sources": ["premap", "stack"]}], "component": false, "decision": "support", "issue": "scope", "module": "normcap", "scope": "build", "uncited": []}, {"assignment": "declared", "candidate": "github.pages", "cited": [{"fact": "github-actions package peaceiris/actions-gh-pages", "kind": "declaration", "line": null, "path": ".github/workflows/cicd.yaml", "source": "premap", "sources": ["premap", "stack"]}], "component": false, "decision": "support", "issue": "scope", "module": "normcap", "scope": "build", "uncited": []}, {"assignment": "declared", "candidate": "python", "cited": [{"fact": "github-actions package actions/setup-python", "kind": "declaration", "line": null, "path": ".github/workflows/cicd.yaml", "source": "premap", "sources": ["premap", "stack"]}, {"fact": "github-actions package actions/setup-python", "kind": "declaration", "line": null, "path": ".github/actions/setup-python-uv/action.yaml", "source": "premap", "sources": ["premap"]}], "component": false, "decision": "challenge", "issue": "scope", "module": "normcap", "scope": "build", "uncited": []}, {"assignment": "declared", "candidate": "hatchling", "cited": [{"fact": "pypi package hatchling; group build-system.requires", "kind": "declaration", "line": 2, "path": "pyproject.toml", "source": "premap", "sources": ["premap", "stack"]}], "component": false, "decision": "support", "issue": "scope", "module": "normcap", "scope": "build", "uncited": []}, {"assignment": "declared", "candidate": "pytest", "cited": [{"fact": "pypi package pytest; group dependency-groups.dev", "kind": "declaration", "line": 74, "path": "pyproject.toml", "source": "premap", "sources": ["premap", "stack"]}, {"fact": "tests run with pytest installing dependency-groups.dev", "kind": "configuration", "line": null, "path": "pyproject.toml", "source": "premap", "sources": ["premap"]}], "component": false, "decision": "support", "issue": "scope", "module": "normcap", "scope": "test", "uncited": []}, {"assignment": "declared", "candidate": "ruff", "cited": [{"fact": "pypi package ruff; group dependency-groups.dev", "kind": "declaration", "line": 77, "path": "pyproject.toml", "source": "premap", "sources": ["premap", "stack"]}], "component": false, "decision": "support", "issue": "scope", "module": "normcap", "scope": "build", "uncited": [{"fact": "tests run with pytest installing dependency-groups.dev", "kind": "configuration", "line": null, "path": "pyproject.toml", "source": "premap", "sources": ["premap"]}]}, {"assignment": null, "candidate": "github-actions:python", "cited": [{"fact": "github-actions package python", "kind": "declaration", "line": null, "path": ".github/actions/setup-python-uv/action.yaml", "source": "premap", "sources": ["premap"]}, {"fact": "github-actions package python", "kind": "declaration", "line": null, "path": ".github/workflows/cicd.yaml", "source": "premap", "sources": ["premap"]}], "component": true, "decision": "suggest", "issue": "omission", "module": "normcap", "scope": "build", "uncited": []}, {"assignment": null, "candidate": "github-actions:actions/checkout", "cited": [{"fact": "github-actions package actions/checkout", "kind": "declaration", "line": null, "path": ".github/workflows/action-updater.yaml", "source": "premap", "sources": ["premap"]}, {"fact": "github-actions package actions/checkout", "kind": "declaration", "line": null, "path": ".github/workflows/cicd.yaml", "source": "premap", "sources": ["premap"]}], "component": true, "decision": "suggest", "issue": "omission", "module": "normcap", "scope": "build", "uncited": []}, {"assignment": null, "candidate": "github-actions:ubuntu", "cited": [{"fact": "github-actions package ubuntu", "kind": "declaration", "line": null, "path": ".github/workflows/action-updater.yaml", "source": "premap", "sources": ["premap"]}, {"fact": "github-actions package ubuntu", "kind": "declaration", "line": null, "path": ".github/workflows/cicd.yaml", "source": "premap", "sources": ["premap"]}], "component": true, "decision": "suggest", "issue": "omission", "module": "normcap", "scope": "build", "uncited": []}]}, "profile": "openrouter-qwen4-35b", "repeat": 1, "state": "ran"}
+STACK-REVIEW-RUN {"arm": "C", "calls": [{"call": 0, "code": 4, "failure": "answer", "ms": 72290, "state": "done"}], "case": "normcap", "gaps": [{"detail": "stack_review unavailable or incomplete", "kind": "box_engine_failed"}], "ms": 72293, "output": null, "profile": "openrouter-qwen4-35b", "repeat": 1, "state": "failed"}
+.
+1 passed, 19 deselected in 138.14s (0:02:18)
+Stopping app - local entrypoint completed.
+✓ App completed. View run at https://modal.com/apps/alfio-caprino/main/ap-pKSGqzPlOQJMqwnRoSKN4H

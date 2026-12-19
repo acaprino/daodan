@@ -188,7 +188,8 @@ HARNESSES = (
     "    name = sys.argv[2]\n"
     "    said = ({'supported': False, 'reason': 'no switch removes its tools'} if name == 'antigravity' else\n"
     "            {'supported': True, 'partial': name == 'codex', 'how': 'switches', 'remaining': 'apply_patch'})\n"
-    "    print(json.dumps({'schema': 'mukade.harnesses/1', 'harnesses': [{'harness': name, 'no_tools': said}]}))\n"
+    "    print(json.dumps({'schema': 'mukade.harnesses/1', 'harnesses': [{'harness': name, 'no_tools': said,\n"
+    "        'system': {'mode': 'native', 'how': 'its switch'}}]}))\n"
     "    sys.exit(0)\n"
 )
 
@@ -2348,7 +2349,7 @@ def test_existing_map_reports_an_orphan_write_without_any_classified_entry(tmp_p
 
 
 def test_review_accepts_tool_then_text_once_per_question(tmp_path):
-    from daodan.core import flow_questions
+    from daodan.core import flow_paths, flow_questions
     from daodan.core import mcp_service
     project = tmp_path / "repo"
     project.mkdir()
@@ -2362,11 +2363,54 @@ def test_review_accepts_tool_then_text_once_per_question(tmp_path):
     question_id, row = review.shape
     service.flows("queue", shape_offset=0, limit=1,
                   shape_answers={"id": question_id, "answers": {row: "controllo dell'interfaccia"}})
-    assert "numbered step" in review.advance({"text": '{"kind":"controllo dell\'interfaccia"}'})
+    question = review.advance({"text": '{"kind":"controllo dell\'interfaccia"}'})
+    # the question says the form `advance` and `flow_paths.review_reason` take: a bare object, a bounded reason
+    assert "numbered step" in question and "no code fence and no text around it" in question
+    assert f"a reason is 1 to {flow_paths.REASON_LIMIT} characters" in question
+    assert flow_paths.review_reason("r" * flow_paths.REASON_LIMIT)
+    with pytest.raises(ValueError):
+        flow_paths.review_reason("r" * (flow_paths.REASON_LIMIT + 1))
     decision = {"card_id": review.current, "disposition": "unresolved", "reason": "no write proved"}
     assert service.flows("queue", trace_decision=decision)["status"] == "unresolved"
     assert review.advance({"text": '{"disposition":"excluded","reason":"late text"}'}) is None
     assert review.counts["reviewed"] == {"accepted": 0, "excluded": 0, "unresolved": 1}
+
+
+def test_review_asks_a_refused_question_once_more_with_the_cause(tmp_path):
+    from daodan.core import flow_paths, flow_questions
+    from daodan.core import mcp_service
+    project = tmp_path / "repo"
+    project.mkdir()
+    (project / "panel.py").write_text("def subscribe(callback): pass\ndef save(): pass\nsubscribe(save)\n")
+    git(project, "init", "-q")
+    service = mcp_service.MapService(project)
+    service.create_run(".", "again", engine=False)
+    service.flows("again", rules=[])
+    unknown = flow_questions.Review(service, "again")
+    shape = unknown.prompt()
+    assert "no code fence and no text around it" in shape
+    wrong = {"text": '{"kind":"nonsense"}'}
+    again = unknown.advance(wrong)
+    assert again.endswith(shape) and "the kind 'nonsense' is not one of the allowed answers" in again
+    with pytest.raises(ValueError, match="entry form still unanswered: the kind 'nonsense' is not one"):
+        unknown.advance(wrong)
+
+    review = flow_questions.Review(service, "again")
+    assert review.prompt() == shape  # a refused answer recorded nothing
+    # Qwen 4's answer in the third blind-discovery run: an allowed kind, then a note
+    again = review.advance({"text": '{"kind":"controllo dell\'interfaccia"}\n\nThe evidence confirms this.'})
+    assert again.endswith(shape) and flow_questions.NOT_JSON in again
+    trace = review.advance({"text": '{"kind":"controllo dell\'interfaccia"}'})
+    assert "numbered step" in trace
+    long = {"text": json.dumps({"disposition": "unresolved", "reason": "r" * (flow_paths.REASON_LIMIT + 1)})}
+    again = review.advance(long)
+    said = f"the reason is {flow_paths.REASON_LIMIT + 1} characters long; at most {flow_paths.REASON_LIMIT} are taken"
+    assert again.endswith(trace) and said in again
+    with pytest.raises(ValueError, match="the current entry is still unanswered: the reason is"):
+        review.advance(long)
+    with pytest.raises(ValueError, match="requires a short reason"):
+        flow_paths.review_reason("  ")
+    assert review.counts["reviewed"] == {"accepted": 0, "excluded": 0, "unresolved": 0}
 
 
 def test_graph_keeps_a_conflicting_call_at_the_twenty_first_site():
@@ -3134,7 +3178,7 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
 
         # Explorer routes serve the opened file's envelope with component roots, file-only logical memberships and flows.
         run_id = opened["state"]["context"]["run_id"]
-        assert request(port, "/api/runs") == (200, {"runs": [{"run_id": run_id, "readable": True}]})
+        assert request(port, "/api/runs") == (200, {"runs": [{"run_id": run_id, "readable": True}], "session": False})
         env_status, env_body = request(port, f"/data/visual.json?run={run_id}")
         env = json.loads(env_body)
         assert env_status == 200 and env["schema"] == "daodan/visual@1" and len(env["flows"]) == 1
@@ -3294,3 +3338,55 @@ def test_project_release_restores_analysis_name_and_clears_analysis_name_marker(
         app.close()
         server.shutdown()
         server.server_close()
+
+
+def test_replacement_server_recovers_only_the_same_windows_open_file(tmp_path):
+    sample = _sample_project_file(tmp_path / "shop.daodan")
+    work = tmp_path / "work"
+    with closing(launcher.App(work, environment={}, desktop_session="one")) as first:
+        first.project_open({"path": str(sample)})
+        context, graph = first.context, first.graph({})
+    sample.unlink()
+    with closing(launcher.App(work, environment={}, desktop_session="two")) as fresh:
+        assert fresh.context is None
+    with closing(launcher.App(work, environment={}, desktop_session="one")) as replacement:
+        assert replacement.context == context
+        assert replacement.graph({}) == graph
+        assert replacement.service is None
+    Path(context["project"]).write_bytes(b"damaged")
+    with closing(launcher.App(work, environment={}, desktop_session="one")) as broken:
+        assert broken.context is None
+
+
+def test_replacement_server_rebinds_an_existing_checkout_without_starting_work(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+
+    commit = "b" * 40
+    url = "https://github.com/demo/shop"
+    checkout = tmp_path / "repositories" / "demo" / "shop" / commit / repository.CHECKOUT
+    checkout.mkdir(parents=True)
+    service = Mock()
+    service.runs.return_value = {"runs": [{"run_id": "app-" + commit[:12], "readable": True}]}
+    factory = Mock(return_value=service)
+    monkeypatch.setattr(launcher, "MapService", factory)
+    with closing(launcher.App(tmp_path, environment={}, desktop_session="same")) as first:
+        first.context = {"repository": repository.parse(url), "branch": "main", "commit": commit,
+                         "committed_at": "yesterday", "path": str(checkout)}
+        first.service = service
+        first._remember_selection()
+    with closing(launcher.App(tmp_path, environment={}, desktop_session="same")) as replacement:
+        assert replacement.context["path"] == str(checkout)
+        assert replacement.context["run_id"] == "app-" + commit[:12]
+        assert replacement.service is service
+        factory.assert_called_once_with(checkout.parent)
+        server = replacement.serve(token="t")
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            assert request(server.server_address[1], "/api/runs") == (
+                200, {**service.runs.return_value, "target": "source"}
+            )
+        finally:
+            server.shutdown()
+            server.server_close()
+        service.index.assert_not_called()
+        service.create_run.assert_not_called()

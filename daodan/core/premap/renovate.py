@@ -81,7 +81,7 @@ from urllib.parse import urlsplit
 
 from jsonpointer import JsonPointer, resolve_pointer
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import build_units, python_manifests
 from daodan.core.preparation import system_packages
@@ -100,6 +100,8 @@ CACHE_KEYS = (
     "renovate-preset-hosts-v1",
     "gitlab-computed-services-v1",
     "ci-unstarted-services-v1",
+    "ci-builds-computed-v1",
+    "ci-builds-lookups-v1",
 )
 NODE = "24.22.3"  # the Node release Renovate runs on (it needs `RegExp.escape`), installed with `--ignore-scripts`
 # The report goes to stdout, the log to stderr: nothing else is printed on stdout.
@@ -295,13 +297,11 @@ def _yarn_refused(result: dict, declarations: list[dict] | None = None) -> list[
     gaps = []
     for lock, answer in json.loads(result["stdout"]).items():
         folder = posixpath.dirname(lock) or "."
-        # Stored extraction reports can give just a list of folder descriptors.
-        descriptors = answer if isinstance(answer, list) else answer["descriptors"]
-        if declarations is not None and isinstance(answer, dict) and answer.get("origins"):
+        if declarations is not None and answer["origins"]:
             registries = sorted({url for item in answer["origins"] if (url := origin(item))})
             if registries:
                 declarations.append({"root": folder, "registries": registries})
-        for descriptor in descriptors:
+        for descriptor in answer["descriptors"]:
             path, _, params = descriptor[descriptor.index("@", 1) + 1:].partition(":")[2].partition("::")
             locator = (parse_qs(params).get("locator") or [""])[0]
             base = posixpath.normpath(posixpath.join(folder, locator.partition("@workspace:")[2] or "."))
@@ -427,6 +427,7 @@ def _npm_script(words: list[str], scripts: dict) -> str | None:
 
 
 def _inside(path: str, folder: str) -> bool:
+    # not `paths.inside`, which holds every path in '/', a CI step's absolute working-directory
     return folder == "." or path == folder or path.startswith(folder + "/")
 
 
@@ -552,11 +553,14 @@ def _ci_tests(rel: str, doc, tests: list[dict], read, runners: list[str], resolv
 
 
 def _ci_builds(rel: str, doc) -> list[dict]:
-    """Each `docker` command a step of the workflow `doc` runs (Docker Compose's aside), and each step that uses
-    `docker/build-push-action` as the `docker buildx build` it runs (`BUILD_ACTION`; its context, else the checkout),
-    as the `ci_builds` facet states them: `{declared_in, cwd, argv}`, `cwd` the folder GitHub runs the step in. Which
-    of them builds, and what, Buildx's own `build` command reads (`premap/dockerfile.py`). A command with a word the
-    shell or the CI computes is not one: what it builds is not written."""
+    """Each `docker` command a step of the workflow `doc` runs (Docker Compose's aside), past the variables it sets and
+    the programs that run the next word (`compose.programs`), and each step that uses `docker/build-push-action` as the
+    `docker buildx build` it runs (`BUILD_ACTION`; its context, else the checkout), as the `ci_builds` facet states
+    them: `{declared_in, cwd, argv}`, `cwd` the folder GitHub runs the step in. Which of them builds, and what,
+    Buildx's own `build` command reads (`premap/dockerfile.py`). One with a word the shell or the CI computes, or with
+    no whole syntax tree, has `computed`; one in a folder the CI computes or outside the checkout has it too, its
+    `folder` that one and `cwd` the checkout: `dockerfile` writes a gap for such a build where Buildx does not read it
+    as written."""
     if not isinstance(doc, dict) or not isinstance(doc.get("jobs"), dict):
         return []
     found, where = [], _directory(doc)
@@ -573,15 +577,20 @@ def _ci_builds(rel: str, doc) -> list[dict]:
                 options = [word for key, flag in BUILD_ACTION[1].items() for value in _text(given.get(key) or "")
                            .splitlines() if value.strip() for word in (flag, value.strip())]
                 argv = ["docker", "buildx", "build", *options, _text(given.get("context") or ".")]
-                found += [{"declared_in": path, "cwd": ".", "argv": argv}] if "${{" not in " ".join(argv) else []
+                found.append({"declared_in": path, "cwd": ".", "argv": argv,
+                              **({"computed": True} if "${{" in " ".join(argv) else {})})
+                continue
+            if not isinstance(script, str):
                 continue
             cwd = posixpath.normpath(str(step.get("working-directory") or folder or "."))
-            if not isinstance(script, str) or "${{" in cwd or cwd.startswith(("/", "..")):
-                continue
-            for sets, words, _line, whole in shell.written(script) or ():
-                if (whole and not sets and words[:1] == ["docker"] and words[1:2] != ["compose"]
-                        and not any("$" in word or "`" in word for word in words)):
-                    found.append({"declared_in": path, "cwd": cwd, "argv": words})
+            # a folder the CI computes, or outside the checkout: Buildx still says which command builds
+            unknown = {"folder": cwd} if "${{" in cwd or cwd.startswith(("/", "..")) else {}
+            for _sets, words, _line, whole in shell.written(script) or ():
+                at = next((at for at in compose.programs(words) if words[at:at + 1] == ["docker"]), None)
+                if at is not None and words[at + 1:at + 2] != ["compose"]:
+                    computed = unknown or not whole or any("$" in word or "`" in word for word in words[at:])
+                    found.append({"declared_in": path, "cwd": "." if unknown else cwd, "argv": words[at:],
+                                  **({"computed": True} if computed else {}), **unknown})
     return found
 
 
@@ -689,9 +698,11 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
     runs the entry inside a Compose service's container (`_composed_tests`) is a fact with its `cause`, and so is
     each step before it, with its own or that one: Daodan runs no step of that job. The test step itself is a fact
     with `test` and, when it gives the tests variables, `env` (the workflow's, the job's, the step's and those the
-    commands that run the entry set, `_tests_of`), `computed` naming those whose value the shell computes. A job that
-    installs APT packages and runs no entry offers them by folder (`_unlinked`), and, while the project has tests, is a
-    fact with the packages (`wrapped`, `_wrapped`): a wrapper may run the tests without them."""
+    commands that run the entry set, `_tests_of`), `computed` naming those whose value the shell computes. A job
+    Daodan runs whose shell steps run no entry is a fact (`wrapped`): what it runs may test with a command no reader
+    knows (`python manage.py test`, a wrapper), and the `ci_jobs` facet says so (`tests` false). It offers the APT
+    packages it installs by folder (`_unlinked`) and, while the project has tests, names them (`_wrapped`): the tests
+    may run without them."""
     if not isinstance(doc, dict) or not isinstance(doc.get("jobs"), dict):
         return []
     facts, top, where, default = [], _env(doc), _directory(doc), _shell(doc)
@@ -714,7 +725,8 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
         wanted = sorted({name for step, (names, _) in zip(steps, installs)
                          if _applies(job) and step.get("daodanUbuntu") is True for name in names}) if (
             unlinked and tests) else []
-        if wanted:
+        if unlinked and _applies(job) and any(
+                step.get("daodanUbuntu") is True and isinstance(step.get("run"), str) for step in steps):
             facts.append({"declared_in": f"{rel}#jobs.{job_id}", "wrapped": wanted})
         projects = {cwd for step, cwd in zip(steps, cwds) if isinstance(step.get("run"), str)
                     and step.get("daodanUbuntu") is not False and _installs_project(step["run"])}
@@ -1010,9 +1022,9 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
         unlinked = not any(tested)
         offered = set()
         # A wrapper may hide the test command, as in a workflow's job (`_ci_steps`)
-        if wanted := sorted({name for _, line in lines for name in system_packages.extract(line)[0]}) if (
-                unlinked and tests and not guarded) else []:
-            facts.append({"declared_in": f"{rel}#{job_id}", "wrapped": wanted})
+        if unlinked and not guarded and lines:
+            facts.append({"declared_in": f"{rel}#{job_id}", "wrapped": sorted(
+                {name for _, line in lines for name in system_packages.extract(line)[0]}) if tests else []})
         for number, (here, line) in enumerate(lines):
             if unlinked:
                 reason = GITLAB_UNRESOLVED if guarded else None
@@ -1104,7 +1116,7 @@ def _gitlab(rel: str, doc) -> tuple[list[dict], list[dict]]:
 
 
 def _wrapped(jobs: list[dict], prepares: list[dict]) -> list[dict]:
-    """The gap of each job that installs APT packages and runs no command Daodan reads as a test runner, for the
+    """The gap of each job (`wrapped`) that installs APT packages and runs no command Daodan reads as a test runner, for the
     packages no installation bound to a suite chooses (`system_packages.installations`): a wrapper may run the tests,
     and then they run without them."""
     chosen = {name for one in prepares if not one.get("optional") for name in system_packages.requested(one["argv"]) or ()}
@@ -1117,10 +1129,11 @@ def _wrapped(jobs: list[dict], prepares: list[dict]) -> list[dict]:
 
 def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[dict]]:
     """The services the workflows' jobs declare, the steps that start Docker Compose and each job with Daodan's
-    verdict on it (`ci_jobs`), as facets, and a gap for a workflow the library could not read."""
+    verdict on it (`ci_jobs`; `tests` false on a job Daodan runs whose shell steps run no test it reads, `wrapped`), as
+    facets, and a gap for a workflow the library could not read."""
     if answer["returncode"] != 0:
-        return {}, [{"kind": "model_failed", "path": WORKFLOWS, "detail": f"yaml: {answer['stderr'].strip()[-400:]}"}]
-    lines, errors = answer["stdout"].splitlines(), answer["stderr"].splitlines()
+        return {}, [{"kind": "model_failed", "path": WORKFLOWS, "detail": f"yaml: {quoted(answer['stderr'])[-400:]}"}]
+    lines, errors = answer["stdout"].splitlines(), quoted(answer["stderr"]).splitlines()
     services, steps, triggers, gaps, before, claimed, declared, builds, jobs = [], [], [], [], [], set(), [], [], []
     runners, docs = _runners(), []
     for rel, text in zip(lines[::2], lines[1::2]):
@@ -1158,6 +1171,8 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
     before = [item for item in before if ("cause" not in item or item.get("tests")) and "wrapped" not in item]
     before, prepares = system_packages.installations(before, [*tests, *declared])
     gaps.extend(_wrapped(wrapped, prepares))
+    untested = {item["declared_in"] for item in wrapped}
+    jobs = [{**job, "tests": False} if job["declared_in"] in untested else job for job in jobs]
     return {name: facts for name, facts in (("services", services), ("workflow_triggers", triggers),
                                             ("compose", steps), ("ci_steps", before), ("tests", declared),
                                             ("prepares", prepares), ("packages", system_packages.packages(prepares)),
@@ -1254,7 +1269,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     if result["returncode"] != 0:
         return {"facts": declared, "gaps": [*gaps, {
             "kind": "model_failed", "path": ".",
-            "detail": f"renovate: {(result['stderr'] or result['stdout']).strip()[-400:]}"}]}
+            "detail": f"renovate: {quoted(result['stderr'] or result['stdout'])[-400:]}"}]}
     report = json.loads(result["stdout"])
     repository = (report.get("repositories") or {}).get("local") or {}
     if _closed(report):  # ended by Renovate's error handling, nothing read
@@ -1389,7 +1404,7 @@ def _ended(repository: dict) -> dict:
             if isinstance(problem, dict)]
     return {"kind": "model_failed", "path": ".",
             "detail": f"renovate ended the repository ({repository['status']}) before reading its files: "
-                      f"{'; '.join(said) or 'no problem said'}"[:600]}
+                      f"{quoted('; '.join(said)) or 'no problem said'}"[:600]}
 
 
 def _central(manager: str, dep: dict) -> tuple[str | None, bool]:

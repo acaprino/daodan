@@ -6,15 +6,15 @@ and sources that Automake lists for the build and its distribution.
 from __future__ import annotations
 
 import posixpath
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
-from daodan.core.premap.origins import disk_text
+from daodan.core.paths import inside, outermost
 
-NAME, VERSION, RANK = "autotools", "daodan/premap/v2", "reader"
+NAME, VERSION, RANK = "autotools", "daodan/premap/v3", "reader"
 CONFIGURES = ("configure.ac", "configure.in")
 STANDARD_GOALS = ("all", "check", "install", "clean")
 # grep filters only GNU Make's unstructured database output, for the standard goals. The extra goals expand
@@ -51,17 +51,14 @@ def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
 
 
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
-
-
 def configures(context) -> dict[str, str]:
-    """Each folder of the snapshot holding a `configure.ac` (or `configure.in`): the file's path."""
+    """Each folder of the snapshot holding a `configure.ac` (or `configure.in`): the file's path. The snapshot does not
+    hold it: it is looked for on disk, as the preparation looks (`make.own_configure`), and never read."""
     found = {}
     for folder in sorted(context.inventory.directories):
         for name in CONFIGURES:
             rel = name if folder == "." else f"{folder}/{name}"
-            if folder not in found and disk_text(context, rel) is not None:
+            if folder not in found and (Path(context.root) / rel).is_file():
                 found[folder] = rel
     return found
 
@@ -72,7 +69,7 @@ def run(context: FactContext) -> FactResult | None:
              "detail": "Makefile.am has no enclosing configure.ac or configure.in",
              "remedy": "Include the Autoconf input in the snapshot and run Autotools in the container."}
             for rel in sorted(context.inventory.files) if PurePosixPath(rel).name == "Makefile.am"
-            and not any(_inside(_folder(rel), folder) for folder in found)]
+            and not any(inside(_folder(rel), folder) for folder in found)]
     return {"facts": {}, "gaps": gaps} if gaps else None
 
 
@@ -99,7 +96,7 @@ class _Model:
     """Container-backed Autotools model: `autoconf --trace`, `autoreconf -fi`, VPATH `configure` and `make -pnk`."""
 
     NAME = "autotools-model"
-    VERSION = "daodan/premap/v3"
+    VERSION = "daodan/premap/v4"
     RANK = "model"
     COMMAND_NODES = True
     MODEL_FACETS = ("units", "starts", "builds", "tests")
@@ -107,12 +104,12 @@ class _Model:
     @staticmethod
     def commands(context: FactContext) -> list[NativeCommand] | None:
         found = configures(context)
-        tops = [f for f in sorted(found) if not any(o != f and _inside(f, o) for o in found)]
+        tops = outermost(sorted(found))
         if not tops:
             return None
         folders = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == "Makefile.am"})
         return [{"tool": _Model.NAME, "argv": ["sh", "-c", PROBE_SCRIPT, NAME,
-                                                *(posixpath.relpath(f, top) for f in folders if _inside(f, top))],
+                                                *(posixpath.relpath(f, top) for f in folders if inside(f, top))],
                  "cwd": top, "env": {}, "phase": "execute"} for top in tops]
 
     @staticmethod
@@ -123,7 +120,7 @@ class _Model:
             top = query["cwd"]
             manifest = found.get(top) or posixpath.join(top, "configure.ac").removeprefix("./")
             if answer["returncode"] != 0:
-                said = (answer["stderr"] or answer["stdout"] or "").strip()[-400:]
+                said = quoted(answer["stderr"] or answer["stdout"])[-400:]
                 gaps.append({"kind": "model_failed", "path": manifest,
                              "detail": f"autotools configure/make model failed (status {answer['returncode']}): {said}",
                              "remedy": "Resolve the configure or Make error and rerun Autotools in the container."})

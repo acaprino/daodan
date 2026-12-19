@@ -17,6 +17,7 @@ from daodan.core import premap
 from daodan.core import semantic_store
 from daodan.core import snapshot
 from daodan.core import source_reader
+from daodan.core.paths import inside
 from daodan.core.snapshot_store import artifact_digest, logical_digest, open_snapshot, _unpack
 from daodan.core.store_consumers import consumer_reader
 
@@ -90,13 +91,13 @@ def _select(paths, inventory, card_rows):
     requested = sorted({source_reader._relative(path) for path in paths})
     known = inventory | {row[1] for row in card_rows}
     for area in requested:
-        if not any(path == area or path.startswith(area + "/") for path in known):
+        if not any(inside(path, area) for path in known):
             raise ValueError(f"area is absent from the snapshot and canonical cards: {area}")
     return requested, sorted(path for path in inventory if _selected(path, requested))
 
 
 def _selected(path, requested):
-    return requested is None or any(path == area or path.startswith(area + "/") for area in requested)
+    return requested is None or any(inside(path, area) for area in requested)
 
 
 def _card_provenance(row):

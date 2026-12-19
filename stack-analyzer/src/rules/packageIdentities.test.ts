@@ -240,7 +240,7 @@ const cases: [SupportedDeps, string, string[]][] = [
   ['nuget', 'GtkSharp', ['gtk']],
   ['nuget', 'GirCore.Gtk-4.0', ['gtk']],
   ['ruby', 'gtk3', ['gtk']],
-  // The frameworks of the ecosystem lists that the fork missed (benchmarks/README.md, "Ecosystem coverage").
+  // The frameworks of the ecosystem lists that the analyzer missed (benchmarks/README.md, "Ecosystem coverage").
   ['npm', 'connect', ['connect-node']],
   ['npm', 'reveal.js', ['revealjs']],
   ['npm', 'element-ui', ['element-ui']],
@@ -300,7 +300,7 @@ const cases: [SupportedDeps, string, string[]][] = [
   ['ruby', 'stimulus-rails', ['stimulus']],
   ['pub', 'shelf', ['shelf']],
   ['pub', 'shelf_router', []],
-  // The brands of Rune Icons that the fork missed (benchmarks/README.md, "Rune coverage").
+  // The brands of Rune Icons that the analyzer missed (benchmarks/README.md, "Rune coverage").
   ['npm', 'lodash', ['lodash']],
   ['npm', '@types/lodash', []],
   ['npm', 'axios', ['axios']],
@@ -336,11 +336,19 @@ const cases: [SupportedDeps, string, string[]][] = [
   ['python', 'toga', ['toga']],
   ['python', 'toga-core', ['toga']],
   ['python', 'wxPython', ['wxpython']],
+  // Browserbase and Firecrawl publish their JavaScript SDKs on npm. The unscoped npm package browserbase
+  // is an unrelated IndexedDB wrapper, and @mendable/data-connectors is another Mendable product.
+  ['npm', '@browserbasehq/sdk', ['browerbase']],
+  ['npm', 'browserbase', []],
+  ['npm', '@mendable/firecrawl-js', ['firecrawl']],
+  ['npm', '@mendable/data-connectors', []],
+  // Qdrant's Ruby client is a gem (https://rubygems.org/gems/qdrant-ruby), which a Gemfile names.
+  ['ruby', 'qdrant-ruby', ['qdrant']],
 ];
 
-// Signs that the registry additions declare wrong and that the fork must not hold as a package. The bare
+// Signs that the registry additions declare wrong and that the analyzer must not hold as a package. The bare
 // Gradle plugin ids (com.android.application, org.springframework.boot and six more) are not here: the additions
-// replace that package by the same anchored pattern, which the fork has. Dropping postman-collection loses postman
+// replace that package by the same anchored pattern, which the analyzer has. Dropping postman-collection loses postman
 // on one recorded project, real-app-hoppscotch, whose expected labels do not include Postman: an accepted loss.
 const wrongSigns: [string, SupportedDeps, string][] = [
   ['angular', 'npm', 'angular'],
@@ -354,6 +362,10 @@ const wrongSigns: [string, SupportedDeps, string][] = [
   ['azure.storage', 'terraform.resource', 'airbyte_destination_azure_blob_storage'],
   ['azure.storage', 'python', 'azure-storage-blob'],
   ['azure.storage', 'golang', 'github.com/azure/azure-storage-blob-go'],
+  // SDKs of other ecosystems once declared as Composer packages: no Composer package bears their names.
+  ['browerbase', 'php', '@browserbasehq/sdk'],
+  ['firecrawl', 'php', '@mendable/firecrawl-js'],
+  ['qdrant', 'php', 'qdrant-ruby'],
   ['gcp', 'npm', 'passport-google-oauth20'],
   ['postman', 'npm', 'postman-collection'],
 ];

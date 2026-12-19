@@ -45,7 +45,9 @@ test('a group open in place is a thing that holds what is in it, also an open gr
     ['web', true, undefined], ['web/main.ts', false, 'web'], ['web/ui', true, 'web'], ['web/ui/a.ts', false, 'web/ui'],
   ]);
   assert.deepEqual(nodes.find(thing => thing.id === 'web/ui'), { id: 'web/ui', label: 'ui', icon: 'folder', image: undefined, open: true, group: 'web' });
-  assert.match(key, /^api,s,t,[+]web,web\/main.ts,[+]web\/ui,web\/ui\/a.ts[|]api→web$/);  // an open group is another layout than a closed one
+  const moved = (group: string | null) => sceneOf({ open, nodes: [node('z', { group })], edges: [] }).key;
+  assert.notEqual(moved('web/ui'), moved(null));
+  assert.equal(JSON.parse(key).nodes.find((item: { id: string }) => item.id === 'web/ui').parent, 'web');
   // A group that is not open holds nothing: the thing is on the canvas as the others.
   assert.deepEqual(sceneOf({ nodes: [node('x', { group: 'gone' })], edges: [], open: [] }).nodes.map(thing => thing.id), ['x']);
 });

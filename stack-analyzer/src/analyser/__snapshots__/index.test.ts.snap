@@ -1184,6 +1184,11 @@ exports[`analyser > should run correctly 1`] = `
           "target": "18",
           "write": true,
         },
+        {
+          "read": true,
+          "target": "23",
+          "write": true,
+        },
       ],
       "evidence": [
         {
@@ -1309,7 +1314,6 @@ exports[`analyser > should run correctly 1`] = `
       "id": "15",
       "inComponent": null,
       "languages": {
-        "AMPL": 1,
         "HCL": 1,
         "JSON": 1,
         "YAML": 3,
@@ -2033,6 +2037,11 @@ exports[`analyser > should run correctly 2`] = `
           "target": "18",
           "write": true,
         },
+        {
+          "read": true,
+          "target": "11",
+          "write": true,
+        },
       ],
       "evidence": [
         {
@@ -2158,7 +2167,6 @@ exports[`analyser > should run correctly 2`] = `
       "id": "15",
       "inComponent": null,
       "languages": {
-        "AMPL": 1,
         "HCL": 1,
         "JSON": 1,
         "YAML": 3,
@@ -3284,7 +3292,6 @@ exports[`analyser > should run correctly 2`] = `
   "id": "52",
   "inComponent": null,
   "languages": {
-    "AMPL": 1,
     "Go": 1,
     "HCL": 1,
     "HTML": 1,

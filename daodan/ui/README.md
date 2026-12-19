@@ -53,6 +53,12 @@ without `--gguf` (and the reverse) exits 2 with the cause on standard error.
   `DAODAN_UI_MODEL_NAME` (default `daodan-ui`) and `DAODAN_UI_MODEL_API_KEY`. `detect --model-url` takes the URL from
   the command line. A call that times out ends Mukade's process tree; on Windows with `taskkill`, started by its
   absolute path from an absolute `PATH` entry, never by its bare name (without one, the process is killed directly).
+- The prompt holds the project's own text, so it reaches a model only through `mask`, the secret check the caller
+  gives `RemoteModel`, `ManagedLlamaServer` and `main` (`RemoteModel.prompt`): each file of the packet under its own
+  path (`mask(text, path)`, since a rule scoped to a path reads a text only so), then the whole prompt
+  (`masked_prompt`). `daodan ui` gives Daodan's
+  (`daodan.core.llm_orchestrator.mask_prompt`), which this package cannot import. Without one (`python -m
+  daodan.ui`), or when it fails, nothing is sent and the model's answer is the gap `ui_model_error`.
 - `ManagedLlamaServer` (`server.py`) starts a prebuilt `llama-server` on `127.0.0.1` and an ephemeral port for the
   length of a `with` block, without a shell and outside the project (`detect --llama-bin --gguf`). The module names
   `DAODAN_UI_LLAMA_BIN`, `DAODAN_UI_LLAMA_URL`, `DAODAN_UI_LLAMA_SHA256`, `DAODAN_UI_GGUF_PATH`, `DAODAN_UI_GGUF_URL`
@@ -68,8 +74,8 @@ not here; see [AI touchpoints](../../docs/architecture/services/ai-touchpoints.m
 ## Tests
 
 `tests/test_ui_module.py` holds the contract: no import of `daodan.core`, the stub, the accepted inputs, the command
-check, the loopback rule, verified downloads and the managed server. `tests/test_ui_pipeline_and_runner.py` covers the
-packet and `ui.json` in the pipeline.
+check, the loopback rule, the secret check of the prompt, verified downloads and the managed server.
+`tests/test_ui_pipeline_and_runner.py` covers the packet and `ui.json` in the pipeline.
 
 ## Limits
 

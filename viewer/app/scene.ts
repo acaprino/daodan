@@ -133,14 +133,7 @@ function projectionOf({ nodes, edges, open = [], flow }: GraphSlice) {
 }
 
 export function layoutKeyOf(slice: GraphSlice): string {
-  const { nodes, edges, open = [], compact } = slice;
-  const things = inOrder(nodes, open);
-  const projection = projectionOf(slice);
-  const edgePart = [
-    ...projection.fallbackEdges.map(edge => edge.id),
-    ...edges.map(edge => `${edge.source}→${edge.target}${edge.profile ? `@${edge.profile}` : ''}`),
-  ].join(',');
-  return `${compact ? 'compact|' : ''}${things.map(thing => (isOpenGroup(thing) ? `+${thing.id}` : thing.id)).join(',')}|${edgePart}`;
+  return JSON.stringify(graphOf(slice));
 }
 
 // What ELK is asked to lay out for the App's graph: nested open groups and every line by its id.

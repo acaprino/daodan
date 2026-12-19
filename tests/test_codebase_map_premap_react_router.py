@@ -322,13 +322,17 @@ def test_a_command_that_fails_is_the_folder_s_gap_with_the_cause_the_tool_wrote_
 
 def test_a_command_the_time_limit_ended_is_the_folder_s_gap_saying_how_long_it_ran_and_no_candidate(tmp_path):
     """Modal (`hang` of `answers.json`): a `routes.ts` that waits for something that never comes, run under `timeout --kill-after`, is
-    ended with exit 124 and leaves no process of the command; 137 is `timeout`'s own code for the command it had to kill."""
+    ended with exit 124 and leaves no process of the command; 137 is `timeout`'s own code for the command it had to kill, and
+    the memory limit of the run kills with the same code: the gap says both, with the run's GB."""
     assert ANSWERS["hang"]["returncode"] == 124
-    for name, answered in (("recorded", ANSWERS["hang"]), ("killed", {**ANSWERS["hang"], "returncode": 137})):
+    for name, answered in (("recorded", ANSWERS["hang"]),
+                           ("killed", {**ANSWERS["hang"], "returncode": 137, "memory": 5 * 2**30})):
         record, [gap], _ = read(tmp_path / name, project("framework"), answers={".": {**answered, "root": "/work"}})
         assert (gap["kind"], gap["path"]) == ("model_failed", ".")
         assert "did not end in 300 seconds" in gap["detail"] and "react-router routes --json" in gap["detail"], name
         assert "exited with" not in gap["detail"] and "framework_entries" not in record
+        assert ("ran out of memory (5 GB)" in gap["detail"]) == (name == "killed"), name
+    assert entry_points.react_router.MEMORY_GB == container_runner.TOOLS["react-router"]["memory"]
 
 
 def test_a_project_that_declares_the_command_and_has_not_installed_it_is_a_gap_that_says_it_could_not_be_found(tmp_path):

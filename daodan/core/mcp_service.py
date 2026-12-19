@@ -981,11 +981,7 @@ class MapService:
                         "gap_count": len(links["gaps"]), "external": links["external"],
                         "source_gaps": links.get("source_gaps", [])[:limit]}
             flow = flow_model.trace(links, start, direction)
-            if direction == "through":
-                for records in ("entries", "incomplete_entries"):
-                    flow[records + "_count"] = len(flow[records])
-                    flow[records] = flow[records][:limit]
-            else:
+            if direction != "through":
                 cards_path = manifest.path.with_name("flow-cards.json")
                 cards = _json(cards_path) if cards_path.is_file() else {"schema": "daodan/flow-cards/v1", "cards": {}}
                 key = f"{direction}:{start}"
@@ -1006,10 +1002,48 @@ class MapService:
                     flow["card"] = {**{name: kept[name] for name in ("name", "type", "text")},
                                     "fresh": not changed and not changed_evidence, "changed_files": changed[:limit],
                                     "evidence_changed": changed_evidence}
-                flow = flow_model.at_level(
-                    flow, level, flow_model.file_modules(manifest.path) if level == "moduli" else {})
-                flow["edge_count"] = len(flow["edges"])
-                flow["edges"] = flow["edges"][:limit]
+            return {"status": "ok", "run_id": run_id, **self._flow_page(flow, direction, level, limit, manifest.path)}
+
+    @staticmethod
+    def _flow_page(flow, direction, level, limit, manifest):
+        """A trace as a tool answers it: at `level`, its first `limit` records and the count of all of them."""
+        from daodan.core import flows as flow_model
+        if direction == "through":
+            for records in ("entries", "incomplete_entries"):
+                flow[records + "_count"] = len(flow[records])
+                flow[records] = flow[records][:limit]
+            return flow
+        flow = flow_model.at_level(flow, level, flow_model.file_modules(manifest) if level == "moduli" else {})
+        flow["edge_count"] = len(flow["edges"])
+        flow["edges"] = flow["edges"][:limit]
+        return flow
+
+    def trace(self, run_id, start, direction="from", level="codice", limit=100, uncertain=False):
+        """One flow of the bound run from `start`, and nothing recorded: what `flows` answers for a start, without its
+        rules, cards and map, for a reader that only asks. It follows the links the recorded rules give, and the
+        snapshot's alone before any rule.
+
+        With `uncertain` the answer is `flows.investigate` (`docs/specs/proposed/uncertain-paths.md`): the alternatives
+        a trace stops at are followed too, each link with its `uncertain_steps`, the cheapest `limit` kept and `cut`
+        counting the rest. It has no `complete` and one level: a link merged for another level has no count of its own.
+        """
+        from daodan.core import flows as flow_model
+        if not isinstance(start, str) or not start.strip() or len(start) > 1000:
+            raise ValueError("start must be a node of at most 1000 characters")
+        if direction not in (("from", "to") if uncertain else ("from", "to", "through")):
+            raise ValueError("direction is from, to or through; with uncertain, from or to")
+        if flow_model.level_name(level) != "codice" and uncertain:
+            raise ValueError("uncertain goes with level codice")
+        _limit(limit)
+        with self._operation():
+            _, _, manifest, _ = self._bound_run(run_id)
+            if gate := snapshot.query_gate(manifest.path):
+                return gate
+            recorded = manifest.path.with_name("flow-rules.json")
+            rules = flow_model.load_rules(recorded) if recorded.is_file() else []
+            links = flow_model.cached_links(manifest.path, rules)
+            flow = (flow_model.investigate(links, start, direction, max_edges=limit) if uncertain
+                    else self._flow_page(flow_model.trace(links, start, direction), direction, level, limit, manifest.path))
             return {"status": "ok", "run_id": run_id, **flow}
 
     def reserve_question(self, run_id, card_id, budget=None):

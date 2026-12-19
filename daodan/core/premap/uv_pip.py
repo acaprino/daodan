@@ -17,13 +17,13 @@ from __future__ import annotations
 
 import posixpath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.build_units import normalize_pypi_name
 from daodan.core.premap import requirements
 
 NAME, VERSION, RANK = "uv-pip", "0.11.28", "model"  # uv at the pre-map's pin (`premap.uv`)
-CACHE_KEYS = ("uv-pip-markers-and-requirement-sites-v2",)
+CACHE_KEYS = ("uv-pip-markers-and-requirement-sites-v3",)
 COMPILE = ["uv", "pip", "compile", "--universal", "--no-header", "--quiet"]
 ENV = {"UV_NO_PROGRESS": "1", "UV_PYTHON_DOWNLOADS": "never"}
 
@@ -42,8 +42,9 @@ def _roots(members: list[str], text) -> list[str]:
 
 def commands(context: FactContext) -> list[NativeCommand] | None:
     stated = (getattr(context, "stated", None) or {}).get("units") or ()
-    disk = requirements._in_files(context)  # the `.in` files the snapshot does not hold, as the `requirements` source
-    text = lambda rel: disk[rel] if rel in disk else context.inventory.text(rel)  # noqa: E731
+    # a `.in` the snapshot does not hold is read from disk, as the `requirements` source reads it; it states the gaps
+    text = lambda rel: (context.inventory.text(rel) if rel in context.inventory.headers  # noqa: E731
+                        else requirements._read_in(context, rel, []))
     return [{"tool": NAME, "argv": [*COMPILE, posixpath.relpath(rel, unit["root"])], "cwd": unit["root"], "env": ENV,
              "phase": "execute"}
             for unit in stated for rel in _roots((unit.get("config") or {}).get("requirements") or [], text)] or None
@@ -69,7 +70,8 @@ def _graph(text: str, manifest: str, *, cwd=".", root=None, members=()) -> list[
         end = next((line - 1 for line in starts if line > start), len(lines))
         for line in lines[start:end]:
             said = line.strip().removeprefix("#").strip()
-            said = said.removeprefix("via").strip()
+            word, _, rest = said.partition(" ")
+            said = rest.strip() if word == "via" else said  # `via` only as a word: a parent may be `viam-sdk`
             for parent in filter(None, (part.strip() for part in said.split(","))):
                 if parent.startswith("-c "):
                     continue
@@ -103,7 +105,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     for command, result in zip(commands, results):
         if result["returncode"] != 0:
             gaps.append({"kind": "model_failed", "path": command["cwd"], "detail": "uv pip compile: "
-                         + (result.get("stderr") or "").strip()[-400:]})
+                         + quoted(result.get("stderr"))[-400:]})
             continue
         rel = posixpath.normpath(posixpath.join(command["cwd"], command["argv"][-1]))
         nodes = _graph(result["stdout"], rel, cwd=command["cwd"], root=result.get("root"),

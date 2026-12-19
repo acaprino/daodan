@@ -214,7 +214,7 @@ export const detectSbt: ComponentMatcher = async (files, provider) => {
         })
       );
     } else if (deps.length > 0) {
-      const pl = new Payload({ name: 'virtual', folderPath: file.fp, dependencies: deps });
+      const pl = new Payload({ name: null, folderPath: file.fp, dependencies: deps });
       for (const [, key, version] of deps)
         pl.declare({ type: 'maven', name: key, path: file.fp, version });
       pl.addDependencyTechs(

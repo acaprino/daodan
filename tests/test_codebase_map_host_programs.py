@@ -352,17 +352,19 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
         "stdin_data = sys.stdin.read() if args and args[0] == 'ask' else ''\n"
         "mcp_cfg = json.loads(Path(args[args.index('--mcp') + 1]).read_text(encoding='utf-8')) if '--mcp' in args else None\n"
         "schema_cfg = json.loads(Path(args[args.index('--schema') + 1]).read_text(encoding='utf-8')) if '--schema' in args else None\n"
+        "system_cfg = Path(args[args.index('--system-file') + 1]).read_text(encoding='utf-8') if '--system-file' in args else None\n"
         f"with open({str(own)!r}, 'a', encoding='utf-8') as f:\n"
         "    f.write(json.dumps({'bin': 'mukade', 'argv': args, 'cwd': os.getcwd(), 'stdin': stdin_data,\n"
         "                        'key': os.environ.get('DAODAN_MUKADE_API_KEY'),\n"
         "                        'data_dir': os.environ.get('MUKADE_DATA_DIR'),\n"
         "                        'intent_dir': os.environ.get('MUKADE_INTENT_DIR'),\n"
-        "                        'mcp_cfg': mcp_cfg, 'schema_cfg': schema_cfg}) + '\\n')\n"
+        "                        'mcp_cfg': mcp_cfg, 'schema_cfg': schema_cfg, 'system_cfg': system_cfg}) + '\\n')\n"
         "if args and args[0] == 'harnesses':\n"
         "    name = args[1]\n"
         "    said = ({'supported': False, 'reason': 'no switch removes its tools'} if name == 'antigravity' else\n"
         "            {'supported': True, 'partial': name == 'codex', 'how': 'switches', 'remaining': 'apply_patch'})\n"
-        "    print(json.dumps({'schema': 'mukade.harnesses/1', 'harnesses': [{'harness': name, 'no_tools': said}]}))\n"
+        "    print(json.dumps({'schema': 'mukade.harnesses/1', 'harnesses': [{'harness': name, 'no_tools': said,\n"
+        "        'system': {'mode': 'native', 'how': 'its switch'}}]}))\n"
         "elif args and args[0] == 'models':\n"
         "    target = args[1]\n"
         "    print(json.dumps({'schema': 'mukade.models/1', 'harnesses': [{'harness': target, 'ok': True,\n"
@@ -423,6 +425,9 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     x_out = engines.MukadeHarness("codex", environment=env).run({"prompt": "hi", "mcp": mcp, "tools": tools_spec})
     p_out = engines.MukadeHarness("pi", environment=env).run({"prompt": "hi", "mcp": mcp, "tools": tools_spec})
     assert c_out["state"] == x_out["state"] == "done"
+    s_out = engines.MukadeHarness("claude_code", environment=env).run(
+        {"prompt": "hi", "system": "-rules", "mcp": mcp, "tools": tools_spec})
+    assert s_out["state"] == "done"
     assert p_out["state"] == "failed" and "isolated Daodan MCP" in (p_out["cause"] or "")
 
     # Remote ask via Mukade v0.1.1: key passes only via env var; --mcp + --schema work across all 3 protocols;
@@ -495,7 +500,15 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     assert remote_models_calls[1]["key"] == "sk-secret-value"
     assert remote_models_calls[-1]["key"] is None  # origin changed: stored key stripped
     remote_ask = next(c for c in mukade_calls if c["argv"][:2] == ["ask", "remote"] and c["key"] == "sk-secret-value")
-    assert "--system" not in remote_ask["argv"] and remote_ask["stdin"].startswith("--starts-with-dash\n\n")
+    # Every system prompt goes to Mukade as one, in a file of its own: never pasted into the prompt, never on argv.
+    assert remote_ask["system_cfg"] == "--starts-with-dash" and remote_ask["stdin"] == "hi"
+    assert "--system" not in remote_ask["argv"] and "--starts-with-dash" not in remote_ask["argv"]
+    assert not Path(remote_ask["argv"][remote_ask["argv"].index("--system-file") + 1]).exists()
+    harness_system = next(c for c in mukade_calls if c["argv"][:2] == ["ask", "claude_code"] and c["system_cfg"])
+    assert harness_system["system_cfg"] == "-rules" and harness_system["stdin"] == "hi"
+    assert harness_system["argv"].index("--system-file") < harness_system["argv"].index("--")  # Mukade's, not Claude's
+    assert all(c["system_cfg"] is None for c in mukade_calls if c["argv"][0] == "ask" and c is not remote_ask
+               and c is not harness_system)
     assert "--no-tools" in remote_ask["argv"]
     remote_mcp_call = next(c for c in mukade_calls if c["argv"][:2] == ["ask", "remote"] and "--mcp" in c["argv"])
     assert "--no-tools" not in remote_mcp_call["argv"] and "--max-tool-rounds" in remote_mcp_call["argv"]
@@ -519,6 +532,24 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     assert not any(c["argv"][:2] == ["ask", "antigravity"] for c in mukade_calls)
     asked = [c["argv"][1] for c in mukade_calls if c["argv"][0] == "harnesses"]
     assert asked and len(asked) == len(set(asked))  # Mukade's `no_tools` is read once for each harness
+
+
+def test_a_mukade_that_does_not_say_where_a_system_prompt_goes_is_refused_before_it_is_asked(monkeypatch):
+    """A Mukade before `MUKADE_VERSION` has no `system` in `mukade harnesses --json` and refuses `--system-file`: the
+    harness is refused with the version it needs, and nothing is asked."""
+    from daodan.core import engines
+    asked = []
+
+    def answer(argv, **_):
+        asked.append(argv[1])
+        return "done", 0, {"schema": "mukade.harnesses/1", "harnesses": [
+            {"harness": "pi", "no_tools": {"supported": True, "partial": False, "how": "switches"}}]}, ""
+
+    monkeypatch.setattr(engines, "mukade_executable", lambda _=None: "/opt/mukade-0.1.13/mukade")
+    monkeypatch.setattr(engines, "_run_tool_json", answer)
+    out = engines.MukadeHarness("pi").run({"prompt": "hi", "system": "rules"})
+    assert out["state"] == "failed" and f"Mukade {engines.MUKADE_VERSION} or later is needed" in out["cause"]
+    assert asked == ["harnesses"]
 
 
 # ------------------------------------------------------------------ the secret check, on a project that sets traps for it

@@ -57,6 +57,12 @@ class CommandResult(TypedDict):
     gaps: NotRequired[list[dict]]
 
 
+def memory_gb(result: CommandResult, least: int) -> str:
+    """The GB of memory the run of `result` had (`memory`, `container.run_commands`), `least` (the tool's own, in GB)
+    where it does not say."""
+    return f"{(result.get('memory') or least * 2**30) / 2**30:g}"
+
+
 def check_commands(commands: list[NativeCommand] | None) -> None:
     if commands is None:
         return
@@ -67,6 +73,18 @@ def check_commands(commands: list[NativeCommand] | None) -> None:
                 or not isinstance(item.get("argv"), (list, tuple)) or not item["argv"]
                 or not all(isinstance(word, str) for word in item["argv"])):
             raise ValueError("expected a native tool and its argument vector")
+
+
+def quoted(text: str | None) -> str:
+    """What a command printed (or a file holds), stripped, as a source quotes it in a gap: checked whole for secrets
+    before the source cuts it. A run with no private value brings its streams back as printed, for the readers that
+    parse them (`container.RunOutput`), and a token a cut leaves in part is of no shape a rule reads, so the check of the
+    gap where the record keeps it (`premap._said`) would miss it. What the check cannot read is withheld."""
+    from daodan.core import secret_mask  # it imports the container module, whose runner imports the sources
+    try:
+        return secret_mask.masked((text or "").strip(), "tool-output.txt")["text"]
+    except Exception:  # noqa: BLE001 - a diagnostic can quote its input
+        return secret_mask.UNAVAILABLE
 
 
 def check_results(results: list[CommandResult], count: int) -> None:

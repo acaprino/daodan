@@ -67,10 +67,14 @@ TRIXIE_SOURCES = (  # debian:13
 
 
 def probed(command, out_dir, sources=""):
-    """The run that reads the base image's package sources (`docker_build.sourced`), `sources` its output; None
-    for any other run."""
+    """The run that reads the base image's package sources (`docker_build.sourced`), `sources` its output, which
+    the execution's phase hands to the run's status reader before it logs it (`container.phase`); None for any other
+    run."""
     if docker_build.SOURCES_MARK not in " ".join(command):
         return None
+    _, read_status = container.PHASE_REPORT.get() or (None, None)
+    if read_status:
+        read_status(sources)
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     (Path(out_dir) / "execute.log").write_text(sources, encoding="utf-8")
     return {"state": "done", "exit_code": 0, "outputs": []}
@@ -343,6 +347,47 @@ def test_apt_s_plain_http_archives_are_opened_for_its_paths_and_apk_s_are_a_gap(
     build = fact("robot-shop-dispatch.json", "dispatch/Dockerfile", "dispatch")
     plan = docker_build.sourced(docker_build.plan(build, work, ["dispatch/main.go"], GO_BUILD), tmp_path / "go")
     assert not plan["gaps"] and plan["lines"] and plan["hosts"] == []
+
+
+def test_a_package_source_with_a_user_and_password_is_read_as_the_image_prints_it():
+    """What a run says is checked before it is kept (`container.RunOutput`), and the check masks a source URL with a
+    user and password whole, its host too. `sourced` reads the sources before that check, as the image prints them
+    (`container.phase_reporting`): an https source's host is still opened, and a plain HTTP apk source is still a gap.
+    The log keeps no password, and the gap that names the source is checked where it is recorded. End to end on the
+    fake engine of `tests/test_codebase_map_container.py`: no Kiri, no project code."""
+    from unittest import mock
+
+    import test_codebase_map_container as kit
+    from secret_formats import ALNUM, Draw
+    apt, apk = (Draw(f"package-source/{manager}").chars(ALNUM, 24) for manager in ("apt", "apk"))
+    printed = (f"{docker_build.SOURCES_MARK} /etc/apt/sources.list.d/private.list\n"
+               f"deb https://ci-reader:{apt}@apt.private.example.com/debian bookworm main\n\n"
+               f"{docker_build.SOURCES_MARK} /etc/apk/repositories\n"
+               f"http://mirror-user:{apk}@apk.private.example.com/alpine/v3.20/main\n\n")
+    plan = {"gaps": [], "image": "fake/runtime:1", "hosts": [], "dockerfile": "Dockerfile",
+            "runs": [{"original": "RUN apk add --no-cache curl", "line": 3}]}
+    case = kit.FakeEngineTest("test_project_is_never_mounted_or_written_and_outputs_come_back")
+    case.setUp()
+    try:
+        attach = container.attached
+
+        def print_sources(engine, box, handle, *args, **kwargs):
+            handle.write(printed.encode())
+            return attach(engine, box, handle, *args, **kwargs)
+
+        with mock.patch.object(container, "attached", print_sources), \
+                mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+                mock.patch.object(docker_build, "pinned", return_value="fake/runtime:1"):
+            sourced = docker_build.sourced(plan, case.out, engine=case.engine)
+        kept = (case.out / "execute.log").read_text(encoding="utf-8") + json.dumps(sourced)
+    finally:
+        case.doCleanups()
+    assert sourced["hosts"] == ["apt.private.example.com"] and sourced["lines"] == []
+    [gap] = sourced["gaps"]
+    assert gap["kind"] == "not_reproduced" and gap["path"] == "Dockerfile:3"
+    assert gap["detail"].startswith("RUN apk add --no-cache curl: apk reads ")
+    assert "(/etc/apk/repositories of fake/runtime:1), plain HTTP" in gap["detail"]
+    assert apt not in kept and apk not in kept
 
 
 def test_the_build_context_is_what_the_copy_carries_less_what_its_dockerignore_leaves_out(tmp_path):

@@ -1,7 +1,7 @@
 """Portable Mukade endpoint config (`.mukade/endpoints.json`), core `--endpoint` support, and opt-in live gateway tests.
 
 Offline tests run in every suite with zero network calls. Live tests (`@pytest.mark.live_llm`) run only when
-`DAODAN_LIVE_LLM=1` and `DAODAN_API_KEY` are set alongside a real `mukade` binary (locally via
+`DAODAN_LIVE_LLM=1` and `JANURA_LLM_API_KEY` are set alongside a real `mukade` binary (locally via
 `python tests/llm_gateway.py setup` or on Modal via `python tests/modal_pytest.py --live-llm`).
 """
 from __future__ import annotations
@@ -33,7 +33,7 @@ def _make_fake_mukade(folder: Path, log_path: Path, *, answer_text: str = "pong"
         "    'argv': args,\n"
         "    'data_dir': data_dir,\n"
         "    'intent_dir': os.environ.get('MUKADE_INTENT_DIR'),\n"
-        "    'api_key': os.environ.get('DAODAN_API_KEY'),\n"
+        "    'api_key': os.environ.get('JANURA_LLM_API_KEY'),\n"
         "    'profiles': sorted(profiles),\n"
         "    'stdin': sys.stdin.read() if args[:2] == ['ask', 'remote'] else '',\n"
         "}\n"
@@ -113,7 +113,7 @@ def test_mukade_remote_endpoint_profile_invokes_mukade_with_endpoint_and_data_di
     mukade = _make_fake_mukade(tmp_path / "bin", log_path, answer_text="hello-endpoint")
     staged = llm_gateway.stage_data_dir(tmp_path / "mukade-data")
     env = llm_gateway.mukade_env(
-        environment={"DAODAN_API_KEY": "test-placeholder-only", "PATH": ""},
+        environment={"JANURA_LLM_API_KEY": "test-placeholder-only", "PATH": ""},
         mukade_path=mukade,
         data_dir=staged,
     )
@@ -152,7 +152,7 @@ def test_list_models_with_endpoint_profile_passes_endpoint_only(tmp_path):
     mukade = _make_fake_mukade(tmp_path / "bin", log_path)
     staged = llm_gateway.stage_data_dir(tmp_path / "mukade-data")
     env = llm_gateway.mukade_env(
-        environment={"DAODAN_API_KEY": "test-placeholder-only", "PATH": ""},
+        environment={"JANURA_LLM_API_KEY": "test-placeholder-only", "PATH": ""},
         mukade_path=mukade,
         data_dir=staged,
     )
@@ -173,7 +173,7 @@ def test_boxes_setting_app_and_ui_context_accept_portable_endpoint(tmp_path, mon
     mukade = _make_fake_mukade(tmp_path / "bin", log_path)
     staged = llm_gateway.stage_data_dir(tmp_path / "mukade-data")
     env = llm_gateway.mukade_env(
-        environment={"DAODAN_API_KEY": "test-placeholder-only", "PATH": ""},
+        environment={"JANURA_LLM_API_KEY": "test-placeholder-only", "PATH": ""},
         mukade_path=mukade,
         data_dir=staged,
     )
@@ -216,7 +216,7 @@ def test_endpoint_profile_rejects_conflicting_adhoc_options():
     with pytest.raises(ValueError, match="api_key"):
         engines.MukadeRemote(endpoint="janura", api_key="not-allowed")
     with pytest.raises(ValueError, match="api_key_env"):
-        engines.configured({"engine": "remote", "endpoint": "janura", "api_key_env": "DAODAN_API_KEY"})
+        engines.configured({"engine": "remote", "endpoint": "janura", "api_key_env": "JANURA_LLM_API_KEY"})
     listed = engines.list_models("remote", endpoint="janura", base_url="https://llm.janura.com/v1", environment={"PATH": ""})
     assert listed["ok"] is False and "base_url" in (listed["error"] or "")
     wrong_harness = engines.list_models("claude_code", endpoint="janura", environment={"PATH": ""})

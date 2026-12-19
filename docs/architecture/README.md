@@ -100,7 +100,6 @@ The linked section gives the details.
 | `run_and_observe` | A step knows no model engine; a `proposto` command runs only once confirmed | The step resolves the engine of the `commands` task itself, reads `ui.json` outside its declared inputs, and runs a ticked `proposto` command under `chosen` | [07](steps/07-run-and-observe.md#contract-departures) |
 | `assemble_graph` | The step declares its inputs | The step also reads `premap.json`, which `INPUTS` does not name | [08](steps/08-assemble-graph.md#contract-departures) |
 | `assemble_graph` | The step joins the facts of the other steps | `AssembleGraph.routes` also applies the link rules a model wrote, when `flow-rules.json` exists | [08](steps/08-assemble-graph.md#contract-departures) · [AI touchpoints](services/ai-touchpoints.md#contract-departures) |
-| Secrets and masking | The secret check on every text that goes to a model | The command `daodan ui detect` sends its packet to the model without it: `daodan.ui` imports nothing from `daodan.core` | [Secrets and masking](services/secrets-and-masking.md#contract-departures) |
 
 Hardening gaps that contradict no statement of the contract are listed by their service page:
 [Container and egress](services/container-and-egress.md), [Secrets and masking](services/secrets-and-masking.md),

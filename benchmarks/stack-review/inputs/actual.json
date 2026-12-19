@@ -1,0 +1,2839 @@
+{
+ "case": "actual",
+ "checkers": [
+  {
+   "checker": "stack-analyser",
+   "state": "ran"
+  }
+ ],
+ "commit": "9f046e7d638b0e775d678af3c15380fa43a2f3d3",
+ "container": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+ "gaps": [
+  {
+   "kind": "host_values_unreadable",
+   "path": ".oxlintrc.json",
+   "reason": "invalid"
+  },
+  {
+   "count": 1,
+   "kind": "evidence_outside_snapshot",
+   "paths": [
+    ".github"
+   ]
+  }
+ ],
+ "given": {
+  "calls": [
+   {
+    "coverage": [
+     {
+      "count": 1,
+      "kind": "evidence_outside_snapshot",
+      "paths": [
+       ".github"
+      ]
+     },
+     {
+      "count": 1,
+      "kind": "host_values_unreadable",
+      "paths": [
+       ".oxlintrc.json"
+      ]
+     },
+     {
+      "count": 3,
+      "kind": "image_build_unstated",
+      "paths": [
+       "packages/sync-server/docker/alpine.Dockerfile",
+       "packages/sync-server/docker/ubuntu.Dockerfile",
+       "sync-server.Dockerfile"
+      ]
+     },
+     {
+      "count": 16,
+      "kind": "model_failed",
+      "paths": [
+       "packages/api",
+       "packages/ci-actions",
+       "packages/cli"
+      ]
+     },
+     {
+      "count": 22,
+      "kind": "model_partial",
+      "paths": [
+       ".",
+       ".github/workflows/e2e-test.yml",
+       ".github/workflows/electron-master.yml"
+      ]
+     },
+     {
+      "count": 6,
+      "kind": "no_analyzer",
+      "paths": []
+     },
+     {
+      "count": 1,
+      "kind": "not_executed",
+      "paths": [
+       "package.json"
+      ]
+     }
+    ],
+    "module": "actual",
+    "questions": [
+     {
+      "assignment": "declared",
+      "candidate": "playwright",
+      "component": false,
+      "evidence": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9
+      ],
+      "id": 1,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "github.codeql",
+      "component": false,
+      "evidence": [
+       10
+      ],
+      "id": 2,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "docker",
+      "component": false,
+      "evidence": [
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18
+      ],
+      "id": 3,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "nodejs",
+      "component": false,
+      "evidence": [
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32,
+       33,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39,
+       40,
+       41,
+       42
+      ],
+      "id": 4,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "oxlint",
+      "component": false,
+      "evidence": [
+       43,
+       44,
+       45,
+       46
+      ],
+      "id": 5,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "eslint",
+      "component": false,
+      "evidence": [
+       47
+      ],
+      "id": 6,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "sqlite",
+      "component": false,
+      "evidence": [
+       48,
+       49,
+       50,
+       51,
+       52
+      ],
+      "id": 7,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "storybook",
+      "component": false,
+      "evidence": [
+       53
+      ],
+      "id": 8,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "protobuf",
+      "component": false,
+      "evidence": [
+       54
+      ],
+      "id": 9,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "akahu",
+      "component": false,
+      "evidence": [
+       55
+      ],
+      "id": 10,
+      "issue": "scope"
+     }
+    ],
+    "sites": [
+     {
+      "fact": "github-actions package mcr.microsoft.com/playwright",
+      "id": 1,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/api-browser-test.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package mcr.microsoft.com/playwright",
+      "id": 2,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/e2e-test.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package mcr.microsoft.com/playwright",
+      "id": 3,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/vrt-update-generate.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @playwright/test; group devDependencies",
+      "id": 4,
+      "kind": "declaration",
+      "line": 66,
+      "path": "packages/api/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "file playwright.config.ts",
+      "id": 5,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/api/playwright.config.ts",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @playwright/test; group devDependencies",
+      "id": 6,
+      "kind": "declaration",
+      "line": 170,
+      "path": "packages/desktop-client/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "file playwright.config.ts",
+      "id": 7,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/desktop-client/playwright.config.ts",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @playwright/test; group devDependencies",
+      "id": 8,
+      "kind": "declaration",
+      "line": 28,
+      "path": "packages/desktop-electron/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "file playwright.config.ts",
+      "id": 9,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/desktop-electron/playwright.config.ts",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package github/codeql-action/analyze",
+      "id": 10,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/codeql.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package docker/login-action",
+      "id": 11,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/docker-nightly.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package docker/login-action",
+      "id": 12,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/docker-release.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "file Dockerfile",
+      "id": 13,
+      "kind": "filename",
+      "line": null,
+      "path": "Dockerfile",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file docker-compose.yml",
+      "id": 14,
+      "kind": "filename",
+      "line": null,
+      "path": "docker-compose.yml",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file docker-compose.yml",
+      "id": 15,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/sync-server/docker-compose.yml",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file alpine.Dockerfile",
+      "id": 16,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/sync-server/docker/alpine.Dockerfile",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file ubuntu.Dockerfile",
+      "id": 17,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/sync-server/docker/ubuntu.Dockerfile",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file sync-server.Dockerfile",
+      "id": 18,
+      "kind": "filename",
+      "line": null,
+      "path": "sync-server.Dockerfile",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-node",
+      "id": 19,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/issues-feature-implemented.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-node",
+      "id": 20,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/actions/release-notes/check/action.yml",
+      "source": "premap",
+      "sources": [
+       "premap"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-node",
+      "id": 21,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/actions/release-notes/generate/action.yml",
+      "source": "premap",
+      "sources": [
+       "premap"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-node",
+      "id": 22,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/actions/setup/action.yml",
+      "source": "premap",
+      "sources": [
+       "premap"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-node",
+      "id": 23,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/publish-crdt.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-node",
+      "id": 24,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/publish-npm-packages.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "package node",
+      "id": 25,
+      "kind": "declaration",
+      "line": 8,
+      "path": "Dockerfile",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file package.json",
+      "id": 26,
+      "kind": "filename",
+      "line": null,
+      "path": "package.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file package.json",
+      "id": 27,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/api/package.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file package.json",
+      "id": 28,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/ci-actions/package.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file package.json",
+      "id": 29,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/cli/package.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file package.json",
+      "id": 30,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/component-library/package.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file package.json",
+      "id": 31,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/crdt/package.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file package.json",
+      "id": 32,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/desktop-client/package.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file package.json",
+      "id": 33,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/desktop-electron/package.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file package.json",
+      "id": 34,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/docs/package.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file package.json",
+      "id": 35,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/eslint-plugin-actual/package.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file package.json",
+      "id": 36,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/loot-core/package.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file package.json",
+      "id": 37,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/mobile-client/package.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file package.json",
+      "id": 38,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/plugins-service/package.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "package node",
+      "id": 39,
+      "kind": "declaration",
+      "line": 1,
+      "path": "packages/sync-server/docker/ubuntu.Dockerfile",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file package.json",
+      "id": 40,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/sync-server/package.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file package.json",
+      "id": 41,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/vite-plugin-peggy/package.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "package node",
+      "id": 42,
+      "kind": "declaration",
+      "line": 1,
+      "path": "sync-server.Dockerfile",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file .oxlintrc.json",
+      "id": 43,
+      "kind": "filename",
+      "line": null,
+      "path": ".oxlintrc.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package oxlint; group devDependencies",
+      "id": 44,
+      "kind": "declaration",
+      "line": 88,
+      "path": "package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "file .oxlintrc.json",
+      "id": 45,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/component-library/.oxlintrc.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file .oxlintrc.json",
+      "id": 46,
+      "kind": "filename",
+      "line": null,
+      "path": "packages/docs/.oxlintrc.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package eslint; group devDependencies",
+      "id": 47,
+      "kind": "declaration",
+      "line": 78,
+      "path": "package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package better-sqlite3; group dependencies",
+      "id": 48,
+      "kind": "declaration",
+      "line": 60,
+      "path": "packages/api/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package better-sqlite3; group dependencies",
+      "id": 49,
+      "kind": "declaration",
+      "line": 22,
+      "path": "packages/desktop-electron/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @sqlite.org/sqlite-wasm; group dependencies",
+      "id": 50,
+      "kind": "declaration",
+      "line": 202,
+      "path": "packages/loot-core/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package better-sqlite3; group dependencies",
+      "id": 51,
+      "kind": "declaration",
+      "line": 204,
+      "path": "packages/loot-core/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package better-sqlite3; group dependencies",
+      "id": 52,
+      "kind": "declaration",
+      "line": 96,
+      "path": "packages/sync-server/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package storybook; group devDependencies",
+      "id": 53,
+      "kind": "declaration",
+      "line": 84,
+      "path": "packages/component-library/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @bufbuild/protobuf; group dependencies",
+      "id": 54,
+      "kind": "declaration",
+      "line": 42,
+      "path": "packages/crdt/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package akahu; group dependencies",
+      "id": 55,
+      "kind": "declaration",
+      "line": 93,
+      "path": "packages/sync-server/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     }
+    ]
+   },
+   {
+    "coverage": [
+     {
+      "count": 1,
+      "kind": "model_failed",
+      "paths": [
+       "packages/mobile-client"
+      ]
+     },
+     {
+      "count": 2,
+      "kind": "model_partial",
+      "paths": [
+       ".",
+       "packages/mobile-client/android"
+      ]
+     },
+     {
+      "count": 6,
+      "kind": "no_analyzer",
+      "paths": []
+     },
+     {
+      "count": 1,
+      "kind": "toolchain_undeclared",
+      "paths": [
+       "packages/mobile-client/android"
+      ]
+     }
+    ],
+    "module": "app",
+    "questions": [
+     {
+      "assignment": "declared",
+      "candidate": "android",
+      "component": false,
+      "evidence": [
+       1
+      ],
+      "id": 1,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "junit",
+      "component": false,
+      "evidence": [
+       2
+      ],
+      "id": 2,
+      "issue": "scope"
+     }
+    ],
+    "sites": [
+     {
+      "fact": "maven package com.android.application:com.android.application.gradle.plugin",
+      "id": 1,
+      "kind": "declaration",
+      "line": null,
+      "path": "packages/mobile-client/android/app/build.gradle",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "maven package junit:junit",
+      "id": 2,
+      "kind": "declaration",
+      "line": 39,
+      "path": "packages/mobile-client/android/app/build.gradle",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     }
+    ]
+   }
+  ],
+  "gaps": [
+   {
+    "detail": "61 questions left out by the budget of 4 calls of 12000 characters",
+    "kind": "box_stack_review_questions_skipped"
+   }
+  ],
+  "guidance": [],
+  "schema": "daodan/box/stack-review-input/v1"
+ },
+ "made": "2026-12-18",
+ "modules": {
+  "actual": {
+   "libraries": [
+    [
+     "",
+     "apt",
+     "build-essential"
+    ],
+    [
+     "",
+     "apt",
+     "crossbuild-essential-arm64"
+    ],
+    [
+     "",
+     "apt",
+     "flatpak"
+    ],
+    [
+     "",
+     "apt",
+     "python3"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/cache"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/checkout"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/dependency-review-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/download-artifact"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/github-script"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/setup-node"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/stale"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/upload-artifact"
+    ],
+    [
+     "",
+     "github-actions",
+     "aidan-mundy/react-to-issue"
+    ],
+    [
+     "",
+     "github-actions",
+     "autofix-ci/action"
+    ],
+    [
+     "",
+     "github-actions",
+     "crate-ci/typos"
+    ],
+    [
+     "",
+     "github-actions",
+     "dawidd6/action-download-artifact"
+    ],
+    [
+     "",
+     "github-actions",
+     "depot/test-report-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "docker/build-push-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "docker/metadata-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "docker/setup-buildx-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "docker/setup-qemu-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "github/codeql-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "github/codeql-action/init"
+    ],
+    [
+     "",
+     "github-actions",
+     "marocchino/sticky-pull-request-comment"
+    ],
+    [
+     "",
+     "github-actions",
+     "node"
+    ],
+    [
+     "",
+     "github-actions",
+     "peter-evans/create-pull-request"
+    ],
+    [
+     "",
+     "github-actions",
+     "sarisia/actions-status-discord"
+    ],
+    [
+     "",
+     "github-actions",
+     "ubuntu"
+    ],
+    [
+     "",
+     "github-actions",
+     "zizmorcore/zizmor-action"
+    ],
+    [
+     "",
+     "npm",
+     "@actual-app/api"
+    ],
+    [
+     "",
+     "npm",
+     "@actual-app/ci-actions"
+    ],
+    [
+     "",
+     "npm",
+     "@actual-app/components"
+    ],
+    [
+     "",
+     "npm",
+     "@actual-app/core"
+    ],
+    [
+     "",
+     "npm",
+     "@actual-app/crdt"
+    ],
+    [
+     "",
+     "npm",
+     "@actual-app/sync-server"
+    ],
+    [
+     "",
+     "npm",
+     "@actual-app/vite-plugin-peggy"
+    ],
+    [
+     "",
+     "npm",
+     "@actual-app/web"
+    ],
+    [
+     "",
+     "npm",
+     "@bufbuild/protoc-gen-es"
+    ],
+    [
+     "",
+     "npm",
+     "@capacitor/android"
+    ],
+    [
+     "",
+     "npm",
+     "@capacitor/cli"
+    ],
+    [
+     "",
+     "npm",
+     "@capacitor/core"
+    ],
+    [
+     "",
+     "npm",
+     "@capacitor/filesystem"
+    ],
+    [
+     "",
+     "npm",
+     "@capacitor/haptics"
+    ],
+    [
+     "",
+     "npm",
+     "@capacitor/ios"
+    ],
+    [
+     "",
+     "npm",
+     "@capacitor/share"
+    ],
+    [
+     "",
+     "npm",
+     "@capacitor/splash-screen"
+    ],
+    [
+     "",
+     "npm",
+     "@chromatic-com/storybook"
+    ],
+    [
+     "",
+     "npm",
+     "@docusaurus/module-type-aliases"
+    ],
+    [
+     "",
+     "npm",
+     "@docusaurus/plugin-client-redirects"
+    ],
+    [
+     "",
+     "npm",
+     "@docusaurus/plugin-content-docs"
+    ],
+    [
+     "",
+     "npm",
+     "@docusaurus/plugin-ideal-image"
+    ],
+    [
+     "",
+     "npm",
+     "@docusaurus/preset-classic"
+    ],
+    [
+     "",
+     "npm",
+     "@docusaurus/theme-common"
+    ],
+    [
+     "",
+     "npm",
+     "@docusaurus/theme-mermaid"
+    ],
+    [
+     "",
+     "npm",
+     "@docusaurus/types"
+    ],
+    [
+     "",
+     "npm",
+     "@easyops-cn/docusaurus-search-local"
+    ],
+    [
+     "",
+     "npm",
+     "@electron/rebuild"
+    ],
+    [
+     "",
+     "npm",
+     "@emotion/css"
+    ],
+    [
+     "",
+     "npm",
+     "@fontsource-variable/inter"
+    ],
+    [
+     "",
+     "npm",
+     "@fontsource/redacted-script"
+    ],
+    [
+     "",
+     "npm",
+     "@internationalized/date"
+    ],
+    [
+     "",
+     "npm",
+     "@jlongster/sql.js"
+    ],
+    [
+     "",
+     "npm",
+     "@lezer/highlight"
+    ],
+    [
+     "",
+     "npm",
+     "@mdx-js/react"
+    ],
+    [
+     "",
+     "npm",
+     "@monorepo-utils/workspaces-to-typescript-project-references"
+    ],
+    [
+     "",
+     "npm",
+     "@oxlint/plugins"
+    ],
+    [
+     "",
+     "npm",
+     "@react-aria/interactions"
+    ],
+    [
+     "",
+     "npm",
+     "@reduxjs/toolkit"
+    ],
+    [
+     "",
+     "npm",
+     "@rolldown/plugin-babel"
+    ],
+    [
+     "",
+     "npm",
+     "@rollup/plugin-inject"
+    ],
+    [
+     "",
+     "npm",
+     "@rschedule/core"
+    ],
+    [
+     "",
+     "npm",
+     "@rschedule/standard-date-adapter"
+    ],
+    [
+     "",
+     "npm",
+     "@storybook/addon-a11y"
+    ],
+    [
+     "",
+     "npm",
+     "@storybook/addon-docs"
+    ],
+    [
+     "",
+     "npm",
+     "@storybook/react-vite"
+    ],
+    [
+     "",
+     "npm",
+     "@svgr/babel-plugin-add-jsx-attribute"
+    ],
+    [
+     "",
+     "npm",
+     "@svgr/cli"
+    ],
+    [
+     "",
+     "npm",
+     "@svgr/core"
+    ],
+    [
+     "",
+     "npm",
+     "@tanstack/react-query"
+    ],
+    [
+     "",
+     "npm",
+     "@types/bcrypt"
+    ],
+    [
+     "",
+     "npm",
+     "@types/better-sqlite3"
+    ],
+    [
+     "",
+     "npm",
+     "@types/convict"
+    ],
+    [
+     "",
+     "npm",
+     "@types/copyfiles"
+    ],
+    [
+     "",
+     "npm",
+     "@types/cors"
+    ],
+    [
+     "",
+     "npm",
+     "@types/estree"
+    ],
+    [
+     "",
+     "npm",
+     "@types/express"
+    ],
+    [
+     "",
+     "npm",
+     "@types/jlongster__sql.js"
+    ],
+    [
+     "",
+     "npm",
+     "@types/jws"
+    ],
+    [
+     "",
+     "npm",
+     "@types/node"
+    ],
+    [
+     "",
+     "npm",
+     "@types/prompts"
+    ],
+    [
+     "",
+     "npm",
+     "@types/proper-lockfile"
+    ],
+    [
+     "",
+     "npm",
+     "@types/react"
+    ],
+    [
+     "",
+     "npm",
+     "@types/react-dom"
+    ],
+    [
+     "",
+     "npm",
+     "@types/supertest"
+    ],
+    [
+     "",
+     "npm",
+     "@typescript/native-preview"
+    ],
+    [
+     "",
+     "npm",
+     "@uiw/react-codemirror"
+    ],
+    [
+     "",
+     "npm",
+     "@use-gesture/react"
+    ],
+    [
+     "",
+     "npm",
+     "@vitejs/plugin-basic-ssl"
+    ],
+    [
+     "",
+     "npm",
+     "@vitejs/plugin-react"
+    ],
+    [
+     "",
+     "npm",
+     "@yarnpkg/types"
+    ],
+    [
+     "",
+     "npm",
+     "@zumer/snapdom"
+    ],
+    [
+     "",
+     "npm",
+     "absurd-sql"
+    ],
+    [
+     "",
+     "npm",
+     "argon2"
+    ],
+    [
+     "",
+     "npm",
+     "assert"
+    ],
+    [
+     "",
+     "npm",
+     "auto-text-size"
+    ],
+    [
+     "",
+     "npm",
+     "babel-plugin-react-compiler"
+    ],
+    [
+     "",
+     "npm",
+     "bcrypt"
+    ],
+    [
+     "",
+     "npm",
+     "browserify-zlib"
+    ],
+    [
+     "",
+     "npm",
+     "buffer"
+    ],
+    [
+     "",
+     "npm",
+     "cli-table3"
+    ],
+    [
+     "",
+     "npm",
+     "cmdk"
+    ],
+    [
+     "",
+     "npm",
+     "commander"
+    ],
+    [
+     "",
+     "npm",
+     "compare-versions"
+    ],
+    [
+     "",
+     "npm",
+     "convict"
+    ],
+    [
+     "",
+     "npm",
+     "copyfiles"
+    ],
+    [
+     "",
+     "npm",
+     "cors"
+    ],
+    [
+     "",
+     "npm",
+     "cosmiconfig"
+    ],
+    [
+     "",
+     "npm",
+     "cross-env"
+    ],
+    [
+     "",
+     "npm",
+     "crypto-browserify"
+    ],
+    [
+     "",
+     "npm",
+     "csv-parse"
+    ],
+    [
+     "",
+     "npm",
+     "csv-stringify"
+    ],
+    [
+     "",
+     "npm",
+     "date-fns"
+    ],
+    [
+     "",
+     "npm",
+     "debug"
+    ],
+    [
+     "",
+     "npm",
+     "downshift"
+    ],
+    [
+     "",
+     "npm",
+     "electron-builder"
+    ],
+    [
+     "",
+     "npm",
+     "es-toolkit"
+    ],
+    [
+     "",
+     "npm",
+     "eslint-plugin-perfectionist"
+    ],
+    [
+     "",
+     "npm",
+     "eslint-plugin-storybook"
+    ],
+    [
+     "",
+     "npm",
+     "eslint-plugin-typescript-paths"
+    ],
+    [
+     "",
+     "npm",
+     "eslint-vitest-rule-tester"
+    ],
+    [
+     "",
+     "npm",
+     "express-rate-limit"
+    ],
+    [
+     "",
+     "npm",
+     "express-winston"
+    ],
+    [
+     "",
+     "npm",
+     "extensionless"
+    ],
+    [
+     "",
+     "npm",
+     "fake-indexeddb"
+    ],
+    [
+     "",
+     "npm",
+     "fast-check"
+    ],
+    [
+     "",
+     "npm",
+     "fflate"
+    ],
+    [
+     "",
+     "npm",
+     "fzf"
+    ],
+    [
+     "",
+     "npm",
+     "glob-hasher-linux-arm64-gnu"
+    ],
+    [
+     "",
+     "npm",
+     "gray-matter"
+    ],
+    [
+     "",
+     "npm",
+     "handlebars"
+    ],
+    [
+     "",
+     "npm",
+     "http-proxy-middleware"
+    ],
+    [
+     "",
+     "npm",
+     "husky"
+    ],
+    [
+     "",
+     "npm",
+     "hyperformula"
+    ],
+    [
+     "",
+     "npm",
+     "i18next"
+    ],
+    [
+     "",
+     "npm",
+     "i18next-parser"
+    ],
+    [
+     "",
+     "npm",
+     "i18next-resources-to-backend"
+    ],
+    [
+     "",
+     "npm",
+     "image-size"
+    ],
+    [
+     "",
+     "npm",
+     "ipaddr.js"
+    ],
+    [
+     "",
+     "npm",
+     "jest-diff"
+    ],
+    [
+     "",
+     "npm",
+     "jsdom"
+    ],
+    [
+     "",
+     "npm",
+     "jsverify"
+    ],
+    [
+     "",
+     "npm",
+     "jws"
+    ],
+    [
+     "",
+     "npm",
+     "knip"
+    ],
+    [
+     "",
+     "npm",
+     "lage"
+    ],
+    [
+     "",
+     "npm",
+     "listify"
+    ],
+    [
+     "",
+     "npm",
+     "lru-cache"
+    ],
+    [
+     "",
+     "npm",
+     "mdast-util-newline-to-break"
+    ],
+    [
+     "",
+     "npm",
+     "migrate"
+    ],
+    [
+     "",
+     "npm",
+     "minimatch"
+    ],
+    [
+     "",
+     "npm",
+     "mitt"
+    ],
+    [
+     "",
+     "npm",
+     "mockdate"
+    ],
+    [
+     "",
+     "npm",
+     "murmurhash"
+    ],
+    [
+     "",
+     "npm",
+     "nano-staged"
+    ],
+    [
+     "",
+     "npm",
+     "nodemon"
+    ],
+    [
+     "",
+     "npm",
+     "npm-run-all"
+    ],
+    [
+     "",
+     "npm",
+     "openid-client"
+    ],
+    [
+     "",
+     "npm",
+     "oxfmt"
+    ],
+    [
+     "",
+     "npm",
+     "oxlint-tsgolint"
+    ],
+    [
+     "",
+     "npm",
+     "p-limit"
+    ],
+    [
+     "",
+     "npm",
+     "path-browserify"
+    ],
+    [
+     "",
+     "npm",
+     "peggy"
+    ],
+    [
+     "",
+     "npm",
+     "plugins-service"
+    ],
+    [
+     "",
+     "npm",
+     "prism-react-renderer"
+    ],
+    [
+     "",
+     "npm",
+     "prompts"
+    ],
+    [
+     "",
+     "npm",
+     "proper-lockfile"
+    ],
+    [
+     "",
+     "npm",
+     "re-resizable"
+    ],
+    [
+     "",
+     "npm",
+     "react-aria"
+    ],
+    [
+     "",
+     "npm",
+     "react-aria-components"
+    ],
+    [
+     "",
+     "npm",
+     "react-dnd"
+    ],
+    [
+     "",
+     "npm",
+     "react-dnd-html5-backend"
+    ],
+    [
+     "",
+     "npm",
+     "react-error-boundary"
+    ],
+    [
+     "",
+     "npm",
+     "react-grid-layout"
+    ],
+    [
+     "",
+     "npm",
+     "react-hotkeys-hook"
+    ],
+    [
+     "",
+     "npm",
+     "react-i18next"
+    ],
+    [
+     "",
+     "npm",
+     "react-joyride"
+    ],
+    [
+     "",
+     "npm",
+     "react-markdown"
+    ],
+    [
+     "",
+     "npm",
+     "react-redux"
+    ],
+    [
+     "",
+     "npm",
+     "react-simple-pull-to-refresh"
+    ],
+    [
+     "",
+     "npm",
+     "react-spring"
+    ],
+    [
+     "",
+     "npm",
+     "react-swipeable"
+    ],
+    [
+     "",
+     "npm",
+     "react-virtualized-auto-sizer"
+    ],
+    [
+     "",
+     "npm",
+     "recharts"
+    ],
+    [
+     "",
+     "npm",
+     "rehype-external-links"
+    ],
+    [
+     "",
+     "npm",
+     "remark-gfm"
+    ],
+    [
+     "",
+     "npm",
+     "rollup-plugin-visualizer"
+    ],
+    [
+     "",
+     "npm",
+     "sass"
+    ],
+    [
+     "",
+     "npm",
+     "serialize-javascript"
+    ],
+    [
+     "",
+     "npm",
+     "stream-browserify"
+    ],
+    [
+     "",
+     "npm",
+     "supertest"
+    ],
+    [
+     "",
+     "npm",
+     "timers-browserify"
+    ],
+    [
+     "",
+     "npm",
+     "typescript-strict-plugin"
+    ],
+    [
+     "",
+     "npm",
+     "undici"
+    ],
+    [
+     "",
+     "npm",
+     "unist-util-visit-parents"
+    ],
+    [
+     "",
+     "npm",
+     "usehooks-ts"
+    ],
+    [
+     "",
+     "npm",
+     "util"
+    ],
+    [
+     "",
+     "npm",
+     "uuid"
+    ],
+    [
+     "",
+     "npm",
+     "vite-plugin-node-polyfills"
+    ],
+    [
+     "",
+     "npm",
+     "vite-plugin-pwa"
+    ],
+    [
+     "",
+     "npm",
+     "winston"
+    ],
+    [
+     "",
+     "npm",
+     "workbox-precaching"
+    ],
+    [
+     "",
+     "npm",
+     "xml2js"
+    ],
+    [
+     "",
+     "npm",
+     "yargs"
+    ],
+    [
+     "akahu",
+     "npm",
+     "akahu"
+    ],
+    [
+     "babel",
+     "npm",
+     "@babel/core"
+    ],
+    [
+     "capacitorjs",
+     "npm",
+     "@capacitor/app"
+    ],
+    [
+     "codemirror",
+     "npm",
+     "@codemirror/autocomplete"
+    ],
+    [
+     "codemirror",
+     "npm",
+     "@codemirror/language"
+    ],
+    [
+     "codemirror",
+     "npm",
+     "@codemirror/state"
+    ],
+    [
+     "codemirror",
+     "npm",
+     "@codemirror/view"
+    ],
+    [
+     "docker",
+     "github-actions",
+     "docker/login-action"
+    ],
+    [
+     "docusaurus",
+     "npm",
+     "@docusaurus/core"
+    ],
+    [
+     "electron",
+     "npm",
+     "electron"
+    ],
+    [
+     "eslint",
+     "npm",
+     "eslint"
+    ],
+    [
+     "express",
+     "npm",
+     "express"
+    ],
+    [
+     "github",
+     "npm",
+     "@octokit/rest"
+    ],
+    [
+     "github.codeql",
+     "github-actions",
+     "github/codeql-action/analyze"
+    ],
+    [
+     "nodejs",
+     "github-actions",
+     "actions/setup-node"
+    ],
+    [
+     "oxlint",
+     "npm",
+     "oxlint"
+    ],
+    [
+     "playwright",
+     "github-actions",
+     "mcr.microsoft.com/playwright"
+    ],
+    [
+     "playwright",
+     "npm",
+     "@playwright/test"
+    ],
+    [
+     "pluggy",
+     "npm",
+     "pluggy-sdk"
+    ],
+    [
+     "protobuf",
+     "npm",
+     "@bufbuild/protobuf"
+    ],
+    [
+     "react",
+     "npm",
+     "react"
+    ],
+    [
+     "react-dom",
+     "npm",
+     "react-dom"
+    ],
+    [
+     "reactrouterdom",
+     "npm",
+     "react-router"
+    ],
+    [
+     "rolldown",
+     "npm",
+     "rolldown"
+    ],
+    [
+     "sqlite",
+     "npm",
+     "@sqlite.org/sqlite-wasm"
+    ],
+    [
+     "sqlite",
+     "npm",
+     "better-sqlite3"
+    ],
+    [
+     "storybook",
+     "npm",
+     "storybook"
+    ],
+    [
+     "testinglibrary",
+     "npm",
+     "@testing-library/dom"
+    ],
+    [
+     "testinglibrary",
+     "npm",
+     "@testing-library/jest-dom"
+    ],
+    [
+     "testinglibrary",
+     "npm",
+     "@testing-library/react"
+    ],
+    [
+     "testinglibrary",
+     "npm",
+     "@testing-library/user-event"
+    ],
+    [
+     "typescript",
+     "npm",
+     "typescript"
+    ],
+    [
+     "vite",
+     "npm",
+     "vite"
+    ],
+    [
+     "vitest",
+     "npm",
+     "vitest"
+    ]
+   ],
+   "paths": [
+    "."
+   ],
+   "technologies": [
+    "akahu",
+    "babel",
+    "bash",
+    "capacitorjs",
+    "codemirror",
+    "css",
+    "docker",
+    "docusaurus",
+    "electron",
+    "eslint",
+    "express",
+    "github",
+    "github.actions",
+    "github.codeql",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "oxlint",
+    "playwright",
+    "pluggy",
+    "protobuf",
+    "react",
+    "react-dom",
+    "reactrouterdom",
+    "rolldown",
+    "scss",
+    "sqlite",
+    "storybook",
+    "swift",
+    "testinglibrary",
+    "typescript",
+    "uikit",
+    "vite",
+    "vitest",
+    "yarn"
+   ]
+  },
+  "actual-development": {
+   "libraries": [],
+   "paths": [],
+   "technologies": [
+    "docker"
+   ]
+  },
+  "android": {
+   "libraries": [
+    [
+     "",
+     "maven",
+     "androidx.appcompat:appcompat"
+    ],
+    [
+     "",
+     "maven",
+     "androidx.coordinatorlayout:coordinatorlayout"
+    ],
+    [
+     "",
+     "maven",
+     "androidx.core:core-splashscreen"
+    ],
+    [
+     "",
+     "maven",
+     "androidx.test.espresso:espresso-core"
+    ],
+    [
+     "",
+     "maven",
+     "androidx.test.ext:junit"
+    ],
+    [
+     "",
+     "maven",
+     "com.android.tools.build:gradle"
+    ],
+    [
+     "",
+     "maven",
+     "com.google.gms:google-services"
+    ],
+    [
+     "",
+     "maven",
+     "junit:junit"
+    ]
+   ],
+   "paths": [
+    "packages/mobile-client/android"
+   ],
+   "technologies": [
+    "gradle"
+   ]
+  },
+  "app": {
+   "libraries": [
+    [
+     "",
+     "maven",
+     "androidx.appcompat:appcompat"
+    ],
+    [
+     "",
+     "maven",
+     "androidx.coordinatorlayout:coordinatorlayout"
+    ],
+    [
+     "",
+     "maven",
+     "androidx.core:core-splashscreen"
+    ],
+    [
+     "",
+     "maven",
+     "androidx.test.espresso:espresso-core"
+    ],
+    [
+     "",
+     "maven",
+     "androidx.test.ext:junit"
+    ],
+    [
+     "android",
+     "maven",
+     "com.android.application:com.android.application.gradle.plugin"
+    ],
+    [
+     "junit",
+     "maven",
+     "junit:junit"
+    ]
+   ],
+   "paths": [
+    "packages/mobile-client/android/app"
+   ],
+   "technologies": [
+    "android",
+    "gradle",
+    "java",
+    "junit"
+   ]
+  }
+ },
+ "network": [
+  {
+   "host": "github.com",
+   "port": "443",
+   "reply": "once",
+   "tool": "tsc"
+  },
+  {
+   "host": "codeload.github.com",
+   "port": "443",
+   "reply": "once",
+   "tool": "tsc"
+  },
+  {
+   "host": "objects.githubusercontent.com",
+   "port": "443",
+   "reply": "once",
+   "tool": "tsc"
+  },
+  {
+   "host": "release-assets.githubusercontent.com",
+   "port": "443",
+   "reply": "once",
+   "tool": "tsc"
+  }
+ ],
+ "open": [
+  {
+   "candidate": "playwright",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "github.codeql",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "docker",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "nodejs",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "oxlint",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "typescript",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "vitest",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "github",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "eslint",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "sqlite",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "vite",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "testinglibrary",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "react",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "react-dom",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "storybook",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "protobuf",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "babel",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "capacitorjs",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "codemirror",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "reactrouterdom",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "rolldown",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "electron",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "docusaurus",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "uikit",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "akahu",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "express",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "pluggy",
+   "component": false,
+   "issue": "scope",
+   "module": "actual"
+  },
+  {
+   "candidate": "github-actions:node",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "github-actions:actions/checkout",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "github-actions:actions/upload-artifact",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "github-actions:depot/test-report-action",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "github-actions:peter-evans/create-pull-request",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "github-actions:sarisia/actions-status-discord",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "github-actions:docker/build-push-action",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "github-actions:docker/metadata-action",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "github-actions:docker/setup-buildx-action",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "github-actions:docker/setup-qemu-action",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "github-actions:actions/download-artifact",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "github-actions:marocchino/sticky-pull-request-comment",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "github-actions:ubuntu",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "github-actions:actions/github-script",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:@types/node",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:@typescript/native-preview",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:npm-run-all",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:@actual-app/core",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:@actual-app/crdt",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:uuid",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:@actual-app/vite-plugin-peggy",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:rollup-plugin-visualizer",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:typescript-strict-plugin",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:vite-plugin-node-polyfills",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:@emotion/css",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:@internationalized/date",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:react-aria-components",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:usehooks-ts",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:@rolldown/plugin-babel",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:@types/react",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:@vitejs/plugin-react",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:babel-plugin-react-compiler",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:@capacitor/core",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:@capacitor/filesystem",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:@capacitor/haptics",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:@capacitor/share",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:cross-env",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:csv-stringify",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:date-fns",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:es-toolkit",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:hyperformula",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:lru-cache",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:@actual-app/web",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "npm:@types/better-sqlite3",
+   "component": true,
+   "issue": "omission",
+   "module": "actual"
+  },
+  {
+   "candidate": "android",
+   "component": false,
+   "issue": "scope",
+   "module": "app"
+  },
+  {
+   "candidate": "junit",
+   "component": false,
+   "issue": "scope",
+   "module": "app"
+  }
+ ],
+ "repo": "https://github.com/actualbudget/actual",
+ "sources": {
+  "angular-workspace": "not_needed",
+  "ant": "not_needed",
+  "autotools": "not_needed",
+  "autotools-model": "not_needed",
+  "bazel": "not_needed",
+  "buildkit": "ran",
+  "clojure": "not_needed",
+  "cmake": "not_needed",
+  "compose": "ran",
+  "dotnet": "not_needed",
+  "gitmodules": "not_needed",
+  "gradle": "ran",
+  "just": "not_needed",
+  "jvm-files": "ran",
+  "lerna": "not_needed",
+  "make": "not_needed",
+  "meson": "not_needed",
+  "mise": "not_needed",
+  "modules.py": "ran",
+  "npm": "ran",
+  "npm-files": "ran",
+  "npm-installed": "ran",
+  "npm-start": "ran",
+  "npm-tests": "ran",
+  "nx": "not_needed",
+  "profiles": "not_needed",
+  "profiles-files": "not_needed",
+  "project-files": "not_needed",
+  "python-build": "not_needed",
+  "renovate": "ran",
+  "sbt": "not_needed",
+  "stack-analyser": "ran",
+  "task": "not_needed",
+  "tsc": "ran",
+  "turbo": "not_needed",
+  "vcpkg": "not_needed",
+  "zig": "not_needed"
+ }
+}

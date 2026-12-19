@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-import sys
 
 import pytest
 
@@ -103,8 +102,9 @@ def test_local_python_distribution_is_internal_only_for_its_declaring_consumer(r
     def replay(commands):
         if commands[0]["tool"] == "renovate":
             return [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""}]
-        return [{"returncode": 0, "stderr": "", "stdout": "11.6" if cmd["argv"][-1] == "--version" else
-                 json.dumps([] if cmd["argv"] == premap.npm.LINKS else [{"name": "web", "location": ""}])}
+        said = {"returncode": 0, "stdout": json.dumps([{"name": "web", "location": ""}]), "stderr": ""}
+        model = json.dumps({"web": {"lock": said, "tree": said, "links": {**said, "stdout": "[]"}}})  # `npm.MODEL`
+        return [{"returncode": 0, "stderr": "", "stdout": "11.6" if cmd["argv"][-1] == "--version" else model}
                 for cmd in commands]
 
     facts = premap.write(manifest, sources=(module_graph, requirements, renovate, premap.npm_lock, premap.npm),
@@ -456,7 +456,6 @@ def test_project_files_carry_the_project_s_version_or_the_central_one(tmp_path):
     assert got == {
         ("nuget", "xunit", "Directory.Packages.props"): "2.9.0",
         ("nuget", "Polly", "Directory.Packages.props"): "8.2.0",
-        ("nuget", "Microsoft.AspNetCore.App", app): None,
         ("nuget", "Serilog", app): "3.1.1",
         ("nuget", "Dapper", app): "2.1.35",
         ("nuget", "xunit", app): "2.9.0",
@@ -466,6 +465,21 @@ def test_project_files_carry_the_project_s_version_or_the_central_one(tmp_path):
         ("nuget", "xunit", "other/Directory.Packages.props"): "2.8.0",
         ("nuget", "xunit", "other/Other.csproj"): "2.8.0",  # the nearest Directory.Packages.props above the project
     }
+
+
+def test_the_reader_states_the_references_a_project_file_writes_and_none_its_sdk_implies():
+    """`dotnet new blazorwasm` writes its package with a version, at its line; what an SDK or `UseMaui` references
+    for a project only MSBuild's evaluation states (`dotnet`): the reader adds nothing at the Project line."""
+    from types import SimpleNamespace
+
+    texts = {"Client/Client.csproj": '<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">\n  <ItemGroup>\n'
+                                     '    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" '
+                                     'Version="8.0.11" />\n  </ItemGroup>\n</Project>\n',
+             "Server/Server.csproj": '<Project Sdk="Microsoft.NET.Sdk.Web">\n  <Sdk Name="Aspire.AppHost.Sdk" />\n'
+                                     '  <PropertyGroup><UseMaui>true</UseMaui></PropertyGroup>\n</Project>\n'}
+    result = project_files.run(SimpleNamespace(inventory=SimpleNamespace(files=list(texts), text=texts.__getitem__)))
+    assert [(p["name"], p["declared_in"], p.get("version")) for p in result["facts"]["packages"]] == [
+        ("Microsoft.AspNetCore.Components.WebAssembly", "Client/Client.csproj#L3", "8.0.11")]
 
 
 def test_readers_collect_declared_packages_across_jvm_dotnet_flutter_pip_and_docker(tmp_path):
@@ -517,7 +531,7 @@ def test_readers_collect_declared_packages_across_jvm_dotnet_flutter_pip_and_doc
     assert ("maven", "io.ktor:ktor-server-core", "gradle-app/gradle/libs.versions.toml") in got
     assert ("maven", "org.springframework.boot", "gradle-app/build.gradle.kts") in got
     assert ("maven", "org.junit.jupiter:junit-jupiter", "gradle-app/build.gradle.kts") in got
-    assert ("nuget", "Microsoft.AspNetCore.App", "dotnet-app/App.csproj") in got
+    assert ("nuget", "Microsoft.AspNetCore.App", "dotnet-app/App.csproj") not in got  # the Web SDK's: MSBuild's
     assert ("nuget", "Microsoft.EntityFrameworkCore", "dotnet-app/App.csproj") in got
     assert ("nuget", "xunit", "dotnet-app/Directory.Packages.props") in got
     assert ("pub", "flutter", "mobile/pubspec.yaml") not in got  # the SDK itself: a toolchain
@@ -548,7 +562,7 @@ def test_model_sources_emit_packages_without_changing_recorded_commands(tmp_path
         inventory = Inv()
         stated = {}
 
-    assert dotnet.ITEMS == ("ProjectReference", "Compile", "PackageReference", "PackageVersion")
+    assert dotnet.ITEMS == ("ProjectReference", "Compile", "PackageReference", "PackageVersion", "FrameworkReference")
     assert [c["argv"][0] for c in maven.commands(Ctx())] == ["sh"]
     assert [c["tool"] for c in gradle.commands(Ctx())] == ["gradle"]
     assert renovate.commands(Ctx())[0]["tool"] == "renovate"

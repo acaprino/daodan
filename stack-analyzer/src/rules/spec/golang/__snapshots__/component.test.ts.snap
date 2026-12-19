@@ -48,9 +48,7 @@ exports[`golang > should match a service 1`] = `
   ],
   "id": "",
   "inComponent": "",
-  "languages": {
-    "AMPL": 1,
-  },
+  "languages": {},
   "licenses": [],
   "name": "flatten",
   "path": [

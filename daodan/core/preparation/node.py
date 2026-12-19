@@ -8,6 +8,7 @@ import posixpath
 import shlex
 
 from daodan.core import versions as versioning
+from daodan.core.paths import inside
 from daodan.core.tree_scope import workspace_glob
 from daodan.formats import detection
 
@@ -20,7 +21,6 @@ from .base import (
     failure_marker,
     folder,
     folder_of,
-    inside,
     local_refusals,
     rebuild_line,
     refused,
@@ -165,6 +165,7 @@ SCRIPTS_PROXY = (
     ' npm_config_proxy="${HTTP_PROXY:-$HTTPS_PROXY}"; fi; ' + YARN_PROXY
 )
 PNPM_LOCKS = {"6": "8"}
+YARN_LINE = "case $(corepack yarn --version) in"  # Classic (1.x) or Berry: what Corepack runs here says
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies")
 LERNA_PACKAGES = ["packages/*"]
 NODE_LOCAL = ("file:", "link:", "portal:")
@@ -211,14 +212,16 @@ RESTORES = {
         "before": COREPACK,
         "error": "^error|YN0[0-9]+: .*Error",
         "hosts": ("repo.yarnpkg.com",),
-        "rebuild": "if [ -f .yarnrc.yml ]; then corepack yarn rebuild; else npm rebuild; fi",
+        # The line of the Yarn Corepack runs in the folder, as `packageManager` or a `yarnPath` names it: Yarn 1 has no
+        # `rebuild`, and npm's walks the node_modules it lays out.
+        "rebuild": f"{YARN_LINE} 1.*) npm rebuild ;; *) corepack yarn rebuild ;; esac",
         "line": (
-            "if [ -f .yarnrc.yml ]; then corepack yarn install --immutable --mode=skip-build;"
-            " else corepack yarn install --frozen-lockfile --ignore-scripts; fi"
+            f"{YARN_LINE} 1.*) corepack yarn install --frozen-lockfile --ignore-scripts ;;"
+            " *) corepack yarn install --immutable --mode=skip-build ;; esac"
         ),
         "unlocked": (
-            "if [ -f .yarnrc.yml ]; then corepack yarn install --mode=skip-build;"
-            " else corepack yarn install --ignore-scripts; fi"
+            f"{YARN_LINE} 1.*) corepack yarn install --ignore-scripts ;;"
+            " *) corepack yarn install --mode=skip-build ;; esac"
         ),
     },
     "bun": {
@@ -336,6 +339,13 @@ def execute_lines(apps: Sequence[dict]) -> list[str]:
     return [*([NX_ENV] if "nx" in tools else []), *([TURBO_ENV] if "turbo" in tools else [])]
 
 
+# Node counts CPUs by affinity (`os.availableParallelism()`), so the runner's pin (`DAODAN_CPUS`, `taskset`) reaches
+# the npm, pnpm, Yarn and Bun scripts and the tools that size from it; a tool that counts `os.cpus()`, the machine's,
+# gets a row of `VERSION_RULES`. A script's default heap follows the container's memory limit where it is below the
+# machine's (`uv_get_constrained_memory` in `src/api/environment.cc` of Node 24.22.3), so it needs no parameter; only
+# the indexers' heap, which Daodan sets, receives the container's memory (`heap_mb`). A
+# process the kernel kills for memory is the runner's `memory_limit_reached` in a build, test or start, `tests_killed`
+# under the recorder; a restore or `rebuild` that fails is `restore_failed` or `generation_failed` with its log's tail.
 # The version rules of the tools the Node specialist knows (the owner's rule, 11 December 2026, AGENTS.md «Regole per
 # versione degli esperti»): `(package, range, variable, value)`. A module whose `package`, as Node resolves it from
 # the module's folder, is in `range`, as npm's own semver judges it, runs with `variable` set to the shell word
@@ -483,7 +493,9 @@ def _lerna(text: str) -> dict:
     }
 
 
-def _locked_lerna_version(lock: str, lock_name: str = "package-lock.json") -> str:
+def _locked_lerna_version(lock: str, lock_name: str = "package-lock.json", declared: str = "") -> str:
+    """Lerna's version in the root's lockfile. In a `yarn.lock`, where the root declares a range, the entry whose
+    descriptor is that range (`lerna@<range>`, Berry's `lerna@npm:<range>`), as Yarn resolves it; else the first."""
     if not lock:
         return ""
     if lock_name in NPM_LOCKS or lock_name.endswith(".json"):
@@ -513,17 +525,25 @@ def _locked_lerna_version(lock: str, lock_name: str = "package-lock.json") -> st
                     return key.split("@", 1)[1].split("(")[0]
         return ""
     if lock_name == "yarn.lock":
+        data = _load_yaml(lock)
+        if isinstance(data, dict) and "__metadata" in data:  # Berry's lockfile, which is YAML
+            for key, entry in data.items():
+                keys = {part.strip() for part in str(key).split(",")}
+                if isinstance(entry, dict) and (f"lerna@npm:{declared}" in keys if declared else
+                                                any(key.startswith("lerna@") for key in keys)):
+                    return str(entry.get("version") or "")
+            return ""
+        # Yarn 1's lockfile is no YAML. Evaluated: Yarn's own reader, `@yarnpkg/parsers`, which the pre-map runs in its
+        # container (`premap/renovate.py`); this plan is made on the host, where no container answers.
+        # shortcut: the entries' keys and `version` lines, not Yarn's grammar; take the version from the pre-map when
+        # it carries one.
         in_lerna = False
         for line in lock.splitlines():
             if line and not line[0].isspace():
-                stripped = line.strip().rstrip(":")
-                in_lerna = any(part.strip().strip('"').startswith("lerna@") for part in stripped.split(","))
-            elif in_lerna:
-                s = line.strip()
-                if s.startswith("version "):
-                    return s[len("version ") :].strip().strip('"')
-                if s.startswith("version:"):
-                    return s[len("version:") :].strip().strip('"')
+                keys = {part.strip().strip('"') for part in line.strip().rstrip(":").split(",")}
+                in_lerna = f"lerna@{declared}" in keys if declared else any(key.startswith("lerna@") for key in keys)
+            elif in_lerna and line.strip().startswith("version "):
+                return line.strip()[len("version ") :].strip().strip('"')
     return ""
 
 
@@ -532,7 +552,7 @@ def lerna_major(manifest: dict, lock: str, lock_name: str = "package-lock.json")
         (str(manifest[field]["lerna"]) for field in DECLARED if isinstance(manifest.get(field), dict) and "lerna" in manifest[field]),
         "",
     )
-    return versioning.npm_major(declared, locked=_locked_lerna_version(lock, lock_name))
+    return versioning.npm_major(declared, locked=_locked_lerna_version(lock, lock_name, declared))
 
 
 def _names(patterns: list[str], rel: str) -> bool:

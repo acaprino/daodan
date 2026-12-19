@@ -30,7 +30,21 @@ these conventions in the brief. Reuse existing contracts and native report forma
   in its `stale` cite changed code and are not used. A premise confirmed from one
   is `shared-context` or `mixed`, with `<document>:<line>` in `evidence`; silence
   there proves nothing. The map is a start, not the scope: report what it does not
-  name.
+  name. A job with `cut_links` owns one end of each: a flow's `edge` (two
+  `file::symbol` ends) or a `store` with its `writer_file` and `reader_files`.
+  The other end is in `context_paths`: read it at that symbol and check the two
+  ends against each other (what one writes, sends or assumes, what the other
+  reads, receives or guarantees) before concluding on the end in `paths`. Such a
+  premise is `shared-context` or `mixed`. A job with `map_run` may query that
+  Codebase Map run, and no other: `codebase_map_graph` for the static links
+  around files, `codebase_map_trace` for one flow from a `file::symbol` or a
+  store (`direction` `from`, `to` or `through`; `uncertain: true` adds the
+  alternatives a trace stops at). Ask only when a check on `paths` depends on
+  code the job did not give: who else calls, writes or reads what an assigned
+  file relies on. An answer is a lead and never evidence: read the source it
+  names, at its `site`, and cite that. A link marked `uncertain` is an
+  alternative nobody proved, and an empty or incomplete answer proves nothing.
+  Such a premise is `shared-context` or `mixed`.
 - Establish a reachable trigger, violated requirement and observable consequence.
   A pattern or missing preferred technique alone proves nothing. Where the
   project configures a linter or formatter, style and formatting are its job,

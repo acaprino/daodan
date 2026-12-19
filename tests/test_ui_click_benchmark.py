@@ -70,7 +70,7 @@ def test_only_validated_position_crosses_browser_pipe(monkeypatch, control, visi
         return browser
 
     def fake_cli(argv, *, env, stdin_text, **kwargs):
-        assert env["OPENROUTER_API_KEY"] == "selected" and "DAODAN_API_KEY" not in env
+        assert env["OPENROUTER_API_KEY"] == "selected" and "JANURA_LLM_API_KEY" not in env
         assert argv[argv.index("--endpoint") + 1] == click.ui_vision.ALTERNATE
         assert "Save" in stdin_text and "300" not in stdin_text and "80" not in stdin_text
         path = Path(json.loads(argv[argv.index("--mcp") + 1])["cwd"]) / "screen.png"
@@ -83,7 +83,7 @@ def test_only_validated_position_crosses_browser_pipe(monkeypatch, control, visi
                            "text": vision if asks[-1] else control}, "private"
 
     monkeypatch.setenv("DAODAN_LIVE_LLM", "1")
-    monkeypatch.setenv("DAODAN_API_KEY", "unrelated")
+    monkeypatch.setenv("JANURA_LLM_API_KEY", "unrelated")
     monkeypatch.setenv("OPENROUTER_API_KEY", "selected")
     monkeypatch.setenv("DAODAN_PLAYWRIGHT", "/opt/pw")
     monkeypatch.setattr(llm_gateway, "ensure_mukade", lambda: "/opt/test/mukade")

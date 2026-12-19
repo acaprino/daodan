@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Daodan's `stack` step on the project-model corpus, for two or more built packages of the fork.
+"""Daodan's `stack` step on the project-model corpus, for two or more built packages of the analyzer.
 
     python3 benchmarks/stack-corpus.py fetch CORPUS TREES
         The checkout of every fixture with a `source.json`, at its pinned commit, depth 1, into TREES/<fixture>. No

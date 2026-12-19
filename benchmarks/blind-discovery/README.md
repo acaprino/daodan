@@ -1,29 +1,17 @@
 # Blind discovery of the system map
 
-## Status
-
-Stopped. `modal_blind.py` exits before it creates a sandbox (`STOPPED`). The last measure ran one case,
-`bank-of-anthos` with the model `gemini-4-hydrogen`, on Docker 29.10.0 in a Modal VM Sandbox. Docker is not Daodan's
-engine ([Use only Daodan's own pinned Kiri as the container engine](../../docs/adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)),
-so the figures below describe a run the product cannot make, and the scripts still install and start Docker. No ADR
-decides on the result itself.
-
-What it measured is in the product: the two prompts (`llm_orchestrator.LINKS`, `llm_orchestrator.MAP`) are the ones
-the App sends (`daodan/core/app.py`), the role file `plugins/codebase-map/roles/system-mapper.md` exists, and
-`codebase_map_flows` is a tool of the MCP server.
-
 ## Question
 
 Given only a repository at a pinned commit, how much of a hand-written reference map (`examples/<case>/system.json`)
-does a model recover when it can use nothing but Daodan's MCP server?
+does a model recover when Daodan's App asks it, with nothing but Daodan's MCP server to read the project?
 
 ## Component
 
 | Part | Code |
 | --- | --- |
 | The pipeline that prepares the run | `daodan/core/pipeline/__init__.py` (`run`, with `run_commands="preselected"`) |
-| The prompts of the two sessions | `daodan/core/llm_orchestrator.py` (`SYSTEM`, `LINKS`, `ROUNDS`, `MAP`) |
-| The role of the mapping session | `plugins/codebase-map/roles/system-mapper.md` |
+| The two sessions | `daodan/core/app.py` (`App.link`, `App.map` with `flow_questions.Review`), prompts in `daodan/core/llm_orchestrator.py` (`LINKS`, `ROUNDS`, `MAP`) |
+| The engine | `daodan/core/engines.py` (`MukadeRemote`, the pinned Mukade, an endpoint profile of `.mukade/endpoints.json`) |
 | The tools the model calls | `daodan/core/mcp_server.py` (`codebase_map_flows` and the reading tools), `daodan/core/mcp_service.py` |
 | The check of link rules | `daodan/core/flows.py` (`load_rules`, `validate_rules`) |
 
@@ -31,33 +19,113 @@ does a model recover when it can use nothing but Daodan's MCP server?
 
 - **Corpus.** One project of `examples/`, at the commit of its `source.json`. Only `source.json` enters the sandbox;
   `system.json`, `graph.json`, `commands.json` and the `.daodan` file stay on the launching machine.
-- **Run.** `blind_driver.py` clones the project, runs the pipeline once, then for each model restores a clean copy of
-  the run and starts two separate headless sessions of `@google/gemini-cli` as the unprivileged user `runner`, in an
-  empty folder, with the built-in tools excluded and only the MCP server `daodan` enabled:
-  1. link rules (`LINKS`), at most `session_timeout` seconds (default 1200);
-  2. the whole-system map (the role file and `MAP`).
+- **Preparation.** `blind_driver.py prepare`, as root in the VM: Kiri started once and stopped
+  (`container.find_engine()` -> `kiri_linux.start()`), so that a Kiri that cannot start ends the step, where the
+  pipeline would turn it into gaps and go on; then the checkout (`real_build_tools.checkout_source`), the run beside it
+  as the App keeps it, and the pipeline in Daodan's container on its Kiri. The network questions get the answers of
+  `--dangerously-allow-all-hosts` (`pipeline.run(..., allow_all_hosts=True)`): «once» for each public host, «no» for the
+  user's own network, for this analysis only; they are recorded in the result (`prep.network`). No host is preapproved.
+- **Sessions.** `blind_driver.py sessions`, for each endpoint profile on a fresh copy of the prepared run: the App finds
+  the links (`App.link`) and, when they are done, maps the system (`App.map`), with the remote engine on that profile.
+  Each phase is closed after `--session-timeout` seconds, as when the person closes the App, and a closed App starts no
+  map (`App._follow`): links closed at their time leave `mapped` empty. The App sends these two tasks with no system
+  prompt (only `App.ask` has one), and so does the benchmark. They run in a second sandbox, the only one with the
+  `daodan-llm` secret, which never runs the project's code: the launcher carries the prepared run there from the VM,
+  which never holds the key (as `tests/modal_live_llm.py` and `ui-vision/modal_kiri.py` keep them apart). A short sandbox checks that the secret holds the profile's key before the VM starts, and the sessions'
+  sandbox starts only once the run is prepared.
 - **Score.** `score_blind.py` compares the recorded map with `system.json` on the launching machine. Names never
   count. An internal node matches at a Jaccard similarity of at least 0.5 over its files, symbols and stores; an
   external node matches by registry id, or by position and evidence files. A flow matches by shape when at least two
   thirds of the reference nodes are present and at least half of the proposed nodes match, and as a directed flow
   when a path over proved or declared arrows joins a matched entry to a matched effect over two thirds of the
   reference nodes.
-- **Parameters.** `--case`, `--models`, `--engine` and `--endpoint` (default `remote`, `janura-bench`), `--commit`,
-  `--run-commands` (default `preselected`), `--session-timeout`, `--out`.
-- **Rerun.** Not possible while `STOPPED` stands. The command was:
+- **Parameters.** `--case`, `--endpoints` (profiles of `.mukade/endpoints.json`, default `openrouter-qwen4-35b`; the
+  owner allows tests only on Qwen 4 and Sonnet), `--commit`, `--run-commands` (default `preselected`),
+  `--session-timeout` (seconds of each phase, default 3600), `--out`, `--handoff` (where the prepared run is kept on
+  the launching machine, by default `daodan-blind-<case>.tgz` in its temporary folder; named with `--handoff` and
+  present, it starts no VM and runs only the sessions again).
+- **Rerun.** From a cloud session or the owner's computer, never from GitHub Actions (AGENTS.md, «Modal si lancia da
+  qui»), and only on the owner's request: a run pays one VM, and sessions run again on a kept handoff pay no VM.
 
   ```sh
-  modal run benchmarks/blind-discovery/modal_blind.py --case bank-of-anthos --models gemini-4-hydrogen \
-      --out benchmarks/blind-discovery/results/bank-of-anthos-hydrogen.json
+  uv run --with 'modal[api-proxy-support]' modal run benchmarks/blind-discovery/modal_blind.py \
+      --case bank-of-anthos --endpoints openrouter-qwen4-35b \
+      --out benchmarks/blind-discovery/results/bank-of-anthos-qwen4.json
   ```
-
-  The Gemini sessions need the Modal secret `gemini-cli` with `GEMINI_API_KEY`.
 
 ## Decision rule
 
 None is written. The benchmark reports the scores against the reference and decides nothing.
 
 ## Result
+
+Five runs on 2026-12-19 from a cloud session, on one preparation: `bank-of-anthos` at `db35fea9`,
+`openrouter-qwen4-35b` (`qwen/qwen4-35b-a3b`).
+
+- Run 1: Daodan at `9c5341ae`, Modal run `ap-RGedOn8MdIoq1OqlOUdCIC`, VM `sb-01MA5SN7YC59RDWJ3ZQ7HGPMRW`, sessions
+  sandbox `sb-01MA5TBGV5HNEV28SAA76WC6G3`; file [`results/bank-of-anthos-qwen4.json`](results/bank-of-anthos-qwen4.json).
+- Run 2, the sessions again on run 1's kept preparation (`--handoff`, no VM), with each phase's last answer kept: Daodan
+  at `65ccf3d2`, Modal run `ap-jKZF6aY3driaZZysKrMaq2`, sessions sandbox `sb-01MA6J28BGXWJSXR4B4RXDC08P`; file
+  [`results/bank-of-anthos-qwen4-sessions2.json`](results/bank-of-anthos-qwen4-sessions2.json).
+- Run 3, the sessions again on the same preparation, after the trace question said the form the App takes (one JSON
+  object with no code fence and no text around it, a reason of 1 to `flow_paths.REASON_LIMIT`, 400, characters):
+  Daodan at `8bd7b4f6`, Modal run `ap-BofpbJILOV3vYNb036skbo`, sessions sandbox `sb-01MA6JP4F88QEGBZJQTZFKQA9W`; file
+  [`results/bank-of-anthos-qwen4-sessions3.json`](results/bank-of-anthos-qwen4-sessions3.json).
+- Run 4, the sessions again on the same preparation, after the App learned to ask a refused question once more with
+  the cause (`Review._again`) and the shape question said that nothing may surround the object: Daodan at `f7a48b3c`,
+  Modal run `ap-760CvFwAxVsG4bTwhyxdYE`, sessions sandbox `sb-01MA6NTJBRWMGANA8ZP1H8GFCR`; file
+  [`results/bank-of-anthos-qwen4-sessions4.json`](results/bank-of-anthos-qwen4-sessions4.json).
+- Run 5, the sessions again on the same preparation, after a reason over the limit was refused with its length and
+  the limit (`flow_paths.review_reason`): Daodan at `3680e770`, Modal run `ap-EWn8hc28OR1qelXjv9W9xy`, sessions
+  sandbox `sb-01MA6PJS1HA8WEEM5Y8XGGQEYX`; file
+  [`results/bank-of-anthos-qwen4-sessions5.json`](results/bank-of-anthos-qwen4-sessions5.json).
+
+**In all five runs the map recorded nothing, so the score is an empty map's: 0 of 47 nodes, 0 of 26 flows.** In runs
+1 to 4 the App ended the map at one of its first answers, which it could not take. In run 5 the map went through 105
+of 131 entries and proved no flow, because the link session had written no store rule. The App takes an answer only as one bare JSON object (`json.loads` of the whole text,
+`Review.advance`) and a decision's reason only up to 400 characters (`flow_paths.review_reason`). In runs 1 to 3 it
+ended the map at the first answer it could not take; since run 4 it asks that question once more with the cause and
+ends the map at a second refusal (`Review._again`).
+
+- Runs 1 and 2 ended at the first trace question, which then said neither that nothing may surround the object nor how
+  long a reason may be. In run 2 Qwen 4 wrote its decision inside a ```` ```json ```` fence followed by a note, with a
+  673-character reason: the text is not JSON, and the map ended with «the current entry is still unanswered». In run 1
+  it ended with «a disposition is excluded or unresolved and requires a short reason» (no reason of 1 to 400
+  characters, or a disposition other than `excluded` or `unresolved`); that answer was not kept.
+- In run 3 the 29 link rules left code shapes unclassified, so the App asked about the shapes first (`Review.prompt`)
+  and never reached the corrected trace question. After 22 engine turns, with 9 shapes still to classify, Qwen 4
+  answered `{"kind":"nessun ingresso"}`, an allowed kind, followed by a paragraph of explanation; the shape question
+  already says `Answer only with {"kind":"..."}`. The text is not JSON, and the map ended with «entry form still
+  unanswered».
+- In run 4 the 48 link rules left no shape to classify, and the map went to the first trace question. Both answers to
+  it were refused with «a disposition is excluded or unresolved and requires a short reason». The second, the one
+  kept, is a bare JSON object with `unresolved` and a reason of 429 characters, 29 over the limit the question states;
+  the cause sent with the second attempt names neither the limit nor the length it found. The first answer was not
+  kept.
+- In run 5 the link session ended `done` with an empty answer and 9 `offre` rules: no store, no route called. The map
+  then asked 138 engine turns: the 28 shapes, each classified (`ingresso` rules with `source: modello`), and 105 of
+  the 131 entries, of which 104 `unresolved`, 1 `excluded` and none accepted. With no store rule no write exists
+  (`effect_coverage`: 0 writes), so no path reaches an effect and no flow can be proved. The map ended at the next
+  entry, where the second answer's reason was 453 characters after the App had asked again; 26 entries were left.
+  That answer also says that source reads failed with «a manifest fingerprint mismatch»; no run log was kept to
+  check it.
+
+| Part | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 |
+| --- | --- | --- | --- | --- | --- |
+| Preparation, on `daodan-kiri@0.3.2` | 725.8 s with Kiri's first install and start, the checkout and the pipeline; 410 files in the snapshot, 0 pipeline errors, 39 gaps. `stylesheet`, `scip-java@0.14.2` and `scip-typescript@0.6.2` `fresh`; `scip-python@0.6.8` `partial`: `sqlalchemy==1.4.54` has no wheel for the container's Python 3.14.6. No app start was observed (6 `app_not_started`, 5 `image_port_missing`), and the assembly is `partial`: 18 Java and 5 Python files with calls ran in no test, Python's graph is partial and the 3 SQL files have no analyzer. | the same | the same | the same | the same |
+| Network | 14 public hosts, each answered «once» by the flag: the Maven repositories, Docker Hub, GHCR, Alpine, the Microsoft and Google package hosts, `api.github.com` (renovate) and `clients3.google.com` | the same | the same | the same | the same |
+| Session 1, link rules | 547.2 s, `done`, 67 rules; 28 of 60 offered routes called and linked, 6 stores, 29 gaps; 31 tool calls counted (19 `flows`, 7 `read`, 5 `search`) | 240.8 s, `done`, 50 rules; none of the 60 routes linked (its answer says the frontend's URLs come from its configuration, so it wrote no rule for them), 2 stores, 21 gaps; 18 tool calls counted (10 `flows`, 5 `read`, 3 `search`) | 260.8 s, `done`, 29 rules; 10 of 21 offered routes called and linked, 5 stores, 21 gaps; 15 tool calls counted (8 `flows`, 5 `read`, 2 `search`) | 503.1 s, `done`, 48 rules; none of 21 offered routes called or linked, 9 stores, 21 gaps; 25 tool calls counted (12 `flows`, 8 `read`, 5 `search`) | 156.2 s, `done`, 9 rules, all `offre`; none of 39 offered routes called or linked, 0 stores, 9 gaps; no tool call counted |
+| Session 2, map | 6.0 s, `incomplete` at the first of 186 entries; no tool call counted | 17.5 s, `incomplete` at the first of 131 entries; 2 tool calls counted (1 `flows`, 1 `read`) | 345.0 s, `incomplete` after 22 engine turns on code shapes, 9 still to classify; 152 tool calls counted (56 `flows`, 45 `read`, 41 `modules`, 6 `search`, 3 `stack`, 1 `graph`) | 20.0 s, `incomplete` at the first of 123 entries, after 2 engine turns; 4 tool calls counted (2 `flows`, 2 `read`) | 1,923.3 s, `incomplete` with 26 of 131 entries left, after 138 engine turns; 28 shapes classified; 638 tool calls counted (272 `read`, 154 `flows`, 89 `modules`, 78 `search`, 44 `graph`, 1 `stack`) |
+| Sessions | 566.2 s | 268.4 s | 615.6 s | 532.5 s | 2,094.2 s |
+
+The offered routes include those the session's own rules offer (`link: "offre"`, `flows.py`), so their number changes
+from one run to the next.
+
+## Earlier result, on Docker
+
+Measured before the benchmark moved onto Kiri and the App, with `@google/gemini-cli` as its own engine and the
+benchmark's own prompts (`llm_orchestrator.SYSTEM` before `LINKS`, the role file
+`plugins/codebase-map/roles/system-mapper.md` before `MAP`); the figures describe a run the product cannot make.
 
 Provenance: `bank-of-anthos` at `db35fea9`, model `gemini-4-hydrogen`, Docker 29.10.0, pipeline started
 2026-12-01; file [`results/bank-of-anthos-hydrogen.json`](results/bank-of-anthos-hydrogen.json). The Modal run id
@@ -66,8 +134,8 @@ Provenance: `bank-of-anthos` at `db35fea9`, model `gemini-4-hydrogen`, Docker 29
 | Part | Figures |
 | --- | --- |
 | Pipeline | 387.3 s, 402 files in the snapshot, 0 pipeline errors; `scip-java@0.14.2`, `scip-python@0.6.8`, `scip-typescript@0.6.2` and `stylesheet@964d8a304562` all `fresh`; Java: 1,865 sites, no holes, 0 uncertain |
-| Session 1, link rules | 960.8 s, `success`, 275 tool calls (203 `read`, 43 `flows`, 12 `search`), 14.92 M tokens (1.68 M cached); 50 rules recorded: 30 `ingresso` (entry), 12 `legge` (reads), 4 `scrive` (writes), 3 `rotta` (route), 1 `attiva` (triggers) |
-| Session 2, map | 670.8 s, `success`, 272 tool calls (239 `flows`, 23 `read`, 8 `search`, 2 `modules`), 8.79 M tokens (5.06 M cached); 38 nodes, 10 flows, 27 arrows; 4 flows with `reachability` `verified` |
+| Session 1, link rules | 960.8 s, `success`, 275 tool calls (203 `read`, 43 `flows`, 12 `search`), 14.92 M tokens (1.68 M cached); 50 rules recorded: 30 `ingresso` (entry), 12 `legge` (reads), 4 `scrive` (writes), 3 `rotta` (route), 1 `attiva` (triggers) | 503.1 s, `done`, 48 rules; none of 21 offered routes called or linked, 9 stores, 21 gaps; 25 tool calls counted (12 `flows`, 8 `read`, 5 `search`) | 156.2 s, `done`, 9 rules, all `offre`; none of 39 offered routes called or linked, 0 stores, 9 gaps; no tool call counted |
+| Session 2, map | 670.8 s, `success`, 272 tool calls (239 `flows`, 23 `read`, 8 `search`, 2 `modules`), 8.79 M tokens (5.06 M cached); 38 nodes, 10 flows, 27 arrows; 4 flows with `reachability` `verified` | 20.0 s, `incomplete` at the first of 123 entries, after 2 engine turns; 4 tool calls counted (2 `flows`, 2 `read`) | 1,923.3 s, `incomplete` with 26 of 131 entries left, after 138 engine turns; 28 shapes classified; 638 tool calls counted (272 `read`, 154 `flows`, 89 `modules`, 78 `search`, 44 `graph`, 1 `stack`) |
 | Whole run | 2,020.8 s |
 
 | Score against `examples/bank-of-anthos/system.json` | `gemini-4-hydrogen` |
@@ -85,6 +153,9 @@ Provenance: `bank-of-anthos` at `db35fea9`, model `gemini-4-hydrogen`, Docker 29
 ## Limits
 
 - One case and one model: no figure says how the score varies across projects or models.
-- The run used Docker, not Daodan's Kiri.
+- Mukade reports the tokens of each task (`usage`), and on a failed task its tool calls too, but `MukadeRemote`
+  (`engines._ask_outcome`) passes on only the tool calls of a task that ends `ok`: a run records no tokens, and a task
+  that fails (past `--max-tool-rounds 24`, for one), runs out of time or is cancelled adds no calls to `tools`. The
+  counts are therefore a floor, not comparable with the Docker run's, which gemini-cli counted.
 - The reference map is hand-written; a node the model cuts differently (a few files of a service in place of its
   folder) scores as not found.

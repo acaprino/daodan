@@ -83,20 +83,18 @@ outside Daodan's container. The counts come from `observed-controls.json` and th
 
 ### Rerun
 
-The measure runs from GitHub, by hand, through [`modal.yml`](../../.github/workflows/modal.yml):
+The measure starts with `modal run` from a cloud session or the owner's computer, never from GitHub Actions
+(AGENTS.md, «Modal si lancia da qui»), and only when the owner asks for it:
 
 ```sh
-gh workflow run modal.yml -f run=measure                       # every project of CASES
-gh workflow run modal.yml -f run=measure -f only=astro-paper,umami
-gh run download <run id> -n ui-flows-auth-measure              # the run's measure.json
+modal run benchmarks/ui-flows-auth/modal_measure.py                        # every project of CASES
+modal run benchmarks/ui-flows-auth/modal_measure.py --only astro-paper,umami
 ```
 
-The workflow runs `modal run benchmarks/ui-flows-auth/modal_measure.py --only "$ONLY"` and uploads
-`benchmarks/ui-flows-auth/measure.json` as the artifact `ui-flows-auth-measure`, also when the run fails. The script
-starts from the committed [`measure.json`](measure.json), replaces the rows of the projects it ran, writes the file
-after each project and recomputes `decision`; a run with `only` therefore keeps the other rows. The downloaded file
-replaces the committed one. The same command runs from a machine with a Modal token; `--parallel` (default 4) sets
-the VMs at once, and each run costs one VM per project.
+The script starts from the committed [`measure.json`](measure.json), replaces the rows of the projects it ran, writes
+the file after each project, also when the run fails, and recomputes `decision`; a run with `--only` therefore keeps
+the other rows. The written file replaces the committed one. `--parallel` (default 4) sets the VMs at once, and each
+run costs one VM per project.
 
 The counts are tested without Modal: `python -m pytest benchmarks/ui-flows-auth/test_measure.py -q`.
 
@@ -130,7 +128,7 @@ presses.
 
 File: [`measure.json`](measure.json), engine `daodan-kiri@0.3.2+pasta@2026.05.26-r0` on every row. The file records
 one commit and one date for all its rows (`8c57f8a`, 2026-12-11) and no run id. Its rows come from two runs of
-`modal.yml`:
+the workflow `modal.yml`, since removed:
 
 | Rows | Run | Date | Daodan |
 | --- | --- | --- | --- |

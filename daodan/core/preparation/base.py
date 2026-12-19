@@ -26,6 +26,7 @@ import shlex
 import sys
 from typing import Protocol, TypedDict, runtime_checkable
 
+from daodan.core.paths import inside, outermost
 from daodan.core.tree_scope import Perimeter
 
 STATE = "/daodan/state"
@@ -92,14 +93,11 @@ def sq(text: str) -> str:
     return "'" + text.replace("'", "'\"'\"'") + "'"
 
 
-def inside(rel: str, parent: str) -> bool:
-    """Whether relative POSIX path `rel` equals or sits below `parent` (`''` or `'.'` for the root)."""
-    clean = parent.rstrip("/")
-    return not clean or clean == "." or rel.rstrip("/") == clean or rel.startswith(f"{clean}/")
-
-
 def perimeter_files(project) -> list[str]:
-    """Relative sorted files in `project`'s perimeter (the tracked/unignored files copied into the container)."""
+    """Relative sorted files the snapshot perimeter walks (`Perimeter.walk`): what Git does not ignore, outside links,
+    the dot folders it does not read (`READ_DOT_DIRECTORIES` are read) and the dependency folders that are not the
+    project's own (uncommitted or vendored). The container's copy (`container.copy_perimeter`) holds these and also the
+    files Git tracks where the walk does not go."""
     return sorted(
         (directory / name).relative_to(project).as_posix()
         for directory, names in Perimeter(project).walk()
@@ -183,19 +181,23 @@ def restores_for(specs: dict[str, dict], files) -> dict[str, list[str]]:
         for rel in files if alone else ():
             if posixpath.basename(rel) in marks:
                 held.setdefault(folder_of(rel), set()).add(posixpath.basename(rel))
+        tops = set(outermost(marked))
         for candidate in marked:
             nested = any(specs[name].get("nested") for name in managers)
             own = bool(held.get(candidate)) and held[candidate] <= alone
-            if nested or own or candidate in locked or not any(o != candidate and inside(candidate, o) for o in marked):
+            if nested or own or candidate in locked or candidate in tops:
                 out.setdefault(locked.get(candidate, default), []).append(candidate)
     return out
 
 
-def report_failure(specs: dict[str, dict], manager: str, mark: str, log: str | None = None, *, scoped: bool = False) -> str:
-    """Shell printing `DAODAN-<mark>-FAILED manager folder` (`$f`), matching error lines, and `DAODAN-<mark>-END`."""
+def report_failure(specs: dict[str, dict], manager: str, mark: str, log: str | None = None, *, scoped: bool = False,
+                   cause: str = "") -> str:
+    """Shell printing `DAODAN-<mark>-FAILED manager folder` (`$f`), the line `cause` prints, matching error lines, and
+    `DAODAN-<mark>-END`."""
     target_log = restore_log(log)
     flag = 'touch "$DAODAN_RESTORE_FAILURE"; ' if scoped else ""
-    return (f"{{ {flag}printf 'DAODAN-{mark}-FAILED {manager} %s\\n' \"$f\"; {{ grep -E '{specs[manager]['error']}'"
+    said = f"{cause}; " if cause else ""
+    return (f"{{ {flag}printf 'DAODAN-{mark}-FAILED {manager} %s\\n' \"$f\"; {said}{{ grep -E '{specs[manager]['error']}'"
             f" {target_log} || tail -n 30 {target_log}; }} | head -n 30; echo DAODAN-{mark}-END; }} >&2")
 
 
@@ -208,7 +210,9 @@ def restore_line(
     scoped: bool = False,
     project_python: bool = False,
 ) -> str:
-    """Shell line restoring `manager`'s dependencies in each folder of `folders`."""
+    """Shell line restoring `manager`'s dependencies in each folder of `folders`. With `each` in the spec it is written
+    folder by folder, each led by the shell `each(folder)` gives: what the line reads of that folder's own, such as its
+    environment (`python.venv`)."""
     spec = specs[manager]
     target_log = restore_log()
     line = spec["unlocked" if unlocked else "line"]
@@ -225,8 +229,10 @@ def restore_line(
         attempt = (f"( cd \"$f\" && {line} ) > {target_log} 2>&1 || if [ -s {WITHOUT} ]; then mv {target_log} {first};"
                    f" ( cd \"$f\" && {spec['without']} ) > {target_log} 2>&1 && {report('VCS', first)}"
                    f" || {{ cat {target_log} >> {first}; {report('RESTORE', first)}; }}; else {report('RESTORE')}; fi")
-    names = " ".join(sq(f) for f in folders)
     before = f"{spec['before']}; " if spec.get("before") else ""
+    if each := spec.get("each"):
+        return before + "".join(f"f={sq(f)}; {each(f)}; {attempt}; " for f in folders) + "true"
+    names = " ".join(sq(f) for f in folders)
     return f"{before}for f in {names}; do {attempt}; done; true"
 
 
@@ -243,8 +249,11 @@ def rebuild_line(
     target_log = restore_log()
     names = " ".join(sq(f) for f in folders)
     before = f"{corepack[1]}; {corepack[0]}; " if corepack and spec.get("before") == corepack[0] else ""
+    # GNU timeout prints nothing when it stops the scripts: its status, 124, is said as the cause.
+    stopped = f'[ "$s" -ne 124 ] || echo "stopped after {LIMIT} s, the time Daodan gives the lifecycle scripts of a folder"'
+    report = report_failure(specs, manager, "GENERATE", target_log, scoped=scoped, cause=stopped)
     return (f"{before}for f in {names}; do ( cd \"$f\" && timeout {LIMIT} sh -c '{spec['rebuild']}' ) > {target_log} 2>&1"
-            f" || {report_failure(specs, manager, 'GENERATE', target_log, scoped=scoped)}; done; true")
+            f" || {{ s=$?; {report}; }}; done; true")
 
 
 def invocations(one: dict, name: str) -> list[dict]:
@@ -268,6 +277,12 @@ def guarded(name: str, root: str, command: str, *, scoped: bool = False) -> str:
     mark = f"touch {failure_marker(name, root)}; " if scoped else ""
     return (f"( cd {folder(root)} && {command} ) > {target_log} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED {name} %s\\n'"
             f" {shlex.quote(root)}; tail -n 30 {target_log}; echo DAODAN-RESTORE-END; }} >&2")
+
+
+def folder_key(root: str) -> str:
+    """The name of folder `root`'s own place in the state, one level deep whatever its depth (`tox.workdir`,
+    `python.venv`)."""
+    return hashlib.sha256(posixpath.normpath(root or ".").encode()).hexdigest()
 
 
 def failure_marker(manager: str, root: str) -> str:

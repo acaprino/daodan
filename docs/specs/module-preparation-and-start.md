@@ -72,14 +72,18 @@ For each module, in this order; each later step runs only while the module's sta
   `test:<i>`, `start`): each with its state (`passed`, `failed`, `no_tests`, `not_run`), exit code and gap kind; the
   environment of a module no technology checks is `not_run`. A
   voice that did not run because an earlier one failed is `not_run` with `after`, that voice: everything waits for
-  the environment and the build, the start for the tests too (`module_runtime.voices`).
-- A failed test stops the start of its module only: gap `app_not_started`, plus one gap per failed test,
-  `module_test_failed` (exit code, or the time limit), `module_test_unresolved` (no command could be resolved) or
-  `memory_limit_reached` when the kernel killed a process at the container's memory limit. A build or a start killed
-  there carries `memory_limit_reached` in place of its own gap.
-- A module that became ready without every required test `passed` has state `not_verified` and the gap
-  `module_verification_incomplete` (`no_tests` alone where every other test passed).
-- A module started from an image with required tests is not started: gap `module_tests_need_image_runner`.
+  the environment and the build. A test stops nothing, neither another test nor the start
+  (`module_runtime.voices`).
+- A failed test does not stop the start of its module
+  ([ADR](../adr/2026-12-18-try-a-modules-start-whatever-its-tests-say.md)). It has one gap: `module_test_failed`
+  (exit code, or the time limit), `module_test_unresolved` (no command could be resolved) or `memory_limit_reached`
+  when the kernel killed a process at the container's memory limit. A build or a start killed there carries
+  `memory_limit_reached` in place of its own gap.
+- A module that became ready without every required test `passed` has state `not_verified`: it started, and its
+  tests do not vouch for it. Each failed test has its gap above, a suite that ran no test `no_tests`, and a test with
+  no recorded result makes the gap `module_verification_incomplete`.
+- A module started from an image is started without its required tests, which the image cannot run: they are
+  `not_run`, the module is `not_verified` where it became ready, and the gap is `module_tests_need_image_runner`.
 - Builds, tests and starts run on the CPUs and the memory of the run's shape
   ([ADR](../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)).
 

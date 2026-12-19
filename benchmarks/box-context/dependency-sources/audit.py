@@ -45,7 +45,7 @@ def key(p):
 
 
 def fork_overlap(packages, rows):
-    """Compare the fork's sited declarations by name and version, independent of file."""
+    """Compare Stack Analyzer's sited declarations by name and version, independent of file."""
     triples = {(p["ecosystem"], package_key(p["ecosystem"], p["name"]), p.get("version") or "")
                for p in packages}
     names = {t[:2] for t in triples}
@@ -112,18 +112,20 @@ def compare(context, record, parts, stack):
 def npm_output(read, record, locked):
     """Compare each npm query variant with the external static rows at the same file."""
     data = {}
-    query = premap.npm.QUERY + (["--package-lock-only"] if locked else [])
     if read.called:
-        _, commands, answers = read.call_args.args
-        for cmd, answer in zip(commands, answers):
-            if cmd["argv"] != query:
+        _, commands, results = read.call_args.args
+        for cmd, result in zip(commands, results):
+            if cmd["argv"][:len(premap.npm.MODEL)] != premap.npm.MODEL:
                 continue
-            for node in premap.npm._local(premap.npm._nodes(answer) or []):
-                # npm can answer for the entire workspace even from a member. Use npm.read's project-relative path.
-                folder = (Path(node["path"]).relative_to(answer["root"]) if answer.get("root") and node.get("path")
-                          else Path(cmd["cwd"]) / node.get("location", ""))
-                rel = (folder / "package.json").as_posix()
-                data.setdefault(rel, set()).update((name, spec) for _, name, spec in premap.npm_lock.dependencies(node))
+            for asked, said in (premap.npm._json(result) or {}).items():  # a member names its root's folder
+                answer = said.get("lock" if locked else "tree") if isinstance(said, dict) else None
+                for node in premap.npm._local(premap.npm._nodes(answer) or []):
+                    # npm answers for the entire workspace. Use npm.read's project-relative path.
+                    folder = (Path(node["path"]).relative_to(result["root"]) if result.get("root") and node.get("path")
+                              else Path(asked) / node.get("location", ""))
+                    rel = (folder / "package.json").as_posix()
+                    data.setdefault(rel, set()).update(
+                        (name, spec) for _, name, spec in premap.npm_lock.dependencies(node))
     rows = [p for p in record.get("packages", []) if p["ecosystem"] == "npm"]
     return dict(files=len(data), declarations=len(rows), versioned=sum("version" in p for p in rows),
                 equal=sum((p["name"], p.get("version")) in data.get(premap._file(p["declared_in"]), ()) for p in rows))

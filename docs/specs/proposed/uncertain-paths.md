@@ -2,8 +2,9 @@
 
 [← Flows and links](../../concepts/flows-and-links.md#where-a-trace-stops) · [Reading guide](../../README.md#roadmap) · [Specifications →](../README.md#proposed)
 
-**Extractor implemented, not yet offered to the LLM.** The graph keeps the evidence. The extractor,
-`flows.investigate`, selects a subgraph. The LLM will reason about the alternatives once a tool returns it.
+**Extractor implemented and offered to the LLM on request.** The graph keeps the evidence. The extractor,
+`flows.investigate`, selects a subgraph. The tool `codebase_map_trace` returns it with `uncertain=true`, and no
+benchmark has yet measured what an LLM does with it.
 
 ## What would the LLM see?
 

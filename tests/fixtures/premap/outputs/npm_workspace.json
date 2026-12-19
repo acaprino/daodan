@@ -3,7 +3,8 @@
   "go": "go version go1.27.3 linux/amd64",
   "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
   "uv": "uv 0.11.28 (x86_64-unknown-linux-gnu)",
-  "renovate": "44.239.1"
+  "renovate": "44.239.1",
+  "npm": "11.19.1: tests/fixtures/premap/outputs/record.py, in tests/modal_pytest.py's image, not Daodan's engine"
  },
  "runs": [
   {
@@ -52,17 +53,19 @@
     "returncode": 0,
     "stdout": "11.19.1\n",
     "stderr": "",
-    "root": "/work/npm_workspace"
+    "root": "/work"
    }
   },
   {
    "command": {
     "tool": "npm",
     "argv": [
-     "npm",
-     "query",
-     ":root, .workspace",
-     "--package-lock-only"
+     "node",
+     "-e",
+     "const { spawnSync } = require('node:child_process'), path = require('node:path'), { signals } = require('node:os').constants;const Config = require('/daodan/state/tools/node/lib/node_modules/npm/node_modules/@npmcli/config');const { definitions, flatten, shorthands } = require('/daodan/state/tools/node/lib/node_modules/npm/node_modules/@npmcli/config/lib/definitions');const queries = Object.entries({\"lock\": [\"npm\", \"query\", \":root, .workspace\", \"--package-lock-only\"], \"tree\": [\"npm\", \"query\", \":root, .workspace\"], \"links\": [\"npm\", \"query\", \":link\", \"--package-lock-only\"]});(async () => {  const out = {}, asked = new Map();  for (const folder of process.argv.slice(1)) {    const config = new Config({ npmPath: '/daodan/state/tools/node/lib/node_modules/npm', definitions, flatten, shorthands, argv: [],      cwd: path.resolve(folder) });    const prefix = await config.loadLocalPrefix().then(() => config.localPrefix, () => null);    if (asked.has(prefix)) { out[folder] = asked.get(prefix); continue; }    if (prefix) asked.set(prefix, folder);    out[folder] = Object.fromEntries(queries.map(([query, [command, ...args]]) => {      const { status, signal, stdout, stderr, error } = spawnSync(command, args, { cwd: folder,        encoding: 'utf8', maxBuffer: Infinity });      return [query, { returncode: signal ? 128 + signals[signal] : status ?? 127, stdout: stdout || '',        stderr: error ? error.message : stderr }];    }));  }  process.stdout.write(JSON.stringify(out));})();",
+     ".",
+     "packages/a",
+     "packages/b"
     ],
     "cwd": ".",
     "env": {
@@ -72,182 +75,9 @@
    },
    "result": {
     "returncode": 0,
-    "stdout": "[\n  {\n    \"name\": \"mono\",\n    \"private\": true,\n    \"workspaces\": [\n      \"packages/*\"\n    ],\n    \"pkgid\": \"mono@\",\n    \"location\": \"\",\n    \"path\": \"/work/npm_workspace\",\n    \"realpath\": \"/work/npm_workspace\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [\n      \"node_modules/a\",\n      \"node_modules/b\"\n    ],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  },\n  {\n    \"name\": \"a\",\n    \"version\": \"1.0.0\",\n    \"main\": \"dist/index.js\",\n    \"bin\": {\n      \"a\": \"bin/a.js\"\n    },\n    \"exports\": {\n      \".\": {\n        \"import\": \"./esm/index.mjs\"\n      }\n    },\n    \"_id\": \"a@1.0.0\",\n    \"pkgid\": \"a@1.0.0\",\n    \"location\": \"packages/a\",\n    \"path\": \"/work/npm_workspace/packages/a\",\n    \"realpath\": \"/work/npm_workspace/packages/a\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  },\n  {\n    \"name\": \"b\",\n    \"version\": \"1.0.0\",\n    \"dependencies\": {\n      \"a\": \"1.0.0\"\n    },\n    \"_id\": \"b@1.0.0\",\n    \"pkgid\": \"b@1.0.0\",\n    \"location\": \"packages/b\",\n    \"path\": \"/work/npm_workspace/packages/b\",\n    \"realpath\": \"/work/npm_workspace/packages/b\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [\n      \"node_modules/a\"\n    ],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  }\n]\n",
+    "stdout": "{\".\":{\"lock\":{\"returncode\":0,\"stdout\":\"[\\n  {\\n    \\\"name\\\": \\\"mono\\\",\\n    \\\"private\\\": true,\\n    \\\"workspaces\\\": [\\n      \\\"packages/*\\\"\\n    ],\\n    \\\"pkgid\\\": \\\"mono@\\\",\\n    \\\"location\\\": \\\"\\\",\\n    \\\"path\\\": \\\"/work\\\",\\n    \\\"realpath\\\": \\\"/work\\\",\\n    \\\"resolved\\\": null,\\n    \\\"from\\\": [],\\n    \\\"to\\\": [\\n      \\\"node_modules/a\\\",\\n      \\\"node_modules/b\\\"\\n    ],\\n    \\\"dev\\\": false,\\n    \\\"inBundle\\\": false,\\n    \\\"deduped\\\": false,\\n    \\\"overridden\\\": false,\\n    \\\"queryContext\\\": {}\\n  },\\n  {\\n    \\\"name\\\": \\\"a\\\",\\n    \\\"version\\\": \\\"1.0.0\\\",\\n    \\\"main\\\": \\\"dist/index.js\\\",\\n    \\\"bin\\\": {\\n      \\\"a\\\": \\\"bin/a.js\\\"\\n    },\\n    \\\"exports\\\": {\\n      \\\".\\\": {\\n        \\\"import\\\": \\\"./esm/index.mjs\\\"\\n      }\\n    },\\n    \\\"_id\\\": \\\"a@1.0.0\\\",\\n    \\\"pkgid\\\": \\\"a@1.0.0\\\",\\n    \\\"location\\\": \\\"packages/a\\\",\\n    \\\"path\\\": \\\"/work/packages/a\\\",\\n    \\\"realpath\\\": \\\"/work/packages/a\\\",\\n    \\\"resolved\\\": null,\\n    \\\"from\\\": [],\\n    \\\"to\\\": [],\\n    \\\"dev\\\": false,\\n    \\\"inBundle\\\": false,\\n    \\\"deduped\\\": false,\\n    \\\"overridden\\\": false,\\n    \\\"queryContext\\\": {}\\n  },\\n  {\\n    \\\"name\\\": \\\"b\\\",\\n    \\\"version\\\": \\\"1.0.0\\\",\\n    \\\"dependencies\\\": {\\n      \\\"a\\\": \\\"1.0.0\\\"\\n    },\\n    \\\"_id\\\": \\\"b@1.0.0\\\",\\n    \\\"pkgid\\\": \\\"b@1.0.0\\\",\\n    \\\"location\\\": \\\"packages/b\\\",\\n    \\\"path\\\": \\\"/work/packages/b\\\",\\n    \\\"realpath\\\": \\\"/work/packages/b\\\",\\n    \\\"resolved\\\": null,\\n    \\\"from\\\": [],\\n    \\\"to\\\": [\\n      \\\"node_modules/a\\\"\\n    ],\\n    \\\"dev\\\": false,\\n    \\\"inBundle\\\": false,\\n    \\\"deduped\\\": false,\\n    \\\"overridden\\\": false,\\n    \\\"queryContext\\\": {}\\n  }\\n]\\n\",\"stderr\":\"\"},\"tree\":{\"returncode\":0,\"stdout\":\"[\\n  {\\n    \\\"name\\\": \\\"mono\\\",\\n    \\\"private\\\": true,\\n    \\\"workspaces\\\": [\\n      \\\"packages/*\\\"\\n    ],\\n    \\\"pkgid\\\": \\\"mono@\\\",\\n    \\\"location\\\": \\\"\\\",\\n    \\\"path\\\": \\\"/work\\\",\\n    \\\"realpath\\\": \\\"/work\\\",\\n    \\\"resolved\\\": null,\\n    \\\"from\\\": [],\\n    \\\"to\\\": [],\\n    \\\"dev\\\": false,\\n    \\\"inBundle\\\": false,\\n    \\\"deduped\\\": false,\\n    \\\"overridden\\\": false,\\n    \\\"queryContext\\\": {}\\n  }\\n]\\n\",\"stderr\":\"\"},\"links\":{\"returncode\":0,\"stdout\":\"[\\n  {\\n    \\\"name\\\": \\\"a\\\",\\n    \\\"version\\\": \\\"1.0.0\\\",\\n    \\\"main\\\": \\\"dist/index.js\\\",\\n    \\\"bin\\\": {\\n      \\\"a\\\": \\\"bin/a.js\\\"\\n    },\\n    \\\"exports\\\": {\\n      \\\".\\\": {\\n        \\\"import\\\": \\\"./esm/index.mjs\\\"\\n      }\\n    },\\n    \\\"_id\\\": \\\"a@1.0.0\\\",\\n    \\\"pkgid\\\": \\\"a@1.0.0\\\",\\n    \\\"location\\\": \\\"packages/a\\\",\\n    \\\"path\\\": \\\"/work/packages/a\\\",\\n    \\\"realpath\\\": \\\"/work/packages/a\\\",\\n    \\\"resolved\\\": null,\\n    \\\"from\\\": [],\\n    \\\"to\\\": [],\\n    \\\"dev\\\": false,\\n    \\\"inBundle\\\": false,\\n    \\\"deduped\\\": false,\\n    \\\"overridden\\\": false,\\n    \\\"queryContext\\\": {}\\n  },\\n  {\\n    \\\"name\\\": \\\"b\\\",\\n    \\\"version\\\": \\\"1.0.0\\\",\\n    \\\"dependencies\\\": {\\n      \\\"a\\\": \\\"1.0.0\\\"\\n    },\\n    \\\"_id\\\": \\\"b@1.0.0\\\",\\n    \\\"pkgid\\\": \\\"b@1.0.0\\\",\\n    \\\"location\\\": \\\"packages/b\\\",\\n    \\\"path\\\": \\\"/work/packages/b\\\",\\n    \\\"realpath\\\": \\\"/work/packages/b\\\",\\n    \\\"resolved\\\": null,\\n    \\\"from\\\": [],\\n    \\\"to\\\": [\\n      \\\"node_modules/a\\\"\\n    ],\\n    \\\"dev\\\": false,\\n    \\\"inBundle\\\": false,\\n    \\\"deduped\\\": false,\\n    \\\"overridden\\\": false,\\n    \\\"queryContext\\\": {}\\n  }\\n]\\n\",\"stderr\":\"\"}},\"packages/a\":\".\",\"packages/b\":\".\"}",
     "stderr": "",
-    "root": "/work/npm_workspace"
-   }
-  },
-  {
-   "command": {
-    "tool": "npm",
-    "argv": [
-     "npm",
-     "query",
-     ":root, .workspace"
-    ],
-    "cwd": ".",
-    "env": {
-     "npm_config_update_notifier": "false"
-    },
-    "phase": "execute"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "[\n  {\n    \"name\": \"mono\",\n    \"private\": true,\n    \"workspaces\": [\n      \"packages/*\"\n    ],\n    \"pkgid\": \"mono@\",\n    \"location\": \"\",\n    \"path\": \"/work/npm_workspace\",\n    \"realpath\": \"/work/npm_workspace\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  }\n]\n",
-    "stderr": "",
-    "root": "/work/npm_workspace"
-   }
-  },
-  {
-   "command": {
-    "tool": "npm",
-    "argv": [
-     "npm",
-     "query",
-     ":link",
-     "--package-lock-only"
-    ],
-    "cwd": ".",
-    "env": {
-     "npm_config_update_notifier": "false"
-    },
-    "phase": "execute"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "[\n  {\n    \"name\": \"a\",\n    \"version\": \"1.0.0\",\n    \"main\": \"dist/index.js\",\n    \"bin\": {\n      \"a\": \"bin/a.js\"\n    },\n    \"exports\": {\n      \".\": {\n        \"import\": \"./esm/index.mjs\"\n      }\n    },\n    \"_id\": \"a@1.0.0\",\n    \"pkgid\": \"a@1.0.0\",\n    \"location\": \"packages/a\",\n    \"path\": \"/work/npm_workspace/packages/a\",\n    \"realpath\": \"/work/npm_workspace/packages/a\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  },\n  {\n    \"name\": \"b\",\n    \"version\": \"1.0.0\",\n    \"dependencies\": {\n      \"a\": \"1.0.0\"\n    },\n    \"_id\": \"b@1.0.0\",\n    \"pkgid\": \"b@1.0.0\",\n    \"location\": \"packages/b\",\n    \"path\": \"/work/npm_workspace/packages/b\",\n    \"realpath\": \"/work/npm_workspace/packages/b\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [\n      \"node_modules/a\"\n    ],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  }\n]\n",
-    "stderr": "",
-    "root": "/work/npm_workspace"
-   }
-  },
-  {
-   "command": {
-    "tool": "npm",
-    "argv": [
-     "npm",
-     "query",
-     ":root, .workspace",
-     "--package-lock-only"
-    ],
-    "cwd": "packages/a",
-    "env": {
-     "npm_config_update_notifier": "false"
-    },
-    "phase": "execute"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "[\n  {\n    \"name\": \"mono\",\n    \"private\": true,\n    \"workspaces\": [\n      \"packages/*\"\n    ],\n    \"pkgid\": \"mono@\",\n    \"location\": \"\",\n    \"path\": \"/work/npm_workspace\",\n    \"realpath\": \"/work/npm_workspace\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [\n      \"node_modules/a\",\n      \"node_modules/b\"\n    ],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  },\n  {\n    \"name\": \"a\",\n    \"version\": \"1.0.0\",\n    \"main\": \"dist/index.js\",\n    \"bin\": {\n      \"a\": \"bin/a.js\"\n    },\n    \"exports\": {\n      \".\": {\n        \"import\": \"./esm/index.mjs\"\n      }\n    },\n    \"_id\": \"a@1.0.0\",\n    \"pkgid\": \"a@1.0.0\",\n    \"location\": \"packages/a\",\n    \"path\": \"/work/npm_workspace/packages/a\",\n    \"realpath\": \"/work/npm_workspace/packages/a\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  },\n  {\n    \"name\": \"b\",\n    \"version\": \"1.0.0\",\n    \"dependencies\": {\n      \"a\": \"1.0.0\"\n    },\n    \"_id\": \"b@1.0.0\",\n    \"pkgid\": \"b@1.0.0\",\n    \"location\": \"packages/b\",\n    \"path\": \"/work/npm_workspace/packages/b\",\n    \"realpath\": \"/work/npm_workspace/packages/b\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [\n      \"node_modules/a\"\n    ],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  }\n]\n",
-    "stderr": "",
-    "root": "/work/npm_workspace"
-   }
-  },
-  {
-   "command": {
-    "tool": "npm",
-    "argv": [
-     "npm",
-     "query",
-     ":root, .workspace"
-    ],
-    "cwd": "packages/a",
-    "env": {
-     "npm_config_update_notifier": "false"
-    },
-    "phase": "execute"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "[]\n",
-    "stderr": "",
-    "root": "/work/npm_workspace"
-   }
-  },
-  {
-   "command": {
-    "tool": "npm",
-    "argv": [
-     "npm",
-     "query",
-     ":link",
-     "--package-lock-only"
-    ],
-    "cwd": "packages/a",
-    "env": {
-     "npm_config_update_notifier": "false"
-    },
-    "phase": "execute"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "[\n  {\n    \"name\": \"a\",\n    \"version\": \"1.0.0\",\n    \"main\": \"dist/index.js\",\n    \"bin\": {\n      \"a\": \"bin/a.js\"\n    },\n    \"exports\": {\n      \".\": {\n        \"import\": \"./esm/index.mjs\"\n      }\n    },\n    \"_id\": \"a@1.0.0\",\n    \"pkgid\": \"a@1.0.0\",\n    \"location\": \"packages/a\",\n    \"path\": \"/work/npm_workspace/packages/a\",\n    \"realpath\": \"/work/npm_workspace/packages/a\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  },\n  {\n    \"name\": \"b\",\n    \"version\": \"1.0.0\",\n    \"dependencies\": {\n      \"a\": \"1.0.0\"\n    },\n    \"_id\": \"b@1.0.0\",\n    \"pkgid\": \"b@1.0.0\",\n    \"location\": \"packages/b\",\n    \"path\": \"/work/npm_workspace/packages/b\",\n    \"realpath\": \"/work/npm_workspace/packages/b\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [\n      \"node_modules/a\"\n    ],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  }\n]\n",
-    "stderr": "",
-    "root": "/work/npm_workspace"
-   }
-  },
-  {
-   "command": {
-    "tool": "npm",
-    "argv": [
-     "npm",
-     "query",
-     ":root, .workspace",
-     "--package-lock-only"
-    ],
-    "cwd": "packages/b",
-    "env": {
-     "npm_config_update_notifier": "false"
-    },
-    "phase": "execute"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "[\n  {\n    \"name\": \"mono\",\n    \"private\": true,\n    \"workspaces\": [\n      \"packages/*\"\n    ],\n    \"pkgid\": \"mono@\",\n    \"location\": \"\",\n    \"path\": \"/work/npm_workspace\",\n    \"realpath\": \"/work/npm_workspace\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [\n      \"node_modules/a\",\n      \"node_modules/b\"\n    ],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  },\n  {\n    \"name\": \"a\",\n    \"version\": \"1.0.0\",\n    \"main\": \"dist/index.js\",\n    \"bin\": {\n      \"a\": \"bin/a.js\"\n    },\n    \"exports\": {\n      \".\": {\n        \"import\": \"./esm/index.mjs\"\n      }\n    },\n    \"_id\": \"a@1.0.0\",\n    \"pkgid\": \"a@1.0.0\",\n    \"location\": \"packages/a\",\n    \"path\": \"/work/npm_workspace/packages/a\",\n    \"realpath\": \"/work/npm_workspace/packages/a\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  },\n  {\n    \"name\": \"b\",\n    \"version\": \"1.0.0\",\n    \"dependencies\": {\n      \"a\": \"1.0.0\"\n    },\n    \"_id\": \"b@1.0.0\",\n    \"pkgid\": \"b@1.0.0\",\n    \"location\": \"packages/b\",\n    \"path\": \"/work/npm_workspace/packages/b\",\n    \"realpath\": \"/work/npm_workspace/packages/b\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [\n      \"node_modules/a\"\n    ],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  }\n]\n",
-    "stderr": "",
-    "root": "/work/npm_workspace"
-   }
-  },
-  {
-   "command": {
-    "tool": "npm",
-    "argv": [
-     "npm",
-     "query",
-     ":root, .workspace"
-    ],
-    "cwd": "packages/b",
-    "env": {
-     "npm_config_update_notifier": "false"
-    },
-    "phase": "execute"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "[]\n",
-    "stderr": "",
-    "root": "/work/npm_workspace"
-   }
-  },
-  {
-   "command": {
-    "tool": "npm",
-    "argv": [
-     "npm",
-     "query",
-     ":link",
-     "--package-lock-only"
-    ],
-    "cwd": "packages/b",
-    "env": {
-     "npm_config_update_notifier": "false"
-    },
-    "phase": "execute"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "[\n  {\n    \"name\": \"a\",\n    \"version\": \"1.0.0\",\n    \"main\": \"dist/index.js\",\n    \"bin\": {\n      \"a\": \"bin/a.js\"\n    },\n    \"exports\": {\n      \".\": {\n        \"import\": \"./esm/index.mjs\"\n      }\n    },\n    \"_id\": \"a@1.0.0\",\n    \"pkgid\": \"a@1.0.0\",\n    \"location\": \"packages/a\",\n    \"path\": \"/work/npm_workspace/packages/a\",\n    \"realpath\": \"/work/npm_workspace/packages/a\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  },\n  {\n    \"name\": \"b\",\n    \"version\": \"1.0.0\",\n    \"dependencies\": {\n      \"a\": \"1.0.0\"\n    },\n    \"_id\": \"b@1.0.0\",\n    \"pkgid\": \"b@1.0.0\",\n    \"location\": \"packages/b\",\n    \"path\": \"/work/npm_workspace/packages/b\",\n    \"realpath\": \"/work/npm_workspace/packages/b\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [\n      \"node_modules/a\"\n    ],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  }\n]\n",
-    "stderr": "",
-    "root": "/work/npm_workspace"
+    "root": "/work"
    }
   },
   {

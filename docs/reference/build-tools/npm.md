@@ -19,7 +19,7 @@ Family: [Node.js](families/node.md).
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 4 `find_modules` | host | the readers of the [family](families/node.md#model-step-4) | `packages`, `node_declarations`, `starts`, `builds`, `tests` |
-| 4 `find_modules` | container | `npm query` in each folder that holds a `package.json`; it installs nothing, runs no script and reaches no registry | `units` (`npm-package`, with `depends_on` and `config.entry_files`), `workspace` (`tool: "npm"`), `command_files` |
+| 4 `find_modules` | container | `npm query` once for each workspace root among the folders that hold a `package.json`; it installs nothing, runs no script and reaches no registry | `units` (`npm-package`, with `depends_on` and `config.entry_files`), `workspace` (`tool: "npm"`), `command_files` |
 | 4 `find_modules` | container | `npm-installed` reads the restored tree with Arborist and looks up eligible direct tags separately | `node_installations` with versions and workspace roots |
 | 5 `link_calls` | container | as the [family](families/node.md#index-step-5-scip-typescript) | |
 | 6 `find_entry_points` | container | the restore, for the framework extractors, as the [family](families/node.md#shared-seed-volumes) | restored packages |
@@ -43,7 +43,7 @@ What the model states:
 
 ## Commands Daodan runs
 
-Step 4, with `npm_config_update_notifier=false`; the three queries run in each folder with a `package.json`:
+Step 4, with `npm_config_update_notifier=false`:
 
 ```sh
 npm --version
@@ -51,6 +51,15 @@ npm query ':root, .workspace' --package-lock-only
 npm query ':root, .workspace'
 npm query ':link' --package-lock-only
 ```
+
+One `node -e` process (`npm.MODEL`) takes the folders with a `package.json`, parents first. For each folder, npm's own
+config (`@npmcli/config`'s `loadLocalPrefix`, with `@npmcli/map-workspaces`) names the workspace root npm would answer
+it from. The three queries run in the first folder of each root; each other folder of that root prints that folder,
+since npm answers a member from its root's tree. A member that the root's answer does not list, as without npm's
+lockfile, has the `model_failed` gap its own query would give, with the root's errors. Each query's exit code is the
+one the runner's shell records for a command: 128 plus the number of the signal that ended it, 127 when it did not
+start. A query the run's memory limit killed (137) has the second `model_failed` gap of a killed Step 4 command
+([Node.js](families/node.md)), with the run's limit in GB, on the root and on each folder that has the root's answer.
 
 In folders with a possible Git shorthand, `node -e` calls `npm-package-arg.resolve` on dependency entries. The
 script reads the manifest as JSON and returns the domains of hosted repositories.
@@ -89,7 +98,7 @@ npm install -g --prefix /daodan/state/tools/npm --ignore-scripts --no-audit --no
 
 ## Limits and known gaps
 
-- `model_failed`: neither query answered in a folder.
+- `model_failed`: neither query answered in a folder, or the `node -e` process that runs them did not answer.
 - `model_partial` covers missing lockfile information for a workspace or local link, an unavailable
   `npm query :link` result or a failed Git host query.
 - `not_executed`: the install scripts of the manifest (`preinstall`, `install`, `postinstall`, `prepare`) and of

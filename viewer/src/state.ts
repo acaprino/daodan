@@ -136,7 +136,7 @@ export function reduce(state: ExplorerState, action: Action): ExplorerState {
       return {
         ...state,
         flow: action.ref,
-        selectedEdge: state.flow === action.ref ? state.selectedEdge : null,
+        selectedEdge: state.flow === action.ref && state.edgeInFlow ? state.selectedEdge : null,
         edgeInFlow: state.flow === action.ref ? state.edgeInFlow : false,
         panel: 'flow',
       };

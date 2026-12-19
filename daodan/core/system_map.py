@@ -21,7 +21,6 @@ from __future__ import annotations
 import functools
 import json
 import re
-import sys
 import unicodedata
 from pathlib import Path
 
@@ -31,6 +30,7 @@ from daodan.core import flows  # noqa: E402
 from daodan.core import graph_algorithms  # noqa: E402
 from daodan.core.edge_view import uncertainty  # noqa: E402
 from daodan.core import modules  # noqa: E402
+from daodan.core.paths import inside  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
@@ -213,16 +213,16 @@ def _flow(record, nodes: set[str], present: set[str] | None, scope: set[str] | N
     arrows = record.get("arrows", [])
     if not isinstance(arrows, list):
         raise ValueError(f"{where}: arrows must be a list")
-    inside = {key(n) for n in out["nodes"]}
+    flow_nodes = {key(n) for n in out["nodes"]}
     if ("entries" in record) != ("effects" in record):
         raise ValueError(f"{where}: declare entries and effects together")
     for field in ("entries", "effects"):
         if field in record:
             endpoints = _texts(record, field, where)
-            if not endpoints or any(key(n) not in inside for n in endpoints):
+            if not endpoints or any(key(n) not in flow_nodes for n in endpoints):
                 raise ValueError(f"{where}: {field} must name one or more nodes of the flow")
             out[field] = endpoints
-    out["arrows"] = [_arrow(arrow, where, inside) for arrow in arrows]
+    out["arrows"] = [_arrow(arrow, where, flow_nodes) for arrow in arrows]
     out["paths"] = _texts(record, "paths", where)
     return out
 
@@ -293,10 +293,6 @@ def validate(value: object, known: set[str] = frozenset()) -> dict:
 # ---------------------------------------------------------------- verification
 # Inside, nodes are keyed by an id and flows, arrows and `on` reference ids.
 
-def _inside(path: str, directory: str) -> bool:
-    return directory == "." or path == directory or path.startswith(directory + "/")
-
-
 def _headers(manifest: Path) -> dict:
     with open_snapshot(manifest) as store:
         return dict(store.iter_file_headers_only())
@@ -352,7 +348,7 @@ def _check_nodes(manifest: Path, links: dict, records: list[dict], headers: dict
             elif not (found := members[member])["resolved"]:
                 problems.append(f"member {member}: {found['reason']}")
             elif found["kind"] == "directory":
-                whole.update(f for f in headers if _inside(f, found["path"]))
+                whole.update(f for f in headers if inside(f, found["path"]))
             elif found["kind"] == "symbol":
                 symbols.add((found["path"], found["symbol"]))
             else:
@@ -738,8 +734,8 @@ def _coverage(links: dict, items: dict, holders: list[str]) -> dict:
     owners = [items[i] for i in dict.fromkeys(holders)]
 
     def part(values, strip=0):
-        inside = {v for v in values if any(_owns(o, v) for o in owners)}
-        return {"in": len(inside), "of": len(values), "left": sorted(v[strip:] for v in set(values) - inside)}
+        owned = {v for v in values if any(_owns(o, v) for o in owners)}
+        return {"in": len(owned), "of": len(values), "left": sorted(v[strip:] for v in set(values) - owned)}
 
     entries = sorted({e["symbol"] for e in links["entries"]})
     return {"entries": part(entries), "stores": part(sorted("store:" + k for k in links["stores"]), 6),
@@ -912,9 +908,9 @@ def record(manifest: Path, rules: list[dict], value: object, *, trace: dict | No
     protected = _dependencies(state["nodes"], (n for i in outside for n in state["flows"][i]["nodes"]))
     if protected:
         # A part with no flow of its own belongs to the area that owns its nearest ancestor.
-        inside = _dependencies(state["nodes"], (n for i, f in state["flows"].items() if i not in outside for n in f["nodes"]))
+        scoped = _dependencies(state["nodes"], (n for i, f in state["flows"].items() if i not in outside for n in f["nodes"]))
         parents = {i: n["inside"] for i, n in state["nodes"].items() if n.get("inside")}
-        owners = inside | protected
+        owners = scoped | protected
         for i in state["nodes"].keys() - owners:
             at, visited = i, set()
             while at in parents and at not in owners and at not in visited:
@@ -998,9 +994,9 @@ def _record_nodes(state: dict, proposal: dict, node_names: dict, taken: set[str]
     for i, p in changes.items():
         on = [resolve(o) for o in p["on"]]
         candidate[i] = {**{k: v for k, v in p.items() if k in _STORED}, "id": i, "on": [o for o in on if o]}
-        inside = resolve(p["inside"]) if "inside" in p else None  # like `on`, a refused parent is dropped
+        parent = resolve(p["inside"]) if "inside" in p else None  # like `on`, a refused parent is dropped
         candidate[i].pop("inside", None)
-        candidate[i].update({"inside": inside} if inside else {})
+        candidate[i].update({"inside": parent} if parent else {})
     return ident, node_reports, candidate, resolve
 
 

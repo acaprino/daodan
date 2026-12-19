@@ -9,26 +9,27 @@
 Measure (rules 18 and 19): on each case of `measure.CASES`, fetched as `measure.py` does, Daodan's engine
 (`daodan.secrets.engine`) with every rule `patterns.engine_rule` writes from the catalogue, with nothing left out
 (`rules`, each rule timed on each file), and the catalogue's own tool with the same expressions, secret groups and
-paths and nothing else of its rules (`<source>_bare`): Betterleaks 1.10.1 with the keywords too, without the rules'
-filters, the catalogue's prefilter and filter, a project's `.betterleaksignore` or `betterleaks:allow`, decoding,
+paths and nothing else of its rules (`<source>_bare`): Betterleaks 2.0.3 with the keywords too, without the rules'
+filters, the catalogue's prefilter and filter, an ignore file, allow markers (`betterleaks:allow`), decoding,
 archives and validation; Kingfisher 2.22.0 without the rules' entropy and requirements, inline ignores, decoding,
 archives, validation and deduplication; Titus 1.3.1 without the rules' entropy and requirements, its ignore list,
 size limit, git history, extraction and validation (its deduplication, which no option turns off, as rule 15 says).
 The bare tool's findings of the measure before (`<work>/<case>/<stem>.json`, of Secretlint's pattern rule, at commit
-`c29f5a1f`) are read again for the rules they hold; the others run in the bare tool now. Nothing of a project runs;
-it needs `measure.py`'s fetch and its `<work>/<case>/secrets.json`. The raw findings stay in
-`<work>/<case>/<stem>-engine.json` (the seeded ones in `<work>/seeded-rules`, the examples' in
-`<work>/<source>-examples-rules`; `<stem>`: `rules` for Betterleaks, else the catalogue's name); the results hold how
-many each rule has, and no value. `--seeded` adds the folder `seeded.py` writes as the case `seeded`. A catalogue
-that gives its rules examples (Kingfisher and Titus: `examples` and `negative_examples`) adds them as the case
-`<source>-examples`, each example a file of `<work>/<source>-examples/<rule id>/`.
+`c29f5a1f`) are read again for the rules they hold when that measure is of the same version of the catalogue; the
+others run in the bare tool now. Nothing of a project runs; it needs `measure.py`'s fetch and its
+`<work>/<case>/secrets.json`. The raw findings stay in `<work>/<case>/<stem>-engine.json` (the seeded ones in
+`<work>/seeded-rules`, the examples' in `<work>/<source>-examples-rules`; `<stem>`: `rules` for Betterleaks, else the
+catalogue's name); the results hold how many each rule has, and no value. `--seeded` adds the folder `seeded.py`
+writes as the case `seeded`. A catalogue that gives its rules examples (Kingfisher and Titus: `examples` and
+`negative_examples`) adds them as the case `<source>-examples`, each example a file of
+`<work>/<source>-examples/<rule id>/`.
 
 Report: the findings of each taken rule, grouped with the canary preset's findings of `measure.py`
 (`<work>/<case>/secrets.json`) as `report.groups` groups them. A group takes the label of a group of the first measure
 that shares a place or a value with it, else of `labels.json` under its own key; of the examples, only what a rule
 finds in one the catalogue gives as no secret of that rule is labelled. `--queue` writes the unlabelled ones, with
-their lines, wherever it is pointed (never the repository). Then, rule by rule, rules 7 to 10, 13 to 15, 17 and 19
-of the README.
+their lines, wherever it is pointed (never the repository). Then, rule by rule, rules 7 to 10, 13 to 15, 17, 19 and
+24 of the README, 17 and 24 as rule 32 reads them: on intervals, with the catalog's placeholders on both sides.
 
 `--times` (rule 20): the engine with Daodan's configuration, timed on the corpus.
 """
@@ -36,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import functools
 import importlib.util
 import json
 import os
@@ -49,7 +51,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 
-from daodan.secrets import engine, patterns  # noqa: E402
+from daodan.secrets import catalog, engine, patterns  # noqa: E402
 
 ENGINES = ("canary", "rules")
 STEMS = {"betterleaks": "rules"}  # the name of a catalogue's files, when it is not the catalogue's
@@ -72,8 +74,11 @@ def _named(source: str) -> str:
 
 def candidates(source: str, rules: list[dict]) -> tuple[list[dict], dict, list[str]]:
     """The rules `entries` takes with nothing left out, the reason of each refused one, and those the catalogue
-    never reports alone that the register does not name as secrets (`components`)."""
-    components = patterns.load()[source].get("components", [])
+    never reports alone that the register does not name as secrets (`components`, or `except` for a part a harm
+    keeps out: it is measured again as the other rules left out are)."""
+    block = patterns.load()[source]
+    parts = {rule["id"] for rule in rules if rule.get("skipReport")}
+    components = [*block.get("components", []), *sorted(parts & set(block.get("except", {})))]
     taken = patterns.entries({source: {"except": {}, "components": components}}, source, rules)
     names = {entry["name"] for entry in taken}
     refused, unreported = {}, []
@@ -88,7 +93,7 @@ def candidates(source: str, rules: list[dict]) -> tuple[list[dict], dict, list[s
 
 
 def _betterleaks_bare(work: Path, taken: set[str]) -> Path:
-    """Betterleaks's configuration with the `taken` rules bare: expression, keywords, secret group and path."""
+    """Betterleaks's configuration with the `taken` rules bare: expression, keywords, value group and path."""
     lines = []
     for rule in patterns.catalogue("betterleaks"):
         if rule["id"] not in taken:
@@ -96,7 +101,7 @@ def _betterleaks_bare(work: Path, taken: set[str]) -> Path:
         assert "'''" not in rule["regex"]
         lines += ["[[rules]]", f"id = {json.dumps(rule['id'])}", f"regex = '''{rule['regex']}'''",
                   f"keywords = {json.dumps(rule.get('keywords', []))}"]
-        lines += [f"secretGroup = {rule['secretGroup']}"] if "secretGroup" in rule else []
+        lines += [f"valueGroup = {rule['valueGroup']}"] if "valueGroup" in rule else []
         lines += [f"path = '''{rule['path']}'''"] if "path" in rule else []
         lines.append("")
     toml = work / "rules.betterleaks.toml"
@@ -149,9 +154,25 @@ def _kingfisher_examples(work: Path, taken: set[str]) -> Path:
 
 
 def _betterleaks(work: Path, project: Path, folder: Path, bare: Path) -> tuple[list[dict], int]:
-    return measure.leaks(measure.tool("betterleaks", work), project, folder,
-                         ("--config", str(bare), "--max-decode-depth", "0", "--max-archive-depth", "0",
-                          "--ignore-gitleaks-allow", "--gitleaks-ignore-path", str(work / "no-betterleaksignore"))), 0
+    """`filesystem` of Betterleaks 2.0 on `project` with only the rules of `bare` (`cmd/directory.go`): no decoding,
+    no archives, no allow markers; it reads an ignore file only when told (`--ignore-file`). Its JSON report
+    (`report/finding.go`) gives the value it takes (`match.value`) and the line where the whole match starts."""
+    report = folder / "betterleaks.json"
+    run = subprocess.run([str(measure.tool("betterleaks", work)), "filesystem", str(project), "--config", str(bare),
+                          "--no-banner", "--output", str(report), "--exit-code", "0", "--log-level", "error",
+                          "--max-decode-depth", "0", "--max-archive-depth", "0", "--no-allow-signatures"],
+                         capture_output=True, timeout=measure.TIMEOUT)
+    if run.returncode:
+        raise RuntimeError(f"betterleaks exit {run.returncode}: {run.stderr.decode(errors='replace')[-400:]}")
+    found = json.loads(report.read_text(encoding="utf-8"))["findings"]
+    report.unlink()
+    out = []
+    for item in found:
+        file = os.path.relpath(item["location"]["path"], project)
+        if not file.startswith(".git/"):
+            out.append(measure._finding(project, file, item["location"].get("start_line", 0), item["rule_id"],
+                                        item["match"]["value"]))
+    return out, 0
 
 
 def _kingfisher(work: Path, project: Path, folder: Path, bare: Path) -> tuple[list[dict], int]:
@@ -286,10 +307,12 @@ def _engine(rules: list[dict]) -> engine.Engine:
 
 
 def engine_scan(scanner: engine.Engine, project: Path, files: list[str], source: str) -> tuple[list[dict], dict]:
-    """The findings of `scanner` on `files` of `project`, as `Engine.findings` makes them, each rule timed on each file
-    (rule 19): `{rule id: [seconds, file]}` where a rule took more than `SLOW`. A file with a NUL in its first 8 kB is
-    binary and not read, as Betterleaks does; a text is read as UTF-8 without its BOM, as Secretlint does."""
-    found, slowest = [], {}
+    """The findings of `scanner` on `files` of `project`, as `Engine.findings` makes them, each with its interval in
+    the file's UTF-8 (`start`, `end`), each rule timed on each file (rule 19): `{rule id: [seconds, file]}` where a rule
+    took more than `SLOW`. A value the scanner's placeholders take is dropped, as `Engine.findings` drops it. A file with
+    a NUL in its first 8 kB is binary and not read, as Betterleaks does; a text is read as UTF-8 without its BOM, as
+    Secretlint does."""
+    found, slowest, placeholder = [], {}, scanner._placeholder
     for name in files:
         data = (project / name).read_bytes()
         if b"\0" in data[:8192]:
@@ -305,17 +328,25 @@ def engine_scan(scanner: engine.Engine, project: Path, files: list[str], source:
             if took > max(SLOW, slowest.get(rule, [0])[0]):
                 slowest[rule] = [round(took, 3), name]
             for begin, end in spans:
-                if end > begin:
-                    found.append(measure._finding(project, name, encoded.count(b"\n", 0, begin) + 1,
-                                                  _named(source) + rule,
-                                                  encoded[begin:end].decode("utf-8", "surrogatepass")))
+                value = encoded[begin:end].decode("utf-8", "surrogatepass")
+                if end > begin and not (placeholder and placeholder(value)):
+                    found.append(dict(measure._finding(project, name, encoded.count(b"\n", 0, begin) + 1,
+                                                       _named(source) + rule, value), start=begin, end=end))
     return found, slowest
 
 
+def _placeholders() -> engine.Placeholders:
+    """The placeholders of the shipped catalog (rule 22), which `Engine.findings` drops in every rule's secret."""
+    policy = catalog.read(patterns.RULES)["placeholders"]
+    return engine.Placeholders(tuple(policy["matches"]), tuple(policy["contains"]))
+
+
+@functools.cache
 def _configured(source: str) -> engine.Engine:
-    """The engine with the rules Daodan's register takes from every catalogue but `source` (rule 17)."""
-    return engine.Engine(rule for rule in patterns.rules(by_origin=True)
-                         if not rule.name.startswith(source + ":"))
+    """The engine with the rules Daodan's register takes from every catalogue but `source`, and the catalog's
+    placeholders (rules 17 and 24, as rule 32 reads them)."""
+    return engine.Engine((rule for rule in patterns.rules(by_origin=True) if not rule.name.startswith(source + ":")),
+                         _placeholders())
 
 
 def measured_engine(source: str, project: Path, folder: Path, work: Path, scanner: engine.Engine, ids: set[str],
@@ -328,9 +359,9 @@ def measured_engine(source: str, project: Path, folder: Path, work: Path, scanne
     first = folder / f"{stem}.json"  # the bare tool's findings of the measure before, when there is one
     raw = json.loads(first.read_text(encoding="utf-8")) if first.is_file() else {named: []}
     raw[named] = [item for item in raw[named] if item["rule"] in ids]
-    # without the measure before, every rule runs in the bare tool; so do they on the examples, where the new rules
-    # bring files the measure before did not read
-    again = not first.is_file() or (new_bare is not None and folder.name.endswith("-examples-rules"))
+    # without the measure before of this version, every rule runs in the bare tool; so do they on the examples, where
+    # the new rules bring files the measure before did not read
+    again = not before or not first.is_file() or (new_bare is not None and folder.name.endswith("-examples-rules"))
     if again:
         raw[named] = []
     filtered = 0 if again else before.get("filtered", 0)
@@ -344,8 +375,9 @@ def measured_engine(source: str, project: Path, folder: Path, work: Path, scanne
     seconds = round(time.monotonic() - start, 2)
     if source == "titus":
         raw["titus_bare"] = _titus_alone(work, project, bare, raw)
-    if folder.name.endswith("-examples-rules"):  # rule 17: the engine with the other catalogues, Secretlint's included
-        raw["daodan"] = engine_scan(_configured(source), project, files, source)[0]
+        # rules 17 and 24: the engine with the other catalogues, Secretlint's included, where `rules` finds something
+        raw["daodan"] = engine_scan(_configured(source), project, sorted({item["file"] for item in raw["rules"]}),
+                                    source)[0]
     (folder / f"{stem}-engine.json").write_text(json.dumps(raw, indent=1), encoding="utf-8")
     return {"files": len(files), "seconds": {"engine": seconds}, "filtered": filtered, "slowest": slowest,
             "findings": {engine_name: by_rule(raw[engine_name], source) for engine_name in ("rules", named)}}
@@ -355,12 +387,13 @@ def measure_all(arguments) -> int:
     """Rules 18 and 19: the engine with every rule `engine_rule` writes, beside the bare tool."""
     work, source = arguments.work.resolve(), arguments.source
     stem = STEMS.get(source, source)
-    (work / "no-betterleaksignore").mkdir(parents=True, exist_ok=True)
     rules = patterns.catalogue(source)
     taken, refused, unreported = candidates(source, rules)
     ids = {entry["name"].split(":", 1)[1] for entry in taken}
     first = HERE / "results" / f"{stem}.json"
-    before = json.loads(first.read_text(encoding="utf-8")) if first.is_file() else {"taken": [], "cases": {}}
+    before = json.loads(first.read_text(encoding="utf-8")) if first.is_file() else {}
+    if before.get(source) != patterns.SOURCES[source]["version"]:  # another version's tool and expressions
+        before = {"taken": [], "cases": {}}
     new = ids - set(before["taken"])
     bare = BARE[source][0](work, ids)
     new_bare = None
@@ -443,21 +476,44 @@ def engine_times(arguments) -> int:
     return 0
 
 
+def _covered(span: tuple[int, int], spans: list[tuple[int, int]]) -> bool:
+    """Interval cover, by a sweep over `spans` sorted by their start: whether their union holds every byte of `span`."""
+    reach, end = span
+    for begin, finish in sorted(spans):
+        if begin > reach:
+            break
+        reach = max(reach, finish)
+    return reach >= end
+
+
+def _spans(items: list[dict]) -> dict[str, list[tuple[int, int]]]:
+    """The intervals of `items` in each file."""
+    spans = collections.defaultdict(list)
+    for item in items:
+        spans[item["file"]].append((item["start"], item["end"]))
+    return spans
+
+
+def _left(items: list[dict], spans: dict, placeholder) -> list[dict]:
+    """Rule 32: the findings of `items` that the intervals `spans` (of Daodan's configuration without the source's
+    rules) leave or leave in part, in the same file; a value the catalog's placeholders take is masked by neither."""
+    return [item for item in items if not placeholder(item["value"])
+            and not _covered((item["start"], item["end"]), spans.get(item["file"], []))]
+
+
 def _needless(raw: dict | None, source: str) -> set[str]:
-    """Rule 17: the rules each of whose examples that hold a secret (`pos-*`, as the reference reads its secret) holds a
-    finding of Daodan's configuration as built, without the source's rules, that holds that secret."""
+    """Rule 17, as rule 32 reads it: the rules each of whose examples that hold a secret (`pos-*` of the rule's own
+    folder) the configuration without the source's rules masks wherever the rule does (`_left`). A rule rule 8 does not
+    keep out finds there the values the reference finds."""
     if raw is None:
         return set()
-    masked = collections.defaultdict(list)
-    for item in raw["daodan"]:
-        masked[item["file"]].append(item["value"])
-    examples = collections.defaultdict(lambda: collections.defaultdict(set))
-    for item in raw[f"{source}_bare"]:
-        rule_folder, name = item["file"].split("/", 1)
-        if name.startswith("pos-") and item["rule"] == rule_folder:
-            examples[item["rule"]][item["file"]].add(item["value"])
-    return {rule for rule, files in examples.items()
-            if all(any(secret in value for value in masked[file]) for file, secrets in files.items() for secret in secrets)}
+    found = collections.defaultdict(list)
+    for item in raw["rules"]:
+        rule, (folder, name) = _rule(item, source), item["file"].split("/", 1)
+        if rule == folder and name.startswith("pos-"):
+            found[rule].append(item)
+    placeholder, spans = _placeholders().compiled(), _spans(raw["daodan"])
+    return {rule for rule, items in found.items() if not _left(items, spans, placeholder)}
 
 
 def _first_measure_labels(case: str, first: dict, labels: dict) -> dict:
@@ -482,6 +538,11 @@ def report_all(arguments) -> int:
     differs: dict[str, list] = collections.defaultdict(list)
     harms: dict[str, list] = collections.defaultdict(list)  # rule 9: where it masks a `not_secret`
     projects: dict[str, set] = collections.defaultdict(set)  # the projects of its tokens the canary misses
+    # rules 23 and 24 (32): by label, the places of the corpus where a rule masks what the configuration leaves, and
+    # the negative examples where it does
+    alone: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
+    negatives: collections.Counter = collections.Counter()
+    placeholder = _placeholders().compiled()
     raws, queue, seconds = {}, [], collections.Counter()
     for case, row in results["cases"].items():
         if "error" in row:
@@ -507,6 +568,9 @@ def report_all(arguments) -> int:
         first = {"canary": []} if case == examples else json.loads(
             (work / case / "secrets.json").read_text(encoding="utf-8"))
         known = _first_measure_labels(case, first, labels)
+        at, spans = collections.defaultdict(list), _spans(raw["daodan"]) if source == "titus" else {}
+        for item in raw["rules"]:
+            at[item["file"], item["line"], item["sha256"]].append(item)
         for group in report.groups({"canary": first["canary"], "rules": raw["rules"]}, ENGINES):
             rules = {item.split(named, 1)[1] for item in group["rules"] if item.startswith("rules:")}
             if not rules or (case == examples and not Path(group["file"]).name.startswith("neg-")):
@@ -522,6 +586,13 @@ def report_all(arguments) -> int:
                     projects[rule].add(case)
                 if label == "not_secret":
                     harms[rule].append([case, group["file"], group["line"]])
+                if source == "titus" and _left([item for member in dict.fromkeys(group["members"])
+                                                for item in at.get(member, []) if _rule(item, source) == rule],
+                                               spans, placeholder):
+                    if case == examples:
+                        negatives[rule] += 1
+                    else:
+                        alone[rule][label or "unlabelled"] += 1
             if label is None:
                 lines = (project / group["file"]).read_text(encoding="utf-8", errors="replace").splitlines()
                 line = lines[group["line"] - 1][:300] if 0 < group["line"] <= len(lines) else ""
@@ -533,7 +604,8 @@ def report_all(arguments) -> int:
                 slow[rule] = [took, f"{case}/{file}"]
     if source == "titus":
         needless = _needless(raws.get(examples), source)
-    decided = differs.keys() | harms.keys() | slow.keys() | needless  # rules 8, 9, 16 and 17 need no label
+    # rules 8, 9, 16 and 17 need no label; rule 24 the labels of what a rule rule 17 leaves out masks alone
+    decided = differs.keys() | harms.keys() | slow.keys() | {rule for rule in needless if not alone[rule]}
     queue = [item for item in queue if not decided.issuperset(item["rules"])]
     decisions = {}
     for rule in results["taken"]:
@@ -544,6 +616,11 @@ def report_all(arguments) -> int:
             decision = "out: masks a not_secret (9)"
         elif rule in slow:
             decision = "out: over 1 s on one file (16)"
+        elif rule in needless and alone[rule]["provider_token"]:
+            decision = ("out: alone it masks a provider_token of the corpus, and a negative example (23, 24)"
+                        if negatives[rule] else "taken: alone it masks a provider_token of the corpus (24)")
+        elif rule in needless and alone[rule]["unlabelled"]:
+            decision = "pending: unlabelled findings"
         elif rule in needless:
             decision = "out: the configuration masks its examples (17)"
         elif any(label.startswith("unlabelled") for label in counts):
@@ -555,6 +632,8 @@ def report_all(arguments) -> int:
                            "differs": len(differs.get(rule, [])), "differs_first": differs.get(rule, [])[:10]}
         if rule in slow:
             decisions[rule]["slowest"] = slow[rule]
+        if alone[rule] or negatives[rule]:
+            decisions[rule].update(alone=dict(sorted(alone[rule].items())), negatives_left=negatives[rule])
     summary = {source: results[source], "refused": len(results["refused"]),
                "unreported": len(results["unreported"]), "taken": len(results["taken"]), "seconds": dict(seconds),
                "decisions": collections.Counter(d["decision"] for d in decisions.values()),

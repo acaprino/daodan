@@ -943,3 +943,29 @@ test('a lock pin never replaces a manifest constraint or becomes a declaration',
   });
   expect(output?.declarations ?? []).toHaveLength(0);
 }, 20_000);
+
+test('the GitHub Action writes the legacy result without printing private dependency URLs', async () => {
+  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'stack-analyser-action-'));
+  try {
+    const remote = 'git+https://user:example-only@example.org/repo.git';
+    await fs.writeFile(
+      path.join(cwd, 'package.json'),
+      JSON.stringify({ private: true, dependencies: { remote } })
+    );
+    const { stdout, stderr } = await promisify(execFile)(
+      process.execPath,
+      ['--import', tsxImport, path.join(import.meta.dirname, 'github-action.ts')],
+      { cwd, env: { ...process.env, GITHUB_WORKSPACE: cwd, GITHUB_ACTIONS: 'true', CI: 'true' } }
+    );
+
+    expect(stdout + stderr).not.toContain('example-only');
+
+    const output = JSON.parse(
+      await fs.readFile(path.join(cwd, 'stack-output.json'), 'utf8')
+    ) as AnalyserJson;
+
+    expect(output.dependencies).toContainEqual(['npm', 'remote', remote]);
+  } finally {
+    await fs.rm(cwd, { recursive: true, force: true });
+  }
+}, 20_000);

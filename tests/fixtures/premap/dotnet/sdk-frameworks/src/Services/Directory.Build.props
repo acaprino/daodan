@@ -1,0 +1,6 @@
+<Project>
+  <ItemGroup>
+    <!-- one file for every project under it: MSBuild imports it in each one's evaluation -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+</Project>

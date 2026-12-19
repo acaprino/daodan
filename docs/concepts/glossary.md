@@ -396,9 +396,9 @@ referenced. Compilers' indexers write it in the container and Daodan reads it as
 `codebase_map_scope` returns the target's inventory and what its perimeter leaves out, and starts no analysis. See
 *Perimeter* and [MCP tools](../reference/mcp-tools.md).
 
-**Secret check.** Daodan's engine (`daodan.secrets.engine`) with the rules of Secretlint, Betterleaks, Kingfisher
-and Titus: it checks environment files, including examples, and masks recognised secrets in guarded prompts and
-results. A clean scan never authorises a private value.
+**Secret check.** Daodan's engine (`daodan.secrets.engine`) with the rules of Secretlint, Betterleaks, Kingfisher,
+Titus and Microsoft security-utilities: it checks environment files, including examples, and masks recognised
+secrets in guarded prompts and results. A clean scan never authorises a private value.
 See [Secrets and masking](../architecture/services/secrets-and-masking.md).
 
 **Seed volume.** A volume holding a restored Node dependency tree that the containers of a run share. See
@@ -439,8 +439,8 @@ toolchain; a launcher is a module that starts a tool in the container; a version
 (screen). The full list is in the last section. See [Species](map-model.md#species) and the
 [ADR](../adr/2026-11-26-give-each-map-node-a-closed-species-and-derive-its-natures.md).
 
-**stack-analyser.** The recognizer of a project's technologies, a fork of Specfy's. Daodan runs a pinned release in
-its own Node, outside the analyzed project. See
+**stack-analyser.** Daodan's Stack Analyzer, the recognizer of a project's technologies, derived from Specfy's
+stack-analyser (MIT). Daodan runs a pinned release in its own Node, outside the analyzed project. See
 [03 · Stack recognition](../architecture/steps/03-recognize-stack.md).
 
 **Stage.** One analyzer's run inside the engine pass. See

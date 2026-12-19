@@ -16,7 +16,9 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
+
+from daodan.core.paths import inside
 
 NAME, VERSION, RANK = "go", "1.27.3", "model"  # the Go release Daodan pins (`resolve_edges.GO_VERSION`)
 CACHE_KEYS = ("go-starts-and-requirements-v2",)
@@ -26,10 +28,6 @@ OFF = {**ENV, "GOWORK": "off"}
 
 def _parent(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
-
-
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
 
 
 def _stream(text: str) -> list:
@@ -57,7 +55,7 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
     out += [_command(["go", "work", "edit", "-json"], work, ENV, "execute") for work in works]
     for mod in mods:
         out.append(_command(["go", "mod", "edit", "-json"], mod, OFF, "execute"))
-        for env in [OFF] + ([ENV] if any(_inside(mod, work) for work in works) else []):
+        for env in [OFF] + ([ENV] if any(inside(mod, work) for work in works) else []):
             out += [_command(["go", "list", "-m", "-json"], mod, env, "execute"),
                     _command(["go", "list", "-e", "-json", "./..."], mod, env, "prepare")]
     return out
@@ -77,7 +75,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if result is None or result["returncode"] != 0:
             if report and result is not None:
                 gaps.append({"kind": "model_failed", "path": cwd,
-                             "detail": f"{argv}: {(result['stderr'] or result['stdout']).strip()[-400:]}"})
+                             "detail": f"{argv}: {quoted(result['stderr'] or result['stdout'])[-400:]}"})
             return None
         return result["stdout"]
 
@@ -99,7 +97,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     mods = sorted({cwd for cwd, argv, _ in answers if argv == "go mod edit -json"})
     active = {}
     for mod in mods:
-        nearest = max((w for w in workspaces if _inside(mod, w["root"])),
+        nearest = max((w for w in workspaces if inside(mod, w["root"])),
                       key=lambda w: len(w["root"].split("/")) + (w["root"] != "."), default=None)
         if nearest and mod in nearest["members"]:
             active[mod] = nearest["root"]
@@ -136,7 +134,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if (written or {}).get("Replace"):
             config["replace"] = {r["Old"]["Path"]: r["New"]["Path"] + (f"@{r['New']['Version']}" if r["New"].get("Version") else "")
                                  for r in written["Replace"]}
-        broken = [f"{p['ImportPath']}: {(p.get('Error') or {}).get('Err', '')[:160]}" for p in packages if p.get("Error")]
+        broken = [f"{p['ImportPath']}: {quoted((p.get('Error') or {}).get('Err'))[:160]}" for p in packages if p.get("Error")]
         if broken:
             gaps.append({"kind": "model_failed", "path": mod, "detail": "go list: " + "; ".join(broken[:5])})
         requires = (written or {}).get("Require") or []

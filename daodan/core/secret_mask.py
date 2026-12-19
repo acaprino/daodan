@@ -46,8 +46,13 @@ def _engine() -> engine.Engine | _Unavailable:
         return _Unavailable(str(error))
 
 
+CHUNK = 1 << 20  # characters encoded at a time to count a text's UTF-16 units, without a copy of all of it
+
+
 def _units(text: str, offsets: set[int]) -> dict[int, int]:
     """Each character offset of `offsets` in `text` as an offset in UTF-16 code units, as `_mask` counts."""
+    if text.isascii():  # one character, one unit: no copy of the text before each offset (benchmark rule 39)
+        return {offset: offset for offset in offsets}
     found, units, last = {}, 0, 0
     for offset in sorted(offsets):
         units += len(text[last:offset].encode("utf-16-le", "surrogatepass")) // 2
@@ -56,7 +61,30 @@ def _units(text: str, offsets: set[int]) -> dict[int, int]:
 
 
 def _mask(text: str, ranges: list) -> str:
-    """`text` with every unit of each range a `*`, line breaks kept."""
+    """`text` with every unit of each range a `*`, line breaks kept. A text whose characters are each one unit is
+    masked in its own characters: a UTF-16 copy of it and the copy's edit held five times a large text."""
+    # Strict, as `_mask_units` encodes it: a lone surrogate raises, since no UTF-16 holds one.
+    size = sum(len(text[at:at + CHUNK].encode("utf-16-le")) for at in range(0, len(text), CHUNK)) // 2
+    if not ranges:
+        return text
+    if size != len(text):  # a character past U+FFFF takes two units
+        return _mask_units(text, ranges)
+    for start, end in ranges:
+        if not (type(start) is int and type(end) is int and 0 <= start < end <= size):
+            raise ValueError(f"range {start}..{end} is outside the text")
+    pieces, last = [], 0
+    for start, end in sorted(ranges):  # ranges that overlap: each character is masked once
+        if end > last:
+            start = max(start, last)
+            pieces += (text[last:start], "\n".join("\r".join("*" * len(part) for part in line.split("\r"))
+                                                   for line in text[start:end].split("\n")))
+            last = end
+    pieces.append(text[last:])
+    return "".join(pieces)
+
+
+def _mask_units(text: str, ranges: list) -> str:
+    """`_mask` in UTF-16 code units, for a text with characters past U+FFFF."""
     original = text.encode("utf-16-le")
     units = bytearray(original)
     for start, end in ranges:
@@ -85,17 +113,27 @@ def _findings(body: str, name: str) -> list[engine.Finding]:
     return findings
 
 
-def masked(text: str, name: str) -> dict:
+def masked(text: str, name: str, *also: str, secrets: set[str] | None = None) -> dict:
     """`{text, found, kinds}`: the text with each secret the engine finds masked, how many ranges it masked, the
-    rules that found them. Without the engine's rules, or on a text that cannot be read: `Gap`, and no text."""
+    rules that found them. Without the engine's rules, or on a text that cannot be read: `Gap`, and no text. A file
+    known by other names too (`also`: a link and the file it names) is read under each, and what each finds is masked,
+    so a rule that reads a file for its name (`read_by_name`) reads it under any of them. `secrets` receives each
+    secret masked, as the text holds it, for a page that shows the text masked and must mask the same secret where
+    another text quotes it (`review_html.render`); it is never recorded."""
     if not text.strip():
         return {"text": text, "found": 0, "kinds": []}
     bom = "\ufeff" if text.startswith("\ufeff") else ""  # not part of the text, as a reader of the file sees it
     body = text[len(bom):]
     try:
-        findings = _findings(body, name.replace("\\", "/"))
+        names = []
+        for each in (name, *also):
+            if not any(_read_alike(each.replace("\\", "/"), kept) for kept in names):
+                names.append(each.replace("\\", "/"))
+        findings = [finding for each in names for finding in _findings(body, each)]
         units = _units(body, {offset for finding in findings for offset in (finding.start, finding.end)})
         text = bom + _mask(body, [(units[finding.start], units[finding.end]) for finding in findings])
+        if secrets is not None:
+            secrets.update(body[finding.start:finding.end] for finding in findings)
     except Gap:
         raise
     except Exception:  # noqa: BLE001 - any failure is a Gap: a caller that handles Gap never lets the text out
@@ -112,6 +150,15 @@ def read_by_name(name: str) -> bool:
     the name a text is given under, so such a text is checked alone under its own: a batch and a tool result go
     under one name for several files."""
     return _engine().by_name(name.replace("\\", "/"))
+
+
+def _read_alike(name: str, other: str) -> bool:
+    """Whether the rules read a text the same under both names, so that one scan does for both. The engine reads a name
+    through the rules that read a file for its name (`read_by_name`) and through the file name's ending (the checks of
+    the rule `npm`): two names of one file name that no such rule reads, a path through `..` or a linked folder, are
+    read alike."""
+    return name == other or (name.rsplit("/", 1)[-1] == other.rsplit("/", 1)[-1]
+                             and not read_by_name(name) and not read_by_name(other))
 
 
 UNAVAILABLE = "Project content withheld: the secret check could not verify the response."

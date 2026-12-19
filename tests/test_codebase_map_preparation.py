@@ -24,6 +24,7 @@ ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "restore"
 def recorded(manager):
     stored = json.loads((ANSWERS / f"{manager}.json").read_text(encoding="utf-8"))
     assert stored["line"] == preparation.restore(manager, ["good", "bad"]), "the recorded line is not the current one"
+    assert all(stored["versions"].values()), "the recording names no version of what ran it"
     return stored["result"]
 
 
@@ -45,6 +46,49 @@ def test_a_restore_runs_where_the_build_starts_and_its_hosts_are_declared_once()
     assert preparation.restores(files) == {"gradle": ["."], "maven": ["."]}
     assert preparation.restores(["a/pom.xml", "b/pom.xml", "b/c/pom.xml"]) == {"maven": ["a", "b"]}
     assert set(preparation.RESTORES["gradle"]["hosts"]) >= {"plugins.gradle.org", "services.gradle.org"}
+
+
+def test_the_jvm_restore_covers_the_build_files_the_snapshot_perimeter_walks(tmp_path):
+    """A Gradle build with a pom.xml in a folder Git ignores (`vendor/`, fetched by a script): the copy does not hold
+    it, so no Maven restore runs there and fails as `restore_failed`."""
+    import subprocess
+    from daodan.core.preparation import jvm
+
+    git = shutil.which("git")
+    if not git:
+        pytest.skip("git decides what the copy holds")
+    for rel, text in {"settings.gradle": "rootProject.name = 'shop'\n", "app/build.gradle": "plugins { id 'java' }\n",
+                      "vendor/lib/pom.xml": "<project/>\n", ".gitignore": "vendor/\n"}.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text, encoding="utf-8")
+    for args in (["init", "-q"], ["add", "."]):
+        subprocess.run([git, "-C", str(tmp_path), *args], check=True, capture_output=True)
+    assert jvm.restore_lines(tmp_path) == preparation.restore_line(jvm.RESTORES, "gradle", ["."]) + "\n"
+
+
+def test_a_wrapper_the_properties_grammar_reads_gives_its_own_build_tool(tmp_path):
+    """`distributionUrl https\\://...` (white space as the separator) and `https\\u003a//...` are what Gradle's wrapper
+    reads with `java.util.Properties`: the build tool is the wrapper's Gradle, not Daodan's default. An entry the
+    grammar does not read (an unclosed `${`, a final `\\`, which `load` reads as text) leaves the others standing."""
+    from daodan.core import container
+    from daodan.core.preparation import jvm
+
+    url = "https://services.gradle.org/distributions/gradle-7.6-bin.zip"
+    (tmp_path / "settings.gradle").write_text("rootProject.name = 'shop'\n", encoding="utf-8")
+    wrapper = tmp_path / "gradle/wrapper/gradle-wrapper.properties"
+    wrapper.parent.mkdir(parents=True)
+    for text in ("distributionUrl https\\://services.gradle.org/distributions/gradle-7.6-bin.zip\n",
+                 "distributionUrl=https\\u003a//services.gradle.org/distributions/gradle-7.6-bin.zip\n",
+                 "distributionUrl=https\\://services.gradle.org/distributions/gradle-7.6-bin.zip\nmirror=${\nlast=\\"):
+        wrapper.write_text(text, encoding="utf-8")
+        assert jvm.wanted(tmp_path) == [("gradle", url, None, "gradle/wrapper/gradle-wrapper.properties")]
+    for text, said in (("distributionUrl=\\u12\x00\x01", "syntax error: line 1"),  # no Gradle default for them
+                       ("distributionUrl=https\\u12://x\n", r"malformed \\uxxxx escape")):
+        wrapper.write_text(text, encoding="utf-8")
+        with pytest.raises(container.Gap, match=r"gradle wrapper \(gradle/wrapper/gradle-wrapper\.properties\) could "
+                                                f"not be read: {said}$"):
+            jvm.wanted(tmp_path)
+        assert jvm.registries(tmp_path) == jvm.READ_ONLY + jvm.PLUGIN_PORTAL  # the build files say Gradle
 
 
 def test_a_nested_folder_with_npm_s_own_lockfile_is_a_restore_of_its_own():
@@ -339,6 +383,53 @@ def test_yarn_installs_from_its_lockfile_and_one_out_of_date_is_a_gap():
     assert "lockfile" in gaps[0]["detail"].lower()
 
 
+def test_lifecycle_scripts_stopped_at_the_limit_are_a_generation_gap_that_names_it(tmp_path, monkeypatch):
+    """GNU timeout prints nothing when it stops the scripts: the gap says they were stopped at Daodan's limit."""
+    import subprocess
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    monkeypatch.setattr(preparation.base, "LIMIT", 1)
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    (tools / "npm").write_text("#!/bin/sh\nsleep 5\n", encoding="utf-8", newline="\n")
+    (tools / "npm").chmod(0o755)
+    (tmp_path / "web").mkdir()
+    done = subprocess.run(["sh", "-c", preparation.rebuild("npm", ["web"])], cwd=tmp_path, capture_output=True,
+                          text=True, timeout=60, env={**os.environ, "PATH": f"{tools}:{os.environ['PATH']}"})
+    [gap] = preparation.generation_gaps(done.stderr)
+    assert (gap["kind"], gap["manager"], gap["path"]) == ("generation_failed", "npm", "web")
+    assert gap["detail"].startswith("stopped after 1 s"), gap
+
+
+FAKE_COREPACK = """#!/bin/sh
+[ "$*" = "yarn --version" ] && { echo "$YARN"; exit 0; }
+echo "corepack $*" >> "$CALLS"
+"""
+
+
+def test_yarn_restores_and_rebuilds_with_the_line_of_the_yarn_corepack_runs(tmp_path, monkeypatch):
+    """A Yarn 2+ folder needs no `.yarnrc.yml` (its `packageManager` names it): the line follows the Yarn Corepack runs
+    there, `--immutable` and `yarn rebuild` from 2, `--frozen-lockfile` and npm's rebuild for 1, which has none."""
+    import subprocess
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    tools = tmp_path / "tools"
+    (tools / "corepack" / "bin").mkdir(parents=True)
+    for path, text in ((tools / "corepack" / "bin" / "corepack", FAKE_COREPACK),
+                       (tools / "npm", '#!/bin/sh\necho "npm $*" >> "$CALLS"\n')):
+        path.write_text(text, encoding="utf-8", newline="\n")
+        path.chmod(0o755)
+    (tmp_path / "web").mkdir()
+    ran = {}
+    for version in ("4.6.0", "1.22.22"):
+        calls = tmp_path / f"calls-{version}"
+        for line in (preparation.restore("yarn", ["web"]), preparation.rebuild("yarn", ["web"])):
+            subprocess.run(["sh", "-c", line.replace(preparation.T, str(tools))], cwd=tmp_path, check=True, timeout=60,
+                           env={**os.environ, "PATH": f"{tools}/corepack/bin:{tools}:{os.environ['PATH']}",
+                                "CALLS": str(calls), "YARN": version})
+        ran[version] = calls.read_text(encoding="utf-8").splitlines()
+    assert ran == {"4.6.0": ["corepack yarn install --immutable --mode=skip-build", "corepack yarn rebuild"],
+                   "1.22.22": ["corepack yarn install --frozen-lockfile --ignore-scripts", "npm rebuild"]}
+
+
 FAKE_NPM = """#!/bin/sh
 echo "npm $*" >> "$CALLS"
 [ -n "${REFUSE:-}" ] && { echo "npm error code EBADENGINE" >&2; exit 1; }
@@ -567,8 +658,9 @@ def test_a_python_folder_whose_install_fails_is_installed_again_without_its_vcs_
 
     calls, [gap] = restore("pip", ["mylib"])
     without = f"{state}/{preparation.WITHOUT.rsplit('/', 1)[1]}"
-    assert calls[-2:] == [f"uv pip install -q --python {state}/venvs/a -r pyproject.toml",
-                          f"uv pip install -q --python {state}/venvs/a -r pyproject.toml --overrides {without}"]
+    venv = preparation.python.venv("a").replace(preparation.STATE, str(state))
+    assert calls[-2:] == [f"uv pip install -q --python {venv} -r pyproject.toml",
+                          f"uv pip install -q --python {venv} -r pyproject.toml --overrides {without}"]
     assert gap["kind"] == "vcs_not_installed" and gap["manager"] == "pip" and gap["path"] == "a"
     assert "mylib @ | │ git+https://github.com/example/mylib.git@v1.4.0`" in gap["detail"]
     assert "Git executable not found" in gap["detail"]
@@ -724,6 +816,24 @@ def test_a_dotnet_solution_that_does_not_restore_restores_each_of_its_projects_a
     [gap] = preparation.restore_gaps(done.stderr)
     assert (gap["kind"], gap["manager"], gap["path"]) == ("restore_failed", "dotnet", ".")
     assert "maui-tizen" in gap["detail"] and "src/Maui/Maui.csproj : error NETSDK1147" in gap["detail"]
+
+
+def test_a_dotnet_solution_whose_name_has_a_space_is_restored_as_one_argument(tmp_path, monkeypatch):
+    """`dotnet restore` gets the solution's name as one word, and no word when the folder has no solution."""
+    import os
+    import subprocess
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    tools, calls = tmp_path / "bin", tmp_path / "calls.txt"
+    tools.mkdir()
+    (tools / "dotnet").write_text('#!/bin/sh\necho "$#:$*" >> "$CALLS"\n', encoding="utf-8", newline="\n")
+    (tools / "dotnet").chmod(0o755)
+    for folder, solution in (("named", "My App.sln"), ("plain", None)):
+        (tmp_path / folder).mkdir()
+        if solution:
+            (tmp_path / folder / solution).write_text("", encoding="utf-8")
+    subprocess.run(["sh", "-c", preparation.restore("dotnet", ["named", "plain"])], cwd=tmp_path, check=True,
+                   env={**os.environ, "PATH": f"{tools}:{os.environ['PATH']}", "CALLS": str(calls)})
+    assert calls.read_text(encoding="utf-8").splitlines() == ["2:restore My App.sln", "1:restore"]
 
 
 # What Google's sdkmanager does here: it accepts the licences it is answered `y` to, and installs a package only
@@ -1381,21 +1491,23 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
     assert runner.family({"runner": "uvicorn", "root": "other"}, record) is None
     assert runner.family({"runner": "npm", "root": "svc"}, record) == "node"
 
-    # JVM specialist: regex-free properties parser (including `\` continuations), URL guard, pin overrides, and providers.
+    # JVM specialist: the properties grammar read as `java.util.Properties.load` reads it, URL guard, pin overrides,
+    # and providers.
     props_file = tmp_path / "gradle-wrapper.properties"
     props_file.write_text(
         "# comment ending with \\\n"
         "distributionUrl=https\\://services.gradle.org/distributions/gradle-8.10.2-bin.zip\n"
         "wrappedUrl=https\\://services.gradle.org/\\\n"
         "  distributions/gradle-8.10.2-all.zip\n"
-        "custom\\=key : val\\=1 \nignored line without separator\n",
+        "custom\\=key : val\\=1 \nspaced value without separator\nescaped=https\\u003a//x\\tq\n",
         encoding="utf-8",
     )
-    parsed_props = jvm.properties(props_file)
+    parsed_props = jvm.properties(props_file)[0]
     assert parsed_props["distributionUrl"] == "https://services.gradle.org/distributions/gradle-8.10.2-bin.zip"
     assert parsed_props["wrappedUrl"] == "https://services.gradle.org/distributions/gradle-8.10.2-all.zip"
-    assert parsed_props["custom=key"] == "val=1"
-    assert "ignored line without separator" not in parsed_props
+    assert parsed_props["custom=key"] == "val=1 "  # `load` keeps a value's trailing white space
+    assert parsed_props["spaced"] == "value without separator"  # white space separates a key too
+    assert parsed_props["escaped"] == "https://x\tq"
     assert jvm.valid_distribution_url("gradle", parsed_props["distributionUrl"]) is True
     assert jvm.valid_distribution_url("gradle", parsed_props["wrappedUrl"]) is True
     assert jvm.valid_distribution_url("gradle", "https://evil.example/gradle-8.10.2-bin.zip") is False
@@ -1568,18 +1680,33 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
             assert not stmt.module.startswith("daodan.core.premap"), stmt.module
 
 
-if __name__ == "__main__":  # recording a manager's answer, in Modal's container only (the restore runs packages' code):
+if __name__ == "__main__":  # recording a manager's answer, in a container only (Modal, or tests/modal_pytest.py's
+    # image locally), as the restore runs packages' code:
     # modal run tests/modal_pytest.py --command "env PYTHONPATH=. python tests/test_codebase_map_preparation.py record pip"
     #   --fetch tests/fixtures/premap/restore/pip.json
+    # yarn with the image's Node first on PATH (`env PATH=/opt/node-v24.22.3-linux-x64/bin:...`, Corepack is there);
+    # dotnet with the SDK `premap.dotnet` names (`DOWNLOAD`) unpacked in /opt/dotnet, on PATH and as DOTNET_ROOT.
     import subprocess
+    from tests.fixtures.premap.recording import require_container
     _, word, manager = sys.argv
     assert word == "record"
-    if not os.environ.get("MODAL_TASK_ID"):
-        sys.exit("the restore runs in Modal's container only: modal run tests/modal_pytest.py --command ...")
+    assert manager in ("pip", "uv", "yarn", "dotnet"), (
+        manager, "this recorder names the version of pip, uv, Yarn and .NET only")
+    require_container("a manager's restore")
     line = preparation.restore(manager, ["good", "bad"])
     done = subprocess.run(["sh", "-c", line], cwd=ANSWERS / manager, capture_output=True, text=True, timeout=900)
-    version = subprocess.run(["uv", "--version"], capture_output=True, text=True).stdout.split()[1]
-    stored = {"versions": {"uv": version}, "image": "modal debian_slim python 3.13 (tests/modal_pytest.py)",
+
+    # under the restore's own exports, as it ran: .NET without ICU starts only with invariant globalization
+    def said(command: str) -> str:
+        before = preparation.RESTORES[manager].get("before") or ":"
+        out = subprocess.run(["sh", "-c", f"{before}; {command}"], capture_output=True, text=True).stdout.strip()
+        assert out, (manager, command)  # fails before writing: a recording names the version of what ran it
+        return out
+    # the version of what ran the restore: Corepack's Yarn on the image's Node, the .NET SDK, uv for pip and uv
+    version = ({"yarn": "node " + said("node --version").removeprefix("v")} if manager == "yarn" else
+               {"dotnet": said("dotnet --version")} if manager == "dotnet" else
+               {"uv": said("uv --version").split()[1]})
+    stored = {"versions": version, "image": "debian_slim python 3.13 (tests/modal_pytest.py)",
               "line": line, "result": {"returncode": done.returncode, "stdout": done.stdout, "stderr": done.stderr}}
     (ANSWERS / f"{manager}.json").write_text(json.dumps(stored, indent=1) + "\n", encoding="utf-8")
 

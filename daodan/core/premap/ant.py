@@ -3,9 +3,11 @@
 The Java helper configures each default build.xml with Ant's ProjectHelper. The
 configuration evaluates top-level tasks, including imports, but requests no target.
 The model has no shell recipes: dependencies, locations and the names of each target's own tasks come from Ant
-itself. The first target, in Ant's order, that runs one of Ant's JUnit tasks (`TESTS`: `junit`, `junitlauncher`) is
-the folder's `tests` entry (one per folder and runner, `premap.IDENTITY`): `ant <target>` in the build file's folder,
-runner `ant`, a command the JVM observer runs as written (`dynamic.scripted`).
+itself. The first target in declaration order that runs one of Ant's JUnit tasks (`TESTS`: `junit`, `junitlauncher`)
+is the folder's `tests` entry (one per folder and runner, `premap.IDENTITY`): `ant <target>` in the build file's folder,
+runner `ant`, a command the JVM observer runs as written (`dynamic.scripted`). Declaration order is the build file's
+own targets by line, then those of the files it imports by path and line: the order the build is written in, not the
+model's, which lists the targets by name (`ant -projecthelp`'s order), where `coverage` comes before `test`.
 """
 from __future__ import annotations
 
@@ -13,12 +15,13 @@ from functools import cache
 import posixpath
 import xml.etree.ElementTree as ET
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
 from daodan.core.premap import command_nodes, task_commands
 
 NAME, VERSION, RANK = "ant", preparation.ANT_VERSION, "model"
+CACHE_KEYS = ("ant-tests-declaration-order-v1",)
 COMMAND_NODES = True
 MODEL_FACETS = ("units",)
 MANIFEST, WRAPPER = "build.xml", "AntModel.java"
@@ -41,7 +44,7 @@ def _nodes(inventory, cwd: str, entry: str, root: ET.Element) -> tuple[list[dict
         except (OSError, ValueError):
             return 0
 
-    nodes, gaps, tests = [], [], []
+    nodes, gaps, junit = [], [], []
     for target in root.findall("target"):
         name = target.findtext("name")
         if not name or name.startswith("-"):
@@ -58,8 +61,10 @@ def _nodes(inventory, cwd: str, entry: str, root: ET.Element) -> tuple[list[dict
             continue
         needs = [dependency.text for dependency in target.findall("needs") if dependency.text]
         nodes.append(command_nodes.tool_node(entry, file, line, name, [NAME, name], needs=needs))
-        if not tests and any(task.text in TESTS for task in target.findall("task")):  # one per folder, in Ant's order
-            tests.append({"root": cwd, "runner": NAME, "argv": [NAME, name], "declared_in": file, "line": line})
+        if any(task.text in TESTS for task in target.findall("task")):
+            junit.append((file != entry, file, line, name))
+    tests = [{"root": cwd, "runner": NAME, "argv": [NAME, name], "declared_in": file, "line": line}
+             for _, file, line, name in sorted(junit)[:1]]  # one per folder, the first in declaration order
     return nodes, gaps, tests
 
 
@@ -69,7 +74,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         cwd = command["cwd"]
         entry = posixpath.normpath(posixpath.join(cwd, MANIFEST))
         if result["returncode"] != 0:
-            message = next((line.strip()[:300] for line in (result.get("stderr") or "").splitlines()
+            message = next((line.strip()[:300] for line in quoted(result.get("stderr")).splitlines()
                             if line.strip() and not line.startswith("Picked up JAVA_TOOL_OPTIONS:")), "")
             detail = f"ant listing exited with status {result['returncode']}"
             gaps.append({"kind": "model_failed", "path": entry,

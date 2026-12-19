@@ -4,11 +4,17 @@ Standard library only: zero dependencies on `daodan.core` or third-party HTTP li
 Sends the pre-Step-7 `ContextPacket` (or normalized stack) through `mukade ask remote --json --schema`
 to `<endpoint>/v1` (`openai-chat`), parses `UITarget` and `Gap` objects defensively, and restricts
 endpoints to loopback addresses by default to prevent SSRF. Only `/health` uses HTTP directly.
+
+The packet holds the project's own text (manifests, configuration snippets), so every prompt goes through the secret
+check its caller gives as `mask` before it leaves (`RemoteModel.prompt`), each file under its own path first
+(`mask(text, path)`, `masked_prompt`): `daodan ui detect` gives Daodan's
+(`daodan.core.llm_orchestrator.mask_prompt`, the check of every prompt to a model), which this package cannot import.
+Without one, or when it fails, nothing is sent and the answer is a `ui_model_error` gap.
 """
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
 import json
 import os
 from pathlib import Path
@@ -22,7 +28,7 @@ import urllib.parse
 import urllib.request
 
 from .context import ContextPacket
-from .packet import compact_prompt
+from .packet import compact_prompt, masked_prompt
 
 ENV_URL = "DAODAN_UI_MODEL_URL"
 ENV_MODEL = "DAODAN_UI_MODEL_NAME"
@@ -32,6 +38,9 @@ DEFAULT_TIMEOUT = 30.0
 MAX_RESPONSE_BYTES = 1_048_576
 MODEL_ERROR_GAP_KIND = "ui_model_error"
 MODEL_MALFORMED_GAP_KIND = "ui_model_malformed"
+NO_SECRET_CHECK = "no secret check was given for the project text the UI model would read, so none was sent"
+SECRET_CHECK_FAILED = "the secret check could not read the project text the UI model would read, so none was sent"
+SECRET_CHECK_REMEDY = "run `daodan ui detect`, which checks the packet for secrets before a model reads it"
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 
 
@@ -282,6 +291,7 @@ class RemoteModel:
     api_key: str | None = None
     allow_remote: bool = False
     max_tokens: int = 1024
+    mask: Callable[[str], str] | None = field(default=None, compare=False, repr=False)  # the secret check (module doc)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "endpoint", _validate_endpoint(self.endpoint, allow_remote=self.allow_remote))
@@ -300,14 +310,28 @@ class RemoteModel:
             raise ValueError("max_tokens must be an integer >= 64")
 
     @classmethod
-    def from_env(cls) -> RemoteModel | None:
+    def from_env(cls, *, mask: Callable[[str], str] | None = None) -> RemoteModel | None:
         """Build a `RemoteModel` from `DAODAN_UI_MODEL_URL`, or return None when unset."""
         raw_url = os.environ.get(ENV_URL, "").strip()
         if not raw_url:
             return None
         model_name = os.environ.get(ENV_MODEL, "").strip() or DEFAULT_MODEL_NAME
         api_key = os.environ.get(ENV_API_KEY, "").strip() or None
-        return cls(endpoint=raw_url, model_name=model_name, api_key=api_key)
+        return cls(endpoint=raw_url, model_name=model_name, api_key=api_key, mask=mask)
+
+    def prompt(self, packet: ContextPacket) -> str:
+        """The packet as the model reads it: each file through `mask` under its own path, then compacted and through
+        `mask` whole (`masked_prompt`). `ValueError` without a mask, or when it fails: its own message could quote the
+        text it could not check, so it is not repeated."""
+        if self.mask is None:
+            raise ValueError(NO_SECRET_CHECK)
+        try:
+            masked = masked_prompt(packet, self.mask)
+        except Exception:  # noqa: BLE001 - any failure of the check keeps the text here
+            raise ValueError(SECRET_CHECK_FAILED) from None
+        if not isinstance(masked, str):
+            raise ValueError(SECRET_CHECK_FAILED)
+        return masked
 
     def health(self, *, timeout: float = 2.0) -> bool:
         """Return True if `GET <endpoint>/health` answers HTTP 200."""
@@ -326,7 +350,7 @@ class RemoteModel:
         ui_kinds: Sequence[str],
         surfaces: Sequence[str],
     ) -> dict[str, object]:
-        """Construct the deterministic `/v1/chat/completions` JSON request body."""
+        """Construct the deterministic `/v1/chat/completions` JSON request body, its prompt through `mask` (`prompt`)."""
         active_packet = context if context is not None else ContextPacket(stack=tuple(stack))
         return {
             "model": self.model_name,
@@ -334,7 +358,7 @@ class RemoteModel:
             "max_tokens": self.max_tokens,
             "messages": [
                 {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": compact_prompt(active_packet)},
+                {"role": "user", "content": self.prompt(active_packet)},
             ],
             "response_format": {
                 "type": "json_schema",
@@ -382,12 +406,14 @@ class RemoteModel:
             ),)
 
         active_packet = context if context is not None else ContextPacket(stack=tuple(stack))
-        prompt = compact_prompt(active_packet)
+        try:
+            prompt = self.prompt(active_packet)
+        except ValueError as error:
+            return (), (Gap(kind=MODEL_ERROR_GAP_KIND, detail=str(error), remedy=SECRET_CHECK_REMEDY),)
         schema = response_schema(UI_KINDS, SURFACES)
         timeout_secs = max(1, int(round(self.timeout)))
         child_env = dict(os.environ)
         child_env.pop(ENV_API_KEY, None)
-        is_batch = os.name == "nt" and mukade.lower().endswith((".cmd", ".bat"))
 
         with tempfile.TemporaryDirectory(prefix="daodan-ui-mukade-", ignore_cleanup_errors=True) as work_dir:
             work = Path(work_dir)
@@ -412,10 +438,9 @@ class RemoteModel:
             if self.api_key:
                 child_env[ENV_API_KEY] = self.api_key
                 argv.extend(["--key-env", ENV_API_KEY])
-            if not is_batch:
-                argv.extend(["--system", SYSTEM_PROMPT])
-            else:
-                prompt = f"{SYSTEM_PROMPT}\n\n{prompt}"
+            system_path = work / "system.txt"  # Mukade's --system-file: never argv, which caps a command's length
+            system_path.write_text(SYSTEM_PROMPT, encoding="utf-8", newline="")
+            argv.extend(["--system-file", str(system_path)])
             popen_kwargs: dict[str, Any] = {"start_new_session": True} if os.name != "nt" else {}
             try:
                 process = subprocess.Popen(

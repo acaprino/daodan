@@ -50,7 +50,7 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
   the code does [otherwise](#recorded-link-rules-in-the-route-union).
 - **Scope of the `commands` task.** `commands.ASKED` covers starts, tests and installations. The model can validate
   CI prerequisites and propose missing packages and their installer. `_module` gives no module edges. The
-  file-pick call runs only when a unit's files exceed `READ = 24_000` characters.
+  file-pick call runs only when a unit's files exceed `READ = 24_000` bytes, the index's sizes.
 - **Observation over MCP.** Omitting `run_commands` uses the saved choices or the preselection. Passing
   `preselected` overrides the selection for the pass. Passing `none` limits the pass to static evidence.
 - **Engine inside a step.** `ui_context.ensure`, called by `find_modules`, resolves its own engine
@@ -132,6 +132,7 @@ For each touchpoint: where it is, what goes in, what comes out, how it is checke
 | Registry records written by a model | shipped `daodan/data/registry-additions.json`, records `by: model` | nothing of the project | `type`, `name`, `kind`, `site` of registry entries (`registry_build.apply_additions`) | `registry_build.check` (shape only) | always present: shipped data |
 | Engine probe | `App.probe` → `engines.probe` | a fixed sentence with a random word, nothing of the project | `{engine, reachable, tools, detail}`, not kept | the word is in the answer | refused: no engine to try |
 | Host review | `find_modules` → `hosts.ensure`, `daodan delegate hosts` | masked, numbered catalogue sites from the verified scan | `hosts-box.json` | schema and in-batch site citations, no free text or new signs | stub, no calls |
+| Stack review | `find_modules` → `stack_review.ensure` (guidance on), `daodan delegate stack_review` | masked, numbered questions and sites of one module from the verified Step 4 records | `stack-review-box.json`: proposals | schema, then `stack_review.check`: the question's own citations and the sites each decision needs | stub, no calls |
 | [UI detection](#ui-detection-model) | `find_modules` → `ui_context.ensure`; standalone `daodan ui detect` | masked packet of at most 20,000 characters | `ui.json`: targets and proposed starts | `--schema`, `daodan/ui/validate.py` | stub record, gap `ui_model_unavailable` |
 | Module proposals | MCP `codebase_map_modules(proposals=…)` → `modules.propose` | what the assistant read over MCP (masked) | `proposals.json` (`daodan/module-proposals/v1`) | `module_records.validate_modules` | nothing is proposed |
 | [Command discovery](#command-discovery-task) | `run_and_observe` → `RunAndObserve.discover_commands`; `daodan delegate commands` | masked unit headers and files | `commands-box.json` | schema, then `commands.check` | stub record, gap `box_engine_unavailable` |
@@ -172,14 +173,16 @@ loopback OpenAI-compatible server), or a managed `llama-server` with a GGUF file
   `proposto`, `proposed_by: daodan.ui`; `ui_context.proposed_starts`) and the nodes described
   [below](#where-model-output-decides-an-edge).
 - **Standalone:** `daodan ui detect` calls `RemoteModel`, which runs `mukade ask remote --schema --no-tools`
-  itself, refuses a non-loopback endpoint unless `allow_remote`, and does not mask.
+  itself and refuses a non-loopback endpoint unless `allow_remote`. Its prompt goes through the check `daodan ui`
+  gives it (`llm_orchestrator.mask_prompt`, as above); `daodan.ui` alone has none and sends nothing, with the gap
+  `ui_model_error` (`RemoteModel.prompt`).
 
 ### Command discovery task
 
 `RunAndObserve.run` calls `discover_commands` (`script_discovery.assist`) before `dynamic.run` on every pass; a
-fresh record is reused without a call. The task is `delegated_tasks/commands.py` (`NAME = "commands"`,
-`VERSION = 8`). Its input, calls, output and checks are specified in
-[`daodan/core/delegated_tasks/README.md`](../../../daodan/core/delegated_tasks/README.md).
+fresh record is reused without a call; with no engine and no setting the stub is kept and the snapshot is not read.
+The task is `delegated_tasks/commands.py` (`NAME = "commands"`, `VERSION = 9`). Its input, calls, output and checks
+are specified in [`daodan/core/delegated_tasks/README.md`](../../../daodan/core/delegated_tasks/README.md).
 
 - **In:** one unit at a time, four side by side, each call at most 24,000 characters of the unit's header and
   numbered file text, masked by `delegated_tasks._masked`.
@@ -195,7 +198,7 @@ incompatible file as a gap.
 
 ### Module planner variant
 
-[`module_commands.py`](../../../daodan/core/delegated_tasks/module_commands.py) (`VERSION = 13`) is the per-module variant of command discovery. It is not in
+[`module_commands.py`](../../../daodan/core/delegated_tasks/module_commands.py) (`VERSION = 16`) is the per-module variant of command discovery. It is not in
 `delegated_tasks.TASKS`: the catalog lists it under `tasks.commands.variants.module_commands`. It stays behind
 its setting until the [plan](../../plans/avvio-guidato-dal-modello.md) promotes it.
 
@@ -208,10 +211,10 @@ its setting until the [plan](../../plans/avvio-guidato-dal-modello.md) promotes 
   | `skills` | Added to the call |
   |---|---|
   | `off` | nothing |
-  | `repository`, the default | the two [startup adaptations](../../reference/startup-skills.md) in the system prompt ([sources](../../../daodan/core/delegated_tasks/NOTICE.txt)), and diagnosis by phase on a correction |
+  | `repository` | the two [startup adaptations](../../reference/startup-skills.md) in the system prompt ([sources](../../../daodan/core/delegated_tasks/NOTICE.txt)), and diagnosis by phase on a correction |
   | `method` | also the debugging method |
   | `technology` | also the [planner cards](../../reference/planner-cards.md) of the module's technologies, at most 2,000 characters |
-  | `both` | method and cards |
+  | `both`, the default | method and cards |
 
 - **Out:** a plan per module, each item `proposto`. `script_discovery.proposed` reads it through
   `module_commands.merged` only when it was made on the current base plan.
@@ -226,7 +229,10 @@ has no recorded rules. The engine reads the project through six tools of Daodan'
 (`llm_orchestrator.capture_refusals`). The limit of three correction rounds (`ROUNDS`) is stated in the prompt only.
 `App.map` asks one closed question per engine turn (`flow_questions.Review`): entry shapes, then event paths, then
 the system map. A shape answer is bound to the SHA-256 of the question it answers, and conflicting classifications
-of one shape are refused. Only `remote`, `claude_code` and `codex` can reach the MCP server.
+of one shape are refused. An answer the App cannot take (not one bare JSON object, a kind outside the allowed answers,
+a decision the service refuses) gets the same question once more, with the cause; a second refusal ends the map with
+that cause. Only
+`remote`, `claude_code` and `codex` can reach the MCP server.
 
 ### Recorded link rules in the route union
 
@@ -275,6 +281,7 @@ No text leaves the machine and no secret check runs.
 | `box_commands_dropped` | `commands.check` did not find the command in the project |
 | `box_places_unchecked`, `box_evidence_partial` | no project was given to check against; Git could not list the files outside the snapshot |
 | `box_module_inconsistent` | a `runnable` answer contradicts the module taxonomy; the model's words are kept |
+| `box_modules_unanswered` | a unit or module no call answered; the record is asked again on the next run |
 | `ui_model_unavailable`, `ui_runtime_error` | no UI engine is configured; the configured one could not be built |
 | `ui_model_error` | the UI model call failed or its prompt could not be masked |
 | `ui_execution_deferred:<surface>` | a detected surface that the dynamic step does not run |

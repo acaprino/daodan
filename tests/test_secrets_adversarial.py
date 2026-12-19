@@ -17,8 +17,11 @@ A known gap is an `xfail(strict=True)` with its cause: when it is fixed the test
 from __future__ import annotations
 
 import base64
+import binascii
+import dataclasses
 import hashlib
 import json
+import re
 import sys
 import uuid
 from pathlib import Path
@@ -42,53 +45,55 @@ NAMED = {"env", "env-double-quotes", "env-single-quotes", "env-export", "env-exp
          "dockerfile-arg", "compose-list", "compose-map", "k8s-stringdata", "terraform", "github-actions"}
 
 BOUNDARY = ("Betterleaks's token rules end a token at a quote, a space, `;`, an escaped line break, the end and, since "
-            "rule 26 widened the generator's suffix (`patterns.SUFFIXES`), at `<>&,)]}`: another character after it "
-            "(`|`, `:`, `(`, `[`, `{`, `#`, `!`, `?`, `@`, `*`, `%`, `$`, `^`, a backslash, a no-break space) loses "
-            "the token")
+            "rules 26 and 41 widened the generator's suffix (`patterns.SUFFIXES`), at `<>&,)]}` and `:[{#@`: another "
+            "character after it (`|`, `(`, `!`, `?`, `*`, `%`, `$`, `^`, a backslash, a no-break space) loses the "
+            "token; rule 41 left `(` out, since Vault's `s.` token then reads method calls of minified code")
 MISSING = "no rule of the catalogue reads the provider's documented format"
 CONTEXT_BOUND = ("the catalogue's rule needs the provider's name nearby, though the documented format carries a prefix "
                  "or a suffix of its own")
 OVER_URI = ("Secretlint's `database-connection-string` (and Daodan's port, at parity) runs the URI to the next "
-            "whitespace: a closing quote, `<` or `,\"b\":2}` after it is masked too")
-OVER_ESCAPE = "Betterleaks's `jwt` takes the backslash of an escaped closing quote (`\\\\?['\"]` is outside its group)"
+            "whitespace: a closing quote, `<` or `,\"b\":2}` after it is masked too (rule 45 of the benchmark, a row of "
+            "`docs/upstream-gaps.md`)")
+OVER_ESCAPE = ("Betterleaks's `jwt` takes the backslash of an escaped closing quote (`\\\\?['\"]` is outside its group; "
+               "rule 45 of the benchmark, a row of `docs/upstream-gaps.md`)")
+WEBHOOK_ID = ("Betterleaks's `discord-webhook-url` (2.0.3) masks the webhook's token, its `valueGroup`, and leaves the "
+              "webhook's ID, a snowflake of 19 digits (https://discord.com/developers/docs/reference#snowflakes), in the "
+              "URL; percent-encoded in a query the URL is not read, and in a URL's user part only as `uri.credentials`")
 
 ALL = tuple(context.name for context in F.CONTEXTS)
 EVERY_CONTEXT = "*"
 KNOWN: dict[tuple[str, str], tuple[str, tuple[str, ...] | str]] = {
-    ("azure-ad-client-secret", "boundary"): (BOUNDARY, ("url-query",)),
     ("slack-webhook", "percent-encoded"): ("a webhook URL percent-encoded inside another URL's query is not read",
                                            ("url-query",)),
     ("teams-incoming-webhook", "percent-encoded"): ("a webhook URL percent-encoded inside another URL's query is not "
                                                     "read", ("url-query",)),
     ("telegram-bot-token", "percent-encoded"): ("the `:` of the token is `%3A` in a query", ("url-query",)),
-    ("discord-webhook", "missing"): ("the webhook rule (Kingfisher's `discord.1`) reads an ID of exactly 18 digits; "
-                                     "Discord's snowflakes have 19 since 2022 "
-                                     "(https://discord.com/developers/docs/reference#snowflakes)", EVERY_CONTEXT),
+    ("discord-webhook", "id"): (WEBHOOK_ID, EVERY_CONTEXT),
     ("stripe-organization-key", "missing"): (MISSING + " (`sk_org_live_`, https://docs.stripe.com/keys)", EVERY_CONTEXT),
     ("stripe-webhook-secret", "missing"): (MISSING + " (`whsec_`, https://docs.stripe.com/webhooks)", EVERY_CONTEXT),
     ("flutterwave-secret-key", "missing"): (MISSING + ": only `FLWSECK_TEST-` is read, not the live `FLWSECK-`",
                                             EVERY_CONTEXT),
     ("braintree-access-token", "missing"): (MISSING + " (`access_token$production$`)", EVERY_CONTEXT),
     ("azure-redis-cache", "missing"): (MISSING + " (Purview's Azure Redis Cache connection string)", EVERY_CONTEXT),
+    # Where `&` is written `&amp;` (XML, HTML, a property list), Titus's `kingfisher.jdbc.3` (rule 48 of the benchmark)
+    # reads `;password=` as a property of the URL, and the password is masked exactly: those contexts are pinned.
     ("jdbc-postgres-password", "missing"): (MISSING + ": a `password=` query parameter of a JDBC URL (Kingfisher's "
-                                            "`jdbc-query` is refused: RE2 does not read its repetition)",
-                                            EVERY_CONTEXT),
-    ("alibaba-access-key-id", "missing"): (MISSING + ": Gitleaks's `alibaba-access-key-id` waits for comparison",
-                                           EVERY_CONTEXT),
+                                            "`jdbc-query` is refused: RE2 does not read its repetition), read only "
+                                            "where `&` is written `&amp;`", tuple(sorted(set(ALL) - {
+                                                "html-attribute", "plist", "plist-one-line", "xml-attribute",
+                                                "xml-element"}))),
+    ("alibaba-access-key-id", "missing"): (MISSING + ": the AccessKey ID names a user and its secret verifies it, so "
+                                           "Gitleaks's `alibaba-access-key-id` stays out by rule 23 and Betterleaks reads "
+                                           "the ID only as a part of `alibaba-secret-key`", EVERY_CONTEXT),
     ("notion-token", "missing"): ("the rules read `ntn_` and 11 digits, a shape Notion does not document; the "
                                   "synthetic token has none", EVERY_CONTEXT),
-    **{(name, "context"): (CONTEXT_BOUND, ("bare", "bare-no-newline", "after-text-no-newline", "python-call",
-                                           "k8s-data-base64", "url-query", "embedded-sentence", "concatenated",
-                                           "html-attribute", "sql", "markdown-code")) for name in (
-        "mapbox-secret-token", "airtable-pat")},
-    ("plaid-access-token", "context"): (CONTEXT_BOUND, (
-        "bare", "bare-no-newline", "after-text-no-newline", "json-escaped-quotes", "xml-element", "plist",
-        "plist-one-line", "python-call", "typescript-template", "csharp-verbatim", "shell-backslash-quotes",
-        "k8s-data-base64", "terraform", "url-query", "embedded-sentence", "concatenated", "html-attribute", "sql",
-        "markdown-code")),
+    ("mapbox-secret-token", "context"): (CONTEXT_BOUND, (
+        "bare", "bare-no-newline", "after-text-no-newline", "python-call", "k8s-data-base64", "url-query",
+        "embedded-sentence", "concatenated", "html-attribute", "sql", "markdown-code")),
+    # Rule 33 of the benchmark took Titus's `np.mailchimp.1`, which reads the key within 20 characters of `mailchimp`
+    # or `mc` in any form (XML, JSON with escaped quotes, a template, a verbatim string): far from the name it stays.
     ("mailchimp-api-key", "context"): (CONTEXT_BOUND, (
-        "bare", "bare-no-newline", "after-text-no-newline", "json-escaped-quotes", "xml-element", "xml-attribute",
-        "plist", "plist-one-line", "python-call", "typescript-template", "csharp-verbatim", "shell-backslash-quotes",
+        "bare", "bare-no-newline", "after-text-no-newline", "plist", "plist-one-line", "python-call",
         "k8s-data-base64", "terraform", "url-query", "embedded-sentence", "concatenated", "html-attribute", "sql",
         "markdown-code")),
     **{(name, "over"): (OVER_URI, tuple(sorted(NAMED - {"env", "env-export", "env-crlf", "env-bom", "yaml", "ini",
@@ -99,21 +104,23 @@ KNOWN: dict[tuple[str, str], tuple[str, tuple[str, ...] | str]] = {
                                                   "concatenated", "html-attribute", "sql", "markdown-code"})))
        for name in ("postgres-uri", "mysql-uri", "mongodb-srv-uri")},
     ("jwt", "over"): (OVER_ESCAPE, ("json-escaped-quotes", "shell-backslash-quotes")),
-    # Values without a prefix: only a provider's setting name tells them, and these settings are read in `.env` only
-    ("twilio-auth-token", "named"): ("Twilio's auth token (32 hex digits) is read only at `.env` settings, not at "
-                                     "`twilio_auth_token` in YAML, JSON, TOML, XML or code", tuple(sorted(NAMED - {
+    # Values without a prefix: only a provider's setting name tells them, and these settings are read at the setting's
+    # own name in `.env` files and, by rule 47 of the benchmark, in YAML (Compose, GitHub Actions); a .NET `appSettings`
+    # value is read under any key (`dotnet.configuration-secret`)
+    ("twilio-auth-token", "named"): ("Twilio's auth token (32 hex digits) is read only at `TWILIO_AUTH_TOKEN` in `.env` "
+                                     "files and in YAML's forms of rule 47 (Compose, GitHub Actions), and as a .NET "
+                                     "`appSettings` value: not at `twilio_auth_token` in YAML, JSON, TOML, INI, XML, "
+                                     "properties or Terraform, nor in a Dockerfile, a property list, a shell script "
+                                     "or code",
+                                     tuple(sorted(NAMED - {
                                          "env", "env-double-quotes", "env-single-quotes", "env-export",
-                                         "env-export-comment", "env-crlf", "env-bom"}))),
+                                         "env-export-comment", "env-crlf", "env-bom", "compose-list", "compose-map",
+                                         "github-actions", "xml-attribute"}))),
     ("aws-secret-access-key", "named"): ("the AWS secret key's rule needs `=`, `:` or `=>` right after the name and an "
                                          "unquoted or quoted value: XML, plist and code forms lose it",
                                          ("xml-element", "xml-attribute", "plist", "plist-one-line",
                                           "typescript-template", "csharp-verbatim", "json-escaped-quotes",
                                           "shell-backslash-quotes", "terraform")),
-    ("algolia-admin-key", "named"): ("Algolia's admin key (32 hex digits) is read only next to the word `algolia` "
-                                     "with an `=` or `:`", ("xml-element", "xml-attribute", "plist", "plist-one-line",
-                                                            "typescript-template", "csharp-verbatim",
-                                                            "json-escaped-quotes", "shell-backslash-quotes",
-                                                            "terraform")),
 }
 
 
@@ -133,7 +140,7 @@ def _cases(fmt: F.Format):
 
 # Formats whose provider rule needs the provider's name nearby (CONTEXT_BOUND): where a generic rule masks the value
 # exactly (a curl header, a .NET setting), the mask is right and only the provider's ID is missing.
-NAME_BOUND = {"plaid-access-token", "mailchimp-api-key", "mapbox-secret-token", "airtable-pat"}
+NAME_BOUND = {"mailchimp-api-key", "mapbox-secret-token"}
 
 
 def _verdict(fmt: F.Format, context: F.Context) -> dict:
@@ -192,6 +199,28 @@ def test_a_known_over_mask_still_masks_every_character_of_the_secret(name, conte
     assert {context: status for context, status in statuses.items() if status in ("missed", "partial")} == {}
 
 
+def _id_cases():
+    """The known gaps that leave a webhook's ID readable. The strict xfail above passes on any status but `ok`, so
+    these cases also assert that the token after the ID, the URL's last segment, stays masked whole: everywhere but in
+    a percent-encoded query, where the reason says the URL is not read."""
+    for (name, gap), (_reason, contexts) in KNOWN.items():
+        if gap == "id":
+            yield pytest.param(name, tuple(c.name for c in _cases(F.BY_NAME[name])
+                                           if contexts == EVERY_CONTEXT or c.name in contexts), id=name)
+
+
+@pytest.mark.parametrize("name, contexts", list(_id_cases()))
+def test_a_known_readable_id_still_leaves_its_token_masked(name, contexts):
+    token = dataclasses.replace(F.BY_NAME[name], core=lambda value: (value.rindex("/") + 1, len(value)))
+    statuses = {}
+    for context in contexts:
+        file, text, span, core = F.CONTEXT_BY_NAME[context].render(token, token.value())
+        statuses[context] = F.verdict(text, file, span, core, token)["status"]
+    assert len(statuses) >= 40
+    assert {context: status for context, status in statuses.items() if status in ("missed", "partial")} == {
+        "url-query": "missed"}
+
+
 def test_the_oracle_covers_sixty_formats_in_twelve_contexts_each():
     assert len(F.FORMATS) >= 60
     assert len({fmt.url for fmt in F.FORMATS}) >= 40
@@ -201,19 +230,22 @@ def test_the_oracle_covers_sixty_formats_in_twelve_contexts_each():
 # Adjacent values. Delimiters that are part of some token alphabet (`-`, `_`, `.`, `+`, `/`, `=`, `~`) are left out.
 DELIMITERS = (",", ";", " ", "\t", "|", "\n", "\r\n", ":", "&", '"', "'", "`", "\\", "(", ")", "<", ">", "[", "]", "{",
               "}", "#", "!", "?", "@", "*", "%", "$", "^", "\u00a0")
-ENDS_AT_QUOTE_OR_SPACE = {"|", ":", "\\", "(", "[", "{", "#", "!", "?", "@", "*", "%", "$", "^", "\u00a0"}
+ENDS_AT_QUOTE_OR_SPACE = {"|", "\\", "(", "!", "?", "*", "%", "$", "^", "\u00a0"}
 ADJACENT_KNOWN = {
     **{name: (BOUNDARY, ENDS_AT_QUOTE_OR_SPACE) for name in (
         "pulumi-access-token", "square-access-token", "shippo-live-token", "sendgrid-api-key",
         "anthropic-admin-key", "openrouter-key", "planetscale-password", "supabase-secret-key", "jwt")},
     "azure-ad-client-secret": ("Betterleaks's `azure-ad-client-secret` reads the secret only between its own "
-                               "delimiters", {";", "|", ":", "&", "(", "<", ">", "[", "]", "{", "}", "#", "!", "?",
-                                              "@", "*", "%", "$", "^", "\u00a0"}),
+                               "delimiters, and security-utilities' `SEC101/156` (rule 30) only a secret with `7Q~` "
+                               "or `8Q~`: the second value has `2Q~`", {";", "|", "&", "<", "[", "]", "{", "}", "#",
+                                                                          "!", "?", "@", "*", "%", "$", "^",
+                                                                          "\u00a0"}),
     **{name: (CONTEXT_BOUND + ": alone on a line it is not read", set(DELIMITERS)) for name in (
-        "plaid-access-token", "mailchimp-api-key", "mapbox-secret-token", "airtable-pat")},
+        "mailchimp-api-key", "mapbox-secret-token")},
     **{name: (MISSING, set(DELIMITERS)) for name in (
         "alibaba-access-key-id", "stripe-organization-key", "stripe-webhook-secret", "braintree-access-token",
-        "flutterwave-secret-key", "discord-webhook", "notion-token")},
+        "flutterwave-secret-key", "notion-token")},
+    "discord-webhook": (WEBHOOK_ID, set(DELIMITERS)),
 }
 
 
@@ -320,6 +352,61 @@ def test_binary_and_short_runs_are_not_decoded_text():
     assert list(engine._decoded_runs(base64.b64encode(hashlib.sha512(b"x").digest()))) == []
 
 
+def _decoded_by_definition(data: bytes):
+    """`engine._decoded_runs` as its docstring defines it: each run of `BASE64_RUN`, decoded with base64url's `-` and
+    `_` read as `+` and `/`, kept when it is UTF-8 text without control characters but tab and line breaks."""
+    for match in re.finditer(engine.BASE64_RUN, data):
+        body = match.group().rstrip(b"=")
+        try:
+            text = base64.b64decode(body + b"=" * (-len(body) % 4), b"-_", validate=True).decode("utf-8")
+        except (binascii.Error, UnicodeDecodeError):
+            continue
+        if not any(char < " " and char not in "\t\n\r" or char == "\x7f" for char in text):
+            yield match.start(), match.end(), text
+
+
+def _runs_of_every_kind() -> list[bytes]:
+    """Texts made of base64 and base64url of short texts (padded or not), runs that begin with each of the 66 digits,
+    of every length, and what stands between them, in a deterministic order."""
+    draw, digits, texts = F.Draw("runs of every kind"), F.B64 + "-_", []
+    plain = F.ALNUM + " \t\n:=/-_.\u00e9\u20ac\x01\x7f\U0001F600"
+    for index in range(1320):
+        pieces = []
+        for part in range(1 + index % 4):
+            kind = (index + part) % 3
+            if kind == 0:
+                value = draw.chars(plain, 1 + draw.bytes(1)[0] % 40).encode()
+                written = base64.b64encode(value) if index % 2 else base64.urlsafe_b64encode(value)
+                pieces.append(written.rstrip(b"=") if index % 5 == 0 else written)
+            elif kind == 1:
+                pieces.append((digits[index % 66] + draw.chars(digits, 10 + index % 20)).encode())
+            else:
+                pieces.append(draw.chars(' \n=:"\u00e9.\x00', 1 + index % 3).encode())
+        texts.append(b"".join(pieces))
+    return texts
+
+
+def test_a_run_is_decoded_as_its_definition_reads_it():
+    """SEC-ADV-11: the runs that cannot be text are left out before they are decoded (`engine._runs`); what is left
+    out is no text by the definition either, and what is kept is the same text at the same place."""
+    texts = _runs_of_every_kind()
+    found = [list(engine._decoded_runs(data)) for data in texts]
+    assert found == [list(_decoded_by_definition(data)) for data in texts]
+    assert sum(map(len, found)) > 300  # both sides read many runs that are text
+
+
+def test_a_run_that_cannot_be_text_reaches_no_decoder(monkeypatch):
+    """SEC-ADV-11: the 4.3 million runs of the 80 projects of the benchmark were each decoded, and 300 were text. A run
+    whose first digit cannot begin text (`A` writes a first byte below 4) or whose length is one more than a multiple
+    of four (no base64) is left out first."""
+    calls, decode = [], binascii.a2b_base64
+    monkeypatch.setattr(binascii, "a2b_base64", lambda data, **options: calls.append(data) or decode(data, **options))
+    draw, text = F.Draw("runs that are no text"), "port: 8080\tname: app\n"
+    runs = ["A" + draw.chars(F.B64, 23) for _ in range(100)] + ["c" + draw.chars(F.B64, 20) for _ in range(100)]
+    found = list(engine._decoded_runs(" ".join([*runs, _b64(text)]).encode()))
+    assert [decoded for *_, decoded in found] == [text] and len(calls) == 1
+
+
 @pytest.mark.parametrize("text", [
     "integrity sha512-" + base64.b64encode(hashlib.sha512(b"left-pad").digest()).decode(),  # binary: not text
     "data:image/png;base64," + base64.b64encode(b"\x89PNG\r\n\x1a\n" + hashlib.sha256(b"img").digest() * 8).decode(),
@@ -423,7 +510,8 @@ def _mutations(fmt: F.Format):
 
 
 FIXED_LENGTH = ("a fixed-length rule without an end boundary (`ghp_` and 36 characters, `glpat-` and 20) masks the "
-                "first characters of a longer run and leaves the rest in clear")
+                "first characters of a longer run and leaves the rest in clear (rule 44 of the benchmark: a boundary "
+                "would leave a token followed by a letter or a digit wholly in clear; a row of `docs/upstream-gaps.md`)")
 EXTENDED_KNOWN = {"digitalocean-pat", "github-classic-pat", "github-oauth", "github-user-to-server",
                   "github-server-to-server", "github-refresh", "github-fine-grained-pat", "gitlab-deploy-token",
                   "gitlab-runner-token", "gitlab-trigger-token", "gitlab-feed-token", "gitlab-oauth-secret",
@@ -490,8 +578,12 @@ PLACEHOLDERS = ["changeme", "your-api-key-here", "<YOUR_TOKEN>", "xxxxxxxxxxxxxx
                 "password", "null", "None", "undefined", "********", "<redacted>", "your_api_key", "sk_test_..."]
 
 
-OVER_MASKED = {"aws-docs": "the documentation's example key pair is masked as a real one (harmless: it is public)",
-               "stripe-publishable": "a publishable key, public by design, is masked (harmless over-masking)"}
+# Rule 46 of the benchmark: a token of a known shape is masked wherever it is (the owner's pact of 15 December 2026),
+# and a sample key found is no harm (rule 10); a public value without a shape of its own goes under `except` instead.
+OVER_MASKED = {"aws-docs": "the documentation's example key pair is masked as a real one (harmless: it is public; "
+                           "rule 46 keeps it)",
+               "stripe-publishable": "a publishable key, public by design, is masked (harmless over-masking; rule 46 "
+                                     "keeps it: a token of a known shape)"}
 
 
 @pytest.mark.parametrize("label, text", [pytest.param(label, text, id=label, marks=[pytest.mark.xfail(
@@ -515,6 +607,14 @@ def test_translations_of_password_are_not_masked(word, form, name):
                                         ("<password>{v}</password>\n", "settings.xml")])
 def test_references_and_placeholders_are_not_masked(value, form, name):
     assert secret_mask.masked(form.format(v=value), name)["found"] == 0
+
+
+def test_an_angle_bracket_placeholder_is_masked_where_a_protocol_rule_reads_it():
+    """Rule 43 of the benchmark: the placeholders are Betterleaks's filter alone (the owner's choice «Solo i
+    segnaposto»), which has no angle-bracket form, so MongoDB Atlas's `<db_password>` is masked as a password: no harm
+    (rule 10), the model loses the placeholder's name."""
+    text = "MONGODB_URI=mongodb+srv://app:<db_password>@cluster0.example.mongodb.net/?retryWrites=true\n"
+    assert "<db_password>" not in secret_mask.masked(text, "notes.txt")["text"]
 
 
 # Mutants of the implementation that the earlier suite did not kill (see the review report)
