@@ -17,6 +17,7 @@ import pytest
 
 from daodan.core import premap, snapshot
 from daodan.core.entry_points import flow_entries
+from daodan.core.premap import tsc
 from tests.fixtures.premap.recording import NotRecorded
 
 BENCH = Path(__file__).resolve().parent / "fixtures/benchmarks/project-model"
@@ -64,6 +65,19 @@ def test_the_corpus_answers_every_command_the_pre_map_asks_typescript(tmp_path, 
     record = corpus_premap(tmp_path, name)
     assert [gap["detail"] for gap in record["gaps"]
             if gap["kind"] == "model_not_run" and gap["source"].startswith("tsc@")] == []
+
+
+def test_every_corpus_archive_with_typescript_runs_holds_its_paths_base_command():
+    """Each archive of the corpus that holds TypeScript's runs, the real projects of `examples/` included, which no
+    test replays here, holds those of the plan the source asks today, whose last command is its `getPathsBasePath`
+    script (`tsc.BASES`): the replay of an older plan leaves the whole tsc source `model_not_run`."""
+    older = []
+    for path in sorted((BENCH / "results/premap-runs").glob("*.json.gz")):
+        argvs = [run["command"]["argv"] for run in json.loads(gzip.decompress(path.read_bytes()))["runs"]
+                 if run["command"]["tool"] == "tsc"]
+        if argvs and not any(argv[:len(tsc.BASES)] == tsc.BASES for argv in argvs):
+            older.append(path.name)
+    assert older == []
 
 
 def test_a_pnpm_workspace_member_depends_on_the_member_it_names(tmp_path):
