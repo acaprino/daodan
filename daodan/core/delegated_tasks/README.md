@@ -96,7 +96,7 @@ No proposal selects a tool, configures a service, creates an edge or establishes
 For each module, how the dynamic step prepares, starts and tests it
 ([ADR](../../../docs/adr/2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md)). The
 pre-map reports commands and prerequisites from build tools and CI. The model validates or corrects them and
-can construct a missing installation from project evidence. `VERSION` is 9 and the record is `commands-box.json`.
+can construct a missing installation from project evidence. `VERSION` is 10 and the record is `commands-box.json`.
 
 - **Input** (`daodan/box/commands-input/v3`): `modules`, the modules a file can belong to, each named by its
   `unit_key` (see [Modules](../../../docs/concepts/modules.md)) with folder, manifest and tools; `entries`, the

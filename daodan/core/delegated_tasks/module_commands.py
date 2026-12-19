@@ -41,7 +41,8 @@ ROW_ONLY = ("id", "unit", "entries", "starts", "commands")  # of a `runnable` ro
 CALL_CHARS = 60_000  # the safety limit of a call's text: what does not fit is left out and told as a gap
 SOURCE_LINES = 200  # the lines of a source file the requests of a call are given
 UNREAD = "values withheld"
-CI_CHARS = commands.READ  # the CI files given whole, the same for every unit: past it a file is listed and may be asked
+# the characters of the CI files given whole, the same for every unit: past it a file is listed and may be asked
+CI_CHARS = commands.PIECE
 VERDICTS = {True: "yes", False: "no", None: "?"}  # Daodan's verdict on a CI job or step (`ci_jobs`)
 SYSTEM_UNIT = {"id": "", "paths": ["."]}  # the unit "", what no module holds (`commands.entries`), as a module
 REPORT_CHARS = 4_000  # the end of the first failed voice's log a correction round is given
