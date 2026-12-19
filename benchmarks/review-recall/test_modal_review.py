@@ -163,6 +163,9 @@ def test_the_prepared_review_is_the_newest_file_of_its_schema_written_after_the_
     write("rv/ROSTER.json", {"schema": "daodan/review-roster/v1"}, 500)
     assert launcher.prepared_review((tmp_path,), 200)["jobs"] == "second"
     assert launcher.prepared_review((tmp_path,), 600) is None
+    # A document of the target, bound on its own after the content: the content's prepared review is the one read.
+    write("rv/content.json", {"schema": launcher.PREPARED, "jobs": "content", "coverage": {"root": "."}}, 350)
+    assert launcher.prepared_review((tmp_path,), 200)["jobs"] == "content"
 
 
 def test_an_endpoint_sends_every_model_alias_to_the_gateway_with_the_secrets_key_and_none_leaves_claude_alone():
