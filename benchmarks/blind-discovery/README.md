@@ -59,31 +59,45 @@ None is written. The benchmark reports the scores against the reference and deci
 
 ## Result
 
-Two runs on 2026-12-19 from a cloud session, on one preparation: `bank-of-anthos` at `db35fea9`, `openrouter-qwen4-35b`
-(`qwen/qwen4-35b-a3b`).
+Three runs on 2026-12-19 from a cloud session, on one preparation: `bank-of-anthos` at `db35fea9`,
+`openrouter-qwen4-35b` (`qwen/qwen4-35b-a3b`).
 
 - Run 1: Daodan at `9c5341ae`, Modal run `ap-RGedOn8MdIoq1OqlOUdCIC`, VM `sb-01MA5SN7YC59RDWJ3ZQ7HGPMRW`, sessions
   sandbox `sb-01MA5TBGV5HNEV28SAA76WC6G3`; file [`results/bank-of-anthos-qwen4.json`](results/bank-of-anthos-qwen4.json).
 - Run 2, the sessions again on run 1's kept preparation (`--handoff`, no VM), with each phase's last answer kept: Daodan
   at `65ccf3d2`, Modal run `ap-jKZF6aY3driaZZysKrMaq2`, sessions sandbox `sb-01MA6J28BGXWJSXR4B4RXDC08P`; file
   [`results/bank-of-anthos-qwen4-sessions2.json`](results/bank-of-anthos-qwen4-sessions2.json).
+- Run 3, the sessions again on the same preparation, after the trace question said the form the App takes (one JSON
+  object with no code fence and no text around it, a reason of 1 to `flow_paths.REASON_LIMIT`, 400, characters):
+  Daodan at `8bd7b4f6`, Modal run `ap-BofpbJILOV3vYNb036skbo`, sessions sandbox `sb-01MA6JP4F88QEGBZJQTZFKQA9W`; file
+  [`results/bank-of-anthos-qwen4-sessions3.json`](results/bank-of-anthos-qwen4-sessions3.json).
 
-**In both runs the App ended the map at its first question, so the score is an empty map's: 0 of 47 nodes, 0 of 26
-flows.** The App takes an answer only as one bare JSON object (`json.loads` of the whole text, `Review.advance`) and a
-decision's reason only up to 400 characters (`flow_paths.review_reason`), and it ends the map at the first answer it
-cannot take; the question asks for one JSON object but says neither that nothing may surround it nor how long a reason
-may be (`Review.prompt`). In run 2 Qwen 4 wrote its decision inside a ```` ```json ```` fence followed by a note, with a
-673-character reason: the text is not JSON, and the map ended with «the current entry is still unanswered». In run 1 it
-ended with «a disposition is excluded or unresolved and requires a short reason» (no reason of 1 to 400 characters, or a
-disposition other than `excluded` or `unresolved`); that answer was not kept.
+**In all three runs the App ended the map at an answer it could not take, so the score is an empty map's: 0 of 47
+nodes, 0 of 26 flows.** The App takes an answer only as one bare JSON object (`json.loads` of the whole text,
+`Review.advance`) and a decision's reason only up to 400 characters (`flow_paths.review_reason`), and it ends the map
+at the first answer it cannot take.
 
-| Part | Run 1 | Run 2 |
-| --- | --- | --- |
-| Preparation, on `daodan-kiri@0.3.2` | 725.8 s with Kiri's first install and start, the checkout and the pipeline; 410 files in the snapshot, 0 pipeline errors, 39 gaps. `stylesheet`, `scip-java@0.14.2` and `scip-typescript@0.6.2` `fresh`; `scip-python@0.6.8` `partial`: `sqlalchemy==1.4.54` has no wheel for the container's Python 3.14.6. No app start was observed (6 `app_not_started`, 5 `image_port_missing`), and the assembly is `partial`: 18 Java and 5 Python files with calls ran in no test, Python's graph is partial and the 3 SQL files have no analyzer. | the same |
-| Network | 14 public hosts, each answered «once» by the flag: the Maven repositories, Docker Hub, GHCR, Alpine, the Microsoft and Google package hosts, `api.github.com` (renovate) and `clients3.google.com` | the same |
-| Session 1, link rules | 547.2 s, `done`, 67 rules; 28 of 60 offered routes called and linked, 6 stores, 29 gaps; 31 tool calls counted (19 `flows`, 7 `read`, 5 `search`) | 240.8 s, `done`, 50 rules; none of the 60 routes linked (its answer says the frontend's URLs come from its configuration, so it wrote no rule for them), 2 stores, 21 gaps; 18 tool calls counted (10 `flows`, 5 `read`, 3 `search`) |
-| Session 2, map | 6.0 s, `incomplete` at the first of 186 entries; no tool call counted | 17.5 s, `incomplete` at the first of 131 entries; 2 tool calls counted (1 `flows`, 1 `read`) |
-| Sessions | 566.2 s | 268.4 s |
+- Runs 1 and 2 ended at the first trace question, which then said neither that nothing may surround the object nor how
+  long a reason may be. In run 2 Qwen 4 wrote its decision inside a ```` ```json ```` fence followed by a note, with a
+  673-character reason: the text is not JSON, and the map ended with «the current entry is still unanswered». In run 1
+  it ended with «a disposition is excluded or unresolved and requires a short reason» (no reason of 1 to 400
+  characters, or a disposition other than `excluded` or `unresolved`); that answer was not kept.
+- In run 3 the 29 link rules left code shapes unclassified, so the App asked about the shapes first (`Review.prompt`)
+  and never reached the corrected trace question. After 22 engine turns, with 9 shapes still to classify, Qwen 4
+  answered `{"kind":"nessun ingresso"}`, an allowed kind, followed by a paragraph of explanation; the shape question
+  already says `Answer only with {"kind":"..."}`. The text is not JSON, and the map ended with «entry form still
+  unanswered».
+
+| Part | Run 1 | Run 2 | Run 3 |
+| --- | --- | --- | --- |
+| Preparation, on `daodan-kiri@0.3.2` | 725.8 s with Kiri's first install and start, the checkout and the pipeline; 410 files in the snapshot, 0 pipeline errors, 39 gaps. `stylesheet`, `scip-java@0.14.2` and `scip-typescript@0.6.2` `fresh`; `scip-python@0.6.8` `partial`: `sqlalchemy==1.4.54` has no wheel for the container's Python 3.14.6. No app start was observed (6 `app_not_started`, 5 `image_port_missing`), and the assembly is `partial`: 18 Java and 5 Python files with calls ran in no test, Python's graph is partial and the 3 SQL files have no analyzer. | the same | the same |
+| Network | 14 public hosts, each answered «once» by the flag: the Maven repositories, Docker Hub, GHCR, Alpine, the Microsoft and Google package hosts, `api.github.com` (renovate) and `clients3.google.com` | the same | the same |
+| Session 1, link rules | 547.2 s, `done`, 67 rules; 28 of 60 offered routes called and linked, 6 stores, 29 gaps; 31 tool calls counted (19 `flows`, 7 `read`, 5 `search`) | 240.8 s, `done`, 50 rules; none of the 60 routes linked (its answer says the frontend's URLs come from its configuration, so it wrote no rule for them), 2 stores, 21 gaps; 18 tool calls counted (10 `flows`, 5 `read`, 3 `search`) | 260.8 s, `done`, 29 rules; 10 of 21 offered routes called and linked, 5 stores, 21 gaps; 15 tool calls counted (8 `flows`, 5 `read`, 2 `search`) |
+| Session 2, map | 6.0 s, `incomplete` at the first of 186 entries; no tool call counted | 17.5 s, `incomplete` at the first of 131 entries; 2 tool calls counted (1 `flows`, 1 `read`) | 345.0 s, `incomplete` after 22 engine turns on code shapes, 9 still to classify; 152 tool calls counted (56 `flows`, 45 `read`, 41 `modules`, 6 `search`, 3 `stack`, 1 `graph`) |
+| Sessions | 566.2 s | 268.4 s | 615.6 s |
+
+The offered routes include those the session's own rules offer (`link: "offre"`, `flows.py`), so their number changes
+from one run to the next.
 
 ## Earlier result, on Docker
 
