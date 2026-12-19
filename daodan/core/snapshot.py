@@ -833,14 +833,21 @@ def cmd_diff(args: argparse.Namespace) -> int:
             print(f"diff: no parent run at {parent_dir}: give the run's folder, .daodan/map/runs/<run-id>",
                   file=sys.stderr)
             return 2
-        target = Path(args.target)
-        out_dir = Path(args.out)
-        out_dir.mkdir(parents=True, exist_ok=True)
-
         parent_state = _read_json(parent_dir / "state.json") or {}
         present = any((parent_dir / f"snapshot/manifest.{format}").exists() for format in ("sqlite", "json"))
         manifest = stack.enter_context(open_snapshot(resolve_run_snapshot(parent_dir, parent_state))) if present else None
         missing = manifest is None
+        if args.target is None:
+            # No target asks whether the run's own tree changed: a caller with one right answer has nothing to compose.
+            own = [manifest.get(key) for key in ("root", "target")] if manifest is not None else []
+            if not own or not all(isinstance(part, str) for part in own):
+                print("diff: the parent run's snapshot names no root and target: give the target", file=sys.stderr)
+                return 2
+            target = Path(own[0]) / own[1]
+        else:
+            target = Path(args.target)
+        out_dir = Path(args.out)
+        out_dir.mkdir(parents=True, exist_ok=True)
         if missing:
             manifest = {"files": {}, "target": None, "created_at": None}
         reasons = (["parent run has no snapshot manifest"] if missing else []) + _diff_reasons(
@@ -2095,7 +2102,7 @@ def _add_run_commands(sub) -> None:
 
     diff_parser = sub.add_parser("diff", help="diff a parent run's snapshot against the worktree")
     diff_parser.add_argument("parent_run", help="the parent run's folder, .daodan/map/runs/<run-id>")
-    diff_parser.add_argument("target")
+    diff_parser.add_argument("target", nargs="?", help="the tree to compare; omitted, the parent run's own target")
     diff_parser.add_argument("--out", required=True)
     diff_parser.add_argument("--verify", action="store_true", help="hash every file, ignoring size and mtime")
     diff_parser.add_argument("--threshold", type=float, default=0.4)

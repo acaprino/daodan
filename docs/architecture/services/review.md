@@ -220,7 +220,7 @@ stale-callers delta inside the context file, the technologies record (all `revie
 
 With coverage, `composition bind` also binds the map run's code-review documents, read as files and not through the
 MCP server. Its bindings must name `map`: the `changes.json` that the map's freshness gate writes
-(`daodan snapshot diff .daodan/map/runs/<run-id> <target> --out <dir> --verify`), or `null` (`--no-context`, or the
+(`daodan snapshot diff .daodan/map/runs/<run-id> --out <dir> --verify`, which compares the run's own tree), or `null` (`--no-context`, or the
 coordinator's choice). A non-null `map` without coverage is refused. `bind` takes the map only when its run is the one
 the file inventory came from, the run is `complete`, the gate's `parent_run` names that run, its `recommendation` is
 `none` or `incremental`, and the run holds at least one of `REVIEW_DOCUMENTS` (`02-interfaces.md`, `05-risks.md`).
