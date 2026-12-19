@@ -120,6 +120,11 @@ command of the image, Claude Code at the pinned version in `/home/runner/.local/
 `/repo` left by an earlier run. The sessions skip permissions outside a VM made for them: on a cloud session the
 owner approves it for the run.
 
+A launcher that stops before its run ends leaves the VM working, and paid, until its limit: a cloud session ends a
+background command after two hours and loses every process when its container restarts. The same command with
+`--attach SANDBOX`, the id the launcher printed, waits for that VM's result, collects it as the launcher would have
+and ends the VM; `run.json` then names the commit checked out where `--attach` runs.
+
 A judge
 who knows the case gives every finding of the consolidated report a verdict in `matches.json`: a known defect, a
 real defect the case does not list (`new`), or not a defect (`false`). Then:

@@ -27,6 +27,10 @@ serves the checkout alone and never reaches a session. `--endpoint PROFILE` (a p
 `.mukade/endpoints.json`, with `--llm-secret daodan-llm`) sends both sessions to that gateway's `/v1/messages` with
 its model for every alias; `--model` is then the profile's. Claude Code prices a model it does not know at Opus's
 price, so `cost_usd` is not what the gateway bills and `--max-usd` stops a session on that price.
+
+A launcher that stops before its run ends (a closed terminal, a restarted machine) leaves the VM working, and paid,
+until its limit: the same command with `--attach SANDBOX` (the id the launcher printed) waits for that VM's result and
+collects it as the launcher would have, then ends the VM. `run.json` names the commit checked out where it is given.
 """
 from __future__ import annotations
 
@@ -550,7 +554,7 @@ else:
     @app.local_entrypoint()
     def main(case: str, configuration: str, model: str, out: str, max_usd: float = 30.0,
              llm_secret: str = "claude-code", git_secret: str = "", endpoint: str = "",
-             sessions_here: bool = False):
+             sessions_here: bool = False, attach: str = ""):
         if configuration not in FLAGS:
             raise SystemExit(f"configuration must be one of {', '.join(FLAGS)}")
         if _git("status", "--porcelain", "--", "daodan", "plugins", "benchmarks/review-recall"):
@@ -568,7 +572,10 @@ else:
         target.mkdir(parents=True, exist_ok=True)
         project, packed = WORK / "project", WORK / "project.tar.gz"
         local = None  # the checkout this machine makes and sends: with --sessions-here, or without --git-secret
-        if sessions_here:  # this machine holds what the image holds, at the image's paths
+        if attach:  # the VM has the project and runs the driver already
+            if sessions_here:
+                raise SystemExit("--attach collects a run from its VM: --sessions-here runs the sessions here")
+        elif sessions_here:  # this machine holds what the image holds, at the image's paths
             if WORK.exists() or Path("/repo").exists():
                 raise SystemExit("/work and /repo are a run's: remove them first")
             if not Path(CLAUDE).exists() or not shutil.which("daodan"):
@@ -596,22 +603,25 @@ else:
                       f"REVIEW_GATEWAY_WINDOW={profile['context_window']}",
                       f"REVIEW_GATEWAY_OUTPUT={profile['max_output']}"]
             model = profile["model"]
-        box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=LIMIT + 900,
-                                   secrets=secrets)
+        box = modal.Sandbox.from_id(attach) if attach else modal.Sandbox.create(
+            app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=LIMIT + 900, secrets=secrets)
         print("sandbox", box.object_id, flush=True)
         driver = ["env", "PYTHONPATH=/repo", f"{MARKER}=1", *routed, "python", "-B", DRIVER, json.dumps(source),
                   configuration, model, str(max_usd), where, json.dumps(reviewers)]
         read, copy = box.filesystem.read_text, box.filesystem.copy_to_local
         try:
-            if local:  # the driver analyses a project it finds in place
-                box.filesystem.copy_from_local(local, str(packed))
-                box.exec("tar", "-C", "/", "-xzf", str(packed)).wait()
-            if sessions_here:
-                process = box.exec(*driver, "static", workdir="/repo", timeout=LIMIT)
+            if attach:  # the driver writes its result last; a VM that ends first has none
+                while box.poll() is None and box.exec("test", "-f", str(WORK / "result.json")).wait():
+                    time.sleep(60)
+                time.sleep(10)  # the driver writes the file in one call, then exits: the write ends meanwhile
+                code, failure = box.poll(), "the VM ended before its driver wrote a result"
             else:
-                process = box.exec(*driver, workdir="/repo", timeout=LIMIT)
-            code = process.wait()  # first: a read held open for hours fails on a short network outage
-            failure = process.stderr.read()[-2000:]
+                if local:  # the driver analyses a project it finds in place
+                    box.filesystem.copy_from_local(local, str(packed))
+                    box.exec("tar", "-C", "/", "-xzf", str(packed)).wait()
+                process = box.exec(*driver, *(["static"] if sessions_here else []), workdir="/repo", timeout=LIMIT)
+                code = process.wait()  # first: a read held open for hours fails on a short network outage
+                failure = process.stderr.read()[-2000:]
             try:
                 row = json.loads(read(str(WORK / "result.json")))
             except Exception:  # no result file: the driver stopped before it wrote one
