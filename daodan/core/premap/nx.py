@@ -2,9 +2,10 @@
 
 Runs `nx graph --file=...` (falling back to `nx show projects` + `nx show project <name>` on older Nx) to capture
 plugin-inferred and declared targets, configurations, target `dependsOn`, inter-project dependencies, project types,
-and serve/build/test targets (a `test` with `dependsOn`, which runs in place of the project's `test` script, or of a
-project no earlier source states a test for: npm-tests reads its `test` script, and a target with no dependency runs
-once, through it). The script a target runs in place of is a `tests_run_elsewhere` gap: step 7 does not run it. A root
+and serve/build/test targets (a `test` with `dependsOn`, or of a project no earlier source states a test for:
+npm-tests reads its `test` script, and a target with no dependency runs once, through it). Where Nx's answer is that a
+target with `dependsOn` runs the project's `test` script (`nx:run-script`, `script: test`), it runs in its place, and
+the script is a `tests_run_elsewhere` gap: step 7 does not run it. A target of its own executor runs beside it. A root
 script that runs `nx run-many` or `nx affected` stays npm-tests' runner `npm`, run as written: the projects its flags
 select are Nx's answer to that command (`--graph`), which no source asks for. Declaration lines come from
 `project.json` or `package.json` via `command_nodes.json_lines`; inferred targets have `line: None`.
@@ -139,7 +140,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             if test is not None and test.get("executor") != "nx:noop" and (root not in tested or test.get("dependsOn")):
                 tests.append({"root": root, "runner": NAME, "argv": [*CLI, "run", f"{name}:test"],
                               "declared_in": f"{anchor}#targets.test", "args": []})
-                if (script := f"{pkg_rel}#scripts.test") in scripts and test.get("dependsOn"):
+                runs_script = (test.get("executor") == "nx:run-script"
+                               and (test.get("options") or {}).get("script") == "test")
+                if (script := f"{pkg_rel}#scripts.test") in scripts and test.get("dependsOn") and runs_script:
                     gaps.append({"kind": "tests_run_elsewhere", "path": script,
                                  "detail": f"{script}: Nx runs project {name}'s tests with `npx --no nx run "
                                            f"{name}:test`, after the targets it depends on, in place of the script, "
