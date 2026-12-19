@@ -23,8 +23,9 @@ configuration's webServer is `dotnet run` of an Aspire app host does not run: th
 as containers, the `tests_need_container_engine` gap of a C# test project that is one (`dynamic/dotnet.py`,
 `web_server`). Any other webServer runs, and its process inherits the recorder. Where every script of a runner
 watches (the pre-map's `tests_not_declared`), none runs; nor does a script whose suites other runs run (its
-`tests_run_elsewhere`: a package's `test` script a Turborepo or Nx task with dependencies runs, a root `turbo run test`
-whose tasks each run on their own). Their gaps come back with the runs', which explain a language's outcome.
+`tests_run_elsewhere`: a package's `test` script a Turborepo or Nx task with dependencies runs, a root script whose
+only command is `turbo run test`, whose tasks each run on their own). Their gaps come back with the runs', which explain
+a language's outcome.
 
 `observe` is one container run (`container.run_in_container`, the TypeScript analyzer's image). The preparation,
 with the registries: Daodan's Node, the Babel the recorder prints with (from npm without its install scripts),

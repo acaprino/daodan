@@ -11,8 +11,9 @@ runs `./node_modules/.bin/turbo run <tasks...> --dry=json` once per workspace ro
   depend on other tasks (`^build`), or whose package's `test` script no earlier source states (npm-tests reads it: a
   task with no dependency runs once, through it),
 - a `tests_run_elsewhere` gap for each stated command whose suites those runs run: a package's `test` script its
-  `turbo-run` runs, and a root script that runs `turbo run test` (npm-tests' runner `turbo`), whose tasks the dry run
-  lists, each with a run of its own. Step 7 does not run it again (`dynamic/javascript.py`).
+  `turbo-run` runs, and a root script whose only command is `turbo run test` (as npm-tests reads it, with no `pre` or
+  `post` script), whose tasks the dry run lists, each with a run of its own. Step 7 does not run it again
+  (`dynamic/javascript.py`). A root script that runs anything beside it runs as written.
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
-from daodan.core.premap import command_nodes, npm_start
+from daodan.core.premap import command_nodes, npm_lock, npm_start, npm_tests, shell
 
 NAME, VERSION, RANK = "turbo", "daodan/premap/v3", "model"
 COMMAND_NODES = True
@@ -81,6 +82,17 @@ def _task_root(workspace: str, directory: str | None) -> str | None:
         return None
     rel = posixpath.normpath(posixpath.join(workspace, raw))
     return None if rel == ".." or rel.startswith("../") else rel
+
+
+def _only_turbo(context: FactContext, test: dict) -> bool:
+    """`npm run` of the script the entry declares runs one command, a Turborepo run, as npm-tests reads it: the
+    script is one step, and no `pre` or `post` script runs with it."""
+    name = test["declared_in"].partition("#scripts.")[2]
+    scripts = (npm_lock.manifests(context).get(test["root"]) or {}).get("scripts") or {}
+    if f"pre{name}" in scripts or f"post{name}" in scripts or not isinstance(scripts.get(name), str):
+        return False
+    steps = shell.package_script(scripts[name], test["declared_in"], []) or []
+    return len(steps) == 1 and [hit[1] for hit in npm_tests._runners(steps, {})] == ["turbo"]
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
@@ -175,14 +187,15 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                                            f"{task_id}`, after the tasks it depends on ({', '.join(deps)}), in place "
                                            "of the script, which does not run on its own"})
 
-        # each test task the root's `turbo run test` runs has a run of its own, which the root's would repeat
+        # each test task the root's `turbo run test` runs has a run of its own, which the root's would repeat; a script
+        # that runs more than that keeps its run, or what it runs beside the tasks would run nowhere
         gaps.extend({"kind": "tests_run_elsewhere", "path": test["declared_in"],
                      "detail": f"{test['declared_in']} runs `turbo run test`, whose test tasks the dry run lists "
                                f"({', '.join(listed)}): each runs on its own, through its package's `test` script, "
                                "or `turbo run <taskId>` where it depends on other tasks, and the script does not run "
                                "them again"}
                     for test in stated.values() if listed and test.get("runner") == "turbo" and not test.get("argv")
-                    and posixpath.normpath(test["root"]) == workspace)
+                    and posixpath.normpath(test["root"]) == workspace and _only_turbo(context, test))
 
     facts = {k: v for k, v in (("starts", starts), ("builds", builds), ("tests", tests),
                                ("command_files", list(listings.values()))) if v}

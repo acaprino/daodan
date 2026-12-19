@@ -40,8 +40,9 @@ What the model states from the dry run:
   builds them first) or no earlier source states its package's `test` script: where `npm-tests` reads that script and
   the task depends on nothing, the suite runs once, through that script;
 - a `tests_run_elsewhere` gap on each command whose suites those runs run, which step 7 does not run again: the
-  package's `test` script where `turbo-run` runs it, and a root script that runs `turbo run test` (`npm-tests` runner
-  `turbo`) where the dry run lists its test tasks, each of which then runs on its own;
+  package's `test` script where `turbo-run` runs it, and a root script whose only command is `turbo run test`
+  (`npm-tests` runner `turbo`, no `pre` or `post` script) where the dry run lists its test tasks, each of which then
+  runs on its own. A root script that runs anything beside it (`turbo run test && playwright test`) runs as written;
 - a task whose command is empty or `<NONEXISTENT>`, or whose directory leaves the workspace, is skipped.
 
 The source states no `units` and no `workspace`: those come from the package manager

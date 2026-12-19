@@ -142,20 +142,20 @@ def test_turbo_read_emits_command_files_builds_starts_and_tests():
 def test_a_package_suite_under_a_root_turbo_run_test_runs_once():
     """The root's `test` runs `turbo run test` and apps/web's `vitest run`; web#test depends on a build. Step 7 runs
     apps/web's suite once, through `turbo run web#test`: neither the root's script nor the package's runs it again."""
-    ctx = _ctx({
-        "turbo.json": {"tasks": {"build": {"dependsOn": ["^build"]}, "test": {"dependsOn": ["^build"]}}},
-        "package.json": {"name": "root", "scripts": {"test": "turbo run test"}},
-        "packages/ui/package.json": {"name": "@acme/ui", "scripts": {"build": "tsc"}},
-        "apps/web/package.json": {"name": "web", "scripts": {"build": "tsc", "test": "vitest run"}},
-    })
-    npm = npm_tests.run(ctx)
-    assert [(t["root"], t["runner"]) for t in npm["facts"]["tests"]] == [(".", "turbo"), ("apps/web", "vitest")]
-    ctx.stated = npm["facts"]
     task = {"taskId": "web#test", "task": "test", "package": "web", "directory": "apps/web", "command": "vitest run",
             "dependencies": ["@acme/ui#build"], "resolvedTaskDefinition": {"persistent": False}}
     units = [{"root": root, "kind": "npm-package"} for root in (".", "apps/web", "packages/ui")]
 
-    def planned(tasks):
+    def planned(tasks, root_scripts=None):
+        ctx = _ctx({
+            "turbo.json": {"tasks": {"build": {"dependsOn": ["^build"]}, "test": {"dependsOn": ["^build"]}}},
+            "package.json": {"name": "root", "scripts": root_scripts or {"test": "turbo run test"}},
+            "packages/ui/package.json": {"name": "@acme/ui", "scripts": {"build": "tsc"}},
+            "apps/web/package.json": {"name": "web", "scripts": {"build": "tsc", "test": "vitest run"}},
+        })
+        npm = npm_tests.run(ctx)
+        assert [(t["root"], t["runner"]) for t in npm["facts"]["tests"]] == [(".", "turbo"), ("apps/web", "vitest")]
+        ctx.stated = npm["facts"]
         found = turbo.read(ctx, turbo.commands(ctx), [{"returncode": 0, "stdout": json.dumps({"tasks": tasks}),
                                                         "stderr": ""}])
         joined = premap.join([{"source": "npm-tests", "rank": "reader", "facts": npm["facts"]},
@@ -169,6 +169,10 @@ def test_a_package_suite_under_a_root_turbo_run_test_runs_once():
     assert planned([task]) == [("apps/web", "turbo-run")]
     # a task that depends on nothing runs the package's script alone: the suite runs once, through it
     assert planned([{**task, "dependencies": []}]) == [("apps/web", "vitest")]
+    # a root script that runs a suite beside the tasks runs as written, or that suite would run nowhere
+    for scripts in ({"test": "turbo run test && playwright test"},
+                    {"test": "turbo run test", "posttest": "playwright test"}):
+        assert planned([task], scripts) == [(".", "turbo"), ("apps/web", "turbo-run")]
 
 
 def test_turbo_read_reports_model_failed_on_nonzero():
