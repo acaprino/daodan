@@ -36,7 +36,7 @@ The entry is the `review-method` skill (`/senior-review:review-method`) with a t
 | `--reviewers` | Reviewers to use, or `auto` (default) |
 | `--base-branch` | Base of the comparison (default `main`) |
 | `--no-context` | Withholds the shared context from the workers (the bound map is `null`); roster and checks stay |
-| `--no-flow-units` | Groups the files of a whole-content review by path. By default, with a bound map, they are grouped by the map's flows and each job gets the links its group cuts |
+| `--no-flow-units` | Groups the files of a whole-content review by path. By default, with a bound map, the review groups them by the map's flows by itself and each job gets the links its group cuts |
 | `--no-map-tools` | Withholds the map's queries. By default, with a bound map, each discovery job of a whole-content review may query that run, read only: the static links around files and one flow from a symbol or a store |
 | `--fast` | Skips optional work only (an optional critic, the follow-up round) |
 | `--rigorous` | Lifts the cost guard and verifies `Low` findings too |
