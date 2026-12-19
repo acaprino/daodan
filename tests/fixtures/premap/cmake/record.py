@@ -1,8 +1,12 @@
-"""Record CMake's answers for each case into `<case>.json`, in a container only (Modal, or tests/modal_pytest.py's
-image locally):
+"""Record CMake's answers for each case into `<case>.json`, in a container only. Locally, which costs nothing, in an
+image with the packages of tests/modal_pytest.py's `image`, the checkout mounted at `/repo`:
+
+    docker run --rm -v "$PWD":/repo -w /repo <image> python tests/fixtures/premap/cmake/record.py <case> [<case> ...]
+
+or on Modal, whose `--fetch` takes the recordings to bring back as one comma-separated list:
 
     modal run tests/modal_pytest.py --command "python tests/fixtures/premap/cmake/record.py <case> [<case> ...]" \
-        --fetch tests/fixtures/premap/cmake/<case>.json
+        --fetch tests/fixtures/premap/cmake/<case>.json[,...]
 
 A case is the folder beside this file (`<case>/`), else the benchmark fixture of its name
 (`tests/fixtures/benchmarks/project-model/fixtures/`). What Daodan's container carries for the commands is set up as
