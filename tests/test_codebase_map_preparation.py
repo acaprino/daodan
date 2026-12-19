@@ -1689,6 +1689,8 @@ if __name__ == "__main__":  # recording a manager's answer, in a container only 
     import subprocess
     _, word, manager = sys.argv
     assert word == "record"
+    assert manager in ("pip", "uv", "yarn", "dotnet"), (
+        manager, "this recorder names the version of pip, uv, Yarn and .NET only")
     if not (os.environ.get("MODAL_TASK_ID") or Path("/.dockerenv").is_file()):
         sys.exit("the restore runs in a container only: modal run tests/modal_pytest.py --command ..., or its image")
     line = preparation.restore(manager, ["good", "bad"])
