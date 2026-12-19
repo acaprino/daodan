@@ -139,6 +139,38 @@ def test_turbo_read_emits_command_files_builds_starts_and_tests():
     assert "tests" not in again["facts"] and again["facts"]["builds"] == facts["builds"]
 
 
+def test_a_package_suite_under_a_root_turbo_run_test_runs_once():
+    """The root's `test` runs `turbo run test` and apps/web's `vitest run`; web#test depends on a build. Step 7 runs
+    apps/web's suite once, through `turbo run web#test`: neither the root's script nor the package's runs it again."""
+    ctx = _ctx({
+        "turbo.json": {"tasks": {"build": {"dependsOn": ["^build"]}, "test": {"dependsOn": ["^build"]}}},
+        "package.json": {"name": "root", "scripts": {"test": "turbo run test"}},
+        "packages/ui/package.json": {"name": "@acme/ui", "scripts": {"build": "tsc"}},
+        "apps/web/package.json": {"name": "web", "scripts": {"build": "tsc", "test": "vitest run"}},
+    })
+    npm = npm_tests.run(ctx)
+    assert [(t["root"], t["runner"]) for t in npm["facts"]["tests"]] == [(".", "turbo"), ("apps/web", "vitest")]
+    ctx.stated = npm["facts"]
+    task = {"taskId": "web#test", "task": "test", "package": "web", "directory": "apps/web", "command": "vitest run",
+            "dependencies": ["@acme/ui#build"], "resolvedTaskDefinition": {"persistent": False}}
+    units = [{"root": root, "kind": "npm-package"} for root in (".", "apps/web", "packages/ui")]
+
+    def planned(tasks):
+        found = turbo.read(ctx, turbo.commands(ctx), [{"returncode": 0, "stdout": json.dumps({"tasks": tasks}),
+                                                        "stderr": ""}])
+        joined = premap.join([{"source": "npm-tests", "rank": "reader", "facts": npm["facts"]},
+                              {"source": "turbo", "rank": "model", "facts": found["facts"]}])
+        record = {**joined, "units": units, "gaps": [*npm["gaps"], *found["gaps"]]}
+        plan = dynamic_js.plan(record, sorted(ctx.inventory.files), ctx.inventory.text)
+        assert sorted(gap["path"] for gap in plan["unrun"]) == sorted(
+            gap["path"] for gap in found["gaps"] if gap["kind"] == "tests_run_elsewhere")
+        return [(run["root"], run["runner"]) for run in plan["runs"]]
+
+    assert planned([task]) == [("apps/web", "turbo-run")]
+    # a task that depends on nothing runs the package's script alone: the suite runs once, through it
+    assert planned([{**task, "dependencies": []}]) == [("apps/web", "vitest")]
+
+
 def test_turbo_read_reports_model_failed_on_nonzero():
     ctx = _ctx({"turbo.json": {"tasks": {"build": {}}}, "package.json": {"name": "root"}})
     cmds = turbo.commands(ctx)

@@ -35,6 +35,8 @@ What the model states from each project:
 - `tests`: the target `test`, runner `nx`, where it has a `dependsOn` (Nx runs those targets first) or no earlier
   source states a test for the project: where `npm-tests` reads its `test` script and the target depends on nothing,
   the suite runs once, through that script;
+- a `tests_run_elsewhere` gap on the project's `test` script where the target with a `dependsOn` runs in its place:
+  step 7 runs the suite once, through `nx run <project>:test`;
 - a target whose executor is `nx:noop` is neither a build, a start nor a test.
 
 ## Commands Daodan runs

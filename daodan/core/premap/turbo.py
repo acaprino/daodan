@@ -8,8 +8,11 @@ runs `./node_modules/.bin/turbo run <tasks...> --dry=json` once per workspace ro
 - `builds` for runnable `build` tasks,
 - `starts` for persistent `dev`/`start`/`serve` tasks whose command starts a process (`npm_start._is_start`),
 - `tests` for non-persistent runnable `test` tasks (`runner="turbo-run"`, run via `npx --no turbo run <taskId>`) that
-  depend on other tasks (`^build`), or of a package no earlier source states a test for (npm-tests reads its `test`
-  script: a task with no dependency runs once, through it).
+  depend on other tasks (`^build`), or whose package's `test` script no earlier source states (npm-tests reads it: a
+  task with no dependency runs once, through it),
+- a `tests_run_elsewhere` gap for each stated command whose suites those runs run: a package's `test` script its
+  `turbo-run` runs, and a root script that runs `turbo run test` (npm-tests' runner `turbo`), whose tasks the dry run
+  lists, each with a run of its own. Step 7 does not run it again (`dynamic/javascript.py`).
 """
 from __future__ import annotations
 
@@ -82,7 +85,7 @@ def _task_root(workspace: str, directory: str | None) -> str | None:
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     by_folder = {folder: (rel, tasks, lines) for folder, rel, tasks, lines in _config_files(context)}
-    tested = {test["root"] for test in context.stated.get("tests", ())}
+    stated = {test.get("declared_in"): test for test in context.stated.get("tests", ())}
     listings: dict[str, dict] = {}
     starts, builds, tests, gaps = [], [], [], []
     for query, answer in zip(commands, results):
@@ -113,6 +116,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         seen_builds: set[tuple[str, str]] = set()
         seen_starts: set[tuple[str, str]] = set()
         seen_tests: set[tuple[str, str]] = set()
+        listed: list[str] = []
 
         for item in document["tasks"]:
             if not isinstance(item, dict):
@@ -155,14 +159,30 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     starts.append({"root": root, "mode": "dev" if task_name in ("dev", "serve") else "start",
                                    "runner": CLI[0], "argv": [*CLI, "run", task_id], "declared_in": declared_in,
                                    "port": npm_start._port(parsed), "needs_build": False})
-            elif (task_name == "test" and not persistent and (root not in tested or deps)
-                  and (root, declared_in) not in seen_tests):
-                # with no dependency it runs only the package's script, which npm-tests already states
+            elif task_name == "test" and not persistent and (root, declared_in) not in seen_tests:
                 seen_tests.add((root, declared_in))
+                listed.append(task_id)
+                script = f"{pkg_rel}#scripts.test"
+                if script in stated and not deps:
+                    continue  # it runs only the package's script, which npm-tests states
                 # Runner `"turbo-run"` stays outside `JAVASCRIPT_RUNNERS` so `dynamic.scripted()` runs the full
                 # `npx --no turbo run <taskId>` command (including `^build` dependencies) under V8 recording.
                 tests.append({"root": root, "runner": "turbo-run", "argv": [*CLI, "run", task_id],
                               "declared_in": declared_in, "args": []})
+                if script in stated:
+                    gaps.append({"kind": "tests_run_elsewhere", "path": script,
+                                 "detail": f"{script}: Turborepo runs it as {task_id} with `npx --no turbo run "
+                                           f"{task_id}`, after the tasks it depends on ({', '.join(deps)}), in place "
+                                           "of the script, which does not run on its own"})
+
+        # each test task the root's `turbo run test` runs has a run of its own, which the root's would repeat
+        gaps.extend({"kind": "tests_run_elsewhere", "path": test["declared_in"],
+                     "detail": f"{test['declared_in']} runs `turbo run test`, whose test tasks the dry run lists "
+                               f"({', '.join(listed)}): each runs on its own, through its package's `test` script, "
+                               "or `turbo run <taskId>` where it depends on other tasks, and the script does not run "
+                               "them again"}
+                    for test in stated.values() if listed and test.get("runner") == "turbo" and not test.get("argv")
+                    and posixpath.normpath(test["root"]) == workspace)
 
     facts = {k: v for k, v in (("starts", starts), ("builds", builds), ("tests", tests),
                                ("command_files", list(listings.values()))) if v}

@@ -22,8 +22,9 @@ where no package declares one is a `no_test_command` gap, never a command of our
 configuration's webServer is `dotnet run` of an Aspire app host does not run: the host starts its services
 as containers, the `tests_need_container_engine` gap of a C# test project that is one (`dynamic/dotnet.py`,
 `web_server`). Any other webServer runs, and its process inherits the recorder. Where every script of a runner
-watches (the pre-map's `tests_not_declared`), none runs: their gaps come back with the runs', which explain a
-language's outcome.
+watches (the pre-map's `tests_not_declared`), none runs; nor does a script whose suites other runs run (its
+`tests_run_elsewhere`: a package's `test` script a Turborepo or Nx task with dependencies runs, a root `turbo run test`
+whose tasks each run on their own). Their gaps come back with the runs', which explain a language's outcome.
 
 `observe` is one container run (`container.run_in_container`, the TypeScript analyzer's image). The preparation,
 with the registries: Daodan's Node, the Babel the recorder prints with (from npm without its install scripts),
@@ -175,13 +176,15 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
     `{root, runner, declared_in}`; `roots` are the package folders the restores run in and `toolchains` the Node
     and the Bun the project states (a script may run Bun, which starts its tests' runner on Node)."""
     from daodan.core import premap
-    tests = sorted((test for test in record.get("tests", []) if test.get("runner") in RUNNERS),
-                   key=lambda test: test["root"])
+    # the pre-map's: tests of scripts no declared command runs, or whose suites other runs run (Turborepo's and Nx's
+    # tasks), said again where the tests' outcome is
+    unrun = [{key: value for key, value in gap.items() if key != "source"} for gap in record.get("gaps", [])
+             if gap.get("kind") in ("tests_not_declared", "tests_run_elsewhere")]
+    elsewhere = {gap["path"] for gap in unrun if gap["kind"] == "tests_run_elsewhere"}
+    tests = sorted((test for test in record.get("tests", []) if test.get("runner") in RUNNERS
+                    and test.get("declared_in") not in elsewhere), key=lambda test: test["root"])
     roots = premap.roots(record, typescript.UNIT_KINDS, typescript.WORKSPACES)
     scripted = dynamic.scripted(record, [root or "." for root in roots])
-    # the pre-map's: tests of scripts no declared command runs, said again where the tests' outcome is
-    unrun = [{key: value for key, value in gap.items() if key != "source"} for gap in record.get("gaps", [])
-             if gap.get("kind") == "tests_not_declared"]
     if not tests and not scripted:
         return {"runs": [], "roots": [], "toolchains": [], "gaps": [{
             "kind": "no_test_command",

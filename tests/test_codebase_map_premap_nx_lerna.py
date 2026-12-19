@@ -85,6 +85,12 @@ def test_nx_read_emits_workspace_units_starts_builds_tests_and_lines(tmp_path):
     payload["projects"][0]["targets"]["test"]["dependsOn"] = ["^build"]
     again = premap.nx.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(payload), "stderr": ""}])
     assert again["facts"]["tests"] == facts["tests"]
+    # it runs in place of the script, which step 7 does not run again: the project's suite runs once
+    assert [(gap["kind"], gap["path"]) for gap in again["gaps"]] == [
+        ("tests_run_elsewhere", "apps/web/package.json#scripts.test")]
+    record = {"units": [{"root": "apps/web", "kind": "npm-package"}], "gaps": again["gaps"],
+              "tests": [*ctx.stated["tests"], *again["facts"]["tests"]]}
+    assert [(run["root"], run["runner"]) for run in dynamic_js.plan(record, [], None)["runs"]] == [("apps/web", "nx")]
 
     by_path = {item["path"]: {n["name"]: n for n in item["nodes"]} for item in facts["command_files"]}
     web_nodes = by_path["apps/web/project.json"]
