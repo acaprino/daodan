@@ -16,6 +16,7 @@ from daodan.core import premap  # noqa: E402
 from daodan.core.premap import cargo, go, module_graph, npm, renovate, tsc, uv  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
+from tests.fixtures.premap.recording import answers  # noqa: E402
 
 FIXTURES = Path(__file__).with_name("fixtures") / "premap"
 PROJECTS = json.loads((FIXTURES / "projects.json").read_text(encoding="utf-8"))
@@ -33,17 +34,9 @@ def build(tmp_path, name, *, sources=None, extra=None, runner=None):
 
 
 def replay(name):
-    """The runner of the outputs saved from a Linux container (`outputs/<name>.json`, `outputs/record.py` records each
-    tool's again but Go's and angular-workspace's), with TypeScript's answers where `tsc/record.py` recorded the case at
-    `tsc.VERSION` (`tsc/<name>.json`)."""
-    runs = []
-    for path in (FIXTURES / "outputs" / f"{name}.json", FIXTURES / "tsc" / f"{name}.json"):
-        if path.is_file():
-            stored = json.loads(path.read_text(encoding="utf-8"))
-            assert stored["versions"].get("typescript", tsc.VERSION) == tsc.VERSION, \
-                f"the recording is not at tsc.VERSION: record it again, tests/fixtures/premap/tsc/record.py {name}"
-            runs += stored["runs"]
-    table = {json.dumps(run["command"], sort_keys=True): run["result"] for run in runs}
+    """The runner of the case's recorded answers (`recording.answers`: `outputs/record.py` records each tool's again
+    but Go's and angular-workspace's, with the same answers for the other tools)."""
+    table = answers(name)
     return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
 
 

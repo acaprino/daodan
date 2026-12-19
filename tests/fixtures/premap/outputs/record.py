@@ -12,8 +12,10 @@ corpus or a real project of `examples/` (the commit its `source.json` names, fet
 archive in `results/premap-runs/`, written again compressed: `--fetch` brings back text alone (`modal_pytest.run`), so a
 corpus case is recorded where the checkout is mounted, in that image locally. The case is copied to `/work`, and the
 tool's commands are those the pre-map asks of it there (`premap.write`, the other tools answered as the tests replay the
-case: its recording, with TypeScript's where `tsc/record.py` recorded it; a command of theirs it holds no answer to
-stops the script). The run is the one Daodan's runner plans for them (`container_runner.prepared`), set up as its
+case: a case of `projects.json` from `recording.answers`, where a command asked before the tool's that it holds no
+answer to stops the script; a corpus archive from its runs, where a command it does not hold leaves its source
+`model_not_run`, as in tests/test_findings_premap.py). The run is the one Daodan's runner plans for them
+(`container_runner.prepared`), set up as its
 preparation does: the recipes of the needs the commands name (Poetry), the tool's files and those the commands carry in
 `IN`, the setup in `/work` with, where the tool reads the project's Node packages (`TOOLS`' `restores`), the case's
 restore, refused where the sources before it refused it, and their lifecycle scripts after the commands of the
@@ -40,21 +42,19 @@ ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT))
 
 from daodan.core import container, container_runner, premap, snapshot  # noqa: E402
-from tests.fixtures.premap.recording import require_container  # noqa: E402
+from tests.fixtures.premap.recording import NotRecorded, answers, require_container  # noqa: E402
 
 WORK = Path("/work")
 CORPUS = ROOT / "tests/fixtures/benchmarks/project-model"
 
 
-def _asked(tool: str, name: str, record: dict) -> tuple[list[dict], tuple]:
+def _asked(tool: str, name: str, path: Path, record: dict) -> tuple[list[dict], tuple]:
     """The tool's commands as the pre-map asks them of the case in `WORK`, and the `yarn.lock` entries the sources
-    before it refused (`premap.derive`); the other tools answer as the tests replay the case (`record` and
-    `tsc/<case>.json`)."""
-    runs = list(record["runs"])
-    typescript = HERE.parent / "tsc" / f"{name}.json"
-    if typescript.is_file():
-        runs += json.loads(typescript.read_text(encoding="utf-8"))["runs"]
-    held = {json.dumps(run["command"], sort_keys=True): run["result"] for run in runs}
+    before it refused (`premap.derive`); the other tools answer as the tests replay the case (`recording.answers`, or
+    the runs of its corpus archive)."""
+    corpus = path.suffix == ".gz"
+    held = ({json.dumps(run["command"], sort_keys=True): run["result"] for run in record["runs"]} if corpus
+            else answers(name))
     asked, missing = [], []
 
     def run(commands: list[dict], refused=()) -> list[dict]:
@@ -62,16 +62,19 @@ def _asked(tool: str, name: str, record: dict) -> tuple[list[dict], tuple]:
             asked.append((commands, refused))
             raise LookupError("recorded after the pre-map")  # the tool's source fails: what it reads is not needed here
         keys = [json.dumps(command, sort_keys=True) for command in commands]
-        missing.extend(f"{c['tool']} in {c['cwd']}" for c, key in zip(commands, keys) if key not in held)
-        return [held[key] for key in keys]
+        if all(key in held for key in keys):
+            return [held[key] for key in keys]
+        if not (asked or corpus):  # the sources run in order: only one before the tool's changes what it is asked
+            missing.extend(f"{c['tool']} in {c['cwd']}" for c, key in zip(commands, keys) if key not in held)
+        raise NotRecorded(f"{commands[0]['tool']}: not recorded")
     with tempfile.TemporaryDirectory() as out:
         manifest = Path(out) / "manifest.sqlite"
         snapshot.read_project(WORK, manifest)
         premap.write(manifest, runner=run)
-    if missing:  # the source failed, and the tool would be asked under a pre-map no test replays
+    if missing:  # the tests' replay fails that source, and the tool would be asked under a pre-map they do not replay
         raise SystemExit(f"{name}: the recording holds no answer to {sorted(set(missing))}")
-    [(commands, refused)] = asked
-    return commands, refused
+    [found] = asked
+    return found
 
 
 def _unpack(files: list, carried: dict, tools: dict | None) -> str:
@@ -128,7 +131,7 @@ def main(tool: str, *cases: str) -> None:
                          " not set up (maven/, sbt/ and versions/gradle/ have recorders of their own)")
     for name in cases:
         path, record = _case(name)
-        commands, refused = _asked(tool, name, record)
+        commands, refused = _asked(tool, name, path, record)
         carried, ran, files, _, gaps, tools, shared = container_runner.prepared(WORK, commands, refused=refused)
         said = _unpack(files, carried, tools)
         setup = _run(ran[0])

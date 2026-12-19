@@ -17,14 +17,9 @@ import pytest
 
 from daodan.core import premap, snapshot
 from daodan.core.entry_points import flow_entries
+from tests.fixtures.premap.recording import NotRecorded
 
 BENCH = Path(__file__).resolve().parent / "fixtures/benchmarks/project-model"
-
-
-class NotRecorded(Exception):
-    """A command of a source the corpus did not record: the source is `model_not_run`, as without a container."""
-    cause = "not recorded in the corpus"
-    remedy = "record the command on Modal"
 
 
 def _key(command: dict) -> tuple:
