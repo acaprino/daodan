@@ -1,7 +1,7 @@
 """What the recorders of the pre-map's answers share, with each other and with the tests that replay them: the
-recorders run the tools, so they run in a container only; they run a tool's commands in `WORK` as Daodan's runner
-plans them (`container_runner.prepared`) and its container runs them; and they answer the other tools of a case as the
-tests do."""
+recorders run the tools, so they run in a container only; outputs/, meson/ and cmake/ run a tool's commands in `WORK`
+as Daodan's runner plans them (`container_runner.prepared`) and its container runs them, and outputs/ answers the other
+tools of a case as the tests do."""
 from __future__ import annotations
 
 import json
@@ -20,7 +20,7 @@ WORK = Path("/work")
 class NotRecorded(Exception):
     """A command of a source the corpus did not record: the source is `model_not_run`, as without a container."""
     cause = "not recorded in the corpus"
-    remedy = "record the command on Modal"
+    remedy = "record the command in a container (Modal, or tests/modal_pytest.py's image)"
 
 
 def require_container(what: str) -> None:
