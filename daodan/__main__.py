@@ -43,7 +43,8 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(secrets.main(words[1:], prog="daodan secrets"))
     if name == "ui":
         from daodan import ui
-        raise SystemExit(ui.main(words[1:], prog="daodan ui"))
+        from daodan.core import llm_orchestrator  # the secret check of every prompt to a model, which `ui` cannot import
+        raise SystemExit(ui.main(words[1:], prog="daodan ui", mask=llm_orchestrator.mask_prompt))
     if name in ("delegate", "box"):
         from daodan.core import delegated_tasks
         raise SystemExit(delegated_tasks.main(words[1:], prog=f"daodan {name}"))

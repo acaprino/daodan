@@ -1216,6 +1216,25 @@ class DiffCommandTests(_DiffFixture):
         self.assertEqual(changes["recommendation"], "full")
         self.assertTrue(any("flags" in reason for reason in changes["reasons"]))
 
+    def test_without_a_target_the_runs_own_tree_is_compared(self):
+        named = self.diff()
+        code, out, err = run_script("diff", self.parent, "--out", self.run_dir, "--verify", cwd=self.tmp)
+        self.assertEqual(code, 0, err + out)
+        own = json.loads((self.run_dir / "changes.json").read_text(encoding="utf-8"))
+        self.assertEqual((own["recommendation"], own["reasons"]), (named["recommendation"], named["reasons"]))
+        self.assertEqual(own["recommendation"], "none")
+        write(self.src, "util/text.py", "def normalize(s):\n    return s.strip().lower()\n")
+        code, out, err = run_script("diff", self.parent, "--out", self.run_dir, "--verify", cwd=self.tmp)
+        self.assertEqual(code, 0, err + out)
+        changed = json.loads((self.run_dir / "changes.json").read_text(encoding="utf-8"))
+        self.assertNotEqual(changed["recommendation"], "none")
+        self.assertFalse(any("root or target" in reason for reason in changed["reasons"]))
+        # A parent with no snapshot has no tree of its own to name.
+        (self.parent / "snapshot/manifest.json").unlink()
+        code, out, err = run_script("diff", self.parent, "--out", self.run_dir, cwd=self.tmp)
+        self.assertEqual(code, 2, err + out)
+        self.assertIn("give the target", err)
+
     def test_a_parent_run_that_does_not_exist_is_refused(self):
         # The run's id in place of its folder: read as a parent without a manifest, it said every file changed.
         code, out, err = run_script("diff", self.parent.name, self.src, "--out", self.run_dir, cwd=self.tmp)

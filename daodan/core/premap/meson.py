@@ -25,7 +25,7 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
@@ -221,12 +221,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         read_files = None  # the build files the host configure read, with those of the cross configures
         if chosen["returncode"] != 0:
             gaps.append({"kind": "model_failed", "path": top, "detail": "; ".join(
-                f"{name}: {(r['stderr'] or '').strip()[-300:]}" for name, r in (("meson setup", configured),
+                f"{name}: {quoted(r['stderr'])[-300:]}" for name, r in (("meson setup", configured),
                                                                                  ("meson introspect", plain)))})
         else:
             if not setup_ok:
                 gaps.append({"kind": "model_partial", "path": top, "detail": "dependencies, conditions and links "
-                             f"unknown: meson setup: {(configured['stderr'] or '').strip()[-300:]}"})
+                             f"unknown: meson setup: {quoted(configured['stderr'])[-300:]}"})
             data = json.loads(chosen["stdout"])
             if setup_ok and data.get("buildsystem_files") is not None:
                 read_files = {rel(file, top) for file in data["buildsystem_files"]}
@@ -241,7 +241,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         for cross, result in group["cross"]:
             path = posixpath.normpath(posixpath.join(top, cross))
             if result["returncode"] != 0:
-                text = result["stderr"] or ""
+                text = quoted(result["stderr"])
                 start = max(text.find("ERROR"), 0)
                 gaps.append({"kind": "model_failed", "path": top, "cross_file": path,
                              "detail": "meson setup --cross-file: " + " ".join(text[start:].split())[:400]})

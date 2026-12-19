@@ -131,19 +131,38 @@ inputs, so it stops the affected module with a cause. BuildKit test stages rejec
 
 ### How Daodan checks a run's output
 
-1. **Keep unfinished output private.** During a protected run, Kiri's phase logs and extracted files stay
-   in a temporary directory. Progress listeners receive the phase name immediately and the checked text
-   when the phase finishes. Stopping a phase cannot publish its unfinished log.
+1. **Keep unfinished output private.** During a run with private values, Kiri's phase logs and extracted files
+   stay in a temporary directory. Progress listeners receive the phase name immediately and the checked text
+   when the phase finishes. Stopping a phase cannot publish its unfinished log. A run with no private value
+   keeps its log there too until it is checked, but gives the listeners its chunks as they come: their one
+   listener, `module_runtime.Progress`, keeps only Daodan's marks.
 2. **Replace known values.** `container.masker` substitutes each non-empty literal, longest first, including
    PINs, booleans and matches inside words. A file value becomes `[.env:DATABASE_URL]`, a typed one
    `[user:PIN]`. If several keys share a value the label lists all of them. The labels are inert text.
    The command schema rejects model-supplied environment selections.
-3. **Check the remainder.** `secret_mask.tool_result` runs on the substituted text. This includes log
-   and command streams, diagnostic fields, commands, image references, names supplied by the program
-   and decoded JSON. A JSON number or boolean that matches a private value becomes a string.
-   The reader decodes UTF-8, UTF-16 and UTF-32 before substitution. It withholds malformed JSON.
-4. **Publish only checked content.** Daodan can rewrite logs, text, printed streams and JSON. It withholds
-   files it cannot edit safely, including binary files containing a known value. A failed check leaves
+3. **Check the remainder.** `secret_mask.tool_result` runs on the substituted text. This includes log and
+   command streams, diagnostic fields, commands, image references, names supplied by the program and decoded
+   JSON. A JSON number or boolean that matches a private value becomes a string. The reader decodes UTF-8,
+   UTF-16 and UTF-32 before substitution. It withholds malformed JSON. What every run and image build says is
+   checked as well, with private values or not, as a token can come from an `.npmrc`, a Dockerfile `ARG` or a URL
+   in an error (`container.RunOutput`): its phase records (`mask_row`), its phase, build and service logs, its
+   result and its gaps. A run with no private value brings its files back as printed, its commands' streams among
+   them: Daodan's readers parse them (a CI workflow as a line of JSON, whose `DATABASE_URL` the project's tests then
+   get), and a mask would change what they read. A reader of the execution's log reads it before the check
+   (`container.phase_reporting`): the runner its test and build markers, `docker_build.sourced` the package sources
+   an image names, whose URL with a user and password the check masks whole, its host too; the gap that names such
+   a source is checked where it is recorded. What a pre-map or entry-point source says of them in its gaps is
+   checked where the pre-map keeps it (`premap._run`), and what it quotes of an output is checked whole before it
+   is cut (`analysis_services.quoted`), since a token cut in two is no longer read; the facts it states are not
+   (see [the holes](#known-secret-holes)). The log's check costs about 4 s for the 64 MiB a phase may print: on the
+   fake engine of `tests/test_codebase_map_container.py`, a run with no private value that prints 64 MiB took a
+   median 4.55 s instead of 0.50 s without the check, one that prints 1 MiB 0.54 s as before, and one that brings
+   back a 64 MiB output 0.75 s instead of 0.69 s (three interleaved runs each on a shared 4-core machine,
+   18 December 2026). Checking a 64 MiB log alone (`mask_row`) raises the peak memory of Daodan's process by
+   134 MiB when it finds nothing and by 454 MiB when it masks one token. The check runs in Daodan's process after
+   the phase, so a real engine adds the same seconds to a longer run.
+4. **Publish only checked content.** Daodan can rewrite logs, text, printed streams and JSON. A private run
+   withholds files it cannot edit safely, including binary files containing a known value. A failed check leaves
    `output_withheld` and suppresses the unchecked content, including scanner diagnostics. If a network
    request would disclose a private value, Daodan keeps it out of the approval list and refuses a held
    connection. It never grants access to a substituted address.
@@ -152,9 +171,10 @@ The runner reads its own test and build markers before masking can hide an index
 specific file such as `app-0.json` even if a private flag equals `0`. The archive must contain that
 exact file. A hidden port or duration can be missing from a successful start's report.
 
-An App error derived from these outputs therefore reaches the model, graph, MCP and exported project with
-the same references. Other data entering those destinations has its own checks. Export copies the current
-project file without rescanning earlier analyses.
+An App error derived from a private run's outputs therefore reaches the model, graph, MCP and exported project
+with the same references. One derived from another run's outputs is checked where it leaves for a model or an
+MCP client, not where the graph or `.daodan` keeps it. Other data entering those destinations has its own checks.
+Export copies the current project file without rescanning earlier analyses.
 
 ### Secret check boundary
 
@@ -165,31 +185,36 @@ pinned sources, custom rules and promotion. Source attribution stays in the cata
 Daodan IDs. Project comments cannot disable a rule.
 
 [Scoped literals](../../../daodan/secrets/README.md#named-configuration-settings) cover a limited set of
-named assignments in environment files and specific Django, Flask, Maven and Gradle settings. A
-`dotenv.*` finding identifies the purpose of the setting. The value alone may have no identifiable issuer.
+named assignments in environment files and YAML files (Compose, Kubernetes, CI) and specific Django, Flask, Maven
+and Gradle settings. A `dotenv.*` finding identifies the purpose of the setting. The value alone may have no
+identifiable issuer.
 
 `_mask` replaces matched ranges with `*` in UTF-16 units and keeps line breaks. Rules scoped to paths
 need the original path, including directories. Context packets check such files before slicing the
-source into the numbered receipt and compact input. `tool_result` also checks individual named blocks,
+source into the numbered receipt and compact input, and the UI packet each file before it is cut. `tool_result` also checks individual named blocks,
 including nested files. `scan_texts` checks each text under its own name. Diagnostics that may quote
-input are withheld on failure.
+input are withheld on failure. A configparser or PyYAML error about a manifest, or about the configuration
+`tox config` prints, is said by its line number, never its text (`build_units.parse_error`).
 
 | Boundary | Guard | Where |
 |---|---|---|
 | App prompts and follow-up prompts | masked, fail-closed | `llm_orchestrator.mask_prompt` in `App._engage` and `run_task` |
 | Delegated task calls | masked, else gap `box_prompt_withheld` | `delegated_tasks._masked` |
-| UI detection prompt in the pipeline | masked, else gap `ui_model_error` | `ui_context._EngineUIModel` |
+| UI detection prompt in the pipeline | each file checked whole under its own path before the packet cuts it, each snippet again under its path, then the prompt whole (`daodan.ui.masked_prompt`); else gap `ui_model_error` | `ui_context._EngineUIModel` |
+| UI detection prompt of `daodan ui detect` | each snippet under its own path, then the prompt whole (`masked_prompt`), by the check `daodan ui` gives `daodan.ui` (`llm_orchestrator.mask_prompt`); without one (`python -m daodan.ui`) or when it fails, nothing is sent and the gap is `ui_model_error` | `RemoteModel.prompt` |
 | MCP tool results, errors, `daodan://project/live` | masked, else `{status: withheld}` | `mcp_server._invoke` |
 | Persisted context packets | masked, else `ValueError` | `context_packet.persist_packet` |
 | `source_reader` command line | masked, else exit `1` with `{status: withheld}` | `source_reader.main` |
 | Rendered and multi-directory Kubernetes ConfigMaps | compared before masking, then checked together per reader. A failed check withholds the maps and their line references and records a gap | `premap.profiles._result` |
 | Explorer entity addresses and observed screen paths | masked before display or use as screen references. A failed check withholds the affected addresses or observations | `visual.sanitize_address`, `visual._page_keys` |
-| Reads during a `senior-review` session | flagged files are blocked, not masked | `review_guard.evaluate`, `scan_target` |
-| Source lines cited in the review page | masked, with one scan per consecutive group of citations to the same file | `review_html.source_lines` |
-| Standalone `daodan ui detect` and other text served by explorer HTTP routes | no response-wide scan | `daodan/ui/remote_model.py`, `visual.live_routes` |
+| Reads during a `senior-review` session | flagged files are blocked, not masked; a link is checked under its own name and the name of the file it leads to, in one scan when the two differ only in their folders and no rule reads either for itself (a path through `..` or a linked folder) | `review_guard.evaluate`, `scan_target`, `_scan_read_live`, `secret_mask.masked` |
+| Source lines cited in the review page | masked, with one scan per consecutive group of citations to the same file; an environment file is scanned like any other, under its own name and the name it is cited by (a link) | `review_html.source_lines` |
+| The review page's records: the reviewer's fields, other fields and the gaps | masked, one scan per page, after each secret the check of a cited file found (a named setting of a `.env` or Compose file among them) is masked wherever a record quotes it; a text the check cannot read is `Not shown` | `review_html.checked_records`, `secret_mask.masked` |
+| Other text served by explorer HTTP routes | no response-wide scan | `visual.live_routes` |
 | Text given to the local embedding encoder | unmasked, stays on the machine | `embedding_worker.py` |
 | `daodan delegate --input`/`--prompt`, `daodan snapshot edit-impact`, `daodan modules brief` | unmasked | command-line output |
-| Kiri output in phase records, the graph, `.daodan` and exports | private runs replace known values before the secret check reads the text | `container.phase`, `scrubbed`, `mask_row` |
+| What every Kiri run and image build says (phase records, phase, build and service logs, result and gaps), a private run's outputs and refused requests, and the graph, `.daodan` and exports that take them | masked; a private run replaces its known values first. Another run's outputs come back as printed, for the readers that parse them, and a reader of the execution's log reads it before the check (the runner's marks, the package sources of a Dockerfile's base image) | `container.RunOutput`, `phase`, `phase_reporting`, `scrubbed`, `mask_row`, `docker_build.sourced` |
+| The gaps of a pre-map or entry-point source, and why it failed | masked before the record keeps them, and an output they quote checked whole before it is cut; what the check cannot read is withheld | `premap._run`, `analysis_services.quoted` |
 | Other event and project data | no general scan on storage or export | `pipeline-events.jsonl`, `project_file.copy` |
 | The assistant's own Read, Grep and Bash tools | outside Daodan | host session |
 
@@ -218,17 +243,25 @@ Betterleaks's rule for `password = value`, with its own filters, reports 1,865 t
 | Hole | Severity | Where | Smallest fix |
 |---|---|---|---|
 | Project text outside the environment file checks can still enter local indexes without a secret scan | high | `source_files.iter_walked`, `retrieval._documents` | scan before text enters the graph |
-| Measured misses of the rules Daodan runs: a unique token followed by a character the widened suffix does not end it at (`|`, `:`, `(`, `[`, `{`, `#` and the like; rule 26 of the benchmark ends it at `<>&,)]}` too); a name-bound value (no prefix of its own) followed by anything but a quote, a space or `;`; nine documented formats no rule reads (`tests/test_secrets_adversarial.py`, `KNOWN`) | medium | [the register](../../upstream-gaps.md#register-of-forks-and-gaps) | the fix upstream, then the release that holds it |
-| Named settings are read only in `.env`-family files: `POSTGRES_PASSWORD` and the like in a Compose `environment`, a Kubernetes `env` or a CI `env` stay readable (seven of the 80 corpus projects, review of 17 December 2026) | medium | `patterns._dotenv_rule`, `ENV_PATTERNS` | measure the named settings under those paths, as `false_positives.check_settings` does for `.env` |
-| Container rows, the build log and the live phase output are scanned only when the project has private `.env` values | medium | `container.mask_row` | scan them whatever the environment holds |
+| Measured misses of the rules Daodan runs: a unique token followed by a character the widened suffix does not end it at (`\|`, `(`, `!`, `?` and the like; rules 26 and 41 of the benchmark end it at `<>&,)]}` and `:[{#@` too); a name-bound value (no prefix of its own) followed by anything but a quote, a space, `;` or `)`; eight documented formats no rule reads and a Discord webhook's ID, left beside its masked token (`tests/test_secrets_adversarial.py`, `KNOWN`); since Betterleaks 2.0.3, a curl header without quotes, a PostHog project key of 41 or 42 characters and the last of one of 44, an IBM Cloud key after a name Titus's rule does not read (`APP_IBM_API_KEY=`, `export TF_VAR_ibmcloud_api_key=`) and a Cohere, Pinecone or Endor Labs key after a name 2.0 no longer reads (`CO_API_KEY_PROD=`; `tests/test_secrets_catalog.py`, rule 29 of the benchmark) | medium | [the register](../../upstream-gaps.md#register-of-forks-and-gaps) | the fix upstream, then the release that holds it |
+| Provider values read only near their provider's name or at some settings: Mailchimp's key far from `mailchimp`, a Mapbox secret token far from `mapbox` or holding `_` unless it has Mapbox's own shape (`sk.eyJ1Ijoi…` and a 16-byte signature, which Betterleaks 2.0.3 reads wherever it is), Twilio's auth token outside `.env` files and YAML's forms of rule 47 (at `twilio_auth_token`, in JSON, TOML, a Dockerfile or code), the AWS secret key in XML, a property list or code (`KNOWN` in `tests/test_secrets_adversarial.py`), Box's `clientSecret` and `developerToken` in Box's JSON configuration, whose names hold no `box`. Values no rule reads, each in at most one of the benchmark's 105 projects (rule 11): Brevo's `xsmtpsib-` SMTP key, Instagram's `IGAA` token (a known miss of the Stack Analyzer probes), Twilio's API key secret (no documented format), and on the review's extra corpus Ceph and Azure keys as base64 in a Kubernetes Secret's `data`, an unarmoured DER private key, a Cosmos DB key in a comment, a `whsec_` signing secret | medium | [the register](../../upstream-gaps.md#register-of-forks-and-gaps), [the benchmark](../../../benchmarks/secret-detection/README.md#local-corpus-comparison-on-17-december-2026) | a rule upstream, then the release that holds it |
+| A connection string's password is read only in a `;` pair within 200 characters after `Data Source` or `Server` (rules 35 and 37 of the benchmark): a password before the server, after Npgsql's `Host=`, on a line of its own, in a quoted value, in pairs separated by a space or a comma, or one that starts with punctuation and holds `$`, `%`, `*` or `{` among its first four characters stays readable, and a value that holds a space is masked up to it. The password is masked alone, so one that is also the user name stays readable at `User ID=` or `Username=`, where Titus's rule masked the whole string: a chosen password in code, outside the owner's pact of 15 December 2026 (1 group of the benchmark's 80 projects, `voting-app`) (`test_what_the_connection_string_reader_leaves` in `tests/test_secrets_own_rules.py`) | medium | `connection-string-password` in `daodan/secrets/data/secret-rules.json`, [the register](../../upstream-gaps.md#register-of-forks-and-gaps) | a rule upstream that reads the pairs as the connection string syntax writes them |
+| A random value without a digit at a named setting stays readable: `configured_literal` wants a digit, as Gitleaks's and Betterleaks's generic rules drop `^[a-zA-Z_.-]+$` (one 20-character base64url key in 30, 0.36 % of 32-character base62 ones). An entropy floor (rule 42 of the benchmark) masks it, but also the reference `settings.DB_PASSWORD` and two placeholders that Daodan's tests keep readable | medium | `checks.configured_literal`, `test_a_random_value_without_a_digit_is_masked_at_every_named_setting` | rule 42, if the owner accepts those masks; otherwise Betterleaks's token-efficiency filter (a BPE vocabulary), which tells a random value from a reference and which the engine does not run |
+| Named settings are read in `.env`-family files and in a `.yaml` or `.yml` file's block map entry, `value:` entry and list item (rule 47 of the benchmark: Compose, Kubernetes, GitHub Actions, GitLab CI); a Dockerfile's `ENV`, JSON (`app.json`), TOML, YAML's flow collections (`{KEY: value}`, `[KEY=value]`), block scalars, explicit keys, anchors and tags, Kubernetes's `value:` before `name:` or after a comment or blank line, GitLab's `description:` before `value:`, Compose's `- KEY="value"` and `- KEY='value'`, a scalar on the line after its key or its `value:`, and YAML under another file name (`compose.yml.example`) stay readable, and a plain scalar that goes on over several lines is masked on its first line only: in them the benchmark's 105 projects hold 2 literals at a named setting's name, of 5 and 12 characters (JSON only translations of a label), none on the line after its key or its `value:` and none over several lines (PyYAML's composer, 18 December 2026) | medium | `patterns._dotenv_rule`, `FORMS`, `test_a_named_setting_outside_its_read_forms_is_a_known_gap`, `test_a_named_setting_s_plain_scalar_over_two_lines_is_a_known_gap` | another form, measured as rule 47 measured the YAML ones; or YAML read with PyYAML's composer, whose ranges go to the masker: rule 47's expressions read a text with a grammar, an exception to `AGENTS.md` open for the owner's decision (the comment beside `FORMS`) |
+| A short chosen password at a named setting goes as written (the owner's rule of 10 December 2026): a named password is read from 20 characters, and at the database images' password names (`POSTGRES_PASSWORD`, `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `MARIADB_ROOT_PASSWORD`, `MARIADB_PASSWORD`) the benchmark's 105 projects hold 220 literals of 4 to 17, 219 in the forms Daodan reads | medium | `dotenv-password-env` in `secret-rules.json`, `test_a_short_chosen_database_password_goes_as_written` | none while the owner's rule holds |
+| Database URLs no rule Daodan runs reads: a JDBC password in the query (`?password=`: Kingfisher's rule is refused by RE2, Titus's `kingfisher.jdbc.2` waits for the owner since it masks a sample password of Kingfisher's negatives) and a Redis URL with an empty user (`redis://:…@`: Titus's `np.redis.1` misses its own example, Betterleaks's `generic-credential-uri` stays under `except`): `kingfisher.jdbc.2` would add no finding on the benchmark's 105 projects, and the Redis form holds a literal in 3 of them | medium | `test_database_urls_left_to_the_owner_or_under_except_are_a_known_gap`, [the register](../../upstream-gaps.md#register-of-forks-and-gaps) | the owner's choice on `kingfisher.jdbc.2`; Titus's fix of `np.redis.1` |
+| Names, scopes and forms no rule Daodan runs reads (some only the generic rules under `except`) and that hold a literal in fewer than 2 of the benchmark's 105 projects (rule 49): `MSSQL_SA_PASSWORD`, `SA_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD` and `mssql://` 1 each (Microsoft documents `SA_PASSWORD` as the deprecated name of `MSSQL_SA_PASSWORD`: 2 projects by setting, the owner's call); `ORACLE_PWD`, `PGPASSWORD`, `CLICKHOUSE_PASSWORD`, `DOCKER_INFLUXDB_INIT_PASSWORD`, `FLASK_SECRET_KEY`, `HCAPTCHA_SECRET`, `SANITY_AUTH_TOKEN`, `X_BEARER_TOKEN` and the like, Django's `SECRET_KEY` in a settings package, Prisma's `sqlserver://`, a NATS seed, a BIP-39 phrase outside an environment file, a Polkadot seed, a Solana `id.json`, `.npmrc`'s `_auth` and `_password` and containerd's registry password 0 | low | `test_names_and_scopes_without_two_projects_are_a_known_gap`, `test_wallet_registry_and_connection_forms_without_a_rule_are_a_known_gap` | rule 49 once a second project holds one |
+| Documented forms no shipped rule reads, measured on 18 December 2026: 59 named settings and files (`PGPASSWORD`, `requirepass`, RabbitMQ's `default_pass`, `AWS_SESSION_TOKEN`, Azure Storage's `AZURE_STORAGE_SAS_TOKEN`, Tauri's updater key, Redwood's `SESSION_SECRET`, Hibernate's connection password and more), a password outside a URL's `user:password@` (libpq keywords, `.pgpass`, a JDBC query or Teradata's `PASSWORD=` property, an ODBC `PWD=` without braces), nine URL schemes and DSNs the URL rules do not read (`mariadb://`, `cockroachdb://`, `nats://`, node-mssql's `mssql://`, Oracle's Easy Connect and more), a header outside a curl command, `curl -u`, nine documented token shapes and five keys in a URL or its path. Titus `kingfisher.jdbc.1` misreads an Azure SQL JDBC URL: it masks the server and the user, also when a placeholder stands for the password, which `kingfisher.jdbc.3` masks. A chosen password in code stays outside the owner's pact (`outside_probes`) | medium | [the Stack Analyzer review](../../../benchmarks/secret-detection/README.md#coverage-claims-and-their-proof-18-december-2026) | name each setting where its tool documents it; re-measure Titus `np.http.2` and Betterleaks `curl-auth-user` and `generic-credential-uri` with a path scope under a decision rule; report the JDBC misread upstream ([upstream gaps](../../upstream-gaps.md)) |
+| A run with no private value brings its files back as printed, for the readers that parse them: the facts a pre-map or entry-point source states from them (a CI's `DATABASE_URL`, which the project's tests then get) enter the pre-map record, the graph and `.daodan` unchecked, and are checked only where they leave for a model or an MCP client; the source's gaps are checked (`premap._run`) | medium | `container.fetch`, `premap._run` | check the facts' free text where `.daodan` keeps it, leaving the values Daodan gives back to the project's commands as written |
+| A run with no private value gives its live chunks to the progress reader before the check (the reader keeps Daodan's marks, a tool's version of at most 60 characters among them), and keeps a log cut at its 64 MiB limit, where a token cut in two can go unrecognised | low | `container.phase`, `module_runtime.Progress` | check a mark's version before it is reported; withhold the cut line |
 | The text scanner skips binary PKCS#12 key stores. Gitleaks reports three by file type in the corpus. | medium | [the secret-detection benchmark](../../../benchmarks/secret-detection/README.md#attribution-and-remaining-technologies) | handle binary files separately at the disclosure boundary |
 | Process values passed with `-e` can appear in the host's process list during the authorised phase | medium | `container.exported`, `run_once` | pass a private environment file with mode `0600` |
 | An example can contain an unrecognised password that reaches the plan or a prompt | medium | `secret_mask.read_env`, `dynamic._example_files` | keep real credentials out of examples |
 | A service image filled from a tracked value is pulled by the engine, which sends the value to that registry | medium | `container.filled`, `pin` | refuse such an image with a gap |
 | An application can encode a value or print its parts in separate fields. Literal matching can miss both forms | medium | `container.masker` | use disposable test credentials and avoid printing credentials |
 | `.daodan` stores node names and descriptions and a command's `argv` with no secret check, and export copies the file as is | medium | `project_rows.from_envelope`, `commands.entry`, `project_file.copy` | scan free-text columns on export |
-| Standalone `daodan ui detect` sends its packet unmasked | medium | `daodan/ui/__init__.py` `main` | route it through `ui_context._EngineUIModel` |
-| The review guard does not match Bash. `review_html` prints reviewer fields and `.env` lines unmasked | medium | `plugins/senior-review/hooks/hooks.json`, `review_html.article`, `review_html.read_lines` | scan reviewer fields and source lines before display |
+| The review guard does not match Bash | medium | `plugins/senior-review/hooks/hooks.json` | match Bash and check the files a command names |
+| The review page's records are checked under one name: a value a rule reads only for its file's name (a `.env`'s named setting) shows where a record quotes it from a file no finding cites, or one whose check failed | low | `review_html.checked_records` | check the records under the names of the files the review read |
 | `codebase-map` has no read guard: its confinement is prompt-level ([decision](../../adr/2026-09-03-confine-map-writes-through-prompts-and-role-contracts-not-hooks.md)) | medium | `plugins/codebase-map/policies/write-confinement.toml` | none while the decision stands |
 | `daodan-dockerfile` holds every tracked value in a proxied container | low | `container.dotenv_copy`, `DOTENV_VALUES` | run the helper with `--network none` |
 | Private input references reveal paths and key names | low | `dynamic.variables_of` | intended for local selection |

@@ -173,7 +173,9 @@ loopback OpenAI-compatible server), or a managed `llama-server` with a GGUF file
   `proposto`, `proposed_by: daodan.ui`; `ui_context.proposed_starts`) and the nodes described
   [below](#where-model-output-decides-an-edge).
 - **Standalone:** `daodan ui detect` calls `RemoteModel`, which runs `mukade ask remote --schema --no-tools`
-  itself, refuses a non-loopback endpoint unless `allow_remote`, and does not mask.
+  itself and refuses a non-loopback endpoint unless `allow_remote`. Its prompt goes through the check `daodan ui`
+  gives it (`llm_orchestrator.mask_prompt`, as above); `daodan.ui` alone has none and sends nothing, with the gap
+  `ui_model_error` (`RemoteModel.prompt`).
 
 ### Command discovery task
 

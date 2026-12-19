@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path, PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 
 NAME, VERSION, RANK = "noir", "1.5.0", "scanner"
@@ -65,7 +65,7 @@ def rows(report: dict, root: str, *, gaps: list[dict] | None = None) -> list[dic
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     [result] = results
     if result["returncode"] != 0:
-        raise ValueError(f"Noir exited with {result['returncode']}: {result['stderr'].strip()[-400:]}")
+        raise ValueError(f"Noir exited with {result['returncode']}: {quoted(result['stderr'])[-400:]}")
     report = json.loads(result["stdout"])
     if not isinstance(report.get("endpoints"), list):
         raise ValueError("the Noir report has no endpoints array")

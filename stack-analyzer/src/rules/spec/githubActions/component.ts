@@ -60,7 +60,7 @@ export const detectGithubActionsComponent: ComponentMatcher = async (files, prov
     if (!isRecord(parsed) || !Object.hasOwn(parsed, 'on') || !isRecord(parsed.jobs)) continue;
     const jobs = Object.values(parsed.jobs).filter((job) => isRecord(job));
     if (jobs.length === 0) continue;
-    const pl = new Payload({ name: 'virtual', folderPath: file.fp });
+    const pl = new Payload({ name: null, folderPath: file.fp });
     pl.addTech('github.actions', {
       reason: [`GitHub Actions workflow: ${relative}`],
       evidence: [{ kind: 'file', value: file.name, path: file.fp }],

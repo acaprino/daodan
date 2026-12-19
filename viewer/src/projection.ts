@@ -45,6 +45,25 @@ export type View = {
 };
 export type Thing = ViewNode | OpenGroup;
 
+// A technology is listed once for the project, with every module's declaration sites.
+export function collectTechnologies(view: Pick<View, 'nodes' | 'open'>): Technology[] {
+  const found = new Map<string, Technology>();
+  const sites = new Set<string>();
+  for (const thing of [...view.nodes, ...view.open]) {
+    for (const item of thing.projects ?? []) {
+      const key = item.id || item.mark || item.name;
+      const combined: Technology = found.get(key) ?? { ...item, evidence: [] };
+      for (const site of item.evidence) {
+        const at = JSON.stringify([key, site.path, site.line]);
+        if (!sites.has(at)) combined.evidence.push(site);
+        sites.add(at);
+      }
+      found.set(key, combined);
+    }
+  }
+  return [...found.values()];
+}
+
 export type FlowSummary = {
   ref: string; name: string; entry: string; entry_kind: string; complete: boolean; steps: number;
   site?: string;

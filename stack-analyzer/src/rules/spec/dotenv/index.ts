@@ -34,7 +34,7 @@ export const detectInDotEnv = async (
       const unprefixed = name.replace(clientPrefix, '');
       return name === unprefixed ? [name] : [name, unprefixed];
     });
-    payload ??= new Payload({ name: 'virtual', folderPath: file.fp });
+    payload ??= new Payload({ name: null, folderPath: file.fp });
     payload.path.add(file.fp);
 
     for (const rule of rulesDotEnv) {

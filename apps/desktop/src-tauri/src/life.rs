@@ -9,7 +9,7 @@ use std::{
     process::Command,
     sync::{Mutex, MutexGuard, PoisonError},
     thread,
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 use tauri::{AppHandle, Emitter, Manager, Url};
 use tauri_plugin_sigrid::shell::Origins;
@@ -69,6 +69,8 @@ struct Life {
 
 pub struct Daodan {
     data: PathBuf,
+    // Stable across replacement servers, fresh for each launch of the window.
+    session: String,
     origins: Origins,
     life: Mutex<Life>,
 }
@@ -82,8 +84,13 @@ impl Daodan {
             place: None,
             closing: false,
         };
+        let started = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos();
         Self {
             data,
+            session: format!("{}-{started}", std::process::id()),
             origins,
             life: Mutex::new(life),
         }
@@ -128,6 +135,7 @@ impl Daodan {
                 .env_remove("PYTHONHOME")
                 .env_remove("PYTHONPATH")
                 .env("PYTHONNOUSERSITE", "1")
+                .env("DAODAN_DESKTOP_SESSION", &self.session)
                 .env("DAODAN_TOOLS_DIR", tools)
                 .env("MUKADE_DATA_DIR", mukade_data)
                 .env("MUKADE_INTENT_DIR", mukade_intents)

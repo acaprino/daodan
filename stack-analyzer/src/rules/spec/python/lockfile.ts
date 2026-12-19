@@ -1,5 +1,6 @@
 import path from 'node:path';
 
+import { parser } from '@lezer/python';
 import { parse as parseToml } from 'smol-toml';
 
 import { l } from '../../../common/log.js';
@@ -62,16 +63,8 @@ export const detectPythonLockfile: ComponentMatcher = async (files, provider) =>
         continue;
       }
 
-      const pl = new Payload({
-        name: 'virtual',
-        folderPath: path.dirname(file.fp),
-      });
-      const res = parsePyproject({ content, pl, file });
-      if (!res) {
-        continue;
-      }
-
-      manifests.push(pl);
+      const pl = parsePyproject(content, file);
+      if (pl !== false) manifests.push(pl);
     } else if (
       file.type === 'file' &&
       (requirementsName.test(file.name) ||
@@ -83,7 +76,7 @@ export const detectPythonLockfile: ComponentMatcher = async (files, provider) =>
       }
 
       const pl = new Payload({
-        name: 'virtual',
+        name: null,
         folderPath: path.dirname(file.fp),
       });
       parseRequirementsTxt(content, { pl, file: file.fp });
@@ -92,7 +85,7 @@ export const detectPythonLockfile: ComponentMatcher = async (files, provider) =>
     } else if (file.type === 'file' && ['Pipfile', 'setup.cfg', 'setup.py'].includes(file.name)) {
       const content = await provider.open(file.fp);
       if (!content) continue;
-      const pl = new Payload({ name: 'virtual', folderPath: path.dirname(file.fp) });
+      const pl = new Payload({ name: null, folderPath: path.dirname(file.fp) });
       const site = { pl, file: file.fp };
       const read =
         file.name === 'Pipfile'
@@ -135,11 +128,12 @@ function requirements(
     const match = requirement.exec(line);
     if (!match) continue;
     const tail = line.slice(match[0].length);
-    const cut = tail.indexOf(';');
+    // A semicolon inside a URL is data. PEP 508 requires whitespace before its marker.
+    const cut = tail.startsWith('@') ? tail.search(/(?<=\s);/) : tail.indexOf(';');
     const specifier = (cut === -1 ? tail : tail.slice(0, cut)).trim();
     if (localReference(specifier)) continue;
     if (site && !site.local?.has(normalized(match[1]))) {
-      const marker = cut === -1 || specifier.startsWith('@') ? '' : tail.slice(cut + 1).trim();
+      const marker = cut === -1 ? '' : tail.slice(cut + 1).trim();
       site.pl.declare({
         type: 'python',
         name: match[1],
@@ -155,7 +149,7 @@ function requirements(
   return dependencies;
 }
 
-/** Pipenv's `[packages]` and `[dev-packages]`: a version string, or a table; a local `path` or `file` is not external. */
+/** Pipenv's `[packages]` and `[dev-packages]`: a version string, or a table; a local path or file is not external. */
 function pipfile(content: string, { pl, file }: { pl: Payload; file: string }): Dependency[] {
   let json: Record<string, unknown>;
   try {
@@ -170,7 +164,12 @@ function pipfile(content: string, { pl, file }: { pl: Payload; file: string }): 
       if (typeof entry === 'string') {
         pl.declare({ type: 'python', name, path: file, version: entry });
         dependencies.push(['python', name, entry === '*' ? 'latest' : entry]);
-      } else if (isRecord(entry) && !('path' in entry) && !('file' in entry)) {
+      } else if (isRecord(entry) && !('path' in entry)) {
+        if (
+          'file' in entry &&
+          (typeof entry.file !== 'string' || !/^https?:\/\//i.test(entry.file))
+        )
+          continue;
         pl.declare({
           type: 'python',
           name,
@@ -198,18 +197,22 @@ function setupCfg(content: string, site: { pl: Payload; file: string }): Depende
   const lines: string[] = [];
   let section = '';
   let wanted = false;
+  let optionIndent = Infinity;
   for (const raw of content.split(/\r?\n/)) {
     if (!raw.trim() || /^\s*[#;]/.test(raw)) continue;
-    const header = /^\[([^\]]+)\]\s*$/.exec(raw);
-    if (header) {
-      section = header[1].trim();
-      wanted = false;
-      continue;
-    }
-    if (/^\s/.test(raw)) {
+    const indent = raw.length - raw.trimStart().length;
+    if (indent > optionIndent) {
       if (wanted) lines.push(raw.trim());
       continue;
     }
+    const header = /^\[([^\]]+)\]\s*$/.exec(raw.trimStart());
+    if (header) {
+      section = header[1].trim();
+      optionIndent = Infinity;
+      wanted = false;
+      continue;
+    }
+    optionIndent = indent;
     const entry = /^([^=:]+)[=:](.*)$/.exec(raw);
     const key = entry?.[1].trim().replaceAll('-', '_');
     wanted = Boolean(
@@ -229,8 +232,10 @@ function stringList(items: Token[], start: number): string[] | undefined {
   if (stop < 0) return;
   const values: string[] = [];
   for (let i = start + 1; i < stop; i++) {
-    if (items[i].kind === 'string') values.push(items[i].value);
-    else if (items[i].value !== ',') return;
+    if (items[i].kind === 'string') {
+      if (items[i - 1].kind === 'string') values[values.length - 1] += items[i].value;
+      else values.push(items[i].value);
+    } else if (items[i].value !== ',') return;
   }
   return values;
 }
@@ -240,28 +245,39 @@ function stringList(items: Token[], start: number): string[] | undefined {
  * Python and is never run; a computed value is not read.
  */
 function setupPy(content: string, site: { pl: Payload; file: string }): Dependency[] {
-  const items = tokens(content, 'python');
   const lines: string[] = [];
-  for (let i = 0; i + 3 < items.length; i++) {
-    const { kind, value } = items[i];
-    if (kind !== 'word' || items[i + 1].value !== '=' || items[i + 2].value === '=') continue;
-    if (value === 'install_requires' && ['[', '('].includes(items[i + 2].value)) {
-      lines.push(...(stringList(items, i + 2) ?? []));
-    } else if (value === 'extras_require' && items[i + 2].value === '{') {
-      const stop = closing(items, i + 2);
-      for (let j = i + 3; j + 2 < stop; j++) {
+  // Lezer identifies the actual keyword arguments and excludes assignments and
+  // computed expressions. Reuse the literal reader without importing setup.py.
+  parser.parse(content).iterate({
+    enter(cursor) {
+      if (cursor.name !== 'ArgList' || cursor.node.parent?.name !== 'CallExpression') return;
+      const call = cursor.node.prevSibling;
+      if (!call || !/(?:^|\.)setup$/.test(content.slice(call.from, call.to))) return;
+      for (let key = cursor.node.firstChild; key; key = key.nextSibling) {
+        if (key.name !== 'VariableName' || key.nextSibling?.name !== 'AssignOp') continue;
+        const value = key.nextSibling.nextSibling;
+        if (!value) continue;
+        const name = content.slice(key.from, key.to);
         if (
-          items[j].kind !== 'string' ||
-          items[j + 1].value !== ':' ||
-          !['[', '('].includes(items[j + 2].value)
-        )
-          continue;
-        lines.push(...(stringList(items, j + 2) ?? []));
-        j = closing(items, j + 2);
-        if (j < 0) break;
+          name === 'install_requires' &&
+          ['ArrayExpression', 'TupleExpression'].includes(value.name)
+        ) {
+          lines.push(
+            ...(stringList(tokens(content.slice(value.from, value.to), 'python'), 0) ?? [])
+          );
+        } else if (name === 'extras_require' && value.name === 'DictionaryExpression') {
+          for (let list = value.firstChild; list; list = list.nextSibling) {
+            if (list.prevSibling?.name !== ':' || list.prevSibling.prevSibling?.name !== 'String')
+              continue;
+            if (['ArrayExpression', 'TupleExpression'].includes(list.name))
+              lines.push(
+                ...(stringList(tokens(content.slice(list.from, list.to), 'python'), 0) ?? [])
+              );
+          }
+        }
       }
-    }
-  }
+    },
+  });
   return requirements(lines, site);
 }
 
@@ -284,15 +300,7 @@ export function parseRequirementsTxt(
   );
 }
 
-export function parsePyproject({
-  content,
-  pl,
-  file,
-}: {
-  content: string;
-  pl: Payload;
-  file: ProviderFile;
-}): boolean {
+function parsePyproject(content: string, file: ProviderFile): false | Payload {
   let json: Record<string, unknown>;
   try {
     json = parseToml(content);
@@ -304,6 +312,11 @@ export function parsePyproject({
   const prj = isRecord(json.project) ? json.project : {};
   const build = json['build-system'];
   const tool = isRecord(json.tool) ? json.tool : {};
+  const projectName = prj.name ?? (isRecord(tool.poetry) ? tool.poetry.name : undefined);
+  const pl = new Payload({
+    name: typeof projectName === 'string' && projectName ? projectName : null,
+    folderPath: path.dirname(file.fp),
+  });
   const groups: unknown[] = [prj.dependencies, isRecord(build) ? build.requires : undefined];
   // Hatch environments, PDM's development groups and uv's development list declare requirements as PEP 508 strings.
   const pdm = isRecord(tool.pdm) ? tool.pdm['dev-dependencies'] : undefined;
@@ -372,5 +385,5 @@ export function parsePyproject({
     pl.dependencies.map(([, name]) => name),
     { type: 'python', file: file.fp }
   );
-  return true;
+  return pl;
 }

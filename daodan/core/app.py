@@ -43,7 +43,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import secrets
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -129,7 +131,7 @@ def _off(body: dict) -> dict:
 class App:
     """The active repository, the work that prepares it and the question asked of the engine."""
 
-    def __init__(self, work: Path, environment=os.environ):
+    def __init__(self, work: Path, environment=os.environ, *, desktop_session: str | None = None):
         self.work = Path(work).resolve()
         self.work.mkdir(parents=True, exist_ok=True)
         self.service: MapService | None = None
@@ -151,6 +153,72 @@ class App:
         self._lock, self._stop = threading.Lock(), threading.Event()
         self._views = view_cache.ViewCache(LEVELS)  # shared graph/flow/symbols cache for the active run or file
 
+        self._session = desktop_session
+        if desktop_session:
+            self._restore_selection()
+
+    def _remember_selection(self) -> None:
+        """Only the current window may recover this selection. Never save a token or a command."""
+        if not self._session:
+            return
+        marker = self.work / ".desktop-selection.json"
+        try:
+            if self.context is None:
+                marker.unlink(missing_ok=True)
+                return
+            context = self.context
+            if self.service is None:
+                selection = {"file": context["run_id"], "display": context["opened_file"]}
+            else:
+                selection = {"url": context["repository"]["url"], "branch": context["branch"],
+                             "commit": context["commit"], "committed_at": context.get("committed_at", "")}
+            snapshot._write_json_atomic(marker, {"session": self._session, **selection})
+        except (OSError, ValueError):
+            # Recovery is optional on a read-only or full volume.
+            pass
+
+    def _restore_selection(self) -> None:
+        """Rebind existing data only. Do not fetch a checkout, start a pass or grant approvals."""
+        marker = self.work / ".desktop-selection.json"
+        try:
+            confinement.reject_link_chain(marker)
+            saved = json.loads(marker.read_text(encoding="utf-8"))
+            if not isinstance(saved, dict) or saved.get("session") != self._session:
+                return
+            if "file" in saved:
+                run = saved["file"]
+                if not re.fullmatch(r"file-[0-9a-f]{32}", run) or not isinstance(saved["display"], str):
+                    return
+                target = self.work / "opened" / (run[5:] + ".daodan")
+                confinement.reject_link_chain(target)
+                if not target.is_file():
+                    return
+                context, head_rev, _ = self._file_context(target, run, saved["display"])
+                self.recorded = {"state": "done", "rev": head_rev, "cause": None}
+                self.context = context
+            else:
+                found = repository.parse(saved["url"])
+                commit = saved["commit"]
+                if not re.fullmatch(r"[0-9a-f]{40,64}", commit) or not isinstance(saved["branch"], str):
+                    return
+                checkout = self.work / "repositories" / found["owner"] / found["name"] / commit / repository.CHECKOUT
+                confinement.reject_link_chain(checkout)
+                if not checkout.is_dir():
+                    return
+                service = MapService(checkout.parent)
+                run = f"app-{commit[:12]}"
+                if not any(item.get("readable") and item["run_id"] == run for item in service.runs()["runs"]):
+                    return
+                self.context = {"repository": found, "branch": saved["branch"], "commit": commit,
+                                "committed_at": saved.get("committed_at", ""), "path": str(checkout),
+                                "run_id": run, "initiated_by": egress.person(),
+                                "project": str(repository.project_path(checkout))}
+                self.service = service
+            self.job = {"state": "ready", "step": None, "detail": ""}
+        except (ValueError, KeyError, TypeError, OSError, sqlite3.Error):
+            # Missing or superseded data leaves the normal selection screen available.
+            return
+
     # -- the repository -------------------------------------------------------------------------------------------
 
     def check(self, body: dict) -> dict:
@@ -168,6 +236,7 @@ class App:
                 raise ValueError("work is in progress: wait for it, or stop the app")
             self.job = {"state": "preparing", "step": "checkout", "detail": f"{found['url']} at {branch}"}
             self.service = self.context = None
+            self._remember_selection()
             self.linked = {"state": "idle", "cause": None}
             self.mapped = {"state": "idle", "cause": None}
             self.recorded = {"state": "idle", "rev": None, "cause": None}
@@ -192,6 +261,7 @@ class App:
                                                        "initiated_by": egress.person(),
                                                        "project": str(repository.project_path(checkout))}
                 self.job = {"state": "ready", "step": None, "detail": ""}
+                self._remember_selection()
         except Exception as error:  # noqa: BLE001 - the page reads why the preparation failed
             with self._lock:
                 self.job = {"state": "failed", "step": self.job["step"], "detail": _cause(error)[:600]}
@@ -874,6 +944,23 @@ class App:
             or self._following is not None
         )
 
+    def _file_context(self, path: Path, run: str, display: str) -> tuple[dict, int, dict]:
+        with self._opened(path) as db:
+            head_rev = project_file.head(db)
+            project_name = db.execute("SELECT name FROM project").fetchone()[0]
+            source = project_file.source_of(db)
+        address = source.get("repository_uri") or ""
+        try:
+            found = repository.parse(address)
+        except ValueError:
+            found = {"owner": "", "name": project_name, "url": address}
+        return {
+            "repository": {key: found[key] for key in ("owner", "name", "url")},
+            "branch": "", "commit": source.get("git_commit") or "",
+            "committed_at": source.get("git_committed_at"),
+            "run_id": run, "project": str(path), "opened_file": display, "name": project_name,
+        }, head_rev, found
+
     def _open_file(self, received: Path, display_name: str) -> dict:
         """Validate and open an independent copy of a project document, with its approvals pending."""
         with self._lock:
@@ -888,32 +975,15 @@ class App:
         with tempfile.TemporaryDirectory(prefix=".import-", dir=opened_dir) as temporary:
             staged = Path(temporary) / "project.daodan"
             project_file.copy(received, staged)
-            with self._opened(staged) as db:
-                head_rev = project_file.head(db)
-                project_name = db.execute("SELECT name FROM project").fetchone()[0]
-                source = project_file.source_of(db)
-            address = source.get("repository_uri") or ""
-            try:
-                found = repository.parse(address) if address else None
-            except ValueError:
-                found = None
-            if found is None:
-                found = {"owner": "", "name": project_name, "url": address}
+            context, head_rev, found = self._file_context(staged, f"file-{safe_id}", display_name)
+            context["project"] = str(target)
             with self._lock:
                 if self._busy_locked() or self.context is not previous:
                     raise ValueError("the selection changed while opening the file; open it again")
                 os.replace(staged, target)
                 self.service = None
-                self.context = {
-                    "repository": {"owner": found["owner"], "name": found["name"], "url": found["url"]},
-                    "branch": "",
-                    "commit": source.get("git_commit") or "",
-                    "committed_at": source.get("git_committed_at"),
-                    "run_id": f"file-{safe_id}",
-                    "project": str(target),
-                    "opened_file": display_name,
-                    "name": project_name,
-                }
+                self.context = context
+                self._remember_selection()
                 self.job = {"state": "ready", "step": None, "detail": ""}
                 self.linked = {"state": "idle", "cause": None}
                 self.mapped = {"state": "idle", "cause": None}
@@ -1406,7 +1476,10 @@ class App:
             with self._lock:
                 service, context = self.service, self.context
             if service is None and context is not None:
-                return {"runs": [{"run_id": context["run_id"], "readable": True}]}
+                return {"runs": [{"run_id": context["run_id"], "readable": True}], "session": False}
+            if service is not None and context is not None:
+                # The service owns the parent folder. The selected checkout is its source child.
+                return {**service.runs(), "target": Path(context["path"]).name}
             return explorer_routes["/api/runs"](query)
 
         def events_route(query: dict) -> dict:
@@ -1503,7 +1576,8 @@ def main(argv=None) -> int:
     # The analyses this process starts are answered here (`egress.answerable`): their connections wait for the person
     os.environ[egress.ANSWERS] = "app"
     held = _held_input() if args.desktop else None
-    app, token = App(args.work), secrets.token_urlsafe(24)
+    session = os.environ.pop("DAODAN_DESKTOP_SESSION", None) if args.desktop else None
+    app, token = App(args.work, desktop_session=session), secrets.token_urlsafe(24)
     try:
         server = app.serve(args.port, token)
     except OSError:

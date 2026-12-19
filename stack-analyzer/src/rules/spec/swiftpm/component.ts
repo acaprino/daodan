@@ -62,9 +62,9 @@ function literalArguments(
 function requirements(
   items: Token[],
   remotes: Map<string, string>
-): { name: string; packages: Map<string, string> } {
+): { name: null | string; packages: Map<string, string> } {
   const packages = new Map<string, string>();
-  let name = 'virtual';
+  let name: null | string = null;
   for (let i = 0; i + 2 < items.length; i++) {
     if (items[i].kind !== 'word' || items[i + 1].value !== '(') continue;
     if (
@@ -167,7 +167,7 @@ export const detectSwiftComponent: ComponentMatcher = async (files, provider) =>
     const content = await sourceText(provider, file.fp);
     if (!content?.includes('import')) continue;
     const items = tokens(content, 'swift');
-    const pl = payloads.at(0) ?? new Payload({ name: 'virtual', folderPath: file.fp });
+    const pl = payloads.at(0) ?? new Payload({ name: null, folderPath: file.fp });
     for (let i = 0; i + 1 < items.length; i++) {
       if (items[i].kind !== 'word' || items[i].value !== 'import') continue;
       // `import struct` names the module one token later, which may be past the end.

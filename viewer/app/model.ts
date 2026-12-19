@@ -167,7 +167,7 @@ export function createModel(host: Host) {
       const profileKey = shownProfile(now.kept) ?? '';
       if (flowsRun !== `${c.run_id} ${profileKey}`) loadFlows();
       if (now.activeFlowRef !== null) {
-        const wantKey = `${c.run_id} ${now.activeFlowRef} ${JSON.stringify(shownOpen(now.kept))} ${profileKey}`;
+        const wantKey = JSON.stringify([graphKey(c.run_id, now.kept), now.activeFlowRef]);
         if (flowDetailKey !== wantKey) loadFlowDetail(now.activeFlowRef);
       }
     }
@@ -306,15 +306,12 @@ export function createModel(host: Host) {
   async function loadFlowDetail(ref: string): Promise<void> {
     const run = ctx(now)?.run_id;
     if (!run) return;
-    const open = shownOpen(now.kept);
-    const profile = shownProfile(now.kept);
-    const key = `${run} ${ref} ${JSON.stringify(open)} ${profile ?? ''}`;
+    const key = JSON.stringify([graphKey(run, now.kept), ref]);
     const mine = ++flowDetailAsked, wanted = () => mine === flowDetailAsked && now.activeFlowRef === ref && ctx(now)?.run_id === run;
     flowDetailKey = key;
-    set({ flowLoading: true, ...(now.activeFlow?.flow !== ref ? { activeFlow: null } : {}) });
+    set({ flowLoading: true, activeFlow: null });
     const params = new URLSearchParams({ id: ref });
-    if (open.length) params.set('open', JSON.stringify(open));
-    if (profile) params.set('profile', profile);
+    graphQuery(now.kept).forEach((value, name) => params.set(name, value));
     try {
       const json = await whenFree(() => get<unknown>(`/api/app/flow?${params}`), sayBusy, wanted);
       if (json === undefined || !wanted()) return;
@@ -616,7 +613,7 @@ export function createModel(host: Host) {
   function choose(patch: Partial<Kept>) {
     keep(patch);
     if (patch.graphOpen || patch.natures || patch.natureMode || 'graphProfile' in patch) {
-      if ('graphProfile' in patch) set({ flowEdge: null });
+      set({ flowEdge: null });
       loadViews();
     }
   }

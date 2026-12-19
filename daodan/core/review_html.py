@@ -5,9 +5,15 @@ The page is a view of records that already exist: it reads `retained_findings`
 finding, field or judgement. Each finding opens with its `example`, the plain
 explanation through one realistic case. A missing field is shown as `unknown`; a field the
 page has no place for is listed under "Other fields". With `--root` each finding
-also shows the cited source lines, never those of a credential file, with the secrets the secret check finds masked
-(`secret_mask`). Reviewer results precede verification, and the page says so. The page needs no server and no Daodan UI:
-the reader accepts or rejects each fix on it and pastes the reply block back.
+also shows the cited source lines. The page is a file a person opens and may share, so what it shows goes through the
+secret check (`secret_mask`), as every text that leaves Daodan for a model does: the records' texts once for the page
+(a reviewer can quote a credential in its evidence or fix, a tool's gap can quote a line), and each cited file under its
+own name and the name it is cited by (a link), an environment file like any other (no file is withheld for its name, the
+owner's rule of 10 December 2026, `daodan.secrets`: a short chosen value such as `PORT=8000` is shown as the project
+wrote it, while the named settings mask a long one); a secret found in a cited file is masked wherever a record
+quotes it. A text the check cannot read is `Not shown`. Reviewer results
+precede verification, and the page says so. The page needs no server and no Daodan UI: the reader accepts or rejects
+each fix on it and pastes the reply block back.
 
 Usage:
 
@@ -18,6 +24,7 @@ Usage:
 import argparse
 import functools
 import json
+import posixpath
 import sys
 from html import escape
 from pathlib import Path
@@ -124,15 +131,48 @@ def rank(finding):
     return order, str(finding.get("file")), line if isinstance(line, int) else 0
 
 
+NOT_SHOWN = f"Not shown: {secret_mask.UNAVAILABLE}"
+
+
+def without(item, secrets):
+    """`item` with each of `secrets` masked wherever one of its texts, or a field's name, holds it, longest first."""
+    if isinstance(item, str):
+        for secret in secrets:
+            item = item.replace(secret, "*" * len(secret))
+        return item
+    if isinstance(item, list):
+        return [without(part, secrets) for part in item]
+    if isinstance(item, dict):
+        return {without(name, secrets): without(part, secrets) for name, part in item.items()}
+    return item
+
+
+def checked_records(findings, gaps, quoted=()):
+    """The findings and gaps as the page shows them: every text of the records with the secrets the secret check finds
+    masked, in one scan for the page (`secret_mask.tool_result`, as the MCP server checks a result). A rule that reads a
+    file for its name (a `.env`'s named settings) finds a secret only there, so each secret the check of a cited file
+    found (`quoted`) is masked first wherever a record quotes it. When the check cannot read them, each text is `Not
+    shown`, and so are the fields the page has no place for, whose names are texts too."""
+    secrets = sorted(quoted, key=len, reverse=True)
+    result = secret_mask.tool_result({"findings": without(findings, secrets), "gaps": without(gaps, secrets)})
+    if "findings" in result:
+        return result["findings"], result["gaps"]
+    return ([{name: value if (name == "severity" and value in SEVERITIES) or not isinstance(value, (str, list, dict))
+              else NOT_SHOWN for name, value in finding.items() if name in SHOWN} for finding in findings],
+            [NOT_SHOWN for _ in gaps])
+
+
 def source_lines(root, finding, read_lines):
-    """The cited line and its neighbours as escaped HTML, or the reason the scan failed."""
+    """The cited line and its neighbours as escaped HTML, or the reason the scan failed. The file is checked under the
+    name it is cited by and under the name of the file it is (a link, `.env` to `settings.conf`, or the reverse), so the
+    rules a file's name brings apply whichever of the two that name is."""
     file, line = finding.get("file"), finding.get("line")
     if root is None or not isinstance(file, str) or not isinstance(line, int):
         return None
     path = (root / file).resolve()
     if not path.is_relative_to(root.resolve()) or not path.is_file():
         return None
-    lines = read_lines(path)
+    lines = read_lines(path, posixpath.normpath(file.replace("\\", "/")))
     if isinstance(lines, str):
         return escape(f"Not shown: {lines}")
     rows = []
@@ -146,7 +186,7 @@ def section(title, body):
     return f"<h3>{title}</h3>{body}"
 
 
-def article(ref, anchor, finding, root, read_lines):
+def article(ref, anchor, finding, excerpt):
     severity = text(finding.get("severity"))
     place = f"{text(finding.get('file'))}:{text(finding.get('line'))}"
     facts = [("Severity", f'<span class="sev-{severity}">{severity}</span>'),
@@ -164,7 +204,6 @@ def article(ref, anchor, finding, root, read_lines):
              section("Premise", f"<p>{text(finding.get('premise'))}</p>"),
              section("Trigger", f"<p>{text(finding.get('trigger'))}</p>"),
              section("Evidence", f"<pre>{text(finding.get('evidence'))}</pre>")]
-    excerpt = source_lines(root, finding, read_lines)
     if excerpt:
         parts.append(section("Source", f"<pre>{excerpt}</pre>"))
     checked = finding.get("counterevidence_checked")
@@ -183,26 +222,34 @@ def article(ref, anchor, finding, root, read_lines):
 
 def render(findings, gaps, title="Review findings", root=None, verified=True):
     """The whole page for these findings, ordered by severity, file and line; unverified ones say so."""
+    quoted = set()  # the secrets the cited files hold, masked wherever a record quotes them
+
     # Adjacent findings share one scan (including a failure) for this page alone.
     @functools.lru_cache(maxsize=1)
-    def read_lines(path: Path) -> list[str] | str:
+    def read_lines(path: Path, cited: str) -> list[str] | str:
         source = path.read_text(encoding="utf-8", errors="replace")
+        real = path.relative_to(root.resolve()).as_posix()
         try:
-            return secret_mask.masked(source, path.relative_to(root.resolve()).as_posix())["text"].splitlines()
+            return secret_mask.masked(source, real, *{cited} - {real}, secrets=quoted)["text"].splitlines()
         except Gap as gap:
             return gap.cause
 
-    ordered = sorted(findings, key=rank)
+    order = sorted(range(len(findings)), key=lambda index: rank(findings[index]))
+    excerpts = {index: source_lines(root, findings[index], read_lines) for index in order}
+    shown, gaps = checked_records(findings, gaps, quoted)
+    ordered = [shown[index] for index in order]
     width = max(2, len(str(len(ordered))))
-    entries = [(f"F-{number:0{width}}", f"f-{number:0{width}}", finding) for number, finding in enumerate(ordered, 1)]
+    # The page shows the checked record; the cited lines are read from the file the record names.
+    entries = [(f"F-{number:0{width}}", f"f-{number:0{width}}", shown[index], excerpts[index])
+               for number, index in enumerate(order, 1)]
     counts = [f"{sum(1 for f in ordered if f.get('severity') == name)} {name}" for name in SEVERITIES
               if any(f.get("severity") == name for f in ordered)]
     by_finding = "".join(
         f'<li><a href="#{anchor}"><b class="sev-{text(f.get("severity"))}">{ref} · {text(f.get("severity"))}</b><br>'
         f'{text(f.get("title") or f.get("premise"))}<br><code>{text(f.get("file"))}:{text(f.get("line"))}</code></a></li>'
-        for ref, anchor, f in entries)
+        for ref, anchor, f, _ in entries)
     files = {}
-    for ref, anchor, finding in entries:
+    for ref, anchor, finding, _ in entries:
         files.setdefault(text(finding.get("file")), []).append(f'<a href="#{anchor}">{ref}</a>')
     by_file = "".join(f"<li><code>{file}</code>{''.join(links)}</li>" for file, links in sorted(files.items()))
     gap_items = "".join(f"<li>{text(gap)}</li>" for gap in gaps) or "<li>none declared</li>"
@@ -215,7 +262,7 @@ def render(findings, gaps, title="Review findings", root=None, verified=True):
             f'<header><h1>{escape(title)}</h1><p class="muted">{summary}</p></header><div class="layout">'
             f'<nav aria-label="Index"><h3>Findings</h3><ol>{by_finding}</ol><h3>By file</h3><ul>{by_file}</ul>'
             f'<ul><li><a href="#gaps">Coverage gaps</a></li><li><a href="#reply-block">Reply for the agent</a></li></ul></nav>'
-            f"<main>{''.join(article(ref, anchor, finding, root, read_lines) for ref, anchor, finding in entries)}"
+            f"<main>{''.join(article(ref, anchor, finding, excerpt) for ref, anchor, finding, excerpt in entries)}"
             f'<section class="block" id="gaps"><h2>Coverage gaps</h2><ul>{gap_items}</ul></section>'
             f'<section class="block" id="reply-block"><h2>Reply for the agent</h2>'
             f'<p class="muted">Paste this block into the session.</p><pre id="reply"></pre></section>'

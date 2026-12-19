@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import memory_gb
+from daodan.core.analysis_services import memory_gb, quoted
 from daodan.core.paths import inside
 
 
@@ -38,7 +38,7 @@ def folder_of(folders: list[str], file: str) -> str | None:
 def excerpt(result: dict) -> str:
     """What the tool said: both ends when it is long, the cause is first in React Router's and the stack after it, and Remix
     writes its warnings first."""
-    text = (result["stderr"] or result["stdout"]).strip()
+    text = quoted(result["stderr"] or result["stdout"])
     return text if len(text) <= 600 else f"{text[:300]} [...] {text[-300:]}"
 
 

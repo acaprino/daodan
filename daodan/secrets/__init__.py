@@ -249,6 +249,9 @@ def main(
         written = json.loads(patterns.RULES.read_text(encoding="utf-8"))
         print(f"daodan.secrets: ok ({len(ENV_PATTERNS)} env patterns, "
               f"{len(written['rules'])} secret identities)", file=out)
+        if args.command == "check":  # what it cannot read offline, and where that is read
+            print(f"daodan.secrets: the variants of the pinned catalogues are compared by `{prog} build` in "
+                  f"{patterns.WORKFLOW}, on each pull request into develop", file=out)
         return 0
     if args.command == "classify":
         print(json.dumps({raw: classify(raw).to_dict() for raw in args.paths}, indent=2), file=out)

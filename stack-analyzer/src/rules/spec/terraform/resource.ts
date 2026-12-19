@@ -42,7 +42,7 @@ export const detectTerraformResource: ComponentMatcher = async (files, provider)
     }
 
     const pl = new Payload({
-      name: 'virtual',
+      name: null,
       folderPath: path.dirname(file.fp),
     });
 

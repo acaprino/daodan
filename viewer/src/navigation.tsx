@@ -9,6 +9,7 @@ import type { Model, Phase, Shown } from './model.ts';
 import { flowLine, nodeMeta, nodeName, thingIcon } from './names.ts';
 import { isOpenGroup, markOf, opens } from './projection.ts';
 import { inOrder } from './scene.ts';
+import { Failed, Loading } from './states.tsx';
 import { imageOf } from './server.ts';
 
 const NO_MAP: Record<Exclude<Phase, 'ready'>, string> = {
@@ -44,7 +45,11 @@ export function Navigation({ model, phase, show, sidebar }: NavigationProps) {
             {flow.name}</NavItem>;
         })}
       </SidebarGroup>
-      {!flows.length && !rail && <Text as="p" variant="muted">Nessun flusso: questo run non ha regole di collegamento (codebase_map_flows).</Text>}
+      {!rail && (model.flowListFailure
+        ? <Failed title="Flussi non letti" cause={model.flowListFailure} retry={model.retry} />
+        : !flows.length && (model.flowListFailure === null
+          ? <Loading label="Carico i flussi…" />
+          : <Text as="p" variant="muted">Nessun flusso.</Text>))}
       {!rail && things.length > 0 && <SidebarGroup label="Elementi visibili" icon={<Icon name="bulletList" />}>{things.map(thing => {
         const name = nodeName(thing);
         const open = isOpenGroup(thing);

@@ -1,25 +1,25 @@
 {
- "betterleaks": "1.10.1",
+ "betterleaks": "2.0.3",
  "cases": {
   "actual": {
    "files": 4580,
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 465,
+     "generic-api-key": 542,
      "generic-credential-uri": 10,
      "generic-password": 84,
      "private-key": 1
     },
     "rules": {
-     "generic-api-key": 465,
+     "generic-api-key": 538,
      "generic-credential-uri": 10,
      "generic-password": 84,
      "private-key": 1
     }
    },
    "seconds": {
-    "engine": 0.93
+    "engine": 1.02
    },
    "slowest": {}
   },
@@ -28,16 +28,16 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 297,
+     "generic-api-key": 329,
      "generic-password": 26
     },
     "rules": {
-     "generic-api-key": 297,
+     "generic-api-key": 329,
      "generic-password": 26
     }
    },
    "seconds": {
-    "engine": 0.26
+    "engine": 0.29
    },
    "slowest": {}
   },
@@ -46,16 +46,16 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 223,
+     "generic-api-key": 227,
      "generic-password": 4
     },
     "rules": {
-     "generic-api-key": 224,
+     "generic-api-key": 228,
      "generic-password": 4
     }
    },
    "seconds": {
-    "engine": 0.33
+    "engine": 0.36
    },
    "slowest": {}
   },
@@ -67,7 +67,7 @@
      "aws-access-token": 1,
      "aws-secret-access-key": 2,
      "curl-auth-user": 1,
-     "generic-api-key": 273,
+     "generic-api-key": 379,
      "generic-credential-uri": 42,
      "generic-password": 93,
      "github-app-token": 2,
@@ -77,7 +77,6 @@
      "github-refresh-token": 1,
      "gitlab-pat": 2,
      "npm-access-token": 2,
-     "posthog-project-api-key": 1,
      "private-key": 2,
      "pulumi-api-token": 1,
      "slack-bot-token": 1,
@@ -89,7 +88,7 @@
      "aws-access-token": 1,
      "aws-secret-access-key": 2,
      "curl-auth-user": 1,
-     "generic-api-key": 273,
+     "generic-api-key": 296,
      "generic-credential-uri": 42,
      "generic-password": 93,
      "github-app-token": 2,
@@ -99,7 +98,6 @@
      "github-refresh-token": 1,
      "gitlab-pat": 2,
      "npm-access-token": 2,
-     "posthog-project-api-key": 1,
      "private-key": 2,
      "pulumi-api-token": 1,
      "slack-bot-token": 1,
@@ -109,7 +107,7 @@
     }
    },
    "seconds": {
-    "engine": 0.6
+    "engine": 0.47
    },
    "slowest": {}
   },
@@ -119,7 +117,7 @@
    "findings": {
     "betterleaks_bare": {
      "curl-auth-header": 2,
-     "generic-api-key": 13,
+     "generic-api-key": 16,
      "generic-credential-uri": 2,
      "generic-password": 4,
      "jwt": 1,
@@ -128,7 +126,7 @@
     },
     "rules": {
      "curl-auth-header": 2,
-     "generic-api-key": 13,
+     "generic-api-key": 16,
      "generic-credential-uri": 2,
      "generic-password": 4,
      "jwt": 1,
@@ -147,21 +145,21 @@
    "findings": {
     "betterleaks_bare": {
      "curl-auth-user": 1,
-     "generic-api-key": 121,
+     "generic-api-key": 148,
      "generic-credential-uri": 7,
      "generic-password": 47,
      "kubernetes-secret-yaml": 4
     },
     "rules": {
      "curl-auth-user": 1,
-     "generic-api-key": 121,
+     "generic-api-key": 148,
      "generic-credential-uri": 7,
      "generic-password": 47,
      "kubernetes-secret-yaml": 4
     }
    },
    "seconds": {
-    "engine": 0.12
+    "engine": 0.11
    },
    "slowest": {}
   },
@@ -170,10 +168,10 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 9
+     "generic-api-key": 61
     },
     "rules": {
-     "generic-api-key": 9
+     "generic-api-key": 61
     }
    },
    "seconds": {
@@ -186,18 +184,18 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 527,
+     "generic-api-key": 676,
      "generic-credential-uri": 8,
-     "generic-password": 42
+     "generic-password": 54
     },
     "rules": {
-     "generic-api-key": 527,
+     "generic-api-key": 676,
      "generic-credential-uri": 8,
-     "generic-password": 42
+     "generic-password": 54
     }
    },
    "seconds": {
-    "engine": 1.98
+    "engine": 2.0
    },
    "slowest": {}
   },
@@ -213,7 +211,7 @@
     }
    },
    "seconds": {
-    "engine": 0.1
+    "engine": 0.08
    },
    "slowest": {}
   },
@@ -229,7 +227,7 @@
     }
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.03
    },
    "slowest": {}
   },
@@ -254,14 +252,14 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 4
+     "generic-api-key": 3
     },
     "rules": {
-     "generic-api-key": 4
+     "generic-api-key": 3
     }
    },
    "seconds": {
-    "engine": 0.13
+    "engine": 0.1
    },
    "slowest": {}
   },
@@ -270,14 +268,14 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 284
+     "generic-api-key": 319
     },
     "rules": {
-     "generic-api-key": 284
+     "generic-api-key": 319
     }
    },
    "seconds": {
-    "engine": 0.21
+    "engine": 0.18
    },
    "slowest": {}
   },
@@ -286,14 +284,14 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 4
+     "generic-api-key": 9
     },
     "rules": {
-     "generic-api-key": 4
+     "generic-api-key": 9
     }
    },
    "seconds": {
-    "engine": 0.26
+    "engine": 0.3
    },
    "slowest": {}
   },
@@ -302,14 +300,14 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 70
+     "generic-api-key": 1978
     },
     "rules": {
-     "generic-api-key": 70
+     "generic-api-key": 1978
     }
    },
    "seconds": {
-    "engine": 0.34
+    "engine": 0.37
    },
    "slowest": {}
   },
@@ -322,22 +320,22 @@
      "aws-secret-access-key": 1,
      "azure-storage-account-key": 1,
      "curl-auth-header": 43,
-     "generic-api-key": 992,
+     "generic-api-key": 1065,
      "generic-credential-uri": 49,
-     "generic-password": 116
+     "generic-password": 119
     },
     "rules": {
      "aws-access-token": 1,
      "aws-secret-access-key": 1,
      "azure-storage-account-key": 1,
      "curl-auth-header": 43,
-     "generic-api-key": 992,
+     "generic-api-key": 1065,
      "generic-credential-uri": 49,
      "generic-password": 116
     }
    },
    "seconds": {
-    "engine": 0.9
+    "engine": 0.86
    },
    "slowest": {}
   },
@@ -346,14 +344,14 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 342
+     "generic-api-key": 416
     },
     "rules": {
-     "generic-api-key": 342
+     "generic-api-key": 416
     }
    },
    "seconds": {
-    "engine": 0.07
+    "engine": 0.08
    },
    "slowest": {}
   },
@@ -363,19 +361,19 @@
    "findings": {
     "betterleaks_bare": {
      "algolia-api-key": 1,
-     "generic-api-key": 459,
+     "generic-api-key": 500,
      "generic-credential-uri": 4,
      "generic-password": 8
     },
     "rules": {
      "algolia-api-key": 1,
-     "generic-api-key": 459,
+     "generic-api-key": 500,
      "generic-credential-uri": 4,
      "generic-password": 8
     }
    },
    "seconds": {
-    "engine": 0.56
+    "engine": 0.59
    },
    "slowest": {}
   },
@@ -384,12 +382,12 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 51,
-     "generic-password": 51
+     "generic-api-key": 54,
+     "generic-password": 53
     },
     "rules": {
-     "generic-api-key": 51,
-     "generic-password": 51
+     "generic-api-key": 54,
+     "generic-password": 53
     }
    },
    "seconds": {
@@ -436,16 +434,16 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 3,
+     "generic-api-key": 16,
      "generic-credential-uri": 1
     },
     "rules": {
-     "generic-api-key": 3,
+     "generic-api-key": 16,
      "generic-credential-uri": 1
     }
    },
    "seconds": {
-    "engine": 0.27
+    "engine": 0.26
    },
    "slowest": {}
   },
@@ -454,10 +452,10 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 4
+     "generic-api-key": 5
     },
     "rules": {
-     "generic-api-key": 4
+     "generic-api-key": 5
     }
    },
    "seconds": {
@@ -470,12 +468,12 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 22,
+     "generic-api-key": 24,
      "generic-credential-uri": 1,
      "generic-password": 152
     },
     "rules": {
-     "generic-api-key": 22,
+     "generic-api-key": 24,
      "generic-credential-uri": 1,
      "generic-password": 152
     }
@@ -490,14 +488,14 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 201
+     "generic-api-key": 213
     },
     "rules": {
-     "generic-api-key": 201
+     "generic-api-key": 213
     }
    },
    "seconds": {
-    "engine": 0.29
+    "engine": 0.32
    },
    "slowest": {}
   },
@@ -538,18 +536,18 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 167,
+     "generic-api-key": 176,
      "generic-password": 9,
      "private-key": 1
     },
     "rules": {
-     "generic-api-key": 167,
+     "generic-api-key": 176,
      "generic-password": 9,
      "private-key": 1
     }
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.05
    },
    "slowest": {}
   },
@@ -558,11 +556,11 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 58,
+     "generic-api-key": 112,
      "generic-password": 1
     },
     "rules": {
-     "generic-api-key": 58,
+     "generic-api-key": 112,
      "generic-password": 1
     }
    },
@@ -576,18 +574,18 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 175,
+     "generic-api-key": 196,
      "generic-credential-uri": 33,
      "generic-password": 28
     },
     "rules": {
-     "generic-api-key": 175,
+     "generic-api-key": 196,
      "generic-credential-uri": 33,
      "generic-password": 28
     }
    },
    "seconds": {
-    "engine": 0.54
+    "engine": 0.48
    },
    "slowest": {}
   },
@@ -595,8 +593,12 @@
    "files": 67,
    "filtered": 0,
    "findings": {
-    "betterleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-api-key": 1
+    },
+    "rules": {
+     "generic-api-key": 1
+    }
    },
    "seconds": {
     "engine": 0.01
@@ -612,30 +614,28 @@
      "aws-secret-access-key": 1,
      "curl-auth-header": 4,
      "curl-auth-user": 2,
-     "generic-api-key": 1838,
+     "generic-api-key": 3120,
      "generic-credential-uri": 20,
-     "generic-password": 279,
+     "generic-password": 283,
      "jwt": 5,
-     "posthog-project-api-key": 1,
      "private-key": 3,
-     "stripe-access-token": 5
+     "stripe-access-token": 7
     },
     "rules": {
      "aws-access-token": 3,
      "aws-secret-access-key": 1,
      "curl-auth-header": 4,
      "curl-auth-user": 2,
-     "generic-api-key": 1838,
+     "generic-api-key": 3120,
      "generic-credential-uri": 20,
-     "generic-password": 279,
+     "generic-password": 283,
      "jwt": 5,
-     "posthog-project-api-key": 1,
      "private-key": 3,
-     "stripe-access-token": 7
+     "stripe-access-token": 8
     }
    },
    "seconds": {
-    "engine": 0.69
+    "engine": 0.76
    },
    "slowest": {}
   },
@@ -644,14 +644,14 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 40
+     "generic-api-key": 44
     },
     "rules": {
-     "generic-api-key": 40
+     "generic-api-key": 44
     }
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.03
    },
    "slowest": {}
   },
@@ -661,15 +661,15 @@
    "findings": {
     "betterleaks_bare": {
      "aws-secret-access-key": 3,
-     "generic-api-key": 932
+     "generic-api-key": 992
     },
     "rules": {
      "aws-secret-access-key": 3,
-     "generic-api-key": 932
+     "generic-api-key": 992
     }
    },
    "seconds": {
-    "engine": 0.66
+    "engine": 0.54
    },
    "slowest": {}
   },
@@ -678,12 +678,12 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 24,
-     "generic-password": 15
+     "generic-api-key": 50,
+     "generic-password": 16
     },
     "rules": {
-     "generic-api-key": 24,
-     "generic-password": 15
+     "generic-api-key": 50,
+     "generic-password": 16
     }
    },
    "seconds": {
@@ -695,8 +695,12 @@
    "files": 50,
    "filtered": 0,
    "findings": {
-    "betterleaks_bare": {},
-    "rules": {}
+    "betterleaks_bare": {
+     "generic-password": 2
+    },
+    "rules": {
+     "generic-password": 2
+    }
    },
    "seconds": {
     "engine": 0.01
@@ -708,14 +712,14 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 81,
+     "generic-api-key": 93,
      "generic-credential-uri": 1,
-     "generic-password": 92
+     "generic-password": 97
     },
     "rules": {
-     "generic-api-key": 81,
+     "generic-api-key": 93,
      "generic-credential-uri": 1,
-     "generic-password": 92
+     "generic-password": 97
     }
    },
    "seconds": {
@@ -728,16 +732,16 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 734,
-     "generic-password": 752
+     "generic-api-key": 3968,
+     "generic-password": 851
     },
     "rules": {
-     "generic-api-key": 734,
-     "generic-password": 752
+     "generic-api-key": 3968,
+     "generic-password": 851
     }
    },
    "seconds": {
-    "engine": 0.86
+    "engine": 0.99
    },
    "slowest": {}
   },
@@ -763,17 +767,17 @@
    "findings": {
     "betterleaks_bare": {
      "gcp-api-key": 1,
-     "generic-api-key": 42,
+     "generic-api-key": 99,
      "generic-password": 2
     },
     "rules": {
      "gcp-api-key": 2,
-     "generic-api-key": 42,
+     "generic-api-key": 99,
      "generic-password": 2
     }
    },
    "seconds": {
-    "engine": 0.12
+    "engine": 0.11
    },
    "slowest": {}
   },
@@ -782,14 +786,14 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 91
+     "generic-api-key": 120
     },
     "rules": {
-     "generic-api-key": 91
+     "generic-api-key": 120
     }
    },
    "seconds": {
-    "engine": 0.13
+    "engine": 0.09
    },
    "slowest": {}
   },
@@ -817,7 +821,7 @@
     }
    },
    "seconds": {
-    "engine": 0.03
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -826,16 +830,16 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 139,
+     "generic-api-key": 355,
      "generic-password": 3
     },
     "rules": {
-     "generic-api-key": 139,
+     "generic-api-key": 355,
      "generic-password": 6
     }
    },
    "seconds": {
-    "engine": 0.29
+    "engine": 0.28
    },
    "slowest": {}
   },
@@ -844,18 +848,18 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 179,
+     "generic-api-key": 365,
      "generic-password": 4,
      "private-key": 1
     },
     "rules": {
-     "generic-api-key": 179,
+     "generic-api-key": 365,
      "generic-password": 4,
      "private-key": 1
     }
    },
    "seconds": {
-    "engine": 0.28
+    "engine": 0.27
    },
    "slowest": {}
   },
@@ -864,16 +868,16 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 399,
+     "generic-api-key": 405,
      "generic-password": 11
     },
     "rules": {
-     "generic-api-key": 399,
+     "generic-api-key": 405,
      "generic-password": 11
     }
    },
    "seconds": {
-    "engine": 0.63
+    "engine": 0.59
    },
    "slowest": {}
   },
@@ -882,14 +886,14 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 131,
+     "generic-api-key": 133,
      "generic-credential-uri": 43,
      "generic-password": 20,
      "jwt": 2,
      "private-key": 4
     },
     "rules": {
-     "generic-api-key": 131,
+     "generic-api-key": 133,
      "generic-credential-uri": 43,
      "generic-password": 20,
      "jwt": 2,
@@ -906,11 +910,11 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 8,
+     "generic-api-key": 9,
      "generic-password": 1
     },
     "rules": {
-     "generic-api-key": 8,
+     "generic-api-key": 9,
      "generic-password": 1
     }
    },
@@ -924,16 +928,16 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 610,
-     "generic-password": 146
+     "generic-api-key": 981,
+     "generic-password": 148
     },
     "rules": {
-     "generic-api-key": 610,
-     "generic-password": 146
+     "generic-api-key": 975,
+     "generic-password": 148
     }
    },
    "seconds": {
-    "engine": 1.14
+    "engine": 0.89
    },
    "slowest": {}
   },
@@ -942,18 +946,18 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 32,
-     "generic-password": 90,
+     "generic-api-key": 33,
+     "generic-password": 91,
      "mongodb-connection-string": 1
     },
     "rules": {
-     "generic-api-key": 32,
-     "generic-password": 90,
+     "generic-api-key": 33,
+     "generic-password": 91,
      "mongodb-connection-string": 1
     }
    },
    "seconds": {
-    "engine": 0.06
+    "engine": 0.07
    },
    "slowest": {}
   },
@@ -973,7 +977,7 @@
     }
    },
    "seconds": {
-    "engine": 0.01
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -982,10 +986,10 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 190
+     "generic-api-key": 250
     },
     "rules": {
-     "generic-api-key": 190
+     "generic-api-key": 250
     }
    },
    "seconds": {
@@ -998,11 +1002,11 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 17,
+     "generic-api-key": 21,
      "generic-password": 31
     },
     "rules": {
-     "generic-api-key": 17,
+     "generic-api-key": 21,
      "generic-password": 31
     }
    },
@@ -1016,18 +1020,18 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 562,
+     "generic-api-key": 736,
      "generic-credential-uri": 8,
-     "generic-password": 333
+     "generic-password": 334
     },
     "rules": {
-     "generic-api-key": 562,
+     "generic-api-key": 736,
      "generic-credential-uri": 8,
-     "generic-password": 333
+     "generic-password": 334
     }
    },
    "seconds": {
-    "engine": 3.64
+    "engine": 3.69
    },
    "slowest": {}
   },
@@ -1039,19 +1043,21 @@
      "aws-secret-access-key": 1,
      "curl-auth-header": 9,
      "curl-auth-user": 5,
-     "generic-api-key": 1841,
-     "generic-password": 39
+     "cypress-record-key": 1,
+     "generic-api-key": 1961,
+     "generic-password": 89
     },
     "rules": {
      "aws-secret-access-key": 1,
      "curl-auth-header": 9,
      "curl-auth-user": 5,
-     "generic-api-key": 1841,
-     "generic-password": 39
+     "cypress-record-key": 1,
+     "generic-api-key": 1948,
+     "generic-password": 43
     }
    },
    "seconds": {
-    "engine": 2.8
+    "engine": 2.95
    },
    "slowest": {}
   },
@@ -1060,16 +1066,16 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 10,
+     "generic-api-key": 28,
      "generic-password": 2
     },
     "rules": {
-     "generic-api-key": 10,
+     "generic-api-key": 28,
      "generic-password": 2
     }
    },
    "seconds": {
-    "engine": 0.19
+    "engine": 0.2
    },
    "slowest": {}
   },
@@ -1080,14 +1086,14 @@
     "betterleaks_bare": {
      "aws-access-token": 3,
      "aws-secret-access-key": 2,
-     "generic-api-key": 419,
+     "generic-api-key": 596,
      "generic-credential-uri": 29,
      "generic-password": 180
     },
     "rules": {
      "aws-access-token": 3,
      "aws-secret-access-key": 2,
-     "generic-api-key": 418,
+     "generic-api-key": 595,
      "generic-credential-uri": 29,
      "generic-password": 180
     }
@@ -1102,18 +1108,18 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 67,
+     "generic-api-key": 83,
      "generic-password": 24,
      "private-key": 3
     },
     "rules": {
-     "generic-api-key": 67,
+     "generic-api-key": 83,
      "generic-password": 24,
      "private-key": 3
     }
    },
    "seconds": {
-    "engine": 0.07
+    "engine": 0.05
    },
    "slowest": {}
   },
@@ -1122,16 +1128,16 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 31,
+     "generic-api-key": 108,
      "generic-password": 34
     },
     "rules": {
-     "generic-api-key": 31,
+     "generic-api-key": 108,
      "generic-password": 34
     }
    },
    "seconds": {
-    "engine": 0.38
+    "engine": 0.4
    },
    "slowest": {}
   },
@@ -1140,16 +1146,16 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 4,
+     "generic-api-key": 8,
      "generic-password": 2
     },
     "rules": {
-     "generic-api-key": 4,
+     "generic-api-key": 8,
      "generic-password": 2
     }
    },
    "seconds": {
-    "engine": 0.03
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -1171,7 +1177,7 @@
     }
    },
    "seconds": {
-    "engine": 0.52
+    "engine": 0.63
    },
    "slowest": {}
   },
@@ -1187,7 +1193,7 @@
     }
    },
    "seconds": {
-    "engine": 0.06
+    "engine": 0.07
    },
    "slowest": {}
   },
@@ -1212,16 +1218,16 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 84,
+     "generic-api-key": 92,
      "generic-password": 4
     },
     "rules": {
-     "generic-api-key": 84,
+     "generic-api-key": 92,
      "generic-password": 4
     }
    },
    "seconds": {
-    "engine": 0.16
+    "engine": 0.14
    },
    "slowest": {}
   },
@@ -1250,16 +1256,16 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 47679,
+     "generic-api-key": 47702,
      "generic-password": 10
     },
     "rules": {
-     "generic-api-key": 47679,
+     "generic-api-key": 47702,
      "generic-password": 10
     }
    },
    "seconds": {
-    "engine": 2.39
+    "engine": 2.49
    },
    "slowest": {}
   },
@@ -1335,7 +1341,7 @@
     }
    },
    "seconds": {
-    "engine": 0.08
+    "engine": 0.07
    },
    "slowest": {}
   },
@@ -1344,16 +1350,16 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 858,
+     "generic-api-key": 1537,
      "generic-password": 24
     },
     "rules": {
-     "generic-api-key": 858,
+     "generic-api-key": 1537,
      "generic-password": 24
     }
    },
    "seconds": {
-    "engine": 1.39
+    "engine": 1.41
    },
    "slowest": {}
   },
@@ -1378,16 +1384,16 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 12,
-     "generic-password": 18
+     "generic-api-key": 16,
+     "generic-password": 20
     },
     "rules": {
-     "generic-api-key": 12,
-     "generic-password": 18
+     "generic-api-key": 16,
+     "generic-password": 20
     }
    },
    "seconds": {
-    "engine": 0.7
+    "engine": 0.63
    },
    "slowest": {}
   },
@@ -1397,19 +1403,19 @@
    "findings": {
     "betterleaks_bare": {
      "gcp-api-key": 1,
-     "generic-api-key": 1119,
+     "generic-api-key": 1713,
      "generic-credential-uri": 2,
      "generic-password": 50
     },
     "rules": {
      "gcp-api-key": 1,
-     "generic-api-key": 1119,
+     "generic-api-key": 1713,
      "generic-credential-uri": 2,
      "generic-password": 50
     }
    },
    "seconds": {
-    "engine": 2.51
+    "engine": 2.91
    },
    "slowest": {}
   },
@@ -1421,7 +1427,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.0
+    "engine": 0.01
    },
    "slowest": {}
   },
@@ -1430,18 +1436,18 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 64,
+     "generic-api-key": 69,
      "generic-credential-uri": 4,
      "generic-password": 21
     },
     "rules": {
-     "generic-api-key": 64,
+     "generic-api-key": 69,
      "generic-credential-uri": 4,
      "generic-password": 21
     }
    },
    "seconds": {
-    "engine": 0.44
+    "engine": 0.33
    },
    "slowest": {}
   },
@@ -1463,21 +1469,21 @@
    "findings": {
     "betterleaks_bare": {
      "curl-auth-header": 5,
-     "generic-api-key": 833,
+     "generic-api-key": 1268,
      "generic-credential-uri": 36,
      "generic-password": 1023,
      "telegram-bot-api-token": 2
     },
     "rules": {
      "curl-auth-header": 5,
-     "generic-api-key": 833,
+     "generic-api-key": 1268,
      "generic-credential-uri": 36,
      "generic-password": 1023,
      "telegram-bot-api-token": 2
     }
    },
    "seconds": {
-    "engine": 1.06
+    "engine": 0.89
    },
    "slowest": {}
   },
@@ -1487,23 +1493,23 @@
    "findings": {
     "betterleaks_bare": {
      "aws-secret-access-key": 1,
-     "generic-api-key": 854,
+     "generic-api-key": 2165,
      "generic-credential-uri": 4,
-     "generic-password": 755,
+     "generic-password": 756,
      "mongodb-connection-string": 1,
      "private-key": 2
     },
     "rules": {
      "aws-secret-access-key": 1,
-     "generic-api-key": 854,
+     "generic-api-key": 2165,
      "generic-credential-uri": 4,
-     "generic-password": 755,
+     "generic-password": 756,
      "mongodb-connection-string": 1,
      "private-key": 2
     }
    },
    "seconds": {
-    "engine": 0.55
+    "engine": 0.63
    },
    "slowest": {}
   },
@@ -1523,7 +1529,7 @@
     }
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.01
    },
    "slowest": {}
   },
@@ -1532,16 +1538,16 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 16,
+     "generic-api-key": 19,
      "generic-password": 1
     },
     "rules": {
-     "generic-api-key": 16,
+     "generic-api-key": 19,
      "generic-password": 1
     }
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.01
    },
    "slowest": {}
   },
@@ -1550,16 +1556,16 @@
    "filtered": 0,
    "findings": {
     "betterleaks_bare": {
-     "generic-api-key": 119,
+     "generic-api-key": 136,
      "generic-password": 55
     },
     "rules": {
-     "generic-api-key": 119,
+     "generic-api-key": 136,
      "generic-password": 55
     }
    },
    "seconds": {
-    "engine": 4.01
+    "engine": 3.35
    },
    "slowest": {}
   },
@@ -1593,24 +1599,17 @@
     }
    },
    "seconds": {
-    "engine": 0.05
+    "engine": 0.03
    },
    "slowest": {}
   }
  },
- "compiled_seconds": 0.09,
+ "compiled_seconds": 0.2,
  "new": [
-  "microsoft-teams-webhook"
- ],
- "refused": {
-  "pkcs12-file": "no expression: a rule on file paths"
- },
- "taken": [
   "1password-secret-key",
   "1password-service-account-token",
   "abuseipdb-api-key.1",
   "adafruit-api-key",
-  "adobe-client-id",
   "adobe-client-secret",
   "age-secret-key",
   "aikido-ci-token",
@@ -1626,6 +1625,8 @@
   "amplitude-secret-key",
   "anthropic-admin-api-key",
   "anthropic-api-key",
+  "anthropic-oauth-access-token",
+  "anthropic-oauth-refresh-token",
   "apify-api-token",
   "apollo-api-key.1",
   "artifactory-api-key",
@@ -1652,12 +1653,12 @@
   "bitly-access-token",
   "bitrise-access-token",
   "bittrex-access-key",
-  "bittrex-secret-key",
   "box-api-access-token",
   "brave-search-api-key",
   "browserstack-access-key.1",
   "buildkite-service-token",
   "buildkite-user-access-token",
+  "cal-api-key",
   "canadian-digital-service-notify-api-key",
   "canva-client-secret",
   "cartesia-api-key.1",
@@ -1671,7 +1672,7 @@
   "clickhouse-cloud-api-secret-key",
   "clickup-personal-api-token",
   "clojars-api-token",
-  "cloudflare-api-key",
+  "cloudflare-api-key.1",
   "cloudflare-api-key.2",
   "cloudflare-global-api-key",
   "cloudflare-origin-ca-key",
@@ -1681,6 +1682,7 @@
   "codecov-access-token",
   "cohere-api-token",
   "coinbase-access-token",
+  "composio-api-key",
   "configcat-sdk-key",
   "configcat-sdk-key-extended",
   "confluent-access-token",
@@ -1688,22 +1690,24 @@
   "contentful-delivery-api-token",
   "couchbase-capella-api-key",
   "coveralls-personal-api-token",
+  "coveralls-repo-token",
+  "coveralls-repo-token-coveralls-yml",
   "crates-io-api-key",
   "curl-auth-header",
   "curl-auth-user",
   "cursor-api-key",
+  "cypress-record-key",
   "databento-api-key",
   "databricks-api-token",
   "datadog-api-key",
   "datadog-application-key",
   "datagov-api-key",
   "datastax-astra-application-token",
+  "daytona-api-key",
   "deepgram-api-key",
   "deepseek-api-key",
   "defined-networking-api-token",
   "deno-account-token",
-  "devcycle-client-sdk-key",
-  "devcycle-mobile-sdk-key",
   "devcycle-server-sdk-key",
   "devin-personal-api-key",
   "devin-service-api-key",
@@ -1714,6 +1718,7 @@
   "discord-api-token",
   "discord-client-id",
   "discord-client-secret",
+  "discord-webhook-url",
   "disqus-api-key",
   "docker-swarm-join-token",
   "docker-swarm-unlock-key",
@@ -1724,8 +1729,10 @@
   "dropbox-api-token",
   "dropbox-long-lived-api-token",
   "dropbox-short-lived-api-token",
+  "dropbox-short-lived-api-token.2",
   "duffel-api-token",
   "dynatrace-api-token",
+  "e2b-api-key",
   "easypost-api-token",
   "easypost-test-api-token",
   "ebay-client-secret",
@@ -1746,9 +1753,9 @@
   "finicity-api-token",
   "finicity-client-secret",
   "finnhub-access-token",
+  "firecrawl-api-key",
   "flickr-access-token",
   "flutterwave-encryption-key",
-  "flutterwave-public-key",
   "flutterwave-secret-key",
   "flyio-access-token",
   "frameio-api-token",
@@ -1763,8 +1770,10 @@
   "generic-credential-uri",
   "generic-password",
   "gitea-access-token",
+  "github-app-client-secret",
   "github-app-token",
   "github-fine-grained-pat",
+  "github-legacy-oauth-client-secret",
   "github-oauth",
   "github-pat",
   "github-refresh-token",
@@ -1808,10 +1817,12 @@
   "influxdb-api-token",
   "infomaniak-api-token",
   "infracost-api-token",
+  "infura-api-key",
   "instantly-api-key.1",
   "intercom-api-key",
   "intra42-client-secret",
   "ionic-personal-access-token",
+  "jina-ai-api-key",
   "jumpcloud-api-key",
   "jwt",
   "jwt-base64",
@@ -1822,6 +1833,8 @@
   "kubernetes-secret-yaml",
   "kucoin-access-token",
   "kucoin-secret-key",
+  "labelbox-api-key",
+  "labelbox-recursion-api-key",
   "langchain-langsmith-personal-access-token",
   "langchain-langsmith-service-key",
   "langfuse-secret-key.1",
@@ -1835,7 +1848,6 @@
   "linkedin-client-secret",
   "llama-cloud-api-key.1",
   "lob-api-key",
-  "lob-pub-api-key",
   "looker-client-id",
   "looker-client-secret",
   "mailchimp-api-key",
@@ -1844,6 +1856,9 @@
   "mailgun-pub-key",
   "mailgun-signing-key",
   "mapbox-api-token",
+  "mapbox-secret-token",
+  "maptiler-api-key",
+  "maptiler-api-key-url",
   "mattermost-access-token",
   "maxmind-license-key",
   "mem0-api-key.1",
@@ -1873,6 +1888,8 @@
   "nuget-api-key",
   "nuget-config-password",
   "nvidia-api-key",
+  "nx-cloud-access-token",
+  "nx-cloud-access-token-nx-json",
   "nylas-api-key.1",
   "nytimes-access-token",
   "octopus-deploy-api-key",
@@ -1912,7 +1929,6 @@
   "polymarket-passphrase",
   "polymarket-private-key",
   "posthog-personal-api-key",
-  "posthog-project-api-key",
   "postman-api-token",
   "postmark-api-token.1",
   "prefect-api-token",
@@ -1983,12 +1999,20 @@
   "supabase-project-api-key",
   "tableau-personal-access-token.1",
   "tailscale-api-key.1",
+  "tailscale-auth-key",
+  "tailscale-key",
+  "tailscale-oauth-client-secret",
+  "tailscale-scim-key",
+  "tailscale-webhook-secret",
+  "tavily-api-key",
   "telegram-bot-api-token",
   "telnyx-api-v2-key.1",
   "temporal-cloud-api-key.1",
   "thunderstore-api-token.1",
   "togetherai-api-key",
   "travisci-access-token",
+  "tuist-api-token",
+  "tumblr-api-key",
   "twilio-api-key",
   "twitch-api-token",
   "twitter-access-secret",
@@ -2000,7 +2024,13 @@
   "unkey-root-key.1",
   "upcloud-api-token",
   "upstage-api-key",
+  "upstash-blob-token.1",
+  "upstash-box-api-key.1",
+  "upstash-developer-api-key.1",
+  "upstash-qstash-signing-key.1",
+  "upstash-qstash-token.1",
   "upstash-redis-rest-token.1",
+  "upstash-vector-rest-token.1",
   "val-town-api-token.1",
   "vault-batch-token",
   "vault-service-token",
@@ -2029,12 +2059,479 @@
   "yandex-aws-access-token",
   "zai-api-key",
   "zendesk-secret-key",
+  "zhipu-api-key",
   "zoho-client-secret.1",
   "zoho-oauth-token.1",
   "zoho-zapi-key.1",
+  "zoom-client-secret",
+  "zuplo-consumer-api-key.1"
+ ],
+ "refused": {
+  "pkcs12-file": "no expression: a rule on file paths"
+ },
+ "taken": [
+  "1password-secret-key",
+  "1password-service-account-token",
+  "abuseipdb-api-key.1",
+  "adafruit-api-key",
+  "adobe-client-secret",
+  "age-secret-key",
+  "aikido-ci-token",
+  "aikido-client-secret",
+  "airtable-api-key",
+  "airtable-oauth-token",
+  "airtable-personnal-access-token",
+  "aiven-auth-token",
+  "algolia-api-key",
+  "alibaba-secret-key",
+  "alibaba-sts-access-key-secret",
+  "alibaba-sts-security-token",
+  "amplitude-secret-key",
+  "anthropic-admin-api-key",
+  "anthropic-api-key",
+  "anthropic-oauth-access-token",
+  "anthropic-oauth-refresh-token",
+  "apify-api-token",
+  "apollo-api-key.1",
+  "artifactory-api-key",
+  "artifactory-reference-token",
+  "asaas-api-token",
+  "asana-client-id",
+  "asana-client-secret",
+  "assemblyai-api-key",
+  "atlassian-api-token",
+  "auth0-client-secret.1",
+  "authress-service-client-access-key",
+  "aws-access-token",
+  "aws-amazon-bedrock-api-key-long-lived",
+  "aws-amazon-bedrock-api-key-short-lived",
+  "aws-secret-access-key",
+  "azure-ad-client-secret",
+  "azure-app-configuration-connection-string",
+  "azure-servicebus-connection-string",
+  "azure-storage-account-key",
+  "beamer-api-token",
+  "bitbucket-client-id",
+  "bitbucket-client-secret",
+  "bitbucket-data-center-token",
+  "bitly-access-token",
+  "bitrise-access-token",
+  "bittrex-access-key",
+  "box-api-access-token",
+  "brave-search-api-key",
+  "browserstack-access-key.1",
+  "buildkite-service-token",
+  "buildkite-user-access-token",
+  "cal-api-key",
+  "canadian-digital-service-notify-api-key",
+  "canva-client-secret",
+  "cartesia-api-key.1",
+  "cerebras-api-key",
+  "checkout-secret-key",
+  "circleci-personal-token",
+  "circleci-project-token",
+  "cisco-meraki-api-key",
+  "civo-api-key",
+  "clerk-secret-key",
+  "clickhouse-cloud-api-secret-key",
+  "clickup-personal-api-token",
+  "clojars-api-token",
+  "cloudflare-api-key.1",
+  "cloudflare-api-key.2",
+  "cloudflare-global-api-key",
+  "cloudflare-origin-ca-key",
+  "cloudinary-api-secret",
+  "cloudsmith-api-key",
+  "cockroachlabs-cloud-api-key",
+  "codecov-access-token",
+  "cohere-api-token",
+  "coinbase-access-token",
+  "composio-api-key",
+  "configcat-sdk-key",
+  "configcat-sdk-key-extended",
+  "confluent-access-token",
+  "confluent-secret-key",
+  "contentful-delivery-api-token",
+  "couchbase-capella-api-key",
+  "coveralls-personal-api-token",
+  "coveralls-repo-token",
+  "coveralls-repo-token-coveralls-yml",
+  "crates-io-api-key",
+  "curl-auth-header",
+  "curl-auth-user",
+  "cursor-api-key",
+  "cypress-record-key",
+  "databento-api-key",
+  "databricks-api-token",
+  "datadog-api-key",
+  "datadog-application-key",
+  "datagov-api-key",
+  "datastax-astra-application-token",
+  "daytona-api-key",
+  "deepgram-api-key",
+  "deepseek-api-key",
+  "defined-networking-api-token",
+  "deno-account-token",
+  "devcycle-server-sdk-key",
+  "devin-personal-api-key",
+  "devin-service-api-key",
+  "devin-service-user-token",
+  "digitalocean-access-token",
+  "digitalocean-pat",
+  "digitalocean-refresh-token",
+  "discord-api-token",
+  "discord-client-id",
+  "discord-client-secret",
+  "discord-webhook-url",
+  "disqus-api-key",
+  "docker-swarm-join-token",
+  "docker-swarm-unlock-key",
+  "dockerhub-organization-access-token",
+  "dockerhub-personal-access-token",
+  "doppler-api-token",
+  "droneci-access-token",
+  "dropbox-api-token",
+  "dropbox-long-lived-api-token",
+  "dropbox-short-lived-api-token",
+  "dropbox-short-lived-api-token.2",
+  "duffel-api-token",
+  "dynatrace-api-token",
+  "e2b-api-key",
+  "easypost-api-token",
+  "easypost-test-api-token",
+  "ebay-client-secret",
+  "elastic-cloud-api-key",
+  "elevenlabs-api-key",
+  "endorlabs-api-key",
+  "endorlabs-api-secret",
+  "etsy-open-api-key",
+  "exoscale-api-key",
+  "exoscale-api-secret",
+  "facebook-access-token",
+  "facebook-page-access-token",
+  "facebook-secret",
+  "fal-api-key.1",
+  "fastly-api-token",
+  "figma-personal-access-header-token",
+  "figma-personal-access-token",
+  "finicity-api-token",
+  "finicity-client-secret",
+  "finnhub-access-token",
+  "firecrawl-api-key",
+  "flickr-access-token",
+  "flutterwave-encryption-key",
+  "flutterwave-secret-key",
+  "flyio-access-token",
+  "frameio-api-token",
+  "freemius-secret-key",
+  "freshbooks-access-token",
+  "fullstory-api-key",
+  "gcp-api-key",
+  "gcp-application-default-credentials",
+  "gcp-gemini-api",
+  "gcp-service-account",
+  "generic-api-key",
+  "generic-credential-uri",
+  "generic-password",
+  "gitea-access-token",
+  "github-app-client-secret",
+  "github-app-token",
+  "github-fine-grained-pat",
+  "github-legacy-oauth-client-secret",
+  "github-oauth",
+  "github-pat",
+  "github-refresh-token",
+  "gitlab-cicd-job-token",
+  "gitlab-deploy-token",
+  "gitlab-feature-flag-client-token",
+  "gitlab-feed-token",
+  "gitlab-incoming-mail-address-token",
+  "gitlab-incoming-mail-token",
+  "gitlab-kubernetes-agent-token",
+  "gitlab-oauth-app-secret",
+  "gitlab-pat",
+  "gitlab-pat-routable",
+  "gitlab-pat-routable-versioned",
+  "gitlab-ptt",
+  "gitlab-rrt",
+  "gitlab-runner-authentication-token",
+  "gitlab-runner-authentication-token-routable",
+  "gitlab-scim-token",
+  "gitlab-session-cookie",
+  "gitter-access-token",
+  "gocardless-api-token",
+  "grafana-api-key",
+  "grafana-cloud-api-token",
+  "grafana-service-account-token",
+  "greptile-api-key",
+  "groq-api-key",
+  "gumroad-access-token",
+  "harness-api-key",
+  "hashicorp-tf-api-token",
+  "hashicorp-tf-password",
+  "heroku-api-key",
+  "heroku-api-key-v2",
+  "highnote-secret-live-key",
+  "honeycomb-api-key",
+  "hubspot-api-key",
+  "huggingface-access-token",
+  "huggingface-organization-api-token",
+  "hunter-api-key.1",
+  "ibm-cloud-user-api-key",
+  "influxdb-api-token",
+  "infomaniak-api-token",
+  "infracost-api-token",
+  "infura-api-key",
+  "instantly-api-key.1",
+  "intercom-api-key",
+  "intra42-client-secret",
+  "ionic-personal-access-token",
+  "jina-ai-api-key",
+  "jumpcloud-api-key",
+  "jwt",
+  "jwt-base64",
+  "kagi-api-key",
+  "kimi-api-key",
+  "klaviyo-api-key",
+  "kraken-access-token",
+  "kubernetes-secret-yaml",
+  "kucoin-access-token",
+  "kucoin-secret-key",
+  "labelbox-api-key",
+  "labelbox-recursion-api-key",
+  "langchain-langsmith-personal-access-token",
+  "langchain-langsmith-service-key",
+  "langfuse-secret-key.1",
+  "lark-app-secret",
+  "launchdarkly-access-token",
+  "lichess-personal-access-token",
+  "lighton-paradigm-api-key",
+  "linear-api-key",
+  "linear-client-secret",
+  "linkedin-client-id",
+  "linkedin-client-secret",
+  "llama-cloud-api-key.1",
+  "lob-api-key",
+  "looker-client-id",
+  "looker-client-secret",
+  "mailchimp-api-key",
+  "mailersend-api-token",
+  "mailgun-private-api-token",
+  "mailgun-pub-key",
+  "mailgun-signing-key",
+  "mapbox-api-token",
+  "mapbox-secret-token",
+  "maptiler-api-key",
+  "maptiler-api-key-url",
+  "mattermost-access-token",
+  "maxmind-license-key",
+  "mem0-api-key.1",
+  "mercury-production-api-token",
+  "mergify-application-key",
+  "messagebird-api-token",
+  "messagebird-client-id",
+  "microsoft-teams-webhook",
+  "midtrans-production-server-client-key",
+  "minimax-api-key",
+  "miro-access-token",
+  "miro-client-secret",
+  "mistral-api-key",
+  "monday-api-token.1",
+  "mongodb-atlas-service-account-secret",
+  "mongodb-connection-string",
+  "mux-access-token-secret.1",
+  "neon-api-key",
+  "netlify-access-token",
+  "new-relic-browser-api-token",
+  "new-relic-insert-key",
+  "new-relic-user-api-id",
+  "new-relic-user-api-key",
+  "ngrok-api-key.1",
+  "notion-api-token",
+  "npm-access-token",
+  "nuget-api-key",
+  "nuget-config-password",
+  "nvidia-api-key",
+  "nx-cloud-access-token",
+  "nx-cloud-access-token-nx-json",
+  "nylas-api-key.1",
+  "nytimes-access-token",
+  "octopus-deploy-api-key",
+  "okta-access-token",
+  "ollama-api-key",
+  "onesignal-rich-authentication-token",
+  "onfido-live-api-token-ca",
+  "onfido-live-api-token-eu",
+  "onfido-live-api-token-us",
+  "openai-api-key",
+  "openrouter-api-key",
+  "openshift-user-token",
+  "openweather-api-key",
+  "opsgenie-api-key.1",
+  "ovh-application-secret",
+  "ovh-consumer-key",
+  "paddle-live-api-key",
+  "pagerduty-authorization-token.1",
+  "paypal-client-secret.1",
+  "perplexity-api-key",
+  "persona-production-api-key",
+  "pinecone-api-key.1",
+  "pinecone-api-key.2",
+  "pinterest-access-token",
+  "plaid-api-token",
+  "plaid-client-id",
+  "plaid-secret-key",
+  "planetscale-api-token",
+  "planetscale-oauth-token",
+  "planetscale-password",
+  "plivo-auth-token",
+  "polar-oauth-access-token",
+  "polar-organization-access-token",
+  "polar-personal-access-token",
+  "polymarket-api-key",
+  "polymarket-api-secret",
+  "polymarket-passphrase",
+  "polymarket-private-key",
+  "posthog-personal-api-key",
+  "postman-api-token",
+  "postmark-api-token.1",
+  "prefect-api-token",
+  "private-key",
+  "privateai-api-token",
+  "proof-full-access-api-key",
+  "pulumi-api-token",
+  "pypi-upload-token",
+  "rainforest-pay-production-api-key",
+  "ramp-client-secret",
+  "rapidapi-access-token",
+  "razorpay-key-secret.1",
+  "readme-api-token",
+  "redirect-pizza-api-token.1",
+  "render-api-key",
+  "replicate-api-token",
+  "resend-api-key.1",
+  "retell-api-key.1",
+  "rootly-api-key.1",
+  "rubygems-api-token",
+  "runpod-api-key.1",
+  "salesforce-access-token.1",
+  "samsara-api-token.1",
+  "scaleway-secret-key",
+  "scalingo-api-token",
+  "scalr-api-access-token.1",
+  "segment-public-api-token.1",
+  "sendbird-access-id",
+  "sendbird-access-token",
+  "sendgrid-api-token",
+  "sendinblue-api-token",
+  "sentry-access-token",
+  "sentry-org-token",
+  "sentry-user-token",
+  "settlemint-application-access-token",
+  "settlemint-personal-access-token",
+  "settlemint-service-access-token",
+  "shippo-api-token",
+  "shopify-access-token",
+  "shopify-custom-access-token",
+  "shopify-private-app-access-token",
+  "shopify-shared-secret",
+  "sidekiq-secret",
+  "sidekiq-sensitive-url",
+  "slack-app-token",
+  "slack-bot-token",
+  "slack-config-access-token",
+  "slack-config-refresh-token",
+  "slack-legacy-bot-token",
+  "slack-legacy-token",
+  "slack-legacy-workspace-token",
+  "slack-session-cookie",
+  "slack-session-token",
+  "slack-user-token",
+  "slack-webhook-url",
+  "snowflake-programmatic-access-token.1",
+  "snyk-api-token",
+  "sonar-api-token",
+  "sourcegraph-access-token",
+  "square-access-token",
+  "squarespace-access-token",
+  "sslmate-api-key.1",
+  "stability-ai-api-key",
+  "stripe-access-token",
+  "sumologic-access-id",
+  "sumologic-access-token",
+  "supabase-management-token",
+  "supabase-project-api-key",
+  "tableau-personal-access-token.1",
+  "tailscale-api-key.1",
+  "tailscale-auth-key",
+  "tailscale-key",
+  "tailscale-oauth-client-secret",
+  "tailscale-scim-key",
+  "tailscale-webhook-secret",
+  "tavily-api-key",
+  "telegram-bot-api-token",
+  "telnyx-api-v2-key.1",
+  "temporal-cloud-api-key.1",
+  "thunderstore-api-token.1",
+  "togetherai-api-key",
+  "travisci-access-token",
+  "tuist-api-token",
+  "tumblr-api-key",
+  "twilio-api-key",
+  "twitch-api-token",
+  "twitter-access-secret",
+  "twitter-access-token",
+  "twitter-api-key",
+  "twitter-api-secret",
+  "twitter-bearer-token",
+  "typeform-api-token",
+  "unkey-root-key.1",
+  "upcloud-api-token",
+  "upstage-api-key",
+  "upstash-blob-token.1",
+  "upstash-box-api-key.1",
+  "upstash-developer-api-key.1",
+  "upstash-qstash-signing-key.1",
+  "upstash-qstash-token.1",
+  "upstash-redis-rest-token.1",
+  "upstash-vector-rest-token.1",
+  "val-town-api-token.1",
+  "vault-batch-token",
+  "vault-service-token",
+  "vercel-ai-gateway-key",
+  "vercel-api-token",
+  "vercel-app-access-token",
+  "vercel-app-refresh-token",
+  "vercel-integration-token",
+  "vercel-personal-access-token",
+  "virustotal-api-key.1",
+  "voyageai-api-key",
+  "vultr-api-key.1",
+  "wakatime-api-key.1",
+  "wakatime-api-key.2",
+  "weatherstack-api-key.1",
+  "weights-and-biases-api-key",
+  "weights-and-biases-api-key-v1",
+  "wiz-client-secret.1",
+  "woocommerce-consumer-secret.1",
+  "workato-developer-api-token.1",
+  "workos-production-api-key.1",
+  "xai-api-key",
+  "xendit-production-api-key.1",
+  "yandex-access-token",
+  "yandex-api-key",
+  "yandex-aws-access-token",
+  "zai-api-key",
+  "zendesk-secret-key",
+  "zhipu-api-key",
+  "zoho-client-secret.1",
+  "zoho-oauth-token.1",
+  "zoho-zapi-key.1",
+  "zoom-client-secret",
   "zuplo-consumer-api-key.1"
  ],
  "unreported": [
+  "adobe-client-secret-identifier",
   "aikido-client-id",
   "algolia-application-id",
   "alibaba-access-key-id",
@@ -2051,8 +2548,13 @@
   "cloudflare-account-id.1",
   "cloudinary-api-key",
   "cloudinary-cloud-name",
+  "contentful-delivery-api-token-identifier",
+  "cypress-project-id",
+  "dropbox-api-token-identifier",
   "ebay-client-id",
   "generic-username",
+  "github-app-client-id",
+  "github-legacy-oauth-client-id",
   "langfuse-public-key.1",
   "lark-app-id",
   "miro-client-id",
@@ -2071,7 +2573,9 @@
   "tableau-personal-access-token-name.1",
   "tableau-server-host.1",
   "upstash-redis-rest-url.1",
+  "upstash-vector-rest-url.1",
   "wiz-client-id.1",
-  "zoho-client-id.1"
+  "zoho-client-id.1",
+  "zoom-client-id"
  ]
 }

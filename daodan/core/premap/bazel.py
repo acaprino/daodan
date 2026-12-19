@@ -15,7 +15,7 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.premap import command_nodes
 from daodan.core.paths import outermost
@@ -101,7 +101,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         top, what = command["cwd"], command["argv"][len(STARTUP)]
         if result["returncode"] != 0 and not (what == "query" and result["returncode"] == 3 and result["stdout"]):
             gaps.append({"kind": "model_failed", "path": top,
-                         "detail": f"bazel {what}: {(result['stderr'] or '').strip()[-300:]}"})
+                         "detail": f"bazel {what}: {quoted(result['stderr'])[-300:]}"})
             continue
         if what == "mod":
             module = json.loads(result["stdout"])
@@ -118,7 +118,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             continue
         if result["returncode"] == 3:  # --keep_going: some packages did not load
             gaps.append({"kind": "model_partial", "path": top,
-                         "detail": f"bazel query: {(result['stderr'] or '').strip()[-300:]}"})
+                         "detail": f"bazel query: {quoted(result['stderr'])[-300:]}"})
         rules = [json.loads(line)["rule"] for line in result["stdout"].splitlines() if line.strip()]
         labels = {rule["name"] for rule in rules}
         members = []

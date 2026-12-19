@@ -11,7 +11,7 @@ async function answer(response: Response) {
   const body = await response.json().catch(() => ({}));
   if (BUSY.includes(response.status)) throw Object.assign(new Error(FAILURE.busy), { busy: true });
   if (response.status === 403) throw new Error(FAILURE.refused);
-  if (!response.ok) throw new Error(body.error || FAILURE.status(response.status));
+  if (!response.ok) throw Object.assign(new Error(body.error || FAILURE.status(response.status)), { status: response.status });
   return body;
 }
 

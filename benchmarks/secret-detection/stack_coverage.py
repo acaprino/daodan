@@ -79,7 +79,14 @@ def run_case(tech, identity, name, prefix, value, suffix="", label=""):
 
 
 def evaluate(fixtures, review: dict) -> tuple[dict, dict, list[str]]:
-    """One result per context. A known miss must stay a complete miss until reviewed."""
+    """One result per context. A known miss must stay a complete miss until reviewed, and names its cause. Hits on a
+    gap without an intended ID come from another rule: a reviewed diagnostic in `known_other_rules`, never coverage.
+    A rule that misreads the context also masks the placeholder: each such case is listed in `known_placeholder_masks`."""
+    misses, causes = review["known_misses"], review["causes"]
+    if not isinstance(misses, dict) or not set(misses.values()) <= causes.keys():
+        raise ValueError("known_misses maps each case key to a cause in causes")
+    if unused := sorted(causes.keys() - set(misses.values())):
+        raise ValueError(f"causes without a known miss {unused}")
     direct = collections.defaultdict(list)
     cases = {}
     errors = []
@@ -89,15 +96,21 @@ def evaluate(fixtures, review: dict) -> tuple[dict, dict, list[str]]:
             raise ValueError(f"duplicate probe {key}")
         if tech:
             direct[tech].append(key)
+        result["cause"] = None if result["passed"] else misses.get(key)
         cases[key] = result
-        if not result["placeholder_kept"] or (not result["passed"] and result["hits"]):
+        diagnostic = not result["id"] and key in misses
+        if not result["passed"] and result["hits"] and not diagnostic:
             errors.append(f"unexpected interval, identity or placeholder change for {key}")
 
     gaps = {key for key, case in cases.items() if not case["passed"]}
-    for key in sorted(gaps ^ set(review["known_misses"])):
+    for key in sorted(gaps ^ misses.keys()):
         errors.append(f"review changed result for {key}")
+    masked = {key for key, case in cases.items() if not case["placeholder_kept"]}
+    for key in sorted(masked ^ set(review["known_placeholder_masks"])):
+        errors.append(f"review changed placeholder result for {key}")
     # A correct full mask can still introduce a wrong provider or an additional partial match.
-    other = {key: sorted(set(case["hits"]) - {case["id"]}) for key, case in cases.items() if case["passed"]}
+    other = {key: sorted(set(case["hits"]) - {case["id"]}) for key, case in cases.items()
+             if case["passed"] or not case["id"]}
     other = {key: ids for key, ids in other.items() if ids}
     for key in sorted(other.keys() | review["known_other_rules"].keys()):
         if other.get(key) != review["known_other_rules"].get(key):
@@ -112,43 +125,71 @@ def setting(identity: str, rules: dict) -> bool:
     return identity.startswith("dotenv.") or bool(variants) and all("path" in variant for variant in variants)
 
 
+def status(keys: list[str], own: list[str], cases: dict, settings: set[str], shared: set[str], scope: str) -> str:
+    passed = sum(cases[k]["passed"] for k in keys)
+    if passed == 0:
+        return "missed"
+    if passed < len(keys):
+        # A pass with no intended ID is another issuer's rule, a diagnostic: beside a miss it covers nothing.
+        return "partial" if any(cases[k]["passed"] and cases[k]["id"] for k in keys) else "missed"
+    if any(not cases[k]["id"] for k in keys):
+        return "other_rule"
+    if any(k not in settings and cases[k]["id"] not in shared for k in own):
+        return "direct"
+    return "setting" if any(k in settings for k in own) else scope
+
+
 def classify(technologies: dict, cases: dict, direct: dict, review: dict) -> dict:
     """A case under a reviewed shared ID (a database URL, a Bearer header) or a named setting is never the
-    technology-specific case."""
-    rows = {}
+    technology-specific case. A shared credential's other documented forms (`contexts`) belong to every technology
+    in its group, and a technology's own cases add to the group's: one missed form makes the technology `partial`.
+    A documented form left out of the probes names its reason on the technology's row (`outside_probes`): the
+    status stays what the cases prove."""
     shared = set(review["shared_ids"])
     rules = catalog.read()["rules"]
-    for tech, keys in direct.items():
-        passed = sum(cases[k]["passed"] for k in keys)
-        settings = [k for k in keys if cases[k]["id"] and setting(cases[k]["id"], rules)]
-        if passed == 0:
-            status = "missed"
-        elif passed < len(keys):
-            status = "partial"
-        elif any(not cases[k]["id"] for k in keys):
-            status = "other_rule"
-        elif all(k in settings or cases[k]["id"] in shared for k in keys):
-            status = "setting" if settings else "protocol"
-        else:
-            status = "direct"
-        rows[tech] = {"status": status, "cases": keys}
+    settings = {k for k, case in cases.items() if case["id"] and setting(case["id"], rules)}
+    owner = {key: tech for tech, keys in direct.items() for key in keys}
+    contexts = review["contexts"]
+    member = {}
     for scope in ("account", "protocol", "consumer", "pending"):
         for group, ids in review[scope].items():
-            keys = []
-            if scope in ("account", "protocol"):
-                if group not in cases or not cases[group]["passed"] or not cases[group]["id"]:
-                    raise ValueError(f"missing or failing shared credential {group}")
-                keys = [group]
+            if scope in ("account", "protocol") and (
+                    group not in cases or not cases[group]["passed"] or not cases[group]["id"]):
+                raise ValueError(f"missing or failing shared credential {group}")
             for tech in ids:
-                if tech in rows:
+                if tech in member or scope in ("consumer", "pending") and tech in direct:
                     raise ValueError(f"multiple classifications for {tech}")
-                if not keys and tech in technologies and technologies[tech]["type"] != group:
+                if scope in ("consumer", "pending") and tech in technologies and technologies[tech]["type"] != group:
                     raise ValueError(f"review changed Stack Analyzer category for {tech}")
-                rows[tech] = {"status": scope, "cases": keys}
+                member[tech] = scope, group
+    for group, keys in contexts.items():
+        if group not in review["account"] and group not in review["protocol"]:
+            raise ValueError(f"contexts of no shared credential {group}")
+        for key in keys:
+            if key not in cases or owner.get(key) not in (None, owner.get(group)):
+                raise ValueError(f"context {key} is not a case of the shared credential {group}")
+    rows = {}
+    for tech in direct.keys() | member.keys():
+        scope, group = member.get(tech, ("protocol", None))
+        if scope in ("consumer", "pending"):
+            rows[tech] = {"status": scope, "cases": []}
+            continue
+        own = direct.get(tech, [])
+        keys = own + [k for k in (group, *contexts.get(group, ())) if group and k not in own]
+        rows[tech] = {"status": status(keys, own, cases, settings, shared, scope), "cases": keys}
+        if group:
+            rows[tech]["group"] = group
     if rows.keys() != technologies.keys():
         raise ValueError(f"review missing or obsolete technology IDs {sorted(rows.keys() ^ technologies.keys())}")
     if cases.keys() != {key for row in rows.values() for key in row["cases"]}:
         raise ValueError("unassigned credential fixture")
+    outside = review["outside_probes"]
+    if unknown := sorted(outside.keys() - rows.keys()):
+        raise ValueError(f"outside_probes of no technology {unknown}")
+    for tech, reason in outside.items():
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError(f"outside_probes without a reason for {tech}")
+        rows[tech]["outside"] = reason
     return rows
 
 
@@ -169,15 +210,18 @@ def measure() -> dict:
     passed = sum(case["passed"] for case in cases.values())
     counts.update(technologies=len(rows), probes=len(cases), passed=passed, failed=len(cases) - passed,
                   opaque_masked=sum(row["controls"]["opaque_masked"] for row in rows.values()))
+    gaps = collections.Counter(case["cause"] for case in cases.values() if not case["passed"])
     return {"stack": stack_analyser.VERSION, "catalog": catalog.read()["sha256"], "counts": dict(counts),
-            "errors": errors, "cases": dict(sorted(cases.items())), "technologies": dict(sorted(rows.items()))}
+            "gaps": dict(sorted(gaps.items(), key=str)), "causes": review["causes"], "errors": errors,
+            "cases": dict(sorted(cases.items())), "technologies": dict(sorted(rows.items()))}
 
 
 def write_matrix(report: dict, path: Path) -> None:
     with path.open("w", encoding="utf-8", newline="") as output:
         writer = csv.writer(output)
         writer.writerow(["technology", "category", "status", "masked_cases", "failed_cases", "exact_rules",
-                         "public_kept", "placeholder_kept", "opaque_variable", "opaque_masked", "opaque_hits"])
+                         "public_kept", "placeholder_kept", "opaque_variable", "opaque_masked", "opaque_hits",
+                         "group", "gap_causes", "outside_probes"])
         for tech, row in report["technologies"].items():
             cases = {key: report["cases"][key] for key in row["cases"]}
             rules = {rule for case in cases.values() for rule in case["exact_rules"]}
@@ -186,7 +230,10 @@ def write_matrix(report: dict, path: Path) -> None:
                              " ".join(k for k, case in cases.items() if case["passed"]),
                              " ".join(k for k, case in cases.items() if not case["passed"]),
                              " ".join(sorted(rules)), control["public_kept"], control["placeholder_kept"],
-                             control["variable"], control["opaque_masked"], " ".join(control["hits"])])
+                             control["variable"], control["opaque_masked"], " ".join(control["hits"]),
+                             row.get("group", ""),
+                             " ".join(sorted({case["cause"] for case in cases.values() if case["cause"]})),
+                             row.get("outside", "")])
 
 
 if __name__ == "__main__":

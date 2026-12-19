@@ -84,6 +84,29 @@ function literal(node: Node, { grammar, emit, offset = 0 }: Source): void {
   const parts = node.namedChildren.filter(
     (child) => !['string_start', 'string_end', 'interpolation_start'].includes(child.type)
   );
+  // Decode only the grammar's literal escape nodes. No evaluation or substitution.
+  if (
+    ['javascript', 'typescript', 'tsx'].includes(grammar) &&
+    node.type === 'string' &&
+    parts.some((part) => part.type === 'escape_sequence')
+  ) {
+    let decoded = '';
+    for (const part of parts) {
+      if (part.type === 'string_fragment') decoded += part.text;
+      else if (part.type === 'escape_sequence') {
+        if (part.text === String.raw`\'`) decoded += "'";
+        else {
+          try {
+            decoded += JSON.parse('"' + part.text + '"');
+          } catch {
+            return; // the escape has no JSON representation
+          }
+        }
+      } else return;
+    }
+    emit(decoded, { line: offset + node.startPosition.row + 1 });
+    return;
+  }
   const first = parts.at(0);
   if (first && fragments.has(first.type)) {
     const line = offset + first.startPosition.row + 1;

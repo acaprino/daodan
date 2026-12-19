@@ -1,43 +1,170 @@
 {
  "by_label": {
   "chosen_secret": {
-   "canary": 26,
-   "daodan": 43,
-   "gitleaks": 76,
-   "missed_by_canary": 89,
+   "found_by_canary": 26,
+   "found_by_daodan": 44,
+   "found_by_gitleaks": 76,
+   "found_by_trufflehog": 29,
+   "masked_whole_by_daodan": 25,
+   "missed_by_canary": 90,
    "missed_by_daodan": 72,
-   "trufflehog": 29
+   "not_in_text": 1
   },
   "not_secret": {
-   "canary": 0,
-   "daodan": 0,
-   "gitleaks": 120,
+   "found_by_canary": 0,
+   "found_by_daodan": 0,
+   "found_by_gitleaks": 120,
+   "found_by_trufflehog": 40,
+   "masked_whole_by_daodan": 0,
    "missed_by_canary": 159,
    "missed_by_daodan": 159,
-   "trufflehog": 40
+   "not_in_text": 2
   },
   "placeholder": {
-   "canary": 31,
-   "daodan": 75,
-   "gitleaks": 66,
+   "found_by_canary": 31,
+   "found_by_daodan": 75,
+   "found_by_gitleaks": 66,
+   "found_by_trufflehog": 44,
+   "masked_whole_by_daodan": 39,
    "missed_by_canary": 106,
    "missed_by_daodan": 62,
-   "trufflehog": 44
+   "not_in_text": 7
   },
   "provider_token": {
-   "canary": 14,
-   "daodan": 36,
-   "gitleaks": 24,
+   "found_by_canary": 14,
+   "found_by_daodan": 36,
+   "found_by_gitleaks": 24,
+   "found_by_trufflehog": 19,
+   "masked_whole_by_daodan": 36,
    "missed_by_canary": 26,
    "missed_by_daodan": 4,
-   "trufflehog": 19
+   "not_in_text": 3
   }
  },
  "cases_by_label": {
-  "chosen_secret": 23,
+  "chosen_secret": 24,
   "not_secret": 23,
   "placeholder": 18,
   "provider_token": 17
+ },
+ "found_not_masked_whole": {
+  "chosen_secret": [
+   [
+    "atuin:crates/atuin-common/src/db/mod.rs:286:597a01bb21ed4e2a",
+    "daodan",
+    7,
+    7
+   ],
+   [
+    "atuin:docs/docs/self-hosting/kubernetes.md:26:cf860adae154f66c",
+    "daodan",
+    18,
+    18
+   ],
+   [
+    "bank-of-anthos:extras/cloudsql/kubernetes-manifests/config.yaml:52:8c6976e5b5410415",
+    "daodan",
+    5,
+    5
+   ],
+   [
+    "bank-of-anthos:extras/postgres-hpa/kubernetes-manifests/config.yaml:55:2984a3a599d743ab",
+    "daodan",
+    12,
+    12
+   ],
+   [
+    "documenso:apps/docs/content/docs/self-hosting/configuration/database.mdx:59:1fb0866a6629be6c",
+    "daodan",
+    13,
+    13
+   ],
+   [
+    "electron-fiddle:packages/app/src/main/crash/scrub.test.ts:45:4c49fb748a9d7408",
+    "daodan",
+    7,
+    7
+   ],
+   [
+    "harlequin:tests/unit_tests/test_hsql.py:4605:123b025d335ed6b5",
+    "daodan",
+    16,
+    16
+   ],
+   [
+    "harlequin:tests/unit_tests/test_hsql_serve.py:460:5265969abf52a4aa",
+    "daodan",
+    7,
+    7
+   ],
+   [
+    "harlequin:tests/unit_tests/test_query_log.py:166:8d9da6d89d1702a6",
+    "daodan",
+    19,
+    19
+   ],
+   [
+    "hoppscotch:.env.example:3:550106d21e6980ec",
+    "daodan",
+    8,
+    8
+   ],
+   [
+    "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:385:590fdd7a376717dd",
+    "daodan",
+    7,
+    7
+   ],
+   [
+    "hoppscotch:packages/hoppscotch-common/src/helpers/curl/__tests__/curlparser.spec.js:1014:a1b60dff15fa4940",
+    "gitleaks",
+    16,
+    16
+   ],
+   [
+    "hoppscotch:packages/hoppscotch-common/src/helpers/curl/__tests__/curlparser.spec.js:48:cb8379ac2098aa16",
+    "daodan",
+    3,
+    3
+   ],
+   [
+    "plausible:config/.env.ce_dev:3:a942b37ccfaf5a81",
+    "trufflehog",
+    38,
+    46
+   ],
+   [
+    "plausible:config/.env.dev:37:e6195ef7bc304919",
+    "gitleaks",
+    4,
+    44
+   ],
+   [
+    "sqlmodel:.github/workflows/test.yml:39:964cbf907554ac70",
+    "daodan",
+    8,
+    8
+   ],
+   [
+    "tududi:.github/workflows/ci.yml:32:cf0991f2b7ef058d",
+    "daodan",
+    6,
+    6
+   ],
+   [
+    "uptime-kuma:test/backend-test/monitors/test-mssql.js:58:09230b3dbc35635f",
+    "daodan",
+    4,
+    4
+   ],
+   [
+    "voting-app:worker/Program.cs:19:a942b37ccfaf5a81",
+    "daodan",
+    8,
+    8
+   ]
+  ],
+  "provider_token": []
  },
  "unlabelled": 0
 }

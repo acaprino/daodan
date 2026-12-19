@@ -49,7 +49,7 @@ export const detectDenoLockfile: ComponentMatcher = async (files, provider) => {
     });
 
     const pl = new Payload({
-      name: 'virtual',
+      name: null,
       folderPath: file.fp,
       dependencies: depsFlatten,
     });

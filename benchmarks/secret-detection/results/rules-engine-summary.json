@@ -1,9 +1,9 @@
 {
- "betterleaks": "1.10.1",
+ "betterleaks": "2.0.3",
  "decisions": {
   "out: masks a not_secret (9)": 6,
   "out: the engines differ (8)": 23,
-  "taken (7, 10, 18)": 398
+  "taken (7, 10, 18)": 430
  },
  "refused": 1,
  "rules": {
@@ -32,14 +32,6 @@
    "token_projects": []
   },
   "adafruit-api-key": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
-   "findings": {},
-   "not_secret": [],
-   "token_projects": []
-  },
-  "adobe-client-id": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -180,6 +172,22 @@
      1
     ]
    ],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "anthropic-oauth-access-token": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "anthropic-oauth-refresh-token": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
    "findings": {},
    "not_secret": [],
    "token_projects": []
@@ -431,14 +439,6 @@
    "not_secret": [],
    "token_projects": []
   },
-  "bittrex-secret-key": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
-   "findings": {},
-   "not_secret": [],
-   "token_projects": []
-  },
   "box-api-access-token": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
@@ -472,6 +472,14 @@
    "token_projects": []
   },
   "buildkite-user-access-token": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "cal-api-key": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -583,7 +591,7 @@
    "not_secret": [],
    "token_projects": []
   },
-  "cloudflare-api-key": {
+  "cloudflare-api-key.1": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -692,6 +700,14 @@
    "not_secret": [],
    "token_projects": []
   },
+  "composio-api-key": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
   "configcat-sdk-key": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
@@ -741,6 +757,22 @@
    "token_projects": []
   },
   "coveralls-personal-api-token": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "coveralls-repo-token": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "coveralls-repo-token-coveralls-yml": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -802,6 +834,16 @@
    "not_secret": [],
    "token_projects": []
   },
+  "cypress-record-key": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {
+    "chosen_secret": 1
+   },
+   "not_secret": [],
+   "token_projects": []
+  },
   "databento-api-key": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
@@ -850,6 +892,14 @@
    "not_secret": [],
    "token_projects": []
   },
+  "daytona-api-key": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
   "deepgram-api-key": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
@@ -875,22 +925,6 @@
    "token_projects": []
   },
   "deno-account-token": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
-   "findings": {},
-   "not_secret": [],
-   "token_projects": []
-  },
-  "devcycle-client-sdk-key": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
-   "findings": {},
-   "not_secret": [],
-   "token_projects": []
-  },
-  "devcycle-mobile-sdk-key": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -1023,6 +1057,14 @@
    "not_secret": [],
    "token_projects": []
   },
+  "discord-webhook-url": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
   "disqus-api-key": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
@@ -1118,6 +1160,14 @@
    "not_secret": [],
    "token_projects": []
   },
+  "dropbox-short-lived-api-token.2": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
   "duffel-api-token": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
@@ -1127,6 +1177,14 @@
    "token_projects": []
   },
   "dynatrace-api-token": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "e2b-api-key": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -1294,6 +1352,14 @@
    "not_secret": [],
    "token_projects": []
   },
+  "firecrawl-api-key": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
   "flickr-access-token": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
@@ -1303,14 +1369,6 @@
    "token_projects": []
   },
   "flutterwave-encryption-key": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
-   "findings": {},
-   "not_secret": [],
-   "token_projects": []
-  },
-  "flutterwave-public-key": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -1413,8 +1471,36 @@
   },
   "generic-api-key": {
    "decision": "out: the engines differ (8)",
-   "differs": 6,
+   "differs": 30,
    "differs_first": [
+    [
+     "actual",
+     "packages/loot-core/default-db.sqlite",
+     48,
+     "betterleaks_bare",
+     1
+    ],
+    [
+     "actual",
+     "packages/loot-core/default-db.sqlite",
+     40,
+     "betterleaks_bare",
+     1
+    ],
+    [
+     "actual",
+     "packages/loot-core/src/mocks/files/default-budget-template/db.sqlite",
+     48,
+     "betterleaks_bare",
+     1
+    ],
+    [
+     "actual",
+     "packages/loot-core/src/mocks/files/default-budget-template/db.sqlite",
+     40,
+     "betterleaks_bare",
+     1
+    ],
     [
      "ardalis-cleanarchitecture",
      "sample/src/NimblePros.SampleToDo.Web/wwwroot/lib/bootstrap/dist/js/bootstrap.esm.js.map",
@@ -1423,50 +1509,50 @@
      1
     ],
     [
-     "gh-dash",
-     "testdata/api.github.com.graphql-schema.json",
-     1,
+     "atuin",
+     ".fossier.db",
+     7,
+     "betterleaks_bare",
+     34
+    ],
+    [
+     "atuin",
+     ".fossier.db",
+     6,
+     "betterleaks_bare",
+     40
+    ],
+    [
+     "atuin",
+     ".fossier.db",
+     2,
      "betterleaks_bare",
      1
     ],
     [
-     "gh-dash",
-     "testdata/api.github.com.graphql-schema.json",
-     1,
-     "rules",
-     1
-    ],
-    [
-     "owncast",
-     "static/web/_next/static/chunks/1nrmiek5civep.js",
-     31,
+     "atuin",
+     ".fossier.db",
+     2,
      "betterleaks_bare",
-     1
+     2
     ],
     [
-     "owncast",
-     "docs/api/index.html",
-     3922,
-     "rules",
-     1
-    ],
-    [
-     "plausible",
-     "fixture/markosaric_com_events_v2_2024_04_01_2024_04_30_dump.csv",
-     1,
+     "atuin",
+     ".fossier.db",
+     5,
      "betterleaks_bare",
-     1
+     3
     ]
    ],
    "findings": {
     "chosen_secret": 19,
     "chosen_secret+canary": 2,
-    "not_secret": 122,
-    "placeholder": 52,
+    "not_secret": 121,
+    "placeholder": 53,
     "placeholder+canary": 1,
     "provider_token": 7,
     "provider_token+canary": 2,
-    "unlabelled": 11065
+    "unlabelled": 13148
    },
    "not_secret": [
     [
@@ -1598,84 +1684,84 @@
   },
   "generic-password": {
    "decision": "out: the engines differ (8)",
-   "differs": 225,
+   "differs": 14,
    "differs_first": [
     [
-     "actual",
-     ".yarn/releases/yarn-4.17.1.cjs",
-     146,
+     "documenso",
+     "apps/remix/public/fonts/noto-sans-japanese.ttf",
+     67985,
      "betterleaks_bare",
      1
     ],
     [
-     "actual",
-     "packages/desktop-client/src/components/manager/subscribe/ConfirmPasswordForm.tsx",
-     14,
+     "documenso",
+     "apps/remix/public/fonts/noto-sans-korean.ttf",
+     56031,
      "betterleaks_bare",
      1
     ],
     [
-     "actual",
-     "packages/desktop-client/src/components/modals/PasswordEnableModal.tsx",
-     60,
+     "documenso",
+     "apps/remix/public/fonts/noto-sans-korean.ttf",
+     60278,
      "betterleaks_bare",
      1
     ],
     [
-     "actual",
-     ".yarn/releases/yarn-4.17.1.cjs",
-     146,
+     "lively",
+     "src/installer/Languages/Lithuanian.isl",
+     123,
      "rules",
      1
     ],
     [
-     "actual",
-     "packages/desktop-client/src/components/manager/subscribe/ConfirmPasswordForm.tsx",
-     14,
+     "lively",
+     "src/installer/Languages/SerbianCyrillic.isl",
+     121,
      "rules",
      1
     ],
     [
-     "actual",
-     "packages/desktop-client/src/components/modals/PasswordEnableModal.tsx",
-     60,
+     "lively",
+     "src/installer/Languages/Swedish.isl",
+     145,
      "rules",
      1
     ],
     [
-     "antennapod",
-     "net/download/service-interface/src/main/java/de/danoeh/antennapod/net/download/serviceinterface/DownloadRequestCreator.java",
-     29,
+     "owncast",
+     "services/plugins/engines/javascript/engine.wasm",
+     11080,
      "betterleaks_bare",
-     1
+     3
     ],
     [
-     "antennapod",
-     "net/download/service-interface/src/main/java/de/danoeh/antennapod/net/download/serviceinterface/DownloadRequestCreator.java",
-     53,
+     "owncast",
+     "services/plugins/engines/javascript/engine.wasm",
+     11080,
      "betterleaks_bare",
-     1
+     3
     ],
     [
-     "antennapod",
-     "net/download/service-interface/src/main/java/de/danoeh/antennapod/net/download/serviceinterface/DownloadRequestCreator.java",
-     29,
-     "rules",
-     1
+     "owncast",
+     "services/plugins/engines/javascript/engine.wasm",
+     5673,
+     "betterleaks_bare",
+     3
     ],
     [
-     "antennapod",
-     "net/download/service-interface/src/main/java/de/danoeh/antennapod/net/download/serviceinterface/DownloadRequestCreator.java",
-     53,
-     "rules",
-     1
+     "owncast",
+     "services/plugins/engines/javascript/engine.wasm",
+     5673,
+     "betterleaks_bare",
+     3
     ]
    ],
    "findings": {
-    "chosen_secret": 88,
+    "chosen_secret": 89,
     "chosen_secret+canary": 7,
-    "not_secret": 48,
-    "placeholder": 22,
+    "not_secret": 50,
+    "placeholder": 25,
     "placeholder+canary": 5,
     "unlabelled": 2553
    },
@@ -1726,14 +1812,22 @@
      32
     ],
     [
-     "opengym",
-     "api/server.js",
-     1211
+     "javapoet",
+     ".github/workflows/settings.xml",
+     6
     ]
    ],
    "token_projects": []
   },
   "gitea-access-token": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "github-app-client-secret": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -1759,6 +1853,14 @@
    "findings": {
     "provider_token+canary": 1
    },
+   "not_secret": [],
+   "token_projects": []
+  },
+  "github-legacy-oauth-client-secret": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
    "not_secret": [],
    "token_projects": []
   },
@@ -2174,6 +2276,14 @@
    "not_secret": [],
    "token_projects": []
   },
+  "infura-api-key": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
   "instantly-api-key.1": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
@@ -2199,6 +2309,14 @@
    "token_projects": []
   },
   "ionic-personal-access-token": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "jina-ai-api-key": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -2330,6 +2448,22 @@
    "not_secret": [],
    "token_projects": []
   },
+  "labelbox-api-key": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "labelbox-recursion-api-key": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
   "langchain-langsmith-personal-access-token": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
@@ -2434,14 +2568,6 @@
    "not_secret": [],
    "token_projects": []
   },
-  "lob-pub-api-key": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
-   "findings": {},
-   "not_secret": [],
-   "token_projects": []
-  },
   "looker-client-id": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
@@ -2499,6 +2625,30 @@
    "token_projects": []
   },
   "mapbox-api-token": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "mapbox-secret-token": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "maptiler-api-key": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "maptiler-api-key-url": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -2757,6 +2907,22 @@
    "token_projects": []
   },
   "nvidia-api-key": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "nx-cloud-access-token": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "nx-cloud-access-token-nx-json": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -3091,19 +3257,6 @@
    "not_secret": [],
    "token_projects": []
   },
-  "posthog-project-api-key": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
-   "findings": {
-    "provider_token": 2
-   },
-   "not_secret": [],
-   "token_projects": [
-    "atuin",
-    "hoppscotch"
-   ]
-  },
   "postman-api-token": {
    "decision": "out: the engines differ (8)",
    "differs": 2,
@@ -3149,7 +3302,7 @@
    "differs_first": [],
    "findings": {
     "not_secret": 1,
-    "placeholder": 6,
+    "placeholder": 5,
     "provider_token+canary": 9
    },
    "not_secret": [
@@ -3692,10 +3845,10 @@
    "differs_first": [
     [
      "hoppscotch",
-     "packages/hoppscotch-common/src/components/http/Authorization.vue",
-     145,
+     "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts",
+     506,
      "rules",
-     2
+     1
     ],
     [
      "seeded",
@@ -3809,6 +3962,54 @@
    "not_secret": [],
    "token_projects": []
   },
+  "tailscale-auth-key": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "tailscale-key": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "tailscale-oauth-client-secret": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "tailscale-scim-key": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "tailscale-webhook-secret": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "tavily-api-key": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
   "telegram-bot-api-token": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
@@ -3852,6 +4053,22 @@
    "token_projects": []
   },
   "travisci-access-token": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "tuist-api-token": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "tumblr-api-key": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -3947,7 +4164,55 @@
    "not_secret": [],
    "token_projects": []
   },
+  "upstash-blob-token.1": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "upstash-box-api-key.1": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "upstash-developer-api-key.1": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "upstash-qstash-signing-key.1": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "upstash-qstash-token.1": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
   "upstash-redis-rest-token.1": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
+  "upstash-vector-rest-token.1": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
    "differs_first": [],
@@ -4228,6 +4493,14 @@
    "not_secret": [],
    "token_projects": []
   },
+  "zhipu-api-key": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
   "zoho-client-secret.1": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
@@ -4252,6 +4525,14 @@
    "not_secret": [],
    "token_projects": []
   },
+  "zoom-client-secret": {
+   "decision": "taken (7, 10, 18)",
+   "differs": 0,
+   "differs_first": [],
+   "findings": {},
+   "not_secret": [],
+   "token_projects": []
+  },
   "zuplo-consumer-api-key.1": {
    "decision": "taken (7, 10, 18)",
    "differs": 0,
@@ -4262,9 +4543,9 @@
   }
  },
  "seconds": {
-  "engine": 36.29999999999999
+  "engine": 35.87999999999999
  },
- "taken": 427,
+ "taken": 459,
  "unlabelled": 0,
- "unreported": 38
+ "unreported": 46
 }

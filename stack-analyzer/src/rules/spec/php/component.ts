@@ -145,7 +145,7 @@ export const detectPhpComponent: ComponentMatcher = async (files, provider) => {
   }
   const fromFolders = await localPackages(json, { file: file.fp, provider });
   const local = new Set([...requirements.keys()].filter((id) => fromFolders.has(id.toLowerCase())));
-  const component = packageComponent(name ?? (path.basename(path.dirname(file.fp)) || 'virtual'), {
+  const component = packageComponent(name ?? (path.basename(path.dirname(file.fp)) || null), {
     folderPath: file.fp,
     ecosystem: 'php',
     requirements,

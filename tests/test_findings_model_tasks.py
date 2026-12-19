@@ -222,7 +222,7 @@ def test_a_malformed_ui_answer_is_no_fact_and_is_asked_again(tmp_path, monkeypat
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     engine = NotJson()
-    monkeypatch.setattr(llm_orchestrator, "mask_prompt", lambda prompt: prompt)
+    monkeypatch.setattr(llm_orchestrator, "mask_prompt", lambda prompt, name=None: prompt)
     monkeypatch.setattr(delegated_tasks, "engine_of", lambda *_args, **_kwargs: engine)
     monkeypatch.setenv(ui_context.ENV_ENGINE, '{"engine":"remote","endpoint":"analysis"}')
     first = ui_context.ensure(manifest)

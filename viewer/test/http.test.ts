@@ -59,3 +59,9 @@ test('a busy server nobody waits for any more is left alone', async t => {
   assert.deepEqual([await found, asked], [undefined, 1]);
   assert.deepEqual([isBusy(null), isBusy(new Error('altro'))], [false, false]);
 });
+
+test('run discovery can distinguish a static export from a server failure', async () => {
+  for (const status of [404, 500]) {
+    await assert.rejects(createHttp(answers(status), '').get('./api/runs'), { status });
+  }
+});

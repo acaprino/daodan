@@ -18,10 +18,17 @@ sets: Rust's ASCII `\\s` also takes the vertical tab, RE2's does not.
 looks for in one pass before it runs a rule: Betterleaks's rules bring their own, Kingfisher's and Titus's none.
 `names(expression)` gives its named groups, by which Kingfisher takes its secret.
 
+Two constructs are written in other terms, where the written expression finds what the catalogue's engine finds.
+regexp2 lets a group name stand twice, one group for both: each repeat is renamed (`repeated` names them) when they
+stand in different alternatives of one alternation, outside any repetition, and no other name stands beside them, so
+at most one takes part in a match and Titus's `SecretCapture` and the engine take the same group. A negated class
+inside a negated class, or beside another (`[^\\S\\n]`), is written as its members: RE2's classes are ASCII, so what
+they leave out is a finite set.
+
 Refused, with the reason (`Refused`): a lookaround; `\\p`, `\\Q`, `\\C`, the flag `U`, a negated POSIX class, `{,n}` (a
-literal in RE2, a repetition in Python), `x` anywhere but in the flags that lead, a class with two negations, and
-whatever Python's parser refuses. RE2 itself refuses the rest (`engine.Refused`): a repetition whose counts, nested,
-pass 1000.
+literal in RE2, a repetition in Python), `x` anywhere but in the flags that lead, a repeated group name otherwise, a
+class with two negations in JavaScript's dialect (its `\\s` is Unicode's), and whatever Python's parser refuses. RE2
+itself refuses the rest (`engine.Refused`): a repetition whose counts, nested, pass 1000.
 
 Evaluated: Go's `regexp/syntax`, RE2's own parser in Betterleaks's language (a compiled helper for a development
 tool); tree-sitter's `regex` grammar (JavaScript's dialect, and its loader is `daodan.core`'s, which this package does
@@ -32,6 +39,7 @@ from it, so a Python that reads otherwise fails there.
 from __future__ import annotations
 
 import functools
+import itertools
 import re
 import unicodedata
 from re import _constants as sre  # noqa: PLC2701
@@ -76,12 +84,15 @@ class Refused(ValueError):
     """Why an expression is not written."""
 
 
-def _normalized(expression: str, dialect: str = "re2") -> str:
-    """`expression` with the RE2 constructs Python's parser does not read written as Python reads them."""
+def _normalized(expression: str, dialect: str = "re2", renamed: dict[str, str] | None = None) -> str:
+    """`expression` with the RE2 constructs Python's parser does not read written as Python reads them. A group name
+    regexp2 reads again is written with a name of its own, in `renamed` with the name it repeats (`_exclusive`)."""
     if dialect not in DIALECTS:
         raise ValueError(f"no dialect {dialect!r}")
     source = parser.Tokenizer(expression)
     out: list[str] = []
+    names: set[str] = set()
+    renamed = {} if renamed is None else renamed
     scoped: list[list[str]] = [[]]  # for each open group, the flag groups opened in it: closed at its end
     in_class, leads, verbose = False, True, False
     while (token := source.get()) is not None:
@@ -129,9 +140,21 @@ def _normalized(expression: str, dialect: str = "re2") -> str:
                     out.append(f"(?{letters}:")
                     scoped[-1].append(letters)
                 continue
-            if source.next == "<":
-                source.get()
-                out.append("(?<" if source.next in ("=", "!") else "(?P<")
+            if source.next == "<" or not letters and source.next == "P":
+                opened = source.get()
+                if opened == "<" and source.next in ("=", "!"):
+                    out.append("(?<")
+                elif opened == "P" and not source.match("<"):
+                    out.append("(?P")  # `(?P=name)`, `(?P>name)`: Python's parser reads or refuses them
+                else:
+                    name = source.getuntil(">", "group name")
+                    if dialect == "regexp2" and name in names:  # one group for both, in regexp2 alone
+                        number = 2
+                        while f"{name}_{number}" in names:
+                            number += 1
+                        renamed[f"{name}_{number}"], name = name, f"{name}_{number}"
+                    names.add(name)
+                    out.append(f"(?P<{name}>")
             else:
                 out.append("(?" + letters)
             scoped.append([])
@@ -180,8 +203,9 @@ def _char(code: int, in_class: bool = False) -> str:
     return char if 0x20 <= code < 0x7f else f"\\x{{{code:x}}}"
 
 
-def _class(members, js: bool = False, invert: bool = False) -> str:
-    """The class of `members`, the complement of it with `invert`; JavaScript's `\\s` with `js`."""
+def _class(members, js: bool = False, invert: bool = False, fold: bool = False) -> str:
+    """The class of `members`, the complement of it with `invert`; JavaScript's `\\s` with `js`. A negated class inside a
+    negated one, or beside another, is written as its members (`_left`)."""
     negate, parts, negated = invert, [], []
     for op, value in members:
         if op is sre.NEGATE:
@@ -197,9 +221,35 @@ def _class(members, js: bool = False, invert: bool = False) -> str:
             raise Refused(f"`{value}` in a class")
     if not negated:
         return f"[{'^' if negate else ''}{''.join(parts)}]"
-    if negate or len(negated) > 1:
+    if not negate and len(negated) == 1:
+        return f"(?:[^{negated[0]}]|[{''.join(parts)}])" if parts else f"[^{negated[0]}]"
+    if js:  # JavaScript's `\\s` is Unicode's: what it leaves out is no finite set
         raise Refused("a negated class inside a class with another negation")
-    return f"(?:[^{negated[0]}]|[{''.join(parts)}])" if parts else f"[^{negated[0]}]"
+    left = _left([member for member in members if member[0] is not sre.NEGATE], fold)
+    return f"[{'' if negate else '^'}{left}]"
+
+
+def _left(members, fold: bool) -> str:
+    """The ASCII characters none of `members` matches, as the members of a class: what RE2's negated classes, which
+    are ASCII, all leave out, but the other members, in both cases under `fold`. A member beyond ASCII under `fold` is
+    refused, since RE2 folds `K` and `S` with characters beyond it."""
+    if fold and any(op is sre.LITERAL and value >= 0x80 or op is sre.RANGE and value[1] >= 0x80
+                    for op, value in members):
+        raise Refused("a class with negations and a member beyond ASCII under the flag `i`")
+    codes = [code for code in range(0x80)
+             if not any(_member((sre.IN, members), char) for char in {chr(code), chr(code).swapcase() if fold else ""}
+                        if char)]
+    if not codes:
+        raise Refused("a class whose negations leave no member")
+    out, start = [], 0
+    while start < len(codes):  # a run of three or more as a range
+        end = start
+        while end + 1 < len(codes) and codes[end + 1] == codes[end] + 1:
+            end += 1
+        out += ([f"{_char(codes[start], True)}-{_char(codes[end], True)}"] if end - start >= 2
+                else [_char(code, True) for code in codes[start:end + 1]])
+        start = end + 1
+    return "".join(out)
 
 
 def _count(low: int, high: int) -> str:
@@ -224,7 +274,7 @@ def _written(items, dotall: bool, multiline: bool, fold: bool, groups: dict[int,
         elif op is sre.ANY:
             out.append("[\\s\\S]" if dotall else JS_ANY if js else "[^\\n]")
         elif op is sre.IN:
-            out.append(_class(value, js))
+            out.append(_class(value, js, fold=fold))
         elif op is sre.BRANCH:
             out.append("(?:" + "|".join(again(branch, dotall, multiline, fold) for branch in value[1]) + ")")
         elif op is sre.SUBPATTERN:
@@ -278,17 +328,62 @@ def _literal(expression: str) -> tuple[str, int]:
     return source[1:], flags
 
 
-def _parsed(expression: str, dialect: str = "re2"):
-    """Python's tree of `expression`, written in `dialect`. Raises `Refused`."""
+def _parsed(expression: str, dialect: str = "re2", renamed: dict[str, str] | None = None):
+    """Python's tree of `expression`, written in `dialect`, and in `renamed` the group names it writes again under a
+    name of their own (regexp2's). Raises `Refused`."""
     flags = 0
     if dialect == "javascript":
         expression, flags = _literal(expression)
+    renamed = {} if renamed is None else renamed
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error")  # a set Python will read otherwise (`[[`, `--`, `&&`) is refused too
-            return parser.parse(_normalized(expression, dialect), flags)
+            tree = parser.parse(_normalized(expression, dialect, renamed), flags)
     except (re.error, FutureWarning, RecursionError) as error:
         raise Refused(f"not an expression Python's parser reads: {error}") from None
+    if renamed:
+        _exclusive(tree, renamed)
+    return tree
+
+
+def _places(items, path: tuple = ()):
+    """Each numbered group of `items` with what it stands in, outermost first: an alternative of an alternation (the
+    alternation and the alternative's index), else `None` (a repetition, a lookaround)."""
+    for op, value in items:
+        if op is sre.SUBPATTERN:
+            if value[0] is not None:
+                yield value[0], path
+            yield from _places(value[3], path)
+        elif op is sre.BRANCH:
+            for index, branch in enumerate(value[1]):
+                yield from _places(branch, (*path, (id(value), index)))
+        elif op in (*REPEATS, sre.ASSERT, sre.ASSERT_NOT):
+            yield from _places(value[-1], (*path, None))
+
+
+def _exclusive(tree, renamed: dict[str, str]) -> None:
+    """Refuses a group name written more than once (`renamed`) unless its groups stand in different alternatives of
+    one alternation, outside any repetition, and no other name stands beside it: then at most one of them takes part
+    in a match, as regexp2's one group of that name would, and the only named one."""
+    places = dict(_places(list(tree)))
+    groups: dict[str, list[int]] = {}
+    for name, number in tree.state.groupdict.items():
+        groups.setdefault(renamed.get(name, name), []).append(number)
+    if len(groups) > 1:
+        raise Refused("a group name written twice beside another named group")
+    (numbers,) = groups.values()
+    for first, second in itertools.combinations(numbers, 2):
+        one, other = places.get(first, (None,)), places.get(second, (None,))
+        apart = next(((step, then) for step, then in zip(one, other) if step != then), None)
+        if None in one + other or apart is None or apart[0][0] != apart[1][0]:  # not two alternatives of one
+            raise Refused("a group name written twice where both groups can take part in a match")
+
+
+def repeated(expression: str, dialect: str = "re2") -> set[str]:
+    """The group names `expression` writes more than once (regexp2 reads them as one group). Raises `Refused`."""
+    renamed: dict[str, str] = {}
+    _parsed(expression, dialect, renamed)
+    return set(renamed.values())
 
 
 def names(expression: str, dialect: str = "re2") -> dict[str, int]:

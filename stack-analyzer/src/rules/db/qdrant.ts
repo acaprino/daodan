@@ -14,7 +14,7 @@ register({
     { type: 'npm', name: '@qdrant/drant-js' },
     { type: 'npm', name: '@qdrant/js-client-grpc' },
     { type: 'php', name: 'hkulekci/qdrant' },
-    { type: 'php', name: 'qdrant-ruby' },
+    { type: 'ruby', name: 'qdrant-ruby' },
     { type: 'terraform.resource', name: 'airbyte_destination_qdrant' },
   ],
 });

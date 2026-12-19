@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from daodan.secrets import translate
+from daodan.secrets import engine as engine_module, translate
 from daodan.secrets.engine import Engine, Refused, Rule
 
 
@@ -45,6 +45,66 @@ def test_the_secret_is_the_group_its_tool_takes(expression, take, text, secret):
     assert text[found.start:found.end] == secret
 
 
+@pytest.mark.parametrize("expression, written, text, secrets", [
+    # Titus's `kingfisher.gcp.1` writes `token` in both alternatives: regexp2 reads one group, RE2 refuses the name
+    # twice, so the repeat is renamed and each match takes the one that took part
+    ("(?x) (?P<token> a\\d{4} ) | (?P<token> b\\d{4} )", "(?:(?P<token>a[0-9]{4})|(?P<token_2>b[0-9]{4}))",
+     "a1234 b5678", ["a1234", "b5678"]),
+    # beside unnamed groups the renamed one is still the only named group that took part, as `SecretCapture` takes it
+    ("(k)(=)(?:(?P<secret>a\\w{4})|(?P<secret>b\\w{4}))",
+     "(k)(=)(?:(?P<secret>a[0-9A-Za-z_]{4})|(?P<secret_2>b[0-9A-Za-z_]{4}))", "k=a1234 k=bwxyz", ["a1234", "bwxyz"]),
+])
+def test_a_group_name_regexp2_reads_twice_is_renamed_in_its_repeats(expression, written, text, secrets):
+    assert translate.re2(expression, "regexp2") == written
+    assert translate.repeated(expression, "regexp2") == {"token" if "token" in written else "secret"}
+    found = Engine([Rule("t:r", written, "participating")]).findings(text)
+    assert [text[item.start:item.end] for item in found] == secrets
+
+
+@pytest.mark.parametrize("expression, dialect, reason", [
+    (r"(?:(?P<t>a)|(?P<t>b))+", "regexp2", "both groups can take part"),  # two rounds of a repetition
+    (r"(?P<t>a)(?P<t>b)", "regexp2", "both groups can take part"),
+    (r"(?:(?P<t>a)|x)(?:(?P<t>b)|y)", "regexp2", "both groups can take part"),  # alternatives of two alternations
+    (r"(?P<t>(?P<t>a))", "regexp2", "both groups can take part"),
+    (r"(?P<u>x)(?:(?P<t>a)|(?P<t>b))", "regexp2", "beside another named group"),
+    (r"(?:(?P<t>a)|(?P<t>b))", "re2", "redefinition of group name"),  # RE2 and Rust's `regex` refuse it themselves
+])
+def test_a_group_name_written_twice_is_refused_where_renaming_could_move_the_secret(expression, dialect, reason):
+    with pytest.raises(translate.Refused, match=reason):
+        translate.re2(expression, dialect)
+
+
+def test_a_secret_taken_by_a_group_name_written_twice_is_refused():
+    """The engine takes the first group of a name, regexp2 the one group of both."""
+    from daodan.secrets import patterns
+
+    rule = {"id": "t", "regex": r"k=(?:(?P<pw>a\w{4})|(?P<pw>b\w{4}))"}
+    assert patterns.engine_rule({**rule, "take": "pw"}, "titus") == (
+        "the secret taken by the group name `pw`, which stands more than once")
+    assert patterns.engine_rule({**rule, "take": "participating"}, "titus")["expression"] == (
+        "k=(?:(?P<pw>a[0-9A-Za-z_]{4})|(?P<pw_2>b[0-9A-Za-z_]{4}))")
+
+
+@pytest.mark.parametrize("expression, written", [
+    (r"[^\S\n]", r"[\t\x{c}\r ]"),  # Titus's `np.phpmailer.1`: a space that is no line break
+    (r"[^\S\n\t]", r"[\x{c}\r ]"),
+    (r"[\W\D]", r"[^0-9]"),  # two negated classes beside each other: what neither leaves out stays out
+    (r"[^\D5]", r"[0-46-9]"),
+    (r"(?i)[^\W_a]", r"(?i)[0-9B-Zb-z]"),  # under `i` a member goes in both cases
+])
+def test_a_negated_class_inside_a_negation_is_written_as_its_members(expression, written):
+    """RE2's classes are ASCII: what the negated ones leave out is a finite set, and RE2 itself reads the class as
+    written on every character."""
+    import re2
+
+    assert translate.re2(expression) == translate.re2(expression, "regexp2") == written
+    original, ours = re2.compile(expression), re2.compile(written)
+    for code in [*range(0x300), 0x17F, 0x212A, 0x3000, 0x10000]:  # `ſ` and `K` fold with `s` and `k` under `i`
+        assert bool(original.fullmatch(chr(code))) == bool(ours.fullmatch(chr(code))), hex(code)
+    with pytest.raises(translate.Refused, match="another negation"):  # JavaScript's `\s` is Unicode's
+        translate.javascript(f"/{expression.removeprefix('(?i)')}/")
+
+
 def test_a_rule_runs_where_its_keywords_and_its_path_say_and_offsets_count_characters():
     engine = Engine([Rule("t:key", r"key=(\w{5})", keywords=("KEY",)), Rule("t:any", r"tok_(\w{4})"),
                      Rule("t:env", r"pw=(\w+)", path=r"\.env$")])
@@ -66,6 +126,24 @@ def test_a_rule_the_engine_cannot_run_is_refused_with_its_reason(rule, reason):
     if rule.name == "t:look":
         with pytest.raises(translate.Refused, match="lookaround"):
             translate.re2(rule.expression)
+
+
+@pytest.mark.parametrize("text", [
+    "x" * 7 + "API_KEY" + "y" * 7,  # a keyword across pieces
+    "\u212aey=1 api_\u212aEY",  # the Kelvin sign lowers to `k`
+    "\u0130api_key \u0130",  # `İ` lowers to two characters
+    "\u03a3API_KEY \u03a3\u03a3 api_key\u03a3 token",  # `Σ` lowers by the characters around it: the text whole
+    "\u00e9" * 9 + "TOKEN" + "\U0001F600" * 9,
+    "",
+])
+def test_the_keywords_are_found_piece_by_piece_as_in_the_whole_text(monkeypatch, text):
+    """Rule 40 of the benchmark: the prefilter lowers and reads a text a piece at a time, and finds the rules that the
+    whole text lowered finds."""
+    scanner = Engine([Rule(f"t:{word}", word, keywords=(word,)) for word in ("api_key", "key", "token", "ey=1")])
+    whole = {scanner.rules[index].rule.name for _end, found in scanner._keywords.iter(text.lower()) for index in found}
+    for piece in (1, 2, 3, 5, 1 << 20):
+        monkeypatch.setattr(engine_module, "PIECE", piece)
+        assert {compiled.rule.name for compiled in scanner._candidates(text, "a.txt")} == whole
 
 
 def test_many_keywords_on_a_single_line_preserve_all_matches_and_next_line():

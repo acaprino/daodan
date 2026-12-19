@@ -61,6 +61,18 @@ def test_both_ends_of_what_a_tool_said():
     assert frameworks.excerpt({"stderr": long, "stdout": ""}) == f"{'a' * 300} [...] {'b' * 300}"
 
 
+def test_a_token_that_an_excerpt_s_cuts_fall_in_is_masked_whole():
+    """An excerpt keeps both ends of a long output, cut at 300 characters. A cut inside a token leaves a part of it that
+    no rule reads, so the output is checked whole before it is cut (`analysis_services.quoted`)."""
+    from secret_formats import BY_NAME
+
+    first, last = (BY_NAME["github-classic-pat"].value(f"excerpt/{end}") for end in ("head", "tail"))
+    said = "e" * 280 + " " + first + " " + "m" * 400 + " " + last + " " + "t" * 280
+    excerpt = frameworks.excerpt({"stderr": said, "stdout": ""})
+    assert excerpt.startswith("e" * 280 + " " + "*" * 19 + " [...] " + "*" * 19 + " " + "t" * 280)
+    assert first[4:19] not in excerpt and last[-19:] not in excerpt
+
+
 def test_why_a_script_did_not_answer_is_one_wording_for_every_source_that_runs_one():
     """`nuxt`, `astro` and `flask` each kept the same function; the limit that ended the script, or what it wrote, both ends of it."""
     assert frameworks.stopped({"returncode": 124, "stderr": "", "stdout": ""}, "x.py", "900", 3) == "x.py did not end in 900 seconds"

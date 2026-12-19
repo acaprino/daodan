@@ -109,16 +109,15 @@ function enables(project: Record<string, unknown>, property: string): boolean {
 /** The UI frameworks whose assemblies the project references, with the reference as written. */
 function referencedFrameworks(groups: Iterable<ItemGroup>): Map<AllowedKeys, string> {
   const found = new Map<AllowedKeys, string>();
-  for (const group of groups) {
-    for (const item of rows(group.node, 'Reference')) {
-      const include = item['@_Include'];
-      if (condition(item) === false || typeof include !== 'string') continue;
-      const assembly = include.split(',')[0].trim();
-      const tech = frameworkAssemblies.get(assembly.toLowerCase());
-      if (tech && !found.has(tech)) found.set(tech, assembly);
-    }
+  for (const include of packageVersions(groups, 'Reference').keys()) {
+    const tech = frameworkAssemblies.get(include.toLowerCase());
+    if (tech && !found.has(tech)) found.set(tech, include);
   }
   return found;
+}
+
+function itemName(tag: string, part: string): string {
+  return (tag === 'Reference' ? part.split(',')[0] : part).trim();
 }
 
 function packageVersions(groups: Iterable<ItemGroup>, tag: string): Map<string, string> {
@@ -129,14 +128,14 @@ function packageVersions(groups: Iterable<ItemGroup>, tag: string): Map<string, 
       if (guard === false) continue;
       const removed = item['@_Remove'];
       if (typeof removed === 'string' && group.unconditional && guard === true) {
-        for (const name of removed.split(';')) result.delete(name.trim().toLowerCase());
+        for (const name of removed.split(';')) result.delete(itemName(tag, name).toLowerCase());
       }
       const include = item['@_Include'];
       if (typeof include !== 'string') continue;
       const version =
         item['@_VersionOverride'] ?? item.VersionOverride ?? item['@_Version'] ?? item.Version;
       for (const part of include.split(';')) {
-        const id = part.trim();
+        const id = itemName(tag, part);
         if (/^[\w.-]+$/.test(id))
           result.set(id.toLowerCase(), [id, typeof version === 'string' ? version : '']);
       }
@@ -249,7 +248,6 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
     const requirements = packageVersions(groups, 'PackageReference');
     const declared = new Map(requirements);
     if (manifests.length === 1) {
-      for (const [id, version] of installed) requirements.set(id, version);
       const byId = new Map([...pinned].map(([id, version]) => [id.toLowerCase(), version]));
       for (const [id, version] of requirements) {
         const resolved = byId.get(id.toLowerCase());
@@ -303,14 +301,35 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
     });
     payloads.push(payload);
   }
+  // packages.config is a manifest in its own right. Only an unambiguous
+  // neighboring project owns its requirements. A lock alone contributes no declarations.
+  if (legacy && installed.size > 0) {
+    const owner = manifests.length === 1 ? payloads[0] : undefined;
+    if (owner) {
+      owner.path.add(legacy.fp);
+      for (const [name, version] of installed) {
+        owner.declare({ type: 'nuget', name, version, path: legacy.fp });
+        owner.dependencies.push(['nuget', name, version]);
+      }
+      owner.addDependencyTechs([...installed.keys()], { type: 'nuget', file: legacy.fp });
+    } else {
+      payloads.push(
+        packageComponent(null, {
+          folderPath: legacy.fp,
+          ecosystem: 'nuget',
+          requirements: installed,
+          file: legacy.fp,
+        })
+      );
+    }
+  }
   if (payloads.length > 0) return payloads;
-  const source = legacy || lock;
-  if (!source || (installed.size === 0 && pinned.size === 0)) return false;
-  return packageComponent('virtual', {
-    folderPath: source.fp,
+  if (!lock || pinned.size === 0) return false;
+  return packageComponent(null, {
+    folderPath: lock.fp,
     ecosystem: 'nuget',
-    requirements: new Map([...installed, ...pinned]),
+    requirements: pinned,
     declared: new Map(),
-    file: source.fp,
+    file: lock.fp,
   });
 };

@@ -132,6 +132,7 @@ export function findEdgesInDependencies(pl: Payload): void {
 
   for (const child of pl.childs) {
     for (const dep of child.dependencies) {
+      if (dep[0] === 'npm' && /^npm:/i.test(dep[2].trim())) continue;
       const name = dep[1];
       const target = byName.get(name);
       if (target && target !== child && name !== child.tech) child.addEdges(target);
@@ -171,13 +172,13 @@ export function flatten(src: Payload, options: { merge?: boolean } = {}): Payloa
   const byId = new Map<string, Payload>([[src.id, dest]]);
   const unique: Payload[] = [];
   for (const child of dest.childs) {
-    const canonical = child.tech ? byTech.get(child.tech) : undefined;
+    const canonical = child.serviceTech ? byTech.get(child.serviceTech) : undefined;
     if (canonical) {
       canonical.combine(child);
       for (const edge of child.edges) canonical.addEdges(edge.target);
       byId.set(child.id, canonical);
     } else {
-      if (child.tech) byTech.set(child.tech, child);
+      if (child.serviceTech) byTech.set(child.serviceTech, child);
       unique.push(child);
       byId.set(child.id, child);
     }

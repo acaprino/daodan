@@ -93,4 +93,27 @@ describe('payload', () => {
 
     expect(a.mentions).toStrictEqual([mention(1), mention(2)]);
   });
+
+  it('should keep returned data independent and merge current tuples after an in-place edit', () => {
+    const part = new Payload({ name: 'part', folderPath: '/', dependencies: [['npm', 'a', '1']] });
+    const result = new Payload({ name: 'root', folderPath: '/' });
+    result.combineDependencies(part);
+    result.addLang('JavaScript', 1);
+    const json = result.toJson('');
+    json.languages.JavaScript = 2;
+    json.dependencies[0][1] = 'x';
+    result.copy().dependencies[0][1] = 'y';
+
+    expect(result.languages.JavaScript).toBe(1);
+    expect(result.dependencies).toStrictEqual([['npm', 'a', '1']]);
+
+    result.dependencies[0] = ['npm', 'b', '1'];
+    part.dependencies.push(['npm', 'b', '1']);
+    result.combineDependencies(part);
+
+    expect(result.dependencies).toStrictEqual([
+      ['npm', 'b', '1'],
+      ['npm', 'a', '1'],
+    ]);
+  });
 });

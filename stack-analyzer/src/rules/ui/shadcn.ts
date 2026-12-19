@@ -31,7 +31,7 @@ const detectShadcn: ComponentMatcher = async (files, provider) => {
       continue;
     }
 
-    const pl = new Payload({ name: 'virtual', folderPath: file.fp });
+    const pl = new Payload({ name: null, folderPath: file.fp });
     pl.addTech('shadcn', {
       reason: ['components.json'],
       evidence: [{ kind: 'file', value: file.name, path: file.fp }],

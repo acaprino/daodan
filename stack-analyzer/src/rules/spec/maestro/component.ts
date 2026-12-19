@@ -54,7 +54,7 @@ export const detectMaestroFlow: ComponentMatcher = async (files, provider) => {
     if (!flowPath.test(relative)) continue;
     const text = await sourceText(provider, file.fp);
     if (!text || !isFlow(text)) continue;
-    const payload = new Payload({ name: 'virtual', folderPath: file.fp });
+    const payload = new Payload({ name: null, folderPath: file.fp });
     payload.addTech('maestro', {
       reason: [relative],
       evidence: [{ kind: 'file', value: file.name, path: file.fp }],

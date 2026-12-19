@@ -8,7 +8,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.72
+    "engine": 0.56
    },
    "slowest": {}
   },
@@ -20,7 +20,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.21
+    "engine": 0.19
    },
    "slowest": {}
   },
@@ -36,7 +36,7 @@
     }
    },
    "seconds": {
-    "engine": 0.29
+    "engine": 0.25
    },
    "slowest": {}
   },
@@ -54,7 +54,7 @@
     }
    },
    "seconds": {
-    "engine": 0.48
+    "engine": 0.35
    },
    "slowest": {}
   },
@@ -78,7 +78,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.05
+    "engine": 0.06
    },
    "slowest": {}
   },
@@ -90,7 +90,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.01
    },
    "slowest": {}
   },
@@ -102,7 +102,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 1.81
+    "engine": 1.5
    },
    "slowest": {}
   },
@@ -114,7 +114,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.07
+    "engine": 0.06
    },
    "slowest": {}
   },
@@ -150,7 +150,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.11
+    "engine": 0.09
    },
    "slowest": {}
   },
@@ -162,7 +162,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.19
+    "engine": 0.14
    },
    "slowest": {}
   },
@@ -174,7 +174,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.15
+    "engine": 0.14
    },
    "slowest": {}
   },
@@ -186,7 +186,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.35
+    "engine": 0.31
    },
    "slowest": {}
   },
@@ -222,7 +222,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.36
+    "engine": 0.29
    },
    "slowest": {}
   },
@@ -258,7 +258,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.01
    },
    "slowest": {}
   },
@@ -270,7 +270,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.26
+    "engine": 0.24
    },
    "slowest": {}
   },
@@ -282,7 +282,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.11
+    "engine": 0.08
    },
    "slowest": {}
   },
@@ -294,7 +294,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.03
    },
    "slowest": {}
   },
@@ -306,7 +306,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.2
+    "engine": 0.14
    },
    "slowest": {}
   },
@@ -342,7 +342,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.05
+    "engine": 0.03
    },
    "slowest": {}
   },
@@ -354,7 +354,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.03
    },
    "slowest": {}
   },
@@ -366,7 +366,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.3
+    "engine": 0.29
    },
    "slowest": {}
   },
@@ -390,7 +390,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.57
+    "engine": 0.46
    },
    "slowest": {}
   },
@@ -402,7 +402,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.03
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -414,7 +414,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.52
+    "engine": 0.38
    },
    "slowest": {}
   },
@@ -438,7 +438,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.01
    },
    "slowest": {}
   },
@@ -450,7 +450,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.05
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -462,7 +462,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.8
+    "engine": 0.6
    },
    "slowest": {}
   },
@@ -598,7 +598,7 @@
     }
    },
    "seconds": {
-    "engine": 0.15
+    "engine": 0.1
    },
    "slowest": {}
   },
@@ -610,7 +610,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.03
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -622,7 +622,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.09
+    "engine": 0.08
    },
    "slowest": {}
   },
@@ -634,7 +634,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.1
+    "engine": 0.07
    },
    "slowest": {}
   },
@@ -670,7 +670,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.33
+    "engine": 0.27
    },
    "slowest": {}
   },
@@ -682,7 +682,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.32
+    "engine": 0.24
    },
    "slowest": {}
   },
@@ -694,7 +694,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.63
+    "engine": 0.45
    },
    "slowest": {}
   },
@@ -730,7 +730,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.66
+    "engine": 0.58
    },
    "slowest": {}
   },
@@ -766,7 +766,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.47
+    "engine": 0.38
    },
    "slowest": {}
   },
@@ -790,7 +790,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 3.53
+    "engine": 2.44
    },
    "slowest": {}
   },
@@ -802,7 +802,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 2.18
+    "engine": 1.57
    },
    "slowest": {}
   },
@@ -814,7 +814,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.17
+    "engine": 0.15
    },
    "slowest": {}
   },
@@ -826,7 +826,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.54
+    "engine": 0.5
    },
    "slowest": {}
   },
@@ -838,7 +838,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.05
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -850,7 +850,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.19
+    "engine": 0.18
    },
    "slowest": {}
   },
@@ -862,7 +862,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.01
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -874,7 +874,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.26
+    "engine": 0.25
    },
    "slowest": {}
   },
@@ -886,7 +886,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.06
+    "engine": 0.05
    },
    "slowest": {}
   },
@@ -910,7 +910,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.14
+    "engine": 0.1
    },
    "slowest": {}
   },
@@ -922,7 +922,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.03
    },
    "slowest": {}
   },
@@ -934,7 +934,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.3
+    "engine": 0.28
    },
    "slowest": {}
   },
@@ -962,7 +962,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 1.2
+    "engine": 1.05
    },
    "slowest": {}
   },
@@ -974,7 +974,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.03
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -986,7 +986,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.33
+    "engine": 0.31
    },
    "slowest": {}
   },
@@ -998,7 +998,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 2.13
+    "engine": 1.64
    },
    "slowest": {}
   },
@@ -1022,7 +1022,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.25
+    "engine": 0.23
    },
    "slowest": {}
   },
@@ -1034,7 +1034,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.1
+    "engine": 0.06
    },
    "slowest": {}
   },
@@ -1046,7 +1046,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.74
+    "engine": 0.53
    },
    "slowest": {}
   },
@@ -1062,7 +1062,7 @@
     }
    },
    "seconds": {
-    "engine": 0.35
+    "engine": 0.28
    },
    "slowest": {}
   },
@@ -1102,7 +1102,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 2.87
+    "engine": 2.31
    },
    "slowest": {}
   },
@@ -1114,7 +1114,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.01
    },
    "slowest": {}
   },
@@ -1126,7 +1126,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.02
    },
    "slowest": {}
   }

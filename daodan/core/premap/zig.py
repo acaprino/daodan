@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import posixpath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
@@ -50,7 +50,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         cwd = command["cwd"]
         build = posixpath.normpath(posixpath.join(cwd, MANIFEST))
         if not version or result["returncode"] != 0:
-            detail = (result.get("stderr") or results[0].get("stderr") or "").strip()[-300:]
+            detail = quoted(result.get("stderr") or results[0].get("stderr"))[-300:]
             gaps.append({"kind": "model_failed", "path": build,
                          "detail": detail or f"zig build --list-steps exited with status {result['returncode']}"})
             continue
