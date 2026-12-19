@@ -1,6 +1,7 @@
-"""Record Meson's answers for each case into `<case>.json`, in a container only. Locally, which costs nothing, in an
-image built as tests/modal_pytest.py's `image` is (Python 3.13 with its pip packages, git, xz and Node 24.22.3), with
-the checkout mounted at `/repo` and, behind a proxy, its variables and the host's network:
+"""Record Meson's answers for each case into `<case>.json`, in a container only. Locally, which costs nothing, in
+`<image>`, one you build yourself with what tests/modal_pytest.py's `image` installs (Python 3.13 with its pip packages,
+git, xz and Node 24.22.3: the repository keeps no local build of it), with the checkout mounted at `/repo` and, behind a
+proxy, its variables and the host's network:
 
     docker run --rm -e HTTP_PROXY -e HTTPS_PROXY --network host -v "$PWD":/repo -w /repo <image> \
         python tests/fixtures/premap/meson/record.py <case> [<case> ...]
@@ -32,6 +33,7 @@ sys.path.insert(0, str(HERE.parents[3]))
 
 from daodan.core import container_runner, preparation  # noqa: E402
 from daodan.core.premap import meson  # noqa: E402
+from tests.fixtures.premap.recording import require_container  # noqa: E402
 
 CORPUS = HERE.parents[1] / "benchmarks/project-model/fixtures"
 WORK = Path("/work")
@@ -40,8 +42,7 @@ APT = 'apt-get -qq -o Acquire::http::Proxy="$HTTP_PROXY"'
 
 
 def main(cases: list[str]) -> None:
-    if not (os.environ.get("MODAL_TASK_ID") or Path("/.dockerenv").is_file()):
-        raise SystemExit("Record Meson's answers in a container only (Modal, or tests/modal_pytest.py's image).")
+    require_container("Meson's answers")
     subprocess.run(["sh", "-c", f"{APT} update && {APT} install -y --no-install-recommends {' '.join(PACKAGES)}"],
                    check=True)
     asked = {need for case in cases for command in meson.commands(_context(_source(case)))

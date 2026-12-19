@@ -35,6 +35,7 @@ ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT))
 
 from daodan.core import container, container_runner, premap, snapshot  # noqa: E402
+from tests.fixtures.premap.recording import require_container  # noqa: E402
 
 WORK = Path("/work")
 CORPUS = ROOT / "tests/fixtures/benchmarks/project-model"
@@ -106,8 +107,7 @@ def _case(name: str) -> tuple[Path, dict]:
 
 
 def main(tool: str, *cases: str) -> None:
-    if not (os.environ.get("MODAL_TASK_ID") or Path("/.dockerenv").is_file()):
-        raise SystemExit("Record the tools' answers in a container only (Modal, or tests/modal_pytest.py's image).")
+    require_container("the tools' answers")
     for name in cases:
         path, record = _case(name)
         commands, refused = _asked(tool, record)

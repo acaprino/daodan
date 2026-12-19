@@ -1687,12 +1687,12 @@ if __name__ == "__main__":  # recording a manager's answer, in a container only 
     # yarn with the image's Node first on PATH (`env PATH=/opt/node-v24.22.3-linux-x64/bin:...`, Corepack is there);
     # dotnet with the SDK `premap.dotnet` names (`DOWNLOAD`) unpacked in /opt/dotnet, on PATH and as DOTNET_ROOT.
     import subprocess
+    from tests.fixtures.premap.recording import require_container
     _, word, manager = sys.argv
     assert word == "record"
     assert manager in ("pip", "uv", "yarn", "dotnet"), (
         manager, "this recorder names the version of pip, uv, Yarn and .NET only")
-    if not (os.environ.get("MODAL_TASK_ID") or Path("/.dockerenv").is_file()):
-        sys.exit("the restore runs in a container only: modal run tests/modal_pytest.py --command ..., or its image")
+    require_container("a manager's restore")
     line = preparation.restore(manager, ["good", "bad"])
     done = subprocess.run(["sh", "-c", line], cwd=ANSWERS / manager, capture_output=True, text=True, timeout=900)
 

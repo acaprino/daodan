@@ -28,6 +28,7 @@ sys.path.insert(0, str(HERE.parents[3]))
 
 from daodan.core import preparation  # noqa: E402
 from daodan.core.premap import tsc  # noqa: E402
+from tests.fixtures.premap.recording import require_container  # noqa: E402
 
 DOWNLOAD = (f"https://registry.npmjs.org/typescript/-/typescript-{tsc.VERSION}.tgz",
             "cb64efbb14993c3c906a490544f6472859be28a56a222b1d83dfc26709bd7edbca5cb3fc3515a3dfcfce0e335baf8dd2b"
@@ -74,8 +75,7 @@ def record(case: str, env: dict, node: str) -> None:
 
 
 if __name__ == "__main__":
-    if not (os.environ.get("MODAL_TASK_ID") or Path("/.dockerenv").is_file()):
-        raise SystemExit("Record TypeScript's answers in a container only (Modal, or tests/modal_pytest.py's image).")
+    require_container("TypeScript's answers")
     install()
     environment = {**os.environ, "PATH": f"{TYPESCRIPT}/bin:{os.environ['PATH']}"}
     version = subprocess.run(["node", "--version"], capture_output=True, text=True, check=True).stdout.strip()
