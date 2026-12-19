@@ -235,7 +235,7 @@ def test_a_node_gives_an_item_its_folder_words_and_place_and_one_call_asks_a_uni
     record = delegated_tasks.run(module_commands.TASK, given, engine, project)
     assert sorted(task["prompt"] for task in engine.tasks) == ["UNIT: api", "UNIT: web"]  # one call a unit, its text
     assert not any("FILES:" in task["prompt"] or "LAST" in task["prompt"] for task in engine.tasks)
-    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 14
+    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 15
     web = record["output"]["modules"]["web"]
     assert web["root"] == "apps/web" and web["set_aside"] == [{"what": "Makefile:build", "why": "a release build"}]
     packages, run, tests, made = web["plan"]

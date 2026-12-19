@@ -384,8 +384,14 @@ def test_launch_files_follow_the_declared_commands_and_take_words_as_args():
     head = len(text.partition("NODES:")[0]) + module_graph.VAR_CHARS
     tight, _, kept = module_graph.text("app", "{}", [], [], {}, pool, {}, [], head + len(" lint @3\n   3| eslint .\n") + 1)
     assert kept == ["package.json:lint"]
-    assert tight.endswith("== launch files\n also: docker/run.sh long.sh manage.py")
+    listed = tight.rpartition("== launch files\n also: ")[2].split()
+    assert listed == ["docker/run.sh:run.sh", "long.sh:long.sh", "manage.py:manage.py"]
     unit = {"nodes": citable, "found": {}}
+    for ident in listed:  # what the line names is what an item cites: a path alone is no node (LLDAP, pilot of 19 December)
+        named = {**dict.fromkeys(module_commands.ITEM), "type": "command", "node": ident, "args": None,
+                 "names": None}
+        assert module_commands._resolved(unit, named)[1] is None
+    assert module_commands._resolved(unit, {**named, "node": "long.sh"})[1] == "'long.sh' is no node of this module's text"
     item = {**dict.fromkeys(module_commands.ITEM), "type": "test", "node": "manage.py:manage.py", "args": ["test"],
             "names": None}
     resolved, why = module_commands._resolved(unit, item)

@@ -48,7 +48,7 @@ declared in a `.bat`, `.cmd` or `.ps1` file (50 commands).
   program in a source file: `scripts` and `bin` of `package.json` declare it, and they are already nodes.
 - **In the model's text** (`module_graph.subgraph`, `module_graph.text`). A launch file is a node of its own unit, or
   of one it names, and no other's. It takes the room the declared commands leave, `SCRIPT_LINES` lines at most, and
-  those with no room are named in one line (`LAUNCH_ITEMS`). An item that names the node may add words (`args`),
+  those with no room are named in one line, each by the id an item cites (`LAUNCH_ITEMS`). An item that names the node may add words (`args`),
   which the checker accepts for a node with open words (`module_commands._resolved`).
 - **A CI job with no test the pre-map reads is marked, not reported.** A job Daodan runs whose shell steps run no
   test of the pre-map has `tests` false in the `ci_jobs` facet (`renovate._ci_steps`, `_gitlab_steps`,

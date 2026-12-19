@@ -65,7 +65,7 @@ and Paperless to its own Dockerfile. This measures selection and input only. No 
 To repeat with the extracted artifacts, set `DAODAN_PLANNER_PILOT` to the directory containing the
 `kiri-pilot-openrouter-qwen-*` folders and run `tests/test_planner_context.py -k saved_pilot` with pytest.
 
-**Launch files and unread CI tests, planner v14. Not measured yet.** The planner's text now holds each shell script
+**Launch files and unread CI tests, planner v14. Rule not met; the list is fixed in v15, not measured yet.** The planner's text now holds each shell script
 and Python program of a unit as a command node, and marks `untested` a CI job in which the pre-map read no test
 ([ADR](../../docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md)). Decision rule, written before
 the measure: with the same commits, models, three repetitions and limits of M, an item that names a launch-file node
@@ -74,7 +74,18 @@ of the larger model, and no project loses a start that was ready or a suite that
 change. Count the text the nodes add. Offline, the readers give 3 nodes on Healthchecks, 5 on NormCap, 11 on
 Paperless-ngx, 9 on LLDAP and 6 on Alacritty, with no gap.
 
-**A start no longer waits for the tests. Not measured yet.** In the
+Measured on the pilot of 18 and 19 December (45 cases of 45; provenance below): an item named a launch file in none
+of the five projects with a command that ran, against the two the rule asks. In the 15 cases of the larger model one
+answer rested an item on a launch file, LLDAP's `app/build.sh` in one repetition, and the checker dropped it
+(`'app/build.sh' is no node of this module's text`); in the 15 of the smaller model none did. No project lost a
+start that was ready. Healthchecks in the second repetition of the larger model ran four suites and passed none,
+where the run before had passed its one. The dropped citation is a defect of the text and not of the answer: a
+launch file with no room was listed by its path under `== launch files`, while an item cites a node by its id
+(`app/build.sh:build.sh`), which no header there gave. Planner v15 lists the ids
+(`tests/test_planner_context.py`). The rule is therefore not measured on a text the model could cite, and what
+follows from it (the nodes leave the model's text, or the rule is measured again on v15) is the owner's decision.
+
+**A start no longer waits for the tests. Rule met.** In the
 [pilot of 18 December](https://github.com/acaprino/daodan/actions/runs/50343247474) four of the five projects had a
 start no run tried, because a required test failed or the selected image could not run it; on Healthchecks the test
 the larger model found took away the image start that was ready, three repetitions of three. The start is now tried
@@ -83,6 +94,15 @@ and the module is `not_verified`
 measure: at the same commits, Healthchecks is started (`ready` or `not_verified`) in every repetition of every arm,
 no project has fewer `ready` modules than in that run, and the starts of NormCap, of Paperless-ngx's `src-ui` and of
 the images are tried.
+
+Measured on the pilot of 18 and 19 December, 45 cases of 45 at Daodan `956cdbb1`: 24 from [run 50376656734](https://github.com/acaprino/daodan/actions/runs/50376656734) at [`956cdbb1`](https://github.com/acaprino/daodan/commit/956cdbb17ed78495e434d4151679b56af9312112),
+whose other 21 were lost to a GitHub outage at checkout, and those 21 launched again on 19 December from a cloud
+session at the same commit, outside GitHub Actions (six `modal run` of `modal_corpus.py` at once, 40 minutes, 353
+VM-minutes). Healthchecks started in nine cases of nine: `ready` in seven, `not_verified` in two of the larger model,
+which had started it in none of three. NormCap started `not_verified` in nine of nine, never tried before. The starts
+of Paperless-ngx's `src-ui` and image and of LLDAP's image and three programs were tried in nine of nine and failed
+by themselves (`pnpm install`, the image builds, `cargo run --bin lldap` without `run`). Alacritty has no display to
+start on. No project has fewer `ready` modules than in the run before.
 
 All guidance is on by default (`skills=both`, the owner's rule of 18 December 2026). To attribute an effect,
 compare `skills=off` with `repository` first. Both read the same native plan,
