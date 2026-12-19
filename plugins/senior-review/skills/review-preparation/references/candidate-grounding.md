@@ -107,13 +107,13 @@ The caller supplies shape; the helper computes rigor.
 Before any dispatch:
 
 ```text
-daodan review_roster compute --shape branch --kind KIND --diff DIFF.patch [--impact IMPACT.json] [--technologies TECHNOLOGIES.json --files FILES.json] --context CONTEXT.json [--rigor quick|standard|deep] [--deeper] --id ID --stage STAGE --out ROSTER.json
+daodan review_roster compute --shape branch --kind KIND --diff DIFF.patch [--impact IMPACT.json] [--technologies TECHNOLOGIES.json --files FILES.json] [--dependency-maps BASE CANDIDATE] [--passive-map CANDIDATE] --context CONTEXT.json [--rigor quick|standard|deep] [--deeper] --id ID --stage STAGE --out ROSTER.json
 ```
 
 Complete the roster through
 `references/composition.md` before appending the validated review to `reviews`;
-bind deliveries to its `id`. The protocol refuses roles outside `roster` and
-`support`. Changed public interfaces, sensitive paths, manifests/contracts or
+bind deliveries to its `id`. Check the actual queue against all prepared jobs
+and the critic. Changed public interfaces, sensitive paths, manifests/contracts or
 many callers force `deep`, even when `quick` was asked; size alone raises nothing.
 `--deeper` raises one rigor in a new entry; nothing lowers it. Report red baselines.
 
@@ -121,9 +121,24 @@ many callers force `deep`, even when `quick` was asked; size alone raises nothin
 the record of the map's `stack` step, frameworks, libraries, tools and services per build unit;
 without a usable run, omit it. It counts only when its `root` and `target` are
 the `candidate` locators; otherwise the roster ignores it and states the gap.
-`FILES.json` is `snapshot.py files` on the same snapshot: with it and a bound
-impact packet, a declared library that no changed file nor one-hop neighbour
-imports adds no specialist (`signals.suppressed`); without them it still does.
+`FILES.json` comes from `snapshot.py files` on the same snapshot. Suppression
+requires complete evidence about imports in changed files and mapped neighbours.
+Truncation or an unresolved loader leaves the specialist in place.
+
+For a changeset with a manifest or lockfile, pass `--dependency-maps BASE CANDIDATE`
+with the two SQLite snapshot paths used for `stale-callers`. Retain both locators
+independently in the context. Supply the bound candidate technologies even when
+only one run is available. If the pair is unavailable, state the gap and check
+the owning unit. Never substitute the candidate for the base. Inspect
+`grounding.graph.dependency_impact` and disclose missing consumers, including
+dynamic loaders and build plugins. Check `dependency_uncertain` separately.
+Keep consumer reads inside `read_scope`.
+The original change still determines finding eligibility.
+
+For changesets with a current candidate map and context enabled, pass its
+SQLite path as `--passive-map CANDIDATE`. Only exact in-scope handlers can
+carry stored ZAP observations to security jobs. Treat the records as leads,
+verify the source and disclose any gaps. Omit this option under `--no-context`.
 
 The technical context carries the prepared `review_basis`
 (`changeset`, `content`, or `claims`), `scope_id`, `conclusion_paths`,

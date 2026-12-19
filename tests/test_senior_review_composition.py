@@ -247,7 +247,8 @@ class SelectionTest(unittest.TestCase):
     def test_dispatch_validates_against_the_prepared_review(self):
         prepared = self.bind_selected(["senior-review:local-correctness-auditor"], self.FROM_SOURCE)
         roles = [job["role"] for job in prepared["jobs"]] + ["senior-review:premise-auditor"]
-        self.assertEqual(review_roster.check(prepared, {"roles": roles, "critic": False}), [])
+        self.assertEqual(review_roster.check(prepared, {"jobs": prepared["jobs"], "roles": roles, "critic": False}), [])
+        self.assertTrue(review_roster.check(prepared, {"roles": roles, "critic": False}))
         self.assertTrue(review_roster.check(prepared, {"roles": ["senior-review:code-auditor"], "critic": False}))
 
 
@@ -575,6 +576,21 @@ class CoverageAccountTest(CoverageCase):
     def account(self, prepared, deliveries):
         report = composition.account(prepared, deliveries, self.root)
         return {(cell["path"], cell["reviewer"]): cell for cell in report["cells"]}, report
+
+    def test_same_size_edit_invalidates_binding_and_reopens_previously_skipped_cells(self):
+        prepared = self.bind([CODE, TYPESCRIPT])
+        deliveries = {job["job_id"]: result(job, read=job["paths"]) for job in prepared["jobs"]}
+        (self.root / "app/a.py").write_bytes(b"y" * 50000)
+        with self.assertRaisesRegex(ValueError, "refresh"):
+            self.bind([CODE, TYPESCRIPT])
+        cells, _ = self.account(prepared, deliveries)
+        for role in (CODE, TYPESCRIPT):
+            self.assertEqual(cells["app/a.py", role]["status"], "open")
+            self.assertIn("refresh", cells["app/a.py", role]["note"])
+        self.assertEqual(cells["app/b.py", CODE]["status"], "covered")
+        (self.root / "app/b.py").unlink()
+        cells, _ = self.account(prepared, deliveries)
+        self.assertEqual(cells["app/b.py", CODE]["status"], "open")
 
     def test_read_files_with_completed_checks_are_covered(self):
         prepared = self.bind([CODE], budget=60000)
