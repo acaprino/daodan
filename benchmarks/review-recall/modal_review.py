@@ -131,8 +131,10 @@ def parse(stream: Path) -> dict:
     usage = result.get("modelUsage") if isinstance(result.get("modelUsage"), dict) else None
     return {
         "plugins": plugins, "plugin_errors": init.get("plugin_errors") or [], "mcp_servers": servers,
+        # A server still `pending` when the session opened has connected if the session then called its tools.
         "loaded": all(name in plugins for name in PLUGINS)
-        and any("codebase-map" in name and status == "connected" for name, status in servers.items()),
+        and (any("codebase-map" in name and status == "connected" for name, status in servers.items())
+             or any(name.startswith("mcp__") and "codebase-map" in name for name in tools)),
         "subtype": result.get("subtype"), "is_error": result.get("is_error"), "turns": turns,
         "cost_usd": result.get("total_cost_usd"),
         # `usage` counts the main loop alone; `modelUsage` counts every subagent too.

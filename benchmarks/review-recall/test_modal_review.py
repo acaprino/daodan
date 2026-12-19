@@ -202,6 +202,18 @@ def test_an_endpoint_sends_every_model_alias_to_the_gateway_with_the_secrets_key
     assert "CLAUDE_CODE_SUBAGENT_MODEL=m" in words and "CLAUDE_CODE_AUTO_COMPACT_WINDOW=131072" in words
 
 
+def test_a_server_pending_when_the_session_opened_is_loaded_once_the_session_called_its_tools(tmp_path):
+    opened = {"type": "system", "subtype": "init", "plugins": [{"name": name} for name in launcher.PLUGINS],
+              "mcp_servers": [{"name": "plugin:codebase-map:codebase-map", "status": "pending"}]}
+    called = {"type": "assistant", "message": {"content": [
+        {"type": "tool_use", "id": "t1", "name": "mcp__plugin_codebase-map_codebase-map__codebase_map_runs"}]}}
+    stream = tmp_path / "map.jsonl"
+    stream.write_text(json.dumps(opened) + "\n", encoding="utf-8")
+    assert not launcher.parse(stream)["loaded"]
+    stream.write_text(json.dumps(opened) + "\n" + json.dumps(called) + "\n", encoding="utf-8")
+    assert launcher.parse(stream)["loaded"]
+
+
 def test_a_session_here_keeps_only_the_models_access_of_this_machines_environment(tmp_path, monkeypatch):
     seen = tmp_path / "seen"
     claude = tmp_path / "claude"
