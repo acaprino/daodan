@@ -70,13 +70,10 @@ function visibleIdSet(nodes: readonly ViewNode[], open: readonly OpenGroup[]): S
   return new Set<string>([...nodes.map(n => n.id), ...open.map(g => g.id)]);
 }
 
-export function layoutKeyOf({ nodes, open, edges, direction, flow, compact }: Drawing): string {
-  const things = inOrder(nodes, open);
-  const ids = visibleIdSet(nodes, open);
-  const projection = flowPathProjection(flow ?? null, ids, viewEdgeIdSet(edges));
-  const nodePart = things.map(thing => (isOpenGroup(thing) ? `+${thing.id}` : thing.id)).join(',');
-  const edgePart = [...projection.fallbackEdges.map(e => e.id), ...edges.map((e, i) => viewEdgeId(e, i))].join(',');
-  return `${compact ? 'compact|' : ''}${direction}|${nodePart}|${edgePart}`;
+export function layoutKeyOf(drawing: Drawing): string {
+  // Positions are relative to the parent. The exact graph includes parent changes
+  // even when traversal order, labels and the set of visible IDs stay the same.
+  return JSON.stringify([drawing.direction, graphOf(drawing)]);
 }
 
 export function graphOf({ nodes, open, edges, flow, compact }: Drawing): LayoutGraph {

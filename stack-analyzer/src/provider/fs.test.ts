@@ -209,3 +209,26 @@ test('never lists a symbolic link, to a file, to a folder or back to its own par
     await fs.rm(temp, { recursive: true, force: true });
   }
 });
+
+test('a provider retries a missing root and excludes secondary reads inside skipped folders', async () => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'specfy-provider-'));
+  try {
+    const root = path.join(temp, 'project');
+    const dir = path.join(root, 'a', 'generated');
+    const data = path.join(dir, 'data.json');
+    const provider = new FSProvider({ path: root, skipDirs: ['generated'] });
+    expect(await provider.open(data)).toBeNull();
+    const visible = path.join(root, 'file.json');
+    expect(await provider.open(visible)).toBeNull();
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(visible, '{}');
+    await fs.writeFile(data, '{}');
+    expect(await provider.open(visible)).toBe('{}');
+    expect(await provider.listDir(dir)).toStrictEqual([]);
+    expect(await provider.open(data)).toBeNull();
+    expect(await provider.stat(data)).toBeNull();
+    expect(await new FSProvider({ path: root, skipDirs: [] }).open(data)).toBe('{}');
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});

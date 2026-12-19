@@ -1070,6 +1070,14 @@ test('the graph screen loads flows, fetches details for the active flow and open
   assert.deepEqual(detailCalls.map(call => call.query.get('open')), [null, '["a"]']);
   assert.deepEqual([now().activeFlow?.entry, now().flowEdge], ['a/file.ts', null]);
 
+  model.selectFlowEdge('0');
+  model.keep({ natures: ['dati'], natureMode: 'hide' });
+  await turn();
+  const projected = asked('/api/app/flow').at(-1)?.query;
+  assert.equal(projected?.get('natures'), '["dati"]');
+  assert.equal(projected?.get('mode'), 'hide');
+  assert.equal(now().flowEdge, null);
+
   // Returning to the full graph clears active flow state.
   model.selectFlow(null);
   assert.deepEqual([now().activeFlowRef, now().activeFlow, now().flowEdge], [null, null, null]);

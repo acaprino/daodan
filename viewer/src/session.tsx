@@ -19,9 +19,12 @@ export const POLL_MS = 2000;
 
 // A form that posts: it is sending until the server answers, and keeps what the server said when it refuses.
 function usePost(url: string) {
+  const inFlight = useRef(false);
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState('');
   const send = async (body: unknown, done: () => void) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setSending(true);
     setFailure('');
     try {
@@ -30,6 +33,7 @@ function usePost(url: string) {
     } catch (reason) {
       setFailure(causeOf(reason));
     } finally {
+      inFlight.current = false;
       setSending(false);
     }
   };
@@ -48,14 +52,14 @@ function AskForm({ onSent }: { onSent: () => void }) {
     const wrong = questionProblem(form);
     setProblem(wrong);
     if (wrong) field.current?.focus();
-    else send(form, () => { change({ text: '' }); onSent(); });
+    else send(form, () => { setForm(current => current === form ? { ...current, text: '' } : current); onSent(); });
   };
   return <Section title="Chiedi alla sessione" level={3} icon={<Icon name="send" />}>
     <form noValidate onSubmit={submit}><Column gap="md">
       <FormField label="Cosa"><Select value={form.kind} onValueChange={kind => change({ kind })} options={KINDS} /></FormField>
       <FormField label="Perimetro"><Select value={form.scope} onValueChange={scope => change({ scope })} options={SCOPES} /></FormField>
       <FormField label={feature ? 'Funzionalità' : 'Indicazioni'} required={needsText(form.scope)} error={problem}>
-        <Input ref={field} placeholder={feature ? 'Nome della funzionalità' : 'Indicazioni per la sessione'} value={form.text} maxLength={2000}
+        <Input ref={field} placeholder={feature ? 'Nome della funzionalità' : 'Indicazioni per la sessione'} value={form.text}
           onChange={event => change({ text: event.target.value })} />
       </FormField>
       <Cluster><Button type="submit" variant="outline" loading={sending}>Invia</Button></Cluster>
@@ -65,7 +69,7 @@ function AskForm({ onSent }: { onSent: () => void }) {
   </Section>;
 }
 
-function RunForm({ onRun }: { onRun: (id: string) => void }) {
+function RunForm({ onRun, target }: Pick<SessionProps, 'onRun' | 'target'>) {
   const [name, setName] = useState('');
   const [problem, setProblem] = useState('');
   const field = useRef<HTMLInputElement>(null);
@@ -75,12 +79,12 @@ function RunForm({ onRun }: { onRun: (id: string) => void }) {
     const wrong = runProblem(name);
     setProblem(wrong);
     if (wrong) field.current?.focus();
-    else send({ target: '.', run_id: name }, () => { setName(''); onRun(name); });
+    else send({ target, run_id: name }, () => { setName(current => current === name ? '' : current); onRun(name); });
   };
   return <Section title="Analisi statica, senza modello" level={3} icon={<Icon name="code" />}>
     <form noValidate onSubmit={submit}><Column gap="md">
       <FormField label="Nome del run" required error={problem}>
-        <Input ref={field} placeholder="nome-del-run" value={name} onChange={event => { setName(event.target.value); setProblem(''); }} />
+        <Input ref={field} placeholder="nome-del-run" readOnly={sending} value={name} onChange={event => { setName(event.target.value); setProblem(''); }} />
       </FormField>
       <Cluster><Button type="submit" variant="outline" loading={sending}>Crea il run</Button></Cluster>
     </Column></form>
@@ -135,17 +139,17 @@ function Entry({ title, mark, text }: { title: string; mark: ReactNode; text: st
   </Column>;
 }
 
-type SessionProps = { onPick: (file: string) => void; onRun: (id: string) => void; onBusy: () => void };
+type SessionProps = { target: string; onPick: (file: string) => void; onRun: (id: string) => void; onBusy: () => void };
 
 // The forms and the answers. It asks the server as long as it is drawn, and no longer.
-function Exchange({ onPick, onRun, onBusy }: SessionProps) {
+function Exchange({ onPick, onRun, onBusy, target }: SessionProps) {
   const asked = usePoll<{ requests: Asked[] }>('./api/requests', onBusy);
   const found = usePoll<{ findings: Finding[]; gaps: unknown[] }>('./api/findings', onBusy);
   const requests = asked.answered?.requests, findings = found.answered?.findings, gaps = found.answered?.gaps ?? [];
   return <Grid gap="xl">
     <Column gap="xl">
       <AskForm onSent={asked.ask} />
-      <RunForm onRun={onRun} />
+      <RunForm onRun={onRun} target={target} />
     </Column>
     <Section title={requests ? `Richieste · ${requests.length}` : 'Richieste'} level={3} icon={<Icon name="tasks" />}>
       {!requests ? <Unanswered poll={asked} waiting="Carico le richieste…" failed="Richieste non lette" />

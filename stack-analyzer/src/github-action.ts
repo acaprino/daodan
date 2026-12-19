@@ -24,8 +24,6 @@ try {
     provider: new FSProvider({ path: workspace }),
   });
 
-  l.log('Result:', res.toJson(workspace));
-
   // Output to file
   const file = path.join(workspace, 'stack-output.json');
   l.log('Output to file', file);

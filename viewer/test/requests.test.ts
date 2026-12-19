@@ -47,3 +47,9 @@ test('a gap is its words, or what it holds', () => {
   assert.equal(gapText('non letto'), 'non letto');
   assert.equal(gapText({ path: 'a.json' }), '{"path":"a.json"}');
 });
+
+test('a question has at most 2000 Unicode code points, as counted by the server', () => {
+  const problem = (length: number) => questionProblem({ kind: 'review', scope: 'prompt', text: '🔎'.repeat(length) });
+  assert.equal(problem(2000), '');
+  assert.match(problem(2001), /2000/);
+});

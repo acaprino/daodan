@@ -20,6 +20,7 @@ export const needsText = (scope: string): boolean => scope === 'feature' || scop
 
 // What is wrong in a form before it is sent, or nothing.
 export function questionProblem({ scope, text }: Question): string {
+  if (Array.from(text).length > 2000) return 'Scrivi al massimo 2000 caratteri.';
   if (!needsText(scope) || text.trim()) return '';
   return scope === 'feature' ? 'Scrivi il nome della funzionalità.' : 'Scrivi le indicazioni per la sessione.';
 }

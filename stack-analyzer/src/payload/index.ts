@@ -37,7 +37,17 @@ import type { AllowedLicenses } from '../types/licenses.js';
 import type { Rule, SupportedDeps } from '../types/rule.js';
 import type { AllowedKeys } from '../types/techs.js';
 
+// Keep manifest refs without accepting a URL or credentials as a constraint.
+function safeConstraint(type: SupportedDeps, version: string): boolean {
+  if (type === 'docker')
+    return /^(?:[\w][\w.-]{0,127}@)?[a-zA-Z][\w.+-]*:[\w=+-]+$/.test(version) ||
+      /^[\w][\w.-]{0,127}$/.test(version);
+  if (type === 'githubAction') return !/[:@\s\\]/.test(version);
+  return !/[:/@]/.test(version);
+}
+
 export class Payload implements Analyser {
+  #virtual: boolean;
   public id;
   public name;
   public path;
@@ -56,11 +66,6 @@ export class Payload implements Analyser {
   #declarations = new Map<string, Declaration>();
   /** The key of every item in `evidence`: it is kept with the array, so that a merge does not have to build it again. */
   #evidenceKeys = new Set<string>();
-  /**
-   * The keys of `dependencies` as they were after the last merge. The array is public and readers assign it, so the
-   * keys are only trusted while it is still that array at that length.
-   */
-  #dependencyKeys?: { list: Dependency[]; size: number; keys: Set<string> };
 
   constructor({
     id,
@@ -73,7 +78,7 @@ export class Payload implements Analyser {
     evidence,
   }: {
     id?: Analyser['id'];
-    name: Analyser['name'];
+    name: Analyser['name'] | null;
     folderPath: Set<string> | string;
     parent?: null | Payload;
     tech?: Analyser['tech'];
@@ -83,7 +88,8 @@ export class Payload implements Analyser {
     evidence?: EvidenceItem[];
   }) {
     this.id = id || nid();
-    this.name = name;
+    this.#virtual = name === null;
+    this.name = name ?? 'virtual';
     this.path = new Set(typeof folderPath === 'string' ? [folderPath] : folderPath);
     this.tech = tech || null;
     this.inComponent = null;
@@ -113,19 +119,17 @@ export class Payload implements Analyser {
     const files = await provider.listDir(filePath);
 
     const modules = new Set<Payload>();
+    const languages = new Map<string, string>();
     for (const rule of rulesComponents) {
-      const res = await rule(files, provider);
+      const res = await rule(files, provider, languages);
       if (res === false) {
         continue;
       }
 
       const resArray = Array.isArray(res) ? res : [res];
       for (const pl of resArray) {
-        if (pl.name === 'virtual') {
-          for (const child of pl.childs) {
-            this.addChild(child);
-          }
-          this.combine(pl);
+        if (pl.#virtual) {
+          this.#absorb(pl);
         } else {
           modules.add(this.addChild(pl));
         }
@@ -137,17 +141,10 @@ export class Payload implements Analyser {
     const [only] = modules;
     const ctx = modules.size === 1 ? only : this;
     const dotenv = await detectInDotEnv(files, provider);
-    if (dotenv !== false) {
-      // As for files and mentions: the single module of the folder owns them, and keeps the link to each service.
-      for (const child of dotenv.childs) {
-        const kept = ctx.addChild(child);
-        if (dotenv.edges.some((edge) => edge.target === child)) ctx.addEdges(kept);
-      }
-      ctx.combine(dotenv);
-    }
+    if (dotenv !== false) ctx.#absorb(dotenv);
     // A page that loads a package from a CDN uses it as a manifest would declare it, in the folder's module.
     const pages = await detectPageReferences(files, provider);
-    if (pages !== false) ctx.combine(pages);
+    if (pages !== false) ctx.#absorb(pages);
     await detectPythonImports(files, { provider, payload: ctx });
 
     // Detect Tech
@@ -166,7 +163,9 @@ export class Payload implements Analyser {
     const skipDirs = provider.skipDirs ?? IGNORED_DIVE_PATHS;
     for (const file of files) {
       if (file.type === 'file') {
-        ctx.detectLang(file.name);
+        const resolved = languages.get(file.fp);
+        if (resolved) ctx.addLang(resolved, 1);
+        else ctx.detectLang(file.name);
         continue;
       }
       if (skipDirs.includes(file.name)) {
@@ -179,13 +178,28 @@ export class Payload implements Analyser {
     }
   }
 
+  // Carry edges across reparenting, including when a service is already present.
+  #absorb(pl: Payload): void {
+    const linked = new Set(pl.edges.map((edge) => edge.target));
+    for (const child of pl.childs) {
+      const kept = this.addChild(child);
+      if (linked.has(child)) this.addEdges(kept);
+    }
+    this.combine(pl);
+  }
+
+  // A language describes the project. Separate executables can share it.
+  get serviceTech(): AllowedKeys | null {
+    return this.tech && listIndexed[this.tech]?.type !== 'language' ? this.tech : null;
+  }
+
   /**
    * Register a child to this Payload.
    * If a similar child is found at the same level, it will merge them.
    */
   addChild(service: Payload): Payload {
-    const exist = service.tech
-      ? this.childs.find((child) => child.tech === service.tech)
+    const exist = service.serviceTech
+      ? this.childs.find((child) => child.serviceTech === service.serviceTech)
       : undefined;
 
     if (service.tech?.includes('.')) {
@@ -353,9 +367,7 @@ export class Payload implements Analyser {
       name,
       path: file,
       source: 'stack-analyser',
-      ...(version && !version.includes(':') && !version.includes('/') && !version.includes('@')
-        ? { version }
-        : {}),
+      ...(version && safeConstraint(type, version) ? { version } : {}),
       ...site,
     };
     this.#declarations.set(JSON.stringify(item), item);
@@ -364,16 +376,11 @@ export class Payload implements Analyser {
   combineDependencies(pl: Payload): void {
     for (const [key, item] of pl.#declarations) this.#declarations.set(key, item);
     if (pl.dependencies.length === 0) return;
-    let state = this.#dependencyKeys;
-    if (state?.list !== this.dependencies || state.size !== this.dependencies.length) {
-      // A new array: `copy()` shares this one with the Payload it was copied from.
-      state = { list: [], size: 0, keys: new Set() };
-      this.#addDependencies(state, this.dependencies);
-    }
-    this.#addDependencies(state, pl.dependencies);
-    state.size = state.list.length;
-    this.dependencies = state.list;
-    this.#dependencyKeys = state;
+    // Public tuples may have been replaced or edited in place since the last merge.
+    const distinct = new Map<string, Dependency>();
+    for (const dep of this.dependencies) distinct.set(JSON.stringify(dep), dep);
+    for (const dep of pl.dependencies) distinct.set(JSON.stringify(dep), [...dep]);
+    this.dependencies = [...distinct.values()];
   }
 
   /**
@@ -422,11 +429,11 @@ export class Payload implements Analyser {
   copy(): Payload {
     const cp = new Payload({
       id: this.id,
-      name: this.name,
+      name: this.#virtual ? null : this.name,
       folderPath: this.path,
       parent: this.parent,
       tech: this.tech,
-      dependencies: this.dependencies,
+      dependencies: this.dependencies.map((dep): Dependency => [...dep]),
     });
     cp.techs = new Set(this.techs);
     cp.#declarations = new Map(this.#declarations);
@@ -435,11 +442,11 @@ export class Payload implements Analyser {
     cp.#evidenceKeys = new Set(this.#evidenceKeys);
     cp.inComponent = this.inComponent;
     cp.edges = this.edges.map((edge) => ({ ...edge }));
-    cp.mentions = [...this.mentions];
+    cp.mentions = this.mentions.map((mention) => ({ ...mention }));
     cp.path = new Set(this.path);
     cp.languages = { ...this.languages };
     cp.licenses = new Set(this.licenses);
-    cp.childs = this.childs;
+    cp.childs = [...this.childs];
 
     return cp;
   }
@@ -470,9 +477,9 @@ export class Payload implements Analyser {
           return a.name > b.name ? 1 : -1;
         }),
       techs: [...this.techs].sort(),
-      languages: this.languages,
+      languages: { ...this.languages },
       licenses: [...this.licenses.values()],
-      dependencies: this.dependencies,
+      dependencies: this.dependencies.map((dep): Dependency => [...dep]),
       ...(includeDeclarations &&
         this.#declarations.size > 0 && {
           declarations: [...this.#declarations.values()].map((item) => ({
@@ -507,16 +514,6 @@ export class Payload implements Analyser {
       if (this.#evidenceKeys.has(key)) continue;
       this.#evidenceKeys.add(key);
       this.evidence.push({ ...item });
-    }
-  }
-
-  /** Adds the dependencies that `state` does not hold yet. */
-  #addDependencies(state: { list: Dependency[]; keys: Set<string> }, added: Dependency[]): void {
-    for (const dep of added) {
-      const key = JSON.stringify(dep);
-      if (state.keys.has(key)) continue;
-      state.keys.add(key);
-      state.list.push(dep);
     }
   }
 }

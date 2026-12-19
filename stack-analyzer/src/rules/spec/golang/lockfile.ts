@@ -36,7 +36,7 @@ function goMod(source: string): { modules: Map<string, string>; replacements: Re
     // No real module line is this long, and the patterns below are not meant for one.
     if (declaration.length > 4096) continue;
     if (directive === 'replace') {
-      const fields = /^(\S+)(?:\s+(\S+))?\s*=>\s*(\S+)(?:\s+\S+)?$/.exec(declaration);
+      const fields = /^(\S+)(?:\s+(\S+))?\s*=>\s*("(?:\\.|[^"\\])*"|[^\s"]+)(?:\s+\S+)?$/.exec(declaration);
       if (fields)
         replacements.push({
           module: unquote(fields[1]),
@@ -69,13 +69,13 @@ export const detectGolangLockfile: ComponentMatcher = async (files, provider) =>
   // external dependency; one that leaves the copy is read as before.
   const local = new Set<string>();
   for (const { module, version, target } of replacements) {
-    if (!/^\.\.?[\\/]/.test(target) || !modules.has(module)) continue;
+    if (!/^\.\.?(?:[\\/]|$)/.test(target) || !modules.has(module)) continue;
     if (version && modules.get(module) !== version) continue;
     if (!insideProject(provider.basePath, { from: path.dirname(file.fp), target })) continue;
     modules.set(module, target);
     local.add(module);
   }
-  return packageComponent('virtual', {
+  return packageComponent(null, {
     folderPath: file.fp,
     ecosystem: 'golang',
     requirements: modules,

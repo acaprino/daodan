@@ -40,10 +40,12 @@ export function flowListUrl(run: string, profile: string | null = null): string 
   return query ? `./api/flow?${query}` : './api/flow';
 }
 
-export function flowDetailUrl(run: string, id: string, open: readonly string[], profile: string | null = null): string {
+export function flowDetailUrl(run: string, id: string, open: readonly string[], profile: string | null = null,
+  natures: readonly Nature[] = [], mode: NatureMode = 'highlight'): string {
   const params = new URLSearchParams();
   if (run) params.set('run', run);
   params.set('id', id);
+  for (const [key, value] of Object.entries(natureParams(natures, mode))) params.set(key, value);
   if (open.length) params.set('open', JSON.stringify([...open].sort()));
   for (const [key, value] of Object.entries(profileParam(profile))) params.set(key, value);
   return `./api/flow?${params.toString()}`;
@@ -54,7 +56,9 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
   const [settledRun, setSettledRun] = useState(run);
   const [viewState, setViewState] = useState<{ view: View; openKey: string } | null>(null);
   const [flows, setFlows] = useState<FlowSummary[]>([]);
-  const [flowDetails, setFlowDetails] = useState<{ scope: string; byOpen: Record<string, FlowDetail> }>({ scope: '', byOpen: {} });
+  // null while waiting, empty string on success, the server's reason on failure.
+  const [flowListFailure, setFlowListFailure] = useState<string | null>(null);
+  const [flowDetails, setFlowDetails] = useState<{ scope: string; byOpen: Record<string, FlowDetail | string> }>({ scope: '', byOpen: {} });
   const [viewLoading, setViewLoading] = useState(false);
   const [failure, setFailure] = useState('');
   const [reload, setReload] = useState(0);
@@ -74,6 +78,7 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
     dispatch({ type: 'reset' });
     setViewState(null);
     setFlows([]);
+    setFlowListFailure(null);
     setFlowDetails({ scope: '', byOpen: {} });
     setFailure('');
     setSettledRun(run);
@@ -81,7 +86,7 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
 
   const openKey = useMemo(() => JSON.stringify([...state.open].sort()), [state.open]);
   const natureQuery = useMemo(() => JSON.stringify(natureParams(state.natures, state.natureMode)), [state.natures, state.natureMode]);
-  const flowScope = `${run}|${state.flow ?? ''}|${state.profile ?? ''}|${version}|${reload}`;
+  const flowScope = JSON.stringify([run, state.flow, state.profile, natureQuery, version, reload]);
   const lastVersion = useRef(version);
   const viewAsk = useRef(0);
 
@@ -128,15 +133,17 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
     if (!enabled || settledRun !== run) return;
     const mine = (flowsAsk.current += 1);
     const wanted = () => mine === flowsAsk.current;
+    setFlowListFailure(null);
     readRef.current<unknown>(flowListUrl(run, state.profile), wanted)
       .then(json => {
         if (!wanted() || json === undefined) return;
         const list = parseFlowList(json).flows;
         setFlows(list);
+        setFlowListFailure('');
         dispatch({ type: 'syncFlows', flows: list });
       })
-      .catch(() => {
-        if (wanted()) setFlows([]);
+      .catch(reason => {
+        if (wanted()) setFlowListFailure(causeOf(reason));
       });
     return () => { flowsAsk.current += 1; };
   }, [enabled, run, settledRun, state.profile, version, reload]);
@@ -151,24 +158,22 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
     const mine = (detailAsk.current += 1);
     const wanted = () => mine === detailAsk.current;
     const openIds: string[] = JSON.parse(openKey);
-    readRef.current<unknown>(flowDetailUrl(run, state.flow, openIds, state.profile), wanted)
+    const settle = (result: FlowDetail | string) => {
+      if (!wanted()) return;
+      setFlowDetails(prev => ({
+        scope: flowScope,
+        byOpen: { ...(prev.scope === flowScope ? prev.byOpen : {}), [openKey]: result },
+      }));
+    };
+    const url = flowDetailUrl(run, state.flow, openIds, state.profile, state.natures, state.natureMode);
+    readRef.current<unknown>(url, wanted)
       .then(json => {
         if (!wanted() || json === undefined) return;
         const parsed = parseFlowDetail(json);
-        setFlowDetails(prev => ({
-          scope: flowScope,
-          byOpen: prev.scope === flowScope ? { ...prev.byOpen, [openKey]: parsed } : { [openKey]: parsed },
-        }));
+        if (parsed.flow !== state.flow) throw new Error('Il server ha restituito un altro flusso.');
+        settle(parsed);
       })
-      .catch(() => {
-        if (!wanted()) return;
-        setFlowDetails(prev => {
-          if (prev.scope !== flowScope || !(openKey in prev.byOpen)) return prev;
-          const next = { ...prev.byOpen };
-          delete next[openKey];
-          return { scope: flowScope, byOpen: next };
-        });
-      });
+      .catch(reason => settle(causeOf(reason)));
     return () => { detailAsk.current += 1; };
   }, [enabled, run, settledRun, state.flow, openKey, state.profile, version, reload, flowScope]);
 
@@ -182,8 +187,9 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
     [view, state.filter, state.selected],
   );
   const scopedFlow = flowDetails.scope === flowScope ? flowDetails.byOpen[viewOpenKey] ?? null : null;
-  const activeFlow = scopedFlow && scopedFlow.flow === state.flow ? scopedFlow : null;
+  const flowFailure = typeof scopedFlow === 'string' ? scopedFlow : '';
+  const activeFlow = typeof scopedFlow === 'string' ? null : scopedFlow;
   const ready = view !== null && failure === '';
 
-  return { state, dispatch, view, visible, flows, activeFlow, viewLoading, failure, retry, ready };
+  return { state, dispatch, view, visible, flows, activeFlow, flowListFailure, flowFailure, viewLoading, failure, retry, ready };
 }

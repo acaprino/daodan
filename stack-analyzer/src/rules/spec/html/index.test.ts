@@ -51,9 +51,9 @@ describe('pages that load a package from a CDN', () => {
     expect(cdnPackage(address)).toBeUndefined();
   });
 
-  it('should take the source of a script and the target of a link, with their lines, and skip comments', () => {
+  it('should take the source of a script and the target of a link, with their lines, and skip comments', async () => {
     expect(
-      pageReferences(
+      await pageReferences(
         [
           '<html><head>',
           '<!-- <script src="https://unpkg.com/vue@3"></script>',
@@ -125,4 +125,18 @@ describe('pages that load a package from a CDN', () => {
       ['bootstrap', 'package', 'bootstrap', 'index.html', 1],
     ]);
   });
+});
+
+it('uses only loading attributes and cites their own lines', async () => {
+  const page = [
+    '<script',
+    ' src="https://unpkg.com/react@18"></script>',
+    '<script data-sample=" src=\'https://unpkg.com/vue@3\'"></script>',
+    '<link rel="canonical" href="https://unpkg.com/vue@3">',
+    '<link href="//unpkg.com/bootstrap" rel="alternate stylesheet"/>',
+  ].join('\n');
+  expect(await pageReferences(page)).toStrictEqual([
+    { address: 'https://unpkg.com/react@18', line: 2 },
+    { address: '//unpkg.com/bootstrap', line: 5 },
+  ]);
 });

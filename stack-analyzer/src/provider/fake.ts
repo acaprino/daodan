@@ -40,7 +40,7 @@ export class FakeProvider implements BaseProvider {
         return {
           name: isDir ? file.slice(0, Math.max(0, file.length - 1)) : file,
           type: isDir ? 'dir' : 'file',
-          fp: path.posix.join(pathRelative, file),
+          fp: path.posix.join(pathRelative, isDir ? file.slice(0, -1) : file),
         };
       })
     );

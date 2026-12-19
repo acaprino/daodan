@@ -2,6 +2,7 @@ import path from 'node:path';
 
 import { dependencies } from '../loader.js';
 import { Payload } from '../payload/index.js';
+import { folderFilter } from '../provider/base.js';
 
 import type { BaseProvider } from '../provider/base.js';
 import type { Declaration, HostGap, HostHint } from '../types/index.js';
@@ -84,12 +85,27 @@ function underBase(base: string, relative: string): string {
   return join(base, relative);
 }
 
+// Each analysis gets a distinct cache identity, even when callers share the underlying provider.
+// A skipped directory may itself be evidence (e.g. .vercel), but no reader may enter it.
+function forAnalysis(provider: BaseProvider): BaseProvider {
+  const { basePath, skipDirs } = provider;
+  const allowed = folderFilter(skipDirs);
+  return {
+    basePath,
+    skipDirs,
+    listDir: (dir) => (allowed(basePath, dir, true) ? provider.listDir(dir) : Promise.resolve([])),
+    open: (file, max) =>
+      allowed(basePath, file) ? provider.open(file, max) : Promise.resolve(null),
+    stat: (file) => (allowed(basePath, file) ? provider.stat(file) : Promise.resolve(null)),
+  };
+}
+
 export async function analyser(opts: AnalyserOptions): Promise<Payload> {
-  const provider = opts.provider;
+  const provider = forAnalysis(opts.provider);
   const declarations = opts.declarations === undefined ? [] : parseDeclarations(opts.declarations);
   const pl = new Payload({ name: 'main', folderPath: '/' });
 
-  await pl.recurse(opts, provider.basePath);
+  await pl.recurse({ ...opts, provider }, provider.basePath);
 
   // They go on the root component: nothing says which module of the project another tool meant.
   for (const { type, name, path: file, line, source } of declarations) {

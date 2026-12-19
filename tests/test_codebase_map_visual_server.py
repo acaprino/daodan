@@ -588,3 +588,9 @@ class LiveTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_static_run_never_executes_project_commands():
+    service = mock.Mock()
+    visual.live_actions(service)["/api/runs"]({"target": ".", "run_id": "static", "run_commands": "chosen"})
+    service.create_run.assert_called_once_with(".", "static", run_commands="none")

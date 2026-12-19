@@ -2255,6 +2255,11 @@ try {
   assert.ok(await fits());
   await page.setViewportSize({ width: wide, height: 850 });
 
+  // Only a missing endpoint denotes an export. Discovery failures stay retryable.
+  await context.route('**/api/runs', route => route.fulfill({ status: 500, json: { error: 'registro guasto' } }), { times: 1 });
+  await page.reload();
+  const discoveryFailure = main.getByRole('alert').filter({ hasText: 'registro guasto' });
+  await discoveryFailure.waitFor();
   let runsBusy = 1;  // a busy project has runs all the same: its page does not fall back to standalone
   await context.route('**/api/runs', route => {
     runsBusy -= 1;
@@ -2270,7 +2275,7 @@ try {
     findingsBusy -= 1;
     return route.fulfill(findingsBusy < 0 ? { json: { findings: [], gaps: [] } } : { status: 503, json: { error: 'project lock is held by another helper' } });
   });
-  await page.reload();
+  await discoveryFailure.getByRole('button', { name: 'Riprova' }).click();
   const noRuns = main.getByText('Creane uno qui sotto, o avvia una mappa nella sessione.');
   await page.getByText('Daodan è occupato, riprovo', { exact: true }).waitFor();
   await main.getByRole('progressbar', { name: 'Carico la mappa…' }).waitFor();
@@ -2363,14 +2368,17 @@ try {
   await asked;
   assert.match(await runPicker.innerText(), /Run prima/);
   await line('shop · run prima').waitFor();
+  assert.equal(new URL(page.url()).searchParams.get('run'), 'prima');
 
   // The session and its review, behind their disclosure row.
   const requests = [];
   let polls = 0;
   page.on('request', request => { if (new URL(request.url()).pathname === '/api/findings') polls += 1; });
-  await context.route('**/api/requests', route => {
+  const pendingRequest = Promise.withResolvers();
+  await context.route('**/api/requests', async route => {
     if (route.request().method() === 'GET') return route.fulfill({ json: { requests } });
     if (server.refuses) return route.fulfill({ status: 400, json: { error: server.refuses } });
+    await pendingRequest.promise;
     requests.push({ id: requests.length + 1, state: 'pending', ...route.request().postDataJSON() });
     return route.fulfill({ json: {} });
   });
@@ -2406,9 +2414,12 @@ try {
   assert.equal(await feature.inputValue(), 'Pagamenti');
   server.refuses = '';
   await send.click();
+  await send.and(page.locator('[aria-busy="true"]')).waitFor();
+  await feature.fill('Prossima domanda');
+  pendingRequest.resolve();
   await session.getByRole('heading', { name: 'Richieste · 1', exact: true }).waitFor();
   assert.deepEqual(requests, [{ id: 1, state: 'pending', kind: 'review', scope: 'feature', text: 'Pagamenti' }]);
-  assert.equal(await feature.inputValue(), '');
+  assert.equal(await feature.inputValue(), 'Prossima domanda');
   const request = session.getByRole('list', { name: 'Richieste', exact: true }).getByRole('listitem');
   assert.match(await request.innerText(), /#1 Review · Funzionalità[\s\S]*in attesa della sessione[\s\S]*Pagamenti/);
   Object.assign(requests[0], { state: 'done', message: 'Un finding' });
@@ -2450,6 +2461,13 @@ try {
   const pollsAtClose = polls;
   await page.waitForTimeout(2500);
   assert.equal(polls, pollsAtClose);
+
+  await context.route('**/api/runs', route => route.fulfill({
+    json: { runs: [{ run_id: 'file-opened', readable: true }], session: false },
+  }), { times: 1 });
+  await page.reload();
+  await line('shop · run file-opened').waitFor();
+  assert.equal(await sessionRow.count(), 0);
 
   // Confirm /data/visual.json was never requested across the whole map workflow.
   assert.deepEqual(visualJsonRequests, []);

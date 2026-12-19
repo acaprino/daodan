@@ -44,41 +44,52 @@ export const detectNodeComponent: ComponentMatcher = async (files, provider) => 
     }
 
     if (!isRecord(json)) continue;
-    const deps = new Map<string, string>();
-    const name = typeof json.name === 'string' && json.name ? json.name : 'virtual';
+    const name = typeof json.name === 'string' && json.name ? json.name : null;
     const declared: Analyser['dependencies'] = [];
     const pl = new Payload({ name, folderPath: file.fp, dependencies: declared });
     const external = new Set<string>();
-    for (const group of [
+    const groups = [
       'peerDependencies',
       'devDependencies',
       'dependencies',
       'optionalDependencies',
-    ]) {
+    ];
+    const has = (group: string, key: string) => {
+      const table = json[group];
+      return isRecord(table) && typeof table[key] === 'string';
+    };
+    for (const group of groups) {
       const table = json[group];
       if (!isRecord(table)) continue;
       for (const [key, version] of Object.entries(table)) {
         if (typeof version !== 'string') continue;
-        deps.set(key, version);
+        // optionalDependencies overrides the same runtime key. A peer and a
+        // development dependency still describe two distinct requirements.
+        if (group === 'dependencies' && has('optionalDependencies', key)) continue;
+        declared.push(['npm', key, version]);
         const spec = version.trim();
-        if (!isAlias(spec)) continue;
-        const target = npmAlias(key, spec);
-        if (target) {
-          external.add(target.name);
-          pl.declare({ type: 'npm', ...target, alias: key, path: file.fp, group });
+        if (isAlias(spec)) {
+          const target = npmAlias(key, spec);
+          if (target) {
+            external.add(target.name);
+            pl.declare({ type: 'npm', ...target, alias: key, path: file.fp, group });
+          }
+          continue;
         }
+        if (/^(?:file:|link:|workspace:|portal:|\.{1,2}[/\\]|[/\\]|[A-Za-z]:[/\\]|~\/)/i.test(spec))
+          continue;
+        external.add(key);
+        const repeated = groups.some((other) => other !== group && has(other, key));
+        pl.declare({
+          type: 'npm',
+          name: key,
+          path: file.fp,
+          version: spec,
+          ...(repeated && { group }),
+        });
       }
     }
-    if (name === 'virtual' && deps.size === 0) continue;
-    for (const [key, version] of deps) {
-      declared.push(['npm', key, version]);
-      const spec = version.trim();
-      if (/^(?:file:|link:|workspace:|portal:|\.{1,2}[/\\]|[/\\]|[A-Za-z]:[/\\]|~\/)/i.test(spec))
-        continue;
-      if (isAlias(spec)) continue;
-      external.add(key);
-      pl.declare({ type: 'npm', name: key, path: file.fp, version: spec });
-    }
+    if (name === null && declared.length === 0) continue;
 
     pl.addDependencyTechs([...external], { type: 'npm', file: file.fp });
 

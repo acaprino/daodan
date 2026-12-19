@@ -159,10 +159,7 @@ test('finds the test framework a Gradle test task chooses, not a comment or a st
   }`
   );
 
-  expect([...own]).toStrictEqual([
-    ['useJUnitPlatform', 4],
-    ['useTestNG', 8],
-  ]);
+  expect([...own]).toStrictEqual([['useJUnitPlatform', 4]]);
   // Only the call inside `subprojects` chooses for the builds below the root.
   expect([...shared]).toStrictEqual([['useTestNG', 8]]);
 });

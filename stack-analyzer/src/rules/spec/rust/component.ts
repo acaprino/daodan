@@ -114,7 +114,7 @@ export const detectRustComponent: ComponentMatcher = async (files, provider) => 
         folderPath: file.fp,
       });
     } else {
-      pl = new Payload({ name: 'virtual', folderPath: file.fp });
+      pl = new Payload({ name: null, folderPath: file.fp });
     }
 
     const dependencies: Analyser['dependencies'] = [];

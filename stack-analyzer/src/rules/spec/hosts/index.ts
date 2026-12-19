@@ -19,6 +19,7 @@ const excluded =
   /(?:^|\/)(?:docs?|examples?|fixtures?|tests?|__tests__|__fixtures__|node_modules|vendor|generated)(?:\/|$)|(?:[.-](?:test|spec|min|generated)|(?:^|\/)test_[^/]*)\.[^.]+$|(?:^|\/)(?:package|composer)\.json$/i;
 const locks = new Set([
   'package-lock.json',
+  'packages.lock.json',
   'npm-shrinkwrap.json',
   'pnpm-lock.yaml',
   'composer.lock',
@@ -170,7 +171,9 @@ export async function findHostMentions(
         onGap?.({ path: relative, reason: content.includes('\0') ? 'unreadable' : 'too-large' });
         continue;
       }
-      if (!content.includes('://') && (grammar || !content.includes('\\'))) continue;
+      // Without a literal prefix a source has no candidate. Configurations
+      // still need validation when the caller asks for gaps.
+      if (!content.includes('://') && !content.includes('\\') && (grammar || !onGap)) continue;
       const seen = new Set<string>();
       const emit: Emit = (value, { line, partial = false, slot }) => {
         const host = hostname(value, { partial });

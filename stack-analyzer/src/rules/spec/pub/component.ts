@@ -38,7 +38,7 @@ export const detectPubComponent: ComponentMatcher = async (files, provider) => {
   const lock = files.find((file) => file.type === 'file' && file.name === 'pubspec.lock');
   if (!manifest && !lock) return false;
 
-  let name = 'virtual';
+  let name: string | null = null;
   let requirements = new Map<string, string>();
   const declared = new Map<string, string>();
   for (const file of [manifest, lock]) {
@@ -71,7 +71,7 @@ export const detectPubComponent: ComponentMatcher = async (files, provider) => {
       l.warn('Failed to parse Dart package file', file.fp);
     }
   }
-  if (name === 'virtual' && requirements.size === 0) return false;
+  if (name === null && requirements.size === 0) return false;
   const source = manifest ?? lock;
   if (source === undefined) return false;
   const payload = packageComponent(name, {

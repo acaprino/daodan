@@ -11,13 +11,15 @@ import '@acaprino/sigrid/styles.css';
 import '@acaprino/sigrid/graph.css';
 import { Details } from './details.tsx';
 import { Explorer } from './explorer.tsx';
-import { whenFree } from './http.ts';
+import { causeOf, whenFree } from './http.ts';
 import { useExplorer } from './model.ts';
 import type { Phase, Shown } from './model.ts';
 import { projectName } from './names.ts';
 import { Navigation } from './navigation.tsx';
 import { DAODAN } from './page.ts';
 import { findNodeForFile } from './projection.ts';
+import { availableRuns, readEvents, runAddress } from './runs.ts';
+import type { EventsPage, LiveEvent, Runs } from './runs.ts';
 import { get } from './server.ts';
 import { POLL_MS, Session, SessionDisclosure } from './session.tsx';
 import { shownDetails } from './state.ts';
@@ -33,9 +35,6 @@ const STATUS: Record<Exclude<Phase, 'ready'>, { badge?: string; tone?: BadgeTone
   loading: { badge: 'Lettura', tone: 'info', text: 'Carico la mappa…' },
 };
 
-type LiveEvent = { cursor: number; timestamp: string; event: string; message: string; phase?: number };
-type EventsPage = { events: LiveEvent[]; next_cursor: number; has_more: boolean };
-type Run = { run_id: string; readable?: boolean };
 const BUSY = 'server.busy';
 
 // In a window of its own the map took the App's place, and this is the way back; in a browser the map is another tab.
@@ -49,6 +48,8 @@ function WayBack() {
 function App() {
   const [runs, setRuns] = useState<string[] | null>(null);
   const [standalone, setStandalone] = useState(false);
+  const [runFailure, setRunFailure] = useState('');
+  const [sessionTarget, setSessionTarget] = useState<string | null>(null);
   const [run, setRun] = useState(() => new URLSearchParams(window.location.search).get('run') ?? '');
   const [events, setEvents] = useState<LiveEvent[]>([]);
   const [version, setVersion] = useState(0);
@@ -65,7 +66,7 @@ function App() {
   const enabled = standalone || (runs !== null && run !== '');
   const model = useExplorer(standalone ? '' : run, enabled, version, read);
   const { state, dispatch, view } = model;
-  const phase: Phase = runs !== null && !runs.length ? 'none' : model.failure ? 'failed' : model.ready ? 'ready' : 'loading';
+  const phase: Phase = runFailure || model.failure ? 'failed' : runs !== null && !runs.length ? 'none' : model.ready ? 'ready' : 'loading';
   const ready = phase === 'ready';
   const detailsOpen = ready && shownDetails(state) !== null;
   const close = () => dispatch({ type: 'close' });
@@ -75,44 +76,60 @@ function App() {
   useCommand({ id: 'daodan.details.close', label: 'Chiudi dettaglio', group: 'Viste', keys: 'Escape', icon: <Icon name="close" />, when: detailsOpen, run: close });
   useEffect(() => window_.setTitle(document.title), [window_]);
 
-  const listRuns = useCallback((wanted?: string) => readRef.current<{ runs: Run[] }>('./api/runs').then(json => {
-    if (!json) return;
-    const ids = json.runs.filter(item => item.readable).map(item => item.run_id);
-    setStandalone(false);
-    setRuns(ids);
-    setRun(current => [wanted, current].find(id => id && ids.includes(id)) ?? ids[ids.length - 1] ?? '');
-  }), []);
+  const discovery = useRef(0);
+  const listRuns = useCallback(async (wanted?: string) => {
+    const mine = ++discovery.current;
+    const current = () => mine === discovery.current;
+    setRunFailure('');
+    try {
+      const json = await readRef.current<Runs>('./api/runs', current);
+      if (!current() || !json) return;
+      const { ids, unreadable } = availableRuns(json);
+      setStandalone(false);
+      setSessionTarget(json.session === false ? null : json.target ?? '.');
+      setRuns(ids);
+      setRun(previous => [wanted, previous].find(id => id && ids.includes(id)) ?? ids.at(-1) ?? '');
+      if (!ids.length && unreadable) setRunFailure(unreadable);
+    } catch (reason) {
+      if (!current()) return;
+      // Static exports have no runs endpoint. Other errors need a retry of discovery.
+      if ((reason as { status?: number })?.status === 404) setStandalone(true);
+      else setRunFailure(causeOf(reason));
+    }
+  }, []);
 
   useEffect(() => {
-    listRuns().catch(() => setStandalone(true));
+    void listRuns();
+    return () => { discovery.current += 1; };
   }, [listRuns]);
 
   useEffect(() => {
-    if (!runs || !run) return;
-    let cursor = 0, first = true, stopped = false, busy = false;
+    if (!runs || !run || !runs.includes(run)) return;
+    const url = runAddress(window.location.href, run);
+    if (url !== window.location.href) window.history.replaceState(window.history.state, '', url);
+  }, [runs, run]);
+
+  const liveRun = runs?.includes(run) && sessionTarget !== null ? run : '';
+  useEffect(() => {
     setEvents([]);
+    if (!liveRun) return;
+    let cursor = 0, stopped = false, busy = false;
     const poll = async () => {
       if (busy) return;
       busy = true;
       try {
-        const fresh: LiveEvent[] = [];
-        for (let more = true; more && !stopped;) {
-          const json = await read<EventsPage>(`./api/events?run=${encodeURIComponent(run)}&after=${cursor}`, () => !stopped);
-          if (!json) return;
-          fresh.push(...json.events);
-          cursor = json.next_cursor;
-          more = json.has_more;
-        }
-        if (stopped) return;
-        if (fresh.length) setEvents(current => [...current, ...fresh].slice(-20));
-        if (!first && fresh.some(item => item.event === 'phase_completed')) setVersion(v => v + 1);
-        first = false;
-      } catch { /* the next poll retries */ } finally { busy = false; }
+        const batch = await readEvents(cursor, after => stopped ? Promise.resolve(undefined)
+          : readRef.current<EventsPage>(`./api/events?run=${encodeURIComponent(liveRun)}&after=${after}`, () => !stopped));
+        if (stopped || !batch) return;
+        cursor = batch.cursor;
+        if (batch.events.length) setEvents(current => [...current, ...batch.events].slice(-20));
+        if (batch.refresh) setVersion(v => v + 1);
+      } catch { /* the next poll retries the full batch */ } finally { busy = false; }
     };
-    poll();
+    void poll();
     const timer = window.setInterval(poll, POLL_MS);
     return () => { stopped = true; window.clearInterval(timer); };
-  }, [runs, run, read]);
+  }, [liveRun]);
 
   const last = events[events.length - 1];
   const meta = view?.meta ?? {};
@@ -122,7 +139,7 @@ function App() {
     const id = findNodeForFile(view, file);
     if (id) { dispatch({ type: 'select', id }); show({ id }); }
   };
-  const session = { onPick: pick, onRun: (id: string) => { listRuns(id).catch(() => undefined); }, onBusy: sayBusy };
+  const session = sessionTarget === null ? null : { target: sessionTarget, onPick: pick, onRun: (id: string) => { void listRuns(id); }, onBusy: sayBusy };
 
   const status = <>
     {phase === 'ready'
@@ -143,12 +160,17 @@ function App() {
     sidebar={sidebar => <Navigation model={model} phase={phase} show={show} sidebar={sidebar} />}
     inspector={<Details model={model} open={detailsOpen} close={close} />}>
     <Explorer model={model} title="Mappa" search={search} toShow={toShow} ready={ready} runs={runPicker}>
-      {!!runs?.length && <Column pad="lg"><SessionDisclosure {...session} /></Column>}
+      {session && !!runs?.length && <Column pad="lg"><SessionDisclosure {...session} /></Column>}
       {phase === 'none' && <Column pad="lg" gap="xl">
         <Empty title="Nessun run" description="Creane uno qui sotto, o avvia una mappa nella sessione." />
-        <Session {...session} />
+        <Button variant="ghost" onClick={() => { void listRuns(); }}>Aggiorna elenco run</Button>
+        {session && <Session {...session} />}
       </Column>}
-      {phase === 'failed' && <Column pad="lg"><Failed title="Vista non leggibile" cause={model.failure} retry={model.retry}
+      {runFailure && <Column pad="lg" gap="xl">
+        <Failed title="Run non leggibili" cause={runFailure} retry={() => { void listRuns(); }} />
+        {session && !runs?.length && <Session {...session} />}
+      </Column>}
+      {phase === 'failed' && !runFailure && <Column pad="lg"><Failed title="Vista non leggibile" cause={model.failure} retry={model.retry}
         actions={state.open.length > 0 && <Button variant="ghost" onClick={() => { dispatch({ type: 'closeGroups' }); model.retry(); }}>Chiudi i gruppi aperti</Button>} /></Column>}
       {phase === 'loading' && <Column pad="lg"><Loading label="Carico la mappa…" /></Column>}
     </Explorer>

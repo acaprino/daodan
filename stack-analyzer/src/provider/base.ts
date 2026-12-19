@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 export interface ProviderFile {
   name: string;
   type: 'dir' | 'file';
@@ -66,3 +68,16 @@ export const IGNORED_DIVE_PATHS = [
   '.vscode',
   '.vuepress',
 ];
+
+/** A skipped folder can itself be evidence. Its contents cannot be listed or read. */
+export function folderFilter(names: readonly string[] = IGNORED_DIVE_PATHS) {
+  const skipped = new Set(names);
+  return (base: string, target: string, directory = false): boolean => {
+    const paths = /^[A-Za-z]:|\\/.test(base) ? path.win32 : path.posix;
+    const relative = paths.relative(base, target);
+    if (!relative) return true;
+    const parts = relative.split(paths.sep);
+    if (!directory) parts.pop();
+    return !parts.some((part) => skipped.has(part));
+  };
+}

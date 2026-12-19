@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import { portablePath } from '../common/helpers.js';
 import { l } from '../common/log.js';
+import { folderFilter } from './base.js';
 
 import type { BaseProvider, ProviderFile } from './base.js';
 import type { Stats } from 'node:fs';
@@ -22,7 +23,7 @@ export class FSProvider implements BaseProvider {
   readonly opts: FSProviderOptions;
   readonly basePath: string;
   readonly skipDirs?: readonly string[];
-  private root?: Promise<string>;
+  private readonly folders: ReturnType<typeof folderFilter>;
   private readonly maxFileBytes: number;
   /** The string rules, written once the way a path is compared, so that a lookup costs the same however many there are. */
   private readonly ignoredPaths = new Set<string>();
@@ -32,6 +33,7 @@ export class FSProvider implements BaseProvider {
     this.opts = opts;
     this.basePath = path.resolve(opts.path);
     this.skipDirs = opts.skipDirs && [...opts.skipDirs];
+    this.folders = folderFilter(this.skipDirs);
     for (const rule of opts.ignorePaths ?? []) {
       // `/gen`, `./gen`, `gen/` and `gen` all name the same folder, relative to the root.
       if (typeof rule === 'string')
@@ -50,7 +52,7 @@ export class FSProvider implements BaseProvider {
 
   async listDir(directory: string): Promise<ProviderFile[]> {
     try {
-      const resolved = await this.resolve(directory);
+      const resolved = await this.resolve(directory, true);
       if (!resolved) return [];
       const entries = await fs.readdir(resolved, { withFileTypes: true });
       const files: ProviderFile[] = [];
@@ -132,10 +134,11 @@ export class FSProvider implements BaseProvider {
     return true;
   }
 
-  private async resolve(target: string): Promise<null | string> {
-    if (!this.allowed(this.basePath, target)) return null;
-    this.root ??= fs.realpath(this.basePath);
-    const [base, file] = await Promise.all([this.root, fs.realpath(target)]);
-    return this.allowed(base, file) ? file : null;
+  private async resolve(target: string, directory = false): Promise<null | string> {
+    if (!this.allowed(this.basePath, target) || !this.folders(this.basePath, target, directory))
+      return null;
+    // The root may be created or rebound between analyses. Never pin a failed lookup.
+    const [base, file] = await Promise.all([fs.realpath(this.basePath), fs.realpath(target)]);
+    return this.allowed(base, file) && this.folders(base, file, directory) ? file : null;
   }
 }

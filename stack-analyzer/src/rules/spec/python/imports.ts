@@ -4,6 +4,7 @@ import { parser } from '@lezer/python';
 
 import { pythonImports } from '../../../loader.js';
 import { sourceText } from '../manifestTokens.js';
+import { oncePerRun } from '../packageManifest.js';
 
 import type { Payload } from '../../../payload/index.js';
 import type { BaseProvider, ProviderFile } from '../../../provider/base.js';
@@ -56,7 +57,23 @@ export async function detectPythonImports(
   const sources = files.filter((file) => file.type === 'file' && /\.pyw?$/.test(file.name));
   if (sources.length === 0 || pythonImports.size === 0) return;
   const roots = [...new Set([...pythonImports.keys()].map((name) => name.split('.')[0]))];
+  // Absolute imports from nested packages can resolve at the project root.
+  // A directory alone is only a namespace candidate; a regular package wins.
+  const atRoot = await oncePerRun(provider, {
+    key: 'python:local-imports',
+    read: async () => {
+      const names = new Set<string>();
+      for (const entry of await provider.listDir(provider.basePath)) {
+        if (entry.type === 'file' && entry.name.endsWith('.py')) names.add(path.parse(entry.name).name);
+        if (entry.type === 'dir' && roots.includes(entry.name) &&
+            (await provider.listDir(entry.fp)).some((f) => f.type === 'file' && f.name === '__init__.py'))
+          names.add(entry.name);
+      }
+      return names;
+    },
+  });
   const local = new Set([
+    ...atRoot,
     ...files.filter((f) => f.type === 'dir').map((f) => f.name),
     ...sources.map((f) => path.parse(f.name).name),
   ]);

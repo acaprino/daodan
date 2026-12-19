@@ -138,3 +138,11 @@ test('selecting a flow edge keeps the flow inspector open while a non-flow edge 
   state = reduce(state, { type: 'flow', ref: null });
   assert.deepEqual([state.flow, state.selectedEdge, state.edgeInFlow, shownDetails(state)], [null, null, false, null]);
 });
+
+test('returning to the same flow releases an unrelated edge selection', () => {
+  const flow = { type: 'flow', ref: 'flow:pay' } as const;
+  const state = after(flow, { type: 'selectEdge', id: 'x' }, flow);
+  assert.equal(state.selectedEdge, null);
+  assert.equal(shownDetails(state), 'flow');
+  assert.equal(after(flow, { type: 'selectEdge', id: 'x', keepFlow: true }, flow).selectedEdge, 'x');
+});

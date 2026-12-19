@@ -25,10 +25,15 @@ function coordinate(value: string, version = ''): Dependency | undefined {
   // A coordinate can stop before its version: the third part may be missing.
   const [group = '', artifact = '', pinned] = coordinates.split(':') as (string | undefined)[];
   if (!group || !artifact || !/^[\w.-]+$/.test(group) || !/^[\w.-]+$/.test(artifact)) return;
-  return ['maven', `${group}:${artifact}`, pinned?.includes('$') ? '' : (pinned ?? version)];
+  const request = pinned ?? version;
+  return ['maven', `${group}:${artifact}`, request.includes('$') ? '' : request];
 }
 
 function marker(id: string, version: string): Dependency | undefined {
+  // Core plugins have a simple name, optionally qualified with org.gradle.
+  // Further namespaces under org.gradle can still publish external plugins.
+  const name = id.startsWith('org.gradle.') ? id.slice('org.gradle.'.length) : id;
+  if (!name.includes('.')) return;
   return /^[\w.-]+$/.test(id) ? ['maven', `${id}:${id}.gradle.plugin`, version] : undefined;
 }
 
@@ -172,7 +177,7 @@ export type TestFramework = 'useJUnitPlatform' | 'useTestNG';
 
 /**
  * The line of the first call of each method that chooses the framework of a Gradle test task, `useJUnitPlatform` and
- * `useTestNG`, followed by its arguments or its configuration block: every call of the script (`own`), and those inside
+ * `useTestNG`, followed by its arguments or its configuration block: calls applying to this project (`own`), and those inside
  * a `subprojects` or `allprojects` block (`shared`), which choose for the builds below it too. Comments and strings
  * call nothing.
  */
@@ -191,7 +196,7 @@ export function gradleTestFrameworks(source: string): {
       (token === '(' || token === '{') &&
       (method === 'useJUnitPlatform' || method === 'useTestNG')
     ) {
-      if (!own.has(method)) own.set(method, line);
+      if (!blocks.includes('subprojects') && !own.has(method)) own.set(method, line);
       const below = blocks.some((block) => block === 'subprojects' || block === 'allprojects');
       if (below && !shared.has(method)) shared.set(method, line);
     }

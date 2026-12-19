@@ -9,7 +9,7 @@ const dockerfile =
   /^(?:(?:Dockerfile|Containerfile)(?:\.[\w.-]+)?|[\w.-]+\.(?:Dockerfile|Containerfile))$/i;
 
 export const detectDockerfile: ComponentMatcher = async (files, provider) => {
-  const group = new Payload({ name: 'virtual', folderPath: new Set<string>() });
+  const group = new Payload({ name: null, folderPath: new Set<string>() });
   for (const file of files) {
     if (
       file.type !== 'file' ||

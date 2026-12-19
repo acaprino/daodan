@@ -4346,23 +4346,14 @@ export const others = rawList.filter((l) => l.type !== 'programming');
  * Detect language of a file at this level.
  */
 export function detectLang(filename: string): LangListItem | null {
-  const ext = path.extname(filename);
-
-  for (const lang of languages) {
-    if (!lang.extensions.includes(ext)) {
-      continue;
-    }
-
-    return lang;
+  const { base, ext, name } = path.parse(filename);
+  // go.mod is a manifest. A .m file needs the content reader to resolve its language.
+  if (!ext || base === 'go.mod' || ext === '.m') return null;
+  const previous = path.extname(name);
+  for (const suffix of previous ? [previous + ext, ext] : [ext]) {
+    const found = languages.find((lang) => lang.extensions.includes(suffix)) ??
+      others.find((lang) => lang.extensions.includes(suffix));
+    if (found) return found;
   }
-
-  for (const lang of others) {
-    if (!lang.extensions.includes(ext)) {
-      continue;
-    }
-
-    return lang;
-  }
-
   return null;
 }
