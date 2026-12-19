@@ -2349,7 +2349,7 @@ def test_existing_map_reports_an_orphan_write_without_any_classified_entry(tmp_p
 
 
 def test_review_accepts_tool_then_text_once_per_question(tmp_path):
-    from daodan.core import flow_questions
+    from daodan.core import flow_paths, flow_questions
     from daodan.core import mcp_service
     project = tmp_path / "repo"
     project.mkdir()
@@ -2363,7 +2363,13 @@ def test_review_accepts_tool_then_text_once_per_question(tmp_path):
     question_id, row = review.shape
     service.flows("queue", shape_offset=0, limit=1,
                   shape_answers={"id": question_id, "answers": {row: "controllo dell'interfaccia"}})
-    assert "numbered step" in review.advance({"text": '{"kind":"controllo dell\'interfaccia"}'})
+    question = review.advance({"text": '{"kind":"controllo dell\'interfaccia"}'})
+    # the question says the form `advance` and `flow_paths.review_reason` take: a bare object, a bounded reason
+    assert "numbered step" in question and "no code fence and no text around it" in question
+    assert f"a reason is 1 to {flow_paths.REASON_LIMIT} characters" in question
+    assert flow_paths.review_reason("r" * flow_paths.REASON_LIMIT)
+    with pytest.raises(ValueError):
+        flow_paths.review_reason("r" * (flow_paths.REASON_LIMIT + 1))
     decision = {"card_id": review.current, "disposition": "unresolved", "reason": "no write proved"}
     assert service.flows("queue", trace_decision=decision)["status"] == "unresolved"
     assert review.advance({"text": '{"disposition":"excluded","reason":"late text"}'}) is None

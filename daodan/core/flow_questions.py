@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-from daodan.core import entries
+from daodan.core import entries, flow_paths
 from daodan.core.system_brief import LIMIT
 
 
@@ -96,9 +96,11 @@ class Review:
                 f"Use trace_id={self.current} and trace_offset=next_offset for more steps if needed. "
                 f"Areas: {', '.join(system_map.AREAS)}. Types: {', '.join(system_map.FLOW_TYPES)}.\n"
                 f"{json.dumps(evidence, ensure_ascii=False)}\n"
-                "What behavior is proved? Return one JSON object with name, area, types, steps (numbers) and data "
-                "(one short label per step). If proof stops, return disposition: unresolved and reason. "
-                "Use disposition: excluded with a reason for a non-entry.")
+                "What behavior is proved? Answer only with one JSON object, with no code fence and no text around it: "
+                "name, area, types, steps (numbers) and data (a list of one short label per step). If proof stops, "
+                'answer {"disposition":"unresolved","reason":"..."}; for a non-entry, '
+                '{"disposition":"excluded","reason":"..."}; '
+                f"a reason is 1 to {flow_paths.REASON_LIMIT} characters.")
 
     def advance(self, outcome):
         if self.current is None:

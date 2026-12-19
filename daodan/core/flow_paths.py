@@ -408,13 +408,14 @@ def _apply_decision(manifest, update):
 
 
 DISPOSITIONS = ("excluded", "unresolved")  # what a decision says of an entry no flow covers
+REASON_LIMIT = 400  # the longest reason of a decision on an entry, in characters
 _REVIEW_REFUSED = "a disposition is excluded or unresolved and requires a short reason"
 
 
 def review_reason(reason) -> str:
-    """The reason of a decision on an entry, stripped: a short text of 1 to 400 characters, or ValueError. The App
-    checks a reason written by hand in the project file with it too (`project_records.checked`)."""
-    if not isinstance(reason, str) or not 1 <= len(reason.strip()) <= 400:
+    """The reason of a decision on an entry, stripped: a short text of 1 to `REASON_LIMIT` characters, or ValueError.
+    The App checks a reason written by hand in the project file with it too (`project_records.checked`)."""
+    if not isinstance(reason, str) or not 1 <= len(reason.strip()) <= REASON_LIMIT:
         raise ValueError(_REVIEW_REFUSED)
     return reason.strip()
 
