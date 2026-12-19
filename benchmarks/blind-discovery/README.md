@@ -59,24 +59,31 @@ None is written. The benchmark reports the scores against the reference and deci
 
 ## Result
 
-Run on 2026-12-19 from a cloud session: Daodan at `9c5341ae`, `bank-of-anthos` at `db35fea9`, `openrouter-qwen4-35b`
-(`qwen/qwen4-35b-a3b`); Modal run `ap-RGedOn8MdIoq1OqlOUdCIC`, VM `sb-01MA5SN7YC59RDWJ3ZQ7HGPMRW`, sessions sandbox
-`sb-01MA5TBGV5HNEV28SAA76WC6G3`; file [`results/bank-of-anthos-qwen4.json`](results/bank-of-anthos-qwen4.json).
+Two runs on 2026-12-19 from a cloud session, on one preparation: `bank-of-anthos` at `db35fea9`, `openrouter-qwen4-35b`
+(`qwen/qwen4-35b-a3b`).
 
-**The map was not drawn: the App ended it at the first of its 186 questions.** Qwen 4 answered the first entry with a
-decision the App refuses («a disposition is excluded or unresolved and requires a short reason», `flow_paths._decision`:
-a `disposition` other than `excluded` or `unresolved`, or no reason of 1 to 400 characters), and `Review.advance` raises
-on a refused decision, so `App.map` ended `incomplete` after 6 s with no entry reviewed. The score is an empty map's:
-0 of 47 nodes, 0 of 26 flows. Which of those the answer was is not in the file: the App keeps only the cause, and the
-driver now keeps each phase's last answer too (`last_answer`).
+- Run 1: Daodan at `9c5341ae`, Modal run `ap-RGedOn8MdIoq1OqlOUdCIC`, VM `sb-01MA5SN7YC59RDWJ3ZQ7HGPMRW`, sessions
+  sandbox `sb-01MA5TBGV5HNEV28SAA76WC6G3`; file [`results/bank-of-anthos-qwen4.json`](results/bank-of-anthos-qwen4.json).
+- Run 2, the sessions again on run 1's kept preparation (`--handoff`, no VM), with each phase's last answer kept: Daodan
+  at `65ccf3d2`, Modal run `ap-jKZF6aY3driaZZysKrMaq2`, sessions sandbox `sb-01MA6J28BGXWJSXR4B4RXDC08P`; file
+  [`results/bank-of-anthos-qwen4-sessions2.json`](results/bank-of-anthos-qwen4-sessions2.json).
 
-| Part | Figures |
-| --- | --- |
-| Preparation, on `daodan-kiri@0.3.2` | 725.8 s with Kiri's first install and start, the checkout and the pipeline; 410 files in the snapshot, 0 pipeline errors, 39 gaps. `stylesheet`, `scip-java@0.14.2` and `scip-typescript@0.6.2` `fresh`; `scip-python@0.6.8` `partial`: `sqlalchemy==1.4.54` has no wheel for the container's Python 3.14.6. No app start was observed (6 `app_not_started`, 5 `image_port_missing`), and the assembly is `partial`: 18 Java and 5 Python files with calls ran in no test, Python's graph is partial and the 3 SQL files have no analyzer. |
-| Network | 14 public hosts, each answered «once» by the flag: the Maven repositories, Docker Hub, GHCR, Alpine, the Microsoft and Google package hosts, `api.github.com` (renovate) and `clients3.google.com` |
-| Session 1, link rules | 547.2 s, `done`, 67 rules; 28 of 60 offered routes called and linked, 6 stores, 29 gaps; 31 tool calls counted in its one engine task (19 `flows`, 7 `read`, 5 `search`) |
-| Session 2, map | 6.0 s, `incomplete`, 186 entries, none reviewed; one engine task, no tool call counted |
-| Sessions | 566.2 s |
+**In both runs the App ended the map at its first question, so the score is an empty map's: 0 of 47 nodes, 0 of 26
+flows.** The App takes an answer only as one bare JSON object (`json.loads` of the whole text, `Review.advance`) and a
+decision's reason only up to 400 characters (`flow_paths.review_reason`), and it ends the map at the first answer it
+cannot take; the question asks for one JSON object but says neither that nothing may surround it nor how long a reason
+may be (`Review.prompt`). In run 2 Qwen 4 wrote its decision inside a ```` ```json ```` fence followed by a note, with a
+673-character reason: the text is not JSON, and the map ended with «the current entry is still unanswered». In run 1 it
+ended with «a disposition is excluded or unresolved and requires a short reason» (no reason of 1 to 400 characters, or a
+disposition other than `excluded` or `unresolved`); that answer was not kept.
+
+| Part | Run 1 | Run 2 |
+| --- | --- | --- |
+| Preparation, on `daodan-kiri@0.3.2` | 725.8 s with Kiri's first install and start, the checkout and the pipeline; 410 files in the snapshot, 0 pipeline errors, 39 gaps. `stylesheet`, `scip-java@0.14.2` and `scip-typescript@0.6.2` `fresh`; `scip-python@0.6.8` `partial`: `sqlalchemy==1.4.54` has no wheel for the container's Python 3.14.6. No app start was observed (6 `app_not_started`, 5 `image_port_missing`), and the assembly is `partial`: 18 Java and 5 Python files with calls ran in no test, Python's graph is partial and the 3 SQL files have no analyzer. | the same |
+| Network | 14 public hosts, each answered «once» by the flag: the Maven repositories, Docker Hub, GHCR, Alpine, the Microsoft and Google package hosts, `api.github.com` (renovate) and `clients3.google.com` | the same |
+| Session 1, link rules | 547.2 s, `done`, 67 rules; 28 of 60 offered routes called and linked, 6 stores, 29 gaps; 31 tool calls counted (19 `flows`, 7 `read`, 5 `search`) | 240.8 s, `done`, 50 rules; none of the 60 routes linked (its answer says the frontend's URLs come from its configuration, so it wrote no rule for them), 2 stores, 21 gaps; 18 tool calls counted (10 `flows`, 5 `read`, 3 `search`) |
+| Session 2, map | 6.0 s, `incomplete` at the first of 186 entries; no tool call counted | 17.5 s, `incomplete` at the first of 131 entries; 2 tool calls counted (1 `flows`, 1 `read`) |
+| Sessions | 566.2 s | 268.4 s |
 
 ## Earlier result, on Docker
 
