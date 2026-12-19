@@ -1,9 +1,9 @@
 # Stack review
 
-**Status · ran, no arm measured.** The labels, the frozen inputs' script, the arms and the scoring were published
-before any model run, as the [spec](../../docs/specs/proposed/stack-review.md#decision-rule) asks. The arms ran on
-2026-12-18; the [result](#result) says why the rule scores neither, and why the review's questions reach one labelled
-error of 132.
+**Status · ran, no arm measured.** The labels and the frozen inputs' script were published before any model run, as the
+[spec](../../docs/specs/proposed/stack-review.md#decision-rule) asks; the arms' model and the scoring's input checks
+were changed after the first runs, as steps 3 and 4 say. The arms ran on 2026-12-18; the [result](#result) says why the
+rule scores neither, and shows that the review's questions reach one labelled error of 132.
 
 ## Question
 
@@ -137,19 +137,21 @@ it and the guidance earn their place.
 
 ## Result
 
-Run on 2026-12-18 with `qwen/qwen4-35b-a3b` (`openrouter-qwen4-35b`), `ask.py` and `stack_review.py` at 274b9173, three
-repetitions of B and C in each case: the logs are in `results/`, every attempt run again in `results/retried/`. `actual`
-r1–r3, the first two attempts of `healthchecks-r1` and `normcap-r1` ran on Modal's live worker, the rest in a cloud
-session with the same Mukade (0.1.8, built from its tag), the same key and the same environment. `MukadeRemote` passed
-each system message with `--system`, which Mukade 0.1.8 sends as the request's system message. `score.py` over the 18
-logs, run again after the logs were merged, gives the figures below.
+Run on 2026-12-18 with `qwen/qwen4-35b-a3b` (`openrouter-qwen4-35b`), three repetitions of B and C in each case, with
+`stack_review.py` as at 274b9173 and `ask.py` at 274b9173 but for `actual-r2`, which ran before it with the `ask.py` of
+7fe59b0b (the same request, no call index). The logs are in `results/`, the attempts run again in `results/retried/`,
+but for the first two of `actual-r1` (the first is in git at d42cb7b6, the second was not kept). `actual` r1–r3, the
+first two attempts of `healthchecks-r1` and `normcap-r1` ran on Modal's live worker, the rest in a cloud session with
+the same Mukade (0.1.8, built from its tag), the same key and the same environment. `MukadeRemote` passed each system
+message with `--system`, which Mukade 0.1.8 sends as the request's system message. `score.py` over the 18 logs, run
+again after the logs were merged, gives the figures below.
 
 **No arm is measured.** In five cases of six a call's input count does not show both system messages read
 (`input_unproven` 2, 4, 3, 1 and 1 in `actual`, `alacritty`, `atuin`, `healthchecks` and `normcap`; 0 in
-`paperless-ngx`; `guidance_unread` 0 everywhere), so B, C and C over B are not scored. Four invocations (`alacritty-r1`,
-`atuin-r1`, `healthchecks-r1`, `paperless-ngx-r1`) were run again three times, once more than step 3 allows; by that
-rule those cases are not measured either. OpenRouter chooses which of the model's providers answers a call, and Daodan
-does not choose it.
+`paperless-ngx`; `guidance_unread` 0 everywhere), so B, C and C over B are not scored. `actual-r1`, `alacritty-r1`,
+`atuin-r1`, `healthchecks-r1` and `paperless-ngx-r1` were run again twice, the most step 3 allows; `alacritty-r2` three
+times (once after the worker stopped), once more, so `alacritty` is not measured by that rule either. OpenRouter chooses
+which of the model's providers answers a call, and Daodan does not choose it.
 
 **What does not depend on the model: the questions reach one labelled error of 132.** A's records hold 132 labelled
 errors (130 omissions, 2 wrong assignments; 90 of them packages with no registry entry) and A gets credit for none. With
@@ -172,8 +174,10 @@ What the runs show besides, outside the rule:
 | paperless-ngx | 23 (14) | 1 · 1 | 0 · 0 | 0 · 0 | 0.679 · 0.667 | 2 · 3 | 50,019 · 58,404 |
 
 *Corrected* is per repetition (0 in each of the three). The false move is a challenge of a correct assignment in one
-`normcap` repetition of B. Every failed call (12 of 96) is an answer the check refused (exit 4); two `normcap` runs
-failed (B in r3, C in r1). C wrote 1.15 to 2.5 times B's output tokens. The logs record no cost (0 in every call).
+`normcap` repetition of B. Every failed call (12 of 96) ended with Mukade's error kind `answer` (exit 4): no usable
+answer, or one its schema check refused; the logs do not say which. Two `normcap` runs failed (B in r3, C in r1). C
+wrote 1.15 to 2.5 times B's output tokens. The logs record no cost: no call carries one, and `score.py`'s `cost_usd` 0
+sums absent values.
 
 ## Limits
 
