@@ -61,11 +61,11 @@ import tomllib
 from collections import Counter
 from pathlib import Path
 
-from daodan.core import passive, review_experience, review_roster
+from daodan.core import confinement, passive, review_experience, review_roster
 from daodan.core.run_store import _run_context, store_of
 
-ROSTER_SCHEMA = "daodan/review-roster/v1"
-SCHEMA = "daodan/prepared-review/v1"
+ROSTER_SCHEMA = review_roster.SCHEMA
+SCHEMA = review_roster.PREPARED_SCHEMA
 COVERAGE_SCHEMA = "daodan/review-coverage/v1"
 TOKEN_ESTIMATE_SCHEMA = "daodan/token-estimate/v1"
 FILES_SCHEMA = "codebase-map/files/v1"
@@ -83,6 +83,7 @@ GROUP_BYTES = 120_000
 BYTES_PER_TOKEN = 4
 WORKER_BASE_TOKENS = 20_000  # measured isolated-worker initial context (18k-20k tokens)
 FALLBACK_ROLE_BYTES = 1_500
+UNKNOWN_CONTEXT_BYTES = 4096  # stated planning assumption when the inventory lacks a file size
 VERIFICATION_CAP_RATIO = 0.25  # matches dynamic verification cost guard (25% of discovery)
 WAVE_SIZE = 20
 SCRIPT_LANGUAGES = {"javascript", "typescript", "vue", "svelte"}
@@ -137,8 +138,10 @@ def load_catalog(plugin_root: Path) -> dict:
     return {"schema": "daodan/reviewer-catalog/v1", "plugin": PLUGIN, "entries": entries}
 
 
-def leaf_roles(identity: str, entries: dict, trail: tuple = ()) -> list[str]:
+def leaf_roles(identity: str, entries: dict, trail: tuple = (), *, excluded=()) -> list[str]:
     """Expand a composition to its leaf roles in first-seen order; a cycle is an error."""
+    if identity in excluded:
+        return []
     if identity in trail:
         raise ValueError("cyclic composition: " + " -> ".join((*trail, identity)))
     entry = entries.get(identity)
@@ -146,7 +149,7 @@ def leaf_roles(identity: str, entries: dict, trail: tuple = ()) -> list[str]:
         return [identity]
     leaves: list[str] = []
     for member in entry["members"]:
-        for leaf in leaf_roles(member, entries, (*trail, identity)):
+        for leaf in leaf_roles(member, entries, (*trail, identity), excluded=excluded):
             if leaf not in leaves:
                 leaves.append(leaf)
     return leaves
@@ -187,6 +190,16 @@ def pack(rows: list[dict], budget: int, *, preserve_order: bool = False) -> list
     return groups
 
 
+def source_matches(root: Path, path: str, digest: str) -> bool:
+    """Check current source bytes, including files with unchanged size and mtime."""
+    try:
+        file = confinement.safe_subpath(root, path)
+        data = confinement.read_source(root, file, file.stat().st_size)
+        return data is not None and hashlib.sha256(data[1]).hexdigest() == digest
+    except (OSError, ValueError):
+        return False
+
+
 def coverage_scope(roster: dict, coverage: dict, entries: dict) -> dict:
     """Validated coverage bindings and the facts the cells need, read once."""
     if not isinstance(coverage, dict):
@@ -215,8 +228,8 @@ def coverage_scope(roster: dict, coverage: dict, entries: dict) -> dict:
         paths.update(under or [entry])
     root = Path(coverage.get("root", ".")).resolve()
     for path in sorted(paths & inventory.keys()):
-        if not (root / path).is_file():
-            raise ValueError(f"inventory file missing on disk: {path}; refresh the map")
+        if not source_matches(root, path, inventory[path].get("sha256")):
+            raise ValueError(f"inventory file missing or changed: {path}; refresh the map")
     # Paths named by an obligation's evidence keep a stack reviewer's check; configuration sources keep everyone's.
     configured: list[str] = []
     obliged: dict[str, list[str]] = {}
@@ -536,6 +549,19 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
         except (OSError, KeyError, ValueError, sqlite3.Error) as error:
             gaps.append(f"flow units withheld: {error}")
     jobs: list[dict] = []
+    # Changeset jobs have no coverage groups. Pass the affected source locations
+    # to the job that actually owns the leaf after selection and deduplication.
+    consumer_paths: dict[tuple[str, str], set[str]] = {}
+    admitted = set(grounding.get("read_scope", [])) - set(grounding.get("conclusion_paths", []))
+    if roster.get("review_basis") == "changeset":
+        for item in roster.get("required_specialists", []):
+            for entry in item.get("evidence", []):
+                if isinstance(entry, dict) and entry.get("source") in ("dependency-impact", "dependency-manifest", "dependency-unit"):
+                    paths = admitted.intersection(entry.get("context_paths", []))
+                    for leaf in leaf_roles(item["specialist_id"], entries):
+                        consumer_paths.setdefault((item["scope_id"], leaf), set()).update(paths)
+
+    passive_members = set(leaf_roles(review_roster.SIGNAL_ROLE["trust"], entries)) if grounding.get("passive") else set()
 
     def scope_of(scope_id: str) -> dict:
         scope = scopes.get(scope_id, {})
@@ -574,7 +600,16 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
             "source_bindings": source_bindings, "body_sha256": body, "output_path": f"{output}.md",
             "status": "unbound" if unbound else "bound", "unbound": unbound,
         }
-        if group is not None:
+        if group is None:
+            locations = sorted({p for m in members for p in consumer_paths.get((scope_id, m), ())})
+            if (scope_id == default_scope and scope["input_mode"] == "independent"
+                    and passive_members.intersection(members)):
+                job["passive"] = grounding["passive"]
+                locations = sorted(set(locations) | (admitted & {
+                    item["handler"].partition("::")[0] for item in job["passive"]}))
+            if locations:
+                job["context_paths"] = locations
+        else:
             # A group job concludes on its paths and delivers one JSON reviewer-result.
             job.update(paths=[row["path"] for row in group], bytes=sum(row["size"] for row in group),
                        output_path=f"{output}.json")
@@ -584,16 +619,36 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
                 job["cut_links"] = cut_links
             if job["bytes"] > cover["budget"]:
                 job["over_budget_bytes"] = job["bytes"] - cover["budget"]
+        if paths := job.get("context_paths"):
+            sizes = grounding.get("context_sizes", {})
+            rows = []
+            unknown = 0
+            for path in paths:
+                size = cover["inventory"][path]["size"] if group is not None else sizes.get(path)
+                if type(size) is not int or size < 0:
+                    unknown += 1
+                    size = UNKNOWN_CONTEXT_BYTES
+                rows.append({"path": path, "size": size})
+            budget = cover["budget"] if group is not None else GROUP_BYTES
+            # Consecutive counts partition context_paths, without duplicating paths or splitting the job.
+            batches = pack(rows, budget, preserve_order=True)
+            job.update(context_bytes=sum(r["size"] for r in rows), context_unknown=unknown,
+                       context_batches=[len(batch) for batch in batches])
+            if any(row["size"] > budget for row in rows):
+                gaps.append(f"{job_id}: individual context file exceeds {budget} bytes, disclose any partial read")
         jobs.append(job)
         return job_id
 
     # Plan first: one job per roster identity, then one per uncovered required
     # specialist. Light folds the required specialists into its single job.
     plan: list[dict] = []
+    excluded = set(grounding.get("excluded_specialists", ()))
     for role in roster.get("roster", []):
         if role not in entries:
             gaps.append(f"roster identity absent from catalog: {role}")
-        plan.append({"role": role, "scope_id": default_scope, "members": leaf_roles(role, entries)})
+        members = leaf_roles(role, entries, excluded=excluded)
+        if members:
+            plan.append({"role": role, "scope_id": default_scope, "members": members})
 
     def covered(identity: str, scope_id: str) -> bool:
         return any(job["scope_id"] == scope_id and identity in job["members"] for job in plan)
@@ -709,13 +764,18 @@ def estimate_tokens(prepared: dict, plugin_root: Path = DEFAULT_ROOT) -> dict:
 
     zero = _bucket(0, 0, 0, 0)
     disc_low, disc_high = zero, zero
-    total_source_bytes = 0
+    total_source_bytes = context_bytes = unknown_context = 0
 
     for job in jobs:
         source_bytes = max(0, int(job.get("bytes") or 0))
         total_source_bytes += source_bytes
-        source_tokens = source_bytes // BYTES_PER_TOKEN
-        n_files = len(job["paths"]) if isinstance(job.get("paths"), list) and job["paths"] else max(1, fallback_paths)
+        count = len(job.get("context_paths", ()))
+        extra = job.get("context_bytes", count * UNKNOWN_CONTEXT_BYTES)
+        context_bytes += extra
+        unknown_context += job.get("context_unknown", count)
+        source_tokens = (source_bytes + extra) // BYTES_PER_TOKEN
+        n_files = len(job.get("paths") or ()) or max(1, fallback_paths)
+        n_files += count
         bindings = job.get("source_bindings") if isinstance(job.get("source_bindings"), dict) else {}
         role_bytes = common_bytes + sum(
             _file_bytes(plugin_root, (row or {}).get("path"), FALLBACK_ROLE_BYTES)
@@ -761,10 +821,13 @@ def estimate_tokens(prepared: dict, plugin_root: Path = DEFAULT_ROOT) -> dict:
         "unit": "tokens",
         "jobs": len(jobs),
         "source_bytes": total_source_bytes,
-        "source_bytes_known": has_bytes,
+        "source_bytes_known": has_bytes and all("bytes" in job for job in jobs),
+        "context_bytes": context_bytes,
+        "context_unknown": unknown_context,
         "assumptions": {
             "worker_base_tokens": WORKER_BASE_TOKENS,
             "bytes_per_token": BYTES_PER_TOKEN,
+            "unknown_context_bytes_per_file": UNKNOWN_CONTEXT_BYTES,
             "verification_cap_ratio": VERIFICATION_CAP_RATIO,
             "pricing": "omitted (model-agnostic; multiply each token bucket by your model's rates)",
         },
@@ -817,7 +880,7 @@ def delivery_problem(job: dict, result) -> str | None:
 
 
 def account(prepared: dict, deliveries: dict, root: Path) -> dict:
-    """Covered and open cells from each group job's result; unassigned and not-applicable cells keep their state."""
+    """Account for each delivery against current source bytes. Any drift reopens the cell."""
     coverage = prepared.get("coverage")
     if not isinstance(coverage, dict) or not isinstance(coverage.get("cells"), list):
         raise ValueError("the prepared review has no coverage; bind it with coverage")
@@ -844,10 +907,18 @@ def account(prepared: dict, deliveries: dict, root: Path) -> dict:
             problem = "map not read: " + ", ".join(unread)
         verdicts[job["job_id"]] = problem, read, partial
     summary = {reviewer: {"covered": 0, "open": 0, "not-applicable": 0} for reviewer in coverage.get("reviewers", {})}
+    current = {}
+    root = Path(root).resolve()
+    for cell in coverage["cells"]:
+        key = cell["path"], cell.get("sha256")
+        if key[1] and key not in current:
+            current[key] = source_matches(root, *key)
     cells = []
     for cell in coverage["cells"]:
         cell = dict(cell)
-        if cell["status"] == "open" and cell.get("job_id") in verdicts:
+        if not current.get((cell["path"], cell.get("sha256")), True):
+            cell.update(status="open", note="source changed or unavailable: refresh and rebind")
+        elif cell["status"] == "open" and cell.get("job_id") in verdicts:
             problem, read, partial = verdicts[cell["job_id"]]
             if problem:
                 cell["note"] = problem
@@ -918,11 +989,11 @@ def main(argv=None) -> int:
         unfinished = [cell for cell in report["cells"] if cell["status"] == "open"]
         print(json.dumps({"summary": report["summary"], "open_total": len(unfinished), "open": unfinished[:20]}))
         return 0
-    roster = json.loads(Path(args.roster).read_text(encoding="utf-8"))
-    bindings = json.loads(Path(args.bindings).read_text(encoding="utf-8"))
     try:
+        roster = json.loads(Path(args.roster).read_text(encoding="utf-8"))
+        bindings = json.loads(Path(args.bindings).read_text(encoding="utf-8"))
         prepared = bind(roster, bindings, args.plugin_root)
-    except ValueError as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         print(json.dumps({"error": str(error)}), file=sys.stderr)
         return 2
     Path(args.out).write_text(json.dumps(prepared, indent=2, sort_keys=True) + "\n", encoding="utf-8")

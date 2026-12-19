@@ -3,6 +3,26 @@
 One section per release, newest first: `## <version>` and what changed for whoever uses the app. The section of the
 version the files hold is the release's notes on GitHub; the pull request into main is refused without it.
 
+## 0.0.6
+
+- Senior Review follows dependency changes to the code that uses them. A manifest-only change can now
+  bring in a specialist for an affected view, even when the view itself did not change.
+- React reviews check which providers are available when an error or loading screen replaces a component.
+- The README now shows the app, introduces the map and lists 14 capabilities before the Robot Shop walkthrough.
+- The browser release test checks all six app views, including Esplorazione between Codice and Motore.
+
+## 0.0.5
+
+- Follow a flow as you change graph filters or expand groups. The detail panel now follows the current view.
+  The desktop app can reopen the selected project after its local server restarts in the same window.
+- When reviewing a whole project with a complete, up-to-date map, Senior Review groups related code by flow
+  and lets reviewers trace calls and data across files. The review page masks secrets in quoted source.
+- Daodan recognizes more credentials in YAML settings and database connection strings.
+- A module can still start for observation when its tests fail. Daodan marks that start as unverified.
+- When you omit the target in `daodan snapshot diff`, Daodan compares the saved run with its own project tree.
+- Try the Robot Shop map from the README. Trace a cart update to the storefront and see what to check
+  before shipping an app built with a coding agent.
+
 ## 0.0.4
 
 - Open a field's history to see which file, tool or model supplied its value. Record why you changed it and

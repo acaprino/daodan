@@ -204,3 +204,4 @@ reasons live here.
 | 2026-12-18 | [Run review jobs in waves on an isolated worker without a shell, and give discovery jobs the gated map documents and two read-only map queries](2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-its-read-only-queries.md) | Accepted |
 | 2026-12-19 | [Bring security classes in by mechanism, with lens roles outside the rosters](2026-12-19-bring-security-classes-in-by-mechanism.md) | Accepted |
 | 2026-12-19 | [Compute a review's flow units in the bind and give each job its cut links, by default with a bound map](2026-12-19-compute-a-reviews-flow-units-in-the-bind-and-give-each-job-its-cut-links.md) | Accepted |
+| 2026-12-19 | [Select reviewers from dependency consumers](2026-12-19-select-reviewers-from-dependency-consumers.md) | Accepted |

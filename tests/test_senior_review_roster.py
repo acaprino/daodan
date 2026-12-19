@@ -42,7 +42,8 @@ MAPPED = {"root": "/project", "target": ".", "created_at": "2026-11-20T00:00:00Z
 MANIFEST = "/project/.map/snapshot.sqlite"
 
 
-def mapped(changed, imports, neighbour=None, *, language="python", manifest=MANIFEST, bound=True):
+def mapped(changed, imports, neighbour=None, *, language="python", manifest=MANIFEST, bound=True, omitted=0,
+           diagnostics=False, missing=False):
     """A branch roster of one changed file of a unit that declares Stripe, with a bound map whose changed symbol
     calls into `neighbour`. `imports` maps a path to its imports in `snapshot.py files`; None as a value is a file
     without a parser, None as the whole is no inventory at all."""
@@ -52,8 +53,14 @@ def mapped(changed, imports, neighbour=None, *, language="python", manifest=MANI
     impact = {"schema": "daodan/edit-impact/v2", "root": "/project", "target": ".", "targets": [{
         "symbol_id": symbol, "file": changed, "start": 1, "end": 2, **after, "callers": {"total": 0, "listed": []},
         "callees": {"total": 1 if neighbour else 0, "listed": [{"file": neighbour}] if neighbour else []}}]}
+    impact["targets"][0]["callees"]["total"] += omitted
     delta = {"schema": "daodan/stale-callers/v1", "base": MAPPED, "candidate": MAPPED, "changed": [
         {"symbol_id": symbol, "file": changed, "change_kind": "body_only", "old": before, "new": after}]}
+    if diagnostics:
+        impact["targets"][0]["l4"] = {"do_not_touch": {"status": "unavailable"}}
+        delta["unavailable_edge_kinds"] = ["OVERRIDES", "INHERITS", "IMPORTS"]
+    if missing:
+        del impact["targets"][0]["callees"]
     context = {"candidate": MAPPED, "base": MAPPED, "stale_callers": delta}
     technologies = {**SNAPSHOT, "manifest": MANIFEST, "units": [{"paths": ["."], "technologies": ["stripe"]}]}
     files = None if imports is None else {"schema": "codebase-map/files/v1", "manifest": manifest, "files": [
@@ -199,6 +206,70 @@ class RigorTest(unittest.TestCase):
             roster = compute(diff_of(non_ui))
             self.assertNotIn(role, roster["roster"], non_ui)
             self.assertFalse(roster["signals"]["content"]["ui_coherence"], non_ui)
+
+    def test_incomplete_neighbour_evidence_never_suppresses_stripe(self):
+        imports = {"run.py": [], "helper.py": []}
+        roster = mapped("run.py", imports, "helper.py", omitted=1)
+        self.assertIn("senior-review:stripe-auditor", roster["roster"])
+        self.assertFalse(roster["signals"]["suppressed"])
+        self.assertTrue(any("1 omitted" in gap for gap in roster["gaps"]))
+
+    def test_unavailable_edit_advice_is_separate_from_missing_neighbours(self):
+        for missing in (False, True):
+            r = mapped("run.py", {"run.py": []}, diagnostics=True, missing=missing)
+            self.assertTrue(any("unavailable_edge_kinds" in gap for gap in r["gaps"]))
+            self.assertTrue(any("do_not_touch" in gap for gap in r["gaps"]))
+            self.assertEqual("senior-review:stripe-auditor" in r["roster"], missing)
+
+    def test_manifests_supported_by_the_project_readers(self):
+        for path in ("npm-shrinkwrap.json", "lib/requirements.in", "requirements/prod.txt",
+                     "gradle/libs.versions.toml", "lib/Directory.Packages.props", "go.work", "a.fsproj"):
+            with self.subTest(path=path):
+                r = compute(diff_of(path))
+                self.assertEqual(r["signals"]["manifest"], [path])
+                self.assertEqual(r["rigor"], "deep")
+                self.assertIn("senior-review:dependency-auditor", r["roster"])
+
+    def test_git_rename_metadata_survives_both_numstat_encodings(self):
+        patch = ("diff --git a/lib/package.json b/lib/archive.txt\nsimilarity index 100%\n"
+                 "rename from lib/package.json\nrename to lib/archive.txt\n")
+        for counts in ("0\t0\tlib/{package.json => archive.txt}\n", "0\t0\t\0lib/package.json\0lib/archive.txt\0"):
+            r = review_roster.compute("branch", patch, review_roster.read_numstat(counts), None, False)
+            self.assertEqual(r["grounding"]["changes"], compute(patch)["grounding"]["changes"])
+            self.assertEqual(r["rigor"], "deep")
+
+    def test_quoted_and_binary_git_paths(self):
+        path = r"m\303\251thodes/Home.tsx"
+        patch = f'--- "a/{path}"\n+++ "b/{path}"\n@@ -1 +1 @@\n-old\n+new\n'
+        r = compute(patch)
+        self.assertEqual(r["grounding"]["conclusion_paths"], ["méthodes/Home.tsx"])
+        self.assertIn("senior-review:react-auditor", r["roster"])
+        for line in ("Binary files a/bun.lockb and b/bun.lockb differ", "GIT binary patch"):
+            r = compute("diff --git a/bun.lockb b/bun.lockb\n" + line + "\n")
+            self.assertEqual(r["signals"]["manifest"], ["bun.lockb"])
+            self.assertIsNone(r["grounding"]["changes"][0]["added"])
+
+    def test_same_file_and_changed_signature_required(self):
+        before = "--- a/a.py\n+++ b/a.py\n@@ -1 +1 @@\n-def cost(x):\n"
+        moved = before + "+pass\n--- a/b.py\n+++ b/b.py\n@@ -1 +1 @@\n-pass\n+def cost(x):\n"
+        self.assertEqual(compute(moved)["rigor"], "standard")
+        self.assertEqual(compute(before + "+def cost(x):\n")["rigor"], "standard")
+        self.assertEqual(compute(before + "+def cost(x, y):\n")["signals"]["interface_changed"], ["cost"])
+        ts = "--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-export function cost(x: number) {\n+export function cost(x: string) {\n"
+        self.assertEqual(compute(ts)["signals"]["interface_changed"], ["cost"])
+        arrow = ("--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n"
+                 "-export const cost = (x: number) => x;\n+export const cost = (x: number) => 2 * x;\n")
+        self.assertFalse(compute(arrow)["signals"]["interface_changed"])
+
+    def test_specialists_have_a_route_from_production_not_tests(self):
+        for role, path in (("memory-safety", "src/api.cpp"), ("local-ipc", "lib/ipc.rs"),
+                           ("build-release", ".github/workflows/test.yml"), ("deployment-boundary", "infra/main.tf"),
+                           ("client-context", "web/post-message.ts"), ("message-authority", "jobs/kafka.py"),
+                           ("http-framing", "src/http/parser.go"), ("identity-transition", "auth/oidc.ts")):
+            with self.subTest(role=role):
+                identity = f"senior-review:{role}-auditor"
+                self.assertIn(identity, compute(diff_of(path))["roster"])
+                self.assertNotIn(identity, compute(diff_of("tests/" + path))["roster"])
 
     def test_deep_adds_testing_and_prior_art(self):
         deep = compute(rigor="deep")["roster"]

@@ -75,7 +75,8 @@ try {
     await page.keyboard.press('Escape');
     await palette.waitFor({ state: 'detached' });
     // The frame: the screens in the bar, no sidebar, the context in the status row, the service and the keys at the foot.
-    assert.deepEqual((await bar.getByRole('button').allInnerTexts()).slice(0, 5), ['Panoramica', 'Analisi', 'Grafo', 'Codice', 'Motore']);
+    const expectedScreens = ['Panoramica', 'Analisi', 'Grafo', 'Codice', 'Esplorazione', 'Motore'];
+    assert.deepEqual((await bar.getByRole('button').allInnerTexts()).slice(0, expectedScreens.length), expectedScreens);
     assert.equal(await tab('Analisi').getAttribute('aria-current'), 'page');
     await page.evaluate(() => document.fonts.ready);
     const beside = (await tab('Motore').boundingBox()).x;  // before there is a graph to count

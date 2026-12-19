@@ -15,6 +15,10 @@ these conventions in the brief. Reuse existing contracts and native report forma
   effective configuration, callers, consumers and guards within admitted read/impact
   scope. Request missing scope or inputs; an unknown prerequisite remains a gap,
   never proof of inapplicability.
+- For a dependency change, follow the package contract into the unchanged
+  consumers in the job's `context_paths`. Check the effective build, defaults
+  and failure paths. Cite the controlling change and the consequence at the
+  consumer. A missing import can leave a loader or plugin unverified.
 - Preserve source and configuration; write only the assigned report. Run checks
   only with permission in the assigned disposable environment. Record actual
   command, candidate and outcome. A tool/input/delivery failure is a review gap,

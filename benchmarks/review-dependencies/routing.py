@@ -1,0 +1,43 @@
+"""Replay specialist routing on the two module projections in selection.py."""
+from selection import CASES
+from daodan.core import composition, review_roster
+
+CASES_BY_ROLE = {
+    "build-release": ".github/workflows/release.yml",
+    "deployment-boundary": "k8s/deployment.yaml",
+    "memory-safety": "src/codec.c",
+    "client-context": "browser/postMessage.ts",
+    "http-framing": "server/http_parser.ts",
+    "identity-transition": "auth/oauth/callback.ts",
+    "local-ipc": "ipc/channel.ts",
+    "message-authority": "queues/consumer.ts",
+}
+
+
+def members(unit, path, shape):
+    path = f"{unit}/{path}"
+    diff = f"--- a/{path}\n+++ b/{path}\n@@ -1 +1 @@\n-old\n+new\n"
+    candidate = {"root": "/project", "target": "."}
+    stack = {**candidate, "units": [{"paths": [unit], "technologies": ["react"]},
+                                   {"paths": ["other"], "technologies": ["tauri"]}]}
+    result = review_roster.compute(shape, diff, None, None, False, technologies=stack,
+                                   context={"candidate": candidate, "catalog": CATALOG})
+    bound = composition.bind(result, {"candidate": candidate, "selection": "automatic",
+                                      "knowledge_selection": ""}, composition.DEFAULT_ROOT)
+    if shape == "light":
+        assert len(bound["jobs"]) == 1
+    names = {m for job in bound["jobs"] for m in job["specialist_ids"]}
+    assert "senior-review:tauri-ipc-auditor" not in names
+    return names
+
+
+if __name__ == "__main__":
+    CATALOG = composition.load_catalog(composition.DEFAULT_ROOT)
+    for shape in ("branch", "light"):
+        for unit, *_ in CASES:
+            hits = controls = 0
+            for name, path in CASES_BY_ROLE.items():
+                role = f"senior-review:{name}-auditor"
+                hits += role in members(unit, path, shape)
+                controls += sum(role in members(unit, p, shape) for p in ("tests/" + path, "src/value.ts"))
+            print(shape, unit, hits, "of 8, controls", controls, "of 16")

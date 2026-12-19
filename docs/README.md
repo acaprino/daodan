@@ -83,7 +83,7 @@ Start with the [architecture index](architecture/README.md). Follow all nine ste
 - **Understand the graph.** [Algorithms and tree walks](architecture/algorithms.md) ·
   [Views and project file](architecture/services/views-and-project-file.md) · [Arrows through hidden nodes](architecture/services/hidden-node-projection.md)
 - **Inspect the results.** [AI touchpoints](architecture/services/ai-touchpoints.md) ·
-  [Review](architecture/services/review.md) · [Dependency security](architecture/services/security.md)
+  [Review](architecture/services/review.md) · [Review a dependency change](architecture/services/review.md#dependency-changes) · [Dependency security](architecture/services/security.md)
 
 ## L4 · Reference
 

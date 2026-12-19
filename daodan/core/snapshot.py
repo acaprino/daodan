@@ -1388,27 +1388,32 @@ def _refresh_action(root: Path) -> str:
     return f"snapshot.py refresh {project.as_posix()}" + ("" if store == CANONICAL_STORE else f" --store {store}")
 
 
-def query_gate(manifest: Path) -> dict | None:
+def query_gate(manifest: Path, *, verify_sources: bool = False) -> dict | None:
     """None when a query may answer from this snapshot, else why not and what to run.
 
-    Only the working run and the published run are gated: the working run when
+    By default only the working run and the published run are gated. A caller
+    comparing a candidate outside these runs can require source verification.
+    The working run is gated when
     its last refresh did not end fresh or left another manifest, both when the
     current source bytes differ from the snapshot. Verified byte identities are reused only
     while the filesystem identity and change clock still match.
     """
     manifest = Path(manifest).resolve()
     run = manifest.parent.parent
-    if manifest.parent.name != "snapshot" or run.parent.name != "runs":
-        return None
     root = run.parent.parent
-    if run.name != WORKING_RUN and published_run(root) != run:
+    managed = manifest.parent.name == "snapshot" and run.parent.name == "runs"
+    working = managed and run.name == WORKING_RUN
+    current = working or (managed and published_run(root) == run)
+    if not current and not verify_sources:
         return None
 
     def needs(reason: str) -> dict:
+        if not current:
+            return {"state": "needs_refresh", "reason": reason, "action": "refresh the candidate snapshot"}
         return {"state": "needs_refresh", "run_id": run.name, "reason": reason,
                 "action": _refresh_action(root) + f", then query run {WORKING_RUN!r}"}
 
-    if run.name == WORKING_RUN:
+    if working:
         refresh = _read_json(run / "refresh.json") or {}
         if refresh.get("status") != "fresh":
             return needs(f"working run refresh is {refresh.get('status', 'missing')}"
@@ -1626,8 +1631,10 @@ def cmd_hook(args: argparse.Namespace) -> int:
 def inventory_rows(manifest: Path) -> list[dict]:
     """Every snapshot file with the identity of its bytes, sorted by path: the inventory a review splits.
     `status` and `imports` (the modules as the source writes them) tell a review which libraries a file uses."""
+    from daodan.core.languages.javascript import COMPUTED_IMPORT
     with open_snapshot(Path(manifest)) as store:
-        rows = [{"path": path, "sha256": entry["raw_hash"], "size": entry["size"],
+        rows = [{"path": path, "sha256": entry["raw_hash"],
+                 **({"imports_incomplete": True} if COMPUTED_IMPORT in entry.get("parser_notes", ()) else {}), "size": entry["size"],
                  "lines": entry.get("lines"), "language": entry.get("language"),
                  "status": entry.get("status"), "imports": list(entry.get("imports") or [])}
                 for path, entry in store.iter_file_headers_only()]
