@@ -91,6 +91,26 @@ Keep the existing [selection](../../daodan/review/contracts/reviewer-selection.t
 For other review bases, use member results and declared gaps. A count of covered files cannot establish
 that a worker saw both sides of a relationship.
 
+#### Decide what missing evidence changes
+
+Start with the exact claim and the [limits of its evidence](../concepts/gaps.md#what-can-i-conclude).
+A source match can prove that a fallback is outside a provider. To establish a regression, check the
+dependency contract on the candidate and the base. To claim recovery worked, observe the failure path.
+Name the proof still needed and the conclusion it limits.
+
+| Evidence missing | Record and decision |
+| --- | --- |
+| A required check on one assigned file | Give the path, `impact: required`, reason and remedy. Keep that file open even if the worker read all its lines. |
+| A required shared input | Keep the job open. A changed, unread or partial map document or assigned context prevents its dependent cells from closing. |
+| An optional runtime observation | Keep an `advisory` gap when the required claim is fully established from source. Preserve the limit on execution claims. |
+| An alert from passive ZAP | Cite the tool and revision, locate the handler and verify independently. A missing binding or stale report cannot establish a clean result. |
+| New evidence | Rebind changed inputs, repeat the affected check and cite the evidence that closed the gap. |
+
+Carry unresolved checks through consolidation. A mandatory gap prevents `PASS` even with no findings.
+Count an issue repeated by a member and its parent once for the same scope. Keep totals and filtered
+findings separate in the [HTML report](../../daodan/core/review_html.py). An empty gap list alone
+cannot establish coverage.
+
 ### 8. Keep positive, negative and regression cases
 
 For each new reviewer or changed rule, preserve a triggering case, a nearby counterexample and a regression

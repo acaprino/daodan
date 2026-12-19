@@ -44,8 +44,8 @@ the run record `.daodan/runs/<run>/work.json`, reviewer results and final report
 - The rigor and the roster are computed from measured signals; the model passes the rigor it read in the request
   and cannot lower a rigor that a risk signal raised (`review_roster.compute`).
 - A prepared review names role files by path and SHA-256 and never copies role text (`composition.bind`).
-- A coverage cell is `covered` only by a result bound to its job that lists the file as read
-  (`composition.account`).
+- A coverage cell requires a bound result, current source bytes and completed checks on both
+  the assigned file and required shared inputs. See [what keeps a check open](../review-playbook.md#decide-what-missing-evidence-changes).
 - While a guard file is active, or for the isolated worker, a read of a file the secret check flags and a write outside
   the allowed roots are refused before the tool runs (`review_guard.evaluate`).
 - A learned fact is never stored: it is computed from the ledger each time (`review_experience.evaluate`).
@@ -78,8 +78,7 @@ Glob, Grep and NotebookEdit. Bash is not matched.
 
 ### Catalog, roles and contracts (`daodan/review/`)
 
-- `catalog.toml` lists the reviewer identities, 78 of them (`tests/test_senior_review_composition.py` holds the
-  count). An identity with a table `[reviewers.compositions.<name>]` is a composition, a list of members; any other
+- `catalog.toml` lists the reviewer identities. An identity with a table `[reviewers.compositions.<name>]` is a composition, a list of members; any other
   is the role file `roles/<name>.md` (`composition.load_catalog`). The
   [reviewer catalog](../../reference/plugins/senior-review-catalog.md) describes them.
 - `reviewer-common.md` holds the conventions every reviewer follows: how to establish evidence, context economy and
@@ -135,7 +134,8 @@ For changesets, `--passive-map CANDIDATE` reuses stored passive ZAP alerts. The
 candidate locator and current sources must match. Only a uniquely bound exact
 handler in the change or its computed read scope can require security review.
 The relevant independent jobs receive the reduced records in `passive`.
-Stale links and incomplete scans remain gaps. This step starts no scanner.
+Stale links, excluded browser observations and incomplete scans remain gaps, including
+an attempted passive check that produced no report. This step starts no scanner.
 Content reviews keep their existing map and handler assignment.
 
 ### Dependency changes
@@ -261,7 +261,10 @@ required obligations still receive a job.
 For content coverage, `bind` compares the SHA-256 digest of each present inventory
 file in scope with its current source. A mismatch requires a refresh. `account`
 checks each file again, including skipped cells. A changed or unavailable file
-reopens its cells even after a successful delivery. Otherwise the result determines
+reopens its cells even after a successful delivery. It also reopens jobs that depend on the
+file through `context_paths`. A job or member gap with `impact: required` blocks the named
+file, or the job when shared or unscoped. An advisory limitation stays in the report.
+Otherwise the result determines
 `covered` or `open` with the reason (`delivery_problem`, including no result, a
 result bound to another job, a failed result, incomplete member checks, a file not read or read in part). The
 arguments and exit codes of each command are in the [CLI reference](../../reference/cli.md#tools-the-plugins-call):
@@ -327,6 +330,9 @@ or the reverse); an environment file is shown like any other, so a short chosen 
 (the owner's rule of 10 December 2026). A secret the check finds in a cited file, a named setting among them, is
 masked too wherever a record quotes it, since the records' check reads them under one name. A text the check
 cannot read is `Not shown`. A page built from reviewer results says that it precedes verification.
+The page and command count declared gaps and degraded dimensions. A member gap repeated in the
+parent report counts once. Coverage, incomplete member names and the count of filtered findings
+are displayed separately and pass through the same masking and escaping as the gaps.
 
 ### `doc_review.py`
 
@@ -352,8 +358,8 @@ other scopes. `premise-auditor` gets them as a discovery role of a deep roster, 
 No document text enters the prepared review. `estimate_tokens` adds each job's document bytes divided by four to its
 initial context, which every turn reads again. `account` keeps every cell of a job open, noted
 `map changed: <path>` while a listed document no longer matches its SHA-256, and `map not read: <path>` while it is in
-neither `read` nor `partial` of the job's result. The worker reads
-the documents with `Read`, as hypotheses. Unless the bindings set `map_tools` to `false`, each of those jobs also carries
+neither `read` nor `partial` of the job's result. A partial map document or assigned context is
+reported as `partial context` and keeps the job open. The worker reads the documents with `Read`, as hypotheses. Unless the bindings set `map_tools` to `false`, each of those jobs also carries
 `map_run` and runs on `isolated-worker-map`, which may query that run
 ([ADR](../../adr/2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-its-read-only-queries.md)).
 

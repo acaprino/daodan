@@ -6,6 +6,9 @@ required = ["dimension", "reviewer", "status", "findings", "gaps", "output_path"
 type = "enum"
 values = ["delivered", "failed"]
 
+# The job and each member supply gaps as a list. A scoped diagnostic gives
+# impact (required or advisory), reason, optional path and optional remedy.
+# Historical text gaps retain their existing partial and member coverage rules.
 [fields.findings]
 type = "array"
 items = "contract:evidenced-finding"
@@ -42,8 +45,9 @@ type = "array"
 items = "string"
 [fields.partial]
 type = "object"
-# read and partial are required for a job with paths: read lists the assigned files
-# and the job's map documents read in full; partial maps a file to why its reading
-# or checks are incomplete.
+# For a job with paths, read lists assigned files and map documents read in full,
+# plus context_paths checked at the required symbols. partial maps each file to
+# the cause of an incomplete read or check. Missing or partial shared evidence
+# keeps the job's cells open.
 # They add to status and member_results and never replace them: a file in partial
 # neither fails the result nor makes a member incomplete.

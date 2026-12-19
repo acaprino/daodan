@@ -645,6 +645,43 @@ class CoverageAccountTest(CoverageCase):
         self.assertEqual(cells[("docs/d.md", CODE)]["status"], "open")
         self.assertIn("checks after line 40 not done", cells[("docs/d.md", CODE)]["note"])
 
+    def test_a_dependency_across_groups_needs_a_current_read_at_the_other_end(self):
+        units = [{"files": ["web/c.ts"], "context": ["app/a.py"]}, {"files": ["app/a.py"]}]
+        prepared = self.bind([CODE], budget=60000, units=units)
+        first = prepared["jobs"][0]
+        self.assertEqual(first["context_paths"], ["app/a.py"])
+
+        def check(**kwargs):
+            cells, _ = self.account(prepared, {first["job_id"]: result(first, **kwargs)})
+            return cells["web/c.ts", CODE]
+
+        read = ["web/c.ts", "app/a.py"]
+        self.assertIn("context not read", check(read=read[:1])["note"])
+        self.assertIn("partial context", check(read=read, partial={"app/a.py": "missing declaration"})["note"])
+        self.assertEqual(check(read=read)["status"], "covered")
+        (self.root / "app/a.py").write_bytes(b"y" * 50000)
+        self.assertIn("context changed", check(read=read)["note"])
+
+    def test_only_the_files_depending_on_a_required_gap_stay_open(self):
+        prepared = self.bind([CODE], budget=60000)
+        job = prepared["jobs"][1]
+        one, two = job["paths"]
+        delivery = result(job, read=job["paths"])
+        delivery["gaps"] = [{"impact": "advisory", "reason": "optional browser check unavailable"}]
+        gap = {"path": one, "impact": "required", "reason": "unknown fallback", "remedy": "read the provider"}
+        delivery["member_results"][0]["gaps"] = [gap]
+        cells, report = self.account(prepared, {job["job_id"]: delivery})
+        self.assertEqual(cells[one, CODE]["status"], "open")
+        self.assertIn("read the provider", cells[one, CODE]["note"])
+        self.assertEqual(cells[two, CODE]["status"], "covered")
+        self.assertEqual(report["summary"][CODE]["covered"], 1)
+        del gap["path"]
+        cells, _ = self.account(prepared, {job["job_id"]: delivery})
+        self.assertIn("required check open", cells[two, CODE]["note"])
+        gap["impact"] = "typo"
+        cells, _ = self.account(prepared, {job["job_id"]: delivery})
+        self.assertIn("invalid result", cells[one, CODE]["note"])
+
     def test_missing_delivery_leaves_cells_open(self):
         prepared = self.bind([CODE], budget=60000)
         for deliveries in ({}, {job["job_id"]: None for job in prepared["jobs"]}):
@@ -949,6 +986,19 @@ class MapBindTest(MapCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(json.loads(run.stdout), bound["token_estimate"])
 
+    def test_passive_coverage_without_a_report_reaches_review_without_inventing_alerts(self):
+        from unittest import mock
+        from daodan.core import flows, observed_entries
+
+        links = {"entries": [], "gaps": [{"site": "app", "reason": "passive_scan_not_started"}],
+                 "source_gaps": [{"source": observed_entries.FILE, "kind": "observations_stale",
+                                  "detail": "Old snapshot.", "remedy": "Repeat exploration."}]}
+        with mock.patch.object(flows, "read_cached_links", return_value=("key", links)):
+            prepared = self.bind([CODE], budget=60000)
+        self.assertIn("Old snapshot. Repeat exploration.", prepared["gaps"])
+        self.assertTrue(any("passive_scan_not_started" in gap for gap in prepared["gaps"]))
+        self.assertFalse(any("passive" in job for job in prepared["jobs"]))
+
     def test_only_the_job_that_reads_the_handler_carries_its_alerts(self):
         from unittest import mock
         from daodan.core import flows, observed_entries
@@ -999,7 +1049,8 @@ class MapAccountTest(MapCase):
         cases = [(self.paths, {}, f"map not read: {first}, {second}"),
                  ([*self.paths, first], {}, f"map not read: {second}"),
                  ([*self.paths, *(str(self.root / path) for path in self.documents)], {}, None),
-                 ([*self.paths, first], {second: "blocked by Secretlint"}, None)]
+                 ([*self.paths, first], {second: "blocked by Secretlint"},
+                  f"partial context: {second}: blocked by Secretlint")]
         for read, partial, note in cases:
             with self.subTest(read=read, partial=partial):
                 report = composition.account(prepared, {job["job_id"]: result(job, read=read, partial=partial)},

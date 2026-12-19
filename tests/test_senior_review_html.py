@@ -194,11 +194,46 @@ class CommandTests(unittest.TestCase):
             final.write_text(json.dumps({"retained_findings": [HIGH], "filtered_findings": [LOW, LOW],
                                          "degraded_dimensions": ["security"], "coverage": {"files": 11},
                                          "gaps": "python not covered"}), encoding="utf-8")
-            findings, gaps, verified = review_html.load([final])
-            self.assertTrue(verified)
-            self.assertEqual(gaps, ["python not covered", "degraded dimension: security",
-                                    "filtered by verification: 2", 'coverage: {&quot;files&quot;: 11}'])
-            self.assertNotIn("before verification", review_html.render(findings, gaps, verified=verified))
+            accounting = []
+            findings, gaps, final = review_html.load([final], accounting=accounting)
+            self.assertTrue(final)
+            self.assertEqual(gaps, ["python not covered", {"degraded dimension": "security"}])
+            self.assertEqual(accounting, [{"filtered by verification": 2, "coverage": {"files": 11}}])
+            page = review_html.render(findings, gaps, verified=final, accounting=accounting)
+            self.assertNotIn("before verification", page)
+            self.assertIn("2 gaps", page)
+            self.assertIn("filtered by verification", page)
+            self.assertNotIn("&amp;quot;", page)
+
+    def test_clean_report_and_private_totals_do_not_create_gaps(self):
+        from secret_formats import BY_NAME
+        token = BY_NAME["github-classic-pat"].value("coverage")
+        with tempfile.TemporaryDirectory() as folder:
+            final, out = Path(folder, "final.json"), Path(folder, "report.html")
+            final.write_text(json.dumps({"retained_findings": [], "filtered_findings": [],
+                                         "coverage": {"open": 0, "comment": f"<script>{token}"}}))
+            with mock.patch("builtins.print") as printed:
+                self.assertEqual(review_html.main(["render", str(final), "--out", str(out)]), 0)
+            self.assertEqual(json.loads(printed.call_args.args[0])["gaps"], 0)
+            page = out.read_text()
+            self.assertIn("0 findings · 0 gaps", page)
+            self.assertIn("filtered by verification</dt><dd>0", page)
+            self.assertIn("&lt;script&gt;", page)
+            self.assertNotIn(token, page)
+
+    def test_member_gaps_are_visible_once_per_report(self):
+        with tempfile.TemporaryDirectory() as folder:
+            result = Path(folder, "result.json")
+            gap = {"impact": "required", "path": "a.py", "reason": "missing", "remedy": "restore"}
+            result.write_text(json.dumps({"findings": [], "gaps": [gap], "member_results": [
+                {"gaps": [gap, "another check"]}]}))
+            accounting = []
+            _, gaps, _ = review_html.load([result], accounting=accounting)
+            self.assertEqual(gaps, [gap, "another check"])
+            page = review_html.render([], gaps, verified=False, accounting=accounting)
+            self.assertIn("required checks remain open", page)
+            self.assertIn("incomplete members", page)
+            self.assertIn("remedy</dt><dd>restore", page)
 
     def test_input_without_findings_fails(self):
         with tempfile.TemporaryDirectory() as folder:

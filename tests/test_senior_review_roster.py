@@ -207,6 +207,16 @@ class RigorTest(unittest.TestCase):
             self.assertNotIn(role, roster["roster"], non_ui)
             self.assertFalse(roster["signals"]["content"]["ui_coherence"], non_ui)
 
+    def test_trace_limits_and_outdated_sources_remain_visible_to_selection(self):
+        facts = {"complete": False, "source_gaps": [{"kind": "observations_stale", "remedy": "repeat"}],
+                 "source_gap_count": 3, "gap_count": 1, "gaps": [], "card": {"fresh": False}}
+        gaps = review_roster.evidence_gaps(facts, "trace")
+        self.assertIn("trace.source_gaps: 2 omitted of 3", gaps)
+        self.assertIn("trace.gaps: 1 omitted of 1", gaps)
+        self.assertIn("trace.card.fresh: false", gaps)
+        self.assertIn("trace.complete: false", gaps)
+        self.assertTrue(any("repeat" in gap for gap in gaps))
+
     def test_incomplete_neighbour_evidence_never_suppresses_stripe(self):
         imports = {"run.py": [], "helper.py": []}
         roster = mapped("run.py", imports, "helper.py", omitted=1)

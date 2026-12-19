@@ -88,18 +88,17 @@ def as_list(value):
     return value if isinstance(value, list) else [value]
 
 
-def load(paths):
-    """The findings and gaps of the given result files, each finding with its file's `reviewer` when it has none.
+def load(paths, *, accounting=None):
+    """Return findings, declared gaps and whether every input is a final report.
 
-    A final report also contributes its degraded dimensions, filtered count and coverage as gaps. The third
-    value is True when every file is a final report, whose `retained_findings` survived verification.
+    Keep per-report totals separate. Retained findings may still be contested.
     """
-    findings, gaps, verified = [], [], True
+    findings, gaps, final = [], [], True
     for path in paths:
         record = json.loads(Path(path).read_text(encoding="utf-8"))
         if not isinstance(record, dict):
             raise ValueError(f"{path}: not a JSON object")
-        verified = verified and "retained_findings" in record
+        final = final and "retained_findings" in record
         items = record.get("retained_findings", record.get("findings"))
         if not isinstance(items, list):
             raise ValueError(f"{path}: no retained_findings or findings list")
@@ -107,14 +106,29 @@ def load(paths):
             if not isinstance(item, dict):
                 raise ValueError(f"{path}: a finding is not an object")
             findings.append({"reviewer": record.get("reviewer"), **item})
-        gaps.extend(as_list(record.get("gaps")))
-        gaps.extend(f"degraded dimension: {text(item)}" for item in as_list(record.get("degraded_dimensions")))
-        if "filtered_findings" in record:
-            filtered = record["filtered_findings"]
-            gaps.append(f"filtered by verification: {len(filtered) if isinstance(filtered, list) else text(filtered)}")
-        if record.get("coverage"):
-            gaps.append(f"coverage: {text(record['coverage'])}")
-    return findings, gaps, verified
+        declared = list(as_list(record.get("gaps")))
+        incomplete = []
+        for member in as_list(record.get("member_results")):
+            if isinstance(member, dict):
+                if member.get("status") != "delivered" or member.get("coverage") != "complete":
+                    incomplete.append(member.get("specialist_id") or "unknown")
+                for gap in as_list(member.get("gaps")):
+                    if gap not in declared:
+                        declared.append(gap)
+        gaps.extend(declared)
+        for dimension in as_list(record.get("degraded_dimensions")):
+            gaps.append({"degraded dimension": dimension})
+        if accounting is not None:
+            data = {key: record[key] for key in ("reviewer", "coverage", "knowledge_coverage", "partial", "status")
+                    if key in record and record[key] is not None}
+            if incomplete:
+                data["incomplete members"] = incomplete
+            if "filtered_findings" in record:
+                filtered = record["filtered_findings"]
+                data["filtered by verification"] = len(filtered) if isinstance(filtered, list) else filtered
+            if data:
+                accounting.append(data)
+    return findings, gaps, final
 
 
 def text(value):
@@ -186,6 +200,14 @@ def section(title, body):
     return f"<h3>{title}</h3>{body}"
 
 
+def details(item):
+    """Render a checked record as readable fields, including the scope, reason and remedy when present."""
+    if not isinstance(item, dict) or not item:
+        return text(item)
+    return "<dl>" + "".join(f"<div><dt>{text(key)}</dt><dd>{text(value)}</dd></div>"
+                           for key, value in item.items()) + "</dl>"
+
+
 def article(ref, anchor, finding, excerpt):
     severity = text(finding.get("severity"))
     place = f"{text(finding.get('file'))}:{text(finding.get('line'))}"
@@ -220,7 +242,7 @@ def article(ref, anchor, finding, excerpt):
     return "".join(parts)
 
 
-def render(findings, gaps, title="Review findings", root=None, verified=True):
+def render(findings, gaps, title="Review findings", root=None, verified=True, accounting=()):
     """The whole page for these findings, ordered by severity, file and line; unverified ones say so."""
     quoted = set()  # the secrets the cited files hold, masked wherever a record quotes them
 
@@ -236,7 +258,8 @@ def render(findings, gaps, title="Review findings", root=None, verified=True):
 
     order = sorted(range(len(findings)), key=lambda index: rank(findings[index]))
     excerpts = {index: source_lines(root, findings[index], read_lines) for index in order}
-    shown, gaps = checked_records(findings, gaps, quoted)
+    shown, checked = checked_records(findings, [*gaps, *accounting], quoted)
+    gaps, accounting = checked[:len(gaps)], checked[len(gaps):]
     ordered = [shown[index] for index in order]
     width = max(2, len(str(len(ordered))))
     # The page shows the checked record; the cited lines are read from the file the record names.
@@ -252,8 +275,13 @@ def render(findings, gaps, title="Review findings", root=None, verified=True):
     for ref, anchor, finding, _ in entries:
         files.setdefault(text(finding.get("file")), []).append(f'<a href="#{anchor}">{ref}</a>')
     by_file = "".join(f"<li><code>{file}</code>{''.join(links)}</li>" for file, links in sorted(files.items()))
-    gap_items = "".join(f"<li>{text(gap)}</li>" for gap in gaps) or "<li>none declared</li>"
+    totals = "".join(f"<li>{details(item)}</li>" for item in accounting)
+    accounting_section = (f'<section class="block" id="coverage"><h2>Coverage and verification</h2>'
+                          f'<ul>{totals}</ul></section>') if totals else ""
+    gap_items = "".join(f"<li>{details(gap)}</li>" for gap in gaps) or "<li>none declared</li>"
     summary = f"{len(ordered)} findings" + (f" ({', '.join(counts)})" if counts else "") + f" · {len(gaps)} gaps"
+    if any(isinstance(item, dict) and item.get("impact") == "required" for item in gaps):
+        summary += " · required checks remain open"
     if not verified:
         summary += " · before verification: some may be filtered in the final report"
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
@@ -263,7 +291,7 @@ def render(findings, gaps, title="Review findings", root=None, verified=True):
             f'<nav aria-label="Index"><h3>Findings</h3><ol>{by_finding}</ol><h3>By file</h3><ul>{by_file}</ul>'
             f'<ul><li><a href="#gaps">Coverage gaps</a></li><li><a href="#reply-block">Reply for the agent</a></li></ul></nav>'
             f"<main>{''.join(article(ref, anchor, finding, excerpt) for ref, anchor, finding, excerpt in entries)}"
-            f'<section class="block" id="gaps"><h2>Coverage gaps</h2><ul>{gap_items}</ul></section>'
+            f'{accounting_section}<section class="block" id="gaps"><h2>Coverage gaps</h2><ul>{gap_items}</ul></section>'
             f'<section class="block" id="reply-block"><h2>Reply for the agent</h2>'
             f'<p class="muted">Paste this block into the session.</p><pre id="reply"></pre></section>'
             f"</main></div><script>{JS}</script></body></html>\n")
@@ -279,11 +307,12 @@ def main(argv=None):
     command.add_argument("--title", default="Review findings")
     args = parser.parse_args(argv)
     try:
-        findings, gaps, verified = load(args.results)
+        accounting = []
+        findings, gaps, final = load(args.results, accounting=accounting)
     except (OSError, ValueError) as error:
         print(f"review_html: {error}", file=sys.stderr)
         return 1
-    page = render(findings, gaps, args.title, Path(args.root) if args.root else None, verified)
+    page = render(findings, gaps, args.title, Path(args.root) if args.root else None, verified=final, accounting=accounting)
     Path(args.out).write_text(page, encoding="utf-8")
     print(json.dumps({"output_path": args.out, "findings": len(findings), "gaps": len(gaps)}))
     return 0

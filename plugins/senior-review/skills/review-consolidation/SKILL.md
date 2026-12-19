@@ -19,7 +19,12 @@ Validate `member_results`, including failures, timeouts and incomplete coverage.
 Share canonical finding IDs without duplicating findings; preserve source role,
 native severity, premise and evidence provenance in one ledger. Failed or missing
 required coverage prevents completion; never merge failure into success.
-A single final writer emits the report.
+Carry unresolved job and member `gaps` into the final report once per affected
+check and scope. Preserve the reason, remedy and impact. A `required` gap leaves
+the affected file open, or the job when shared. Reconcile it against `partial`,
+the current candidate and actual reads before allowing `PASS` in any variant.
+An `advisory` gap remains visible. Report coverage totals and filtered counts
+separately. A single final writer emits the report.
 
 Account separately for the critic and eligible verification lenses
 under the host isolation/run-record mechanism; discovery cannot satisfy a check

@@ -84,7 +84,9 @@ Label each finding's decisive evidence, strongest first:
    reviewer once. Continued silence: salvage partial output as
    `[undelivered -- collected by orchestrator]`, marking the dimension **degraded**
    or **not delivered** when empty, never clean. Missing required deliveries/checks
-   remain incomplete regardless of flags.
+   remain incomplete regardless of flags. Resolve `impact: required` gaps
+   against fresh evidence on the same candidate before `PASS`. Check the
+   member and job records even when their declared coverage says `complete`.
 2. **The work tree is left as found:** compare complete pre-review and final
    workspace snapshots. New status entries do not prove ownership. Workers record
    created files, original absence and final hashes in an explicit manifest;
