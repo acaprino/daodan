@@ -122,13 +122,15 @@ class RigorTest(unittest.TestCase):
                 roster = compute(diff_of("web/" + name), rigor="deep")
                 self.assertIn("senior-review:typescript-auditor", roster["roster"])
 
-    def test_python_and_stripe_add_their_specialists(self):
+    def test_python_rust_and_stripe_add_their_specialists(self):
         python = compute(diff_of("app/orders/pricing.py"))
         self.assertEqual(python["roster"], review_roster.STANDARD_ROSTER + ["senior-review:python-auditor"])
         hook = compute(diff_of("api/hooks.go").replace("+x = 2", "+event = stripe.Webhook.construct_event(body, sig, key)"))
         self.assertIn("senior-review:stripe-auditor", hook["roster"])
         units = {**SNAPSHOT, "units": [{"paths": ["."], "technologies": ["stripe"]}]}
         self.assertIn("senior-review:stripe-auditor", compute(technologies=units, context=BOUND)["roster"])
+        rust = compute(diff_of("crates/core/src/parse.rs"))
+        self.assertEqual(rust["roster"], review_roster.STANDARD_ROSTER + ["senior-review:rust-auditor"])
         for text in ("+.row.stripe { background: #eee }", "+// zebra stripe rows", "+Add a Stripe section to the page"):
             plain = compute(diff_of("web/table.go").replace("+x = 2", text))
             self.assertNotIn("senior-review:stripe-auditor", plain["roster"], text)

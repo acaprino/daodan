@@ -135,6 +135,7 @@ LANGUAGE_ROLE = {
     "typescript": "senior-review:typescript-auditor",
     "react": "senior-review:react-auditor",
     "python": "senior-review:python-auditor",
+    "rust": "senior-review:rust-auditor",
 }
 # Registry ids the map recognizes in the build unit of a reviewed file (`snapshot.py technologies`).
 TECHNOLOGY_ROLE = {

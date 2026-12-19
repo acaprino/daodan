@@ -168,6 +168,7 @@ of a branch review picks them from their mandates
 |---|---|---|---|
 | `typescript-auditor` | Places where the TypeScript types stop describing the runtime value | standalone | Language `typescript` (`.ts`, `.tsx`, `.mts`, `.cts`, `tsconfig*.json`) |
 | `python-auditor` | Python evaluation and control-flow semantics that give a wrong result: defaults, binding, short-circuit, return and exception paths | standalone | Language `python` (`.py`, `.pyi`) |
+| `rust-auditor` | Safe Rust whose language semantics give a wrong result: reachable panics, release-mode overflow and casts, drop order and guard scope, discarded results, async cancellation and blocking | standalone | Language `rust` (`.rs`) |
 | `stripe-auditor` | Stripe integration code that loses, duplicates or trusts a payment event | standalone | Signal `stripe`; technology `stripe`, dropped when the map proves that no changed file and no one-hop neighbour imports it |
 | `tauri-ipc-auditor` | Tauri IPC paths on which a compromised webview reaches the host | `tauri-auditor` | none |
 | `tauri-hardening-auditor` | Tauri configuration that widens the boundary beyond what the page needs | `tauri-auditor` | none |
