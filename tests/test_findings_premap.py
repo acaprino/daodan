@@ -56,6 +56,16 @@ def summary(record: dict) -> dict:
                      for g in record.get("gaps", ())]}
 
 
+@pytest.mark.parametrize("name", ["js-angular", "js-bun", "js-nextjs", "js-pnpm-workspace", "js-sveltekit",
+                                  "js-vite-react-ts", "js-vue-pnpm"])
+def test_the_corpus_answers_every_command_the_pre_map_asks_typescript(tmp_path, name):
+    """TypeScript's answers in the corpus are those its source asks today (`--showConfig` of each tsconfig and its
+    `getPathsBasePath` script): a command not recorded would leave the whole source `model_not_run`, and its facts out."""
+    record = corpus_premap(tmp_path, name)
+    assert [gap["detail"] for gap in record["gaps"]
+            if gap["kind"] == "model_not_run" and gap["source"].startswith("tsc@")] == []
+
+
 def test_a_pnpm_workspace_member_depends_on_the_member_it_names(tmp_path):
     """`js-pnpm-workspace` (pnpm-lock.yaml): apps/web declares `"@acme/shared": "workspace:*"`. Correct: the unit
     @acme/web has `depends_on: ["@acme/shared"]`, or a gap names the pnpm workspace it could not link."""
