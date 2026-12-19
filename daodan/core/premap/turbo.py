@@ -3,7 +3,8 @@
 Reads root `turbo.json` / `turbo.jsonc` files (skipping package-level configs that extend `//`) using tree-sitter JSON,
 runs `./node_modules/.bin/turbo run <tasks...> --dry=json` once per workspace root (on the packages restored by
 `container_runner.TOOLS["turbo"]`), and the dry run of the command of each stated root script whose only command is a
-Turborepo run with no pass-through arguments (as npm-tests reads it, with no `pre` or `post` script), and emits:
+Turborepo run (as npm-tests reads it, with no `pre` or `post` script), `--dry=json` before the `--` of the arguments
+it passes to the tasks, and emits:
 - `command_files` on the root `turbo.json`/`turbo.jsonc` (with declaration lines from `command_nodes._turbo`) and on
   each workspace member's `package.json` (`npx --no turbo run <taskId>`, with `needs` from `dependencies`),
 - `builds` for runnable `build` tasks,
@@ -13,9 +14,10 @@ Turborepo run with no pass-through arguments (as npm-tests reads it, with no `pr
   task with no dependency runs once, through it),
 - a `tests_run_elsewhere` gap for each stated command whose suites those runs run: a package's `test` script its
   `turbo-run` runs, and a root script whose only command is a Turborepo run, where Turborepo's answer to that command
-  lists only `test` tasks the dry run lists, each with a run of its own, and the tasks they depend on. Step 7 does not
-  run it again unless it starts Playwright or Bun (`dynamic/javascript.PREPARED`). A root script that runs anything
-  beside them, or passes arguments to the tasks (`--`), runs as written.
+  lists only `test` tasks the dry run lists, each with a run of its own, and the tasks they depend on, and gives them
+  no arguments (`cliArguments`). Step 7 does not run it again unless it starts Playwright or Bun
+  (`dynamic/javascript.PREPARED`). A root script that runs anything beside them, or whose tasks Turborepo gives
+  arguments, runs as written: their own runs do not get those arguments.
 """
 from __future__ import annotations
 
@@ -29,7 +31,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 from daodan.core import graph_algorithms
 from daodan.core.premap import command_nodes, npm_lock, npm_start, npm_tests, shell
 
-NAME, VERSION, RANK = "turbo", "daodan/premap/v5", "model"
+NAME, VERSION, RANK = "turbo", "daodan/premap/v6", "model"
 COMMAND_NODES = True
 CONFIGS = command_nodes.TURBOFILES
 COMMAND_MANIFESTS = CONFIGS
@@ -71,8 +73,10 @@ def _config_files(context) -> list[tuple[str, str, list[str], dict[str, int]]]:
 
 
 def _dry(folder: str, words: list[str]) -> NativeCommand:
-    return {"tool": NAME, "argv": ["./node_modules/.bin/turbo", *words, "--dry=json"], "cwd": folder, "env": ENV,
-            "phase": "execute"}
+    """Turborepo's dry run of `turbo <words>`, `--dry=json` before `--`: Turborepo passes what follows to the tasks."""
+    at = words.index("--") if "--" in words else len(words)
+    return {"tool": NAME, "argv": ["./node_modules/.bin/turbo", *words[:at], "--dry=json", *words[at:]], "cwd": folder,
+            "env": ENV, "phase": "execute"}
 
 
 def commands(context: FactContext) -> list[NativeCommand] | None:
@@ -95,16 +99,14 @@ def _task_root(workspace: str, directory: str | None) -> str | None:
 
 def _only_turbo(context: FactContext, test: dict) -> list[str] | None:
     """The words after `turbo` where `npm run` of the script the entry declares runs one command, a Turborepo run, as
-    npm-tests reads it: the script is one step, and no `pre` or `post` script runs with it. Not where the run passes
-    arguments to its tasks (`--`): Turborepo would pass `--dry=json` to them as well and run them, and the tasks' own
-    runs do not run them with those arguments."""
+    npm-tests reads it: the script is one step, and no `pre` or `post` script runs with it."""
     name = test["declared_in"].partition("#scripts.")[2]
     scripts = (npm_lock.manifests(context).get(test["root"]) or {}).get("scripts") or {}
     if f"pre{name}" in scripts or f"post{name}" in scripts or not isinstance(scripts.get(name), str):
         return None
     steps = shell.package_script(scripts[name], test["declared_in"], []) or []
     hits = npm_tests._runners(steps, {}) if len(steps) == 1 else []
-    return hits[0][2][1:] if [hit[1] for hit in hits] == ["turbo"] and "--" not in hits[0][2] else None
+    return hits[0][2][1:] if [hit[1] for hit in hits] == ["turbo"] else None
 
 
 def _scripted(context: FactContext, folders: set[str]) -> list[tuple[dict, NativeCommand]]:
@@ -226,7 +228,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                                            "does not run the script again unless it starts Playwright or Bun"})
 
     # a root script that runs only test tasks with a run of their own, and what they depend on, would repeat them; one
-    # that runs more keeps its run, or what it runs beside them would run nowhere
+    # that runs more, or gives them arguments their own runs do not get, keeps its run, or what it runs would run nowhere
     for (test, query), answer in zip(_scripted(context, set(by_folder)), results[len(by_folder):]):
         parsed = _tasks(answer)
         if parsed is None:
@@ -237,9 +239,11 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         items, deps = parsed
         runs = {item["taskId"] for item in items}
         own = sorted(listed.get(query["cwd"], set()) & runs)
-        if own and runs <= graph_algorithms.reachable(own, lambda task_id: deps.get(task_id, ())):
+        if (own and not any(item.get("cliArguments") for item in items)
+                and runs <= graph_algorithms.reachable(own, lambda task_id: deps.get(task_id, ()))):
+            words = shlex.join(word for word in query["argv"][1:] if word != "--dry=json")
             gaps.append({"kind": "tests_run_elsewhere", "path": test["declared_in"],
-                         "detail": f"{test['declared_in']} runs `turbo {shlex.join(query['argv'][1:-1])}`, whose tasks "
+                         "detail": f"{test['declared_in']} runs `turbo {words}`, whose tasks "
                                    f"Turborepo lists as {', '.join(own)} and those they depend on: each runs on its "
                                    "own, through its package's `test` script, or `turbo run <taskId>` where it depends "
                                    "on other tasks, and the script does not run them again"})

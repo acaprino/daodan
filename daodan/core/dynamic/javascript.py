@@ -24,7 +24,7 @@ as containers, the `tests_need_container_engine` gap of a C# test project that i
 `web_server`). Any other webServer runs, and its process inherits the recorder. Where every script of a runner
 watches (the pre-map's `tests_not_declared`), none runs; nor does a script whose suites other runs run (its
 `tests_run_elsewhere`: a package's `test` script a Turborepo or Nx task with dependencies runs, a root script whose
-only command is a Turborepo run, with no pass-through arguments, of tasks that each run on their own), unless it
+only command is a Turborepo run of tasks that each run on their own, to which Turborepo gives no arguments), unless it
 starts Playwright or Bun (`PREPARED`): the task that runs it gets none of the browsers, controls and Bun this observer
 gives the script, so it runs beside the task. Their gaps come back with the runs', which explain a language's outcome.
 
