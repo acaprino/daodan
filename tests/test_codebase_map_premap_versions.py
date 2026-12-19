@@ -2,7 +2,7 @@
 declare the language version as data (Package.swift, .csproj), and Gradle's model of the Java and Kotlin targets.
 
 Renovate's answers are the recorded ones of the corpus (`tests/fixtures/benchmarks/project-model/results/premap-runs/`), Gradle's
-are recorded on Modal by `tests/fixtures/premap/versions/gradle/record.py` (`<fixture>.json` beside it).
+are recorded in a container by `tests/fixtures/premap/versions/gradle/record.py` (`<fixture>.json` beside it).
 """
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ import gzip
 import json
 from pathlib import Path
 import shutil
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -139,24 +138,107 @@ def projects(record: dict) -> dict:
 
 
 def test_each_gradle_answer_records_the_current_script_and_init_file():
+    # Klaxon's run and the root run of gradle-root-fails-after-configure exercise the failed configuration paths. The
+    # other runs require a complete model.
+    failed = {("klaxon", "."), ("gradle-root-fails-after-configure", ".")}
     for path in (ANSWERS / "gradle").glob("*.json"):
         runs = recorded(f"gradle/{path.stem}")["runs"]
         assert runs, path
         for run in runs:
             assert run["command"]["argv"] == ["sh", "-c", gradle.SCRIPT, "gradle", gradle.INIT], path
-            # Klaxon exercises the failed configuration path. The other fixtures require a complete model.
-            assert run["result"]["returncode"] == (1 if path.stem == "klaxon" else 0), path
+            assert run["result"]["returncode"] == (1 if (path.stem, run["command"]["cwd"]) in failed else 0), path
 
 
-def test_gradle_runs_once_per_top_build_with_the_registries_open():
+def test_gradle_runs_in_each_build_s_root_with_the_registries_open():
+    """Gradle stops at the nearest settings file: `libs/money` is a build of its own, which the root may include or not;
+    buildSrc and a nested script are the root build's."""
     class Context:
         class inventory:  # noqa: N801 - the shape Context gives a source
             files = ["settings.gradle.kts", "app/build.gradle.kts", "buildSrc/build.gradle.kts",
                      "libs/money/settings.gradle.kts", "tools/gen/build.gradle", "web/package.json"]
 
-    [command] = gradle.commands(Context())  # buildSrc, an included build and a nested script are the top's
-    assert command["cwd"] == "." and command["phase"] == "prepare"
-    assert command["argv"][:2] == ["sh", "-c"] and command["argv"][-1] == gradle.INIT
+    commands = gradle.commands(Context())
+    assert [command["cwd"] for command in commands] == [".", "libs/money"]
+    assert all(c["phase"] == "prepare" and c["argv"] == ["sh", "-c", gradle.SCRIPT, "gradle", gradle.INIT]
+               for c in commands)
+
+
+def test_gradle_runs_once_per_build_and_never_in_a_fixture_among_a_project_s_resources(tmp_path):
+    """`samples/demo` has its own settings and no build includes it: Gradle configures it in its folder, so its project
+    is a unit and its start is stated. `tooling`, which the root includes and configured, `sub`, a project of the root
+    build with settings of its own, and `src/test/resources/fixture`, a TestKit fixture among the root project's test
+    resources, run no Gradle in the container: the root's answer stands for them, the fixture is no unit, which the
+    module graph does not ask of it, nor of a project of the fixture's own (`sub` below it, which runs no command), and
+    the Java gap jvm-files leaves at each folder is answered."""
+    runs = {run["command"]["cwd"]: run["result"] for run in recorded("gradle/nested-builds")["runs"]}
+    assert {cwd: bool(result["stdout"]) for cwd, result in runs.items()} == {
+        ".": True, "sub": False, "tooling": False, "samples/demo": True, "src/test/resources/fixture": False}
+    readers = tuple(s for s in premap.SOURCES if not hasattr(s, "commands"))
+    record = gradle_build(tmp_path, "nested-builds", sources=(*readers, gradle))
+    assert sorted((u["root"], u["name"], u.get("display_name")) for u in record["units"]
+                  if u["kind"] == "gradle-project") == [
+        (".", ":", "shop"), ("samples/demo", ":", "demo"), ("sub", ":sub", None), ("tooling", ":tooling", "tooling")]
+    assert [(s["root"], s["argv"]) for s in record["starts"]] == [("sub", ["gradle", ":sub:run"]),
+                                                                  ("samples/demo", ["gradle", ":run"])]
+    assert not [g for g in record["gaps"] if g["kind"].startswith("model_") or g["kind"] == "toolchain_undeclared"]
+    own = ANSWERS / "nested-builds"
+    files = {path.relative_to(own).as_posix(): path.read_text(encoding="utf-8") for path in own.rglob("*")
+             if path.is_file()}
+    files["src/test/resources/fixture/sub/build.gradle.kts"] = "plugins { java }\n"
+    record = build(tmp_path / "with-sub", "nested-builds", (*readers, gradle), files, answers="gradle/nested-builds")
+    assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
+
+
+def test_a_build_that_a_failed_run_configured_runs_gradle_in_its_own_folder(tmp_path):
+    """The root build configures `tooling`, which it includes, then fails in `help`: that run answers for neither
+    build, so Gradle runs again in `tooling`, whose own run configures it and answers for its Java version."""
+    runs = {r["command"]["cwd"]: r["result"] for r in recorded("gradle/gradle-root-fails-after-configure")["runs"]}
+    printed = [json.loads(line[1:]) for line in runs["."]["stdout"].split("\n") if line.startswith(gradle.SEPARATOR)]
+    assert any(r["kind"] == "project" and r["build"] == "tooling" for r in printed)  # the failed run configured it
+    assert (runs["."]["returncode"], runs["tooling"]["returncode"], bool(runs["tooling"]["stdout"])) == (1, 0, True)
+    record = gradle_build(tmp_path, "gradle-root-fails-after-configure", sources=(jvm_files, gradle))
+    assert projects(record)[":tooling"]["root"] == "tooling"
+    assert sorted((g["kind"], g["path"]) for g in record["gaps"]
+                  if g["kind"].startswith("model_") or g["kind"] == "toolchain_undeclared") == [
+        ("model_partial", "."), ("toolchain_undeclared", ".")]
+
+
+def test_an_included_build_that_fails_alone_keeps_what_the_build_including_it_printed():
+    """The root build fails while configuring and has printed its settings, `tooling` among its builds; `tooling`'s own
+    run stops before its settings. Its unit stands, and its gap says what is unknown of it, not that its settings did
+    not evaluate."""
+    def build(folder, name, nested):
+        return {"kind": "build", "root": f"/w{folder}", "name": name, "nested": nested, "gradle": "9.9.1",
+                "projects": [{"path": ":", "dir": f"/w{folder}", "buildFile": f"/w{folder}/build.gradle.kts",
+                              "buildFileExists": True}]}
+
+    def answer(*records):
+        return {"root": "/w", "returncode": 1, "stderr": "Could not resolve a plugin",
+                "stdout": "".join(gradle.SEPARATOR + json.dumps(record) + "\n" for record in records)}
+    read = gradle.read(None, [{"cwd": "."}, {"cwd": "tooling"}],
+                       [answer(build("", "app", False), build("/tooling", "tooling", True)), answer()])
+    assert sorted(unit["name"] for unit in read["facts"]["units"]) == [":", ":tooling"]
+    assert [(gap["kind"], gap["path"]) for gap in read["gaps"]] == [("model_partial", "."),
+                                                                    ("model_partial", "tooling")]
+
+
+def test_an_included_build_read_in_its_own_folder_names_its_edges_as_its_units_are():
+    """The root includes `lib` and does not configure it; `lib`'s own command does, as a root build: `:` uses `:core`
+    there, which is `:lib:core` in the build tree the units are named by."""
+    def build(name, nested):
+        return {"kind": "build", "root": "/w/lib", "name": name, "nested": nested, "gradle": "9.9.1", "projects": [
+            {"path": path, "dir": f"/w/lib{folder}", "buildFile": f"/w/lib{folder}/build.gradle.kts",
+             "buildFileExists": True} for path, folder in ((":", ""), (":core", "/core"))]}
+
+    def answer(*records):
+        return {"root": "/w", "returncode": 0, "stderr": "",
+                "stdout": "".join(gradle.SEPARATOR + json.dumps(record) + "\n" for record in records)}
+    root = {"kind": "build", "root": "/w", "name": "app", "nested": False, "gradle": "9.9.1", "projects": []}
+    own = [{"kind": "project", "build": None, "path": path, "buildFile": f"/w/lib{folder}/build.gradle.kts",
+            "uses": uses, "facts": {}} for path, folder, uses in ((":", "", [":core"]), (":core", "/core", []))]
+    facts = gradle.read(None, [{"cwd": "."}, {"cwd": "lib"}], [answer(root, build("lib", True)),
+                                                               answer(build("lib", False), *own)])["facts"]
+    assert {u["name"]: u.get("depends_on") for u in facts["units"]} == {":lib": [":lib:core"], ":lib:core": []}
 
 
 def test_the_repositories_a_gradle_build_resolves_from_are_registries():

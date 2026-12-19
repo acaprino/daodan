@@ -115,32 +115,6 @@
     "argv": [
      "go",
      "list",
-     "-m",
-     "-json",
-     "all"
-    ],
-    "cwd": "_examples/demo",
-    "env": {
-     "GOFLAGS": "-mod=readonly",
-     "GOTOOLCHAIN": "local",
-     "CGO_ENABLED": "1",
-     "GOWORK": "off"
-    },
-    "phase": "prepare"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "{\n\t\"Path\": \"example.com/demo\",\n\t\"Main\": true,\n\t\"Dir\": \"/work/go_nested/_examples/demo\",\n\t\"GoMod\": \"/work/go_nested/_examples/demo/go.mod\",\n\t\"GoVersion\": \"1.22\"\n}\n{\n\t\"Path\": \"example.com/app\",\n\t\"Version\": \"v0.0.0\",\n\t\"Replace\": {\n\t\t\"Path\": \"../..\",\n\t\t\"Dir\": \"/work/go_nested\",\n\t\t\"GoMod\": \"/work/go_nested/go.mod\",\n\t\t\"GoVersion\": \"1.22\"\n\t},\n\t\"Dir\": \"/work/go_nested\",\n\t\"GoMod\": \"/work/go_nested/go.mod\",\n\t\"GoVersion\": \"1.22\"\n}\n",
-    "stderr": "",
-    "root": "/work/go_nested"
-   }
-  },
-  {
-   "command": {
-    "tool": "go",
-    "argv": [
-     "go",
-     "list",
      "-e",
      "-json",
      "./..."
@@ -203,32 +177,6 @@
      "GOWORK": "off"
     },
     "phase": "execute"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "{\n\t\"Path\": \"example.com/app\",\n\t\"Main\": true,\n\t\"Dir\": \"/work/go_nested\",\n\t\"GoMod\": \"/work/go_nested/go.mod\",\n\t\"GoVersion\": \"1.22\"\n}\n",
-    "stderr": "",
-    "root": "/work/go_nested"
-   }
-  },
-  {
-   "command": {
-    "tool": "go",
-    "argv": [
-     "go",
-     "list",
-     "-m",
-     "-json",
-     "all"
-    ],
-    "cwd": ".",
-    "env": {
-     "GOFLAGS": "-mod=readonly",
-     "GOTOOLCHAIN": "local",
-     "CGO_ENABLED": "1",
-     "GOWORK": "off"
-    },
-    "phase": "prepare"
    },
    "result": {
     "returncode": 0,

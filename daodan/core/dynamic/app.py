@@ -35,6 +35,7 @@ from daodan.core.dynamic import python as python_tests
 from daodan.core.dynamic import module_runtime, passive_run, runner, zap
 from daodan.core.preparation import node_runtime
 from daodan.core.indexers import typescript
+from daodan.core.paths import inside
 
 # The recorder used by the desktop driver for window startup.
 STARTUP_OBSERVER: Observer = python_tests
@@ -339,7 +340,7 @@ def _pages(rows: list[dict], root: str) -> list[str]:
     return sorted({
         row["path"] for row in rows
         if row.get("page") and isinstance(row.get("schema"), str) and "{}" not in row["schema"]
-        and (root == "." or row["site"].startswith(f"{root}/"))
+        and inside(row["site"], root)
     })
 
 

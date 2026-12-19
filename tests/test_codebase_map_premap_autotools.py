@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -72,6 +71,33 @@ def test_a_makefile_am_beside_a_configure_ac_is_no_gap_and_another_dialect_still
         {"returncode": 2, "stdout": "", "stderr": "no"} for _ in commands])
     assert sorted(g["path"] for g in rec["gaps"] if g["kind"] == "not_executed") == [
         "examples/Makefile.am", "win32/Makefile.msc"]
+
+
+def test_a_linked_configure_ac_is_an_autotools_build_for_make_the_reader_and_the_model(tmp_path):
+    """`libs/x/configure.ac` is a link, beside `Makefile.am`, `Makefile.in` and a generated `configure`. Nothing reads
+    the file, so it is no gap: the folder is Autotools', as the preparation finds it (`make.own_configure` with
+    `is_file`). Make runs no `./configure` there, its `Makefile.am` is no orphan and its `Makefile.in` no template of
+    Make's, and the model configures it."""
+    (tmp_path / "elsewhere.ac").write_text("AC_INIT([x], [1])\n", encoding="utf-8")
+    lib = tmp_path / "proj" / "libs/x"
+    lib.mkdir(parents=True)
+    for name, text in {"x.c": "int x(void) { return 0; }\n", "Makefile.am": "x_SOURCES = x.c\n",
+                       "Makefile.in": "all:\n", "configure": "#!/bin/sh\n"}.items():
+        (lib / name).write_text(text, encoding="utf-8")
+    (lib / "configure.ac").symlink_to(tmp_path / "elsewhere.ac")
+    ran = []
+
+    def runner(commands):
+        ran.extend(commands)
+        return [{"returncode": 2, "stdout": "", "stderr": "no"} for _ in commands]
+
+    rec = record(tmp_path, (make, autotools, autotools.MODEL), runner)
+    assert not [g for g in rec["gaps"] if g["kind"] in ("source_failed", "manifest_unreadable")]
+    assert sorted(g["path"] for g in rec["gaps"] if g["kind"] == "not_executed") == [
+        "examples/Makefile.am", "win32/Makefile.msc"]
+    assert [c["cwd"] for c in ran if c["tool"] == autotools.MODEL.NAME] == ["contrib/minizip", "libs/x"]
+    assert [c["argv"] for c in ran if c["tool"] == "make"] == [list(make.DRY_RUN)]  # contrib/minizip's own Makefile
+    assert not make.own_configure(lambda name: (lib / name).is_file())  # the preparation's answer for the folder
 
 
 def test_autotools_model_parses_autoconf_trace_and_expanded_make_lists(tmp_path):

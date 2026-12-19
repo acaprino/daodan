@@ -85,7 +85,6 @@ import fnmatch
 import hashlib
 import json
 import re
-import sys
 from collections import Counter, defaultdict, deque
 from functools import cache, cached_property
 from pathlib import Path, PurePosixPath
@@ -218,6 +217,7 @@ def validate_rules(rules: list, *, recorded=False) -> list[dict]:
 
 
 def _under(file: str, prefixes) -> bool:
+    # not `paths.inside`, where '' is the root: here an empty prefix (a rule's `in`, `--boundary`) holds no file
     return not prefixes or any(p == "." or file == p or file.startswith(p.rstrip("/") + "/") for p in prefixes)
 
 
@@ -1972,10 +1972,7 @@ def _terminal(direction, edge, nxt):
 
 
 def _inside(boundary, node):
-    if not boundary or "::" not in node:
-        return True
-    file = node.split("::", 1)[0]
-    return any(b == "." or file == b or file.startswith(b.rstrip("/") + "/") for b in boundary)
+    return "::" not in node or _under(node.split("::", 1)[0], boundary)
 
 
 def _reached_gaps(links, seen):

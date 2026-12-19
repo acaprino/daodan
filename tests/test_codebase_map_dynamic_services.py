@@ -415,7 +415,8 @@ def test_a_compose_up_behind_options_daodan_does_not_read_is_a_line_not_read(lin
     assert compose.invocations(f"{line}\n{other}") == ([], [line])
     assert compose.mentions(line)
     assert not any(map(compose.mentions, ("pip install docker-compose", "sudo apt-get install -y docker-compose",
-                                          "command -v docker-compose")))
+                                          "command -v docker-compose", "sudo command -v docker-compose",
+                                          "command -pV docker-compose")))
 
 
 def test_a_step_that_starts_docker_compose_is_a_fact_with_where_it_runs_and_its_variables(tmp_path):
@@ -528,6 +529,39 @@ def test_each_service_compose_starts_for_a_step_is_a_fact_as_compose_gives_it():
     failed, partial = out["gaps"]
     assert (failed["kind"], failed["path"]) == ("model_failed", STEP + "x") and "POSTGRES_PASSWORD" in failed["detail"]
     assert (partial["kind"], partial["path"]) == ("model_partial", "y") and "TAG" in partial["detail"]
+
+
+def test_the_services_a_step_starts_are_units_of_the_file_compose_reads_for_it():
+    """The step's first Compose file, in each form Compose takes it (`--file=`, `-f<file>`, `COMPOSE_FILE` in the
+    step's environment or on its command), is the manifest of the units, not the primary file beside the step."""
+    files = {"compose.yaml": "services:\n  web:\n    image: web:1\n",
+             "ci/compose.ci.yml": "services:\n  db:\n    image: postgres:16\n"}
+    up = ["docker", "compose", "up", "-d", "db"]
+    steps = [{**UP, "argv": ["docker", "compose", "--file=ci/compose.ci.yml", *up[2:]]},
+             {**UP, "argv": ["docker", "compose", "-fci/compose.ci.yml", *up[2:]]},
+             {**UP, "argv": up, "env": {"COMPOSE_FILE": "ci/compose.ci.yml:ci/other.yml"}},
+             {**UP, "argv": ["COMPOSE_FILE=ci/compose.ci.yml", *up]}]
+    model = {"returncode": 0, "stdout": json.dumps({"services": {"db": {"image": "postgres:16"}}}), "stderr": "",
+             "root": "/work"}
+    for step in steps:
+        context = SimpleNamespace(inventory=SimpleNamespace(files=sorted(files), text=files.get),
+                                  stated={"compose": [step]})
+        out = compose.read(context, compose.commands(context)[:1], [model])
+        assert [(unit["manifest"], unit["name"]) for unit in out["facts"]["units"]] == [("ci/compose.ci.yml", "db")]
+
+
+def test_a_tracked_env_value_in_compose_s_words_for_a_step_is_its_name():
+    """Compose's error and its warnings for a step name a tracked .env's value by its placeholder: the gap says
+    `${NAME}`, as it does for a project's file."""
+    context = SimpleNamespace(stated={"compose": [UP, {**UP, "declared_in": "y"}]})
+    port = placed(".env", "PORT")
+    warned = f'level=warning msg="The \\"TAG\\" variable is not set. Defaulting to a blank string. ({port})"'
+    out = compose.read(context, compose.commands(context), [
+        {"returncode": 1, "stdout": "", "stderr": f"invalid proto: {port}\n", "root": "/work"},
+        {"returncode": 0, "stdout": json.dumps({"services": {}}), "stderr": warned, "root": "/work"}])
+    first, warning = (gap["detail"] for gap in out["gaps"])
+    assert first.endswith("invalid proto: ${PORT}") and warning.endswith('Defaulting to a blank string. (${PORT})"')
+    assert port not in json.dumps(out)
 
 
 def test_compose_s_start_order_and_its_bind_mounts_are_facts_as_compose_gives_them():

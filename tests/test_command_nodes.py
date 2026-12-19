@@ -168,6 +168,23 @@ def test_a_makefile_variable_is_read_with_no_space_before_its_operator_and_inden
     assert nodes[0]["runs"] == [[9, "echo $(NAME)"], [11, "FLAG=1 ./ci"]] and not gaps  # inside a rule: its recipe
 
 
+def test_a_makefile_variable_the_shell_or_a_define_sets_has_its_definition_and_is_no_literal_of_a_recipe():
+    """`!=` and `define … endef` define what a recipe leaves open; the grammar keeps a define's body as raw text, which
+    names nothing. A value the shell gives is no literal: neither is one it gives after a literal one."""
+    text = ("DOCKER != command -v $(PODMAN) || echo docker\ndefine RUN\ndocker run --rm $(IMAGE)\nendef\n"
+            "override define OV+=\nx\nendef\nTAG = one\nTAG != git describe\nup:\n\t$(DOCKER) compose up\n"
+            "\t$(RUN) $(OV) $(TAG)\n")
+    [node], variables, gaps = command_nodes.read("Makefile", text)
+    assert node["open"] == ["DOCKER", "RUN", "OV", "TAG"] and not gaps
+    assert variables == {"DOCKER": [(1, "DOCKER != command -v $(PODMAN) || echo docker", ["PODMAN"])],
+                         "RUN": [(2, "define RUN docker run --rm $(IMAGE) endef", [])],
+                         "OV": [(5, "define OV+= x endef", [])],  # no `OV+`
+                         "TAG": [(8, "TAG = one", []), (9, "TAG != git describe", [])]}
+    recipes = {}
+    command_nodes._make("Makefile", text, "", recipes=recipes)
+    assert recipes[12] == "${MAKE_EXPRESSION} ${MAKE_EXPRESSION} ${MAKE_EXPRESSION}"
+
+
 def test_a_makefile_the_grammar_does_not_read_whole_says_the_line_and_keeps_the_other_rules():
     nodes, _, gaps = command_nodes.read("Makefile", "ok:\n\techo ok\n\nV := $(shell node -e \"f(g('x').y)\")\n")
     assert [node["name"] for node in nodes] == ["ok"]

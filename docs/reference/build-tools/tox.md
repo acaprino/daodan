@@ -31,7 +31,10 @@ Quoted text stays in its argument. Nested commands, compound commands and invali
 
 The `tox` entry of a folder selects one environment whose commands run pytest or unittest. The selection
 prefers Python 3.13, then 3.12, then an environment named `py3`, `py`, `test`, `tests` or `unit`, then one for a later Python
-(the lowest first), then any other. An environment for a Python below 3.12 is never chosen.
+(the lowest first), then any other. The Python is the `base_python` tox resolves, from the environment name's factor
+or as set, read as virtualenv reads a spec, undotted or dotted, with or without an interpreter (`py311`, `python3.11`,
+`pypy3.10`, `3.11`). An environment for a Python below 3.12 is never chosen. A `base_python` given as a path has no
+version before tox finds that interpreter: the environment is ranked by its name.
 
 When a folder has both a tox entry and a pytest or unittest entry, the observer runs one of them: the direct entry
 when its `deps` hold no tox substitution or factor condition, unless the person chose tox; the tox entry otherwise.
@@ -61,7 +64,8 @@ tox run --workdir /daodan/state/tox-work-<n> [-e <env>] --notest
 # execution
 env PYTHONPATH=/daodan/site DYN_ROOT=/work DYN_OUT=/daodan/out/observed-<n>-%p.json \
   timeout -s INT -k 30 3600 tox run --workdir /daodan/state/tox-work-<n> --skip-pkg-install \
-  -x testenv.pass_env+=PYTHONPATH -x testenv.pass_env+=DYN_ROOT -x testenv.pass_env+=DYN_OUT [-e <env>]
+  -x testenv.pass_env+=PYTHONPATH -x testenv.pass_env+=DYN_ROOT -x testenv.pass_env+=DYN_OUT \
+  -x testenv.pass_env+=PYTHON_CPU_COUNT,PYTEST_XDIST_AUTO_NUM_WORKERS,UV_CONCURRENT_BUILDS [-e <env>]
 ```
 
 Step 7, a module's start, build or verified test that calls tox (`daodan/core/preparation/tox.py`):
@@ -70,9 +74,12 @@ Step 7, a module's start, build or verified test that calls tox (`daodan/core/pr
 # preparation, once per folder and named environment
 tox run --workdir /daodan/state/tox-work/<sha256 of the folder> [-e <env>] --notest
 # execution
-export TOX_SKIP_PKG_INSTALL=1
+export TOX_SKIP_PKG_INSTALL=1 TOX_OVERRIDE=testenv.pass_env+=PYTHON_CPU_COUNT,PYTEST_XDIST_AUTO_NUM_WORKERS,UV_CONCURRENT_BUILDS
 export TOX_WORK_DIR=/daodan/state/tox-work/<sha256 of the folder>
 ```
+
+The variables added to `pass_env` are Python's worker caps (`WORKERS`), which a module that runs tox gets as a Python
+module does: tox hands a command only the variables its `pass_env` names. `TOX_OVERRIDE` is the default of `-x`.
 
 ## Code
 
@@ -80,7 +87,7 @@ export TOX_WORK_DIR=/daodan/state/tox-work/<sha256 of the folder>
 - [`daodan/core/premap/python_tests.py`](../../../daodan/core/premap/python_tests.py) and `_tox` in
   [`command_nodes.py`](../../../daodan/core/premap/command_nodes.py): the static readers of `tox.ini`.
 - [`daodan/core/preparation/tox.py`](../../../daodan/core/preparation/tox.py): `VERSION`, `NEED`, `ENV`, `WORK`,
-  `restores`, `module_lines`, `checks`.
+  `WORKERS`, `PASS_ENV`, `restores`, `module_lines`, `checks`.
 - [`daodan/core/dynamic/python.py`](../../../daodan/core/dynamic/python.py): the choice between tox and a direct
   runner (`plan`, `TOX_ONLY`), and the `toxrun` function of the execution.
 - [`daodan/core/test_runners.py`](../../../daodan/core/test_runners.py): `tox` among `PYTHON_RUNNERS`.
@@ -91,13 +98,18 @@ export TOX_WORK_DIR=/daodan/state/tox-work/<sha256 of the folder>
 - The recorder needs Python 3.12 or later. An environment for an older Python has its command node and no test run.
   In the execution the interpreter is the first one found in the tox work folder, else the image's; one without
   `sys.monitoring` is a `python_too_old` gap.
-- `tox config` that fails, or prints what is not INI, is a `model_failed` gap.
+- `tox config` that fails, or prints what is not INI, is a `model_failed` gap. What it prints holds what tox
+  resolved, `set_env` values too, and never reaches the gap: the gap gives the end of tox's error output, else the
+  number of lines printed, and the number of a line that is not INI.
 - A `--notest` that fails under the recorder is a `test_dependencies_not_installed` gap; for a module it leaves a
   failure marker that fails the module's check, with a `restore_failed` gap.
 - Declaration lines exist only for `tox.ini`: the nodes of the other three formats have no line, and their listing is
   marked `partial`.
 - A `deps` line with a tox substitution or a factor condition is not installed for a direct pytest or unittest run:
   `test_dependencies_not_installed`.
+- The variables Daodan adds to `pass_env` reach the `[testenv]` of an INI configuration and the environments that
+  inherit its list. An environment that sets its own `pass_env`, or one of `tox.toml` or `[tool.tox]` (`env_run_base`),
+  keeps its own list: its commands count the CPUs themselves.
 
 ## Tests
 

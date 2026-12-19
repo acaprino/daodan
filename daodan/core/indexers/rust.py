@@ -38,6 +38,7 @@ from daodan.core import code_graph
 from daodan.core import preparation
 from daodan.core.engine_tools import RUST_ANALYZER_RELEASE as INDEX_VERSION
 from daodan.core.languages._treesitter import nodes_of_types
+from daodan.core.paths import inside
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc and the linker the build scripts' builds need
 
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
@@ -259,15 +260,11 @@ def _off(node, where: str = HOST, scripts=False, cfgs=()) -> str | None:
     return None
 
 
-def _inside(rel: str, folder: str) -> bool:
-    return folder in ("", ".") or rel == folder or rel.startswith(folder + "/")
-
-
 def _configuration(index, rel: str) -> tuple[str, object, list[str]]:
     """Where rust-analyzer read `rel`, whether the build scripts ran there and the cfgs its crate's set: the run
     whose root holds `rel` nearest, as it wrote beside its index (`<index>.cfg.json`: `failed` its crates whose build
     script failed, `cfgs` each crate's); the host with no build script where nothing says otherwise."""
-    owners = [(prefix, Path(path)) for path, prefix in getattr(index, "sources", ()) if _inside(rel, prefix)]
+    owners = [(prefix, Path(path)) for path, prefix in getattr(index, "sources", ()) if inside(rel, prefix)]
     if not owners:
         return HOST, False, []
     _prefix, path = max(owners, key=lambda item: len(item[0]))
@@ -276,9 +273,9 @@ def _configuration(index, rel: str) -> tuple[str, object, list[str]]:
     except (OSError, ValueError):
         return HOST, False, []
     where = said.get("target") or HOST
-    if any(_inside(rel, folder) for folder in said.get("failed") or ()):
+    if any(inside(rel, folder) for folder in said.get("failed") or ()):
         return where, "failed", []
-    crates = [folder for folder in said.get("cfgs") or {} if _inside(rel, folder)]
+    crates = [folder for folder in said.get("cfgs") or {} if inside(rel, folder)]
     return where, bool(said.get("scripts")), said["cfgs"][max(crates, key=len)] if crates else []
 
 
@@ -550,7 +547,7 @@ def _boxed(project_dir: Path, work_dir: Path, boxes: list[str], toolchains: list
         return {"state": "unavailable", "reason": f"rust-analyzer runs only in Daodan's container: {result['cause']}",
                 "install": result["remedy"], "gaps": []}
     prepared = _text(out / "prepare.log")
-    gaps = [*needs["gaps"], *preparation.missing(prepared), *preparation.restore_gaps(prepared),
+    gaps = [*needs["gaps"], *preparation.log_gaps(prepared),
             *(result.get("gaps") or ())]  # and what the copy left out (`container.copy_perimeter`)
     if result["state"] != "done":
         return {"state": "failed", "gaps": gaps, "reason": f"the container run of rust-analyzer ended {result['state']}"

@@ -17,6 +17,10 @@ PLANNING = {
 
 NEED = None
 ENV = None
+# GNU Make runs one job at a time unless a recipe or MAKEFLAGS asks `-j`, and counts no CPUs; a recipe's `nproc` counts
+# those of the runner's pin (`DAODAN_CPUS`, `taskset`). Make sizes nothing by the machine, so no parameter needs the
+# container's shape. A recipe the kernel kills for memory is the runner's `memory_limit_reached`; a `./configure` that
+# fails is `restore_failed`.
 
 
 def _roots(one: dict) -> list[str]:

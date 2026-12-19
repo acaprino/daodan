@@ -1,9 +1,11 @@
 """Unit tests for the native tox pre-map model (`premap.tox`) and Step 7 tox execution (`dynamic.python`, `runner`)."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
+from unittest import mock
 
-from daodan.core import premap, snapshot
+from daodan.core import container, premap, preparation, snapshot
 from daodan.core.dynamic import app, python as dynamic_python, runner
 from daodan.core.snapshot_store import open_snapshot
 
@@ -95,6 +97,35 @@ def test_tox_read_skips_tests_when_only_older_python_envs_exist(tmp_path):
     assert len(out["facts"]["command_files"][0]["nodes"]) == 1
 
 
+def test_tox_never_picks_an_environment_whose_dotted_python_is_below_3_12(tmp_path):
+    ctx = _context(tmp_path, {"tox.ini": "[testenv:unit]\ncommands = pytest\n"})
+    cmds = premap.tox.commands(ctx)
+    cfg_stdout = ("[testenv:unit]\ncommands = pytest\nbase_python = python3.11\n"
+                  "[testenv:legacy]\ncommands = pytest\nbase_python = py3.10\n"
+                  "[testenv:modern]\ncommands = pytest\nbase_python = python3.13\n")
+    out = premap.tox.read(ctx, cmds, [{"returncode": 0, "stdout": "unit\nlegacy\nmodern\n", "stderr": ""},
+                                      {"returncode": 0, "stdout": cfg_stdout, "stderr": ""}])
+    [test] = out["facts"]["tests"]
+    assert test["argv"] == ["tox", "run", "-e", "modern"]
+    # the `base_python` tox 4.67 prints for these names: no 3.12 or later beside them, so no tox test at all
+    for env, spec in (("3.11", "3.11"), ("cpython-3.11", "3.11"), ("pypy-3.10", "pypy3.10"), ("pypy310", "pypy310")):
+        out = premap.tox.read(ctx, cmds, [{"returncode": 0, "stdout": f"{env}\n", "stderr": ""},
+                                          {"returncode": 0, "stdout": f"[testenv:{env}]\ncommands = pytest\n"
+                                                                      f"base_python = {spec}\n", "stderr": ""}])
+        assert "tests" not in out["facts"], env
+
+
+def test_tox_output_that_is_no_ini_is_a_gap_by_its_line_never_its_text(tmp_path):
+    ctx = _context(tmp_path, {"tox.ini": "[testenv]\nset_env = TOKEN=hunter2-s3cret\ncommands = pytest\n"})
+    cmds = premap.tox.commands(ctx)
+    cfg_stdout = "[testenv:py313]\ncommands = pytest\nTOKEN hunter2-s3cret\n"
+    out = premap.tox.read(ctx, cmds, [{"returncode": 0, "stdout": "py313\n", "stderr": ""},
+                                      {"returncode": 0, "stdout": cfg_stdout, "stderr": ""}])
+    [gap] = out["gaps"]
+    assert (gap["kind"], gap["cause"]) == ("model_failed", "invalid tox output") and "line 3" in gap["detail"]
+    assert "hunter2" not in str(gap)
+
+
 def test_tox_read_records_model_failed_gap(tmp_path):
     ctx = _context(tmp_path, {"tox.toml": 'env_list = ["py313"]\n'})
     cmds = premap.tox.commands(ctx)
@@ -105,6 +136,19 @@ def test_tox_read_records_model_failed_gap(tmp_path):
     out = premap.tox.read(ctx, cmds, results)
     assert not out["facts"]
     assert out["gaps"][0]["kind"] == "model_failed" and out["gaps"][0]["path"] == "tox.toml"
+
+
+def test_a_tox_config_that_fails_with_no_error_output_never_puts_its_output_in_the_gap(tmp_path):
+    """tox printed the sections it resolved, a `set_env` value among them, and no error: the gap counts those lines."""
+    ctx = _context(tmp_path, {"tox.ini": "[testenv]\nset_env = TOKEN=hunter2-s3cret\ncommands = pytest\n"})
+    cmds = premap.tox.commands(ctx)
+    out = premap.tox.read(ctx, cmds, [{"returncode": 0, "stdout": "py313\n", "stderr": ""},
+                                      {"returncode": 1, "stdout": "[testenv:py313]\nset_env = TOKEN=hunter2-s3cret\n",
+                                       "stderr": ""}])
+    [gap] = out["gaps"]
+    assert (gap["cause"], gap["detail"]) == ("tox config failed",
+                                             "tox config failed (status 1): no error output, 2 lines of output")
+    assert "hunter2" not in str(gap)
 
 
 def test_dynamic_python_plans_and_scripts_tox_runs():
@@ -124,6 +168,7 @@ def test_dynamic_python_plans_and_scripts_tox_runs():
     assert "tox run --workdir" in prepare and "--notest" in prepare
     assert "toxrun 0 ." in execute and "--skip-pkg-install" in execute
     assert "testenv.pass_env+=PYTHONPATH" in execute and "testenv.pass_env+=DYN_OUT" in execute
+    assert "-x testenv.pass_env+=PYTHON_CPU_COUNT,PYTEST_XDIST_AUTO_NUM_WORKERS" in execute  # the run's worker caps
     assert needs["tools"] is not None and any("tox==" in line for line in needs["tools"]["lines"])
 
 
@@ -144,17 +189,31 @@ def test_dynamic_python_prefers_tox_over_pytest_with_unexpanded_tox_deps():
 
 
 def test_dynamic_runner_supports_tox_starts(tmp_path):
-    (tmp_path / "tox.ini").write_text("[testenv:serve]\ncommands = python -m http.server 8000\n", encoding="utf-8")
+    from test_codebase_map_dynamic_javascript import Played
+
+    project = tmp_path / "proj"
+    project.mkdir()
+    (project / "tox.ini").write_text("[testenv:serve]\ncommands = python -m http.server 8000\n", encoding="utf-8")
     entry = {"root": ".", "runner": "tox", "argv": ["tox", "run", "-e", "serve"], "declared_in": "tox.ini#testenv:serve",
              "mode": "dev", "port": 8000, "needs_build": False, "surface": "web"}
     assert runner.family(entry, {}) == "tox"
-    planned = app.plan({"starts": [entry], "units": [], "toolchains": []}, project=tmp_path)
+    planned = app.plan({"starts": [entry], "units": [], "toolchains": []}, project=project)
     assert len(planned["apps"]) == 1 and not planned["gaps"]
-    own = runner.restored(tmp_path, planned)
+    own = runner.restored(project, planned)
     assert any("tox==" in line for line in own["setup"])
     assert any("--notest" in line and "-e serve" in line for line in own["lines"])
     _, execute = runner.build_scripts(planned, [], own)
     assert "TOX_WORK_DIR=" in execute and "TOX_SKIP_PKG_INSTALL=1" in execute
+    # What tox runs are Python's tools: the module gets Python's worker caps, and tox passes them to its commands.
+    assert "TOX_OVERRIDE=testenv.pass_env+=PYTHON_CPU_COUNT,PYTEST_XDIST_AUTO_NUM_WORKERS" in execute
+    played = Played({"app-0.json": json.dumps({"state": "ready", "address": "http://localhost:8000/", "port": 8000,
+                                               "seconds": 1, "stopped": "term", "left": [], "tail": ""})},
+                    {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    with mock.patch.object(container, "run_in_container", played), \
+            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        app.observe(project, planned, tmp_path / "runs")
+    assert {"PYTHON_CPU_COUNT", "PYTEST_XDIST_AUTO_NUM_WORKERS"} <= set(played.given["workers"]["variables"])
 
 
 def test_tox_needed_only_by_the_tests_is_prepared_per_module(tmp_path):

@@ -48,8 +48,8 @@ from daodan.core import dynamic
 from daodan.core import preparation
 from daodan.core.dynamic import callgrind
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc for linking, dpkg, python3
+from daodan.core.paths import inside
 from daodan.core.preparation import pkgconfig
-from daodan.core.preparation.base import inside as _inside
 from daodan.core.preparation.rust import RUST_STD, STD_SETUP, toolchain_at as _toolchain
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
@@ -90,11 +90,11 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
         roots[homes.get(crate, crate)].append(crate)
 
     def tested(crate: str) -> bool:
-        nested = [other for other in crates if other != crate and _inside(other, crate)]
-        own = [rel for rel in files if rel.endswith(".rs") and _inside(rel, crate)
-               and not any(_inside(rel, other) for other in nested)]
+        nested = [other for other in crates if other != crate and inside(other, crate)]
+        own = [rel for rel in files if rel.endswith(".rs") and inside(rel, crate)
+               and not any(inside(rel, other) for other in nested)]
         tests = posixpath.normpath(f"{crate}/tests")
-        return any(_inside(rel, tests) for rel in own) or any(TEST.search(read(rel) or "") for rel in own)
+        return any(inside(rel, tests) for rel in own) or any(TEST.search(read(rel) or "") for rel in own)
 
     runs, gaps, chains = [], [], []
     for root, members in sorted(roots.items()):
@@ -212,7 +212,7 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
         return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "sites": [], "runs": [],
                 "gaps": [], "facts": {}}
     prepared = _text(out_dir / "prepare.log")
-    gaps = [*needs["gaps"], *preparation.missing(prepared), *preparation.restore_gaps(prepared),
+    gaps = [*needs["gaps"], *preparation.log_gaps(prepared),
             *(result.get("gaps") or ()), *package_gaps]  # and what the copy left out (`container.copy_perimeter`)
     if result["state"] == "failed":
         return {"state": "failed", "cause": result.get("cause") or "the container run failed",

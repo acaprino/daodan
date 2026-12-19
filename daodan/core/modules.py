@@ -32,9 +32,10 @@ import tempfile
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core.snapshot_store import inventory_digest, logical_digest, open_snapshot  # noqa: E402
-from daodan.core.module_inventory import (EMPTY_DIRECTORY, StaleSource, _Inventory, _digest, _inside, _join,  # noqa: E402,F401
+from daodan.core.module_inventory import (EMPTY_DIRECTORY, StaleSource, _Inventory, _digest, _join,  # noqa: E402,F401
                               _json, _plain, _posix, slug)
 from daodan.core.build_units import ECOSYSTEMS, READERS, SUFFIX_READERS  # noqa: E402,F401
+from daodan.core.paths import inside  # noqa: E402
 from daodan.core.module_records import (DECLARED_FILE, DECLARED_SCHEMA, LEDGER_FILE, LEDGER_SCHEMA, LOCATIONS,  # noqa: E402,F401
                             MAX_MEMBERS, MAX_MODULES, MODULE_KINDS, ledger_name, load_ledger, resolve_evidence,
                             resolve_members, validate_module, validate_modules, write_ledger)
@@ -293,13 +294,13 @@ def owners_of(graph: dict, rel: str) -> list[str]:
     """The most specific physical scopes holding a file, including colocated units."""
     best, depth = [], -2
     for module in graph["modules"]:
-        if module["provenance"] not in PHYSICAL or any(_inside(rel, p) for p in module["excluded"]):
+        if module["provenance"] not in PHYSICAL or any(inside(rel, p) for p in module["excluded"]):
             continue
         for path in module["paths"]:
             candidate_depth = -1 if path == "." else len(path)
-            if _inside(rel, path) and candidate_depth > depth:
+            if inside(rel, path) and candidate_depth > depth:
                 best, depth = [module["id"]], candidate_depth
-            elif _inside(rel, path) and candidate_depth == depth:
+            elif inside(rel, path) and candidate_depth == depth:
                 best.append(module["id"])
     return best
 

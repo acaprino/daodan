@@ -19,6 +19,7 @@ from pathlib import PurePosixPath
 
 from daodan.core import edge_view, graph_algorithms, versions
 from daodan.core import node_model
+from daodan.core.paths import inside
 from daodan.formats import STACK_SOURCES, unambiguous_formats
 from daodan.core.premap.suffix_table import NAMES
 from daodan.core.service_registry import load as load_registry, marked
@@ -63,10 +64,6 @@ def unlinked(found: dict) -> dict:
         return {"gaps": [], "count": 0}
     return {"gaps": [{"site": gap["site"], "symbol": gap.get("symbol") or "", "reason": gap["reason"]} for gap in found["gaps"]],
             "count": found["gap_count"]}
-
-
-def _inside(path: str, root: str) -> bool:
-    return root in ("", ".") or path == root or path.startswith(root.rstrip("/") + "/")
 
 
 def _dependencies(module: dict) -> list[dict]:
@@ -225,7 +222,7 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
             sign = module.get("technology_evidence", {}).get(ident)
             if sign is None:  # older records did not retain the module's declaring site
                 signs = (s for s in found.get("signs", []) if module_declaration(s))
-                sign = library_sources.get(ident) or next((s for s in signs if any(_inside(s["path"], path) for path in paths)), {})
+                sign = library_sources.get(ident) or next((s for s in signs if any(inside(s["path"], path) for path in paths)), {})
             technologies.append({"name": found["name"], "category": found.get("category") or "tecnologia",
                                  "source": (sign.get("path") or "") + (f":{sign['line']}" if sign.get("line") else ""),
                                  **({"version": next(iter(installed_versions[ident]))} if len(installed_versions[ident]) == 1 else {}),
@@ -240,7 +237,7 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
                                  **({"image": service["image"]} if service.get("image") else {})})
     for unit in units:
         parents = [other for other in units if other is not unit and other["root"] != unit["root"]
-                   and _inside(unit["root"], other["root"])]
+                   and inside(unit["root"], other["root"])]
         unit["parent"] = max(parents, key=lambda other: len(other["root"]))["id"] if parents else None
     by_file, by_name = _file_signs(stack["technologies"], logos), _mark_by_name(logos)
 
@@ -756,10 +753,10 @@ def flow(
     to_prove = []
     for group in sorted(crossed):
         inner = {end for item in pool for end in (item["source"], item["target"]) if seen(end) == group}
-        inside = defaultdict(set)
+        arcs = defaultdict(set)
         for item in pool:
             if item["source"] in inner and item["target"] in inner:
-                inside[item["source"]].add(item["target"])
+                arcs[item["source"]].add(item["target"])
 
         paths: dict[tuple, dict] = {}
         for entry in crossed[group]["entries"]:
@@ -769,7 +766,7 @@ def flow(
                     path = paths.setdefault((first["source"], seen(item["target"])), {"enters": set(), "leaves": set(), "joined": False})
                     path["enters"].add(entry["end"])
                     path["leaves"].add(item["source"])
-                    path["joined"] = path["joined"] or _joined(inside, entry["end"], item["source"])
+                    path["joined"] = path["joined"] or _joined(arcs, entry["end"], item["source"])
         to_prove += [{"group": group, "from": start, "to": stop, "enters": sorted(path["enters"]),
                       "leaves": sorted(path["leaves"]),
                       "reason": f"no arc inside {group} joins what enters it to what leaves it"}
@@ -812,9 +809,9 @@ def _block(group: str, block: int, children: dict, rest: dict) -> dict:
     return shown
 
 
-def _joined(inside: dict, start: str, stop: str) -> bool:
-    """Whether the arcs `inside` (end to the ends it reaches) lead from `start` to `stop`."""
-    return stop in graph_algorithms.reachable([start], inside.__getitem__)
+def _joined(arcs: dict, start: str, stop: str) -> bool:
+    """Whether the `arcs` (end to the ends it reaches) lead from `start` to `stop`."""
+    return stop in graph_algorithms.reachable([start], arcs.__getitem__)
 
 
 def _screen_flows(item: dict, flows_by_ref: dict[str, dict], entities: dict) -> list[dict]:

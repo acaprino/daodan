@@ -29,7 +29,7 @@ def requirement(text) -> str | None:
 
 
 def disk_text(context, rel: str) -> str | None:
-    """`rel`'s text, a file the snapshot does not hold (`yarn.lock`, `nuget.config`), read from disk in a folder the
+    """`rel`'s text, a file the snapshot does not hold (a `.in` requirements file), read from disk in a folder the
     snapshot holds; None when there is no such file."""
     from daodan.core import confinement
     folder = rel.rsplit("/", 1)[0] if "/" in rel else "."

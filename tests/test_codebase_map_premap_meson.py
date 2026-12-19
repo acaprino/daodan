@@ -1,14 +1,14 @@
 """The Meson source of the pre-map: `meson introspect` answers, recorded once in a Linux container, read into units.
 
-The answers are in `tests/fixtures/premap/meson/<fixture>.json`, captured from the benchmark fixture of the same
-name (`tests/fixtures/benchmarks/project-model/fixtures/`) with Meson 1.12.1 in `buildpack-deps:noble`.
+The answers are in `tests/fixtures/premap/meson/<case>.json`, captured with Meson 1.12.1 in tests/modal_pytest.py's
+image (`tests/fixtures/premap/meson/record.py`) from the project beside them (`tests/fixtures/premap/meson/<case>/`),
+else the benchmark fixture of the same name (`tests/fixtures/benchmarks/project-model/fixtures/`).
 """
 from __future__ import annotations
 
 import json
 from pathlib import Path
 import shutil
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -21,23 +21,11 @@ ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "meson"
 LABEL = "meson@1.12.1"
 
 
-def _cmd_key(command: dict) -> tuple:
-    argv = command["argv"]
-    if argv[:2] == ["meson", "introspect"]:
-        return (command["cwd"], "plain", None)
-    if len(argv) > 3:
-        return (command["cwd"], "cross", argv[4])
-    return (command["cwd"], "setup", None)
-
-
 def replay(name, change=None):
     stored = json.loads((ANSWERS / f"{name}.json").read_text(encoding="utf-8"))
-    exact = {json.dumps(run["command"], sort_keys=True): (change or (lambda c, r: r))(run["command"], run["result"])
+    table = {json.dumps(run["command"], sort_keys=True): (change or (lambda c, r: r))(run["command"], run["result"])
              for run in stored["runs"]}
-    by_role = {_cmd_key(run["command"]): (change or (lambda c, r: r))(run["command"], run["result"])
-               for run in stored["runs"]}
-    return lambda commands: [exact.get(json.dumps(command, sort_keys=True)) or by_role[_cmd_key(command)]
-                             for command in commands]
+    return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
 
 
 def build(tmp_path, name, change=None):
@@ -70,6 +58,18 @@ def test_each_configured_target_is_a_unit_with_its_build_file_sources_and_links(
     assert lib["config"]["build_tags"] == ["IMG_MAX_SIDE=4096", "_FILE_OFFSET_BITS=64"]
     assert all(u["sources"] == [LABEL] and u["run"]["executes_project_code"] for u in units.values())
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
+    # Meson's registered test runs roundtrip (`--tests`): the test binary is no start of the project
+    assert [(t["root"], t["declared_in"], t["count"]) for t in record["tests"]] == [(".", "meson.build", 1)]
+    assert [s["argv"] for s in record["starts"]] == [[f"{meson.build_folder('.')}/imgconv"]]
+
+
+def test_a_meson_build_is_named_by_whether_the_configure_read_it_not_by_its_targets(tmp_path):
+    """`data/meson.build`, which `subdir('data')` reads to install a file, declares no target, yet it is among the build
+    files Meson's recorded configure read (`--buildsystem-files`): no gap names it, while `examples/meson.build`, which
+    declares one and no `subdir()` reaches, has one alone."""
+    record = build(tmp_path, "data-subdir")
+    assert set(targets(record)) == {"viewer"}
+    assert [g["path"] for g in record["gaps"] if g["kind"] == "model_partial"] == ["examples/meson.build"]
 
 
 def test_a_failed_setup_falls_back_to_the_source_tree_answer_with_a_gap(tmp_path):
@@ -111,6 +111,7 @@ def test_each_cross_file_is_configured_with_the_compiler_it_names_and_its_target
     assert "cross_files" not in units["host_tests"]["config"]
     [gap] = [g for g in record["gaps"] if g["kind"] == "model_failed"]
     assert gap["cross_file"] == "cross/riscv.ini" and "riscv64-unknown-elf-gcc" in gap["detail"]
+    assert [g["path"] for g in record["gaps"] if g["kind"] == "no_tests"] == ["meson.build"]
 
 
 def test_commands_configure_each_cross_file_with_the_needs_of_its_compilers():
@@ -184,3 +185,31 @@ def test_meson_read_emits_tests_starts_builds_and_command_files():
     assert [b["argv"] for b in facts["builds"]] == [["meson", "compile", "-C", meson.build_folder(".")]]
     names = {n["name"] for cf in facts["command_files"] for n in cf["nodes"]}
     assert names == {"demo", "t_demo", "test:unit"}
+
+
+def test_a_meson_build_no_configure_read_is_a_partial_model_of_its_own():
+    """`subdir('examples')` behind an option that is off: Meson's list of the build files it read (`--buildsystem-files`)
+    leaves `examples/meson.build` out, so its targets are unknown and a gap names it; `firmware/meson.build`, read by the
+    cross configure alone, is read."""
+    texts = {"meson.build": "", "examples/meson.build": "", "firmware/meson.build": "",
+             "cross/arm.txt": "[host_machine]\nsystem = 'none'\n"}
+
+    class Inventory:
+        files = list(texts)
+        headers = dict.fromkeys(texts, {})
+        text = staticmethod(texts.__getitem__)
+
+    class Context:
+        inventory = Inventory()
+
+    def answer(*files):
+        return {"returncode": 0, "stderr": "", "root": "/work", "stdout": json.dumps(
+            {"targets": [], "projectinfo": {}, "tests": [], "buildsystem_files": [f"/work/{f}" for f in files]})}
+    commands = meson.commands(Context())
+    assert [c["argv"][-1] for c in commands][-1] == "cross/arm.txt"
+    read = meson.read(Context(), commands, [answer("meson.build"), {**answer(), "stdout": '{"targets": []}'},
+                                            answer("meson.build", "firmware/meson.build")])
+    [gap] = [g for g in read["gaps"] if g["kind"] == "model_partial"]
+    assert (gap["path"], gap["detail"]) == ("examples/meson.build",
+                                            "no configure read this meson.build: its targets are unknown")
+    assert "subdir()" in gap["remedy"]

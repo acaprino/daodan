@@ -1,13 +1,13 @@
 """The two modes of the analysis give one model, and the fallback says where its data comes from (punto 17; proofs 2 and 5
 of the pipeline's old spec), on the fixtures of the pre-map with the outputs a Linux container gave
-(`tests/fixtures/premap/outputs`, saved by `benchmarks/project-model/modal_premap.py --store`).
+(`tests/fixtures/premap/outputs`; `outputs/record.py` records each tool's answers again but those it refuses,
+`OWN`).
 
     python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_pipeline_modes.py
 """
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 from unittest import mock
 

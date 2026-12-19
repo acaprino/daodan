@@ -1,4 +1,5 @@
-"""Record Maven's answers for a case beside this file (`<case>/`) into `<case>.json`, on Modal only:
+"""Record Maven's answers for a case beside this file (`<case>/`) into `<case>.json`, in a container only (Modal, or
+tests/modal_pytest.py's image locally):
 
     modal run tests/modal_pytest.py --command "python tests/fixtures/premap/maven/record.py <case>" \
         --fetch tests/fixtures/premap/maven/<case>.json
@@ -20,15 +21,17 @@ import urllib.request
 import zipfile
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[3] / "daodan/core"))
+sys.path.insert(0, str(HERE.parents[3]))
 
-from premap import maven  # noqa: E402
+from daodan.core.premap import maven  # noqa: E402
+from tests.fixtures.premap.recording import require_container  # noqa: E402
 
 HOME = Path("/opt/maven")
 WORK = Path("/work")
 
 
 def main(case: str) -> None:
+    require_container("Maven's answers")
     url, sha256 = maven.DOWNLOAD[0]
     data = urllib.request.urlopen(url).read()
     assert hashlib.sha256(data).hexdigest() == sha256

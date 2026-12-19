@@ -69,15 +69,15 @@ def test_conditional_install_without_a_matching_runner_needs_a_folder_specific_c
 
 
 def test_pip_install_in_a_proposal_uses_the_prepared_python_environment():
-    from daodan.core.preparation.python import VENVS, install_steps
+    from daodan.core.preparation.python import install_steps, venv
     step = system_packages.proposal({"root": "web", "argv": ["python", "-m", "pip", "install", "demo[web]"],
                                      "rests_on": ["web/README.md:4"]})
     assert step["run"] == "uv pip install 'demo[web]'" and step["optional"]
     assert "env" not in step  # the selected test, not the proposal, determines the interpreter
-    [bound] = install_steps([step], {"web": f"{VENVS}/./bin/python"})
-    assert f"{VENVS}/./bin/python" in bound["run"] and "VIRTUAL_ENV" in bound["run"]
+    [bound] = install_steps([step], {"web": f"{venv('.')}/bin/python"})
+    assert f"{venv('.')}/bin/python" in bound["run"] and "VIRTUAL_ENV" in bound["run"]
     mixed = {"cwd": "web", "run": 'echo ready && python -m pip install "$DEP"\necho done'}
-    [bound] = install_steps([mixed], {"web": f"{VENVS}/./bin/python"})
+    [bound] = install_steps([mixed], {"web": f"{venv('.')}/bin/python"})
     assert bound["run"].endswith('echo ready && uv pip install "$DEP"\necho done')
 
 

@@ -59,6 +59,7 @@ from daodan.core import confinement  # noqa: E402
 from daodan.core import edge_view  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import node_model  # noqa: E402
+from daodan.core.paths import inside  # noqa: E402
 from daodan.core import secret_mask  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import semantic_store  # noqa: E402
@@ -720,7 +721,7 @@ _SURFACE_DEVICE: dict[str, tuple[str, str]] = {
 
 def _under_root(rel: str, root: str) -> bool:
     clean = posixpath.normpath(rel.replace("\\", "/").lstrip("/") or ".")
-    return root in ("", ".") or clean == root or clean.startswith(f"{root}/")
+    return inside(clean, root)
 
 
 def _page_keys(apps: list[dict]) -> dict[str, str] | None:

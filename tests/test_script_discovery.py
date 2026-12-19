@@ -38,7 +38,7 @@ def test_commands_reviews_native_gui_starts_before_offering_corrections_and_addi
     assert all(row["proposed_by"] == commands.PROPOSED_BY and row["grade"] == "proposto" for row in starts[2:])
 
 
-def test_gui_imports_are_only_evidence_and_declared_gui_scripts_work_without_a_delegate(tmp_path):
+def test_gui_imports_are_only_evidence_and_declared_gui_scripts_work_without_a_delegate(tmp_path, monkeypatch):
     marker = tmp_path / "ran"
     files = {
         "main.py": (f"from pathlib import Path\nPath({str(marker)!r}).touch()\nimport tkinter as tk\n"
@@ -61,9 +61,14 @@ def test_gui_imports_are_only_evidence_and_declared_gui_scripts_work_without_a_d
     assert [(s["argv"], s["surface"]) for s in offered] == [(["window"], "desktop")]
     assert dynamic.preselected(offered) == offered and not marker.exists()
 
+    # a delegate's record follows the imports it read
+    setting = {"DAODAN_TASK_COMMANDS": '{"engine": "test"}'}
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
+    commands.ensure(manifest, premap_record=record, environment=setting, engine=Said(json.dumps(answer())))
+    assert commands.state(manifest, premap_record=record, environment=setting) == "fresh"
     sign["line"] = 4
     stack_recognition._publish(manifest, stack)
-    assert commands.state(manifest, premap_record=record, environment={}) == "stale"
+    assert commands.state(manifest, premap_record=record, environment=setting) == "stale"
     stack_recognition._publish(manifest, {**stack, "inventory_digest": "another snapshot"})
     assert "gui_imports" not in commands.given(manifest, premap_record=record)
     assert premap.state(manifest, sources=sources)["state"] == "fresh"

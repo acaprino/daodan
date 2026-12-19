@@ -26,9 +26,9 @@ Family: [C and C++](families/c-cpp.md).
 | 7 `run_and_observe` | container (`dynamic/runner.py`, `preparation/autotools.py`) | starts a `bin_PROGRAMS` program: `autoreconf` and `configure` in the preparation, `make` and the program in the execution | the outcome of the start |
 
 A `configure.ac` below another one makes no unit: the outer configure configures it (`AC_CONFIG_SUBDIRS`). The
-snapshot does not hold `configure.ac`, so it is read from disk, in a folder the snapshot holds, after the check
-against symbolic links (`origins.disk_text`, `confinement.reject_link_chain`). A `Makefile.am` or `Makefile.in` of an
-Autotools build belongs to this source, not to [GNU Make](make.md).
+snapshot does not hold `configure.ac`, so it is looked for on disk, in a folder the snapshot holds, as the
+preparation looks for it, and never read: a link counts as the file. The container's copy keeps a link inside the
+project and leaves out one outside it (`link_outside`). A `Makefile.am` or `Makefile.in` of an Autotools build belongs to this source, not to [GNU Make](make.md).
 
 ## Commands Daodan runs
 

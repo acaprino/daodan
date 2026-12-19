@@ -60,7 +60,9 @@ snapshot does not hold. Gaps: `no_start_command`, `build_command_missing`, `shel
 **Test scripts.** `npm-tests` recognises Jest, Vitest, Mocha, `node --test`, `bun test`, Turborepo, Lerna and
 Playwright in the `test` script, and follows a script that runs another script of the package up to three levels.
 A runner that only the package's other scripts start is one more entry, from the script that does not watch; where
-every such script watches, none is proposed. Gaps: `tests_not_declared`, `test_script_placeholder`.
+every such script watches, none is proposed. A script watches only by an explicit flag (`--watch`, `--watchAll`,
+Vitest's `-w` or `--ui`, `--inspect-brk`): the observer runs with `CI=true`, under which bare `vitest`, `vitest watch`
+and `react-scripts test` run once. Gaps: `tests_not_declared`, `test_script_placeholder`.
 
 ## Node choice and pin
 
@@ -145,7 +147,7 @@ a manager's row names, and mise's hosts for a stated toolchain.
 | Gap | Cause |
 |---|---|
 | `restore_failed` | the install command ended with an error (the log's error lines are the detail), or no restore covers the folder |
-| `generation_failed` | a lifecycle script failed or outlasted its limit |
+| `generation_failed` | a lifecycle script failed, or outlasted its limit: then the detail starts with "stopped after 600 s" |
 | `toolchain_unavailable` | Node, Corepack, a manager's version or a tool could not be installed |
 | `local_dependency_refused` | a local dependency outside the copy |
 | `lifecycle_scripts_not_run` | Bun only ([Bun](../bun.md)) |
@@ -267,6 +269,8 @@ has less memory free
 
 Node counts its parallelism by the CPU affinity, so a pinned process starts as many workers as the step is given.
 A tool that counts the machine's CPUs instead needs a version rule.
+A script's default heap follows the container's memory limit where it is below the machine's
+(`uv_get_constrained_memory` in `src/api/environment.cc` of Node 24.22.3), so it needs no parameter.
 
 **Version rules.** `VERSION_RULES` in `preparation/node.py` holds rows `(package, range, variable, value)`. Before
 a module's build, tests and start, `module_lines` resolves the package's version from the module's folder, judges
@@ -274,7 +278,7 @@ the range with npm's `semver`, and exports the variable when it matches. The one
 
 | Package | Range | Variable | Value |
 |---|---|---|---|
-| `next` | `<16.5.0` | `CIRCLE_NODE_TOTAL` | `$(( $(nproc) + 1 ))` |
+| `next` | `<16.5.0` | `CIRCLE_NODE_TOTAL` | `$(( DAODAN_CPUS + 1 ))` |
 
 The register that owns the rows, and how they are maintained, is
 [Version rules: how they are maintained](../../../upstream-gaps.md#version-rules-how-they-are-maintained).
@@ -286,7 +290,8 @@ The register that owns the rows, and how they are maintained, is
 | Tests under the recorder | the run's exit code 137 before its time limit (`dynamic.stopped`) | `tests_killed`, with the log's tail; what ran until then is observed. A process that ended with no exit handler is `processes_killed` |
 | Builds, module tests, starts | the kernel's `oom_kill` count in `/sys/fs/cgroup/memory.events`, printed before and after each step (`module_runtime`) | `memory_limit_reached`, with the limit in GB, the CPUs the step had against those the machine shows, and the remedy |
 | scip-typescript | the run's exit code, the log's words for an exhausted memory (`engine_pass.MEMORY_EXHAUSTED`) and `memory.peak`, printed as `DAODAN_PEAK` | the languages are `failed` with "scip-typescript wrote no index (exit code …)"; the stage says the engine ran out of memory, with the remedy, and no heavier analyzer starts ([ADR](../../../adr/2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md)); the run's record holds `peak_mb` |
-| Step 4 tools | the command's exit code and output; the answer carries the run's `memory` limit | `model_failed` on the file or folder the command read |
+| Step 4 tools | the command's exit code and output; the answer carries the run's `memory` limit | `model_failed` on the file or folder the command read; for exit 137, or the first command without an exit status where the kill ended the run's shell, a second one on the command's folder whose cause names that limit in GB |
+| Step 6 extractors under their own `timeout` (`react-router`, `nuxt`, `sveltekit`, `astro`, the `angular` type-check) | exit 124, `timeout`'s end of the command; 137, its kill or the run's memory limit, which the code does not tell apart | `model_failed` on the folder, naming the seconds; for 137 both causes, with the run's memory limit in GB |
 | Restore and `rebuild` | the command's failure | `restore_failed` or `generation_failed`, with the log's tail |
 
 Before any run starts, a host with less free memory than the container's least is a gap that says the memory that

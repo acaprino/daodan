@@ -9,8 +9,9 @@ files declare (`commands`: the command nodes of `premap.command_nodes`, read and
 `commands` gives it (`commands.unit`): the graph's id, folder, manifest, kind, the description its manifest states
 (`says`), its languages and source files, its tools; the frameworks and the surfaces of its technologies
 (`technologies`, `dynamic.app.surfaces`); the processes that start it (`commands.entries`) and the images the
-pre-map plans of it (`_images`); the starts the pre-map found in its folder; the names of its command nodes; the
-project's modules it depends on and that depend on it.
+pre-map plans of it (`_images`); the starts the pre-map found in its folder (`commands.declared`: one whose words a
+text does not hold is its first word and `…`); the names of its command nodes; the project's modules it depends on and
+that depend on it.
 
 The calls (`asked`): the rows a JSON line each, as many a call as `commands.PIECE` characters hold (one call for most
 projects). Output (`OUTPUT`): `modules`, each `unit` with `category` (`module` or `support`, null if undecidable),
@@ -95,16 +96,16 @@ SYSTEM = (
     "- description: one sentence on what the unit does, from these lines alone; null where they do not say.")
 
 
-def _nodes(manifest: Path, graph: dict, record: dict) -> list[dict]:
-    """The project's command nodes as the command discovery task reads them (`module_commands._nodes`: nothing runs); none
-    where the snapshot cannot be read."""
+def _nodes(manifest: Path, graph: dict, record: dict) -> tuple[list[dict], dict, list[str]]:
+    """The project's command nodes, their variables and what of them was not read, as the command discovery task reads
+    them (`module_commands._nodes`: nothing runs); none where the snapshot cannot be read."""
     from daodan.core.delegated_tasks import module_commands
     from daodan.core.snapshot_store import open_snapshot
     try:
         with commands._read(manifest, graph) as (project, *_), open_snapshot(manifest) as store:
-            return module_commands._nodes(project, manifest, store, record)[0]
+            return module_commands._nodes(project, manifest, store, record)
     except (OSError, ValueError):
-        return []
+        return [], {}, []
 
 
 def _images(record: dict, nodes: list[dict], graph: dict) -> dict[str, list[str]]:
@@ -130,9 +131,10 @@ def _images(record: dict, nodes: list[dict], graph: dict) -> dict[str, list[str]
     return {unit: list(lines) for unit, lines in found.items()}
 
 
-def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | None = None) -> list[dict]:
+def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | None = None,
+          entry_rows: list[dict] | None = None) -> list[dict]:
     """A row for each module a file can belong to (see the module), a unit once. `nodes` are the project's command
-    nodes where the caller holds them, else read here."""
+    nodes and `entry_rows` its entries (`flow_entries.evidence`) where the caller holds them, else read here."""
     from daodan.core import technologies
     from daodan.core.dynamic import app
     from daodan.core.modules import owners_of
@@ -141,15 +143,16 @@ def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | 
     stack = {one["id"]: one for one in technologies.recorded(manifest).get("modules") or () if isinstance(one, dict)}
     # the stack record holds the modules of others too, with no folder: only the project's own have a surface here
     held = app.surfaces([stack[one["id"]] for one in found if one["id"] in stack], shown=True)
-    nodes = _nodes(manifest, graph, premap_record) if nodes is None else nodes
-    started, images = commands.entries(manifest, graph), _images(premap_record, nodes, graph)
+    nodes = _nodes(manifest, graph, premap_record)[0] if nodes is None else nodes
+    started, images = commands.entries(manifest, graph, rows=entry_rows), _images(premap_record, nodes, graph)
     started = {unit: [*started.get(unit, []), *images.get(unit, [])][:commands.ENTRY_ITEMS]
                for unit in started.keys() | images.keys()}
     starts: dict[str, list[str]] = {}
     for entry in commands.declared(premap_record).get("starts", ()):
         words = " ".join(map(str, entry.get("argv") or ()))
         if words:  # image plans have no argv and are not shell start commands
-            starts.setdefault(posixpath.normpath(str(entry.get("root") or ".")), []).append(words)
+            starts.setdefault(posixpath.normpath(str(entry.get("root") or ".")), []).append(
+                f"{words} …" if entry.get("partial") else words)
     declared: dict[str, dict] = {}  # the names of the command nodes a unit's files hold, in file order
     for node in nodes:
         for owner in owners_of(graph, ownership_file(node)):
@@ -181,13 +184,14 @@ def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | 
     return rows
 
 
-def given(manifest: Path, *, graph=None, premap_record=None) -> dict:
+def given(manifest: Path, *, graph=None, premap_record=None, nodes=None, entry_rows=None) -> dict:
     """The task's input from the records beside `manifest` (the static graph, the stack, the entries and the pre-map)
-    and the project's command files; nothing of the project is run."""
+    and the project's command files (`_rows`: `nodes` and `entry_rows` where the caller holds them); nothing of the
+    project is run."""
     manifest = Path(manifest)
     graph = commands._graph(manifest) if graph is None else graph
     record = premap_record if premap_record is not None else commands._premap(manifest)
-    return {"schema": INPUT, "modules": _rows(manifest, graph, record)}
+    return {"schema": INPUT, "modules": _rows(manifest, graph, record, nodes, entry_rows)}
 
 
 def line(row: dict) -> str:
@@ -225,10 +229,8 @@ def check(given: dict, output: dict, project=None) -> tuple[dict, list[dict]]:
                     "box_module_inconsistent",
                     f"modules[{index}] ({one['unit'][:80]!r}): {'; '.join(issues)}"[:delegated_tasks.GAP_TEXT]))
     unanswered = [unit for unit in ids if unit not in seen]
-    if unanswered:
-        gaps.append(delegated_tasks.gap(
-            "box_modules_unanswered",
-            f"{len(unanswered)} modules have no answer and stay in: {', '.join(unanswered)}"[:delegated_tasks.GAP_TEXT]))
+    gaps += [delegated_tasks.gap("box_modules_unanswered", detail) for detail in delegated_tasks.named(
+        f"{len(unanswered)} modules have no answer and stay in: ", unanswered)]
     return {"modules": kept}, gaps
 
 
@@ -302,8 +304,9 @@ def state(manifest: Path, *, graph=None, premap_record=None, environment=os.envi
     return delegated_tasks.state(TASK, path(manifest), sources, environment)
 
 
-def ensure(manifest: Path, *, graph=None, premap_record=None, environment=os.environ, engine=None) -> dict:
-    """The record beside `manifest` (`delegated_tasks.ensure`)."""
+def ensure(manifest: Path, *, graph=None, premap_record=None, environment=os.environ, engine=None, read=None) -> dict:
+    """The record beside `manifest` (`delegated_tasks.ensure`); `read` is the task's input (`given`) where the caller
+    holds it."""
     manifest = Path(manifest).resolve()
-    read = given(manifest, graph=graph, premap_record=premap_record)
+    read = given(manifest, graph=graph, premap_record=premap_record) if read is None else read
     return delegated_tasks.ensure(TASK, path(manifest), _sources(read), lambda: read, None, environment=environment, engine=engine)
