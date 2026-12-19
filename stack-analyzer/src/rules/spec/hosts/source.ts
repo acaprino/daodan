@@ -94,7 +94,7 @@ function literal(node: Node, { grammar, emit, offset = 0 }: Source): void {
     for (const part of parts) {
       if (part.type === 'string_fragment') decoded += part.text;
       else if (part.type === 'escape_sequence') {
-        if (part.text === "\\'") decoded += "'";
+        if (part.text === String.raw`\'`) decoded += "'";
         else {
           try {
             decoded += JSON.parse('"' + part.text + '"');

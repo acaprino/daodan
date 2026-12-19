@@ -38,7 +38,7 @@ export const detectPubComponent: ComponentMatcher = async (files, provider) => {
   const lock = files.find((file) => file.type === 'file' && file.name === 'pubspec.lock');
   if (!manifest && !lock) return false;
 
-  let name: string | null = null;
+  let name: null | string = null;
   let requirements = new Map<string, string>();
   const declared = new Map<string, string>();
   for (const file of [manifest, lock]) {

@@ -957,8 +957,13 @@ test('the GitHub Action writes the legacy result without printing private depend
       ['--import', tsxImport, path.join(import.meta.dirname, 'github-action.ts')],
       { cwd, env: { ...process.env, GITHUB_WORKSPACE: cwd, GITHUB_ACTIONS: 'true', CI: 'true' } }
     );
+
     expect(stdout + stderr).not.toContain('example-only');
-    const output = JSON.parse(await fs.readFile(path.join(cwd, 'stack-output.json'), 'utf8'));
+
+    const output = JSON.parse(
+      await fs.readFile(path.join(cwd, 'stack-output.json'), 'utf8')
+    ) as AnalyserJson;
+
     expect(output.dependencies).toContainEqual(['npm', 'remote', remote]);
   } finally {
     await fs.rm(cwd, { recursive: true, force: true });

@@ -4351,7 +4351,8 @@ export function detectLang(filename: string): LangListItem | null {
   if (!ext || base === 'go.mod' || ext === '.m') return null;
   const previous = path.extname(name);
   for (const suffix of previous ? [previous + ext, ext] : [ext]) {
-    const found = languages.find((lang) => lang.extensions.includes(suffix)) ??
+    const found =
+      languages.find((lang) => lang.extensions.includes(suffix)) ??
       others.find((lang) => lang.extensions.includes(suffix));
     if (found) return found;
   }

@@ -5,6 +5,7 @@ import { Payload } from '../../../payload/index.js';
 import { bundledParser } from '../hosts/source.js';
 
 import type { BaseProvider, ProviderFile } from '../../../provider/base.js';
+import type { Node } from 'web-tree-sitter';
 
 // A page, or a server template that writes one, loads a package from a CDN with a <script src> or a <link href>.
 const pageFile =
@@ -83,8 +84,18 @@ export function cdnPackage(address: string): { name: string; version: string } |
 
 const loadsResource = new Set(['stylesheet', 'preload', 'modulepreload', 'prefetch', 'icon']);
 
+function attribute(tag: Node, key: string): Node | undefined {
+  return tag.namedChildren
+    .find(
+      (child) => child.type === 'attribute' && child.firstNamedChild?.text.toLowerCase() === key
+    )
+    ?.descendantsOfType('attribute_value')[0];
+}
+
 /** The bundled Vue grammar reads HTML start tags, including those in server templates. */
-export async function pageReferences(content: string): Promise<{ address: string; line: number }[]> {
+export async function pageReferences(
+  content: string
+): Promise<{ address: string; line: number }[]> {
   const parser = await bundledParser('vue');
   const tree = parser.parse(content);
   if (!tree) return [];
@@ -93,15 +104,11 @@ export async function pageReferences(content: string): Promise<{ address: string
     for (const tag of tree.rootNode.descendantsOfType(['start_tag', 'self_closing_tag'])) {
       const name = tag.firstNamedChild?.text.toLowerCase();
       if (name !== 'script' && name !== 'link') continue;
-      const attrs = tag.namedChildren.filter((child) => child.type === 'attribute');
-      const value = (key: string) => attrs
-        .find((attr) => attr.firstNamedChild?.text.toLowerCase() === key)
-        ?.descendantsOfType('attribute_value')[0];
       if (name === 'link') {
-        const rel = value('rel')?.text.toLowerCase().split(/\s+/);
+        const rel = attribute(tag, 'rel')?.text.toLowerCase().split(/\s+/);
         if (!rel?.some((part) => loadsResource.has(part))) continue;
       }
-      const resource = value(name === 'script' ? 'src' : 'href');
+      const resource = attribute(tag, name === 'script' ? 'src' : 'href');
       if (resource?.text.trim()) {
         found.push({ address: resource.text.trim(), line: resource.startPosition.row + 1 });
       }

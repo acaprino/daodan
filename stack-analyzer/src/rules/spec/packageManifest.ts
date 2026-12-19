@@ -50,7 +50,7 @@ export function insideProject(
  * in `local` comes from a folder of the project itself: it stays a dependency and matches no technology.
  */
 export function packageComponent(
-  name: string | null,
+  name: null | string,
   {
     folderPath,
     ecosystem,

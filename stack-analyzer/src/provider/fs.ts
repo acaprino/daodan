@@ -2,9 +2,9 @@ import { constants } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+import { folderFilter } from './base.js';
 import { portablePath } from '../common/helpers.js';
 import { l } from '../common/log.js';
-import { folderFilter } from './base.js';
 
 import type { BaseProvider, ProviderFile } from './base.js';
 import type { Stats } from 'node:fs';
@@ -135,10 +135,12 @@ export class FSProvider implements BaseProvider {
   }
 
   private async resolve(target: string, directory = false): Promise<null | string> {
-    if (!this.allowed(this.basePath, target) || !this.folders(this.basePath, target, directory))
+    if (!this.allowed(this.basePath, target) || !this.folders(this.basePath, { target, directory }))
       return null;
     // The root may be created or rebound between analyses. Never pin a failed lookup.
     const [base, file] = await Promise.all([fs.realpath(this.basePath), fs.realpath(target)]);
-    return this.allowed(base, file) && this.folders(base, file, directory) ? file : null;
+    return this.allowed(base, file) && this.folders(base, { target: file, directory })
+      ? file
+      : null;
   }
 }

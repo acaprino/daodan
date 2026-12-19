@@ -62,14 +62,16 @@ export async function detectPythonImports(
   const atRoot = await oncePerRun(provider, {
     key: 'python:local-imports',
     read: async () => {
-      const names = new Set<string>();
+      const modules = new Set<string>();
       for (const entry of await provider.listDir(provider.basePath)) {
-        if (entry.type === 'file' && entry.name.endsWith('.py')) names.add(path.parse(entry.name).name);
-        if (entry.type === 'dir' && roots.includes(entry.name) &&
-            (await provider.listDir(entry.fp)).some((f) => f.type === 'file' && f.name === '__init__.py'))
-          names.add(entry.name);
+        if (entry.type === 'file' && entry.name.endsWith('.py'))
+          modules.add(path.parse(entry.name).name);
+        if (entry.type !== 'dir' || !roots.includes(entry.name)) continue;
+        const contents = await provider.listDir(entry.fp);
+        if (contents.some((f) => f.type === 'file' && f.name === '__init__.py'))
+          modules.add(entry.name);
       }
-      return names;
+      return modules;
     },
   });
   const local = new Set([

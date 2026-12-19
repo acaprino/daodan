@@ -24,7 +24,7 @@ function firstMarker(content: string, pattern: RegExp): { value: string; line: n
   return { value: match[1], line: content.slice(0, match.index).split('\n').length };
 }
 
-export const detectSharedExtensions: ComponentMatcher = async (files, provider, languages) => {
+export const detectSharedExtensions: ComponentMatcher = async (files, provider) => {
   const found = new Map<AllowedKeys, { value: string; line: number; file: string }>();
   let headers = 0;
   for (const file of files) {
@@ -36,12 +36,12 @@ export const detectSharedExtensions: ComponentMatcher = async (files, provider, 
     if (!content) continue;
     const objc = firstMarker(content, objectiveC);
     if (objc) {
-      if (extension === '.m') languages?.set(file.fp, 'Objective-C');
+      if (extension === '.m') file.language = 'Objective-C';
       if (!found.has('objectivec')) found.set('objectivec', { ...objc, file: file.fp });
     } else if (extension === '.m') {
       const marker = firstMarker(content, matlab);
       if (marker) {
-        languages?.set(file.fp, 'MATLAB');
+        file.language = 'MATLAB';
         if (!found.has('matlab')) found.set('matlab', { ...marker, file: file.fp });
       }
     }

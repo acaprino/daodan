@@ -47,10 +47,10 @@ function readList(
   return stop;
 }
 
-function readManifest(content: string): { name: string | null; packages: Map<string, string> } {
+function readManifest(content: string): { name: null | string; packages: Map<string, string> } {
   const items = tokens(content, 'elixir');
   const packages = new Map<string, string>();
-  let name: string | null = null;
+  let name: null | string = null;
   for (let i = 0; i < items.length; i++) {
     if (items[i].kind !== 'word') continue;
     if (

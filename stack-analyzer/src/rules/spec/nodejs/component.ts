@@ -24,6 +24,10 @@ export function npmAlias(key: string, spec: string): { name: string; version: st
   }
 }
 
+function has(table: unknown, key: string): boolean {
+  return isRecord(table) && typeof table[key] === 'string';
+}
+
 export const detectNodeComponent: ComponentMatcher = async (files, provider) => {
   for (const file of files) {
     if (!FILES.has(file.name)) {
@@ -48,16 +52,7 @@ export const detectNodeComponent: ComponentMatcher = async (files, provider) => 
     const declared: Analyser['dependencies'] = [];
     const pl = new Payload({ name, folderPath: file.fp, dependencies: declared });
     const external = new Set<string>();
-    const groups = [
-      'peerDependencies',
-      'devDependencies',
-      'dependencies',
-      'optionalDependencies',
-    ];
-    const has = (group: string, key: string) => {
-      const table = json[group];
-      return isRecord(table) && typeof table[key] === 'string';
-    };
+    const groups = ['peerDependencies', 'devDependencies', 'dependencies', 'optionalDependencies'];
     for (const group of groups) {
       const table = json[group];
       if (!isRecord(table)) continue;
@@ -65,7 +60,7 @@ export const detectNodeComponent: ComponentMatcher = async (files, provider) => 
         if (typeof version !== 'string') continue;
         // optionalDependencies overrides the same runtime key. A peer and a
         // development dependency still describe two distinct requirements.
-        if (group === 'dependencies' && has('optionalDependencies', key)) continue;
+        if (group === 'dependencies' && has(json.optionalDependencies, key)) continue;
         declared.push(['npm', key, version]);
         const spec = version.trim();
         if (isAlias(spec)) {
@@ -79,7 +74,7 @@ export const detectNodeComponent: ComponentMatcher = async (files, provider) => 
         if (/^(?:file:|link:|workspace:|portal:|\.{1,2}[/\\]|[/\\]|[A-Za-z]:[/\\]|~\/)/i.test(spec))
           continue;
         external.add(key);
-        const repeated = groups.some((other) => other !== group && has(other, key));
+        const repeated = groups.some((other) => other !== group && has(json[other], key));
         pl.declare({
           type: 'npm',
           name: key,

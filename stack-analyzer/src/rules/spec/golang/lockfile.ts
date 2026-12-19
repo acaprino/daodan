@@ -36,7 +36,9 @@ function goMod(source: string): { modules: Map<string, string>; replacements: Re
     // No real module line is this long, and the patterns below are not meant for one.
     if (declaration.length > 4096) continue;
     if (directive === 'replace') {
-      const fields = /^(\S+)(?:\s+(\S+))?\s*=>\s*("(?:\\.|[^"\\])*"|[^\s"]+)(?:\s+\S+)?$/.exec(declaration);
+      const fields = /^(\S+)(?:\s+(\S+))?\s*=>\s*("(?:\\.|[^"\\])*"|[^\s"]+)(?:\s+\S+)?$/.exec(
+        declaration
+      );
       if (fields)
         replacements.push({
           module: unquote(fields[1]),

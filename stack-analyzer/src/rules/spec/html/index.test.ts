@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, test } from 'vitest';
 
 import { cdnPackage, pageReferences } from './index.js';
 import { analyser } from '../../../analyser/index.js';
@@ -127,7 +127,7 @@ describe('pages that load a package from a CDN', () => {
   });
 });
 
-it('uses only loading attributes and cites their own lines', async () => {
+test('uses only loading attributes and cites their own lines', async () => {
   const page = [
     '<script',
     ' src="https://unpkg.com/react@18"></script>',
@@ -135,6 +135,7 @@ it('uses only loading attributes and cites their own lines', async () => {
     '<link rel="canonical" href="https://unpkg.com/vue@3">',
     '<link href="//unpkg.com/bootstrap" rel="alternate stylesheet"/>',
   ].join('\n');
+
   expect(await pageReferences(page)).toStrictEqual([
     { address: 'https://unpkg.com/react@18', line: 2 },
     { address: '//unpkg.com/bootstrap', line: 5 },

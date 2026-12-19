@@ -303,7 +303,7 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
   }
   // packages.config is a manifest in its own right. Only an unambiguous
   // neighboring project owns its requirements. A lock alone contributes no declarations.
-  if (legacy && installed.size) {
+  if (legacy && installed.size > 0) {
     const owner = manifests.length === 1 ? payloads[0] : undefined;
     if (owner) {
       owner.path.add(legacy.fp);
@@ -313,16 +313,18 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
       }
       owner.addDependencyTechs([...installed.keys()], { type: 'nuget', file: legacy.fp });
     } else {
-      payloads.push(packageComponent(null, {
-        folderPath: legacy.fp,
-        ecosystem: 'nuget',
-        requirements: installed,
-        file: legacy.fp,
-      }));
+      payloads.push(
+        packageComponent(null, {
+          folderPath: legacy.fp,
+          ecosystem: 'nuget',
+          requirements: installed,
+          file: legacy.fp,
+        })
+      );
     }
   }
   if (payloads.length > 0) return payloads;
-  if (!lock || !pinned.size) return false;
+  if (!lock || pinned.size === 0) return false;
   return packageComponent(null, {
     folderPath: lock.fp,
     ecosystem: 'nuget',

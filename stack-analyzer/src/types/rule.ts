@@ -71,9 +71,7 @@ export type RuleWithDotEnv = { dotenv: string[] } & Pick<Rule, 'tech'>;
 
 export type ComponentMatcher = (
   files: ProviderFile[],
-  provider: BaseProvider,
-  /** Language by file when a shared suffix needs the source reader. */
-  languages?: Map<string, string>
+  provider: BaseProvider
 ) => MaybePromise<false | Payload | Payload[]>;
 
 /** The rule, the name its reason shows, and the absolute path of the file or directory that matched. */

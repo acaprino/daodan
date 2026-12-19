@@ -64,7 +64,7 @@ export const detectPythonLockfile: ComponentMatcher = async (files, provider) =>
       }
 
       const pl = parsePyproject(content, file);
-      if (pl) manifests.push(pl);
+      if (pl !== false) manifests.push(pl);
     } else if (
       file.type === 'file' &&
       (requirementsName.test(file.name) ||
@@ -165,7 +165,10 @@ function pipfile(content: string, { pl, file }: { pl: Payload; file: string }): 
         pl.declare({ type: 'python', name, path: file, version: entry });
         dependencies.push(['python', name, entry === '*' ? 'latest' : entry]);
       } else if (isRecord(entry) && !('path' in entry)) {
-        if ('file' in entry && (typeof entry.file !== 'string' || !/^https?:\/\//i.test(entry.file)))
+        if (
+          'file' in entry &&
+          (typeof entry.file !== 'string' || !/^https?:\/\//i.test(entry.file))
+        )
           continue;
         pl.declare({
           type: 'python',
@@ -255,14 +258,21 @@ function setupPy(content: string, site: { pl: Payload; file: string }): Dependen
         const value = key.nextSibling.nextSibling;
         if (!value) continue;
         const name = content.slice(key.from, key.to);
-        if (name === 'install_requires' && ['ArrayExpression', 'TupleExpression'].includes(value.name)) {
-          lines.push(...(stringList(tokens(content.slice(value.from, value.to), 'python'), 0) ?? []));
+        if (
+          name === 'install_requires' &&
+          ['ArrayExpression', 'TupleExpression'].includes(value.name)
+        ) {
+          lines.push(
+            ...(stringList(tokens(content.slice(value.from, value.to), 'python'), 0) ?? [])
+          );
         } else if (name === 'extras_require' && value.name === 'DictionaryExpression') {
           for (let list = value.firstChild; list; list = list.nextSibling) {
             if (list.prevSibling?.name !== ':' || list.prevSibling.prevSibling?.name !== 'String')
               continue;
             if (['ArrayExpression', 'TupleExpression'].includes(list.name))
-              lines.push(...(stringList(tokens(content.slice(list.from, list.to), 'python'), 0) ?? []));
+              lines.push(
+                ...(stringList(tokens(content.slice(list.from, list.to), 'python'), 0) ?? [])
+              );
           }
         }
       }
@@ -290,7 +300,7 @@ export function parseRequirementsTxt(
   );
 }
 
-function parsePyproject(content: string, file: ProviderFile): Payload | false {
+function parsePyproject(content: string, file: ProviderFile): false | Payload {
   let json: Record<string, unknown>;
   try {
     json = parseToml(content);

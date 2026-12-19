@@ -93,10 +93,14 @@ function forAnalysis(provider: BaseProvider): BaseProvider {
   return {
     basePath,
     skipDirs,
-    listDir: (dir) => (allowed(basePath, dir, true) ? provider.listDir(dir) : Promise.resolve([])),
+    listDir: (dir) =>
+      allowed(basePath, { target: dir, directory: true })
+        ? provider.listDir(dir)
+        : Promise.resolve([]),
     open: (file, max) =>
-      allowed(basePath, file) ? provider.open(file, max) : Promise.resolve(null),
-    stat: (file) => (allowed(basePath, file) ? provider.stat(file) : Promise.resolve(null)),
+      allowed(basePath, { target: file }) ? provider.open(file, max) : Promise.resolve(null),
+    stat: (file) =>
+      allowed(basePath, { target: file }) ? provider.stat(file) : Promise.resolve(null),
   };
 }
 

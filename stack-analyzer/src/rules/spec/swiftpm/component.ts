@@ -62,9 +62,9 @@ function literalArguments(
 function requirements(
   items: Token[],
   remotes: Map<string, string>
-): { name: string | null; packages: Map<string, string> } {
+): { name: null | string; packages: Map<string, string> } {
   const packages = new Map<string, string>();
-  let name: string | null = null;
+  let name: null | string = null;
   for (let i = 0; i + 2 < items.length; i++) {
     if (items[i].kind !== 'word' || items[i + 1].value !== '(') continue;
     if (

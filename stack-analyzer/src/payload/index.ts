@@ -40,14 +40,15 @@ import type { AllowedKeys } from '../types/techs.js';
 // Keep manifest refs without accepting a URL or credentials as a constraint.
 function safeConstraint(type: SupportedDeps, version: string): boolean {
   if (type === 'docker')
-    return /^(?:[\w][\w.-]{0,127}@)?[a-zA-Z][\w.+-]*:[\w=+-]+$/.test(version) ||
-      /^[\w][\w.-]{0,127}$/.test(version);
+    return (
+      /^(?:[\w][\w.-]{0,127}@)?[a-zA-Z][\w.+-]*:[\w=+-]+$/.test(version) ||
+      /^[\w][\w.-]{0,127}$/.test(version)
+    );
   if (type === 'githubAction') return !/[:@\s\\]/.test(version);
   return !/[:/@]/.test(version);
 }
 
 export class Payload implements Analyser {
-  #virtual: boolean;
   public id;
   public name;
   public path;
@@ -63,6 +64,7 @@ export class Payload implements Analyser {
   public reason: Set<string>;
   public evidence: Analyser['evidence'] = [];
   public mentions: HostMention[] = [];
+  #virtual: boolean;
   #declarations = new Map<string, Declaration>();
   /** The key of every item in `evidence`: it is kept with the array, so that a merge does not have to build it again. */
   #evidenceKeys = new Set<string>();
@@ -109,6 +111,13 @@ export class Payload implements Analyser {
     }
   }
 
+  // A language describes the project. Separate executables can share it.
+  get serviceTech(): AllowedKeys | null {
+    if (!this.tech) return null;
+    const rule = listIndexed[this.tech] as Rule | undefined;
+    return rule?.type === 'language' ? null : this.tech;
+  }
+
   /**
    * Analyze a folder recursively.
    * It will modify the current Payload.
@@ -116,12 +125,13 @@ export class Payload implements Analyser {
   async recurse(input: AnalyserOptions | BaseProvider, filePath: string): Promise<void> {
     const options = 'basePath' in input ? { provider: input } : input;
     const { provider } = options;
-    const files = await provider.listDir(filePath);
+    const entries = await provider.listDir(filePath);
+    // Keep language annotations local even for providers that reuse their directory listing.
+    const files = entries.map((entry) => ({ ...entry }));
 
     const modules = new Set<Payload>();
-    const languages = new Map<string, string>();
     for (const rule of rulesComponents) {
-      const res = await rule(files, provider, languages);
+      const res = await rule(files, provider);
       if (res === false) {
         continue;
       }
@@ -163,8 +173,7 @@ export class Payload implements Analyser {
     const skipDirs = provider.skipDirs ?? IGNORED_DIVE_PATHS;
     for (const file of files) {
       if (file.type === 'file') {
-        const resolved = languages.get(file.fp);
-        if (resolved) ctx.addLang(resolved, 1);
+        if (file.language) ctx.addLang(file.language, 1);
         else ctx.detectLang(file.name);
         continue;
       }
@@ -176,21 +185,6 @@ export class Payload implements Analyser {
 
       await ctx.recurse(options, fp);
     }
-  }
-
-  // Carry edges across reparenting, including when a service is already present.
-  #absorb(pl: Payload): void {
-    const linked = new Set(pl.edges.map((edge) => edge.target));
-    for (const child of pl.childs) {
-      const kept = this.addChild(child);
-      if (linked.has(child)) this.addEdges(kept);
-    }
-    this.combine(pl);
-  }
-
-  // A language describes the project. Separate executables can share it.
-  get serviceTech(): AllowedKeys | null {
-    return this.tech && listIndexed[this.tech]?.type !== 'language' ? this.tech : null;
   }
 
   /**
@@ -515,5 +509,15 @@ export class Payload implements Analyser {
       this.#evidenceKeys.add(key);
       this.evidence.push({ ...item });
     }
+  }
+
+  // Carry edges across reparenting, including when a service is already present.
+  #absorb(pl: Payload): void {
+    const linked = new Set(pl.edges.map((edge) => edge.target));
+    for (const child of pl.childs) {
+      const kept = this.addChild(child);
+      if (linked.has(child)) this.addEdges(kept);
+    }
+    this.combine(pl);
   }
 }

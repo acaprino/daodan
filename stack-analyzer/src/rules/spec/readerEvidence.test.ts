@@ -610,11 +610,17 @@ test('each analysis reads the current catalog and secondary reads respect skippe
   const provider = new FakeProvider({ paths, files });
   let version = '4.13.2';
   const baseOpen = provider.open.bind(provider);
-  provider.open = async (file, max) => (await baseOpen(file, max))?.replace('4.13.2', version) ?? null;
-  const read = async (source: FakeProvider) =>
+  provider.open = async (file, max) => {
+    const content = await baseOpen(file, max);
+    return content?.replace('4.13.2', version) ?? null;
+  };
+  const read = async (source: FakeProvider): Promise<Payload['dependencies']> =>
     flatten(await analyser({ provider: source }), { merge: true }).dependencies;
+
   expect(await read(provider)).toContainEqual(['maven', 'junit:junit', version]);
+
   version = '4.13.1';
+
   expect(await read(provider)).toContainEqual(['maven', 'junit:junit', version]);
   expect(await read(new FakeProvider({ paths, files, skipDirs: ['gradle'] }))).toStrictEqual([]);
 });
@@ -626,8 +632,14 @@ test('same-language executables retain their individual hosts', async () => {
     'cmd/b/main.go': 'package main\nfunc main(){}',
     'cmd/b/netlify.toml': '',
   });
-  const hosting = result.childs.filter((c) => c.tech === 'golang').map((c) => [c.name, c.inComponent?.name]);
-  expect(hosting.sort()).toStrictEqual([['a', 'Vercel'], ['b', 'Netlify']]);
+  const hosting = result.childs
+    .filter((c) => c.tech === 'golang')
+    .map((c) => [c.name, c.inComponent?.name]);
+
+  expect(hosting.sort()).toStrictEqual([
+    ['a', 'Vercel'],
+    ['b', 'Netlify'],
+  ]);
 });
 
 test('a project named virtual is real and an npm alias is no link to a namesake module', async () => {
@@ -637,6 +649,7 @@ test('a project named virtual is real and an npm alias is no link to a namesake 
     'local/package.json': '{"name":"local"}',
     'api/pyproject.toml': '[project]\nname="worker"\nversion="1.0"',
   });
+
   expect(result.childs.map((c) => c.name).sort()).toStrictEqual(['local', 'virtual', 'worker']);
   expect(result.childs.find((c) => c.name === 'virtual')?.edges).toStrictEqual([]);
   expect(result.techs).toContain('react');
@@ -644,6 +657,7 @@ test('a project named virtual is real and an npm alias is no link to a namesake 
 
 test('merging unnamed manifests keeps their service edges', async () => {
   const result = await scan({ 'package.json': '{"private":true,"dependencies":{"pg":"8"}}' });
+
   expect(result.edges.map((e) => e.target.name)).toStrictEqual(['Postgres']);
   expect(result.edges[0].target).toBe(result.childs[0]);
 });
@@ -651,11 +665,17 @@ test('merging unnamed manifests keeps their service edges', async () => {
 test('retains peer and development constraints separately and respects an optional override', async () => {
   const result = await scan({
     'package.json': JSON.stringify({
-      name: 'lib', peerDependencies: { react: '>=17' }, devDependencies: { react: '18.2.0' },
-      dependencies: { vue: '2' }, optionalDependencies: { vue: '3' },
+      name: 'lib',
+      peerDependencies: { react: '>=17' },
+      devDependencies: { react: '18.2.0' },
+      dependencies: { vue: '2' },
+      optionalDependencies: { vue: '3' },
     }),
   });
-  expect(result.toJson('/', true).declarations?.map((d) => [d.group, d.name, d.version])).toStrictEqual([
+
+  expect(
+    result.toJson('/', true).declarations?.map((d) => [d.group, d.name, d.version])
+  ).toStrictEqual([
     ['peerDependencies', 'react', '>=17'],
     ['devDependencies', 'react', '18.2.0'],
     ['optionalDependencies', 'vue', '3'],
@@ -669,57 +689,80 @@ test('image digests and action refs containing a slash survive redaction', async
     '.github/workflows/test.yml':
       'on: push\njobs:\n  job:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@release/v4',
   });
-  expect(result.toJson('/', true).declarations?.map((d) => d.version).sort()).toStrictEqual([digest, 'release/v4']);
+
+  expect(
+    result
+      .toJson('/', true)
+      .declarations?.map((d) => d.version)
+      .sort()
+  ).toStrictEqual([digest, 'release/v4']);
 });
 
 test('legacy .NET package declarations cite packages.config and removed assemblies do not count', async () => {
   const result = await scan({
-    'old.csproj': '<Project><ItemGroup><Reference Include="System.Windows.Forms, Version=4.0.0.0"/>' +
+    'old.csproj':
+      '<Project><ItemGroup><Reference Include="System.Windows.Forms, Version=4.0.0.0"/>' +
       '<Reference Remove="System.Windows.Forms"/></ItemGroup></Project>',
     'packages.config': '<packages><package id="Newtonsoft.Json" version="13.0.3"/></packages>',
   });
+
   expect(result.techs).not.toContain('winforms');
-  expect(result.toJson('/', true).declarations?.map((d) => [d.name, d.path, d.version])).toStrictEqual([
-    ['Newtonsoft.Json', 'packages.config', '13.0.3'],
-  ]);
+  expect(
+    result.toJson('/', true).declarations?.map((d) => [d.name, d.path, d.version])
+  ).toStrictEqual([['Newtonsoft.Json', 'packages.config', '13.0.3']]);
 });
 
-test('Gradle core plugins and interpolated version variables do not invent package coordinates', async () => {
+test('built-in Gradle plugins and interpolated version variables do not invent package coordinates', async () => {
   const result = await scan({
-    'build.gradle.kts': 'plugins { id("java")\nid("org.gradle.application")\n' +
+    'build.gradle.kts':
+      'plugins { id("java")\nid("org.gradle.application")\n' +
       'id("org.gradle.toolchains.foojay-resolver-convention") version "0.8.0" }\n' +
       'dependencies { implementation(group = "org.apache.commons", name = "commons-lang3", version = "$libVersion") }',
   });
+
   expect(result.toJson('/', true).declarations?.map((d) => [d.name, d.version])).toStrictEqual([
-    ['org.gradle.toolchains.foojay-resolver-convention:org.gradle.toolchains.foojay-resolver-convention.gradle.plugin', '0.8.0'],
+    [
+      'org.gradle.toolchains.foojay-resolver-convention:org.gradle.toolchains.foojay-resolver-convention.gradle.plugin',
+      '0.8.0',
+    ],
     ['org.apache.commons:commons-lang3', undefined],
   ]);
 });
 
-test('Go replacements by a quoted directory, the current folder or a parent are local', async () => {
+test('recognizes Go replacements by a quoted directory, the current folder or a parent are local', async () => {
   for (const local of ['"./local gin"', '.', '..']) {
     const result = await scan({
-      'cmd/go.mod': 'module example.org/test\nrequire github.com/gin-gonic/gin v1.8.1\n' +
-        'replace github.com/gin-gonic/gin => ' + local,
+      'cmd/go.mod':
+        'module example.org/test\nrequire github.com/gin-gonic/gin v1.8.1\n' +
+        'replace github.com/gin-gonic/gin => ' +
+        local,
     });
+
     expect(result.toJson('/', true).declarations ?? []).toStrictEqual([]);
     expect(result.techs).not.toContain('gin');
   }
 });
 
-test('Bundler scopes exclude path and git overrides without hiding the next public gem', async () => {
+test('checks that Bundler scopes exclude path and git overrides without hiding the next public gem', async () => {
   const result = await scan({
-    Gemfile: "path 'vendor/gems' do\n  gem 'rails'\nend\ngit 'https://example.org/repo' do\n  gem 'redis'\nend\ngem 'rake'",
+    Gemfile:
+      "path 'vendor/gems' do\n  gem 'rails'\nend\ngit 'https://example.org/repo' do\n  gem 'redis'\nend\ngem 'rake'",
   });
+
   expect(result.toJson('/', true).declarations?.map((d) => d.name)).toStrictEqual(['rake']);
 });
 
 test('setup.py reads literal keyword arguments of setup, including adjacent strings', async () => {
   const result = await scan({
-    'setup.py': 'from setuptools import setup\ninstall_requires = ["requests"]\n' +
+    'setup.py':
+      'from setuptools import setup\ninstall_requires = ["requests"]\n' +
       'other(install_requires=["flask"])\nsetup(install_requires=["fast" "api"], extras_require={"cli": ("click",)})',
   });
-  expect(result.toJson('/', true).declarations?.map((d) => d.name)).toStrictEqual(['fastapi', 'click']);
+
+  expect(result.toJson('/', true).declarations?.map((d) => d.name)).toStrictEqual([
+    'fastapi',
+    'click',
+  ]);
 });
 
 test('indented setup.cfg settings stop at their sibling and imports respect packages at the root', async () => {
@@ -728,27 +771,34 @@ test('indented setup.cfg settings stop at their sibling and imports respect pack
     'tkinter/__init__.py': '',
     'app/main.py': 'import tkinter',
   });
+
   expect(result.toJson('/', true).declarations?.map((d) => d.name)).toStrictEqual(['requests']);
   expect(result.techs).not.toContain('tkinter');
 });
 
 test('remote Python files keep markers without exposing URLs, local files remain local', async () => {
   const result = await scan({
-    Pipfile: '[packages]\nflask = {file = "https://example.org/flask.whl"}\nlocal = {file = "./local.whl"}',
+    Pipfile:
+      '[packages]\nflask = {file = "https://example.org/flask.whl"}\nlocal = {file = "./local.whl"}',
     'requirements.txt': 'requests @ https://example.org/requests;v.whl ; python_version < "3.10"',
   });
   const items = result.toJson('/', true).declarations;
+
   expect(items?.map((d) => [d.name, d.marker])).toStrictEqual([
-    ['flask', undefined], ['requests', 'python_version < "3.10"'],
+    ['flask', undefined],
+    ['requests', 'python_version < "3.10"'],
   ]);
   expect(JSON.stringify(items)).not.toContain('example.org');
 });
 
 test('language counts use the same evidence as shared and compound extensions', async () => {
   const result = await scan({
-    'a.m': '@implementation Test\n@end', 'b.m': 'function y = test(x)\ny=x+1;\nend',
-    'z.rs.in': 'fn main(){}', 'go.mod': 'module example.org/test',
+    'a.m': '@implementation Test\n@end',
+    'b.m': 'function y = test(x)\ny=x+1;\nend',
+    'z.rs.in': 'fn main(){}',
+    'go.mod': 'module example.org/test',
   });
+
   expect(result.languages).toStrictEqual({ 'Objective-C': 1, MATLAB: 1, Rust: 1 });
 });
 
@@ -756,14 +806,19 @@ test('config errors are reported without a URL, but lockfiles never supply endpo
   const files = {
     '/packages.lock.json': '{"url":"https://api.openai.com"}',
     '/broken.json': '{"key":',
-    '/source.js': 'const url = "https:\\/\\/api.openai.com/v1";\n' +
-      "const second = 'https:\\/\\/api.openai.com/v2';",
+    '/source.js': String.raw`const url = "https:\/\/api.openai.com/v1";
+const second = 'https:\/\/api.openai.com/v2';`,
   };
-  const provider = new FakeProvider({ files, paths: { '/': ['packages.lock.json', 'broken.json', 'source.js'] } });
+  const provider = new FakeProvider({
+    files,
+    paths: { '/': ['packages.lock.json', 'broken.json', 'source.js'] },
+  });
   const gaps: string[] = [];
   const result = await analyser({ provider, onHostGap: (gap) => gaps.push(gap.path) });
+
   expect(gaps).toStrictEqual(['broken.json']);
   expect(result.mentions.map((m) => [m.path, m.line])).toStrictEqual([
-    ['source.js', 1], ['source.js', 2],
+    ['source.js', 1],
+    ['source.js', 2],
   ]);
 });
