@@ -1,0 +1,21 @@
+# Runtime dependencies, pinned. Regenerate with `uv pip compile pyproject.toml`.
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+click==8.1.8
+fastapi==0.115.6
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.28.1
+idna==3.22
+markdown-it-py==4.4.0
+mdurl==0.1.2
+pydantic==2.10.4
+pydantic-core==2.27.2
+pygments==2.21.0
+rich==13.9.4
+shellingham==1.5.4
+starlette==0.41.3
+typer==0.15.1
+typing-extensions==4.16.0
+uvicorn==0.34.0
