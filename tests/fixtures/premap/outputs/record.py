@@ -7,8 +7,9 @@ tests/modal_pytest.py's image locally):
 The tool's name is its source's module (`premap.<tool>`), its tool in `container_runner.TOOLS` and the program that
 answers `--version`: a tool whose names differ or whose program answers no `--version` (angular-workspace, go) is not
 recorded here. A case is a project of `projects.json`, whose recording is `<case>.json` beside this file, or a fixture
-of the corpus, whose recording is its archive in `results/premap-runs/`, written again compressed: `--fetch` brings back
-text alone (`modal_pytest.run`), so a corpus case is recorded where the checkout is mounted, in that image locally. The
+of the corpus or a real project of `examples/` (the commit its `source.json` names, fetched with git), whose recording
+is its archive in `results/premap-runs/`, written again compressed: `--fetch` brings back text alone
+(`modal_pytest.run`), so a corpus case is recorded where the checkout is mounted, in that image locally. The
 tool is set up as `container_runner.plan` sets it up, the case is copied to `/work`, and each command of the tool's
 source runs in its folder there with the container's environment, those of the preparation first. The tool's runs in
 the recording are replaced by these, where the old ones were, and its `versions` entry says they were made here, not by
@@ -57,7 +58,15 @@ def _case(name: str) -> tuple[Path, dict]:
             (WORK / rel).write_text(text, encoding="utf-8", newline="\n")
         path = HERE / f"{name}.json"
         return path, json.loads(path.read_text(encoding="utf-8"))
-    shutil.copytree(CORPUS / "fixtures" / name, WORK, ignore=shutil.ignore_patterns("expected.json"))
+    if (CORPUS / "fixtures" / name).is_dir():
+        shutil.copytree(CORPUS / "fixtures" / name, WORK, ignore=shutil.ignore_patterns("expected.json"))
+    else:
+        origin = json.loads((ROOT / "examples" / name / "source.json").read_text(encoding="utf-8"))
+        subprocess.run(["git", "init", "-q", str(WORK)], check=True)
+        subprocess.run(["git", "-C", str(WORK), "fetch", "-q", "--depth", "1", origin["repo"], origin["commit"]],
+                       check=True)
+        subprocess.run(["git", "-C", str(WORK), "checkout", "-q", "FETCH_HEAD"], check=True)
+        shutil.rmtree(WORK / ".git")
     path = CORPUS / "results/premap-runs" / f"{name}.json.gz"
     return path, json.loads(gzip.decompress(path.read_bytes()))
 
