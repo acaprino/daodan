@@ -1,4 +1,4 @@
-import { describe, expect, it, test, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { matchAllFilesWithEvidence } from '../matchAllFiles.js';
 import { matchDependencies } from '../matchDependencies.js';
@@ -95,7 +95,7 @@ describe('payload', () => {
   });
 });
 
-test('keeps returned data independent and merges the current tuples after an in-place edit', () => {
+it('keeps returned data independent and merges the current tuples after an in-place edit', () => {
   const part = new Payload({ name: 'part', folderPath: '/', dependencies: [['npm', 'a', '1']] });
   const result = new Payload({ name: 'root', folderPath: '/' });
   result.combineDependencies(part);
