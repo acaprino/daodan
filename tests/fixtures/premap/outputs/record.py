@@ -1,12 +1,13 @@
-"""Record npm's, cargo's or Renovate's answers again in the recordings the tests replay, in a container only (Modal,
-or tests/modal_pytest.py's image locally):
+"""Record a tool's answers again in the recordings the tests replay, in a container only (Modal, or
+tests/modal_pytest.py's image locally):
 
     modal run tests/modal_pytest.py --command "python tests/fixtures/premap/outputs/record.py cargo rust_bin" \
         --fetch tests/fixtures/premap/outputs/rust_bin.json
 
 The tool is its name in `container_runner.TOOLS`, and its version what the program of that name, else the one its first
 command runs, answers to `--version`: a tool whose program answers none (angular-workspace's script, go) is not recorded
-here. A case is a project of `projects.json`, whose recording is `<case>.json` beside this file, or a fixture of the
+here, nor one that runs on the JDK the runner unpacks or on an image of its own (`TOOLS`' `java`, `image`: the JVM build
+tools). A case is a project of `projects.json`, whose recording is `<case>.json` beside this file, or a fixture of the
 corpus or a real project of `examples/` (the commit its `source.json` names, fetched with git), whose recording is its
 archive in `results/premap-runs/`, written again compressed: `--fetch` brings back text alone (`modal_pytest.run`), so a
 corpus case is recorded where the checkout is mounted, in that image locally. The case is copied to `/work`, and the
@@ -122,6 +123,9 @@ def _case(name: str) -> tuple[Path, dict]:
 
 def main(tool: str, *cases: str) -> None:
     require_container("the tools' answers")
+    if container_runner.TOOLS[tool].get("java") or "image" in container_runner.TOOLS[tool]:
+        raise SystemExit(f"{tool} runs on the JDK the runner unpacks or on an image of its own, which this script does"
+                         " not set up (maven/, sbt/ and versions/gradle/ have recorders of their own)")
     for name in cases:
         path, record = _case(name)
         commands, refused = _asked(tool, name, record)
