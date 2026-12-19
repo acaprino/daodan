@@ -10,7 +10,7 @@ e la proposta per il [passo 7](../architecture/steps/07-run-and-observe.md). L�
 e chi se ne occuperebbe. «Verifica» indica come accettarla o scartarla. Le misure di Daodan sono in fondo.
 L’aggiornamento del **18 dicembre 2026** distingue gli estratti MIT di FlowState nel benchmark dai riferimenti di progetto.
 
-[Alumnium](#alumnium) · [Midscene](#midscene) · [Agent TARS](#agent-tars) · [Playwright](#playwright-e-playwright-mcp) · [FlowState](#flowstate) · [Cua Driver](#cua-driver) · [Mukade](#mukade) · [Misure](#misure-di-daodan) · [Confronto](#confronto-proposto)
+[Alumnium](#alumnium) · [Midscene](#midscene) · [Agent TARS](#agent-tars) · [Playwright](#playwright-e-playwright-mcp) · [FlowState](#flowstate) · [Cua Driver](#cua-driver) · [agent-desktop](#agent-desktop) · [Mukade](#mukade) · [Misure](#misure-di-daodan) · [Confronto](#confronto-proposto)
 
 ## Alumnium
 
@@ -127,6 +127,39 @@ con modelli e licenze propri. Un eseguibile Windows richiede ancora un ambiente 
 **Verifica.** Sullo schermo privato di Daodan misurare la copertura aggiuntiva rispetto ai lettori
 esistenti. Spostare la finestra o aprire una modale fra cattura e gesto. Nessun input deve
 raggiungere la finestra sbagliata. Nessun accesso al desktop dell’utente.
+
+## agent-desktop
+
+**Fonte ·** [5cea3a7 · 1.4.1 · Apache-2.0](https://github.com/vercel-labs/agent-desktop/blob/5cea3a7d4a06193191602e34b11f61e2d70ddbd6/LICENSE), senza file `NOTICE`. È un eseguibile Rust senza modello:
+legge l’albero di accessibilità e agisce su riferimenti legati alla lettura. Su Linux usa AT-SPI, lo stesso bus di
+[`window_reader.py`](../../daodan/core/dynamic/window_reader.py). La [guida Linux](https://github.com/vercel-labs/agent-desktop/blob/5cea3a7d4a06193191602e34b11f61e2d70ddbd6/skills/agent-desktop-linux/SKILL.md)
+raccoglie i limiti misurati per toolkit. I [concetti](https://github.com/vercel-labs/agent-desktop/blob/5cea3a7d4a06193191602e34b11f61e2d70ddbd6/CONCEPTS.md#refs-and-identity) definiscono l’identità dei
+riferimenti e l’[esito di consegna](https://github.com/vercel-labs/agent-desktop/blob/5cea3a7d4a06193191602e34b11f61e2d70ddbd6/CONCEPTS.md#delivery-semantics) di un’azione. Aggiunta il **19 dicembre 2026**
+da lettura del sorgente, senza esecuzione.
+
+**Intake · fonte per regole, testo e codice dei lettori desktop.** Tre parti utili, nessuna ancora copiata:
+
+- **Regole AT-SPI da confrontare con il lettore di Daodan.** Il ponte `at-spi2-core` precedente alla correzione
+  `dc0dc33` può chiudere l’app su `Action.GetActions`. Un nodo che non risponde a `GetActions` entro 300 ms si legge
+  per indice. Qt chiede `QT_ACCESSIBILITY=1` e Chromium `--force-renderer-accessibility` all’avvio. Una chiamata
+  AT-SPI accettata non prova che il gestore sia stato eseguito. Ognuna entra solo con la sua misura in
+  [`benchmarks/gui-atspi`](../../benchmarks/gui-atspi/README.md) o [`gui-python`](../../benchmarks/gui-python/README.md).
+- **Risoluzione rigorosa dei riferimenti.** Un riferimento vale solo se la lettura ha visto tutta la finestra e un
+  solo elemento corrisponde a ruolo, nome stabile e identificatore. I valori modificabili non identificano. È il
+  confronto per `not_found_again` di `window_reader.py` e per i riferimenti di [`ui_window.cjs`](../../daodan/core/dynamic/ui_window.cjs).
+- **Testo del ciclo osserva, agisci, verifica** della [skill principale](https://github.com/vercel-labs/agent-desktop/blob/5cea3a7d4a06193191602e34b11f61e2d70ddbd6/skills/agent-desktop/SKILL.md#observe-act-verify):
+  verifica con una lettura indipendente e nuovo tentativo solo se l’azione non è stata consegnata. Candidato per il
+  [prompt dell’agente](../../benchmarks/ui-vision/ui_agent.py), che resta su Mukade.
+
+L’eseguibile intero è un driver candidato come [Cua Driver](#cua-driver), per scrittura nei campi, selezione e menu.
+Restano fuori il server MCP generale, l’input fisico (`--headed`), appunti, notifiche e gli adattatori macOS e
+Windows: Daodan espone solo i gesti della sessione e gira in Kiri su Linux. Tk, Kivy e Dear PyGui non pubblicano un
+albero, quindi [`window_tk.py`](../../daodan/core/dynamic/window_tk.py) resta.
+
+**Verifica.** Sulle app Qt e GTK del corpus, sullo schermo e sul bus privati di Daodan, contare i controlli letti e
+le pressioni con chiamate registrate rispetto a `window_reader.py`. Un estratto di codice o di testo conserva
+intestazione Apache-2.0, revisione, file d’origine e modifiche. Un eseguibile nell’immagine chiede anche la riga di
+copertura del passo 9.
 
 ## Mukade
 
