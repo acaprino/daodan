@@ -11,6 +11,8 @@ Source: [`cloudflare/security-audit-skill`](https://github.com/cloudflare/securi
 `c1c8a8c` of 14 September 2026. The roles are written in the form of Daodan's roles; the classes come from the skill,
 the text does not.
 
+The sources were read again on 19 December 2026, together with two more: see [The reading of 19 December 2026](#the-reading-of-19-december-2026).
+
 ## What entered
 
 The attack classes that no role owned. Where an existing role already owns a part, the new role sends that part to it
@@ -68,8 +70,10 @@ server-side prototype pollution (`input-validation`).
 - **The eight roles stand alone in the catalogue, outside `security-auditor`.** A member of `security-auditor`
   enters the body of every `code-auditor` job: eight roles are about 4,000 more words in every review. So the
   coordinator of the branch review picks them by reading their mandates; the automatic rosters (light, `quick`,
-  `standard`, `deep`) do not include them. No signal of `review_roster.py` activates them.
-- **Taxonomy:** `defect-taxonomy/references/security.md` has no sections for the classes of the eight roles.
+  `standard`, `deep`) do not include them. Since 19 December 2026 a production path that matches a rule of
+  `review_roster.BOUNDARIES` requires the role; the coordinator can still pick one by mandate.
+- **Taxonomy:** closed on 19 December 2026. Six of the eight roles name the classes of
+  `defect-taxonomy/references/trust-boundaries.md` they load.
 - **`capacity-quota-auditor`** is a member of `security-auditor` with the skeleton and the colour of the performance
   roles.
 - **Not imported:** the «wildcard» and «obvious things» agents, the skill's severity grades, the carry-over of
@@ -79,3 +83,107 @@ server-side prototype pollution (`input-validation`).
 
 No measure: the eight roles and the three added checks have no benchmark with seeded defects and decoys.
 `tests/test_senior_review_composition.py` proves only that the catalogue lists the roles and that their files exist.
+
+## The reading of 19 December 2026
+
+Decision: [Bring security classes in by mechanism, with lens roles outside the rosters](../adr/2026-12-19-bring-security-classes-in-by-mechanism.md).
+
+| Source | Licence | Commit read | What entered |
+|---|---|---|---|
+| [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill/tree/ff8913ca900023b4b50b7d0db54fb9c321d7d29f/skills/security-audit) | MIT | `ff8913c` of 17 December 2026; the difference from `c1c8a8c` | Classes and checks, rewritten |
+| [`trailofbits/skills`](https://github.com/trailofbits/skills/tree/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5) | CC BY-SA 4.0 | `c8b8821` of 10 December 2026 | Concepts only |
+| [`anthropics/claude-code-security-review`](https://github.com/anthropics/claude-code-security-review/tree/0c6a49f1fa56a1d472575da86a94dbc1edb78eda) | MIT | `0c6a49f` of 11 February 2026 | Some precedents on what is not a finding |
+
+### The rule, written before the comparison
+
+1. A check enters only if a Daodan role can own it for the software Daodan reviews: web applications, APIs,
+   backend services, command-line and desktop programs.
+2. A check that a role already states, read in the role's text, adds nothing.
+3. A form of a class a role owns becomes a class of the taxonomy, which costs nothing until a role loads it.
+4. A theme with no owner becomes a role outside every composition and roster, as in November.
+5. A member of `code-auditor` does not grow.
+
+### What the comparison showed
+
+Cloudflare's class files gained about 250 named checks. Most are forms of a check a role already states: the
+roles are written by causal check, the skill by instance. What the roles lacked is the mechanism several
+instances share. So the classes enter by mechanism, in
+[`trust-boundaries.md`](../../plugins/senior-review/skills/defect-taxonomy/references/trust-boundaries.md)
+(categories T1 to T9), and the forms that belong to a sink enter `security.md` (6.7 to 6.10, 6.17 to 6.21).
+
+| Part of the skill | Already stated by | Class | Role or check |
+|---|---|---|---|
+| Class «absent and uneven controls»: siblings, every path to one effect, an option on every path, helpers for trusted input, a filtered property reached indirectly | `authorization` for alternative entry points, `logic-integrity` for domain rules | T1 | `control-parity-auditor`, new |
+| Same class: failure paths, setup and first-run paths | `irreversible-action` for the gates of deletions | T2.3, T2.4 | `secure-default-auditor`, new |
+| Same class: state that outlives its request, authority given to a callee, check and use on one form, names that reach an interpreter | `http-framing`, `message-authority`, `input-validation` | T6.4, T7.4, T4.1 to T4.3, `security.md` 6.17 | none |
+| «Plan and entitlement», «business rules and abuse of value» | `stripe`, `transaction-integrity` and `logic-integrity` for parts | T3 | `value-abuse-auditor`, new |
+| «Values that a trusted hop sets» | `http-framing`, `deployment-boundary` | T7.2 | none |
+| «API styles», «authorization and isolation», «exposure of data» | `authorization`: field permissions and derived readers | `security.md` 6.19, T5.3 | none |
+| «Authentication and identity» | `input-validation` for canonical identity, `untrusted-resource` for redirects | `security.md` 6.10, T4.4 | none |
+| «Cryptography, secrets and certificates» | `secret-exposure`, `session-delegation` | `security.md` 6.7, T5.2, T4.2 | none |
+| «Deployment and exposed services»: retired routes, sample content, mode flags | `deployment-boundary` | T1.2, T2.1, T2.6 | the two lenses above |
+| «Files, parsers and serialization» | `untrusted-resource`, `input-validation` | `security.md` 6.8, 6.9, 6.18, T4.3 | none |
+| «Interpreters and injection» | `input-validation`, `audit-trail` for forged records | `security.md` 6.17 | none |
+| «Outbound requests» | `untrusted-resource` | `security.md` 6.10, T4.4 | none |
+| «Protocols and messaging»: TLS identity, resolved names | `session-delegation` for mTLS identity | T5.5 | none |
+| «Sandboxes and untrusted code» | nobody | T9 | `execution-containment-auditor`, new |
+| `WEB-PROTOCOL-AND-AUTH.md` | `http-framing`, `identity-transition`, `session-delegation`, `browser-security` | T4.5, T5.1, T6.2 to T6.4, T7.3 | the classes named in `http-framing` and `identity-transition` |
+| `CLIENT-SIDE.md` | `client-context`, `browser-security` | T4.3, `security.md` 6.21 | one sentence in `client-context`: messages to a browser extension |
+| `AI-AND-LLM.md` | `ai-boundary` | T8 | `agent-harness-auditor`, new |
+| `SUPPLY-CHAIN-AND-RELEASE.md` | `build-release`, `dependency-provenance`, `secret-exposure` | T5.4, T5.5, T6.5 | the classes named in `build-release` |
+| `CLOUD-AND-DEPLOYMENT.md` | `deployment-boundary` | T6.2, T6.4, T7; T9 for the launch, capabilities and egress of a sandbox | the classes named in `deployment-boundary` |
+| `PROTOCOLS-RPC-AND-MESSAGING.md` | `message-authority`, `callback-authenticity` | T4.2, T5.3, T7.4 | the classes named in `message-authority` |
+| `RESOURCE-EXHAUSTION-AND-AVAILABILITY.md` | `capacity-quota`, `runtime-cost`, `service-resilience`, `temporal-resilience` | `security.md` 6.20, T9.6 | none |
+| `DATA-ISOLATION-AND-LIFECYCLE.md` | `authorization`, `cache-consistency`, `data-retention` | T5.3, T6.1, T6.4, T6.6, `security.md` 6.21 | none |
+| `DESKTOP-MOBILE-AND-LOCAL-IPC.md` | `local-ipc` | T5.1, T6.5, T7.1 | the classes named in `local-ipc` |
+| `MEMORY-SAFETY-AND-BINARY.md` | `memory-safety`, `resource-lifecycle` for double release | T9.5 | one check in `memory-safety`: format strings and variadic calls |
+
+| Skill of Trail of Bits | Concept | Where it went |
+|---|---|---|
+| `sharp-edges` | Read an interface as three callers; the dangerous default; an algorithm the caller chooses; values that disable a limit | T2.5, `secure-default-auditor` |
+| `insecure-defaults` | Six kinds of insecure default, each with what to report and what to skip | T2.1, T2.2, T2.6 and the anti-patterns of the reference |
+| `differential-review` | A control that a change removes; a fix that a change undoes | T1.7, `control-parity-auditor` |
+| `agentic-actions-auditor` | The paths of outside text into an agent that runs in CI | T8.3, `agent-harness-auditor`, one clause in `build-release` |
+| `variant-analysis` | After a confirmed defect, look for its siblings | Category 6 of the completeness critic |
+| `fp-check` | Restate the claim before verifying it | Nothing: the `premise` of a finding and the adversarial verifier already do it |
+| `supply-chain-risk-auditor` | Data that is missing is not evidence | Nothing: `reviewer-common.md` already calls a missing input a gap |
+| `rust-review` | Not read in full | Nothing |
+
+From Anthropic's reviewer enter four precedents, as anti-patterns of the reference: a value only the operator
+sets is not attacker input; a check missing in client code is no finding when the server decides; a default that
+lives only in tests or documentation is not the product's; a missing hardening layer is not a finding by itself.
+
+### The five roles
+
+| Role | Kind | Its question | Nearest owners, named in its «Boundaries» |
+|---|---|---|---|
+| `control-parity-auditor` | lens | Which path reaches the same effect without the control? | `authorization`, `message-authority`, `logic-integrity`, `http-framing` |
+| `secure-default-auditor` | lens | What does the control do when unconfigured or when it fails? | `environment-binding`, `feature-flag`, `secret-exposure`, `irreversible-action` |
+| `value-abuse-auditor` | lens | What does a legitimate actor get that the rules do not grant? | `transaction-integrity`, `stripe`, `capacity-quota`, `runtime-cost`, `logic-integrity` |
+| `agent-harness-auditor` | domain | Whose text takes the operator's authority? | `ai-boundary`, `build-release`, `execution-containment` |
+| `execution-containment-auditor` | domain | What does code the program did not write reach? | `deployment-boundary`, `memory-safety`, `untrusted-resource` |
+
+### Left out
+
+- Firmware and devices, smart contracts and consensus, kernel, boot and bus interfaces, link-layer pairing, field
+  protocols: outside the software Daodan reviews.
+- `FRAMEWORK-DEFAULTS.md`, a table of defaults by framework: it ages with every version. The role reads the
+  documented default of the installed version.
+- The skill's method, signals, baseline and threat model: as in November.
+- Anthropic's exclusions of denial of service, rate limits, outdated libraries and memory safety: Daodan has an
+  owner for each.
+- Any text of Trail of Bits: the licence is CC BY-SA 4.0 and the role files are not.
+
+### Open choices and evidence
+
+- **No measure.** `benchmarks/review-recall` has never run; nothing shows that a lens finds what the domain
+  roles miss, or that it does not repeat them.
+- **A lens next to a domain role** can report one cause twice. Consolidation merges by root cause and trigger.
+- **Path rules.** Each of the five roles has a rule in `review_roster.BOUNDARIES`, added when the work met
+  the selective routing of `develop`, which requires an automatic route for every atomic role. The routing
+  replay selects each role on its path and on no control. How often the rules fire on real projects is not
+  measured.
+- **Size:** the five roles hold 3,045 words; `trust-boundaries.md` is 34.6 KB, read by category; `security.md`
+  went from 11.2 KB to 17.5 KB; the body of a `code-auditor` job gains 17 words.
+- `tests/test_senior_review_composition.py` proves that the catalogue lists 84 identities, that the role files
+  exist and that a role names every taxonomy reference.

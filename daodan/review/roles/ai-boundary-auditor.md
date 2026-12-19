@@ -35,5 +35,5 @@ Effective external authorization and destination/capability validation can block
 
 ## Boundaries and output
 
-Structured output compatibility belongs to api-contract; semantic quality and regressions to domain/test review; ordinary endpoint permissions to authorization; model output rendered as HTML, links or markdown to browser-security. Preserve a single root cause with cross-reviewer evidence.
+Structured output compatibility belongs to api-contract; semantic quality and regressions to domain/test review; ordinary endpoint permissions to authorization; model output rendered as HTML, links or markdown to browser-security; approval rules, workspace-supplied configuration and policy paths of a harness that operates an agent to agent-harness. Preserve a single root cause with cross-reviewer evidence.
 Add untrusted source, authority transition, proposed tool/action, external guard and reachable effect or explicit failed premise.

@@ -68,6 +68,7 @@ Reference for defect taxonomy category 6.
 - **CWE**: 327 (broken algo), 330 (weak PRNG), 321 (hardcoded key) | **OWASP**: A02:2021
 - **Weak algorithms**: MD5, SHA1 (for security), DES, 3DES, RC4, ECB mode, PKCS1v1.5
 - **Weak PRNGs**: `Math.random()`, `random.random()`, `rand()`, `java.util.Random`
+- **Construction**: no associated data binding a ciphertext or MAC to its record, tenant or purpose; one key for several purposes; algorithm or parameters read from the message; decryption failures that differ by cause
 - **Detection**: Flag calls to weak algorithm constructors, hardcoded key patterns
 - **Fix**:
   - Encryption: AES-256-GCM, ChaCha20-Poly1305
@@ -85,13 +86,15 @@ Reference for defect taxonomy category 6.
   - Java: `ObjectInputStream.readObject()`
   - Ruby: `Marshal.load()`
   - .NET: `BinaryFormatter.Deserialize()`
+  - Model and data artifacts: pickle-based loaders (`torch.load`, `joblib.load`, `numpy.load(allow_pickle=True)`) on a file from an untrusted source; the safe default depends on the installed version
+  - Signed serialized state (view state, session or flash cookies) under a default, published or leaked key
 - **Fix**: Safe formats (JSON, Protobuf), `ObjectInputFilter` (Java 9+), `yaml.safe_load()`, type allowlists
 - **Difficulty**: Low-Medium
 - **Signature**: `pickle.loads(request.data)`, `new ObjectInputStream(untrustedStream)`
 
 ### 6.9 Path Traversal
 - **CWE**: 22 | **OWASP**: A01:2021
-- **Pattern**: `../` sequences in file paths allowing directory escape
+- **Pattern**: `../` sequences in file paths allowing directory escape; an absolute, drive, UNC or device component that makes a path join discard its base
 - **Detection**: Taint analysis to `open()`, `File()`, `fs.readFile()`, `Path.resolve()`
 - **Fix**: `os.path.realpath()` then validate starts with base dir, `Path.normalize()`, reject `..` in input
 - **Difficulty**: Low-Medium
@@ -104,6 +107,8 @@ Reference for defect taxonomy category 6.
   - Following redirects to cloud metadata (`169.254.169.254`, `metadata.google.internal`, `fd00:ec2::254`)
   - DNS rebinding (resolve-check vs resolve-at-use race)
   - Blind SSRF via webhooks, PDF renderers, image proxies
+  - Credentials or internal headers carried across a redirect to another host
+  - A stored webhook or callback destination validated only when it is registered
 - **Detection**: Taint from HTTP inputs into outbound HTTP calls; check redirect policies and scheme/host validation
 - **Fix**: URL/host/scheme allowlist; disable redirects (`allow_redirects=False`) or validate each hop; block private/reserved/link-local IP ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16`, `127.0.0.0/8`, `::1`); pin DNS resolution and revalidate on connect
 - **Difficulty**: Medium-High
@@ -170,6 +175,65 @@ Reference for defect taxonomy category 6.
 - **Difficulty**: Low to detect, medium to fix (schema migration)
 - **Signature**: `total = sum(p * 0.01 for p in prices)`, `amount: float` in API payloads, SQLAlchemy `Float` column on a `price_usd` field
 
+### 6.17 Injection Through Names, Options and Structure
+- **CWE**: 88 (argument), 943 (query logic), 134 (format string), 470 (unsafe reflection), 93 / 113 (CRLF), 1236 (formula)
+- **Patterns**:
+  - Identifier position -- a sort column, field, table or operator taken from input; binding or escaping a value does not protect a name
+  - Option position -- a value starting with `-` in an argument vector with no end-of-options marker
+  - Operator objects -- a JSON object where a scalar was expected reaches a query builder, or a raw fragment is accepted
+  - Text that is a program -- a format string, pattern, template or expression supplied as input
+  - Names the runtime resolves -- a class, module, method or lookup name chosen by input
+  - Record structure -- CR/LF or separators written into mail or HTTP headers and line protocols
+  - Formula cells -- exported values beginning with `=`, `+`, `-` or `@` opened by a spreadsheet
+- **Detection**: For each sink ask which positions take a name, an option or structure instead of a value, and trace input to those positions
+- **Fix**: Allowlist of names; `--` before positional arguments; scalar type checks before the query builder; constant formats and templates; encode or reject separators; neutralize formula prefixes
+- **Difficulty**: Medium
+- **Signature**: `ORDER BY ${sort}`, `["git", "log", rev]` with `rev = "--output=..."`, `User.find({name: req.body.name})`, `getattr(module, name)()`
+
+### 6.18 XML External Entities and Resources
+- **CWE**: 611, 776
+- **Pattern**: An XML parser resolves external entities, DTDs, XInclude or stylesheets from an untrusted document -- file disclosure, server-side requests, entity expansion
+- **Detection**: Parser construction and feature flags for every XML, SVG, office-document and SOAP input; the default differs by library and version
+- **Fix**: Disable DTDs and external resolution, use a hardened parser (`defusedxml`), limit expansion
+- **Difficulty**: Low-Medium
+- **Signature**: `XMLParser(resolve_entities=True)`, `DocumentBuilderFactory` without `disallow-doctype-decl`
+
+### 6.19 Mass Assignment and Over-Broad Serialization
+- **CWE**: 915, 213
+- **Patterns**:
+  - Request body bound wholesale to a model or update call -- the caller sets fields the form never showed (role, owner, price, verified)
+  - Response built from the whole object -- fields the reader may not see leave the server or are hidden only by the client; a field-selection parameter reaches unlisted properties
+- **Detection**: Compare the fields a write accepts and a read returns with the list allowed for that role and operation
+- **Fix**: Explicit allowlist per operation and role, for writes and for reads
+- **Difficulty**: Low-Medium
+- **Signature**: `User.update(req.body)`, `Model(**payload)`, `fields = "__all__"`, `res.json(user)`
+
+### 6.20 Asymmetric Work and Amplification
+- **CWE**: 405, 400, 409, 770
+- **Patterns**:
+  - Cheap request, expensive work -- before authentication or a limit, per frame on a long-lived connection, on input rejected afterwards
+  - Expanded execution -- nested or aliased queries, batches, decompression, recursive documents
+  - Amplification toward a third party -- a small request causes a large response or a fan-out to an address the caller names
+  - Spend -- each request buys a paid call, message or storage
+  - Control skipped under load -- a limiter or verification bypassed when its store or dependency is slow
+  - Multiplied recovery -- retries at several layers, fallbacks and restart loops that multiply one failure
+- **Detection**: Compare the cost the server pays with the cost the caller pays, per request and per connection; look for limits on expanded size and depth, not on received bytes
+- **Fix**: Bound the expanded work; authenticate and admit before expensive work; budget per actor; one owner of retries
+- **Difficulty**: Medium
+- **Signature**: unbounded query depth or aliases, a compressed-size limit only, a verification message endpoint with no limit per recipient
+
+### 6.21 Exposure Through Build and Diagnostic Artifacts
+- **CWE**: 540, 215, 209, 532
+- **Patterns**:
+  - Source maps, build metadata, comments and unused code in a public bundle
+  - Stack traces, queries and internal paths in responses; crash dumps and support bundles holding memory, environment or other tenants' data
+  - Analytics, session replay and tracing that capture form fields, tokens or request bodies and send them to a third party
+  - File metadata (location, author, software, original name) left in files served to others
+- **Detection**: Read the release build configuration and the published artifact; list third-party scripts and what they capture; follow dumps and bundles to their readers
+- **Fix**: Strip at build; mask fields before capture; private dumps with expiry; remove metadata on upload
+- **Difficulty**: Low-Medium
+- **Signature**: `*.js.map` beside a production bundle, a replay script without masking on a payment form
+
 ---
 
 ## Quick Reference: Security Detection Priorities
@@ -183,8 +247,13 @@ Reference for defect taxonomy category 6.
 | High | Auth flaws | 862/863 | Medium -- route analysis |
 | High | Path Traversal | 22 | High -- taint analysis |
 | High | Secrets in code | 798 | High -- regex patterns |
+| High | Injection through names, options and structure | 88 / 943 / 134 | Medium -- sink position analysis |
+| High | XML external entities | 611 | High -- parser configuration |
+| High | Mass assignment and over-broad serialization | 915 / 213 | Medium -- field list comparison |
 | Medium | SSRF | 918 | Medium -- taint analysis, allowlist check |
 | Medium | Template Injection | 1336 | Medium -- API pattern matching |
 | Medium | ReDoS | 1333 | Medium -- regex AST analysis, quantifier heuristics |
 | Medium | Monetary Precision | 681 / 682 | High -- schema scan for `float` on money fields |
+| Medium | Asymmetric work and amplification | 405 / 770 | Low -- requires cost reasoning |
+| Medium | Exposure through build and diagnostic artifacts | 540 / 215 | High -- artifact inspection |
 | Lower | Timing attacks | 208 | Low -- requires context understanding |

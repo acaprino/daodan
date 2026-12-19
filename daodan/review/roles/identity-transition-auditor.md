@@ -18,6 +18,8 @@ once per assignment; reuse it if already supplied.
 
 Require the target's role in each protocol (relying party, authorization server, identity provider), the flow's start, callback, retry and mobile routes, the factor and recovery policy, and the session each step runs in. For every transition draw the account before and after: current principal, proof of the new identity, required assurance, session/callback binding and what is revoked. Prove the server accepts the invalid transition.
 
+Read only T5.1, T6.2 and T6.3 of `${CLAUDE_PLUGIN_ROOT}/skills/defect-taxonomy/references/trust-boundaries.md`; its patterns are leads under the common evidence rules.
+
 ## Causal checks
 
 - For OAuth/OIDC bind `state` to the initiating session, the code to its PKCE verifier and client, the ID token to issuer, audience, signature and nonce, and the callback to the provider that was selected. Exact `redirect_uri` ownership is the authorization server's duty, not the client's. Compare first callback, retry, deep-link and account-link routes.

@@ -89,6 +89,7 @@ WAVE_SIZE = 20
 SCRIPT_LANGUAGES = {"javascript", "typescript", "vue", "svelte"}
 TS_SUFFIXES = {".ts", ".tsx", ".mts", ".cts"}
 PYTHON_SUFFIXES = {".py", ".pyi"}
+RUST_SUFFIXES = {".rs"}
 STACK_CONFIGS = {
     "typescript": ("tsconfig.json", "tsconfig.*.json", "jsconfig.json", "jsconfig.*.json", "package.json"),
     "react": ("package.json",),
@@ -96,6 +97,8 @@ STACK_CONFIGS = {
         "pyproject.toml", "setup.py", "setup.cfg", "requirements*.txt", "pipfile",
         "poetry.lock", "uv.lock", "tox.ini", "mypy.ini", "pytest.ini", "ruff.toml",
     ),
+    # Edition, rust-version and the release profile's overflow-checks and panic live here.
+    "rust": ("cargo.toml", "cargo.lock", "rust-toolchain", "rust-toolchain.toml", "clippy.toml", ".clippy.toml"),
 }
 
 
@@ -403,6 +406,9 @@ def stack_skip(cover: dict, path: str, row: dict, stacks: set[str], keep: list[s
             return None
     if "python" in stacks:
         if language == "python" or suffix in PYTHON_SUFFIXES or _is_stack_config(path, "python"):
+            return None
+    if "rust" in stacks:
+        if language == "rust" or suffix in RUST_SUFFIXES or _is_stack_config(path, "rust"):
             return None
     for stack in stacks & review_roster.SIGNAL_PATTERNS.keys():  # a technology: its paths, or its API in the file
         if stack in review_roster.SIGNAL_PATHS and review_roster.SIGNAL_PATHS[stack].search(path):

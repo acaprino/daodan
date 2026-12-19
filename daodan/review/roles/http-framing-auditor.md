@@ -18,6 +18,8 @@ once per assignment; reuse it if already supplied.
 
 Require both components of each hop (front end and back end, cache and origin, router and handler), their parsing and normalization rules, the cache key and cacheability policy, and which peer may supply proxy headers. Name the two interpretations and the exact value each side reads. A proxy, CDN or edge rule outside the repository is a gap with the fact that would settle it.
 
+Read only T4.1, T4.5, T6.4 and T7.2 of `${CLAUDE_PLUGIN_ROOT}/skills/defect-taxonomy/references/trust-boundaries.md`; its patterns are leads under the common evidence rules.
+
 ## Causal checks
 
 - Compare request length and boundaries hop by hop: repeated or conflicting `Content-Length`, `Transfer-Encoding`, HTTP/2 or HTTP/3 downgrade, header-name normalization, connection headers and CR/LF handling. Show the bytes one side assigns to this request and the other to the next.

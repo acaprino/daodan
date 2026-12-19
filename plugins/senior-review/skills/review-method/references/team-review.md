@@ -42,6 +42,7 @@
 | Tauri desktop shell | `senior-review:tauri-auditor` |
 | Browser, PWA and mobile compatibility | no platform specialist beyond Tauri exists; record activation evidence and declare the gap |
 | Python semantics | `senior-review:python-auditor` |
+| Rust semantics | `senior-review:rust-auditor` |
 | Stripe payments and webhooks | `senior-review:stripe-auditor` |
 | Dependencies | `senior-review:dependency-auditor` for manifests/lockfiles |
 

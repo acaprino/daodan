@@ -18,6 +18,8 @@ once per assignment; reuse it if already supplied.
 
 Require, for each message family, producer, transport or broker, gateway, consumer and store, with the authenticated peer at each hop, the fields that are authoritative for tenant and resource, and the broker or interceptor policy visible in source. Establish the realistic producer or peer, the accepted message and the unauthorized mutation or disclosure. Broker ACLs and service identities outside the repository are a gap.
 
+Read only T4.2, T5.3 and T7.4 of `${CLAUDE_PLUGIN_ROOT}/skills/defect-taxonomy/references/trust-boundaries.md`; its patterns are leads under the common evidence rules.
+
 ## Causal checks
 
 - Compare the identity the channel authenticates (mTLS, workload identity, bearer metadata, broker credential) with the user, tenant or resource a field in the message selects. Find handlers that authorize on envelope or routing metadata and act on a conflicting value in the body.

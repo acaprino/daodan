@@ -104,8 +104,8 @@ pertinent to the object. `daodan composition bind` turns the choice into jobs, e
 - **No duplicate work:** a leaf role shared by two reviewers (such as `secret-exposure-auditor` or
   `algorithmic-cost-auditor`) is assigned to one job per scope.
 - **Whole content** (`coverage`, when the review judges files as they are instead of a change): each reviewer's files
-  are split into groups under a byte budget, one job per group. The stack reviewers (TypeScript, React, Python, Tauri,
-  Stripe) mark `not-applicable` each file that clearly lacks their stack, and a reviewer with no open file gets no
+  are split into groups under a byte budget, one job per group. The stack reviewers (TypeScript, React, Python, Rust,
+  Tauri, Stripe) mark `not-applicable` each file that clearly lacks their stack, and a reviewer with no open file gets no
   job. After delivery, `daodan composition account` counts the `(file, reviewer)` cells as `covered`, `open` or
   `not-applicable`.
 

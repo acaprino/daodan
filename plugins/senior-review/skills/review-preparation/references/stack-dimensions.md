@@ -12,6 +12,7 @@ one dispatch round and ledger, no extra roles or clean skips for unknown signals
 | tauri | Target includes `src-tauri/`, `tauri.conf.json`, `capabilities/*.json` or `@tauri-apps/*` calls (`SIGNAL_PATHS`/`SIGNAL_PATTERNS` in `review_roster.py`), or its build unit declares Tauri (`TECHNOLOGY_ROLE`) | `senior-review:tauri-auditor` |
 | platform | Roster evidence for browser/PWA storage, service workers, mobile capabilities or an Electron shell | none beyond Tauri; record activation evidence and leave the specialist coverage as a declared gap |
 | python | Target includes `.py` or `.pyi` files (`LANGUAGE_ROLE`) | `senior-review:python-auditor` |
+| rust | Target includes `.rs` files (`LANGUAGE_ROLE`); `Cargo.toml` and toolchain files stay in its coverage | `senior-review:rust-auditor` |
 | stripe | Target calls Stripe (`SIGNAL_PATTERNS`), or its build unit declares it (`TECHNOLOGY_ROLE`) and a changed file or a one-hop neighbour imports `stripe` or `@stripe/*` (`TECHNOLOGY_IMPORTS`); with imports unknown the declaration alone adds it | `senior-review:stripe-auditor` |
 | dependencies | `review_roster.is_manifest` uses the project readers, lockfiles and version tables. Examples include `npm-shrinkwrap.json`, `bun.lockb`, `requirements/prod.txt` and `gradle/libs.versions.toml`. Check both names of a rename. | `senior-review:dependency-auditor` (usage and provenance members). License tooling remains a declared gap. |
 
