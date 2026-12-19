@@ -10,7 +10,7 @@ Family: [Node.js](families/node.md).
 | Support level | [5/5](README.md#support-scale) |
 | Capabilities | each `tsconfig*.json` resolved by `tsc --showConfig` in the container; command nodes `build`, `typecheck`, `compile`; `builds` for project references; restore as the family; step 5 index with scip-typescript; step 7 through the family's recorder |
 | Official site | [typescriptlang.org](https://www.typescriptlang.org/), [`tsc` CLI options](https://www.typescriptlang.org/docs/handbook/compiler-options.html) |
-| Pinned version | the project's own `node_modules/.bin/tsc` first; fallback `typescript@6.0.3` (`TOOLS["tsc"]` in `daodan/core/container_runner.py`, `VERSION` in `daodan/core/premap/tsc.py`). The index is `@sourcegraph/scip-typescript` `0.6.2` (`VERSION` in `daodan/core/indexers/typescript.py`) |
+| Pinned version | the project's own `node_modules/.bin/tsc` first; fallback `typescript@6.0.3` (`VERSION` in `daodan/core/premap/tsc.py`, which `TOOLS["tsc"]` in `daodan/core/container_runner.py` installs). The index is `@sourcegraph/scip-typescript` `0.6.2` (`VERSION` in `daodan/core/indexers/typescript.py`) |
 | Trigger files | every `tsconfig*.json` of the snapshot |
 | `build-tools.json` gate | `typescript` enables `tsc` |
 
@@ -99,8 +99,8 @@ npx --no -- svelte-kit sync
 - `tests/test_codebase_map_premap.py` replays TypeScript's answers for `tsc_alias` (`tests/fixtures/premap/tsc/`),
   and fails on a recording at another `VERSION`. When the commands or `VERSION` change, run
   `tests/fixtures/premap/tsc/record.py tsc_alias` in a container (Modal, or `tests/modal_pytest.py`'s image locally);
-  a new `VERSION` needs its tarball's sha512 in the script's `DOWNLOAD` and the same version in
-  `container_runner.TOOLS["tsc"]`, which `tests/test_codebase_map_premap_tsc.py` checks.
+  a new `VERSION` needs its tarball's sha512 in the script's `DOWNLOAD`; `container_runner.TOOLS["tsc"]` installs
+  `VERSION` itself.
 - `tests/test_codebase_map_indexers_ts_py.py`, `tests/test_codebase_map_components.py`.
 - `tests/test_real_package_build_tools.py`.
 - Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/javascript-and-python.md).

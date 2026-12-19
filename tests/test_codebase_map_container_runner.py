@@ -132,7 +132,7 @@ def test_a_setup_that_installs_from_a_registry_runs_in_the_preparation(tmp_path,
     with mock.patch.object(container, "run_commands", fake):
         container_runner.runner(manifest)([command("tsc")])
     first = calls[0]["commands"][0]
-    assert first["phase"] == "prepare" and "typescript@6.0.3" in first["argv"][-1]
+    assert first["phase"] == "prepare" and f"typescript@{premap.tsc.VERSION}" in first["argv"][-1]
     assert calls[0]["commands"][1]["phase"] == "execute"
 
 
@@ -163,7 +163,7 @@ def test_tsc_reads_the_tsconfigs_after_the_packages_are_restored_with_what_their
                                     lambda rel: (project / rel).read_text(encoding="utf-8"))
     assert plan["restores"] == {"npm": ["."], "yarn": ["docs"]}
     assert first["phase"] == "prepare" and first["cwd"] == "."
-    assert setup.index("typescript@6.0.3") < setup.index(f"( {plan['lines'][0]} )") < setup.index(
+    assert setup.index(f"typescript@{premap.tsc.VERSION}") < setup.index(f"( {plan['lines'][0]} )") < setup.index(
         f"( {plan['lines'][1]} )")
     assert "npm install --ignore-scripts" in plan["lines"][0]  # the lifecycle scripts after, with no network
     assert calls[0]["generate"] == "\n".join(plan["generate"])
