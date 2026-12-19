@@ -24,13 +24,16 @@ Ready libraries evaluated:
 from __future__ import annotations
 
 from collections.abc import Callable, Hashable, Iterable, Mapping
+import functools
 import math
+import operator
 import sys
 
 import networkx as nx
 
 __all__ = [
     "breadth_first_search",
+    "closure",
     "condensation_reachability",
     "disjoint_paths_checker",
     "disjoint_step_paths",
@@ -120,6 +123,23 @@ def _closure(condensed: nx.DiGraph, seed: Callable[[int], object], *, backward: 
             value |= closure[other]
         closure[component] = value
     return closure
+
+
+def closure(nodes: Iterable[Hashable], successors: Callable[[Hashable], Iterable[Hashable]],
+            seed: Callable[[Hashable], object], *, backward: bool = False) -> dict:
+    """Each of `nodes` with its `seed` united (`|`) with the seeds of every node it reaches, or of every node that
+    reaches it where `backward`: the transitive closure over the condensation (`_closure` on `nx.condensation`), each
+    component seeded with its members'. A seed is a bool, an integer of bits or a set of its own, which the union may
+    change. Only edges between `nodes` count."""
+    inside = set(nodes)
+    graph = nx.DiGraph()
+    graph.add_nodes_from(inside)
+    graph.add_edges_from((node, target) for node in inside for target in successors(node) if target in inside)
+    condensed = nx.condensation(graph)
+    found = _closure(condensed, lambda component: functools.reduce(
+        operator.or_, map(seed, condensed.nodes[component]["members"])), backward=backward)
+    mapping = condensed.graph["mapping"]
+    return {node: found[mapping[node]] for node in inside}
 
 
 def reach_counts(nodes: Iterable[Hashable], successors: Callable[[Hashable], Iterable[Hashable]]) -> dict:

@@ -87,6 +87,21 @@ class GraphAlgorithmsTest(unittest.TestCase):
             self.assertEqual(algorithms.reach_counts(nodes, graph.__getitem__),
                              {node: len(algorithms.reachable([node], graph.__getitem__)) for node in nodes})
 
+    def test_closure_unites_the_seeds_of_what_each_node_reaches_or_what_reaches_it(self):
+        graph = {"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": ["e"], "e": ["d"], "f": ["outside"], "g": []}
+        bits = {node: 1 << index for index, node in enumerate(sorted(graph))}
+        self.assertEqual(algorithms.closure(graph, successors(graph), {"e"}.__contains__),
+                         {"a": True, "b": True, "c": True, "d": True, "e": True, "f": False, "g": False})
+        self.assertEqual(algorithms.closure(graph, successors(graph), bits.__getitem__, backward=True)["d"],
+                         bits["a"] | bits["b"] | bits["c"] | bits["d"] | bits["e"])
+        self.assertEqual(algorithms.closure([], successors(graph), bits.__getitem__), {})
+        random = Random(2)
+        for _ in range(200):
+            nodes = list(range(random.randint(1, 12)))
+            graph = {node: [random.choice(nodes) for _ in range(random.randint(0, 3))] for node in nodes}
+            self.assertEqual(algorithms.closure(nodes, graph.__getitem__, lambda node: {node}),
+                             {node: algorithms.reachable([node], graph.__getitem__) for node in nodes})
+
     def test_strongly_connected_components_survive_a_chain_deeper_than_the_recursion_limit(self):
         graph = {index: [index + 1] for index in range(5000)}
         graph[5000] = [0]
