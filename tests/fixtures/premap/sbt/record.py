@@ -27,6 +27,7 @@ sys.path.insert(0, str(HERE.parents[3]))
 
 from daodan.core import preparation  # noqa: E402
 from daodan.core.premap import sbt  # noqa: E402
+from tests.fixtures.premap.recording import require_container  # noqa: E402
 
 OPT = Path("/opt/daodan-record")
 WORK = Path("/work")
@@ -72,8 +73,7 @@ def record(case: str, env: dict) -> None:
 
 
 if __name__ == "__main__":
-    if not os.environ.get("MODAL_TASK_ID"):
-        raise SystemExit("Record sbt builds in the Modal test container only.")
+    require_container("sbt's answers")
     shutil.rmtree(OPT, ignore_errors=True)
     unpack(*preparation.TEMURIN, OPT / "jdk")
     unpack(*sbt.DOWNLOAD[0], OPT / "sbt")
