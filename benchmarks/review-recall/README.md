@@ -182,9 +182,10 @@ defect has the cause `use` in two of its three runs. Until then the benchmark is
 
 ## Result
 
-None yet. Eight trials on `typer` checked the launcher and the method, not the review's recall: the case lists no
+None yet. Ten trials on `typer` checked the launcher and the method, not the review's recall: the case lists no
 defect. Trials 1 to 4 ran `map-docs` on Claude Sonnet (12 December 2026), trials 5 to 8 `map-queries`
-(18 December 2026), through `--endpoint`. The configurations had letters then, A to D in the order of the table
+(18 December 2026), trials 9 and 10 `map-docs` and `flow-groups` (19 December 2026, Sonnet 5.5 on
+`openrouter-sonnet`, Daodan `a9252f09`), all through `--endpoint` from trial 5. The configurations had letters then, A to D in the order of the table
 above, and the `run.json` of those trials keep them.
 
 | Trial | What happened | Cost |
@@ -197,6 +198,8 @@ above, and the `run.json` of those trials keep them.
 | 6 | Trial 5 with `--max-usd 500`. All 10 jobs delivered 51 findings and three verifiers wrote their verdict; then the gateway answered 502 and refused connections through Claude Code's 10 retries, before the consolidation: `review_failed`, no report. 2 map queries | internal gateway |
 | 7 | `map-queries` on `openrouter-sonnet`. Seven minutes into the map OpenRouter refused the key (401 «User not found»): `map_failed` | 0.68 dollars |
 | 8 | Trial 7 with a valid key. Complete report: 15 jobs, each delivered by one worker on `isolated-worker-map`; every worker read both map documents (`map_read_rate` 1.0), 63% of the files at the other end of their cut links, and asked the map nothing (`map_queries` 0, no tool error). 95 findings (25 Medium, 70 Low), none verified; 18 of `mixed` provenance. 46 minutes, 53.4 million tokens | 28.58 dollars at list price (map 7.98, review 20.60) |
+| 9 | `map-docs`. Complete report: 8 jobs on `isolated-worker`, every worker read both map documents (`map_read_rate` 1.0). 30 findings (12 Medium, 18 Low), none verified; 6 of `mixed` provenance. 45 minutes, 41.3 million tokens | 20.71 dollars at list price (map 8.21, review 12.50) |
+| 10 | `flow-groups`: `invalid`, «the bind bound no flow units». The review session never ran `daodan flows units` (step 7 of `code-review.md`): it wrote the bind's input itself, with `map_tools: false` and no `coverage.units`, so its 8 jobs were grouped by path as in `map-docs`. 36 findings (15 Medium, 21 Low), not scored. 59 minutes, 38.4 million tokens | 21.19 dollars at list price (map 7.54, review 13.66) |
 
 What the second trial shows for the method: a review of a whole repository's content costs far more than a cap a
 benchmark can repeat twelve times, so a case names the folder the review covers (`target`), the same in every
