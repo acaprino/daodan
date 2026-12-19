@@ -1,4 +1,4 @@
-# Daodan and seven other tools for understanding code
+# Daodan and other tools for understanding code
 
 [← Daodan](../README.md) · [Pick a tool](#one-change-eight-questions) · [Compare capabilities](#capability-guide) · [Try it yourself](#try-it-on-your-project)
 
