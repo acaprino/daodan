@@ -2404,9 +2404,12 @@ def test_review_asks_a_refused_question_once_more_with_the_cause(tmp_path):
     assert "numbered step" in trace
     long = {"text": json.dumps({"disposition": "unresolved", "reason": "r" * (flow_paths.REASON_LIMIT + 1)})}
     again = review.advance(long)
-    assert again.endswith(trace) and "requires a short reason" in again
-    with pytest.raises(ValueError, match="the current entry is still unanswered: a disposition"):
+    said = f"the reason is {flow_paths.REASON_LIMIT + 1} characters long; at most {flow_paths.REASON_LIMIT} are taken"
+    assert again.endswith(trace) and said in again
+    with pytest.raises(ValueError, match="the current entry is still unanswered: the reason is"):
         review.advance(long)
+    with pytest.raises(ValueError, match="requires a short reason"):
+        flow_paths.review_reason("  ")
     assert review.counts["reviewed"] == {"accepted": 0, "excluded": 0, "unresolved": 0}
 
 

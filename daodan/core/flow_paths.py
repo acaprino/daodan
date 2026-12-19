@@ -414,8 +414,10 @@ _REVIEW_REFUSED = "a disposition is excluded or unresolved and requires a short 
 def review_reason(reason) -> str:
     """The reason of a decision on an entry, stripped: a short text of 1 to `REASON_LIMIT` characters, or ValueError.
     The App checks a reason written by hand in the project file with it too (`project_records.checked`)."""
-    if not isinstance(reason, str) or not 1 <= len(reason.strip()) <= REASON_LIMIT:
+    if not isinstance(reason, str) or not reason.strip():
         raise ValueError(_REVIEW_REFUSED)
+    if len(reason.strip()) > REASON_LIMIT:  # the cause a second attempt can act on: what was found, what is taken
+        raise ValueError(f"the reason is {len(reason.strip())} characters long; at most {REASON_LIMIT} are taken")
     return reason.strip()
 
 
