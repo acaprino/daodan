@@ -1,4 +1,5 @@
-"""Record Gradle's answers for a case into `<case>.json` beside this file, on Modal only:
+"""Record Gradle's answers for a case into `<case>.json` beside this file, in a container
+only (Modal, or tests/modal_pytest.py's image locally):
 
     modal run tests/modal_pytest.py --command "python tests/fixtures/premap/versions/gradle/record.py <case>" \
         --fetch tests/fixtures/premap/versions/gradle/<case>.json
@@ -31,6 +32,7 @@ sys.path.insert(0, str(REPO))
 
 from daodan.core import preparation  # noqa: E402
 from daodan.core.premap import gradle  # noqa: E402
+from tests.fixtures.premap.recording import require_container  # noqa: E402
 
 OPT = Path("/opt/daodan-record")
 CORPUS = REPO / "tests/fixtures/benchmarks/project-model/fixtures"
@@ -73,6 +75,9 @@ def record_case(case: str, jdk: Path, bin_dir: Path) -> None:
         raise SystemExit("Pass a fixture name without a path.")
     work = Path("/work") / case
     shutil.rmtree(work, ignore_errors=True)
+    # `gradle.SCRIPT` skips a folder an earlier run listed there: each case starts with neither list
+    for listed in ("/tmp/gradle-answered.txt", "/tmp/gradle-configured.txt"):
+        Path(listed).unlink(missing_ok=True)
     project(case, work)
 
     class Inventory:
@@ -95,8 +100,7 @@ def record_case(case: str, jdk: Path, bin_dir: Path) -> None:
 
 
 if __name__ == "__main__":
-    if not os.environ.get("MODAL_TASK_ID"):
-        raise SystemExit("Record Gradle builds in the Modal test container only.")
+    require_container("Gradle's answers")
     if sys.argv[1] == "--all":
         paths = sorted(HERE.glob("*.json"))
         installed = tools()

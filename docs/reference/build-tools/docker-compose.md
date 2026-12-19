@@ -62,7 +62,8 @@ the copy.
   ```
 
 - Each primary file with its override, each declared profile, each `up` of a CI step or npm test script, and each
-  secondary file alone and after its primary:
+  secondary file alone and after its primary, with its profiles in both forms; Daodan keeps the profiles of the
+  form it keeps for the file:
 
   ```sh
   docker-compose -f <primary> [-f <override>] config --format json
@@ -70,7 +71,15 @@ the copy.
   docker-compose <the step's options> config --format json [<services>]
   docker-compose -f <secondary> config --format json
   docker-compose -f <primary> -f <secondary> config --format json
+  docker-compose -f <secondary> --profile <profile> config --format json
+  docker-compose -f <primary> -f <secondary> --profile <profile> config --format json
   ```
+
+  The services of a CI step's `up` are those of the file Compose reads first for it: the first `-f`, `-fX`, `-f=X`,
+  `--file X` or `--file=X` of its options, else the first of `COMPOSE_FILE` in the step's environment, split on
+  `COMPOSE_PATH_SEPARATOR`. A `COMPOSE_FILE` that the project's `.env` sets is not read. A CI script's shell
+  scripts are followed three levels deep, each once; a script reached past no script that changes folder is read
+  where the step runs, whatever other way also reaches it.
 
 - The service names of each primary file, with nothing resolved. Its answer gives partial command nodes where the
   full `config` failed:
@@ -98,8 +107,9 @@ the copy.
 
 - **`model_failed`.** Compose does not read the files (a missing `env_file`, a required variable that is empty).
   The service names still give partial command nodes.
-- **`model_partial`.** An example environment file stood in for a missing one; or Compose interpolated a variable
-  it did not find as blank.
+- **`model_partial`.** An example environment file stood in for a missing one; the only example beside a missing
+  one is withheld by the secret check, which names the example and never its text, so Compose reads no copy; or
+  Compose interpolated a variable it did not find as blank.
 - **`compose_not_read`.** Invalid Compose YAML; an `up` whose words the shell computes (`$`, a backtick); a script
   that changes folder and then runs Compose; a `make` target that reaches Compose; a GitLab job that runs Compose;
   an `up` behind a wrapper's options, `env`'s variables or Docker's global options (`sudo -E docker compose`,

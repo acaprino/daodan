@@ -14,7 +14,7 @@ of the tool and at least once a month; whoever checks updates the date.
 
 | Tool | What is missing | What Daodan does | Upstream | Last checked | Removed when |
 | --- | --- | --- | --- | --- | --- |
-| CPython through 3.12 | In Kiri, `os.cpu_count()` reports all 20 host CPUs even when affinity allows four. A pool sized from that count can exhaust the container's memory. | Keep affinity and set the native worker limits for uv builds and pytest-xdist auto mode. Pass `PYTHON_CPU_COUNT` to interpreters that support it. Arbitrary pools on older Python can still count the host. | [CPython added the override in 3.13](https://docs.python.org/3/using/cmdline.html#envvar-PYTHON_CPU_COUNT) | 13 December 2026 on CPython 3.12.3, Kiri [module tests](../tests/test_codebase_map_dynamic_app.py) | When all supported project interpreters accept the override |
+| CPython through 3.12 | In Kiri, `os.cpu_count()` reports all 20 host CPUs even when affinity allows four. A pool sized from that count can exhaust the container's memory. | Keep affinity and set the native worker limits for uv builds and pytest-xdist auto mode. Pass `PYTHON_CPU_COUNT` to interpreters that support it. Under tox the limits reach the commands through `pass_env` ([tox](reference/build-tools/tox.md#commands-daodan-runs)). Arbitrary pools on older Python can still count the host. | [CPython added the override in 3.13](https://docs.python.org/3/using/cmdline.html#envvar-PYTHON_CPU_COUNT) | 13 December 2026 on CPython 3.12.3, Kiri [module tests](../tests/test_codebase_map_dynamic_app.py) | When all supported project interpreters accept the override |
 | Specfy stack-analyser 1.27.6 | The manifest alone cannot identify Python GUI libraries such as Tkinter | The [Python reader](../stack-analyzer/src/rules/spec/python/imports.ts) records syntax tree locations. Measured on IDLE, CustomTkinter and Fluent-M3U8 | [Specfy readers](https://github.com/specfy/stack-analyser/tree/v1.27.6/src/rules/spec/python) | 13 December 2026 | An upstream release recognizes these imports without a manifest and gives their position |
 | Specfy stack-analyser 1.27.6 | The [dependency tuple](https://github.com/specfy/stack-analyser/blob/v1.27.6/src/types/index.ts) loses the declaring file and environment marker on merge and can retain private Git URLs | The [payload](../stack-analyzer/src/payload/index.ts) records each constraint before resolution. The [pre-map](../benchmarks/box-context/dependency-sources/README.md) consumes the safe `--evidence-only` projection | [Specfy CLI](https://github.com/specfy/stack-analyser/blob/v1.27.6/src/cli.ts) | 13 December 2026 | Upstream preserves file, constraint and condition for declarations outside the catalogue and can omit raw tuples |
 | Specfy stack-analyser 1.27.6 | Cargo table, target, alias, inheritance and line are missing. Composer platform packages appear as dependencies | The [Cargo reader](../stack-analyzer/src/rules/spec/rust/component.ts) records table and workspace details with TOML locations. The [Composer reader](../stack-analyzer/src/rules/spec/php/component.ts) excludes platform packages using Composer's pattern. See the [audit](../benchmarks/box-context/dependency-sources/build-units-audit.md) | [Specfy readers](https://github.com/specfy/stack-analyser/tree/v1.27.6/src/rules/spec) | 13 December 2026 | Upstream exports the same Cargo fields and omits platform packages |
@@ -99,16 +99,17 @@ There were no newer changes to port.
    python -m daodan.core.pipeline_tree build
    ```
 
-5. **Verify the final revision.** Require the runtime comparison to pass. In [Modal](../.github/workflows/modal.yml),
-   choose `run=proof` for a fresh install and isolation check. Use `run=tests` with the following files separated
-   by spaces. Record the runs and update the affected rows above. Roll back the module, archive, pins and
-   generated files together if needed.
+5. **Verify the final revision.** Require the runtime comparison to pass. On Modal, when the owner asks for the
+   run, start the proof for a fresh install and isolation check
+   ([the table of the runs](development.md#modal-tests-that-need-the-real-tools)), then
+   `python tests/modal_pytest.py <files> -q` with the following files. Record the runs and update the affected rows
+   above. Roll back the module, archive, pins and generated files together if needed.
 
    ```text
    tests/test_daodan_package.py tests/test_codebase_map_stack_recognition.py tests/test_stack_package_declarations.py tests/test_codebase_map_service_registry.py tests/test_codebase_map_pipeline_tree.py tests/test_versions.py tests/test_resolved_dependency_view.py tests/test_security.py
    ```
 
-The separate fork and its releases were removed on 15 December 2026.
+The separate repository and its releases were removed on 15 December 2026.
 [Daodan v0.0.1](https://github.com/acaprino/daodan/blob/v0.0.1/daodan/core/stack_analyser.py) and
 [v0.0.3](https://github.com/acaprino/daodan/blob/v0.0.3/daodan/core/stack_analyser.py) can no longer download
 the recognizer on first use. For a fresh installation, use a Daodan build that includes `daodan/data/stack-analyzer.tgz`.

@@ -33,7 +33,7 @@ RESTORE = {
     "before": "export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1",
     "error": "error",
     "hosts": (),
-    "line": "{ s=$(ls *.slnx *.sln 2>/dev/null | head -n 1); dotnet restore $s || { [ -n \"$s\" ] &&"
+    "line": "{ s=$(ls *.slnx *.sln 2>/dev/null | head -n 1); dotnet restore ${s:+\"$s\"} || { [ -n \"$s\" ] &&"
             " dotnet sln \"$s\" list | tail -n +3 | tr '\\\\' / | while read -r p; do dotnet restore"
             " \"$p\"; done; false; }; }",
 }

@@ -1,14 +1,19 @@
 """The CMake source of the pre-map: CMake's file API answers, recorded once in a Linux container, read into units.
 
-The answers are in `tests/fixtures/premap/cmake/<fixture>.json`, captured from the benchmark fixture of the same
-name (`tests/fixtures/benchmarks/project-model/fixtures/`) with CMake 4.4.5 in `buildpack-deps:noble`.
+The answers are in `tests/fixtures/premap/cmake/<case>.json`, of the case beside them or the benchmark fixture of the
+same name (`tests/fixtures/benchmarks/project-model/fixtures/`), recorded with CMake 4.4.5 by `record.py` there in
+tests/modal_pytest.py's image. Those of conan-profile and sys-cpp-vcpkg-conan come from Daodan's own
+(`buildpack-deps:noble`) and an earlier script (`_asked` compares what the commands ask, not the script):
+conan-profile's rests on the GitHub host Daodan's preparation keeps closed; sys-cpp-vcpkg-conan's waits for a run of
+`record.py` that reaches the source archives on GitHub its vcpkg ports download.
 """
 from __future__ import annotations
 
 import json
 from pathlib import Path
 import shutil
-import sys
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,7 +30,7 @@ def _asked(command) -> str:
     by what a newer script prints after it (`graph`)."""
     # The cache directory is derived from cwd and profile. Recorded runs used the old directory names.
     args = command["argv"][3:]
-    del args[1 if command["phase"] == "prepare" else 2]
+    del args[2 if args[0] == "cmake" else 1]
     return json.dumps({**{k: v for k, v in command.items() if k != "graph"}, "argv": args}, sort_keys=True)
 
 
@@ -68,25 +73,27 @@ def test_each_target_is_a_unit_with_its_folder_sources_and_links(tmp_path):
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
 
 
+def printed_replies(files: dict) -> str:
+    """The reply files as the command prints them."""
+    return "".join(f"{cmake.SEPARATOR}{name}\n{json.dumps(data)}\n" for name, data in files.items())
+
+
 def listing(*tests, cache=()):
-    """What a newer script prints after the reply files: CTest's `--show-only=json-v1` (and a cache-v2 reply)."""
+    """`extra` for `replay`: CTest's `--show-only=json-v1` listing `tests` in place of the recorded one, and `cache`,
+    if any, as the entries of the cache-v2 reply."""
     def extra(command, result):
         if command["phase"] != "execute" or result["returncode"]:
             return result
-        out = result["stdout"]
+        files = cmake.replies(result["stdout"])
         if cache:
-            index = next(n for n in cmake.replies(out) if n.startswith("index-"))
-            data = cmake.replies(out)[index]
-            data["objects"].append({"kind": "cache", "jsonFile": "cache-v2-0.json"})
-            parts = out.split(cmake.SEPARATOR)
-            parts = [part if not part.startswith(index) else f"{index}\n{json.dumps(data)}\n" for part in parts]
-            out = cmake.SEPARATOR.join(parts) + f"{cmake.SEPARATOR}cache-v2-0.json\n" + json.dumps(
-                {"entries": list(cache)}) + "\n"
-        ctest = {"kind": "ctestInfo", "version": {"major": 1, "minor": 0},
-                 "backtraceGraph": {"commands": ["add_test"], "files": ["/work/app/CMakeLists.txt"],
-                                    "nodes": [{"file": 0}, {"command": 0, "file": 0, "line": 4, "parent": 0}]},
-                 "tests": list(tests)}
-        return {**result, "stdout": out + f"{cmake.SEPARATOR}{cmake.CTEST}\n{json.dumps(ctest)}\n"}
+            index = next(files[name] for name in files if name.startswith("index-"))
+            files[next(o["jsonFile"] for o in index["objects"] if o["kind"] == "cache")] = {"entries": list(cache)}
+        files[cmake.CTEST] = {"kind": "ctestInfo", "version": {"major": 1, "minor": 0},
+                              "backtraceGraph": {"commands": ["add_test"], "files": ["/work/app/CMakeLists.txt"],
+                                                 "nodes": [{"file": 0},
+                                                           {"command": 0, "file": 0, "line": 4, "parent": 0}]},
+                              "tests": list(tests)}
+        return {**result, "stdout": printed_replies(files)}
     return extra
 
 
@@ -155,8 +162,7 @@ def test_nested_directories_share_the_configure_root_given_to_clang(tmp_path):
         top["childIndexes"].append(len(directories))
         directories.append({"source": "src", "childIndexes": [core]})
         directories[core]["source"] = "src/core"
-        output = "".join(f"{cmake.SEPARATOR}{k}\n{json.dumps(v)}\n" for k, v in replies.items())
-        return {**result, "stdout": output}
+        return {**result, "stdout": printed_replies(replies)}
 
     record = build(tmp_path, "sys-cmake-targets", extra=nested)
     assert record["workspace"][0]["members"] == ["app", "src", "src/core"]
@@ -181,7 +187,7 @@ def test_targets_of_folders_below_the_top_keep_their_own_folder(tmp_path):
 
 def test_each_configure_preset_is_configured_with_the_compiler_its_toolchain_file_names(tmp_path):
     """`host` builds the driver and the tests; `cortex-m4`'s toolchain file sets arm-none-eabi-gcc, which the
-    preparation brings, and defines `sensor_fw`, built only when cross compiling."""
+    preparation brings, and defines `sensor_fw`, built only when cross compiling. CMake lists both."""
     record = build(tmp_path, "sys-cmake-presets")
     units = targets(record)
     assert set(units) == {"sensor_driver", "sensor_tests", "sensor_fw"}
@@ -191,6 +197,47 @@ def test_each_configure_preset_is_configured_with_the_compiler_its_toolchain_fil
     assert units["sensor_tests"]["config"]["presets"] == ["host"]
     assert units["sensor_fw"]["config"]["presets"] == ["cortex-m4"]
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
+
+
+def test_the_presets_configured_are_those_cmake_lists_and_presets_it_cannot_read_are_a_gap(tmp_path):
+    """CMake's own listing (`cmake --list-presets=configure`): `x64-debug` inherits a condition false on Linux and is
+    not configured, `from-include` comes from the file `include` names; `tools/gen`'s presets file has a trailing
+    comma, which CMake refuses, and the plain configure of that folder still gives its target."""
+    record = build(tmp_path, "presets-conditions")
+    units = targets(record)
+    assert sorted(units["cond"]["config"]["presets"]) == ["from-include", "linux-debug", "with space"]
+    assert "presets" not in units["gen"]["config"] and units["gen"]["root"] == "tools/gen"
+    [gap] = [g for g in record["gaps"] if g["kind"] == "manifest_unreadable"]
+    assert gap["path"] == "tools/gen/CMakePresets.json" and "CMakePresets.json:1: Syntax error" in gap["detail"]
+    assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
+
+
+STAND_IN = """#!/bin/sh
+[ "$1" = --list-presets=configure ] && exec printf '%s\\n' 'Available configure presets:' '' \\
+  '  "small"  - Small "one"' '  "big"' '  "after"'
+while [ $# -gt 0 ]; do case "$1" in -B) b="$2"; shift;; big) kill -9 $$;; esac; shift; done
+mkdir -p "$b/.cmake/api/v1/reply" && echo '{}' > "$b/.cmake/api/v1/reply/index-0.json"
+"""
+
+
+def test_a_preset_configure_the_memory_limit_kills_is_the_status_of_the_listing_command(tmp_path):
+    """Each preset's answer stands on its own, after its name and status; a configure killed (137) is the command's
+    status, the one `premap._killed` reads as the memory limit, and the presets after it are still configured. The
+    stand-ins for `cmake` and `ctest` are shaped by hand: CMake's listing as it prints it, a kill no real one makes."""
+    import subprocess
+    for name, text in (("cmake", STAND_IN), ("ctest", "#!/bin/sh\nexit 1\n")):
+        (tmp_path / name).write_text(text, encoding="utf-8")
+        (tmp_path / name).chmod(0o755)
+    command = {"tool": "cmake", "argv": ["sh", "-c", cmake.LISTED, "presets", "root"], "cwd": ".", "env": {},
+               "phase": "execute"}
+    done = subprocess.run(command["argv"], cwd=tmp_path, capture_output=True, text=True,
+                          env={"PATH": f"{tmp_path}:/usr/bin:/bin"})
+    assert done.returncode == 137
+    gaps = []
+    listed = cmake._listed(command, {"returncode": done.returncode, "stdout": done.stdout, "stderr": done.stderr}, gaps)
+    assert [(c["argv"][4], r["returncode"]) for c, r in listed] == [("small", 0), ("big", 137), ("after", 0)]
+    assert not gaps and all(c["argv"][2:4] == [cmake.SCRIPT, "cmake"] for c, _ in listed)
+    assert "index-0.json" in cmake.replies(listed[0][1]["stdout"])
 
 
 def test_a_project_below_the_top_that_no_one_adds_is_configured_on_its_own(tmp_path):
@@ -222,15 +269,6 @@ VCPKG_INFO = {"results": {"fmt:x64-linux": {"version-string": "10.1.1", "port-ve
                           "vcpkg-cmake:x64-linux": {"version-date": "2024-04-23", "triplet": "x64-linux"},
                           "zlib:x64-linux": {"version": "1.3.1", "triplet": "x64-linux",
                                              "dependencies": ["vcpkg-cmake:x64-linux"]}}}
-# `conan graph info . --format=json` (Conan 2.34) of the fixture's conanfile.txt, trimmed to what is read
-CONAN_GRAPH = {"graph": {"nodes": {
-    "0": {"ref": "conanfile", "name": None, "version": None, "context": "host",
-          "dependencies": {"1": {"ref": "fmt/10.2.1", "direct": True}, "2": {"ref": "zlib/1.3.1", "direct": True},
-                           "3": {"ref": "cmake/3.28.1", "direct": True, "build": True}}},
-    "1": {"ref": "fmt/10.2.1#d6b7a3d2", "name": "fmt", "version": "10.2.1", "context": "host", "dependencies": {}},
-    "2": {"ref": "zlib/1.3.1#f52e03ae", "name": "zlib", "version": "1.3.1", "context": "host", "dependencies": {}},
-    "3": {"ref": "cmake/3.28.1#a1b2c3d4", "name": "cmake", "version": "3.28.1", "context": "build",
-          "dependencies": {}}}}}
 
 
 def test_vcpkg_installs_the_manifest_before_the_configure_and_wins_over_conan(tmp_path):
@@ -261,7 +299,7 @@ def test_a_restore_that_prints_no_resolution_is_a_partial_model_of_its_root(tmp_
 def test_conan_installs_the_lockfile_before_the_configure(tmp_path):
     """Conan's graph at the install's settings is the root's `package_graphs` entry: an edge to each direct
     requirement, a tool requirement's node in the `build` context."""
-    record = build(tmp_path, "conan-only", extra=printed("conan", {"conan-graph": CONAN_GRAPH}))
+    record = build(tmp_path, "conan-only")
     [imgtool] = targets(record).values()
     assert (imgtool["name"], imgtool["root"]) == ("imgtool", "src")
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_") or g["kind"] == "choice"]
@@ -315,13 +353,12 @@ def test_commands_prepare_the_dependencies_and_the_compilers_first():
     first, *configures = [c for c in commands if c["cwd"] == "."]
     assert (first["argv"][3], first["phase"], first["needs"]) == ("prepare", "prepare", ["conan"])
     assert "conan prepares" in first["choice"]
-    assert {c["argv"][4]: c.get("needs") for c in configures} == {"": None, "m4": ["arm-none-eabi"], "host": None,
-                                                                   "conan": None}
+    assert [(c["argv"][3], c.get("needs")) for c in configures] == [("cmake", None), ("presets", ["arm-none-eabi"])]
     lib = [c for c in commands if c["cwd"] == "lib"]
     assert lib[0]["needs"] == ["conan"] and "choice" not in lib[0]
 
 
-def test_commands_configure_the_tops_the_projects_below_them_and_each_preset():
+def test_commands_configure_the_tops_the_projects_below_them_and_the_presets_cmake_lists():
     texts = {"CMakeLists.txt": "project(a)\nadd_subdirectory(lib)\n", "lib/CMakeLists.txt": "add_library(l l.c)\n",
              "doc/CMakeLists.txt": "#[[\nproject(comment)\n]]\nmessage(\"\nproject(string)\n\")\n",
              "macro/CMakeLists.txt": "function(example)\nproject(example)\nendfunction()\n",
@@ -337,8 +374,33 @@ def test_commands_configure_the_tops_the_projects_below_them_and_each_preset():
         inventory = Inventory()
 
     commands = cmake.commands(Context())
-    assert [(c["cwd"], c["argv"][4]) for c in commands] == [(".", ""), (".", "dev"), ("tools/gen", "")]
+    assert [(c["cwd"], c["argv"][3]) for c in commands] == [(".", "cmake"), (".", "presets"), ("tools/gen", "cmake")]
     assert {c["phase"] for c in commands} == {"execute"} and {c["tool"] for c in commands} == {"cmake"}
+
+
+@pytest.mark.parametrize("presets", [
+    '{"configurePresets": [{"name": "dev"},]}', "[]", '{"configurePresets": ["dev"]}',
+    '{"configurePresets": [{"displayName": "dev"}]}'], ids=["trailing-comma", "list", "names", "no-name"])
+def test_a_presets_file_that_is_no_json_leaves_the_plain_configure_and_the_restore_to_plan(presets):
+    """A trailing comma in CMakePresets.json, or JSON of another shape than presets: CMake refuses its presets (its
+    listing is the file's gap), never `cmake -S . -B`, which does not read it. The top keeps its plain configure and its
+    restore (vcpkg, both managers declared and no preset read); the other top is planned as before."""
+    texts = {"CMakeLists.txt": "project(a)\n", "vcpkg.json": "{}", "conanfile.txt": "[requires]\n",
+             "CMakePresets.json": presets, "tools/CMakeLists.txt": "project(t)\n",
+             "tools/CMakePresets.json": '{"configurePresets": [{"name": "dev"}]}'}
+
+    class Inventory:
+        files = list(texts)
+        headers = dict.fromkeys(texts)
+        text = staticmethod(texts.__getitem__)
+
+    class Context:
+        inventory = Inventory()
+
+    commands = cmake.commands(Context())
+    assert [(c["cwd"], c["argv"][3]) for c in commands] == [
+        (".", "prepare"), (".", "cmake"), (".", "presets"), ("tools", "cmake"), ("tools", "presets")]
+    assert commands[0]["needs"] == ["vcpkg"] and not [c for c in commands if c.get("gaps")]
 
 
 def test_a_restore_that_fails_is_a_gap_naming_the_manager_and_the_reason():
@@ -472,8 +534,7 @@ def test_unreadable_file_api_project_keeps_its_targets_and_explains_the_missing_
         replies = cmake.replies(result["stdout"])
         model = next(data for key, data in replies.items() if key.startswith("codemodel-"))
         model["configurations"][0]["projects"] = []
-        output = "".join(f"{cmake.SEPARATOR}{k}\n{json.dumps(v)}\n" for k, v in replies.items())
-        return {**result, "stdout": output}
+        return {**result, "stdout": printed_replies(replies)}
 
     record = build(tmp_path, "sys-cmake-targets", extra=missing_project)
     assert set(targets(record)) == {"calc_core", "calc"}

@@ -109,8 +109,9 @@ def test_module_stack_refreshes_without_replacing_the_request(tmp_path):
                                             "location": "node_modules/react", "tag": "latest", "available": "19.0.0"}]}
         if queries[0]["tool"] == source.NAME:
             return [{"returncode": 0, "stdout": json.dumps([tree]), "stderr": ""}]
-        return [{"returncode": 0, "stdout": "11.6.0" if query["argv"][-1] == "--version" else
-                 json.dumps([] if query["argv"] == premap.npm.LINKS else [{**pkg, "location": ""}]), "stderr": ""}
+        said = {"returncode": 0, "stdout": json.dumps([{**pkg, "location": ""}]), "stderr": ""}
+        model = json.dumps({".": {"lock": said, "tree": said, "links": {**said, "stdout": "[]"}}})  # `npm.MODEL`
+        return [{"returncode": 0, "stdout": "11.6.0" if query["argv"][-1] == "--version" else model, "stderr": ""}
                 for query in queries]
 
     sources = (premap.module_graph, premap.npm_lock, premap.npm, source)

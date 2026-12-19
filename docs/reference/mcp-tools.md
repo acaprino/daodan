@@ -157,6 +157,26 @@ The status record, returned by several tools below, has these keys:
 Errors of its own: an unknown `direction`, `level` or `levels` value; `levels` without `about`; a `card` whose lines
 do not cite a step of the flow; rules that do not validate.
 
+`codebase_map_trace` is read-only and gated: one flow from a node, for a reader that records nothing. It follows the
+links the recorded rules give, and the snapshot's alone before any rule, so it never answers `needs_rules`.
+
+| Parameter | Type, default | Meaning |
+|---|---|---|
+| `run_id` | string, required | The run |
+| `start` | string, required | A node: `file::symbol`, `store:name/key` or `module:name`; at most 1000 characters |
+| `direction` | string, `"from"` | `from`, `to` or `through`; with `uncertain`, `from` or `to` |
+| `level` | string, `"codice"` | As for `codebase_map_flows`; with `uncertain`, `codice` |
+| `limit` | integer, 100 | 1 to 1000; with `uncertain`, the links kept, cheapest first |
+| `uncertain` | boolean, false | Also follow the alternatives a trace stops at ([Investigating uncertain paths](../specs/proposed/uncertain-paths.md)) |
+
+| Call | Returns |
+|---|---|
+| `from` or `to` | `status` `ok`, `run_id`, the flow with `edges` and `edge_count`, and no card |
+| `through` | `status` `ok`, `run_id`, `entries`, `entries_count`, `incomplete_entries`, `incomplete_entries_count` |
+| `uncertain` | `status` `ok`, `run_id` and the investigation (`schema` `daodan/investigation/v1`): `nodes`, `edges` each with `uncertain_steps` and, where uncertain, its reason in `uncertain`, `gaps`, `files`, `outside_boundary`, `stopped`, and `cut` when the limit left links out. It has no `complete` |
+
+Errors of its own: an unknown `direction` or `level`; `uncertain` with `through` or with a level other than `codice`.
+
 ## Before and after an edit
 
 | Tool | Kind | Parameters (type, default) | Returns | Errors of its own |

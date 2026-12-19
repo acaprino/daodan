@@ -108,7 +108,7 @@ def ask(png: bytes, profile: str, prompt: str, *, mukade_path="/opt/mukade/mukad
             return "timeout", ""
         message = str(error.get("message", ""))
         if message.startswith("the provider"):
-            # Mukade 0.1.8's provider.rs reports the status in a fixed diagnostic. Keep only the number.
+            # Mukade's provider.rs reports the status in a fixed diagnostic (`engines.HTTP_ANSWER`). Keep only the number.
             status = message.removeprefix("the provider answered HTTP ")
             if evidence is not None and len(status) == 3 and status.isascii() and status.isdigit():
                 evidence["http"] = int(status)

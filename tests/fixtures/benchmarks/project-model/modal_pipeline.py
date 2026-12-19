@@ -408,8 +408,7 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
                     result["cause"] = row.get("cause") or "Node dependency preparation failed (node-restore.log)"
                     return result
                 log = Path(row["log"]).read_text(encoding="utf-8", errors="replace")
-                restore_gaps = [*preparation.missing(log), *preparation.restore_gaps(log),
-                                *preparation.generation_gaps(log)]
+                restore_gaps = preparation.log_gaps(log)
                 if restore_gaps:
                     result["gaps"] = [*(result.get("gaps") or ()), *restore_gaps]
                 unpack = f"cd {container.WORKDIR}"  # the copy is there, with what the restore added

@@ -14,7 +14,7 @@ want a report or an update. These profiles run on request. They do not schedule 
 
 | Profile | Example request |
 | --- | --- |
-| [stack-catalog](../.claude/agents/stack-catalog.md) | Compare Specfy with our Stack Analyzer fork and flag changes to [service IDs](reference/service-registry.md). |
+| [stack-catalog](../.claude/agents/stack-catalog.md) | Compare Specfy with Daodan's Stack Analyzer and flag changes to [service IDs](reference/service-registry.md). |
 | [secret-catalog](../.claude/agents/secret-catalog.md) | Check new Gitleaks rules against the [secret catalog](../daodan/secrets/README.md#maintenance) and report duplicates. |
 | [startup-skills](../.claude/agents/startup-skills.md) | Compare `run-this-repo` and `repo-runner` with the revisions in the [startup skill register](reference/startup-skills.md). Report changes without editing files. |
 | [planner-cards](../.claude/agents/planner-cards.md) | Recheck Daodan's [pytest card](reference/planner-cards.md) against the official pytest documentation. |
@@ -120,18 +120,20 @@ Modal's Linux containers, not on the developer's machine and not in Verify.
 - Behind a proxy the launcher does not work, because it drops the proxy variables: install
   `modal[api-proxy-support]` and call `modal run tests/modal_pytest.py --args "<tests> -q"`.
 
-[`modal.yml`](../.github/workflows/modal.yml) starts these runs from GitHub. It runs only by hand
-(`workflow_dispatch`), because a run costs money, and needs the repository secrets `MODAL_TOKEN_ID` and
-`MODAL_TOKEN_SECRET`. Its input `run` chooses what runs:
+A run starts from a cloud session or the owner's computer, with `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` in the
+environment, and never from GitHub Actions: a hosted runner that starts Modal and waits for it is paid by the minute
+to do nothing (AGENTS.md, «Modal si lancia da qui»). A run costs money and starts only when the owner asks for it.
 
-| `run` | What it runs |
+| Run | Command |
 | --- | --- |
-| `suite` | Every suite: `tests/modal_pytest.py --shards 32 -q -n 2` |
-| `proof` | `tests/test_codebase_map_host_programs.py` and `tests/test_codebase_map_stack_analyser.py`: the real install of stack-analyser, with nothing of the project executed |
-| `tests` | The test files named in the input `tests`; with `only` set to `kiri`, also the `test_real_kiri_` tests of `tests/test_codebase_map_dynamic_app.py` in a VM |
-| `measure` | `benchmarks/ui-flows-auth/modal_measure.py`, with the result as the artifact `ui-flows-auth-measure` |
-| `corpus` | `benchmarks/module-runtime/modal_corpus.py` in shards, then `summarize.py`, with the artifact `kiri-corpus-report` |
-| `report` | Only the summary, from the artifacts of an earlier corpus run (`corpus_run`) |
+| Every suite | `python tests/modal_pytest.py --shards 32 -q -n 2` |
+| The proof: the real install of stack-analyser, with nothing of the project executed | `python tests/modal_pytest.py tests/test_codebase_map_host_programs.py tests/test_codebase_map_stack_analyser.py -q -rw` |
+| Named test files | `python tests/modal_pytest.py <files> -q` |
+| The `test_real_kiri_` tests, in a VM | `modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py -k test_real_kiri_ -q"` |
+| The measure of the UI edges and the accesses | `modal run benchmarks/ui-flows-auth/modal_measure.py --only <projects>` ([README](../benchmarks/ui-flows-auth/README.md#rerun)) |
+| The Kiri corpus, in shards, and its report | `python benchmarks/module-runtime/corpus.py --out <folder>` ([README](../benchmarks/module-runtime/README.md#rerun)) |
+| The five-project pilot | `python benchmarks/module-runtime/pilot.py --out <folder>` |
+| The report alone, from the shards of a run | `python benchmarks/module-runtime/summarize.py --inputs <folder> --out <folder> --partial` |
 
 ### Checking projection through hidden nodes
 
@@ -150,12 +152,12 @@ Tests that call a real model are opt-in and go through Mukade, the suite's model
 
 - [`.mukade/endpoints.json`](../.mukade/endpoints.json) holds three endpoint profiles for the internal gateway:
   `janura` (general runs), `janura-fast` (live smoke tests) and `janura-bench` (benchmarks). Each reads its key from
-  the environment variable `DAODAN_API_KEY`. No key is committed.
+  the environment variable `JANURA_LLM_API_KEY`. No key is committed.
 - [`tests/llm_gateway.py`](../tests/llm_gateway.py) reads the profiles, stages them into a `MUKADE_DATA_DIR` outside
   the repository and builds the test engines. Its commands `setup`, `check`, `models` and `ask` try the gateway by
   hand.
 - A live test is marked `@pytest.mark.live_llm` (declared in `pyproject.toml`) and uses the fixtures `live_llm_env` or
-  `live_llm_engine` of `tests/conftest.py`. It is skipped unless `DAODAN_LIVE_LLM=1` and `DAODAN_API_KEY` are set.
+  `live_llm_engine` of `tests/conftest.py`. It is skipped unless `DAODAN_LIVE_LLM=1` and `JANURA_LLM_API_KEY` are set.
 - On Modal: `python tests/modal_pytest.py --live-llm` runs `tests/modal_live_llm.py`, an app and image of its own, with
   the key from the Modal secret `daodan-llm`.
 - Nothing under `daodan/` names this folder or the gateway: the product ships with no endpoint configured.

@@ -31,6 +31,7 @@ from daodan.core.analysis_services import IndexResult
 
 from daodan.core import code_graph
 from daodan.core.indexers import jvm
+from daodan.core.paths import inside
 
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
@@ -231,7 +232,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, ext
         older = jdk if jdk and jvm._major(jdk["version"]) < OLDEST_JDK else None
         # Gradle compiles on the toolchains its scripts ask for (`jvm.run` installs them), whatever JDK runs it.
         compiled = [item for item in toolchains if tool == "gradle" and item.get("tool") == "java"
-                    and ".gradle" in item.get("declared_in", "") and jvm.inside(item["declared_in"].split("#")[0], root)
+                    and ".gradle" in item.get("declared_in", "") and inside(item["declared_in"].split("#")[0], root)
                     and (jvm._major(item.get("version")) or OLDEST_JDK) < OLDEST_JDK]
         prepare = (jvm.modules_line(modules, root) + jvm.tool_line(tool)
                    + jvm.raise_line(toolchains, root, OLDEST_JDK, "all") + PREPARE)
@@ -279,9 +280,6 @@ def missing(index, rels: list[str], configs: dict | None = None) -> dict:
     build compiled it: maven-compiler-plugin leaves it out of the source folder it compiles, its module is in no
     reactor of Maven's default build, the build that holds it wrote no index, or no source set holds it."""
     configs = configs or {}
-
-    def inside(rel: str, root: str) -> bool:
-        return root in ("", ".") or rel.startswith(root.rstrip("/") + "/")
 
     reasons = {}
     for rel in rels:

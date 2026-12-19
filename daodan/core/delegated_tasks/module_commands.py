@@ -34,14 +34,15 @@ from daodan.core.preparation import system_packages
 from daodan.core.premap.command_nodes import entry_file, ownership_file
 from daodan.formats import detection
 
-VERSION = 13  # Link native image starts to their own build and Compose dependencies.
+VERSION = 16  # A launch file with no room is listed by the id an item cites; an unanswered unit is asked again.
 VARIANT = "module_commands"
 COMMAND_FIELDS = ("root", "argv", "declared_in", "runner", "mode", "port", "surface", "needs_build")
 ROW_ONLY = ("id", "unit", "entries", "starts", "commands")  # of a `runnable` row, not in a unit's META line
 CALL_CHARS = 60_000  # the safety limit of a call's text: what does not fit is left out and told as a gap
 SOURCE_LINES = 200  # the lines of a source file the requests of a call are given
 UNREAD = "values withheld"
-CI_CHARS = commands.READ  # the CI files given whole, the same for every unit: past it a file is listed and may be asked
+# the characters of the CI files given whole, the same for every unit: past it a file is listed and may be asked
+CI_CHARS = commands.PIECE
 VERDICTS = {True: "yes", False: "no", None: "?"}  # Daodan's verdict on a CI job or step (`ci_jobs`)
 SYSTEM_UNIT = {"id": "", "paths": ["."]}  # the unit "", what no module holds (`commands.entries`), as a module
 REPORT_CHARS = 4_000  # the end of the first failed voice's log a correction round is given
@@ -49,7 +50,7 @@ DETAIL_CHARS = 1_200  # of a gap's detail in a report: the command and the last 
 ROUNDS = 3  # the correction rounds of a batch, before a person confirms another (the owner's rule, 13 December 2026)
 WAITING = ("host_denied", "approval_required")  # a run with one waits for the person: the model never sees a host
 WITHHELD = "log_withheld"  # a log the secret check could not read is not sent, nor are the gaps' details
-SKILL_MODES = ("repository", "off", "method", "technology", "both")
+SKILL_MODES = ("both", "repository", "off", "method", "technology")  # `both`, all the guidance, is the default
 SKILL_CHARS = 2_000  # included in CALL_CHARS, never extra calls
 # Reviewed adaptations, pinned in NOTICE.txt. Kiri owns execution, approval and readiness.
 # These instructions are trusted local text. Nothing from the checkout supplies a skill.
@@ -331,8 +332,9 @@ CONTROL = (
     "and read.\n"
     "Evidence: files under === path === with numbered lines. Root README and CI come first. CI lists jobs "
     "(file#jobs.<id>, or file#<id> for GitLab) and steps in order. yes runs on Ubuntu, no runs elsewhere, "
-    "? is uncertain. SERVICES lists declared services. Next come parent and module READMEs and example environment "
-    "files. ENV names files withheld. PROSE lists other documents by path and size.\n"
+    "? is uncertain. untested: no FOUND test, read its steps. SERVICES lists declared services. Next come parent "
+    "and module READMEs and example environment files. ENV names files withheld. PROSE lists other documents by "
+    "path and size.\n"
     "UNIT gives module facts and manifest lines (path:line| text). ENTRY lists processes. FOUND lists known "
     "commands (id | words | root | place), marked base when preselected. BASE lists the remaining preselected "
     "items (base:<i> type | words | root | place). Keep each by id or name it in set_aside with a reason, "
@@ -341,7 +343,8 @@ CONTROL = (
     "NODES: each == header gives the file, invocation, folder and provenance. in UNIT marks the module's own file. "
     "name(params) @line: needs = declared prerequisite, calls = invokes, mentions = name match only. "
     "Do not repeat managed calls. [starts:N] marks a FOUND id, * a possible module match. Then description and "
-    "script lines (+N omitted). call: gives the invocation, also: lists more nodes. VARS gives static definitions. "
+    "script lines (+N omitted). call: gives the invocation, also: lists more nodes. A script file is one node: add "
+    "words as args. VARS gives static definitions. "
     "SKELETON lists entries. MANIFESTS lists build files. Check each test’s CI links and config? before adding services.\n"
     "plan: ordered items, each with root (project-relative folder), action and exactly one source. "
     "For action choose only its type's fields. toolchain names tool@version for mise, packages names APT packages, "
@@ -585,7 +588,8 @@ def _around(folders: list[str], documents: dict, environment: dict, sizes: dict,
 
 def _ci(record: dict, files, text, sizes: dict, room: int = CI_CHARS) -> dict:
     """The CI files whole, each line after its number, then `CI`: Daodan's verdict on each job and its steps
-    (`ci_jobs`: GitHub's evaluator in the container, a GitLab job's conditions), each file not given whole by path
+    (`ci_jobs`: GitHub's evaluator in the container, a GitLab job's conditions; `untested` on a job Daodan runs
+    that runs no test the pre-map reads, which may test with a command no reader knows), each file not given whole by path
     and size and one with no verdict; all of it within `room` characters, the lines past it a count (`+N`). The same
     for every unit: no rule says which jobs serve which module, the model reads them. The files are those Renovate
     reads (`renovate.ci_file`) and those the jobs cite; `listed` those an answer may ask for, `left` the files and
@@ -613,7 +617,8 @@ def _ci(record: dict, files, text, sizes: dict, room: int = CI_CHARS) -> dict:
             lines.append((rel, f" {rel} {listed[rel]}"))
         lines += [] if rel in judged else [(rel, f" {rel} no verdict")]
     lines += [(job["declared_in"], f" {job['declared_in']} {VERDICTS.get(job.get('ubuntu'), '?')}"
-               + (" steps " + " ".join(VERDICTS.get(step, "?") for step in job["steps"]) if job.get("steps") else ""))
+               + (" steps " + " ".join(VERDICTS.get(step, "?") for step in job["steps"]) if job.get("steps") else "")
+               + (" untested" if job.get("tests") is False else ""))
               for job in jobs]
     said = []
     for _, line in lines:
@@ -732,7 +737,7 @@ def _evidence(one: dict, text) -> list[str]:
     lines = []
     for cited in (one.get("evidence") or ())[:2]:
         if isinstance(cited, dict) and isinstance(cited.get("line"), int):
-            body = (text(cited.get("path")) or "").splitlines()
+            body = commands._lines(text(cited.get("path")) or "")
             if 0 < cited["line"] <= len(body):
                 said = body[cited["line"] - 1].strip()[:module_graph.LINE_CHARS]
                 lines.append(f"{cited['path']}:{cited['line']}| {said}")
@@ -771,7 +776,7 @@ def _planned(key: str, one: dict) -> str:
 
 @contextlib.contextmanager
 def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base=None, include_system: bool = False,
-             skills: str = "repository"):
+             skills: str = "both", rows=None, nodes=None, entry_rows=None):
     """Each selected unit's text (`_around` with `_ci` after the root's README files, then `module_graph.text`), what
     its answer may cite, the folders its items may run in (`roots`) and what it may ask to read, from the records
     beside `manifest`, the project's command files, its CI and its prose; None selects all units, the system unit ""
@@ -787,7 +792,9 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
     none does): one that is a FOUND fact of the unit marks it `base`, any other is a line of BASE (`_placed`), which an
     item may name (`base:<i>`, `_based`); a gap names the items of a unit not asked, and a plan that is no list of
     items (`_made`) is not read. `given` has what `check`'s vocabulary reads beside the units: the base's `revision`,
-    the CI steps Kiri runs (`ci_steps`, `dynamic.ci_steps`) and the services."""
+    the CI steps Kiri runs (`ci_steps`, `dynamic.ci_steps`) and the services. `rows` are the runnable task's
+    (`runnable.given`), `nodes` the command nodes (`_nodes`) and `entry_rows` the entries (`flow_entries.evidence`)
+    where the caller holds them, else read here."""
     from daodan.core import dynamic, technologies
     from daodan.core.delegated_tasks import runnable
     from daodan.core.entry_points import flow_entries
@@ -827,7 +834,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
         yield {"modules": {}, "evidence_partial": ". ".join(unasked()) or None, "base": said}, None
         return
     stack = {one["id"]: one for one in technologies.recorded(manifest).get("modules") or () if isinstance(one, dict)}
-    entry_rows, _ = flow_entries.evidence(manifest)
+    entry_rows = flow_entries.evidence(manifest)[0] if entry_rows is None else entry_rows
     entries = commands.entries(manifest, graph, rows=entry_rows)
     found = _found(record)
     # the system unit's FOUND: the facts whose folder no module holds, as `commands.entries` places a file
@@ -861,12 +868,13 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
         ci["text"] += line
         head += len(ci["text"])
         semantic = module_graph.available(store.connection)
-        graphs = module_graph.collect(store.connection if semantic else None, graph, names, entry_rows)
-        nodes, variables, unread = _nodes(project, manifest, store, record)
-        rows = {row["unit"]: row for row in runnable._rows(manifest, graph, record, nodes)}
+        graphs = module_graph.collect(store.connection if semantic else None, graph, names, entry_rows, modules)
+        nodes, variables, unread = _nodes(project, manifest, store, record) if nodes is None else nodes
+        rows = {row["unit"]: row for row in
+                (runnable._rows(manifest, graph, record, nodes, entry_rows) if rows is None else rows)}
         # the modules, as the per-unit task's header names them for the whole system
         rows[""] = {"root": ".", "modules": [f"{one['name']} @{one['root']}" for one in commands._modules(graph)]}
-        linked = module_graph.links(nodes)
+        linked, owned_by = module_graph.links(nodes), module_graph.node_owners(nodes, graph, names)
         known = {rel for module in graph.get("modules") or () for rel in module.get("manifests") or ()}
         # the folders each unit holds, as `module_graph.subgraph` gives a node its unit (`owners_of`; of the unit "",
         # those no module holds): with those above its own, the folders its items may run in
@@ -885,7 +893,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
             candidates = loose if name == "" else {key: fact for key, fact in found.items()
                                                    if posixpath.normpath(fact.get("root") or ".") in roots}
             roots |= held.get(one["id"], set())
-            pool = module_graph.subgraph(nodes, linked, one, graph, names)
+            pool = module_graph.subgraph(nodes, linked, one, owned_by, names)
             declared = module_graph.skeleton(store, graphs[name])
             facts = list(candidates.items())
             marked, lines = _placed(placed.get(name, {}), dict(facts[:commands.HEAD_ITEMS]))
@@ -907,7 +915,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
             built = dict(list(files.items())[:commands.FACT_ITEMS])
             text += "".join(["\nMANIFESTS:", *(f"\n {rel} {size}" for rel, size in built.items())]) if built else ""
             paths = _command_sources(pool, shown, linked, owned)
-            sources = {path: len(data.splitlines()) for path in paths[:commands.FACT_ITEMS]
+            sources = {path: len(commands._lines(data)) for path in paths[:commands.FACT_ITEMS]
                        if (data := project.text(path)) is not None}
             if sources:
                 text += "\nSOURCE:" + "".join(f"\n {path} {count} lines" for path, count in sources.items())
@@ -983,17 +991,6 @@ def _digest(whole: str, readable, text, given=None) -> str:
     return digest.hexdigest()
 
 
-def _named(head: str, names: list[str]) -> list[str]:
-    """`head` and `names` in as many details of a gap's `GAP_TEXT` characters as they take, each name whole in one."""
-    details, said = [], []
-    for item in names:
-        if said and len(head) + len(", ".join([*said, item])) > delegated_tasks.GAP_TEXT:
-            details.append(head + ", ".join(said))
-            said = []
-        said.append(item)
-    return [detail[:delegated_tasks.GAP_TEXT] for detail in [*details, *([head + ", ".join(said)] if said else [])]]
-
-
 def _requested(unit: dict, requests: list[dict], text) -> tuple[str, list[str]]:
     """The lines an answer asked to read (`read`), each file under its path and each line after its own number, and
     what was not given, and why: a path the unit's text does not offer (`readable`), lines the file has not or the
@@ -1006,7 +1003,7 @@ def _requested(unit: dict, requests: list[dict], text) -> tuple[str, list[str]]:
         if body is None:
             notes.append(f"{path!r} is no file this module's text offers to read")
             continue
-        lines, seen = body.splitlines(keepends=True), given.setdefault(path, set())
+        lines, seen = commands._lines(body), given.setdefault(path, set())
         first, last = max(one["from"] or 1, 1), min(one["to"] or len(lines), len(lines))
         asked = [number for number in range(first, last + 1) if number not in seen]
         if not whole and len(asked) > SOURCE_LINES - len(seen):
@@ -1019,7 +1016,7 @@ def _requested(unit: dict, requests: list[dict], text) -> tuple[str, list[str]]:
         if not asked:
             continue
         seen.update(asked)
-        block = f"=== {path} ===\n" + "".join(commands._numbered(lines[number - 1], number) for number in asked)
+        block = f"=== {path} ===\n" + "".join(f"{number}| {lines[number - 1]}\n" for number in asked)
         if len(block) > room:
             cut = room > len(path) + 9  # the room holds the file's head line
             notes.append(f"{path}: over the {CALL_CHARS} characters of a call, {'cut' if cut else 'left out'}")
@@ -1301,9 +1298,9 @@ def check(given: dict, output: dict, project: commands.Project | None) -> tuple[
     twice is kept once. What the model set aside stays, with why (`_aside`). `revision` is the content identity of the
     plans (`identity`), `base` the revision of the base plan the text gave (None without one). What a unit's text
     left out (`left`: a README, a CI file or job, the lines of a node of its own files, a FOUND fact or a BASE line, a
-    prose or build file past its list), each name in a gap with why (`_named`), and what an answer asked to read and
-    was not given (`unread`) are gaps too. Services and CI steps are those `given` lists
-    (`services`, `ci_steps`)."""
+    prose or build file past its list), each name in a gap with why (`delegated_tasks.named`), and what an answer
+    asked to read and was not given (`unread`) are gaps too, as the units no call answered are. Services and CI steps
+    are those `given` lists (`services`, `ci_steps`)."""
     context = {"grounds": commands._Grounds({}, project, exact_manifests=True),
                "restores": preparation.restores(project.files) if project else {},
                "services": {one["name"] for one in given.get("services") or ()},
@@ -1314,11 +1311,14 @@ def check(given: dict, output: dict, project: commands.Project | None) -> tuple[
     for name, unit in sorted(given["modules"].items()):
         said = name or commands.WHOLE
         gaps += [delegated_tasks.gap("box_evidence_partial", detail) for why, names in (unit.get("left") or {}).items()
-                 for detail in _named(f"{said}: not in its text, {why}: ", names)]
+                 for detail in delegated_tasks.named(f"{said}: not in its text, {why}: ", names)]
         if len(unit["text"]) > CALL_CHARS:  # what a text keeps whatever its room: UNIT, ENTRY, FOUND and the lists
             detail = f"{said}: its text is {len(unit['text'])} characters, over the {CALL_CHARS} of a call"
             gaps.append(delegated_tasks.gap("box_evidence_partial", detail))
     gaps += [delegated_tasks.gap("box_read_dropped", note[:delegated_tasks.GAP_TEXT]) for note in output.get("unread", ())]
+    unanswered = [name or commands.WHOLE for name in sorted(given["modules"]) if name not in output["modules"]]
+    gaps += [delegated_tasks.gap("box_modules_unanswered", detail)
+             for detail in delegated_tasks.named("no answer: ", unanswered)]
     modules = {}
     for name, answer in sorted(output["modules"].items()):
         unit, said, plan = given["modules"][name], name or commands.WHOLE, []
@@ -1493,16 +1493,20 @@ def ensure(manifest: Path, *, graph=None, premap_record=None, base=None, environ
     """The planner record beside `manifest` (`delegated_tasks.ensure`), over the units `runnable.units` keeps plus the
     system unit `""` where loose files or declarations exist, on the snapshot's base plan."""
     from daodan.core.delegated_tasks import runnable
+    from daodan.core.entry_points import flow_entries
 
     manifest = Path(manifest).resolve()
     graph = commands._graph(manifest) if graph is None else graph
     record = commands._premap(manifest) if premap_record is None else premap_record
     # Freeze the native reference before even the optional model call that selects modules.
     resolved_base = _base(manifest, record, base)
+    # the command nodes and the entries, read once for the rows of `runnable` and the units' text
+    nodes, entry_rows = runnable._nodes(manifest, graph, record), flow_entries.evidence(manifest)[0]
+    read = runnable.given(manifest, graph=graph, premap_record=record, nodes=nodes[0], entry_rows=entry_rows)
     selection = runnable.ensure(manifest, graph=graph, premap_record=record, environment=environment,
-                                engine=runnable_engine)
-    kept = runnable.units(runnable.given(manifest, graph=graph, premap_record=record), selection)
-    with prepared(manifest, graph=graph, premap_record=record, units=kept, include_system=True,
-                  base=resolved_base) as (given, checked):
+                                engine=runnable_engine, read=read)
+    with prepared(manifest, graph=graph, premap_record=record, units=runnable.units(read, selection),
+                  include_system=True, base=resolved_base, rows=read["modules"], nodes=nodes,
+                  entry_rows=entry_rows) as (given, checked):
         return delegated_tasks.ensure(TASK, path(manifest), sources(given), lambda: given, checked,
                                       environment=environment, engine=engine)

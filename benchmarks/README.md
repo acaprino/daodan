@@ -11,9 +11,10 @@ at the top. A folder with several questions keeps one page per question, in the 
 index (`box-context`, `project-model`, `tool-coverage`); `context-retrieval` keeps one section per measure in its
 README.
 
-`.github/workflows/modal.yml` runs on request. Use `run: corpus` for `module-runtime` or the `gui-python` catalogue,
-`run: report` for the summary, `run: measure` for `ui-flows-auth` and `run: vision` for `ui-vision`.
-Each benchmark also gives its command in its README.
+A Modal run starts with `modal run` from a cloud session or the owner's computer, never from GitHub Actions
+(AGENTS.md, «Modal si lancia da qui»): no workflow launches Modal. Each benchmark's README gives the command of its
+run; the Kiri corpus and the five-project pilot of `module-runtime` have a launcher each
+(`benchmarks/module-runtime/corpus.py`, `pilot.py`). A run costs money and starts only when the owner asks for it.
 
 | Benchmark | Question | Component | Decision rule | Status | Current result |
 | --- | --- | --- | --- | --- | --- |

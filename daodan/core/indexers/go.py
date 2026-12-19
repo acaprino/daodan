@@ -563,7 +563,7 @@ def _boxed(project_dir: Path, work_dir: Path, files: list[str], roots: set[str],
         return {"state": "unavailable", "reason": f"scip-go runs only in Daodan's container: {result['cause']}",
                 "install": result["remedy"], "gaps": []}
     prepared = _said(out / "prepare.log")
-    gaps = [*preparation.missing(prepared), *preparation.restore_gaps(prepared),
+    gaps = [*preparation.log_gaps(prepared),
             *(result.get("gaps") or ())]  # and what the copy left out (`container.copy_perimeter`)
     if result["state"] != "done":
         return {"state": "failed", "gaps": gaps, "reason": f"the container run of scip-go ended {result['state']}"

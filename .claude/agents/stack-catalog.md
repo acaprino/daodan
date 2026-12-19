@@ -1,6 +1,6 @@
 ---
 name: stack-catalog
-description: Maintain Daodan's Stack Analyzer fork and service registry. Use for Specfy and metadata updates, custom technology recognition, aliases, additions, and bundled CLI or catalog drift.
+description: Maintain Daodan's Stack Analyzer and service registry. Use for Specfy and metadata updates, custom technology recognition, aliases, additions, and bundled CLI or catalog drift.
 tools: Read, Grep, Glob, Bash, Edit, Write, WebFetch, WebSearch
 ---
 

@@ -3867,6 +3867,11 @@
    "by": "model"
   },
   {
+   "id": "just",
+   "by": "catalog",
+   "site": "https://just.systems"
+  },
+  {
    "id": "k6",
    "category": "tool",
    "by": "catalog"
@@ -4328,6 +4333,12 @@
    "by": "catalog"
   },
   {
+   "id": "make",
+   "by": "catalog",
+   "site": "https://www.gnu.org/software/make/",
+   "simple_icon": false
+  },
+  {
    "id": "mandrill",
    "name": "Mandrill",
    "kind": "service",
@@ -4488,6 +4499,11 @@
    "category": "service"
   },
   {
+   "id": "meson",
+   "by": "catalog",
+   "site": "https://mesonbuild.com"
+  },
+  {
    "id": "messagepack-dotnet",
    "by": "corpus",
    "name": "MessagePack",
@@ -4592,6 +4608,11 @@
    "id": "mintlify",
    "by": "model",
    "type": "schermata"
+  },
+  {
+   "id": "mise",
+   "by": "catalog",
+   "site": "https://mise.jdx.dev"
   },
   {
    "id": "mistralai",
@@ -7200,6 +7221,11 @@
    "by": "catalog"
   },
   {
+   "id": "task",
+   "by": "catalog",
+   "site": "https://taskfile.dev"
+  },
+  {
    "id": "tauri",
    "category": "framework",
    "surface": "webview",
@@ -7410,6 +7436,11 @@
    "type": "altro",
    "site": "https://tokio.rs",
    "by": "model"
+  },
+  {
+   "id": "tox",
+   "by": "catalog",
+   "site": "https://tox.wiki"
   },
   {
    "id": "traitsui",

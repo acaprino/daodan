@@ -1,4 +1,5 @@
-"""Source: Meson's own model of the build, `meson introspect --targets --projectinfo`, per top meson.build folder.
+"""Source: Meson's own model of the build, `meson introspect --targets --projectinfo --tests --buildsystem-files`, per
+top meson.build folder.
 
 `commands` describes, for the execution of Daodan's container: `meson setup` into a build folder outside
 the copy (wraps never downloaded, Ninja on the path but never run; it runs meson.build and probes the compilers) and the
@@ -7,7 +8,9 @@ configuring. `read` keeps the configured answer, else the source tree's one with
 the configure decides, dependencies and conditions, is then unknown). Each target is a `meson-target` unit:
 the folder of the meson.build defining it, its sources' folders, the targets it links as edges, its type,
 sources, include folders and `-D` definitions as the compiler gets them. An edge is a target whose output
-file the linker of another one reads.
+file the linker of another one reads. A meson.build under the top folder that no configure read (Meson's own list of
+the files it read, `--buildsystem-files`: a `subdir()` behind an option that is off) is a `model_partial` gap, as
+CMake's unreached CMakeLists.txt is.
 
 Beside the host configure, one per cross file under the top folder (an ini file with a `[host_machine]` section,
 Meson's own definition): `meson setup --cross-file`, with the compilers its `[binaries]` name brought by the
@@ -26,10 +29,11 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
+from daodan.core.paths import inside, outermost
 from daodan.core.test_runners import MESON_RUNNER
 
 NAME, VERSION, RANK = "meson", "1.12.1", "model"
-CACHE_KEYS = ("meson-cross-files-v3",)
+CACHE_KEYS = ("meson-cross-files-v3", "meson-buildsystem-files-v1")
 COMMAND_NODES = True
 MODEL_FACETS = ("units", "starts", "builds", "tests")
 DOWNLOAD = (  # what the runner carries: Meson, and Ninja, its backend, which the setup only finds
@@ -39,7 +43,7 @@ DOWNLOAD = (  # what the runner carries: Meson, and Ninja, its backend, which th
      "ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
      "65a24341b5ac09fcadcc37082660be40a94174e51a937fabf6e2cae26225fa2c"))
 FILE = "meson.build"
-SECTIONS = ["--targets", "--projectinfo", "--tests"]
+SECTIONS = ["--targets", "--projectinfo", "--tests", "--buildsystem-files"]  # a source tree's answer: the first two
 SETUP = ('b=$(mktemp -d) && meson setup --wrap-mode nodownload "$b" >&2'
          ' && meson introspect "$b" ' + " ".join(SECTIONS))
 
@@ -62,7 +66,7 @@ def _cross_files(context, top: str):
     """Meson reads each machine file as INI before evaluating its expressions. Preparation precedes
     `meson setup`, so only literal compiler names and argument arrays can select a toolchain here."""
     for rel in sorted(context.inventory.files):
-        if not rel.endswith(CROSS_SUFFIXES) or not _inside(rel, top):
+        if not rel.endswith(CROSS_SUFFIXES) or not inside(rel, top):
             continue
         data = configparser.ConfigParser(delimiters=("=",), interpolation=None, inline_comment_prefixes=("#",))
         data.optionxform = str
@@ -101,14 +105,10 @@ def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
 
 
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
-
-
 def commands(context: FactContext) -> list[NativeCommand] | None:
     builds = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == FILE},
                     key=lambda f: (f.count("/"), f))
-    tops = [f for f in builds if not any(o != f and _inside(f, o) for o in builds)]
+    tops = outermost(builds)
     return [command for top in tops for command in (
         {"tool": "meson", "argv": ["sh", "-c", SETUP], "cwd": top, "env": {}, "phase": "execute"},
         {"tool": "meson", "argv": ["meson", "introspect", FILE, *SECTIONS], "cwd": top, "env": {},
@@ -119,7 +119,13 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
 
 
 def _units(targets: list[dict], top: str, rel) -> list[dict]:
-    outputs = {f: t["name"] for t in targets for f in t.get("filename", [])}
+    # Each output file under itself and every path it ends with: a linker parameter names one of them.
+    outputs: dict[str, set[str]] = {}
+    for target in targets:
+        for file in target.get("filename", []):
+            parts = file.split("/")
+            for key in (file, *("/".join(parts[n:]) for n in range(1, len(parts)))):
+                outputs.setdefault(key, set()).add(target["name"])
     units = []
     for target in targets:
         groups = [g for g in target.get("target_sources", []) if "sources" in g]
@@ -136,8 +142,8 @@ def _units(targets: list[dict], top: str, rel) -> list[dict]:
             config["build_tags"] = defines
         units.append({"name": target["name"], "kind": "meson-target", "root": _folder(manifest),
                       "manifest": manifest, "source_roots": sorted({_folder(s) for s in sources}),
-                      "depends_on": sorted({name for file, name in outputs.items() if name != target["name"]
-                                            and any(file == p or file.endswith("/" + p) for p in linked)}),
+                      "depends_on": sorted({name for p in linked for name in outputs.get(p, ())
+                                            if name != target["name"]}),
                       "config": config})
     return units
 
@@ -212,6 +218,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         configured, plain = group["configured"], group["plain"]
         setup_ok = configured["returncode"] == 0
         chosen = configured if setup_ok else plain
+        read_files = None  # the build files the host configure read, with those of the cross configures
         if chosen["returncode"] != 0:
             gaps.append({"kind": "model_failed", "path": top, "detail": "; ".join(
                 f"{name}: {(r['stderr'] or '').strip()[-300:]}" for name, r in (("meson setup", configured),
@@ -221,6 +228,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 gaps.append({"kind": "model_partial", "path": top, "detail": "dependencies, conditions and links "
                              f"unknown: meson setup: {(configured['stderr'] or '').strip()[-300:]}"})
             data = json.loads(chosen["stdout"])
+            if setup_ok and data.get("buildsystem_files") is not None:
+                read_files = {rel(file, top) for file in data["buildsystem_files"]}
             for unit in _units(data["targets"], top, rel):
                 units[(unit["manifest"], unit["name"])] = unit
             declared, declared_gaps = _declared(top, data, rel, setup_ok)
@@ -237,9 +246,16 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 gaps.append({"kind": "model_failed", "path": top, "cross_file": path,
                              "detail": "meson setup --cross-file: " + " ".join(text[start:].split())[:400]})
                 continue
-            for unit in _units(json.loads(result["stdout"])["targets"], top, rel):
+            answer = json.loads(result["stdout"])
+            if read_files is not None:
+                read_files |= {rel(file, top) for file in answer.get("buildsystem_files") or ()}
+            for unit in _units(answer["targets"], top, rel):
                 kept = units.setdefault((unit["manifest"], unit["name"]), unit)
                 kept["config"].setdefault("cross_files", []).append(path)
+        gaps += [{"kind": "model_partial", "path": file, "detail": "no configure read this meson.build: its targets are "
+                  "unknown", "remedy": "Check the subdir() that reads it and the build options that select it."}
+                 for file in sorted(context.inventory.files) if read_files is not None
+                 and PurePosixPath(file).name == FILE and inside(file, top) and file not in read_files]
     facts = {k: v for k, v in (("units", list(units.values())), ("starts", starts), ("builds", builds),
                                ("tests", tests), ("command_files", listings)) if v}
     return {"facts": facts, "gaps": gaps}

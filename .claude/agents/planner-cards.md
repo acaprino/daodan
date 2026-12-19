@@ -28,8 +28,11 @@ Start from the request: one technology, one tool release, or a recheck of every 
 4. For a new card first apply the register's entry conditions. Search for a ready, licensed source that
    already states the guidance and record what you evaluated and why it does or does not fit. Write the card
    only from pages you read, in the register's form, and add its row at revision 1.
-5. Change the card, its source comment, its register row and the lists that name the cards as one set. Run
-   `tests/test_planner_context.py` where the session may run tests; otherwise say that it waits for CI.
+5. Change the card, its source comment, its register row and the lists that name the cards as one set. A card
+   added or retired changes the service registry's `card` link: run `registry_build sync-additions` with an empty
+   list ([fields Daodan's code decides](../../docs/reference/service-registry.md#fields-daodans-code-decides)).
+   Run `tests/test_planner_context.py` and `tests/test_codebase_map_service_registry.py` where the session may run
+   tests; otherwise say that they wait for CI.
 6. Report each card with its outcome, old and new revision, the release and the pages read. List separately
    what you could not read, what you propose for `VERSION_RULES` and what you left out with its reason.
 

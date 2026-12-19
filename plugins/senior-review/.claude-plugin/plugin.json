@@ -7,7 +7,8 @@
   },
   "license": "MIT",
   "agents": [
-    "./roles/isolated-worker.md"
+    "./roles/isolated-worker.md",
+    "./roles/isolated-worker-map.md"
   ],
   "dependencies": [
     "codebase-map"

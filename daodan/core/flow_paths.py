@@ -152,22 +152,21 @@ class _PathGraph:
         for src, destinations in calls.items():
             i = self.owner[src]
             downstream[i].update(self.owner[dst] for dst in destinations if self.owner[dst] != i)
-        # Topological order of the condensation (the DAG of components), by graphlib.
-        order = tuple(TopologicalSorter(dict(enumerate(downstream))).static_order())
-        masks = [0] * len(components)
+        seeds = [0] * len(components)
         for i, entry in enumerate(entries):
-            masks[self.owner[entry["symbol"]]] |= 1 << i
-        for i in reversed(order):
-            for child in downstream[i]:
-                masks[child] |= masks[i]
+            seeds[self.owner[entry["symbol"]]] |= 1 << i
+        # the entries that reach each component, as bits, and whether it reaches an effect
+        masks = graph_algorithms.closure(range(len(components)), downstream.__getitem__, seeds.__getitem__,
+                                         backward=True)
         self.shared = {node: count for node, i in self.owner.items()
                        if (count := masks[i].bit_count()) > 1 and count * 2 > len(entries)}
-        self.proven = {self.owner[node] for node in effects}
-        for i in order:
-            if self.proven.intersection(downstream[i]):
-                self.proven.add(i)
+        effected = {self.owner[node] for node in effects}
+        self.proven = {i for i, proven in graph_algorithms.closure(
+            range(len(components)), downstream.__getitem__, effected.__contains__).items() if proven}
         self.revisions = {}
-        for i in order:
+        # a topological order of the condensation (the DAG of components), by graphlib, callees first: a revision
+        # reads its callees'
+        for i in TopologicalSorter(dict(enumerate(downstream))).static_order():
             facts = []
             for node in components[i]["symbols"]:
                 edges = self.outgoing[node]

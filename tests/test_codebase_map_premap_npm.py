@@ -1,11 +1,24 @@
-"""Replay the npm script listing through the pre-map and the two command boxes."""
+"""Replay the npm script listing through the pre-map and the two command boxes; run `npm.MODEL` with Modal's npm."""
 from __future__ import annotations
 
 import json
+from pathlib import Path
+import shutil
+import subprocess
+
+import pytest
 
 from daodan.core import premap, snapshot
 from daodan.core.delegated_tasks import commands, module_commands
 from daodan.core.snapshot_store import open_snapshot
+
+
+def _model(command, nodes):
+    """What `npm.MODEL` prints: npm answers `nodes` and no link in its first folder, whose answer is the others' too."""
+    first, *others = command["argv"][len(premap.npm.MODEL):]
+    said = {"returncode": 0, "stdout": json.dumps(nodes), "stderr": ""}
+    return json.dumps({first: {"lock": said, "tree": said, "links": {**said, "stdout": "[]"}},
+                       **dict.fromkeys(others, first)})
 
 
 def test_native_npm_scripts_keep_their_package_and_declaration(tmp_path):
@@ -25,9 +38,8 @@ def test_native_npm_scripts_keep_their_package_and_declaration(tmp_path):
     def run(queries):
         packages = [{**root, "location": "", "scripts": {"bundle": root["scripts"]["bundle"], "extra": "exit 1"}},
                     {**site, "location": "packages/site"}]
-        return [{"returncode": 0, "stdout": "11.6.0" if query["argv"][-1] == "--version" else
-                 json.dumps([] if query["argv"] == premap.npm.LINKS else packages), "stderr": ""}
-                for query in queries]
+        return [{"returncode": 0, "stdout": "11.6.0" if query["argv"][-1] == "--version" else _model(query, packages),
+                 "stderr": ""} for query in queries]
 
     record = premap.write(manifest, sources=(premap.npm,), runner=run)
     root_listing, member_listing = record["command_files"]
@@ -77,9 +89,8 @@ def test_a_registry_alias_is_external_even_when_a_workspace_has_its_import_name(
 
     def run(commands, **_):
         packages = [{**root, "location": ""}, {**member, "location": "packages/member"}]
-        return [{"returncode": 0, "stdout": "11.6.0" if "--version" in command["argv"] else
-                 json.dumps([] if command["argv"] == premap.npm.LINKS else packages), "stderr": ""}
-                for command in commands]
+        return [{"returncode": 0, "stdout": "11.6.0" if "--version" in command["argv"] else _model(command, packages),
+                 "stderr": ""} for command in commands]
 
     facts = premap.write(manifest, (premap.npm_lock, premap.npm), runner=run)
     assert next(unit for unit in facts["units"] if unit["name"] == "root")["depends_on"] == []
@@ -106,8 +117,8 @@ def test_only_the_container_can_supply_the_package_name_or_a_hosted_git_origin(t
         output = {"--version": "11.6.0", "node": '["https://github.com", "https://gitlab.com"]'}
         return [{"returncode": 0, "stderr": "",
                  "stdout": output["--version"] if q["argv"][-1] == "--version" else output["node"]
-                 if q["argv"] == premap.npm.HOSTS else "[]" if q["argv"] == premap.npm.LINKS else
-                 '[{"name": "reported", "location": ""}]'} for q in queries]
+                 if q["argv"] == premap.npm.HOSTS else _model(q, [{"name": "reported", "location": ""}])}
+                for q in queries]
 
     full = premap.write(manifest, sources=sources, runner=replay)
     [unit] = full["units"]
@@ -116,13 +127,50 @@ def test_only_the_container_can_supply_the_package_name_or_a_hosted_git_origin(t
     assert unit["description"] == "A package" and unit["path_dependencies"] == row["path_dependencies"]
 
     def failed(queries):
-        return [{"returncode": 1 if q["argv"] == premap.npm.HOSTS else 0, "stdout": "[]", "stderr": ""}
+        return [{"returncode": 1 if q["argv"] == premap.npm.HOSTS else 0, "stderr": "",
+                 "stdout": _model(q, []) if q["argv"][:len(premap.npm.MODEL)] == premap.npm.MODEL else "[]"}
                 for q in queries]
 
     failed_record = premap.write(manifest, sources=sources, runner=failed)
     assert not failed_record["units"]
     assert any(g["kind"] == "model_failed" and "npm query" in g["detail"] for g in failed_record["gaps"])
     assert any(g["kind"] == "model_partial" and "npm-package-arg" in g["detail"] for g in failed_record["gaps"])
+
+
+def test_a_query_the_memory_limit_killed_names_the_limit_on_each_folder_it_answers(tmp_path):
+    """`npm.MODEL` asks the root alone and answers the member from it: where the run's memory limit killed the queries
+    (137), the root and the member each have the cause with the run's limit, as their own queries would."""
+    root = {"name": "root", "workspaces": ["packages/*"]}
+    manifest = _project(tmp_path, {"package.json": json.dumps(root), "packages/a/package.json": '{"name": "a"}'})
+    killed = {"returncode": 137, "stdout": "", "stderr": ""}
+    said = json.dumps({".": dict.fromkeys(premap.npm.QUERIES, killed), "packages/a": "."})
+
+    def run(commands, **_):
+        return [{"returncode": 0, "stderr": "", "memory": 2 * 2**30,
+                 "stdout": "11.6.0" if "--version" in command["argv"] else said} for command in commands]
+
+    record = premap.write(manifest, sources=(premap.npm,), runner=run)
+    assert {g["path"] for g in record["gaps"] if g["kind"] == "model_failed"
+            and g.get("cause") == "killed at the memory limit of its run (2 GB)"} == {".", "packages/a"}
+
+
+def test_npm_model_gives_a_query_the_code_the_runner_s_shell_gives_a_command(tmp_path):
+    """`npm.MODEL` with the image's npm: a query a signal ended has 128 + its number (137 for the kill of the memory
+    limit), one that did not start 127; never no code, which `premap._killed` reads as a kill of the run."""
+    if not shutil.which("npm"):
+        pytest.skip("needs Node and npm in Modal")
+    bundled = str(Path(shutil.which("npm")).resolve().parents[1])
+    script = [shutil.which("node"), *(word.replace(premap.npm.NPM, bundled) for word in premap.npm.MODEL[1:]), "."]
+    (tmp_path / "package.json").write_text("{}", encoding="utf-8")
+    killer = tmp_path / "bin" / "npm"
+    killer.parent.mkdir()
+    killer.write_text("#!/bin/sh\nkill -9 $$\n", encoding="utf-8")
+    killer.chmod(0o755)
+    for folder, code in ((killer.parent, 137), (tmp_path / "none", 127)):
+        done = subprocess.run(script, cwd=tmp_path, env={"PATH": str(folder)}, capture_output=True, text=True,
+                              timeout=60, check=True)
+        codes = {query: answer["returncode"] for query, answer in json.loads(done.stdout)["."].items()}
+        assert codes == dict.fromkeys(premap.npm.QUERIES, code)
 
 
 def test_deno_jsonc_retains_nested_workspace_imports_and_has_a_specifier_gap(tmp_path):

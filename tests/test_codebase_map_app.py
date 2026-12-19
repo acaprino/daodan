@@ -188,7 +188,8 @@ HARNESSES = (
     "    name = sys.argv[2]\n"
     "    said = ({'supported': False, 'reason': 'no switch removes its tools'} if name == 'antigravity' else\n"
     "            {'supported': True, 'partial': name == 'codex', 'how': 'switches', 'remaining': 'apply_patch'})\n"
-    "    print(json.dumps({'schema': 'mukade.harnesses/1', 'harnesses': [{'harness': name, 'no_tools': said}]}))\n"
+    "    print(json.dumps({'schema': 'mukade.harnesses/1', 'harnesses': [{'harness': name, 'no_tools': said,\n"
+    "        'system': {'mode': 'native', 'how': 'its switch'}}]}))\n"
     "    sys.exit(0)\n"
 )
 

@@ -26,7 +26,7 @@ on the host: without a container the language is `unavailable`, with the gap's c
   no other.
 - Preparation, on a network that reaches only `REGISTRIES` (NuGet's read API; packages are pushed to another
   host) and mise's hosts when it installs the SDK: the SDK, the tool built, then the project's own restore
-  (`preparation.restore`) in the folder of each run. A restore that fails is a gap (`preparation.restore_gaps`)
+  (`preparation.restore`) in the folder of each run. A restore that fails is a gap (`preparation.log_gaps`)
   and the run goes on.
 - Execution, behind the run's proxy: `scip-dotnet index <file> --skip-dotnet-restore` per run, each index under `OUT`,
   which comes back into `<work_dir>/container/out`. scip-dotnet exits 0 and writes an index even when the
@@ -571,7 +571,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
             if (out_dir / f"{phase}.log").is_file() else "" for phase in ("prepare", "execute")}
     runs = [run for phase, text in logs.items() for run in jvm.steps(text, phase)]
     failures = workspace_failures(logs["execute"])
-    gaps = [*chains["gaps"], *preparation.missing(logs["prepare"]), *preparation.restore_gaps(logs["prepare"]),
+    gaps = [*chains["gaps"], *preparation.log_gaps(logs["prepare"]),
             *({"kind": "workspace_failure", "path": wanted[int(step.rsplit("-", 1)[1]) - 1][0], "detail": message}
               for step, found in failures.items() for message in found),
             *(result.get("gaps") or ())]  # and what the copy left out (`container.copy_perimeter`)

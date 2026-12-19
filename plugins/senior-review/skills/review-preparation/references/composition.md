@@ -64,7 +64,11 @@ Build one `BINDINGS.json` from verified values:
 - `coverage`, bound by every branch review on content basis and by no other:
   `{"files": "FILES.json", "root": ".", "budget": 120000}`. `budget` defaults
   to `GROUP_BYTES`; a budget the caller states replaces it. `units`, optional,
-  accepts the map's unit records (`files` and optional `context`) or path lists.
+  replaces the units the bind computes from a bound map (`flow_units`, below): it
+  accepts unit records (`files` and optional `context`) or path lists,
+  or the path of a file holding what `daodan flows units` prints: then each link in its
+  `cuts` also reaches, as `cut_links`, the jobs that hold one of its ends and
+  not all of them, with the other ends' files in their `context_paths`.
   Each unit splits at the byte budget. An individually larger file has its own
   job with `over_budget_bytes`. Files outside the units are packed by path.
   Each reviewer owns a shared file once. Related jobs receive its path in
@@ -92,6 +96,16 @@ Build one `BINDINGS.json` from verified values:
   (`02-interfaces.md`, `05-risks.md`) in `map`, each with `path`, `sha256`,
   `bytes` and the `stale` lines that cite changed code; `null` is the gap
   `map withheld`.
+- `map_tools`, optional, `true` when omitted with a bound `map`: each
+  discovery job that lists the map also carries `map_run`, the run its worker
+  may query. `false` withholds it; `true` without a bound `map` is refused.
+- `flow_units`, optional, `true` when omitted with a bound `map`: the bind
+  computes the run's flow units for the perimeter under `coverage.budget`
+  (what `daodan flows units` prints) and groups the files by them, with their
+  `cuts` as above; the prepared review names the run's manifest in
+  `coverage.flow_units`. No step of the caller is needed. A run whose links
+  cannot be read is the gap `flow units withheld: <reason>`, and the files are
+  packed by path. `false` packs by path; `true` without a bound `map` is refused.
 
 The helper makes one job per roster identity (support roles are not jobs),
 expands compositions to leaf role files, adds one job per required specialist
@@ -100,7 +114,7 @@ records for each job `job_id`, `role`, `specialist_ids`, `scope_id`,
 `input_mode`, `permissions`, `candidate`, `knowledge_selection`,
 `source_bindings` (role file and SHA-256 per member), `body_sha256` (members'
 digests plus `reviewer-common.md`), `output_path` and `status`, and for a
-discovery group job of a bound map `map`. Role prose and map text are never copied: a worker receives the files the bindings name. Session
+discovery group job of a bound map `map`, with `map_run` unless `map_tools` is `false`. Role prose and map text are never copied: a worker receives the files the bindings name. Session
 permissions and the read-only review contract still govern every operation.
 
 The commands of the installed application:
@@ -131,9 +145,11 @@ candidate, knowledge and source fingerprints, body digest and output path.
 Dispatch every job in one wave on the isolated-worker binding,
 `senior-review:isolated-worker`, with the complete actual worker role and exact
 job body supplied once through the active host mechanism, plus the native variant's
-prepared inputs. If the host supplies no isolated binding, declare the job
+prepared inputs. A job with `map_run` goes instead on
+`senior-review:isolated-worker-map`, the same worker with the two read-only
+queries of that map run; no other job, verifier or critic runs on it. If the host supplies no isolated binding, declare the job
 unavailable instead of running it in a shared context. Give each worker its own
-job record whole, `paths`, `context_paths` and `map` included, and never narrow its
+job record whole, `paths`, `context_paths`, `cut_links`, `map` and `map_run` included, and never narrow its
 reads below it. Supply body-free job metadata for accounting; do not make a worker
 reload a task body already injected in its initial prompt. Bind the worker role's
 verified provider/root separately from each member's provider/root. A job ID is a

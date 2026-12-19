@@ -51,14 +51,18 @@ zig build <step>             # execution, offline
   with a memory limit and no CPU limit, so Zig sizes its parallelism by the CPUs the container shows. The steps of
   `dynamic/runner.py` run on the CPUs of the run's shape: the script is pinned to them with `taskset` and receives
   their number as `DAODAN_CPUS`.
-- **Which parameter receives `container.shape`.** None of Zig's own. `container.shape` gives the step-4 run a memory
-  over 4 GB (`memory` in `TOOLS["zig"]`, `container_runner.py`); the runner takes the whole shape, CPUs and memory
+- **Which parameter receives `container.shape`.** None of Zig's own. Zig's memory option, `--maxrss`, schedules only
+  the steps a `build.zig` declares with a `max_rss`, and is the machine's memory where none is given
+  (`process.totalSystemMemory`, `sysinfo`, in `lib/compiler/build_runner.zig` of 0.16.0). Daodan passes none, so such
+  steps run side by side by the machine's memory: a shortcut, until a measured project has one killed for memory.
+  `container.shape` gives the step-4 run a memory over 4 GB (`memory` in `TOOLS["zig"]`, `container_runner.py`); the
+  runner takes the whole shape, CPUs and memory
   ([Size project containers like a CI runner](../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)).
   Zig has no entry in `VERSION_RULES`
   ([Version rules: how they are maintained](../../upstream-gaps.md#version-rules-how-they-are-maintained)).
 - **How a process killed for memory reaches the person.**
   - Step 4: a killed `zig build --list-steps` is a `model_failed` gap on its `build.zig`, with the end of its error
-    output or its exit status.
+    output or its exit status, and a second one on its folder whose cause names the memory limit of its run in GB.
   - Step 7: the kernel's kill count of the container rises during the step, and the gap is `memory_limit_reached`,
     with the limit and the remedy (give the project's containers more memory, or free some).
 

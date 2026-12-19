@@ -1,14 +1,10 @@
 """Targeted regression tests for backend hardening, bug fixes, and modular design patterns (Ondata 1–4)."""
 from __future__ import annotations
 
-import json
-import socket
-import sqlite3
 import sys
 import time
 from pathlib import Path
 from types import SimpleNamespace
-from unittest import mock
 
 import pytest
 
@@ -18,7 +14,6 @@ from daodan.core import analyzer_strategy  # noqa: E402
 from daodan.core import app as app_mod  # noqa: E402
 from daodan.core import build_units  # noqa: E402
 from daodan.core import code_graph  # noqa: E402
-from daodan.core import confinement  # noqa: E402
 from daodan.core import docker_build  # noqa: E402
 from daodan.core import edge_view  # noqa: E402
 from daodan.core import egress  # noqa: E402
@@ -33,7 +28,6 @@ from daodan.core import project_file  # noqa: E402
 from daodan.core import project_rows  # noqa: E402
 from daodan.core import router as router_mod  # noqa: E402
 from daodan.core import sandbox_factory  # noqa: E402
-from daodan.core import secret_mask  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
@@ -259,6 +253,16 @@ def test_build_units_yaml_parses_flutter_inline_sdk_mapping():
     data = build_units._yaml("name: app\ndependencies:\n  flutter: {sdk: flutter}\n  http: ^1.2.0\n")
     assert data["dependencies"]["flutter"] == {"sdk": "flutter"}
     assert data["dependencies"]["http"] == "^1.2.0"
+
+
+def test_build_units_yaml_runs_on_libyaml_with_the_same_scalars_and_errors_by_line():
+    import yaml
+
+    assert build_units._yaml("a: ~\nb: 1\nc: true\nd: [x, null]\n") == {"a": None, "b": "1", "c": "true",
+                                                                          "d": ["x", None]}
+    assert issubclass(build_units._YAML_LOADER, getattr(yaml, "CBaseLoader", yaml.BaseLoader))
+    with pytest.raises(ValueError, match="^invalid YAML on line 2$"):
+        build_units._yaml("a: 1\n  token: s3cret: x\n")
 
 
 def test_css_read_json_and_scoped_package_name(tmp_path):

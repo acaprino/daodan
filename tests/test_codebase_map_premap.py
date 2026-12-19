@@ -16,6 +16,8 @@ from daodan.core import premap  # noqa: E402
 from daodan.core.premap import cargo, go, module_graph, npm, renovate, tsc, uv  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
+from tests.fixtures.premap.outputs import record as outputs_record  # noqa: E402
+from tests.fixtures.premap.recording import answers  # noqa: E402
 
 FIXTURES = Path(__file__).with_name("fixtures") / "premap"
 PROJECTS = json.loads((FIXTURES / "projects.json").read_text(encoding="utf-8"))
@@ -33,14 +35,29 @@ def build(tmp_path, name, *, sources=None, extra=None, runner=None):
 
 
 def replay(name):
-    """The runner of the outputs `benchmarks/project-model/modal_premap.py --store` saved from a Linux container."""
-    stored = json.loads((FIXTURES / "outputs" / f"{name}.json").read_text(encoding="utf-8"))
-    for run in stored["runs"]:
-        argv = run["command"]["argv"]
-        if argv[3:4] == [renovate.YARN_NAME]:  # the capture has the descriptor-only form of Yarn's answer
-            argv[2] = renovate.YARN_LOCKS
-    table = {json.dumps(run["command"], sort_keys=True): run["result"] for run in stored["runs"]}
+    """The runner of the case's recorded answers (`recording.answers`: `outputs/record.py` records each tool's again
+    but those it refuses, `OWN`, with the same answers for the other tools)."""
+    table = answers(name)
     return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
+
+
+def test_the_tests_replay_the_answers_of_typescript_only_at_tsc_version(monkeypatch, tmp_path):
+    """After a bump of TypeScript the tests refuse the recording, and the outputs recorder still plans TypeScript's
+    commands on the case, the getPathsBasePath script last (`tsc.BASES`): it reads the other tools' answers unchecked,
+    as it records TypeScript's again first."""
+    monkeypatch.setattr(tsc, "VERSION", "0.0.0")
+    with pytest.raises(AssertionError, match="record it again, tests/fixtures/premap/outputs/record.py tsc tsc_alias"):
+        answers("tsc_alias")
+    monkeypatch.setattr(outputs_record, "WORK", tmp_path / "work")
+    commands, _, _ = outputs_record._asked("tsc", "tsc_alias", *outputs_record._case("tsc_alias"))
+    assert len(commands) == 5 and commands[-1]["argv"][:len(tsc.BASES)] == tsc.BASES
+
+
+def test_the_outputs_recorder_refuses_a_tool_the_pre_map_does_not_ask(monkeypatch, tmp_path):
+    """A tool of the entry points, which `premap.write` never asks, stops the outputs recorder with the reason."""
+    monkeypatch.setattr(outputs_record, "WORK", tmp_path / "work")
+    with pytest.raises(SystemExit, match="tsc_alias: the pre-map asks next nothing here: a framework tool of the entry"):
+        outputs_record._asked("next", "tsc_alias", *outputs_record._case("tsc_alias"))
 
 
 def part(source, rank, **facts):
@@ -247,6 +264,65 @@ def test_two_entries_of_one_source_never_merge():
                           part("reader@1", "reader", units=[unit("lib", "cmake-target", "core")])])
     assert sorted((u["name"], tuple(u["sources"])) for u in joined["units"]) == [
         ("cli", ("cmake@3",)), ("core", ("cmake@3", "reader@1"))]
+
+
+def test_the_join_of_several_sources_keeps_its_entries_values_and_order():
+    """The join's every rule at once, its whole answer pinned: a looser identity level where a stricter one has no field,
+    PEP 503 names, a file's line, argv in any order; several entries at the first level that matches are none, two
+    of one source never merge, a source matches an entry once; `null` is not the name of a unit without one."""
+    parts = [
+        part("scan@1", "scanner", units=[unit("web", "npm-package", "web"), unit("lib", "python-project", "acme.lib")]),
+        part("files@1", "reader",
+             units=[unit("lib", "python-project", "Acme_Lib", manifest="lib/pyproject.toml"),
+                    unit("web", "npm-package", "web", manifest="web/package.json", registries=["https://a.example"]),
+                    unit("app", "cargo-crate", "app"), unit("app", "cargo-crate", "app-cli")],
+             toolchains=[{"tool": "node", "declared_in": "web/.nvmrc", "version": "20"}],
+             prepares=[{"root": "web", "argv": ["npm", "ci"], "declared_in": "ci.yml#L3"}],
+             command_files=[{"path": "Makefile", "nodes": [{"id": "Makefile:a"}], "partial": False}]),
+        part("npm@10", "model",
+             units=[unit("web", "npm-package", "@acme/web", manifest="web/package.json", source_roots=["web/src"],
+                         registries=["https://b.example", "https://a.example"],
+                         config={"tsconfig": ["web/tsconfig.json"]})],
+             toolchains=[{"tool": "node", "declared_in": "web/.nvmrc#L1", "version": "20.1"}],
+             prepares=[{"root": "web", "argv": ["ci", "npm"], "declared_in": "ci.yml#L3"}],
+             command_files=[{"path": "Makefile", "nodes": [{"id": "Makefile:b"}, {"id": "Makefile:a"}], "partial": True}]),
+        {**part("cargo@1", "model", units=[unit("app", "cargo-crate", None), unit("tools", "cargo-crate", "gen"),
+                                           unit("tools", "cargo-crate", "gen2"), unit("x", "cargo-crate", None),
+                                           unit("x", "cargo-crate", "other")]),
+         "covers": {"cargo-crate": ["tools"]}},
+        part("uv@1", "model", units=[unit("lib", "python-project", "acme-lib", source_roots=["lib/src"]),
+                                     unit("lib", "python-project", "acme-lib", source_roots=["lib/other"])]),
+        part("old@1", "reader", units=[unit("tools", "cargo-crate", "tools"), unit("x", "cargo-crate", "null")]),
+    ]
+    assert premap.join(parts) == {
+        "units": [
+            {"sources": ["npm@10", "files@1", "scan@1"], "root": "web", "kind": "npm-package", "name": "@acme/web",
+             "manifest": "web/package.json", "source_roots": ["web/src"],
+             "registries": ["https://a.example", "https://b.example"], "config": {"tsconfig": ["web/tsconfig.json"]},
+             "conflicts": [{"field": "name", "value": "web", "source": "files@1", "kept_from": "npm@10"},
+                           {"field": "name", "value": "web", "source": "scan@1", "kept_from": "npm@10"}]},
+            {"sources": ["cargo@1", "files@1"], "root": "app", "kind": "cargo-crate", "name": None,
+             "conflicts": [{"field": "name", "value": "app", "source": "files@1", "kept_from": "cargo@1"}]},
+            {"sources": ["cargo@1"], "root": "tools", "kind": "cargo-crate", "name": "gen"},
+            {"sources": ["cargo@1"], "root": "tools", "kind": "cargo-crate", "name": "gen2"},
+            {"sources": ["cargo@1"], "root": "x", "kind": "cargo-crate", "name": None},
+            {"sources": ["cargo@1"], "root": "x", "kind": "cargo-crate", "name": "other"},
+            {"sources": ["uv@1"], "root": "lib", "kind": "python-project", "name": "acme-lib", "source_roots": ["lib/src"]},
+            {"sources": ["uv@1"], "root": "lib", "kind": "python-project", "name": "acme-lib",
+             "source_roots": ["lib/other"]},
+            {"sources": ["files@1"], "root": "lib", "kind": "python-project", "name": "Acme_Lib",
+             "manifest": "lib/pyproject.toml"},
+            {"sources": ["files@1"], "root": "app", "kind": "cargo-crate", "name": "app-cli"},
+            {"sources": ["old@1"], "root": "x", "kind": "cargo-crate", "name": "null"},
+            {"sources": ["scan@1"], "root": "lib", "kind": "python-project", "name": "acme.lib"}],
+        "toolchains": [{"sources": ["npm@10", "files@1"], "tool": "node", "declared_in": "web/.nvmrc#L1",
+                        "version": "20.1",
+                        "conflicts": [{"field": "version", "value": "20", "source": "files@1", "kept_from": "npm@10"}]}],
+        "prepares": [{"sources": ["npm@10", "files@1"], "root": "web", "argv": ["ci", "npm"], "declared_in": "ci.yml#L3"}],
+        "command_files": [{"sources": ["npm@10", "files@1"], "path": "Makefile",
+                           "nodes": [{"id": "Makefile:b"}, {"id": "Makefile:a"}], "partial": True}],
+        "superseded": [{"kind": "superseded", "path": "tools", "source": premap.RULE,
+                        "detail": "cargo-crate tools of old@1: cargo@1 answers for this folder without it"}]}
 
 
 def test_a_facet_no_source_gives_is_absent():
@@ -652,6 +728,16 @@ def test_a_daemon_jvm_file_with_no_vendor_states_none_and_one_with_no_version_st
     assert "." in {g["path"] for g in gaps(record, "toolchain_undeclared")}
 
 
+def test_a_daemon_jvm_file_line_the_grammar_does_not_read_leaves_the_version_stated(tmp_path):
+    """`Properties.load`, Gradle's reader, takes an unclosed `${` as text; the grammar does not read that line, which is
+    a gap of its own, and the version on the next line is stated."""
+    _, _, record = build(tmp_path, "jvm_files", extra={DAEMON_FILE: "toolchainUrl.LINUX.X86_64=${\ntoolchainVersion=21\n"})
+    [java] = [t for t in record["toolchains"] if t["declared_in"].startswith(DAEMON_FILE)]
+    assert (java["version"], java["line"]) == ("21", 2)
+    assert [(g["path"], g["detail"]) for g in gaps(record, "manifest_unreadable")] == [
+        (DAEMON_FILE, "properties: syntax error: line 1")]
+
+
 def test_a_compiler_plugin_setting_is_named_by_its_path_in_the_pom(tmp_path):
     """D-226: a toolchain's field is its path in the pom, as `properties.maven.compiler.release` is, the plugin
     named by its artifactId: `<configuration><source>` of maven-compiler-plugin is
@@ -729,9 +815,6 @@ def plain(entries: list[dict]) -> list[dict]:
 def test_each_binary_cargo_metadata_gives_is_a_start_with_the_crate_s_build_first(tmp_path):
     """A `bin` target of `cargo metadata`, the implicit `src/main.rs` and one under `src/bin/`: `cargo run --bin <name>` in the
     crate's folder, declared by its file, after `cargo build`; the library is no start."""
-    if not (FIXTURES / "outputs" / "rust_bin.json").is_file():
-        pytest.skip("no recorded answer of cargo metadata with a binary: "
-                    "modal run benchmarks/project-model/modal_premap.py --store rust_bin")
     _, _, record = build(tmp_path, "rust_bin", runner=replay("rust_bin"))
     assert plain(record["starts"]) == [
         {"root": ".", "mode": "run", "runner": "cargo", "argv": ["cargo", "run", "--bin", "tool"],
@@ -882,6 +965,14 @@ def _stated_empty(facts) -> set:
     return found
 
 
+def test_each_recording_answers_every_command_the_pre_map_sends(tmp_path):
+    """A recording that lacks the answer to a command the pre-map sends now would leave its source failed in every test
+    that replays it, its facts never read from a real answer: record it again (`outputs/record.py <tool> <case>`)."""
+    for case in sorted(p.stem for p in (FIXTURES / "outputs").glob("*.json")):
+        _, _, record = build(tmp_path / case, case, runner=replay(case))
+        assert [g["source"] for g in record["gaps"] if g["kind"] == "source_failed"] == [], case
+
+
 def test_a_command_that_did_not_answer_never_states_a_fact_empty(tmp_path):
     """A failed command takes away the facts it gives; it never turns one into "none", which would win the join."""
     checked = 0
@@ -894,10 +985,6 @@ def test_a_command_that_did_not_answer_never_states_a_fact_empty(tmp_path):
                 commands = source.commands(context)
                 if not commands:
                     continue
-                if case == "enry_files" and source is renovate:
-                    # This historical Linux capture contains the extraction only. Its on: push file now
-                    # selects a second YAML command, exercised separately by the workflow-entry replay.
-                    commands = [c for c in commands if c["argv"] != ["sh", "-c", renovate.EACH]]
                 results = runner(commands)
                 answered = _stated_empty(source.read(context, commands, results).get("facts"))
                 # One command failing, and one kind of command failing in every folder (a project without the
@@ -913,6 +1000,17 @@ def test_a_command_that_did_not_answer_never_states_a_fact_empty(tmp_path):
                     assert stated <= answered, (case, source.NAME, [commands[i]["argv"] for i in sorted(group)],
                                                 sorted(stated - answered))
                     checked += 1
+                if source is npm:  # the queries of `npm.MODEL`, the same way: one, and one kind in every folder
+                    at = next(i for i, c in enumerate(commands) if c["argv"][:len(npm.MODEL)] == npm.MODEL)
+                    said = json.loads(results[at]["stdout"])
+                    asked = [(f, q) for f, answers in said.items() if isinstance(answers, dict) for q in answers]
+                    for group in [{one} for one in asked] + [{one for one in asked if one[1] == q} for q in npm.QUERIES]:
+                        answer = {f: {q: {"returncode": 1, "stdout": "", "stderr": "failed"} if (f, q) in group else r
+                                      for q, r in a.items()} if isinstance(a, dict) else a for f, a in said.items()}
+                        broken = [{**r, "stdout": json.dumps(answer)} if i == at else r for i, r in enumerate(results)]
+                        stated = _stated_empty(source.read(context, commands, broken).get("facts"))
+                        assert stated <= answered, (case, source.NAME, sorted(group), sorted(stated - answered))
+                        checked += 1
     assert checked >= 80
 
 
@@ -983,6 +1081,19 @@ def test_npm_reader_gives_workspace_members_and_entry_files(tmp_path):
         "packages/a/bin/a.js", "packages/a/dist/index.js", "packages/a/esm/index.mjs"]
     assert units["packages/b"]["depends_on"] == ["a"]
     assert [sorted(w["members"]) for w in record["workspace"] if w["tool"] == "npm"] == [["packages/a", "packages/b"]]
+
+
+def test_npm_is_asked_once_for_a_workspace_in_its_root(tmp_path):
+    """`npm.MODEL` over the three folders of `npm_workspace`: npm's config names the root as the prefix of both
+    members, so npm query runs in the root alone and each member prints the root's folder."""
+    _, manifest, _ = build(tmp_path, "npm_workspace", sources=())
+    with open_snapshot(manifest) as store:
+        commands = npm.commands(premap.Context(manifest, store))
+    [model] = [c for c in commands if c["argv"][:len(npm.MODEL)] == npm.MODEL]
+    assert model["argv"][len(npm.MODEL):] == [".", "packages/a", "packages/b"]
+    [answer] = replay("npm_workspace")([model])
+    said = json.loads(answer["stdout"])
+    assert (sorted(said["."]), said["packages/a"], said["packages/b"]) == (sorted(npm.QUERIES), ".", ".")
 
 
 def test_npm_reader_links_a_package_to_the_local_folder_a_file_dependency_names(tmp_path):
@@ -1219,7 +1330,7 @@ def test_a_repository_renovate_ends_before_reading_its_files_is_a_gap_not_an_emp
         assert gap["detail"].startswith("renovate ended the repository (") and said in gap["detail"], gap
         # the host of the URL the preset was asked at, which the runner asks the user about (`container_runner.reach`)
         assert renovate.asked(answer) == (["api.github.com"] if case == "preset" else [])
-    for other in ({"stdout": '{"yarn.lock": []}'}, {"stdout": ".github/workflows/ci.yml\nnull\n"}, {"stdout": ""}):
+    for other in ({"stdout": '{"yarn.lock": {"descriptors": [], "origins": []}}'}, {"stdout": ".github/workflows/ci.yml\nnull\n"}, {"stdout": ""}):
         assert renovate.asked(other) == []  # the answers of the other commands name no host
 
 
@@ -1308,6 +1419,21 @@ def test_python_code_without_a_manifest_is_a_gap_not_a_unit(tmp_path):
     assert not record["units"]
     [gap] = [row for row in gaps(record, "code_outside_units") if row["language"] == "Python"]
     assert gap["path"] == "scripts" and gap["language"] == "Python" and gap["files"] == 2
+
+
+def test_code_no_unit_holds_is_a_gap_of_each_outermost_folder_with_the_files_inside_it(tmp_path):
+    """A unit's folder and an excluded one (a submodule) hold their files; `scriptsX` is no folder of `scripts`; the
+    files of `tools/a/b` count in `tools/a`, which holds it, beside `tools/e`."""
+    extra = {".gitmodules": '[submodule "lib"]\n\tpath = ext/lib\n\turl = https://github.com/example/lib.git\n',
+             "ext/lib/v.py": "V = 1\n", "pkg/pyproject.toml": '[project]\nname = "pkg"\n', "pkg/m.py": "M = 1\n",
+             "pkg/sub/n.py": "N = 1\n", "scriptsX/y.py": "Y = 1\n", "tools/a/d.py": "D = 1\n",
+             "tools/a/b/c.py": "C = 1\n", "tools/e/f.py": "F = 1\n"}
+    _, _, record = build(tmp_path, "loose_python", extra=extra)
+    assert [(g["path"], g["files"], g["detail"]) for g in gaps(record, "code_outside_units") if g["language"] == "Python"] == [
+        ("scripts", 2, "2 Python files that no unit of kind python-project holds"),
+        ("scriptsX", 1, "1 Python files that no unit of kind python-project holds"),
+        ("tools/a", 2, "2 Python files that no unit of kind python-project holds"),
+        ("tools/e", 1, "1 Python files that no unit of kind python-project holds")]
 
 
 def test_an_unreadable_package_manifest_names_its_reader(tmp_path):
@@ -1413,6 +1539,50 @@ def test_the_gaps_the_runner_hands_back_are_the_sources_gaps(tmp_path):
     assert [g for g in record["gaps"] if g["kind"] == "toolchain_unavailable"] == [{**gap, "source": "built@1"}]
 
 
+def test_a_model_command_the_memory_limit_of_its_run_killed_is_a_gap_that_names_the_limit(tmp_path):
+    """The runner puts the memory of its run on each answer (`container_runner`). A command the kernel killed there exits
+    with 137, or gives no status where the kill ended the run's shell first: a gap of the source names the limit, beside
+    what the source read. A 137 under the source's own `timeout` is the source's to read, a failure with its words. A
+    runner that does not say the limit has a gap with no number: none is the run's."""
+    commands = [{"tool": "gradle", "argv": argv, "cwd": cwd, "env": {}} for argv, cwd in (
+        (["sh", "-c", "gradle projects"], "app"), (["gradle", "tasks"], "lib"), (["timeout", "9", "gradle"], "web"),
+        (["gradle", "help"], "."), (["gradle", "tasks"], "tools"))]
+    answers = [{"returncode": code, "stdout": "", "stderr": "", "root": "/p", "memory": 3 * 2**30}
+               for code in (137, None, 137, 1)] + [{"returncode": 137, "stdout": "", "stderr": "", "root": "/p"}]
+    built = model("built", lambda context: commands, lambda context, commands, results: {"facts": {}})
+    _, _, record = build(tmp_path, "mixed", sources=(built,), runner=lambda commands: answers)
+    remedy = "Free memory on this machine, then analyze again: a run takes the memory that is free over its tool's least."
+    assert [g for g in record["gaps"] if g["source"] == "built@1"] == [
+        {"kind": "model_failed", "path": "app", "cause": "killed at the memory limit of its run (3 GB)",
+         "detail": "gradle exited with 137: killed at the memory limit of its run (3 GB)", "remedy": remedy,
+         "source": "built@1"},
+        {"kind": "model_failed", "path": "lib", "cause": "killed at the memory limit of its run (3 GB)",
+         "detail": "gradle gave no exit status: killed at the memory limit of its run (3 GB)", "remedy": remedy,
+         "source": "built@1"},
+        {"kind": "model_failed", "path": "tools", "cause": "killed at the memory limit of its run",
+         "detail": "gradle exited with 137: killed at the memory limit of its run", "remedy": remedy,
+         "source": "built@1"}]
+
+
+def test_only_the_command_whose_kill_ended_the_run_s_shell_is_killed_and_at_the_cap_freeing_memory_does_not_help(
+        tmp_path):
+    """The kill of `lib` ended the run's shell: `docs` and `web` never started and give no status either, and have no
+    gap of their own. The run had the most memory a pre-map run gets (`container.MEMORY`): memory freed on the machine
+    gives the tool no more."""
+    from daodan.core import container
+    commands = [{"tool": "gradle", "argv": ["gradle", "tasks"], "cwd": cwd, "env": {}}
+                for cwd in (".", "lib", "docs", "web")]
+    answers = [{"returncode": code, "stdout": "", "stderr": "", "root": "/p", "memory": container.MEMORY}
+               for code in (0, None, None, None)]
+    built = model("built", lambda context: commands, lambda context, commands, results: {"facts": {}})
+    _, _, record = build(tmp_path, "mixed", sources=(built,), runner=lambda commands: answers)
+    assert [g for g in record["gaps"] if g["source"] == "built@1"] == [
+        {"kind": "model_failed", "path": "lib", "cause": "killed at the memory limit of its run (16 GB)",
+         "detail": "gradle gave no exit status: killed at the memory limit of its run (16 GB)",
+         "remedy": "Nothing on this machine helps: the tool needs more than the 16 GB a pre-map run gets at most.",
+         "source": "built@1"}]
+
+
 # ------------------------------------------------------------------ analyzers
 
 def test_files_no_reader_reads_are_a_no_analyzer_gap_from_linguists_catalogue(tmp_path):
@@ -1496,27 +1666,29 @@ def test_a_gradle_project_that_applies_spring_boot_or_application_starts_by_the_
 
 
 # The sources with model commands that no build tool of the registry names, each with why.
+# A build tool with its entry whose source still runs on every project: step 4 has two owners for it.
+UNGATED = "it looks for its own manifests whatever step 3 found (04-find-modules.md, «Contract departures»)"
 STACK_INDEPENDENT_MODELS = {
     "renovate": "the declared files of every manager, not one build tool's model",
     "compose": "the services Compose declares, not a build",
     "profiles": "deployment and runtime profiles (Skaffold, Kustomize, Helm), not a build tool",
     "buildkit": "the stages of a Dockerfile, the images: the stack's services",
-    "cmake": "the registry has no entry for it until the fork's .6 (T1.B.4)",
-    "meson": "the registry has no entry for it until the fork's .6 (T1.B.4)",
-    "bazel": "the registry has no entry for it until the fork's .6 (T1.B.4)",
-    "make": "the registry has no entry for it until the fork's .6 (T1.B.4)",
-    "autotools-model": "configure.ac/configure.in selects Autotools without a stack entry",
-    "just": "the command file selects the runner without a stack entry",
-    "mise": "the command file selects the runner without a stack entry",
-    "task": "the command file selects the runner without a stack entry",
-    "ant": "the build.xml selects the runner without a stack entry in the pinned catalogue",
+    "cmake": UNGATED,
+    "meson": UNGATED,
+    "bazel": UNGATED,
+    "make": "a Makefile.in beside configure selects it too, which no rule of Stack Analyzer reads",
+    "autotools-model": UNGATED,
+    "just": UNGATED,
+    "mise": "its configurations in the mise, .mise and .config folders select it too, which the mise rule leaves out",
+    "task": UNGATED,
+    "ant": UNGATED,
     "zig": "build.zig selects the compiler even when the stack has no Zig evidence",
     "clojure": "deps.edn selects the CLI before the checkout supplies any Clojure source evidence",
     "nx": "nx.json selects the workspace CLI even when the stack has no Nx evidence",
     "lerna": "lerna.json selects the workspace CLI even when the stack has no Lerna evidence",
     "turbo": "turbo.json/turbo.jsonc selects the workspace CLI even when the stack has no Turborepo evidence",
-    "sbt": "the registry has no entry for it until the fork's .6 (T1.B.4)",
-    "dotnet": "the registry has no entry for it until the fork's .6 (T1.B.4)",
+    "sbt": UNGATED,
+    "dotnet": UNGATED,
     "angular-workspace": "the workspace of a framework (Angular, a `framework` of the registry), read where angular.json is",
 }
 

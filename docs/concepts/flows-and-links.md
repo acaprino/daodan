@@ -300,7 +300,8 @@ is in a reached file. For `through`, check `incomplete_entries` as well as the m
 only when there are entries and all their traces are complete.
 
 **For LLM investigations.** `flows.investigate` follows both candidates while keeping the uncertainty
-visible, as the [uncertain path design](../specs/proposed/uncertain-paths.md) describes. No tool returns it yet.
+visible, as the [uncertain path design](../specs/proposed/uncertain-paths.md) describes. The tool
+`codebase_map_trace` returns it with `uncertain=true`.
 
 ### From a trace to a named flow
 

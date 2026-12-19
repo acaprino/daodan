@@ -48,6 +48,8 @@ import re
 import sys
 from pathlib import Path
 
+from daodan.core.paths import inside
+
 SCHEMA = "daodan/review-roster/v1"
 PREPARED_SCHEMA = "daodan/prepared-review/v1"
 
@@ -124,9 +126,10 @@ KIND_ROSTER = {
 }
 # Roles the procedure dispatches beside the reviewers: premise-auditor for
 # standalone/document claim checks; jobs, the adversarial verifier and the
-# critic run on the plugin's isolated worker.
+# critic run on the plugin's isolated worker; a discovery job that carries `map_run`
+# runs on the worker that may also query that map run.
 # Context comes from the complete map's tools in Phase 1, not from a dispatched role.
-SUPPORT = ["senior-review:premise-auditor", "senior-review:isolated-worker"]
+SUPPORT = ["senior-review:premise-auditor", "senior-review:isolated-worker", "senior-review:isolated-worker-map"]
 # Signal-activated specialists, added at any branch rigor when the signal is present.
 LANGUAGE_ROLE = {
     "typescript": "senior-review:typescript-auditor",
@@ -397,8 +400,7 @@ def snapshot_matches(actual, expected) -> bool:
 
 
 def in_scope(path: str, paths: list[str]) -> bool:
-    return any(item in {".", ""} or path == item or path.startswith(item.rstrip("/") + "/")
-               for item in paths)
+    return any(inside(path, item) for item in paths)
 
 
 def impact_signals(impact: dict | None, context: dict | None = None,

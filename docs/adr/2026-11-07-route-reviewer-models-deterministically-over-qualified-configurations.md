@@ -65,6 +65,6 @@ A cheaper model per job could save cost. The research weighed the options:
 
 ## Related
 
-- [Run review jobs in waves on one isolated worker without a shell, and give discovery jobs the gated map documents](2026-12-12-run-review-jobs-in-waves-on-one-isolated-worker-with-the-gated-map-documents.md)
+- [Run review jobs in waves on an isolated worker without a shell, and give discovery jobs the gated map documents and two read-only map queries](2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-its-read-only-queries.md)
 - [Run the light review as one job with folded specialists](2026-10-19-run-the-light-review-as-one-job-with-folded-specialists.md)
 - [Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)

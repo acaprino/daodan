@@ -95,6 +95,11 @@ def test_what_is_not_known_stays_in():
     assert [gap["kind"] for gap in broken["gaps"]] == ["box_item_malformed", "box_modules_unanswered"]
     assert "2 modules" in broken["gaps"][1]["detail"] and "Web, Cli" in broken["gaps"][1]["detail"]
     assert runnable.units(asked, broken) == ["Web", "Cli"]
+    names = [f"unit-{index}-{'x' * 40}" for index in range(10)]  # more than one gap's text holds
+    gaps = runnable.check(given(*map(row, names)), {"modules": []})[1]
+    head = "10 modules have no answer and stay in: "
+    assert len(gaps) > 1 and all(len(gap["detail"]) <= delegated_tasks.GAP_TEXT for gap in gaps)
+    assert [name for gap in gaps for name in gap["detail"].removeprefix(head).split(", ")] == names  # each whole
 
 
 def test_an_answer_for_no_module_and_a_second_one_for_a_module_are_dropped_with_why():
@@ -212,12 +217,13 @@ def test_a_row_joins_what_the_graph_the_stack_the_entries_and_the_pre_map_say_of
         {"id": "shop", "paths": ["."], "frameworks": [], "technologies": []}]}
     monkeypatch.setattr(technologies, "recorded", lambda manifest: stack)
     monkeypatch.setattr(app, "_surfaces", lambda: {"electron": ["webview"]})
-    monkeypatch.setattr(commands, "entries", lambda manifest, graph=None: {"desk": ["apps/desk/package.json main"]})
+    monkeypatch.setattr(commands, "entries",
+                        lambda manifest, graph=None, rows=None: {"desk": ["apps/desk/package.json main"]})
     # the names of the command nodes go to the module that holds their file, a name once
-    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: [
+    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: ([
         {"id": "apps/desk/package.json:dev", "file": "apps/desk/package.json", "name": "dev"},
         {"id": "Makefile:up", "file": "Makefile", "name": "up"},
-        {"id": "compose.yaml:up", "file": "compose.yaml", "name": "up"}])
+        {"id": "compose.yaml:up", "file": "compose.yaml", "name": "up"}], {}, []))
     found = {"starts": [{"root": "apps/desk", "argv": ["npm", "run", "dev"]}, {"root": ".", "argv": ["npm", "start"]}],
              "tests": [{"root": "libs/core", "argv": ["npm", "test"]}]}
     rows = {one["unit"]: one for one in runnable.given(tmp_path / "manifest.sqlite", graph=graph,
@@ -269,7 +275,7 @@ def test_the_input_comes_from_the_analysis_s_records_and_the_record_is_fresh_whi
     assert runnable.state(manifest, environment=setting) == "stale"  # another engine answers another record
 
 
-def test_a_row_skips_image_plans_without_argv_in_starts(monkeypatch, tmp_path):
+def test_a_row_s_starts_skip_image_plans_and_show_a_start_too_long_for_the_text_cut(monkeypatch, tmp_path):
     from daodan.core import technologies
     from daodan.core.dynamic import app
 
@@ -278,15 +284,16 @@ def test_a_row_skips_image_plans_without_argv_in_starts(monkeypatch, tmp_path):
          "manifests": ["package.json"], "toolchains": [{"tool": "node"}]}]}
     monkeypatch.setattr(technologies, "recorded", lambda manifest: {"modules": []})
     monkeypatch.setattr(app, "_surfaces", lambda: {})
-    monkeypatch.setattr(commands, "entries", lambda manifest, graph=None: {})
-    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: [])
+    monkeypatch.setattr(commands, "entries", lambda manifest, graph=None, rows=None: {})
+    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: ([], {}, []))
     found = {"starts": [
         {"root": ".", "mode": "image", "runner": "docker", "argv": None, "declared_in": "compose.yaml#services.shop"},
         {"root": ".", "mode": "start", "runner": "npm", "argv": ["npm", "start"],
          "declared_in": "package.json#scripts.start"},
+        {"root": ".", "argv": ["sh", "-c", "x" * commands.FOUND_CHARS], "declared_in": "Makefile:4"},
     ]}
     [shop] = runnable.given(tmp_path / "manifest.sqlite", graph=graph, premap_record=found)["modules"]
-    assert shop["starts"] == ["npm start"]
+    assert shop["starts"] == ["npm start", "sh …"]  # its first word alone (`partial`) is never a whole start
 
 
 def test_an_image_plan_is_an_entry_of_the_module_that_builds_it(monkeypatch, tmp_path):
@@ -300,10 +307,10 @@ def test_an_image_plan_is_an_entry_of_the_module_that_builds_it(monkeypatch, tmp
     graph = {"modules": [module("root", "."), module("currency", "src/currency"), module("proto", "src/proto")]}
     monkeypatch.setattr(technologies, "recorded", lambda manifest: {"modules": []})
     monkeypatch.setattr(app, "_surfaces", lambda: {})
-    monkeypatch.setattr(commands, "entries", lambda manifest, graph=None: {})
+    monkeypatch.setattr(commands, "entries", lambda manifest, graph=None, rows=None: {})
     nodes = [{"id": "compose.yaml:currency", "name": "currency", "file": "compose.yaml", "line": 3,
               "owner_file": "src/currency/Dockerfile", "call": ["docker", "compose", "up", "currency"], "root": "."}]
-    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: nodes)
+    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: (nodes, {}, []))
     image = lambda **given: {"root": ".", "mode": "image", "runner": "docker", "argv": None, **given}  # noqa: E731
     found = {"starts": [
         image(declared_in="compose.yaml#services.currency",

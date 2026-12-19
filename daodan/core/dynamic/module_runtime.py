@@ -8,7 +8,8 @@ from pathlib import Path
 
 from daodan.core import confinement, preparation
 from daodan.core.commands import GRADES
-from daodan.core.preparation.base import folder, inside
+from daodan.core.paths import inside
+from daodan.core.preparation.base import folder
 from daodan.core.preparation import node_runtime
 
 TEST_TIMEOUT = 900
@@ -17,6 +18,8 @@ TIMED_OUT = 124  # the status `timeout` (coreutils) gives when the command did n
 # a log has no grammar to parse, and each word is bounded before it is believed.
 MARK, VERSION_MARK, ENVIRONMENT_MARK = "DAODAN-MODULE", "DAODAN-VERSION", "DAODAN-ENVIRONMENT"
 STEPS = ("build", "test", "start")
+# the states of an app that started; `not_verified`: it answered, and a test of its module did not pass or did not run
+STARTED = ("ready", "not_verified")
 VERSION_TOOLS = ("node", "npm", "bun", "pnpm", "yarn", "java", "python", "pip")
 VERSION_LETTERS = frozenset(string.ascii_letters + string.digits + "._+-")
 PREPARATION = {b"DAODAN-PREPARE toolchains": "toolchains", b"DAODAN-PREPARE dependencies": "dependencies",
@@ -181,7 +184,8 @@ def memory_kills(log: str) -> set[tuple[int, str, int | None]]:
 
 
 def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None, path_prefix: str = "") -> list[str]:
-    """Run each declared suite at the app's cwd. Exit status `c` gates that app's start."""
+    """Run each declared suite at the app's cwd. A suite prints its own exit code and stops nothing: the start is
+    tried after a failed one too, and the module is then `not_verified` (`runner.run_processes`)."""
     lines = []
     for index, test in enumerate(one.get("verify") or ()):
         argv = test.get("argv")
@@ -197,15 +201,12 @@ def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None, path
         cwd = folder(test.get("root") or one["root"])
         if wrap:
             line = wrap(f"cd {cwd} && {line}")
-        # a 5 that says no test ran is not a failure: the start goes on, unverified (`results`).
-        failed = '[ "$t" != 0 ] && [ "$t" != 5 ]' if quits_empty(test) else '[ "$t" != 0 ]'
         lines += [
             f"echo 'DAODAN-MODULE {number} test {index}'",
             f"( cd {cwd} && {path_prefix}{node_runtime.prefix(scope)}{line} )"
             f" > {out}/verify-{number}-{index}.log 2>&1; t=$?",
             memory_line(number, "test", index),
             f'echo "DAODAN-MODULE {number} test {index} $t"',
-            f'if {failed}; then c=$t; fi',
         ]
     return lines
 
@@ -311,15 +312,14 @@ def voices(planned: list[dict]) -> list[dict]:
     """The report of a module, one row per voice in the order the execute script runs them (`environment`, `build`,
     `test:<index>`, `start`), each `{voice, state, exit_code?, gap?}` as it ended: `passed`, `failed`, `no_tests` or
     `not_run`. A voice after the first failed one it waits for (the script's `c`) is `not_run` with `after`, that
-    voice: everything waits for the environment and the build, the start for the tests too; a test never waits for
-    another test, and a `no_tests` stops nothing. The same rows for every plan, the base one included."""
+    voice: everything waits for the environment and the build. A test stops nothing, neither another test nor the
+    start. The same rows for every plan, the base one included."""
     blocked, rows = None, []
     for row in planned:
-        kind = row["voice"].partition(":")[0]
-        if blocked and (blocked.partition(":")[0] != "test" or kind == "start"):
+        if blocked:
             row = {"voice": row["voice"], "state": "not_run", "after": blocked}
         rows.append({key: value for key, value in row.items() if value is not None})
-        if row["state"] == "failed" and blocked is None:
+        if row["state"] == "failed" and blocked is None and row["voice"].partition(":")[0] != "test":
             blocked = row["voice"]
     return rows
 

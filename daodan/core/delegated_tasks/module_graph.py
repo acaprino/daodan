@@ -9,7 +9,8 @@ from fnmatch import fnmatchcase
 from collections.abc import Mapping
 from pathlib import PurePosixPath
 
-from daodan.core.graph_algorithms import breadth_first_search, reachable
+from daodan.core.graph_algorithms import breadth_first_search, reach_counts, reachable
+from daodan.core.paths import inside
 from daodan.core.premap.command_nodes import declaration, entry_file, ownership_file
 
 NODE_CHARS = 6_000  # the nodes of the folders above shown with their lines; past it one is a name under `also:`
@@ -19,6 +20,8 @@ SKELETON_ITEMS = 12  # the declarations of a file, then a count of the others
 SKELETON_KINDS = ("function", "method", "class")
 NEAR_LINES = 4  # the lines of a node that names the unit; of another node of the folders above, one
 LINE_CHARS = 160  # of a line of a file above the unit; a node of the unit's own files is whole, within the call
+SCRIPT_LINES = 40  # the lines of a launch file of the unit's own (a node that is the file itself); past it a count
+LAUNCH_ITEMS = 20  # the launch files named without their lines, by the id an item cites; then a count of the others
 
 
 def available(connection) -> bool:
@@ -27,13 +30,14 @@ def available(connection) -> bool:
     ).fetchone()[0] == 2
 
 
-def collect(connection, graph: dict, names: Mapping[str, str], entry_rows) -> dict:
-    """Keep the snapshot's PageRank order and visit the imports within each module from each entry file and from
-    each import root (`roots`: an unimported file that imports, the one reaching most files first)."""
+def collect(connection, graph: dict, names: Mapping[str, str], entry_rows, units) -> dict:
+    """For each of `units`, the units asked (`names` gives each module of the graph its unit): keep the snapshot's
+    PageRank order, visit the imports within the module from each entry file and order its import roots (`roots`: an
+    unimported file that imports, the one reaching most files first, all counted in one pass, `reach_counts`)."""
     from daodan.core.modules import owners_of
 
     facts = {name: {"ranked": [], "unimported": [], "roots": [], "entries": {}, "uses": [], "used_by": []}
-             for name in dict.fromkeys(names.values())}
+             for name in units}
     if not facts:
         return facts
 
@@ -43,7 +47,7 @@ def collect(connection, graph: dict, names: Mapping[str, str], entry_rows) -> di
     if connection is not None:
         for (path,) in connection.execute("SELECT node FROM sem_rank ORDER BY score DESC, node"):
             owners[path] = {names[owner] for owner in owners_of(graph, path) if owner in names}
-            for owner in owners[path]:
+            for owner in owners[path] & facts.keys():
                 facts[owner]["ranked"].append(path)
         for source, target in connection.execute("SELECT source, target FROM sem_edges WHERE source <> target"):
             if source in owners and target in owners:
@@ -66,18 +70,19 @@ def collect(connection, graph: dict, names: Mapping[str, str], entry_rows) -> di
         path = file if line.isdecimal() else site
         if not path:
             continue
-        for owner in {names[ident] for ident in owners_of(graph, path) if ident in names}:
+        for owner in {names[ident] for ident in owners_of(graph, path) if ident in names} & facts.keys():
             facts[owner]["entries"].setdefault(path, [])
 
     for name, fact in facts.items():
         order = {path: index for index, path in enumerate(fact["ranked"])}
         files = set(order)
         fact["unimported"] = [path for path in fact["ranked"] if incoming.get(path, set()).isdisjoint(files)]
-        inside = lambda path: imports.get(path, set()) & files  # noqa: E731
-        reach = {path: len(reachable([path], inside)) for path in fact["unimported"] if inside(path)}
-        fact["roots"] = sorted(reach, key=lambda path: (-reach[path], order[path]))
+        imported = lambda path: imports.get(path, set()) & files  # noqa: E731
+        roots = [path for path in fact["unimported"] if imported(path)]
+        reach = reach_counts(files, imported) if roots else {}
+        fact["roots"] = sorted(roots, key=lambda path: (-reach[path], order[path]))
         for entry in sorted(fact["entries"]):
-            reached = reachable([entry], inside)
+            reached = reachable([entry], imported)
             fact["entries"][entry] = sorted(reached - {entry}, key=order.__getitem__)
         fact["uses"] = sorted(uses[name])
         fact["used_by"] = sorted(used_by[name])
@@ -127,34 +132,42 @@ def _names(node: dict, words: list[str], called: set[str], root: str) -> bool:
     base = posixpath.join(node["root"], node.get("dir") or "")
     said = (node["name"], *words, *(word.partition("=")[2] for word in words if word.startswith("-") and "=" in word))
     return root != "." and any(
-        word in called or ("/" in word or word == root) and (
-            (path := posixpath.normpath(posixpath.join(base, word))) == root or path.startswith(root + "/"))
+        word in called or ("/" in word or word == root) and inside(posixpath.normpath(posixpath.join(base, word)), root)
         for word in said)
 
 
-def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: Mapping[str, str]) -> dict:
-    """The nodes a unit is shown, in reading order: its own (`in`: `owners_of` their file; of the unit "", a file no
-    module holds), those that name it (`_names`), those of a file directly in a folder above it. An explicit ownership
-    file limits a node to its owners.
+def node_owners(nodes: list[dict], graph: dict, units: Mapping[str, str]) -> dict[str, set[str]]:
+    """The units (`units`, by the graph's id) that hold each node's file (`owners_of` its `ownership_file`), by the
+    node's id: the same for every unit `subgraph` is asked of."""
+    from daodan.core.modules import owners_of
+
+    return {node["id"]: {units[owner] for owner in owners_of(graph, ownership_file(node)) if owner in units}
+            for node in nodes}
+
+
+def subgraph(nodes: list[dict], linked: dict, module: dict, owners: Mapping[str, set[str]],
+             units: Mapping[str, str]) -> dict:
+    """The nodes a unit is shown, in reading order: its own (`in`: the units `owners` gives a node, `node_owners`; of
+    the unit "", a file no module holds), those that name it (`_names`), those of a file directly in a folder above it,
+    but a launch file (`script`), which is another unit's unless it names this one. An explicit ownership file limits a
+    node to its owners.
     Breadth-first search from the first two over the
     reversed edges of `links` (`limit=2`) puts possible callers next, including mentions for discovery only.
     The rest go nearest folder first, by file and line. `named` includes possible callers within those steps (a
     command of the root that starts several modules); `edges` are `links`' within the pool."""
-    from daodan.core.modules import owners_of
-
     unit, root = units[module["id"]], posixpath.normpath((module.get("paths") or ["."])[0])
     above = {root, *(parent.as_posix() for parent in PurePosixPath(root).parents)}
     called = {module.get("name"), *(module.get("aliases") or ())} - {None}
     pool, own, named = {}, set(), set()
     for node in nodes:
-        owners = {units.get(owner) for owner in owners_of(graph, ownership_file(node))} - {None}
-        if unit in (owners or {""}):
+        held = owners[node["id"]]
+        if unit in (held or {""}):
             own.add(node["id"])
-        elif node.get("owner_file") and owners:
+        elif node.get("owner_file") and held:
             continue
         elif _names(node, linked[node["id"]][0], called, root):
             named.add(node["id"])
-        elif node["root"] not in above:
+        elif node.get("script") or node["root"] not in above:
             continue
         pool[node["id"]] = node
     edges = {ident: {target: kind for target, kind in linked[ident][1].items() if target in pool} for ident in pool}
@@ -222,7 +235,10 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
     node's folder and call is that node (`premap`, and its mark in the node's head); an entry at a node's place is
     the node. A node of the unit's own files has every line, whole, while the text's `room` characters hold it (what
     the other sections take set aside), laid out first; one of a folder above is cut (`NEAR_LINES`, `LINE_CHARS`)
-    and has what the own nodes leave, `NODE_CHARS` at most. A node past either is a name under `also:`. Sections:
+    and has what the own nodes leave, `NODE_CHARS` at most. A launch file (`script`: a node that is the file itself)
+    has `SCRIPT_LINES` lines at most and the room the declared commands leave. A node past either is a name under
+    `also:`, a launch file's whole id under the last header (no header of its file gives the id's first half),
+    `LAUNCH_ITEMS` at most. Sections:
     UNIT, `meta`, `evidence`, ENTRY, FOUND (`base`, a fact the base plan preselects), BASE (`planned`, the lines of
     the base plan's other items), NODES, VARS, SKELETON (`declared`)."""
     nodes, edges = pool["nodes"], pool["edges"]
@@ -267,7 +283,8 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
         invocation = entry_file(node)
         head = heads[invocation]
         expected = [*head["call"][:-1], node["name"]] if head["call"][-1] == head["name"] else head["call"]
-        kept = len(node["runs"]) if own else NEAR_LINES if ident in pool["named"] else 1
+        kept = (min(len(node["runs"]), SCRIPT_LINES) if node.get("script") else len(node["runs"])) if own else (
+            NEAR_LINES if ident in pool["named"] else 1)
         relations = defaultdict(list)
         for target, kind in edges[ident].items():
             relations[kind].append(target.removeprefix(invocation + ":"))
@@ -292,27 +309,33 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
     # Mentions help discover callers above the module, but cannot pull nodes into that closure.
     focus = breadth_first_search(sorted(goals), lambda key: sorted(
         target for target, relation in edges[key].items() if relation in ("needs", "calls")))
-    for node in sorted(nodes, key=lambda n: (n["id"] not in pool["own"], focus.get(n["id"], (len(nodes),))[0])):
+    for node in sorted(nodes, key=lambda n: (bool(n.get("script")), n["id"] not in pool["own"],
+                                             focus.get(n["id"], (len(nodes),))[0])):
         size, own = sum(len(line) + 1 for line in written[node["id"]]), node["id"] in pool["own"]
         if size <= room and (own or size <= above):
             room -= size
             above -= 0 if own else size
             fits.add(node["id"])
-    blocks, shown = {}, []
+    blocks, shown, launch = {}, [], []
     for node in nodes:
+        if node.get("script") and node["id"] not in fits:
+            launch.append(node["id"])  # one line for them all: a header each would cost what the cut saves
+            continue
         full, also = blocks.setdefault(entry_file(node), ([], []))
         if node["id"] in fits:
             full += written[node["id"]]
             shown.append(node)
         else:
             also.append(node["name"])
-    lines += ["NODES:"] if blocks else []
+    lines += ["NODES:"] if blocks or launch else []
     for file, (full, also) in blocks.items():
         head = heads[file]
         call = " ".join([*head["call"][:-1], "<name>"] if head["call"][-1] == head["name"] else head["call"])
         lines += [f"== {file} | {call} | root {head['root']} | {head['by']}"
                   f"{' | in UNIT' if head['id'] in pool['own'] else ''}",
                   *full, *([" also: " + " ".join(also)] if also else [])]
+    more = [f"+{len(launch) - LAUNCH_ITEMS}"] if len(launch) > LAUNCH_ITEMS else []
+    lines += ["== launch files", " also: " + " ".join([*launch[:LAUNCH_ITEMS], *more])] if launch else []
     said = _variables(shown, variables, VAR_CHARS)
     lines += ["VARS:", *said] if said else []
     lines += ["SKELETON:", *declared] if declared else []

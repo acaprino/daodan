@@ -7,13 +7,13 @@ derived): the envelope turns it into `concrete` (`node_model.concrete`). It keep
 the cache and a dozen tests with no new reader."""
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path, PurePosixPath
 
 from daodan.core import snapshot
 from daodan.core.build_units import ECOSYSTEMS, _dependency_name, _family, _read_units
-from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _digest, _dirname, _inside, _join, slug
+from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _digest, _dirname, _join, slug
+from daodan.core.paths import inside
 from daodan.core.module_records import DECLARED_FILE, _evidence, _member, load_ledger, validate_modules
 from daodan.core.snapshot_store import logical_digest
 
@@ -83,7 +83,7 @@ def _module_languages(headers: dict, files: list[str], excluded_paths: list[str]
                       manifests: set[str] = frozenset()) -> dict[str, int]:
     counts: dict[str, int] = {}
     for rel in files:
-        if rel in manifests or any(_inside(rel, ex) for ex in excluded_paths):
+        if rel in manifests or any(inside(rel, ex) for ex in excluded_paths):
             continue
         lang = (headers.get(rel) or {}).get("language")
         if lang:
@@ -121,7 +121,7 @@ def attach_toolchains(modules: list[dict], stated: list[dict] = ()) -> None:
         if "/wrapper/" in f"/{rel_file}":  # gradle/wrapper/... or .mvn/wrapper/... speaks for the root above it
             prefix = rel_file.split("gradle/wrapper/", 1)[0] if "gradle/wrapper/" in rel_file else rel_file.split(".mvn/wrapper/", 1)[0]
             return prefix.rstrip("/") or "."
-        return next((root for root in physical_roots if _inside(rel_file, root)), _dirname(rel_file))
+        return next((root for root in physical_roots if inside(rel_file, root)), _dirname(rel_file))
 
     by_dir: dict[str, dict[str, dict]] = {}
     by_file: dict[str, list[dict]] = {}
@@ -145,7 +145,7 @@ def attach_toolchains(modules: list[dict], stated: list[dict] = ()) -> None:
         chosen: dict[str, dict] = {}
         if module["provenance"] in PHYSICAL and module.get("members"):
             mod_dir = module["members"][0]["path"]
-            ancestors = sorted([d for d in by_dir if _inside(mod_dir, d)],
+            ancestors = sorted([d for d in by_dir if inside(mod_dir, d)],
                                key=lambda d: (-1 if d == "." else len(d)), reverse=True)
             relevant = set(baseline) | {t for eco in module.get("ecosystems", ()) for t in
                                         ECOSYSTEM_TOOLS.get(eco, ()) + INHERITED_TOOLS.get(_family(eco), ())}
@@ -172,9 +172,9 @@ def _review_paths(inventory: _Inventory, files: set[str]) -> list[str]:
     """Member files, collapsed to a directory only when every inventoried file in it is a member."""
     paths: list[str] = []
     for directory in sorted({_dirname(f) for f in files if _dirname(f) != "."}, key=lambda d: (d.count("/"), d)):
-        if not any(_inside(directory, p) for p in paths) and set(inventory.files_under([directory])) <= files:
+        if not any(inside(directory, p) for p in paths) and set(inventory.files_under([directory])) <= files:
             paths.append(directory)
-    paths.extend(f for f in sorted(files) if not any(_inside(f, p) for p in paths))
+    paths.extend(f for f in sorted(files) if not any(inside(f, p) for p in paths))
     return paths
 
 
@@ -316,7 +316,7 @@ def _virtual_source_tree(inventory: _Inventory, build_modules: list[dict]) -> li
     excluded = _children(build_dirs)["."]
     read_manifests = {mf for m in build_modules for mf in m["manifests"]} | {DECLARED_FILE}
     uncovered = [rel for rel in inventory.files
-                 if rel not in read_manifests and not any(_inside(rel, d) for d in excluded)]
+                 if rel not in read_manifests and not any(inside(rel, d) for d in excluded)]
     meaningful = [rel for rel in uncovered if (inventory.headers.get(rel) or {}).get("language") or _is_runtime_file(rel)]
     if not meaningful:
         return []

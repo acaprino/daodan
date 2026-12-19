@@ -2,7 +2,6 @@
 import gzip
 import json
 from pathlib import Path
-import sys
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,19 +37,34 @@ def test_workspace_graph_preserves_which_member_introduces_each_dependency():
     assert "file:///" not in json.dumps(graph)
 
 
-def test_a_member_can_supply_the_resolved_graph_after_the_root_falls_back_to_no_deps():
+def test_the_members_of_a_workspace_cost_one_cargo_metadata_for_each_mode():
+    """`cargo.GUARD` in the container: the workspace's root asks Cargo for the model, each of its three members prints
+    the root's folder, and the crate the workspace excludes, a workspace of its own, asks for its own. Each crate is
+    stated once, from its workspace's answer."""
     runs = workspace_answers()
-    root = [r for r in runs if r["command"]["cwd"] == "."]
-    locked = next(r for r in root if "--locked" in r["command"]["argv"])
-    locked["result"].update(returncode=101, stderr="missing lockfile")
-    partial = read(root)
-    assert "package_graphs" not in partial["facts"]
-    assert any("missing lockfile" in gap["detail"] for gap in partial["gaps"])
+    assert all(r["command"]["argv"][:3] == ["sh", "-c", cargo.GUARD] for r in runs)
+    printed = {r["command"]["cwd"] for r in runs if r["result"]["stdout"] == "/work\n"}
+    asked = {r["command"]["cwd"] for r in runs if r["result"]["stdout"].startswith("{")}
+    assert (printed, asked) == ({"crates/cli", "crates/core", "crates/macros"}, {".", "crates/experimental"})
+    facts = read(runs)["facts"]
+    assert sorted(u["root"] for u in facts["units"]) == [
+        "crates/cli", "crates/core", "crates/experimental", "crates/macros"]
+    assert [(w["root"], w["members"]) for w in facts["workspace"]] == [
+        (".", ["crates/cli", "crates/core", "crates/macros"])]
 
-    later = next(r for r in runs if r["command"]["cwd"] == "crates/core" and "--locked" in r["command"]["argv"])
-    graph, = read([*root, later])["facts"]["package_graphs"]
-    assert graph == read([later])["facts"]["package_graphs"][0]
-    assert graph["resolved_in"] == "crates/core"
+
+def test_each_member_has_the_gaps_of_its_root_s_answer():
+    """Where Cargo refused `--locked` in the workspace's root, each member's folder has the gap its own `cargo metadata`
+    gave before, beside the excluded crate's own (no lockfile of its own)."""
+    runs = workspace_answers()
+    locked = next(r for r in runs if r["command"]["cwd"] == "." and r["command"]["argv"][-1] == "--locked")
+    locked["result"].update(returncode=101, stdout="",
+                            stderr="error: cannot create the lock file /work/Cargo.lock because --locked was passed")
+    result = read(runs)
+    assert sorted((g["kind"], g["path"], g.get("cause")) for g in result["gaps"]) == [
+        ("model_partial", folder, "no usable Cargo.lock")
+        for folder in (".", "crates/cli", "crates/core", "crates/experimental", "crates/macros")]
+    assert "package_graphs" not in result["facts"]
 
 
 def test_a_changed_cargo_graph_invalidates_rust_without_invalidating_python(tmp_path, monkeypatch):
@@ -71,19 +85,6 @@ def test_a_changed_cargo_graph_invalidates_rust_without_invalidating_python(tmp_
     assert set(engine_pass.configured_languages(manifest, entries)) == {"python"}
     record.pop("package_graphs")
     assert set(engine_pass.configured_languages(manifest, entries)) == {"python"}
-
-
-def test_a_different_member_resolution_reports_which_graph_was_chosen():
-    runs = workspace_answers()
-    root, member = (next(r for r in runs if r["command"]["cwd"] == folder and "--locked" in r["command"]["argv"])
-                    for folder in (".", "crates/core"))
-    data = json.loads(member["result"]["stdout"])
-    next(n for n in data["resolve"]["nodes"] if n["deps"])["deps"].clear()
-    member["result"]["stdout"] = json.dumps(data)
-    result = read([member, root])
-    assert result["facts"]["package_graphs"] == read([root])["facts"]["package_graphs"]
-    gap, = result["gaps"]
-    assert (gap["kind"], gap["path"]) == ("model_partial", "crates/core")
 
 
 def test_edges_keep_build_development_targets_and_distinct_package_identities():
@@ -165,7 +166,7 @@ def test_a_workspace_s_tests_are_cargo_test_in_its_root_with_workspace_for_sever
                            "dependencies": []}],
              "workspace_members": ["tool 0.1.0"], "workspace_root": "/work/tool", "resolve": None}
     answer = {"returncode": 0, "stdout": json.dumps(alone), "stderr": "", "root": "/work"}
-    command = {"tool": "cargo", "argv": ["cargo", "metadata", "--format-version", "1", "--no-deps"], "cwd": "tool"}
+    command = {"tool": "cargo", "argv": ["sh", "-c", cargo.GUARD, "cargo", "--no-deps"], "cwd": "tool"}
     facts = cargo.read(SimpleNamespace(inventory=SimpleNamespace(headers={})), [command], [answer])["facts"]
     assert facts["tests"] == [{"root": "tool", "runner": "cargo test", "declared_in": "tool/Cargo.toml", "args": []}]
 

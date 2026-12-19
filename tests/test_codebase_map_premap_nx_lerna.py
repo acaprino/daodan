@@ -76,6 +76,30 @@ def test_nx_read_emits_workspace_units_starts_builds_tests_and_lines(tmp_path):
     assert sorted(b["argv"][-1] for b in facts["builds"]) == ["@org/ui:build", "web:build"]
     assert facts["tests"] == [{"root": "apps/web", "runner": "nx", "argv": ["npx", "--no", "nx", "run", "web:test"],
                                "declared_in": "apps/web/project.json#targets.test", "args": []}]
+    # Where npm-tests already states the project's own `test` script, a target that depends on nothing runs once,
+    # through it; one with a `dependsOn` stays, since Nx runs those targets first.
+    ctx.stated = {"tests": [{"root": "apps/web", "runner": "vitest", "declared_in": "apps/web/package.json#scripts.test",
+                             "args": []}]}
+    again = premap.nx.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(payload), "stderr": ""}])
+    assert "tests" not in again["facts"] and again["facts"]["builds"] == facts["builds"]
+    def planned(target):
+        payload["projects"][0]["targets"]["test"] = target
+        found = premap.nx.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(payload), "stderr": ""}])
+        assert found["facts"]["tests"] == facts["tests"]
+        assert all(gap["detail"].endswith("; step 7 does not run the script again unless it starts Playwright or Bun")
+                   for gap in found["gaps"])
+        record = {"units": [{"root": "apps/web", "kind": "npm-package"}], "gaps": found["gaps"],
+                  "tests": [*ctx.stated["tests"], *found["facts"]["tests"]]}
+        runs = [(run["root"], run["runner"]) for run in dynamic_js.plan(record, [], None)["runs"]]
+        return [(gap["kind"], gap["path"]) for gap in found["gaps"]], runs
+
+    # Nx's answer is that the target runs the script, after the targets it depends on: step 7 does not run the script
+    # again, and the project's suite runs once
+    assert planned({"executor": "nx:run-script", "options": {"script": "test"}, "dependsOn": ["^build"]}) == (
+        [("tests_run_elsewhere", "apps/web/package.json#scripts.test")], [("apps/web", "nx")])
+    # a target of its own executor runs beside the script, which `npm test` still runs
+    assert planned({"executor": "@nx/vite:test", "dependsOn": ["^build"]}) == (
+        [], [("apps/web", "vitest"), ("apps/web", "nx")])
 
     by_path = {item["path"]: {n["name"]: n for n in item["nodes"]} for item in facts["command_files"]}
     web_nodes = by_path["apps/web/project.json"]
@@ -127,6 +151,20 @@ def test_lerna_major_reads_yarn_and_pnpm_lockfiles():
     assert preparation.lerna_major({}, yarn_lock, "yarn.lock") == 5
     pnpm_lock = "lockfileVersion: '9.0'\nimporters:\n  .:\n    devDependencies:\n      lerna:\n        specifier: ^8.0.0\n        version: 8.1.9\n"
     assert preparation.lerna_major({}, pnpm_lock, "pnpm-lock.yaml") == 8
+
+
+def test_lerna_major_takes_the_yarn_lock_entry_of_the_range_the_root_declares():
+    """A dependency can hold another Lerna: Yarn resolves the root's from the entry of the range it declares."""
+    classic = ('# yarn lockfile v1\n\nlerna@^6.0.0:\n  version "6.6.2"\n\n'
+               'lerna@^7.1.0, lerna@^7.2.0:\n  version "7.4.2"\n')
+    berry = ('__metadata:\n  version: 8\n\n"lerna@npm:^6.0.0":\n  version: 6.6.2\n\n'
+             '"lerna@npm:^7.1.0":\n  version: 7.4.2\n')
+    root = {"devDependencies": {"lerna": "^7.1.0"}}
+    assert [preparation.lerna_major(root, lock, "yarn.lock") for lock in (classic, berry)] == [7, 7]
+    # Berry's lockfile is YAML, read as YAML: any spelling of a key, its descriptors split at their commas
+    spelled = ("__metadata:\n  version: 8\n\n'lerna@npm:^6.0.0':\n  version: 6.6.2\n\n"
+               "'lerna@npm:7.4.2, lerna@npm:>=6.0.0': {version: 7.4.2}\n")
+    assert preparation.lerna_major({"devDependencies": {"lerna": ">=6.0.0"}}, spelled, "yarn.lock") == 7
 
 
 def test_npm_tests_detects_lerna_and_javascript_scripts_sets_nx_env(tmp_path):

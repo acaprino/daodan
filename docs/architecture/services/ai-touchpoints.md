@@ -50,7 +50,7 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
   the code does [otherwise](#recorded-link-rules-in-the-route-union).
 - **Scope of the `commands` task.** `commands.ASKED` covers starts, tests and installations. The model can validate
   CI prerequisites and propose missing packages and their installer. `_module` gives no module edges. The
-  file-pick call runs only when a unit's files exceed `READ = 24_000` characters.
+  file-pick call runs only when a unit's files exceed `READ = 24_000` bytes, the index's sizes.
 - **Observation over MCP.** Omitting `run_commands` uses the saved choices or the preselection. Passing
   `preselected` overrides the selection for the pass. Passing `none` limits the pass to static evidence.
 - **Engine inside a step.** `ui_context.ensure`, called by `find_modules`, resolves its own engine
@@ -178,9 +178,9 @@ loopback OpenAI-compatible server), or a managed `llama-server` with a GGUF file
 ### Command discovery task
 
 `RunAndObserve.run` calls `discover_commands` (`script_discovery.assist`) before `dynamic.run` on every pass; a
-fresh record is reused without a call. The task is `delegated_tasks/commands.py` (`NAME = "commands"`,
-`VERSION = 8`). Its input, calls, output and checks are specified in
-[`daodan/core/delegated_tasks/README.md`](../../../daodan/core/delegated_tasks/README.md).
+fresh record is reused without a call; with no engine and no setting the stub is kept and the snapshot is not read.
+The task is `delegated_tasks/commands.py` (`NAME = "commands"`, `VERSION = 9`). Its input, calls, output and checks
+are specified in [`daodan/core/delegated_tasks/README.md`](../../../daodan/core/delegated_tasks/README.md).
 
 - **In:** one unit at a time, four side by side, each call at most 24,000 characters of the unit's header and
   numbered file text, masked by `delegated_tasks._masked`.
@@ -196,7 +196,7 @@ incompatible file as a gap.
 
 ### Module planner variant
 
-[`module_commands.py`](../../../daodan/core/delegated_tasks/module_commands.py) (`VERSION = 13`) is the per-module variant of command discovery. It is not in
+[`module_commands.py`](../../../daodan/core/delegated_tasks/module_commands.py) (`VERSION = 16`) is the per-module variant of command discovery. It is not in
 `delegated_tasks.TASKS`: the catalog lists it under `tasks.commands.variants.module_commands`. It stays behind
 its setting until the [plan](../../plans/avvio-guidato-dal-modello.md) promotes it.
 
@@ -209,10 +209,10 @@ its setting until the [plan](../../plans/avvio-guidato-dal-modello.md) promotes 
   | `skills` | Added to the call |
   |---|---|
   | `off` | nothing |
-  | `repository`, the default | the two [startup adaptations](../../reference/startup-skills.md) in the system prompt ([sources](../../../daodan/core/delegated_tasks/NOTICE.txt)), and diagnosis by phase on a correction |
+  | `repository` | the two [startup adaptations](../../reference/startup-skills.md) in the system prompt ([sources](../../../daodan/core/delegated_tasks/NOTICE.txt)), and diagnosis by phase on a correction |
   | `method` | also the debugging method |
   | `technology` | also the [planner cards](../../reference/planner-cards.md) of the module's technologies, at most 2,000 characters |
-  | `both` | method and cards |
+  | `both`, the default | method and cards |
 
 - **Out:** a plan per module, each item `proposto`. `script_discovery.proposed` reads it through
   `module_commands.merged` only when it was made on the current base plan.
@@ -276,6 +276,7 @@ No text leaves the machine and no secret check runs.
 | `box_commands_dropped` | `commands.check` did not find the command in the project |
 | `box_places_unchecked`, `box_evidence_partial` | no project was given to check against; Git could not list the files outside the snapshot |
 | `box_module_inconsistent` | a `runnable` answer contradicts the module taxonomy; the model's words are kept |
+| `box_modules_unanswered` | a unit or module no call answered; the record is asked again on the next run |
 | `ui_model_unavailable`, `ui_runtime_error` | no UI engine is configured; the configured one could not be built |
 | `ui_model_error` | the UI model call failed or its prompt could not be masked |
 | `ui_execution_deferred:<surface>` | a detected surface that the dynamic step does not run |

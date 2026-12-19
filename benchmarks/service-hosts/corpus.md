@@ -33,7 +33,7 @@ authentication subdomains inside a test. Case 8 has Twilio call sites with disti
 subdomains. Exclude it from binary scores and report its disposition separately.
 
 1. On Modal, scan the eligible source and configuration files of each pinned archive once
-   with the existing inventory and fork. Never execute the downloaded projects. Require
+   with the existing inventory and Stack Analyzer. Never execute the downloaded projects. Require
    each annotated file to be in the inventory. Missing files and failed scans invalidate
    the run. Freeze the sites actually returned before inference.
 2. Score three sets on the same coordinates. First take literal mentions alone. Then
@@ -55,8 +55,9 @@ Keep all model output separate from facts regardless of the result.
 
 ## Reproduction on Modal
 
-Use the named-tests option of `modal.yml` with
-`benchmarks/service-hosts/corpus.py benchmarks/service-hosts/review.py -s`.
+When the owner asks for the run, start
+`python tests/modal_pytest.py benchmarks/service-hosts/corpus.py benchmarks/service-hosts/review.py -s -q`
+from a cloud session or the owner's computer.
 The first stage uses the same archive filter as [the original measurement](README.md).
 It keeps regular files up to 2,000,000 bytes with the suffixes of the fixtures in
 `measure.py` and the listed aliases. The archive sample omits `.pyw`, `.sample` and
@@ -91,7 +92,7 @@ for 8, 14 and 15. We kept the original labels and froze those omissions in `MISS
 
 - **8** has a second interpolation before the end of the authority. The fixed text
   cannot establish that the domain ends there. This case is mixed and unscored.
-- **14 and 15** each bind a variable to the GitHub API hostname. The fork lacks
+- **14 and 15** each bind a variable to the GitHub API hostname. Stack Analyzer lacks
   a matching dotenv rule for that identifier. Both count as false negatives in all
   three sets. A model restricted to returned sites cannot recover them.
 - **4–7** illustrate a limit of inferring an exact hostname from a variable prefix
@@ -112,7 +113,7 @@ exact returned tuples. Every project matched the first run on inventory size,
 mention count, hint count and the signal or absence at its annotated line.
 With three pytest workers the median recognition time was 2.013 s
 and the peak Node RSS 370,392 KiB. Scheduling and preparation changed, so the two
-wall times do not measure a speedup of the fork. The run passed 32 tests in 237.55 s
+wall times do not measure a speedup of Stack Analyzer. The run passed 32 tests in 237.55 s
 with two live tests skipped. It included the original four samples, the offline task
 tests and a masked batch where a simulated model abstained on every row. The original
 API and Daodan still agreed on all four sets of literal sites.

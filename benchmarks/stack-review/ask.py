@@ -77,8 +77,8 @@ def test_the_guard_lets_only_the_frozen_calls_through(monkeypatch):
                       "manifests": ["m/p.toml"], "kind": "python-package"}]})
     sent = []
 
-    def answer(argv, *, stdin_text, **kwargs):
-        sent.append((argv, stdin_text))
+    def answer(argv, *, stdin_text, **kwargs):  # the system prompt's file goes when the call ends: read it here
+        sent.append((Path(argv[argv.index("--system-file") + 1]).read_text(encoding="utf-8"), stdin_text))
         return "done", 0, {"schema": "mukade.ask/1", "ok": True, "usage": {"input_tokens": 9},
                            "text": json.dumps({"reviews": [{"question": 1, "decision": "unclear", "scope": "unknown",
                                                             "evidence": []}]})}, ""
@@ -92,7 +92,7 @@ def test_the_guard_lets_only_the_frozen_calls_through(monkeypatch):
         assert record["state"] == "ran" and not record["gaps"]
     assert len(sent) == 2 and sent[0][1] == sent[1][1] and [c["input_tokens"] for c in calls] == [9, 9]
     assert [(c["call"], c["state"], c["code"]) for c in calls] == [(0, "done", 0), (0, "done", 0)]
-    systems = [argv[argv.index("--system") + 1] for argv, _ in sent]
+    systems = [system for system, _ in sent]
     assert "GUIDANCE" not in systems[0] and all(f"GUIDANCE ({name})" in systems[1] for name in stack_review.GUIDANCE)
 
 
