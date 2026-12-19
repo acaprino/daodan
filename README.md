@@ -35,6 +35,8 @@ You and your AI agent can follow a feature across services, inspect the code beh
 | **Code review** | Investigate performance issues, race conditions and security flaws [by file and line](plugins/senior-review/README.md). |
 | **Pre-release checks** | Turn gaps in critical flows into tests [before shipping a vibe-coded app](#before-you-ship-a-vibe-coded-app). |
 
+A change can break a caller your tests never reach. [How Daodan compares with seven other tools →](docs/comparison.md)
+
 <p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> ·
   <a href="#before-you-ship-a-vibe-coded-app">Before you ship</a> ·
