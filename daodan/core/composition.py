@@ -530,6 +530,17 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
         except (OSError, KeyError, ValueError, sqlite3.Error) as error:
             gaps.append(f"flow units withheld: {error}")
     jobs: list[dict] = []
+    # Changeset jobs have no coverage groups. Pass the affected source locations
+    # to the job that actually owns the leaf after selection and deduplication.
+    consumer_paths: dict[tuple[str, str], set[str]] = {}
+    if roster.get("review_basis") == "changeset":
+        admitted = set(grounding.get("read_scope", [])) - set(grounding.get("conclusion_paths", []))
+        for item in roster.get("required_specialists", []):
+            for entry in item.get("evidence", []):
+                if isinstance(entry, dict) and entry.get("source") in ("dependency-impact", "dependency-manifest"):
+                    paths = admitted.intersection(entry.get("context_paths", []))
+                    for leaf in leaf_roles(item["specialist_id"], entries):
+                        consumer_paths.setdefault((item["scope_id"], leaf), set()).update(paths)
 
     def scope_of(scope_id: str) -> dict:
         scope = scopes.get(scope_id, {})
@@ -568,7 +579,11 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
             "source_bindings": source_bindings, "body_sha256": body, "output_path": f"{output}.md",
             "status": "unbound" if unbound else "bound", "unbound": unbound,
         }
-        if group is not None:
+        if group is None:
+            locations = sorted({p for m in members for p in consumer_paths.get((scope_id, m), ())})
+            if locations:
+                job["context_paths"] = locations
+        else:
             # A group job concludes on its paths and delivers one JSON reviewer-result.
             job.update(paths=[row["path"] for row in group], bytes=sum(row["size"] for row in group),
                        output_path=f"{output}.json")

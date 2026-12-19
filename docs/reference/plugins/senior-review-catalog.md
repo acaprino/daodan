@@ -36,6 +36,7 @@ of the catalog. The catalog also exports the contracts of `daodan/review/contrac
 | Signal | `SIGNAL_ROLE` | Added to a branch roster at any rigor when the named signal is present. A content signal is a pattern matched on the changed lines or a changed path (`SIGNAL_PATTERNS`, `SIGNAL_PATHS`) |
 | Language | `LANGUAGE_ROLE` | Added for a changeset when a changed production file has that language’s suffix or is a TypeScript compiler configuration |
 | Technology | `TECHNOLOGY_ROLE` | Added for a changeset when the map recognizes that technology in the build unit of a changed file |
+| [Dependency consumers](../../architecture/services/review.md#dependency-changes) | `dependency_signals` | Apply language, path and unit rules to reached production files. Keep the required members through team selection. Without a usable map pair the owning unit provides a lead with a gap. |
 | Code floor | `CODE_FLOOR` | Required beside `code-auditor` unless preparation excludes it with evidence bound to the candidate and the scope |
 | Support | `SUPPORT` | Dispatched by the procedure itself, beside the roster: `premise-auditor`, and the plugin's `isolated-worker` and `isolated-worker-map`, which are not identities of the catalog |
 
@@ -160,7 +161,7 @@ of a branch review picks them from their mandates
 | `ui-race-auditor` | Observable timing failures between asynchronous data, rendering, layout and user interaction | standalone | Signal `ui` |
 | `accessible-navigation-auditor` | Semantic and keyboard access to required interactive journeys | `accessibility-auditor` | none |
 | `accessible-perception-auditor` | Perceptible information, feedback and effective layout on required UI journeys | `accessibility-auditor` | none |
-| `react-auditor` | React render, effect and state defects that produce wrong UI, repeated work or leaks | standalone | Language `react` (`.tsx`, `.jsx`); technology `react` |
+| `react-auditor` | React render, effect and state defects, including unavailable providers on error and loading paths | standalone | Language `react` (`.tsx`, `.jsx`), technology `react`, affected dependency consumers |
 
 ### Languages, stacks and platforms
 

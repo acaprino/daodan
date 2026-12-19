@@ -28,14 +28,14 @@ unified diff of the candidate, the impact packet of ``snapshot.py edit-impact``
 when a map exists, and path patterns. A missing map is recorded as a gap and
 never raises or lowers the rigor by itself.
 
-Standard library only. Thresholds live in one place at the top and are tuned
+The optional dependency comparison reads two local maps. Thresholds live in one place at the top and are tuned
 on probes; every change to them is recorded with the probe that motivated it.
 
 Usage:
 
     python review_roster.py compute --shape light|branch [--kind changeset|plan|spec|doc]
         --diff DIFF.patch [--numstat NUMSTAT.txt] [--impact IMPACT.json] [--context CONTEXT.json]
-        [--technologies TECHNOLOGIES.json --files FILES.json] [--deeper]
+        [--technologies TECHNOLOGIES.json --files FILES.json] [--dependency-maps BASE CANDIDATE] [--deeper]
         [--id REVIEW_ID --stage STAGE] --out ROSTER.json
     python review_roster.py check --roster ROSTER.json --dispatch DISPATCH.json
 """
@@ -48,6 +48,7 @@ import re
 import sys
 from pathlib import Path
 
+from daodan.core import review_dependencies
 from daodan.core.paths import inside
 
 SCHEMA = "daodan/review-roster/v1"
@@ -390,15 +391,6 @@ def evidence_gaps(value, label: str) -> list[str]:
     return list(dict.fromkeys(gaps))
 
 
-def snapshot_matches(actual, expected) -> bool:
-    # These are the actual stale-callers producer's snapshot locators, not a
-    # content digest. The preparer must independently retain the expected ones.
-    fields = ("root", "target", "created_at", "parser_fingerprint")
-    return (isinstance(actual, dict) and isinstance(expected, dict)
-            and all(expected.get(key) and actual.get(key) == expected[key] for key in fields)
-            and actual.get("repo_revision") == expected.get("repo_revision"))
-
-
 def in_scope(path: str, paths: list[str]) -> bool:
     return any(inside(path, item) for item in paths)
 
@@ -416,10 +408,7 @@ def impact_signals(impact: dict | None, context: dict | None = None,
     elif not valid_impact:
         gaps.append("edit-impact schema is unsupported or legacy; snapshot binding unknown")
     bound = (delta.get("schema") == "daodan/stale-callers/v1"
-             and all(snapshot_matches(delta.get(side), context.get(side)) for side in ("base", "candidate")))
-    if bound:
-        bound = all(delta["base"].get(key) == delta["candidate"].get(key)
-                    for key in ("root", "target", "parser_fingerprint"))
+             and review_dependencies.comparable(delta.get("base"), delta.get("candidate"), context))
     if not bound:
         gaps.append("stale-callers schema or base/candidate snapshot binding unavailable or mismatched")
     targets = impact.get("targets", []) if valid_impact else []
@@ -545,6 +534,8 @@ def specialist_obligations(roster: list[str], context: dict, scope_id: str,
                                           "reason": "no evidenced candidate/scope exclusion"}], allow_exclusion=True)
     elif context:
         gaps.append("specialist catalog unavailable; existing roster floor remains required")
+    for role, evidence in map_signals.get("dependency_roles", {}).items():
+        add(role, scope_id, [evidence], allow_exclusion=True)
     for item in context.get("required_specialists", []):
         add(item.get("specialist_id"), item.get("scope_id"), item.get("evidence"))
     for key in ("requirements", "sources", "configurations"):
@@ -569,15 +560,77 @@ def technologies_bound(technologies: dict | None, context: dict) -> bool:
 
 
 def unit_technologies(technologies: dict | None, paths: list[str]) -> list[str]:
-    """Registry ids of the build units holding the paths: a path is of the unit with the longest path above it."""
-    roots = [("" if root in ("", ".") else root.rstrip("/") + "/", unit.get("technologies", []))
-             for unit in (technologies or {}).get("units", []) for root in unit.get("paths", [])]
-    found: set[str] = set()
-    for path in paths:
-        held = [(root, ids) for root, ids in roots if path.startswith(root)]
-        if held:
-            found.update(max(held, key=lambda unit: len(unit[0]))[1])
-    return sorted(found)
+    index = review_dependencies.unit_index(technologies)
+    return sorted({tech for path in paths for unit in review_dependencies.owners(index, path)
+                   for tech in unit.get("technologies", [])})
+
+
+def path_languages(path: str) -> set[str]:
+    suffix = Path(path).suffix.lower()
+    return {lang for lang in (LANGUAGE_BY_SUFFIX.get(suffix), FRAMEWORK_BY_SUFFIX.get(suffix),
+                              "typescript" if Path(path).match("tsconfig*.json") else None) if lang}
+
+
+def is_view(path: str) -> bool:
+    return Path(path[:-3] if path.lower().endswith(".j2") else path).suffix.lower() in UI_VIEW_SUFFIXES
+
+
+def dependency_signals(manifests, context, maps, stack, mapped, diff):
+    """Reuse the path and technology rules. Keep one witness per obligation and every path in grounding."""
+    rows = []
+    compared = None
+    if maps:
+        compared, rows, gaps = review_dependencies.impact(
+            maps, context, set(manifests), diff, lambda path: classify_path(path) == "production", TECHNOLOGY_IMPORTS)
+        mapped["gaps"].extend(gaps)
+    else:
+        mapped["gaps"].append("dependency impact: no base/candidate maps, production consumers unknown")
+    if compared is not None:
+        stack = compared
+        mapped["graph"]["dependency_impact"] = rows
+        mapped["read_scope"] = sorted(set(mapped["read_scope"]) | {row["file"] for row in rows})
+    else:
+        # Without a trusted comparison a manifest identifies at most its owning build unit.
+        rows = [{"file": path} for path in manifests]
+    roles = mapped["dependency_roles"] = {
+        SIGNAL_ROLE["manifest"]: {"source": "dependency-manifest", "path": manifests[0]}}
+    locations = {}
+    index = review_dependencies.unit_index(stack)
+    declared, languages, signals = set(), set(), set()
+    for row in rows:
+        path = row["file"]
+        units = review_dependencies.owners(index, path)
+        tech = {name for unit in units for name in unit.get("technologies", [])}
+        langs, active = set(), set()
+        if compared is None:
+            if not units:
+                mapped["gaps"].append(f"{path}: no bound build unit for dependency review")
+            evidence = {"source": "dependency-unit", "path": path}
+        else:
+            langs = path_languages(path)
+            active = {name for name, pattern in SIGNAL_PATHS.items() if pattern.search(path)}
+            evidence = {"source": "dependency-impact", "path": path, "seed": row["seed"], "depth": row["depth"]}
+            if "via" in row:
+                evidence["via"] = row["via"]
+            locations.setdefault(SIGNAL_ROLE["manifest"], set()).add(row["seed"])
+            # A library in the same unit alone says nothing about another package's consumers.
+            tech = {name for name in tech if name not in TECHNOLOGY_IMPORTS or name in row.get("used", ())}
+            if is_view(path) or "tauri" in active:
+                active.add("ui_coherence")
+        if tech & UI_TECHNOLOGIES:
+            active.add("ui_coherence")
+        declared.update(tech)
+        languages.update(langs)
+        signals.update(active)
+        for table, names in ((LANGUAGE_ROLE, langs), (TECHNOLOGY_ROLE, tech), (SIGNAL_ROLE, active)):
+            for name in sorted(names & table.keys()):
+                role = table[name]
+                roles.setdefault(role, {**evidence, "signal": name})
+                if compared is not None:
+                    locations.setdefault(role, set()).update((path, row["seed"], row.get("via", path)))
+    for role, paths in locations.items():
+        roles[role]["context_paths"] = sorted(paths)
+    return stack, declared, languages, signals
 
 
 def unused_technologies(declared: list[str], paths: list[str], map_signals: dict, files: dict | None,
@@ -599,8 +652,8 @@ def unused_technologies(declared: list[str], paths: list[str], map_signals: dict
         checked = sorted(set(paths) | {path for path in map_signals["read_scope"] if classify_path(path) == "production"})
         unknown = [path for path in checked if (rows.get(path) or {}).get("language") not in IMPORT_LANGUAGES
                    or rows[path].get("status") != "parsed"]
-        if any(module == name or module.startswith((name + ".", name + "/"))
-               for path in checked if path not in unknown for module in rows[path].get("imports", []) for name in names):
+        if any(review_dependencies.imports_any(rows[path].get("imports", []), names)
+               for path in checked if path not in unknown):
             continue
         if unknown:
             gaps.append(keep % f"imports unknown for {', '.join(unknown[:5])}")
@@ -633,7 +686,7 @@ def signal_roles(signals: dict, kind: str, roster: list[str]) -> list[str]:
 def compute(shape: str, diff: str, numstat: list[dict] | None, impact: dict | None, deeper: bool,
             kind: str = "changeset", review_id: str | None = None, stage: str | None = None,
             *, context: dict | None = None, rigor: str | None = None, technologies: dict | None = None,
-            files: dict | None = None) -> dict:
+            files: dict | None = None, dependency_maps: tuple[Path, Path] | None = None) -> dict:
     if kind not in KINDS:
         raise ValueError(f"kind must be one of {', '.join(KINDS)}")
     if rigor is not None and rigor not in RIGOR:
@@ -663,9 +716,7 @@ def compute(shape: str, diff: str, numstat: list[dict] | None, impact: dict | No
     kinds = {row["path"]: classify_path(row["path"]) for row in rows}
     production = [p for p, k in kinds.items() if k == "production"]
     modules = sorted({Path(p).parts[0] if len(Path(p).parts) > 1 else "." for p in production})
-    languages = sorted({role for p in production for role in (
-        LANGUAGE_BY_SUFFIX.get(Path(p).suffix.lower()), FRAMEWORK_BY_SUFFIX.get(Path(p).suffix.lower()),
-        "typescript" if Path(p).match("tsconfig*.json") else None) if role})
+    languages = sorted({lang for path in production for lang in path_languages(path)})
     lines = sum((row["added"] or 0) + (row["removed"] or 0) for row in rows)
     interfaces = interface_changes(diff) if basis == "changeset" else []
     map_signals = impact_signals(impact, context, conclusion_paths if basis == "changeset" else [])
@@ -687,18 +738,20 @@ def compute(shape: str, diff: str, numstat: list[dict] | None, impact: dict | No
     for name in ("tauri", "workspace"):
         content[name] = content[name] or any(SIGNAL_PATHS[name].search(path) for path in all_paths)
     content["testing"] = any(kind == "test" for kind in kinds.values())
-    declared = unit_technologies(technologies if bound else None, production)
-    content["ui_coherence"] = (
-        content["ui"]
-        or content["tauri"]
-        or any(
-            Path(p[:-3] if p.lower().endswith(".j2") else p).suffix.lower() in UI_VIEW_SUFFIXES
-            for p in changed_paths
-        )
-        or any(tech in UI_TECHNOLOGIES for tech in declared)
-    )
-    suppressed, usage_gaps = unused_technologies(declared, changed_paths, map_signals, files,
-                                                 technologies if bound else None)
+    manifests = sorted(path for path in set(all_paths) if classify_path(path) == "manifest")
+    stack = technologies if bound else None
+    affected_tech = set()
+    if manifests and kind == basis == "changeset":
+        stack, affected_tech, affected_languages, active = dependency_signals(
+            manifests, context, dependency_maps, stack, map_signals, diff)
+        languages = sorted(set(languages) | affected_languages)
+        content.update(dict.fromkeys(active, True))
+    declared = unit_technologies(stack, production)
+    suppressed, usage_gaps = unused_technologies([t for t in declared if t not in affected_tech],
+                                                 changed_paths, map_signals, files, stack)
+    declared = sorted(set(declared) | affected_tech)
+    content["ui_coherence"] = (content["ui_coherence"] or content["ui"] or content["tauri"]
+                               or any(map(is_view, changed_paths)) or bool(UI_TECHNOLOGIES.intersection(declared)))
     signals = {
         "files": len(rows),
         "production_files": len(production),
@@ -712,7 +765,7 @@ def compute(shape: str, diff: str, numstat: list[dict] | None, impact: dict | No
         "effects_changed": map_signals["effects_changed"],
         "max_callers": map_signals["max_callers"],
         "sensitive_paths": sorted(p for p in set(production + changed_paths) if SENSITIVE_PATH.search(p)),
-        "manifest": sorted(p for p, k in kinds.items() if k == "manifest"),
+        "manifest": manifests,
         "contract": sorted(p for p, k in kinds.items() if k == "contract"),
         "content": content,
         "applicability": {name: "yes" if present else "unknown" for name, present in content.items()},
@@ -830,6 +883,8 @@ def main(argv=None) -> int:
     compute_parser.add_argument("--impact", help="snapshot.py edit-impact JSON for the changed symbols")
     compute_parser.add_argument("--technologies", help="snapshot.py technologies JSON of the candidate's map run")
     compute_parser.add_argument("--files", help="snapshot.py files JSON of the same snapshot: imports per file")
+    compute_parser.add_argument("--dependency-maps", type=Path, nargs=2, metavar=("BASE", "CANDIDATE"),
+                                help="SQLite snapshot manifests for dependency changes, in base then candidate order")
     compute_parser.add_argument("--context", help="prepared review basis, scope, snapshot locators and evidence JSON")
     compute_parser.add_argument("--rigor", choices=RIGOR, help="how much scrutiny the request asks for, as the model read it; default standard")
     compute_parser.add_argument("--deeper", action="store_true", help="the caller asked for one rigor more")
@@ -845,7 +900,7 @@ def main(argv=None) -> int:
         impact = json.loads(Path(args.impact).read_text(encoding="utf-8")) if args.impact else None
         context = json.loads(Path(args.context).read_text(encoding="utf-8")) if args.context else None
         result = compute(args.shape, diff, numstat, impact, args.deeper, args.kind, args.review_id, args.stage,
-                         context=context, rigor=args.rigor,
+                         context=context, rigor=args.rigor, dependency_maps=args.dependency_maps,
                          technologies=json.loads(Path(args.technologies).read_text(encoding="utf-8")) if args.technologies else None,
                          files=json.loads(Path(args.files).read_text(encoding="utf-8")) if args.files else None)
         Path(args.out).write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")

@@ -87,6 +87,10 @@ The model reads the request and chooses the **rigor**: `quick`, `standard` (the 
 
 The same command fixes the verification level and whether the critic runs.
 
+For a manifest or lockfile change, [follow the dependency to its consumers](../../docs/architecture/services/review.md#dependency-changes).
+A dependency used by a helper that feeds a React view can require React review even if the view is unchanged.
+The plan distinguishes mapped consumers from an owning unit suggested because a comparison is unavailable.
+
 ### Step 2: choose the reviewers (Phase 1)
 
 Each role covers one defect class (authorization, transaction integrity, temporal resilience, …), and

@@ -18,7 +18,10 @@ computed family, preparation records `applicability` rows: `specialist_id`,
 with a source `path` and concrete `reason`. The coordinator reads that evidence;
 the helper validates its binding, not its truth. Missing, unknown, conflicting or
 stale decisions retain the obligation. Explicit required/source obligations and
-the core local checks cannot be removed this way. Preserve exclusions in the
+the core local checks cannot be removed this way. Preserve dependency obligations
+(`dependency-manifest`, `dependency-impact`, `dependency-unit`) through selection.
+On a changeset, give each job its bound `context_paths` as source locations to
+check. Supply no map interpretation under `--no-context`. Preserve exclusions in the
 grounding record rather than treating lexical silence as proof.
 
 Turn an evidenced cross-provider handoff into a required receiving specialist

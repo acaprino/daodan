@@ -19,10 +19,11 @@ JSON files. No helper calls a model. The phases of a review, as a person meets t
 
 ## Contract
 
-**Reads.** A unified diff and its numstat; the map's packets of the candidate (`daodan/edit-impact/v2`,
-`daodan/stale-callers/v1`, the technologies record, `codebase-map/files/v1`); the `changes.json` of the map's
-freshness gate, the map run's code-review documents and its current flow links (`flow-links.json`); the reviewer catalog, roles and contracts of
-`daodan/review/`; the run record `.daodan/runs/<run>/work.json`; reviewer results and final reports.
+**Reads.** A unified diff and its numstat, the map's packets of the candidate (`daodan/edit-impact/v2`,
+`daodan/stale-callers/v1`, the technologies record, `codebase-map/files/v1`) and, for dependency changes, the base
+and candidate SQLite maps. Preparation also reads the freshness gate's `changes.json`, the map run's code-review
+documents and flow links (`flow-links.json`), the reviewer catalog, roles and contracts in `daodan/review/`,
+the run record `.daodan/runs/<run>/work.json`, reviewer results and final reports.
 
 **Writes.**
 
@@ -115,6 +116,85 @@ The roster also carries `support` (`premise-auditor`, `isolated-worker` and `iso
 `critical-high` for `standard`, `all-above-floor` for `deep`), `critic` (true only for a `deep` branch review), the
 `signals`, the `grounding` and the `gaps`. `check` reports a dispatch that names a role outside roster, support and
 jobs, or the critic when the roster has none.
+
+### Dependency changes
+
+A manifest can be the only changed file. `review_roster.compute` runs this selection
+only for a code changeset with at least one path classified as a manifest, including
+the old name of a rename. The dependency review and the existing branch rigor floor
+still apply. Content audits and claims keep their own selection rules.
+
+```mermaid
+flowchart TD
+    A[Changed manifests and lockfiles] --> B{Comparable maps?}
+    B -->|Yes| C[Compare requests and pins in scope]
+    C --> D[Identify direct production consumers in each unit]
+    D --> E[Follow verified imports back to other consumers]
+    B -->|No| F[Record a gap and consult the bound owning unit]
+    E --> G[Apply existing specialist rules]
+    F --> G
+    G --> H[Bind required members and source locations]
+```
+
+**Binding.** The coordinator supplies the two SQLite manifests explicitly with
+[`--dependency-maps BASE CANDIDATE`](../../reference/cli.md#tools-the-plugins-call).
+`review_dependencies.impact` checks each against the independently retained
+`base` and `candidate` locators used for `stale-callers`. Root, target and parser
+fingerprint must agree across the pair. Creation time and repository revision
+are checked per side. The two paths must identify distinct files. Only the candidate
+goes through `snapshot.query_gate`. Both sides need current pre-map and technology
+records. A file name in the diff or a JSON packet never tells this comparison
+which database to open.
+
+**Change and use.** The [module records](../steps/04-find-modules.md) provide
+`units[].libraries` and `resolved_libraries`. The comparison groups evidence by
+declaration or lock path, unit roots and `versions.library_key` identity. It compares
+sets of requests and pins, including groups and conditions. When a reader records
+no version, a declaration line inside a removed or added range is a lead. A package
+name in an unrelated unit cannot seed the search.
+
+`engine_pass.indexed_dependencies` supplies external references. The second source
+is the snapshot's parsed imports. For JS/TS the match uses an npm package including
+its scope, for Python a normalized top-level module name. A module resolved to a
+local file in `sem_modules` is excluded from that lexical match. Distribution and
+import names can differ. The reviewer must verify the binding in source.
+
+**Propagation.** `dependency_graph.bfs_importers` follows reversed `sem_edges`
+between verified production files. An actual edge can cross a workspace boundary.
+The multi-source breadth-first search terminates on cycles and keeps one shortest
+witness per reached file. Every direct importer has depth zero and lists the packages
+that reached it. Further rows give the importer, depth, direct `seed` and predecessor
+`via`. This is application import reachability. It cannot infer a missing edge
+between two third-party packages in a lockfile.
+
+| Record | What a coordinator can check |
+|---|---|
+| `grounding.graph.dependency_impact` | Direct package sites and shortest witnesses. An empty list means no path was established. An absent field means the comparison was unavailable or inapplicable. |
+| `grounding.read_scope` | Includes reached production files. `conclusion_paths`, `changes`, file totals and line counts still describe the requested delta. |
+| `signals` | Languages, technologies and path signals include affected consumers. The existing `map_available` field still describes symbol impact. |
+| `required_specialists[].evidence` | `dependency-manifest` identifies declaration review. `dependency-impact` gives a consumer and its signal. `dependency-unit` identifies the weaker unit-only basis. |
+| `jobs[].context_paths` | Additional source locations admitted for the assigned members. The dependency reviewer gets direct importers. Each specialist receives relevant consumers, their seeds and immediate predecessors. |
+
+**Example.** A change to `lib/package.json` updates a package imported by
+`lib/colors.ts`. The map says `lib/index.ts` imports that module and
+`web/Screen.tsx` imports the index. The last row has depth 2, seed
+`lib/colors.ts` and via `lib/index.ts`. The TSX file activates React,
+TypeScript, UI coherence and accessibility. An unrelated desktop unit adds no
+reviewer. Check the effective build configuration, the normal view and the recovery
+view, including the providers available when normal children are replaced. Explain
+how the dependency change exposes a failure before attributing it to the candidate.
+
+**Partial evidence.** With no usable pair, bound `--technologies` data can nominate the
+closest owning unit's specialists. No consumer path is invented. With a usable pair,
+a missing package delta, a partial external index or no mapped production import
+remains visible in `gaps`. Check the package manager's evidence, registrations,
+dynamic loaders and build scripts. A dependency used only by tests supplies no
+production seed. A test path only reaches the testing rules of the ordinary review.
+For library-specific checks such as Stripe, a reached file must show use before its
+unit declaration is used for that check. Ordinary diff signals still apply.
+
+See the [selection decision](../../adr/2026-12-19-select-reviewers-from-dependency-consumers.md)
+and [replay](../../../benchmarks/review-dependencies/README.md).
 
 ### Jobs (`composition.py`)
 
@@ -266,6 +346,7 @@ The review emits no gap kind of the pipeline. It reports its own, as text:
 |---|---|---|
 | No impact packet, or one not bound to the candidate | callers and digest changes unknown | roster `gaps` |
 | Technologies record of another snapshot | unit technologies unknown | roster `gaps` |
+| Dependency comparison unavailable or incomplete | Check snapshot freshness, unit ownership and unmapped consumers as described under [Dependency changes](#dependency-changes) | roster and prepared review `gaps` |
 | Unmatched content signals | applicability unknown; preparation must ground a skip | roster `gaps` |
 | Identity absent from the catalog, or role file missing | the job is `unbound` | prepared review `gaps` |
 | A file of the perimeter absent from the inventory | its cell stays open with no job | coverage cells |
