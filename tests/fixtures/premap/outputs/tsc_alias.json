@@ -4,7 +4,8 @@
   "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
   "uv": "uv 0.11.28 (x86_64-unknown-linux-gnu)",
   "renovate": "44.239.1",
-  "npm": "11.19.1: tests/fixtures/premap/outputs/record.py, in tests/modal_pytest.py's image, not Daodan's engine"
+  "npm": "11.19.1: tests/fixtures/premap/outputs/record.py, in tests/modal_pytest.py's image, not Daodan's engine",
+  "tsc": "Version 6.0.3: tests/fixtures/premap/outputs/record.py, in tests/modal_pytest.py's image, not Daodan's engine"
  },
  "runs": [
   {
@@ -74,6 +75,109 @@
    "result": {
     "returncode": 0,
     "stdout": "{\".\":{\"lock\":{\"returncode\":1,\"stdout\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": \\\"EUSAGE\\\",\\n    \\\"summary\\\": \\\"A package lock or shrinkwrap file is required in package-lock-only mode\\\\n\\\\nRetrieve a filtered list of packages\\\\n\\\\nUsage:\\\\nnpm query <selector>\\\\n\\\\nOptions:\\\\n[-g|--global]\\\\n[-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]\\\\n[--workspaces] [--include-workspace-root] [--package-lock-only]\\\\n[--expect-results|--expect-result-count <count>] [--before <date>]\\\\n[--min-release-age <days>]\\\\n[--min-release-age-exclude <pkg|glob> [--min-release-age-exclude <pkg|glob> ...]]\\\\n\\\\n  -g|--global\\\\n    Operates in \\\\\\\"global\\\\\\\" mode, so that packages are installed into the\\\\n\\\\n  -w|--workspace\\\\n    Enable running a command in the context of the configured workspaces of the\\\\n\\\\n  --workspaces\\\\n    Set to true to run the command in the context of **all** configured\\\\n\\\\n  --include-workspace-root\\\\n    Include the workspace root when workspaces are enabled for a command.\\\\n\\\\n  --package-lock-only\\\\n    If set to true, the current operation will only use the `package-lock.json`,\\\\n\\\\n  --expect-results\\\\n    Tells npm whether or not to expect results from the command.\\\\n\\\\n  --before\\\\n    If passed to `npm install`, will rebuild the npm tree such that only\\\\n\\\\n  --min-release-age\\\\n    If set, npm will build the npm tree such that only versions that were\\\\n\\\\n  --min-release-age-exclude\\\\n    A list of package names or `minimatch` glob patterns that are exempt\\\\n\\\\n\\\\nRun \\\\\\\"npm help query\\\\\\\" for more info\\\",\\n    \\\"detail\\\": \\\"\\\"\\n  }\\n}\\n\",\"stderr\":\"npm error code EUSAGE\\nnpm error\\nnpm error A package lock or shrinkwrap file is required in package-lock-only mode\\nnpm error\\nnpm error Retrieve a filtered list of packages\\nnpm error\\nnpm error Usage:\\nnpm error npm query <selector>\\nnpm error\\nnpm error Options:\\nnpm error [-g|--global]\\nnpm error [-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]\\nnpm error [--workspaces] [--include-workspace-root] [--package-lock-only]\\nnpm error [--expect-results|--expect-result-count <count>] [--before <date>]\\nnpm error [--min-release-age <days>]\\nnpm error [--min-release-age-exclude <pkg|glob> [--min-release-age-exclude <pkg|glob> ...]]\\nnpm error\\nnpm error   -g|--global\\nnpm error     Operates in \\\"global\\\" mode, so that packages are installed into the\\nnpm error\\nnpm error   -w|--workspace\\nnpm error     Enable running a command in the context of the configured workspaces of the\\nnpm error\\nnpm error   --workspaces\\nnpm error     Set to true to run the command in the context of **all** configured\\nnpm error\\nnpm error   --include-workspace-root\\nnpm error     Include the workspace root when workspaces are enabled for a command.\\nnpm error\\nnpm error   --package-lock-only\\nnpm error     If set to true, the current operation will only use the `package-lock.json`,\\nnpm error\\nnpm error   --expect-results\\nnpm error     Tells npm whether or not to expect results from the command.\\nnpm error\\nnpm error   --before\\nnpm error     If passed to `npm install`, will rebuild the npm tree such that only\\nnpm error\\nnpm error   --min-release-age\\nnpm error     If set, npm will build the npm tree such that only versions that were\\nnpm error\\nnpm error   --min-release-age-exclude\\nnpm error     A list of package names or `minimatch` glob patterns that are exempt\\nnpm error\\nnpm error\\nnpm error Run \\\"npm help query\\\" for more info\\nnpm error A complete log of this run can be found in: /daodan/state/npm-cache/_logs/2026-12-18T22_27_37_923Z-debug-0.log\\n\"},\"tree\":{\"returncode\":0,\"stdout\":\"[\\n  {\\n    \\\"name\\\": \\\"web\\\",\\n    \\\"private\\\": true,\\n    \\\"pkgid\\\": \\\"web@\\\",\\n    \\\"location\\\": \\\"\\\",\\n    \\\"path\\\": \\\"/work\\\",\\n    \\\"realpath\\\": \\\"/work\\\",\\n    \\\"resolved\\\": null,\\n    \\\"from\\\": [],\\n    \\\"to\\\": [],\\n    \\\"dev\\\": false,\\n    \\\"inBundle\\\": false,\\n    \\\"deduped\\\": false,\\n    \\\"overridden\\\": false,\\n    \\\"queryContext\\\": {}\\n  }\\n]\\n\",\"stderr\":\"\"},\"links\":{\"returncode\":1,\"stdout\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": \\\"EUSAGE\\\",\\n    \\\"summary\\\": \\\"A package lock or shrinkwrap file is required in package-lock-only mode\\\\n\\\\nRetrieve a filtered list of packages\\\\n\\\\nUsage:\\\\nnpm query <selector>\\\\n\\\\nOptions:\\\\n[-g|--global]\\\\n[-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]\\\\n[--workspaces] [--include-workspace-root] [--package-lock-only]\\\\n[--expect-results|--expect-result-count <count>] [--before <date>]\\\\n[--min-release-age <days>]\\\\n[--min-release-age-exclude <pkg|glob> [--min-release-age-exclude <pkg|glob> ...]]\\\\n\\\\n  -g|--global\\\\n    Operates in \\\\\\\"global\\\\\\\" mode, so that packages are installed into the\\\\n\\\\n  -w|--workspace\\\\n    Enable running a command in the context of the configured workspaces of the\\\\n\\\\n  --workspaces\\\\n    Set to true to run the command in the context of **all** configured\\\\n\\\\n  --include-workspace-root\\\\n    Include the workspace root when workspaces are enabled for a command.\\\\n\\\\n  --package-lock-only\\\\n    If set to true, the current operation will only use the `package-lock.json`,\\\\n\\\\n  --expect-results\\\\n    Tells npm whether or not to expect results from the command.\\\\n\\\\n  --before\\\\n    If passed to `npm install`, will rebuild the npm tree such that only\\\\n\\\\n  --min-release-age\\\\n    If set, npm will build the npm tree such that only versions that were\\\\n\\\\n  --min-release-age-exclude\\\\n    A list of package names or `minimatch` glob patterns that are exempt\\\\n\\\\n\\\\nRun \\\\\\\"npm help query\\\\\\\" for more info\\\",\\n    \\\"detail\\\": \\\"\\\"\\n  }\\n}\\n\",\"stderr\":\"npm error code EUSAGE\\nnpm error\\nnpm error A package lock or shrinkwrap file is required in package-lock-only mode\\nnpm error\\nnpm error Retrieve a filtered list of packages\\nnpm error\\nnpm error Usage:\\nnpm error npm query <selector>\\nnpm error\\nnpm error Options:\\nnpm error [-g|--global]\\nnpm error [-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]\\nnpm error [--workspaces] [--include-workspace-root] [--package-lock-only]\\nnpm error [--expect-results|--expect-result-count <count>] [--before <date>]\\nnpm error [--min-release-age <days>]\\nnpm error [--min-release-age-exclude <pkg|glob> [--min-release-age-exclude <pkg|glob> ...]]\\nnpm error\\nnpm error   -g|--global\\nnpm error     Operates in \\\"global\\\" mode, so that packages are installed into the\\nnpm error\\nnpm error   -w|--workspace\\nnpm error     Enable running a command in the context of the configured workspaces of the\\nnpm error\\nnpm error   --workspaces\\nnpm error     Set to true to run the command in the context of **all** configured\\nnpm error\\nnpm error   --include-workspace-root\\nnpm error     Include the workspace root when workspaces are enabled for a command.\\nnpm error\\nnpm error   --package-lock-only\\nnpm error     If set to true, the current operation will only use the `package-lock.json`,\\nnpm error\\nnpm error   --expect-results\\nnpm error     Tells npm whether or not to expect results from the command.\\nnpm error\\nnpm error   --before\\nnpm error     If passed to `npm install`, will rebuild the npm tree such that only\\nnpm error\\nnpm error   --min-release-age\\nnpm error     If set, npm will build the npm tree such that only versions that were\\nnpm error\\nnpm error   --min-release-age-exclude\\nnpm error     A list of package names or `minimatch` glob patterns that are exempt\\nnpm error\\nnpm error\\nnpm error Run \\\"npm help query\\\" for more info\\nnpm error A complete log of this run can be found in: /daodan/state/npm-cache/_logs/2026-12-18T22_27_38_268Z-debug-0.log\\n\"}}}",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "tsc",
+    "argv": [
+     "tsc",
+     "--showConfig",
+     "-p",
+     "tsconfig.json"
+    ],
+    "cwd": "tools",
+    "env": {},
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 1,
+    "stdout": "tsconfig.json(1,13): error TS6053: File '@tsconfig/node20/tsconfig.json' not found.\nerror TS18003: No inputs were found in config file '/work/tools/tsconfig.json'. Specified 'include' paths were '[\"**/*\"]' and 'exclude' paths were '[]'.\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "tsc",
+    "argv": [
+     "tsc",
+     "--showConfig",
+     "-p",
+     "tsconfig.app.json"
+    ],
+    "cwd": ".",
+    "env": {},
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\n    \"compilerOptions\": {\n        \"target\": \"es2022\",\n        \"module\": \"esnext\",\n        \"moduleResolution\": \"bundler\",\n        \"baseUrl\": \"./\",\n        \"paths\": {\n            \"@/*\": [\n                \"./src/*\"\n            ]\n        }\n    },\n    \"files\": [\n        \"./src/lib.ts\",\n        \"./src/main.ts\"\n    ],\n    \"include\": [\n        \"src\"\n    ]\n}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "tsc",
+    "argv": [
+     "tsc",
+     "--showConfig",
+     "-p",
+     "tsconfig.json"
+    ],
+    "cwd": ".",
+    "env": {},
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\n    \"compilerOptions\": {},\n    \"references\": [\n        {\n            \"path\": \"./tsconfig.app.json\"\n        },\n        {\n            \"path\": \"./tsconfig.node.json\"\n        }\n    ]\n}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "tsc",
+    "argv": [
+     "tsc",
+     "--showConfig",
+     "-p",
+     "tsconfig.node.json"
+    ],
+    "cwd": ".",
+    "env": {},
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\n    \"compilerOptions\": {\n        \"module\": \"esnext\",\n        \"moduleResolution\": \"bundler\"\n    },\n    \"files\": [\n        \"./vite.config.ts\"\n    ],\n    \"include\": [\n        \"vite.config.ts\"\n    ]\n}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "tsc",
+    "argv": [
+     "node",
+     "-e",
+     "const path = require('node:path'); const out = {};for (const file of process.argv.slice(1)) {  out[file] = null;  try {    const ts = require(require.resolve('typescript',      {paths: [path.dirname(path.resolve(file)), '/daodan/state/tools/npm/lib']}));    const host = {...ts.sys, readDirectory: () => [], onUnRecoverableConfigFileDiagnostic() {}};    const parsed = ts.getParsedCommandLineOfConfigFile(file, {}, host);    const base = parsed && ts.getPathsBasePath(parsed.options, host);    if (base) out[file] = path.relative(process.cwd(), base).split(path.sep).join('/') || '.';  } catch (error) { console.error(`${file}: ${error.message}`); }} process.stdout.write(JSON.stringify(out));",
+     "tools/tsconfig.json",
+     "tsconfig.app.json",
+     "tsconfig.json",
+     "tsconfig.node.json"
+    ],
+    "cwd": ".",
+    "env": {},
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\"tools/tsconfig.json\":null,\"tsconfig.app.json\":\".\",\"tsconfig.json\":null,\"tsconfig.node.json\":null}",
     "stderr": "",
     "root": "/work"
    }

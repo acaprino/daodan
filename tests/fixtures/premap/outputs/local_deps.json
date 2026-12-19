@@ -268,7 +268,93 @@
     "returncode": 0,
     "stdout": "[{\"root\":\"berry\",\"installed\":[],\"missing\":0},{\"root\":\"npm\",\"installed\":[],\"missing\":0},{\"root\":\"pnpm\",\"installed\":[],\"missing\":0},{\"root\":\"yarn1\",\"installed\":[],\"missing\":0},{\"root\":\"berry/in\",\"installed\":[],\"missing\":0},{\"root\":\"pnpm/lib\",\"installed\":[],\"missing\":0},{\"root\":\"shared/sib\",\"installed\":[],\"missing\":0},{\"root\":\"yarn1/in\",\"installed\":[],\"missing\":0},{\"root\":\"npm/packages/in\",\"installed\":[],\"missing\":0}]",
     "stderr": "",
-    "root": "/work"
+    "root": "/work",
+    "gaps": [
+     {
+      "kind": "local_dependency_refused",
+      "path": "berry",
+      "file": "berry/package.json",
+      "entry": "dependencies.out: portal:../../outside/out",
+      "detail": "berry/package.json: dependencies.out: portal:../../outside/out is a local dependency at outside the copy of the project: the restore of berry does not run (only paths inside the copy are restored)"
+     },
+     {
+      "kind": "local_dependency_refused",
+      "path": "berry",
+      "file": "berry/package.json",
+      "entry": "dependencies.abs: link:/srv/abs/berry",
+      "detail": "berry/package.json: dependencies.abs: link:/srv/abs/berry is a local dependency at an absolute path: the restore of berry does not run (only paths inside the copy are restored)"
+     },
+     {
+      "kind": "local_dependency_refused",
+      "path": "npm",
+      "file": "npm/package-lock.json",
+      "entry": "packages.node_modules/out: ../../outside/out",
+      "detail": "npm/package-lock.json: packages.node_modules/out: ../../outside/out is a local dependency at outside the copy of the project: the restore of npm does not run (only paths inside the copy are restored)"
+     },
+     {
+      "kind": "local_dependency_refused",
+      "path": "npm",
+      "file": "npm/package-lock.json",
+      "entry": "packages.node_modules/abs: ../../srv/abs/npm",
+      "detail": "npm/package-lock.json: packages.node_modules/abs: ../../srv/abs/npm is a local dependency at outside the copy of the project: the restore of npm does not run (only paths inside the copy are restored)"
+     },
+     {
+      "kind": "local_dependency_refused",
+      "path": "npm",
+      "file": "npm/package.json",
+      "entry": "dependencies.out: file:../../outside/out",
+      "detail": "npm/package.json: dependencies.out: file:../../outside/out is a local dependency at outside the copy of the project: the restore of npm does not run (only paths inside the copy are restored)"
+     },
+     {
+      "kind": "local_dependency_refused",
+      "path": "npm",
+      "file": "npm/package.json",
+      "entry": "dependencies.abs: file:/srv/abs/npm",
+      "detail": "npm/package.json: dependencies.abs: file:/srv/abs/npm is a local dependency at an absolute path: the restore of npm does not run (only paths inside the copy are restored)"
+     },
+     {
+      "kind": "local_dependency_refused",
+      "path": "pnpm",
+      "file": "pnpm/package.json",
+      "entry": "dependencies.out: link:../../outside/out",
+      "detail": "pnpm/package.json: dependencies.out: link:../../outside/out is a local dependency at outside the copy of the project: the restore of pnpm does not run (only paths inside the copy are restored)"
+     },
+     {
+      "kind": "local_dependency_refused",
+      "path": "pnpm",
+      "file": "pnpm/package.json",
+      "entry": "dependencies.file-out: file:../../outside/file-out",
+      "detail": "pnpm/package.json: dependencies.file-out: file:../../outside/file-out is a local dependency at outside the copy of the project: the restore of pnpm does not run (only paths inside the copy are restored)"
+     },
+     {
+      "kind": "local_dependency_refused",
+      "path": "pnpm",
+      "file": "pnpm/pnpm-lock.yaml",
+      "entry": "importers...dependencies.file-out: file:../../outside/file-out",
+      "detail": "pnpm/pnpm-lock.yaml: importers...dependencies.file-out: file:../../outside/file-out is a local dependency at outside the copy of the project: the restore of pnpm does not run (only paths inside the copy are restored)"
+     },
+     {
+      "kind": "local_dependency_refused",
+      "path": "pnpm",
+      "file": "pnpm/pnpm-lock.yaml",
+      "entry": "importers...dependencies.out: link:../../outside/out",
+      "detail": "pnpm/pnpm-lock.yaml: importers...dependencies.out: link:../../outside/out is a local dependency at outside the copy of the project: the restore of pnpm does not run (only paths inside the copy are restored)"
+     },
+     {
+      "kind": "local_dependency_refused",
+      "path": "pnpm",
+      "file": "pnpm/pnpm-lock.yaml",
+      "entry": "packages.file-out@file:../../outside/file-out",
+      "detail": "pnpm/pnpm-lock.yaml: packages.file-out@file:../../outside/file-out is a local dependency at outside the copy of the project: the restore of pnpm does not run (only paths inside the copy are restored)"
+     },
+     {
+      "kind": "local_dependency_refused",
+      "path": "yarn1",
+      "file": "yarn1/package.json",
+      "entry": "dependencies.out: file:../../outside/out",
+      "detail": "yarn1/package.json: dependencies.out: file:../../outside/out is a local dependency at outside the copy of the project: the restore of yarn1 does not run (only paths inside the copy are restored)"
+     }
+    ]
    }
   }
  ]

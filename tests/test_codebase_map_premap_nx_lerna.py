@@ -82,9 +82,24 @@ def test_nx_read_emits_workspace_units_starts_builds_tests_and_lines(tmp_path):
                              "args": []}]}
     again = premap.nx.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(payload), "stderr": ""}])
     assert "tests" not in again["facts"] and again["facts"]["builds"] == facts["builds"]
-    payload["projects"][0]["targets"]["test"]["dependsOn"] = ["^build"]
-    again = premap.nx.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(payload), "stderr": ""}])
-    assert again["facts"]["tests"] == facts["tests"]
+    def planned(target):
+        payload["projects"][0]["targets"]["test"] = target
+        found = premap.nx.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(payload), "stderr": ""}])
+        assert found["facts"]["tests"] == facts["tests"]
+        assert all(gap["detail"].endswith("; step 7 does not run the script again unless it starts Playwright or Bun")
+                   for gap in found["gaps"])
+        record = {"units": [{"root": "apps/web", "kind": "npm-package"}], "gaps": found["gaps"],
+                  "tests": [*ctx.stated["tests"], *found["facts"]["tests"]]}
+        runs = [(run["root"], run["runner"]) for run in dynamic_js.plan(record, [], None)["runs"]]
+        return [(gap["kind"], gap["path"]) for gap in found["gaps"]], runs
+
+    # Nx's answer is that the target runs the script, after the targets it depends on: step 7 does not run the script
+    # again, and the project's suite runs once
+    assert planned({"executor": "nx:run-script", "options": {"script": "test"}, "dependsOn": ["^build"]}) == (
+        [("tests_run_elsewhere", "apps/web/package.json#scripts.test")], [("apps/web", "nx")])
+    # a target of its own executor runs beside the script, which `npm test` still runs
+    assert planned({"executor": "@nx/vite:test", "dependsOn": ["^build"]}) == (
+        [], [("apps/web", "vitest"), ("apps/web", "nx")])
 
     by_path = {item["path"]: {n["name"]: n for n in item["nodes"]} for item in facts["command_files"]}
     web_nodes = by_path["apps/web/project.json"]

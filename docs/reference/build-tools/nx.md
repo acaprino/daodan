@@ -35,6 +35,11 @@ What the model states from each project:
 - `tests`: the target `test`, runner `nx`, where it has a `dependsOn` (Nx runs those targets first) or no earlier
   source states a test for the project: where `npm-tests` reads its `test` script and the target depends on nothing,
   the suite runs once, through that script;
+- a `tests_run_elsewhere` gap on the project's `test` script where the target has a `dependsOn` and Nx's answer is
+  that the target runs the script (`nx:run-script`, `script: test`): step 7 runs the suite once, through
+  `nx run <project>:test`, unless the script starts Playwright or Bun
+  ([JavaScript monorepos](families/js-monorepos.md)). A target of another executor runs beside the script, which
+  `npm test` still runs;
 - a target whose executor is `nx:noop` is neither a build, a start nor a test.
 
 ## Commands Daodan runs
@@ -68,7 +73,7 @@ NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" sh -c 'CI=true ex
 
 ## Code
 
-- [`daodan/core/premap/nx.py`](../../../daodan/core/premap/nx.py) (`nx@daodan/premap/v3`) and
+- [`daodan/core/premap/nx.py`](../../../daodan/core/premap/nx.py) (`nx@daodan/premap/v5`) and
   [`nx_model.mjs`](../../../daodan/core/premap/nx_model.mjs).
 - [`daodan/core/build_units.py`](../../../daodan/core/build_units.py): `_nx_project`.
 - [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py): `TOOLS["nx"]`.

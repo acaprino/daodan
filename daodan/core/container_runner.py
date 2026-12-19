@@ -275,6 +275,40 @@ def _node(project: Path, refused=()) -> dict:
                                     lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace"), refused)
 
 
+def prepared(project: Path, commands: list[NativeCommand], toolchains=(), refused=()) -> tuple:
+    """What one container run of a tool's `commands` over `project` is given before it starts (`runner`): the files
+    the commands carry (`{name: text}`, at `IN/name` beside the tool's own: a list too long for an argument), the
+    commands it runs (the setup of `plan`, with the restore of `_node` where the tool `restores` the Node packages,
+    then each command in the container's environment, a JVM tool's on the JDK it unpacks, with Java's proxy), the
+    files the setup unpacks, the hosts beside the registries, the gaps known before it runs (the toolchains, a package
+    folder no restore installs), the tools that install as root first and the options of the restore
+    (`node_preparation.options`)."""
+    tool = commands[0]["tool"]
+    if tool not in TOOLS or any(c["tool"] != tool for c in commands):
+        raise ValueError(f"no container setup for the tool {tool}")
+    spec = TOOLS[tool]
+    carried = {name: text for c in commands for name, text in (c.get("inputs") or {}).items()}
+    if any("/" in name or name in ("", ".", "..") for name in carried):
+        raise ValueError(f"a file a command carries is a name, not a path: {sorted(carried)}")
+    commands = [{k: v for k, v in c.items() if k != "inputs"} for c in commands]
+    restored = _node(project, refused) if spec.get("restores") == "node" else {"lines": [], "hosts": (), "gaps": []}
+    restore_lines, shared = (node_preparation.options(restored, toolchains) if spec.get("restores") == "node"
+                             else (restored["lines"], {}))
+    first, files, hosts, gaps, tools = plan(tool, commands, toolchains, restore_lines, restored.get("needs", ()))
+    ran = [first, *({**c, "env": {**ENV, **spec.get("env", {}), **(c.get("env") or {})},
+                     **({"argv": ["sh", "-c", f'{preparation.UNPACK_JDK}{preparation.JAVA_PROXY}; exec "$@"',
+                                 c["tool"], *c["argv"]]}
+                        if spec.get("java") else {})} for c in commands)]
+    return carried, ran, files, (*hosts, *restored["hosts"]), [*gaps, *restored["gaps"]], tools, shared
+
+
+def setup_gaps(said: str, stderr: str) -> list[dict]:
+    """The gaps a run's setup states on its first answer (`preparation.log_gaps`): in the log of the preparation
+    (`said`: the tools that install as root before it, and the packages' lifecycle scripts, `generate`) and in its
+    `stderr`."""
+    return preparation.log_gaps(f"{said}\n{stderr}")
+
+
 def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandRunner:
     """`runner(commands, toolchains) -> results` for `premap.derive`: see the module's docstring. `toolchains`,
     entries of the pre-map's facet, are installed by mise first where the tool runs on them; `toolchains` given
@@ -289,26 +323,10 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
 
     def run(commands: list[NativeCommand], toolchains=(), refused=()) -> list[CommandResult]:
         toolchains = toolchains or default
+        carried, ran, files, hosts, gaps, tools, shared = prepared(project, commands, toolchains, refused)
         tool = commands[0]["tool"]
-        if tool not in TOOLS or any(c["tool"] != tool for c in commands):
-            raise ValueError(f"no container setup for the tool {tool}")
         spec = TOOLS[tool]
-        # a command may carry files, `{name: text}`: what the container is given at `IN/name` beside the tool's own (a list too
-        # long for an argument); the engine is asked to run the command alone
-        carried = {name: text for c in commands for name, text in (c.get("inputs") or {}).items()}
-        if any("/" in name or name in ("", ".", "..") for name in carried):
-            raise ValueError(f"a file a command carries is a name, not a path: {sorted(carried)}")
-        commands = [{k: v for k, v in c.items() if k != "inputs"} for c in commands]
-        restored = _node(project, refused) if spec.get("restores") == "node" else {"lines": [], "hosts": (), "gaps": []}
-        restore_lines, shared = (node_preparation.options(restored, toolchains) if spec.get("restores") == "node"
-                                 else (restored["lines"], {}))
-        first, files, hosts, gaps, tools = plan(tool, commands, toolchains, restore_lines, restored.get("needs", ()))
-        gaps += restored["gaps"]  # a package folder no restore installs
-        hosts = (*hosts, *restored["hosts"])
-        ran = [first, *({**c, "env": {**ENV, **spec.get("env", {}), **(c.get("env") or {})},
-                         **({"argv": ["sh", "-c", f'{preparation.UNPACK_JDK}{preparation.JAVA_PROXY}; exec "$@"',
-                                     c["tool"], *c["argv"]]}
-                            if spec.get("java") else {})} for c in commands)]
+
         def reach(named, answers: list[dict]) -> list[dict]:
             """The hosts the answers name (`TOOLS`' `named`): the user's requests (`approval_required`, the result
             standing) or `host_denied` (`egress.collect`). A command no longer runs again for an approved one: every
@@ -350,10 +368,8 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
         # of the preparation
         began = Path(result["record"]).parent / "prepare.log" if result.get("record") else None
         said = began.read_text(encoding="utf-8", errors="replace") if began and began.is_file() else ""
-        gaps += ((preparation.missing(said) if tools else []) + preparation.missing(answers[0]["stderr"])
-                 + preparation.restore_gaps(answers[0]["stderr"])
-                 + preparation.generation_gaps(f"{answers[0]['stderr']}\n{said}")
-                 + list(result.get("gaps") or ()))  # and what the copy left out (`container.copy_perimeter`)
+        gaps += setup_gaps(said, answers[0]["stderr"])
+        gaps += result.get("gaps") or ()  # what the copy left out (`container.copy_perimeter`)
         runs = [result] * len(answers)  # the run each answer comes from: its copy's root and its memory limit
         if spec.get("named"):
             gaps += reach(spec["named"], answers)

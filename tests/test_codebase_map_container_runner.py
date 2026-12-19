@@ -548,6 +548,27 @@ def test_a_toolchain_the_preparation_could_not_install_is_a_gap_on_the_answers(t
     assert "1.99.9" in gaps[0]["detail"]
 
 
+def test_the_log_of_the_preparation_and_the_setup_are_read_as_one_log(tmp_path, no_download):
+    """A toolchain the log of the preparation (`prepare.log`) and the setup's stderr both say is one gap."""
+    _, manifest = manifest_of(tmp_path, {"go.mod": "module m\n"})
+    log = tmp_path / "run" / "prepare.log"
+    log.parent.mkdir()
+    log.write_text("DAODAN-MISSING go@1.99.9 no such version\n", encoding="utf-8")
+    setup = {"returncode": 0, "stdout": "", "stderr": "DAODAN-MISSING go@1.99.9\n"}
+    calls, fake = recorder()
+
+    def run_commands(project, commands, **options):
+        result = fake(project, commands, **options)
+        result["results"][0] = setup
+        return {**result, "record": str(log.parent / container.RECORD_NAME)}
+
+    with mock.patch.object(container, "run_commands", run_commands):
+        answers = container_runner.runner(manifest, toolchains=[{"tool": "go", "version": "1.99.9"}])([command("go")])
+    gaps = [g for a in answers for g in a.get("gaps", ())]
+    assert [(g["kind"], g["tool"], g["version"]) for g in gaps] == [("toolchain_unavailable", "go", "1.99.9")]
+    assert gaps[0]["detail"] == "go 1.99.9: no such version"
+
+
 def test_a_stated_version_that_is_a_range_is_a_gap_and_the_run_goes_on(tmp_path, no_download):
     _, manifest = manifest_of(tmp_path, {"go.mod": "module m\n"})
     calls, fake = recorder()

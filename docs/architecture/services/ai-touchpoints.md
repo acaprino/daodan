@@ -50,7 +50,7 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
   the code does [otherwise](#recorded-link-rules-in-the-route-union).
 - **Scope of the `commands` task.** `commands.ASKED` covers starts, tests and installations. The model can validate
   CI prerequisites and propose missing packages and their installer. `_module` gives no module edges. The
-  file-pick call runs only when a unit's files exceed `READ = 24_000` characters.
+  file-pick call runs only when a unit's files exceed `READ = 24_000` bytes, the index's sizes.
 - **Observation over MCP.** Omitting `run_commands` uses the saved choices or the preselection. Passing
   `preselected` overrides the selection for the pass. Passing `none` limits the pass to static evidence.
 - **Engine inside a step.** `ui_context.ensure`, called by `find_modules`, resolves its own engine

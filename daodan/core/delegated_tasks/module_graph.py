@@ -9,7 +9,7 @@ from fnmatch import fnmatchcase
 from collections.abc import Mapping
 from pathlib import PurePosixPath
 
-from daodan.core.graph_algorithms import breadth_first_search, reachable
+from daodan.core.graph_algorithms import breadth_first_search, reach_counts, reachable
 from daodan.core.paths import inside
 from daodan.core.premap.command_nodes import declaration, entry_file, ownership_file
 
@@ -32,8 +32,8 @@ def available(connection) -> bool:
 
 def collect(connection, graph: dict, names: Mapping[str, str], entry_rows, units) -> dict:
     """For each of `units`, the units asked (`names` gives each module of the graph its unit): keep the snapshot's
-    PageRank order and visit the imports within the module from each entry file and from each import root (`roots`:
-    an unimported file that imports, the one reaching most files first)."""
+    PageRank order, visit the imports within the module from each entry file and order its import roots (`roots`: an
+    unimported file that imports, the one reaching most files first, all counted in one pass, `reach_counts`)."""
     from daodan.core.modules import owners_of
 
     facts = {name: {"ranked": [], "unimported": [], "roots": [], "entries": {}, "uses": [], "used_by": []}
@@ -78,8 +78,9 @@ def collect(connection, graph: dict, names: Mapping[str, str], entry_rows, units
         files = set(order)
         fact["unimported"] = [path for path in fact["ranked"] if incoming.get(path, set()).isdisjoint(files)]
         imported = lambda path: imports.get(path, set()) & files  # noqa: E731
-        reach = {path: len(reachable([path], imported)) for path in fact["unimported"] if imported(path)}
-        fact["roots"] = sorted(reach, key=lambda path: (-reach[path], order[path]))
+        roots = [path for path in fact["unimported"] if imported(path)]
+        reach = reach_counts(files, imported) if roots else {}
+        fact["roots"] = sorted(roots, key=lambda path: (-reach[path], order[path]))
         for entry in sorted(fact["entries"]):
             reached = reachable([entry], imported)
             fact["entries"][entry] = sorted(reached - {entry}, key=order.__getitem__)

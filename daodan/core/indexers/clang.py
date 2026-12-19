@@ -1028,7 +1028,7 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
                            for url, digest, name in [*chains["files"], *needs["files"]]}})
     log = out_dir / "prepare.log"
     prepared = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
-    gaps = chains["gaps"] + preparation.missing(prepared) + preparation.restore_gaps(prepared) + list(
+    gaps = chains["gaps"] + preparation.log_gaps(prepared) + list(
         result.get("gaps") or ())  # and what the copy left out (`container.copy_perimeter`)
     if result.get("asked") and not any(gap.get("kind") == "approval_required" for gap in gaps):
         gaps += egress.approval_gap(result["asked"], "ran")  # a preparation that went on past a refusal

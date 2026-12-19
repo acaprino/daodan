@@ -96,7 +96,7 @@ No proposal selects a tool, configures a service, creates an edge or establishes
 For each module, how the dynamic step prepares, starts and tests it
 ([ADR](../../../docs/adr/2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md)). The
 pre-map reports commands and prerequisites from build tools and CI. The model validates or corrects them and
-can construct a missing installation from project evidence. `VERSION` is 9 and the record is `commands-box.json`.
+can construct a missing installation from project evidence. `VERSION` is 10 and the record is `commands-box.json`.
 
 - **Input** (`daodan/box/commands-input/v3`): `modules`, the modules a file can belong to, each named by its
   `unit_key` (see [Modules](../../../docs/concepts/modules.md)) with folder, manifest and tools; `entries`, the
@@ -107,7 +107,7 @@ can construct a missing installation from project evidence. `VERSION` is 9 and t
   `evidence_partial` explains an incomplete index. Optional fields include `calls` for invocations listed by
   the project's tools and `gui_imports` for desktop toolkit imports in the unit's source files.
 - **Calls**: one unit at a time, 4 units side by side, each call at most 24,000 characters. Where a unit's files fit
-  in 24,000 characters all are read; otherwise a first call picks from the index
+  in 24,000 bytes, the index's sizes, all are read; otherwise a first call picks from the index
   ([ADR](../../../docs/adr/2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md)); a pick that
   names no file of the index reads the index in its order. File lines carry their numbers, a line ended by a newline
   alone, as the pre-map counts them. Only the last call of a unit (`LAST`, after `SO FAR`) may propose a command.

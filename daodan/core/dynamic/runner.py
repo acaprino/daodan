@@ -1098,8 +1098,7 @@ def run_processes(
         prepared_log = read_text(out_dir / "prepare.log")
         gaps = [
             *unrun, *build_gaps, *tc["gaps"], *others["gaps"], *runtime.get("gaps", ()), *restored_node["gaps"],
-            *preparation.missing(prepared_log), *preparation.restore_gaps(prepared_log),
-            *preparation.generation_gaps(prepared_log), *(result.get("gaps") or ()), *package_gaps,
+            *preparation.log_gaps(prepared_log), *(result.get("gaps") or ()), *package_gaps,
         ]
         if result.get("asked") and not any(gap.get("kind") == "approval_required" for gap in gaps):
             from daodan.core import egress

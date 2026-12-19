@@ -1,23 +1,39 @@
-"""Record npm's, cargo's or Renovate's answers again in the recordings the tests replay, in a container only (Modal,
-or tests/modal_pytest.py's image locally):
+"""Record a tool's answers again in the recordings the tests replay, in a container only (Modal, or
+tests/modal_pytest.py's image locally):
 
     modal run tests/modal_pytest.py --command "python tests/fixtures/premap/outputs/record.py cargo rust_bin" \
         --fetch tests/fixtures/premap/outputs/rust_bin.json
 
 The tool is its name in `container_runner.TOOLS`, and its version what the program of that name, else the one its first
-command runs, answers to `--version`: a tool whose program answers none (angular-workspace's script, go) is not recorded
-here. A case is a project of `projects.json`, whose recording is `<case>.json` beside this file, or a fixture
-of the corpus or a real project of `examples/` (the commit its `source.json` names, fetched with git), whose recording
-is its archive in `results/premap-runs/`, written again compressed: `--fetch` brings back text alone
-(`modal_pytest.run`), so a corpus case is recorded where the checkout is mounted, in that image locally. The case is
-copied to `/work`, and the tool's commands are those the pre-map asks of it there (`premap.write`, the other tools
-answered as the recording holds them: the units and the refusals of the sources before it). The tool is set up as
-`container_runner.plan` sets it up: the recipes of the needs the commands name (Poetry), its files, and where it reads
-the project's Node packages (`TOOLS`' `restores`) the restore the runner gives it (`container_runner._node`) with their
-lifecycle scripts; the files the commands carry go in `IN`, and each command runs in its folder in `/work` with the
-container's environment, those of the preparation first. The project's toolchains are not installed. The tool's runs in
-the recording are replaced by these, where the old ones were, and its `versions` entry says they were made here, not by
-Daodan's engine, whose run the other entries may describe.
+command runs (a path in the project, `./node_modules/.bin/turbo`, from that command's folder), answers to `--version`.
+Not recorded here (`OWN`, with the recorder of its own where there is one): a tool whose program answers none
+(angular-workspace's script and daodan-dockerfile, Daodan's own programs; go and zig, which answer `go version` and
+`zig version`; maven, whose commands run `sh -c` and whose program is `mvn`; profiles, whose commands run `sh -c`,
+kustomize and helm, which answer `version`), Gradle, whose runner runs a command again on the JDK its build asks for
+(`TOOLS`' `asks`), and one that runs on the C compiler, GNU Make or autotools of `container_runner.IMAGE`, which
+tests/modal_pytest.py's image lacks (cmake, meson, make, autotools-model). Nor are the tools of the entry points
+(angular, astro, next, noir, nuxt, react-router, sveltekit), which `premap.write` never asks: the script stops where
+the pre-map asks the tool nothing. A case is a
+project of `projects.json`, whose recording is `<case>.json` beside this file, or a fixture of the corpus or a real
+project of `examples/` (the commit its `source.json` names, fetched with git), whose recording is its archive in
+`results/premap-runs/`, written again compressed: `--fetch` brings back text alone (`modal_pytest.run`), so a corpus
+case is recorded where the checkout is mounted, in that image locally. The case is copied to `/work`, and the tool's
+commands are those the pre-map asks of it there (`premap.write`, the other tools answered as the tests replay the case:
+a case of `projects.json` from `recording.answers`, where a command asked before the tool's that it holds no answer to
+stops the script; a corpus archive from its runs, where a command it does not hold leaves its source `model_not_run`, as
+in tests/test_findings_premap.py). The run is the one Daodan's runner plans for them (`container_runner.prepared`, with
+the toolchains the pre-map states), set up as its preparation does: the recipes of the needs the commands name (Poetry),
+the tool's files and those the commands carry in `IN`, the setup in `/work`, which installs through mise the toolchains
+the tool runs on (`TOOLS`' `runs_on`, on the libraries of `container_runner.IMAGE` they need, which the tests' image
+carries: libatomic for Node 26), with, where the tool reads the project's Node packages (`TOOLS`' `restores`), the
+case's restore, refused where the sources before it refused it, and their lifecycle scripts after the commands of the
+preparation; each command runs in its folder in `/work` with the container's environment under its own. The network is
+the container's, not Daodan's proxy, which opens only the registries, the tool's hosts and those of the restore: a
+restore that reaches another host (a `git+https` dependency) installs here what it would not in Daodan's run, where it
+is a gap. The copy is the case's files as they are, not `container.copy_perimeter`'s, so its gaps (a link outside) and
+the placeholders of tracked .env files are not here. The tool's runs in the recording are replaced by these, where the
+old ones were, the first with the gaps the runner gives it (the plan's and `setup_gaps`), and its `versions` entry says
+they were made here, not by Daodan's engine, whose run the other entries may describe.
 """
 from __future__ import annotations
 
@@ -34,52 +50,47 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT))
 
-from daodan.core import container, container_runner, premap, snapshot  # noqa: E402
+from daodan.core import container_runner, premap, snapshot  # noqa: E402
+from tests.fixtures.premap.recording import (  # noqa: E402
+    WORK, NotRecorded, answered, answers, require_container, run, unpack)
 
-WORK = Path("/work")
 CORPUS = ROOT / "tests/fixtures/benchmarks/project-model"
+# the tools this script does not record (the module's docstring), with the recorder that records each, where one does
+OWN = {"angular-workspace": None, "daodan-dockerfile": None, "go": None, "zig": None, "maven": "maven/record.py",
+       "profiles": None, "gradle": "versions/gradle/record.py", "cmake": "cmake/record.py", "meson": "meson/record.py",
+       "make": None, "autotools-model": None}
 
 
-def _asked(tool: str, record: dict) -> tuple[list[dict], tuple]:
-    """The tool's commands as the pre-map asks them of the case in `WORK`, and the `yarn.lock` entries the sources
-    before it refused (`premap.derive`); the other tools answer as `record` holds them."""
-    held = {json.dumps(run["command"], sort_keys=True): run["result"] for run in record["runs"]}
-    asked = []
+def _asked(tool: str, name: str, path: Path, record: dict) -> tuple[list[dict], tuple, tuple]:
+    """The tool's commands as the pre-map asks them of the case in `WORK`, the `yarn.lock` entries the sources before
+    it refused and the toolchains the readers state (`premap.derive`); the other tools answer as the tests replay the
+    case (`recording.answers`, or the runs of its corpus archive)."""
+    corpus = path.suffix == ".gz"
+    held = ({json.dumps(run["command"], sort_keys=True): run["result"] for run in record["runs"]} if corpus
+            else answers(name, checked=False))
+    asked, missing = [], []
 
-    def run(commands: list[dict], refused=()) -> list[dict]:
-        if commands[0]["tool"] != tool:
-            return [held[json.dumps(command, sort_keys=True)] for command in commands]
-        asked.append((commands, refused))
-        raise LookupError("recorded after the pre-map")  # the tool's source fails: what it reads is not needed here
+    def runner(commands: list[dict], toolchains=(), refused=()) -> list[dict]:
+        if commands[0]["tool"] == tool:
+            asked.append((commands, refused, toolchains))
+            raise LookupError("recorded after the pre-map")  # the tool's source fails: what it reads is not needed here
+        keys = [json.dumps(command, sort_keys=True) for command in commands]
+        if all(key in held for key in keys):
+            return [held[key] for key in keys]
+        if not (asked or corpus):  # the sources run in order: only one before the tool's changes what it is asked
+            missing.extend(f"{c['tool']} in {c['cwd']}" for c, key in zip(commands, keys) if key not in held)
+        raise NotRecorded(f"{commands[0]['tool']}: not recorded")
     with tempfile.TemporaryDirectory() as out:
         manifest = Path(out) / "manifest.sqlite"
         snapshot.read_project(WORK, manifest)
-        premap.write(manifest, runner=run)
-    [(commands, refused)] = asked
-    return commands, refused
-
-
-def _setup(tool: str, commands: list[dict], refused) -> dict:
-    """The recipes of the needs the plan for `commands` names, as the run's tool phase does, then the tool unpacked in
-    `T` from the checked files it names (Renovate's workflow reader carries its own) and the case's restore where the
-    tool reads it, as the run's first command does; the files the commands carry in `IN`. Its environment, over the
-    image's (its proxy and certificates)."""
-    restored = (container_runner._node(WORK, refused) if container_runner.TOOLS[tool].get("restores") == "node"
-                else {"lines": []})
-    first, files, _, _, tools = container_runner.plan(tool, commands, restores=[*restored["lines"],
-                                                                               *restored.get("generate", ())],
-                                                      needs=restored.get("needs", ()))
-    shutil.rmtree(container_runner.STATE, ignore_errors=True)
-    Path(container_runner.IN).mkdir(parents=True)
-    for url, sha256, name in files:
-        shutil.copy(container_runner.fetched(url, sha256, name), Path(container_runner.IN) / name)
-    for name, text in {name: text for c in commands for name, text in (c.get("inputs") or {}).items()}.items():
-        (Path(container_runner.IN) / name).write_text(text, encoding="utf-8")
-    if tools and tools["lines"]:
-        subprocess.run(["sh", "-c", container.tool_script(tools)], env={**os.environ, **container_runner.ENV},
-                       check=True)
-    subprocess.run(first["argv"], cwd=WORK, env={**os.environ, **first["env"]}, check=True)
-    return {**os.environ, **container_runner.ENV, **container_runner.TOOLS[tool].get("env", {})}
+        premap.write(manifest, runner=runner)
+    if missing:  # the tests' replay fails that source, and the tool would be asked under a pre-map they do not replay
+        raise SystemExit(f"{name}: the recording holds no answer to {sorted(set(missing))}")
+    if not asked:
+        raise SystemExit(f"{name}: the pre-map asks {tool} nothing here: a framework tool of the entry points (their "
+                         "commands do not come from premap.write), or a tool this case does not use")
+    [found] = asked
+    return found
 
 
 def _case(name: str) -> tuple[Path, dict]:
@@ -106,31 +117,27 @@ def _case(name: str) -> tuple[Path, dict]:
 
 
 def main(tool: str, *cases: str) -> None:
-    if not (os.environ.get("MODAL_TASK_ID") or Path("/.dockerenv").is_file()):
-        raise SystemExit("Record the tools' answers in a container only (Modal, or tests/modal_pytest.py's image).")
+    require_container("the tools' answers")
+    if tool in OWN or container_runner.TOOLS[tool].get("asks"):
+        raise SystemExit(f"{tool} needs what this script does not set up: "
+                         + (f"{OWN[tool]} records it" if OWN.get(tool) else "no recorder records it"))
     for name in cases:
         path, record = _case(name)
-        commands, refused = _asked(tool, record)
-        env = _setup(tool, commands, refused)
+        commands, refused, toolchains = _asked(tool, name, path, record)
+        carried, ran, files, _, planned, tools, shared = container_runner.prepared(WORK, commands, toolchains, refused)
+        said = unpack(files, carried, tools)
+        setup = run(ran[0])
+        if setup["returncode"]:
+            raise SystemExit(f"{name}: the {tool} setup failed: {setup['stderr'][-4000:]}")
+        env = {**os.environ, **ran[1]["env"]}
         program = tool if shutil.which(tool, path=env["PATH"]) else commands[0]["argv"][0]
-        version = subprocess.run([program, "--version"], env=env, capture_output=True, text=True,
-                                 check=True).stdout.strip()
-        results = [None] * len(commands)
-        for phase in ("prepare", "execute"):
-            for number, command in enumerate(commands):
-                if command["phase"] == phase:
-                    done = subprocess.run(command["argv"], cwd=WORK / command["cwd"], env={**env, **command["env"]},
-                                          capture_output=True, text=True)
-                    results[number] = {"returncode": done.returncode, "stdout": done.stdout, "stderr": done.stderr,
-                                       "root": str(WORK)}
+        version = subprocess.run([program, "--version"], cwd=WORK / commands[0]["cwd"], env=env, capture_output=True,
+                                 text=True, check=True).stdout.strip()
+        results, printed = answered(ran, shared.get("generate", ""))
+        said += printed
+        if stated := [*planned, *container_runner.setup_gaps(said, setup["stderr"])]:
+            results[0]["gaps"] = stated
         old = [n for n, run in enumerate(record["runs"]) if run["command"]["tool"] == tool]
-        # The product's runner gives the first answer the gaps of its plan for the project's toolchains
-        # (`container_runner.plan`, `stated`: `toolchain_unavailable`), which this script does not plan: they stay as
-        # they were recorded. The old answer's other gaps were its own run's (its copy, the hosts it asked for).
-        planned = [gap for gap in record["runs"][old[0]]["result"].get("gaps") or ()
-                   if gap["kind"] == "toolchain_unavailable"] if old else None
-        if planned:
-            results[0]["gaps"] = planned
         kept = [run for run in record["runs"] if run["command"]["tool"] != tool]
         at = old[0] if old else len(kept)
         kept[at:at] = [{"command": c, "result": r} for c, r in zip(commands, results)]

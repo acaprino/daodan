@@ -16,6 +16,8 @@ from daodan.core import premap  # noqa: E402
 from daodan.core.premap import cargo, go, module_graph, npm, renovate, tsc, uv  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
+from tests.fixtures.premap.outputs import record as outputs_record  # noqa: E402
+from tests.fixtures.premap.recording import answers  # noqa: E402
 
 FIXTURES = Path(__file__).with_name("fixtures") / "premap"
 PROJECTS = json.loads((FIXTURES / "projects.json").read_text(encoding="utf-8"))
@@ -33,18 +35,29 @@ def build(tmp_path, name, *, sources=None, extra=None, runner=None):
 
 
 def replay(name):
-    """The runner of the outputs saved from a Linux container (`outputs/<name>.json`, `outputs/record.py` records each
-    tool's again but Go's and angular-workspace's), with TypeScript's answers where `tsc/record.py` recorded the case at
-    `tsc.VERSION` (`tsc/<name>.json`)."""
-    runs = []
-    for path in (FIXTURES / "outputs" / f"{name}.json", FIXTURES / "tsc" / f"{name}.json"):
-        if path.is_file():
-            stored = json.loads(path.read_text(encoding="utf-8"))
-            assert stored["versions"].get("typescript", tsc.VERSION) == tsc.VERSION, \
-                f"the recording is not at tsc.VERSION: record it again, tests/fixtures/premap/tsc/record.py {name}"
-            runs += stored["runs"]
-    table = {json.dumps(run["command"], sort_keys=True): run["result"] for run in runs}
+    """The runner of the case's recorded answers (`recording.answers`: `outputs/record.py` records each tool's again
+    but those it refuses, `OWN`, with the same answers for the other tools)."""
+    table = answers(name)
     return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
+
+
+def test_the_tests_replay_the_answers_of_typescript_only_at_tsc_version(monkeypatch, tmp_path):
+    """After a bump of TypeScript the tests refuse the recording, and the outputs recorder still plans TypeScript's
+    commands on the case, the getPathsBasePath script last (`tsc.BASES`): it reads the other tools' answers unchecked,
+    as it records TypeScript's again first."""
+    monkeypatch.setattr(tsc, "VERSION", "0.0.0")
+    with pytest.raises(AssertionError, match="record it again, tests/fixtures/premap/outputs/record.py tsc tsc_alias"):
+        answers("tsc_alias")
+    monkeypatch.setattr(outputs_record, "WORK", tmp_path / "work")
+    commands, _, _ = outputs_record._asked("tsc", "tsc_alias", *outputs_record._case("tsc_alias"))
+    assert len(commands) == 5 and commands[-1]["argv"][:len(tsc.BASES)] == tsc.BASES
+
+
+def test_the_outputs_recorder_refuses_a_tool_the_pre_map_does_not_ask(monkeypatch, tmp_path):
+    """A tool of the entry points, which `premap.write` never asks, stops the outputs recorder with the reason."""
+    monkeypatch.setattr(outputs_record, "WORK", tmp_path / "work")
+    with pytest.raises(SystemExit, match="tsc_alias: the pre-map asks next nothing here: a framework tool of the entry"):
+        outputs_record._asked("next", "tsc_alias", *outputs_record._case("tsc_alias"))
 
 
 def part(source, rank, **facts):

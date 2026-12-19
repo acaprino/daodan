@@ -37,8 +37,17 @@ What the model states from the dry run:
 - `starts`: a persistent `dev`, `start` or `serve` task whose script starts a process (`npm_start._is_start`),
   mode `dev` for `dev` and `serve`, `start` for `start`, with the port the script names;
 - `tests`: a `test` task that is not persistent, runner `turbo-run`, where it depends on other tasks (`^build`: Turbo
-  builds them first) or no earlier source states a test for its package: where `npm-tests` reads the package's `test`
-  script and the task depends on nothing, the suite runs once, through that script;
+  builds them first) or no earlier source states its package's `test` script: where `npm-tests` reads that script and
+  the task depends on nothing, the suite runs once, through that script;
+- a `tests_run_elsewhere` gap on each command whose suites those runs run, which step 7 does not run again unless
+  it starts Playwright or Bun ([JavaScript monorepos](families/js-monorepos.md)): the
+  package's `test` script where `turbo-run` runs it, and a root script whose only command is a Turborepo run
+  (`npm-tests` runner `turbo`, no `pre` or `post` script) where Turborepo's dry run of that command lists only `test`
+  tasks the dry run of the declared tasks lists, each of which then runs on its own, and the tasks they depend on
+  (followed through a `<NONEXISTENT>` task, whose dependencies Turborepo still runs), and gives them no arguments
+  (`cliArguments`). A root script that runs anything beside them (`turbo run test && playwright test`, `turbo run test
+  test:integration`), or whose tasks Turborepo gives the arguments after its `--` (`turbo run test -- --coverage`),
+  runs as written: the tasks' own runs do not get them;
 - a task whose command is empty or `<NONEXISTENT>`, or whose directory leaves the workspace, is skipped.
 
 The source states no `units` and no `workspace`: those come from the package manager
@@ -46,10 +55,14 @@ The source states no `units` and no `workspace`: those come from the package man
 
 ## Commands Daodan runs
 
-Step 4, one per root configuration, in its folder, with `TURBO_TELEMETRY_DISABLED=1 npm_config_offline=true`:
+Step 4, one per root configuration, in its folder, with `TURBO_TELEMETRY_DISABLED=1 npm_config_offline=true`, and
+one per stated script of that folder whose only command is a Turborepo run, with that run's words and `--dry=json`
+before their `--` (Turborepo hands what follows to the tasks, and lists it as their `cliArguments`); where Turborepo
+gives no answer to it, the script is a `model_failed` gap and runs as written:
 
 ```sh
 ./node_modules/.bin/turbo run <task>... --dry=json
+./node_modules/.bin/turbo <the script's words after turbo, up to --> --dry=json [-- <what it passes to the tasks>]
 ```
 
 Calls recorded in nodes, `builds`, `starts` and `tests`:
@@ -69,7 +82,7 @@ A recorded test of runner `turbo` is the package's script: `npm run <script>`.
 
 ## Code
 
-- [`daodan/core/premap/turbo.py`](../../../daodan/core/premap/turbo.py) (`turbo@daodan/premap/v2`).
+- [`daodan/core/premap/turbo.py`](../../../daodan/core/premap/turbo.py) (`turbo@daodan/premap/v6`).
 - [`daodan/core/premap/command_nodes.py`](../../../daodan/core/premap/command_nodes.py): `_turbo`, `TURBOFILES`.
 - [`daodan/core/premap/npm_tests.py`](../../../daodan/core/premap/npm_tests.py) checks runner `turbo` and its watch mode.
 - [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py): `TOOLS["turbo"]`, whose `PATH`

@@ -32,6 +32,7 @@ sys.path.insert(0, str(REPO))
 
 from daodan.core import preparation  # noqa: E402
 from daodan.core.premap import gradle  # noqa: E402
+from tests.fixtures.premap.recording import require_container  # noqa: E402
 
 OPT = Path("/opt/daodan-record")
 CORPUS = REPO / "tests/fixtures/benchmarks/project-model/fixtures"
@@ -99,8 +100,7 @@ def record_case(case: str, jdk: Path, bin_dir: Path) -> None:
 
 
 if __name__ == "__main__":
-    if not os.environ.get("MODAL_TASK_ID"):
-        raise SystemExit("Record Gradle builds in the Modal test container only.")
+    require_container("Gradle's answers")
     if sys.argv[1] == "--all":
         paths = sorted(HERE.glob("*.json"))
         installed = tools()

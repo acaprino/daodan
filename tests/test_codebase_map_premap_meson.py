@@ -28,13 +28,10 @@ def replay(name, change=None):
     return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
 
 
-def build(tmp_path, name, change=None, extra=None):
+def build(tmp_path, name, change=None):
     project = tmp_path / "proj"
     own = ANSWERS / name  # a project written for this source, beside its answers
     shutil.copytree(own if own.is_dir() else CORPUS / name, project, ignore=shutil.ignore_patterns("expected.json"))
-    for rel, text in (extra or {}).items():
-        (project / rel).parent.mkdir(parents=True, exist_ok=True)
-        (project / rel).write_text(text, encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     return premap.write(manifest, sources=(meson,), runner=replay(name, change))
@@ -66,13 +63,13 @@ def test_each_configured_target_is_a_unit_with_its_build_file_sources_and_links(
     assert [s["argv"] for s in record["starts"]] == [[f"{meson.build_folder('.')}/imgconv"]]
 
 
-def test_a_meson_build_no_configure_read_is_named_from_the_files_meson_read(tmp_path):
-    """`examples/meson.build`, which no `subdir()` reaches, is not among the build files Meson's recorded configure
-    read (`--buildsystem-files`: meson.build, meson.options, libimg's and tests'): a gap names it alone."""
-    record = build(tmp_path, "sys-meson", extra={"examples/meson.build": "executable('demo', 'demo.c')\n"})
-    assert set(targets(record)) == {"imgconv", "img", "roundtrip"}
-    assert [(g["kind"], g["path"]) for g in record["gaps"] if g["kind"] == "model_partial"] == [
-        ("model_partial", "examples/meson.build")]
+def test_a_meson_build_is_named_by_whether_the_configure_read_it_not_by_its_targets(tmp_path):
+    """`data/meson.build`, which `subdir('data')` reads to install a file, declares no target, yet it is among the build
+    files Meson's recorded configure read (`--buildsystem-files`): no gap names it, while `examples/meson.build`, which
+    declares one and no `subdir()` reaches, has one alone."""
+    record = build(tmp_path, "data-subdir")
+    assert set(targets(record)) == {"viewer"}
+    assert [g["path"] for g in record["gaps"] if g["kind"] == "model_partial"] == ["examples/meson.build"]
 
 
 def test_a_failed_setup_falls_back_to_the_source_tree_answer_with_a_gap(tmp_path):

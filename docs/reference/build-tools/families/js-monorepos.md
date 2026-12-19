@@ -83,7 +83,18 @@ A test entry reaches the observer in one of two ways:
 | Entry | Runner name | How it runs |
 | --- | --- | --- |
 | a package script that starts the runner (`turbo run test`, `lerna run test`), found by `premap/npm_tests.py` | `turbo`, `lerna` | `npm run <script>` in the package's folder |
-| a task the runner's own model names (`premap/nx.py`, `premap/turbo.py`), where it depends on other tasks or `premap/npm_tests.py` reads no test of that package | `nx`, `turbo-run` | the entry's argv as written, `sh -c 'exec npx --no <runner> run <task>'` (`dynamic.scripted`) |
+| a task the runner's own model names (`premap/nx.py`, `premap/turbo.py`), where it depends on other tasks or `premap/npm_tests.py` reads no `test` script of that package (Turborepo) or no test of that project (Nx) | `nx`, `turbo-run` | the entry's argv as written, `sh -c 'exec npx --no <runner> run <task>'` (`dynamic.scripted`) |
+
+With Turborepo, each suite runs once: a package script whose suites those tasks run (the package's `test` script
+where a task with dependencies runs it, a root script whose only command is a Turborepo run where Turborepo's answer
+to that command lists only those tasks and what they depend on, and gives them no arguments (`cliArguments`)) is a
+`tests_run_elsewhere` gap of the model, and the
+observer does not run it. So is a project's `test`
+script that an Nx `test` target with a `dependsOn` runs (`nx:run-script`). A script that starts Playwright or Bun
+still runs beside the task: the observer installs the browsers and gives the controls, or installs Bun, for the
+script alone, so the suite may run twice and none is lost. A root `nx run-many`, `nx affected` or
+`lerna run test` script runs as written, so the suites of the projects it selects run there again: the projects an
+Nx command's flags select are Nx's answer to that command, which no source asks for.
 
 Only recorded tests switch the cache off. Builds and starts of step 7 (`daodan/core/dynamic/runner.py`) keep the
 runner's cache. Reason:

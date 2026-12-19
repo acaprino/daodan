@@ -96,11 +96,10 @@ npx --no -- svelte-kit sync
 ## Tests
 
 - `tests/test_codebase_map_premap_tsc.py`, `tests/test_codebase_map_container_runner.py`.
-- `tests/test_codebase_map_premap.py` replays TypeScript's answers for `tsc_alias` (`tests/fixtures/premap/tsc/`),
-  and fails on a recording at another `VERSION`. When the commands or `VERSION` change, run
-  `tests/fixtures/premap/tsc/record.py tsc_alias` in a container (Modal, or `tests/modal_pytest.py`'s image locally);
-  a new `VERSION` needs its tarball's sha512 in the script's `DOWNLOAD`; `container_runner.TOOLS["tsc"]` installs
-  `VERSION` itself.
+- `tests/test_codebase_map_premap.py` replays TypeScript's answers for `tsc_alias`
+  (`tests/fixtures/premap/outputs/tsc_alias.json`), and fails on a recording at another `VERSION`. When the commands
+  or `VERSION` change, run `tests/fixtures/premap/outputs/record.py tsc tsc_alias` in a container (Modal, or
+  `tests/modal_pytest.py`'s image locally): `container_runner.TOOLS["tsc"]` installs `VERSION` itself.
 - `tests/test_codebase_map_indexers_ts_py.py`, `tests/test_codebase_map_components.py`.
 - `tests/test_real_package_build_tools.py`.
 - Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/javascript-and-python.md).

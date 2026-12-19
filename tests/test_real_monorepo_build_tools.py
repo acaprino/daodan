@@ -309,3 +309,37 @@ def test_real_turborepo_with_vitest_model_and_observed_tests(tmp_path):
            gap="" if ran else str(observed.get("gaps") or observed)[-1500:])
     assert ran, observed
 
+
+
+@ENGINE
+def test_real_turborepo_answers_a_root_turbo_run_test(tmp_path):
+    """vercel/turborepo (`examples/with-vitest`), whose root `test` script is `turbo run test`: Turborepo's dry run of
+    that command lists each package's `test` task with what it depends on, `@repo/vitest-config#build` and a `transit`
+    task no package has a script for (`<NONEXISTENT>`), with its own dependencies. Each `test` task runs on its own
+    (`turbo-run`), so `premap.turbo` says the root script's suites run elsewhere. The `transit` tasks reach only other
+    `transit` tasks (`dependsOn: ["^transit"]`), all `<NONEXISTENT>`: that a task with a command reached only through
+    one is followed, tests/test_codebase_map_premap_turbo.py proves alone."""
+    subfolder = "examples/with-vitest"
+    _, manifest, run = _read(tmp_path, TURBO, subfolder)
+    asked = []
+
+    def kept(commands, *args, **kwargs):
+        results = run(commands, *args, **kwargs)
+        asked.extend(zip(commands, results))
+        return results
+    record = premap.write(manifest, sources=(premap.npm, premap.npm_tests, premap.turbo), runner=kept)
+    argv = ["./node_modules/.bin/turbo", "run", "test", "--dry=json"]
+    answer = next((result for command, result in asked if command["argv"] == argv), {"returncode": None, "stdout": ""})
+    tasks = {item["taskId"]: item for item in json.loads(answer["stdout"])["tasks"]} if answer["returncode"] == 0 else {}
+    tests = {task_id for task_id, item in tasks.items() if item["task"] == "test" and item["command"] != "<NONEXISTENT>"}
+    listed = bool(tests == {"web#test", "docs#test", "@repo/math#test"}
+                  and all("@repo/vitest-config#build" in tasks[task_id]["dependencies"] for task_id in tests)
+                  and tasks.get("web#transit", {}).get("command") == "<NONEXISTENT>"
+                  and tasks["web#transit"]["dependencies"])
+    elsewhere = any(gap["kind"] == "tests_run_elsewhere" and gap["path"] == "package.json#scripts.test"
+                    for gap in record.get("gaps") or ())
+    report("turborepo", *TURBO, "root-script", argv, cwd=subfolder, returncode=answer["returncode"],
+           verified=listed and elsewhere, evidence=f"tests={sorted(tests)}, tasks={len(tasks)}",
+           gap="" if listed and elsewhere else str(record.get("gaps"))[-1500:])
+    assert listed, tasks
+    assert elsewhere, record.get("gaps")
