@@ -34,7 +34,7 @@ from daodan.core.preparation import system_packages
 from daodan.core.premap.command_nodes import entry_file, ownership_file
 from daodan.formats import detection
 
-VERSION = 14  # Launch files and Python programs are nodes; a CI job with no FOUND test is marked.
+VERSION = 15  # A launch file with no room is listed by the id an item cites, no longer by its path alone.
 VARIANT = "module_commands"
 COMMAND_FIELDS = ("root", "argv", "declared_in", "runner", "mode", "port", "surface", "needs_build")
 ROW_ONLY = ("id", "unit", "entries", "starts", "commands")  # of a `runnable` row, not in a unit's META line
