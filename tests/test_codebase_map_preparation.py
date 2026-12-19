@@ -1697,7 +1697,9 @@ if __name__ == "__main__":  # recording a manager's answer, in a container only 
     # under the restore's own exports, as it ran: .NET without ICU starts only with invariant globalization
     def said(command: str) -> str:
         before = preparation.RESTORES[manager].get("before") or ":"
-        return subprocess.run(["sh", "-c", f"{before}; {command}"], capture_output=True, text=True).stdout.strip()
+        out = subprocess.run(["sh", "-c", f"{before}; {command}"], capture_output=True, text=True).stdout.strip()
+        assert out, (manager, command)  # fails before writing: a recording names the version of what ran it
+        return out
     # the version of what ran the restore: Corepack's Yarn on the image's Node, the .NET SDK, uv for pip and uv
     version = ({"yarn": "node " + said("node --version").removeprefix("v")} if manager == "yarn" else
                {"dotnet": said("dotnet --version")} if manager == "dotnet" else
