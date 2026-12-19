@@ -5,7 +5,8 @@ the project and one outside it or at an absolute path: `file:` in `package-lock.
 `pnpm-lock.yaml`, `file:` in a Yarn 1 `yarn.lock`, `portal:`/`link:` in a Berry one, `-e`, bare paths and `file:` in
 `requirements.txt`, `editable`/`directory` in `uv.lock`, `directory`/`file` and `develop` in `poetry.lock`. What
 Renovate 44.239.1 (its extraction and the `@yarnpkg/parsers` it pins), `npm query :link` and `uv export --format pylock.toml` answered on it in a Linux container is in
-`tests/fixtures/premap/outputs/local_deps.json` (`outputs/record.py` records npm's and Renovate's again).
+`tests/fixtures/premap/outputs/local_deps.json`, with `poetry show` and `uv pip compile`, which stop at the missing
+outside paths, and Daodan's npm-installed script on Kiri's restore (`outputs/record.py` records each tool's again).
 """
 from __future__ import annotations
 

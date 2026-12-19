@@ -33,9 +33,9 @@ def build(tmp_path, name, *, sources=None, extra=None, runner=None):
 
 
 def replay(name):
-    """The runner of the outputs saved from a Linux container (`outputs/<name>.json`, `outputs/record.py` records npm's,
-    cargo's and Renovate's again), with TypeScript's answers where `tsc/record.py` recorded the case at `tsc.VERSION`
-    (`tsc/<name>.json`)."""
+    """The runner of the outputs saved from a Linux container (`outputs/<name>.json`, `outputs/record.py` records each
+    tool's again but Go's and angular-workspace's), with TypeScript's answers where `tsc/record.py` recorded the case at
+    `tsc.VERSION` (`tsc/<name>.json`)."""
     runs = []
     for path in (FIXTURES / "outputs" / f"{name}.json", FIXTURES / "tsc" / f"{name}.json"):
         if path.is_file():
@@ -950,6 +950,14 @@ def _stated_empty(facts) -> set:
                 fields["config"] = entry["config"]
             found |= {(identity, field) for field, value in fields.items() if value in ([], {})}
     return found
+
+
+def test_each_recording_answers_every_command_the_pre_map_sends(tmp_path):
+    """A recording that lacks the answer to a command the pre-map sends now would leave its source failed in every test
+    that replays it, its facts never read from a real answer: record it again (`outputs/record.py <tool> <case>`)."""
+    for case in sorted(p.stem for p in (FIXTURES / "outputs").glob("*.json")):
+        _, _, record = build(tmp_path / case, case, runner=replay(case))
+        assert [g["source"] for g in record["gaps"] if g["kind"] == "source_failed"] == [], case
 
 
 def test_a_command_that_did_not_answer_never_states_a_fact_empty(tmp_path):

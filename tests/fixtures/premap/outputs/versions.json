@@ -4,7 +4,8 @@
   "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
   "uv": "uv 0.11.28 (x86_64-unknown-linux-gnu)",
   "renovate": "44.239.1",
-  "npm": "11.19.1: tests/fixtures/premap/outputs/record.py, in tests/modal_pytest.py's image, not Daodan's engine"
+  "npm": "11.19.1: tests/fixtures/premap/outputs/record.py, in tests/modal_pytest.py's image, not Daodan's engine",
+  "npm-installed": "v24.22.3: tests/fixtures/premap/outputs/record.py, in tests/modal_pytest.py's image, not Daodan's engine"
  },
  "runs": [
   {
@@ -74,6 +75,29 @@
    "result": {
     "returncode": 0,
     "stdout": "{\".\":{\"lock\":{\"returncode\":0,\"stdout\":\"[\\n  {\\n    \\\"name\\\": \\\"site\\\",\\n    \\\"engines\\\": {\\n      \\\"node\\\": \\\">=20\\\"\\n    },\\n    \\\"dependencies\\\": {\\n      \\\"ms\\\": \\\"^2.1.0\\\"\\n    },\\n    \\\"pkgid\\\": \\\"site@\\\",\\n    \\\"location\\\": \\\"\\\",\\n    \\\"path\\\": \\\"/work\\\",\\n    \\\"realpath\\\": \\\"/work\\\",\\n    \\\"resolved\\\": null,\\n    \\\"from\\\": [],\\n    \\\"to\\\": [\\n      \\\"node_modules/ms\\\"\\n    ],\\n    \\\"dev\\\": false,\\n    \\\"inBundle\\\": false,\\n    \\\"deduped\\\": false,\\n    \\\"overridden\\\": false,\\n    \\\"queryContext\\\": {}\\n  }\\n]\\n\",\"stderr\":\"\"},\"tree\":{\"returncode\":0,\"stdout\":\"[\\n  {\\n    \\\"name\\\": \\\"site\\\",\\n    \\\"engines\\\": {\\n      \\\"node\\\": \\\">=20\\\"\\n    },\\n    \\\"dependencies\\\": {\\n      \\\"ms\\\": \\\"^2.1.0\\\"\\n    },\\n    \\\"pkgid\\\": \\\"site@\\\",\\n    \\\"location\\\": \\\"\\\",\\n    \\\"path\\\": \\\"/work\\\",\\n    \\\"realpath\\\": \\\"/work\\\",\\n    \\\"resolved\\\": null,\\n    \\\"from\\\": [],\\n    \\\"to\\\": [],\\n    \\\"dev\\\": false,\\n    \\\"inBundle\\\": false,\\n    \\\"deduped\\\": false,\\n    \\\"overridden\\\": false,\\n    \\\"queryContext\\\": {}\\n  }\\n]\\n\",\"stderr\":\"\"},\"links\":{\"returncode\":0,\"stdout\":\"[]\\n\",\"stderr\":\"\"}}}",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "npm-installed",
+    "cwd": ".",
+    "env": {},
+    "phase": "execute",
+    "argv": [
+     "/daodan/state/tools/node/bin/node",
+     "/daodan/state/in/npm_installed.cjs",
+     "/daodan/state/tools/node/lib/node_modules/npm",
+     "/daodan/state/in/npm_roots.json"
+    ],
+    "inputs": {
+     "npm_roots.json": "[\".\"]"
+    }
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "[{\"root\":\".\",\"installed\":[{\"name\":\"ms\",\"version\":\"2.1.3\",\"location\":\"node_modules/ms\",\"direct\":true}],\"missing\":0}]",
     "stderr": "",
     "root": "/work"
    }
