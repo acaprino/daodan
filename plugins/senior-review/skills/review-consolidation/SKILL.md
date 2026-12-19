@@ -32,10 +32,10 @@ through its job ID, file or context.
 
 Validate knowledge usage against the prepared `knowledge_selection` and worker
 `knowledge_usage` using the skill inventory actually available in the host. Verify assigned
-scope/worker, selection/body fingerprints and used references. Failed/stale/missing
-selected knowledge fails delivery coverage and leaves required candidate gates
-unsatisfied. If no host inventory is available, record knowledge validation as a
-declared gap.
+scope/worker, selection/body fingerprints, used references, loaded/failed status
+and application. Failed/stale/missing selected knowledge fails delivery coverage
+and leaves required candidate gates unsatisfied. If no host inventory is
+available, record knowledge validation as a declared gap.
 Preserve inventory/classification/match gaps in `knowledge_coverage` and report
 coverage. Knowledge neither proves execution nor establishes a finding's premise.
 Generic patterns require source evidence and falsifiable premises. Independent
