@@ -4,9 +4,9 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { PLATFORM_PACKAGE } from './spec/php/component.js';
 import { dependencies, rawList } from '../loader.js';
 import { registeredRules } from '../register.js';
+import { PLATFORM_PACKAGE } from './spec/php/component.js';
 import '../autoload.js';
 
 const RULES_DIR = import.meta.dirname;
