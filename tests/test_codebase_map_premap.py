@@ -33,9 +33,9 @@ def build(tmp_path, name, *, sources=None, extra=None, runner=None):
 
 
 def replay(name):
-    """The runner of the outputs saved from a Linux container (`outputs/<name>.json`, `outputs/record.py` records npm's,
-    cargo's and Renovate's again), with TypeScript's answers where `tsc/record.py` recorded the case at `tsc.VERSION`
-    (`tsc/<name>.json`)."""
+    """The runner of the outputs saved from a Linux container (`outputs/<name>.json`, `outputs/record.py` records each
+    tool's again but Go's and angular-workspace's), with TypeScript's answers where `tsc/record.py` recorded the case at
+    `tsc.VERSION` (`tsc/<name>.json`)."""
     runs = []
     for path in (FIXTURES / "outputs" / f"{name}.json", FIXTURES / "tsc" / f"{name}.json"):
         if path.is_file():
@@ -43,10 +43,6 @@ def replay(name):
             assert stored["versions"].get("typescript", tsc.VERSION) == tsc.VERSION, \
                 f"the recording is not at tsc.VERSION: record it again, tests/fixtures/premap/tsc/record.py {name}"
             runs += stored["runs"]
-    for run in runs:
-        argv = run["command"]["argv"]
-        if argv[3:4] == [renovate.YARN_NAME]:  # the capture has the descriptor-only form of Yarn's answer
-            argv[2] = renovate.YARN_LOCKS
     table = {json.dumps(run["command"], sort_keys=True): run["result"] for run in runs}
     return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
 
@@ -956,6 +952,14 @@ def _stated_empty(facts) -> set:
     return found
 
 
+def test_each_recording_answers_every_command_the_pre_map_sends(tmp_path):
+    """A recording that lacks the answer to a command the pre-map sends now would leave its source failed in every test
+    that replays it, its facts never read from a real answer: record it again (`outputs/record.py <tool> <case>`)."""
+    for case in sorted(p.stem for p in (FIXTURES / "outputs").glob("*.json")):
+        _, _, record = build(tmp_path / case, case, runner=replay(case))
+        assert [g["source"] for g in record["gaps"] if g["kind"] == "source_failed"] == [], case
+
+
 def test_a_command_that_did_not_answer_never_states_a_fact_empty(tmp_path):
     """A failed command takes away the facts it gives; it never turns one into "none", which would win the join."""
     checked = 0
@@ -968,10 +972,6 @@ def test_a_command_that_did_not_answer_never_states_a_fact_empty(tmp_path):
                 commands = source.commands(context)
                 if not commands:
                     continue
-                if case == "enry_files" and source is renovate:
-                    # This historical Linux capture contains the extraction only. Its on: push file now
-                    # selects a second YAML command, exercised separately by the workflow-entry replay.
-                    commands = [c for c in commands if c["argv"] != ["sh", "-c", renovate.EACH]]
                 results = runner(commands)
                 answered = _stated_empty(source.read(context, commands, results).get("facts"))
                 # One command failing, and one kind of command failing in every folder (a project without the
@@ -1317,7 +1317,7 @@ def test_a_repository_renovate_ends_before_reading_its_files_is_a_gap_not_an_emp
         assert gap["detail"].startswith("renovate ended the repository (") and said in gap["detail"], gap
         # the host of the URL the preset was asked at, which the runner asks the user about (`container_runner.reach`)
         assert renovate.asked(answer) == (["api.github.com"] if case == "preset" else [])
-    for other in ({"stdout": '{"yarn.lock": []}'}, {"stdout": ".github/workflows/ci.yml\nnull\n"}, {"stdout": ""}):
+    for other in ({"stdout": '{"yarn.lock": {"descriptors": [], "origins": []}}'}, {"stdout": ".github/workflows/ci.yml\nnull\n"}, {"stdout": ""}):
         assert renovate.asked(other) == []  # the answers of the other commands name no host
 
 

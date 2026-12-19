@@ -711,7 +711,7 @@ WORKSPACE_SOURCE = "angular-workspace@daodan/premap/v3"
 # keeps an integer `options.port`. Written from the script and the reader's documented model; it is the answer of the
 # `angular-workspace` run in `tests/fixtures/premap/outputs/angular_workspace.json`, which Daodan's engine gave in Docker
 # (its `versions`) under `modal_premap.py`, no longer in the repository. Nothing records that run again: `outputs/record.py`
-# does not record angular-workspace, whose module is `angular_workspace` and whose program is Daodan's script.
+# does not record angular-workspace, whose program, Daodan's script, answers no `--version`.
 ANSWER = {"projects": [
     {"name": "shop", "root": "projects/shop", "targets": {"build": {"builder": "@angular/build:application"},
                                                           "serve": {"builder": "@angular/build:dev-server", "port": 4300}}},

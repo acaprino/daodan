@@ -115,32 +115,6 @@
     "argv": [
      "go",
      "list",
-     "-m",
-     "-json",
-     "all"
-    ],
-    "cwd": "_examples/use",
-    "env": {
-     "GOFLAGS": "-mod=readonly",
-     "GOTOOLCHAIN": "local",
-     "CGO_ENABLED": "1",
-     "GOWORK": "off"
-    },
-    "phase": "prepare"
-   },
-   "result": {
-    "returncode": 1,
-    "stdout": "",
-    "stderr": "go: unrecognized import path \"example.com/app\": reading https://example.com/app?go-get=1: 404 Not Found\ngo: example.com/app@v1.2.0: missing go.sum entry for go.mod file; to add it:\n\tgo mod download example.com/app\n",
-    "root": "/work/go_published"
-   }
-  },
-  {
-   "command": {
-    "tool": "go",
-    "argv": [
-     "go",
-     "list",
      "-e",
      "-json",
      "./..."
@@ -203,32 +177,6 @@
      "GOWORK": "off"
     },
     "phase": "execute"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "{\n\t\"Path\": \"example.com/app\",\n\t\"Main\": true,\n\t\"Dir\": \"/work/go_published\",\n\t\"GoMod\": \"/work/go_published/go.mod\",\n\t\"GoVersion\": \"1.22\"\n}\n",
-    "stderr": "",
-    "root": "/work/go_published"
-   }
-  },
-  {
-   "command": {
-    "tool": "go",
-    "argv": [
-     "go",
-     "list",
-     "-m",
-     "-json",
-     "all"
-    ],
-    "cwd": ".",
-    "env": {
-     "GOFLAGS": "-mod=readonly",
-     "GOTOOLCHAIN": "local",
-     "CGO_ENABLED": "1",
-     "GOWORK": "off"
-    },
-    "phase": "prepare"
    },
    "result": {
     "returncode": 0,

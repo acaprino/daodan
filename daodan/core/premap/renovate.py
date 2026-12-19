@@ -297,13 +297,11 @@ def _yarn_refused(result: dict, declarations: list[dict] | None = None) -> list[
     gaps = []
     for lock, answer in json.loads(result["stdout"]).items():
         folder = posixpath.dirname(lock) or "."
-        # Stored extraction reports can give just a list of folder descriptors.
-        descriptors = answer if isinstance(answer, list) else answer["descriptors"]
-        if declarations is not None and isinstance(answer, dict) and answer.get("origins"):
+        if declarations is not None and answer["origins"]:
             registries = sorted({url for item in answer["origins"] if (url := origin(item))})
             if registries:
                 declarations.append({"root": folder, "registries": registries})
-        for descriptor in descriptors:
+        for descriptor in answer["descriptors"]:
             path, _, params = descriptor[descriptor.index("@", 1) + 1:].partition(":")[2].partition("::")
             locator = (parse_qs(params).get("locator") or [""])[0]
             base = posixpath.normpath(posixpath.join(folder, locator.partition("@workspace:")[2] or "."))

@@ -18,7 +18,9 @@ same name the evaluation holds: one `packages` fact per package and file that de
 `DefiningProjectFullPath`), with its `Version` and, in `used_in`, the project files whose references take it. Each
 `FrameworkReference` the evaluation holds, the shared framework a project references itself or through its SDK (the
 base SDK's `Microsoft.NETCore.App`, the Web SDK's `Microsoft.AspNetCore.App`), is a `packages` fact of the file that
-defines it, the project file where that is the SDK's own. A project that sets `TargetFrameworks` (one value included)
+defines it, the project file where that is the SDK's own; where that is a file the project imports (a
+`Directory.Build.props`), `used_in` names each project file whose evaluation holds it. A project that sets
+`TargetFrameworks` (one value included)
 is evaluated outside them, MSBuild's outer build (`IsCrossTargetingBuild`), where its SDK references none and globs
 no `Compile` item: the same command evaluates the `FrameworkReference` items of each inner build, with that
 `TargetFramework`, as MSBuild dispatches them (`EVALUATE`). An evaluation that failed is a `model_failed` gap, the
@@ -44,7 +46,7 @@ from daodan.core.premap.origins import origin
 from daodan.core.test_runners import DOTNET_RUNNER
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
-CACHE_KEYS = ("dotnet-solutions-v5",)
+CACHE_KEYS = ("dotnet-solutions-v6",)
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
@@ -178,8 +180,10 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                       "depends_on": sorted(edges), "config": config, **({"registries": feeds} if feeds else {})})
         for item in items.get("FrameworkReference", []):
             where = rel(item["DefiningProjectFullPath"]) or manifest  # the SDK's file is outside the project
-            shared.setdefault((item["Identity"].casefold(), where),
-                              {"ecosystem": "nuget", "name": item["Identity"], "declared_in": where})
+            fact = shared.setdefault((item["Identity"].casefold(), where),
+                                     {"ecosystem": "nuget", "name": item["Identity"], "declared_in": where})
+            if where != manifest:
+                fact["used_in"] = sorted({*fact.get("used_in", ()), manifest})
         if (properties.get("ManagePackageVersionsCentrally") or "").lower() != "true":
             continue
         versions = {item["Identity"].casefold(): item for item in items.get("PackageVersion", [])}

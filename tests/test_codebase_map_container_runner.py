@@ -244,8 +244,9 @@ def test_the_pre_map_gives_a_runner_the_yarn_lock_refusals_of_the_sources_before
     def runner(commands, toolchains=(), refused=()):
         seen.append((commands[0]["tool"], [gap["file"] for gap in refused]))
         if commands[0]["tool"] == "renovate":
-            return [{"returncode": 0, "stdout": "{}" if i == 0 else '{"ok/yarn.lock": ["y@file:../../y"]}',
-                     "stderr": "", "root": "/work"} for i in range(len(commands))]
+            yarn = '{"ok/yarn.lock": {"descriptors": ["y@file:../../y"], "origins": []}}'
+            return [{"returncode": 0, "stdout": "{}" if i == 0 else yarn, "stderr": "", "root": "/work"}
+                    for i in range(len(commands))]
         return [{"returncode": 1, "stdout": "", "stderr": "no", "root": "/work"} for _ in commands]
 
     _, manifest = manifest_of(tmp_path, {"ok/package.json": '{"name": "ok"}\n', "ok/yarn.lock": "# yarn lockfile v1\n",

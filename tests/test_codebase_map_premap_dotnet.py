@@ -176,13 +176,21 @@ def test_the_shared_frameworks_msbuild_evaluates_are_packages_of_the_file_that_d
     and the Web SDK's `Microsoft.AspNetCore.App`, which no project file writes, belong to the project file; the one
     `Lib` writes keeps its line. `Api`, of the Web SDK with one value in `TargetFrameworks`, is evaluated as MSBuild's
     outer build, which holds none: its inner build's are its own. The Blazor WebAssembly SDK references nothing of its
-    own: `Client`'s packages are those its file writes, with their versions and lines."""
+    own: `Client`'s packages are those its file writes, with their versions and lines. The one
+    `src/Services/Directory.Build.props` writes is its fact, used in the two projects whose evaluation holds it."""
     record = build(tmp_path, "sdk-frameworks")
-    assert sorted((p["name"], p["declared_in"]) for p in record["packages"]) == [
-        ("Microsoft.AspNetCore.App", "src/Api/Api.csproj"), ("Microsoft.AspNetCore.App", "src/Lib/Lib.csproj"),
-        ("Microsoft.AspNetCore.App", "src/Web/Web.csproj"), ("Microsoft.NETCore.App", "src/Api/Api.csproj"),
-        ("Microsoft.NETCore.App", "src/Client/Client.csproj"), ("Microsoft.NETCore.App", "src/Lib/Lib.csproj"),
-        ("Microsoft.NETCore.App", "src/Web/Web.csproj")]
+    assert sorted((p["name"], p["declared_in"], p.get("used_in")) for p in record["packages"]) == [
+        ("Microsoft.AspNetCore.App", "src/Api/Api.csproj", None),
+        ("Microsoft.AspNetCore.App", "src/Lib/Lib.csproj", None),
+        ("Microsoft.AspNetCore.App", "src/Services/Directory.Build.props",
+         ["src/Services/Billing/Billing.csproj", "src/Services/Orders/Orders.csproj"]),
+        ("Microsoft.AspNetCore.App", "src/Web/Web.csproj", None),
+        ("Microsoft.NETCore.App", "src/Api/Api.csproj", None),
+        ("Microsoft.NETCore.App", "src/Client/Client.csproj", None),
+        ("Microsoft.NETCore.App", "src/Lib/Lib.csproj", None),
+        ("Microsoft.NETCore.App", "src/Services/Billing/Billing.csproj", None),
+        ("Microsoft.NETCore.App", "src/Services/Orders/Orders.csproj", None),
+        ("Microsoft.NETCore.App", "src/Web/Web.csproj", None)]
     [api] = [u for u in record["units"] if u["name"] == "Api"]
     assert api["config"] == {"type": "Exe", "target_frameworks": ["net8.0"]}
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
@@ -196,7 +204,20 @@ def test_the_shared_frameworks_msbuild_evaluates_are_packages_of_the_file_that_d
                      ("Microsoft.AspNetCore.App", "src/Web/Web.csproj"): None,
                      ("Microsoft.NETCore.App", "src/Client/Client.csproj"): None,
                      ("Microsoft.AspNetCore.Components.WebAssembly", "src/Client/Client.csproj#L7"): "8.0.11",
-                     ("Microsoft.AspNetCore.Components.WebAssembly.DevServer", "src/Client/Client.csproj#L8"): "8.0.11"}
+                     ("Microsoft.AspNetCore.Components.WebAssembly.DevServer", "src/Client/Client.csproj#L8"): "8.0.11",
+                     ("Microsoft.AspNetCore.App", "src/Services/Directory.Build.props#L4"): None}
+
+
+def test_each_project_a_shared_directory_build_props_reaches_depends_on_its_shared_framework(tmp_path):
+    """`src/Services/Directory.Build.props` references Microsoft.AspNetCore.App for each project under it: the modules
+    of Billing and Orders, whose evaluations hold it, depend on the package as Api, Lib and Web do; Client does not."""
+    from daodan.core import modules
+
+    readers = tuple(s for s in premap.SOURCES if not hasattr(s, "commands"))
+    record = build(tmp_path, "sdk-frameworks", sources=(*readers, dotnet))
+    graph = modules.sync_with_premap(tmp_path / "out" / "manifest.sqlite", record)
+    assert sorted(m["id"] for m in graph["modules"] if "Microsoft.AspNetCore.App" in m["external"]) == [
+        "api", "billing", "lib", "orders", "web"]
 
 
 def test_an_inner_build_msbuild_cannot_evaluate_is_a_gap_and_the_project_keeps_the_others():
