@@ -96,8 +96,9 @@ def prepare(work: Path, run_commands: str = "preselected", commit: str = "") -> 
     return prepared
 
 
-def _counting(counts: Counter, configured):
-    """`configured` (`engines.configured`), with each engine task and each tool call the engine says counted."""
+def _counting(counts: Counter, configured, answers: list | None = None):
+    """`configured` (`engines.configured`), with each engine task and each tool call the engine says counted, and each
+    task's outcome in `answers`: the App keeps only a phase's cause, not the answer that led to it."""
 
     class Counted:
         def __init__(self, engine):
@@ -114,7 +115,10 @@ def _counting(counts: Counter, configured):
                     counts[str(data.get("name"))] += 1
                 say(kind, **data)
 
-            return self.engine.run(task, heard, cancelled)
+            outcome = self.engine.run(task, heard, cancelled)
+            if answers is not None:
+                answers.append({key: outcome.get(key) for key in ("state", "cause", "text")})
+            return outcome
 
     return lambda chosen, environment=None: Counted(configured(chosen, environment))
 
@@ -152,6 +156,14 @@ def _environment(work: Path, endpoint: str) -> dict[str, str]:
     return {**staged, "DAODAN_ENGINE": "remote", "DAODAN_API_ENDPOINT": endpoint}
 
 
+def _last(answers: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """A phase's last engine outcome, its text cut to its last 4,000 characters: what the App answered to."""
+    if not answers:
+        return None
+    last = answers[-1]
+    return {**last, "text": (last.get("text") or "")[-4000:]}
+
+
 def _session(work: Path, endpoint: str, seconds: float, configured) -> dict[str, Any]:
     """The links and then the map of one endpoint on a fresh copy of the prepared run, as `App._follow` chains them."""
     at = _paths(work)
@@ -160,19 +172,21 @@ def _session(work: Path, endpoint: str, seconds: float, configured) -> dict[str,
     shutil.rmtree(run, ignore_errors=True)
     shutil.copytree(at["prepared"], run)
     counts: Counter = Counter()
-    engines.configured = _counting(counts, configured)
+    answers: list[dict[str, Any]] = []
+    engines.configured = _counting(counts, configured, answers)
     app = launcher.App(work / "app" / endpoint, environment=_environment(work, endpoint))
     # as `App._prepare` leaves them: the App selects a repository by a GitHub branch, the case is pinned at a commit
     app.service, app.context = service, {"run_id": RUN_ID, "path": str(at["checkout"])}
     mapped = None
     try:
         app.link({})
-        links = {**_settled(app, "linked", seconds), "tools": dict(counts)}
+        links = {**_settled(app, "linked", seconds), "tools": dict(counts), "last_answer": _last(answers)}
         # a closed App starts nothing (`App._follow`): links closed at their time leave the map unstarted
         if links["state"] == "done" and not links["timed_out"]:
-            before = Counter(counts)
+            before, asked = Counter(counts), len(answers)
             app.map({})
-            mapped = {**_settled(app, "mapped", seconds), "tools": dict(counts - before)}
+            mapped = {**_settled(app, "mapped", seconds), "tools": dict(counts - before),
+                      "last_answer": _last(answers[asked:])}
     finally:
         app.close()
     manifest = _manifest(service)
@@ -242,12 +256,14 @@ def test_each_engine_task_and_tool_call_is_counted_and_the_engine_answers_as_bef
     engine = _Waiting("codebase_map_flows")
     engine.go.set()
     counts: Counter = Counter()
-    heard = []
-    counted = _counting(counts, lambda chosen, environment=None: engine)({"engine": "remote"})
+    heard, answers = [], []
+    counted = _counting(counts, lambda chosen, environment=None: engine, answers)({"engine": "remote"})
     assert counted.NAME == "waiting"
     outcome = counted.run({"prompt": "p"}, lambda kind, **data: heard.append(kind), lambda: False)
     assert outcome["state"] == "done" and heard == ["tool"]
     assert counts == {"(engine tasks)": 1, "codebase_map_flows": 1}
+    assert answers == [{"state": "done", "cause": None, "text": ""}]
+    assert _last([{"state": "done", "cause": None, "text": "x" * 5000}])["text"] == "x" * 4000
 
 
 def test_a_session_past_its_time_closes_the_app_and_says_it_timed_out(tmp_path, monkeypatch):

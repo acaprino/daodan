@@ -59,7 +59,24 @@ None is written. The benchmark reports the scores against the reference and deci
 
 ## Result
 
-Pending: the first run on Kiri.
+Run on 2026-12-19 from a cloud session: Daodan at `9c5341ae`, `bank-of-anthos` at `db35fea9`, `openrouter-qwen4-35b`
+(`qwen/qwen4-35b-a3b`); Modal run `ap-RGedOn8MdIoq1OqlOUdCIC`, VM `sb-01MA5SN7YC59RDWJ3ZQ7HGPMRW`, sessions sandbox
+`sb-01MA5TBGV5HNEV28SAA76WC6G3`; file [`results/bank-of-anthos-qwen4.json`](results/bank-of-anthos-qwen4.json).
+
+**The map was not drawn: the App ended it at the first of its 186 questions.** Qwen 4 answered the first entry with a
+decision the App refuses («a disposition is excluded or unresolved and requires a short reason», `flow_paths._decision`:
+a `disposition` other than `excluded` or `unresolved`, or no reason of 1 to 400 characters), and `Review.advance` raises
+on a refused decision, so `App.map` ended `incomplete` after 6 s with no entry reviewed. The score is an empty map's:
+0 of 47 nodes, 0 of 26 flows. Which of those the answer was is not in the file: the App keeps only the cause, and the
+driver now keeps each phase's last answer too (`last_answer`).
+
+| Part | Figures |
+| --- | --- |
+| Pipeline, on `daodan-kiri@0.3.2` | 725.8 s, 410 files in the snapshot, 0 pipeline errors, 39 gaps. `stylesheet`, `scip-java@0.14.2` and `scip-typescript@0.6.2` `fresh`; `scip-python@0.6.8` `partial`: `sqlalchemy==1.4.54` has no wheel for the container's Python 3.14.6. No app start was observed (6 `app_not_started`, 5 `image_port_missing`), and the assembly is `partial`: 18 Java and 5 Python files with calls ran in no test, Python's graph is partial and the 3 SQL files have no analyzer. |
+| Network | 14 public hosts, each answered «once» by the flag: the Maven repositories, Docker Hub, GHCR, Alpine, the Microsoft and Google package hosts, `api.github.com` (renovate) and `clients3.google.com` |
+| Session 1, link rules | 547.2 s, `done`, 67 rules; 28 of 60 offered routes called and linked, 6 stores, 29 gaps; 31 tool calls counted in its one engine task (19 `flows`, 7 `read`, 5 `search`) |
+| Session 2, map | 6.0 s, `incomplete`, 186 entries, none reviewed; one engine task, no tool call counted |
+| Sessions | 566.2 s |
 
 ## Earlier result, on Docker
 
