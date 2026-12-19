@@ -59,6 +59,8 @@ def certainty(status: str | None) -> int:
 
 def step_status(step: dict) -> str:
     """The certainty status of a flow step from its `confidence` or `origin`."""
+    if step.get("confidence") == "uncertain" or step.get("handler_confidence") == "uncertain":
+        return "uncertain"
     if step.get("confidence"):
         return step["confidence"]
     origin = step.get("origin")

@@ -44,13 +44,26 @@ def exploration_digest(digest: str, record: dict) -> str:
     return _digest([digest, graphs]) if graphs else digest
 
 
-def stored(manifest: Path) -> list[dict]:
+def stored(manifest: Path, *, gaps: list | None = None) -> list[dict]:
     """Unfiltered rows for updating the working file. Readers use apps() for snapshot matching."""
     try:
         held = json.loads(Path(manifest).with_name(FILE).read_text(encoding="utf-8"))["apps"]
-        return [one for one in held if isinstance(one, dict)] if isinstance(held, list) else []
-    except (OSError, ValueError, KeyError, TypeError):
+        valid = [one for one in held if isinstance(one, dict)] if isinstance(held, list) else []
+        if not isinstance(held, list) or len(valid) != len(held):
+            _unreadable(gaps)
+        return valid
+    except FileNotFoundError:
         return []
+    except (OSError, ValueError, KeyError, TypeError):
+        _unreadable(gaps)
+        return []
+
+
+def _unreadable(gaps):
+    if gaps is not None:
+        gaps.append({"kind": "observations_unreadable", "source": FILE,
+                     "detail": "Could not validate browser observations against the snapshot and dependencies.",
+                     "remedy": "Refresh the pre-map and repeat browser exploration in the container."})
 
 
 def ordinary(row: dict) -> dict:
@@ -64,16 +77,22 @@ def expire_passive(manifest: Path) -> None:
         write(manifest, [ordinary(row) for row in held])
 
 
-def apps(manifest: Path, digest: str) -> list[dict]:
+def apps(manifest: Path, digest: str, *, gaps: list | None = None) -> list[dict]:
     """Only controls observed on this snapshot with the current dependency graphs."""
     from daodan.core import premap
-    held = stored(manifest)
+    held = stored(manifest, gaps=gaps)
     try:
         if held and premap.path(manifest).is_file():
             digest = exploration_digest(digest, premap.load_record(manifest))
-        return [one for one in held if one.get("digest") == digest]
+        current = [one for one in held if one.get("digest") == digest]
     except (OSError, ValueError, KeyError, TypeError):
+        _unreadable(gaps)
         return []
+    if gaps is not None and len(current) != len(held):
+        gaps.append({"kind": "observations_stale", "source": FILE, "count": len(held) - len(current),
+                     "detail": "Excluded browser observations from a different snapshot or dependency resolution.",
+                     "remedy": "Repeat browser exploration on this revision in the container."})
+    return current
 
 
 def rows(manifest: Path, static: list[dict], files: set[str], digest: str) -> list[dict]:

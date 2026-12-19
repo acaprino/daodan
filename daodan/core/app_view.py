@@ -17,7 +17,7 @@ from collections import Counter, defaultdict
 from itertools import chain, islice
 from pathlib import PurePosixPath
 
-from daodan.core import edge_view, graph_algorithms, versions
+from daodan.core import edge_view, flow_evidence, graph_algorithms, versions
 from daodan.core import node_model
 from daodan.core.paths import inside
 from daodan.formats import STACK_SOURCES, unambiguous_formats
@@ -61,9 +61,10 @@ def unlinked(found: dict) -> dict:
     """The calls the link rules of the run join to nothing, each with where it is and why, from the summary of its links;
     none while no rule is recorded."""
     if found.get("status") != "ok" or "gap_count" not in found:
-        return {"gaps": [], "count": 0}
-    return {"gaps": [{"site": gap["site"], "symbol": gap.get("symbol") or "", "reason": gap["reason"]} for gap in found["gaps"]],
-            "count": found["gap_count"]}
+        return {"gaps": [], "count": 0, "available": False}
+    return {"gaps": [{**flow_evidence.gap(gap, "link"), "symbol": gap.get("symbol") or ""}
+                     for gap in found["gaps"]], "count": found["gap_count"], "available": True,
+            "source_gap_count": found.get("source_gap_count", len(found.get("source_gaps", ())))}
 
 
 def _dependencies(module: dict) -> list[dict]:
@@ -597,6 +598,18 @@ def _flow_display(item: dict, entities: dict) -> tuple[str, str, str | None]:
     return entry, name, site
 
 
+def _flow_slice(flow, profile):
+    """The same profile and stopping conditions for the list and the detail, including older saved maps."""
+    variant = next((v for v in flow.get("variants") or () if v.get("profile") == profile), None) if profile else None
+    selected = variant or flow
+    steps = selected["steps"]
+    if profile and not variant:
+        steps = [step for step in steps if step.get("profile") in (None, profile)]
+    gaps = selected.get("gaps", flow.get("gaps", []))
+    complete = selected.get("complete", flow.get("complete")) is True and not gaps
+    return steps, gaps, complete and not any(edge_view.uncertainty(step) for step in steps)
+
+
 def flows_list(envelope: dict, profile: str | None = None) -> dict:
     """Summary list of the envelope's flows (for `/api/flow` and `/api/app/flow` without `id`): ref, display name,
     entry ref, entry_kind, complete flag, step count, plus optional site, variants and divergence count."""
@@ -606,25 +619,14 @@ def flows_list(envelope: dict, profile: str | None = None) -> dict:
     for item in envelope.get("flows", []):
         entry, name, site = _flow_display(item, entities)
         variants = item.get("variants") or []
-        selected_variant = (
-            next((v for v in variants if v.get("profile") == profile), None) if profile is not None else None
-        )
-        if selected_variant is not None:
-            step_count = len(selected_variant["steps"])
-            complete = selected_variant.get("complete", item["complete"])
-        elif profile is not None:
-            step_count = sum(1 for step in item["steps"] if step.get("profile") in (None, profile))
-            complete = item["complete"]
-        else:
-            step_count = len(item["steps"])
-            complete = item["complete"]
+        steps, _, complete = _flow_slice(item, profile)
         rows.append({
             "ref": item["ref"],
             "name": name,
             "entry": entry,
             "entry_kind": item["entry_kind"],
             "complete": complete,
-            "steps": step_count,
+            "steps": len(steps),
             **({"site": site} if site else {}),
             **({"variants": [{"name": v["name"], "profile": v.get("profile"), "condition": v.get("condition")}
                              for v in variants]} if variants else {}),
@@ -698,22 +700,7 @@ def flow(
         return owner.get(file, file)
 
     variants = found.get("variants") or []
-    selected_variant = (
-        next((v for v in variants if v.get("profile") == profile), None) if profile is not None else None
-    )
-    if selected_variant is not None:
-        raw_steps = selected_variant["steps"]
-        complete = selected_variant.get("complete", found["complete"])
-        flow_gaps = selected_variant.get("gaps", found["gaps"])
-    elif profile is not None:
-        raw_steps = [step for step in found["steps"] if step.get("profile") in (None, profile)]
-        complete = found["complete"]
-        flow_gaps = found["gaps"]
-    else:
-        raw_steps = found["steps"]
-        complete = found["complete"]
-        flow_gaps = found["gaps"]
-
+    raw_steps, flow_gaps, complete = _flow_slice(found, profile)
     steps, reached, crossed = [], {}, {}
     for n, step in enumerate(raw_steps, 1):
         source, target = seen(step["source"]), seen(step["target"])
@@ -741,6 +728,8 @@ def flow(
                       "relation": step, "proof": proof,
                       **({"profile": step["profile"]} if step.get("profile") else {}),
                       **({"condition": step["condition"]} if step.get("condition") else {})})
+        if edge_view.uncertainty(step):
+            continue  # shown as a barrier, never a parent or proof of crossing a group
         reached.setdefault(step["target"], n)
         if source != target:
             for end, side, held in ((target, "entries", step["target"]), (source, "exits", step["source"])):
@@ -749,7 +738,7 @@ def flow(
                         {"step": n, "end": held})
     pool = list({(item["source"], item["target"], item["type"], item["site"], item.get("profile")): item
                  for other in envelope.get("flows", []) for item in other["steps"]
-                 if profile is None or item.get("profile") in (None, profile)}.values())
+                 if (profile is None or item.get("profile") in (None, profile)) and not edge_view.uncertainty(item)}.values())
     to_prove = []
     for group in sorted(crossed):
         inner = {end for item in pool for end in (item["source"], item["target"]) if seen(end) == group}
@@ -784,6 +773,7 @@ def flow(
         for div in (found.get("divergences") or ())
     ]
     return {"flow": ref, "entry": seen(found["entry"]), "complete": complete, "steps": steps,
+            "evidence_summary": flow_evidence.summary(raw_steps, flow_gaps),
             **({"profile": profile} if profile is not None else {}),
             **({"variants": [{"name": v["name"], "profile": v.get("profile"), "condition": v.get("condition")}
                              for v in variants]} if variants else {}),

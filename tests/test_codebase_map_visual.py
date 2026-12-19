@@ -439,6 +439,10 @@ class LinkRelationTests(unittest.TestCase):
         self.assertEqual(visual_app_graph({**self.after, "relations": plain})["edges"], visual_app_graph(self.before)["edges"])
 
     def test_an_uncertain_link_is_a_relation_marked_uncertain_never_counted_as_certain(self):
+        gap = next(item for item in self.after["gaps"] if item.get("site") == "web/api.ts:15" and item.get("offered"))
+        self.assertEqual((gap["scope"], gap["kind"]), ("link", "ambiguous_link"))
+        self.assertEqual(len(gap["candidates"]), 2)
+        self.assertTrue(gap["remedy"])
         breed = self.deduced(self.after)["api GET /api/breeds/{}"]
         self.assertEqual((breed["status"], breed["counts"], breed["target"]), ("uncertain", {"calls": 1}, "file:server/app.py"))
         self.assertEqual(breed["evidence"], [{"path": "web/api.ts", "line": 15}, {"path": "server/app.py", "line": 16},

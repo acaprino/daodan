@@ -1137,6 +1137,35 @@ class SystemMapServiceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "'infrastruttura' ora si chiama 'fisico'"):
             self.service.flows("system", about="Pagare un ordine", levels=["infrastruttura"])
 
+    def test_trace_counts_evidence_before_grouping_and_limit_without_promoting_a_possible_path(self):
+        from daodan.core import flows, flow_evidence
+        start = "client.ts::send"
+        first = {"from": start, "to": "api.py::run", "type": "chiama", "origin": "statico", "site": "client.ts:1"}
+        second = {**first, "from": first["to"], "to": "db.py::save", "site": "api.py:3"}
+        links = {"edges": [first, second], "gaps": []}
+
+        def page():
+            return self.service._flow_page(flows.trace(links, start, "from"), "from", "codice", 1, None)
+
+        result = page()
+        self.assertTrue(result["complete"])
+        self.assertEqual(len(result["edges"]), 1)
+        self.assertEqual(result["evidence_summary"], {"steps": 2, "observed_steps": 0, "observed_requests": 0,
+                                                       "uncertain_steps": 0, "gap_count": 0})
+        second.update(grades=["confirmed", "observed"], route=["svc", "GET", "/x"])
+        self.assertEqual(page()["evidence_summary"]["observed_requests"], 1)
+        second.update(conflict=True, confidence="observed")
+        result = page()
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["evidence_summary"]["observed_steps"], 0)
+        self.assertEqual(result["evidence_summary"]["uncertain_steps"], 1)
+        self.assertEqual(result["gaps"][0]["kind"], "conflict")
+        self.assertTrue(result["gaps"][0]["remedy"])
+        first["confidence"] = "uncertain"
+        self.assertNotIn(second["to"], page()["nodes"])
+        truncated = flows.trace(links, start, "from", max_edges=0)
+        self.assertEqual(flow_evidence.trace_gaps(truncated)[0]["site"], first["site"])
+
     def test_trace_answers_one_flow_and_its_uncertain_alternatives_and_records_nothing(self):
         badge, snapshot_dir = "app/web/badge.ts::renderBadge", Path(self.temporary.name).resolve() / ".daodan/map/runs/system/snapshot"
         self.service.flows("system", start=badge, direction="to")  # the links are computed and kept before the listing
@@ -1147,7 +1176,10 @@ class SystemMapServiceTests(unittest.TestCase):
                                  self.service.flows("system", start=badge, direction=direction, level=level))
         self.assertEqual(self.service.trace("system", badge, direction="to", limit=1)["edge_count"],
                          self.service.trace("system", badge, direction="to")["edge_count"])
-        self.assertEqual(len(self.service.trace("system", badge, direction="to", limit=1)["edges"]), 1)
+        limited = self.service.trace("system", badge, direction="to", limit=1)
+        self.assertEqual(len(limited["edges"]), 1)
+        self.assertEqual(limited["evidence_summary"]["steps"], limited["edge_count"])
+        self.assertGreaterEqual(limited["source_gap_count"], len(limited["source_gaps"]))
         asked = self.service.trace("system", badge, direction="to", uncertain=True)
         self.assertEqual((asked["status"], asked["schema"]), ("ok", "daodan/investigation/v1"))
         self.assertNotIn("complete", asked)

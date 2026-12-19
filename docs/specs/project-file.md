@@ -432,8 +432,10 @@ be read. Two steps may cite the same edge.
 In the App's files a flow without profile variants has one variant named `predefinita` (default), with no profile;
 a flow whose envelope carries variants has one per entry, keyed `<flow>#variant:<profile>`. Each variant has one
 `entry` endpoint, each step walks one edge, its `label` is the step's verb, and each step has one transition to the
-next. A gap of an envelope flow is a row of `gaps` with the flow as `subject_id` and the reason as both
-`description` and `cause`.
+next. Each gap points to the flow or variant that encountered it. Flow attributes keep each
+profile's `complete` flag in `profile_coverage`. A variant with gaps stays incomplete. Older files without
+per-profile coverage fall back to the flow's result. A missing flow result cannot establish completeness.
+Edge attributes retain `grades`, `observed` and `handler_confidence` where recorded.
 
 ### `evidence`, `version_evidence`
 
@@ -457,7 +459,7 @@ A gap is something Daodan states it does not know or did not look at. Its meanin
 
 | Column | Type | Meaning |
 |---|---|---|
-| `subject_id` | → `objects`, optional | the object it is about (a node, a flow, a record); empty for the whole project |
+| `subject_id` | → `objects`, optional | the object it is about (a node, a flow, a variant or a record); empty for the whole project |
 | `description` | TEXT | what is missing |
 | `cause` | TEXT | why: required |
 | `remedy` | TEXT, optional | how it can be filled |
@@ -469,7 +471,11 @@ A gap is something Daodan states it does not know or did not look at. Its meanin
 | `kind` | TEXT | the record's kind |
 | `payload_json` | TEXT, valid JSON | its content |
 
-Daodan writes two families of kinds.
+The `gap_context` record carries structured diagnostic fields under `gap`. Its identity uses the digest
+of those fields. Each gap cites `/gap` by a versioned artifact reference and keeps its source site as
+source evidence. The editable gap columns remain authoritative. `description` holds the reason and
+`cause` defaults to it. On read, rows of one multi-subject diagnostic with matching text and site
+are combined using their live subjects. A plain gap needs no extra record.
 
 `identity_match` is the proposal described in [the next section](#recognising-the-same-node-at-re-analysis). Its
 payload: `{"new": <object_id>, "candidates": [<object_id>…], "keys": {"new": <key>, "candidates": [<key>…]}, "sha256": <digest>}`.

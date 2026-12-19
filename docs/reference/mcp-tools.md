@@ -177,6 +177,12 @@ links the recorded rules give, and the snapshot's alone before any rule, so it n
 
 Errors of its own: an unknown `direction` or `level`; `uncertain` with `through` or with a level other than `codice`.
 
+The links overview and trace responses include `source_gaps` up to `limit` and the full
+`source_gap_count`. Read these separately from the gaps reached on the path. For both tools,
+ordinary `from` and `to` traces return [`evidence_summary`](../concepts/gaps.md#reading-a-trace-in-the-app-or-mcp)
+before grouping or paging. `complete` concerns the search. Check `observed_steps` separately
+and correlate effects before claiming that a request completed.
+
 ## Before and after an edit
 
 | Tool | Kind | Parameters (type, default) | Returns | Errors of its own |

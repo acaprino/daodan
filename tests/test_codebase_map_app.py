@@ -767,12 +767,15 @@ def test_pre_map_files_carry_their_technology_or_language_mark():
 
 
 def test_the_calls_joined_to_nothing_say_where_and_why_and_none_before_the_rules():
-    assert app_view.unlinked({"status": "needs_rules"}) == {"gaps": [], "count": 0}
-    found = {"status": "ok", "gaps": [{"site": "a.py:3", "symbol": "a.py::f", "reason": "no module offers it", "key": ["GET"]},
-                                      {"site": "b.py:1", "reason": "several functions"}], "gap_count": 7}
-    assert app_view.unlinked(found) == {"count": 7, "gaps": [
-        {"site": "a.py:3", "symbol": "a.py::f", "reason": "no module offers it"},
-        {"site": "b.py:1", "symbol": "", "reason": "several functions"}]}
+    assert app_view.unlinked({"status": "needs_rules"})["available"] is False
+    found = {"status": "ok", "gaps": [{"site": "a.py:3", "symbol": "a.py::f", "reason": "no module offers it",
+                                       "key": ["GET"], "remedy": "compare the path"},
+                                      {"site": "b.py:1", "reason": "several functions"}], "gap_count": 7,
+             "source_gap_count": 3}
+    shown = app_view.unlinked(found)
+    assert shown["available"] and shown["count"] == 7 and shown["source_gap_count"] == 3
+    assert shown["gaps"][0]["remedy"] == "compare the path" and shown["gaps"][0]["key"] == ["GET"]
+    assert shown["gaps"][1]["symbol"] == ""
 
 
 def test_a_declared_library_passes_its_version_on_and_one_without_has_none():
@@ -2480,6 +2483,17 @@ def test_a_flow_through_a_closed_group_shows_its_two_dependencies_and_the_path_l
     assert opened["to_prove"] == []
     with pytest.raises(ValueError, match="flow:nothing"):
         app_view.flow(envelope, "flow:nothing")
+
+
+@pytest.mark.parametrize("barrier", [{"conflict": True}, {"confidence": "uncertain"}, {"handler_confidence": "uncertain"}])
+def test_an_uncertain_internal_step_cannot_prove_a_crossing_or_become_a_parent(barrier):
+    envelope = payments(linked=True)
+    envelope["flows"][0]["steps"][1].update(barrier)
+    detail = app_view.flow(envelope, "flow:submit")
+    assert not detail["complete"]
+    assert detail["steps"][2]["parent"] is None
+    assert detail["to_prove"][0]["group"] == "build:pay"
+    assert detail["evidence_summary"]["uncertain_steps"] == 1
 
 
 def test_with_the_arc_inside_the_group_the_flow_through_it_is_proved_step_by_step():

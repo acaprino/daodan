@@ -8,6 +8,15 @@ from urllib.parse import urlsplit
 from daodan.core import edge_view
 
 
+# The link format carries passive diagnostics as reason codes, including when there is no report.
+REMEDIES = {
+    "passive_scan_not_started": "Check the application startup and proxy configuration before repeating exploration.",
+    "passive_scan_not_piloted": "Check the surface and available browser automation before requesting passive coverage.",
+    "passive_scan_not_finished": "Check the passive report and repeat the interrupted scan on the same revision.",
+    "alert_without_entry": "Verify the request method, path and application root before assigning a handler.",
+}
+
+
 def checked(report: dict) -> dict:
     """Second boundary for the private reader's reduced data. No arbitrary tool fields."""
     version = report["version"]
@@ -105,9 +114,23 @@ def held(manifest, changed) -> tuple[list[dict], list[str]]:
     except (OSError, ValueError, KeyError):
         kept = None
     if kept is None:
-        stale = any(row.get("passive") for row in observed_entries.stored(manifest))
-        return [], ["passive alerts withheld: the map run's links are not current"] if stale else []
+        errors = []
+        stored = observed_entries.stored(manifest, gaps=errors)
+        stale = any(row.get("passive") or row.get("passive_gap") for row in stored)
+        reasons = [f"{gap['detail']} {gap['remedy']}" for gap in errors]
+        if stale:
+            reasons.append("passive alerts withheld: the map run's links are not current")
+        return [], reasons
     items, gaps = [], []
+    for gap in kept[1].get("source_gaps", ()):
+        if gap.get("source") == observed_entries.FILE:
+            gaps.append(" ".join(filter(None, (gap.get("detail") or gap["kind"], gap.get("remedy")))))
+    # An unstarted or rejected scan has no report from which to recover its coverage.
+    reported = {report["root"] for report in kept[1].get("passive") or ()}
+    for gap in kept[1].get("gaps", ()):
+        reason = gap.get("reason")
+        if reason in REMEDIES and gap.get("site") not in reported:
+            gaps.append(f"passive scan of {gap['site']}: {reason}. {REMEDIES[reason]}")
     for entry in kept[1].get("entries") or ():
         if not entry.get("passive"):
             continue

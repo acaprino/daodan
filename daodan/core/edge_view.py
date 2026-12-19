@@ -85,6 +85,8 @@ def uncertainty(evidence: dict) -> str | None:
     """Why a call, a binding, or an effect derived from it cannot establish a path."""
     if evidence.get("conflict"):
         return "conflicting destinations at the same call site"
+    if evidence.get("confidence") == "uncertain" or evidence.get("handler_confidence") == "uncertain":
+        return "unproved destination"
     return None
 
 _PROTOCOL_BASES = frozenset({"Protocol", "typing.Protocol", "typing_extensions.Protocol"})

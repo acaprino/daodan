@@ -15,6 +15,29 @@ Read the reason at the call site.
 
 In both cases you can still inspect the steps leading up to the request.
 
+## What can I conclude?
+
+Check three things independently before relying on a path.
+
+1. **Scope.** Check the snapshot, profile and entry. A saved map describes that revision. Refresh it
+   after a source or configuration change. Missing entry sources limit claims about *all* entry points.
+2. **Search.** A `complete` trace exhausted the reachable links under its rules. A conflict, missing
+   destination, boundary or budget limits the conclusion to the part reached. A gap on one branch
+   leaves independently supported branches usable.
+3. **Observation.** A `confirmed` link can come entirely from source. Count observed steps separately.
+   A captured request shows that the client sent it. Even observations on every step can come from
+   different runs. To claim an end-to-end execution, correlate the request and its effects in one run.
+
+For example, after a dependency update, a reviewer can establish from source that a fallback renders
+outside a provider. To establish a regression, check the installed version's default behaviour and
+the fallback's actual imports. To claim the fallback worked in a run, exercise that error path in the
+container on the same revision. A successful visit to the ordinary screen leaves that question open.
+
+In Senior Review, leave a required check open when its evidence is missing. Name the affected
+file or job, the conclusion that must wait and the evidence that would close it. A limitation outside
+that check stays visible without reopening unrelated work. A filtered finding and a coverage total
+are accounting information. Neither adds a gap.
+
 ## Why gaps exist
 
 A missing tool, a refused network request or a value computed at runtime can each leave a question open.
@@ -31,7 +54,11 @@ The other decisions are in the [ADR index](../adr/README.md).
 
 ## The record of a gap
 
-A gap is a small dict. Its shape depends on where it is in the pipeline.
+Each producer keeps its native evidence. The map and its readers share a
+[projection](../../daodan/core/flow_evidence.py) for module, entry-source and link gaps.
+`reason` explains the gap, `cause` records a distinct underlying cause and `remedy` gives the next
+check when one is known. `scope` identifies the affected part of the analysis. Keep the producer's
+`kind`, `source`, site and alternatives when supplied. A missing remedy means the next check is unknown.
 
 **In a step's record.** Each step writes the gaps it met into its own record, as a list `gaps`. A gap there has:
 
@@ -49,21 +76,44 @@ Only `kind` is always there. For example, a host the person refused:
  "detail": "example.org:443 was refused: the user blocked it or said no to it"}
 ```
 
-A gap of the flow links has no `kind`: it is `{site, symbol, reason}`, the file and line, the function, and the cause
-in words (`rotta: route not a literal`). A route call that several routes answer adds `key`, `candidates` and
+A flow link gap can have just `site`, `symbol` and `reason`. A missing route has
+`kind: unmatched_route` and a suggested check. A route call that several routes answer adds `key`, `candidates` and
 `offered`. See [Flows and links](flows-and-links.md).
 
 **When no container can run.** The cause and the remedy travel together as the exception `container.Gap(cause,
 remedy)`: for example "WSL is not installed" with the command that enables it. The plan shows the same pair under
 `policy.container`.
 
-**In the map.** The `daodan/visual@1` envelope carries a top-level list `gaps`; each item is `{refs, reason}`: the map
-entities the gap is about (possibly none) and the cause. Each flow carries its own `gaps`, as `{site, reason}`. See
-the [envelope specification](../specs/visual-envelope.md).
+**In the map.** The [envelope](../specs/visual-envelope.md#gaps) attaches `refs` to each project gap.
+A flow and each deployment variant carry the gaps reached from that entry, with the site when known.
+The same unresolved call can affect several flows. Adding those lists together would overcount it.
 
-**In the project file.** The `gaps` table of the `.daodan` file has `subject_id` (the node or flow the gap is about,
-or null), `description`, `cause` and `remedy`. A gap of the envelope is stored with its reason as both `description`
-and `cause`, one row per entity it names, and no remedy. See the [project file specification](../specs/project-file.md).
+**In a saved project.** [Gap rows](../specs/project-file.md#gaps) retain their subject, description,
+cause and remedy. Reopening restores typed context, route candidates, sites, mixed grades and profile
+coverage where stored. An older file can only return what its writer kept. Analyse the revision again
+to recover missing evidence.
+
+### Reading a trace in the App or MCP
+
+The App shows search completion and observed steps separately. In `codebase_map_trace` and
+`codebase_map_flows` with a start and direction `from` or `to`, read `evidence_summary` before
+interpreting the returned page.
+
+| Field | How to read it |
+| --- | --- |
+| `steps` | Original steps reached before grouping or paging, including barriers |
+| `observed_steps` | Steps with run evidence and no unresolved destination |
+| `observed_requests` | Observed steps involving a route. Several steps can refer to one request |
+| `uncertain_steps` | Steps shown as barriers. Unresolved calls without an edge appear only in the gaps |
+| `gap_count` | Gap records on this trace. Check `stopped` and `outside_boundary` separately |
+
+For example, `complete: true` with 4 steps and 0 observed steps means that all four links were
+searched and none carries an observation. `edge_count` is the size of the selected view before
+paging. In the links overview, compare `gap_count` and `source_gap_count` with the respective
+lists to detect omitted rows. The latter covers entry sources, including browser data excluded
+because the snapshot or resolved dependencies changed. A complete trace of one entry cannot
+prove that every entry was discovered. `through` lists entries. With `uncertain: true` the
+investigation returns alternatives for inspection and makes no completeness claim.
 
 ### Where gaps are stored
 

@@ -29,7 +29,7 @@ You and your AI agent can follow a feature across services, inspect the code beh
 | **Static analysis** | Trace calls and match HTTP requests to routes [before launching the app](docs/overview/how-daodan-works.md). |
 | **Runtime analysis** | Run tests and apps in a [Kiri container](#install) and see which functions ran. |
 | **UI exploration** | Trace controls to code in [web, Electron, Tauri and supported Linux desktop apps](docs/architecture/steps/07-run-and-observe.md#active-surfaces). |
-| **Evidence and gaps** | See what the source shows, what ran and [what remains unknown](docs/concepts/gaps.md). |
+| **Evidence and gaps** | Distinguish source matches from observed steps and [see what to verify next](docs/concepts/gaps.md#what-can-i-conclude). |
 | **Secret masking** | Keep recognized keys, passwords and [private `.env` values](#safety) out of MCP source reads. |
 | **Dependency security** | Check versions for [known vulnerabilities](docs/architecture/services/security.md). Rescan saved inventories offline. |
 | **Code review** | Investigate performance issues, race conditions and security flaws [by file and line](plugins/senior-review/README.md). |

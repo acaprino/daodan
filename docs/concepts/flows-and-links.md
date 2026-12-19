@@ -26,6 +26,7 @@ For a missing order, [inspect the first gap →](gaps.md) or look for evidence o
 | Question | Where to look | What the answer covers |
 | --- | --- | --- |
 | Why is this link here? | The [relation](#candidate-and-proven-links) and its source locations | A `confirmed` match can come from the code alone. An `observed` request is evidence from a particular run. |
+| What ran? | [`evidence_summary` on a trace](gaps.md#reading-a-trace-in-the-app-or-mcp) | Read the number of steps with observations alongside any barriers and missing sources. |
 | Did the search finish? | [`complete` on the trace](#where-a-trace-stops) | `true` means the search finished within its rules without a gap or cutoff. |
 | Do the named parts connect? | [`reachability` on a system-map flow](map-model.md#what-verified-means) | `verified` means the declared starts and effects pass the map's connectivity and evidence checks. |
 

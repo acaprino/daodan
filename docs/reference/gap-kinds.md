@@ -17,10 +17,9 @@ The list holds what four searches find over `daodan/` (Python, and the scripts D
    `_step_gaps`);
 4. the tuples `pipeline.RUNTIME_GAPS` and `code_graph.HOLES`.
 
-A `kind` that names something else (a node, an edge, a command, a unit such as `cargo-crate`) is left out. Three
-sorts of gap carry no identifier and are therefore described, not listed: the gaps of the flow links, the exception
-`container.Gap`, and the cause an analyzer or an observer returns with the state `gap`
-([No identifier](#gaps-with-no-identifier)).
+A `kind` that names something else (a node, an edge, a command, a unit such as `cargo-crate`) is left out. Some
+records have [no identifier](#gaps-with-no-identifier), including certain flow gaps, the exception
+`container.Gap`, and the cause an analyzer or an observer returns with the state `gap`.
 
 The column *Remedy* is filled only where the code states one: as the record's `remedy`, or inside its `detail`
 (`approval_required`, `image_port_missing`), or on the result that carries the gap (`observer-failed`).
@@ -306,8 +305,9 @@ Each observer names the outcome of a run through its own `gap` function, with th
 
 The map uses `reason` for gaps in [saved passive evidence](../specs/project-file.md#technical_records).
 `passive_scan_not_finished` covers incomplete coverage or a rejected report.
-`alert_without_entry` counts alerts without a unique matching entry. Opening a
-saved map never starts a scan.
+`alert_without_entry` counts alerts without a unique matching entry. `passive_scan_not_started`
+and `passive_scan_not_piloted` can leave a gap even without a report. The map adds the ZAP source,
+`passive` scope and a suggested check. Opening a saved map never starts a scan.
 
 ## `assemble_graph`
 
@@ -351,10 +351,18 @@ See [Container and egress](../architecture/services/container-and-egress.md),
 
 ## The map
 
-Written by `visual.build_envelope` among the gaps of the envelope, when the finished map is checked.
+Entry sources, link readers and the map projection supply these diagnostics. A trace includes the
+ones that affect its path. Entry source gaps remain visible at project scope.
 
 | Kind | Emitted by | Cause | Remedy |
 | --- | --- | --- | --- |
+| `observations_stale` | `observed_entries.py` | browser evidence belongs to another snapshot or dependency resolution | repeat exploration on the current revision |
+| `observations_unreadable` | `observed_entries.py` | browser data or its binding could not be read | refresh the pre-map and explore again |
+| `unmatched_route` | `flows.py` | no route matches the request | compare method and path with the service routes |
+| `ambiguous_link` | `flow_evidence.py` | several possible handlers | check the deployment profile against the candidates |
+| `conflict` | `flow_evidence.py` | a site has conflicting destinations | compare the destinations on the same snapshot |
+| `unproved_destination`, `unproved_entry` | `flow_evidence.py`, `visual.py` | the target or entry binding is uncertain | verify the binding at the site |
+| `limit` | `flow_evidence.py` | the trace reached its edge budget | narrow the boundary or continue from the omitted site |
 | `incoherent_relation` | `daodan/core/visual.py` | a relation names a node the map does not have, or is more certain than the weaker of its two nodes; `relation` is its ref, `refs` its nodes, `reason` the cause. The relation is left as it is | run the analysis again; if the gap stays, what produced the relation is wrong |
 
 ## Queries on a finished analysis
@@ -374,7 +382,7 @@ A search on an index that is not fresh returns one gap as text, `retrieval_<stat
 
 ## Gaps with no identifier
 
-- **Flow links.** A gap of `flow-links.json` is `{site, symbol, reason}` with no `kind` (`daodan/core/flows.py`,
+- **Flow links.** Some gaps in `flow-links.json` supply only `site`, `symbol` and `reason` (`daodan/core/flows.py`,
   `daodan/core/http_wrappers.py`). See [Flows and links](../concepts/flows-and-links.md).
 - **No container.** `container.Gap(cause, remedy)` is raised by `daodan/core/container.py`,
   `daodan/core/container_runner.py`, `daodan/core/kiri_linux.py`, `daodan/core/node_preparation.py`,

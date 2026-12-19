@@ -56,7 +56,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import card_store  # noqa: E402
 from daodan.core import confinement  # noqa: E402
-from daodan.core import edge_view  # noqa: E402
+from daodan.core import edge_view, flow_evidence  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import node_model  # noqa: E402
 from daodan.core.paths import inside  # noqa: E402
@@ -282,7 +282,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                              "reason": f"shared_member: {conflict.get('member')}"})
     for gap in graph.get("gaps", []):
         gaps.append({"refs": [by_id[item] for item in gap.get("modules", []) if item in by_id],
-                     "reason": gap.get("kind") or gap.get("reason") or json.dumps(gap, sort_keys=True)})
+                     **flow_evidence.gap(gap, "module")})
     for edge in graph.get("edges", []):
         if edge.get("source") in by_id and edge.get("target") in by_id:
             relation(edge["kind"], by_id[edge["source"]], by_id[edge["target"]], edge.get("status", "confirmed"),
@@ -637,7 +637,7 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
     def step_row(edge: dict) -> dict:
         return {"source": ref(edge["from"]), "target": ref(edge["to"]), "type": edge["type"],
                 "origin": edge["origin"], "generators": edge_view.generators(edge), "site": edge["site"],
-                **{key: edge[key] for key in ("route", "confidence", "resolver", "conflict", "grades", "observed",
+                **{key: edge[key] for key in ("route", "confidence", "handler_confidence", "resolver", "conflict", "grades", "observed",
                                               "profile", "profile_site", "condition")
                    if key in edge}}
 
@@ -653,7 +653,8 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
         # A known handler can write on other paths even when the binding of this control is unproved.
         if reason := edge_view.uncertainty(entry):
             flow = {"nodes": [entry["symbol"]], "edges": [], "complete": False,
-                    "gaps": [{"site": entry["site"], "reason": reason}]}
+                    "gaps": [{**entry, "reason": reason, "kind": "unproved_entry",
+                              "remedy": "Verify which function handles the event at this site."}]}
             variants: list[dict] = []
         else:
             flow = flows.trace(links, entry["symbol"], "from")
@@ -672,7 +673,7 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
                     "complete": pflow["complete"],
                     "nodes": sorted({ref(node) for node in pflow["nodes"]}),
                     "steps": psteps,
-                    "gaps": [{k: gap[k] for k in ("site", "reason")} for gap in pflow["gaps"]],
+                    "gaps": flow_evidence.trace_gaps(pflow),
                 })
         if variants:
             # Keep only steps reachable along profile-compatible paths (`map-model.md`, «Following a flow across
@@ -701,10 +702,13 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
                     "complete": flow["complete"], "nodes": flow_nodes, "steps": steps,
                     **({"variants": variants} if variants else {}),
                     **({"divergences": divs} if divs else {}),
-                    "gaps": [{k: gap[k] for k in ("site", "reason")} for gap in flow["gaps"]]})
+                    "gaps": flow_evidence.trace_gaps(flow)})
     for gap in links["gaps"]:
         count = f" × {gap['count']}" if gap.get("reason") == "alert_without_entry" else ""
-        gaps.append({"refs": [ref(gap["symbol"])] if gap.get("symbol") else [], "reason": f"flow: {gap['reason']}{count} ({gap['site']})"})
+        gaps.append({**flow_evidence.gap(gap, "link"), "refs": [ref(gap["symbol"])] if gap.get("symbol") else [],
+                     "reason": f"flow: {gap['reason']}{count} ({gap['site']})", "cause": gap.get("cause") or gap["reason"]})
+    for gap in links.get("source_gaps", ()):
+        gaps.append({"refs": [], **flow_evidence.gap(gap, "entry_source")})
     return out, _link_relations(links)
 
 

@@ -184,7 +184,9 @@ def test_multiple_profile_edges_never_mask_a_missing_route(tmp_path):
     links = flows.cached_links(manifest, flows.load_rules(manifest.with_name("flow-rules.json")))
     assert len([e for e in links["edges"] if e.get("route")]) == 4
     assert (links["routes"]["called"], links["routes"]["linked"]) == (3, 2)
-    assert any("/no-handler" in gap["reason"] for gap in links["gaps"])
+    missing, = [gap for gap in links["gaps"] if "/no-handler" in gap["reason"]]
+    assert missing["kind"] == "unmatched_route" and missing["remedy"]
+    assert missing["key"][-1] == "/no-handler"
 
 
 @pytest.mark.usefixtures("secretlint_token")
