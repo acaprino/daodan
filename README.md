@@ -40,6 +40,7 @@ A change can break a caller your tests never reach. [How Daodan compares with ot
 
 <p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> ·
+  <a href="docs/technology-support.md">Supported technologies</a> ·
   <a href="#before-you-ship-a-vibe-coded-app">Before you ship</a> ·
   <a href="#example-for-a-coding-agent">Try an agent prompt</a> ·
   <a href="docs/README.md">Docs</a> ·
