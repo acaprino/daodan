@@ -107,24 +107,41 @@ def reachable(starts: Iterable[Hashable], successors: Callable[[Hashable], Itera
     return set(breadth_first_search(starts, successors))
 
 
+def _closure(condensed: nx.DiGraph, seed: Callable[[int], object], *, backward: bool = False) -> dict:
+    """The transitive closure over a condensation (Purdom 1970): each component's value is its `seed` united (`|`)
+    with its successors' values, in reverse topological order (`nx.topological_sort`), or with its predecessors' in
+    topological order where `backward`, so that each is final before a component that reaches it reads it. `seed` is
+    asked for each component in that order; a value is a set, or an integer of bits."""
+    order = list(nx.topological_sort(condensed))
+    closure: dict = {}
+    for component in order if backward else reversed(order):
+        value = seed(component)
+        for other in condensed.predecessors(component) if backward else condensed.successors(component):
+            value |= closure[other]
+        closure[component] = value
+    return closure
+
+
 def reach_counts(nodes: Iterable[Hashable], successors: Callable[[Hashable], Iterable[Hashable]]) -> dict:
     """How many of `nodes` each one reaches, itself included (the size of `reachable` from it), for all at once: the
-    transitive closure over the condensation (`nx.condensation`), each component's the union of its own members and of
-    its successors' in reverse topological order. A closure is kept as the bits of an integer, the members of a component
-    on consecutive bits, so that a union is one `|` and memory stays one bit per pair of nodes, where `reachable` from
-    each node would walk the shared part of the graph again. Only edges between `nodes` count."""
+    transitive closure over the condensation (`_closure` on `nx.condensation`). A closure is kept as the bits of an
+    integer, the members of a component on the bits after those of the components it reaches, so that a union is one
+    `|` and memory stays one bit per pair of nodes, where `reachable` from each node would walk the shared part of the
+    graph again. Only edges between `nodes` count."""
     inside = set(nodes)
     graph = nx.DiGraph()
     graph.add_nodes_from(inside)
     graph.add_edges_from((node, target) for node in inside for target in successors(node) if target in inside)
     condensed = nx.condensation(graph)
-    closure, start = {}, 0
-    for component in reversed(list(nx.topological_sort(condensed))):
+    start = 0
+
+    def members(component: int) -> int:  # the next bits, in the order `_closure` asks
+        nonlocal start
         size = len(condensed.nodes[component]["members"])
-        bits, start = ((1 << size) - 1) << start, start + size
-        for successor in condensed.successors(component):
-            bits |= closure[successor]
-        closure[component] = bits
+        start += size
+        return ((1 << size) - 1) << (start - size)
+
+    closure = _closure(condensed, members)
     mapping = condensed.graph["mapping"]
     return {node: closure[mapping[node]].bit_count() for node in inside}
 
@@ -195,32 +212,20 @@ def condensation_reachability(
     incoming_visible: Mapping[Hashable, set],
     outgoing_visible: Mapping[Hashable, set],
 ) -> tuple[dict[Hashable, set], dict[Hashable, set]]:
-    """Multi-hop visible ancestors and descendants for every hidden node via `nx.condensation`."""
+    """Multi-hop visible ancestors and descendants for every hidden node: the transitive closure over the condensation
+    (`_closure` on `nx.condensation`), backward for the ancestors."""
     graph = nx.DiGraph()
     graph.add_nodes_from(hidden_nodes)
     graph.add_edges_from((u, v) for u, v in hidden_edges if u != v)
     if len(graph) == 0:
         return {}, {}
     condensed = nx.condensation(graph)
-    topo = list(nx.topological_sort(condensed))
-    scc_in: dict[int, set] = {}
-    for scc_id in topo:
-        members = condensed.nodes[scc_id]["members"]
-        merged = set()
-        for member in members:
-            merged.update(incoming_visible.get(member, ()))
-        for pred in condensed.predecessors(scc_id):
-            merged.update(scc_in[pred])
-        scc_in[scc_id] = merged
-    scc_out: dict[int, set] = {}
-    for scc_id in reversed(topo):
-        members = condensed.nodes[scc_id]["members"]
-        merged = set()
-        for member in members:
-            merged.update(outgoing_visible.get(member, ()))
-        for succ in condensed.successors(scc_id):
-            merged.update(scc_out[succ])
-        scc_out[scc_id] = merged
+
+    def visible(ends: Mapping[Hashable, set]) -> Callable[[int], set]:
+        return lambda component: set().union(*(ends.get(member, ()) for member in condensed.nodes[component]["members"]))
+
+    scc_in = _closure(condensed, visible(incoming_visible), backward=True)
+    scc_out = _closure(condensed, visible(outgoing_visible))
     mapping = condensed.graph["mapping"]
     vis_in = {node: scc_in[mapping[node]] for node in graph.nodes}
     vis_out = {node: scc_out[mapping[node]] for node in graph.nodes}
