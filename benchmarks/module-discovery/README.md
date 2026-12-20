@@ -163,6 +163,34 @@ The readers alone: units P 95%, R 33%; files 23%; edges P 61%, R 17%. The map op
 22), polar (69 of 83), hono (14 of 20), bank-of-anthos (1 of 14) and kotaemon (2 units, neither of them
 expected); the other ten cases open with none, because their units come from the models the container runs.
 
+### D04.2 · Fast scan after the ownership change
+
+On 2026-12-20, `develop` at `d9a5dfe68` matched `5c46b2bf` on all 15 pinned projects. All 45 runs finished
+from fresh snapshots. All 135 signatures matched the [D04.1 report](results/report.json), three per run
+for units, file owners and internal edges. The deviations and scores also matched case by case.
+
+| Pooled over 45 runs per revision | Correct | Detected | Expected | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Units | 318 | 336 | 963 | 94.6% | 33.0% |
+| Internal edges | 390 | 636 | 2,289 | 61.3% | 17.0% |
+
+Both revisions assigned 14,787 of 65,394 files correctly (22.6%) and reported zero duplicate units.
+The rerun used four concurrent batches. On bank-of-anthos, `profiles-files` recorded a `source_unavailable`
+gap in each run because the secret check withheld content. This did not change the scored results.
+The `full` results above remain those of D04.1. The [ownership tests](../../tests/test_premap_ownership.py)
+cover resuming after Step 4.
+
+To reproduce from the repository root, use a new results directory and keep the baseline in place.
+The comparison drops only the Daodan revision and elapsed times from the two `fast` reports.
+
+```sh
+out=$(mktemp -d)
+uv run python benchmarks/module-discovery/run.py --out "$out"
+uv run python benchmarks/module-discovery/compare.py --results "$out"
+jq -e -s 'map(.modes.fast | del(.cases[].runs[].daodan, .cases[].runs[].seconds)) | .[0] == .[1]' \
+  benchmarks/module-discovery/results/report.json "$out/report.json"
+```
+
 ### Causes (rules 2 and 3)
 
 Every deviation of `full` has one of 21 causes; [`results/causes.md`](results/causes.md) ranks them by rule 3, gives
