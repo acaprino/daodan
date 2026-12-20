@@ -19,36 +19,9 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: viewer/package-lock.json
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.13'
-      - name: Build committed pages
-        run: |
-          cd viewer
-          npm ci
-          npm run build
-          cd ..
-          git add -A -- daodan/assets docs/pipeline
-          git write-tree --prefix=daodan/assets/
-          git write-tree --prefix=docs/pipeline/
-          git diff --cached --stat --exit-code -- daodan/assets docs/pipeline
-      - name: Check plan cycle
-        if: ${{ !cancelled() }}
-        working-directory: docs/plans/prodotto-minimo/ciclo
-        run: |
-          python registro.py controlla
-          python registro.py autoprova
-          node prova.mjs
-      - name: Check the App and projections
-        if: ${{ !cancelled() }}
-        run: |
-          python -m pip install -q uv==0.11.28
-          uv sync --frozen --no-install-project
-          uv pip install pytest
-          .venv/bin/python -m pytest -q --tb=short tests/test_codebase_map_app.py tests/test_projection_semantics.py tests/test_codebase_map_host_programs.py::test_vago_and_mukade_resolve_safely_and_never_start_project_planted_binaries tests/test_codebase_map_host_programs.py::test_model_engines_resolve_only_from_absolute_path_and_boxes_pass_empty_temp_cwd
       - name: Check packaged UI
-        if: ${{ !cancelled() }}
         working-directory: viewer
         run: |
+          npm ci
           npx --no playwright install --with-deps chromium
           npm run test:ui

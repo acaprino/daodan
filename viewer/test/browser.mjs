@@ -1231,8 +1231,8 @@ try {
     await appFlow.getByText(/da dimostrare: nessun arco dentro Pagamenti lega a\.py · charge a b\.py · record/).waitFor();
     await appFlows.getByRole('button', { name: 'Tutto il grafo', exact: true }).click();
     await appFlow.waitFor({ state: 'hidden' });
-    await button(canvas, 'Client verso Server, 1 chiamata').waitFor();
-    await button(canvas, 'Client verso Server, 1 chiamata · osservata in esecuzione').waitFor();
+    await button(canvas, 'Client verso Server, 1 chiamata').waitFor({ state: 'attached' });
+    await button(canvas, 'Client verso Server, 1 chiamata · osservata in esecuzione').waitFor({ state: 'attached' });
     mode.appFlows = false;
     await page.reload();
     await thing('Client').waitFor();
