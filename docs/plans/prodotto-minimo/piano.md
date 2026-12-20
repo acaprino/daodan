@@ -1,12 +1,12 @@
 # Daodan: piano completo verso il prodotto minimo
 
-Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al commit `b2d0a19a`.
+Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al commit `4bb14d02`.
 
 **Da dove partire.** La prossima attività da lanciare è D03.2a (numero 19a): il prompt è nella sezione W2. Per vedere tutto in fila, vai alla sezione 3.
 
-**Dove sei oggi.** D03.1 è chiusa come audit statico. D04.1 è in corso in un'altra sessione. D04.2 è entrata su `develop` e la sua regressione su `typer` è corretta: resta il confronto con la misura di D04.1. Le altre attività di W0 e W1 sono ancora da fare.
+**Dove sei oggi.** D03.1 è chiusa come audit statico. D04.1 è chiusa dalla misura del passo 4 (pull request 134). D04.2 è entrata su `develop`: per chiuderla va rifatta su `develop` la misura di D04.1. D04.7 è pronta e D04.8 aspetta cinque tue risposte. In W6 la misura di Senior Review è partita in anticipo (pull request 136): D17.1 e D17.3 sono in corso. Le altre attività di W0 e W1 sono ancora da fare.
 
-**Che cosa contiene.** 100 attività in undici wave: 58 portano al prodotto minimo (W0–W5), 42 vengono dopo (W6–W10). 59 prompt pronti da incollare. 23 decisioni tue, di cui 22 ancora aperte.
+**Che cosa contiene.** 102 attività in undici wave: 60 portano al prodotto minimo (W0–W5), 42 vengono dopo (W6–W10). 61 prompt pronti da incollare. 23 decisioni tue, di cui 22 ancora aperte.
 
 **Fonti.** Il foglio `Daodan-Jira.xlsx` (72 attività, 27 etichette, 65 legami); il rapporto della deep review del 13 dicembre; `matrix.json` di D03.1; il repository. Il documento vivo con le stesse schede è [il piano a wave](https://claude.ai/artifact/F69TmSJyEkSNrt53bAcnk1). Il carico per Ethel è in [`ethel/ethel-load.json`](ethel/ethel-load.json), accanto a questo file.
 
@@ -14,7 +14,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 1. Il piano in breve: perimetro, promesse, wave e cancelli
 2. Decisioni tue
-3. Sequenza unica, da 1 a 100
+3. Sequenza unica, da 1 a 102
 4. Etichette: modulo, wave, funzione e le altre
 5. Attività per area
 6. W0 · Si pubblica
@@ -29,7 +29,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 ## 1. Il piano in breve
 
-Il prodotto minimo si raggiunge in sei wave, da W0 a W5, con 58 attività: ogni wave si chiude con un cancello misurabile e lascia un prodotto pubblicabile. Il piano unisce il backlog Jira del 20 dicembre e gli interventi ancora aperti della deep review del 13 dicembre, i cui difetti aperti sono ancora marcati `xfail` nei 13 file `tests/test_findings_*.py`.
+Il prodotto minimo si raggiunge in sei wave, da W0 a W5, con 60 attività: ogni wave si chiude con un cancello misurabile e lascia un prodotto pubblicabile. Il piano unisce il backlog Jira del 20 dicembre e gli interventi ancora aperti della deep review del 13 dicembre, i cui difetti aperti sono ancora marcati `xfail` nei 13 file `tests/test_findings_*.py`.
 
 ### 1.1 Perimetro del prodotto minimo
 
@@ -114,15 +114,17 @@ Le decisioni aperte della deep review sono 23; 22 aspettano ancora una tua rispo
 
 Una decisione in più nasce da D03.2 e non dalla deep review: se approvare l'ADR del 13 dicembre, ancora «Proposed», che sposta indirizzi e connessioni fuori dal riconoscitore. Se lo approvi, D03.2c diventa parte di D24.1.
 
+Cinque domande in più nascono dalla misura del passo 4 e stanno nella scheda di D04.8, in W2: i servizi Compose come unità, le cartelle con solo `requirements*.txt`, le cartelle Terraform, fixture e template con un manifesto, e le famiglie fuori perimetro (CocoaPods, Helm, servizi con solo Dockerfile). La domanda su pnpm, Yarn e Bun della stessa misura è DR-D7.
+
 D28.2, in W1, controlla quali di queste hanno già una risposta nel repository e aggiorna la tabella.
 
-## 3. Sequenza unica, da 1 a 100
+## 3. Sequenza unica, da 1 a 102
 
-Se porti avanti una sola sessione per volta, segui i numeri da 1 a 58. Ogni numero rispetta tutte le dipendenze: quando arrivi a una riga, ciò che le serve è già chiuso. Il prompt è nella scheda della wave, sotto il titolo con lo stesso codice.
+Se porti avanti una sola sessione per volta, segui i numeri da 1 a 60. Ogni numero rispetta tutte le dipendenze: quando arrivi a una riga, ciò che le serve è già chiuso. Il prompt è nella scheda della wave, sotto il titolo con lo stesso codice.
 
-La sequenza si ferma in quattro punti, dove serve una tua risposta prima di proseguire: prima del 17 (decisioni DR-D7, DR-D8, DR-D18), prima del 28 (le nove decisioni di W3), prima del 42 (DR-D10, DR-D15, DR-D16) e prima del 47 (DR-D17 e DR-D22; DR-D12 è già presa). Le righe 4 e 58 chiedono a te la pull request verso `main`. Le righe 34 e 39 sono le due corse a pagamento del pilota.
+La sequenza si ferma in cinque punti, dove serve una tua risposta prima di proseguire: prima del 17 (decisioni DR-D7, DR-D8, DR-D18), prima del 26 (le cinque domande di contratto del passo 4), prima del 30 (le nove decisioni di W3), prima del 44 (DR-D10, DR-D15, DR-D16) e prima del 49 (DR-D17 e DR-D22; DR-D12 è già presa). Le righe 4 e 60 chiedono a te la pull request verso `main`. Le righe 36 e 41 sono le due corse a pagamento del pilota.
 
-I numeri da 59 a 100 sono le attività dopo il prodotto minimo, nell'ordine delle wave da W6 a W10. L'ordine intero è controllato da uno script: nessuna attività viene prima di una da cui dipende.
+I numeri da 61 a 102 sono le attività dopo il prodotto minimo, nell’ordine delle wave da W6 a W10. L’ordine intero è controllato da uno script: nessuna attività viene prima di una da cui dipende.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Corsa a pagamento | Stato |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -135,7 +137,7 @@ I numeri da 59 a 100 sono le attività dopo il prodotto minimo, nell'ordine dell
 | 7 | D01.1 Casi limite dell’inventario | W1 | misura | Nessuna |  | Pronta |
 | 8 | D02.1 Casi di lettura completa e parziale | W1 | misura | Nessuna |  | Pronta |
 | 9 | D03.1 Tecnologie senza regola | W1 | misura | Nessuna |  | Fatta |
-| 10 | D04.1 Moduli attesi e rilevati | W1 | misura | Nessuna |  | In corso |
+| 10 | D04.1 Moduli attesi e rilevati | W1 | misura | Nessuna |  | Fatta |
 | 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna |  | Pronta |
 | 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna |  | Pronta |
 | 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna |  | Pronta |
@@ -150,82 +152,84 @@ I numeri da 59 a 100 sono le attività dopo il prodotto minimo, nell'ordine dell
 | 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 |  |  |
 | 23 | D04.5 Monorepo pnpm, Yarn e Bun | W2 | correzione | D04.1, D28.2, DR-D7 |  |  |
 | 24 | D04.6 Lettore CI completo | W2 | correzione | D28.2, DR-D18 |  |  |
-| 25 | D05.2 Risoluzione delle chiamate e indici parziali | W2 | correzione | D05.1, D02.2 |  |  |
-| 26 | D06.2 Ingressi riuniti nel passo 6 | W2 | correzione | D06.1, D04.2 |  |  |
-| 27 | D10.2 Rifiuto sicuro e ripristino del container | W3 | verifica | D10.1 | Su richiesta |  |
-| 28 | D07.2 Gira solo ciò che è approvato | W3 | correzione | D28.2, DR-D3, DR-D14 | Su richiesta |  |
-| 29 | D07.5 Un solo ambiente per modulo | W3 | correzione | D28.2, DR-D21 | Su richiesta |  |
-| 30 | D07.6 Pacchetti di sistema verificati | W3 | correzione | D04.6, DR-D1 | Su richiesta |  |
-| 31 | D07.7 Prontezza ed esito dell’avvio | W3 | correzione | D28.2, DR-D2, DR-D5, DR-D6 | Su richiesta |  |
-| 32 | D07.8 Requisiti di esecuzione in un solo modello | W3 | correzione | D28.2, DR-D9 | Su richiesta |  |
-| 33 | D10.3 Kiri: memoria e ciclo di vita | W3 | correzione | D10.2, DR-D4 | Su richiesta |  |
-| 34 | D07.3 Corsa di base del pilota | W3 | misura | D07.1, D10.2, D04.5 | Sì |  |
-| 35 | D11.1 Arresti prima della prima schermata | W3 | correzione | D07.7 |  |  |
-| 36 | D11.2 Controlli di Chromium, Electron e Tauri | W3 | verifica | Nessuna |  |  |
-| 37 | D12.1 Lettori Tk e AT-SPI dopo il primo gesto | W3 | verifica | Nessuna |  |  |
-| 38 | D12.2 Finestre cambiate e controlli assenti | W3 | correzione | D12.1 |  |  |
-| 39 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | Sì |  |
-| 40 | D08.1 Effetti attesi di due flussi reali | W4 | misura | Nessuna |  |  |
-| 41 | D08.2 Ingressi e chiamate uniti con la provenienza | W4 | correzione | D05.2, D06.2 |  |  |
-| 42 | D11.3 Gesti e risposte nei due flussi web | W4 | correzione | D11.1, D08.1, DR-D16 |  |  |
-| 43 | D08.4 Freschezza ed evidenze osservate | W4 | correzione | D28.2, DR-D10, DR-D15 |  |  |
-| 44 | D08.3 Dal gesto al risultato | W4 | verifica | D08.1, D08.2, D11.3 | Sì |  |
-| 45 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna |  |  |
-| 46 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 |  |  |
-| 47 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 |  |  |
-| 48 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 |  |  |
-| 49 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Su richiesta |  |
-| 50 | D14.1 Continuità delle identità su revisioni reali | W5 | verifica | Nessuna |  |  |
-| 51 | D14.2 Conflitti, note e fonti dopo una nuova analisi | W5 | correzione | D14.1 |  |  |
-| 52 | D15.1 Compiti comparabili con e senza mappa | W5 | misura | Nessuna |  |  |
-| 53 | D15.2 CLI, MCP e Codebase Map a confronto | W5 | verifica | D15.1 |  |  |
-| 54 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Sì |  |
-| 55 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 |  |  |
-| 56 | D28.3 Semplificazione | W5 | correzione | Cancelli W2 e W3, DR-D17, DR-D22 |  |  |
-| 57 | D28.4 Governo e orchestrazione | W5 | correzione | D10.3, DR-D12, DR-D22 |  |  |
-| 58 | D28.5 Release del prodotto minimo | W5 | rilascio | Tutte le attività W0–W5 |  |  |
-| 59 | D17.1 Due casi di review con difetti noti | W6 | misura | Nessuna |  |  |
-| 60 | D17.2 Assegnazioni, copertura e costo della review | W6 | misura | D17.1 |  |  |
-| 61 | D17.3 Difetti rilevati con e senza mappa | W6 | misura | D17.2 |  |  |
-| 62 | D17.4 Ruoli e lenti di sicurezza della review misurati | W6 | misura | D17.2 |  |  |
-| 63 | D15.3 Risparmio di token a parità di qualità | W6 | misura | D15.2 |  |  |
-| 64 | D19.1 Piano per modulo sui risultati salvati | W7 | misura | Nessuna |  |  |
-| 65 | D19.2 Piano nativo, piano IA e correzioni a confronto | W7 | misura | D19.1, D07.3, D07.2 |  |  |
-| 66 | D19.3 Decidere se estendere la prova del piano IA | W7 | decisione | D19.2 |  |  |
-| 67 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Sì |  |
-| 68 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna |  |  |
-| 69 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 |  |  |
-| 70 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna |  |  |
-| 71 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 |  |  |
-| 72 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | W7 | decisione | D22.2, D16.2 |  |  |
-| 73 | D09.4 Cancelli del motore prima di un nuovo feed | W8 | correzione | D09.2 |  |  |
-| 74 | D09.3 Avvisi per Go, Maven e NuGet | W8 | estensione | D09.2, D09.4 |  |  |
-| 75 | D09.5 Avvisi per RubyGems, Composer e pacchetti Debian e Ubuntu | W8 | estensione | D09.3 |  |  |
-| 76 | D23.1 Blocco all’avvio o barriera di accesso | W8 | estensione | Nessuna |  |  |
-| 77 | D23.2 Riuso della sessione di test del progetto | W8 | estensione | D23.1, D16.2 |  |  |
-| 78 | D24.1 Copertura degli indirizzi variabili | W8 | estensione | Nessuna |  |  |
-| 79 | D24.2 Connessioni attribuite al punto del codice | W8 | estensione | D24.1, D10.2, D16.2 |  |  |
-| 80 | D25.1 Perimetro di acquisizione passiva | W8 | estensione | Nessuna |  |  |
-| 81 | D25.2 Isolamento e continuità in caso di guasto | W8 | estensione | D25.1, D10.2, D16.2 |  |  |
-| 82 | D25.3 Comando esplicito in App e MCP | W8 | estensione | D25.2 |  |  |
-| 83 | D25.4 Acquisizione ZAP su consenso, misurata su app reali | W8 | verifica | D25.3, D23.1 | Su richiesta |  |
-| 84 | D30.1 Perimetro e regole d'ingaggio dell'analisi white-hat | W8 | decisione | D25.2, D23.1 |  |  |
-| 85 | D30.2 Analisi white-hat su app con vulnerabilità note | W8 | misura | D30.1, D10.2 | Su richiesta |  |
-| 86 | D30.3 Rilievi white-hat nel rapporto, con la prova che si ripete | W8 | estensione | D30.2, D17.3 |  |  |
-| 87 | D12.3 Controlli leggibili per Kivy, Dear PyGui e PyQt5 | W9 | verifica | D12.2 | Su richiesta |  |
-| 88 | D22.4 Esplorazione guidata nel passo 7, spenta di default | W9 | correzione | D22.3 | Su richiesta |  |
-| 89 | D27.1 Prima piattaforma per una prova isolata | W9 | decisione | Nessuna |  |  |
-| 90 | D27.2 Prova minima per la piattaforma scelta | W9 | estensione | D27.1 |  |  |
-| 91 | D27.3 Prova minima eseguita sulla piattaforma scelta | W9 | estensione | D27.2 | Sì |  |
-| 92 | D29.1 Modello della mappa del flusso applicativo | W9 | decisione | D11.3, D12.2 |  |  |
-| 93 | D29.2 Mappa costruita dalle esplorazioni | W9 | estensione | D29.1, D08.3 | Su richiesta |  |
-| 94 | D29.3 Mappa del flusso aperta in una tela nell'App | W9 | estensione | D29.2, D13.2 |  |  |
-| 95 | D29.4 Mappa del flusso modificabile e annotata | W9 | estensione | D29.3, D14.2 |  |  |
-| 96 | D26.1 Lettura locale di un flusso salvato | W10 | estensione | Nessuna |  |  |
-| 97 | D26.2 Ripresa della stesura della guida | W10 | estensione | D26.1, D14.2 |  |  |
-| 98 | D26.3 Spiegare un singolo rilievo con Mxplain | W10 | estensione | D26.2 |  |  |
-| 99 | D26.4 Conservare e riesaminare le decisioni di review | W10 | estensione | D26.3 |  |  |
-| 100 | D26.5 Guida esportata come documentazione finale | W10 | estensione | D26.2 |  |  |
+| 25 | D04.7 Tre difetti ricorrenti del passo 4 | W2 | correzione | D04.1 |  | Pronta |
+| 26 | D04.8 Contratto del passo 4: cinque domande | W2 | decisione | D04.1 |  |  |
+| 27 | D05.2 Risoluzione delle chiamate e indici parziali | W2 | correzione | D05.1, D02.2 |  |  |
+| 28 | D06.2 Ingressi riuniti nel passo 6 | W2 | correzione | D06.1, D04.2 |  |  |
+| 29 | D10.2 Rifiuto sicuro e ripristino del container | W3 | verifica | D10.1 | Su richiesta |  |
+| 30 | D07.2 Gira solo ciò che è approvato | W3 | correzione | D28.2, DR-D3, DR-D14 | Su richiesta |  |
+| 31 | D07.5 Un solo ambiente per modulo | W3 | correzione | D28.2, DR-D21 | Su richiesta |  |
+| 32 | D07.6 Pacchetti di sistema verificati | W3 | correzione | D04.6, DR-D1 | Su richiesta |  |
+| 33 | D07.7 Prontezza ed esito dell’avvio | W3 | correzione | D28.2, DR-D2, DR-D5, DR-D6 | Su richiesta |  |
+| 34 | D07.8 Requisiti di esecuzione in un solo modello | W3 | correzione | D28.2, DR-D9 | Su richiesta |  |
+| 35 | D10.3 Kiri: memoria e ciclo di vita | W3 | correzione | D10.2, DR-D4 | Su richiesta |  |
+| 36 | D07.3 Corsa di base del pilota | W3 | misura | D07.1, D10.2, D04.5 | Sì |  |
+| 37 | D11.1 Arresti prima della prima schermata | W3 | correzione | D07.7 |  |  |
+| 38 | D11.2 Controlli di Chromium, Electron e Tauri | W3 | verifica | Nessuna |  |  |
+| 39 | D12.1 Lettori Tk e AT-SPI dopo il primo gesto | W3 | verifica | Nessuna |  |  |
+| 40 | D12.2 Finestre cambiate e controlli assenti | W3 | correzione | D12.1 |  |  |
+| 41 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | Sì |  |
+| 42 | D08.1 Effetti attesi di due flussi reali | W4 | misura | Nessuna |  |  |
+| 43 | D08.2 Ingressi e chiamate uniti con la provenienza | W4 | correzione | D05.2, D06.2 |  |  |
+| 44 | D11.3 Gesti e risposte nei due flussi web | W4 | correzione | D11.1, D08.1, DR-D16 |  |  |
+| 45 | D08.4 Freschezza ed evidenze osservate | W4 | correzione | D28.2, DR-D10, DR-D15 |  |  |
+| 46 | D08.3 Dal gesto al risultato | W4 | verifica | D08.1, D08.2, D11.3 | Sì |  |
+| 47 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna |  |  |
+| 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 |  |  |
+| 49 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 |  |  |
+| 50 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 |  |  |
+| 51 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Su richiesta |  |
+| 52 | D14.1 Continuità delle identità su revisioni reali | W5 | verifica | Nessuna |  |  |
+| 53 | D14.2 Conflitti, note e fonti dopo una nuova analisi | W5 | correzione | D14.1 |  |  |
+| 54 | D15.1 Compiti comparabili con e senza mappa | W5 | misura | Nessuna |  |  |
+| 55 | D15.2 CLI, MCP e Codebase Map a confronto | W5 | verifica | D15.1 |  |  |
+| 56 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Sì |  |
+| 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 |  |  |
+| 58 | D28.3 Semplificazione | W5 | correzione | Cancelli W2 e W3, DR-D17, DR-D22 |  |  |
+| 59 | D28.4 Governo e orchestrazione | W5 | correzione | D10.3, DR-D12, DR-D22 |  |  |
+| 60 | D28.5 Release del prodotto minimo | W5 | rilascio | Tutte le attività W0–W5 |  |  |
+| 61 | D17.1 Due casi di review con difetti noti | W6 | misura | Nessuna |  | In corso |
+| 62 | D17.2 Assegnazioni, copertura e costo della review | W6 | misura | D17.1 |  |  |
+| 63 | D17.3 Difetti rilevati con e senza mappa | W6 | misura | D17.2 |  | In corso |
+| 64 | D17.4 Ruoli e lenti di sicurezza della review misurati | W6 | misura | D17.2 |  |  |
+| 65 | D15.3 Risparmio di token a parità di qualità | W6 | misura | D15.2 |  |  |
+| 66 | D19.1 Piano per modulo sui risultati salvati | W7 | misura | Nessuna |  |  |
+| 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | W7 | misura | D19.1, D07.3, D07.2 |  |  |
+| 68 | D19.3 Decidere se estendere la prova del piano IA | W7 | decisione | D19.2 |  |  |
+| 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Sì |  |
+| 70 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna |  |  |
+| 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 |  |  |
+| 72 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna |  |  |
+| 73 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 |  |  |
+| 74 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | W7 | decisione | D22.2, D16.2 |  |  |
+| 75 | D09.4 Cancelli del motore prima di un nuovo feed | W8 | correzione | D09.2 |  |  |
+| 76 | D09.3 Avvisi per Go, Maven e NuGet | W8 | estensione | D09.2, D09.4 |  |  |
+| 77 | D09.5 Avvisi per RubyGems, Composer e pacchetti Debian e Ubuntu | W8 | estensione | D09.3 |  |  |
+| 78 | D23.1 Blocco all’avvio o barriera di accesso | W8 | estensione | Nessuna |  |  |
+| 79 | D23.2 Riuso della sessione di test del progetto | W8 | estensione | D23.1, D16.2 |  |  |
+| 80 | D24.1 Copertura degli indirizzi variabili | W8 | estensione | Nessuna |  |  |
+| 81 | D24.2 Connessioni attribuite al punto del codice | W8 | estensione | D24.1, D10.2, D16.2 |  |  |
+| 82 | D25.1 Perimetro di acquisizione passiva | W8 | estensione | Nessuna |  |  |
+| 83 | D25.2 Isolamento e continuità in caso di guasto | W8 | estensione | D25.1, D10.2, D16.2 |  |  |
+| 84 | D25.3 Comando esplicito in App e MCP | W8 | estensione | D25.2 |  |  |
+| 85 | D25.4 Acquisizione ZAP su consenso, misurata su app reali | W8 | verifica | D25.3, D23.1 | Su richiesta |  |
+| 86 | D30.1 Perimetro e regole d'ingaggio dell'analisi white-hat | W8 | decisione | D25.2, D23.1 |  |  |
+| 87 | D30.2 Analisi white-hat su app con vulnerabilità note | W8 | misura | D30.1, D10.2 | Su richiesta |  |
+| 88 | D30.3 Rilievi white-hat nel rapporto, con la prova che si ripete | W8 | estensione | D30.2, D17.3 |  |  |
+| 89 | D12.3 Controlli leggibili per Kivy, Dear PyGui e PyQt5 | W9 | verifica | D12.2 | Su richiesta |  |
+| 90 | D22.4 Esplorazione guidata nel passo 7, spenta di default | W9 | correzione | D22.3 | Su richiesta |  |
+| 91 | D27.1 Prima piattaforma per una prova isolata | W9 | decisione | Nessuna |  |  |
+| 92 | D27.2 Prova minima per la piattaforma scelta | W9 | estensione | D27.1 |  |  |
+| 93 | D27.3 Prova minima eseguita sulla piattaforma scelta | W9 | estensione | D27.2 | Sì |  |
+| 94 | D29.1 Modello della mappa del flusso applicativo | W9 | decisione | D11.3, D12.2 |  |  |
+| 95 | D29.2 Mappa costruita dalle esplorazioni | W9 | estensione | D29.1, D08.3 | Su richiesta |  |
+| 96 | D29.3 Mappa del flusso aperta in una tela nell'App | W9 | estensione | D29.2, D13.2 |  |  |
+| 97 | D29.4 Mappa del flusso modificabile e annotata | W9 | estensione | D29.3, D14.2 |  |  |
+| 98 | D26.1 Lettura locale di un flusso salvato | W10 | estensione | Nessuna |  |  |
+| 99 | D26.2 Ripresa della stesura della guida | W10 | estensione | D26.1, D14.2 |  |  |
+| 100 | D26.3 Spiegare un singolo rilievo con Mxplain | W10 | estensione | D26.2 |  |  |
+| 101 | D26.4 Conservare e riesaminare le decisioni di review | W10 | estensione | D26.3 |  |  |
+| 102 | D26.5 Guida esportata come documentazione finale | W10 | estensione | D26.2 |  |  |
 
 ## 4. Etichette
 
@@ -250,13 +254,13 @@ Le funzioni:
 - Decisione: chiude con una scelta scritta e la misura che la sostiene.
 - Estensione: aggiunge una capacità nuova.
 
-Conteggi: misura 30, correzione 30, estensione 20, verifica 13, decisione 5, rilascio 2. Per wave: W0 4, W1 12, W2 10, W3 13, W4 7, W5 12, W6 5, W7 9, W8 14, W9 9, W10 5.
+Conteggi: correzione 31, misura 30, estensione 20, verifica 13, decisione 6, rilascio 2. Per wave: W0 4, W1 12, W2 12, W3 13, W4 7, W5 12, W6 5, W7 9, W8 14, W9 9, W10 5.
 
 L'etichetta di funzione è una mia classificazione dal titolo e dal prompt di ogni attività: cambiala dove non ti torna.
 
 ## 5. Attività per area
 
-Le 100 attività per etichetta di modulo: le 72 del foglio Jira, 13 nate dalla deep review e 15 aggiunte il 20 dicembre su tua richiesta. Le aree 29 e 30 sono nuove. La colonna «Stato dell'area» è quella del tuo foglio.
+Le 102 attività per etichetta di modulo: le 72 del foglio Jira, 13 nate dalla deep review, 15 aggiunte il 20 dicembre su tua richiesta e 2 nate dalla misura del passo 4. Le aree 29 e 30 sono nuove. La colonna «Stato dell’area» è quella del tuo foglio.
 
 ### 01 Inventario e formati · `daodan-inventario`
 
@@ -287,16 +291,18 @@ Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minim
 
 ### 04 Moduli e dipendenze · `daodan-moduli`
 
-Stato dell'area nel foglio: Parziale. Attività: 6, di cui 6 nel prodotto minimo.
+Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 10 | D04.1 Moduli attesi e rilevati | W1 | misura | Nessuna | In corso |
+| 10 | D04.1 Moduli attesi e rilevati | W1 | misura | Nessuna | Fatta |
 | 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 | In corso |
 | 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 | Da fare |
 | 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 | Da fare |
 | 23 | D04.5 Monorepo pnpm, Yarn e Bun (nuova) | W2 | correzione | D04.1, D28.2, DR-D7 | Da fare |
 | 24 | D04.6 Lettore CI completo (nuova) | W2 | correzione | D28.2, DR-D18 | Da fare |
+| 25 | D04.7 Tre difetti ricorrenti del passo 4 (nuova) | W2 | correzione | D04.1 | Pronta |
+| 26 | D04.8 Contratto del passo 4: cinque domande (nuova) | W2 | decisione | D04.1 | Da fare |
 
 ### 05 Collegamento delle chiamate · `daodan-chiamate`
 
@@ -305,7 +311,7 @@ Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minim
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna | Pronta |
-| 25 | D05.2 Risoluzione delle chiamate e indici parziali | W2 | correzione | D05.1, D02.2 | Da fare |
+| 27 | D05.2 Risoluzione delle chiamate e indici parziali | W2 | correzione | D05.1, D02.2 | Da fare |
 
 ### 06 Punti di ingresso · `daodan-ingressi`
 
@@ -314,7 +320,7 @@ Stato dell'area nel foglio: Parziale. Attività: 2, di cui 2 nel prodotto minimo
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna | Pronta |
-| 26 | D06.2 Ingressi riuniti nel passo 6 | W2 | correzione | D06.1, D04.2 | Da fare |
+| 28 | D06.2 Ingressi riuniti nel passo 6 | W2 | correzione | D06.1, D04.2 | Da fare |
 
 ### 07 Test e avvio in Kiri · `daodan-esecuzione-kiri`
 
@@ -323,13 +329,13 @@ Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna | Pronta |
-| 28 | D07.2 Gira solo ciò che è approvato | W3 | correzione | D28.2, DR-D3, DR-D14 | Da fare |
-| 29 | D07.5 Un solo ambiente per modulo (nuova) | W3 | correzione | D28.2, DR-D21 | Da fare |
-| 30 | D07.6 Pacchetti di sistema verificati (nuova) | W3 | correzione | D04.6, DR-D1 | Da fare |
-| 31 | D07.7 Prontezza ed esito dell’avvio (nuova) | W3 | correzione | D28.2, DR-D2, DR-D5, DR-D6 | Da fare |
-| 32 | D07.8 Requisiti di esecuzione in un solo modello (nuova) | W3 | correzione | D28.2, DR-D9 | Da fare |
-| 34 | D07.3 Corsa di base del pilota | W3 | misura | D07.1, D10.2, D04.5 | Da fare |
-| 39 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | Da fare |
+| 30 | D07.2 Gira solo ciò che è approvato | W3 | correzione | D28.2, DR-D3, DR-D14 | Da fare |
+| 31 | D07.5 Un solo ambiente per modulo (nuova) | W3 | correzione | D28.2, DR-D21 | Da fare |
+| 32 | D07.6 Pacchetti di sistema verificati (nuova) | W3 | correzione | D04.6, DR-D1 | Da fare |
+| 33 | D07.7 Prontezza ed esito dell’avvio (nuova) | W3 | correzione | D28.2, DR-D2, DR-D5, DR-D6 | Da fare |
+| 34 | D07.8 Requisiti di esecuzione in un solo modello (nuova) | W3 | correzione | D28.2, DR-D9 | Da fare |
+| 36 | D07.3 Corsa di base del pilota | W3 | misura | D07.1, D10.2, D04.5 | Da fare |
+| 41 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | Da fare |
 
 ### 08 Grafo e flussi · `daodan-grafo-flussi`
 
@@ -337,10 +343,10 @@ Stato dell'area nel foglio: Parziale. Attività: 4, di cui 4 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 40 | D08.1 Effetti attesi di due flussi reali | W4 | misura | Nessuna | Da fare |
-| 41 | D08.2 Ingressi e chiamate uniti con la provenienza | W4 | correzione | D05.2, D06.2 | Da fare |
-| 43 | D08.4 Freschezza ed evidenze osservate (nuova) | W4 | correzione | D28.2, DR-D10, DR-D15 | Da fare |
-| 44 | D08.3 Dal gesto al risultato | W4 | verifica | D08.1, D08.2, D11.3 | Da fare |
+| 42 | D08.1 Effetti attesi di due flussi reali | W4 | misura | Nessuna | Da fare |
+| 43 | D08.2 Ingressi e chiamate uniti con la provenienza | W4 | correzione | D05.2, D06.2 | Da fare |
+| 45 | D08.4 Freschezza ed evidenze osservate (nuova) | W4 | correzione | D28.2, DR-D10, DR-D15 | Da fare |
+| 46 | D08.3 Dal gesto al risultato | W4 | verifica | D08.1, D08.2, D11.3 | Da fare |
 
 ### 09 Sicurezza delle dipendenze · `daodan-sicurezza-dipendenze`
 
@@ -349,10 +355,10 @@ Stato dell'area nel foglio: Parziale. Attività: 5, di cui 2 nel prodotto minimo
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna | Pronta |
-| 47 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 | Da fare |
-| 73 | D09.4 Cancelli del motore prima di un nuovo feed (nuova) | W8 | correzione | D09.2 | Da fare |
-| 74 | D09.3 Avvisi per Go, Maven e NuGet | W8 | estensione | D09.2, D09.4 | Da fare |
-| 75 | D09.5 Avvisi per RubyGems, Composer e pacchetti Debian e Ubuntu (nuova) | W8 | estensione | D09.3 | Da fare |
+| 49 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 | Da fare |
+| 75 | D09.4 Cancelli del motore prima di un nuovo feed (nuova) | W8 | correzione | D09.2 | Da fare |
+| 76 | D09.3 Avvisi per Go, Maven e NuGet | W8 | estensione | D09.2, D09.4 | Da fare |
+| 77 | D09.5 Avvisi per RubyGems, Composer e pacchetti Debian e Ubuntu (nuova) | W8 | estensione | D09.3 | Da fare |
 
 ### 10 Isolamento e rete · `daodan-isolamento-rete`
 
@@ -361,8 +367,8 @@ Stato dell'area nel foglio: Operativo. Attività: 3, di cui 3 nel prodotto minim
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna | Pronta |
-| 27 | D10.2 Rifiuto sicuro e ripristino del container | W3 | verifica | D10.1 | Da fare |
-| 33 | D10.3 Kiri: memoria e ciclo di vita (nuova) | W3 | correzione | D10.2, DR-D4 | Da fare |
+| 29 | D10.2 Rifiuto sicuro e ripristino del container | W3 | verifica | D10.1 | Da fare |
+| 35 | D10.3 Kiri: memoria e ciclo di vita (nuova) | W3 | correzione | D10.2, DR-D4 | Da fare |
 
 ### 11 Web e webview · `daodan-web-webview`
 
@@ -370,9 +376,9 @@ Stato dell'area nel foglio: Parziale. Attività: 3, di cui 3 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 35 | D11.1 Arresti prima della prima schermata | W3 | correzione | D07.7 | Da fare |
-| 36 | D11.2 Controlli di Chromium, Electron e Tauri | W3 | verifica | Nessuna | Da fare |
-| 42 | D11.3 Gesti e risposte nei due flussi web | W4 | correzione | D11.1, D08.1, DR-D16 | Da fare |
+| 37 | D11.1 Arresti prima della prima schermata | W3 | correzione | D07.7 | Da fare |
+| 38 | D11.2 Controlli di Chromium, Electron e Tauri | W3 | verifica | Nessuna | Da fare |
+| 44 | D11.3 Gesti e risposte nei due flussi web | W4 | correzione | D11.1, D08.1, DR-D16 | Da fare |
 
 ### 12 Desktop Linux · `daodan-desktop-linux`
 
@@ -380,9 +386,9 @@ Stato dell'area nel foglio: Parziale. Attività: 3, di cui 2 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 37 | D12.1 Lettori Tk e AT-SPI dopo il primo gesto | W3 | verifica | Nessuna | Da fare |
-| 38 | D12.2 Finestre cambiate e controlli assenti | W3 | correzione | D12.1 | Da fare |
-| 87 | D12.3 Controlli leggibili per Kivy, Dear PyGui e PyQt5 (nuova) | W9 | verifica | D12.2 | Da fare |
+| 39 | D12.1 Lettori Tk e AT-SPI dopo il primo gesto | W3 | verifica | Nessuna | Da fare |
+| 40 | D12.2 Finestre cambiate e controlli assenti | W3 | correzione | D12.1 | Da fare |
+| 89 | D12.3 Controlli leggibili per Kivy, Dear PyGui e PyQt5 (nuova) | W9 | verifica | D12.2 | Da fare |
 
 ### 13 App e visualizzatore · `daodan-app-viewer`
 
@@ -391,8 +397,8 @@ Stato dell'area nel foglio: Operativo. Attività: 3, di cui 3 nel prodotto minim
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 2 | D13.3 Riapertura del progetto nella finestra Windows | W0 | verifica | D18.1 | Da fare |
-| 54 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Da fare |
-| 55 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 | Da fare |
+| 56 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Da fare |
+| 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 | Da fare |
 
 ### 14 File .daodan e cronologia · `daodan-storico-progetto`
 
@@ -400,8 +406,8 @@ Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minim
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 50 | D14.1 Continuità delle identità su revisioni reali | W5 | verifica | Nessuna | Da fare |
-| 51 | D14.2 Conflitti, note e fonti dopo una nuova analisi | W5 | correzione | D14.1 | Da fare |
+| 52 | D14.1 Continuità delle identità su revisioni reali | W5 | verifica | Nessuna | Da fare |
+| 53 | D14.2 Conflitti, note e fonti dopo una nuova analisi | W5 | correzione | D14.1 | Da fare |
 
 ### 15 CLI, MCP e Codebase Map · `daodan-mcp-contesto`
 
@@ -409,9 +415,9 @@ Stato dell'area nel foglio: Operativo. Attività: 3, di cui 2 nel prodotto minim
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 52 | D15.1 Compiti comparabili con e senza mappa | W5 | misura | Nessuna | Da fare |
-| 53 | D15.2 CLI, MCP e Codebase Map a confronto | W5 | verifica | D15.1 | Da fare |
-| 63 | D15.3 Risparmio di token a parità di qualità | W6 | misura | D15.2 | Da fare |
+| 54 | D15.1 Compiti comparabili con e senza mappa | W5 | misura | Nessuna | Da fare |
+| 55 | D15.2 CLI, MCP e Codebase Map a confronto | W5 | verifica | D15.1 | Da fare |
+| 65 | D15.3 Risparmio di token a parità di qualità | W6 | misura | D15.2 | Da fare |
 
 ### 16 Protezione dei segreti · `daodan-segreti`
 
@@ -420,8 +426,8 @@ Stato dell'area nel foglio: Parziale. Attività: 3, di cui 3 nel prodotto minimo
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna | Pronta |
-| 48 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 | Da fare |
-| 49 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Da fare |
+| 50 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 | Da fare |
+| 51 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Da fare |
 
 ### 17 Senior Review · `daodan-senior-review`
 
@@ -429,10 +435,10 @@ Stato dell'area nel foglio: Parziale. Attività: 4, di cui 0 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 59 | D17.1 Due casi di review con difetti noti | W6 | misura | Nessuna | Da fare |
-| 60 | D17.2 Assegnazioni, copertura e costo della review | W6 | misura | D17.1 | Da fare |
-| 61 | D17.3 Difetti rilevati con e senza mappa | W6 | misura | D17.2 | Da fare |
-| 62 | D17.4 Ruoli e lenti di sicurezza della review misurati (nuova) | W6 | misura | D17.2 | Da fare |
+| 61 | D17.1 Due casi di review con difetti noti | W6 | misura | Nessuna | In corso |
+| 62 | D17.2 Assegnazioni, copertura e costo della review | W6 | misura | D17.1 | Da fare |
+| 63 | D17.3 Difetti rilevati con e senza mappa | W6 | misura | D17.2 | In corso |
+| 64 | D17.4 Ruoli e lenti di sicurezza della review misurati (nuova) | W6 | misura | D17.2 | Da fare |
 
 ### 18 Pubblicazione · `daodan-release`
 
@@ -450,9 +456,9 @@ Stato dell'area nel foglio: In prova. Attività: 3, di cui 0 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 64 | D19.1 Piano per modulo sui risultati salvati | W7 | misura | Nessuna | Da fare |
-| 65 | D19.2 Piano nativo, piano IA e correzioni a confronto | W7 | misura | D19.1, D07.3, D07.2 | Da fare |
-| 66 | D19.3 Decidere se estendere la prova del piano IA | W7 | decisione | D19.2 | Da fare |
+| 66 | D19.1 Piano per modulo sui risultati salvati | W7 | misura | Nessuna | Da fare |
+| 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | W7 | misura | D19.1, D07.3, D07.2 | Da fare |
+| 68 | D19.3 Decidere se estendere la prova del piano IA | W7 | decisione | D19.2 | Da fare |
 
 ### 20 Mappa automatica con IA · `daodan-mappa-ia`
 
@@ -460,9 +466,9 @@ Stato dell'area nel foglio: In prova. Attività: 3, di cui 2 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 45 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna | Da fare |
-| 46 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 | Da fare |
-| 67 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Da fare |
+| 47 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna | Da fare |
+| 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 | Da fare |
+| 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Da fare |
 
 ### 21 Revisione dello stack con IA · `daodan-verifica-stack-ia`
 
@@ -470,8 +476,8 @@ Stato dell'area nel foglio: In prova. Attività: 2, di cui 0 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 68 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna | Da fare |
-| 69 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 | Da fare |
+| 70 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna | Da fare |
+| 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 | Da fare |
 
 ### 22 Navigazione guidata da IA · `daodan-guida-ui-ia`
 
@@ -479,10 +485,10 @@ Stato dell'area nel foglio: In prova. Attività: 4, di cui 0 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 70 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna | Da fare |
-| 71 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 | Da fare |
-| 72 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | W7 | decisione | D22.2, D16.2 | Da fare |
-| 88 | D22.4 Esplorazione guidata nel passo 7, spenta di default (nuova) | W9 | correzione | D22.3 | Da fare |
+| 72 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna | Da fare |
+| 73 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 | Da fare |
+| 74 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | W7 | decisione | D22.2, D16.2 | Da fare |
+| 90 | D22.4 Esplorazione guidata nel passo 7, spenta di default (nuova) | W9 | correzione | D22.3 | Da fare |
 
 ### 23 Accessi e credenziali · `daodan-accessi`
 
@@ -490,8 +496,8 @@ Stato dell'area nel foglio: Proposto. Attività: 2, di cui 0 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 76 | D23.1 Blocco all’avvio o barriera di accesso | W8 | estensione | Nessuna | Da fare |
-| 77 | D23.2 Riuso della sessione di test del progetto | W8 | estensione | D23.1, D16.2 | Da fare |
+| 78 | D23.1 Blocco all’avvio o barriera di accesso | W8 | estensione | Nessuna | Da fare |
+| 79 | D23.2 Riuso della sessione di test del progetto | W8 | estensione | D23.1, D16.2 | Da fare |
 
 ### 24 Indirizzi e connessioni · `daodan-connessioni`
 
@@ -499,8 +505,8 @@ Stato dell'area nel foglio: Parziale. Attività: 2, di cui 0 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 78 | D24.1 Copertura degli indirizzi variabili | W8 | estensione | Nessuna | Da fare |
-| 79 | D24.2 Connessioni attribuite al punto del codice | W8 | estensione | D24.1, D10.2, D16.2 | Da fare |
+| 80 | D24.1 Copertura degli indirizzi variabili | W8 | estensione | Nessuna | Da fare |
+| 81 | D24.2 Connessioni attribuite al punto del codice | W8 | estensione | D24.1, D10.2, D16.2 | Da fare |
 
 ### 25 Scansione passiva ZAP · `daodan-zap-passivo`
 
@@ -508,10 +514,10 @@ Stato dell'area nel foglio: In prova. Attività: 4, di cui 0 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 80 | D25.1 Perimetro di acquisizione passiva | W8 | estensione | Nessuna | Da fare |
-| 81 | D25.2 Isolamento e continuità in caso di guasto | W8 | estensione | D25.1, D10.2, D16.2 | Da fare |
-| 82 | D25.3 Comando esplicito in App e MCP | W8 | estensione | D25.2 | Da fare |
-| 83 | D25.4 Acquisizione ZAP su consenso, misurata su app reali (nuova) | W8 | verifica | D25.3, D23.1 | Da fare |
+| 82 | D25.1 Perimetro di acquisizione passiva | W8 | estensione | Nessuna | Da fare |
+| 83 | D25.2 Isolamento e continuità in caso di guasto | W8 | estensione | D25.1, D10.2, D16.2 | Da fare |
+| 84 | D25.3 Comando esplicito in App e MCP | W8 | estensione | D25.2 | Da fare |
+| 85 | D25.4 Acquisizione ZAP su consenso, misurata su app reali (nuova) | W8 | verifica | D25.3, D23.1 | Da fare |
 
 ### 26 Guida del progetto e Mxplain · `daodan-guida-mxplain`
 
@@ -519,11 +525,11 @@ Stato dell'area nel foglio: Proposto. Attività: 5, di cui 0 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 96 | D26.1 Lettura locale di un flusso salvato | W10 | estensione | Nessuna | Da fare |
-| 97 | D26.2 Ripresa della stesura della guida | W10 | estensione | D26.1, D14.2 | Da fare |
-| 98 | D26.3 Spiegare un singolo rilievo con Mxplain | W10 | estensione | D26.2 | Da fare |
-| 99 | D26.4 Conservare e riesaminare le decisioni di review | W10 | estensione | D26.3 | Da fare |
-| 100 | D26.5 Guida esportata come documentazione finale (nuova) | W10 | estensione | D26.2 | Da fare |
+| 98 | D26.1 Lettura locale di un flusso salvato | W10 | estensione | Nessuna | Da fare |
+| 99 | D26.2 Ripresa della stesura della guida | W10 | estensione | D26.1, D14.2 | Da fare |
+| 100 | D26.3 Spiegare un singolo rilievo con Mxplain | W10 | estensione | D26.2 | Da fare |
+| 101 | D26.4 Conservare e riesaminare le decisioni di review | W10 | estensione | D26.3 | Da fare |
+| 102 | D26.5 Guida esportata come documentazione finale (nuova) | W10 | estensione | D26.2 | Da fare |
 
 ### 27 Piattaforme native e terminale · `daodan-piattaforme-native`
 
@@ -531,9 +537,9 @@ Stato dell'area nel foglio: Differito. Attività: 3, di cui 0 nel prodotto minim
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 89 | D27.1 Prima piattaforma per una prova isolata | W9 | decisione | Nessuna | Da fare |
-| 90 | D27.2 Prova minima per la piattaforma scelta | W9 | estensione | D27.1 | Da fare |
-| 91 | D27.3 Prova minima eseguita sulla piattaforma scelta (nuova) | W9 | estensione | D27.2 | Da fare |
+| 91 | D27.1 Prima piattaforma per una prova isolata | W9 | decisione | Nessuna | Da fare |
+| 92 | D27.2 Prova minima per la piattaforma scelta | W9 | estensione | D27.1 | Da fare |
+| 93 | D27.3 Prova minima eseguita sulla piattaforma scelta (nuova) | W9 | estensione | D27.2 | Da fare |
 
 ### 28 Prodotto minimo · `daodan-mvp`
 
@@ -543,9 +549,9 @@ Stato dell'area nel foglio: Nuova. Attività: 5, di cui 5 nel prodotto minimo.
 | --- | --- | --- | --- | --- | --- |
 | 5 | D28.1 Scheda del prodotto minimo (nuova) | W1 | misura | Nessuna | Pronta |
 | 6 | D28.2 Inventario dei rilievi aperti (nuova) | W1 | misura | Nessuna | Pronta |
-| 56 | D28.3 Semplificazione (nuova) | W5 | correzione | Cancelli W2 e W3, DR-D17, DR-D22 | Da fare |
-| 57 | D28.4 Governo e orchestrazione (nuova) | W5 | correzione | D10.3, DR-D12, DR-D22 | Da fare |
-| 58 | D28.5 Release del prodotto minimo (nuova) | W5 | rilascio | Tutte le attività W0–W5 | Da fare |
+| 58 | D28.3 Semplificazione (nuova) | W5 | correzione | Cancelli W2 e W3, DR-D17, DR-D22 | Da fare |
+| 59 | D28.4 Governo e orchestrazione (nuova) | W5 | correzione | D10.3, DR-D12, DR-D22 | Da fare |
+| 60 | D28.5 Release del prodotto minimo (nuova) | W5 | rilascio | Tutte le attività W0–W5 | Da fare |
 
 ### 29 Mappa del flusso applicativo · `daodan-mappa-flusso`
 
@@ -553,10 +559,10 @@ Stato dell'area nel foglio: Nuova. Attività: 4, di cui 0 nel prodotto minimo.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 92 | D29.1 Modello della mappa del flusso applicativo (nuova) | W9 | decisione | D11.3, D12.2 | Da fare |
-| 93 | D29.2 Mappa costruita dalle esplorazioni (nuova) | W9 | estensione | D29.1, D08.3 | Da fare |
-| 94 | D29.3 Mappa del flusso aperta in una tela nell'App (nuova) | W9 | estensione | D29.2, D13.2 | Da fare |
-| 95 | D29.4 Mappa del flusso modificabile e annotata (nuova) | W9 | estensione | D29.3, D14.2 | Da fare |
+| 94 | D29.1 Modello della mappa del flusso applicativo (nuova) | W9 | decisione | D11.3, D12.2 | Da fare |
+| 95 | D29.2 Mappa costruita dalle esplorazioni (nuova) | W9 | estensione | D29.1, D08.3 | Da fare |
+| 96 | D29.3 Mappa del flusso aperta in una tela nell'App (nuova) | W9 | estensione | D29.2, D13.2 | Da fare |
+| 97 | D29.4 Mappa del flusso modificabile e annotata (nuova) | W9 | estensione | D29.3, D14.2 | Da fare |
 
 ### 30 Analisi white-hat · `daodan-whitehat`
 
@@ -564,9 +570,9 @@ Stato dell'area nel foglio: Nuova. Attività: 3, di cui 0 nel prodotto minimo.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 84 | D30.1 Perimetro e regole d'ingaggio dell'analisi white-hat (nuova) | W8 | decisione | D25.2, D23.1 | Da fare |
-| 85 | D30.2 Analisi white-hat su app con vulnerabilità note (nuova) | W8 | misura | D30.1, D10.2 | Da fare |
-| 86 | D30.3 Rilievi white-hat nel rapporto, con la prova che si ripete (nuova) | W8 | estensione | D30.2, D17.3 | Da fare |
+| 86 | D30.1 Perimetro e regole d'ingaggio dell'analisi white-hat (nuova) | W8 | decisione | D25.2, D23.1 | Da fare |
+| 87 | D30.2 Analisi white-hat su app con vulnerabilità note (nuova) | W8 | misura | D30.1, D10.2 | Da fare |
+| 88 | D30.3 Rilievi white-hat nel rapporto, con la prova che si ripete (nuova) | W8 | estensione | D30.2, D17.3 | Da fare |
 
 ## 6. W0 · Si pubblica
 
@@ -587,7 +593,7 @@ Le schede seguono l'ordine della sequenza unica.
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 1 di 100 (prodotto minimo: 1–58) |
+| Numero | 1 di 102 (prodotto minimo: 1–60) |
 | Wave | W0 · Si pubblica |
 | Area | 18 Pubblicazione |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -639,7 +645,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 2 di 100 (prodotto minimo: 1–58) |
+| Numero | 2 di 102 (prodotto minimo: 1–60) |
 | Wave | W0 · Si pubblica |
 | Area | 13 App e visualizzatore |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -690,7 +696,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 3 di 100 (prodotto minimo: 1–58) |
+| Numero | 3 di 102 (prodotto minimo: 1–60) |
 | Wave | W0 · Si pubblica |
 | Area | 18 Pubblicazione |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -736,7 +742,7 @@ Chiudi con: corse ed esiti, ciò che non hai verificato, stato (completo, incomp
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 4 di 100 (prodotto minimo: 1–58) |
+| Numero | 4 di 102 (prodotto minimo: 1–60) |
 | Wave | W0 · Si pubblica |
 | Area | 18 Pubblicazione |
 | Funzione | Rilascio: porta una versione fino alla pubblicazione |
@@ -812,7 +818,7 @@ Le schede seguono l'ordine della sequenza unica.
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 5 di 100 (prodotto minimo: 1–58) |
+| Numero | 5 di 102 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 28 Prodotto minimo |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -862,7 +868,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 6 di 100 (prodotto minimo: 1–58) |
+| Numero | 6 di 102 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 28 Prodotto minimo |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -908,7 +914,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 7 di 100 (prodotto minimo: 1–58) |
+| Numero | 7 di 102 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 01 Inventario e formati |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -960,7 +966,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 8 di 100 (prodotto minimo: 1–58) |
+| Numero | 8 di 102 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 02 Lettura del codice |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1010,7 +1016,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 9 di 100 (prodotto minimo: 1–58) |
+| Numero | 9 di 102 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 03 Riconoscimento dello stack |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1066,18 +1072,24 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 10 di 100 (prodotto minimo: 1–58) |
+| Numero | 10 di 102 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 04 Moduli e dipendenze |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-moduli`, `w1`, `misura`, `perimetro-mvp`, `in-corso` |
+| Etichette | `daodan-moduli`, `w1`, `misura`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
-| Sblocca | D04.2–D04.5 |
+| Sblocca | D04.2–D04.5, D04.7, D04.8 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | In corso. In corso in un'altra sessione, secondo quanto mi è stato riferito: non l'ho verificato. Su `develop` c'è il commit `efd467bf` «Exercise the offline analyzer contract and record D04.1 workspace comparisons». |
+| Stato al 20 dicembre | Fatta. Chiusa dalla pull request 134: il benchmark `benchmarks/module-discovery/` è su `develop` dal commit `9024a516` e la corsa è stata eseguita. Resta aperta la ripetibilità su polar, dove due corse su tre si sono fermate al limite di tempo. |
 | Nel foglio Jira | Sì: livello 1, priorità Medium |
 
 **Obiettivo.** La misura di base del passo 4 contro i riferimenti, caso per caso.
+
+**Contesto e note.**
+
+**Esito della misura.** È su `develop` dal commit `9024a516` (pull request 134), in `benchmarks/module-discovery/`: 15 casi del corpus, tre corse per caso, 26 test del confronto. Con tutti gli strumenti in Kiri (`full`, 45 corse su Modal al commit `5c46b2bf`): unità con precisione 73% e richiamo 79%, file assegnati bene 81%, legami con precisione 84% e richiamo 57%, nessun doppione. È ripetibile su 14 casi su 15: su polar due corse su tre si sono fermate al limite di 3.600 secondi. Con i soli lettori, prima del container (`fast`): richiamo delle unità 33%. Le 21 cause sono in `benchmarks/module-discovery/results/causes.md`. Prima della misura una seconda lettura alla cieca ha corretto 97 punti in 12 casi di `examples/`.
+
+**Che cosa ne segue.** D04.5 è la causa con più perdite (C02). D04.7 raccoglie i tre difetti che ricorrono in due casi. D04.8 porta a te cinque domande di contratto. Le cause viste in un solo caso restano lacune con la causa, per la regola 2 del benchmark. D04.2 si chiude rifacendo questa misura su `develop`.
 
 **File da avere davanti** (esistono su `develop`):
 
@@ -1090,6 +1102,8 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 - `examples/`
 - `tests/references/`
 - `benchmarks/`
+- `benchmarks/module-discovery/`
+- `benchmarks/module-discovery/results/causes.md`
 
 **Prompt** (da incollare in una sessione nuova, una attività per sessione):
 
@@ -1122,7 +1136,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 11 di 100 (prodotto minimo: 1–58) |
+| Numero | 11 di 102 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 05 Collegamento delle chiamate |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1173,7 +1187,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 12 di 100 (prodotto minimo: 1–58) |
+| Numero | 12 di 102 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 06 Punti di ingresso |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1227,7 +1241,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 13 di 100 (prodotto minimo: 1–58) |
+| Numero | 13 di 102 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1281,7 +1295,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 14 di 100 (prodotto minimo: 1–58) |
+| Numero | 14 di 102 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 09 Sicurezza delle dipendenze |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1336,7 +1350,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 15 di 100 (prodotto minimo: 1–58) |
+| Numero | 15 di 102 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 10 Isolamento e rete |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1388,7 +1402,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 16 di 100 (prodotto minimo: 1–58) |
+| Numero | 16 di 102 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 16 Protezione dei segreti |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1440,11 +1454,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 ## 8. W2 · Struttura corretta
 
-W2 rende corretti i passi da 1 a 6: dieci attività, una o due settimane. È la wave da cui dipende tutto il resto, perché un modulo sbagliato si propaga a chiamate, avvii, flussi e avvisi.
+W2 rende corretti i passi da 1 a 6: dodici attività, una o due settimane. È la wave da cui dipende tutto il resto, perché un modulo sbagliato si propaga a chiamate, avvii, flussi e avvisi.
 
 **Cancello di uscita.** Sulla scheda di D28.1 i passi 1–6 superano le soglie scritte in W1. I test dei rilievi F3 e F7 sono verdi e i rilievi F12 e F13, che oggi non hanno un test, ne ricevono uno verde, senza `xfail`. Nessun caso prima corretto è ora sbagliato.
 
-**Prima di partire.** Servono le tue risposte a DR-D7, DR-D8 e DR-D18.
+**Prima di partire.** Servono le tue risposte a DR-D7, DR-D8 e DR-D18, e alle cinque domande di D04.8.
 
 | Attività | Etichetta | Dipende da | Sblocca |
 | --- | --- | --- | --- |
@@ -1456,6 +1470,8 @@ W2 rende corretti i passi da 1 a 6: dieci attività, una o due settimane. È la 
 | D04.4 Selezione degli strumenti dallo stack | `daodan-moduli` | D03.2, D04.1 | Cancello W2 |
 | D04.5 Monorepo pnpm, Yarn e Bun | `daodan-moduli` | D04.1, D28.2, DR-D7 | D07.3 |
 | D04.6 Lettore CI completo | `daodan-moduli` | D28.2, DR-D18 | D07.6 |
+| D04.7 Tre difetti ricorrenti del passo 4 | `daodan-moduli` | D04.1 | Cancello W2 |
+| D04.8 Contratto del passo 4: cinque domande | `daodan-moduli` | D04.1 | Cancello W2 |
 | D05.2 Risoluzione delle chiamate e indici parziali | `daodan-chiamate` | D05.1, D02.2 | D08.2 |
 | D06.2 Ingressi riuniti nel passo 6 | `daodan-ingressi` | D06.1, D04.2 | D08.2 |
 
@@ -1467,7 +1483,7 @@ Le schede seguono l'ordine della sequenza unica.
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 17 di 100 (prodotto minimo: 1–58) |
+| Numero | 17 di 102 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 01 Inventario e formati |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -1519,7 +1535,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 18 di 100 (prodotto minimo: 1–58) |
+| Numero | 18 di 102 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 02 Lettura del codice |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -1571,7 +1587,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 19 di 100 (prodotto minimo: 1–58) |
+| Numero | 19 di 102 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 03 Riconoscimento dello stack |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -1726,22 +1742,22 @@ Dieci tecnologie hanno supporto `full` nel registro ma la sola regola `catalogue
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 20 di 100 (prodotto minimo: 1–58) |
+| Numero | 20 di 102 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
 | Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp`, `in-corso` |
-| Viene dopo | D04.1 Moduli attesi e rilevati: serve «casi di controllo sulle radici e sul modello» |
+| Viene dopo | D04.1 Moduli attesi e rilevati (fatta): serve «casi di controllo sulle radici e sul modello» |
 | Sblocca | D06.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | In corso. Il lavoro è entrato su `develop` con il commit `7ac9e4e2`. La regressione sull'analisi statica di `typer` è corretta dal commit `6eefc390`, con un test, e Verify su `develop` è verde. Per chiuderla resta da confermare che la misura di D04.1 non peggiora: non l'ho verificato. |
+| Stato al 20 dicembre | In corso. Il lavoro è entrato su `develop` con il commit `7ac9e4e2` e la regressione su `typer` è corretta dal commit `6eefc390`, con un test. Per chiuderla va rifatta su `develop` la misura di D04.1, che è del commit `5c46b2bf` e quindi precede questo lavoro: non è ancora stato fatto. |
 | Nel foglio Jira | Sì: livello 2, priorità Medium |
 
 **Obiettivo.** Solo il passo 4 scrive premap.json; gli altri passi lo leggono senza effetti.
 
 **Contesto e note.**
 
-**Stato al 20 dicembre.** Il lavoro è entrato su `develop` con il commit `7ac9e4e2`. È corretta dal commit 6eefc390, con un test, la regressione sull’analisi statica di `typer` («invalid pre-map starts command»): l’attività si chiude quando è confermato che la misura di D04.1 non peggiora. Verify su develop è verde.
+**Stato al 20 dicembre.** Il lavoro è entrato su `develop` con il commit `7ac9e4e2`. È corretta dal commit 6eefc390, con un test, la regressione sull’analisi statica di `typer` («invalid pre-map starts command»). Verify su develop è verde. La misura di D04.1 è del commit `5c46b2bf`, che precede questo lavoro: l’attività si chiude rifacendola su `develop` e confrontando i numeri. La corsa `fast` gira in una sessione cloud senza costi (`uv run python benchmarks/module-discovery/run.py --out <cartella>`); la corsa `full` su Modal parte solo su tua richiesta.
 
 **File da avere davanti** (esistono su `develop`):
 
@@ -1750,6 +1766,7 @@ Dieci tecnologie hanno supporto `full` nel registro ma la sola regola `catalogue
 - `docs/architecture/analysis-playbook.md`
 - `docs/specs/pipeline-contract.md`
 - `daodan/core/premap/__init__.py`
+- `benchmarks/module-discovery/run.py`
 
 **Prompt** (da incollare in una sessione nuova, una attività per sessione):
 
@@ -1782,12 +1799,12 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 21 di 100 (prodotto minimo: 1–58) |
+| Numero | 21 di 102 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
 | Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp` |
-| Viene dopo | D04.1 Moduli attesi e rilevati: serve «esempi di moduli con dipendenze condivise» |
+| Viene dopo | D04.1 Moduli attesi e rilevati (fatta): serve «esempi di moduli con dipendenze condivise» |
 | Sblocca | D09.2 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
@@ -1836,12 +1853,12 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 22 di 100 (prodotto minimo: 1–58) |
+| Numero | 22 di 102 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
 | Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp`, `deep-review` |
-| Viene dopo | D04.1 Moduli attesi e rilevati: serve «differenze iniziali sui moduli»; D03.2 Riconoscimento nei moduli corretti: serve «attribuzioni verificate per tecnologia» |
+| Viene dopo | D04.1 Moduli attesi e rilevati (fatta): serve «differenze iniziali sui moduli»; D03.2 Riconoscimento nei moduli corretti: serve «attribuzioni verificate per tecnologia» |
 | Sblocca | Cancello W2 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
@@ -1890,18 +1907,22 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 23 di 100 (prodotto minimo: 1–58) |
+| Numero | 23 di 102 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
 | Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp`, `decisione-tua`, `nuova`, `deep-review` |
-| Viene dopo | D28.2 Inventario dei rilievi aperti; D04.1 Moduli attesi e rilevati; DR-D7 pnpm, Yarn e Bun (decisione tua, aperta) |
+| Viene dopo | D28.2 Inventario dei rilievi aperti; D04.1 Moduli attesi e rilevati (fatta); DR-D7 pnpm, Yarn e Bun (decisione tua, aperta) |
 | Sblocca | D07.3 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D7. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Chiudere il rilievo F7 della deep review: un monorepo JavaScript non npm ha i suoi moduli e i legami interni.
+
+**Contesto e note.**
+
+**Dalla misura di D04.1.** È la causa C02 di `benchmarks/module-discovery/results/causes.md`, quella con più perdite: in quattro casi (actual, full-stack-fastapi, hono, polar) si perdono 16 unità, 79 legami e 2.807 file. In nx-examples è una seconda causa, dietro C15.
 
 **File da avere davanti** (esistono su `develop`):
 
@@ -1910,6 +1931,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - `docs/architecture/analysis-playbook.md`
 - `tests/test_findings_premap.py`
 - `daodan/core/preparation/node.py`
+- `benchmarks/module-discovery/results/causes.md`
 - `docs/upstream-gaps.md`
 
 **Prompt** (da incollare in una sessione nuova, una attività per sessione):
@@ -1919,7 +1941,7 @@ Daodan (acaprino/daodan), attività D04.5, wave W2. AGENTS.md e CLAUDE.md preval
 
 Obiettivo: chiudere il rilievo F7 della deep review: un monorepo JavaScript non npm ha i suoi moduli e i legami interni.
 
-Contesto: è l'intervento I7 del rapporto. I test aperti sono in tests/test_findings_premap.py, con F7 nel motivo dell'xfail. Il codice scritto a mano da togliere è in daodan/core/preparation/node.py (`_workspaces`, `_lerna`). Decisione del proprietario DR-D7: modello dal gestore del lockfile nel container, oppure una lacuna nel registro. Se manca, fermati e chiedila.
+Contesto: è l'intervento I7 del rapporto. I test aperti sono in tests/test_findings_premap.py, con F7 nel motivo dell'xfail. Il codice scritto a mano da togliere è in daodan/core/preparation/node.py (`_workspaces`, `_lerna`). Nella misura di D04.1 è la causa C02 (benchmarks/module-discovery/results/causes.md): i casi actual, full-stack-fastapi, hono e polar danno il prima e il dopo. Decisione del proprietario DR-D7: modello dal gestore del lockfile nel container, oppure una lacuna nel registro. Se manca, fermati e chiedila.
 
 Lavoro: secondo DR-D7, prendi i workspace dal comando ufficiale del gestore che ha scritto il lockfile, eseguito nel container; non creare pacchetti per i riferimenti `workspace:`. Togli poi il codice a mano che diventa inutile e unifica la scelta del gestore Node. Aggiorna docs/upstream-gaps.md se resta un limite dello strumento.
 
@@ -1938,7 +1960,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 24 di 100 (prodotto minimo: 1–58) |
+| Numero | 24 di 102 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -1982,11 +2004,140 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - [ ] Nessun test prima verde è rosso
 - [ ] I comandi attesi in commands.json dei casi di D28.1 non peggiorano
 
-### 25 · D05.2 · Misurare e correggere la risoluzione delle chiamate
+### 25 · D04.7 · Correggere i tre difetti ricorrenti del passo 4
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 25 di 100 (prodotto minimo: 1–58) |
+| Numero | 25 di 102 (prodotto minimo: 1–60) |
+| Wave | W2 · Struttura corretta |
+| Area | 04 Moduli e dipendenze |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp`, `nuova`, `pronta` |
+| Viene dopo | D04.1 Moduli attesi e rilevati (fatta) |
+| Sblocca | Cancello W2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Pronta. Non aspetta decisioni. |
+| Nel foglio Jira | No: attività nuova, nata dalla misura del passo 4 (pull request 134) |
+
+**Obiettivo.** Correggere i tre difetti del passo 4 che la misura di D04.1 trova in due casi ciascuno, una modifica per difetto.
+
+**Contesto e note.**
+
+**Nuova, nata dalla misura di D04.1.** La regola 2 del benchmark ammette lavoro sul rilevatore solo per una causa che ricorre in almeno due casi, e in una modifica a sé. Tre difetti la superano. L’attività è una mia proposta: difetti e numeri vengono da `benchmarks/module-discovery/results/causes.md`.
+
+| Causa | Difetto | Casi | Effetto misurato |
+| --- | --- | --- | --- |
+| C04 | Ogni file chiamato `setup.py` diventa un’unità, anche senza una chiamata `setup()` | kotaemon, polar | 2 unità in più, 27 file al modulo sbagliato |
+| C16 | Il lettore di `uv tree` salta un pacchetto stampato senza versione | kotaemon, polar | 3 legami persi, senza una lacuna |
+| C08 | Il reactor Maven è un solo workspace piatto, con la radice nel primo progetto | bank-of-anthos, spring-boot-admin | 13 legami persi e 13 in più |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `benchmarks/module-discovery/README.md`
+- `benchmarks/module-discovery/results/causes.md`
+- `daodan/core/build_units.py`
+- `daodan/core/python_manifests.py`
+- `daodan/core/premap/uv.py`
+- `daodan/core/premap/maven.py`
+- `examples/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D04.7, wave W2. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal: prepara il comando e fermati. Prima leggi docs/architecture/analysis-playbook.md.
+
+Obiettivo: correggere i tre difetti del passo 4 che la misura di D04.1 trova in due casi ciascuno, una modifica per difetto.
+
+Contesto: benchmarks/module-discovery/README.md ha la regola di decisione e benchmarks/module-discovery/results/causes.md le cause. C04: ogni file setup.py diventa un'unità Python anche quando il suo albero sintattico non contiene una chiamata setup() (daodan/core/build_units.py, daodan/core/python_manifests.py). C16: i legami fra unità uv vengono da `uv tree`, letto con un'espressione scritta a mano che pretende la versione dopo il nome; un pacchetto con versione dinamica è saltato senza lacuna (daodan/core/premap/uv.py). C08: il lettore Maven mette la radice del workspace nel primo progetto stampato da help:effective-pom e rende membri tutti gli altri, così sbaglia quando l'aggregatore non è il primo e quando c'è un aggregatore annidato (daodan/core/premap/maven.py).
+
+Lavoro: una modifica e un commit per difetto, in quest'ordine: C04, C16, C08. Per ognuno scrivi prima il test che fallisce su un caso minimo, poi la correzione nel lettore condiviso. Per C16 cerca prima un'uscita strutturata dello strumento ufficiale al posto dell'espressione; se non esiste, scrivi accanto quale è stata valutata e perché non si presta. Per C08 segui il contratto scritto in testa a daodan/core/premap/maven.py: i membri sono le cartelle che i <modules> della radice elencano. Non aggiungere regole sulla forma di un singolo progetto.
+
+Fuori perimetro: le cause viste in un solo caso, che restano lacune con la causa; le domande di contratto di D04.8; pnpm, Yarn e Bun (D04.5); i riferimenti in examples/.
+
+Fatto quando: ogni difetto ha un test che prima falliva e ora passa; la misura di D04.1 rifatta sui casi toccati (kotaemon, polar, bank-of-anthos, spring-boot-admin) migliora su quelle cause e non peggiora altrove; la documentazione degli strumenti toccati dice il comportamento nuovo.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni difetto ha un test che prima falliva e ora passa
+- [ ] La misura di D04.1 rifatta sui casi toccati (kotaemon, polar, bank-of-anthos, spring-boot-admin) migliora su quelle cause e non peggiora altrove
+- [ ] La documentazione degli strumenti toccati dice il comportamento nuovo
+
+### 26 · D04.8 · Decidere il contratto del passo 4 sulle domande della misura
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 26 di 102 (prodotto minimo: 1–60) |
+| Wave | W2 · Struttura corretta |
+| Area | 04 Moduli e dipendenze |
+| Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
+| Etichette | `daodan-moduli`, `w2`, `decisione`, `perimetro-mvp`, `decisione-tua`, `nuova` |
+| Viene dopo | D04.1 Moduli attesi e rilevati (fatta) |
+| Sblocca | Cancello W2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. Aspetta le tue risposte alle cinque domande. |
+| Nel foglio Jira | No: attività nuova, nata dalla misura del passo 4 (pull request 134) |
+
+**Obiettivo.** Su ogni domanda di contratto che la misura di D04.1 ha aperto, documenti, test, codice e corpus dicono la stessa cosa, secondo la risposta del proprietario.
+
+**Contesto e note.**
+
+**Nuova, nata dalla misura di D04.1. Le risposte sono tue.** Su cinque punti i documenti di Daodan, il codice e il corpus dicono cose diverse: finché non scegli, la misura conta come errore ciò che potrebbe essere voluto. L’attività è una mia proposta; le domande vengono da `benchmarks/module-discovery/results/causes.md`.
+
+| Domanda | Causa | Oggi | Casi | Effetto misurato |
+| --- | --- | --- | --- | --- |
+| 1. I servizi Compose sono unità di build? | C01 | Il codice e un test dicono sì, `docs/concepts/modules.md` dice no | 6 | 56 unità e 22 legami in più |
+| 2. Una cartella con solo `requirements*.txt` è un modulo? | C05 | Il codice e l’ADR del 12 dicembre dicono no, `docs/reference/build-tools/pip.md` dice sì | 2 | 14 unità perse |
+| 3. Una cartella Terraform è un’unità anche se non chiama un modulo locale? | C06 | Il codice e un test dicono no, i documenti non mettono condizioni | 2 | 4 unità perse |
+| 4. Fixture, template e manifesti annidati sono unità, o dati dell’unità che li contiene? | C03 | Codice e documenti dicono unità, il corpus dice dati | 4 | 24 unità in più, 171 file |
+| 5. CocoaPods, Helm e i servizi con solo Dockerfile rientrano nel passo 4? | C22 | Nessun lettore; il corpus li conta come unità | 4 | 6 unità perse, 84 file |
+
+Tre domande minori stanno nello stesso file e si possono chiudere insieme: una chiamata a un modulo Terraform è anche un’appartenenza (C07), i progetti padre impliciti di Gradle sono unità (C13), un `pom.xml` fuori da ogni reactor non dichiara nulla (C10). La domanda su pnpm, Yarn e Bun (C02) è DR-D7 e resta in D04.5.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `docs/concepts/modules.md`
+- `benchmarks/module-discovery/results/causes.md`
+- `examples/`
+- `docs/reference/build-tools/pip.md`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D04.8, wave W2. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal: prepara il comando e fermati. Prima leggi docs/architecture/analysis-playbook.md e docs/concepts/modules.md.
+
+Obiettivo: su ogni domanda di contratto che la misura di D04.1 ha aperto, documenti, test, codice e corpus dicono la stessa cosa, secondo la risposta del proprietario.
+
+Contesto: le domande sono le cause C01, C05, C06, C03 e C22 di benchmarks/module-discovery/results/causes.md, ciascuna con il codice e i documenti che si contraddicono. Le risposte del proprietario sono: [incolla qui le cinque risposte]. Se una manca, fermati su quella e chiedila: le altre procedono.
+
+Lavoro: per ogni risposta, una modifica a sé. Scrivi la regola una volta in docs/concepts/modules.md e allinea i documenti degli strumenti che dicono altro. Se la risposta conferma il codice, correggi solo i documenti. Se lo cambia, scrivi prima il test e poi la correzione nel lettore condiviso. Se la risposta cambia la convenzione del corpus, non toccare examples/: elenca i casi da rivedere e consegnali all'agente reference-intake, perché un riferimento non si scrive leggendo l'uscita di Daodan. Adegua il confronto del benchmark solo dove la risposta cambia che cosa è atteso.
+
+Fuori perimetro: i tre difetti di D04.7; pnpm, Yarn e Bun (D04.5); le cause viste in un solo caso.
+
+Fatto quando: per ogni domanda la regola è scritta in un solo punto e nessun documento o test la contraddice; la misura di D04.1 rifatta riporta il prima e il dopo per causa; i casi del corpus da rivedere sono elencati con il motivo.
+
+Chiudi con: modifiche, corse ed esiti, domande rimaste senza risposta, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Per ogni domanda la regola è scritta in un solo punto e nessun documento o test la contraddice
+- [ ] La misura di D04.1 rifatta riporta il prima e il dopo per causa
+- [ ] I casi del corpus da rivedere sono elencati con il motivo
+
+### 27 · D05.2 · Misurare e correggere la risoluzione delle chiamate
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 27 di 102 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 05 Collegamento delle chiamate |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2034,11 +2185,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - Lavoro richiesto: Confrontare i risultati SCIP con i casi annotati dopo una modifica e dopo un ripristino incompleto delle dipendenze.
 - Criteri di accettazione: Il rapporto distingue collegamenti provati, candidati, mancanti ed errati per linguaggio. Un indice parziale non rende certa una destinazione ambigua.
 
-### 26 · D06.2 · Riunire gli ingressi nel risultato del passo 6
+### 28 · D06.2 · Riunire gli ingressi nel risultato del passo 6
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 26 di 100 (prodotto minimo: 1–58) |
+| Numero | 28 di 102 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 06 Punti di ingresso |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2116,11 +2267,11 @@ Ogni prompt di W3 inizia con le stesse regole: le regole del repository prevalgo
 
 Le schede seguono l'ordine della sequenza unica.
 
-### 27 · D10.2 · Verificare il rifiuto sicuro e il ripristino del container
+### 29 · D10.2 · Verificare il rifiuto sicuro e il ripristino del container
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 27 di 100 (prodotto minimo: 1–58) |
+| Numero | 29 di 102 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 10 Isolamento e rete |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -2170,11 +2321,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - Lavoro richiesto: Eseguire le prove controllate, compreso un arresto durante la preparazione. Verificare che un’approvazione singola scada con l’analisi.
 - Criteri di accettazione: Nessun file sentinella viene eseguito sull’host. Senza Kiri il passo registra la causa. Dopo l’arresto non restano processi del progetto né permessi aggiunti.
 
-### 28 · D07.2 · Far girare solo ciò che la persona ha approvato
+### 30 · D07.2 · Far girare solo ciò che la persona ha approvato
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 28 di 100 (prodotto minimo: 1–58) |
+| Numero | 30 di 102 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2222,11 +2373,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - Lavoro richiesto: Confrontare i modi chosen, preselected e none. Chiarire il passaggio da selezione a conferma esplicita e allineare il comportamento al contratto.
 - Criteri di accettazione: Una proposta non confermata non entra nella preselezione. Il caso selezionato ha una decisione tracciata. La modalità none non avvia app o test.
 
-### 29 · D07.5 · Dare a ogni modulo un solo ambiente
+### 31 · D07.5 · Dare a ogni modulo un solo ambiente
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 29 di 100 (prodotto minimo: 1–58) |
+| Numero | 31 di 102 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2271,11 +2422,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - [ ] Lo stesso calcolo serve i tre usi
 - [ ] Nessun test prima verde è rosso
 
-### 30 · D07.6 · Verificare i pacchetti di sistema e confinarli al loro step
+### 32 · D07.6 · Verificare i pacchetti di sistema e confinarli al loro step
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 30 di 100 (prodotto minimo: 1–58) |
+| Numero | 32 di 102 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2320,11 +2471,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - [ ] Un pacchetto non installato arriva alla persona come causa
 - [ ] Nessun test prima verde è rosso
 
-### 31 · D07.7 · Distinguere «il processo serve», «l’app è sana» e «osservato»
+### 33 · D07.7 · Distinguere «il processo serve», «l’app è sana» e «osservato»
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 31 di 100 (prodotto minimo: 1–58) |
+| Numero | 33 di 102 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2368,11 +2519,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - [ ] Un avvio partito con i test falliti resta «non verificato»
 - [ ] Nessun test prima verde è rosso
 
-### 32 · D07.8 · Riunire i requisiti di esecuzione in un solo modello
+### 34 · D07.8 · Riunire i requisiti di esecuzione in un solo modello
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 32 di 100 (prodotto minimo: 1–58) |
+| Numero | 34 di 102 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2415,11 +2566,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - [ ] Gli altri restano xfail con la causa aggiornata
 - [ ] Nessun test prima verde è rosso
 
-### 33 · D10.3 · Kiri: memoria, container condiviso e ciclo di vita
+### 35 · D10.3 · Kiri: memoria, container condiviso e ciclo di vita
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 33 di 100 (prodotto minimo: 1–58) |
+| Numero | 35 di 102 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 10 Isolamento e rete |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2462,11 +2613,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - [ ] Due analisi insieme non si scambiano permessi di rete
 - [ ] I test nuovi sono verdi
 
-### 34 · D07.3 · Eseguire la corsa di base del pilota
+### 36 · D07.3 · Eseguire la corsa di base del pilota
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 34 di 100 (prodotto minimo: 1–58) |
+| Numero | 36 di 102 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -2513,11 +2664,11 @@ Chiudi con: corse ed esiti, costo, ciò che non hai verificato, stato (completo,
 - Lavoro richiesto: Con la politica di rete ordinaria, registrare in Kiri preparazione, build, suite e avvii per il piano senza modello. Conservare log mascherati e costi.
 - Criteri di accettazione: Ogni obiettivo ha un esito o una causa esplicita. Un processo partito con test falliti non conta come verificato. Il confronto identifica le regressioni.
 
-### 35 · D11.1 · Spiegare gli arresti prima della prima schermata
+### 37 · D11.1 · Spiegare gli arresti prima della prima schermata
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 35 di 100 (prodotto minimo: 1–58) |
+| Numero | 37 di 102 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 11 Web e webview |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2564,11 +2715,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - Lavoro richiesto: Riprendere i sei casi non esplorati nel benchmark web e classificare comando, porta, preparazione e disponibilità del servizio. Verificare anche la fattibilità dei due flussi di riferimento.
 - Criteri di accettazione: Ogni caso ha una causa ripetibile o una pagina iniziale raggiunta. Sono distinti gli impedimenti del progetto da quelli di Daodan.
 
-### 36 · D11.2 · Verificare i controlli di Chromium, Electron e Tauri
+### 38 · D11.2 · Verificare i controlli di Chromium, Electron e Tauri
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 36 di 100 (prodotto minimo: 1–58) |
+| Numero | 38 di 102 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 11 Web e webview |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -2613,11 +2764,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - Lavoro richiesto: Definire un percorso minimo per ogni driver con un controllo attivabile e un esito osservabile. Per Tauri indicare il limite della prima finestra.
 - Criteri di accettazione: Ogni driver riporta controllo, azione, esito e motivazione dei limiti. Un elemento invisibile o fuori perimetro non viene contato come azionato.
 
-### 37 · D12.1 · Provare i lettori Tk e AT-SPI dopo il primo gesto
+### 39 · D12.1 · Provare i lettori Tk e AT-SPI dopo il primo gesto
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 37 di 100 (prodotto minimo: 1–58) |
+| Numero | 39 di 102 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 12 Desktop Linux |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -2665,11 +2816,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - Lavoro richiesto: Scegliere finestre Tk, Qt e GTK con un cambio di stato. Rileggere i controlli dopo l’apertura di un dialogo o di una seconda finestra.
 - Criteri di accettazione: Per ogni toolkit risulta se la nuova finestra appartiene al processo, quali controlli espone e quali chiamate sono state osservate.
 
-### 38 · D12.2 · Gestire finestre cambiate e controlli non disponibili
+### 40 · D12.2 · Gestire finestre cambiate e controlli non disponibili
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 38 di 100 (prodotto minimo: 1–58) |
+| Numero | 40 di 102 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 12 Desktop Linux |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2716,11 +2867,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - Lavoro richiesto: Invalidare i riferimenti obsoleti e limitare la seconda azione alla finestra verificata. Segnalare i toolkit senza controlli utilizzabili.
 - Criteri di accettazione: La seconda azione raggiunge il bersaglio attuale oppure si ferma con causa precisa. Una finestra soltanto aperta non conta come esplorata.
 
-### 39 · D07.4 · Ripetere il pilota e chiudere i blocchi ricorrenti
+### 41 · D07.4 · Ripetere il pilota e chiudere i blocchi ricorrenti
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 39 di 100 (prodotto minimo: 1–58) |
+| Numero | 41 di 102 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -2787,11 +2938,11 @@ W4 dimostra la promessa centrale di Daodan: seguire un’azione dell’utente fi
 
 Le schede seguono l'ordine della sequenza unica.
 
-### 40 · D08.1 · Definire gli effetti attesi di due flussi reali
+### 42 · D08.1 · Definire gli effetti attesi di due flussi reali
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 40 di 100 (prodotto minimo: 1–58) |
+| Numero | 42 di 102 (prodotto minimo: 1–60) |
 | Wave | W4 · Dal gesto all'effetto |
 | Area | 08 Grafo e flussi |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -2838,11 +2989,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 - Lavoro richiesto: Usare Robot Shop e Linkding per identificare azione, chiamata, gestore ed effetto. Distinguere prove dal sorgente e osservazioni necessarie durante la corsa.
 - Criteri di accettazione: Ogni passaggio ha un riferimento e una condizione di successo. In Robot Shop il totale passa da 67 € a 134 € aggiungendo due volte lo stesso articolo.
 
-### 41 · D08.2 · Unire ingressi e chiamate senza perdere la provenienza
+### 43 · D08.2 · Unire ingressi e chiamate senza perdere la provenienza
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 41 di 100 (prodotto minimo: 1–58) |
+| Numero | 43 di 102 (prodotto minimo: 1–60) |
 | Wave | W4 · Dal gesto all'effetto |
 | Area | 08 Grafo e flussi |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2891,11 +3042,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - Lavoro richiesto: Comporre le destinazioni delle chiamate con gli ingressi rilevati. Conservare separatamente dati statici, regole proposte e passaggi osservati.
 - Criteri di accettazione: Il grafo mostra per ogni arco fonte e stato. Un collegamento ambiguo non diventa certo e gli ingressi omonimi non si fondono.
 
-### 42 · D11.3 · Registrare gesti e risposte nei due flussi web
+### 44 · D11.3 · Registrare gesti e risposte nei due flussi web
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 42 di 100 (prodotto minimo: 1–58) |
+| Numero | 44 di 102 (prodotto minimo: 1–60) |
 | Wave | W4 · Dal gesto all'effetto |
 | Area | 11 Web e webview |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2942,11 +3093,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - Lavoro richiesto: Rendere ripetibili gli avvii compatibili di Robot Shop e Linkding. Acquisire azione, richiesta, risposta e stato finale con un identificatore di esecuzione.
 - Criteri di accettazione: Per ciascun caso il registro consente di seguire il gesto fino al risultato o al primo punto senza prova. Nessuna risposta mascherata viene ricostruita.
 
-### 43 · D08.4 · Dare una regola a freschezza ed evidenze osservate
+### 45 · D08.4 · Dare una regola a freschezza ed evidenze osservate
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 43 di 100 (prodotto minimo: 1–58) |
+| Numero | 45 di 102 (prodotto minimo: 1–60) |
 | Wave | W4 · Dal gesto all'effetto |
 | Area | 08 Grafo e flussi |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2990,11 +3141,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - [ ] Una rilettura identica non fa ripartire passi
 - [ ] Nessun test prima verde è rosso
 
-### 44 · D08.3 · Provare il percorso completo dal gesto al risultato
+### 46 · D08.3 · Provare il percorso completo dal gesto al risultato
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 44 di 100 (prodotto minimo: 1–58) |
+| Numero | 46 di 102 (prodotto minimo: 1–60) |
 | Wave | W4 · Dal gesto all'effetto |
 | Area | 08 Grafo e flussi |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -3039,11 +3190,11 @@ Chiudi con: corse ed esiti, costo, ciò che non hai verificato, stato (completo,
 - Lavoro richiesto: Riconciliare le tracce del browser e del servizio con il grafo. Verificare anche un caso in cui appare la conferma ma manca l’effetto finale.
 - Criteri di accettazione: Per entrambi i flussi ogni effetto provato appartiene alla stessa esecuzione dell’azione. Il controllo negativo conserva la lacuna e non dichiara il flusso verificato.
 
-### 45 · D20.1 · Riprodurre le risposte rifiutate dalla mappa
+### 47 · D20.1 · Riprodurre le risposte rifiutate dalla mappa
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 45 di 100 (prodotto minimo: 1–58) |
+| Numero | 47 di 102 (prodotto minimo: 1–60) |
 | Wave | W4 · Dal gesto all'effetto |
 | Area | 20 Mappa automatica con IA |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -3089,11 +3240,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 - Lavoro richiesto: Usare le cinque sessioni salvate per distinguere testo aggiuntivo, JSON incompatibile, motivazione oltre limite e assenza di collegamenti ai dati.
 - Criteri di accettazione: Ogni arresto è ripetibile senza chiamate al modello. La quinta prova identifica i 105 ingressi esaminati su 131 e l’assenza di prove di scrittura.
 
-### 46 · D20.2 · Recuperare una risposta di mappatura non valida
+### 48 · D20.2 · Recuperare una risposta di mappatura non valida
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 46 di 100 (prodotto minimo: 1–58) |
+| Numero | 48 di 102 (prodotto minimo: 1–60) |
 | Wave | W4 · Dal gesto all'effetto |
 | Area | 20 Mappa automatica con IA |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -3170,11 +3321,11 @@ D14, D15, D13 e D16 non dipendono tra loro: quattro sessioni possono lavorare in
 
 Le schede seguono l'ordine della sequenza unica.
 
-### 47 · D09.2 · Inventario allineato al confronto delle versioni
+### 49 · D09.2 · Inventario allineato al confronto delle versioni
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 47 di 100 (prodotto minimo: 1–58) |
+| Numero | 49 di 102 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 09 Sicurezza delle dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -3230,11 +3381,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - Lavoro richiesto: Passare al motore centrale solo identità e versioni con provenienza sufficiente. Verificare alias, origini alternative e dati incompleti.
 - Criteri di accettazione: L’App, la CLI e MCP restituiscono lo stesso esito sul medesimo inventario e catalogo. I componenti esclusi conservano la causa.
 
-### 48 · D16.2 · Formati scoperti nei canali protetti
+### 50 · D16.2 · Formati scoperti nei canali protetti
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 48 di 100 (prodotto minimo: 1–58) |
+| Numero | 50 di 102 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 16 Protezione dei segreti |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -3291,11 +3442,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - Lavoro richiesto: Applicare le regole del catalogo per i casi leggibili. Per i casi non ispezionabili definire quando trattenere il contenuto o indicare il limite.
 - Criteri di accettazione: Il controllo copre prompt, sorgente MCP, log, rapporti ed esportazioni interessate. Nessun esempio protetto esce in chiaro e i formati non coperti sono espliciti.
 
-### 49 · D16.3 · Confronto ripetuto sui progetti etichettati
+### 51 · D16.3 · Confronto ripetuto sui progetti etichettati
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 49 di 100 (prodotto minimo: 1–58) |
+| Numero | 51 di 102 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 16 Protezione dei segreti |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -3342,11 +3493,11 @@ Chiudi con: numeri, comando usato o da lanciare, ciò che non hai verificato, st
 - Lavoro richiesto: Confrontare la versione corretta con il campione di 80 progetti. Separare credenziali dei fornitori, altri segreti, segnaposto e valori innocui.
 - Criteri di accettazione: Il confronto riporta i risultati sui 40 gruppi di credenziali e 159 innocui, il costo del controllo e le cause residue. Ogni nuovo falso positivo è esaminato.
 
-### 50 · D14.1 · Continuità delle identità su revisioni reali
+### 52 · D14.1 · Continuità delle identità su revisioni reali
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 50 di 100 (prodotto minimo: 1–58) |
+| Numero | 52 di 102 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 14 File .daodan e cronologia |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -3399,11 +3550,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - Lavoro richiesto: Confrontare due revisioni di Actual e Linkding con spostamenti di riga e chiamate ambigue. Usare il test sintetico come riferimento separato.
 - Criteri di accettazione: Le corrispondenze univoche mantengono l’identità. Le ambigue restano separate. La posizione precedente e quella corrente sono entrambe consultabili.
 
-### 51 · D14.2 · Conflitti, note e fonti dopo una nuova analisi
+### 53 · D14.2 · Conflitti, note e fonti dopo una nuova analisi
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 51 di 100 (prodotto minimo: 1–58) |
+| Numero | 53 di 102 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 14 File .daodan e cronologia |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -3456,11 +3607,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - Lavoro richiesto: Modificare manualmente una scheda e cambiare il valore di origine nella revisione successiva. Riaprire il file portabile e verificare la cronologia.
 - Criteri di accettazione: Fonte, autore, motivazione e valore precedente rimangono distinguibili. Un conflitto irrisolto è visibile e una rilettura identica non crea revisioni spurie.
 
-### 52 · D15.1 · Compiti comparabili con e senza mappa
+### 54 · D15.1 · Compiti comparabili con e senza mappa
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 52 di 100 (prodotto minimo: 1–58) |
+| Numero | 54 di 102 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 15 CLI, MCP e Codebase Map |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -3513,11 +3664,11 @@ Chiudi con: file scritti, ciò che non hai verificato, stato (completo, incomple
 - Lavoro richiesto: Scegliere una ricerca di chiamanti, una modifica e una verifica di impatto. Fissare commit, modello, limite di contesto e rubriche di correttezza.
 - Criteri di accettazione: Ogni compito ha una soluzione di riferimento e una prova di riuscita. Il protocollo conta prima indicizzazione, richieste, letture e tentativi falliti.
 
-### 53 · D15.2 · CLI, MCP e Codebase Map a confronto
+### 55 · D15.2 · CLI, MCP e Codebase Map a confronto
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 53 di 100 (prodotto minimo: 1–58) |
+| Numero | 55 di 102 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 15 CLI, MCP e Codebase Map |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -3571,11 +3722,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - Lavoro richiesto: Usare la stessa revisione per verificare differenze, simboli, chiamanti e impatto. Includere una mappa scaduta e una risposta oltre il limite di contesto.
 - Criteri di accettazione: Gli strumenti concordano sui dati comuni. Il contesto segnala informazioni omesse e una mappa scaduta non viene presentata come aggiornata.
 
-### 54 · D13.1 · Limite di disposizione dei grafi densi
+### 56 · D13.1 · Limite di disposizione dei grafi densi
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 54 di 100 (prodotto minimo: 1–58) |
+| Numero | 56 di 102 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 13 App e visualizzatore |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -3628,11 +3779,11 @@ Chiudi con: numeri o comando pronto, ciò che non hai verificato, stato (complet
 - Lavoro richiesto: Confrontare i sei casi sintetici oltre i cinque secondi con grafi reali. Separare risposta del servizio, disposizione, disegno e selezione.
 - Criteri di accettazione: Il rapporto riporta nodi, archi, tempi, configurazione e stato mostrato dalla pagina. Sono riproducibili sia un caso riuscito sia uno oltre il limite.
 
-### 55 · D13.2 · Recupero quando il grafo supera il limite
+### 57 · D13.2 · Recupero quando il grafo supera il limite
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 55 di 100 (prodotto minimo: 1–58) |
+| Numero | 57 di 102 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 13 App e visualizzatore |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -3681,11 +3832,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - Lavoro richiesto: Mostrare una vista ridotta navigabile o consentire di restringere il grafo mantenendo selezione, gruppi e prove degli archi.
 - Criteri di accettazione: Sui casi critici si può proseguire senza ricaricare il progetto. Espandendo un gruppo, le prove conservano i riferimenti originari.
 
-### 56 · D28.3 · Semplificazione
+### 58 · D28.3 · Semplificazione
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 56 di 100 (prodotto minimo: 1–58) |
+| Numero | 58 di 102 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 28 Prodotto minimo |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -3712,7 +3863,7 @@ Daodan (acaprino/daodan), attività D28.3, wave W5. AGENTS.md e CLAUDE.md preval
 
 Obiettivo: togliere il codice che la deep review ha indicato come certamente inutile, senza cambiare alcun comportamento.
 
-Contesto: intervento I10 e rilievo F14 della deep review del 13 dicembre (chiedi il rapporto al proprietario se non lo hai: non è nel repository). Certe: circa 1.525 righe tra codice morto, codice usato solo dai test, `sandbox_factory`, `module_commands` e `module_graph` da spostare in benchmarks/, alias. Poi: `ecosystems.py` come unica tabella, una sola lista degli ingressi, le `starts` come righe d'ingresso. Inventario aggiornato in benchmarks/minimum-product/findings.md (D28.2). Le rimozioni condizionate dipendono da DR-D16, DR-D17, DR-D18 e DR-D22: senza la risposta, quella parte resta fuori.
+Contesto: intervento I10 e rilievo F14 della deep review del 13 dicembre (il rapporto è in docs/plans/prodotto-minimo/fonti/rapporto-deep-review-daodan.md; se non lo hai, chiedilo al proprietario). Certe: circa 1.525 righe tra codice morto, codice usato solo dai test, `sandbox_factory`, `module_commands` e `module_graph` da spostare in benchmarks/, alias. Poi: `ecosystems.py` come unica tabella, una sola lista degli ingressi, le `starts` come righe d'ingresso. Inventario aggiornato in benchmarks/minimum-product/findings.md (D28.2). Le rimozioni condizionate dipendono da DR-D16, DR-D17, DR-D18 e DR-D22: senza la risposta, quella parte resta fuori.
 
 Lavoro: una rimozione per commit. Prima di cancellare, cerca ogni chiamante con grep e verifica che il test di comportamento del percorso esista. Per ogni sostituzione scrivi un test di equivalenza. Aggiorna gli elenchi di docs/architecture/README.md («Graph algorithms», «Syntax tree walks») se una variante sparisce.
 
@@ -3730,11 +3881,11 @@ Chiudi con: righe tolte per voce, corse ed esiti, ciò che non hai verificato, s
 - [ ] Verify è verde
 - [ ] Le rimozioni rimandate sono elencate con la decisione che le blocca
 
-### 57 · D28.4 · Governo e orchestrazione
+### 59 · D28.4 · Governo e orchestrazione
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 57 di 100 (prodotto minimo: 1–58) |
+| Numero | 59 di 102 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 28 Prodotto minimo |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -3782,11 +3933,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - [ ] Gli ADR non si contraddicono
 - [ ] Il registro è aggiornato con la data
 
-### 58 · D28.5 · Release del prodotto minimo
+### 60 · D28.5 · Release del prodotto minimo
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 58 di 100 (prodotto minimo: 1–58) |
+| Numero | 60 di 102 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 28 Prodotto minimo |
 | Funzione | Rilascio: porta una versione fino alla pubblicazione |
@@ -3871,25 +4022,25 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 
 | N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
 | --- | --- | --- | --- | --- | --- |
-| 59 | D17.1 Due casi di review con difetti noti | `daodan-senior-review` | misura | Nessuna | D17.2 |
-| 60 | D17.2 Assegnazioni, copertura e costo della review | `daodan-senior-review` | misura | D17.1 | D17.3, D17.4 |
-| 61 | D17.3 Difetti rilevati con e senza mappa | `daodan-senior-review` | misura | D17.2 | D30.3 |
-| 62 | D17.4 Ruoli e lenti di sicurezza della review misurati (nuova) | `daodan-senior-review` | misura | D17.2 | Nessuna |
-| 63 | D15.3 Risparmio di token a parità di qualità | `daodan-mcp-contesto` | misura | D15.2 | Nessuna |
+| 61 | D17.1 Due casi di review con difetti noti | `daodan-senior-review` | misura | Nessuna | D17.2 |
+| 62 | D17.2 Assegnazioni, copertura e costo della review | `daodan-senior-review` | misura | D17.1 | D17.3, D17.4 |
+| 63 | D17.3 Difetti rilevati con e senza mappa | `daodan-senior-review` | misura | D17.2 | D30.3 |
+| 64 | D17.4 Ruoli e lenti di sicurezza della review misurati (nuova) | `daodan-senior-review` | misura | D17.2 | Nessuna |
+| 65 | D15.3 Risparmio di token a parità di qualità | `daodan-mcp-contesto` | misura | D15.2 | Nessuna |
 
-#### 59 · D17.1 · Costruire due casi di review con difetti noti
+#### 61 · D17.1 · Costruire due casi di review con difetti noti
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 59 di 100 (dopo il prodotto minimo) |
+| Numero | 61 di 102 (dopo il prodotto minimo) |
 | Wave | W6 · Senior Review misurata |
 | Area | 17 Senior Review |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-senior-review`, `w6`, `misura`, `dopo-mvp` |
+| Etichette | `daodan-senior-review`, `w6`, `misura`, `dopo-mvp`, `in-corso` |
 | Viene dopo | Nessuna |
 | Sblocca | D17.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. |
+| Stato al 20 dicembre | In corso. Un caso su due esiste (pull request 136): `ethel-app-core`, seconda edizione, con tre difetti confermati, costruita il 20 dicembre dalla storia successiva del progetto con una regola scritta prima. La prima edizione è andata persa con la cartella che la teneva e il caso sta fuori dal repository: propongo di aggiungere al criterio un posto dove non si perda di nuovo. Manca il secondo progetto. |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
@@ -3904,11 +4055,11 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 - Lavoro richiesto: Scegliere due progetti diversi con difetti documentati e casi corretti di controllo. Tenere le risposte attese fuori dal contesto dei revisori.
 - Criteri di accettazione: I difetti hanno posizione, comportamento atteso, rilevanza e prova indipendente. Typer senza difetti annotati resta una prova del processo.
 
-#### 60 · D17.2 · Verificare assegnazioni, copertura e costo della review
+#### 62 · D17.2 · Verificare assegnazioni, copertura e costo della review
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 60 di 100 (dopo il prodotto minimo) |
+| Numero | 62 di 102 (dopo il prodotto minimo) |
 | Wave | W6 · Senior Review misurata |
 | Area | 17 Senior Review |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -3916,7 +4067,7 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 | Viene dopo | D17.1 Due casi di review con difetti noti: serve «casi e controlli annotati» |
 | Sblocca | D17.3, D17.4 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. |
+| Stato al 20 dicembre | Da fare. La misura del 20 dicembre (pull request 136) lascia due difetti aperti da chiudere qui: `flow-groups` ha fatto la review senza la mappa che dichiara in due modi, con un elenco `light` su un solo incarico e leggendo `--no-map-tools` come mappa negata. |
 | Nel foglio Jira | Sì: livello 2, priorità High |
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
@@ -3931,20 +4082,20 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 - Lavoro richiesto: Riprodurre i casi con gruppi per flusso e verificare specialisti necessari, letture ai due estremi dei collegamenti e consegne dei revisori.
 - Criteri di accettazione: I rapporti distinguono lavori incompleti, limiti di costo, prove mancanti e rilievi effettivamente verificati. Ogni incarico ha un solo esito valido.
 
-#### 61 · D17.3 · Misurare difetti rilevati con e senza mappa
+#### 63 · D17.3 · Misurare difetti rilevati con e senza mappa
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 61 di 100 (dopo il prodotto minimo) |
+| Numero | 63 di 102 (dopo il prodotto minimo) |
 | Wave | W6 · Senior Review misurata |
 | Area | 17 Senior Review |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
 | Risponde alla tua richiesta | scanner di sicurezza |
-| Etichette | `daodan-senior-review`, `w6`, `misura`, `dopo-mvp` |
+| Etichette | `daodan-senior-review`, `w6`, `misura`, `dopo-mvp`, `in-corso` |
 | Viene dopo | D17.2 Assegnazioni, copertura e costo della review: serve «rapporti con assegnazioni e costi attendibili» |
 | Sblocca | D30.3 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. |
+| Stato al 20 dicembre | In corso. Prime due misure su `ethel-app-core`, una corsa ciascuna su Sonnet, in `benchmarks/review-recall/README.md` (pull request 136): `map-docs` richiamo 0 su 3 e precisione 0,55; `map-queries` richiamo 0 su 3 e precisione 0,79. Nessuna corsa valida di `source-only` e di `flow-groups`. La regola di decisione chiede tre corse valide per configurazione. Quattro mancati su sei hanno causa `interpretation`: il revisore ha letto i file e non ha riconosciuto il difetto. |
 | Nel foglio Jira | Sì: livello 3, priorità High |
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
@@ -3958,11 +4109,11 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 - Lavoro richiesto: Confrontare la review sul solo sorgente con quella assistita dalla mappa sugli stessi casi, a modello e limiti costanti. Registrare anche le prove interrotte.
 - Criteri di accettazione: Per ciascun progetto sono riportati difetti noti trovati e mancati, falsi positivi, precisione, richiamo e costo per difetto verificato quando calcolabile.
 
-#### 62 · D17.4 · Misurare ruoli e lenti di sicurezza della review
+#### 64 · D17.4 · Misurare ruoli e lenti di sicurezza della review
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 62 di 100 (dopo il prodotto minimo) |
+| Numero | 64 di 102 (dopo il prodotto minimo) |
 | Wave | W6 · Senior Review misurata |
 | Area | 17 Senior Review |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -3990,11 +4141,11 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 - [ ] Per ogni ruolo e ogni lente sono riportati difetti trovati, mancati, doppioni e costo
 - [ ] Un ruolo senza valore misurato esce dal catalogo
 
-#### 63 · D15.3 · Misurare il risparmio di token a parità di qualità
+#### 65 · D15.3 · Misurare il risparmio di token a parità di qualità
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 63 di 100 (dopo il prodotto minimo) |
+| Numero | 65 di 102 (dopo il prodotto minimo) |
 | Wave | W6 · Senior Review misurata |
 | Area | 15 CLI, MCP e Codebase Map |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4029,21 +4180,21 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 
 | N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
 | --- | --- | --- | --- | --- | --- |
-| 64 | D19.1 Piano per modulo sui risultati salvati | `daodan-piano-ia` | misura | Nessuna | D19.2 |
-| 65 | D19.2 Piano nativo, piano IA e correzioni a confronto | `daodan-piano-ia` | misura | D19.1, D07.3, D07.2 | D19.3 |
-| 66 | D19.3 Decidere se estendere la prova del piano IA | `daodan-piano-ia` | decisione | D19.2 | Nessuna |
-| 67 | D20.3 Mappa generata contro due riferimenti indipendenti | `daodan-mappa-ia` | misura | D20.2, D08.2 | Nessuna |
-| 68 | D21.1 Quali errori arrivano al modello | `daodan-verifica-stack-ia` | misura | Nessuna | D21.2 |
-| 69 | D21.2 Varianti di revisione dello stack | `daodan-verifica-stack-ia` | misura | D21.1 | Nessuna |
-| 70 | D22.1 Condizioni di un gesto autorizzato | `daodan-guida-ui-ia` | misura | Nessuna | D22.2 |
-| 71 | D22.2 Navigazione scritta e assistita su app reali | `daodan-guida-ui-ia` | misura | D22.1, D11.2, D12.2 | D22.3 |
-| 72 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | `daodan-guida-ui-ia` | decisione | D22.2, D16.2 | D22.4 |
+| 66 | D19.1 Piano per modulo sui risultati salvati | `daodan-piano-ia` | misura | Nessuna | D19.2 |
+| 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | `daodan-piano-ia` | misura | D19.1, D07.3, D07.2 | D19.3 |
+| 68 | D19.3 Decidere se estendere la prova del piano IA | `daodan-piano-ia` | decisione | D19.2 | Nessuna |
+| 69 | D20.3 Mappa generata contro due riferimenti indipendenti | `daodan-mappa-ia` | misura | D20.2, D08.2 | Nessuna |
+| 70 | D21.1 Quali errori arrivano al modello | `daodan-verifica-stack-ia` | misura | Nessuna | D21.2 |
+| 71 | D21.2 Varianti di revisione dello stack | `daodan-verifica-stack-ia` | misura | D21.1 | Nessuna |
+| 72 | D22.1 Condizioni di un gesto autorizzato | `daodan-guida-ui-ia` | misura | Nessuna | D22.2 |
+| 73 | D22.2 Navigazione scritta e assistita su app reali | `daodan-guida-ui-ia` | misura | D22.1, D11.2, D12.2 | D22.3 |
+| 74 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | `daodan-guida-ui-ia` | decisione | D22.2, D16.2 | D22.4 |
 
-#### 64 · D19.1 · Verificare il piano per modulo sui risultati salvati
+#### 66 · D19.1 · Verificare il piano per modulo sui risultati salvati
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 64 di 100 (dopo il prodotto minimo) |
+| Numero | 66 di 102 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 19 Piano di avvio con IA |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4067,11 +4218,11 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 - Lavoro richiesto: Riprodurre le proposte del pilota sulla variante v16. Controllare identificatori dei file di avvio, risposte vuote e conservazione dei comandi nativi.
 - Criteri di accettazione: Ogni citazione è risolvibile oppure scartata con causa. Una risposta vuota non elimina l’avvio di base. La riproduzione non richiede una nuova macchina.
 
-#### 65 · D19.2 · Confrontare piano nativo, piano IA e correzioni
+#### 67 · D19.2 · Confrontare piano nativo, piano IA e correzioni
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 65 di 100 (dopo il prodotto minimo) |
+| Numero | 67 di 102 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 19 Piano di avvio con IA |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4094,11 +4245,11 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 - Lavoro richiesto: Ripetere il pilota sugli stessi cinque progetti. Fissare obiettivi e ripetizioni prima delle prove e conteggiare le correzioni senza sommare due volte la stessa sessione.
 - Criteri di accettazione: Per ciascuna variante sono riportati moduli pronti, suite eseguite, obiettivi persi, minuti Kiri e caratteri inviati. Le prove incomplete sono separate.
 
-#### 66 · D19.3 · Decidere se estendere la prova del piano IA
+#### 68 · D19.3 · Decidere se estendere la prova del piano IA
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 66 di 100 (dopo il prodotto minimo) |
+| Numero | 68 di 102 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 19 Piano di avvio con IA |
 | Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
@@ -4122,11 +4273,11 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 - Lavoro richiesto: Applicare i criteri del pilota prima di valutare il campione esteso. Conservare il piano di base quando il modello non supera le condizioni previste.
 - Criteri di accettazione: La decisione cita le mediane delle ripetizioni e le regressioni per progetto. Una perdita di obiettivi impedisce di promuovere la variante. Le soglie della fase estesa sono riportate a parte.
 
-#### 67 · D20.3 · Confrontare la mappa generata con due riferimenti indipendenti
+#### 69 · D20.3 · Confrontare la mappa generata con due riferimenti indipendenti
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 67 di 100 (dopo il prodotto minimo) |
+| Numero | 69 di 102 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 20 Mappa automatica con IA |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4149,11 +4300,11 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 - Lavoro richiesto: Ripetere la scoperta alla cieca su Bank of Anthos e su un secondo progetto con una scrittura osservabile. Tenere i risultati attesi fuori dall’input del modello.
 - Criteri di accettazione: Per ogni prova registrare nodi e flussi trovati, precisione, effetti raggiunti, arresti e costo. Confrontare Bank of Anthos con i precedenti 0 su 47 e 0 su 26.
 
-#### 68 · D21.1 · Misurare quali errori arrivano al modello
+#### 70 · D21.1 · Misurare quali errori arrivano al modello
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 68 di 100 (dopo il prodotto minimo) |
+| Numero | 70 di 102 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 21 Revisione dello stack con IA |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4176,11 +4327,11 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 - Lavoro richiesto: Riprendere i 132 errori etichettati e classificare le omissioni per modulo assente, contesto insufficiente e domanda non generata.
 - Criteri di accettazione: Per ciascun errore è noto se il modello ha ricevuto il caso e il motivo dell’eventuale esclusione. I controlli corretti sono tenuti separati.
 
-#### 69 · D21.2 · Valutare le varianti di revisione dello stack
+#### 71 · D21.2 · Valutare le varianti di revisione dello stack
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 69 di 100 (dopo il prodotto minimo) |
+| Numero | 71 di 102 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 21 Revisione dello stack con IA |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4203,11 +4354,11 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 - Lavoro richiesto: Confrontare il rilevamento iniziale e le varianti assistite sulle stesse etichette. Applicare la regola del benchmark senza modificare le soglie dopo la prova.
 - Criteri di accettazione: La decisione per variante riporta errori corretti, nuove contestazioni infondate e mediana per progetto. Un controllo alterato per errore impedisce la promozione.
 
-#### 70 · D22.1 · Definire le condizioni di un gesto autorizzato
+#### 72 · D22.1 · Definire le condizioni di un gesto autorizzato
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 70 di 100 (dopo il prodotto minimo) |
+| Numero | 72 di 102 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 22 Navigazione guidata da IA |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4230,11 +4381,11 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 - Lavoro richiesto: Separare lettura nativa, ritaglio autorizzato, scelta del controllo e permesso di agire. Definire cosa succede se cambia la finestra o scade il riferimento.
 - Criteri di accettazione: Il protocollo include rifiuto del permesso, schermata cambiata, bersaglio ambiguo e arresto sicuro. La condivisione delle immagini resta disattivata di default.
 
-#### 71 · D22.2 · Confrontare navigazione scritta e assistita su app reali
+#### 73 · D22.2 · Confrontare navigazione scritta e assistita su app reali
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 71 di 100 (dopo il prodotto minimo) |
+| Numero | 73 di 102 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 22 Navigazione guidata da IA |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4258,11 +4409,11 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 - Lavoro richiesto: Confrontare le stesse azioni su un caso web e uno desktop. Annotare comandi proposti, azioni eseguite, effetto e richieste di autorizzazione.
 - Criteri di accettazione: Il confronto ripetibile indica gesti riusciti, passaggi falsamente considerati conclusi, tempi e costo. Ogni azione su un bersaglio cambiato viene fermata.
 
-#### 72 · D22.3 · Decidere l’uso della guida IA nell’analisi ordinaria
+#### 74 · D22.3 · Decidere l’uso della guida IA nell’analisi ordinaria
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 72 di 100 (dopo il prodotto minimo) |
+| Numero | 74 di 102 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 22 Navigazione guidata da IA |
 | Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
@@ -4296,26 +4447,26 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 
 | N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
 | --- | --- | --- | --- | --- | --- |
-| 73 | D09.4 Cancelli del motore prima di un nuovo feed (nuova) | `daodan-sicurezza-dipendenze` | correzione | D09.2 | D09.3 |
-| 74 | D09.3 Avvisi per Go, Maven e NuGet | `daodan-sicurezza-dipendenze` | estensione | D09.2, D09.4 | D09.5 |
-| 75 | D09.5 Avvisi per RubyGems, Composer e pacchetti Debian e Ubuntu (nuova) | `daodan-sicurezza-dipendenze` | estensione | D09.3 | Nessuna |
-| 76 | D23.1 Blocco all’avvio o barriera di accesso | `daodan-accessi` | estensione | Nessuna | D23.2, D25.4, D30.1 |
-| 77 | D23.2 Riuso della sessione di test del progetto | `daodan-accessi` | estensione | D23.1, D16.2 | Nessuna |
-| 78 | D24.1 Copertura degli indirizzi variabili | `daodan-connessioni` | estensione | Nessuna | D24.2 |
-| 79 | D24.2 Connessioni attribuite al punto del codice | `daodan-connessioni` | estensione | D24.1, D10.2, D16.2 | Nessuna |
-| 80 | D25.1 Perimetro di acquisizione passiva | `daodan-zap-passivo` | estensione | Nessuna | D25.2 |
-| 81 | D25.2 Isolamento e continuità in caso di guasto | `daodan-zap-passivo` | estensione | D25.1, D10.2, D16.2 | D25.3, D30.1 |
-| 82 | D25.3 Comando esplicito in App e MCP | `daodan-zap-passivo` | estensione | D25.2 | D25.4 |
-| 83 | D25.4 Acquisizione ZAP su consenso, misurata su app reali (nuova) | `daodan-zap-passivo` | verifica | D25.3, D23.1 | Nessuna |
-| 84 | D30.1 Perimetro e regole d'ingaggio dell'analisi white-hat (nuova) | `daodan-whitehat` | decisione | D25.2, D23.1 | D30.2 |
-| 85 | D30.2 Analisi white-hat su app con vulnerabilità note (nuova) | `daodan-whitehat` | misura | D30.1, D10.2 | D30.3 |
-| 86 | D30.3 Rilievi white-hat nel rapporto, con la prova che si ripete (nuova) | `daodan-whitehat` | estensione | D30.2, D17.3 | Nessuna |
+| 75 | D09.4 Cancelli del motore prima di un nuovo feed (nuova) | `daodan-sicurezza-dipendenze` | correzione | D09.2 | D09.3 |
+| 76 | D09.3 Avvisi per Go, Maven e NuGet | `daodan-sicurezza-dipendenze` | estensione | D09.2, D09.4 | D09.5 |
+| 77 | D09.5 Avvisi per RubyGems, Composer e pacchetti Debian e Ubuntu (nuova) | `daodan-sicurezza-dipendenze` | estensione | D09.3 | Nessuna |
+| 78 | D23.1 Blocco all’avvio o barriera di accesso | `daodan-accessi` | estensione | Nessuna | D23.2, D25.4, D30.1 |
+| 79 | D23.2 Riuso della sessione di test del progetto | `daodan-accessi` | estensione | D23.1, D16.2 | Nessuna |
+| 80 | D24.1 Copertura degli indirizzi variabili | `daodan-connessioni` | estensione | Nessuna | D24.2 |
+| 81 | D24.2 Connessioni attribuite al punto del codice | `daodan-connessioni` | estensione | D24.1, D10.2, D16.2 | Nessuna |
+| 82 | D25.1 Perimetro di acquisizione passiva | `daodan-zap-passivo` | estensione | Nessuna | D25.2 |
+| 83 | D25.2 Isolamento e continuità in caso di guasto | `daodan-zap-passivo` | estensione | D25.1, D10.2, D16.2 | D25.3, D30.1 |
+| 84 | D25.3 Comando esplicito in App e MCP | `daodan-zap-passivo` | estensione | D25.2 | D25.4 |
+| 85 | D25.4 Acquisizione ZAP su consenso, misurata su app reali (nuova) | `daodan-zap-passivo` | verifica | D25.3, D23.1 | Nessuna |
+| 86 | D30.1 Perimetro e regole d'ingaggio dell'analisi white-hat (nuova) | `daodan-whitehat` | decisione | D25.2, D23.1 | D30.2 |
+| 87 | D30.2 Analisi white-hat su app con vulnerabilità note (nuova) | `daodan-whitehat` | misura | D30.1, D10.2 | D30.3 |
+| 88 | D30.3 Rilievi white-hat nel rapporto, con la prova che si ripete (nuova) | `daodan-whitehat` | estensione | D30.2, D17.3 | Nessuna |
 
-#### 73 · D09.4 · Chiudere i cancelli del motore prima di abilitare un nuovo feed di avvisi
+#### 75 · D09.4 · Chiudere i cancelli del motore prima di abilitare un nuovo feed di avvisi
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 73 di 100 (dopo il prodotto minimo) |
+| Numero | 75 di 102 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 09 Sicurezza delle dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -4343,11 +4494,11 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 - [ ] Ogni confronto di versione passa da `daodan/core/versions.py`
 - [ ] npm, PyPI e crates.io danno lo stesso esito di prima
 
-#### 74 · D09.3 · Valutare gli avvisi per Go, Maven e NuGet
+#### 76 · D09.3 · Valutare gli avvisi per Go, Maven e NuGet
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 74 di 100 (dopo il prodotto minimo) |
+| Numero | 76 di 102 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 09 Sicurezza delle dipendenze |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4371,11 +4522,11 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 - Lavoro richiesto: Per ciascun ecosistema censire il produttore della versione, le regole di confronto, la fonte di avvisi e la licenza. Definire casi di accettazione separati.
 - Criteri di accettazione: Tre schede indicano dati mancanti, prerequisiti e decisione di attivazione. Nessuna copertura viene dichiarata sulla sola lettura del manifesto.
 
-#### 75 · D09.5 · Estendere gli avvisi a RubyGems, Composer e ai pacchetti Debian e Ubuntu dell'immagine
+#### 77 · D09.5 · Estendere gli avvisi a RubyGems, Composer e ai pacchetti Debian e Ubuntu dell'immagine
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 75 di 100 (dopo il prodotto minimo) |
+| Numero | 77 di 102 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 09 Sicurezza delle dipendenze |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4402,11 +4553,11 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 - [ ] Ogni ecosistema ha una scheda con la decisione di attivazione e un caso reale
 - [ ] Dove manca una release confrontabile il componente resta visibile come `unsupported_ecosystem`
 
-#### 76 · D23.1 · Distinguere il blocco all’avvio dalla barriera di accesso
+#### 78 · D23.1 · Distinguere il blocco all’avvio dalla barriera di accesso
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 76 di 100 (dopo il prodotto minimo) |
+| Numero | 78 di 102 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 23 Accessi e credenziali |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4429,11 +4580,11 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 - Lavoro richiesto: Riprodurre i casi full-stack-fastapi, umami, auth0-go e sveltekit-realworld. Separare errori di build, servizio irraggiungibile, login e credenziale mancante.
 - Criteri di accettazione: Ogni arresto ha una fase e una prova. Una pagina mai raggiunta non viene classificata come login fallito.
 
-#### 77 · D23.2 · Provare il riuso della sessione di test del progetto
+#### 79 · D23.2 · Provare il riuso della sessione di test del progetto
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 77 di 100 (dopo il prodotto minimo) |
+| Numero | 79 di 102 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 23 Accessi e credenziali |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4457,11 +4608,11 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 - Lavoro richiesto: Usare la modalità di accesso dichiarata dal progetto e valori di test autorizzati. Verificare anche la sessione scaduta e il rifiuto della persona.
 - Criteri di accettazione: Una funzione dopo l’accesso è osservabile in almeno un caso compatibile. Le prove negative si fermano con causa. Nessun valore privato è esposto in log o mappa.
 
-#### 78 · D24.1 · Misurare la copertura degli indirizzi variabili
+#### 80 · D24.1 · Misurare la copertura degli indirizzi variabili
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 78 di 100 (dopo il prodotto minimo) |
+| Numero | 80 di 102 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 24 Indirizzi e connessioni |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4484,11 +4635,11 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 - Lavoro richiesto: Confrontare host espliciti, valori configurati e destinazioni calcolate. Riutilizzare i casi di Microblog e Full Stack FastAPI con configurazioni autorizzate.
 - Criteri di accettazione: Il rapporto distingue host menzionato, destinazione dedotta e connessione osservata. Ogni indizio conserva origine e livello di certezza.
 
-#### 79 · D24.2 · Attribuire le connessioni al punto del codice
+#### 81 · D24.2 · Attribuire le connessioni al punto del codice
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 79 di 100 (dopo il prodotto minimo) |
+| Numero | 81 di 102 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 24 Indirizzi e connessioni |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4512,11 +4663,11 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 - Lavoro richiesto: Correlare la traccia del proxy con fase, modulo e chiamata. Trattare più destinazioni possibili come ambigue e conservare solo i dati necessari.
 - Criteri di accettazione: Due casi con configurazione diversa distinguono la destinazione effettiva. Una coincidenza di nome non prova una connessione. I log non contengono valori privati.
 
-#### 80 · D25.1 · Definire il perimetro di acquisizione passiva
+#### 82 · D25.1 · Definire il perimetro di acquisizione passiva
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 80 di 100 (dopo il prodotto minimo) |
+| Numero | 82 di 102 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 25 Scansione passiva ZAP |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4539,11 +4690,11 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 - Lavoro richiesto: Censire origine HTTP dell’app, servizi autorizzati, percorsi sensibili e campi di testo libero. Distinguere le prove già salvate dalle nuove acquisizioni.
 - Criteri di accettazione: La matrice indica cosa può essere acquisito, cosa va escluso e quali esiti restano sconosciuti se il proxy non parte.
 
-#### 81 · D25.2 · Verificare isolamento e continuità in caso di guasto
+#### 83 · D25.2 · Verificare isolamento e continuità in caso di guasto
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 81 di 100 (dopo il prodotto minimo) |
+| Numero | 83 di 102 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 25 Scansione passiva ZAP |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4568,11 +4719,11 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 - Lavoro richiesto: Confrontare una visita ordinaria e una con ZAP nel perimetro autorizzato. Ripetere i casi di proxy assente, interrotto e rapporto incompleto.
 - Criteri di accettazione: Restano invariati i permessi di rete e le chiamate osservate. Nessun guasto produce un falso esito pulito. I campi sensibili restano esclusi dai rapporti.
 
-#### 82 · D25.3 · Definire il comando esplicito in App e MCP
+#### 84 · D25.3 · Definire il comando esplicito in App e MCP
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 82 di 100 (dopo il prodotto minimo) |
+| Numero | 84 di 102 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 25 Scansione passiva ZAP |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4596,11 +4747,11 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 - Lavoro richiesto: Progettare la scelta di acquisizione solo dopo il confronto di isolamento. Conservare la lettura delle prove precedenti senza riattivare la cattura.
 - Criteri di accettazione: La specifica distingue disattivata, non avviata, incompleta e conclusa. App e MCP espongono lo stesso stato e nessuna nuova acquisizione parte senza consenso.
 
-#### 83 · D25.4 · Abilitare l'acquisizione ZAP su consenso e misurarla su app reali
+#### 85 · D25.4 · Abilitare l'acquisizione ZAP su consenso e misurarla su app reali
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 83 di 100 (dopo il prodotto minimo) |
+| Numero | 85 di 102 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 25 Scansione passiva ZAP |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -4629,11 +4780,11 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 - [ ] Senza consenso non parte nulla
 - [ ] Un guasto di ZAP non ferma l'analisi
 
-#### 84 · D30.1 · Definire perimetro e regole d'ingaggio dell'analisi white-hat
+#### 86 · D30.1 · Definire perimetro e regole d'ingaggio dell'analisi white-hat
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 84 di 100 (dopo il prodotto minimo) |
+| Numero | 86 di 102 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 30 Analisi white-hat |
 | Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
@@ -4656,11 +4807,11 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 - [ ] Una specifica dice bersagli ammessi, consenso, isolamento, arresti e forma della prova
 - [ ] Dice se Decepticon si può usare dentro l'isolamento di Kiri, con che cosa è stato provato, oppure perché non si presta
 
-#### 85 · D30.2 · Provare l'analisi white-hat su app con vulnerabilità note
+#### 87 · D30.2 · Provare l'analisi white-hat su app con vulnerabilità note
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 85 di 100 (dopo il prodotto minimo) |
+| Numero | 87 di 102 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 30 Analisi white-hat |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4683,11 +4834,11 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 - [ ] Sono riportate vulnerabilità trovate, mancate, falsi positivi e costo
 - [ ] Nessun tentativo esce dal container e nessun codice del progetto gira sull'host
 
-#### 86 · D30.3 · Portare i rilievi white-hat nel rapporto, con la prova che si ripete
+#### 88 · D30.3 · Portare i rilievi white-hat nel rapporto, con la prova che si ripete
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 86 di 100 (dopo il prodotto minimo) |
+| Numero | 88 di 102 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 30 Analisi white-hat |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4724,21 +4875,21 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 
 | N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
 | --- | --- | --- | --- | --- | --- |
-| 87 | D12.3 Controlli leggibili per Kivy, Dear PyGui e PyQt5 (nuova) | `daodan-desktop-linux` | verifica | D12.2 | Nessuna |
-| 88 | D22.4 Esplorazione guidata nel passo 7, spenta di default (nuova) | `daodan-guida-ui-ia` | correzione | D22.3 | Nessuna |
-| 89 | D27.1 Prima piattaforma per una prova isolata | `daodan-piattaforme-native` | decisione | Nessuna | D27.2 |
-| 90 | D27.2 Prova minima per la piattaforma scelta | `daodan-piattaforme-native` | estensione | D27.1 | D27.3 |
-| 91 | D27.3 Prova minima eseguita sulla piattaforma scelta (nuova) | `daodan-piattaforme-native` | estensione | D27.2 | Nessuna |
-| 92 | D29.1 Modello della mappa del flusso applicativo (nuova) | `daodan-mappa-flusso` | decisione | D11.3, D12.2 | D29.2 |
-| 93 | D29.2 Mappa costruita dalle esplorazioni (nuova) | `daodan-mappa-flusso` | estensione | D29.1, D08.3 | D29.3 |
-| 94 | D29.3 Mappa del flusso aperta in una tela nell'App (nuova) | `daodan-mappa-flusso` | estensione | D29.2, D13.2 | D29.4 |
-| 95 | D29.4 Mappa del flusso modificabile e annotata (nuova) | `daodan-mappa-flusso` | estensione | D29.3, D14.2 | Nessuna |
+| 89 | D12.3 Controlli leggibili per Kivy, Dear PyGui e PyQt5 (nuova) | `daodan-desktop-linux` | verifica | D12.2 | Nessuna |
+| 90 | D22.4 Esplorazione guidata nel passo 7, spenta di default (nuova) | `daodan-guida-ui-ia` | correzione | D22.3 | Nessuna |
+| 91 | D27.1 Prima piattaforma per una prova isolata | `daodan-piattaforme-native` | decisione | Nessuna | D27.2 |
+| 92 | D27.2 Prova minima per la piattaforma scelta | `daodan-piattaforme-native` | estensione | D27.1 | D27.3 |
+| 93 | D27.3 Prova minima eseguita sulla piattaforma scelta (nuova) | `daodan-piattaforme-native` | estensione | D27.2 | Nessuna |
+| 94 | D29.1 Modello della mappa del flusso applicativo (nuova) | `daodan-mappa-flusso` | decisione | D11.3, D12.2 | D29.2 |
+| 95 | D29.2 Mappa costruita dalle esplorazioni (nuova) | `daodan-mappa-flusso` | estensione | D29.1, D08.3 | D29.3 |
+| 96 | D29.3 Mappa del flusso aperta in una tela nell'App (nuova) | `daodan-mappa-flusso` | estensione | D29.2, D13.2 | D29.4 |
+| 97 | D29.4 Mappa del flusso modificabile e annotata (nuova) | `daodan-mappa-flusso` | estensione | D29.3, D14.2 | Nessuna |
 
-#### 87 · D12.3 · Leggere i controlli di Kivy, Dear PyGui e PyQt5, o dichiarare la lacuna
+#### 89 · D12.3 · Leggere i controlli di Kivy, Dear PyGui e PyQt5, o dichiarare la lacuna
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 87 di 100 (dopo il prodotto minimo) |
+| Numero | 89 di 102 (dopo il prodotto minimo) |
 | Wave | W9 · Esploratori UI completi e mappa del flusso |
 | Area | 12 Desktop Linux |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -4764,11 +4915,11 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 
 - [ ] Ogni toolkit ha un esito su un caso reale: controlli letti, oppure lacuna con la causa
 
-#### 88 · D22.4 · Portare nel passo 7 l'esplorazione guidata che D22.3 ha deciso
+#### 90 · D22.4 · Portare nel passo 7 l'esplorazione guidata che D22.3 ha deciso
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 88 di 100 (dopo il prodotto minimo) |
+| Numero | 90 di 102 (dopo il prodotto minimo) |
 | Wave | W9 · Esploratori UI completi e mappa del flusso |
 | Area | 22 Navigazione guidata da IA |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -4795,11 +4946,11 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 - [ ] Con la guida spenta l'analisi ordinaria dà lo stesso esito di prima
 - [ ] Con la guida accesa ogni gesto ha bersaglio verificato, effetto osservato e prova
 
-#### 89 · D27.1 · Scegliere la prima piattaforma per una prova isolata
+#### 91 · D27.1 · Scegliere la prima piattaforma per una prova isolata
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 89 di 100 (dopo il prodotto minimo) |
+| Numero | 91 di 102 (dopo il prodotto minimo) |
 | Wave | W9 · Esploratori UI completi e mappa del flusso |
 | Area | 27 Piattaforme native e terminale |
 | Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
@@ -4823,11 +4974,11 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 - Lavoro richiesto: Confrontare Android e Windows nativo per domanda, supporto dei toolkit, isolamento, costo e osservabilità. Registrare separatamente iOS, macOS e terminale fuori dal perimetro corrente.
 - Criteri di accettazione: Una decisione motivata individua la piattaforma da provare o il motivo del rinvio. L’emulazione del browser mobile resta distinta dal supporto nativo.
 
-#### 90 · D27.2 · Definire la prova minima per la piattaforma scelta
+#### 92 · D27.2 · Definire la prova minima per la piattaforma scelta
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 90 di 100 (dopo il prodotto minimo) |
+| Numero | 92 di 102 (dopo il prodotto minimo) |
 | Wave | W9 · Esploratori UI completi e mappa del flusso |
 | Area | 27 Piattaforme native e terminale |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4851,11 +5002,11 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 - Lavoro richiesto: Dopo la scelta, individuare un’app di riferimento, un ambiente isolato e un gesto verificabile. Definire limiti di risorse e condizioni di arresto.
 - Criteri di accettazione: Il piano specifica come provare avvio, azione, chiamata ed effetto. Se manca l’isolamento il piano registra il blocco e non prevede esecuzione sull’host.
 
-#### 91 · D27.3 · Eseguire la prova minima sulla piattaforma scelta
+#### 93 · D27.3 · Eseguire la prova minima sulla piattaforma scelta
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 91 di 100 (dopo il prodotto minimo) |
+| Numero | 93 di 102 (dopo il prodotto minimo) |
 | Wave | W9 · Esploratori UI completi e mappa del flusso |
 | Area | 27 Piattaforme native e terminale |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4883,11 +5034,11 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 - [ ] La prova riporta avvio, azione, chiamata ed effetto, oppure la lacuna con la causa (per Android `kvm_unavailable`)
 - [ ] Nessuna esecuzione sull'host
 
-#### 92 · D29.1 · Definire il modello della mappa del flusso applicativo
+#### 94 · D29.1 · Definire il modello della mappa del flusso applicativo
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 92 di 100 (dopo il prodotto minimo) |
+| Numero | 94 di 102 (dopo il prodotto minimo) |
 | Wave | W9 · Esploratori UI completi e mappa del flusso |
 | Area | 29 Mappa del flusso applicativo |
 | Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
@@ -4914,11 +5065,11 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 - [ ] Una specifica dice che cosa è una schermata, quando due schermate sono la stessa, che cosa porta una freccia e dove sta il file
 - [ ] I due riferimenti disegnati a mano sono nel repository
 
-#### 93 · D29.2 · Costruire la mappa del flusso dalle esplorazioni
+#### 95 · D29.2 · Costruire la mappa del flusso dalle esplorazioni
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 93 di 100 (dopo il prodotto minimo) |
+| Numero | 95 di 102 (dopo il prodotto minimo) |
 | Wave | W9 · Esploratori UI completi e mappa del flusso |
 | Area | 29 Mappa del flusso applicativo |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4941,11 +5092,11 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 - [ ] Su Robot Shop e Linkding la mappa generata è confrontata con il riferimento di D29.1: schermate e frecce giuste, mancanti e in più sono contate
 - [ ] Una schermata non raggiunta è una lacuna con la causa
 
-#### 94 · D29.3 · Aprire la mappa del flusso in una tela nell'App
+#### 96 · D29.3 · Aprire la mappa del flusso in una tela nell'App
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 94 di 100 (dopo il prodotto minimo) |
+| Numero | 96 di 102 (dopo il prodotto minimo) |
 | Wave | W9 · Esploratori UI completi e mappa del flusso |
 | Area | 29 Mappa del flusso applicativo |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4973,11 +5124,11 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 - [ ] Da ogni freccia si arriva alla prova e si torna alla stessa posizione
 - [ ] Ciò che manca a Sigrid è aggiunto a Sigrid, generico
 
-#### 95 · D29.4 · Modificare e annotare la mappa del flusso
+#### 97 · D29.4 · Modificare e annotare la mappa del flusso
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 95 di 100 (dopo il prodotto minimo) |
+| Numero | 97 di 102 (dopo il prodotto minimo) |
 | Wave | W9 · Esploratori UI completi e mappa del flusso |
 | Area | 29 Mappa del flusso applicativo |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -5010,17 +5161,17 @@ Nel repository la guida è una proposta con specifica e piano (`docs/specs/propo
 
 | N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
 | --- | --- | --- | --- | --- | --- |
-| 96 | D26.1 Lettura locale di un flusso salvato | `daodan-guida-mxplain` | estensione | Nessuna | D26.2 |
-| 97 | D26.2 Ripresa della stesura della guida | `daodan-guida-mxplain` | estensione | D26.1, D14.2 | D26.3, D26.5 |
-| 98 | D26.3 Spiegare un singolo rilievo con Mxplain | `daodan-guida-mxplain` | estensione | D26.2 | D26.4 |
-| 99 | D26.4 Conservare e riesaminare le decisioni di review | `daodan-guida-mxplain` | estensione | D26.3 | Nessuna |
-| 100 | D26.5 Guida esportata come documentazione finale (nuova) | `daodan-guida-mxplain` | estensione | D26.2 | Nessuna |
+| 98 | D26.1 Lettura locale di un flusso salvato | `daodan-guida-mxplain` | estensione | Nessuna | D26.2 |
+| 99 | D26.2 Ripresa della stesura della guida | `daodan-guida-mxplain` | estensione | D26.1, D14.2 | D26.3, D26.5 |
+| 100 | D26.3 Spiegare un singolo rilievo con Mxplain | `daodan-guida-mxplain` | estensione | D26.2 | D26.4 |
+| 101 | D26.4 Conservare e riesaminare le decisioni di review | `daodan-guida-mxplain` | estensione | D26.3 | Nessuna |
+| 102 | D26.5 Guida esportata come documentazione finale (nuova) | `daodan-guida-mxplain` | estensione | D26.2 | Nessuna |
 
-#### 96 · D26.1 · Realizzare la lettura locale di un flusso salvato
+#### 98 · D26.1 · Realizzare la lettura locale di un flusso salvato
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 96 di 100 (dopo il prodotto minimo) |
+| Numero | 98 di 102 (dopo il prodotto minimo) |
 | Wave | W10 · Guida finale e spiegazione dei rilievi |
 | Area | 26 Guida del progetto e Mxplain |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -5044,11 +5195,11 @@ Nel repository la guida è una proposta con specifica e piano (`docs/specs/propo
 - Lavoro richiesto: Comporre la guida da grafo, flussi e schede già presenti. Provare Robot Shop e Linkding senza motore IA.
 - Criteri di accettazione: Da un file portabile si apre la prova di un passaggio e si torna alla stessa posizione della guida. Le parti senza prova sono esplicite.
 
-#### 97 · D26.2 · Consentire la ripresa della stesura della guida
+#### 99 · D26.2 · Consentire la ripresa della stesura della guida
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 97 di 100 (dopo il prodotto minimo) |
+| Numero | 99 di 102 (dopo il prodotto minimo) |
 | Wave | W10 · Guida finale e spiegazione dei rilievi |
 | Area | 26 Guida del progetto e Mxplain |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -5072,11 +5223,11 @@ Nel repository la guida è una proposta con specifica e piano (`docs/specs/propo
 - Lavoro richiesto: Associare le sezioni alle fonti della revisione. Aggiornare le sole sezioni interessate da modifiche e preservare le note manuali.
 - Criteri di accettazione: Dopo interruzione e ripresa le sezioni valide rimangono identiche. Le sezioni superate indicano la fonte cambiata.
 
-#### 98 · D26.3 · Spiegare un singolo rilievo con Mxplain
+#### 100 · D26.3 · Spiegare un singolo rilievo con Mxplain
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 98 di 100 (dopo il prodotto minimo) |
+| Numero | 100 di 102 (dopo il prodotto minimo) |
 | Wave | W10 · Guida finale e spiegazione dei rilievi |
 | Area | 26 Guida del progetto e Mxplain |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -5100,11 +5251,11 @@ Nel repository la guida è una proposta con specifica e piano (`docs/specs/propo
 - Lavoro richiesto: Importare un rapporto con rilievi provati e contestati. Aprire una spiegazione legata a un solo rilievo e alle sue fonti.
 - Criteri di accettazione: Il lettore distingue fatto, valutazione e dubbio. La spiegazione si riapre sulla stessa revisione e non rigenera l’intero rapporto.
 
-#### 99 · D26.4 · Conservare e riesaminare le decisioni di review
+#### 101 · D26.4 · Conservare e riesaminare le decisioni di review
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 99 di 100 (dopo il prodotto minimo) |
+| Numero | 101 di 102 (dopo il prodotto minimo) |
 | Wave | W10 · Guida finale e spiegazione dei rilievi |
 | Area | 26 Guida del progetto e Mxplain |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -5128,11 +5279,11 @@ Nel repository la guida è una proposta con specifica e piano (`docs/specs/propo
 - Lavoro richiesto: Registrare scelta, autore, motivazione e prove per il rilievo. Segnalare le decisioni da riesaminare dopo una modifica pertinente.
 - Criteri di accettazione: Riaprendo il progetto si vedono la decisione attuale e quelle precedenti. Una modifica estranea non invalida la decisione.
 
-#### 100 · D26.5 · Esportare la guida come documentazione finale del progetto
+#### 102 · D26.5 · Esportare la guida come documentazione finale del progetto
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 100 di 100 (dopo il prodotto minimo) |
+| Numero | 102 di 102 (dopo il prodotto minimo) |
 | Wave | W10 · Guida finale e spiegazione dei rilievi |
 | Area | 26 Guida del progetto e Mxplain |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -5178,6 +5329,7 @@ Tre attività non dipendono da nulla del prodotto minimo e possono partire in pa
 - Le priorità del foglio non servono più all’ordine: decide la wave. Dentro una wave parte prima ciò che non dipende da nulla.
 
 - Quindici attività aggiunte il 20 dicembre su tua richiesta, tutte dopo il prodotto minimo: D09.4, D09.5, D12.3, D17.4, D22.4, D25.4, D26.5, D27.3, D29.1–D29.4 e D30.1–D30.3. Due aree nuove: 29 Mappa del flusso applicativo e 30 Analisi white-hat. L'ex W8 è divisa in W8, W9 e W10.
+- Due attività nate dalla misura del passo 4 (pull request 134), nel prodotto minimo: D04.7 con i tre difetti che ricorrono in due casi e D04.8 con cinque domande di contratto. D04.1 è chiusa.
 - D03.2 ha sette sotto-attività nate dall'esito di D03.1. Le altre attività si dividono allo stesso modo quando la loro misura esiste: dividerle prima vorrebbe dire inventare i casi.
 - DR-D12 non è più aperta: l'ha chiusa l'ADR del 14 dicembre.
 
@@ -5185,9 +5337,9 @@ Tre attività non dipendono da nulla del prodotto minimo e possono partire in pa
 
 Verificato:
 
-- I 58 prompt del prodotto minimo hanno tutti obiettivo, lavoro, criterio di completamento e forma del rapporto finale.
+- I prompt del prodotto minimo hanno tutti obiettivo, lavoro, criterio di completamento e forma del rapporto finale.
 - I percorsi di file citati nei prompt esistono su `develop`, tranne tre che le attività stesse devono creare.
-- La sequenza da 1 a 100 non mette mai un'attività prima di una da cui dipende.
+- La sequenza intera non mette mai un'attività prima di una da cui dipende.
 - I conteggi di `matrix.json` che D03.2 cita li ho ricontati sul file.
 - Le domande delle 23 decisioni sono copiate dal rapporto della deep review.
 
@@ -5195,7 +5347,9 @@ Non verificato:
 
 - Nessun prompt è stato provato in una sessione vera, tranne D03.1, che hai lanciato tu. Non ho prove che le cinque aggiunte a D03.2a migliorino il tuo testo.
 - Le durate delle wave sono una mia stima, non una misura.
-- Lo stato di D04.1 mi è stato riferito da un'altra sessione. Della correzione di D04.2 ho letto il commit e il suo test e ho visto Verify verde su `develop`; non ho rifatto la misura di D04.1.
+- Della misura di D04.1 ho letto il README del benchmark, il rapporto e le cause su `develop`: non l'ho rifatta e non ho aperto le 97 correzioni al corpus. Della correzione di D04.2 ho letto il commit e il suo test e ho visto Verify verde su `develop`.
+- D04.7 e D04.8 sono mie proposte, scritte dalle cause della misura: i loro prompt non sono stati provati.
+- Della misura di Senior Review (pull request 136) ho letto il README del benchmark: il caso sta fuori dal repository e non l'ho visto.
 - `matrix.json` e lo script che lo produce non sono su `develop`.
 - Niente è stato compilato, provato o lanciato su Modal per scrivere questo piano.
 - In Ethel non è stato caricato nulla: questa sessione non ha il collegamento.
