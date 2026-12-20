@@ -311,11 +311,14 @@ Le regole sono scritte prima delle corse. Le corse usano le app Qt e GTK del [co
 
 ## Decisioni per Alfio
 
-Decisa il 20 dicembre 2026: **chi realizza la parte AT-SPI lo sceglie la misura M5**, fra lettore di Daodan esteso ed eseguibile agent-desktop.
+Decise il 20 dicembre 2026:
+
+- **Chi realizza la parte AT-SPI lo sceglie la misura M5**, fra lettore di Daodan esteso ed eseguibile agent-desktop.
+- **Dopo un riferimento scaduto (`stale`) la visita rilegge e continua**, consumando un turno del budget.
 
 Restano aperte:
 
-1. **Ripresa dopo un riferimento scaduto.** Oggi la visita finisce. La proposta la fa continuare con una nuova lettura, dentro il budget.
+1. **Ripresa dopo `failed`.** Anche qui nulla è stato inviato. La proposta la tratta come `stale`. La decisione presa riguarda solo `stale`.
 2. **Verbi oltre il clic.** Restano dopo una necessità misurata su due progetti, oppure si anticipano.
 
 ## Fonti
