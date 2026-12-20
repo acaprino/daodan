@@ -2,7 +2,7 @@
 
 Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al commit `4bb14d02`.
 
-**Da dove partire.** La prossima attività da lanciare è D03.2a (numero 19a): il prompt è nella sezione W2. Per vedere tutto in fila, vai alla sezione 3.
+**Da dove partire.** La prossima attività da lanciare a mano è D03.2a (numero 19a), che hai scelto tu: il prompt è nella sezione W2. Il [ciclo di lavoro](ciclo/README.md), senza altre indicazioni, parte invece da W0 e W1 (primo lotto D18.1, D28.1, D01.1) ed esegue D03.2a, che è in W2, solo se la nomini in `solo`. Per vedere tutto in fila, vai alla sezione 3.
 
 **Dove sei oggi.** D03.1 è chiusa come audit statico. D04.1 è chiusa dalla misura del passo 4 (pull request 134). D04.2 è entrata su `develop`: per chiuderla va rifatta su `develop` la misura di D04.1. D04.7 è pronta e D04.8 aspetta cinque tue risposte. In W6 la misura di Senior Review è partita in anticipo (pull request 136): D17.1 e D17.3 sono in corso. Le altre attività di W0 e W1 sono ancora da fare.
 
