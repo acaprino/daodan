@@ -2,9 +2,10 @@
 
 ## Status
 
-Recall has its first two scores, one run each: on `ethel-app-core`, `map-docs` and `map-queries` on Sonnet found
-none of the three known defects of the case's second edition. The trials on `typer` check the method. The defaults
-stand until two cases have been measured.
+D17.1 has two pinned cases for D17.2, each with three confirmed defects and three correct controls.
+Neither edition below has a scored run. The two Sonnet scores in [the earlier Ethel trials](#ethel-app-core)
+belong to the second edition of that case. The trials on `typer` check the method. The defaults stand until
+two cases have been measured.
 
 ## Question
 
@@ -31,6 +32,51 @@ Typer command line, SQLite), about 295 kB under `src/`, with its own README, pin
 tree of commit `c59225961b798d559b48afa08c977f1843d4d122` of the case `rental-desk-py`. Its list of known defects,
 their fixes and the tests that prove them are not here: they stay with the case, outside this repository.
 
+## D17.1 · Cases for the next measurement
+
+| Case | Review target | Tracked files in target | Requested reviewers | Effective rigor |
+| --- | --- | ---: | ---: | --- |
+| `ethel-app-core-d17` | `backend/app-core/src` | 77 | 3 | standard |
+| `rental-desk-py-d17` | `src` | 98 | 11 | deep |
+
+Both keys are new. The original private files were unavailable. Four Ethel releases share the target tree
+and the 29 subsequent non-merge commits described in [PR 136](https://github.com/acaprino/daodan/pull/136).
+We pinned the latest of those releases and compared its contract with the subsequent changes. Those counts
+alone cannot identify the original checkout or verdicts. Keep the historical scores separate.
+
+Rental Desk uses a standalone root commit `77c82f26b149433524c28fd4c6e27b1e89c9a7af` with the exact 117-file
+tree of `bb87f2b3f:benchmarks/review-recall/cases/rental-desk-py` from [PR 113](https://github.com/acaprino/daodan/pull/113).
+The map covers that project alone. Its own shop rules and existing tests supply the expectations.
+The standalone `typer` project still has no annotated defects. Its recall is undefined and it never counts
+towards the two projects in the decision rule.
+
+For each project the judge recorded the location, reachable input, expected and actual behaviour, consequence,
+independent evidence and files needed together. Each defect has a nearby correct example in a separate
+`controls` list. A finding contradicted by that control gets `false` for that specific claim. Other findings
+in the same file still need judgement. Only confirmed entries in `defects` enter the denominator.
+Confirmation was by source inspection. The private regression tests have not run.
+
+At Daodan `955da3278`, `review_roster compute` used the target's tracked paths on a content basis with
+`--shape branch --kind changeset --rigor standard` and no map. The current catalog includes Rust and the
+path rules add a specialist on Ethel. Sensitive paths raise Rental Desk to `deep`. Hold the resulting
+role lists fixed across configurations. D17.2 still has to verify actual assignments, coverage and cost.
+
+### Keeping the two editions blind and recoverable
+
+Keep the two archives outside Daodan and the run folders. [d17-1.sha256](d17-1.sha256) identifies the
+exact copies. On the judge's machine extract both in a private directory and run
+`sha256sum -c /path/to/daodan/benchmarks/review-recall/d17-1.sha256` there before relocating any paths.
+Restoring both Git bundles and fetching the pinned private revision reproduced both target trees.
+
+1. The operator uses `d17-1-input.zip`. Its `PROGETTI.md` covers restoring Rental Desk from the single-commit
+   bundle and Ethel using private read access. Give `modal_review.py --case` only the matching `inputs/NAME.json`
+   with `name`, `source`, `target` and `reviewers`. The local sources require checkout on the launching machine
+   (omit `--git-secret`). Keep the sessions in the separate VM. Save the input alongside each run.
+2. The judge alone keeps `d17-1-giudice.zip`. It includes the two keys, proofs, selection record and a Git
+   backup recoverable with `git clone judge.bundle judge-restored`. After consolidation, check the saved
+   commit, target and reviewers against the key. Use `score.py judge/NAME.json RUN_DIR` on reported runs.
+   Keep verdicts and reports with their edition. Never mount the judge's files in the review environment.
+
 ## Method
 
 A case is a repository at a pinned commit and its known defects, in the format `score.py` documents. A case is kept
@@ -42,7 +88,7 @@ hand on the source. They are the defect's relevant part of the map, in its simpl
 never enter the VM. A case may name its `reviewers`, role names of the review's catalog: the launcher then asks the
 review for those and no other (`--reviewers`), and a run whose discovery jobs have other reviewers is `invalid`.
 On 19 December 2026 the owner decided that every case measured names them: the roster `review_roster compute` gives
-its target at `standard` rigor (`code-auditor`, and the auditor of the target's language where the review has one),
+its target starting at `standard` rigor, including any roles added by the target's signals,
 so that the configurations of a case differ in what the map adds and in nothing else.
 
 Each run is a review of the whole content (`full` basis) of the case's `target`, a folder of the repository that
