@@ -315,11 +315,11 @@ Decise il 20 dicembre 2026:
 
 - **Chi realizza la parte AT-SPI lo sceglie la misura M5**, fra lettore di Daodan esteso ed eseguibile agent-desktop.
 - **Dopo un riferimento scaduto (`stale`) la visita rilegge e continua**, consumando un turno del budget.
+- **I verbi oltre il clic entrano dopo una necessità misurata su due progetti.** Il turno parte con il solo clic.
 
-Restano aperte:
+Resta aperta:
 
 1. **Ripresa dopo `failed`.** Anche qui nulla è stato inviato. La proposta la tratta come `stale`. La decisione presa riguarda solo `stale`.
-2. **Verbi oltre il clic.** Restano dopo una necessità misurata su due progetti, oppure si anticipano.
 
 ## Fonti
 
