@@ -897,8 +897,8 @@ def _validate(record: dict) -> None:
         raise ValueError("invalid pre-map package declaration")
     for key in ("starts", "tests", "builds", "prepares"):
         for item in record.get(key, ()):
-            argv = item.get("argv", [])
-            if not isinstance(argv, list) or not all(isinstance(arg, str) for arg in argv):
+            argv = item.get("argv")  # None: a start that is an image (`dockerfile`, `compose`) has no command
+            if argv is not None and (not isinstance(argv, list) or not all(isinstance(arg, str) for arg in argv)):
                 raise ValueError(f"invalid pre-map {key} command")
     if any(not isinstance(s.get("source"), str) or not isinstance(s.get("state"), str) for s in record["sources"]):
         raise ValueError("invalid pre-map source status")

@@ -14,6 +14,7 @@ Daodan itself stays **default-off** for external users: nothing in `daodan/` har
 | `openrouter-qwen-9b` | Pilot P, small | `qwen/qwen3.5-9b` | 16384 | `OPENROUTER_API_KEY` |
 | `openrouter-qwen-27b` | Pilot P, large | `qwen/qwen3.5-27b` | 16384 | `OPENROUTER_API_KEY` |
 | `openrouter-qwen4-35b` | Stack review benchmark | `qwen/qwen4-35b-a3b` | 16384 | `OPENROUTER_API_KEY` |
+| `openrouter-mistral-5-nano` | Review recall trials at low cost | `mistralai/mistral-5-nano` | 16384 | `OPENROUTER_API_KEY` |
 | `openrouter-sonnet` | Vision fallback | `anthropic/claude-sonnet-5.5` | 16384 | `OPENROUTER_API_KEY` |
 
 Change `model` in `janura-fast` or `janura-bench` when separate models are added to the gateway.

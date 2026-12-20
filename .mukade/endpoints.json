@@ -48,6 +48,14 @@
       "context_window": 1048576,
       "max_output": 16384
     },
+    "openrouter-mistral-5-nano": {
+      "protocol": "openai-chat",
+      "base_url": "https://openrouter.ai/api/v1/",
+      "model": "mistralai/mistral-5-nano",
+      "key_env": "OPENROUTER_API_KEY",
+      "context_window": 1048576,
+      "max_output": 16384
+    },
     "openrouter-sonnet": {
       "protocol": "openai-chat",
       "base_url": "https://openrouter.ai/api/v1/",

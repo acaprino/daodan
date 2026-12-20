@@ -211,13 +211,16 @@ defect has the cause `use` in two of its three runs. Until then the benchmark is
 
 ### `typer`
 
-Sixteen trials checked the launcher and the method. The case lists no defect, so recall is undefined.
+Nineteen trials checked the launcher and the method. The case lists no defect, so recall is undefined.
 Trials 1 to 4 ran `map-docs` on Claude Sonnet (12 December 2026), trials 5 to 8 `map-queries`
 (18 December 2026), trials 9 and 10 `map-docs` and `flow-groups` (19 December 2026, Sonnet 5.5 on
 `openrouter-sonnet`, Daodan `a9252f09`), trials 11 to 14 `flow-groups` after the bind began to compute the flow
 units itself (19 December 2026, Daodan `96dd2216`). Trials 15 and 16 used `janura-bench` on 19 December 2026
 (Daodan `173941b53` and `79444a4f8` respectively, `fastapi/typer` at `6d6383fca42f7f451cc04c49b7bf828e18245a53`, target `typer`,
-`code-auditor` and `python-auditor`). Trials 5 onward used `--endpoint` except 12 and 13. In older `run.json`
+`code-auditor` and `python-auditor`). Trial 17 repeated them on 19 December 2026 with Daodan `5402a907a` and
+`--max-usd 100`. Trial 18 ran the same case on 20 December 2026 with `mistralai/mistral-5-nano` on the profile
+`openrouter-mistral-5-nano`, Daodan `de234b36b` and `--max-usd 100`. Trial 19 ran the same case on 20 December 2026 with Sonnet 5.5 on `openrouter-sonnet`, Daodan `79e2ce70` and
+`--max-usd 500`. Trials 5 onward used `--endpoint` except 12 and 13. In older `run.json`
 files, letters A to D follow the order of the configuration table above.
 
 | Trial | What happened | Cost |
@@ -238,6 +241,9 @@ files, letters A to D follow the order of the configuration table above.
 | 14 | `flow-groups`, complete report: three roles over six flow groups, 18 jobs on `isolated-worker`, each with its cut links, and one verifier. 87 findings (30 Medium, 57 Low), 43 of them of the prior-art role, which trial 9 did not choose; one verified. `run.json` says `invalid`, «the bind bound no map»: the review also bound the target's own `SKILL.md` as a document, in a second prepared review without coverage or map, and the launcher read that one, the newest. Since this trial it reads the one that binds a coverage. 51 minutes, 58.4 million tokens | 33.84 dollars at list price (map 8.94, review 24.90) |
 | 15 | `flow-groups`, `janura-qwen`, **invalid**. Both sessions exited successfully but could read neither plugin manifest (`EACCES`). No map server loaded. The launcher found no prepared review, recorded `flow_units: false` and zero discovery jobs. The nine entries in the standalone report were excluded. 52 minutes, 9,650,968 tokens. | Claude Code estimate at Opus rates $52.3958 (map $26.85, review $25.55). Actual gateway and VM charges unknown. |
 | 16 | `flow-groups`, `janura-qwen`, `map_failed`. With readable files the map session loaded both plugins and connected to the MCP server. Claude Code stopped the session at `--max-usd 30` (`error_max_budget_usd`). The review never started. With `map_use: null`, an empty `not_as_claimed` says nothing about flow units. 33 min 38 s, 5,679,006 tokens. | Claude Code estimate at Opus rates $30.0306 (map only). Actual gateway and VM charges unknown. |
+| 17 | `flow-groups`, `janura-qwen`, `map_failed`. Static pipeline without a failed step; `runner` could read `daodan/` and both plugin manifests in the VM, and the map session loaded both plugins and connected to the MCP server. The gateway refused every connection (`ECONNREFUSED`) through Claude Code's 10 retries on the session's first turn, before any model call. The review never started; `map_use` is null, so the empty `not_as_claimed` says nothing about flow units. 27 min 45 s, no tokens. | Claude Code estimate $0. No gateway call answered; VM charge for about 28 minutes unknown. |
+| 18 | `flow-groups`, `mistralai/mistral-5-nano`, `review_failed`. Map complete in 41 minutes. The bind computed the flow units (`flow_units` true, `not_as_claimed` empty): 10 jobs of `code-auditor` and `python-auditor`, each delivered to one worker on `isolated-worker`; `brief_rate`, `map_read_rate` and `cut_read_rate` 1.0, no map query. Claude Code stopped the review at `--max-usd 100` (`error_max_budget_usd`) after 24 minutes and 169 turns, before a report: no finding. 64 minutes, 123.1 million tokens | Claude Code estimate at Opus rates $137.98 (map $37.97, review $100.01). OpenRouter's key usage grew by about 1.10 dollars; VM charge unknown. |
+| 19 | `flow-groups`, `anthropic/claude-sonnet-5.5`, **no run**. The driver failed in the static pipeline, before any session: `ValueError: invalid pre-map starts command`, raised by `premap._validate` (an item of `starts` whose `argv` is not a list of strings) after `7ac9e4e2` (20 December 2026). No `run.json`, no model call. A couple of minutes | 0 dollars of model; the VM's charge for those minutes unknown. |
 
 Trial 15 ran the static pipeline without a failed step. The unprivileged sessions could not read
 `/repo/daodan/__init__.py` or the two `.claude-plugin/plugin.json` files. Modal copied the checkout's
