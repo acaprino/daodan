@@ -151,7 +151,7 @@ def test_reads_do_not_replace_a_current_record(manifest, monkeypatch):
     os.utime(target, (1000, 1000))
     before = identity(target)
     monkeypatch.setattr(premap, "write", lambda *a, **kw: pytest.fail("reader published a model"))
-    monkeypatch.setattr(engine_pass, "_launch", lambda *a: ("unavailable", "fixture", None, None))
+    monkeypatch.setattr(engine_pass, "_launch", lambda *a: ("unavailable", "offline fixture", "install the analyzer", None))
     results = pipeline.run(manifest, start="link_calls", fast_scan=True, run_commands="none")
     assert "check_dependencies" in results and not any("failed" in result for result in results.values())
     assert identity(target) == before
@@ -206,6 +206,8 @@ def test_d04_1_workspace_roots_and_owners_survive_recovery(tmp_path, project, to
         pipeline.execute(context, (pipeline.FindModules,))
         record = premap.current(manifest)
         assert units(record["units"]) == units(active), (project, tool, attempt, record["gaps"])
+        inactive = {u["manifest"] for u in expected["units"] if u not in active}
+        assert {g["path"] for g in record["gaps"] if g["kind"] == "model_unit_missing"} == inactive
         graph = modules.load_graph(modules.graph_name(manifest))
         paths = {m["id"]: m["paths"] for m in graph["modules"]}
         for unit in active:
