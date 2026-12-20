@@ -1393,7 +1393,7 @@ def test_the_app_goes_from_an_address_to_a_run_and_says_its_state(tmp_path, monk
         assert [(file["path"], file["language"], file["status"], file["symbols"], file.get("mark")) for file in premap["files"]] == [("a.py", "Python", "parsed", 1, "python")]
         assert premap["languages"] == [{"name": "Python", "files": 1}] and isinstance(premap["excluded"], list)
         assert isinstance(request(port, "/api/app/entries")[1]["entries"], list)
-        assert request(port, "/api/app/unlinked")[1] == {"gaps": [], "count": 0}  # no rule is recorded
+        assert request(port, "/api/app/unlinked") == (200, {"gaps": [], "count": 0, "available": False})  # no rule is recorded
         drawn = request(port, "/api/app/graph")[1]
         assert drawn["files"] == 1 and sum(len(node["files"]) for node in drawn["nodes"]) == 1
         assert drawn["open"] == []

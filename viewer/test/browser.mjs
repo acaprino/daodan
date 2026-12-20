@@ -860,6 +860,8 @@ try {
     await back.click();
     await stepPanel('Esecuzione').waitFor();
     await back.click();
+    await entries.waitFor();
+    await back.click();
     await run.waitFor();
     assert.ok(await fits());
     await page.setViewportSize({ width: 1280, height: 850 });

@@ -29,16 +29,9 @@ jobs:
           npm run build
           cd ..
           git add -A -- daodan/assets docs/pipeline
-          git diff --cached --stat
-          git diff --cached --binary -- daodan/assets docs/pipeline > pages.patch
           git write-tree --prefix=daodan/assets/
           git write-tree --prefix=docs/pipeline/
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: pages
-          path: pages.patch
-          retention-days: 1
-          if-no-files-found: error
+          git diff --cached --stat --exit-code -- daodan/assets docs/pipeline
       - name: Check plan cycle
         if: ${{ !cancelled() }}
         working-directory: docs/plans/prodotto-minimo/ciclo
