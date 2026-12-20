@@ -202,11 +202,11 @@ def test_each_nested_app_with_its_own_lockfile_is_restored_beside_the_root_and_n
     """A root and independent apps below, each with its own package.json and package-lock.json, no workspaces."""
     from daodan.core import preparation
     apps = ("admin-app", "landing-app")
-    files = {"package.json": '{"name": "root", "dependencies": {"ms": "2.1.3"}}\n', "package-lock.json": "{}\n",
-             "tsconfig.json": "{}\n"}
+    files = {"package.json": '{"name": "root", "dependencies": {"ms": "2.1.3"}}\n',
+             "package-lock.json": '{"lockfileVersion": 3, "packages": {}}\n', "tsconfig.json": "{}\n"}
     for app in apps:
         files[f"{app}/package.json"] = '{"name": "' + app + '", "dependencies": {"ms": "2.1.3"}}\n'
-        files[f"{app}/package-lock.json"] = "{}\n"
+        files[f"{app}/package-lock.json"] = '{"lockfileVersion": 3, "packages": {}}\n'
     _, manifest = manifest_of(tmp_path, files)
     calls, fake = recorder()
     with mock.patch.object(container, "run_commands", fake):

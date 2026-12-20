@@ -41,10 +41,10 @@ The dependency check is a consumer of the inventory recorded by the earlier step
 ## Consequences
 
 The coverage of the check grows only with the analyzers. A technology Daodan cannot yet read shows its components
-as unsupported or not at all, and the gap names the missing reader. The preventive npm check before a restore,
-[`npm_preflight`](../../daodan/security/preflight.py), still parses the npm lockfile itself; moving that parsing to
-the Node preparation, which already reads the lock, is an open task of the
-[engine analysis](../plans/analisi-motore-sca.md).
+as unsupported or not at all, and the gap names the missing reader. The preventive check before an npm restore
+follows the same split: the Node preparation reads the lock and passes exact releases to
+[`refuse`](../../daodan/security/preflight.py), which reads no file
+([Refuse known malicious releases through the producer, before dependency code runs](2026-12-19-refuse-known-malicious-releases-through-the-producer-before-dependency-code-runs.md)).
 
 ## Evidence
 
@@ -57,3 +57,4 @@ the Node preparation, which already reads the lock, is an open task of the
 - [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)
 - [Check dependencies against one verified local edition](2026-12-13-check-dependencies-against-one-verified-local-edition.md)
 - [Separate component identity from advisory coverage](2026-12-13-separate-component-identity-from-advisory-coverage.md)
+- [Refuse known malicious releases through the producer, before dependency code runs](2026-12-19-refuse-known-malicious-releases-through-the-producer-before-dependency-code-runs.md)

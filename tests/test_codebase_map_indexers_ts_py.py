@@ -267,6 +267,7 @@ def _folders(root: Path) -> Path:
                                                     if rel.split("/")[0] in named else {})}
                  for rel in FOLDERS if rel.endswith("package.json")}
     return _written(root, {**dict.fromkeys(FOLDERS, ""), **manifests,
+                           "api/package-lock.json": {"lockfileVersion": 3, "packages": {}},  # read before the restore
                            "web/tsconfig.app.json": {"compilerOptions": {"strict": True}},
                            "web/src/a.ts": "export const a = 1;\n"})
 
