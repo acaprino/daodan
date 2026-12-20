@@ -933,31 +933,304 @@
   ],
   "module_edges": [
     {
+      "from": "de.codecentric:spring-boot-admin",
+      "to": "de.codecentric:spring-boot-admin-dependencies",
+      "kind": "workspace-member",
+      "declared_in": "pom.xml:95",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin",
+      "to": "de.codecentric:spring-boot-admin-build",
+      "kind": "workspace-member",
+      "declared_in": "pom.xml:96",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin",
+      "to": "de.codecentric:spring-boot-admin-server",
+      "kind": "workspace-member",
+      "declared_in": "pom.xml:97",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin",
+      "to": "de.codecentric:spring-boot-admin-server-mcp",
+      "kind": "workspace-member",
+      "declared_in": "pom.xml:98",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin",
+      "to": "de.codecentric:spring-boot-admin-server-ui",
+      "kind": "workspace-member",
+      "declared_in": "pom.xml:99",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin",
+      "to": "de.codecentric:spring-boot-admin-client",
+      "kind": "workspace-member",
+      "declared_in": "pom.xml:100",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin",
+      "to": "de.codecentric:spring-boot-admin-docs",
+      "kind": "workspace-member",
+      "declared_in": "pom.xml:101",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin",
+      "to": "de.codecentric:spring-boot-admin-starter-server",
+      "kind": "workspace-member",
+      "declared_in": "pom.xml:102",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin",
+      "to": "de.codecentric:spring-boot-admin-starter-server-mcp",
+      "kind": "workspace-member",
+      "declared_in": "pom.xml:103",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin",
+      "to": "de.codecentric:spring-boot-admin-starter-client",
+      "kind": "workspace-member",
+      "declared_in": "pom.xml:104",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin",
+      "to": "de.codecentric:spring-boot-admin-samples",
+      "kind": "workspace-member",
+      "declared_in": "pom.xml:105",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin",
+      "to": "de.codecentric:spring-boot-admin-server-cloud",
+      "kind": "workspace-member",
+      "declared_in": "pom.xml:473",
+      "via": "maven-module of profile include-cloud (active unless -DexcludeSpringCloud)"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-samples",
+      "to": "de.codecentric:spring-boot-admin-sample-custom-ui",
+      "kind": "workspace-member",
+      "declared_in": "spring-boot-admin-samples/pom.xml:42",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-samples",
+      "to": "de.codecentric:spring-boot-admin-sample-servlet",
+      "kind": "workspace-member",
+      "declared_in": "spring-boot-admin-samples/pom.xml:43",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-samples",
+      "to": "de.codecentric:spring-boot-admin-sample-reactive",
+      "kind": "workspace-member",
+      "declared_in": "spring-boot-admin-samples/pom.xml:44",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-samples",
+      "to": "de.codecentric:spring-boot-admin-sample-war",
+      "kind": "workspace-member",
+      "declared_in": "spring-boot-admin-samples/pom.xml:45",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-samples",
+      "to": "de.codecentric:spring-boot-admin-sample-hazelcast",
+      "kind": "workspace-member",
+      "declared_in": "spring-boot-admin-samples/pom.xml:46",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-samples",
+      "to": "de.codecentric:spring-boot-admin-sample-mcp",
+      "kind": "workspace-member",
+      "declared_in": "spring-boot-admin-samples/pom.xml:47",
+      "via": "maven-module"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-samples",
+      "to": "de.codecentric:spring-boot-admin-sample-eureka",
+      "kind": "workspace-member",
+      "declared_in": "spring-boot-admin-samples/pom.xml:104",
+      "via": "maven-module of profile include-cloud (active unless -DexcludeSpringCloud)"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-samples",
+      "to": "de.codecentric:spring-boot-admin-sample-consul",
+      "kind": "workspace-member",
+      "declared_in": "spring-boot-admin-samples/pom.xml:105",
+      "via": "maven-module of profile include-cloud (active unless -DexcludeSpringCloud)"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-samples",
+      "to": "de.codecentric:spring-boot-admin-sample-zookeeper",
+      "kind": "workspace-member",
+      "declared_in": "spring-boot-admin-samples/pom.xml:106",
+      "via": "maven-module of profile include-cloud (active unless -DexcludeSpringCloud)"
+    },
+    {
       "from": "de.codecentric:spring-boot-admin-dependencies",
       "to": "de.codecentric:spring-boot-admin",
-      "kind": "workspace-member",
+      "kind": "build-dependency",
       "declared_in": "spring-boot-admin-dependencies/pom.xml:29",
       "via": "maven-parent"
     },
     {
       "from": "de.codecentric:spring-boot-admin-build",
       "to": "de.codecentric:spring-boot-admin-dependencies",
-      "kind": "workspace-member",
+      "kind": "build-dependency",
       "declared_in": "spring-boot-admin-build/pom.xml:29",
       "via": "maven-parent"
     },
     {
       "from": "de.codecentric:spring-boot-admin-server",
       "to": "de.codecentric:spring-boot-admin-build",
-      "kind": "workspace-member",
+      "kind": "build-dependency",
       "declared_in": "spring-boot-admin-server/pom.xml:27",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-server-mcp",
+      "to": "de.codecentric:spring-boot-admin-build",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-server-mcp/pom.xml:27",
       "via": "maven-parent"
     },
     {
       "from": "de.codecentric:spring-boot-admin-server-ui",
       "to": "de.codecentric:spring-boot-admin-build",
-      "kind": "workspace-member",
+      "kind": "build-dependency",
       "declared_in": "spring-boot-admin-server-ui/pom.xml:27",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-server-cloud",
+      "to": "de.codecentric:spring-boot-admin-build",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-server-cloud/pom.xml:27",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-client",
+      "to": "de.codecentric:spring-boot-admin-build",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-client/pom.xml:27",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-docs",
+      "to": "de.codecentric:spring-boot-admin-build",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-docs/pom.xml:29",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-starter-server",
+      "to": "de.codecentric:spring-boot-admin-build",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-starter-server/pom.xml:27",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-starter-server-mcp",
+      "to": "de.codecentric:spring-boot-admin-build",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-starter-server-mcp/pom.xml:27",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-starter-client",
+      "to": "de.codecentric:spring-boot-admin-build",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-starter-client/pom.xml:26",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-samples",
+      "to": "de.codecentric:spring-boot-admin-build",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-samples/pom.xml:34",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-sample-custom-ui",
+      "to": "de.codecentric:spring-boot-admin-samples",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml:27",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-sample-servlet",
+      "to": "de.codecentric:spring-boot-admin-samples",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml:27",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-sample-reactive",
+      "to": "de.codecentric:spring-boot-admin-samples",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/pom.xml:27",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-sample-war",
+      "to": "de.codecentric:spring-boot-admin-samples",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml:29",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-sample-hazelcast",
+      "to": "de.codecentric:spring-boot-admin-samples",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/pom.xml:27",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-sample-mcp",
+      "to": "de.codecentric:spring-boot-admin-samples",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml:27",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-sample-eureka",
+      "to": "de.codecentric:spring-boot-admin-samples",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/pom.xml:27",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-sample-consul",
+      "to": "de.codecentric:spring-boot-admin-samples",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-consul/pom.xml:27",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-sample-zookeeper",
+      "to": "de.codecentric:spring-boot-admin-samples",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/pom.xml:26",
+      "via": "maven-parent"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-sample-servlet-graalvm",
+      "to": "de.codecentric:spring-boot-admin-samples",
+      "kind": "build-dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/pom.xml:27",
       "via": "maven-parent"
     },
     {
@@ -976,13 +1249,6 @@
     },
     {
       "from": "de.codecentric:spring-boot-admin-server-cloud",
-      "to": "de.codecentric:spring-boot-admin-build",
-      "kind": "workspace-member",
-      "declared_in": "spring-boot-admin-server-cloud/pom.xml:27",
-      "via": "maven-parent"
-    },
-    {
-      "from": "de.codecentric:spring-boot-admin-server-cloud",
       "to": "de.codecentric:spring-boot-admin-server",
       "kind": "dependency",
       "declared_in": "spring-boot-admin-server-cloud/pom.xml:37",
@@ -990,24 +1256,10 @@
     },
     {
       "from": "de.codecentric:spring-boot-admin-server-mcp",
-      "to": "de.codecentric:spring-boot-admin-build",
-      "kind": "workspace-member",
-      "declared_in": "spring-boot-admin-server-mcp/pom.xml:27",
-      "via": "maven-parent"
-    },
-    {
-      "from": "de.codecentric:spring-boot-admin-server-mcp",
       "to": "de.codecentric:spring-boot-admin-server",
       "kind": "dependency",
       "declared_in": "spring-boot-admin-server-mcp/pom.xml:49",
       "via": "maven-dependency"
-    },
-    {
-      "from": "de.codecentric:spring-boot-admin-client",
-      "to": "de.codecentric:spring-boot-admin-build",
-      "kind": "workspace-member",
-      "declared_in": "spring-boot-admin-client/pom.xml:27",
-      "via": "maven-parent"
     },
     {
       "from": "de.codecentric:spring-boot-admin-starter-server",
@@ -1197,6 +1449,13 @@
       "kind": "tests",
       "declared_in": "spring-boot-admin-e2e/playwright.config.ts:11",
       "via": "e2e-target"
+    },
+    {
+      "from": "de.codecentric:spring-boot-admin-docs",
+      "to": "de.codecentric:spring-boot-admin-server",
+      "kind": "docs",
+      "declared_in": "spring-boot-admin-docs/pom.xml:98",
+      "via": "spring-configuration-property-documenter-maven-plugin reads ../spring-boot-admin-server at pre-site and writes target/aggregated-adoc.adoc"
     }
   ],
   "externals": [
@@ -2552,7 +2811,7 @@
   ],
   "stores": {
     "event_store/spring-boot-admin-event-store": {
-      "node_type": "entità",
+      "node_type": "entit\u00e0",
       "kind": "ConcurrentMap / Hazelcast IMap",
       "declared_in": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/eventstore/ConcurrentMapEventStore.java:88",
@@ -2569,7 +2828,7 @@
       ]
     },
     "memory/instance_snapshots": {
-      "node_type": "entità",
+      "node_type": "entit\u00e0",
       "kind": "ConcurrentHashMap",
       "declared_in": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/entities/SnapshottingInstanceRepository.java:48"
@@ -2585,7 +2844,7 @@
       ]
     },
     "notification_filters/spring-boot-admin-notification-filters": {
-      "node_type": "entità",
+      "node_type": "entit\u00e0",
       "kind": "ConcurrentMap / Hazelcast IMap",
       "declared_in": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/FilteringNotifier.java:49",
@@ -2601,7 +2860,7 @@
       ]
     },
     "sent_notifications/spring-boot-admin-sent-notifications": {
-      "node_type": "entità",
+      "node_type": "entit\u00e0",
       "kind": "Hazelcast IMap",
       "declared_in": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/HazelcastNotificationTrigger.java:33",
@@ -2615,7 +2874,7 @@
       ]
     },
     "memory/health_groups_cache": {
-      "node_type": "entità",
+      "node_type": "entit\u00e0",
       "kind": "ConcurrentHashMap",
       "declared_in": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InMemoryHealthGroupsCache.java:29"
@@ -2630,7 +2889,7 @@
       ]
     },
     "memory/per_instance_cookies": {
-      "node_type": "entità",
+      "node_type": "entit\u00e0",
       "kind": "ConcurrentHashMap of CookieManager",
       "declared_in": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/client/cookies/JdkPerInstanceCookieStore.java:49"
@@ -2644,7 +2903,7 @@
       ]
     },
     "browser/application_store": {
-      "node_type": "funzionalità",
+      "node_type": "funzionalit\u00e0",
       "kind": "In-browser RxJS Map store",
       "declared_in": [
         "spring-boot-admin-server-ui/src/main/frontend/store.ts:59"

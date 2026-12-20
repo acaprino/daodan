@@ -1,0 +1,2178 @@
+## Mode `fast`
+
+| Case | Runs | Units exp / det | Correct | Missing | Extra | Dup. | Unit P | Unit R | R in scope | File acc. | Edges exp / det | Edge P | Edge R | Edge R, ends found | Identical runs |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| actual | 3/3 | 18 / 0 | 0 | 18 | 0 | 0 | – | 0% | 0% | 0% | 31 / 0 | – | 0% | – | yes |
+| bank-of-anthos | 3/3 | 14 / 2 | 1 | 13 | 1 | 0 | 50% | 7% | 9% | 3% | 4 / 2 | 0% | 0% | – | yes |
+| blueprint | 3/3 | 22 / 22 | 22 | 0 | 0 | 0 | 100% | 100% | 100% | 100% | 111 / 21 | 100% | 19% | 19% | yes |
+| bruno | 3/3 | 20 / 0 | 0 | 20 | 0 | 0 | – | 0% | 0% | 0% | 51 / 0 | – | 0% | – | yes |
+| full-stack-fastapi | 3/3 | 5 / 0 | 0 | 5 | 0 | 0 | – | 0% | 0% | 0% | 3 / 0 | – | 0% | – | yes |
+| hono | 3/3 | 20 / 14 | 14 | 6 | 0 | 0 | 100% | 70% | 70% | 90% | 18 / 8 | 100% | 44% | 44% | yes |
+| kotaemon | 3/3 | 3 / 2 | 0 | 3 | 2 | 0 | 0% | 0% | 0% | 0% | 4 / 0 | – | 0% | – | yes |
+| kuvasz | 3/3 | 8 / 0 | 0 | 8 | 0 | 0 | – | 0% | 0% | 0% | 13 / 0 | – | 0% | – | yes |
+| mall | 3/3 | 8 / 0 | 0 | 8 | 0 | 0 | – | 0% | 0% | 0% | 15 / 0 | – | 0% | – | yes |
+| nowinandroid | 3/3 | 38 / 0 | 0 | 38 | 0 | 0 | – | 0% | 0% | 0% | 171 / 0 | – | 0% | – | yes |
+| nx-examples | 3/3 | 19 / 0 | 0 | 19 | 0 | 0 | – | 0% | 0% | 0% | 46 / 0 | – | 0% | – | yes |
+| pdfsam | 3/3 | 23 / 0 | 0 | 23 | 0 | 0 | – | 0% | 0% | 0% | 85 / 0 | – | 0% | – | yes |
+| polar | 3/3 | 83 / 72 | 69 | 14 | 3 | 0 | 96% | 83% | 84% | 53% | 141 / 181 | 56% | 72% | 73% | yes |
+| reflex-llm-examples | 3/3 | 13 / 0 | 0 | 13 | 0 | 0 | – | 0% | 0% | 2% | 0 / 0 | – | – | – | yes |
+| spring-boot-admin | 3/3 | 27 / 0 | 0 | 27 | 0 | 0 | – | 0% | 0% | 0% | 70 / 0 | – | 0% | – | yes |
+
+| Group | Runs | Unit P | Unit R | File acc. | Edge P | Edge R |
+|---|---|---|---|---|---|---|
+| all | 45 | 95% | 33% | 23% | 61% | 17% |
+| jvm | 21 | 50% | 1% | 0% | 0% | 0% |
+| monorepo | 21 | 96% | 54% | 30% | 61% | 32% |
+| multimodule | 24 | 0% | 0% | 0% | – | 0% |
+| node | 24 | 97% | 49% | 28% | 62% | 28% |
+| python | 18 | 92% | 56% | 36% | 55% | 61% |
+
+### Deviation matrix, mode `fast`
+
+Counts of one run (the first that ran; the table above says whether the runs agree).
+
+| Case | Units missing, in scope | Units missing, outside | Units extra | Duplicates | Files wrong, in scope | Files wrong, outside | Edges missing, units found | Edges missing, a unit missing | Other relation | Edges extra | Edges to an extra unit | Renamed |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| actual | 17 | 1 | 0 | 0 | 2919 | 10 | 0 | 31 | 0 | 0 | 0 | 0 |
+| bank-of-anthos | 10 | 3 | 1 | 0 | 350 | 46 | 0 | 4 | 0 | 0 | 2 | 0 |
+| blueprint | 0 | 0 | 0 | 0 | 0 | 0 | 90 | 0 | 0 | 0 | 0 | 22 |
+| bruno | 20 | 0 | 0 | 0 | 4960 | 0 | 0 | 51 | 0 | 0 | 0 | 0 |
+| full-stack-fastapi | 5 | 0 | 0 | 0 | 214 | 0 | 0 | 3 | 0 | 0 | 0 | 0 |
+| hono | 6 | 0 | 0 | 0 | 53 | 0 | 10 | 0 | 0 | 0 | 0 | 9 |
+| kotaemon | 3 | 0 | 2 | 0 | 356 | 0 | 0 | 4 | 0 | 0 | 0 | 0 |
+| kuvasz | 7 | 1 | 0 | 0 | 1596 | 25 | 0 | 13 | 0 | 0 | 0 | 0 |
+| mall | 8 | 0 | 0 | 0 | 668 | 0 | 0 | 15 | 0 | 0 | 0 | 0 |
+| nowinandroid | 38 | 0 | 0 | 0 | 501 | 0 | 0 | 171 | 0 | 0 | 0 | 0 |
+| nx-examples | 19 | 0 | 0 | 0 | 217 | 0 | 0 | 46 | 0 | 0 | 0 | 0 |
+| pdfsam | 23 | 0 | 0 | 0 | 779 | 0 | 0 | 85 | 0 | 0 | 0 | 0 |
+| polar | 13 | 1 | 3 | 0 | 2690 | 3 | 37 | 3 | 80 | 0 | 0 | 24 |
+| reflex-llm-examples | 13 | 0 | 0 | 0 | 94 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| spring-boot-admin | 27 | 0 | 0 | 0 | 1388 | 0 | 0 | 70 | 0 | 0 | 0 | 0 |
+
+### Deviations, mode `fast`
+
+Each row is one deviation; `runs` is how many runs of the case had it.
+
+#### actual
+
+- missing unit `packages/mobile-client/ios/App` at `packages/mobile-client/ios/App` (cocoapods, `packages/mobile-client/ios/App/Podfile`) (family outside Step 4's scope), runs 3: no gap names it
+- missing unit `packages/mobile-client/android` at `packages/mobile-client/android` (gradle, `packages/mobile-client/android/settings.gradle`), runs 3: model_unit_missing: gradle: not_run; toolchain_undeclared: no daemon JVM version
+- missing unit `app` at `packages/mobile-client/android/app` (gradle, `packages/mobile-client/android/app/build.gradle`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `actual` at `.` (npm, `package.json`), runs 3: code_outside_units: 102 JavaScript files that no unit of kind npm-package, nx-project holds; code_outside_units: 2252 TypeScript files that no unit of kind npm-package, nx-project holds; model_unit_missing: npm: not_run; not_executed: Install scripts are not run (scripts.prepare). Check generated files after container setup.
+- missing unit `mobile-client` at `packages/mobile-client` (npm, `packages/mobile-client/package.json`), runs 3: model_unit_missing: npm: not_run; toolchain_undeclared: no daemon JVM version
+- missing unit `@actual-app/api` at `packages/api` (npm, `packages/api/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@actual-app/ci-actions` at `packages/ci-actions` (npm, `packages/ci-actions/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@actual-app/cli` at `packages/cli` (npm, `packages/cli/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@actual-app/components` at `packages/component-library` (npm, `packages/component-library/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@actual-app/crdt` at `packages/crdt` (npm, `packages/crdt/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@actual-app/web` at `packages/desktop-client` (npm, `packages/desktop-client/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `desktop-electron` at `packages/desktop-electron` (npm, `packages/desktop-electron/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `docs` at `packages/docs` (npm, `packages/docs/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `eslint-plugin-actual` at `packages/eslint-plugin-actual` (npm, `packages/eslint-plugin-actual/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@actual-app/core` at `packages/loot-core` (npm, `packages/loot-core/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `plugins-service` at `packages/plugins-service` (npm, `packages/plugins-service/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@actual-app/sync-server` at `packages/sync-server` (npm, `packages/sync-server/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@actual-app/vite-plugin-peggy` at `packages/vite-plugin-peggy` (npm, `packages/vite-plugin-peggy/package.json`), runs 3: model_unit_missing: npm: not_run
+- 10 files of `packages/mobile-client/ios/App` owned by `(virtual)` (expected unit outside Step 4's scope), runs 3 (e.g. packages/mobile-client/ios/App/App.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist, packages/mobile-client/ios/App/App/AppDelegate.swift, packages/mobile-client/ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json)
+- 1155 files of `@actual-app/web` owned by `(virtual)`, runs 3 (e.g. packages/desktop-client/README.md, packages/desktop-client/bin/serve-build.mjs, packages/desktop-client/bin/validate-theme-catalog.mts)
+- 13 files of `@actual-app/crdt` owned by `(virtual)`, runs 3 (e.g. packages/crdt/README.md, packages/crdt/package.json, packages/crdt/src/crdt/index.ts)
+- 15 files of `app` owned by `(virtual)`, runs 3 (e.g. packages/mobile-client/android/app/build.gradle, packages/mobile-client/android/app/capacitor.build.gradle, packages/mobile-client/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java)
+- 19 files of `@actual-app/ci-actions` owned by `(virtual)`, runs 3 (e.g. packages/ci-actions/bin/bundle-stats-comment.mjs, packages/ci-actions/bin/check-migrations.ts, packages/ci-actions/bin/generate-news-feed.ts)
+- 2 files of `@actual-app/vite-plugin-peggy` owned by `(virtual)`, runs 3 (e.g. packages/vite-plugin-peggy/index.js, packages/vite-plugin-peggy/package.json)
+- 201 files of `@actual-app/sync-server` owned by `(virtual)`, runs 3 (e.g. packages/sync-server/README.md, packages/sync-server/app.ts, packages/sync-server/bin/actual-server.js)
+- 212 files of `actual` owned by `(virtual)`, runs 3 (e.g. .coderabbit.yaml, .github/FUNDING.yml, .github/ISSUE_TEMPLATE/bug-report.yml)
+- 233 files of `docs` owned by `(virtual)`, runs 3 (e.g. packages/docs/.oxlintrc.json, packages/docs/README.md, packages/docs/babel.config.js)
+- 26 files of `eslint-plugin-actual` owned by `(virtual)`, runs 3 (e.g. packages/eslint-plugin-actual/lib/index.js, packages/eslint-plugin-actual/lib/rules/__tests__/enforce-boundaries.test.js, packages/eslint-plugin-actual/lib/rules/__tests__/no-anchor-tag.test.js)
+- 27 files of `@actual-app/api` owned by `(virtual)`, runs 3 (e.g. packages/api/README.md, packages/api/app/query.ts, packages/api/browser-worker.ts)
+- 3 files of `mobile-client` owned by `(virtual)`, runs 3 (e.g. packages/mobile-client/bin/stage-www.mjs, packages/mobile-client/capacitor.config.ts, packages/mobile-client/package.json)
+- 32 files of `desktop-electron` owned by `(virtual)`, runs 3 (e.g. packages/desktop-electron/afterSignHook.ts, packages/desktop-electron/beforePackHook.ts, packages/desktop-electron/certificates.ts)
+- 34 files of `@actual-app/cli` owned by `(virtual)`, runs 3 (e.g. packages/cli/README.md, packages/cli/package.json, packages/cli/src/cache.test.ts)
+- 4 files of `plugins-service` owned by `(virtual)`, runs 3 (e.g. packages/plugins-service/package.json, packages/plugins-service/src/plugin-service-worker.ts, packages/plugins-service/tsconfig.json)
+- 460 files of `@actual-app/components` owned by `(virtual)`, runs 3 (e.g. packages/component-library/.oxlintrc.json, packages/component-library/package.json, packages/component-library/src/AlignedText.stories.tsx)
+- 476 files of `@actual-app/core` owned by `(virtual)`, runs 3 (e.g. packages/loot-core/default-filesystem.d.ts, packages/loot-core/default-filesystem.mjs, packages/loot-core/migrations/1548957970627_remove-db-version.sql)
+- 7 files of `packages/mobile-client/android` owned by `(virtual)`, runs 3 (e.g. packages/mobile-client/android/build.gradle, packages/mobile-client/android/capacitor.settings.gradle, packages/mobile-client/android/gradle.properties)
+- missing edge, a unit missing: `@actual-app/api` → `@actual-app/core` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/api` → `@actual-app/crdt` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/api` → `@actual-app/vite-plugin-peggy` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/cli` → `@actual-app/api` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/core` → `@actual-app/crdt` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/core` → `@actual-app/vite-plugin-peggy` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/sync-server` → `@actual-app/crdt` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/sync-server` → `@actual-app/web` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/web` → `@actual-app/components` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/web` → `@actual-app/core` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/web` → `plugins-service` (depends), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/api` (member), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/ci-actions` (member), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/cli` (member), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/components` (member), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/core` (member), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/crdt` (member), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/sync-server` (member), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/vite-plugin-peggy` (member), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/web` (member), runs 3
+- missing edge, a unit missing: `actual` → `desktop-electron` (member), runs 3
+- missing edge, a unit missing: `actual` → `docs` (member), runs 3
+- missing edge, a unit missing: `actual` → `eslint-plugin-actual` (member), runs 3
+- missing edge, a unit missing: `actual` → `mobile-client` (member), runs 3
+- missing edge, a unit missing: `actual` → `plugins-service` (member), runs 3
+- missing edge, a unit missing: `desktop-electron` → `@actual-app/core` (depends), runs 3
+- missing edge, a unit missing: `desktop-electron` → `@actual-app/sync-server` (depends), runs 3
+- missing edge, a unit missing: `desktop-electron` → `@actual-app/web` (depends), runs 3
+- missing edge, a unit missing: `docs` → `@actual-app/ci-actions` (depends), runs 3
+- missing edge, a unit missing: `mobile-client` → `@actual-app/web` (depends), runs 3
+- missing edge, a unit missing: `packages/mobile-client/android` → `app` (member), runs 3
+
+#### bank-of-anthos
+
+- missing unit `.github/workflows/ui-tests` at `.github/workflows/ui-tests` (docker, `.github/workflows/ui-tests/Dockerfile`) (family outside Step 4's scope), runs 3: code_outside_units: 8 JavaScript files that no unit of kind npm-package, nx-project holds
+- missing unit `accounts-db` at `src/accounts/accounts-db` (docker, `src/accounts/accounts-db/Dockerfile`) (family outside Step 4's scope), runs 3: no gap names it
+- missing unit `ledger-db` at `src/ledger/ledger-db` (docker, `src/ledger/ledger-db/Dockerfile`) (family outside Step 4's scope), runs 3: no gap names it
+- missing unit `bank-of-anthos` at `.` (maven, `pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `balancereader` at `src/ledger/balancereader` (maven, `src/ledger/balancereader/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `ledgerwriter` at `src/ledger/ledgerwriter` (maven, `src/ledger/ledgerwriter/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `transactionhistory` at `src/ledger/transactionhistory` (maven, `src/ledger/transactionhistory/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `ledgermonolith` at `src/ledgermonolith` (maven, `src/ledgermonolith/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `loadgenerator` at `src/loadgenerator` (python, `src/loadgenerator/pyproject.toml`), runs 3: code_outside_units: 1 Python files that no unit of kind python-project holds; model_unit_missing: uv: not_run
+- missing unit `frontend` at `src/frontend` (python, `src/frontend/pyproject.toml`), runs 3: code_outside_units: 4 Python files that no unit of kind python-project holds; model_unit_missing: uv: not_run
+- missing unit `contacts` at `src/accounts/contacts` (python, `src/accounts/contacts/pyproject.toml`), runs 3: code_outside_units: 7 Python files that no unit of kind python-project holds; model_unit_missing: uv: not_run
+- missing unit `userservice` at `src/accounts/userservice` (python, `src/accounts/userservice/pyproject.toml`), runs 3: code_outside_units: 7 Python files that no unit of kind python-project holds; model_unit_missing: uv: not_run
+- missing unit `iac/tf-anthos-gke` at `iac/tf-anthos-gke` (terraform, `iac/tf-anthos-gke/main.tf`), runs 3: profile_mechanism_not_supported: terraform_tfvars: 2 file(s) declared (iac/tf-anthos-gke/terraform.tfvars, iac/tf-multienv-cicd-anthos-autopilot/terraform.tfvars); not evaluated as deployment profiles
+- extra unit at `iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline` named `ci-cd-pipeline` (terraform; no manifest), runs 3
+- 10 files of `iac/tf-anthos-gke` owned by `(virtual)`, runs 3 (e.g. iac/tf-anthos-gke/README.md, iac/tf-anthos-gke/acm.tf, iac/tf-anthos-gke/asm.tf)
+- 11 files of `.github/workflows/ui-tests` owned by `(virtual)` (expected unit outside Step 4's scope), runs 3 (e.g. .github/workflows/ui-tests/Dockerfile, .github/workflows/ui-tests/README.md, .github/workflows/ui-tests/cypress.config.js)
+- 158 files of `bank-of-anthos` owned by `(virtual)`, runs 3 (e.g. .github/CODE_OF_CONDUCT.md, .github/CONTRIBUTING.md, .github/ISSUE_TEMPLATE/bug-report.md)
+- 17 files of `ledger-db` owned by `(virtual)` (expected unit outside Step 4's scope), runs 3 (e.g. src/ledger/ledger-db/Dockerfile, src/ledger/ledger-db/README.md, src/ledger/ledger-db/initdb/0_init_tables.sql)
+- 18 files of `accounts-db` owned by `(virtual)` (expected unit outside Step 4's scope), runs 3 (e.g. src/accounts/accounts-db/Dockerfile, src/accounts/accounts-db/README.md, src/accounts/accounts-db/initdb/0-accounts-schema.sql)
+- 18 files of `contacts` owned by `(virtual)`, runs 3 (e.g. src/accounts/contacts/Dockerfile, src/accounts/contacts/README.md, src/accounts/contacts/__init__.py)
+- 19 files of `userservice` owned by `(virtual)`, runs 3 (e.g. src/accounts/userservice/Dockerfile, src/accounts/userservice/README.md, src/accounts/userservice/__init__.py)
+- 21 files of `balancereader` owned by `(virtual)`, runs 3 (e.g. src/ledger/balancereader/README.md, src/ledger/balancereader/checkstyle.xml, src/ledger/balancereader/k8s/base/balancereader.yaml)
+- 21 files of `transactionhistory` owned by `(virtual)`, runs 3 (e.g. src/ledger/transactionhistory/README.md, src/ledger/transactionhistory/checkstyle.xml, src/ledger/transactionhistory/k8s/base/kustomization.yaml)
+- 22 files of `ledgermonolith` owned by `(virtual)`, runs 3 (e.g. src/ledgermonolith/README.md, src/ledgermonolith/checkstyle.xml, src/ledgermonolith/config.yaml)
+- 22 files of `ledgerwriter` owned by `(virtual)`, runs 3 (e.g. src/ledger/ledgerwriter/README.md, src/ledger/ledgerwriter/checkstyle.xml, src/ledger/ledgerwriter/k8s/base/kustomization.yaml)
+- 43 files of `frontend` owned by `(virtual)`, runs 3 (e.g. src/frontend/Dockerfile, src/frontend/README.md, src/frontend/__init__.py)
+- 7 files of `iac/tf-multienv-cicd-anthos-autopilot` owned by `+iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline`, runs 3 (e.g. iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf, iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-deploy.tf, iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-storage.tf)
+- 9 files of `loadgenerator` owned by `(virtual)`, runs 3 (e.g. src/loadgenerator/Dockerfile, src/loadgenerator/README.md, src/loadgenerator/k8s/base/kustomization.yaml)
+- missing edge, a unit missing: `bank-of-anthos` → `balancereader` (member), runs 3
+- missing edge, a unit missing: `bank-of-anthos` → `ledgermonolith` (member), runs 3
+- missing edge, a unit missing: `bank-of-anthos` → `ledgerwriter` (member), runs 3
+- missing edge, a unit missing: `bank-of-anthos` → `transactionhistory` (member), runs 3
+- edge to a unit the reference does not have: `contains tf-multienv-cicd-anthos-autopilot (iac/tf-multienv-cicd-anthos-autopilot) -> ci-cd-pipeline (iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline)`, runs 3
+- edge to a unit the reference does not have: `declares tf-multienv-cicd-anthos-autopilot (iac/tf-multienv-cicd-anthos-autopilot) -> ci-cd-pipeline (iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline)`, runs 3
+
+#### blueprint
+
+- name of `@blueprintjs/root`: expected `@blueprintjs/root`, detected `blueprint-1cb05f06`, runs 3
+- name of `@blueprintjs/colors`: expected `@blueprintjs/colors`, detected `colors`, runs 3
+- name of `@blueprintjs/core`: expected `@blueprintjs/core`, detected `core`, runs 3
+- name of `@blueprintjs/datetime`: expected `@blueprintjs/datetime`, detected `datetime`, runs 3
+- name of `@blueprintjs/datetime2`: expected `@blueprintjs/datetime2`, detected `datetime2`, runs 3
+- name of `@blueprintjs/demo-app`: expected `@blueprintjs/demo-app`, detected `demo-app`, runs 3
+- name of `@blueprintjs/docs-app`: expected `@blueprintjs/docs-app`, detected `docs-app`, runs 3
+- name of `@blueprintjs/docs-data`: expected `@blueprintjs/docs-data`, detected `docs-data`, runs 3
+- name of `@blueprintjs/docs-theme`: expected `@blueprintjs/docs-theme`, detected `docs-theme`, runs 3
+- name of `@blueprintjs/eslint-config`: expected `@blueprintjs/eslint-config`, detected `eslint-config`, runs 3
+- name of `@blueprintjs/eslint-plugin`: expected `@blueprintjs/eslint-plugin`, detected `eslint-plugin`, runs 3
+- name of `@blueprintjs/icons`: expected `@blueprintjs/icons`, detected `icons`, runs 3
+- name of `@blueprintjs/labs`: expected `@blueprintjs/labs`, detected `labs`, runs 3
+- name of `@blueprintjs/landing-app`: expected `@blueprintjs/landing-app`, detected `landing-app`, runs 3
+- name of `@blueprintjs/node-build-scripts`: expected `@blueprintjs/node-build-scripts`, detected `node-build-scripts`, runs 3
+- name of `@blueprintjs/select`: expected `@blueprintjs/select`, detected `select`, runs 3
+- name of `@blueprintjs/stylelint-plugin`: expected `@blueprintjs/stylelint-plugin`, detected `stylelint-plugin`, runs 3
+- name of `@blueprintjs/table`: expected `@blueprintjs/table`, detected `table`, runs 3
+- name of `@blueprintjs/table-dev-app`: expected `@blueprintjs/table-dev-app`, detected `table-dev-app`, runs 3
+- name of `@blueprintjs/test-commons`: expected `@blueprintjs/test-commons`, detected `test-commons`, runs 3
+- name of `@blueprintjs/tslint-config`: expected `@blueprintjs/tslint-config`, detected `tslint-config`, runs 3
+- name of `@blueprintjs/webpack-build-scripts`: expected `@blueprintjs/webpack-build-scripts`, detected `webpack-build-scripts`, runs 3
+- missing edge, both units found: `@blueprintjs/colors` → `@blueprintjs/node-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/core` → `@blueprintjs/colors` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/core` → `@blueprintjs/icons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/core` → `@blueprintjs/node-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/core` → `@blueprintjs/stylelint-plugin` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/core` → `@blueprintjs/test-commons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/datetime` → `@blueprintjs/colors` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/datetime` → `@blueprintjs/core` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/datetime` → `@blueprintjs/icons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/datetime` → `@blueprintjs/node-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/datetime` → `@blueprintjs/select` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/datetime` → `@blueprintjs/stylelint-plugin` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/datetime` → `@blueprintjs/test-commons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/datetime2` → `@blueprintjs/colors` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/datetime2` → `@blueprintjs/core` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/datetime2` → `@blueprintjs/datetime` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/datetime2` → `@blueprintjs/icons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/datetime2` → `@blueprintjs/node-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/datetime2` → `@blueprintjs/stylelint-plugin` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/demo-app` → `@blueprintjs/core` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/demo-app` → `@blueprintjs/datetime` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/demo-app` → `@blueprintjs/icons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/demo-app` → `@blueprintjs/labs` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/demo-app` → `@blueprintjs/node-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/demo-app` → `@blueprintjs/select` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/demo-app` → `@blueprintjs/stylelint-plugin` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/demo-app` → `@blueprintjs/table` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/demo-app` → `@blueprintjs/webpack-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-app` → `@blueprintjs/colors` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-app` → `@blueprintjs/core` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-app` → `@blueprintjs/datetime` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-app` → `@blueprintjs/docs-data` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-app` → `@blueprintjs/docs-theme` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-app` → `@blueprintjs/icons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-app` → `@blueprintjs/labs` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-app` → `@blueprintjs/node-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-app` → `@blueprintjs/select` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-app` → `@blueprintjs/stylelint-plugin` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-app` → `@blueprintjs/table` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-app` → `@blueprintjs/test-commons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-app` → `@blueprintjs/webpack-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-data` → `@blueprintjs/core` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-data` → `@blueprintjs/docs-theme` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-data` → `@blueprintjs/test-commons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-theme` → `@blueprintjs/colors` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-theme` → `@blueprintjs/core` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-theme` → `@blueprintjs/icons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-theme` → `@blueprintjs/node-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-theme` → `@blueprintjs/select` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/docs-theme` → `@blueprintjs/stylelint-plugin` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/eslint-config` → `@blueprintjs/eslint-plugin` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/eslint-plugin` → `@blueprintjs/node-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/icons` → `@blueprintjs/node-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/icons` → `@blueprintjs/stylelint-plugin` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/icons` → `@blueprintjs/test-commons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/labs` → `@blueprintjs/colors` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/labs` → `@blueprintjs/core` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/labs` → `@blueprintjs/node-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/labs` → `@blueprintjs/stylelint-plugin` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/labs` → `@blueprintjs/test-commons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/labs` → `@blueprintjs/webpack-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/landing-app` → `@blueprintjs/colors` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/landing-app` → `@blueprintjs/core` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/landing-app` → `@blueprintjs/icons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/landing-app` → `@blueprintjs/node-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/landing-app` → `@blueprintjs/stylelint-plugin` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/landing-app` → `@blueprintjs/webpack-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/select` → `@blueprintjs/colors` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/select` → `@blueprintjs/core` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/select` → `@blueprintjs/icons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/select` → `@blueprintjs/node-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/select` → `@blueprintjs/stylelint-plugin` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/select` → `@blueprintjs/test-commons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/stylelint-plugin` → `@blueprintjs/colors` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/stylelint-plugin` → `@blueprintjs/node-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/table` → `@blueprintjs/colors` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/table` → `@blueprintjs/core` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/table` → `@blueprintjs/icons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/table` → `@blueprintjs/node-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/table` → `@blueprintjs/stylelint-plugin` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/table` → `@blueprintjs/test-commons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/table-dev-app` → `@blueprintjs/colors` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/table-dev-app` → `@blueprintjs/core` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/table-dev-app` → `@blueprintjs/icons` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/table-dev-app` → `@blueprintjs/node-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/table-dev-app` → `@blueprintjs/stylelint-plugin` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/table-dev-app` → `@blueprintjs/table` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/table-dev-app` → `@blueprintjs/webpack-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/test-commons` → `@blueprintjs/node-build-scripts` (depends), runs 3
+- missing edge, both units found: `@blueprintjs/webpack-build-scripts` → `@blueprintjs/node-build-scripts` (depends), runs 3
+
+#### bruno
+
+- missing unit `usebruno` at `.` (npm, `package.json`), runs 3: code_outside_units: 1034 TypeScript files that no unit of kind npm-package, nx-project holds; code_outside_units: 2476 JavaScript files that no unit of kind npm-package, nx-project holds; model_unit_missing: npm: not_run; not_executed: Install scripts are not run (scripts.prepare, @parcel/watcher, @scarf/scarf, @tree-sitter-grammars/tree-sitter-yaml, canvas, core-js, core-js-pure, esbuild, macos-export-certificate-and-
+- missing unit `@usebruno/sqlite` at `packages/bruno-sqlite` (npm, `packages/bruno-sqlite/package.json`), runs 3: model_unit_missing: npm: not_run; not_executed: Install scripts are not run (scripts.prepare). Check generated files after container setup.
+- missing unit `@usebruno/app` at `packages/bruno-app` (npm, `packages/bruno-app/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@usebruno/cli` at `packages/bruno-cli` (npm, `packages/bruno-cli/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@usebruno/common` at `packages/bruno-common` (npm, `packages/bruno-common/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@usebruno/converters` at `packages/bruno-converters` (npm, `packages/bruno-converters/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@usebruno/docs` at `packages/bruno-docs` (npm, `packages/bruno-docs/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `bruno` at `packages/bruno-electron` (npm, `packages/bruno-electron/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@usebruno/filestore` at `packages/bruno-filestore` (npm, `packages/bruno-filestore/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@usebruno/graphql-docs` at `packages/bruno-graphql-docs` (npm, `packages/bruno-graphql-docs/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@usebruno/io` at `packages/bruno-io` (npm, `packages/bruno-io/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@usebruno/js` at `packages/bruno-js` (npm, `packages/bruno-js/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@usebruno/lang` at `packages/bruno-lang` (npm, `packages/bruno-lang/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@usebruno/mock-server` at `packages/bruno-mock-server` (npm, `packages/bruno-mock-server/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@usebruno/query` at `packages/bruno-query` (npm, `packages/bruno-query/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@usebruno/requests` at `packages/bruno-requests` (npm, `packages/bruno-requests/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@usebruno/schema-types` at `packages/bruno-schema-types` (npm, `packages/bruno-schema-types/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@usebruno/schema` at `packages/bruno-schema` (npm, `packages/bruno-schema/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@usebruno/tests` at `packages/bruno-tests` (npm, `packages/bruno-tests/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `@usebruno/toml` at `packages/bruno-toml` (npm, `packages/bruno-toml/package.json`), runs 3: model_unit_missing: npm: not_run
+- 111 files of `@usebruno/js` owned by `(virtual)`, runs 3 (e.g. packages/bruno-js/license.md, packages/bruno-js/package.json, packages/bruno-js/readme.md)
+- 12 files of `@usebruno/io` owned by `(virtual)`, runs 3 (e.g. packages/bruno-io/LICENSE.md, packages/bruno-io/README.md, packages/bruno-io/babel.config.js)
+- 12 files of `@usebruno/schema` owned by `(virtual)`, runs 3 (e.g. packages/bruno-schema/license.md, packages/bruno-schema/package.json, packages/bruno-schema/readme.md)
+- 161 files of `@usebruno/cli` owned by `(virtual)`, runs 3 (e.g. packages/bruno-cli/bin/bru.js, packages/bruno-cli/changelog.md, packages/bruno-cli/docker/README.md)
+- 1710 files of `@usebruno/app` owned by `(virtual)`, runs 3 (e.g. packages/bruno-app/.env.production, packages/bruno-app/babel.config.js, packages/bruno-app/jest.config.js)
+- 190 files of `@usebruno/converters` owned by `(virtual)`, runs 3 (e.g. packages/bruno-converters/babel.config.js, packages/bruno-converters/jest.config.js, packages/bruno-converters/jest.setup.js)
+- 1922 files of `usebruno` owned by `(virtual)`, runs 3 (e.g. .coderabbit.yaml, .github/ISSUE_TEMPLATE/BugReport.yaml, .github/ISSUE_TEMPLATE/FeatureRequest.yaml)
+- 2 files of `@usebruno/docs` owned by `(virtual)`, runs 3 (e.g. packages/bruno-docs/package.json, packages/bruno-docs/readme.md)
+- 20 files of `@usebruno/mock-server` owned by `(virtual)`, runs 3 (e.g. packages/bruno-mock-server/license.md, packages/bruno-mock-server/package.json, packages/bruno-mock-server/readme.md)
+- 22 files of `@usebruno/graphql-docs` owned by `(virtual)`, runs 3 (e.g. packages/bruno-graphql-docs/jest.config.js, packages/bruno-graphql-docs/license.md, packages/bruno-graphql-docs/package.json)
+- 23 files of `@usebruno/schema-types` owned by `(virtual)`, runs 3 (e.g. packages/bruno-schema-types/package.json, packages/bruno-schema-types/src/collection/collection.ts, packages/bruno-schema-types/src/collection/environment.ts)
+- 273 files of `bruno` owned by `(virtual)`, runs 3 (e.g. packages/bruno-electron/.env.sample, packages/bruno-electron/electron-builder-config.js, packages/bruno-electron/notarize.js)
+- 30 files of `@usebruno/toml` owned by `(virtual)`, runs 3 (e.g. packages/bruno-toml/package.json, packages/bruno-toml/src/jsonToToml.js, packages/bruno-toml/src/tomlToJson.js)
+- 41 files of `@usebruno/sqlite` owned by `(virtual)`, runs 3 (e.g. packages/bruno-sqlite/.env.example, packages/bruno-sqlite/LICENSE.md, packages/bruno-sqlite/README.md)
+- 69 files of `@usebruno/common` owned by `(virtual)`, runs 3 (e.g. packages/bruno-common/babel.config.js, packages/bruno-common/jest.config.js, packages/bruno-common/license.md)
+- 8 files of `@usebruno/query` owned by `(virtual)`, runs 3 (e.g. packages/bruno-query/jest.config.js, packages/bruno-query/license.md, packages/bruno-query/package.json)
+- 83 files of `@usebruno/tests` owned by `(virtual)`, runs 3 (e.g. packages/bruno-tests/additional-context-root-lib/index.js, packages/bruno-tests/additional-context-root-lib/lib.js, packages/bruno-tests/additional-context-root-lib/package-lock.json)
+- 88 files of `@usebruno/requests` owned by `(virtual)`, runs 3 (e.g. packages/bruno-requests/babel.config.js, packages/bruno-requests/jest.config.js, packages/bruno-requests/package.json)
+- 90 files of `@usebruno/lang` owned by `(virtual)`, runs 3 (e.g. packages/bruno-lang/example/request.json, packages/bruno-lang/license.md, packages/bruno-lang/package.json)
+- 93 files of `@usebruno/filestore` owned by `(virtual)`, runs 3 (e.g. packages/bruno-filestore/LICENSE.md, packages/bruno-filestore/README.md, packages/bruno-filestore/babel.config.js)
+- missing edge, a unit missing: `@usebruno/app` → `@usebruno/common` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/app` → `@usebruno/graphql-docs` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/app` → `@usebruno/schema` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/cli` → `@usebruno/common` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/cli` → `@usebruno/converters` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/cli` → `@usebruno/filestore` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/cli` → `@usebruno/io` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/cli` → `@usebruno/js` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/cli` → `@usebruno/lang` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/cli` → `@usebruno/requests` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/converters` → `@usebruno/common` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/converters` → `@usebruno/schema` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/converters` → `@usebruno/schema-types` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/filestore` → `@usebruno/common` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/filestore` → `@usebruno/lang` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/filestore` → `@usebruno/schema-types` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/io` → `@usebruno/common` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/io` → `@usebruno/filestore` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/io` → `@usebruno/schema-types` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/js` → `@usebruno/common` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/js` → `@usebruno/query` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/js` → `@usebruno/requests` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/mock-server` → `@usebruno/common` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/mock-server` → `@usebruno/filestore` (depends), runs 3
+- missing edge, a unit missing: `@usebruno/requests` → `@usebruno/common` (depends), runs 3
+- missing edge, a unit missing: `bruno` → `@usebruno/common` (depends), runs 3
+- missing edge, a unit missing: `bruno` → `@usebruno/converters` (depends), runs 3
+- missing edge, a unit missing: `bruno` → `@usebruno/filestore` (depends), runs 3
+- missing edge, a unit missing: `bruno` → `@usebruno/js` (depends), runs 3
+- missing edge, a unit missing: `bruno` → `@usebruno/mock-server` (depends), runs 3
+- missing edge, a unit missing: `bruno` → `@usebruno/requests` (depends), runs 3
+- missing edge, a unit missing: `bruno` → `@usebruno/schema` (depends), runs 3
+- missing edge, a unit missing: `bruno` → `@usebruno/sqlite` (depends), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/app` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/cli` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/common` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/converters` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/filestore` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/graphql-docs` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/io` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/js` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/lang` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/mock-server` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/query` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/requests` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/schema` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/schema-types` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/sqlite` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/tests` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `@usebruno/toml` (member), runs 3
+- missing edge, a unit missing: `usebruno` → `bruno` (member), runs 3
+
+#### full-stack-fastapi
+
+- missing unit `frontend` at `frontend` (npm, `frontend/package.json`), runs 3: code_outside_units: 100 TypeScript files that no unit of kind npm-package, nx-project holds; model_unit_missing: npm: not_run
+- missing unit `emails` at `packages/react-email` (npm, `packages/react-email/package.json`), runs 3: code_outside_units: 3 TypeScript files that no unit of kind npm-package, nx-project holds; code_outside_units: 5 TypeScript files that no unit of kind npm-package, nx-project holds; model_unit_missing: npm: not_run
+- missing unit `fastapi-full-stack-template` at `.` (npm, `package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `app` at `backend` (python, `backend/pyproject.toml`), runs 3: code_outside_units: 15 Python files that no unit of kind python-project holds; code_outside_units: 25 Python files that no unit of kind python-project holds; model_unit_missing: uv: not_run
+- missing unit `.@uv` at `.` (python, `pyproject.toml`), runs 3: model_unit_missing: uv: not_run
+- 11 files of `emails` owned by `(virtual)`, runs 3 (e.g. packages/react-email/biome.json, packages/react-email/emails/new_account.tsx, packages/react-email/emails/reset_password.tsx)
+- 111 files of `frontend` owned by `(virtual)`, runs 3 (e.g. frontend/.env, frontend/README.md, frontend/biome.json)
+- 40 files of `.@uv | fastapi-full-stack-template` owned by `(virtual)`, runs 3 (e.g. .env, .github/dependabot.yml, .github/latest-changes.yml)
+- 52 files of `app` owned by `(virtual)`, runs 3 (e.g. backend/Dockerfile, backend/README.md, backend/alembic.ini)
+- missing edge, a unit missing: `.@uv` → `app` (member), runs 3
+- missing edge, a unit missing: `fastapi-full-stack-template` → `emails` (member), runs 3
+- missing edge, a unit missing: `fastapi-full-stack-template` → `frontend` (member), runs 3
+
+#### hono
+
+- missing unit `@hono/hono` at `.` (deno, `jsr.json`), runs 3: code_outside_units: 456 TypeScript files that no unit of kind npm-package, nx-project holds
+- missing unit `benchmarks/fetch` at `benchmarks/fetch` (npm, `benchmarks/fetch/package.json`), runs 3: code_outside_units: 1 JavaScript files that no unit of kind npm-package, nx-project holds; model_unit_missing: npm: not_run
+- missing unit `benchmarks/utils` at `benchmarks/utils` (npm, `benchmarks/utils/package.json`), runs 3: code_outside_units: 1 JavaScript files that no unit of kind npm-package, nx-project holds; model_unit_missing: npm: not_run
+- missing unit `benchmarks/query-param` at `benchmarks/query-param` (npm, `benchmarks/query-param/package.json`), runs 3: model_unit_missing: npm: not_run; not_executed: Install scripts are not run (esbuild, fsevents). Check generated files after container setup.
+- missing unit `jsx` at `benchmarks/jsx` (npm, `benchmarks/jsx/package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `benchmarks/routers` at `benchmarks/routers` (npm, `benchmarks/routers/package.json`), runs 3: model_unit_missing: npm: not_run
+- name of `@hono/aws-lambda`: expected `@hono/aws-lambda`, detected `aws-lambda`, runs 3
+- name of `@hono/bun`: expected `@hono/bun`, detected `bun`, runs 3
+- name of `@hono/cloudflare-workers`: expected `@hono/cloudflare-workers`, detected `cloudflare-workers`, runs 3
+- name of `@hono/deno@adapters/deno@pnpm`: expected `@hono/deno`, detected `deno`, runs 3
+- name of `hono`: expected `hono`, detected `hono-717dc17c`, runs 3
+- name of `@hono/lambda-edge`: expected `@hono/lambda-edge`, detected `lambda-edge`, runs 3
+- name of `@hono/netlify@adapters/netlify@pnpm`: expected `@hono/netlify`, detected `netlify`, runs 3
+- name of `@hono/service-worker`: expected `@hono/service-worker`, detected `service-worker`, runs 3
+- name of `@hono/vercel`: expected `@hono/vercel`, detected `vercel`, runs 3
+- 17 files of `benchmarks/routers` owned by `hono`, runs 3 (e.g. benchmarks/routers/README.md, benchmarks/routers/bun.lock, benchmarks/routers/package.json)
+- 20 files of `jsx` owned by `hono`, runs 3 (e.g. benchmarks/jsx/package.json, benchmarks/jsx/src/benchmark.ts, benchmarks/jsx/src/hono.ts)
+- 3 files of `benchmarks/utils` owned by `hono`, runs 3 (e.g. benchmarks/utils/package.json, benchmarks/utils/src/get-path.ts, benchmarks/utils/src/loop.js)
+- 6 files of `benchmarks/query-param` owned by `hono`, runs 3 (e.g. benchmarks/query-param/package-lock.json, benchmarks/query-param/package.json, benchmarks/query-param/src/bench.mts)
+- 7 files of `benchmarks/fetch` owned by `hono`, runs 3 (e.g. benchmarks/fetch/README.md, benchmarks/fetch/bench.mts, benchmarks/fetch/compare.sh)
+- missing edge, both units found: `@hono/aws-lambda` → `hono` (depends), runs 3
+- missing edge, both units found: `@hono/bun` → `hono` (depends), runs 3
+- missing edge, both units found: `@hono/cloudflare-workers` → `hono` (depends), runs 3
+- missing edge, both units found: `@hono/deno@adapters/deno@pnpm` → `hono` (depends), runs 3
+- missing edge, both units found: `@hono/lambda-edge` → `hono` (depends), runs 3
+- missing edge, both units found: `@hono/netlify@adapters/netlify@pnpm` → `hono` (depends), runs 3
+- missing edge, both units found: `@hono/service-worker` → `hono` (depends), runs 3
+- missing edge, both units found: `@hono/vercel` → `hono` (depends), runs 3
+- missing edge, both units found: `adapters/deno/test` → `hono` (depends), runs 3
+- missing edge, both units found: `runtime-tests/deno` → `hono` (depends), runs 3
+
+#### kotaemon
+
+- missing unit `kotaemon-app` at `.` (python, `pyproject.toml`), runs 3: code_outside_units: 251 Python files that no unit of kind python-project holds; model_unit_missing: uv: not_run
+- missing unit `kotaemon` at `libs/kotaemon` (python, `libs/kotaemon/pyproject.toml`), runs 3: model_unit_missing: uv: not_run
+- missing unit `ktem` at `libs/ktem` (python, `libs/ktem/pyproject.toml`), runs 3: model_unit_missing: uv: not_run
+- extra unit at `libs/ktem/ktem/pages` named `pages` (python; libs/ktem/ktem/pages/setup.py), runs 3
+- extra unit at `templates/project-default/{{cookiecutter.project_name}}` named `{{ cookiecutter.project_name }}` (python; templates/project-default/{{cookiecutter.project_name}}/setup.py), runs 3
+- 15 files of `ktem` owned by `+libs/ktem/ktem/pages`, runs 3 (e.g. libs/ktem/ktem/pages/__init__.py, libs/ktem/ktem/pages/chat/__init__.py, libs/ktem/ktem/pages/chat/chat_panel.py)
+- 172 files of `kotaemon` owned by `(virtual)`, runs 3 (e.g. libs/kotaemon/README.md, libs/kotaemon/kotaemon/__init__.py, libs/kotaemon/kotaemon/agents/__init__.py)
+- 6 files of `kotaemon-app` owned by `+templates/project-default/{{cookiecutter.project_name}}`, runs 3 (e.g. templates/project-default/{{cookiecutter.project_name}}/.pre-commit-config.yaml, templates/project-default/{{cookiecutter.project_name}}/README.md, templates/project-default/{{cookiecutter.project_name}}/setup.py)
+- 71 files of `kotaemon-app` owned by `(virtual)`, runs 3 (e.g. .env.example, .github/ISSUE_TEMPLATE/bug_report.yml, .github/ISSUE_TEMPLATE/config.yml)
+- 92 files of `ktem` owned by `(virtual)`, runs 3 (e.g. libs/ktem/alembic.ini, libs/ktem/ktem/__init__.py, libs/ktem/ktem/app.py)
+- missing edge, a unit missing: `kotaemon-app` → `kotaemon` (depends), runs 3
+- missing edge, a unit missing: `kotaemon-app` → `kotaemon` (member), runs 3
+- missing edge, a unit missing: `kotaemon-app` → `ktem` (depends), runs 3
+- missing edge, a unit missing: `kotaemon-app` → `ktem` (member), runs 3
+
+#### kuvasz
+
+- missing unit `kuvasz` at `.` (gradle, `settings.gradle.kts`), runs 3: code_outside_units: 1151 Kotlin files that no unit of kind gradle-project, maven-module holds; model_unit_missing: gradle: not_run; toolchain_undeclared: no daemon JVM version
+- missing unit `:app` at `app` (gradle, `app/build.gradle.kts`), runs 3: manifest_partial: dependency form not read; model_unit_missing: gradle: not_run
+- missing unit `:model` at `model` (gradle, `model/build.gradle.kts`), runs 3: manifest_partial: dependency form not read; model_unit_missing: gradle: not_run
+- missing unit `:shared` at `shared` (gradle, `shared/build.gradle.kts`), runs 3: manifest_partial: dependency form not read; model_unit_missing: gradle: not_run
+- missing unit `:ui` at `ui` (gradle, `ui/build.gradle.kts`), runs 3: manifest_partial: dependency form not read; model_unit_missing: gradle: not_run
+- missing unit `kuvasz-uptime` at `helm/kuvasz-uptime` (helm, `helm/kuvasz-uptime/Chart.yaml`) (family outside Step 4's scope), runs 3: no gap names it
+- missing unit `kbench` at `benchmark` (python, `benchmark/pyproject.toml`), runs 3: code_outside_units: 10 Python files that no unit of kind python-project holds; code_outside_units: 13 Python files that no unit of kind python-project holds; model_unit_missing: uv: not_run
+- missing unit `docs` at `docs` (python, `docs/requirements.txt`), runs 3: no gap names it
+- 16 files of `:shared` owned by `(virtual)`, runs 3 (e.g. shared/build.gradle.kts, shared/src/main/i18n/com/kuvaszuptime/kuvasz/i18n/Messages_en.properties, shared/src/main/i18n/com/kuvaszuptime/kuvasz/i18n/Messages_fr.properties)
+- 163 files of `:ui` owned by `(virtual)`, runs 3 (e.g. ui/build.gradle.kts, ui/src/jsTest/kuvasz.components.test.js, ui/src/jsTest/kuvasz.test.js)
+- 25 files of `kuvasz-uptime` owned by `(virtual)` (expected unit outside Step 4's scope), runs 3 (e.g. helm/kuvasz-uptime/Chart.yaml, helm/kuvasz-uptime/README.md, helm/kuvasz-uptime/TESTING.md)
+- 34 files of `kuvasz` owned by `(virtual)`, runs 3 (e.g. .github/FUNDING.yml, .github/ISSUE_TEMPLATE/bug_report.md, .github/ISSUE_TEMPLATE/feature_request.md)
+- 35 files of `kbench` owned by `(virtual)`, runs 3 (e.g. benchmark/README.md, benchmark/compose.yml, benchmark/config/distributions.yml)
+- 376 files of `:model` owned by `(virtual)`, runs 3 (e.g. model/build.gradle.kts, model/src/jooq/java/com/kuvaszuptime/kuvasz/jooq/DefaultCatalog.java, model/src/jooq/java/com/kuvaszuptime/kuvasz/jooq/Indexes.java)
+- 52 files of `docs` owned by `(virtual)`, runs 3 (e.g. docs/Integrating-with-PagerDuty.md, docs/docs/api-docs/kuvasz-latest.yml, docs/docs/changelog.md)
+- 920 files of `:app` owned by `(virtual)`, runs 3 (e.g. app/build.gradle.kts, app/docker/Dockerfile, app/docker/bootstrap/config/kuvasz.yml)
+- missing edge, a unit missing: `:app` → `:model` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:shared` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:ui` (depends), runs 3
+- missing edge, a unit missing: `:model` → `:shared` (depends), runs 3
+- missing edge, a unit missing: `:ui` → `:model` (depends), runs 3
+- missing edge, a unit missing: `:ui` → `:shared` (depends), runs 3
+- missing edge, a unit missing: `kuvasz` → `:app` (depends), runs 3
+- missing edge, a unit missing: `kuvasz` → `:app` (member), runs 3
+- missing edge, a unit missing: `kuvasz` → `:model` (depends), runs 3
+- missing edge, a unit missing: `kuvasz` → `:model` (member), runs 3
+- missing edge, a unit missing: `kuvasz` → `:shared` (depends), runs 3
+- missing edge, a unit missing: `kuvasz` → `:shared` (member), runs 3
+- missing edge, a unit missing: `kuvasz` → `:ui` (member), runs 3
+
+#### mall
+
+- missing unit `com.macro.mall:mall-admin` at `mall-admin` (maven, `mall-admin/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `com.macro.mall:mall-common` at `mall-common` (maven, `mall-common/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `com.macro.mall:mall-demo` at `mall-demo` (maven, `mall-demo/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `com.macro.mall:mall-mbg` at `mall-mbg` (maven, `mall-mbg/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `com.macro.mall:mall-portal` at `mall-portal` (maven, `mall-portal/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `com.macro.mall:mall-search` at `mall-search` (maven, `mall-search/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `com.macro.mall:mall-security` at `mall-security` (maven, `mall-security/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `com.macro.mall:mall` at `.` (maven, `pom.xml`), runs 3: model_unit_missing: maven: not_run
+- 15 files of `com.macro.mall:mall-security` owned by `(virtual)`, runs 3 (e.g. mall-security/pom.xml, mall-security/src/main/java/com/macro/mall/security/annotation/CacheException.java, mall-security/src/main/java/com/macro/mall/security/aspect/RedisCacheAspect.java)
+- 16 files of `com.macro.mall:mall-common` owned by `(virtual)`, runs 3 (e.g. mall-common/pom.xml, mall-common/src/main/java/com/macro/mall/common/api/CommonPage.java, mall-common/src/main/java/com/macro/mall/common/api/CommonResult.java)
+- 16 files of `com.macro.mall:mall-demo` owned by `(virtual)`, runs 3 (e.g. mall-demo/pom.xml, mall-demo/src/main/java/com/macro/mall/demo/MallDemoApplication.java, mall-demo/src/main/java/com/macro/mall/demo/bo/AdminUserDetails.java)
+- 17 files of `com.macro.mall:mall-search` owned by `(virtual)`, runs 3 (e.g. mall-search/pom.xml, mall-search/src/main/java/com/macro/mall/search/MallSearchApplication.java, mall-search/src/main/java/com/macro/mall/search/config/MyBatisConfig.java)
+- 180 files of `com.macro.mall:mall-admin` owned by `(virtual)`, runs 3 (e.g. mall-admin/pom.xml, mall-admin/src/main/java/com/macro/mall/MallAdminApplication.java, mall-admin/src/main/java/com/macro/mall/bo/AdminUserDetails.java)
+- 20 files of `com.macro.mall:mall` owned by `(virtual)`, runs 3 (e.g. README.md, document/axure/app-design.md, document/docker/docker-compose-app.yml)
+- 309 files of `com.macro.mall:mall-mbg` owned by `(virtual)`, runs 3 (e.g. mall-mbg/pom.xml, mall-mbg/src/main/java/com/macro/mall/CommentGenerator.java, mall-mbg/src/main/java/com/macro/mall/Generator.java)
+- 95 files of `com.macro.mall:mall-portal` owned by `(virtual)`, runs 3 (e.g. mall-portal/pom.xml, mall-portal/src/main/java/com/macro/mall/portal/MallPortalApplication.java, mall-portal/src/main/java/com/macro/mall/portal/component/CancelOrderReceiver.java)
+- missing edge, a unit missing: `com.macro.mall:mall` → `com.macro.mall:mall-admin` (member), runs 3
+- missing edge, a unit missing: `com.macro.mall:mall` → `com.macro.mall:mall-common` (member), runs 3
+- missing edge, a unit missing: `com.macro.mall:mall` → `com.macro.mall:mall-demo` (member), runs 3
+- missing edge, a unit missing: `com.macro.mall:mall` → `com.macro.mall:mall-mbg` (member), runs 3
+- missing edge, a unit missing: `com.macro.mall:mall` → `com.macro.mall:mall-portal` (member), runs 3
+- missing edge, a unit missing: `com.macro.mall:mall` → `com.macro.mall:mall-search` (member), runs 3
+- missing edge, a unit missing: `com.macro.mall:mall` → `com.macro.mall:mall-security` (member), runs 3
+- missing edge, a unit missing: `com.macro.mall:mall-admin` → `com.macro.mall:mall-mbg` (depends), runs 3
+- missing edge, a unit missing: `com.macro.mall:mall-admin` → `com.macro.mall:mall-security` (depends), runs 3
+- missing edge, a unit missing: `com.macro.mall:mall-demo` → `com.macro.mall:mall-mbg` (depends), runs 3
+- missing edge, a unit missing: `com.macro.mall:mall-mbg` → `com.macro.mall:mall-common` (depends), runs 3
+- missing edge, a unit missing: `com.macro.mall:mall-portal` → `com.macro.mall:mall-mbg` (depends), runs 3
+- missing edge, a unit missing: `com.macro.mall:mall-portal` → `com.macro.mall:mall-security` (depends), runs 3
+- missing edge, a unit missing: `com.macro.mall:mall-search` → `com.macro.mall:mall-mbg` (depends), runs 3
+- missing edge, a unit missing: `com.macro.mall:mall-security` → `com.macro.mall:mall-common` (depends), runs 3
+
+#### nowinandroid
+
+- missing unit `:` at `.` (gradle, `build.gradle.kts`), runs 3: code_outside_units: 350 Kotlin files that no unit of kind gradle-project, maven-module holds; model_unit_missing: gradle: not_run; toolchain_undeclared: no daemon JVM version
+- missing unit `:build-logic` at `build-logic` (gradle, `build-logic/settings.gradle.kts`), runs 3: model_unit_missing: gradle: not_run; toolchain_undeclared: no daemon JVM version
+- missing unit `:app-nia-catalog` at `app-nia-catalog` (gradle, `app-nia-catalog/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:app` at `app` (gradle, `app/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:benchmarks` at `benchmarks` (gradle, `benchmarks/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:build-logic:convention` at `build-logic/convention` (gradle, `build-logic/convention/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:analytics` at `core/analytics` (gradle, `core/analytics/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:common` at `core/common` (gradle, `core/common/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:data-test` at `core/data-test` (gradle, `core/data-test/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:data` at `core/data` (gradle, `core/data/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:database` at `core/database` (gradle, `core/database/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:datastore-proto` at `core/datastore-proto` (gradle, `core/datastore-proto/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:datastore-test` at `core/datastore-test` (gradle, `core/datastore-test/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:datastore` at `core/datastore` (gradle, `core/datastore/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:designsystem` at `core/designsystem` (gradle, `core/designsystem/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:domain` at `core/domain` (gradle, `core/domain/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:model` at `core/model` (gradle, `core/model/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:navigation` at `core/navigation` (gradle, `core/navigation/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:network` at `core/network` (gradle, `core/network/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:notifications` at `core/notifications` (gradle, `core/notifications/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:screenshot-testing` at `core/screenshot-testing` (gradle, `core/screenshot-testing/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:testing` at `core/testing` (gradle, `core/testing/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:core:ui` at `core/ui` (gradle, `core/ui/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:feature:bookmarks:api` at `feature/bookmarks/api` (gradle, `feature/bookmarks/api/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:feature:bookmarks:impl` at `feature/bookmarks/impl` (gradle, `feature/bookmarks/impl/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:feature:foryou:api` at `feature/foryou/api` (gradle, `feature/foryou/api/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:feature:foryou:impl` at `feature/foryou/impl` (gradle, `feature/foryou/impl/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:feature:interests:api` at `feature/interests/api` (gradle, `feature/interests/api/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:feature:interests:impl` at `feature/interests/impl` (gradle, `feature/interests/impl/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:feature:search:api` at `feature/search/api` (gradle, `feature/search/api/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:feature:search:impl` at `feature/search/impl` (gradle, `feature/search/impl/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:feature:settings:impl` at `feature/settings/impl` (gradle, `feature/settings/impl/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:feature:topic:api` at `feature/topic/api` (gradle, `feature/topic/api/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:feature:topic:impl` at `feature/topic/impl` (gradle, `feature/topic/impl/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:lint` at `lint` (gradle, `lint/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:sync:sync-test` at `sync/sync-test` (gradle, `sync/sync-test/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:sync:work` at `sync/work` (gradle, `sync/work/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- missing unit `:ui-test-hilt-manifest` at `ui-test-hilt-manifest` (gradle, `ui-test-hilt-manifest/build.gradle.kts`), runs 3: model_unit_missing: gradle: not_run
+- 10 files of `:core:notifications` owned by `(virtual)`, runs 3 (e.g. core/notifications/README.md, core/notifications/build.gradle.kts, core/notifications/src/demo/kotlin/com/google/samples/apps/nowinandroid/core/notifications/NotificationsModule.kt)
+- 10 files of `:feature:interests:impl` owned by `(virtual)`, runs 3 (e.g. feature/interests/impl/README.md, feature/interests/impl/build.gradle.kts, feature/interests/impl/src/androidTest/kotlin/com/google/samples/apps/nowinandroid/feature/interests/impl/InterestsScreenTest.kt)
+- 10 files of `:feature:search:impl` owned by `(virtual)`, runs 3 (e.g. feature/search/impl/README.md, feature/search/impl/build.gradle.kts, feature/search/impl/src/androidTest/kotlin/com/google/samples/apps/nowinandroid/feature/search/impl/SearchScreenTest.kt)
+- 11 files of `:core:analytics` owned by `(virtual)`, runs 3 (e.g. core/analytics/README.md, core/analytics/build.gradle.kts, core/analytics/src/demo/kotlin/com/google/samples/apps/nowinandroid/core/analytics/AnalyticsModule.kt)
+- 11 files of `:core:data-test` owned by `(virtual)`, runs 3 (e.g. core/data-test/README.md, core/data-test/build.gradle.kts, core/data-test/src/main/AndroidManifest.xml)
+- 11 files of `:core:model` owned by `(virtual)`, runs 3 (e.g. core/model/README.md, core/model/build.gradle.kts, core/model/src/main/kotlin/com/google/samples/apps/nowinandroid/core/model/data/DarkThemeConfig.kt)
+- 12 files of `:app-nia-catalog` owned by `(virtual)`, runs 3 (e.g. app-nia-catalog/README.md, app-nia-catalog/build.gradle.kts, app-nia-catalog/dependencies/releaseRuntimeClasspath.txt)
+- 13 files of `:core:datastore` owned by `(virtual)`, runs 3 (e.g. core/datastore/README.md, core/datastore/build.gradle.kts, core/datastore/src/main/AndroidManifest.xml)
+- 15 files of `:core:ui` owned by `(virtual)`, runs 3 (e.g. core/ui/README.md, core/ui/build.gradle.kts, core/ui/src/androidTest/kotlin/com/google/samples/apps/nowinandroid/core/ui/NewsResourceCardTest.kt)
+- 17 files of `:sync:work` owned by `(virtual)`, runs 3 (e.g. sync/work/README.md, sync/work/build.gradle.kts, sync/work/src/androidTest/kotlin/com/google/samples/apps/nowinandroid/sync/workers/SyncWorkerTest.kt)
+- 18 files of `:core:network` owned by `(virtual)`, runs 3 (e.g. core/network/README.md, core/network/build.gradle.kts, core/network/lint.xml)
+- 19 files of `:benchmarks` owned by `(virtual)`, runs 3 (e.g. benchmarks/README.md, benchmarks/build.gradle.kts, benchmarks/src/main/AndroidManifest.xml)
+- 22 files of `:core:testing` owned by `(virtual)`, runs 3 (e.g. core/testing/README.md, core/testing/build.gradle.kts, core/testing/src/main/AndroidManifest.xml)
+- 29 files of `:build-logic:convention` owned by `(virtual)`, runs 3 (e.g. build-logic/convention/build.gradle.kts, build-logic/convention/src/main/kotlin/AndroidApplicationComposeConventionPlugin.kt, build-logic/convention/src/main/kotlin/AndroidApplicationConventionPlugin.kt)
+- 3 files of `:build-logic` owned by `(virtual)`, runs 3 (e.g. build-logic/README.md, build-logic/gradle.properties, build-logic/settings.gradle.kts)
+- 32 files of `:` owned by `(virtual)`, runs 3 (e.g. .github/ISSUE_TEMPLATE/bug_report.yml, .github/ISSUE_TEMPLATE/docs_issue.yml, .github/ISSUE_TEMPLATE/feature_request.yml)
+- 37 files of `:core:data` owned by `(virtual)`, runs 3 (e.g. core/data/README.md, core/data/build.gradle.kts, core/data/src/main/AndroidManifest.xml)
+- 37 files of `:core:database` owned by `(virtual)`, runs 3 (e.g. core/database/README.md, core/database/build.gradle.kts, core/database/schemas/com.google.samples.apps.nowinandroid.core.database.NiaDatabase/1.json)
+- 38 files of `:app` owned by `(virtual)`, runs 3 (e.g. app/README.md, app/build.gradle.kts, app/dependencies/prodReleaseRuntimeClasspath.txt)
+- 38 files of `:core:designsystem` owned by `(virtual)`, runs 3 (e.g. core/designsystem/README.md, core/designsystem/build.gradle.kts, core/designsystem/src/main/AndroidManifest.xml)
+- 4 files of `:core:screenshot-testing` owned by `(virtual)`, runs 3 (e.g. core/screenshot-testing/README.md, core/screenshot-testing/build.gradle.kts, core/screenshot-testing/src/main/AndroidManifest.xml)
+- 4 files of `:ui-test-hilt-manifest` owned by `(virtual)`, runs 3 (e.g. ui-test-hilt-manifest/README.md, ui-test-hilt-manifest/build.gradle.kts, ui-test-hilt-manifest/src/main/AndroidManifest.xml)
+- 5 files of `:core:datastore-proto` owned by `(virtual)`, runs 3 (e.g. core/datastore-proto/README.md, core/datastore-proto/build.gradle.kts, core/datastore-proto/src/main/proto/com/google/samples/apps/nowinandroid/data/dark_theme_config.proto)
+- 5 files of `:core:datastore-test` owned by `(virtual)`, runs 3 (e.g. core/datastore-test/README.md, core/datastore-test/build.gradle.kts, core/datastore-test/src/main/AndroidManifest.xml)
+- 5 files of `:core:navigation` owned by `(virtual)`, runs 3 (e.g. core/navigation/README.md, core/navigation/build.gradle.kts, core/navigation/src/main/kotlin/com/google/samples/apps/nowinandroid/core/navigation/NavigationState.kt)
+- 5 files of `:feature:bookmarks:api` owned by `(virtual)`, runs 3 (e.g. feature/bookmarks/api/README.md, feature/bookmarks/api/build.gradle.kts, feature/bookmarks/api/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/bookmarks/api/navigation/BookmarksNavKey.kt)
+- 5 files of `:feature:search:api` owned by `(virtual)`, runs 3 (e.g. feature/search/api/README.md, feature/search/api/build.gradle.kts, feature/search/api/src/main/AndroidManifest.xml)
+- 5 files of `:feature:topic:api` owned by `(virtual)`, runs 3 (e.g. feature/topic/api/README.md, feature/topic/api/build.gradle.kts, feature/topic/api/src/main/AndroidManifest.xml)
+- 5 files of `:sync:sync-test` owned by `(virtual)`, runs 3 (e.g. sync/sync-test/README.md, sync/sync-test/build.gradle.kts, sync/sync-test/src/main/AndroidManifest.xml)
+- 6 files of `:feature:foryou:api` owned by `(virtual)`, runs 3 (e.g. feature/foryou/api/README.md, feature/foryou/api/build.gradle.kts, feature/foryou/api/src/main/AndroidManifest.xml)
+- 6 files of `:feature:interests:api` owned by `(virtual)`, runs 3 (e.g. feature/interests/api/README.md, feature/interests/api/build.gradle.kts, feature/interests/api/src/main/AndroidManifest.xml)
+- 7 files of `:core:common` owned by `(virtual)`, runs 3 (e.g. core/common/README.md, core/common/build.gradle.kts, core/common/src/main/kotlin/com/google/samples/apps/nowinandroid/core/common/network/NiaDispatchers.kt)
+- 7 files of `:core:domain` owned by `(virtual)`, runs 3 (e.g. core/domain/README.md, core/domain/build.gradle.kts, core/domain/src/main/AndroidManifest.xml)
+- 7 files of `:feature:topic:impl` owned by `(virtual)`, runs 3 (e.g. feature/topic/impl/README.md, feature/topic/impl/build.gradle.kts, feature/topic/impl/src/androidTest/kotlin/com/google/samples/apps/nowinandroid/feature/topic/impl/TopicScreenTest.kt)
+- 7 files of `:lint` owned by `(virtual)`, runs 3 (e.g. lint/README.md, lint/build.gradle.kts, lint/src/main/kotlin/com/google/samples/apps/nowinandroid/lint/NiaIssueRegistry.kt)
+- 8 files of `:feature:bookmarks:impl` owned by `(virtual)`, runs 3 (e.g. feature/bookmarks/impl/README.md, feature/bookmarks/impl/build.gradle.kts, feature/bookmarks/impl/src/androidTest/kotlin/com/google/samples/apps/nowinandroid/feature/bookmarks/impl/BookmarksScreenTest.kt)
+- 8 files of `:feature:settings:impl` owned by `(virtual)`, runs 3 (e.g. feature/settings/impl/README.md, feature/settings/impl/build.gradle.kts, feature/settings/impl/src/androidTest/kotlin/com/google/samples/apps/nowinandroid/feature/settings/impl/SettingsDialogTest.kt)
+- 9 files of `:feature:foryou:impl` owned by `(virtual)`, runs 3 (e.g. feature/foryou/impl/README.md, feature/foryou/impl/build.gradle.kts, feature/foryou/impl/src/androidTest/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouScreenTest.kt)
+- missing edge, a unit missing: `:` → `:app` (member), runs 3
+- missing edge, a unit missing: `:` → `:app-nia-catalog` (member), runs 3
+- missing edge, a unit missing: `:` → `:benchmarks` (member), runs 3
+- missing edge, a unit missing: `:` → `:build-logic` (depends), runs 3
+- missing edge, a unit missing: `:` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:` → `:core:analytics` (member), runs 3
+- missing edge, a unit missing: `:` → `:core:common` (member), runs 3
+- missing edge, a unit missing: `:` → `:core:data` (member), runs 3
+- missing edge, a unit missing: `:` → `:core:data-test` (member), runs 3
+- missing edge, a unit missing: `:` → `:core:database` (member), runs 3
+- missing edge, a unit missing: `:` → `:core:datastore` (member), runs 3
+- missing edge, a unit missing: `:` → `:core:datastore-proto` (member), runs 3
+- missing edge, a unit missing: `:` → `:core:datastore-test` (member), runs 3
+- missing edge, a unit missing: `:` → `:core:designsystem` (member), runs 3
+- missing edge, a unit missing: `:` → `:core:domain` (member), runs 3
+- missing edge, a unit missing: `:` → `:core:model` (member), runs 3
+- missing edge, a unit missing: `:` → `:core:navigation` (member), runs 3
+- missing edge, a unit missing: `:` → `:core:network` (member), runs 3
+- missing edge, a unit missing: `:` → `:core:notifications` (member), runs 3
+- missing edge, a unit missing: `:` → `:core:screenshot-testing` (member), runs 3
+- missing edge, a unit missing: `:` → `:core:testing` (member), runs 3
+- missing edge, a unit missing: `:` → `:core:ui` (member), runs 3
+- missing edge, a unit missing: `:` → `:feature:bookmarks:api` (member), runs 3
+- missing edge, a unit missing: `:` → `:feature:bookmarks:impl` (member), runs 3
+- missing edge, a unit missing: `:` → `:feature:foryou:api` (member), runs 3
+- missing edge, a unit missing: `:` → `:feature:foryou:impl` (member), runs 3
+- missing edge, a unit missing: `:` → `:feature:interests:api` (member), runs 3
+- missing edge, a unit missing: `:` → `:feature:interests:impl` (member), runs 3
+- missing edge, a unit missing: `:` → `:feature:search:api` (member), runs 3
+- missing edge, a unit missing: `:` → `:feature:search:impl` (member), runs 3
+- missing edge, a unit missing: `:` → `:feature:settings:impl` (member), runs 3
+- missing edge, a unit missing: `:` → `:feature:topic:api` (member), runs 3
+- missing edge, a unit missing: `:` → `:feature:topic:impl` (member), runs 3
+- missing edge, a unit missing: `:` → `:lint` (member), runs 3
+- missing edge, a unit missing: `:` → `:sync:sync-test` (member), runs 3
+- missing edge, a unit missing: `:` → `:sync:work` (member), runs 3
+- missing edge, a unit missing: `:` → `:ui-test-hilt-manifest` (member), runs 3
+- missing edge, a unit missing: `:app` → `:benchmarks` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:core:analytics` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:core:common` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:core:data` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:core:data-test` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:core:datastore-test` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:core:designsystem` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:core:model` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:core:notifications` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:core:screenshot-testing` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:core:testing` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:core:ui` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:feature:bookmarks:api` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:feature:bookmarks:impl` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:feature:foryou:api` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:feature:foryou:impl` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:feature:interests:api` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:feature:interests:impl` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:feature:search:api` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:feature:search:impl` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:feature:settings:impl` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:feature:topic:api` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:feature:topic:impl` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:sync:sync-test` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:sync:work` (depends), runs 3
+- missing edge, a unit missing: `:app` → `:ui-test-hilt-manifest` (depends), runs 3
+- missing edge, a unit missing: `:app-nia-catalog` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:app-nia-catalog` → `:core:designsystem` (depends), runs 3
+- missing edge, a unit missing: `:app-nia-catalog` → `:core:ui` (depends), runs 3
+- missing edge, a unit missing: `:benchmarks` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:build-logic` → `:build-logic:convention` (member), runs 3
+- missing edge, a unit missing: `:core:analytics` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:common` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:data` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:data` → `:core:analytics` (depends), runs 3
+- missing edge, a unit missing: `:core:data` → `:core:common` (depends), runs 3
+- missing edge, a unit missing: `:core:data` → `:core:database` (depends), runs 3
+- missing edge, a unit missing: `:core:data` → `:core:datastore` (depends), runs 3
+- missing edge, a unit missing: `:core:data` → `:core:datastore-test` (depends), runs 3
+- missing edge, a unit missing: `:core:data` → `:core:network` (depends), runs 3
+- missing edge, a unit missing: `:core:data` → `:core:notifications` (depends), runs 3
+- missing edge, a unit missing: `:core:data` → `:core:testing` (depends), runs 3
+- missing edge, a unit missing: `:core:data-test` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:data-test` → `:core:data` (depends), runs 3
+- missing edge, a unit missing: `:core:database` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:database` → `:core:model` (depends), runs 3
+- missing edge, a unit missing: `:core:datastore` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:datastore` → `:core:common` (depends), runs 3
+- missing edge, a unit missing: `:core:datastore` → `:core:datastore-proto` (depends), runs 3
+- missing edge, a unit missing: `:core:datastore` → `:core:datastore-test` (depends), runs 3
+- missing edge, a unit missing: `:core:datastore` → `:core:model` (depends), runs 3
+- missing edge, a unit missing: `:core:datastore-proto` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:datastore-test` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:datastore-test` → `:core:common` (depends), runs 3
+- missing edge, a unit missing: `:core:datastore-test` → `:core:datastore` (depends), runs 3
+- missing edge, a unit missing: `:core:designsystem` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:designsystem` → `:core:screenshot-testing` (depends), runs 3
+- missing edge, a unit missing: `:core:designsystem` → `:lint` (depends), runs 3
+- missing edge, a unit missing: `:core:domain` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:domain` → `:core:data` (depends), runs 3
+- missing edge, a unit missing: `:core:domain` → `:core:model` (depends), runs 3
+- missing edge, a unit missing: `:core:domain` → `:core:testing` (depends), runs 3
+- missing edge, a unit missing: `:core:model` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:navigation` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:network` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:network` → `:core:common` (depends), runs 3
+- missing edge, a unit missing: `:core:network` → `:core:model` (depends), runs 3
+- missing edge, a unit missing: `:core:notifications` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:notifications` → `:core:common` (depends), runs 3
+- missing edge, a unit missing: `:core:notifications` → `:core:model` (depends), runs 3
+- missing edge, a unit missing: `:core:screenshot-testing` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:screenshot-testing` → `:core:designsystem` (depends), runs 3
+- missing edge, a unit missing: `:core:testing` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:testing` → `:core:analytics` (depends), runs 3
+- missing edge, a unit missing: `:core:testing` → `:core:common` (depends), runs 3
+- missing edge, a unit missing: `:core:testing` → `:core:data` (depends), runs 3
+- missing edge, a unit missing: `:core:testing` → `:core:model` (depends), runs 3
+- missing edge, a unit missing: `:core:testing` → `:core:notifications` (depends), runs 3
+- missing edge, a unit missing: `:core:ui` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:core:ui` → `:core:analytics` (depends), runs 3
+- missing edge, a unit missing: `:core:ui` → `:core:designsystem` (depends), runs 3
+- missing edge, a unit missing: `:core:ui` → `:core:model` (depends), runs 3
+- missing edge, a unit missing: `:core:ui` → `:core:testing` (depends), runs 3
+- missing edge, a unit missing: `:feature:bookmarks:api` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:feature:bookmarks:impl` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:feature:bookmarks:impl` → `:core:data` (depends), runs 3
+- missing edge, a unit missing: `:feature:bookmarks:impl` → `:core:testing` (depends), runs 3
+- missing edge, a unit missing: `:feature:bookmarks:impl` → `:feature:bookmarks:api` (depends), runs 3
+- missing edge, a unit missing: `:feature:bookmarks:impl` → `:feature:topic:api` (depends), runs 3
+- missing edge, a unit missing: `:feature:foryou:api` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:feature:foryou:api` → `:core:navigation` (depends), runs 3
+- missing edge, a unit missing: `:feature:foryou:impl` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:feature:foryou:impl` → `:core:domain` (depends), runs 3
+- missing edge, a unit missing: `:feature:foryou:impl` → `:core:notifications` (depends), runs 3
+- missing edge, a unit missing: `:feature:foryou:impl` → `:core:screenshot-testing` (depends), runs 3
+- missing edge, a unit missing: `:feature:foryou:impl` → `:core:testing` (depends), runs 3
+- missing edge, a unit missing: `:feature:foryou:impl` → `:feature:foryou:api` (depends), runs 3
+- missing edge, a unit missing: `:feature:foryou:impl` → `:feature:topic:api` (depends), runs 3
+- missing edge, a unit missing: `:feature:interests:api` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:feature:interests:impl` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:feature:interests:impl` → `:core:data-test` (depends), runs 3
+- missing edge, a unit missing: `:feature:interests:impl` → `:core:domain` (depends), runs 3
+- missing edge, a unit missing: `:feature:interests:impl` → `:core:testing` (depends), runs 3
+- missing edge, a unit missing: `:feature:interests:impl` → `:feature:interests:api` (depends), runs 3
+- missing edge, a unit missing: `:feature:interests:impl` → `:feature:topic:api` (depends), runs 3
+- missing edge, a unit missing: `:feature:interests:impl` → `:feature:topic:impl` (depends), runs 3
+- missing edge, a unit missing: `:feature:interests:impl` → `:ui-test-hilt-manifest` (depends), runs 3
+- missing edge, a unit missing: `:feature:search:api` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:feature:search:api` → `:core:domain` (depends), runs 3
+- missing edge, a unit missing: `:feature:search:impl` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:feature:search:impl` → `:core:domain` (depends), runs 3
+- missing edge, a unit missing: `:feature:search:impl` → `:core:testing` (depends), runs 3
+- missing edge, a unit missing: `:feature:search:impl` → `:feature:interests:api` (depends), runs 3
+- missing edge, a unit missing: `:feature:search:impl` → `:feature:search:api` (depends), runs 3
+- missing edge, a unit missing: `:feature:search:impl` → `:feature:topic:api` (depends), runs 3
+- missing edge, a unit missing: `:feature:settings:impl` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:feature:settings:impl` → `:core:data` (depends), runs 3
+- missing edge, a unit missing: `:feature:settings:impl` → `:core:testing` (depends), runs 3
+- missing edge, a unit missing: `:feature:topic:api` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:feature:topic:impl` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:feature:topic:impl` → `:core:data` (depends), runs 3
+- missing edge, a unit missing: `:feature:topic:impl` → `:core:testing` (depends), runs 3
+- missing edge, a unit missing: `:feature:topic:impl` → `:feature:topic:api` (depends), runs 3
+- missing edge, a unit missing: `:lint` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:sync:sync-test` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:sync:sync-test` → `:core:data` (depends), runs 3
+- missing edge, a unit missing: `:sync:sync-test` → `:sync:work` (depends), runs 3
+- missing edge, a unit missing: `:sync:work` → `:build-logic:convention` (depends), runs 3
+- missing edge, a unit missing: `:sync:work` → `:core:analytics` (depends), runs 3
+- missing edge, a unit missing: `:sync:work` → `:core:data` (depends), runs 3
+- missing edge, a unit missing: `:sync:work` → `:core:notifications` (depends), runs 3
+- missing edge, a unit missing: `:sync:work` → `:core:testing` (depends), runs 3
+- missing edge, a unit missing: `:ui-test-hilt-manifest` → `:build-logic:convention` (depends), runs 3
+
+#### nx-examples
+
+- missing unit `ProductsApi` at `apps/products-api` (dotnet, `apps/products-api/ProductsApi.csproj`), runs 3: code_outside_units: 1 C# files that no unit of kind dotnet-project holds; model_unit_missing: dotnet: not_run
+- missing unit `nx-example` at `.` (npm, `package.json`), runs 3: code_outside_units: 17 JavaScript files that no unit of kind npm-package, nx-project holds; code_outside_units: 90 TypeScript files that no unit of kind npm-package, nx-project holds; model_unit_missing: npm: not_run
+- missing unit `@nx-example/cart-e2e` at `apps/cart-e2e` (npm, `apps/cart-e2e/package.json`), runs 3: model_unit_missing: npm: not_run; model_unit_missing: nx: not_run
+- missing unit `@nx-example/cart` at `apps/cart` (npm, `apps/cart/package.json`), runs 3: model_unit_missing: npm: not_run; model_unit_missing: nx: not_run
+- missing unit `@nx-example/products-e2e` at `apps/products-e2e` (npm, `apps/products-e2e/package.json`), runs 3: model_unit_missing: npm: not_run; model_unit_missing: nx: not_run
+- missing unit `@nx-example/products` at `apps/products` (npm, `apps/products/package.json`), runs 3: model_unit_missing: npm: not_run; model_unit_missing: nx: not_run
+- missing unit `@nx-example/cart-cart-page` at `libs/cart/cart-page` (npm, `libs/cart/cart-page/package.json`), runs 3: model_unit_missing: npm: not_run; model_unit_missing: nx: not_run
+- missing unit `@nx-example/products-home-page` at `libs/products/home-page` (npm, `libs/products/home-page/package.json`), runs 3: model_unit_missing: npm: not_run; model_unit_missing: nx: not_run
+- missing unit `@nx-example/products-product-detail-page` at `libs/products/product-detail-page` (npm, `libs/products/product-detail-page/package.json`), runs 3: model_unit_missing: npm: not_run; model_unit_missing: nx: not_run
+- missing unit `@nx-example/shared-assets` at `libs/shared/assets` (npm, `libs/shared/assets/package.json`), runs 3: model_unit_missing: npm: not_run; model_unit_missing: nx: not_run
+- missing unit `@nx-example/shared-cart-state` at `libs/shared/cart/state` (npm, `libs/shared/cart/state/package.json`), runs 3: model_unit_missing: npm: not_run; model_unit_missing: nx: not_run
+- missing unit `@nx-example/shared-e2e-utils` at `libs/shared/e2e-utils` (npm, `libs/shared/e2e-utils/package.json`), runs 3: model_unit_missing: npm: not_run; model_unit_missing: nx: not_run
+- missing unit `@nx-example/shared-header` at `libs/shared/header` (npm, `libs/shared/header/package.json`), runs 3: model_unit_missing: npm: not_run; model_unit_missing: nx: not_run
+- missing unit `@nx-example/shared-jsxify` at `libs/shared/jsxify` (npm, `libs/shared/jsxify/package.json`), runs 3: model_unit_missing: npm: not_run; model_unit_missing: nx: not_run
+- missing unit `@nx-example/shared-product-data` at `libs/shared/product/data` (npm, `libs/shared/product/data/package.json`), runs 3: model_unit_missing: npm: not_run; model_unit_missing: nx: not_run
+- missing unit `@nx-example/shared-product-state` at `libs/shared/product/state` (npm, `libs/shared/product/state/package.json`), runs 3: model_unit_missing: npm: not_run; model_unit_missing: nx: not_run
+- missing unit `@nx-example/shared-product-ui` at `libs/shared/product/ui` (npm, `libs/shared/product/ui/package.json`), runs 3: model_unit_missing: npm: not_run; model_unit_missing: nx: not_run
+- missing unit `@nx-example/shared-styles` at `libs/shared/styles` (npm, `libs/shared/styles/package.json`), runs 3: model_unit_missing: npm: not_run; model_unit_missing: nx: not_run
+- missing unit `@nx-example/shared-product-types` at `libs/shared/product/types` (npm, `libs/shared/product/types/package.json`), runs 3: model_unit_missing: npm: not_run
+- 10 files of `@nx-example/cart-e2e` owned by `(virtual)`, runs 3 (e.g. apps/cart-e2e/cypress.config.ts, apps/cart-e2e/eslint.config.mjs, apps/cart-e2e/package.json)
+- 10 files of `@nx-example/products-e2e` owned by `(virtual)`, runs 3 (e.g. apps/products-e2e/cypress.config.ts, apps/products-e2e/eslint.config.mjs, apps/products-e2e/package.json)
+- 10 files of `@nx-example/shared-product-data` owned by `(virtual)`, runs 3 (e.g. libs/shared/product/data/README.md, libs/shared/product/data/eslint.config.mjs, libs/shared/product/data/package.json)
+- 12 files of `@nx-example/cart-cart-page` owned by `(virtual)`, runs 3 (e.g. libs/cart/cart-page/README.md, libs/cart/cart-page/eslint.config.mjs, libs/cart/cart-page/jest.config.ts)
+- 12 files of `@nx-example/shared-product-ui` owned by `(virtual)`, runs 3 (e.g. libs/shared/product/ui/README.md, libs/shared/product/ui/eslint.config.mjs, libs/shared/product/ui/jest.config.ts)
+- 14 files of `@nx-example/shared-header` owned by `(virtual)`, runs 3 (e.g. libs/shared/header/README.md, libs/shared/header/eslint.config.mjs, libs/shared/header/index.scss)
+- 14 files of `nx-example` owned by `(virtual)`, runs 3 (e.g. .yarnrc.yml, CLAUDE.md, README.md)
+- 16 files of `@nx-example/cart` owned by `(virtual)`, runs 3 (e.g. apps/cart/eslint.config.mjs, apps/cart/jest.config.ts, apps/cart/package.json)
+- 16 files of `@nx-example/products-home-page` owned by `(virtual)`, runs 3 (e.g. libs/products/home-page/README.md, libs/products/home-page/eslint.config.mjs, libs/products/home-page/jest.config.ts)
+- 16 files of `@nx-example/products-product-detail-page` owned by `(virtual)`, runs 3 (e.g. libs/products/product-detail-page/README.md, libs/products/product-detail-page/eslint.config.mjs, libs/products/product-detail-page/jest.config.ts)
+- 18 files of `@nx-example/shared-cart-state` owned by `(virtual)`, runs 3 (e.g. libs/shared/cart/state/README.md, libs/shared/cart/state/eslint.config.mjs, libs/shared/cart/state/jest.config.ts)
+- 18 files of `@nx-example/shared-product-state` owned by `(virtual)`, runs 3 (e.g. libs/shared/product/state/README.md, libs/shared/product/state/eslint.config.mjs, libs/shared/product/state/jest.config.ts)
+- 19 files of `@nx-example/products` owned by `(virtual)`, runs 3 (e.g. apps/products/eslint.config.mjs, apps/products/jest.config.ts, apps/products/package.json)
+- 2 files of `ProductsApi` owned by `(virtual)`, runs 3 (e.g. apps/products-api/ProductsApi.csproj, apps/products-api/Program.cs)
+- 3 files of `@nx-example/shared-assets` owned by `(virtual)`, runs 3 (e.g. libs/shared/assets/README.md, libs/shared/assets/package.json, libs/shared/assets/project.json)
+- 5 files of `@nx-example/shared-styles` owned by `(virtual)`, runs 3 (e.g. libs/shared/styles/README.md, libs/shared/styles/package.json, libs/shared/styles/project.json)
+- 6 files of `@nx-example/shared-product-types` owned by `(virtual)`, runs 3 (e.g. libs/shared/product/types/README.md, libs/shared/product/types/eslint.config.mjs, libs/shared/product/types/package.json)
+- 8 files of `@nx-example/shared-e2e-utils` owned by `(virtual)`, runs 3 (e.g. libs/shared/e2e-utils/README.md, libs/shared/e2e-utils/eslint.config.mjs, libs/shared/e2e-utils/package.json)
+- 8 files of `@nx-example/shared-jsxify` owned by `(virtual)`, runs 3 (e.g. libs/shared/jsxify/README.md, libs/shared/jsxify/eslint.config.mjs, libs/shared/jsxify/package.json)
+- missing edge, a unit missing: `@nx-example/cart` → `@nx-example/cart-cart-page` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/cart` → `@nx-example/shared-assets` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/cart` → `@nx-example/shared-header` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/cart` → `@nx-example/shared-styles` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/cart-cart-page` → `@nx-example/shared-cart-state` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/cart-cart-page` → `@nx-example/shared-product-state` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/cart-cart-page` → `@nx-example/shared-product-ui` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/cart-e2e` → `@nx-example/cart` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/cart-e2e` → `@nx-example/shared-e2e-utils` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products` → `@nx-example/products-home-page` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products` → `@nx-example/products-product-detail-page` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products` → `@nx-example/shared-assets` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products` → `@nx-example/shared-header` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products` → `@nx-example/shared-styles` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products-e2e` → `@nx-example/products` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products-e2e` → `@nx-example/shared-e2e-utils` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products-home-page` → `@nx-example/shared-product-state` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products-home-page` → `@nx-example/shared-product-types` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products-home-page` → `@nx-example/shared-product-ui` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products-product-detail-page` → `@nx-example/shared-product-state` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products-product-detail-page` → `@nx-example/shared-product-ui` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/shared-cart-state` → `@nx-example/shared-product-data` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/shared-cart-state` → `@nx-example/shared-product-state` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/shared-header` → `@nx-example/shared-jsxify` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/shared-product-data` → `@nx-example/shared-product-types` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/shared-product-state` → `@nx-example/shared-product-data` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/shared-product-state` → `@nx-example/shared-product-types` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/shared-product-types` → `ProductsApi` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/shared-product-ui` → `@nx-example/shared-jsxify` (depends), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/cart` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/cart-cart-page` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/cart-e2e` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/products` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/products-e2e` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/products-home-page` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/products-product-detail-page` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-assets` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-cart-state` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-e2e-utils` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-header` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-jsxify` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-product-data` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-product-state` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-product-types` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-product-ui` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-styles` (member), runs 3
+
+#### pdfsam
+
+- missing unit `pdfsam-basic/src/msi/CA/AddLine` at `pdfsam-basic/src/msi/CA/AddLine` (dotnet, `pdfsam-basic/src/msi/CA/AddLine/AddLine.sln`), runs 3: code_outside_units: 1 C# files that no unit of kind dotnet-project holds; model_unit_missing: dotnet: not_run
+- missing unit `AddLine` at `pdfsam-basic/src/msi/CA/AddLine/AddLine` (dotnet, `pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj`), runs 3: code_outside_units: 1 C# files that no unit of kind dotnet-project holds; model_unit_missing: dotnet: not_run
+- missing unit `org.pdfsam:pdfsam-basic` at `pdfsam-basic` (maven, `pdfsam-basic/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-core` at `pdfsam-core` (maven, `pdfsam-core/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-docs` at `pdfsam-docs` (maven, `pdfsam-docs/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-fonts` at `pdfsam-fonts` (maven, `pdfsam-fonts/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-gui` at `pdfsam-gui` (maven, `pdfsam-gui/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-i18n` at `pdfsam-i18n` (maven, `pdfsam-i18n/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-model` at `pdfsam-model` (maven, `pdfsam-model/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-persistence` at `pdfsam-persistence` (maven, `pdfsam-persistence/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-service` at `pdfsam-service` (maven, `pdfsam-service/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-test` at `pdfsam-test` (maven, `pdfsam-test/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-themes` at `pdfsam-themes` (maven, `pdfsam-themes/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-alternate-mix` at `pdfsam-tools/pdfsam-alternate-mix` (maven, `pdfsam-tools/pdfsam-alternate-mix/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-backpages` at `pdfsam-tools/pdfsam-backpages` (maven, `pdfsam-tools/pdfsam-backpages/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-extract` at `pdfsam-tools/pdfsam-extract` (maven, `pdfsam-tools/pdfsam-extract/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-merge` at `pdfsam-tools/pdfsam-merge` (maven, `pdfsam-tools/pdfsam-merge/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-rotate` at `pdfsam-tools/pdfsam-rotate` (maven, `pdfsam-tools/pdfsam-rotate/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-simple-split` at `pdfsam-tools/pdfsam-simple-split` (maven, `pdfsam-tools/pdfsam-simple-split/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-split-by-bookmarks` at `pdfsam-tools/pdfsam-split-by-bookmarks` (maven, `pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-split-by-size` at `pdfsam-tools/pdfsam-split-by-size` (maven, `pdfsam-tools/pdfsam-split-by-size/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-ui-components` at `pdfsam-ui-components` (maven, `pdfsam-ui-components/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `org.pdfsam:pdfsam-parent` at `.` (maven, `pom.xml`), runs 3: model_unit_missing: maven: not_run
+- 1 files of `pdfsam-basic/src/msi/CA/AddLine` owned by `(virtual)`, runs 3 (e.g. pdfsam-basic/src/msi/CA/AddLine/AddLine.sln)
+- 10 files of `org.pdfsam:pdfsam-docs` owned by `(virtual)`, runs 3 (e.g. pdfsam-docs/LICENSE.txt, pdfsam-docs/development/eclipse/checkstyle_plugin/checkstyle.xml, pdfsam-docs/development/eclipse/checkstyle_plugin/suppression.xml)
+- 109 files of `org.pdfsam:pdfsam-model` owned by `(virtual)`, runs 3 (e.g. pdfsam-model/LICENSE.txt, pdfsam-model/pom.xml, pdfsam-model/src/main/java/module-info.java)
+- 11 files of `org.pdfsam:pdfsam-alternate-mix` owned by `(virtual)`, runs 3 (e.g. pdfsam-tools/pdfsam-alternate-mix/LICENSE.txt, pdfsam-tools/pdfsam-alternate-mix/pom.xml, pdfsam-tools/pdfsam-alternate-mix/src/main/java/module-info.java)
+- 11 files of `org.pdfsam:pdfsam-backpages` owned by `(virtual)`, runs 3 (e.g. pdfsam-tools/pdfsam-backpages/LICENSE.txt, pdfsam-tools/pdfsam-backpages/pom.xml, pdfsam-tools/pdfsam-backpages/src/main/java/module-info.java)
+- 12 files of `org.pdfsam:pdfsam-i18n` owned by `(virtual)`, runs 3 (e.g. pdfsam-i18n/LICENSE.txt, pdfsam-i18n/README.txt, pdfsam-i18n/extract-pot.sh)
+- 12 files of `org.pdfsam:pdfsam-persistence` owned by `(virtual)`, runs 3 (e.g. pdfsam-persistence/LICENSE.txt, pdfsam-persistence/pom.xml, pdfsam-persistence/src/main/java/module-info.java)
+- 13 files of `org.pdfsam:pdfsam-extract` owned by `(virtual)`, runs 3 (e.g. pdfsam-tools/pdfsam-extract/LICENSE.txt, pdfsam-tools/pdfsam-extract/pom.xml, pdfsam-tools/pdfsam-extract/src/main/java/module-info.java)
+- 13 files of `org.pdfsam:pdfsam-merge` owned by `(virtual)`, runs 3 (e.g. pdfsam-tools/pdfsam-merge/LICENSE.txt, pdfsam-tools/pdfsam-merge/pom.xml, pdfsam-tools/pdfsam-merge/src/main/java/module-info.java)
+- 13 files of `org.pdfsam:pdfsam-rotate` owned by `(virtual)`, runs 3 (e.g. pdfsam-tools/pdfsam-rotate/LICENSE.txt, pdfsam-tools/pdfsam-rotate/pom.xml, pdfsam-tools/pdfsam-rotate/src/main/java/module-info.java)
+- 13 files of `org.pdfsam:pdfsam-split-by-bookmarks` owned by `(virtual)`, runs 3 (e.g. pdfsam-tools/pdfsam-split-by-bookmarks/LICENSE.txt, pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml, pdfsam-tools/pdfsam-split-by-bookmarks/src/main/java/module-info.java)
+- 132 files of `org.pdfsam:pdfsam-ui-components` owned by `(virtual)`, runs 3 (e.g. pdfsam-ui-components/LICENSE.txt, pdfsam-ui-components/pom.xml, pdfsam-ui-components/src/main/java/module-info.java)
+- 15 files of `org.pdfsam:pdfsam-simple-split` owned by `(virtual)`, runs 3 (e.g. pdfsam-tools/pdfsam-simple-split/LICENSE.txt, pdfsam-tools/pdfsam-simple-split/pom.xml, pdfsam-tools/pdfsam-simple-split/src/main/java/module-info.java)
+- 15 files of `org.pdfsam:pdfsam-split-by-size` owned by `(virtual)`, runs 3 (e.g. pdfsam-tools/pdfsam-split-by-size/LICENSE.txt, pdfsam-tools/pdfsam-split-by-size/pom.xml, pdfsam-tools/pdfsam-split-by-size/src/main/java/module-info.java)
+- 15 files of `org.pdfsam:pdfsam-test` owned by `(virtual)`, runs 3 (e.g. pdfsam-test/LICENSE.txt, pdfsam-test/pom.xml, pdfsam-test/src/main/java/module-info.java)
+- 157 files of `org.pdfsam:pdfsam-gui` owned by `(virtual)`, runs 3 (e.g. pdfsam-gui/LICENSE.txt, pdfsam-gui/pom.xml, pdfsam-gui/src/main/java/module-info.java)
+- 3 files of `AddLine` owned by `(virtual)`, runs 3 (e.g. pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj, pdfsam-basic/src/msi/CA/AddLine/AddLine/CustomAction.config, pdfsam-basic/src/msi/CA/AddLine/AddLine/CustomAction.cs)
+- 30 files of `org.pdfsam:pdfsam-themes` owned by `(virtual)`, runs 3 (e.g. pdfsam-themes/LICENSE.txt, pdfsam-themes/pom.xml, pdfsam-themes/src/main/java/module-info.java)
+- 53 files of `org.pdfsam:pdfsam-basic` owned by `(virtual)`, runs 3 (e.g. pdfsam-basic/LICENSE.txt, pdfsam-basic/doc/third-party/adobe-xmp/LICENSE.txt, pdfsam-basic/doc/third-party/bouncy-castle/LICENSE.txt)
+- 61 files of `org.pdfsam:pdfsam-service` owned by `(virtual)`, runs 3 (e.g. pdfsam-service/LICENSE.txt, pdfsam-service/pom.xml, pdfsam-service/src/main/java/module-info.java)
+- 65 files of `org.pdfsam:pdfsam-core` owned by `(virtual)`, runs 3 (e.g. pdfsam-core/LICENSE.txt, pdfsam-core/pom.xml, pdfsam-core/src/main/java/module-info.java)
+- 7 files of `org.pdfsam:pdfsam-fonts` owned by `(virtual)`, runs 3 (e.g. pdfsam-fonts/LICENSE.txt, pdfsam-fonts/pom.xml, pdfsam-fonts/src/main/java/module-info.java)
+- 8 files of `org.pdfsam:pdfsam-parent` owned by `(virtual)`, runs 3 (e.g. .github/FUNDING.yml, .github/dependabot.yml, .github/workflows/build.yml)
+- missing edge, a unit missing: `org.pdfsam:pdfsam-alternate-mix` → `org.pdfsam:pdfsam-core` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-alternate-mix` → `org.pdfsam:pdfsam-model` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-alternate-mix` → `org.pdfsam:pdfsam-test` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-alternate-mix` → `org.pdfsam:pdfsam-ui-components` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-backpages` → `org.pdfsam:pdfsam-core` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-backpages` → `org.pdfsam:pdfsam-model` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-backpages` → `org.pdfsam:pdfsam-test` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-backpages` → `org.pdfsam:pdfsam-ui-components` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-basic` → `org.pdfsam:pdfsam-fonts` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-basic` → `org.pdfsam:pdfsam-gui` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-core` → `org.pdfsam:pdfsam-i18n` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-core` → `org.pdfsam:pdfsam-model` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-core` → `org.pdfsam:pdfsam-persistence` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-core` → `org.pdfsam:pdfsam-test` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-core` → `org.pdfsam:pdfsam-themes` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-extract` → `org.pdfsam:pdfsam-core` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-extract` → `org.pdfsam:pdfsam-model` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-extract` → `org.pdfsam:pdfsam-test` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-extract` → `org.pdfsam:pdfsam-ui-components` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-gui` → `org.pdfsam:pdfsam-alternate-mix` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-gui` → `org.pdfsam:pdfsam-backpages` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-gui` → `org.pdfsam:pdfsam-core` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-gui` → `org.pdfsam:pdfsam-extract` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-gui` → `org.pdfsam:pdfsam-i18n` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-gui` → `org.pdfsam:pdfsam-merge` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-gui` → `org.pdfsam:pdfsam-model` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-gui` → `org.pdfsam:pdfsam-rotate` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-gui` → `org.pdfsam:pdfsam-service` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-gui` → `org.pdfsam:pdfsam-simple-split` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-gui` → `org.pdfsam:pdfsam-split-by-bookmarks` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-gui` → `org.pdfsam:pdfsam-split-by-size` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-gui` → `org.pdfsam:pdfsam-test` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-gui` → `org.pdfsam:pdfsam-themes` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-gui` → `org.pdfsam:pdfsam-ui-components` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-merge` → `org.pdfsam:pdfsam-core` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-merge` → `org.pdfsam:pdfsam-model` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-merge` → `org.pdfsam:pdfsam-test` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-merge` → `org.pdfsam:pdfsam-ui-components` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-model` → `org.pdfsam:pdfsam-i18n` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-alternate-mix` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-backpages` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-basic` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-core` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-docs` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-extract` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-fonts` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-gui` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-i18n` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-merge` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-model` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-persistence` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-rotate` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-service` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-simple-split` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-split-by-bookmarks` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-split-by-size` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-test` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-themes` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-parent` → `org.pdfsam:pdfsam-ui-components` (member), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-rotate` → `org.pdfsam:pdfsam-core` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-rotate` → `org.pdfsam:pdfsam-model` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-rotate` → `org.pdfsam:pdfsam-test` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-rotate` → `org.pdfsam:pdfsam-ui-components` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-service` → `org.pdfsam:pdfsam-core` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-service` → `org.pdfsam:pdfsam-test` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-simple-split` → `org.pdfsam:pdfsam-core` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-simple-split` → `org.pdfsam:pdfsam-model` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-simple-split` → `org.pdfsam:pdfsam-test` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-simple-split` → `org.pdfsam:pdfsam-ui-components` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-split-by-bookmarks` → `org.pdfsam:pdfsam-core` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-split-by-bookmarks` → `org.pdfsam:pdfsam-model` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-split-by-bookmarks` → `org.pdfsam:pdfsam-test` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-split-by-bookmarks` → `org.pdfsam:pdfsam-ui-components` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-split-by-size` → `org.pdfsam:pdfsam-core` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-split-by-size` → `org.pdfsam:pdfsam-model` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-split-by-size` → `org.pdfsam:pdfsam-test` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-split-by-size` → `org.pdfsam:pdfsam-ui-components` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-test` → `org.pdfsam:pdfsam-model` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-themes` → `org.pdfsam:pdfsam-i18n` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-ui-components` → `org.pdfsam:pdfsam-core` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-ui-components` → `org.pdfsam:pdfsam-i18n` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-ui-components` → `org.pdfsam:pdfsam-model` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-ui-components` → `org.pdfsam:pdfsam-persistence` (depends), runs 3
+- missing edge, a unit missing: `org.pdfsam:pdfsam-ui-components` → `org.pdfsam:pdfsam-test` (depends), runs 3
+- missing edge, a unit missing: `pdfsam-basic/src/msi/CA/AddLine` → `AddLine` (member), runs 3
+
+#### polar
+
+- missing unit `infra/tailscale` at `infra/tailscale` (docker, `infra/tailscale/Dockerfile`) (family outside Step 4's scope), runs 3: no gap names it
+- missing unit `example` at `clients/adapters/better-auth/example` (npm, `clients/adapters/better-auth/example/package.json`), runs 3: code_outside_units: 1 JavaScript files that no unit of kind npm-package, nx-project holds; model_unit_missing: npm: not_run
+- missing unit `polar-nuxt-playground` at `clients/adapters/nuxt/playground` (npm, `clients/adapters/nuxt/playground/package.json`), runs 3: code_outside_units: 1 Vue files that no unit of kind npm-package, nx-project holds; model_unit_missing: npm: not_run
+- missing unit `@polar-sh/cli-commands` at `sdk/cli-commands` (npm, `sdk/cli-commands/package.json`), runs 3: code_outside_units: 131 TypeScript files that no unit of kind npm-package, nx-project holds; model_unit_missing: npm: not_run
+- missing unit `.` at `.` (npm, `package.json`), runs 3: model_unit_missing: npm: not_run
+- missing unit `polar@server` at `server` (python, `server/pyproject.toml`), runs 3: code_outside_units: 1 Python files that no unit of kind python-project holds; code_outside_units: 10 Python files that no unit of kind python-project holds; code_outside_units: 1129 Python files that no unit of kind python-project holds; code_outside_units: 191 Python files that no unit of kind python-project holds; code_outside_units: 2 JavaScript files that no unit of kind npm-package, nx-project holds; code_outside_units: 6 Python files that no unit of kind python-project holds; code_outside_units: 642 Python files that no unit of kind python-project holds; code_outside_units: 95 Python files that no unit of kind python-project holds; model_unit_missing: uv: not_run
+- missing unit `polar-sdk-e2e` at `sdk/e2e` (python, `sdk/e2e/pyproject.toml`), runs 3: code_outside_units: 1 TypeScript files that no unit of kind npm-package, nx-project holds; code_outside_units: 5 Python files that no unit of kind python-project holds; manifest_unreadable: Cannot read sdk/e2e/pnpm-lock.yaml as a mapping. Check the file syntax and refresh the snapshot.; model_unit_missing: npm: not_run; model_unit_missing: uv: not_run
+- missing unit `image-resizer` at `lambda/image-resizer` (python, `lambda/image-resizer/pyproject.toml`), runs 3: code_outside_units: 3 Python files that no unit of kind python-project holds; model_unit_missing: uv: not_run
+- missing unit `generator` at `sdk/generator` (python, `sdk/generator/pyproject.toml`), runs 3: code_outside_units: 44 Python files that no unit of kind python-project holds; model_unit_missing: uv: not_run
+- missing unit `dev/cli` at `dev/cli` (python, `dev/cli/pyproject.toml`), runs 3: model_unit_missing: uv: not_run
+- missing unit `polar-sdk` at `sdk/python` (python, `sdk/python/pyproject.toml`), runs 3: model_unit_missing: uv: not_run
+- missing unit `terraform/global` at `terraform/global` (terraform, `terraform/global/main.tf`), runs 3: no gap names it
+- missing unit `terraform/identity` at `terraform/identity` (terraform, `terraform/identity/main.tf`), runs 3: no gap names it
+- missing unit `terraform/modules/planetscale_migration` at `terraform/modules/planetscale_migration` (terraform, `terraform/modules/planetscale_migration/main.tf`), runs 3: no gap names it
+- extra unit at `sdk/generator/typescript/template` named `template` (npm; sdk/generator/typescript/template/pnpm-workspace.yaml), runs 3
+- extra unit at `sdk/generator/python/template` named `polar-sdk` (python; sdk/generator/python/template/pyproject.toml), runs 3
+- extra unit at `server/polar/organization_review/collectors` named `collectors` (python; server/polar/organization_review/collectors/setup.py), runs 3
+- name of `@polar-sh/adapter-utils`: expected `@polar-sh/adapter-utils`, detected `adapter-utils`, runs 3
+- name of `@polar-sh/app`: expected `@polar-sh/app`, detected `app`, runs 3
+- name of `@polar-sh/better-auth`: expected `@polar-sh/better-auth`, detected `better-auth`, runs 3
+- name of `@polar-sh/box-codemod`: expected `@polar-sh/box-codemod`, detected `box-codemod`, runs 3
+- name of `@polar-sh/checkout`: expected `@polar-sh/checkout`, detected `checkout`, runs 3
+- name of `@polar-sh/cli`: expected `@polar-sh/cli`, detected `cli`, runs 3
+- name of `@polar-sh/client`: expected `@polar-sh/client`, detected `client`, runs 3
+- name of `polar@clients`: expected `polar`, detected `clients`, runs 3
+- name of `@polar-sh/currency`: expected `@polar-sh/currency`, detected `currency`, runs 3
+- name of `polar-docs`: expected `polar-docs`, detected `docs`, runs 3
+- name of `@polar-sh/sdk-e2e`: expected `@polar-sh/sdk-e2e`, detected `e2e`, runs 3
+- name of `react-email-pkg`: expected `react-email-pkg`, detected `emails`, runs 3
+- name of `polar-handbook`: expected `polar-handbook`, detected `handbook`, runs 3
+- name of `@polar-sh/i18n`: expected `@polar-sh/i18n`, detected `i18n`, runs 3
+- name of `@polar-sh/nextjs`: expected `@polar-sh/nextjs`, detected `nextjs`, runs 3
+- name of `@polar-sh/nuxt`: expected `@polar-sh/nuxt`, detected `nuxt`, runs 3
+- name of `@polar-sh/orbit`: expected `@polar-sh/orbit`, detected `orbit`, runs 3
+- name of `orbit-playground`: expected `orbit-playground`, detected `orbit`, runs 3
+- name of `@polar-sh/oxlint-config`: expected `@polar-sh/oxlint-config`, detected `oxlint-config`, runs 3
+- name of `@polar-sh/polar`: expected `@polar-sh/polar`, detected `polar`, runs 3
+- name of `@polar-sh/tanstack-start`: expected `@polar-sh/tanstack-start`, detected `tanstack-start`, runs 3
+- name of `@polar-sh/sdk`: expected `@polar-sh/sdk`, detected `typescript`, runs 3
+- name of `@polar-sh/typescript-config`: expected `@polar-sh/typescript-config`, detected `typescript-config`, runs 3
+- name of `@polar-sh/ui`: expected `@polar-sh/ui`, detected `ui`, runs 3
+- 12 files of `polar@server` owned by `+server/polar/organization_review/collectors`, runs 3 (e.g. server/polar/organization_review/collectors/__init__.py, server/polar/organization_review/collectors/feedback.py, server/polar/organization_review/collectors/firecrawl_client.py)
+- 134 files of `@polar-sh/cli-commands` owned by `(virtual)`, runs 3 (e.g. sdk/cli-commands/README.md, sdk/cli-commands/package.json, sdk/cli-commands/src/benefit_grants/index.ts)
+- 17 files of `example` owned by `@polar-sh/better-auth`, runs 3 (e.g. clients/adapters/better-auth/example/.env.template, clients/adapters/better-auth/example/.oxlintrc.json, clients/adapters/better-auth/example/README.md)
+- 191 files of `polar-sdk` owned by `(virtual)`, runs 3 (e.g. sdk/python/README.md, sdk/python/justfile, sdk/python/polar/__init__.py)
+- 2014 files of `polar@server` owned by `(virtual)`, runs 3 (e.g. server/.env.template, server/.env.testing, server/.oxfmtrc.json)
+- 3 files of `infra/tailscale` owned by `(virtual)` (expected unit outside Step 4's scope), runs 3 (e.g. infra/tailscale/Dockerfile, infra/tailscale/render.yaml, infra/tailscale/run-tailscale.sh)
+- 4 files of `terraform/identity` owned by `(virtual)`, runs 3 (e.g. terraform/identity/main.tf, terraform/identity/ssosync.tf, terraform/identity/terraform.tf)
+- 43 files of `dev/cli` owned by `(virtual)`, runs 3 (e.g. dev/cli/README.md, dev/cli/_analytics_send.py, dev/cli/analytics.py)
+- 49 files of `generator` owned by `+sdk/generator/typescript/template`, runs 3 (e.g. sdk/generator/typescript/template/README.md, sdk/generator/typescript/template/code_sample.ts.jinja, sdk/generator/typescript/template/justfile)
+- 5 files of `image-resizer` owned by `(virtual)`, runs 3 (e.g. lambda/image-resizer/handler.py, lambda/image-resizer/pyproject.toml, lambda/image-resizer/tests/__init__.py)
+- 5 files of `terraform/modules/planetscale_migration` owned by `(virtual)`, runs 3 (e.g. terraform/modules/planetscale_migration/main.tf, terraform/modules/planetscale_migration/outputs.tf, terraform/modules/planetscale_migration/terraform.tf)
+- 51 files of `generator` owned by `+sdk/generator/python/template`, runs 3 (e.g. sdk/generator/python/template/README.md, sdk/generator/python/template/code_sample.py.jinja, sdk/generator/python/template/justfile)
+- 58 files of `generator` owned by `(virtual)`, runs 3 (e.g. sdk/generator/AGENTS.md, sdk/generator/README.md, sdk/generator/benchmarks/outpost.json)
+- 8 files of `terraform/global` owned by `(virtual)`, runs 3 (e.g. terraform/global/aws.tf, terraform/global/checks.tf, terraform/global/credentials.tf)
+- 8 files of `polar-nuxt-playground` owned by `@polar-sh/nuxt`, runs 3 (e.g. clients/adapters/nuxt/playground/app.vue, clients/adapters/nuxt/playground/nuxt.config.ts, clients/adapters/nuxt/playground/package.json)
+- 91 files of `.` owned by `(virtual)`, runs 3 (e.g. .github/ISSUE_TEMPLATE/config.yml, .github/actions/maintenance-mode/action.yml, .github/actions/setup-clients/action.yml)
+- missing edge, both units found: `@polar-sh/adapter-utils` → `@polar-sh/typescript-config` (depends), runs 3
+- missing edge, both units found: `@polar-sh/app` → `@polar-sh/client` (depends), runs 3
+- missing edge, both units found: `@polar-sh/app` → `@polar-sh/currency` (depends), runs 3
+- missing edge, both units found: `@polar-sh/better-auth` → `@polar-sh/adapter-utils` (depends), runs 3
+- missing edge, both units found: `@polar-sh/better-auth` → `@polar-sh/checkout` (depends), runs 3
+- missing edge, both units found: `@polar-sh/better-auth` → `@polar-sh/typescript-config` (depends), runs 3
+- missing edge, both units found: `@polar-sh/checkout` → `@polar-sh/client` (depends), runs 3
+- missing edge, both units found: `@polar-sh/checkout` → `@polar-sh/currency` (depends), runs 3
+- missing edge, both units found: `@polar-sh/checkout` → `@polar-sh/i18n` (depends), runs 3
+- missing edge, both units found: `@polar-sh/checkout` → `@polar-sh/typescript-config` (depends), runs 3
+- missing edge, both units found: `@polar-sh/checkout` → `@polar-sh/ui` (depends), runs 3
+- missing edge, both units found: `@polar-sh/cli` → `@polar-sh/polar` (depends), runs 3
+- missing edge, both units found: `@polar-sh/client` → `@polar-sh/typescript-config` (depends), runs 3
+- missing edge, both units found: `@polar-sh/currency` → `@polar-sh/typescript-config` (depends), runs 3
+- missing edge, both units found: `@polar-sh/i18n` → `@polar-sh/typescript-config` (depends), runs 3
+- missing edge, both units found: `@polar-sh/nextjs` → `@polar-sh/adapter-utils` (depends), runs 3
+- missing edge, both units found: `@polar-sh/nextjs` → `@polar-sh/typescript-config` (depends), runs 3
+- missing edge, both units found: `@polar-sh/nuxt` → `@polar-sh/adapter-utils` (depends), runs 3
+- missing edge, both units found: `@polar-sh/orbit` → `@polar-sh/typescript-config` (depends), runs 3
+- missing edge, both units found: `@polar-sh/polar` → `@polar-sh/typescript-config` (depends), runs 3
+- missing edge, both units found: `@polar-sh/sdk-e2e` → `@polar-sh/sdk` (depends), runs 3
+- missing edge, both units found: `@polar-sh/tanstack-start` → `@polar-sh/adapter-utils` (depends), runs 3
+- missing edge, both units found: `@polar-sh/tanstack-start` → `@polar-sh/typescript-config` (depends), runs 3
+- missing edge, both units found: `@polar-sh/ui` → `@polar-sh/currency` (depends), runs 3
+- missing edge, both units found: `@polar-sh/ui` → `@polar-sh/orbit` (depends), runs 3
+- missing edge, both units found: `@polar-sh/ui` → `@polar-sh/typescript-config` (depends), runs 3
+- missing edge, both units found: `demo-app` → `@polar-sh/polar` (depends), runs 3
+- missing edge, both units found: `orbit-playground` → `@polar-sh/orbit` (depends), runs 3
+- missing edge, both units found: `orbit-playground` → `@polar-sh/typescript-config` (depends), runs 3
+- missing edge, both units found: `orbit-playground` → `@polar-sh/ui` (depends), runs 3
+- missing edge, both units found: `web` → `@polar-sh/checkout` (depends), runs 3
+- missing edge, both units found: `web` → `@polar-sh/client` (depends), runs 3
+- missing edge, both units found: `web` → `@polar-sh/currency` (depends), runs 3
+- missing edge, both units found: `web` → `@polar-sh/i18n` (depends), runs 3
+- missing edge, both units found: `web` → `@polar-sh/orbit` (depends), runs 3
+- missing edge, both units found: `web` → `@polar-sh/typescript-config` (depends), runs 3
+- missing edge, both units found: `web` → `@polar-sh/ui` (depends), runs 3
+- missing edge, a unit missing: `@polar-sh/cli` → `@polar-sh/cli-commands` (depends), runs 3
+- missing edge, a unit missing: `example` → `@polar-sh/better-auth` (depends), runs 3
+- missing edge, a unit missing: `polar-sdk-e2e` → `polar-sdk` (depends), runs 3
+- edge with the other relation: `terraform/modules/planetscale_metrics` → `terraform/modules/ecs_service` (member), runs 3
+- edge with the other relation: `terraform/organization` → `terraform/modules/application_access` (member), runs 3
+- edge with the other relation: `terraform/organization` → `terraform/modules/athena_spans` (member), runs 3
+- edge with the other relation: `terraform/organization` → `terraform/modules/backups` (member), runs 3
+- edge with the other relation: `terraform/organization` → `terraform/modules/cloudfront_distribution` (member), runs 3
+- edge with the other relation: `terraform/organization` → `terraform/modules/compliance_auditor` (member), runs 3
+- edge with the other relation: `terraform/organization` → `terraform/modules/github_oidc` (member), runs 3
+- edge with the other relation: `terraform/organization` → `terraform/modules/grafana_cloudwatch_role` (member), runs 3
+- edge with the other relation: `terraform/organization` → `terraform/modules/guardduty_scan_forwarding` (member), runs 3
+- edge with the other relation: `terraform/organization` → `terraform/modules/lambda_edge_resizer` (member), runs 3
+- edge with the other relation: `terraform/organization` → `terraform/modules/malware_protection` (member), runs 3
+- edge with the other relation: `terraform/organization` → `terraform/modules/permission_boundary` (member), runs 3
+- edge with the other relation: `terraform/organization` → `terraform/modules/s3_buckets` (member), runs 3
+- edge with the other relation: `terraform/organization` → `terraform/modules/terraform_cloud_run_role` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/aws_redis` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/aws_task_worker` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/backend_environment` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/cloudflare_ips` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/ec2_tailscale` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/ecr_repository` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/ecs_cluster` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/github_oidc` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/grafana_cloudwatch_role` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/guardduty_scan_events` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/hash_secret` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/jwks_signing_key` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/planetscale_metrics` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/planetscale_postgres` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/planetscale_private_link` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/redis_private_link` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/render_secrets_kms` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/render_service` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/static_egress_ip` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/tailscale_router` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/vercel` (member), runs 3
+- edge with the other relation: `terraform/production` → `terraform/modules/vpc` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/aws_redis` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/aws_task_worker` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/backend_environment` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/cloudflare_ips` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/ec2_tailscale` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/ecr_repository` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/ecs_cluster` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/github_oidc` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/grafana_cloudwatch_role` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/guardduty_scan_events` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/hash_secret` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/jwks_signing_key` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/planetscale_metrics` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/planetscale_postgres` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/planetscale_private_link` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/redis_private_link` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/render_secrets_kms` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/render_service` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/static_egress_ip` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/vercel` (member), runs 3
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/vpc` (member), runs 3
+- edge with the other relation: `terraform/security` → `terraform/modules/inspector` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/aws_redis` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/aws_task_worker` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/backend_environment` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/cloudflare_ips` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/ec2_tailscale` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/ecr_repository` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/ecs_cluster` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/github_oidc` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/grafana_cloudwatch_role` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/guardduty_scan_events` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/hash_secret` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/jwks_signing_key` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/planetscale_metrics` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/planetscale_postgres` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/planetscale_private_link` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/redis_private_link` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/render_secrets_kms` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/render_service` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/static_egress_ip` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/vercel` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/vercel_services` (member), runs 3
+- edge with the other relation: `terraform/test` → `terraform/modules/vpc` (member), runs 3
+
+#### reflex-llm-examples
+
+- missing unit `browser_use_locally` at `browser_use_locally` (python, `browser_use_locally/requirements.txt`), runs 3: code_outside_units: 1 JavaScript files that no unit of kind npm-package, nx-project holds
+- missing unit `chat_with_pdf_locally` at `chat_with_pdf_locally` (python, `chat_with_pdf_locally/requirements.txt`), runs 3: code_outside_units: 1 JavaScript files that no unit of kind npm-package, nx-project holds
+- missing unit `deepseek_r1_rag` at `deepseek_r1_rag` (python, `deepseek_r1_rag/requirements.txt`), runs 3: code_outside_units: 1 JavaScript files that no unit of kind npm-package, nx-project holds
+- missing unit `agentic_rag` at `agentic_rag` (python, `agentic_rag/requirements.txt`), runs 3: no gap names it
+- missing unit `ai_stock_analyst_agent` at `ai_stock_analyst_agent` (python, `ai_stock_analyst_agent/requirements.txt`), runs 3: no gap names it
+- missing unit `chat_with_github` at `chat_with_github` (python, `chat_with_github/requirements.txt`), runs 3: no gap names it
+- missing unit `deepseek_r1_chatui` at `deepseek_r1_chatui` (python, `deepseek_r1_chatui/requirements.txt`), runs 3: no gap names it
+- missing unit `multi_modal_ai_agent` at `multi_modal_ai_agent` (python, `multi_modal_ai_agent/requirements.txt`), runs 3: no gap names it
+- missing unit `multi_modal_medical_agent` at `multi_modal_medical_agent` (python, `multi_modal_medical_agent/requirements.txt`), runs 3: no gap names it
+- missing unit `news_agent` at `news_agent` (python, `news_agent/requirements.txt`), runs 3: no gap names it
+- missing unit `open_deep_researcher` at `open_deep_researcher` (python, `open_deep_researcher/requirements.txt`), runs 3: no gap names it
+- missing unit `rag_app` at `rag_app` (python, `rag_app/requirements.txt`), runs 3: no gap names it
+- missing unit `rag_with_docling` at `rag_with_docling` (python, `rag_with_docling/requirements.txt`), runs 3: no gap names it
+- 12 files of `deepseek_r1_chatui` owned by `(virtual)`, runs 3 (e.g. deepseek_r1_chatui/.github/workflows/repository_dispatch.yml, deepseek_r1_chatui/README.md, deepseek_r1_chatui/chat/__init__.py)
+- 18 files of `rag_app` owned by `(virtual)`, runs 3 (e.g. rag_app/__init__.py, rag_app/rag_app/__init__.py, rag_app/rag_app/rag/__init__.py)
+- 5 files of `ai_stock_analyst_agent` owned by `(virtual)`, runs 3 (e.g. ai_stock_analyst_agent/README.md, ai_stock_analyst_agent/agent/__init__.py, ai_stock_analyst_agent/agent/agent.py)
+- 5 files of `chat_with_github` owned by `(virtual)`, runs 3 (e.g. chat_with_github/README.md, chat_with_github/chat/__init__.py, chat_with_github/chat/chat.py)
+- 5 files of `multi_modal_medical_agent` owned by `(virtual)`, runs 3 (e.g. multi_modal_medical_agent/README.md, multi_modal_medical_agent/agent/__init__.py, multi_modal_medical_agent/agent/agent.py)
+- 5 files of `open_deep_researcher` owned by `(virtual)`, runs 3 (e.g. open_deep_researcher/README.md, open_deep_researcher/requirements.txt, open_deep_researcher/researcher/__init__.py)
+- 5 files of `rag_with_docling` owned by `(virtual)`, runs 3 (e.g. rag_with_docling/README.md, rag_with_docling/chat/__init__.py, rag_with_docling/chat/chat.py)
+- 6 files of `agentic_rag` owned by `(virtual)`, runs 3 (e.g. agentic_rag/README.md, agentic_rag/chat/__init__.py, agentic_rag/chat/chat.py)
+- 6 files of `browser_use_locally` owned by `(virtual)`, runs 3 (e.g. browser_use_locally/README.md, browser_use_locally/assets/chakra_color_mode_provider.js, browser_use_locally/browser_agent/__init__.py)
+- 6 files of `multi_modal_ai_agent` owned by `(virtual)`, runs 3 (e.g. multi_modal_ai_agent/README.md, multi_modal_ai_agent/multi_modal_agent/__init__.py, multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py)
+- 6 files of `news_agent` owned by `(virtual)`, runs 3 (e.g. news_agent/.env, news_agent/README.md, news_agent/news_agent/__init__.py)
+- 7 files of `deepseek_r1_rag` owned by `(virtual)`, runs 3 (e.g. deepseek_r1_rag/README.md, deepseek_r1_rag/assets/chakra_color_mode_provider.js, deepseek_r1_rag/chat/__init__.py)
+- 8 files of `chat_with_pdf_locally` owned by `(virtual)`, runs 3 (e.g. chat_with_pdf_locally/.github/workflows/repository_dispatch.yml, chat_with_pdf_locally/README.md, chat_with_pdf_locally/assets/chakra_color_mode_provider.js)
+
+#### spring-boot-admin
+
+- missing unit `de.codecentric:spring-boot-admin-server-ui` at `spring-boot-admin-server-ui` (maven, `spring-boot-admin-server-ui/pom.xml`), runs 3: code_outside_units: 236 TypeScript files that no unit of kind npm-package, nx-project holds; code_outside_units: 5 JavaScript files that no unit of kind npm-package, nx-project holds; model_unit_missing: maven: not_run; model_unit_missing: npm: not_run; not_executed: Install scripts are not run (esbuild, fsevents). Check generated files after container setup.
+- missing unit `de.codecentric:spring-boot-admin-sample-custom-ui` at `spring-boot-admin-samples/spring-boot-admin-sample-custom-ui` (maven, `spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml`), runs 3: code_outside_units: 3 JavaScript files that no unit of kind npm-package, nx-project holds; code_outside_units: 4 Vue files that no unit of kind npm-package, nx-project holds; model_unit_missing: maven: not_run; model_unit_missing: npm: not_run; not_executed: Install scripts are not run (fsevents). Check generated files after container setup.
+- missing unit `de.codecentric:spring-boot-admin-samples` at `spring-boot-admin-samples` (maven, `spring-boot-admin-samples/pom.xml`), runs 3: code_outside_units: 3 JavaScript files that no unit of kind npm-package, nx-project holds; model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin` at `.` (maven, `pom.xml`), runs 3: model_unit_missing: maven: not_run; toolchain_undeclared: unresolved POM value
+- missing unit `de.codecentric:spring-boot-admin-build` at `spring-boot-admin-build` (maven, `spring-boot-admin-build/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-client` at `spring-boot-admin-client` (maven, `spring-boot-admin-client/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-dependencies` at `spring-boot-admin-dependencies` (maven, `spring-boot-admin-dependencies/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-docs` at `spring-boot-admin-docs` (maven, `spring-boot-admin-docs/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-sample-consul` at `spring-boot-admin-samples/spring-boot-admin-sample-consul` (maven, `spring-boot-admin-samples/spring-boot-admin-sample-consul/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-sample-eureka` at `spring-boot-admin-samples/spring-boot-admin-sample-eureka` (maven, `spring-boot-admin-samples/spring-boot-admin-sample-eureka/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-sample-hazelcast` at `spring-boot-admin-samples/spring-boot-admin-sample-hazelcast` (maven, `spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-sample-mcp` at `spring-boot-admin-samples/spring-boot-admin-sample-mcp` (maven, `spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-sample-reactive` at `spring-boot-admin-samples/spring-boot-admin-sample-reactive` (maven, `spring-boot-admin-samples/spring-boot-admin-sample-reactive/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-sample-servlet-graalvm` at `spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm` (maven, `spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-sample-servlet` at `spring-boot-admin-samples/spring-boot-admin-sample-servlet` (maven, `spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-sample-war` at `spring-boot-admin-samples/spring-boot-admin-sample-war` (maven, `spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-sample-zookeeper` at `spring-boot-admin-samples/spring-boot-admin-sample-zookeeper` (maven, `spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-server-cloud` at `spring-boot-admin-server-cloud` (maven, `spring-boot-admin-server-cloud/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-server-mcp` at `spring-boot-admin-server-mcp` (maven, `spring-boot-admin-server-mcp/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-server` at `spring-boot-admin-server` (maven, `spring-boot-admin-server/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-starter-client` at `spring-boot-admin-starter-client` (maven, `spring-boot-admin-starter-client/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-starter-server-mcp` at `spring-boot-admin-starter-server-mcp` (maven, `spring-boot-admin-starter-server-mcp/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `de.codecentric:spring-boot-admin-starter-server` at `spring-boot-admin-starter-server` (maven, `spring-boot-admin-starter-server/pom.xml`), runs 3: model_unit_missing: maven: not_run
+- missing unit `site` at `spring-boot-admin-docs/src/site` (npm, `spring-boot-admin-docs/src/site/package.json`), runs 3: code_outside_units: 10 TypeScript files that no unit of kind npm-package, nx-project holds; code_outside_units: 2 JavaScript files that no unit of kind npm-package, nx-project holds; model_unit_missing: npm: not_run; not_executed: Install scripts are not run (core-js, fsevents). Check generated files after container setup.
+- missing unit `spring-boot-admin-server-ui` at `spring-boot-admin-server-ui` (npm, `spring-boot-admin-server-ui/package.json`), runs 3: code_outside_units: 236 TypeScript files that no unit of kind npm-package, nx-project holds; code_outside_units: 5 JavaScript files that no unit of kind npm-package, nx-project holds; model_unit_missing: maven: not_run; model_unit_missing: npm: not_run; not_executed: Install scripts are not run (esbuild, fsevents). Check generated files after container setup.
+- missing unit `spring-boot-admin-sample-custom-ui` at `spring-boot-admin-samples/spring-boot-admin-sample-custom-ui` (npm, `spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package.json`), runs 3: code_outside_units: 3 JavaScript files that no unit of kind npm-package, nx-project holds; code_outside_units: 4 Vue files that no unit of kind npm-package, nx-project holds; model_unit_missing: maven: not_run; model_unit_missing: npm: not_run; not_executed: Install scripts are not run (fsevents). Check generated files after container setup.
+- missing unit `spring-boot-admin-e2e` at `spring-boot-admin-e2e` (npm, `spring-boot-admin-e2e/package.json`), runs 3: code_outside_units: 7 TypeScript files that no unit of kind npm-package, nx-project holds; model_unit_missing: npm: not_run
+- 1 files of `de.codecentric:spring-boot-admin-build` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-build/pom.xml)
+- 1 files of `de.codecentric:spring-boot-admin-dependencies` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-dependencies/pom.xml)
+- 1 files of `de.codecentric:spring-boot-admin-docs` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-docs/pom.xml)
+- 1 files of `de.codecentric:spring-boot-admin-samples` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-samples/pom.xml)
+- 1 files of `de.codecentric:spring-boot-admin-starter-client` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-starter-client/pom.xml)
+- 1 files of `de.codecentric:spring-boot-admin-starter-server` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-starter-server/pom.xml)
+- 1 files of `de.codecentric:spring-boot-admin-starter-server-mcp` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-starter-server-mcp/pom.xml)
+- 12 files of `spring-boot-admin-e2e` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-e2e/.prettierrc.json, spring-boot-admin-e2e/README.md, spring-boot-admin-e2e/package-lock.json)
+- 13 files of `de.codecentric:spring-boot-admin-sample-custom-ui | spring-boot-admin-sample-custom-ui` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/README.md, spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/babel.config.js, spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package-lock.json)
+- 18 files of `de.codecentric:spring-boot-admin-server-cloud` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-server-cloud/pom.xml, spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/config/AdminServerDiscoveryAutoConfiguration.java, spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/config/package-info.java)
+- 19 files of `de.codecentric:spring-boot-admin-sample-servlet` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml, spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/CustomCsrfFilter.java, spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/CustomEndpoint.java)
+- 26 files of `de.codecentric:spring-boot-admin` owned by `(virtual)`, runs 3 (e.g. .github/ISSUE_TEMPLATE/spring-boot-admin-bug.md, .github/ISSUE_TEMPLATE/spring-boot-admin-enhancement.md, .github/copilot-instructions.md)
+- 289 files of `de.codecentric:spring-boot-admin-server` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-server/pom.xml, spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerAutoConfiguration.java, spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerCloudFoundryAutoConfiguration.java)
+- 3 files of `de.codecentric:spring-boot-admin-sample-mcp` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml, spring-boot-admin-samples/spring-boot-admin-sample-mcp/src/main/java/de/codecentric/boot/admin/sample/mcp/SpringBootAdminMcpApplication.java, spring-boot-admin-samples/spring-boot-admin-sample-mcp/src/main/resources/application.yml)
+- 32 files of `de.codecentric:spring-boot-admin-server-mcp` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-server-mcp/pom.xml, spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/config/ConditionalOnMcpToolEnabled.java, spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/config/McpAutoConfiguration.java)
+- 4 files of `de.codecentric:spring-boot-admin-sample-servlet-graalvm` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/Readme.md, spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/pom.xml, spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminServletApplication.java)
+- 5 files of `de.codecentric:spring-boot-admin-sample-zookeeper` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/docker-compose.yml, spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/pom.xml, spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminZookeeperApplication.java)
+- 56 files of `de.codecentric:spring-boot-admin-client` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-client/pom.xml, spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/config/ClientProperties.java, spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/config/ClientRuntimeHints.java)
+- 6 files of `de.codecentric:spring-boot-admin-sample-war` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml, spring-boot-admin-samples/spring-boot-admin-sample-war/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminWarApplication.java, spring-boot-admin-samples/spring-boot-admin-sample-war/src/main/resources/application-dev.yml)
+- 7 files of `de.codecentric:spring-boot-admin-sample-hazelcast` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/pom.xml, spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminHazelcastApplication.java, spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/src/main/resources/application-dev.yml)
+- 777 files of `de.codecentric:spring-boot-admin-server-ui | spring-boot-admin-server-ui` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-server-ui/.prettierrc.json, spring-boot-admin-server-ui/README.md, spring-boot-admin-server-ui/components.d.ts)
+- 8 files of `de.codecentric:spring-boot-admin-sample-consul` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-samples/spring-boot-admin-sample-consul/docker-compose.yml, spring-boot-admin-samples/spring-boot-admin-sample-consul/pom.xml, spring-boot-admin-samples/spring-boot-admin-sample-consul/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminConsulApplication.java)
+- 8 files of `de.codecentric:spring-boot-admin-sample-reactive` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-samples/spring-boot-admin-sample-reactive/pom.xml, spring-boot-admin-samples/spring-boot-admin-sample-reactive/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminReactiveApplication.java, spring-boot-admin-samples/spring-boot-admin-sample-reactive/src/main/resources/application-dev.yml)
+- 89 files of `site` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-docs/src/site/README.md, spring-boot-admin-docs/src/site/babel.config.js, spring-boot-admin-docs/src/site/current/404.template.html)
+- 9 files of `de.codecentric:spring-boot-admin-sample-eureka` owned by `(virtual)`, runs 3 (e.g. spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml, spring-boot-admin-samples/spring-boot-admin-sample-eureka/pom.xml, spring-boot-admin-samples/spring-boot-admin-sample-eureka/src/main/docker/Dockerfile)
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-build` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-client` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-dependencies` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-docs` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-samples` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-server` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-server-cloud` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-server-mcp` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-server-ui` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-starter-client` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-starter-server` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-starter-server-mcp` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-build` → `de.codecentric:spring-boot-admin-dependencies` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-client` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-dependencies` → `de.codecentric:spring-boot-admin` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-docs` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-consul` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-consul` → `de.codecentric:spring-boot-admin-starter-server` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-custom-ui` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-eureka` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-eureka` → `de.codecentric:spring-boot-admin-starter-server` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-hazelcast` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-hazelcast` → `de.codecentric:spring-boot-admin-starter-client` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-hazelcast` → `de.codecentric:spring-boot-admin-starter-server` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-mcp` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-mcp` → `de.codecentric:spring-boot-admin-starter-client` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-mcp` → `de.codecentric:spring-boot-admin-starter-server` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-mcp` → `de.codecentric:spring-boot-admin-starter-server-mcp` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-reactive` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-reactive` → `de.codecentric:spring-boot-admin-starter-client` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-reactive` → `de.codecentric:spring-boot-admin-starter-server` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-servlet` → `de.codecentric:spring-boot-admin-sample-custom-ui` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-servlet` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-servlet` → `de.codecentric:spring-boot-admin-starter-client` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-servlet` → `de.codecentric:spring-boot-admin-starter-server` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-servlet-graalvm` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-servlet-graalvm` → `de.codecentric:spring-boot-admin-starter-client` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-servlet-graalvm` → `de.codecentric:spring-boot-admin-starter-server` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-war` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-war` → `de.codecentric:spring-boot-admin-server` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-war` → `de.codecentric:spring-boot-admin-server-ui` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-war` → `de.codecentric:spring-boot-admin-starter-client` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-zookeeper` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-zookeeper` → `de.codecentric:spring-boot-admin-starter-server` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-consul` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-custom-ui` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-eureka` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-hazelcast` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-mcp` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-reactive` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-servlet` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-war` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-zookeeper` (member), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-server` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-server-cloud` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-server-cloud` → `de.codecentric:spring-boot-admin-server` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-server-mcp` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-server-mcp` → `de.codecentric:spring-boot-admin-server` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-server-ui` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-server-ui` → `de.codecentric:spring-boot-admin-server` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-starter-client` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-starter-client` → `de.codecentric:spring-boot-admin-client` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-starter-server` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-starter-server` → `de.codecentric:spring-boot-admin-server` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-starter-server` → `de.codecentric:spring-boot-admin-server-cloud` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-starter-server` → `de.codecentric:spring-boot-admin-server-ui` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-starter-server-mcp` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-starter-server-mcp` → `de.codecentric:spring-boot-admin-server` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-starter-server-mcp` → `de.codecentric:spring-boot-admin-server-mcp` (depends), runs 3
+
+## Mode `full`
+
+| Case | Runs | Units exp / det | Correct | Missing | Extra | Dup. | Unit P | Unit R | R in scope | File acc. | Edges exp / det | Edge P | Edge R | Edge R, ends found | Identical runs |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| actual | 3/3 | 18 / 4 | 3 | 15 | 1 | 0 | 75% | 17% | 18% | 8% | 31 / 1 | 100% | 3% | 100% | yes |
+| bank-of-anthos | 3/3 | 14 / 11 | 10 | 4 | 1 | 0 | 91% | 71% | 91% | 85% | 4 / 6 | 0% | 0% | 0% | yes |
+| blueprint | 3/3 | 22 / 23 | 22 | 0 | 1 | 0 | 96% | 100% | 100% | 100% | 111 / 111 | 100% | 100% | 100% | yes |
+| bruno | 3/3 | 20 / 39 | 20 | 0 | 19 | 0 | 51% | 100% | 100% | 99% | 51 / 51 | 100% | 100% | 100% | yes |
+| full-stack-fastapi | 3/3 | 5 / 9 | 3 | 2 | 6 | 0 | 33% | 60% | 60% | 43% | 3 / 5 | 20% | 33% | 100% | yes |
+| hono | 3/3 | 20 / 19 | 19 | 1 | 0 | 0 | 100% | 95% | 95% | 100% | 18 / 8 | 100% | 44% | 44% | yes |
+| kotaemon | 3/3 | 3 / 5 | 3 | 0 | 2 | 0 | 60% | 100% | 100% | 94% | 4 / 2 | 100% | 50% | 50% | yes |
+| kuvasz | 3/3 | 8 / 29 | 6 | 2 | 23 | 0 | 21% | 75% | 86% | 95% | 13 / 8 | 50% | 31% | 31% | yes |
+| mall | 3/3 | 8 / 8 | 8 | 0 | 0 | 0 | 100% | 100% | 100% | 100% | 15 / 15 | 100% | 100% | 100% | yes |
+| nowinandroid | 3/3 | 38 / 47 | 38 | 0 | 9 | 0 | 81% | 100% | 100% | 100% | 171 / 45 | 80% | 21% | 21% | yes |
+| nx-examples | 3/3 | 19 / 2 | 2 | 17 | 0 | 0 | 100% | 10% | 10% | 7% | 46 / 0 | – | 0% | – | yes |
+| pdfsam | 3/3 | 23 / 23 | 23 | 0 | 0 | 0 | 100% | 100% | 100% | 100% | 85 / 85 | 100% | 100% | 100% | yes |
+| polar | 1/3 | 83 / 98 | 78 | 5 | 20 | 0 | 80% | 94% | 95% | 97% | 141 / 186 | 54% | 72% | 72% | – |
+| reflex-llm-examples | 3/3 | 13 / 0 | 0 | 13 | 0 | 0 | – | 0% | 0% | 2% | 0 / 0 | – | – | – | yes |
+| spring-boot-admin | 3/3 | 27 / 36 | 26 | 1 | 10 | 0 | 72% | 96% | 96% | 100% | 70 / 56 | 66% | 53% | 55% | yes |
+
+| Group | Runs | Unit P | Unit R | File acc. | Edge P | Edge R |
+|---|---|---|---|---|---|---|
+| all | 43 | 73% | 79% | 81% | 84% | 57% |
+| jvm | 21 | 72% | 84% | 66% | 82% | 46% |
+| monorepo | 19 | 78% | 72% | 75% | 86% | 66% |
+| multimodule | 24 | 68% | 86% | 94% | 83% | 50% |
+| node | 22 | 74% | 76% | 77% | 82% | 64% |
+| python | 16 | 55% | 68% | 90% | 49% | 57% |
+
+### Deviation matrix, mode `full`
+
+Counts of one run (the first that ran; the table above says whether the runs agree).
+
+| Case | Units missing, in scope | Units missing, outside | Units extra | Duplicates | Files wrong, in scope | Files wrong, outside | Edges missing, units found | Edges missing, a unit missing | Other relation | Edges extra | Edges to an extra unit | Renamed |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| actual | 14 | 1 | 1 | 0 | 2685 | 10 | 0 | 30 | 0 | 0 | 0 | 0 |
+| bank-of-anthos | 1 | 3 | 1 | 0 | 17 | 46 | 4 | 0 | 0 | 4 | 2 | 0 |
+| blueprint | 0 | 0 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| bruno | 0 | 0 | 19 | 0 | 53 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| full-stack-fastapi | 2 | 0 | 6 | 0 | 122 | 0 | 0 | 2 | 0 | 0 | 4 | 0 |
+| hono | 1 | 0 | 0 | 0 | 0 | 0 | 10 | 0 | 0 | 0 | 0 | 0 |
+| kotaemon | 0 | 0 | 2 | 0 | 21 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
+| kuvasz | 1 | 1 | 23 | 0 | 52 | 25 | 9 | 0 | 0 | 0 | 4 | 4 |
+| mall | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 |
+| nowinandroid | 0 | 0 | 9 | 0 | 0 | 0 | 135 | 0 | 0 | 0 | 9 | 38 |
+| nx-examples | 17 | 0 | 0 | 0 | 201 | 0 | 0 | 46 | 0 | 0 | 0 | 0 |
+| pdfsam | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 21 |
+| polar | 4 | 1 | 20 | 0 | 182 | 3 | 40 | 0 | 81 | 0 | 4 | 0 |
+| reflex-llm-examples | 13 | 0 | 0 | 0 | 94 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| spring-boot-admin | 1 | 0 | 10 | 0 | 4 | 0 | 30 | 3 | 0 | 9 | 10 | 22 |
+
+### Deviations, mode `full`
+
+Each row is one deviation; `runs` is how many runs of the case had it.
+
+#### actual
+
+- missing unit `packages/mobile-client/ios/App` at `packages/mobile-client/ios/App` (cocoapods, `packages/mobile-client/ios/App/Podfile`) (family outside Step 4's scope), runs 3: no gap names it
+- missing unit `@actual-app/sync-server` at `packages/sync-server` (npm, `packages/sync-server/package.json`), runs 3: model_failed: buildkit: docker compose config: validating /work/packages/sync-server/docker-compose.yml: services.actual_server.environment must be a mapping; model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_failed: packages/sync-server/docker-compose.yml: docker compose config: validating /work/packages/sync-server/docker-compose.yml: services.actual_server.environment must be a mapping; model_partial: Some npm dist-tags could not be verified.
+- missing unit `@actual-app/web` at `packages/desktop-client` (npm, `packages/desktop-client/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_failed: tsc --showConfig: error TS18003: No inputs were found in config file '/work/packages/desktop-client/tsconfig.service-worker.json'. Specified 'include' paths were '["src/plugin-service-wo; model_partial: Some Node packages could not be verified.; model_partial: Some npm dist-tags could not be verified.
+- missing unit `desktop-electron` at `packages/desktop-electron` (npm, `packages/desktop-electron/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_partial: Some Node packages could not be verified.; model_partial: Some npm dist-tags could not be verified.
+- missing unit `docs` at `packages/docs` (npm, `packages/docs/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_partial: Some Node packages could not be verified.
+- missing unit `@actual-app/api` at `packages/api` (npm, `packages/api/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_partial: Some npm dist-tags could not be verified.
+- missing unit `@actual-app/ci-actions` at `packages/ci-actions` (npm, `packages/ci-actions/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_partial: Some npm dist-tags could not be verified.
+- missing unit `@actual-app/cli` at `packages/cli` (npm, `packages/cli/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_partial: Some npm dist-tags could not be verified.
+- missing unit `@actual-app/components` at `packages/component-library` (npm, `packages/component-library/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_partial: Some npm dist-tags could not be verified.
+- missing unit `@actual-app/crdt` at `packages/crdt` (npm, `packages/crdt/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_partial: Some npm dist-tags could not be verified.
+- missing unit `@actual-app/core` at `packages/loot-core` (npm, `packages/loot-core/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_partial: Some npm dist-tags could not be verified.
+- missing unit `plugins-service` at `packages/plugins-service` (npm, `packages/plugins-service/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_partial: Some npm dist-tags could not be verified.
+- missing unit `mobile-client` at `packages/mobile-client` (npm, `packages/mobile-client/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_partial: gradle configure failed: the edges and Java targets are unknown: een/android' does not exist, can't be written to or is not a directory. For more information, please refer to https://do; toolchain_undeclared: no daemon JVM version
+- missing unit `eslint-plugin-actual` at `packages/eslint-plugin-actual` (npm, `packages/eslint-plugin-actual/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca
+- missing unit `@actual-app/vite-plugin-peggy` at `packages/vite-plugin-peggy` (npm, `packages/vite-plugin-peggy/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca
+- extra unit at `.` named `actual-development` (docker-compose; docker-compose.yml), runs 3
+- 10 files of `packages/mobile-client/ios/App` owned by `actual` (expected unit outside Step 4's scope), runs 3 (e.g. packages/mobile-client/ios/App/App.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist, packages/mobile-client/ios/App/App/AppDelegate.swift, packages/mobile-client/ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json)
+- 1155 files of `@actual-app/web` owned by `actual`, runs 3 (e.g. packages/desktop-client/README.md, packages/desktop-client/bin/serve-build.mjs, packages/desktop-client/bin/validate-theme-catalog.mts)
+- 13 files of `@actual-app/crdt` owned by `actual`, runs 3 (e.g. packages/crdt/README.md, packages/crdt/package.json, packages/crdt/src/crdt/index.ts)
+- 19 files of `@actual-app/ci-actions` owned by `actual`, runs 3 (e.g. packages/ci-actions/bin/bundle-stats-comment.mjs, packages/ci-actions/bin/check-migrations.ts, packages/ci-actions/bin/generate-news-feed.ts)
+- 2 files of `@actual-app/vite-plugin-peggy` owned by `actual`, runs 3 (e.g. packages/vite-plugin-peggy/index.js, packages/vite-plugin-peggy/package.json)
+- 201 files of `@actual-app/sync-server` owned by `actual`, runs 3 (e.g. packages/sync-server/README.md, packages/sync-server/app.ts, packages/sync-server/bin/actual-server.js)
+- 233 files of `docs` owned by `actual`, runs 3 (e.g. packages/docs/.oxlintrc.json, packages/docs/README.md, packages/docs/babel.config.js)
+- 26 files of `eslint-plugin-actual` owned by `actual`, runs 3 (e.g. packages/eslint-plugin-actual/lib/index.js, packages/eslint-plugin-actual/lib/rules/__tests__/enforce-boundaries.test.js, packages/eslint-plugin-actual/lib/rules/__tests__/no-anchor-tag.test.js)
+- 27 files of `@actual-app/api` owned by `actual`, runs 3 (e.g. packages/api/README.md, packages/api/app/query.ts, packages/api/browser-worker.ts)
+- 3 files of `mobile-client` owned by `actual`, runs 3 (e.g. packages/mobile-client/bin/stage-www.mjs, packages/mobile-client/capacitor.config.ts, packages/mobile-client/package.json)
+- 32 files of `desktop-electron` owned by `actual`, runs 3 (e.g. packages/desktop-electron/afterSignHook.ts, packages/desktop-electron/beforePackHook.ts, packages/desktop-electron/certificates.ts)
+- 34 files of `@actual-app/cli` owned by `actual`, runs 3 (e.g. packages/cli/README.md, packages/cli/package.json, packages/cli/src/cache.test.ts)
+- 4 files of `plugins-service` owned by `actual`, runs 3 (e.g. packages/plugins-service/package.json, packages/plugins-service/src/plugin-service-worker.ts, packages/plugins-service/tsconfig.json)
+- 460 files of `@actual-app/components` owned by `actual`, runs 3 (e.g. packages/component-library/.oxlintrc.json, packages/component-library/package.json, packages/component-library/src/AlignedText.stories.tsx)
+- 476 files of `@actual-app/core` owned by `actual`, runs 3 (e.g. packages/loot-core/default-filesystem.d.ts, packages/loot-core/default-filesystem.mjs, packages/loot-core/migrations/1548957970627_remove-db-version.sql)
+- missing edge, a unit missing: `@actual-app/api` → `@actual-app/core` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/api` → `@actual-app/crdt` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/api` → `@actual-app/vite-plugin-peggy` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/cli` → `@actual-app/api` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/core` → `@actual-app/crdt` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/core` → `@actual-app/vite-plugin-peggy` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/sync-server` → `@actual-app/crdt` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/sync-server` → `@actual-app/web` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/web` → `@actual-app/components` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/web` → `@actual-app/core` (depends), runs 3
+- missing edge, a unit missing: `@actual-app/web` → `plugins-service` (depends), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/api` (member), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/ci-actions` (member), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/cli` (member), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/components` (member), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/core` (member), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/crdt` (member), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/sync-server` (member), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/vite-plugin-peggy` (member), runs 3
+- missing edge, a unit missing: `actual` → `@actual-app/web` (member), runs 3
+- missing edge, a unit missing: `actual` → `desktop-electron` (member), runs 3
+- missing edge, a unit missing: `actual` → `docs` (member), runs 3
+- missing edge, a unit missing: `actual` → `eslint-plugin-actual` (member), runs 3
+- missing edge, a unit missing: `actual` → `mobile-client` (member), runs 3
+- missing edge, a unit missing: `actual` → `plugins-service` (member), runs 3
+- missing edge, a unit missing: `desktop-electron` → `@actual-app/core` (depends), runs 3
+- missing edge, a unit missing: `desktop-electron` → `@actual-app/sync-server` (depends), runs 3
+- missing edge, a unit missing: `desktop-electron` → `@actual-app/web` (depends), runs 3
+- missing edge, a unit missing: `docs` → `@actual-app/ci-actions` (depends), runs 3
+- missing edge, a unit missing: `mobile-client` → `@actual-app/web` (depends), runs 3
+
+#### bank-of-anthos
+
+- missing unit `.github/workflows/ui-tests` at `.github/workflows/ui-tests` (docker, `.github/workflows/ui-tests/Dockerfile`) (family outside Step 4's scope), runs 3: code_outside_units: 8 JavaScript files that no unit of kind npm-package, nx-project holds
+- missing unit `accounts-db` at `src/accounts/accounts-db` (docker, `src/accounts/accounts-db/Dockerfile`) (family outside Step 4's scope), runs 3: no gap names it
+- missing unit `ledger-db` at `src/ledger/ledger-db` (docker, `src/ledger/ledger-db/Dockerfile`) (family outside Step 4's scope), runs 3: no gap names it
+- missing unit `iac/tf-anthos-gke` at `iac/tf-anthos-gke` (terraform, `iac/tf-anthos-gke/main.tf`), runs 3: profile_mechanism_not_supported: terraform_tfvars: 2 file(s) declared (iac/tf-anthos-gke/terraform.tfvars, iac/tf-multienv-cicd-anthos-autopilot/terraform.tfvars); not evaluated as deployment profiles
+- extra unit at `iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline` named `ci-cd-pipeline` (terraform; no manifest), runs 3
+- 10 files of `iac/tf-anthos-gke` owned by `bank-of-anthos`, runs 3 (e.g. iac/tf-anthos-gke/README.md, iac/tf-anthos-gke/acm.tf, iac/tf-anthos-gke/asm.tf)
+- 11 files of `.github/workflows/ui-tests` owned by `bank-of-anthos` (expected unit outside Step 4's scope), runs 3 (e.g. .github/workflows/ui-tests/Dockerfile, .github/workflows/ui-tests/README.md, .github/workflows/ui-tests/cypress.config.js)
+- 17 files of `ledger-db` owned by `bank-of-anthos` (expected unit outside Step 4's scope), runs 3 (e.g. src/ledger/ledger-db/Dockerfile, src/ledger/ledger-db/README.md, src/ledger/ledger-db/initdb/0_init_tables.sql)
+- 18 files of `accounts-db` owned by `bank-of-anthos` (expected unit outside Step 4's scope), runs 3 (e.g. src/accounts/accounts-db/Dockerfile, src/accounts/accounts-db/README.md, src/accounts/accounts-db/initdb/0-accounts-schema.sql)
+- 7 files of `iac/tf-multienv-cicd-anthos-autopilot` owned by `+iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline`, runs 3 (e.g. iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf, iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-deploy.tf, iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-storage.tf)
+- missing edge, both units found: `bank-of-anthos` → `balancereader` (member), runs 3
+- missing edge, both units found: `bank-of-anthos` → `ledgermonolith` (member), runs 3
+- missing edge, both units found: `bank-of-anthos` → `ledgerwriter` (member), runs 3
+- missing edge, both units found: `bank-of-anthos` → `transactionhistory` (member), runs 3
+- edge the reference does not have: `ledgerwriter` → `balancereader` (member), runs 3
+- edge the reference does not have: `ledgerwriter` → `bank-of-anthos` (member), runs 3
+- edge the reference does not have: `ledgerwriter` → `ledgermonolith` (member), runs 3
+- edge the reference does not have: `ledgerwriter` → `transactionhistory` (member), runs 3
+- edge to a unit the reference does not have: `contains tf-multienv-cicd-anthos-autopilot (iac/tf-multienv-cicd-anthos-autopilot) -> ci-cd-pipeline (iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline)`, runs 3
+- edge to a unit the reference does not have: `declares tf-multienv-cicd-anthos-autopilot (iac/tf-multienv-cicd-anthos-autopilot) -> ci-cd-pipeline (iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline)`, runs 3
+
+#### blueprint
+
+- extra unit at `packages/icons/next` named `next` (npm; packages/icons/next/package.json), runs 3
+- 2 files of `@blueprintjs/icons` owned by `+packages/icons/next`, runs 3 (e.g. packages/icons/next/index.d.ts, packages/icons/next/package.json)
+
+#### bruno
+
+- extra unit at `.` named `bruno-cli` (docker-compose; packages/bruno-tests/docker-compose.yml), runs 3
+- extra unit at `e2e/tests/request/collections/custom-search` named `custom-search` (npm; e2e/tests/request/collections/custom-search/package.json), runs 3
+- extra unit at `e2e/tests/ssl/basic-ssl/collections/badssl` named `badssl` (npm; e2e/tests/ssl/basic-ssl/collections/badssl/package.json), runs 3
+- extra unit at `e2e/tests/ssl/basic-ssl/collections/self-signed-badssl` named `self-signed-badssl` (npm; e2e/tests/ssl/basic-ssl/collections/self-signed-badssl/package.json), runs 3
+- extra unit at `e2e/tests/ssl/client-certs/collections/disabled-bru` named `client-certs-disabled` (npm; e2e/tests/ssl/client-certs/collections/disabled-bru/package.json), runs 3
+- extra unit at `e2e/tests/ssl/client-certs/collections/pem-bru` named `client-certs` (npm; e2e/tests/ssl/client-certs/collections/pem-bru/package.json), runs 3
+- extra unit at `e2e/tests/ssl/client-certs/collections/pfx-bru` named `client-certs-pfx` (npm; e2e/tests/ssl/client-certs/collections/pfx-bru/package.json), runs 3
+- extra unit at `e2e/tests/ssl/client-certs/tests/collection-client-certificate-precedence/fixtures/collection` named `client-certs-precedence` (npm; e2e/tests/ssl/client-certs/tests/collection-client-certificate-precedence/fixtures/collection/package.json), runs 3
+- extra unit at `e2e/tests/ssl/client-certs/tests/collection-client-certs-disabled-bru/fixtures/collection` named `client-certs-disabled-bru` (npm; e2e/tests/ssl/client-certs/tests/collection-client-certs-disabled-bru/fixtures/collection/package.json), runs 3
+- extra unit at `e2e/tests/ssl/client-certs/tests/collection-client-certs-enabled-bru/fixtures/collection` named `client-certs-enabled-bru` (npm; e2e/tests/ssl/client-certs/tests/collection-client-certs-enabled-bru/fixtures/collection/package.json), runs 3
+- extra unit at `e2e/tests/ssl/client-certs/tests/global-client-certs-disabled/fixtures/collection` named `global-client-certs-disabled` (npm; e2e/tests/ssl/client-certs/tests/global-client-certs-disabled/fixtures/collection/package.json), runs 3
+- extra unit at `e2e/tests/ssl/client-certs/tests/global-client-certs-enabled/fixtures/collection` named `global-client-certs-enabled` (npm; e2e/tests/ssl/client-certs/tests/global-client-certs-enabled/fixtures/collection/package.json), runs 3
+- extra unit at `e2e/tests/ssl/custom-ca-certs/collection` named `custom-ca-certs` (npm; e2e/tests/ssl/custom-ca-certs/collection/package.json), runs 3
+- extra unit at `e2e/tests/ssl/custom-ca-certs/tests/wss-success/fixtures/wss-collection` named `wss-custom-ca-certs` (npm; e2e/tests/ssl/custom-ca-certs/tests/wss-success/fixtures/wss-collection/package.json), runs 3
+- extra unit at `packages/bruno-tests/additional-context-root-lib` named `@usebruno/test-additional-context-root-lib` (npm; packages/bruno-tests/additional-context-root-lib/package.json), runs 3
+- extra unit at `packages/bruno-tests/collection` named `@usebruno/test-collection` (npm; packages/bruno-tests/collection/package.json), runs 3
+- extra unit at `packages/bruno-tests/collection_level_oauth2` named `@usebruno/test-collection` (npm; packages/bruno-tests/collection_level_oauth2/package.json), runs 3
+- extra unit at `packages/bruno-tests/collection_oauth2` named `@usebruno/test-collection` (npm; packages/bruno-tests/collection_oauth2/package.json), runs 3
+- extra unit at `packages/bruno-tests/external-lib-with-bru-req-res-objects` named `@usebruno/external-lib-with-bru-req-res-objects` (npm; packages/bruno-tests/external-lib-with-bru-req-res-objects/package.json), runs 3
+- 11 files of `@usebruno/tests` owned by `+packages/bruno-tests/collection`, runs 3 (e.g. packages/bruno-tests/collection/.env, packages/bruno-tests/collection/bruno.json, packages/bruno-tests/collection/file.json)
+- 2 files of `usebruno` owned by `+e2e/tests/request/collections/custom-search`, runs 3 (e.g. e2e/tests/request/collections/custom-search/bruno.json, e2e/tests/request/collections/custom-search/package.json)
+- 2 files of `usebruno` owned by `+e2e/tests/ssl/basic-ssl/collections/badssl`, runs 3 (e.g. e2e/tests/ssl/basic-ssl/collections/badssl/bruno.json, e2e/tests/ssl/basic-ssl/collections/badssl/package.json)
+- 2 files of `usebruno` owned by `+e2e/tests/ssl/basic-ssl/collections/self-signed-badssl`, runs 3 (e.g. e2e/tests/ssl/basic-ssl/collections/self-signed-badssl/bruno.json, e2e/tests/ssl/basic-ssl/collections/self-signed-badssl/package.json)
+- 2 files of `usebruno` owned by `+e2e/tests/ssl/client-certs/collections/disabled-bru`, runs 3 (e.g. e2e/tests/ssl/client-certs/collections/disabled-bru/bruno.json, e2e/tests/ssl/client-certs/collections/disabled-bru/package.json)
+- 2 files of `usebruno` owned by `+e2e/tests/ssl/client-certs/collections/pem-bru`, runs 3 (e.g. e2e/tests/ssl/client-certs/collections/pem-bru/bruno.json, e2e/tests/ssl/client-certs/collections/pem-bru/package.json)
+- 2 files of `usebruno` owned by `+e2e/tests/ssl/client-certs/collections/pfx-bru`, runs 3 (e.g. e2e/tests/ssl/client-certs/collections/pfx-bru/bruno.json, e2e/tests/ssl/client-certs/collections/pfx-bru/package.json)
+- 2 files of `usebruno` owned by `+e2e/tests/ssl/client-certs/tests/collection-client-certificate-precedence/fixtures/collection`, runs 3 (e.g. e2e/tests/ssl/client-certs/tests/collection-client-certificate-precedence/fixtures/collection/bruno.json, e2e/tests/ssl/client-certs/tests/collection-client-certificate-precedence/fixtures/collection/package.json)
+- 2 files of `usebruno` owned by `+e2e/tests/ssl/client-certs/tests/collection-client-certs-disabled-bru/fixtures/collection`, runs 3 (e.g. e2e/tests/ssl/client-certs/tests/collection-client-certs-disabled-bru/fixtures/collection/bruno.json, e2e/tests/ssl/client-certs/tests/collection-client-certs-disabled-bru/fixtures/collection/package.json)
+- 2 files of `usebruno` owned by `+e2e/tests/ssl/client-certs/tests/collection-client-certs-enabled-bru/fixtures/collection`, runs 3 (e.g. e2e/tests/ssl/client-certs/tests/collection-client-certs-enabled-bru/fixtures/collection/bruno.json, e2e/tests/ssl/client-certs/tests/collection-client-certs-enabled-bru/fixtures/collection/package.json)
+- 2 files of `usebruno` owned by `+e2e/tests/ssl/client-certs/tests/global-client-certs-disabled/fixtures/collection`, runs 3 (e.g. e2e/tests/ssl/client-certs/tests/global-client-certs-disabled/fixtures/collection/bruno.json, e2e/tests/ssl/client-certs/tests/global-client-certs-disabled/fixtures/collection/package.json)
+- 2 files of `usebruno` owned by `+e2e/tests/ssl/client-certs/tests/global-client-certs-enabled/fixtures/collection`, runs 3 (e.g. e2e/tests/ssl/client-certs/tests/global-client-certs-enabled/fixtures/collection/bruno.json, e2e/tests/ssl/client-certs/tests/global-client-certs-enabled/fixtures/collection/package.json)
+- 2 files of `usebruno` owned by `+e2e/tests/ssl/custom-ca-certs/collection`, runs 3 (e.g. e2e/tests/ssl/custom-ca-certs/collection/bruno.json, e2e/tests/ssl/custom-ca-certs/collection/package.json)
+- 2 files of `usebruno` owned by `+e2e/tests/ssl/custom-ca-certs/tests/wss-success/fixtures/wss-collection`, runs 3 (e.g. e2e/tests/ssl/custom-ca-certs/tests/wss-success/fixtures/wss-collection/bruno.json, e2e/tests/ssl/custom-ca-certs/tests/wss-success/fixtures/wss-collection/package.json)
+- 2 files of `@usebruno/tests` owned by `+packages/bruno-tests/external-lib-with-bru-req-res-objects`, runs 3 (e.g. packages/bruno-tests/external-lib-with-bru-req-res-objects/index.js, packages/bruno-tests/external-lib-with-bru-req-res-objects/package.json)
+- 4 files of `@usebruno/tests` owned by `+packages/bruno-tests/additional-context-root-lib`, runs 3 (e.g. packages/bruno-tests/additional-context-root-lib/index.js, packages/bruno-tests/additional-context-root-lib/lib.js, packages/bruno-tests/additional-context-root-lib/package-lock.json)
+- 4 files of `@usebruno/tests` owned by `+packages/bruno-tests/collection_level_oauth2`, runs 3 (e.g. packages/bruno-tests/collection_level_oauth2/bruno.json, packages/bruno-tests/collection_level_oauth2/package-lock.json, packages/bruno-tests/collection_level_oauth2/package.json)
+- 6 files of `@usebruno/tests` owned by `+packages/bruno-tests/collection_oauth2`, runs 3 (e.g. packages/bruno-tests/collection_oauth2/.env, packages/bruno-tests/collection_oauth2/bruno.json, packages/bruno-tests/collection_oauth2/file.json)
+
+#### full-stack-fastapi
+
+- missing unit `frontend` at `frontend` (npm, `frontend/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca
+- missing unit `emails` at `packages/react-email` (npm, `packages/react-email/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca
+- extra unit at `.` named `adminer` (docker-compose; compose.yml), runs 3
+- extra unit at `.` named `backend` (docker-compose; compose.yml), runs 3
+- extra unit at `.` named `db` (docker-compose; compose.yml), runs 3
+- extra unit at `.` named `mailpit` (docker-compose; compose.yml), runs 3
+- extra unit at `.` named `playwright` (docker-compose; compose.yml), runs 3
+- extra unit at `.` named `proxy` (docker-compose; compose.yml), runs 3
+- 11 files of `emails` owned by `.@uv | fastapi-full-stack-template`, runs 3 (e.g. packages/react-email/biome.json, packages/react-email/emails/new_account.tsx, packages/react-email/emails/reset_password.tsx)
+- 111 files of `frontend` owned by `.@uv | fastapi-full-stack-template`, runs 3 (e.g. frontend/.env, frontend/README.md, frontend/biome.json)
+- missing edge, a unit missing: `fastapi-full-stack-template` → `emails` (member), runs 3
+- missing edge, a unit missing: `fastapi-full-stack-template` → `frontend` (member), runs 3
+- edge to a unit the reference does not have: `declares adminer (.) -> db (.)`, runs 3
+- edge to a unit the reference does not have: `declares backend (.) -> db (.)`, runs 3
+- edge to a unit the reference does not have: `declares playwright (.) -> backend (.)`, runs 3
+- edge to a unit the reference does not have: `declares playwright (.) -> mailpit (.)`, runs 3
+
+#### hono
+
+- missing unit `@hono/hono` at `.` (deno, `jsr.json`), runs 3: no gap names it
+- missing edge, both units found: `@hono/aws-lambda` → `hono` (depends), runs 3
+- missing edge, both units found: `@hono/bun` → `hono` (depends), runs 3
+- missing edge, both units found: `@hono/cloudflare-workers` → `hono` (depends), runs 3
+- missing edge, both units found: `@hono/deno@adapters/deno@pnpm` → `hono` (depends), runs 3
+- missing edge, both units found: `@hono/lambda-edge` → `hono` (depends), runs 3
+- missing edge, both units found: `@hono/netlify@adapters/netlify@pnpm` → `hono` (depends), runs 3
+- missing edge, both units found: `@hono/service-worker` → `hono` (depends), runs 3
+- missing edge, both units found: `@hono/vercel` → `hono` (depends), runs 3
+- missing edge, both units found: `adapters/deno/test` → `hono` (depends), runs 3
+- missing edge, both units found: `runtime-tests/deno` → `hono` (depends), runs 3
+
+#### kotaemon
+
+- extra unit at `libs/ktem/ktem/pages` named `pages` (python; libs/ktem/ktem/pages/setup.py), runs 3
+- extra unit at `templates/project-default/{{cookiecutter.project_name}}` named `{{ cookiecutter.project_name }}` (python; templates/project-default/{{cookiecutter.project_name}}/setup.py), runs 3
+- 15 files of `ktem` owned by `+libs/ktem/ktem/pages`, runs 3 (e.g. libs/ktem/ktem/pages/__init__.py, libs/ktem/ktem/pages/chat/__init__.py, libs/ktem/ktem/pages/chat/chat_panel.py)
+- 6 files of `kotaemon-app` owned by `+templates/project-default/{{cookiecutter.project_name}}`, runs 3 (e.g. templates/project-default/{{cookiecutter.project_name}}/.pre-commit-config.yaml, templates/project-default/{{cookiecutter.project_name}}/README.md, templates/project-default/{{cookiecutter.project_name}}/setup.py)
+- missing edge, both units found: `kotaemon-app` → `kotaemon` (depends), runs 3
+- missing edge, both units found: `kotaemon-app` → `ktem` (depends), runs 3
+
+#### kuvasz
+
+- missing unit `kuvasz-uptime` at `helm/kuvasz-uptime` (helm, `helm/kuvasz-uptime/Chart.yaml`) (family outside Step 4's scope), runs 3: no gap names it
+- missing unit `docs` at `docs` (python, `docs/requirements.txt`), runs 3: no gap names it
+- extra unit at `.` named `coredns-a` (docker-compose; benchmark/compose.yml), runs 3
+- extra unit at `.` named `coredns-b` (docker-compose; benchmark/compose.yml), runs 3
+- extra unit at `.` named `kuvasz` (docker-compose; benchmark/compose.yml), runs 3
+- extra unit at `.` named `openresty-a` (docker-compose; benchmark/compose.yml), runs 3
+- extra unit at `.` named `openresty-b` (docker-compose; benchmark/compose.yml), runs 3
+- extra unit at `.` named `postgres` (docker-compose; benchmark/compose.yml), runs 3
+- extra unit at `.` named `work-flapping` (docker-compose; benchmark/compose.yml), runs 3
+- extra unit at `.` named `work-healthy-1` (docker-compose; benchmark/compose.yml), runs 3
+- extra unit at `.` named `work-healthy-2` (docker-compose; benchmark/compose.yml), runs 3
+- extra unit at `.` named `work-healthy-3` (docker-compose; benchmark/compose.yml), runs 3
+- extra unit at `.` named `work-stopped` (docker-compose; benchmark/compose.yml), runs 3
+- extra unit at `.` named `work-unhealthy` (docker-compose; benchmark/compose.yml), runs 3
+- extra unit at `.` named `kuvasz` (docker-compose; docker-examples/docker-compose.yml), runs 3
+- extra unit at `.` named `kuvasz-db` (docker-compose; docker-examples/docker-compose.yml), runs 3
+- extra unit at `.` named `http-echo` (docker-compose; localdev/docker-compose.yml), runs 3
+- extra unit at `.` named `keycloak` (docker-compose; localdev/docker-compose.yml), runs 3
+- extra unit at `.` named `kuvasz` (docker-compose; localdev/docker-compose.yml), runs 3
+- extra unit at `.` named `mcp-inspector` (docker-compose; localdev/docker-compose.yml), runs 3
+- extra unit at `.` named `postgres-16` (docker-compose; localdev/docker-compose.yml), runs 3
+- extra unit at `.` named `proxy-auth` (docker-compose; localdev/docker-compose.yml), runs 3
+- extra unit at `.` named `proxy-open` (docker-compose; localdev/docker-compose.yml), runs 3
+- extra unit at `.` named `squid` (docker-compose; localdev/docker-compose.yml), runs 3
+- extra unit at `.` named `squid-any-port` (docker-compose; localdev/docker-compose.yml), runs 3
+- name of `:app`: expected `:app`, detected `app`, runs 3
+- name of `:model`: expected `:model`, detected `model`, runs 3
+- name of `:shared`: expected `:shared`, detected `shared`, runs 3
+- name of `:ui`: expected `:ui`, detected `ui`, runs 3
+- 25 files of `kuvasz-uptime` owned by `kuvasz` (expected unit outside Step 4's scope), runs 3 (e.g. helm/kuvasz-uptime/Chart.yaml, helm/kuvasz-uptime/README.md, helm/kuvasz-uptime/TESTING.md)
+- 52 files of `docs` owned by `kuvasz`, runs 3 (e.g. docs/Integrating-with-PagerDuty.md, docs/docs/api-docs/kuvasz-latest.yml, docs/docs/changelog.md)
+- missing edge, both units found: `:app` → `:model` (depends), runs 3
+- missing edge, both units found: `:app` → `:shared` (depends), runs 3
+- missing edge, both units found: `:app` → `:ui` (depends), runs 3
+- missing edge, both units found: `:model` → `:shared` (depends), runs 3
+- missing edge, both units found: `:ui` → `:model` (depends), runs 3
+- missing edge, both units found: `:ui` → `:shared` (depends), runs 3
+- missing edge, both units found: `kuvasz` → `:app` (depends), runs 3
+- missing edge, both units found: `kuvasz` → `:model` (depends), runs 3
+- missing edge, both units found: `kuvasz` → `:shared` (depends), runs 3
+- edge to a unit the reference does not have: `declares keycloak (.) -> postgres-16 (.)`, runs 3
+- edge to a unit the reference does not have: `declares kuvasz@benchmark (.) -> postgres (.)`, runs 3
+- edge to a unit the reference does not have: `declares kuvasz@docker-examples (.) -> kuvasz-db (.)`, runs 3
+- edge to a unit the reference does not have: `declares kuvasz@localdev (.) -> postgres-16 (.)`, runs 3
+
+#### mall
+
+- name of `com.macro.mall:mall`: expected `com.macro.mall:mall`, detected `mall`, runs 3
+- name of `com.macro.mall:mall-admin`: expected `com.macro.mall:mall-admin`, detected `mall-admin`, runs 3
+- name of `com.macro.mall:mall-common`: expected `com.macro.mall:mall-common`, detected `mall-common`, runs 3
+- name of `com.macro.mall:mall-demo`: expected `com.macro.mall:mall-demo`, detected `mall-demo`, runs 3
+- name of `com.macro.mall:mall-mbg`: expected `com.macro.mall:mall-mbg`, detected `mall-mbg`, runs 3
+- name of `com.macro.mall:mall-portal`: expected `com.macro.mall:mall-portal`, detected `mall-portal`, runs 3
+- name of `com.macro.mall:mall-search`: expected `com.macro.mall:mall-search`, detected `mall-search`, runs 3
+- name of `com.macro.mall:mall-security`: expected `com.macro.mall:mall-security`, detected `mall-security`, runs 3
+
+#### nowinandroid
+
+- extra unit at `core` named `core` (gradle; no manifest), runs 3
+- extra unit at `feature` named `feature` (gradle; no manifest), runs 3
+- extra unit at `feature/bookmarks` named `feature-bookmarks` (gradle; no manifest), runs 3
+- extra unit at `feature/foryou` named `feature-foryou` (gradle; no manifest), runs 3
+- extra unit at `feature/interests` named `feature-interests` (gradle; no manifest), runs 3
+- extra unit at `feature/search` named `feature-search` (gradle; no manifest), runs 3
+- extra unit at `feature/settings` named `feature-settings` (gradle; no manifest), runs 3
+- extra unit at `feature/topic` named `feature-topic` (gradle; no manifest), runs 3
+- extra unit at `sync` named `sync` (gradle; no manifest), runs 3
+- name of `:app`: expected `:app`, detected `app`, runs 3
+- name of `:app-nia-catalog`: expected `:app-nia-catalog`, detected `app-nia-catalog`, runs 3
+- name of `:benchmarks`: expected `:benchmarks`, detected `benchmarks`, runs 3
+- name of `:build-logic`: expected `:build-logic`, detected `build-logic`, runs 3
+- name of `:build-logic:convention`: expected `:build-logic:convention`, detected `build-logic-convention`, runs 3
+- name of `:core:analytics`: expected `:core:analytics`, detected `core-analytics`, runs 3
+- name of `:core:common`: expected `:core:common`, detected `core-common`, runs 3
+- name of `:core:data`: expected `:core:data`, detected `core-data`, runs 3
+- name of `:core:data-test`: expected `:core:data-test`, detected `core-data-test`, runs 3
+- name of `:core:database`: expected `:core:database`, detected `core-database`, runs 3
+- name of `:core:datastore`: expected `:core:datastore`, detected `core-datastore`, runs 3
+- name of `:core:datastore-proto`: expected `:core:datastore-proto`, detected `core-datastore-proto`, runs 3
+- name of `:core:datastore-test`: expected `:core:datastore-test`, detected `core-datastore-test`, runs 3
+- name of `:core:designsystem`: expected `:core:designsystem`, detected `core-designsystem`, runs 3
+- name of `:core:domain`: expected `:core:domain`, detected `core-domain`, runs 3
+- name of `:core:model`: expected `:core:model`, detected `core-model`, runs 3
+- name of `:core:navigation`: expected `:core:navigation`, detected `core-navigation`, runs 3
+- name of `:core:network`: expected `:core:network`, detected `core-network`, runs 3
+- name of `:core:notifications`: expected `:core:notifications`, detected `core-notifications`, runs 3
+- name of `:core:screenshot-testing`: expected `:core:screenshot-testing`, detected `core-screenshot-testing`, runs 3
+- name of `:core:testing`: expected `:core:testing`, detected `core-testing`, runs 3
+- name of `:core:ui`: expected `:core:ui`, detected `core-ui`, runs 3
+- name of `:feature:bookmarks:api`: expected `:feature:bookmarks:api`, detected `feature-bookmarks-api`, runs 3
+- name of `:feature:bookmarks:impl`: expected `:feature:bookmarks:impl`, detected `feature-bookmarks-impl`, runs 3
+- name of `:feature:foryou:api`: expected `:feature:foryou:api`, detected `feature-foryou-api`, runs 3
+- name of `:feature:foryou:impl`: expected `:feature:foryou:impl`, detected `feature-foryou-impl`, runs 3
+- name of `:feature:interests:api`: expected `:feature:interests:api`, detected `feature-interests-api`, runs 3
+- name of `:feature:interests:impl`: expected `:feature:interests:impl`, detected `feature-interests-impl`, runs 3
+- name of `:feature:search:api`: expected `:feature:search:api`, detected `feature-search-api`, runs 3
+- name of `:feature:search:impl`: expected `:feature:search:impl`, detected `feature-search-impl`, runs 3
+- name of `:feature:settings:impl`: expected `:feature:settings:impl`, detected `feature-settings-impl`, runs 3
+- name of `:feature:topic:api`: expected `:feature:topic:api`, detected `feature-topic-api`, runs 3
+- name of `:feature:topic:impl`: expected `:feature:topic:impl`, detected `feature-topic-impl`, runs 3
+- name of `:lint`: expected `:lint`, detected `lint`, runs 3
+- name of `:`: expected `:`, detected `nowinandroid`, runs 3
+- name of `:sync:sync-test`: expected `:sync:sync-test`, detected `sync-sync-test`, runs 3
+- name of `:sync:work`: expected `:sync:work`, detected `sync-work`, runs 3
+- name of `:ui-test-hilt-manifest`: expected `:ui-test-hilt-manifest`, detected `ui-test-hilt-manifest`, runs 3
+- missing edge, both units found: `:` → `:build-logic` (depends), runs 3
+- missing edge, both units found: `:` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:app` → `:benchmarks` (depends), runs 3
+- missing edge, both units found: `:app` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:app` → `:core:analytics` (depends), runs 3
+- missing edge, both units found: `:app` → `:core:common` (depends), runs 3
+- missing edge, both units found: `:app` → `:core:data` (depends), runs 3
+- missing edge, both units found: `:app` → `:core:data-test` (depends), runs 3
+- missing edge, both units found: `:app` → `:core:datastore-test` (depends), runs 3
+- missing edge, both units found: `:app` → `:core:designsystem` (depends), runs 3
+- missing edge, both units found: `:app` → `:core:model` (depends), runs 3
+- missing edge, both units found: `:app` → `:core:notifications` (depends), runs 3
+- missing edge, both units found: `:app` → `:core:screenshot-testing` (depends), runs 3
+- missing edge, both units found: `:app` → `:core:testing` (depends), runs 3
+- missing edge, both units found: `:app` → `:core:ui` (depends), runs 3
+- missing edge, both units found: `:app` → `:feature:bookmarks:api` (depends), runs 3
+- missing edge, both units found: `:app` → `:feature:bookmarks:impl` (depends), runs 3
+- missing edge, both units found: `:app` → `:feature:foryou:api` (depends), runs 3
+- missing edge, both units found: `:app` → `:feature:foryou:impl` (depends), runs 3
+- missing edge, both units found: `:app` → `:feature:interests:api` (depends), runs 3
+- missing edge, both units found: `:app` → `:feature:interests:impl` (depends), runs 3
+- missing edge, both units found: `:app` → `:feature:search:api` (depends), runs 3
+- missing edge, both units found: `:app` → `:feature:search:impl` (depends), runs 3
+- missing edge, both units found: `:app` → `:feature:settings:impl` (depends), runs 3
+- missing edge, both units found: `:app` → `:feature:topic:api` (depends), runs 3
+- missing edge, both units found: `:app` → `:feature:topic:impl` (depends), runs 3
+- missing edge, both units found: `:app` → `:sync:sync-test` (depends), runs 3
+- missing edge, both units found: `:app` → `:sync:work` (depends), runs 3
+- missing edge, both units found: `:app` → `:ui-test-hilt-manifest` (depends), runs 3
+- missing edge, both units found: `:app-nia-catalog` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:app-nia-catalog` → `:core:designsystem` (depends), runs 3
+- missing edge, both units found: `:app-nia-catalog` → `:core:ui` (depends), runs 3
+- missing edge, both units found: `:benchmarks` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:analytics` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:common` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:data` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:data` → `:core:analytics` (depends), runs 3
+- missing edge, both units found: `:core:data` → `:core:common` (depends), runs 3
+- missing edge, both units found: `:core:data` → `:core:database` (depends), runs 3
+- missing edge, both units found: `:core:data` → `:core:datastore` (depends), runs 3
+- missing edge, both units found: `:core:data` → `:core:datastore-test` (depends), runs 3
+- missing edge, both units found: `:core:data` → `:core:network` (depends), runs 3
+- missing edge, both units found: `:core:data` → `:core:notifications` (depends), runs 3
+- missing edge, both units found: `:core:data` → `:core:testing` (depends), runs 3
+- missing edge, both units found: `:core:data-test` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:data-test` → `:core:data` (depends), runs 3
+- missing edge, both units found: `:core:database` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:database` → `:core:model` (depends), runs 3
+- missing edge, both units found: `:core:datastore` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:datastore` → `:core:common` (depends), runs 3
+- missing edge, both units found: `:core:datastore` → `:core:datastore-proto` (depends), runs 3
+- missing edge, both units found: `:core:datastore` → `:core:datastore-test` (depends), runs 3
+- missing edge, both units found: `:core:datastore` → `:core:model` (depends), runs 3
+- missing edge, both units found: `:core:datastore-proto` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:datastore-test` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:datastore-test` → `:core:common` (depends), runs 3
+- missing edge, both units found: `:core:datastore-test` → `:core:datastore` (depends), runs 3
+- missing edge, both units found: `:core:designsystem` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:designsystem` → `:core:screenshot-testing` (depends), runs 3
+- missing edge, both units found: `:core:designsystem` → `:lint` (depends), runs 3
+- missing edge, both units found: `:core:domain` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:domain` → `:core:data` (depends), runs 3
+- missing edge, both units found: `:core:domain` → `:core:model` (depends), runs 3
+- missing edge, both units found: `:core:domain` → `:core:testing` (depends), runs 3
+- missing edge, both units found: `:core:model` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:navigation` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:network` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:network` → `:core:common` (depends), runs 3
+- missing edge, both units found: `:core:network` → `:core:model` (depends), runs 3
+- missing edge, both units found: `:core:notifications` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:notifications` → `:core:common` (depends), runs 3
+- missing edge, both units found: `:core:notifications` → `:core:model` (depends), runs 3
+- missing edge, both units found: `:core:screenshot-testing` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:screenshot-testing` → `:core:designsystem` (depends), runs 3
+- missing edge, both units found: `:core:testing` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:testing` → `:core:analytics` (depends), runs 3
+- missing edge, both units found: `:core:testing` → `:core:common` (depends), runs 3
+- missing edge, both units found: `:core:testing` → `:core:data` (depends), runs 3
+- missing edge, both units found: `:core:testing` → `:core:model` (depends), runs 3
+- missing edge, both units found: `:core:testing` → `:core:notifications` (depends), runs 3
+- missing edge, both units found: `:core:ui` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:core:ui` → `:core:analytics` (depends), runs 3
+- missing edge, both units found: `:core:ui` → `:core:designsystem` (depends), runs 3
+- missing edge, both units found: `:core:ui` → `:core:model` (depends), runs 3
+- missing edge, both units found: `:core:ui` → `:core:testing` (depends), runs 3
+- missing edge, both units found: `:feature:bookmarks:api` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:feature:bookmarks:impl` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:feature:bookmarks:impl` → `:core:data` (depends), runs 3
+- missing edge, both units found: `:feature:bookmarks:impl` → `:core:testing` (depends), runs 3
+- missing edge, both units found: `:feature:bookmarks:impl` → `:feature:bookmarks:api` (depends), runs 3
+- missing edge, both units found: `:feature:bookmarks:impl` → `:feature:topic:api` (depends), runs 3
+- missing edge, both units found: `:feature:foryou:api` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:feature:foryou:api` → `:core:navigation` (depends), runs 3
+- missing edge, both units found: `:feature:foryou:impl` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:feature:foryou:impl` → `:core:domain` (depends), runs 3
+- missing edge, both units found: `:feature:foryou:impl` → `:core:notifications` (depends), runs 3
+- missing edge, both units found: `:feature:foryou:impl` → `:core:screenshot-testing` (depends), runs 3
+- missing edge, both units found: `:feature:foryou:impl` → `:core:testing` (depends), runs 3
+- missing edge, both units found: `:feature:foryou:impl` → `:feature:foryou:api` (depends), runs 3
+- missing edge, both units found: `:feature:foryou:impl` → `:feature:topic:api` (depends), runs 3
+- missing edge, both units found: `:feature:interests:api` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:feature:interests:impl` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:feature:interests:impl` → `:core:data-test` (depends), runs 3
+- missing edge, both units found: `:feature:interests:impl` → `:core:domain` (depends), runs 3
+- missing edge, both units found: `:feature:interests:impl` → `:core:testing` (depends), runs 3
+- missing edge, both units found: `:feature:interests:impl` → `:feature:interests:api` (depends), runs 3
+- missing edge, both units found: `:feature:interests:impl` → `:feature:topic:api` (depends), runs 3
+- missing edge, both units found: `:feature:interests:impl` → `:feature:topic:impl` (depends), runs 3
+- missing edge, both units found: `:feature:interests:impl` → `:ui-test-hilt-manifest` (depends), runs 3
+- missing edge, both units found: `:feature:search:api` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:feature:search:api` → `:core:domain` (depends), runs 3
+- missing edge, both units found: `:feature:search:impl` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:feature:search:impl` → `:core:domain` (depends), runs 3
+- missing edge, both units found: `:feature:search:impl` → `:core:testing` (depends), runs 3
+- missing edge, both units found: `:feature:search:impl` → `:feature:interests:api` (depends), runs 3
+- missing edge, both units found: `:feature:search:impl` → `:feature:search:api` (depends), runs 3
+- missing edge, both units found: `:feature:search:impl` → `:feature:topic:api` (depends), runs 3
+- missing edge, both units found: `:feature:settings:impl` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:feature:settings:impl` → `:core:data` (depends), runs 3
+- missing edge, both units found: `:feature:settings:impl` → `:core:testing` (depends), runs 3
+- missing edge, both units found: `:feature:topic:api` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:feature:topic:impl` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:feature:topic:impl` → `:core:data` (depends), runs 3
+- missing edge, both units found: `:feature:topic:impl` → `:core:testing` (depends), runs 3
+- missing edge, both units found: `:feature:topic:impl` → `:feature:topic:api` (depends), runs 3
+- missing edge, both units found: `:lint` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:sync:sync-test` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:sync:sync-test` → `:core:data` (depends), runs 3
+- missing edge, both units found: `:sync:sync-test` → `:sync:work` (depends), runs 3
+- missing edge, both units found: `:sync:work` → `:build-logic:convention` (depends), runs 3
+- missing edge, both units found: `:sync:work` → `:core:analytics` (depends), runs 3
+- missing edge, both units found: `:sync:work` → `:core:data` (depends), runs 3
+- missing edge, both units found: `:sync:work` → `:core:notifications` (depends), runs 3
+- missing edge, both units found: `:sync:work` → `:core:testing` (depends), runs 3
+- missing edge, both units found: `:ui-test-hilt-manifest` → `:build-logic:convention` (depends), runs 3
+- edge to a unit the reference does not have: `contains nowinandroid (.) -> core (core)`, runs 3
+- edge to a unit the reference does not have: `contains nowinandroid (.) -> feature (feature)`, runs 3
+- edge to a unit the reference does not have: `contains nowinandroid (.) -> feature-bookmarks (feature/bookmarks)`, runs 3
+- edge to a unit the reference does not have: `contains nowinandroid (.) -> feature-foryou (feature/foryou)`, runs 3
+- edge to a unit the reference does not have: `contains nowinandroid (.) -> feature-interests (feature/interests)`, runs 3
+- edge to a unit the reference does not have: `contains nowinandroid (.) -> feature-search (feature/search)`, runs 3
+- edge to a unit the reference does not have: `contains nowinandroid (.) -> feature-settings (feature/settings)`, runs 3
+- edge to a unit the reference does not have: `contains nowinandroid (.) -> feature-topic (feature/topic)`, runs 3
+- edge to a unit the reference does not have: `contains nowinandroid (.) -> sync (sync)`, runs 3
+
+#### nx-examples
+
+- missing unit `@nx-example/cart-e2e` at `apps/cart-e2e` (npm, `apps/cart-e2e/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_unit_missing: RuntimeError: the nx container run ended failed: the copy was not given to 65532:65532; see own.log
+- missing unit `@nx-example/cart` at `apps/cart` (npm, `apps/cart/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_unit_missing: RuntimeError: the nx container run ended failed: the copy was not given to 65532:65532; see own.log
+- missing unit `@nx-example/products-e2e` at `apps/products-e2e` (npm, `apps/products-e2e/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_unit_missing: RuntimeError: the nx container run ended failed: the copy was not given to 65532:65532; see own.log
+- missing unit `@nx-example/products` at `apps/products` (npm, `apps/products/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_unit_missing: RuntimeError: the nx container run ended failed: the copy was not given to 65532:65532; see own.log
+- missing unit `@nx-example/cart-cart-page` at `libs/cart/cart-page` (npm, `libs/cart/cart-page/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_unit_missing: RuntimeError: the nx container run ended failed: the copy was not given to 65532:65532; see own.log
+- missing unit `@nx-example/products-home-page` at `libs/products/home-page` (npm, `libs/products/home-page/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_unit_missing: RuntimeError: the nx container run ended failed: the copy was not given to 65532:65532; see own.log
+- missing unit `@nx-example/products-product-detail-page` at `libs/products/product-detail-page` (npm, `libs/products/product-detail-page/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_unit_missing: RuntimeError: the nx container run ended failed: the copy was not given to 65532:65532; see own.log
+- missing unit `@nx-example/shared-assets` at `libs/shared/assets` (npm, `libs/shared/assets/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_unit_missing: RuntimeError: the nx container run ended failed: the copy was not given to 65532:65532; see own.log
+- missing unit `@nx-example/shared-cart-state` at `libs/shared/cart/state` (npm, `libs/shared/cart/state/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_unit_missing: RuntimeError: the nx container run ended failed: the copy was not given to 65532:65532; see own.log
+- missing unit `@nx-example/shared-e2e-utils` at `libs/shared/e2e-utils` (npm, `libs/shared/e2e-utils/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_unit_missing: RuntimeError: the nx container run ended failed: the copy was not given to 65532:65532; see own.log
+- missing unit `@nx-example/shared-header` at `libs/shared/header` (npm, `libs/shared/header/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_unit_missing: RuntimeError: the nx container run ended failed: the copy was not given to 65532:65532; see own.log
+- missing unit `@nx-example/shared-jsxify` at `libs/shared/jsxify` (npm, `libs/shared/jsxify/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_unit_missing: RuntimeError: the nx container run ended failed: the copy was not given to 65532:65532; see own.log
+- missing unit `@nx-example/shared-product-data` at `libs/shared/product/data` (npm, `libs/shared/product/data/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_unit_missing: RuntimeError: the nx container run ended failed: the copy was not given to 65532:65532; see own.log
+- missing unit `@nx-example/shared-product-state` at `libs/shared/product/state` (npm, `libs/shared/product/state/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_unit_missing: RuntimeError: the nx container run ended failed: the copy was not given to 65532:65532; see own.log
+- missing unit `@nx-example/shared-product-ui` at `libs/shared/product/ui` (npm, `libs/shared/product/ui/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_unit_missing: RuntimeError: the nx container run ended failed: the copy was not given to 65532:65532; see own.log
+- missing unit `@nx-example/shared-styles` at `libs/shared/styles` (npm, `libs/shared/styles/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca; model_unit_missing: RuntimeError: the nx container run ended failed: the copy was not given to 65532:65532; see own.log
+- missing unit `@nx-example/shared-product-types` at `libs/shared/product/types` (npm, `libs/shared/product/types/package.json`), runs 3: model_failed: npm query returned no local package. Check package.json and retry. hat are exempt npm error npm error npm error Run "npm help query" for more info npm error A complete log of this run ca
+- 10 files of `@nx-example/cart-e2e` owned by `nx-example`, runs 3 (e.g. apps/cart-e2e/cypress.config.ts, apps/cart-e2e/eslint.config.mjs, apps/cart-e2e/package.json)
+- 10 files of `@nx-example/products-e2e` owned by `nx-example`, runs 3 (e.g. apps/products-e2e/cypress.config.ts, apps/products-e2e/eslint.config.mjs, apps/products-e2e/package.json)
+- 10 files of `@nx-example/shared-product-data` owned by `nx-example`, runs 3 (e.g. libs/shared/product/data/README.md, libs/shared/product/data/eslint.config.mjs, libs/shared/product/data/package.json)
+- 12 files of `@nx-example/cart-cart-page` owned by `nx-example`, runs 3 (e.g. libs/cart/cart-page/README.md, libs/cart/cart-page/eslint.config.mjs, libs/cart/cart-page/jest.config.ts)
+- 12 files of `@nx-example/shared-product-ui` owned by `nx-example`, runs 3 (e.g. libs/shared/product/ui/README.md, libs/shared/product/ui/eslint.config.mjs, libs/shared/product/ui/jest.config.ts)
+- 14 files of `@nx-example/shared-header` owned by `nx-example`, runs 3 (e.g. libs/shared/header/README.md, libs/shared/header/eslint.config.mjs, libs/shared/header/index.scss)
+- 16 files of `@nx-example/cart` owned by `nx-example`, runs 3 (e.g. apps/cart/eslint.config.mjs, apps/cart/jest.config.ts, apps/cart/package.json)
+- 16 files of `@nx-example/products-home-page` owned by `nx-example`, runs 3 (e.g. libs/products/home-page/README.md, libs/products/home-page/eslint.config.mjs, libs/products/home-page/jest.config.ts)
+- 16 files of `@nx-example/products-product-detail-page` owned by `nx-example`, runs 3 (e.g. libs/products/product-detail-page/README.md, libs/products/product-detail-page/eslint.config.mjs, libs/products/product-detail-page/jest.config.ts)
+- 18 files of `@nx-example/shared-cart-state` owned by `nx-example`, runs 3 (e.g. libs/shared/cart/state/README.md, libs/shared/cart/state/eslint.config.mjs, libs/shared/cart/state/jest.config.ts)
+- 18 files of `@nx-example/shared-product-state` owned by `nx-example`, runs 3 (e.g. libs/shared/product/state/README.md, libs/shared/product/state/eslint.config.mjs, libs/shared/product/state/jest.config.ts)
+- 19 files of `@nx-example/products` owned by `nx-example`, runs 3 (e.g. apps/products/eslint.config.mjs, apps/products/jest.config.ts, apps/products/package.json)
+- 3 files of `@nx-example/shared-assets` owned by `nx-example`, runs 3 (e.g. libs/shared/assets/README.md, libs/shared/assets/package.json, libs/shared/assets/project.json)
+- 5 files of `@nx-example/shared-styles` owned by `nx-example`, runs 3 (e.g. libs/shared/styles/README.md, libs/shared/styles/package.json, libs/shared/styles/project.json)
+- 6 files of `@nx-example/shared-product-types` owned by `nx-example`, runs 3 (e.g. libs/shared/product/types/README.md, libs/shared/product/types/eslint.config.mjs, libs/shared/product/types/package.json)
+- 8 files of `@nx-example/shared-e2e-utils` owned by `nx-example`, runs 3 (e.g. libs/shared/e2e-utils/README.md, libs/shared/e2e-utils/eslint.config.mjs, libs/shared/e2e-utils/package.json)
+- 8 files of `@nx-example/shared-jsxify` owned by `nx-example`, runs 3 (e.g. libs/shared/jsxify/README.md, libs/shared/jsxify/eslint.config.mjs, libs/shared/jsxify/package.json)
+- missing edge, a unit missing: `@nx-example/cart` → `@nx-example/cart-cart-page` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/cart` → `@nx-example/shared-assets` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/cart` → `@nx-example/shared-header` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/cart` → `@nx-example/shared-styles` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/cart-cart-page` → `@nx-example/shared-cart-state` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/cart-cart-page` → `@nx-example/shared-product-state` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/cart-cart-page` → `@nx-example/shared-product-ui` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/cart-e2e` → `@nx-example/cart` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/cart-e2e` → `@nx-example/shared-e2e-utils` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products` → `@nx-example/products-home-page` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products` → `@nx-example/products-product-detail-page` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products` → `@nx-example/shared-assets` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products` → `@nx-example/shared-header` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products` → `@nx-example/shared-styles` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products-e2e` → `@nx-example/products` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products-e2e` → `@nx-example/shared-e2e-utils` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products-home-page` → `@nx-example/shared-product-state` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products-home-page` → `@nx-example/shared-product-types` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products-home-page` → `@nx-example/shared-product-ui` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products-product-detail-page` → `@nx-example/shared-product-state` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/products-product-detail-page` → `@nx-example/shared-product-ui` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/shared-cart-state` → `@nx-example/shared-product-data` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/shared-cart-state` → `@nx-example/shared-product-state` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/shared-header` → `@nx-example/shared-jsxify` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/shared-product-data` → `@nx-example/shared-product-types` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/shared-product-state` → `@nx-example/shared-product-data` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/shared-product-state` → `@nx-example/shared-product-types` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/shared-product-types` → `ProductsApi` (depends), runs 3
+- missing edge, a unit missing: `@nx-example/shared-product-ui` → `@nx-example/shared-jsxify` (depends), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/cart` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/cart-cart-page` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/cart-e2e` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/products` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/products-e2e` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/products-home-page` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/products-product-detail-page` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-assets` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-cart-state` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-e2e-utils` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-header` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-jsxify` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-product-data` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-product-state` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-product-types` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-product-ui` (member), runs 3
+- missing edge, a unit missing: `nx-example` → `@nx-example/shared-styles` (member), runs 3
+
+#### pdfsam
+
+- name of `org.pdfsam:pdfsam-alternate-mix`: expected `org.pdfsam:pdfsam-alternate-mix`, detected `pdfsam-alternate-mix`, runs 3
+- name of `org.pdfsam:pdfsam-backpages`: expected `org.pdfsam:pdfsam-backpages`, detected `pdfsam-backpages`, runs 3
+- name of `org.pdfsam:pdfsam-basic`: expected `org.pdfsam:pdfsam-basic`, detected `pdfsam-basic`, runs 3
+- name of `org.pdfsam:pdfsam-core`: expected `org.pdfsam:pdfsam-core`, detected `pdfsam-core`, runs 3
+- name of `org.pdfsam:pdfsam-docs`: expected `org.pdfsam:pdfsam-docs`, detected `pdfsam-docs`, runs 3
+- name of `org.pdfsam:pdfsam-extract`: expected `org.pdfsam:pdfsam-extract`, detected `pdfsam-extract`, runs 3
+- name of `org.pdfsam:pdfsam-fonts`: expected `org.pdfsam:pdfsam-fonts`, detected `pdfsam-fonts`, runs 3
+- name of `org.pdfsam:pdfsam-gui`: expected `org.pdfsam:pdfsam-gui`, detected `pdfsam-gui`, runs 3
+- name of `org.pdfsam:pdfsam-i18n`: expected `org.pdfsam:pdfsam-i18n`, detected `pdfsam-i18n`, runs 3
+- name of `org.pdfsam:pdfsam-merge`: expected `org.pdfsam:pdfsam-merge`, detected `pdfsam-merge`, runs 3
+- name of `org.pdfsam:pdfsam-model`: expected `org.pdfsam:pdfsam-model`, detected `pdfsam-model`, runs 3
+- name of `org.pdfsam:pdfsam-parent`: expected `org.pdfsam:pdfsam-parent`, detected `pdfsam-parent`, runs 3
+- name of `org.pdfsam:pdfsam-persistence`: expected `org.pdfsam:pdfsam-persistence`, detected `pdfsam-persistence`, runs 3
+- name of `org.pdfsam:pdfsam-rotate`: expected `org.pdfsam:pdfsam-rotate`, detected `pdfsam-rotate`, runs 3
+- name of `org.pdfsam:pdfsam-service`: expected `org.pdfsam:pdfsam-service`, detected `pdfsam-service`, runs 3
+- name of `org.pdfsam:pdfsam-simple-split`: expected `org.pdfsam:pdfsam-simple-split`, detected `pdfsam-simple-split`, runs 3
+- name of `org.pdfsam:pdfsam-split-by-bookmarks`: expected `org.pdfsam:pdfsam-split-by-bookmarks`, detected `pdfsam-split-by-bookmarks`, runs 3
+- name of `org.pdfsam:pdfsam-split-by-size`: expected `org.pdfsam:pdfsam-split-by-size`, detected `pdfsam-split-by-size`, runs 3
+- name of `org.pdfsam:pdfsam-test`: expected `org.pdfsam:pdfsam-test`, detected `pdfsam-test`, runs 3
+- name of `org.pdfsam:pdfsam-themes`: expected `org.pdfsam:pdfsam-themes`, detected `pdfsam-themes`, runs 3
+- name of `org.pdfsam:pdfsam-ui-components`: expected `org.pdfsam:pdfsam-ui-components`, detected `pdfsam-ui-components`, runs 3
+
+#### polar
+
+- run 1: **blocked**: exit -1: 
+- run 3: **blocked**: exit -1: 
+- missing unit `infra/tailscale` at `infra/tailscale` (docker, `infra/tailscale/Dockerfile`) (family outside Step 4's scope), runs 1: no gap names it
+- missing unit `dev/cli` at `dev/cli` (python, `dev/cli/pyproject.toml`), runs 1: model_failed: missing uv project
+- missing unit `terraform/global` at `terraform/global` (terraform, `terraform/global/main.tf`), runs 1: no gap names it
+- missing unit `terraform/identity` at `terraform/identity` (terraform, `terraform/identity/main.tf`), runs 1: no gap names it
+- missing unit `terraform/modules/planetscale_migration` at `terraform/modules/planetscale_migration` (terraform, `terraform/modules/planetscale_migration/main.tf`), runs 1: no gap names it
+- extra unit at `.` named `db` (docker-compose; dev/docker/docker-compose.shared.yml), runs 1
+- extra unit at `.` named `grafana` (docker-compose; dev/docker/docker-compose.shared.yml), runs 1
+- extra unit at `.` named `minio` (docker-compose; dev/docker/docker-compose.shared.yml), runs 1
+- extra unit at `.` named `minio-setup` (docker-compose; dev/docker/docker-compose.shared.yml), runs 1
+- extra unit at `.` named `prometheus` (docker-compose; dev/docker/docker-compose.shared.yml), runs 1
+- extra unit at `.` named `redis` (docker-compose; dev/docker/docker-compose.shared.yml), runs 1
+- extra unit at `.` named `tinybird` (docker-compose; dev/docker/docker-compose.shared.yml), runs 1
+- extra unit at `.` named `db` (docker-compose; server/docker-compose.yml), runs 1
+- extra unit at `.` named `grafana` (docker-compose; server/docker-compose.yml), runs 1
+- extra unit at `.` named `localstack` (docker-compose; server/docker-compose.yml), runs 1
+- extra unit at `.` named `minio` (docker-compose; server/docker-compose.yml), runs 1
+- extra unit at `.` named `minio-setup` (docker-compose; server/docker-compose.yml), runs 1
+- extra unit at `.` named `prometheus` (docker-compose; server/docker-compose.yml), runs 1
+- extra unit at `.` named `redis` (docker-compose; server/docker-compose.yml), runs 1
+- extra unit at `.` named `tinybird` (docker-compose; server/docker-compose.yml), runs 1
+- extra unit at `clients/adapters/nuxt/test/fixtures/basic` named `basic` (npm; clients/adapters/nuxt/test/fixtures/basic/package.json), runs 1
+- extra unit at `sdk/generator/cli_commands/template` named `@polar-sh/cli-commands` (npm; sdk/generator/cli_commands/template/package.json), runs 1
+- extra unit at `sdk/generator/typescript/template` named `template` (npm; sdk/generator/typescript/template/pnpm-workspace.yaml, sdk/generator/typescript/template/package.json), runs 1
+- extra unit at `sdk/generator/python/template` named `polar-sdk` (python; sdk/generator/python/template/pyproject.toml), runs 1
+- extra unit at `server/polar/organization_review/collectors` named `collectors` (python; server/polar/organization_review/collectors/setup.py), runs 1
+- 12 files of `polar@server` owned by `+server/polar/organization_review/collectors`, runs 1 (e.g. server/polar/organization_review/collectors/__init__.py, server/polar/organization_review/collectors/feedback.py, server/polar/organization_review/collectors/firecrawl_client.py)
+- 3 files of `@polar-sh/nuxt` owned by `+clients/adapters/nuxt/test/fixtures/basic`, runs 1 (e.g. clients/adapters/nuxt/test/fixtures/basic/app.vue, clients/adapters/nuxt/test/fixtures/basic/nuxt.config.ts, clients/adapters/nuxt/test/fixtures/basic/package.json)
+- 3 files of `infra/tailscale` owned by `.` (expected unit outside Step 4's scope), runs 1 (e.g. infra/tailscale/Dockerfile, infra/tailscale/render.yaml, infra/tailscale/run-tailscale.sh)
+- 4 files of `terraform/identity` owned by `.`, runs 1 (e.g. terraform/identity/main.tf, terraform/identity/ssosync.tf, terraform/identity/terraform.tf)
+- 43 files of `dev/cli` owned by `.`, runs 1 (e.g. dev/cli/README.md, dev/cli/_analytics_send.py, dev/cli/analytics.py)
+- 49 files of `generator` owned by `+sdk/generator/typescript/template`, runs 1 (e.g. sdk/generator/typescript/template/README.md, sdk/generator/typescript/template/code_sample.ts.jinja, sdk/generator/typescript/template/justfile)
+- 5 files of `terraform/modules/planetscale_migration` owned by `.`, runs 1 (e.g. terraform/modules/planetscale_migration/main.tf, terraform/modules/planetscale_migration/outputs.tf, terraform/modules/planetscale_migration/terraform.tf)
+- 51 files of `generator` owned by `+sdk/generator/python/template`, runs 1 (e.g. sdk/generator/python/template/README.md, sdk/generator/python/template/code_sample.py.jinja, sdk/generator/python/template/justfile)
+- 7 files of `generator` owned by `+sdk/generator/cli_commands/template`, runs 1 (e.g. sdk/generator/cli_commands/template/package.json, sdk/generator/cli_commands/template/src/command.ts, sdk/generator/cli_commands/template/src/index.ts)
+- 8 files of `terraform/global` owned by `.`, runs 1 (e.g. terraform/global/aws.tf, terraform/global/checks.tf, terraform/global/credentials.tf)
+- missing edge, both units found: `@polar-sh/adapter-utils` → `@polar-sh/typescript-config` (depends), runs 1
+- missing edge, both units found: `@polar-sh/app` → `@polar-sh/client` (depends), runs 1
+- missing edge, both units found: `@polar-sh/app` → `@polar-sh/currency` (depends), runs 1
+- missing edge, both units found: `@polar-sh/better-auth` → `@polar-sh/adapter-utils` (depends), runs 1
+- missing edge, both units found: `@polar-sh/better-auth` → `@polar-sh/checkout` (depends), runs 1
+- missing edge, both units found: `@polar-sh/better-auth` → `@polar-sh/typescript-config` (depends), runs 1
+- missing edge, both units found: `@polar-sh/checkout` → `@polar-sh/client` (depends), runs 1
+- missing edge, both units found: `@polar-sh/checkout` → `@polar-sh/currency` (depends), runs 1
+- missing edge, both units found: `@polar-sh/checkout` → `@polar-sh/i18n` (depends), runs 1
+- missing edge, both units found: `@polar-sh/checkout` → `@polar-sh/typescript-config` (depends), runs 1
+- missing edge, both units found: `@polar-sh/checkout` → `@polar-sh/ui` (depends), runs 1
+- missing edge, both units found: `@polar-sh/cli` → `@polar-sh/cli-commands` (depends), runs 1
+- missing edge, both units found: `@polar-sh/cli` → `@polar-sh/polar` (depends), runs 1
+- missing edge, both units found: `@polar-sh/client` → `@polar-sh/typescript-config` (depends), runs 1
+- missing edge, both units found: `@polar-sh/currency` → `@polar-sh/typescript-config` (depends), runs 1
+- missing edge, both units found: `@polar-sh/i18n` → `@polar-sh/typescript-config` (depends), runs 1
+- missing edge, both units found: `@polar-sh/nextjs` → `@polar-sh/adapter-utils` (depends), runs 1
+- missing edge, both units found: `@polar-sh/nextjs` → `@polar-sh/typescript-config` (depends), runs 1
+- missing edge, both units found: `@polar-sh/nuxt` → `@polar-sh/adapter-utils` (depends), runs 1
+- missing edge, both units found: `@polar-sh/orbit` → `@polar-sh/typescript-config` (depends), runs 1
+- missing edge, both units found: `@polar-sh/polar` → `@polar-sh/typescript-config` (depends), runs 1
+- missing edge, both units found: `@polar-sh/sdk-e2e` → `@polar-sh/sdk` (depends), runs 1
+- missing edge, both units found: `@polar-sh/tanstack-start` → `@polar-sh/adapter-utils` (depends), runs 1
+- missing edge, both units found: `@polar-sh/tanstack-start` → `@polar-sh/typescript-config` (depends), runs 1
+- missing edge, both units found: `@polar-sh/ui` → `@polar-sh/currency` (depends), runs 1
+- missing edge, both units found: `@polar-sh/ui` → `@polar-sh/orbit` (depends), runs 1
+- missing edge, both units found: `@polar-sh/ui` → `@polar-sh/typescript-config` (depends), runs 1
+- missing edge, both units found: `demo-app` → `@polar-sh/polar` (depends), runs 1
+- missing edge, both units found: `example` → `@polar-sh/better-auth` (depends), runs 1
+- missing edge, both units found: `orbit-playground` → `@polar-sh/orbit` (depends), runs 1
+- missing edge, both units found: `orbit-playground` → `@polar-sh/typescript-config` (depends), runs 1
+- missing edge, both units found: `orbit-playground` → `@polar-sh/ui` (depends), runs 1
+- missing edge, both units found: `polar-sdk-e2e` → `polar-sdk` (depends), runs 1
+- missing edge, both units found: `web` → `@polar-sh/checkout` (depends), runs 1
+- missing edge, both units found: `web` → `@polar-sh/client` (depends), runs 1
+- missing edge, both units found: `web` → `@polar-sh/currency` (depends), runs 1
+- missing edge, both units found: `web` → `@polar-sh/i18n` (depends), runs 1
+- missing edge, both units found: `web` → `@polar-sh/orbit` (depends), runs 1
+- missing edge, both units found: `web` → `@polar-sh/typescript-config` (depends), runs 1
+- missing edge, both units found: `web` → `@polar-sh/ui` (depends), runs 1
+- edge with the other relation: `polar-sdk-e2e` → `polar-sdk` (member), runs 1
+- edge with the other relation: `terraform/modules/planetscale_metrics` → `terraform/modules/ecs_service` (member), runs 1
+- edge with the other relation: `terraform/organization` → `terraform/modules/application_access` (member), runs 1
+- edge with the other relation: `terraform/organization` → `terraform/modules/athena_spans` (member), runs 1
+- edge with the other relation: `terraform/organization` → `terraform/modules/backups` (member), runs 1
+- edge with the other relation: `terraform/organization` → `terraform/modules/cloudfront_distribution` (member), runs 1
+- edge with the other relation: `terraform/organization` → `terraform/modules/compliance_auditor` (member), runs 1
+- edge with the other relation: `terraform/organization` → `terraform/modules/github_oidc` (member), runs 1
+- edge with the other relation: `terraform/organization` → `terraform/modules/grafana_cloudwatch_role` (member), runs 1
+- edge with the other relation: `terraform/organization` → `terraform/modules/guardduty_scan_forwarding` (member), runs 1
+- edge with the other relation: `terraform/organization` → `terraform/modules/lambda_edge_resizer` (member), runs 1
+- edge with the other relation: `terraform/organization` → `terraform/modules/malware_protection` (member), runs 1
+- edge with the other relation: `terraform/organization` → `terraform/modules/permission_boundary` (member), runs 1
+- edge with the other relation: `terraform/organization` → `terraform/modules/s3_buckets` (member), runs 1
+- edge with the other relation: `terraform/organization` → `terraform/modules/terraform_cloud_run_role` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/aws_redis` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/aws_task_worker` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/backend_environment` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/cloudflare_ips` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/ec2_tailscale` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/ecr_repository` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/ecs_cluster` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/github_oidc` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/grafana_cloudwatch_role` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/guardduty_scan_events` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/hash_secret` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/jwks_signing_key` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/planetscale_metrics` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/planetscale_postgres` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/planetscale_private_link` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/redis_private_link` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/render_secrets_kms` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/render_service` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/static_egress_ip` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/tailscale_router` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/vercel` (member), runs 1
+- edge with the other relation: `terraform/production` → `terraform/modules/vpc` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/aws_redis` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/aws_task_worker` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/backend_environment` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/cloudflare_ips` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/ec2_tailscale` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/ecr_repository` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/ecs_cluster` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/github_oidc` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/grafana_cloudwatch_role` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/guardduty_scan_events` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/hash_secret` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/jwks_signing_key` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/planetscale_metrics` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/planetscale_postgres` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/planetscale_private_link` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/redis_private_link` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/render_secrets_kms` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/render_service` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/static_egress_ip` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/vercel` (member), runs 1
+- edge with the other relation: `terraform/sandbox` → `terraform/modules/vpc` (member), runs 1
+- edge with the other relation: `terraform/security` → `terraform/modules/inspector` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/aws_redis` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/aws_task_worker` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/backend_environment` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/cloudflare_ips` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/ec2_tailscale` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/ecr_repository` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/ecs_cluster` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/github_oidc` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/grafana_cloudwatch_role` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/guardduty_scan_events` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/hash_secret` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/jwks_signing_key` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/planetscale_metrics` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/planetscale_postgres` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/planetscale_private_link` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/redis_private_link` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/render_secrets_kms` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/render_service` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/static_egress_ip` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/vercel` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/vercel_services` (member), runs 1
+- edge with the other relation: `terraform/test` → `terraform/modules/vpc` (member), runs 1
+- edge to a unit the reference does not have: `declares grafana (.) -> prometheus (.)`, runs 1
+- edge to a unit the reference does not have: `declares grafana@server (.) -> prometheus@server (.)`, runs 1
+- edge to a unit the reference does not have: `declares minio-setup (.) -> minio (.)`, runs 1
+- edge to a unit the reference does not have: `declares minio-setup@server (.) -> minio@server (.)`, runs 1
+
+#### reflex-llm-examples
+
+- missing unit `browser_use_locally` at `browser_use_locally` (python, `browser_use_locally/requirements.txt`), runs 3: code_outside_units: 1 JavaScript files that no unit of kind npm-package, nx-project holds
+- missing unit `chat_with_pdf_locally` at `chat_with_pdf_locally` (python, `chat_with_pdf_locally/requirements.txt`), runs 3: code_outside_units: 1 JavaScript files that no unit of kind npm-package, nx-project holds
+- missing unit `deepseek_r1_rag` at `deepseek_r1_rag` (python, `deepseek_r1_rag/requirements.txt`), runs 3: code_outside_units: 1 JavaScript files that no unit of kind npm-package, nx-project holds
+- missing unit `agentic_rag` at `agentic_rag` (python, `agentic_rag/requirements.txt`), runs 3: no gap names it
+- missing unit `ai_stock_analyst_agent` at `ai_stock_analyst_agent` (python, `ai_stock_analyst_agent/requirements.txt`), runs 3: no gap names it
+- missing unit `chat_with_github` at `chat_with_github` (python, `chat_with_github/requirements.txt`), runs 3: no gap names it
+- missing unit `deepseek_r1_chatui` at `deepseek_r1_chatui` (python, `deepseek_r1_chatui/requirements.txt`), runs 3: no gap names it
+- missing unit `multi_modal_ai_agent` at `multi_modal_ai_agent` (python, `multi_modal_ai_agent/requirements.txt`), runs 3: no gap names it
+- missing unit `multi_modal_medical_agent` at `multi_modal_medical_agent` (python, `multi_modal_medical_agent/requirements.txt`), runs 3: no gap names it
+- missing unit `news_agent` at `news_agent` (python, `news_agent/requirements.txt`), runs 3: no gap names it
+- missing unit `open_deep_researcher` at `open_deep_researcher` (python, `open_deep_researcher/requirements.txt`), runs 3: no gap names it
+- missing unit `rag_app` at `rag_app` (python, `rag_app/requirements.txt`), runs 3: no gap names it
+- missing unit `rag_with_docling` at `rag_with_docling` (python, `rag_with_docling/requirements.txt`), runs 3: no gap names it
+- 12 files of `deepseek_r1_chatui` owned by `(virtual)`, runs 3 (e.g. deepseek_r1_chatui/.github/workflows/repository_dispatch.yml, deepseek_r1_chatui/README.md, deepseek_r1_chatui/chat/__init__.py)
+- 18 files of `rag_app` owned by `(virtual)`, runs 3 (e.g. rag_app/__init__.py, rag_app/rag_app/__init__.py, rag_app/rag_app/rag/__init__.py)
+- 5 files of `ai_stock_analyst_agent` owned by `(virtual)`, runs 3 (e.g. ai_stock_analyst_agent/README.md, ai_stock_analyst_agent/agent/__init__.py, ai_stock_analyst_agent/agent/agent.py)
+- 5 files of `chat_with_github` owned by `(virtual)`, runs 3 (e.g. chat_with_github/README.md, chat_with_github/chat/__init__.py, chat_with_github/chat/chat.py)
+- 5 files of `multi_modal_medical_agent` owned by `(virtual)`, runs 3 (e.g. multi_modal_medical_agent/README.md, multi_modal_medical_agent/agent/__init__.py, multi_modal_medical_agent/agent/agent.py)
+- 5 files of `open_deep_researcher` owned by `(virtual)`, runs 3 (e.g. open_deep_researcher/README.md, open_deep_researcher/requirements.txt, open_deep_researcher/researcher/__init__.py)
+- 5 files of `rag_with_docling` owned by `(virtual)`, runs 3 (e.g. rag_with_docling/README.md, rag_with_docling/chat/__init__.py, rag_with_docling/chat/chat.py)
+- 6 files of `agentic_rag` owned by `(virtual)`, runs 3 (e.g. agentic_rag/README.md, agentic_rag/chat/__init__.py, agentic_rag/chat/chat.py)
+- 6 files of `browser_use_locally` owned by `(virtual)`, runs 3 (e.g. browser_use_locally/README.md, browser_use_locally/assets/chakra_color_mode_provider.js, browser_use_locally/browser_agent/__init__.py)
+- 6 files of `multi_modal_ai_agent` owned by `(virtual)`, runs 3 (e.g. multi_modal_ai_agent/README.md, multi_modal_ai_agent/multi_modal_agent/__init__.py, multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py)
+- 6 files of `news_agent` owned by `(virtual)`, runs 3 (e.g. news_agent/.env, news_agent/README.md, news_agent/news_agent/__init__.py)
+- 7 files of `deepseek_r1_rag` owned by `(virtual)`, runs 3 (e.g. deepseek_r1_rag/README.md, deepseek_r1_rag/assets/chakra_color_mode_provider.js, deepseek_r1_rag/chat/__init__.py)
+- 8 files of `chat_with_pdf_locally` owned by `(virtual)`, runs 3 (e.g. chat_with_pdf_locally/.github/workflows/repository_dispatch.yml, chat_with_pdf_locally/README.md, chat_with_pdf_locally/assets/chakra_color_mode_provider.js)
+
+#### spring-boot-admin
+
+- missing unit `de.codecentric:spring-boot-admin-sample-servlet-graalvm` at `spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm` (maven, `spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/pom.xml`), runs 3: model_unit_missing: maven: ran
+- extra unit at `.` named `consul` (docker-compose; spring-boot-admin-samples/spring-boot-admin-sample-consul/docker-compose.yml), runs 3
+- extra unit at `.` named `admin` (docker-compose; spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml), runs 3
+- extra unit at `.` named `config` (docker-compose; spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml), runs 3
+- extra unit at `.` named `customers` (docker-compose; spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml), runs 3
+- extra unit at `.` named `customersui` (docker-compose; spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml), runs 3
+- extra unit at `.` named `eureka` (docker-compose; spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml), runs 3
+- extra unit at `.` named `mongodb` (docker-compose; spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml), runs 3
+- extra unit at `.` named `rabbit` (docker-compose; spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml), runs 3
+- extra unit at `.` named `stores` (docker-compose; spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml), runs 3
+- extra unit at `.` named `zookeeper` (docker-compose; spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/docker-compose.yml), runs 3
+- name of `de.codecentric:spring-boot-admin`: expected `de.codecentric:spring-boot-admin`, detected `spring-boot-admin`, runs 3
+- name of `de.codecentric:spring-boot-admin-build`: expected `de.codecentric:spring-boot-admin-build`, detected `spring-boot-admin-build`, runs 3
+- name of `de.codecentric:spring-boot-admin-client`: expected `de.codecentric:spring-boot-admin-client`, detected `spring-boot-admin-client`, runs 3
+- name of `de.codecentric:spring-boot-admin-dependencies`: expected `de.codecentric:spring-boot-admin-dependencies`, detected `spring-boot-admin-dependencies`, runs 3
+- name of `de.codecentric:spring-boot-admin-docs`: expected `de.codecentric:spring-boot-admin-docs`, detected `spring-boot-admin-docs`, runs 3
+- name of `de.codecentric:spring-boot-admin-sample-consul`: expected `de.codecentric:spring-boot-admin-sample-consul`, detected `spring-boot-admin-sample-consul`, runs 3
+- name of `de.codecentric:spring-boot-admin-sample-custom-ui`: expected `de.codecentric:spring-boot-admin-sample-custom-ui`, detected `spring-boot-admin-sample-custom-ui`, runs 3
+- name of `de.codecentric:spring-boot-admin-sample-eureka`: expected `de.codecentric:spring-boot-admin-sample-eureka`, detected `spring-boot-admin-sample-eureka`, runs 3
+- name of `de.codecentric:spring-boot-admin-sample-hazelcast`: expected `de.codecentric:spring-boot-admin-sample-hazelcast`, detected `spring-boot-admin-sample-hazelcast`, runs 3
+- name of `de.codecentric:spring-boot-admin-sample-mcp`: expected `de.codecentric:spring-boot-admin-sample-mcp`, detected `spring-boot-admin-sample-mcp`, runs 3
+- name of `de.codecentric:spring-boot-admin-sample-reactive`: expected `de.codecentric:spring-boot-admin-sample-reactive`, detected `spring-boot-admin-sample-reactive`, runs 3
+- name of `de.codecentric:spring-boot-admin-sample-servlet`: expected `de.codecentric:spring-boot-admin-sample-servlet`, detected `spring-boot-admin-sample-servlet`, runs 3
+- name of `de.codecentric:spring-boot-admin-sample-war`: expected `de.codecentric:spring-boot-admin-sample-war`, detected `spring-boot-admin-sample-war`, runs 3
+- name of `de.codecentric:spring-boot-admin-sample-zookeeper`: expected `de.codecentric:spring-boot-admin-sample-zookeeper`, detected `spring-boot-admin-sample-zookeeper`, runs 3
+- name of `de.codecentric:spring-boot-admin-samples`: expected `de.codecentric:spring-boot-admin-samples`, detected `spring-boot-admin-samples`, runs 3
+- name of `de.codecentric:spring-boot-admin-server`: expected `de.codecentric:spring-boot-admin-server`, detected `spring-boot-admin-server`, runs 3
+- name of `de.codecentric:spring-boot-admin-server-cloud`: expected `de.codecentric:spring-boot-admin-server-cloud`, detected `spring-boot-admin-server-cloud`, runs 3
+- name of `de.codecentric:spring-boot-admin-server-mcp`: expected `de.codecentric:spring-boot-admin-server-mcp`, detected `spring-boot-admin-server-mcp`, runs 3
+- name of `de.codecentric:spring-boot-admin-server-ui`: expected `de.codecentric:spring-boot-admin-server-ui`, detected `spring-boot-admin-server-ui`, runs 3
+- name of `de.codecentric:spring-boot-admin-starter-client`: expected `de.codecentric:spring-boot-admin-starter-client`, detected `spring-boot-admin-starter-client`, runs 3
+- name of `de.codecentric:spring-boot-admin-starter-server`: expected `de.codecentric:spring-boot-admin-starter-server`, detected `spring-boot-admin-starter-server`, runs 3
+- name of `de.codecentric:spring-boot-admin-starter-server-mcp`: expected `de.codecentric:spring-boot-admin-starter-server-mcp`, detected `spring-boot-admin-starter-server-mcp`, runs 3
+- 4 files of `de.codecentric:spring-boot-admin-sample-servlet-graalvm` owned by `de.codecentric:spring-boot-admin-samples`, runs 3 (e.g. spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/Readme.md, spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/pom.xml, spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminServletApplication.java)
+- missing edge, both units found: `de.codecentric:spring-boot-admin-build` → `de.codecentric:spring-boot-admin-dependencies` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-client` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-dependencies` → `de.codecentric:spring-boot-admin` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-docs` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-sample-consul` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-sample-custom-ui` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-sample-eureka` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-sample-hazelcast` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-sample-mcp` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-sample-reactive` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-sample-servlet` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-sample-war` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-sample-zookeeper` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-consul` (member), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-custom-ui` (member), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-eureka` (member), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-hazelcast` (member), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-mcp` (member), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-reactive` (member), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-servlet` (member), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-war` (member), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-samples` → `de.codecentric:spring-boot-admin-sample-zookeeper` (member), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-server` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-server-cloud` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-server-mcp` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-server-ui` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-starter-client` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-starter-server` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, both units found: `de.codecentric:spring-boot-admin-starter-server-mcp` → `de.codecentric:spring-boot-admin-build` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-servlet-graalvm` → `de.codecentric:spring-boot-admin-samples` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-servlet-graalvm` → `de.codecentric:spring-boot-admin-starter-client` (depends), runs 3
+- missing edge, a unit missing: `de.codecentric:spring-boot-admin-sample-servlet-graalvm` → `de.codecentric:spring-boot-admin-starter-server` (depends), runs 3
+- edge the reference does not have: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-sample-consul` (member), runs 3
+- edge the reference does not have: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-sample-custom-ui` (member), runs 3
+- edge the reference does not have: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-sample-eureka` (member), runs 3
+- edge the reference does not have: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-sample-hazelcast` (member), runs 3
+- edge the reference does not have: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-sample-mcp` (member), runs 3
+- edge the reference does not have: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-sample-reactive` (member), runs 3
+- edge the reference does not have: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-sample-servlet` (member), runs 3
+- edge the reference does not have: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-sample-war` (member), runs 3
+- edge the reference does not have: `de.codecentric:spring-boot-admin` → `de.codecentric:spring-boot-admin-sample-zookeeper` (member), runs 3
+- edge to a unit the reference does not have: `declares admin (.) -> eureka (.)`, runs 3
+- edge to a unit the reference does not have: `declares config (.) -> eureka (.)`, runs 3
+- edge to a unit the reference does not have: `declares customers (.) -> config (.)`, runs 3
+- edge to a unit the reference does not have: `declares customers (.) -> rabbit (.)`, runs 3
+- edge to a unit the reference does not have: `declares customersui (.) -> config (.)`, runs 3
+- edge to a unit the reference does not have: `declares customersui (.) -> customers (.)`, runs 3
+- edge to a unit the reference does not have: `declares customersui (.) -> stores (.)`, runs 3
+- edge to a unit the reference does not have: `declares stores (.) -> config (.)`, runs 3
+- edge to a unit the reference does not have: `declares stores (.) -> mongodb (.)`, runs 3
+- edge to a unit the reference does not have: `declares stores (.) -> rabbit (.)`, runs 3
+

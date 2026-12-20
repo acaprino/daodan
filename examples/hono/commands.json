@@ -697,9 +697,9 @@
         "@hono/aws-lambda",
         "@hono/bun",
         "@hono/cloudflare-workers",
-        "@hono/deno",
+        "@hono/deno@adapters/deno@pnpm",
         "@hono/lambda-edge",
-        "@hono/netlify",
+        "@hono/netlify@adapters/netlify@pnpm",
         "@hono/service-worker",
         "@hono/vercel"
       ]
@@ -765,9 +765,9 @@
         "@hono/aws-lambda",
         "@hono/bun",
         "@hono/cloudflare-workers",
-        "@hono/deno",
+        "@hono/deno@adapters/deno@pnpm",
         "@hono/lambda-edge",
-        "@hono/netlify",
+        "@hono/netlify@adapters/netlify@pnpm",
         "@hono/service-worker",
         "@hono/vercel"
       ]
@@ -881,7 +881,7 @@
     },
     {
       "kind": "tests",
-      "unit": "@hono/deno",
+      "unit": "@hono/deno@adapters/deno@pnpm",
       "root": "adapters/deno",
       "argv": [
         "tsc",
@@ -953,7 +953,7 @@
     },
     {
       "kind": "tests",
-      "unit": "@hono/netlify",
+      "unit": "@hono/netlify@adapters/netlify@pnpm",
       "root": "adapters/netlify",
       "argv": [
         "tsc",
@@ -1061,7 +1061,7 @@
     },
     {
       "kind": "tests",
-      "unit": "@hono/deno",
+      "unit": "@hono/deno@adapters/deno@pnpm",
       "root": "adapters/deno",
       "argv": [
         "deno",
@@ -1124,12 +1124,12 @@
       "note": "The same script as the @hono/deno entry: the folder is that script's target.",
       "in_daodan": "not measured",
       "targets": [
-        "@hono/deno"
+        "@hono/deno@adapters/deno@pnpm"
       ]
     },
     {
       "kind": "tests",
-      "unit": "@hono/deno",
+      "unit": "@hono/deno@adapters/deno@pnpm",
       "root": ".",
       "argv": [
         "pnpm",
@@ -1349,9 +1349,9 @@
         "@hono/aws-lambda",
         "@hono/bun",
         "@hono/cloudflare-workers",
-        "@hono/deno",
+        "@hono/deno@adapters/deno@pnpm",
         "@hono/lambda-edge",
-        "@hono/netlify",
+        "@hono/netlify@adapters/netlify@pnpm",
         "@hono/service-worker",
         "@hono/vercel"
       ]
@@ -1386,9 +1386,9 @@
         "@hono/aws-lambda",
         "@hono/bun",
         "@hono/cloudflare-workers",
-        "@hono/deno",
+        "@hono/deno@adapters/deno@pnpm",
         "@hono/lambda-edge",
-        "@hono/netlify",
+        "@hono/netlify@adapters/netlify@pnpm",
         "@hono/service-worker",
         "@hono/vercel"
       ]
@@ -1523,7 +1523,7 @@
     },
     {
       "kind": "builds",
-      "unit": "@hono/deno",
+      "unit": "@hono/deno@adapters/deno@pnpm",
       "root": "adapters/deno",
       "argv": [
         "rm",
@@ -1583,7 +1583,7 @@
     },
     {
       "kind": "builds",
-      "unit": "@hono/netlify",
+      "unit": "@hono/netlify@adapters/netlify@pnpm",
       "root": "adapters/netlify",
       "argv": [
         "rm",
@@ -1708,9 +1708,9 @@
         "@hono/aws-lambda",
         "@hono/bun",
         "@hono/cloudflare-workers",
-        "@hono/deno",
+        "@hono/deno@adapters/deno@pnpm",
         "@hono/lambda-edge",
-        "@hono/netlify",
+        "@hono/netlify@adapters/netlify@pnpm",
         "@hono/service-worker",
         "@hono/vercel"
       ],
@@ -1914,6 +1914,24 @@
       "unit": "hono",
       "what": "package.json:22-28 check, check:fix, lint, lint:fix, format, format:fix, editorconfig-checker (CI: ci.yml:58-59, ci-adapters.yml:44-45, autofix.yml:33); package.json:33-35 prerelease, release (np --no-publish), remove-dist; package.json:38 release:adapter; ci.yml:87 pnpm dlx jsr publish --dry-run; ci.yml:100-101 deno cache and deno coverage; release.yml:41, 60, 97-99, 111-113 publishing; cr.yml:50 pkg-pr-new publish; perf.yml:58-66 and .github/actions/perf-measures/action.yml:27-48 performance measures; benchmarks/http-server/benchmark.ts and benchmarks/jsx-dom/benchmark.ts",
       "why": "lint, format, release, publish, coverage and benchmark commands are none of the five kinds"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@hono/hono",
+      "what": ".github/workflows/ci.yml:87 pnpm dlx jsr publish --dry-run checks jsr.json; .github/workflows/release.yml:60 deno run -A jsr:@david/publish-on-tag@0.1.4 publishes it",
+      "why": "a publish check and a publish are none of the five kinds; the sources of src/ it publishes are built and tested by the commands of hono"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@hono/deno@adapters/deno@deno",
+      "what": ".github/workflows/release.yml:113 deno publish --allow-dirty publishes adapters/deno/deno.json to JSR",
+      "why": "a publish is none of the five kinds; the sources of adapters/deno/src it publishes are built and tested by the commands of the npm unit, test:deno among them"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@hono/netlify@adapters/netlify@deno",
+      "what": ".github/workflows/release.yml:113 deno publish --allow-dirty publishes adapters/netlify/deno.json to JSR",
+      "why": "a publish is none of the five kinds; the sources of adapters/netlify/src it publishes are built and tested by the commands of the npm unit"
     },
     {
       "class": "other_kind",

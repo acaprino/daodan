@@ -625,6 +625,216 @@
  "module_edges": [
   {
    "from": "@blueprintjs/root",
+   "to": "@blueprintjs/colors",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/core",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/datetime",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/datetime2",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/demo-app",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/docs-app",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/docs-data",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/docs-theme",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/eslint-config",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/eslint-plugin",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/icons",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/labs",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/landing-app",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/node-build-scripts",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/select",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/stylelint-plugin",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/table",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/table-dev-app",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/test-commons",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/tslint-config",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
+   "to": "@blueprintjs/webpack-build-scripts",
+   "kind": "workspace-member",
+   "declared_in": [
+    "pnpm-workspace.yaml:2"
+   ],
+   "at": "pnpm-workspace.yaml:2",
+   "via": "the glob packages/*"
+  },
+  {
+   "from": "@blueprintjs/root",
    "to": "@blueprintjs/eslint-config",
    "kind": "dependency",
    "declared_in": [
@@ -2444,7 +2654,7 @@
    "class": "not_a_call"
   },
   {
-   "what": "@blueprintjs/stylelint-plugin declares itself as a dev dependency (workspace:^), kept as a module edge to itself",
+   "what": "@blueprintjs/stylelint-plugin declares itself as a dev dependency (workspace:^, packages/stylelint-plugin/package.json:25); it is not written as a module edge, since an edge joins two different modules",
    "class": "self_dependency"
   },
   {

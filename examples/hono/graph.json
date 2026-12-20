@@ -7,9 +7,6 @@
       "root": ".",
       "tool": "pnpm",
       "manifest": "package.json",
-      "also_manifests": [
-        "jsr.json"
-      ],
       "lockfile": "pnpm-lock.yaml",
       "languages": [
         "typescript",
@@ -189,9 +186,6 @@
       "root": "adapters/deno",
       "tool": "pnpm",
       "manifest": "adapters/deno/package.json",
-      "also_manifests": [
-        "adapters/deno/deno.json"
-      ],
       "lockfile": "pnpm-lock.yaml",
       "languages": [
         "typescript"
@@ -255,9 +249,6 @@
       "root": "adapters/netlify",
       "tool": "pnpm",
       "manifest": "adapters/netlify/package.json",
-      "also_manifests": [
-        "adapters/netlify/deno.json"
-      ],
       "lockfile": "pnpm-lock.yaml",
       "languages": [
         "typescript"
@@ -340,6 +331,93 @@
       ],
       "runnable": false,
       "description": "Adapter that runs a Hono app as a Vercel function.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "@hono/hono",
+      "root": ".",
+      "tool": "deno",
+      "manifest": "jsr.json",
+      "lockfile": null,
+      "languages": [
+        "typescript",
+        "tsx"
+      ],
+      "toolchains": [
+        {
+          "tool": "deno",
+          "version": "2.4.5",
+          "declared_in": ".tool-versions:3"
+        }
+      ],
+      "technologies": [
+        "typescript",
+        "web-standards",
+        "deno",
+        "jsr"
+      ],
+      "runnable": false,
+      "description": "JSR package of the framework: jsr.json publishes the TypeScript sources of src/ as @hono/hono, one export per entry point.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "@hono/deno",
+      "root": "adapters/deno",
+      "tool": "deno",
+      "manifest": "adapters/deno/deno.json",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "toolchains": [
+        {
+          "tool": "deno",
+          "version": "2.4.5",
+          "declared_in": ".tool-versions:3"
+        }
+      ],
+      "technologies": [
+        "typescript",
+        "deno",
+        "jsr",
+        "hono",
+        "websocket"
+      ],
+      "runnable": false,
+      "description": "JSR package of the Deno adapter: deno.json publishes adapters/deno/src as @hono/deno, with hono mapped to jsr:@hono/hono.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "@hono/netlify",
+      "root": "adapters/netlify",
+      "tool": "deno",
+      "manifest": "adapters/netlify/deno.json",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "toolchains": [
+        {
+          "tool": "deno",
+          "version": "2.4.5",
+          "declared_in": ".tool-versions:3"
+        }
+      ],
+      "technologies": [
+        "typescript",
+        "deno",
+        "jsr",
+        "hono",
+        "netlify-edge-functions"
+      ],
+      "runnable": false,
+      "description": "JSR package of the Netlify adapter: deno.json publishes adapters/netlify/src as @hono/netlify, with hono mapped to jsr:@hono/hono.",
       "category": "module",
       "kind": "library",
       "surfaces": []
@@ -431,7 +509,7 @@
     {
       "name": null,
       "root": "benchmarks/fetch",
-      "tool": "npm",
+      "tool": "bun",
       "manifest": "benchmarks/fetch/package.json",
       "lockfile": null,
       "languages": [
@@ -553,60 +631,172 @@
   ],
   "module_edges": [
     {
+      "from": "hono",
+      "to": "@hono/aws-lambda",
+      "kind": "workspace-member",
+      "declared_in": "pnpm-workspace.yaml:3",
+      "via": "the pnpm workspace glob adapters/*"
+    },
+    {
+      "from": "hono",
+      "to": "@hono/bun",
+      "kind": "workspace-member",
+      "declared_in": "pnpm-workspace.yaml:3",
+      "via": "the pnpm workspace glob adapters/*"
+    },
+    {
+      "from": "hono",
+      "to": "@hono/cloudflare-workers",
+      "kind": "workspace-member",
+      "declared_in": "pnpm-workspace.yaml:3",
+      "via": "the pnpm workspace glob adapters/*"
+    },
+    {
+      "from": "hono",
+      "to": "@hono/deno@adapters/deno@pnpm",
+      "kind": "workspace-member",
+      "declared_in": "pnpm-workspace.yaml:3",
+      "via": "the pnpm workspace glob adapters/*"
+    },
+    {
+      "from": "hono",
+      "to": "@hono/lambda-edge",
+      "kind": "workspace-member",
+      "declared_in": "pnpm-workspace.yaml:3",
+      "via": "the pnpm workspace glob adapters/*"
+    },
+    {
+      "from": "hono",
+      "to": "@hono/netlify@adapters/netlify@pnpm",
+      "kind": "workspace-member",
+      "declared_in": "pnpm-workspace.yaml:3",
+      "via": "the pnpm workspace glob adapters/*"
+    },
+    {
+      "from": "hono",
+      "to": "@hono/service-worker",
+      "kind": "workspace-member",
+      "declared_in": "pnpm-workspace.yaml:3",
+      "via": "the pnpm workspace glob adapters/*"
+    },
+    {
+      "from": "hono",
+      "to": "@hono/vercel",
+      "kind": "workspace-member",
+      "declared_in": "pnpm-workspace.yaml:3",
+      "via": "the pnpm workspace glob adapters/*"
+    },
+    {
+      "from": "@hono/aws-lambda",
+      "to": "hono",
+      "kind": "dev-dependency",
+      "declared_in": "adapters/aws-lambda/package.json:35",
+      "via": "workspace dependency (dev)"
+    },
+    {
+      "from": "@hono/bun",
+      "to": "hono",
+      "kind": "dev-dependency",
+      "declared_in": "adapters/bun/package.json:35",
+      "via": "workspace dependency (dev)"
+    },
+    {
+      "from": "@hono/cloudflare-workers",
+      "to": "hono",
+      "kind": "dev-dependency",
+      "declared_in": "adapters/cloudflare-workers/package.json:35",
+      "via": "workspace dependency (dev)"
+    },
+    {
+      "from": "@hono/deno@adapters/deno@pnpm",
+      "to": "hono",
+      "kind": "dev-dependency",
+      "declared_in": "adapters/deno/package.json:36",
+      "via": "workspace dependency (dev)"
+    },
+    {
+      "from": "@hono/lambda-edge",
+      "to": "hono",
+      "kind": "dev-dependency",
+      "declared_in": "adapters/lambda-edge/package.json:35",
+      "via": "workspace dependency (dev)"
+    },
+    {
+      "from": "@hono/netlify@adapters/netlify@pnpm",
+      "to": "hono",
+      "kind": "dev-dependency",
+      "declared_in": "adapters/netlify/package.json:35",
+      "via": "workspace dependency (dev)"
+    },
+    {
+      "from": "@hono/service-worker",
+      "to": "hono",
+      "kind": "dev-dependency",
+      "declared_in": "adapters/service-worker/package.json:35",
+      "via": "workspace dependency (dev)"
+    },
+    {
+      "from": "@hono/vercel",
+      "to": "hono",
+      "kind": "dev-dependency",
+      "declared_in": "adapters/vercel/package.json:35",
+      "via": "workspace dependency (dev)"
+    },
+    {
       "from": "@hono/aws-lambda",
       "to": "hono",
       "kind": "dependency",
-      "declared_in": "adapters/aws-lambda/package.json:35",
-      "via": "workspace dependency"
+      "declared_in": "adapters/aws-lambda/package.json:29",
+      "via": "peer dependency"
     },
     {
       "from": "@hono/bun",
       "to": "hono",
       "kind": "dependency",
-      "declared_in": "adapters/bun/package.json:35",
-      "via": "workspace dependency"
+      "declared_in": "adapters/bun/package.json:29",
+      "via": "peer dependency"
     },
     {
       "from": "@hono/cloudflare-workers",
       "to": "hono",
       "kind": "dependency",
-      "declared_in": "adapters/cloudflare-workers/package.json:35",
-      "via": "workspace dependency"
+      "declared_in": "adapters/cloudflare-workers/package.json:29",
+      "via": "peer dependency"
     },
     {
-      "from": "@hono/deno",
+      "from": "@hono/deno@adapters/deno@pnpm",
       "to": "hono",
       "kind": "dependency",
-      "declared_in": "adapters/deno/package.json:36",
-      "via": "workspace dependency"
+      "declared_in": "adapters/deno/package.json:30",
+      "via": "peer dependency"
     },
     {
       "from": "@hono/lambda-edge",
       "to": "hono",
       "kind": "dependency",
-      "declared_in": "adapters/lambda-edge/package.json:35",
-      "via": "workspace dependency"
+      "declared_in": "adapters/lambda-edge/package.json:29",
+      "via": "peer dependency"
     },
     {
-      "from": "@hono/netlify",
+      "from": "@hono/netlify@adapters/netlify@pnpm",
       "to": "hono",
       "kind": "dependency",
-      "declared_in": "adapters/netlify/package.json:35",
-      "via": "workspace dependency"
+      "declared_in": "adapters/netlify/package.json:29",
+      "via": "peer dependency"
     },
     {
       "from": "@hono/service-worker",
       "to": "hono",
       "kind": "dependency",
-      "declared_in": "adapters/service-worker/package.json:35",
-      "via": "workspace dependency"
+      "declared_in": "adapters/service-worker/package.json:29",
+      "via": "peer dependency"
     },
     {
       "from": "@hono/vercel",
       "to": "hono",
       "kind": "dependency",
-      "declared_in": "adapters/vercel/package.json:35",
-      "via": "workspace dependency"
+      "declared_in": "adapters/vercel/package.json:29",
+      "via": "peer dependency"
     },
     {
       "from": "adapters/deno/test",
@@ -1003,7 +1193,7 @@
         "what": "static assets from KV; also upgradeWebSocket, getConnInfo"
       },
       {
-        "module": "@hono/deno",
+        "module": "@hono/deno@adapters/deno@pnpm",
         "symbol": "adapters/deno/src/serve-static.ts::serveStatic",
         "at": "adapters/deno/src/serve-static.ts:8",
         "what": "static files for Deno; also upgradeWebSocket, toSSG, getConnInfo"
@@ -1015,7 +1205,7 @@
         "what": "Lambda@Edge handler"
       },
       {
-        "module": "@hono/netlify",
+        "module": "@hono/netlify@adapters/netlify@pnpm",
         "symbol": "adapters/netlify/src/handler.ts::handle",
         "at": "adapters/netlify/src/handler.ts:4",
         "what": "Netlify Edge Function handler"
@@ -1242,7 +1432,7 @@
         "what": "tests of adapters/cloudflare-workers/src after tsc"
       },
       {
-        "module": "@hono/deno",
+        "module": "@hono/deno@adapters/deno@pnpm",
         "at": "adapters/deno/package.json:18",
         "runner": "vitest",
         "what": "tests of adapters/deno/src after tsc"
@@ -1254,7 +1444,7 @@
         "what": "tests of adapters/lambda-edge/src after tsc"
       },
       {
-        "module": "@hono/netlify",
+        "module": "@hono/netlify@adapters/netlify@pnpm",
         "at": "adapters/netlify/package.json:18",
         "runner": "vitest",
         "what": "tests of adapters/netlify/src after tsc"
@@ -1701,8 +1891,8 @@
       "class": "not_enumerated"
     },
     {
-      "what": "adapters/deno and adapters/netlify have both a package.json and a deno.json in one folder with the same package name; jsr.json describes the root package for JSR. Each is one module here, with the second manifest in also_manifests",
-      "class": "two_manifests_one_module"
+      "what": "., adapters/deno and adapters/netlify each hold an npm unit (package.json) and a JSR unit of Deno (jsr.json or deno.json) that publish the same source; their files are owned by both units at the same depth, and the import maps of adapters/deno/test/deno.json:13 and runtime-tests/deno/deno.json:12 point into src/, which both units at . own (their edges name hono)",
+      "class": "ownership_ambiguous"
     },
     {
       "what": "each adapter also exists as a deprecated copy under src/adapter/<name>, part of the hono module; Cloudflare Pages exists only there",

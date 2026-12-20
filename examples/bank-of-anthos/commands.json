@@ -2333,6 +2333,38 @@
       "targets": [
         "frontend"
       ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "iac/tf-anthos-gke",
+      "root": "iac/tf-anthos-gke",
+      "argv": [
+        "terraform",
+        "init",
+        "-backend=false"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/terraform-validate-ci.yaml:47",
+      "has": "terraform init -backend=false",
+      "what": "Downloads the providers and registry modules of the Terraform root module without configuring a state backend; the CI matrix runs it in iac/tf-anthos-gke (.github/workflows/terraform-validate-ci.yaml:37, cd at line 46).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "iac/tf-multienv-cicd-anthos-autopilot",
+      "root": "iac/tf-multienv-cicd-anthos-autopilot",
+      "argv": [
+        "terraform",
+        "init",
+        "-backend=false"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/terraform-validate-ci.yaml:47",
+      "has": "terraform init -backend=false",
+      "what": "Downloads the providers and modules of the Terraform root module, its child module ./modules/ci-cd-pipeline included, without the gcs backend; the CI matrix runs it in iac/tf-multienv-cicd-anthos-autopilot (.github/workflows/terraform-validate-ci.yaml:38, cd at line 46).",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -4424,8 +4456,20 @@
     {
       "class": "other_kind",
       "unit": "bank-of-anthos",
-      "what": "Non-test/build/start commands: make checkstyle, make cluster, make monolith-fw-rule, make upgrade-py-deps, docs/releasing/make-release.sh, addlicense check in ci-pr.yaml, terraform init/validate in terraform-validate-ci.yaml.",
-      "why": "Linting, dependency upgrades, infrastructure provisioning, Terraform validation, and release automation fall outside the five command kinds."
+      "what": "Non-test/build/start commands: make checkstyle, make cluster, make monolith-fw-rule, make upgrade-py-deps, docs/releasing/make-release.sh, addlicense check in ci-pr.yaml.",
+      "why": "Linting, dependency upgrades, infrastructure provisioning, and release automation fall outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "iac/tf-anthos-gke",
+      "what": "terraform validate (.github/workflows/terraform-validate-ci.yaml:48); terraform plan, terraform apply and terraform destroy (iac/tf-anthos-gke/README.md:24,26,32).",
+      "why": "Validating, planning, provisioning and tearing down Google Cloud infrastructure fall outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "iac/tf-multienv-cicd-anthos-autopilot",
+      "what": "terraform validate (.github/workflows/terraform-validate-ci.yaml:48); terraform init with the gcs backend and terraform apply (docs/ci-cd-pipeline.md:130-131).",
+      "why": "Validating and provisioning Google Cloud infrastructure fall outside the five command kinds."
     },
     {
       "class": "other_kind",

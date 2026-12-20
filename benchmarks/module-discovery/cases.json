@@ -1,0 +1,20 @@
+{
+  "why": "Fifteen cases of examples/ that cover the kinds of build the question names: Node workspaces (npm, pnpm, yarn, Nx, mixed with Deno and Bun), Python (uv workspaces, pip folders, setup.py), JVM (Maven reactors, Gradle with included builds and Android), and repositories that mix them.",
+  "cases": [
+    {"case": "blueprint", "groups": ["node", "monorepo"]},
+    {"case": "bruno", "groups": ["node", "monorepo"]},
+    {"case": "nx-examples", "groups": ["node", "monorepo"]},
+    {"case": "actual", "groups": ["node", "jvm", "monorepo"]},
+    {"case": "hono", "groups": ["node", "monorepo"]},
+    {"case": "polar", "groups": ["node", "python", "monorepo"]},
+    {"case": "kotaemon", "groups": ["python", "multimodule"]},
+    {"case": "full-stack-fastapi", "groups": ["python", "node", "multimodule"]},
+    {"case": "reflex-llm-examples", "groups": ["python", "multimodule"]},
+    {"case": "mall", "groups": ["jvm", "multimodule"]},
+    {"case": "pdfsam", "groups": ["jvm", "multimodule"]},
+    {"case": "spring-boot-admin", "groups": ["jvm", "node", "multimodule"]},
+    {"case": "nowinandroid", "groups": ["jvm", "multimodule"]},
+    {"case": "kuvasz", "groups": ["jvm", "python", "multimodule"]},
+    {"case": "bank-of-anthos", "groups": ["jvm", "python", "monorepo"]}
+  ]
+}

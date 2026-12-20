@@ -541,6 +541,15 @@
       "config": {}
     },
     {
+      "name": null,
+      "kind": "msbuild-project",
+      "root": "pdfsam-basic/src/msi/CA/AddLine",
+      "manifest": "pdfsam-basic/src/msi/CA/AddLine/AddLine.sln",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
       "name": "AddLine",
       "kind": "dotnet-project",
       "root": "pdfsam-basic/src/msi/CA/AddLine/AddLine",

@@ -73,6 +73,20 @@
     {
       "from": "kotaemon-app",
       "to": "kotaemon",
+      "kind": "workspace-member",
+      "at": "pyproject.toml:41",
+      "via": "uv workspace member"
+    },
+    {
+      "from": "kotaemon-app",
+      "to": "ktem",
+      "kind": "workspace-member",
+      "at": "pyproject.toml:41",
+      "via": "uv workspace member"
+    },
+    {
+      "from": "kotaemon-app",
+      "to": "kotaemon",
       "kind": "dependency",
       "at": "pyproject.toml:21",
       "via": "uv-workspace-dependency"

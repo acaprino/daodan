@@ -306,60 +306,88 @@
   ],
   "module_edges": [
     {
+      "from": "kuvasz",
+      "to": ":app",
+      "kind": "workspace-member",
+      "at": "settings.gradle.kts:22",
+      "via": "include(\"app\", \"model\", \"shared\", \"ui\")"
+    },
+    {
+      "from": "kuvasz",
+      "to": ":model",
+      "kind": "workspace-member",
+      "at": "settings.gradle.kts:22",
+      "via": "include(\"app\", \"model\", \"shared\", \"ui\")"
+    },
+    {
+      "from": "kuvasz",
+      "to": ":shared",
+      "kind": "workspace-member",
+      "at": "settings.gradle.kts:22",
+      "via": "include(\"app\", \"model\", \"shared\", \"ui\")"
+    },
+    {
+      "from": "kuvasz",
+      "to": ":ui",
+      "kind": "workspace-member",
+      "at": "settings.gradle.kts:22",
+      "via": "include(\"app\", \"model\", \"shared\", \"ui\")"
+    },
+    {
       "from": ":app",
       "to": ":model",
-      "kind": "build-dependency",
+      "kind": "dependency",
       "at": "app/build.gradle.kts:44",
-      "via": "build dependency"
+      "via": "implementation(project(...))"
     },
     {
       "from": ":app",
       "to": ":shared",
-      "kind": "build-dependency",
+      "kind": "dependency",
       "at": "app/build.gradle.kts:45",
-      "via": "build dependency"
-    },
-    {
-      "from": ":app",
-      "to": ":ui",
-      "kind": "build-dependency",
-      "at": "app/build.gradle.kts:46",
-      "via": "build dependency"
+      "via": "implementation(project(...))"
     },
     {
       "from": ":app",
       "to": ":ui",
       "kind": "dependency",
+      "at": "app/build.gradle.kts:46",
+      "via": "implementation(project(...))"
+    },
+    {
+      "from": ":app",
+      "to": ":ui",
+      "kind": "assets",
       "at": "app/build.gradle.kts:346",
       "via": "copied resources (the public folder, after jsMinify)"
     },
     {
       "from": ":app",
       "to": "docs",
-      "kind": "http",
+      "kind": "codegen",
       "at": "app/build.gradle.kts:37",
       "via": "generated file (the OpenAPI document, by kapt)"
     },
     {
       "from": ":model",
       "to": ":shared",
-      "kind": "build-dependency",
+      "kind": "dependency",
       "at": "model/build.gradle.kts:39",
-      "via": "build dependency"
+      "via": "implementation(project(...))"
     },
     {
       "from": ":ui",
       "to": ":model",
-      "kind": "build-dependency",
+      "kind": "dependency",
       "at": "ui/build.gradle.kts:10",
-      "via": "build dependency"
+      "via": "implementation(project(...))"
     },
     {
       "from": ":ui",
       "to": ":shared",
-      "kind": "build-dependency",
+      "kind": "dependency",
       "at": "ui/build.gradle.kts:11",
-      "via": "build dependency"
+      "via": "implementation(project(...))"
     },
     {
       "from": ":ui",
@@ -371,23 +399,23 @@
     {
       "from": "kuvasz",
       "to": ":app",
-      "kind": "dependency",
+      "kind": "build-dependency",
       "at": "build.gradle.kts:47",
-      "via": "coverage aggregation"
+      "via": "kover(project(...)), coverage aggregation"
     },
     {
       "from": "kuvasz",
       "to": ":model",
-      "kind": "dependency",
+      "kind": "build-dependency",
       "at": "build.gradle.kts:48",
-      "via": "coverage aggregation"
+      "via": "kover(project(...)), coverage aggregation"
     },
     {
       "from": "kuvasz",
       "to": ":shared",
-      "kind": "dependency",
+      "kind": "build-dependency",
       "at": "build.gradle.kts:49",
-      "via": "coverage aggregation"
+      "via": "kover(project(...)), coverage aggregation"
     },
     {
       "from": "kbench",

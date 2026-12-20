@@ -549,6 +549,28 @@
      ".github/workflows/ui-tests/cypress.config.js"
     ]
    }
+  },
+  {
+   "name": null,
+   "kind": "terraform-module",
+   "root": "iac/tf-anthos-gke",
+   "manifest": "iac/tf-anthos-gke/main.tf",
+   "source_roots": [
+    "iac/tf-anthos-gke"
+   ],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": null,
+   "kind": "terraform-module",
+   "root": "iac/tf-multienv-cicd-anthos-autopilot",
+   "manifest": "iac/tf-multienv-cicd-anthos-autopilot/main.tf",
+   "source_roots": [
+    "iac/tf-multienv-cicd-anthos-autopilot"
+   ],
+   "depends_on": [],
+   "config": {}
   }
  ],
  "workspace": {
