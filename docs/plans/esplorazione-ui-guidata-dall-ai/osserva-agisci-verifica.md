@@ -230,7 +230,7 @@ Per Playwright il lavoro è solo tradurre i suoi esiti in `delivery` ed `effect`
 
 ### Chi realizza la parte AT-SPI
 
-Il contratto non dipende da chi lo realizza. Le vie sono due, e decide la misura M5:
+Il contratto non dipende da chi lo realizza. Le vie sono due. **Deciso da Alfio il 20 dicembre 2026: sceglie la misura M5.**
 
 - **Lettore di Daodan esteso.** `window_reader.py` resta su libatspi, il client ufficiale del bus, e riceve stati, completezza, risoluzione e attesa per eventi.
 - **Eseguibile agent-desktop in Kiri.** Un relay chiama `snapshot`, `click` e `wait` dell’eseguibile nell’immagine e traduce le risposte. Daodan non scrive quelle regole.
@@ -311,9 +311,12 @@ Le regole sono scritte prima delle corse. Le corse usano le app Qt e GTK del [co
 
 ## Decisioni per Alfio
 
-1. **Chi realizza la parte AT-SPI.** Lettore di Daodan esteso, eseguibile agent-desktop, oppure lascia decidere M5.
-2. **Ripresa dopo un riferimento scaduto.** Oggi la visita finisce. La proposta la fa continuare con una nuova lettura, dentro il budget.
-3. **Verbi oltre il clic.** Restano dopo una necessità misurata su due progetti, oppure si anticipano.
+Decisa il 20 dicembre 2026: **chi realizza la parte AT-SPI lo sceglie la misura M5**, fra lettore di Daodan esteso ed eseguibile agent-desktop.
+
+Restano aperte:
+
+1. **Ripresa dopo un riferimento scaduto.** Oggi la visita finisce. La proposta la fa continuare con una nuova lettura, dentro il budget.
+2. **Verbi oltre il clic.** Restano dopo una necessità misurata su due progetti, oppure si anticipano.
 
 ## Fonti
 
