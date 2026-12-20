@@ -48,9 +48,10 @@ stayed unchanged during discovery, validates the record and replaces the file at
 
 `premap.load_record` checks the schema and rows, then compares the inventory digest, root, unread files
 and exclusions with the snapshot. It also accepts records built from a caller-selected subset of sources.
-Steps 5 to 7 use `premap.current(manifest)`, which additionally verifies the selected sources and
-their inputs. It returns the checked record or raises `premap.Unavailable`. The read-only
-`premap.state(manifest)` reports `fresh`, `missing`, `corrupt` (unreadable or malformed) or `stale`
+Steps 5 to 9 use `premap.current(manifest)`, which also verifies the selected sources and their inputs.
+It returns the checked record or raises `premap.Unavailable`. Step 8 checks through `modules.ensure_graph`
+before using the graph, index or cached links. The read-only `premap.state(manifest)` reports
+`fresh`, `missing`, `corrupt` (unreadable or malformed) or `stale`
 (different snapshot or inputs). Only Step 4 retries deferred or failed model commands with a runner.
 
 To restore the record on a published snapshot, run

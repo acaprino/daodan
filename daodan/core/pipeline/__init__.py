@@ -495,11 +495,16 @@ class AssembleGraph(Step[Context]):
     @staticmethod
     def run(context: Context) -> dict:
         import collections
-        from daodan.core import modules
-        from daodan.core import resolve_edges
-        graph = modules.ensure_graph(context.manifest)  # `imports` and `calls`, which `find_modules` leaves out
-        state = resolve_edges.edge_state(context.manifest)
-        languages = state.get("languages") or {}
+        from daodan.core import modules, premap, resolve_edges
+        # Both the edge store and the route cache consult the model behind the module graph.
+        try:
+            graph = modules.ensure_graph(context.manifest, require_premap=True)
+        except premap.Unavailable as error:
+            graph = {"state": "failed", "reason": str(error), "remedy": error.remedy}
+            state = None
+        else:
+            state = resolve_edges.edge_state(context.manifest)
+        languages = (state or {}).get("languages") or {}
         gaps = []
 
         def say(message: str, gap: dict, language: str | None = None) -> None:
@@ -509,7 +514,7 @@ class AssembleGraph(Step[Context]):
         if graph["state"] != "fresh":
             detail = f"the module graph is {graph['state']}: {graph.get('reason', '')}"
             say(detail, {"kind": "module-graph-unavailable", "detail": detail,
-                         "remedy": "scan again to build the module graph"})
+                         "remedy": graph.get("remedy", "scan again to build the module graph")})
         linked = (context.results.get(LinkCalls.NAME) or {}).get("languages") or {}
         dynamic = context.results.get(RunAndObserve.NAME)
         outcomes = (dynamic or {}).get("languages") or {}
@@ -570,7 +575,7 @@ class AssembleGraph(Step[Context]):
                 detail = f"{language}: its report could not be read: {error!r}"
                 say(detail, {"kind": "unreadable-language-report", "detail": detail,
                              "remedy": "analyze again to refresh the report"}, language)
-        unserved = state.get("no_analyzer") or {}
+        unserved = (state or {}).get("no_analyzer") or {}
         for language, files in unserved.items():
             detail = f"{files} {language} files are in the snapshot and no analyzer lists the language: no graph"
             say(detail, {"kind": "no-analyzer", "language": language, "files": files, "detail": detail}, language)
@@ -579,7 +584,7 @@ class AssembleGraph(Step[Context]):
             detail = (f"calls between {one} and {other} are not resolved: each analyzer reads its own index, so a "
                       "project symbol of the other language can read as external")
             say(detail, {"kind": "not-joined", "languages": [one, other], "detail": detail})
-        routes = AssembleGraph.routes(context, say)
+        routes = AssembleGraph.routes(context, say) if state is not None else None
         ui_controls = (dynamic or {}).get("ui_controls", [])
         ui_gaps = (dynamic or {}).get("ui_gaps", [])
         optional = {"not-observed"} if dynamic is None else set()
