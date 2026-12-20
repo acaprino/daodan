@@ -2128,7 +2128,7 @@ try {
   assert.match(await flowPanel.getByRole('list', { name: 'Confini dei gruppi chiusi', exact: true }).innerText(), /entra in Pagamenti da a\.py · charge \(passo 1\)[\s\S]*esce da Pagamenti da b\.py · record \(passo 2\)/);
   await flowPanel.getByText(/da dimostrare: nessun arco dentro Pagamenti lega a\.py · charge a b\.py · record/).waitFor();
   await flowPanel.getByRole('list', { name: 'Dove si ferma la prova' }).getByText('call to refund is unresolved').waitFor();
-  const long = row(/^Flusso lungo\b.*\b43\s*passi$/);
+  const long = row(/^Flusso lungo\b.*\b4\s*3\s*passi$/);  // Count can space the animated digits in the accessible name.
   await long.click();
   await flowPanel.getByRole('heading', { name: 'Flusso lungo', exact: true }).waitFor();
   assert.equal(await steps.count(), 40);
