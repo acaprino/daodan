@@ -128,7 +128,7 @@ def test_failed_update_keeps_previous_edition_and_marks_age(local, monkeypatch):
     assert state["npm"]["state"] == "stale" and state["crates"]["error"]
     assert state["pypi"]["state"] == "ready"
     with catalog.connect(local) as db:
-        assert scan._lookup(db, "npm", "@scope/example")[0]["id"] == "MAL-a"
+        assert scan.lookup(db, "npm", "@scope/example")[0]["id"] == "MAL-a"
     assert _update(local, {})["npm"]["state"] == "ready"
 
 
@@ -183,7 +183,7 @@ def test_loopback_service_and_client(local, tmp_path):
                                       key.public_key().public_bytes_raw().hex())
             assert set(feeds) == set(catalog.FEEDS)
             with catalog.connect(target) as db:
-                assert scan._lookup(db, "epss", "CVE-2000-0001") == [0.42]
+                assert scan.lookup(db, "epss", "CVE-2000-0001") == [0.42]
         finally:
             server.shutdown()
 
@@ -310,14 +310,14 @@ def test_watch_reports_added_and_cleared_findings_once_even_when_checked_again(l
 def test_two_sources_have_independent_refreshes_and_updates_see_consistent_snapshots(local):
     changed = {"npm": _zip(_record("npm", "MAL-new", "other", versions=["1.0.0"])), "kev": b"invalid"}
     with catalog.connect(local) as reader:
-        assert scan._lookup(reader, "npm", "@scope/example")
+        assert scan.lookup(reader, "npm", "@scope/example")
         feeds = _update(local, changed)
         assert feeds["kev"]["state"] == "error" and feeds["npm"]["state"] == "ready"
-        assert not scan._lookup(reader, "npm", "other")
-        assert scan._lookup(reader, "npm", "@scope/example")
+        assert not scan.lookup(reader, "npm", "other")
+        assert scan.lookup(reader, "npm", "@scope/example")
     with catalog.connect(local) as reader:
-        assert scan._lookup(reader, "npm", "other") and not scan._lookup(reader, "npm", "@scope/example")
-        assert scan._lookup(reader, "kev", "CVE-2000-0001")
+        assert scan.lookup(reader, "npm", "other") and not scan.lookup(reader, "npm", "@scope/example")
+        assert scan.lookup(reader, "kev", "CVE-2000-0001")
 
 
 @pytest.mark.security_integration
@@ -436,8 +436,8 @@ def test_bad_row_rolls_back_every_source_even_after_valid_hashes(local, tmp_path
     with pytest.raises(ValueError, match="invalid"):
         _mirror(client, key, files)
     with catalog.connect(client) as db:
-        assert scan._lookup(db, "kev", "CVE-2000-0001") == ["2025-01-01"]
-        assert scan._lookup(db, "epss", "CVE-2000-0001") == [0.42]
+        assert scan.lookup(db, "kev", "CVE-2000-0001") == ["2025-01-01"]
+        assert scan.lookup(db, "epss", "CVE-2000-0001") == [0.42]
         assert all(r["state"] == "ready" for r in catalog.status(db).values())
 
 
@@ -459,7 +459,7 @@ def test_verify_repair_and_partial_mirror(local, tmp_path, capsys):
     _resign(key, files, index)
     assert _mirror(client, key, files)["kev"]["state"] == "error"
     with catalog.connect(client) as db:
-        assert scan._lookup(db, "kev", "CVE-2000-0001") == ["2025-01-01"]
+        assert scan.lookup(db, "kev", "CVE-2000-0001") == ["2025-01-01"]
     assert cli.main(["verify"]) == 0
     assert json.loads(capsys.readouterr().out)["feeds"]["npm"]["count"] == 1
     with catalog.connect(local, write=True) as db, db:
@@ -805,7 +805,7 @@ def test_python_installations_come_from_the_bound_index_without_route_cache(monk
 
 @pytest.mark.parametrize("lock", ["package-lock.json", "npm-shrinkwrap.json"])
 @pytest.mark.security_integration
-def test_npm_preflight_excludes_only_affected_public_roots_before_install_and_rebuild(local, lock):
+def test_npm_refusal_excludes_only_affected_public_roots_before_install_and_rebuild(local, lock):
     from daodan.core import preparation
     files = {}
     for folder, version, host in [("affected", "2.1.0", "registry.npmjs.org"), ("other", "2.1.1", "registry.npmjs.org"),
@@ -819,11 +819,12 @@ def test_npm_preflight_excludes_only_affected_public_roots_before_install_and_re
     assert all("affected" not in command for command in [*restore["lines"], *restore["generate"]])
     [gap] = restore["gaps"]
     assert gap["kind"] == "malicious_dependency_refused" and gap["path"] == "affected"
+    assert gap["file"] == f"affected/{lock}" and gap["advisory"] == "https://osv.dev/vulnerability/MAL-a"
     assert "MAL-a" in gap["detail"] and "@scope/example@2.1.0" in gap["detail"]
 
 
 @pytest.mark.security_integration
-def test_npm_preflight_uses_the_effective_lock_and_keeps_unverifiable_roots(local, monkeypatch):
+def test_npm_refusal_uses_the_effective_lock_and_keeps_unverifiable_roots(local, monkeypatch):
     from daodan.core import preparation
     from daodan.core.premap import npm_lock
     release = {"version": "2.1.0", "resolved": "https://registry.npmjs.org/example.tgz"}
@@ -837,8 +838,16 @@ def test_npm_preflight_uses_the_effective_lock_and_keeps_unverifiable_roots(loca
         files["npm-shrinkwrap.json"] = unreadable
         plan = preparation.node_prepare(files, files.get)
         assert plan["restores"]["npm"] == ["."] and plan["gaps"][0]["kind"] == "dependency_check_unavailable"
+        assert plan["gaps"][0]["reason_code"] == "lock_unreadable"
+    files["npm-shrinkwrap.json"] = json.dumps({"lockfileVersion": 1, "dependencies": {"@scope/example": release}})
+    plan = preparation.node_prepare(files, files.get)
+    assert plan["restores"]["npm"] == ["."] and plan["gaps"][0]["reason_code"] == "lock_format_unsupported"
+    files["npm-shrinkwrap.json"] = json.dumps({"packages": {"node_modules/@scope/example": release}})
     monkeypatch.setattr(catalog, "database", lambda: local.with_name("absent.db"))
-    assert preparation.node_prepare(files, files.get)["restores"]["npm"] == ["."]
+    plan = preparation.node_prepare(files, files.get)  # fail-open, and the unchecked restore says so
+    assert plan["restores"]["npm"] == ["."]
+    assert [(g["kind"], g["reason_code"], g["path"]) for g in plan["gaps"]] == [
+        ("dependency_check_unavailable", "catalog_missing", ".")]
 
 
 @pytest.mark.security_integration
@@ -867,16 +876,15 @@ def test_unassigned_declarations_outside_supported_feeds_limit_coverage(local):
 
 @pytest.mark.security_integration
 def test_a_changed_catalog_is_verified_before_reuse(local, tmp_path, monkeypatch):
-    from daodan.security.preflight import npm_preflight
-    lock = json.dumps({"packages": {"node_modules/@scope/example": {
-        "version": "2.1.0", "resolved": "https://registry.npmjs.org:443/example.tgz"}}})
-    assert npm_preflight("package-lock.json", lambda _: lock)["kind"] == "malicious_dependency_refused"
+    from daodan.security.preflight import refuse
+    release = [("@scope/example", "2.1.0")]
+    assert refuse("npm", release)["kind"] == "malicious_dependency_refused"
     key = distribution.signing_key(tmp_path / "secret")
     previous = distribution.publish(local, key, {})
     with catalog.connect(local, write=True) as db, db:
         db.execute("DELETE FROM records WHERE feed='npm'")
         db.commit()
-        assert npm_preflight("package-lock.json", lambda _: lock)["kind"] == "dependency_check_unavailable"
+        assert refuse("npm", release)["reason_code"] == "catalog_unreadable"
         with pytest.raises(ValueError, match="incomplete"):
             scan.report(local, {"modules": []}, {})
         with pytest.raises(ValueError, match="incomplete"):
@@ -965,7 +973,7 @@ def test_replacement_during_sync_retains_the_signed_generation(local, tmp_path):
             target = tmp_path / "device/data.db"
             distribution.sync(target, f"http://127.0.0.1:{server.server_port}", public)
             with catalog.edition(target) as db:
-                assert scan._lookup(db, "npm", "@scope/example")[0]["id"] == "MAL-a"
+                assert scan.lookup(db, "npm", "@scope/example")[0]["id"] == "MAL-a"
         finally:
             server.shutdown()
 
@@ -988,7 +996,7 @@ def test_legacy_mirror_retries_once_when_its_signed_manifest_changes(local, tmp_
     dest = tmp_path / "replica/data.db"
     distribution.sync(dest, "https://mirror.example.org", key.public_key().public_bytes_raw().hex(), fetch=fetch)
     with catalog.edition(dest) as db:
-        assert scan._lookup(db, "npm", "other")[0]["id"] == "MAL-new"
+        assert scan.lookup(db, "npm", "other")[0]["id"] == "MAL-new"
 
 
 def test_access_quota_revocation_and_token_file(local, tmp_path, monkeypatch, capsys):
@@ -1064,19 +1072,71 @@ def test_conflicting_groups_at_one_site_and_a_lock_projection_stay_distinct(loca
     assert missing["requirement"] == "^3" and missing["evidence"]["group"] == "peerDependencies"
 
 
-@pytest.mark.security_integration
-def test_preflight_reports_unknown_ranges_but_keeps_checking_other_packages(local):
-    from daodan.security.preflight import npm_preflight
+def test_refusal_reports_uncomparable_malware_records_but_keeps_checking_other_packages(local):
+    from daodan.security.preflight import refuse
     _update(local, {"npm": _zip(_record("npm", "GHSA-a", "one", events=[{"introduced": "unknown"}]),
+                                 _record("npm", "MAL-c", "three", events=[{"introduced": "unknown"}]),
                                  _record("npm", "MAL-b", "two", versions=["1.2.3"]))})
-    packages = {}
+    releases = []
+    for name, expected in (("one", None), ("three", ("dependency_check_unavailable", "uncomparable_record")),
+                           ("two", ("malicious_dependency_refused", None))):
+        releases.append((name, "1.2.3"))
+        gap = refuse("npm", releases)
+        assert (gap and (gap["kind"], gap.get("reason_code"))) == expected  # an ordinary record never stops it
 
-    def read(_):
-        return json.dumps({"packages": packages})
 
-    for name, kind in (("one", "dependency_check_unavailable"), ("two", "malicious_dependency_refused")):
-        packages["node_modules/" + name] = {"version": "1.2.3", "resolved": f"https://registry.npmjs.org/{name}.tgz"}
-        assert npm_preflight("package-lock.json", read)["kind"] == kind
+OSV_FORMS = {"versions": {"versions": ["1.2.3"]},
+             "fixed": {"events": [{"introduced": "1.0.0"}, {"fixed": "2.0.0"}]},
+             "last_affected": {"events": [{"introduced": "0"}, {"last_affected": "1.2.3"}]},
+             "limit": {"events": [{"introduced": "1.0.0"}, {"limit": "2.0.0"}]}}
+
+
+@pytest.mark.parametrize("form", OSV_FORMS)
+def test_refuse_stops_only_a_matching_malware_record_and_is_never_silent_without_a_check(local, form):
+    """The decision table of the preventive check, on the local catalog alone: fast, and part of Verify."""
+    from daodan.security.preflight import refuse
+    _update(local, {"npm": _zip(_record("npm", "MAL-evil", "evil", **OSV_FORMS[form]),
+                                 _record("npm", "GHSA-plain", "plain", versions=["1.2.3"]))})
+    hit = refuse("npm", [("plain", "1.2.3"), ("evil", "1.2.3")])
+    assert hit["kind"] == "malicious_dependency_refused" and "reason_code" not in hit
+    assert hit["advisory"] == "https://osv.dev/vulnerability/MAL-evil" and "evil@1.2.3" in hit["detail"]
+    assert refuse("npm", [("evil", "2.0.0"), ("plain", "1.2.3")]) is None  # no malware match; an ordinary one
+    assert refuse("npm", []) is None
+    with catalog.connect(local, write=True) as db, db:
+        db.execute("UPDATE feeds SET checked=1 WHERE feed='npm'")
+    stale = refuse("npm", [("evil", "1.2.3")])  # a malware record holds whatever the feed's age
+    assert stale["kind"] == "malicious_dependency_refused" and stale["reason_code"] == "feed_stale"
+    unverified = refuse("npm", [("evil", "2.0.0")])  # no match on a stale feed: fail-open, with the cause
+    assert (unverified["kind"], unverified["reason_code"]) == ("dependency_check_unavailable", "feed_stale")
+    with catalog.connect(local, write=True) as db, db:
+        db.execute("UPDATE feeds SET checked=NULL WHERE feed='npm'")
+    assert refuse("npm", [("evil", "1.2.3")])["reason_code"] == "feed_missing"
+    absent = refuse("npm", [("evil", "1.2.3")], edition=local.with_name("absent.sqlite3"))
+    assert (absent["kind"], absent["reason_code"]) == ("dependency_check_unavailable", "catalog_missing")
+    with catalog.connect(local, write=True) as db, db:
+        db.execute("UPDATE feeds SET checked=? WHERE feed='npm'", (int(time.time()),))
+    for request in ("^1.2.3", "latest", "https://registry.npmjs.org/evil.tgz"):  # never compared, never silent
+        assert refuse("npm", [("evil", request)])["reason_code"] == "not_a_release"
+        assert refuse("npm", [("evil", request), ("evil", "1.2.3")])["kind"] == "malicious_dependency_refused"
+
+
+def test_the_dependency_check_reads_no_lockfile():
+    """No module of `daodan/security/` imports the npm lock reader or a preparation directly, and `refuse` opens and
+    parses nothing (`ast`): the producers pass coordinates."""
+    import ast
+    from pathlib import Path
+    folder = Path(__file__).resolve().parents[1] / "daodan" / "security"
+    for path in sorted(folder.glob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"), str(path))):
+            names = ([alias.name for alias in node.names] if isinstance(node, ast.Import) else
+                     [node.module or ""] + [f"{node.module}.{alias.name}" for alias in node.names]
+                     if isinstance(node, ast.ImportFrom) else [])
+            assert not any(name.startswith(("daodan.core.preparation", "daodan.core.premap.npm_lock"))
+                           for name in names), path.name
+    refusal = ast.parse((folder / "preflight.py").read_text(encoding="utf-8"))
+    called = {node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
+              for node in ast.walk(refusal) if isinstance(node, ast.Call)}
+    assert not called & {"open", "read_text", "read_bytes", "loads", "load"}
 
 
 @pytest.mark.security_integration

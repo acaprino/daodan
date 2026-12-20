@@ -16,14 +16,14 @@ from daodan.security.inventory import components
 from daodan.security.matching import affected
 
 
-def _lookup(db, feed, name):
+def lookup(db, feed, name):
     return [json.loads(row[0]) for row in db.execute(
         "SELECT payload FROM records WHERE feed=? AND name=?", (feed, name))]
 
 
 def match_package(db, eco, name, version, evidence, gaps):
     matches = []
-    for advisory in _lookup(db, eco, name):
+    for advisory in lookup(db, eco, name):
         try:
             hit, fixes = affected(eco, version, advisory)
         except ValueError:
@@ -37,14 +37,14 @@ def match_package(db, eco, name, version, evidence, gaps):
                  "malware": any(r["source"] == "MAL" for r in records.values())}
         for cve in cves:
             for feed in ("kev", "epss"):
-                if data := _lookup(db, feed, cve):
+                if data := lookup(db, feed, cve):
                     entry[feed][cve] = data[0]
         yield entry
 
 
 def _release(db, purl, eco, version, evidence):
     """Match only numeric cycles published for this exact package URL. No inference from product labels."""
-    for product in _lookup(db, "cycles", purl):
+    for product in lookup(db, "cycles", purl):
         for row in sorted(product["cycles"], key=lambda r: len(r["cycle"]), reverse=True):
             cycle = row["cycle"]
             if not versions.in_cycle(eco, version, cycle):
@@ -72,7 +72,7 @@ def _uncertain(db, feeds, eco, name, request, site, gaps):
     item["requirement"] = request
     if feeds[eco]["state"] == "missing":
         return {**item, "reason": "missing_feed"}
-    for record in _lookup(db, eco, name):
+    for record in lookup(db, eco, name):
         try:
             overlap = matching.possible(constraint, record)
         except ValueError:

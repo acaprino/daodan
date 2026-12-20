@@ -27,14 +27,18 @@ workspace. Advisories can also change while all project inputs remain identical.
 - One competence per step and one owner per fact. A step never rediscovers what an earlier step established: it
   reads that step's record. Where the owner could not establish a fact, the step that needs it uses a fallback and
   writes the fallback beside the datum.
-- Every step declares `NAME`, `INPUTS`, `OUTPUTS`, `EXECUTES` and `WITHOUT`. A failure the step foresees
-  (`StepFailed`) stops dependent work and records a cause and remedy. An unexpected error propagates
-  when `WITHOUT` is `None`. Otherwise the runner logs `WITHOUT` as the remedy and continues.
+- Every step declares `NAME`, `INPUTS` (the optional ones in `OPTIONAL`) and `PRODUCTS`, from which `OUTPUTS` is
+  derived (`pipeline/contracts.py`, `Step`); `EXECUTES`, `WITHOUT`, `DISCOVERY` and `AFTER_FAILURE` are declared
+  where they differ from their defaults. A failure the step foresees (`StepFailed`) stops dependent work and records
+  a cause and remedy. An unexpected error propagates when `WITHOUT` is `None`. Otherwise the runner logs `WITHOUT`
+  as the remedy and continues.
   One orchestrator, `pipeline.run`, runs the steps in order. It skips steps 3, 4 and 6 when their
   records are fresh (`pipeline._fresh`, `step.skipped`); steps 5 and 7 skip per analyzer.
-  The independent final check also runs after an assembly failure when selected. The runner reports the
-  original failure and propagates an unexpected assembly exception after the check. An explicit stop at
-  assembly or an interruption ends the run there.
+  After a failure only the step the failed one names in `AFTER_FAILURE` still runs, when selected
+  (`pipeline._continue_after_failure`): `find_entry_points` after `link_calls`
+  ([Link calls before finding entry points](2026-12-15-link-calls-before-finding-entry-points.md)), and the
+  independent final check after `assemble_graph`. The runner reports the original failure and propagates an
+  unexpected assembly exception after the check. An explicit stop at assembly or an interruption ends the run there.
 - Nothing left undone is silent. Every `warning` or `error` event carries a `cause` and a `remedy`: `events.Bus.emit`
   raises without them. Everything a step could not do is a gap with its cause, and its remedy where the code knows
   one.
@@ -67,12 +71,14 @@ workspace. Advisories can also change while all project inputs remain identical.
   `flow_paths` or the MCP service) writes it; the others read it.
 - `check_dependencies` owns the security verdict. In a full pass it follows assembly. A discovery-only pass
   runs steps 3, 4 and 6 and 9. Both use the same local catalog and the same recorded inputs. The check reads step 4's
-  records, current installed packages and referenced coordinates from step 6. Step 7 is optional. Neither a route join nor a
-  successful graph verdict is required. Only step 9 replaces `security.json` beside the manifest.
-- A preventive decision must precede the install it protects. Kiri omits the npm restore and rebuild of a root
-  whose effective lock identifies a public release matching a malware advisory. This narrower decision uses
-  the same matcher. A possible overlap, a moving tag or an ordinary vulnerability cannot justify that refusal.
-  The final check still covers the lock, other roots and other supported ecosystems.
+  records (the pre-map and the module technologies) and the installed distributions and external package coordinates
+  that step 5's indexes recorded in the edge store (`CheckDependencies.INPUTS`, `engine_pass.indexed_dependencies`).
+  Step 7 is optional. Neither a route join nor a successful graph verdict is required. Only step 9 replaces
+  `security.json` beside the manifest.
+- `check_dependencies` decides nothing before an install. Refusing a known malicious release before its install is
+  the decision of the producer that reads the lock
+  ([Refuse known malicious releases through the producer, before dependency code runs](2026-12-19-refuse-known-malicious-releases-through-the-producer-before-dependency-code-runs.md));
+  its gaps reach this step as inventory gaps.
 
 ## Alternatives considered
 
@@ -108,7 +114,7 @@ workspace. Advisories can also change while all project inputs remain identical.
 - No stale assembly can survive a change in a step it reads; the cost is a re-read of the owners' records at every
   analysis.
 - The cache of links is only as fresh as its key: a link reader left out of `_links_reader_digest` does not
-  invalidate `flow-links.json` when it changes. `link_strategies.py`, which `flows.link_facts` imports, is left out.
+  invalidate `flow-links.json` when it changes.
 - A failure to compute the links is a `routes-unavailable` gap and stops no other report.
 
 ## Evidence
@@ -130,6 +136,8 @@ workspace. Advisories can also change while all project inputs remain identical.
 ## Related
 
 - [Check dependencies against one verified local edition](2026-12-13-check-dependencies-against-one-verified-local-edition.md)
+- [Refuse known malicious releases through the producer, before dependency code runs](2026-12-19-refuse-known-malicious-releases-through-the-producer-before-dependency-code-runs.md)
+- [Link calls before finding entry points](2026-12-15-link-calls-before-finding-entry-points.md)
 - [Compute the plan on each call and share it across the App, MCP and the CLI](2026-11-25-compute-the-plan-on-each-call-and-share-it-across-surfaces.md)
 - [Recognize the stack from the inventory with Daodan's internal package](2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)
 - [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)
