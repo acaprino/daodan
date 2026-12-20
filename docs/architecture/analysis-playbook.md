@@ -155,6 +155,10 @@ A step implements `run` and owns its persisted records. `prepare` runs before ca
 When a step selects services, implement `components()` from the same registry used at execution time.
 Report a known blocking failure with `StepFailed(cause, remedy)`. Preserve interruptions.
 
+Read the build model with `premap.current(manifest)`. For a required model, translate `premap.Unavailable`
+into `StepFailed` with its cause and remedy. Only [`find_modules`](steps/04-find-modules.md#pre-map-ownership-and-recovery)
+may run the pre-map sources or replace `premap.json`, including during a partial analysis.
+
 - `NAME` is a stable ID. `INPUTS` names earlier products. `OPTIONAL` allows absent evidence.
 - `PRODUCTS` maps each output name to a `Product(fields, project)`. The fields are JSON Schemas.
   Project a small summary of the local report, or return `None` for absent evidence. The registry derives

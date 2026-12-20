@@ -493,9 +493,10 @@ def fresh(manifest: Path, *, facts: dict | None = None) -> dict | None:
     if stack is None:
         return None
     if facts is None:
-        if premap.state(manifest)["state"] != "fresh":
+        try:
+            facts = premap.current(manifest)
+        except premap.Unavailable:
             return None
-        facts = premap.ensure(manifest)
     digest = _inputs(manifest, facts, stack, readonly=True)[0]
     return _read(manifest, digest) if digest else None
 
@@ -506,13 +507,13 @@ def state(manifest: Path, *, facts: dict | None = None) -> str:
     return "stale" if path(manifest).is_file() else "missing"
 
 
-def ensure(manifest: Path, *, facts: dict | None = None) -> dict:
-    """The record of `manifest`, derived and written again when it is not fresh: the stack step's record first, whose build
-    tools choose the pre-map's sources, then the pre-map."""
+def ensure(manifest: Path, *, facts: dict | None = None, recognized: dict | None = None) -> dict:
+    """Refresh the technology projection using supplied facts or an existing, current pre-map."""
     manifest = Path(manifest).resolve()
+    if facts is None:
+        facts = premap.current(manifest)
     registry = service_registry.load()
-    stack = stack_recognition.ensure(manifest, registry)
-    facts = premap.ensure(manifest) if facts is None else facts
+    stack = recognized if recognized is not None else stack_recognition.ensure(manifest, registry)
     inputs = _inputs(manifest, facts, stack)
     record = _read(manifest, inputs[0])
     if record is None:

@@ -348,9 +348,9 @@ class RecognizeTests(unittest.TestCase):
         manifest = cls.work / "snapshot/manifest.sqlite"
         from daodan.core import premap
         from model_answers import answered, npm_package
-        with answered(premap.npm, [npm_package(".", "root"), npm_package("web", "web"),
-                                   npm_package("packages/resend", "resend")]):  # npm names the workspace's packages
-            snapshot.main(["write", str(project), "--out", str(manifest), "--no-engine", "--no-index"])
+        packages = [npm_package(".", "root"), npm_package("web", "web"), npm_package("packages/resend", "resend")]
+        cls.enterClassContext(answered(premap.npm, packages))
+        snapshot.main(["write", str(project), "--out", str(manifest), "--no-engine", "--no-index"])
         cls.manifest = manifest
 
     def setUp(self):
@@ -405,13 +405,13 @@ class RecognizeTests(unittest.TestCase):
         self.assertEqual(technologies.state(self.manifest), "fresh")
         self.assertEqual(technologies.ensure(self.manifest), self.record)
         self.assertEqual((self.record["target"], self.record["root"] != ""), (".", True))
-        ensure = technologies.premap.ensure
-        technologies.premap.ensure = lambda manifest: {"excluded": [{"path": "api/requirements.txt", "why": "generated"}]}
+        ensure = technologies.premap.current
+        technologies.premap.current = lambda manifest: {"excluded": [{"path": "api/requirements.txt", "why": "generated"}]}
         try:
             self.assertEqual(technologies.state(self.manifest), "stale")
             again = technologies.ensure(self.manifest)
         finally:
-            technologies.premap.ensure = ensure
+            technologies.premap.current = ensure
             technologies.path(self.manifest).unlink()
         signs = {(s["sign"], s["path"]) for e in again["technologies"] if e["id"] == "stripe" for s in e["signs"]}
         self.assertIn(("package", "api/requirements.txt"), {(s["sign"], s["path"]) for e in self.record["technologies"]

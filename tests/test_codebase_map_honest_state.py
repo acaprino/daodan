@@ -39,6 +39,7 @@ def _project(tmp_path, extra: dict | None = None, fixture: str | None = "go") ->
         (project / rel).write_text(text, encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
+    pipeline.run(manifest, stop="find_modules", fast_scan=True)
     return project, manifest
 
 
@@ -204,11 +205,11 @@ def test_a_unit_or_a_run_that_gave_no_index_is_a_gap_of_the_stage(tmp_path):
     [gap] = _gaps(seen, "link_calls", "build_not_indexed")
     assert gap["path"] == "tools" and "exit code 1" in gap["detail"] and "panic: no packages" in gap["detail"]
 
-    _project_dir, manifest = _project(tmp_path / "probe", {"tools/go.mod": "module example.com/tools\n\ngo 1.21\n",
-                                                           "tools/tool.go": "package tools\n"}, fixture=None)
     probe = [{"prefix": "", "returncode": 1, "index": None, "stderr_tail": "no go.mod"},
              {"prefix": "tools", "returncode": 0, "index": "x.scip"}]
     with answered(premap.go, [go_module("tools", "example.com/tools")]):  # the go command names the module's folder
+        _project_dir, manifest = _project(tmp_path / "probe", {"tools/go.mod": "module example.com/tools\n\ngo 1.21\n",
+                                                               "tools/tool.go": "package tools\n"}, fixture=None)
         _result, seen = _run(manifest, lambda project_dir, work_dir, files=None, **given: _contract(runs=probe))
     assert not _gaps(seen, "link_calls", "build_not_indexed")
 
@@ -252,8 +253,6 @@ def test_a_declared_host_nobody_decided_stops_the_stage_before_its_build_and_aft
     from daodan.core import egress
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     monkeypatch.setattr(egress.socket, "getaddrinfo", lambda host, *_, **__: [(0, 0, 0, "", ("93.184.216.34", 0))])
-    project_dir, manifest = _project(tmp_path)
-    key = str(Path(project_dir).resolve())
     declared = {"hosts": ("proxy.corp.example",), "where": {"proxy.corp.example": ["go.mod"]}}
     built = []
 
@@ -263,6 +262,8 @@ def test_a_declared_host_nobody_decided_stops_the_stage_before_its_build_and_aft
     with mock.patch("daodan.core.preparation.declared", return_value=declared), \
             mock.patch("daodan.core.container.find_engine", return_value="the engine"), \
             answered(premap.go, [go_module(".", "example.com/fx")]):  # a module to build: the request comes first
+        project_dir, manifest = _project(tmp_path)
+        key = str(project_dir.resolve())
         result, seen = _run(manifest, index, fields={"needs_container": True})
         assert built == [] and result["link_calls"]["languages"]["go"]["state"] in ("failed", "unavailable")
         [gap] = _gaps(seen, "link_calls", "approval_required")
@@ -299,6 +300,7 @@ def test_a_snapshot_of_a_folder_below_the_root_asks_and_is_answered_under_the_ro
     with mock.patch("daodan.core.preparation.declared", return_value=declared), \
             mock.patch("daodan.core.container.find_engine", return_value="the engine"), \
             answered(premap.go, [go_module("sub", "example.com/fx")]):  # the store's paths start at the root
+        pipeline.run(manifest, stop="find_modules", fast_scan=True)
         _run(manifest, index, fields={"needs_container": True})
         assert built == [] and egress.pending(below) == []
         assert [(row["host"], row["declared_in"]) for row in egress.pending(key)] == [
@@ -342,13 +344,12 @@ def test_an_analyzer_with_no_unit_takes_the_cause_of_its_build_model_s_gap():
 
 
 def test_an_analyzer_with_no_unit_says_its_build_model_s_failure_and_stays_unavailable(tmp_path):
-    from daodan.core import premap
     project, manifest = _project(tmp_path, {"src/A.java": "class A {}\n"}, fixture=None)
     spec = next(spec for spec in resolve_edges.ENGINES if spec.name == "scip-java")
-    record = premap.ensure(manifest)
+    record = premap.load_record(manifest)
     failed = {"kind": "model_failed", "source": "maven@3.10.0", "path": ".", "detail": "mvn: the POM does not parse",
               "remedy": "fix the POM"}
-    with mock.patch("daodan.core.premap.ensure", return_value={**record, "gaps": [*record.get("gaps", ()), failed]}):
+    with mock.patch.object(premap, "load_record", return_value={**record, "gaps": [*record["gaps"], failed]}):
         report = engine_pass.index_stage(spec, manifest, project)
     assert (report["available"], report["reason"], report["install"]) == (False, failed["detail"], "fix the POM")
 

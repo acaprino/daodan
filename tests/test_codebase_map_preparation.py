@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 from daodan.core import preparation  # noqa: E402
 
 ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "restore"
+LOCK = {"lockfileVersion": 3, "packages": {}}  # a readable npm lock that selects no public release
 
 
 def recorded(manager):
@@ -108,19 +109,19 @@ def test_a_nested_folder_with_a_pnpm_or_yarn_lockfile_is_a_restore_of_its_own_wi
 
 
 def test_a_workspace_member_is_restored_from_the_root_only_beside_a_nested_project_with_a_lockfile():
-    manifests = {"package.json": {"name": "root", "workspaces": ["packages/*"]}, "package-lock.json": {},
+    manifests = {"package.json": {"name": "root", "workspaces": ["packages/*"]}, "package-lock.json": LOCK,
                  "packages/ui/package.json": {"name": "ui", "dependencies": {"ms": "2.1.3"}},
-                 "admin/package.json": {"name": "admin", "dependencies": {"ms": "2.1.3"}}, "admin/package-lock.json": {}}
+                 "admin/package.json": {"name": "admin", "dependencies": {"ms": "2.1.3"}}, "admin/package-lock.json": LOCK}
     plan = preparation.node_prepare(list(manifests), lambda rel: json.dumps(manifests[rel]))
     assert plan["restores"] == {"npm": [".", "admin"]} and plan["gaps"] == []
 
 
 def test_a_member_a_workspace_names_is_restored_by_the_root_only_even_with_a_lockfile_of_its_own():
     """A leftover `package-lock.json` in a member: the folder above names it, so the root installs it."""
-    manifests = {"package.json": {"name": "root", "workspaces": ["packages/*"]}, "package-lock.json": {},
+    manifests = {"package.json": {"name": "root", "workspaces": ["packages/*"]}, "package-lock.json": LOCK,
                  "packages/ui/package.json": {"name": "ui", "dependencies": {"ms": "2.1.3"}},
-                 "packages/ui/package-lock.json": {},
-                 "admin/package.json": {"name": "admin", "dependencies": {"ms": "2.1.3"}}, "admin/package-lock.json": {}}
+                 "packages/ui/package-lock.json": LOCK,
+                 "admin/package.json": {"name": "admin", "dependencies": {"ms": "2.1.3"}}, "admin/package-lock.json": LOCK}
     plan = preparation.node_prepare(list(manifests), lambda rel: json.dumps(manifests[rel]))
     assert plan["restores"] == {"npm": [".", "admin"]} and plan["gaps"] == []
 
@@ -138,8 +139,8 @@ def test_a_workspace_names_its_members_where_the_manager_that_restores_the_root_
     """pnpm reads `pnpm-workspace.yaml` and ignores the manifest's `workspaces`; npm and Yarn read `workspaces` and
     ignore the yaml: a declaration the manager does not read installs nothing, so the member is restored on its own."""
     # an npm root and a yaml naming `packages/*`: `npm ci` at the root installs no member
-    plan = prepared({"package.json": {"name": "root"}, "package-lock.json": {}, "pnpm-workspace.yaml": PNPM_PACKAGES,
-                     **UI, "packages/ui/package-lock.json": {}})
+    plan = prepared({"package.json": {"name": "root"}, "package-lock.json": LOCK, "pnpm-workspace.yaml": PNPM_PACKAGES,
+                     **UI, "packages/ui/package-lock.json": LOCK})
     assert plan["restores"] == {"npm": [".", "packages/ui"]} and plan["gaps"] == []
     # a pnpm root and `workspaces` in the manifest only
     plan = prepared({"package.json": {"name": "root", "workspaces": ["packages/*"]}, "pnpm-lock.yaml": "",
@@ -150,11 +151,11 @@ def test_a_workspace_names_its_members_where_the_manager_that_restores_the_root_
                      **UI, "packages/ui/pnpm-lock.yaml": ""})
     assert plan["restores"] == {"pnpm": ["."]} and plan["gaps"] == []
     # a member with no lockfile, which no declaration the root's manager reads names, is a gap, not an install
-    plan = prepared({"package.json": {"name": "root"}, "package-lock.json": {}, "pnpm-workspace.yaml": PNPM_PACKAGES, **UI})
+    plan = prepared({"package.json": {"name": "root"}, "package-lock.json": LOCK, "pnpm-workspace.yaml": PNPM_PACKAGES, **UI})
     assert plan["restores"] == {"npm": ["."]}
     assert [(g["kind"], g["manager"], g["path"]) for g in plan["gaps"]] == [("restore_failed", "npm", "packages/ui")]
     # `workspaces` as an object: its `packages` are the patterns
-    plan = prepared({"package.json": {"name": "root", "workspaces": {"packages": ["packages/*"]}}, "package-lock.json": {},
+    plan = prepared({"package.json": {"name": "root", "workspaces": {"packages": ["packages/*"]}}, "package-lock.json": LOCK,
                      **UI})
     assert plan["restores"] == {"npm": ["."]} and plan["gaps"] == []
 
@@ -162,20 +163,20 @@ def test_a_workspace_names_its_members_where_the_manager_that_restores_the_root_
 def test_a_workspace_root_an_outer_workspace_installs_names_no_members_of_its_own():
     """`ui` is a member of the root, and `ui` itself declares `examples/*`: the root's install does not read that, so
     `demo`, with a lockfile of its own, is restored on its own, from the outermost folder inward."""
-    plan = prepared({"package.json": {"name": "root", "workspaces": ["packages/*"]}, "package-lock.json": {},
+    plan = prepared({"package.json": {"name": "root", "workspaces": ["packages/*"]}, "package-lock.json": LOCK,
                      "packages/ui/package.json": {"name": "ui", "workspaces": ["examples/*"],
                                                   "dependencies": {"ms": "2.1.3"}},
-                     "packages/ui/package-lock.json": {},
+                     "packages/ui/package-lock.json": LOCK,
                      "packages/ui/examples/demo/package.json": {"name": "demo", "dependencies": {"ms": "2.1.3"}},
-                     "packages/ui/examples/demo/package-lock.json": {}})
+                     "packages/ui/examples/demo/package-lock.json": LOCK})
     assert plan["restores"] == {"npm": [".", "packages/ui/examples/demo"]} and plan["gaps"] == []
     # the root's own declaration still reaches a member below a folder that is not a member itself
-    plan = prepared({"package.json": {"name": "root", "workspaces": ["packages/**"]}, "package-lock.json": {},
+    plan = prepared({"package.json": {"name": "root", "workspaces": ["packages/**"]}, "package-lock.json": LOCK,
                      "packages/ui/package.json": {"name": "ui", "workspaces": ["examples/*"],
                                                   "dependencies": {"ms": "2.1.3"}},
-                     "packages/ui/package-lock.json": {},
+                     "packages/ui/package-lock.json": LOCK,
                      "packages/ui/examples/demo/package.json": {"name": "demo", "dependencies": {"ms": "2.1.3"}},
-                     "packages/ui/examples/demo/package-lock.json": {}})
+                     "packages/ui/examples/demo/package-lock.json": LOCK})
     assert plan["restores"] == {"npm": ["."]} and plan["gaps"] == []
 
 
@@ -247,7 +248,7 @@ def test_a_nested_package_no_workspace_names_and_no_lockfile_of_its_own_stays_a_
     """The owner's rule is every project at any depth, but a folder with no lockfile that no workspace names is not
     restored on its own: it may be a publish manifest (js-angular's `projects/ui-kit`) or a test fixture; a Lerna
     package is its root's `lerna bootstrap`'s (below)."""
-    manifests = {"package.json": {"name": "root"}, "package-lock.json": {},
+    manifests = {"package.json": {"name": "root"}, "package-lock.json": LOCK,
                  "landing/package.json": {"name": "landing", "dependencies": {"ms": "2.1.3"}}}
     plan = preparation.node_prepare(list(manifests), lambda rel: json.dumps(manifests[rel]))
     assert plan["restores"] == {"npm": ["."]}
@@ -943,9 +944,9 @@ def test_lerna_7_and_later_have_no_bootstrap_line_and_the_package_no_workspace_n
 
 def test_only_legacy_lerna_takes_over_a_member_with_its_own_lockfile():
     manifests = {"package.json": {"name": "root", "devDependencies": {"lerna": "^6.6.2"}},
-                 "lerna.json": {"version": "1.0.0"}, "package-lock.json": {},
+                 "lerna.json": {"version": "1.0.0"}, "package-lock.json": LOCK,
                  "packages/a/package.json": {"name": "@lrn/a", "dependencies": {"ms": "2.1.3"}},
-                 "packages/a/package-lock.json": {}}
+                 "packages/a/package-lock.json": LOCK}
     legacy = prepared(manifests)
     assert legacy["restores"] == {"npm": ["."], "lerna": ["."]}
     assert any("packages/a" in line and "npm rebuild" in line for line in legacy["generate"])
@@ -960,9 +961,9 @@ def test_only_legacy_lerna_takes_over_a_member_with_its_own_lockfile():
 
 def test_legacy_lerna_keeps_independent_restores_for_filtered_names_and_other_clients():
     manifests = {"package.json": {"name": "root", "devDependencies": {"lerna": "^6.6.2"}},
-                 "lerna.json": {"command": {"bootstrap": {"ignore": "@lrn/skip-*"}}}, "package-lock.json": {},
-                 "packages/a/package.json": {"name": "@lrn/a"}, "packages/a/package-lock.json": {},
-                 "packages/b/package.json": {"name": "@lrn/skip-b"}, "packages/b/package-lock.json": {},
+                 "lerna.json": {"command": {"bootstrap": {"ignore": "@lrn/skip-*"}}}, "package-lock.json": LOCK,
+                 "packages/a/package.json": {"name": "@lrn/a"}, "packages/a/package-lock.json": LOCK,
+                 "packages/b/package.json": {"name": "@lrn/skip-b"}, "packages/b/package-lock.json": LOCK,
                  "packages/c/package.json": {"name": "@lrn/c"}, "packages/c/pnpm-lock.yaml": ""}
     assert prepared(manifests)["restores"] == {"npm": [".", "packages/b"], "pnpm": ["packages/c"], "lerna": ["."]}
 
@@ -971,8 +972,8 @@ def test_typescript_prepared_reads_lerna_config_and_bun_lockfiles(tmp_path):
     from daodan.core.indexers import typescript
 
     manifests = {"package.json": {"name": "root", "devDependencies": {"lerna": "^6.6.2"}},
-                 "lerna.json": {}, "package-lock.json": {},
-                 "packages/a/package.json": {"name": "@lrn/a"}, "packages/a/package-lock.json": {},
+                 "lerna.json": {}, "package-lock.json": LOCK,
+                 "packages/a/package.json": {"name": "@lrn/a"}, "packages/a/package-lock.json": LOCK,
                  "other/package.json": {"name": "other"}, "other/bun.lock": {}}
     for rel, content in manifests.items():
         file = tmp_path / rel

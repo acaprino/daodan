@@ -123,7 +123,7 @@ def pre_map(project: Path, folder: Path) -> dict:
     from daodan.core import snapshot
     manifest = folder / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    return premap.ensure(manifest)
+    return premap.write(manifest)
 
 
 class FakeEngineTest(unittest.TestCase):

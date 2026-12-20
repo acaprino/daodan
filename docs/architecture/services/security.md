@@ -153,17 +153,21 @@ WantedBy=default.target
 
 ## Before an npm restore
 
-Kiri's Node preparation checks the effective npm lockfile against the local catalog before scheduling the
-restore and lifecycle scripts. An explicit public npm registry URL and an exact selection matching a MAL
-advisory remove that root from the restore and rebuild commands. The gap `malicious_dependency_refused`
-names the file, release and advisory. Other roots keep their own plans. Replace the affected selection in the
-project and refresh the snapshot to retry.
+Kiri's Node preparation reads the effective npm lockfile of each npm root before scheduling its restore and
+lifecycle scripts (`preparation/node.py`, `npm_refusal`). It passes the exact releases resolved from the public npm
+registry to [`refuse`](../../../daodan/security/preflight.py), which decides on the local catalog alone and reads
+no file of the project. A release matching a MAL advisory removes that root from the restore and rebuild commands,
+also when the npm feed is stale. The gap `malicious_dependency_refused` names the file, release and advisory. Other
+roots keep their own plans. Replace the affected selection in the project and refresh the snapshot to retry.
 
 This safeguard covers Daodan's planned npm restores. It cannot cover arbitrary install commands in project
 scripts, other package managers, unlocked requests or an unverified origin. It leaves ordinary vulnerability
-advisories to the final report. An unreadable lock or catalog yields `dependency_check_unavailable` and the
-restore can proceed. Without a local catalog there is no preventive match. Keep the updater running and
-inspect `daodan security status` before relying on coverage. No new Kiri egress permission is needed.
+advisories to the final report. When it cannot decide, the restore proceeds with a `dependency_check_unavailable`
+gap whose `reason_code` names the cause: `catalog_missing`, `catalog_unreadable`, `feed_missing`, `feed_stale`,
+`uncomparable_record`, `not_a_release`, `lock_unreadable` or `lock_format_unsupported` (an npm lockfile v1 is not
+read). A refused member of a legacy Lerna monorepo is still installed by the root's `lerna bootstrap`. Keep the updater running and inspect `daodan security status` before
+relying on coverage. No new Kiri egress permission is needed. See the
+[decision](../../adr/2026-12-19-refuse-known-malicious-releases-through-the-producer-before-dependency-code-runs.md).
 
 ## What the inventory covers
 

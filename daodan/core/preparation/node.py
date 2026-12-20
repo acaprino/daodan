@@ -796,6 +796,33 @@ def verify(scope: dict) -> str:
     return " && ".join(checks) or ":"
 
 
+def npm_refusal(rel: str, read) -> dict | None:
+    """The preventive check of one npm root, before `npm ci` and the rebuild run any script: this producer reads the
+    effective lock and passes its exact releases from the public registry (`npm_lock.locked(public_only=True)`) to
+    `security.preflight.refuse`, which reads no file. A refusal removes the root; any other gap keeps it planned."""
+    from daodan.core.premap import npm_lock
+    from daodan.security import preflight
+    try:
+        lock = json.loads(read(rel))
+        if not isinstance(lock, dict):
+            raise ValueError("the npm lock is not an object")
+    except (OSError, ValueError, TypeError, RecursionError) as error:
+        return {"kind": "dependency_check_unavailable", "reason_code": "lock_unreadable",
+                "detail": f"Could not read the releases of {rel} before the npm restore ({type(error).__name__}).",
+                "remedy": "Check the npm lockfile and refresh the snapshot."}
+    if not isinstance(lock.get("packages"), dict):  # lockfile v1 and older: no packages table to read releases from
+        return {"kind": "dependency_check_unavailable", "reason_code": "lock_format_unsupported",
+                "detail": f"{rel} has no packages table (npm lockfile v1): its releases were not checked before the"
+                          " npm restore.", "remedy": "Regenerate the lockfile with npm 7 or later."}
+    rows = npm_lock.locked(lock["packages"], rel, public_only=True).get("locked", ())
+    gap = preflight.refuse("npm", [(row["name"], row["version"]) for row in rows])
+    if gap is None:
+        return None
+    said = "Skipped npm restore for" if gap["kind"] == "malicious_dependency_refused" else (
+        "Planned the npm restore without a malware check for")
+    return {**gap, "detail": f"{said} {rel}. {gap['detail']}"}
+
+
 def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -> dict:
     """`{restores, lines, generate, hosts, gaps}` (plus `runtime` when `runtime_roots` is given) for Node packages."""
     files, named, manifests = list(files), {}, {}
@@ -860,12 +887,11 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
     blocked = refused({f for _manager, folders, _unlocked in found for f in folders}, [*local, *stated])
     # Apply before both the install and the later lifecycle commands, including scoped restores.
     from daodan.core.premap import npm_lock
-    from daodan.security import preflight
     for root, rel in sorted(npm_lock.effective_locks(files).items()):
         if roots.get(root) != "npm" or root in blocked:
             continue
-        if gap := preflight.npm_preflight(rel, read):
-            local.append({**gap, "path": root})
+        if gap := npm_refusal(rel, read):
+            local.append({**gap, "file": rel, "path": root})
             if gap["kind"] == "malicious_dependency_refused":
                 blocked.add(root)
     found = [

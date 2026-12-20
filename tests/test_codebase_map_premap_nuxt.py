@@ -79,6 +79,7 @@ def runner_for(answers):
 def read(tmp_path, files, name="nuxt3", answers=None):
     _, manifest = manifest_of(tmp_path, files)
     asked, run = runner_for(answers or {".": answer(name)})
+    premap.write(manifest)
     record = entry_points.write(manifest, sources=(entry_points.nuxt,), runner=run)
     record["bound"] = bound(manifest, record)
     return record, [g for g in record["gaps"] if g.get("source") == SOURCE], asked
@@ -430,6 +431,7 @@ def test_a_snapshot_with_no_package_json_declaring_nuxt_runs_nothing(tmp_path):
     _, manifest = manifest_of(tmp_path, files)
     with open_snapshot(manifest) as store:
         assert entry_points.nuxt.commands(premap.Context(manifest, store)) is None
+    premap.write(manifest)
     record = entry_points.write(manifest, sources=(entry_points.nuxt,), runner=lambda commands: 1 / 0)
     assert record["sources"][0]["state"] == "not_needed" and "framework_entries" not in record
 
@@ -516,6 +518,7 @@ def test_no_engine_carries_the_reason_and_nothing_of_the_project_runs_on_this_ma
     def spy(args, *given, **options):
         started.append(args)
         return real(args, *given, **options)
+    premap.write(manifest)
     with patch.object(container, "run_commands", run), patch.object(subprocess, "Popen", spy):
         record = entry_points.write(manifest, sources=(entry_points.nuxt,), runner=container_runner.runner(manifest))
     [gap] = [g for g in record["gaps"] if g.get("source") == SOURCE]
@@ -542,7 +545,7 @@ def test_the_source_is_registered_as_one_of_the_sources_that_give_entries_of_the
 
 def test_a_premap_made_before_the_source_is_stale(tmp_path):
     _, manifest = manifest_of(tmp_path, project("nuxt3"))
-    premap.write(manifest, sources=())
+    premap.write(manifest)
     before = tuple(source for source in entry_points.SOURCES if source is not entry_points.nuxt)
     entry_points.write(manifest, sources=before)
     assert entry_points.state(manifest, sources=before)["state"] == "fresh"
@@ -553,6 +556,7 @@ def test_the_rows_and_the_gaps_of_the_source_reach_the_flow_evidence(tmp_path):
     from daodan.core.entry_points.flow_entries import evidence
     files = project("nuxt3")
     _, manifest = manifest_of(tmp_path, files)
+    premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.nuxt,), runner=runner_for({".": answer("nuxt3")})[1])
     rows_, gaps = evidence(manifest)
     mine = [r for r in rows_ if r["reader"] == "nuxt"]
@@ -564,6 +568,7 @@ def test_the_rows_and_the_gaps_of_the_source_reach_the_flow_evidence(tmp_path):
 def test_a_premap_where_the_source_was_not_needed_gives_the_evidence_no_nuxt_row_and_no_gap(tmp_path):
     from daodan.core.entry_points.flow_entries import evidence
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"vue": "3.5.46"}}\n'})
+    premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.nuxt,), runner=lambda commands: 1 / 0)
     rows_, gaps = evidence(manifest)
     assert [r for r in rows_ if r["reader"] == "nuxt"] == [] and [g for g in gaps if g.get("source") == SOURCE] == []
@@ -583,6 +588,7 @@ def test_the_source_file_of_the_nuxt_reader_is_part_of_the_key_of_the_cached_lin
 @pytest.fixture(scope="module")
 def made(tmp_path_factory):
     _, manifest = manifest_of(tmp_path_factory.mktemp("nuxt-links"), project("nuxt3"))
+    premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.nuxt,), runner=runner_for({".": answer("nuxt3")})[1])
     return manifest
 
@@ -625,6 +631,7 @@ def test_the_premap_rows_are_the_modules_with_their_exports_and_the_links_report
     links' binder reads the snapshot's export record: a `defineEventHandler(...)` call is no function, so the links' gap says so."""
     from daodan.core import flows
     _, manifest = manifest_of(tmp_path, project("nuxt3"))
+    premap.write(manifest)
     record = entry_points.write(manifest, sources=(entry_points.nuxt,), runner=runner_for({".": answer("nuxt3")})[1])
     servers = [r for r in record["framework_entries"] if r["shape"] == "server-route"]
     assert servers and all(r["exports"] == ["default"] and r["symbol"] == f"{r['site']}::<module>" and "handler" not in r for r in servers)

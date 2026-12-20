@@ -59,7 +59,7 @@ every brief. If no isolated binding exists, declare the missing independence.
    provider definitions and shared preparation. Preserve `knowledge_selection`;
    assign scoped `knowledge_ids`, fingerprint and exact catalog load/reference
    bindings. Workers read assigned knowledge, apply it against source and return
-   `knowledge_usage` with scope, worker, hashes, references and application evidence.
+   `knowledge_usage` as `reviewer-common.md` defines it.
    Account for knowledge lenses in the same ledger.
    No worker receives peer findings before delivery.
    Use isolated contexts and the host's coordination mechanism.

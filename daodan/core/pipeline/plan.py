@@ -326,11 +326,10 @@ def _alternatives(offered: list[dict], units, choices: list[dict] | None, ui_rec
 def _env_context(manifest, project: str | None, *, history: bool = False) -> dict:
     """Shared context for listing command variables across actions (`_listed`): pre-map record, Git-tracked paths and
     locally saved user variable keys (never exposing user values in the plan)."""
-    import json
     from daodan.core import commands, container, dynamic, premap, script_discovery, ui_context
     ui = ui_context.recorded(manifest)
     try:
-        record = json.loads(premap.path(manifest).read_text(encoding="utf-8"))
+        record = premap.load_record(manifest)
         record = commands.merged(record, project) if project else record
         record = script_discovery.proposed(manifest, record, ui_record=ui)
     except (OSError, ValueError):

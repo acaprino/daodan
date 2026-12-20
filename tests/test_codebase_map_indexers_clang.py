@@ -1257,7 +1257,7 @@ def test_smoke_a_unit_that_configures_is_indexed_and_its_index_comes_back(tmp_pa
     from daodan.core import snapshot
     manifest = tmp_path / "snapshot" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    model = premap.ensure(manifest, sources=(premap.cmake,), runner=container_runner.runner(manifest))
+    model = premap.write(manifest, sources=(premap.cmake,), runner=container_runner.runner(manifest))
     given = clang.structure(model)
     assert {unit["kind"] for unit in given["units"]} == {"cmake-target"}
     result = clang.index(project, tmp_path / "work", cpus=2, **given)

@@ -100,25 +100,17 @@ def declarations(units, store):
     return rows
 
 
-def read_record(manifest):
-    from daodan.core import premap
-    report = premap.load_record(manifest)
-    if not premap.binding_matches(manifest, report["binding"]):
-        raise ValueError("the pre-map belongs to a different snapshot")
-    return report
-
-
 def evidence(manifest):
     """Load and validate the pre-map and the record of the entry points once for all of their flow-entry readers."""
-    from daodan.core import entry_points
+    from daodan.core import entry_points, premap
     from daodan.core.entry_points import FRAMEWORK_SOURCES, noir
     from daodan.core.premap import module_graph, python_build, renovate
     manifest = Path(manifest)
     try:
-        report = read_record(manifest)
+        report = premap.load_record(manifest)
     except (OSError, KeyError, TypeError, ValueError) as error:
         return [], [noir.unavailable(error), {"kind": "declared_entries_unavailable", "source": "manifesto",
-                    "detail": str(error), "remedy": "refresh the pre-map for this snapshot"}]
+                    "detail": str(error), "remedy": premap.Unavailable.remedy}]
     try:
         found = entry_points.read_record(manifest)
     except (OSError, KeyError, TypeError, ValueError) as error:

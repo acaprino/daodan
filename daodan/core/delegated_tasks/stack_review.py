@@ -118,9 +118,10 @@ def _verified(manifest: Path) -> tuple[dict, dict, dict]:
     """The current scan: a fresh pre-map, the technologies derived from exactly it, and the module graph they read."""
     from daodan.core import modules, premap, technologies
     manifest = Path(manifest).resolve()
-    if premap.state(manifest)["state"] != "fresh":
-        raise ValueError("review requires current verified technologies, run find_modules first")
-    facts = premap.load_record(manifest)
+    try:
+        facts = premap.current(manifest)
+    except premap.Unavailable as error:
+        raise ValueError("review requires current verified technologies, run find_modules first") from error
     record = technologies.fresh(manifest, facts=facts)
     if not record:
         raise ValueError("review requires current verified technologies, run find_modules first")

@@ -156,7 +156,7 @@ def test_manifest_only_run_drives_model_scan_and_keeps_the_cause_without_a_conta
         with patch.object(container, "find_engine", side_effect=container.Gap("engine offline", "start engine")):
             assert resolve_edges.main([str(manifest), "--pass"]) == 0
         assert any(gap.get("kind") == "model_not_run" and "engine offline" in gap["detail"]
-                   for gap in premap.ensure(manifest)["gaps"])
+                   for gap in premap.load_record(manifest)["gaps"])
         status = service.status("config")
         assert _modelled(status["plan"]) and not _modelling(status["plan"])  # current with the recorded container gaps
         assert pipeline.runtime(manifest)["state"] == "not-run"  # the default pass did not request observation

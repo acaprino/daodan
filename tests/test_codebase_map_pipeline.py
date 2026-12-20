@@ -326,14 +326,20 @@ def test_asked_to_run_on_the_same_snapshot_only_the_dynamic_step_runs_again(tmp_
         {"outputs": list(step.OUTPUTS), "reason": "inputs unchanged"} for step in pipeline.STEPS if step.NAME in fresh]
 
 
-def test_a_failure_of_the_dynamic_step_is_said_and_the_security_check_still_ends_the_run(tmp_path):
-    """What a run observes is added to the static graph: a dynamic step that breaks leaves that graph, says why,
-    and the pipeline goes on to the union."""
-    from daodan.core import dynamic
+def _scanned_snapshot(tmp_path: Path) -> Path:
     manifest = tmp_path / "out" / "manifest.sqlite"
     (tmp_path / "p").mkdir()
     (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
     snapshot.read_project(tmp_path / "p", manifest)
+    pipeline.run(manifest, stop="find_modules", fast_scan=True)
+    return manifest
+
+
+def test_a_failure_of_the_dynamic_step_is_said_and_the_security_check_still_ends_the_run(tmp_path):
+    """What a run observes is added to the static graph: a dynamic step that breaks leaves that graph, says why,
+    and the pipeline goes on to the union."""
+    from daodan.core import dynamic
+    manifest = _scanned_snapshot(tmp_path)
     seen = []
     with mock.patch.object(dynamic, "run", side_effect=RuntimeError("the recorder's file is gone")):
         result = pipeline.run(manifest, listeners=[seen.append], start="run_and_observe", run_commands="preselected")
@@ -355,10 +361,7 @@ def test_a_run_is_complete_only_when_no_step_failed_and_the_module_graph_is_fres
     so a step that fails the same way is not started again on every `ensure_edges`, and its state says the verdict."""
     import json
     from daodan.core import dynamic, flows, modules
-    manifest = tmp_path / "out" / "manifest.sqlite"
-    (tmp_path / "p").mkdir()
-    (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
-    snapshot.read_project(tmp_path / "p", manifest)
+    manifest = _scanned_snapshot(tmp_path)
 
     def report(**patched) -> dict:
         with mock.patch.object(resolve_edges, "run_pass", side_effect=lambda *given, **named: {
@@ -405,10 +408,7 @@ def test_a_tool_of_the_stack_that_failed_is_a_gap_the_step_says(tmp_path):
 
 def test_the_dynamic_step_off_is_skipped_by_choice_without_an_outcome_or_a_remedy(tmp_path):
     from daodan.core.pipeline import plan as planning
-    manifest = tmp_path / "out" / "manifest.sqlite"
-    (tmp_path / "p").mkdir()
-    (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
-    snapshot.read_project(tmp_path / "p", manifest)
+    manifest = _scanned_snapshot(tmp_path)
     seen = []
     with mock.patch("daodan.core.container.find_engine", side_effect=AssertionError("an engine was asked for")):
         result = pipeline.run(manifest, listeners=[seen.append], start="run_and_observe", run_commands="none")
@@ -461,10 +461,7 @@ def test_the_union_says_why_no_run_was_observed_when_the_dynamic_step_gave_no_re
     """A dynamic step that did not run in this analysis, or failed, leaves no reason per language: the union's
     gap carries that cause, not the words of a language no observer has."""
     from daodan.core import dynamic
-    manifest = tmp_path / "out" / "manifest.sqlite"
-    (tmp_path / "p").mkdir()
-    (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
-    snapshot.read_project(tmp_path / "p", manifest)
+    manifest = _scanned_snapshot(tmp_path)
 
     def details(**asked) -> list[str]:
         seen = []
@@ -546,10 +543,7 @@ def test_the_union_keeps_recoverable_entry_source_gaps(tmp_path):
 
 
 def test_an_interrupted_step_says_it_ends_before_the_interruption_leaves(tmp_path):
-    manifest = tmp_path / "out" / "manifest.sqlite"
-    (tmp_path / "p").mkdir()
-    (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
-    snapshot.read_project(tmp_path / "p", manifest)
+    manifest = _scanned_snapshot(tmp_path)
     seen = []
     with mock.patch.object(pipeline.LinkCalls, "run", side_effect=KeyboardInterrupt), pytest.raises(KeyboardInterrupt):
         pipeline.run(manifest, listeners=[seen.append], start="link_calls")
@@ -591,10 +585,7 @@ def test_a_stopped_pass_and_one_that_ended_without_a_word_leave_no_step_open(tmp
 
 def test_the_pass_records_how_long_each_stage_took(tmp_path):
     """The measure a time limit per analyzer needs: the report keeps the seconds of every stage that reported."""
-    manifest = tmp_path / "out" / "manifest.sqlite"
-    (tmp_path / "p").mkdir()
-    (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
-    snapshot.read_project(tmp_path / "p", manifest)
+    manifest = _scanned_snapshot(tmp_path)
     spec = engine_pass.ENGINE_LANGUAGES["go"]
     stage = {"available": True, "engine": "scip-go", "languages": {"go": {"state": "fresh"}}}
     with mock.patch.object(engine_pass, "pass_plan", return_value=([(spec, ["go"])], {}, "digest")), \
@@ -638,10 +629,7 @@ def test_an_error_a_step_the_others_need_does_not_foresee_is_said_before_it_leav
     """A step the pipeline cannot do without (`WITHOUT` is None) that raises anything else than `StepFailed` still
     says `step.failed` with the cause, and the error reaches the caller as before; `find_entry_points`, which needs
     no edge, runs first."""
-    manifest = tmp_path / "out" / "manifest.sqlite"
-    (tmp_path / "p").mkdir()
-    (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
-    snapshot.read_project(tmp_path / "p", manifest)
+    manifest = _scanned_snapshot(tmp_path)
     seen = []
     with mock.patch.object(pipeline.LinkCalls, "run", side_effect=RuntimeError("the index is gone")), \
             mock.patch.object(pipeline.FindEntryPoints, "fresh", return_value=None), \
@@ -827,7 +815,7 @@ def test_the_scan_runs_the_model_commands_in_daodans_container_with_the_engine_f
     assert found.call_count == 1
     assert [tool for tool, _ in asked] == ["renovate", "go", "noir"]
     assert [given for _, given in asked] == [engine, None, None]
-    ran = [*premap.ensure(manifest)["sources"], *entry_points.ensure(manifest)["sources"]]  # the entry points after the pre-map
+    ran = [*premap.load_record(manifest)["sources"], *entry_points.read_record(manifest)["sources"]]
     assert not [s for s in ran if s["state"] == "not_run"]
     sources = {e["data"]["phase"] for e in seen if e["kind"] == "progress" and e["step"] in ("find_modules", "find_entry_points")}
     assert {s["source"] for s in ran} == sources  # one progress event per source, under its step
@@ -846,7 +834,7 @@ def test_without_a_container_engine_the_model_sources_are_not_run_with_the_gap_a
             mock.patch.object(container, "run_commands", side_effect=AssertionError("a container started")):
         result = pipeline.run(manifest, listeners=[seen.append], stop="find_entry_points", discovery_only=True)
     assert "failed" not in result["find_modules"] and found.call_count == 1  # once for the pre-map and the entry points
-    record, found = premap.ensure(manifest), entry_points.ensure(manifest)
+    record, found = premap.load_record(manifest), entry_points.read_record(manifest)
     model = [s for s in (*record["sources"], *found["sources"]) if s["state"] not in ("ran", "not_needed")]
     assert {s["source"].split("@")[0] for s in model} == {"renovate", "go", "noir"}
     assert {s["state"] for s in model} == {"not_run"}

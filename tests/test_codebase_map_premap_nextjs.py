@@ -46,6 +46,7 @@ def runner_for(answers):
 def read(tmp_path, files, answers):
     _, manifest = manifest_of(tmp_path, files)
     asked, run = runner_for(answers)
+    premap.write(manifest)
     record = entry_points.write(manifest, sources=(entry_points.nextjs,), runner=run)
     return record, [g for g in record["gaps"] if g.get("source") == SOURCE], asked
 
@@ -200,6 +201,7 @@ def test_a_snapshot_with_no_package_json_declaring_next_runs_nothing(tmp_path):
     _, manifest = manifest_of(tmp_path, files)
     with open_snapshot(manifest) as store:
         assert entry_points.nextjs.commands(premap.Context(manifest, store)) is None
+    premap.write(manifest)
     record = entry_points.write(manifest, sources=(entry_points.nextjs,), runner=lambda commands: 1 / 0)
     assert record["sources"][0]["state"] == "not_needed" and "framework_entries" not in record
 
@@ -257,6 +259,7 @@ def test_in_an_analysis_the_source_has_a_preparation_that_takes_the_shared_resto
 def test_no_engine_carries_the_reason_and_never_runs_typegen_on_the_host(tmp_path):
     _, manifest = manifest_of(tmp_path, SHOP)
     _, run = recorder(state="gap")
+    premap.write(manifest)
     with patch.object(container, "run_commands", run):
         record = entry_points.write(manifest, sources=(entry_points.nextjs,), runner=container_runner.runner(manifest))
     [gap] = [g for g in record["gaps"] if g.get("source") == SOURCE]
@@ -270,7 +273,7 @@ def test_the_source_is_registered_with_a_facet_that_joins_nothing():
 
 def test_a_premap_made_before_the_source_is_stale(tmp_path):
     _, manifest = manifest_of(tmp_path, SHOP)
-    premap.write(manifest, sources=())
+    premap.write(manifest)
     before = tuple(source for source in entry_points.SOURCES if source is not entry_points.nextjs)
     entry_points.write(manifest, sources=before)
     assert entry_points.state(manifest, sources=before)["state"] == "fresh"
@@ -281,6 +284,7 @@ def test_the_framework_entries_and_the_gaps_of_the_source_reach_the_flow_evidenc
     from daodan.core.entry_points.flow_entries import evidence
     files = {rel: text for rel, text in SHOP.items() if rel != "app/orders/[id]/page.tsx"}  # its import has no file
     _, manifest = manifest_of(tmp_path, files)
+    premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.nextjs,), runner=runner_for({".": done()})[1])
     rows, gaps = evidence(manifest)
     assert {(r["site"], r["path"]) for r in rows if r["reader"] == "next"} == {
@@ -293,6 +297,7 @@ def test_the_framework_entries_and_the_gaps_of_the_source_reach_the_flow_evidenc
 def test_a_premap_where_the_source_was_not_needed_gives_the_evidence_no_framework_entry_and_no_gap(tmp_path):
     from daodan.core.entry_points.flow_entries import evidence
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"react": "19.3.1"}}\n'})
+    premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.nextjs,), runner=lambda commands: 1 / 0)
     rows, gaps = evidence(manifest)
     assert [r for r in rows if r["reader"] == "next"] == [] and [g for g in gaps if g.get("source") == SOURCE] == []

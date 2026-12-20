@@ -15,6 +15,7 @@ from daodan.core import engine_pass
 from daodan.core import flows
 from daodan.core import module_derive
 from daodan.core import modules
+from daodan.core import premap
 from daodan.core import snapshot
 from daodan.core import source_reader
 from daodan.core import system_brief
@@ -28,6 +29,7 @@ def test_polymorphic_call_keeps_its_observed_ends_in_both_directions(tmp_path):
     (root / "handlers.py").write_text("def first(): pass\ndef second(): pass\n", encoding="utf-8")
     manifest = tmp_path / "run" / "manifest.sqlite"
     snapshot.read_project(root, manifest)
+    premap.write(manifest)
     resolver = "test-recorder@1"
     with code_graph.Snapshot(manifest) as snap:
         (ident, file, caller, line, col), = snap.connection.execute(

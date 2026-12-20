@@ -203,10 +203,9 @@ def declared(record: dict) -> dict:
 def _premap(manifest: Path) -> dict:
     from daodan.core import premap
     try:
-        record = json.loads(premap.path(manifest).read_text(encoding="utf-8"))
+        return premap.load_record(manifest)
     except (OSError, ValueError):
         return {}
-    return record if isinstance(record, dict) else {}
 
 
 def _graph(manifest: Path) -> dict:

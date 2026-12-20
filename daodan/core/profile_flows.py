@@ -11,7 +11,6 @@ Zero regular expressions (`tests/test_codebase_map_patterns.py`) and zero projec
 """
 from __future__ import annotations
 
-import json
 from collections import defaultdict
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -23,17 +22,11 @@ FULL_STACK_TOOLS = frozenset({"compose", "skaffold", "kustomize", "helm"})
 
 def load_profiles(manifest: Path) -> list[dict[str, Any]]:
     """Read declared profiles from `premap.json` beside `manifest`; empty list when absent or unreadable."""
-    record_path = premap.path(Path(manifest))
-    if not record_path.is_file():
-        return []
     try:
-        record = json.loads(record_path.read_text(encoding="utf-8"))
+        raw = premap.load_record(manifest).get("profiles", ())
     except (OSError, ValueError, TypeError):
         return []
-    raw = record.get("profiles") if isinstance(record, dict) else None
-    if not isinstance(raw, list):
-        return []
-    return [row for row in raw if isinstance(row, dict) and isinstance(row.get("profile"), str) and row["profile"]]
+    return [row for row in raw if isinstance(row.get("profile"), str) and row["profile"]]
 
 
 def summary(manifest: Path, modules: list[dict[str, Any]] | None = None,

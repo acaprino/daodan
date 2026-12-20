@@ -15,7 +15,10 @@ items = "contract:evidenced-finding"
 
 [fields.knowledge_usage]
 type = "array"
-items = "contract:knowledge-usage"
+items = "object"
+# One per assigned knowledge input, [] when none is assigned: worker/scope ID, selection
+# fingerprint, body hash, reference hashes, loaded|failed status and how it was applied
+# (reviewer-common.md `## Context economy and coverage`).
 
 [fields.declined]
 type = "array"

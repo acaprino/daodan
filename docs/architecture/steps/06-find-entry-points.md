@@ -23,7 +23,7 @@ With a Python desktop graph it also reads the syntax candidates before observati
 | **Desktop cache** | `entry-candidates.json` beside the manifest. The cache key includes the edge store, the stack record and its receipt. A cache miss repeats the reading independently of the route tools. |
 | **Writes** | `entry-points.json` (`daodan/entry-points/v1`) beside the manifest: `binding`, `inputs_digest`, `sources` (one status per source), `noir_entries` (present when Noir ran, even with no row), `framework_entries` (present only when a framework source stated rows), `gaps`, `egress`, and `bound` (`{reading, rows, route_named}`) once the snapshot is read |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`): Noir and the frameworks' tools. See [Run the analysed project's code only in Daodan's container](../../adr/2026-12-11-run-project-code-only-in-daodans-container.md) |
-| **Failure** | Non-fatal (`WITHOUT = "the analysis goes on without routes; analyze again"`): `link_calls` does not read the record. One exception: a snapshot store that cannot be read raises `StepFailed` (`pipeline._inventory_only`) and the run stops here. A source that raises never fails the step: it becomes a gap of that source |
+| **Failure** | An unreadable snapshot or a missing, corrupt or stale [pre-map](04-find-modules.md#pre-map-ownership-and-recovery) raises `StepFailed` even with cached entries. A source exception becomes a gap. Other failures allow the analysis to continue without routes. |
 | **Freshness** | `FindEntryPoints.fresh` asks `entry_points.state`: the record is fresh for the same inventory digest, root, pre-map inputs (`_premap_inputs`: its `inputs_digest`, `packages`, `toolchains`, refused restores) and `NAME@VERSION` of the chosen sources. With a runner (`premap.freshness`) it is stale while a source is `failed`, `unavailable` or `not_run`, or after the answer about a host it asked for changed. A `not_run` whose recorded cause is `DAODAN_CONTAINER=off`, still set, is kept. `bound` has its own stamp (`entry_points.reading`) |
 
 The step guarantees that every source has a status in `sources` (`ran`, `not_needed`, `not_run`, `failed`,
@@ -47,9 +47,6 @@ match the contract; part of the entries is established outside the step:
 - **Template events are bound with the links.** `angular.bind` runs in `entries.compiled`, not in the step.
 - **The static entries of a project are in three files:** `entry-points.json` (the step), `entry-candidates.json`
   (the tree readers' cache) and `premap.json` for the starts the manifests declare (`flow_entries.evidence`).
-- **The step can derive the pre-map.** When no pre-map of the snapshot can be read, `entry_points.write` calls
-  `premap.ensure`, which derives and writes `premap.json`, the record of Step 4. In a pipeline run Step 4 has
-  written it before.
 
 ## Mechanics
 
@@ -63,7 +60,8 @@ own edges. Outside a resolved toolkit call, a lambda at an event argument (`comm
 of the tree reader, with its label, like an arrow function. The [benchmark](../../../benchmarks/gui-python/README.md) shows why the control name
 and evidence of execution remain with the press. No project code runs to read these candidates.
 
-The package is `daodan/core/entry_points/`. `__init__.py` orchestrates the sources with the pre-map's machinery
+The package is `daodan/core/entry_points/`. `entry_points.write` uses the supplied model or reads
+`premap.current(manifest)`. `__init__.py` orchestrates the entry sources with the pre-map's machinery
 (`premap.Context`, `premap._run`, `premap.join`) and writes the record; `daodan/core/binder.py` binds the rows.
 
 1. **Choose the sources** (`entry_points._chosen`). `CatalogRouter("entry_points.readers", …)` keeps a framework

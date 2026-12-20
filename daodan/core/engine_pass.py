@@ -555,6 +555,9 @@ def run_pass(manifest: Path, report_path: Path, bus=None) -> dict:
     """
     from daodan.core.pipeline import events
     manifest = Path(manifest).resolve()
+    from daodan.core import premap
+    premap.check_output(manifest, report_path)
+    premap.current(manifest)
     pipeline_run = bus is not None
     bus = bus or events.Bus(manifest.with_name(events.JOURNAL))
     plan, fresh, digest = pass_plan(manifest)
@@ -725,7 +728,8 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
     strategy = spec.strategy
     # The pre-map first: an indexer takes the project's structure from it and looks for no manifest itself.
     from daodan.core import preparation
-    record = premap.ensure(Path(manifest))
+    premap.check_output(manifest, out)
+    record = premap.current(manifest)
     options, declared, resolutions = _model_options(spec, strategy, record)
     options_digest = _key(options | resolutions)
     # The hosts the project declares for its dependencies, which the preparation of an indexer that builds in a

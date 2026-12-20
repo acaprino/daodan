@@ -55,6 +55,7 @@ Mukade ha completato cinque prove con il prompt aggiornato. In due di queste ha 
 [L2 · Scelte per progetto](esplorazione-ui-guidata-dall-ai/intake.md#l2--scelte-per-progetto) →
 [L3 · Memoria e grafo degli stati](esplorazione-ui-guidata-dall-ai/memoria-e-stati.md) →
 [L3 · Prompt e azioni](esplorazione-ui-guidata-dall-ai/turno-guidato.md) →
+[L3 · Il turno: osserva, agisci, verifica](esplorazione-ui-guidata-dall-ai/osserva-agisci-verifica.md) →
 [L4 · Sorgenti, licenze e prove](../research/prompt-ui-tools.md)
 
 ## Architettura

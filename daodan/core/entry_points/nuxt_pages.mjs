@@ -12,6 +12,7 @@
 // shortcut: `@nuxt/kit` is resolved from the project's folder, where npm puts it beside `nuxt` (measured: Nuxt 3.21.11 and 4.6.4);
 // a manager that does not hoist it (pnpm's strict layout) gives exit 3 and a gap, when one is met resolve it from `nuxt`'s folder.
 // shortcut: `loadNuxt` and `buildNuxt` write `.nuxt/` in the copy the container runs in, as `nuxt prepare` does before it.
+// Harmless while that copy is thrown away; give `buildDir` another folder if the container ever runs in the project's own folder.
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';

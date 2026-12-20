@@ -305,7 +305,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
     from real_build_tools import checkout_source
     import window_handlers
     from daodan.core import commands as kept
-    from daodan.core import container_runner, dynamic, egress, node_preparation, premap, resolve_edges, snapshot
+    from daodan.core import container_runner, dynamic, egress, node_preparation, pipeline, premap, resolve_edges, snapshot
     from daodan.core import stack_recognition
     from daodan.core.dynamic import app, runner
     from daodan.core.script_discovery import launchers
@@ -343,7 +343,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                     enter("stack")  # the toolkit imports a launcher's reach reads (`script_discovery.launchers`)
                     stack_recognition.ensure(manifest)
                 enter("premap")
-                record = premap.load_record(manifest) if mode == "resume" else premap.write(
+                record = premap.current(manifest) if mode == "resume" else pipeline.FindModules.ensure_premap(
                     manifest, runner=container_runner.runner(manifest))
                 linked = None
                 if mode != "resume":  # the pipeline's step 5: Python's graph is what a launcher's reach reads

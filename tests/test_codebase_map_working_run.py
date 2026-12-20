@@ -500,11 +500,11 @@ class WorkingRunTests(unittest.TestCase):
         premap.path(manifest).write_text(json.dumps({**premap.write(manifest), "ci_steps": [step]}), encoding="utf-8")
         runs = [{"declared_in": "pyproject.toml"}]
         self.assertEqual(premap.state(manifest)["state"], "fresh")
-        taken = dynamic.ci_steps(premap.ensure(manifest), runs)["steps"]  # as the dynamic step takes them
+        taken = dynamic.ci_steps(premap.load_record(manifest), runs)["steps"]  # as the dynamic step takes them
         self.assertEqual([item["run"] for item in taken], [step["run"]])  # Daodan's own store: its files are read
         self.ship(".daodan/map/runs/base/snapshot/premap.json")
         with self.assertRaisesRegex(ValueError, "came with the project"):
-            premap.ensure(manifest)
+            premap.load_record(manifest)
         from daodan.core import pipeline
         with self.assertRaisesRegex(ValueError, "came with the project"):
             pipeline.run(manifest, stop="find_modules")

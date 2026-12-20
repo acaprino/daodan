@@ -458,7 +458,7 @@ def base_for(manifest: Path, record: dict | None = None) -> dict:
     from daodan.core.snapshot_store import open_snapshot
 
     manifest = Path(manifest).resolve()
-    record = launchers.surfaces(manifest, premap.load_record(manifest) if record is None else record)
+    record = launchers.surfaces(manifest, premap.current(manifest) if record is None else record)
     found: dict[str, list[dict]] = {}
     with open_snapshot(manifest) as store:
         raw = Path(store["root"]).resolve()
@@ -1506,6 +1506,7 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
 
     if run_commands not in RUN_COMMANDS:
         raise ValueError(f"run_commands must be one of {', '.join(RUN_COMMANDS)}: {run_commands!r}")
+    record = premap.current(manifest)
     from daodan.core import observed_entries
     observed_entries.expire_passive(manifest)
     from daodan.core.pipeline import events
@@ -1514,9 +1515,9 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
     asked: dict = {}
     declared, paths = None, None  # the services of the project's CI (`services`), and where each is declared
     found: dict = {}  # each observer's alternatives (`offered`), written for the plan and the App (`OFFERED`)
-    record = None  # the pre-map with the project's commands, read when the first observer plans
     with code_graph.Snapshot(manifest) as snapshot:
         project = str(Path(snapshot.store["root"]).resolve())  # the name `egress` asks under (`egress.project_of`)
+        record = script_discovery.proposed(manifest, commands.merged(record, project))
         choices = commands.chosen(project) if run_commands == "chosen" else None
         all_user_values = commands.env_values(project)
         try:
@@ -1572,9 +1573,6 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                 except OSError:
                     return ""
 
-            if record is None:
-                record = script_discovery.proposed(manifest, commands.merged(premap.ensure(manifest), project))
-                # the user's and the assistant's first, then validated ui.json and commands-box proposals
             plans: dict = {}  # one plan per `tests` list: the alternatives' and the run's share it
 
             def plan(given: dict, files: list[str], read) -> dict:
@@ -1780,8 +1778,6 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                                  at, sites, cached.get("attempt", 0) + 1, control_gaps)
             told = ", ".join(f"{language}: {_told(outcomes[language])}" for language in wanted)
             bus.emit("analyzer.finished", f"{entry}: {told}", step=STEP, analyzer=entry, languages=wanted)
-        if record is None:  # no observer planned: the app's starts are offered all the same
-            record = script_discovery.proposed(manifest, commands.merged(premap.ensure(manifest), project))
         found[APP] = offered(None, record)
         found[STAGES] = stage_alternatives(record)
         (manifest.parent / RUNS).mkdir(parents=True, exist_ok=True)

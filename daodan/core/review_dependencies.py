@@ -206,9 +206,11 @@ def impact(maps, context, manifests, diff, production, technology_imports, *, si
                 raise ValueError(gate["reason"])
             stacks, gaps, uncertain = [], [], set()
             for side, manifest in (("base", base), ("candidate", candidate)):
-                if premap.state(manifest)["state"] != "fresh":
-                    raise ValueError(f"{side} pre-map unavailable or stale")
-                stack = technologies.fresh(manifest, facts=premap.load_record(manifest))
+                try:
+                    facts = premap.current(manifest)
+                except premap.Unavailable as error:
+                    raise ValueError(f"{side} pre-map unavailable or stale: {error}") from error
+                stack = technologies.fresh(manifest, facts=facts)
                 if not stack:
                     raise ValueError(f"{side} technologies unavailable or stale")
                 if stack.get("gaps"):

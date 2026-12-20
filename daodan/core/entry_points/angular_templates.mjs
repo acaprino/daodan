@@ -25,7 +25,9 @@
 // shortcut: the type-checker is refused unless its internal option `_enableTemplateTypeChecker` is on
 // (`benchmarks/angular-compiler/results/10_symbols_options.txt`) and `getTsSymbolOfSymbol` is a method Angular does not document;
 // a version that changes them gives an `error` for each call. A `tsconfig.json` with no `files` and no `include` makes the
-// program of the whole folder: the cost grows with the project, bounded by the time `angular.py` gives the command.
+// program of the whole folder: the cost grows with the project, bounded by the time `angular.py` gives the command. Move to the
+// public API when `@angular/compiler-cli` documents one that gives a template call's declaration, or when a release's `error`
+// rows show the option or the method gone.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -86,6 +88,7 @@ class Calls extends compiler.RecursiveAstVisitor {
   visitCall(ast, context) { this.note(ast); return super.visitCall(ast, context); }
   visitSafeCall(ast, context) { this.note(ast); return super.visitSafeCall(ast, context); }
   // shortcut: Angular up to 12 writes a call as `MethodCall`, not `Call`; those versions are not read, and the template says so.
+  // Read its `receiver` and `name` when more than one project of the corpus on Angular 12 or older loses entries to this gap.
   visitMethodCall(ast, context) { this.unread.push('this version of Angular writes a call as MethodCall: it is not read'); return super.visitMethodCall?.(ast, context); }
   visitSafeMethodCall(ast, context) { this.unread.push('this version of Angular writes a call as SafeMethodCall: it is not read'); return super.visitSafeMethodCall?.(ast, context); }
 }

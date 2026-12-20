@@ -50,6 +50,7 @@ def runner_for(answers):
 def read(tmp_path, files, name="framework", answers=None):
     _, manifest = manifest_of(tmp_path, files)
     asked, run = runner_for(answers or {".": answer(name)})
+    premap.write(manifest)
     record = entry_points.write(manifest, sources=(entry_points.react_router,), runner=run)
     record["bound"] = bound(manifest, record)
     return record, [g for g in record["gaps"] if g.get("source") == SOURCE], asked
@@ -192,6 +193,7 @@ def test_the_gap_of_a_root_data_function_reaches_the_links_and_its_function_is_a
     from daodan.core import flows
     files = project("framework", **{"app/root.tsx": ROOT, "app/routes/shop/layout.tsx": LAYOUT})
     _, manifest = manifest_of(tmp_path, files)
+    premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.react_router,), runner=runner_for({".": answer("framework")})[1])
     found = flows.cached_links(manifest, [])
     assert {(e["shape"], e["symbol"].split("::")[1], e["handler_source"]) for e in found["entries"]
@@ -199,6 +201,7 @@ def test_the_gap_of_a_root_data_function_reaches_the_links_and_its_function_is_a
         ("root-data", "loader", "react-router"), ("root-data", "action", "react-router"), ("layout-data", "loader", "react-router")}
     files = project("framework", **{"app/root.tsx": "export const loader = make();\nexport default function App() { return null; }\n"})
     _, manifest = manifest_of(tmp_path / "unbound", files)
+    premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.react_router,), runner=runner_for({".": answer("framework")})[1])
     assert [g for g in flows.cached_links(manifest, [])["gaps"] if g["site"].startswith("app/root.tsx")]
 
@@ -505,6 +508,7 @@ class Host:
         monkeypatch.setattr(subprocess, "Popen", popen)  # `run`, `call` and `check_output` start theirs through it
         monkeypatch.setattr(os, "system", system)
         monkeypatch.setattr(os, "popen", popen_pipe)
+        premap.write(self.manifest)
 
     def write(self, runner):
         return entry_points.write(self.manifest, sources=(entry_points.react_router,), runner=runner)
@@ -561,6 +565,7 @@ def test_the_check_of_that_test_fails_when_the_source_starts_a_command_of_the_pr
 
 def test_a_snapshot_with_no_package_json_declaring_the_command_runs_nothing(tmp_path):
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"react-router": "7.18.6"}}\n', "app/root.tsx": "export default null;\n"})
+    premap.write(manifest)
     record = entry_points.write(manifest, sources=(entry_points.react_router,), runner=lambda commands: 1 / 0)
     assert record["sources"][0]["state"] == "not_needed" and "framework_entries" not in record
 
@@ -585,6 +590,7 @@ def test_the_evidence_reads_the_rows_and_the_gaps_of_every_source_of_the_tuple(t
         if commands[0]["tool"] == "next":
             return [{"root": "/work", "returncode": 0, "stderr": "", "stdout": "" if c["argv"][0] == "npx" else VALIDATOR} for c in commands]
         return [{**answer("framework")} for _ in commands]
+    premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.nextjs, entry_points.react_router), runner=run)
     rows, gaps = evidence(manifest)
     assert {r["reader"] for r in rows} >= {"next", "react-router"}
@@ -603,7 +609,7 @@ def test_a_source_added_to_the_tuple_reaches_the_evidence_and_the_key_of_the_cac
     fake = types.SimpleNamespace(NAME="svelte-like", __file__=str(fake_file), from_record=lambda report: (
         [row], [{"kind": "model_partial", "path": "x", "detail": "gap of the fake", "source": "svelte-like@v1"}]))
     _, manifest = manifest_of(tmp_path / "proj", {"package.json": "{}\n"})
-    premap.write(manifest, sources=())
+    premap.write(manifest)
     entry_points.write(manifest, sources=())
     monkeypatch.setattr(entry_points, "FRAMEWORK_SOURCES", (*entry_points.FRAMEWORK_SOURCES, fake))
     rows, gaps = evidence(manifest)
@@ -619,6 +625,7 @@ def test_a_source_added_to_the_tuple_reaches_the_evidence_and_the_key_of_the_cac
 @pytest.fixture(scope="module")
 def made(tmp_path_factory):
     _, manifest = manifest_of(tmp_path_factory.mktemp("react-router-links"), project("framework"))
+    premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.react_router,), runner=runner_for({".": answer("framework")})[1])
     return manifest
 
@@ -693,7 +700,7 @@ def library_gaps(tmp_path, packages_by_file):
     files = {rel: json.dumps({"dependencies": {name: "1.0.0" for name in names}}) for rel, names in packages_by_file.items()}
     _, manifest = manifest_of(tmp_path, files)
     record = premap.write(manifest, sources=(premap.npm_lock, premap.module_graph))
-    entry_points.write(manifest, sources=(entry_points.react_router,), runner=lambda commands: [
+    entry_points.write(manifest, sources=(entry_points.react_router,), stated=record, runner=lambda commands: [
         {"root": "/work", "returncode": 1, "stdout": "", "stderr": "no tool here"} for _ in commands])
     library = lambda found: [g for g in found if g.get("source") == SOURCE and "routes written in code" in g["detail"]]  # noqa: E731
     return library(evidence(manifest)[1]), library(entry_points.react_router.stated_gaps(record))
@@ -749,14 +756,14 @@ def test_the_library_gap_needs_no_container_and_no_command(tmp_path):
     with open_snapshot(manifest) as store:
         assert entry_points.react_router.commands(premap.Context(manifest, store)) is None
     stated = premap.write(manifest, sources=(premap.npm_lock, premap.module_graph))
-    record = entry_points.write(manifest, sources=(entry_points.react_router,), runner=lambda commands: 1 / 0)
+    record = entry_points.write(manifest, sources=(entry_points.react_router,), stated=stated, runner=lambda commands: 1 / 0)
     assert [s["state"] for s in record["sources"] if s["source"].startswith("react-router@")] == ["not_needed"]
     assert len(entry_points.react_router.stated_gaps(stated)) == 1
 
 
 def test_a_premap_made_before_the_source_is_stale(tmp_path):
     _, manifest = manifest_of(tmp_path, project("framework"))
-    premap.write(manifest, sources=())
+    premap.write(manifest)
     before = tuple(source for source in entry_points.SOURCES if source is not entry_points.react_router)
     entry_points.write(manifest, sources=before)
     assert entry_points.state(manifest, sources=before)["state"] == "fresh"
@@ -766,6 +773,7 @@ def test_a_premap_made_before_the_source_is_stale(tmp_path):
 def test_a_premap_where_the_source_was_not_needed_gives_the_evidence_no_react_router_row_and_no_gap(tmp_path):
     from daodan.core.entry_points.flow_entries import evidence
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"react": "19.3.1"}}\n'})
+    premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.react_router,), runner=lambda commands: 1 / 0)
     rows, gaps = evidence(manifest)
     assert [r for r in rows if r["reader"] == "react-router"] == [] and [g for g in gaps if g.get("source") == SOURCE] == []
@@ -777,6 +785,7 @@ def test_the_premap_rows_are_the_modules_with_their_exports_and_the_links_bind_t
     from daodan.core import flows
     files = project("framework", **{"app/root.tsx": ROOT})
     _, manifest = manifest_of(tmp_path, files)
+    premap.write(manifest)
     record = entry_points.write(manifest, sources=(entry_points.react_router,), runner=runner_for({".": answer("framework")})[1])
     [checkout] = [r for r in record["framework_entries"] if r["path"] == "/checkout"]
     assert (checkout["site"], checkout["symbol"], checkout["exports"]) == (
