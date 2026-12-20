@@ -633,7 +633,9 @@ else:
     @app.local_entrypoint()
     def main(out: str, only: str = "", shard: int = 0, shards: int = 1, parallel: int = 3):
         if os.environ.get("KIRI_COMPARE_EFFORT") == "1":
-            Path(out).write_text(json.dumps(compare(only)))
+            target = Path(out)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(json.dumps(compare(only)), encoding="utf-8")
             return
         selected = cases(REPO, only, shard, shards)
         audits = {}

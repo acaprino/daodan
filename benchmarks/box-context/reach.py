@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import posixpath
 import sys
 from pathlib import Path
 
@@ -157,4 +156,5 @@ if __name__ == "__main__":
           f"{sum(group['in_prose'] for _, group in groups if not group['in_node'])} of the others in prose given "
           f"whole; {sum(row['nodes'] for row in result)} nodes")
     if asked.out:
+        asked.out.parent.mkdir(parents=True, exist_ok=True)
         asked.out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

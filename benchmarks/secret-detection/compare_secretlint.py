@@ -41,7 +41,10 @@ def secretlint_engine() -> engine.Engine:
 
 def _executable_findings(program: Path, config: Path, name: str, text: str) -> list[tuple[str, int, int]]:
     run = subprocess.run([str(program), f"--secretlintrc={config}", "--format=json", f"--stdinFileName={name}"],
-                         input=text.encode("utf-8"), capture_output=True, cwd=program.parent, timeout=120)
+                         input=text.encode("utf-8"), capture_output=True, cwd=program.parent,
+                         env=measure._environment(), timeout=120)
+    if run.returncode not in (0, 1):
+        raise RuntimeError(f"secretlint exit {run.returncode}: {run.stderr.decode(errors='replace')[-400:]}")
     return sorted((message["ruleId"].removeprefix(secretlint.PREFIX), *message["range"])
                   for result in json.loads(run.stdout) for message in result["messages"])
 
@@ -110,6 +113,7 @@ def main() -> int:
                                     "different": len(result["snapshots"]["different"])},
                       "corpus": {**result["corpus"], "different": len(result["corpus"]["different"])}}))
     if arguments.out:
+        arguments.out.parent.mkdir(parents=True, exist_ok=True)
         arguments.out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return 0
 

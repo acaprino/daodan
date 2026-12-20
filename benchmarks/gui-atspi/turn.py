@@ -47,7 +47,7 @@ def inside(python: str, words: list[str], arm: str) -> list[dict]:
     with tempfile.TemporaryDirectory() as folder:
         effect = Path(folder, "effect")
         app = subprocess.Popen([python, str(run.HERE / "apps" / words[0]), *words[1:], str(effect)],
-                               stderr=subprocess.DEVNULL)
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             time.sleep(run.WAIT)
             desktop, deadline = Atspi.get_desktop(0), time.monotonic() + READ
@@ -88,7 +88,12 @@ def measure(pythons: dict, case: str, arm: str) -> dict:
          "--inside", json.dumps([python, words, arm])],
         capture_output=True, text=True, timeout=180, env={**os.environ, "QT_LINUX_ACCESSIBILITY_ALWAYS_ON": "1"})
     lines = ran.stdout.strip().splitlines()
-    return {"case": case, "arm": arm, **({"rows": json.loads(lines[-1])} if lines else {"failed": ran.stderr[-300:]})}
+    if ran.returncode == 0 and lines:
+        try:
+            return {"case": case, "arm": arm, "rows": json.loads(lines[-1])}
+        except json.JSONDecodeError:
+            pass
+    return {"case": case, "arm": arm, "failed": (ran.stderr or ran.stdout)[-300:]}
 
 
 if __name__ == "__main__":

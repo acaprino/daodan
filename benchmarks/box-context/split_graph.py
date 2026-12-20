@@ -22,6 +22,7 @@ does not depend on it.
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
 import json
 import sqlite3
 import statistics
@@ -138,10 +139,10 @@ def told(found: tuple, edges, rank: dict) -> dict:
 
 
 def measured(case: str, work: Path, group: int = GROUP) -> dict:
-    store = sqlite3.connect(f"file:{cases.analysed(case, work)}?mode=ro", uri=True)
-    rank = dict(store.execute("SELECT node, score FROM sem_rank"))
-    edges = [(source, target) for source, target in store.execute("SELECT source, target FROM sem_edges")
-             if source != target and source in rank and target in rank]
+    with closing(sqlite3.connect(f"file:{cases.analysed(case, work)}?mode=ro", uri=True)) as store:
+        rank = dict(store.execute("SELECT node, score FROM sem_rank"))
+        edges = [(source, target) for source, target in store.execute("SELECT source, target FROM sem_edges")
+                 if source != target and source in rank and target in rank]
     return {"case": case, "files": len(rank), "imports": len(edges),
             "folders": told(folders(rank, group), edges, rank),
             "communities": told(communities(rank, edges, group), edges, rank)}
@@ -162,4 +163,5 @@ if __name__ == "__main__":
             rows.append({"case": name, "failed": f"{type(error).__name__}: {error}"})
         print(json.dumps(rows[-1]), flush=True)
     if asked.out:
+        asked.out.parent.mkdir(parents=True, exist_ok=True)
         asked.out.write_text(json.dumps({"group": asked.group, "near": NEAR, "cases": rows}, indent=1) + "\n", encoding="utf-8")

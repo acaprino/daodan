@@ -18,7 +18,6 @@ import argparse
 import hashlib
 import json
 import posixpath
-import statistics
 import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -159,16 +158,15 @@ def match(units: list[Unit], found: list[Detected]) -> tuple[dict[str, str], lis
     return matched, duplicates, extras
 
 
-def _holds(root: str, path: str) -> bool:
-    return root == "." or path == root or path.startswith(root + "/")
-
-
 def ownership(units: list[Unit], found: list[Detected], matched: dict[str, str], scope: set[str]) -> dict:
     """Each file of the detected modules against the expected unit that holds it most specifically; a wrong file
     whose expected units are all of a family outside Step 4's scope is marked so."""
     by_id = {one.id: one for one in found}
     family = {unit.key: unit.family for unit in units}
     back = {ident: key for key, ident in matched.items()}
+    by_root: dict[str, set[str]] = defaultdict(set)
+    for unit in units:
+        by_root[unit.root].add(unit.key)
     owners: dict[str, set[str]] = defaultdict(set)
     for one in found:
         for path in one.files:
@@ -176,9 +174,14 @@ def ownership(units: list[Unit], found: list[Detected], matched: dict[str, str],
     wrong: dict[tuple[str, str, bool], list[str]] = defaultdict(list)
     correct = shared = 0
     for path, idents in owners.items():
-        holders = [unit for unit in units if _holds(unit.root, path)]
-        depth = max((len(unit.root) if unit.root != "." else 0 for unit in holders), default=-1)
-        expected = {unit.key for unit in holders if (len(unit.root) if unit.root != "." else 0) == depth}
+        folder, expected = path, set()
+        while True:
+            if folder in by_root:
+                expected = set(by_root[folder])
+                break
+            if folder == ".":
+                break
+            folder = posixpath.dirname(folder) or "."
         shared += len(idents) > 1
         got = {back.get(ident) or (f"+{by_id[ident].root}" if by_id[ident].build else "(virtual)")
                for ident in idents}

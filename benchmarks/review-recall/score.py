@@ -37,8 +37,6 @@ NEW, FALSE = "new", "false"
 # Evidence is free prose: a cited line of a map document (`05-risks.md:42`, in any folder) has no grammar to parse.
 # The map's own names, so the review's notes (`.team-review/01-context.md:3`) are not counted.
 MAP_LINE = re.compile(r"\b(?:" + "|".join(map(re.escape, PHASE_FILES)) + r"):\d+")
-# Where the map's evidence of a missed defect stopped on its way to a reviewer, in the order of the way.
-CAUSES = ("extraction", "selection", "delivery", "use", "interpretation")
 
 
 def cause(needs: list[str], run: dict) -> str | None:

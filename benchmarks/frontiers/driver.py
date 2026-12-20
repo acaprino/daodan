@@ -516,11 +516,14 @@ def _read_recorder(out_dir: Path) -> dict:
     sites = []
     by_tag: dict[str, int] = {}
     frontier_calls = []
+    corrupt_files = 0
     for path in files:
         tag = "solo" if "-solo-" in path.name else "combined"
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except (OSError, ValueError) as err:
+            corrupt_files += 1
+            print(f"  WARN corrupt recorder file {path.name}: {err}", flush=True)
             continue
         file_sites = data.get("sites") or []
         by_tag[tag] = by_tag.get(tag, 0) + len(file_sites)
@@ -543,6 +546,7 @@ def _read_recorder(out_dir: Path) -> dict:
         "sites_by_tag": by_tag,
         "total_sites": len(sites),
         "frontier_package_calls": sorted(dedup, key=lambda x: (x["site"], x["module"])),
+        **({"corrupt_files": corrupt_files} if corrupt_files else {}),
     }
 
 
@@ -606,14 +610,16 @@ def _analyze_case(case: dict, engine) -> dict:
     run_info = json.loads((back / "run.json").read_text(encoding="utf-8")) if (back / "run.json").is_file() else {}
 
     raw_spans = []
+    corrupt_span_lines = 0
     for sp_file in sorted((back / "otel").glob("*.jsonl")) if (back / "otel").is_dir() else []:
         for line in sp_file.read_text(encoding="utf-8", errors="replace").splitlines():
             if not line.strip():
                 continue
             try:
                 raw_spans.append(json.loads(line))
-            except ValueError:
-                pass
+            except ValueError as err:
+                corrupt_span_lines += 1
+                print(f"  WARN corrupt OTel span line in {sp_file.name}: {err}", flush=True)
 
     snap_files = set(static["snapshot_files"])
     frontiers = []
@@ -673,6 +679,7 @@ def _analyze_case(case: dict, engine) -> dict:
             "new_vs_static_count": len(new_vs_static),
             "new_linked_to_snapshot_count": len(linked_to_snapshot),
             "any_code_attr_in_all_spans": sum(1 for sp in raw_spans if any(k in (sp.get("attributes") or {}) for k in CODE_ATTRS)),
+            **({"corrupt_span_lines": corrupt_span_lines} if corrupt_span_lines else {}),
         },
         "logs": {
             "prepare_tail": (out_dir / "prepare.log").read_text(encoding="utf-8", errors="replace")[-1200:]
@@ -696,10 +703,13 @@ def main() -> None:
     print("ENGINE", engine.name, engine.argv, flush=True)
     selected = set(sys.argv[1:]) if len(sys.argv) > 1 else None
     results = []
-    for case in CASES:
-        if selected and case["name"] not in selected:
-            continue
-        results.append(_analyze_case(case, engine))
+    try:
+        for case in CASES:
+            if selected and case["name"] not in selected:
+                continue
+            results.append(_analyze_case(case, engine))
+    finally:
+        engine.stop()
 
     primaries = [r for r in results if r["tier"] == "primary"]
     passed_primary = bool(primaries) and all(

@@ -9,6 +9,7 @@ import os
 import sys
 import threading
 import time
+import traceback
 import urllib.request
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -306,5 +307,6 @@ if __name__ == "__main__":
             read(*sys.argv[1:], data)
             data["passed"] = True
         except Exception as error:
-            data.update(failure=type(error).__name__, at=error.__traceback__.tb_next.tb_lineno)
+            frames = traceback.extract_tb(error.__traceback__)
+            data.update(failure=type(error).__name__, at=frames[-1].lineno if frames else 0)
         print(json.dumps(data))

@@ -407,7 +407,7 @@ function addKeys(text, ids) {
   const start = text.indexOf('export type AllowedKeys');
   const end = text.indexOf(';\n', start);
   const keys = [...text.slice(start, end).matchAll(/^ {2}\| '([^']+)'/gm)].map((m) => m[1]);
-  const all = [...new Set([...keys, ...ids])].sort((a, b) => (a < b ? -1 : 1));
+  const all = [...new Set([...keys, ...ids])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   if (all.length === keys.length) return text;
   return `${text.slice(0, start)}export type AllowedKeys =\n${all.map((key) => `  | '${key}'`).join('\n')}${text.slice(end)}`;
 }
@@ -454,7 +454,7 @@ function checkDifferences(list) {
 }
 
 const unique = (list) => [...new Set(list)];
-const sorted = (object) => Object.fromEntries(Object.entries(object).sort(([a], [b]) => (a < b ? -1 : 1)));
+const sorted = (object) => Object.fromEntries(Object.entries(object).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 
 /** The report: what this run adds, with what an earlier run for the same registry added. */
 function buildReport(plan, sha, earlier, differences) {
@@ -500,16 +500,17 @@ async function main() {
   const invalid = checkDifferences(differences);
   const fork = await loadFork();
   const plan = makePlan(registry, fork, invalid.length ? [] : differences);
-  const files = writing ? await changes(plan, fork) : new Map();
+  const canWrite = writing && invalid.length === 0;
+  const files = canWrite ? await changes(plan, fork) : new Map();
   for (const [file, text] of files) await writeFile(file, text);
   const report = buildReport(plan, sha, earlier, differences);
   const text = `${JSON.stringify(report, null, 2)}\n`;
-  if (writing) await writeFile(REPORT, text);
-  else process.stdout.write(text);
+  if (canWrite) await writeFile(REPORT, text);
+  else if (!writing) process.stdout.write(text);
   console.error(summarise(plan, differences));
   for (const problem of invalid) console.error(`INVALID ${problem}`);
   // Writing settles what it adds; without --write whatever is left to add is still left to do.
-  const left = writing ? 0 : plan.fresh.length + plan.extended.size;
+  const left = canWrite ? 0 : plan.fresh.length + plan.extended.size;
   process.exitCode = plan.unsettled.length || plan.renames.length || invalid.length || left ? 1 : 0;
 }
 

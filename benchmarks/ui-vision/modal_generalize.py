@@ -23,6 +23,8 @@ def measure(vm, boxes, case, stage, live, *, vision=False, sequence=False, autom
     proc = vm.exec(*ENV, "UI_BENCHMARK=modal", "DAODAN_LIVE_LLM=0", "python", "-u", "-B", PROBE, case, stage,
                    *flags, workdir=REMOTE, timeout=1800)
     brain = None
+    model = None
+    responses = iter(())
     result = None
     try:
         for line in lines(proc.stdout):
@@ -31,14 +33,14 @@ def measure(vm, boxes, case, stage, live, *, vision=False, sequence=False, autom
                 continue
             if (line == "LEASE>" or (visual and line == "LEASE> visual")) and stage == "hybrid" and live:
                 if brain is None:
-                    brain = modal.Sandbox.create(image=image, app=boxes, cpu=2, memory=4096, timeout=300,
+                    brain = modal.Sandbox.create(image=image, app=boxes, cpu=2, memory=4096, timeout=1800,
                                                 secrets=[modal.Secret.from_name("daodan-llm")])
                 setting = json.dumps({"engine": "remote", "endpoint": live})
                 model = brain.exec(*ENV, "DAODAN_LIVE_LLM=1", f"DAODAN_UI_ENGINE={setting}",
                                    "python", "-u", "-B", PROBE, "--brain",
                                    *(["--vision"] if line == "LEASE> visual" else []), workdir=REMOTE, timeout=150)
                 responses = lines(model.stdout)
-            elif line.startswith("VIEW> ") and brain:
+            elif line.startswith("VIEW> ") and model is not None:
                 model.stdin.write((line[6:] + "\n").encode())
                 model.stdin.drain()
             else:
@@ -48,6 +50,7 @@ def measure(vm, boxes, case, stage, live, *, vision=False, sequence=False, autom
             if "reply" in json.loads(answer):
                 if next(responses, None) is not None or model.wait():
                     answer = '{"reply":{}}'
+                model = None
             proc.stdin.write((answer + "\n").encode())
             proc.stdin.drain()
         if proc.wait() or not result:

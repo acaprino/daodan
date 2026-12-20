@@ -293,7 +293,7 @@ async function labelProject(project) {
     expected.push({id:ci.id,...anchor,present:false,scope:'project',kind:'tech',ecosystem:'ci',role:'negative-control',
       evidence:'Whole tracked tree has no matching CI definition, pathname, or textual reference to ' + ci.id + '. Path identifies the audited checkout.'});
   }
-  expected.sort((a,b) => a.id < b.id ? -1 : 1);
+  expected.sort((a,b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   return {...project,files:inventory.get(project.repo),expected,oracleWarnings:issues};
 }
 

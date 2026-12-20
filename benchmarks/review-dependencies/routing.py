@@ -1,4 +1,6 @@
 """Replay specialist routing on the two module projections in selection.py."""
+from functools import cache
+
 from selection import CASES
 from daodan.core import composition, review_roster
 
@@ -19,6 +21,11 @@ CASES_BY_ROLE = {
 }
 
 
+@cache
+def _catalog():
+    return composition.load_catalog(composition.DEFAULT_ROOT)
+
+
 def members(unit, path, shape):
     path = f"{unit}/{path}"
     diff = f"--- a/{path}\n+++ b/{path}\n@@ -1 +1 @@\n-old\n+new\n"
@@ -26,7 +33,7 @@ def members(unit, path, shape):
     stack = {**candidate, "units": [{"paths": [unit], "technologies": ["react"]},
                                    {"paths": ["other"], "technologies": ["tauri"]}]}
     result = review_roster.compute(shape, diff, None, None, False, technologies=stack,
-                                   context={"candidate": candidate, "catalog": CATALOG})
+                                   context={"candidate": candidate, "catalog": _catalog()})
     bound = composition.bind(result, {"candidate": candidate, "selection": "automatic",
                                       "knowledge_selection": ""}, composition.DEFAULT_ROOT)
     if shape == "light":
@@ -37,7 +44,6 @@ def members(unit, path, shape):
 
 
 if __name__ == "__main__":
-    CATALOG = composition.load_catalog(composition.DEFAULT_ROOT)
     for shape in ("branch", "light"):
         for unit, *_ in CASES:
             hits = controls = 0

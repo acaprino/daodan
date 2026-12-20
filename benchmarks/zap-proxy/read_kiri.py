@@ -4,6 +4,7 @@ import os
 import socket
 import sys
 import time
+import traceback
 import urllib.request
 from pathlib import Path
 
@@ -121,6 +122,7 @@ if __name__ == "__main__":
         read(sys.argv[1], data)
         data["passed"] = True
     except Exception as error:
+        frames = traceback.extract_tb(error.__traceback__)
         data["failure"] = type(error).__name__
-        data["line"] = error.__traceback__.tb_next.tb_lineno
+        data["line"] = frames[-1].lineno if frames else 0
     print(json.dumps(data))

@@ -127,7 +127,8 @@ def scored(case: str, output: dict | None, tools: dict) -> dict:
 
 
 def kept_at(case: str, work: Path, model: str, variant: str) -> Path:
-    return work / case / f"answer-box-{variant}-{model}.json"
+    safe = model.replace("/", "--")
+    return work / case / f"answer-box-{variant}-{safe}.json"
 
 
 def run(case: str, work: Path, model: str, variant: str, *, engine_name: str = "remote",
@@ -200,8 +201,8 @@ def needed_run(case: str, work: Path, model: str, mode: str, *, engine_name: str
             "selection_calls": selection_calls, "selection_sent": selection_sent, "selection_received": selection_received}
     kept = {"mode": mode, "model": label, "commands": record, "runnable": selection_record, "units": passed, "cost": cost,
             "calls": engine.kept}
-    target = work / f"needed-{mode}-{label}"
-    target.mkdir(exist_ok=True)
+    target = work / f"needed-{mode}-{label.replace('/', '--')}"
+    target.mkdir(parents=True, exist_ok=True)
     (target / f"{case}.json").write_text(json.dumps(kept, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return {"case": case, "mode": mode, "model": label, "state": record["state"], **cost}
 
@@ -248,5 +249,6 @@ if __name__ == "__main__":
     with concurrent.futures.ThreadPoolExecutor(1 if said.rescore else said.jobs) as pool:
         rows = list(pool.map(one, said.names or cases.CASES))
     if said.out:
+        said.out.parent.mkdir(parents=True, exist_ok=True)
         said.out.write_text(json.dumps({"piece": box.PIECE, "read": box.READ, "box": box.VERSION, "rows": rows}, indent=1) + "\n",
                             encoding="utf-8")

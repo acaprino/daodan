@@ -73,17 +73,28 @@ def arm(boxes, mode: str, live: str, server: bool) -> dict:
         project = vm.exec(*ENV, "sh", "-c", command, workdir=REMOTE, timeout=3300)
         session = None
 
+        def close_stdin(stream):
+            try:
+                stream.write_eof()
+                stream.drain()
+            except Exception:  # noqa: BLE001 - peer may have already exited
+                pass
+
         def answers():
-            for line in lines(session.stdout):
-                if line.startswith("UI< "):
-                    project.stdin.write(line + "\n")
-                    project.stdin.drain()
-                elif line.startswith("RESULT> "):
-                    result.update(json.loads(line.removeprefix("RESULT> ")))
-                else:
-                    print("[brain]", line, flush=True)
+            try:
+                for line in lines(session.stdout):
+                    if line.startswith("UI< "):
+                        project.stdin.write(line + "\n")
+                        project.stdin.drain()
+                    elif line.startswith("RESULT> "):
+                        result.update(json.loads(line.removeprefix("RESULT> ")))
+                    else:
+                        print("[brain]", line, flush=True)
+            finally:
+                close_stdin(project.stdin)
 
         carrier = None
+        session_eof = False
         for line in lines(project.stdout):
             if line.startswith("UI> ") and live:
                 if brain is None:  # Only once the app answers: preparation takes minutes, a model none.
@@ -101,12 +112,14 @@ def arm(boxes, mode: str, live: str, server: bool) -> dict:
             elif line.startswith("MEASURES> ") and session is not None:
                 session.stdin.write(line + "\n")
                 session.stdin.drain()
-                session.stdin.write_eof()
-                session.stdin.drain()
+                close_stdin(session.stdin)
+                session_eof = True
             elif line.startswith("RESULT> ") and not live:
                 result.update(json.loads(line.removeprefix("RESULT> ")))
             else:
                 print(f"[{mode}]", line, flush=True)
+        if session is not None and not session_eof:
+            close_stdin(session.stdin)
         code = project.wait()
         print(f"[{mode}] exit {code}", process_tail(project), flush=True)
         if session is not None:

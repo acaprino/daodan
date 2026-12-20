@@ -464,4 +464,5 @@ if __name__ == "__main__":
         result["selection_gate"] = selection_gate(json.loads(asked.against.read_text(encoding="utf-8")), result)
         print(json.dumps(result["selection_gate"]))
     if asked.out:
+        asked.out.parent.mkdir(parents=True, exist_ok=True)
         asked.out.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")

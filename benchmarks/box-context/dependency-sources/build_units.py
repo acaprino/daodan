@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from contextlib import ExitStack
 import json
 from pathlib import Path
 from statistics import median
@@ -57,18 +58,19 @@ def measure(root, dest, profile=False):
     assert "stack-analyser" in stack["ran"], stack["gaps"]
     context = pipeline.Context(manifest, pipeline.events.Bus(), fast_scan=True)
     found, patches = phases() if profile else ({}, [])
-    for patcher in patches:
-        patcher.start()
-    with patch.object(module_derive, "_read_units", wraps=module_derive._read_units) as reads:
+    with ExitStack() as stack_ctx:
+        for patcher in patches:
+            stack_ctx.enter_context(patcher)
+        reads = stack_ctx.enter_context(patch.object(module_derive, "_read_units", wraps=module_derive._read_units))
         tracemalloc.start()
-        start = time.perf_counter()
-        pipeline.FindModules.run(context)
-        seconds = time.perf_counter() - start
-        peak = tracemalloc.get_traced_memory()[1]
-        tracemalloc.stop()
+        try:
+            start = time.perf_counter()
+            pipeline.FindModules.run(context)
+            seconds = time.perf_counter() - start
+            peak = tracemalloc.get_traced_memory()[1]
+        finally:
+            tracemalloc.stop()
         passes = reads.call_count
-    for patcher in patches:
-        patcher.stop()
     graph = modules.load_graph(modules.graph_name(manifest))
     facts = premap.load_record(manifest)
     tech = technologies.recorded(manifest)

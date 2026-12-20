@@ -74,13 +74,14 @@ def measure(language: str, folder: Path) -> dict:
         same = all(sorted(map(key, a)) == sorted(map(key, b)) for a, b in zip(walked, queried))
         out["picks"][name] = {"types": list(known), "found": sum(map(len, walked)), "same_nodes": same,
                               "walk_seconds": round(walk_time, 4), "query_seconds": round(query_time, 4),
-                              "query_over_walk": round(query_time / walk_time, 3)}
+                              "query_over_walk": round(query_time / walk_time, 3) if walk_time else 0.0}
     return out
 
 
 def main(argv):
     target, corpora = Path(argv[0]), [item.split("=", 1) for item in argv[1:]]
     results = {language: measure(language, Path(folder)) for language, folder in corpora}
+    target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     for language, result in results.items():
         for name, pick in result["picks"].items():

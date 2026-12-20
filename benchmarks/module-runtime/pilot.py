@@ -50,11 +50,18 @@ def main() -> None:
     parser.add_argument("--skills", default="both", choices=["both", "repository", "off", "method", "technology"])
     parser.add_argument("--correct", default="3", choices=["3", "2", "1", "0"])
     args = parser.parse_args()
-    groups = args.groups.split(",")
+    groups = [g for g in args.groups.split(",") if g]
+    if not groups:
+        raise SystemExit("--groups needs at least one group")
     for group in groups:  # a wrong name stops the launch before anything is paid
         environment(group, args.skills, args.correct, 1)
+    names = [p for p in args.only.split(",") if p]
+    known = set(corpus.plan.catalogue(corpus.HERE.parents[1]))
+    if not names or (unknown := sorted(set(names) - known)):
+        raise SystemExit(f"unknown or empty --only projects: {', '.join(unknown) if names else '<empty>'}")
+    only = ",".join(names)
     with ThreadPoolExecutor(max_workers=len(groups)) as pool:
-        codes = list(pool.map(lambda group: run(group, args.only, args.out, args.skills, args.correct), groups))
+        codes = list(pool.map(lambda group: run(group, only, args.out, args.skills, args.correct), groups))
     raise SystemExit(1 if any(codes) else 0)
 
 

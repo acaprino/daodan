@@ -42,6 +42,7 @@ async function page(registry, number) {
   for (let attempt = 1; ; attempt++) {
     const response = await fetch(url, {
       headers: { 'user-agent': 'stack-analyser-benchmark (ecosystem coverage)' },
+      signal: AbortSignal.timeout(30_000),
     });
     if (response.ok) return response.json();
     if (attempt === 5 || ![429, 500, 502, 503, 504].includes(response.status))
@@ -57,7 +58,7 @@ async function fetchLists(output) {
     let threshold = 0;
     for (let number = 1; ; number++) {
       const items = await page(registry, number);
-      if (items.length === 0) break;
+      if (items.length === 0 || !(items[0].dependent_repos_count > 0)) break;
       threshold ||= Math.ceil(items[0].dependent_repos_count * share);
       for (const item of items) {
         if (item.dependent_repos_count < threshold) break;
@@ -114,15 +115,15 @@ async function check(lists, decisions, root) {
   return report;
 }
 
-if (command === 'fetch') {
+if (command === 'fetch' && args.length === 1) {
   await fetchLists(args[0]);
-} else if (command === 'candidates') {
+} else if (command === 'candidates' && args.length === 1) {
   const lists = JSON.parse(await readFile(args[0], 'utf8'));
   for (const [type, rows] of Object.entries(candidates(lists))) {
     console.log(`## ${type} (${rows.length})`);
     for (const row of rows) console.log(`${row.rank}\t${row.name}\t${row.description.slice(0, 120)}`);
   }
-} else if (command === 'check') {
+} else if (command === 'check' && args.length === 3) {
   const lists = JSON.parse(await readFile(args[0], 'utf8'));
   const decisions = JSON.parse(await readFile(args[1], 'utf8'));
   const report = await check(lists, decisions, args[2]);

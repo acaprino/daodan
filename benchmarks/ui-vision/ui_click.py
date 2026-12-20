@@ -3,9 +3,10 @@ import asyncio
 import base64
 import json
 import os
+import signal
 import sys
 import tempfile
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from time import monotonic
 
@@ -88,6 +89,7 @@ async def browser(mode: str, *args, driver="canvas.cjs"):
             "node", str(Path(__file__).with_name(driver)), mode, *args,
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, limit=2 * ui_vision.LIMIT,
             env=ui_vision.browser_env(os.environ["DAODAN_PLAYWRIGHT"], home),
+            **({"start_new_session": True} if os.name == "posix" else {}),
         )
         try:
             yield proc
@@ -98,7 +100,11 @@ async def browser(mode: str, *args, driver="canvas.cjs"):
                 raise RuntimeError("Canvas action failed")
         finally:
             if proc.returncode is None:
-                proc.kill()
+                if hasattr(os, "killpg") and isinstance(getattr(proc, "pid", None), int):
+                    with suppress(ProcessLookupError):
+                        os.killpg(proc.pid, signal.SIGKILL)
+                else:
+                    proc.kill()
                 await proc.wait()
 
 

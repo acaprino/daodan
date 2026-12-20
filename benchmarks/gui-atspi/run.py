@@ -41,13 +41,15 @@ def inside(python: str, system: str, words: list[str], first: str) -> dict:
         if first == "bus":
             subprocess.run([system, str(HERE / "read.py"), "--bus"], check=True)
         app = subprocess.Popen([python, str(HERE / "apps" / words[0]), *words[1:], str(effect)],
-                               stderr=subprocess.DEVNULL)
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             if first == "app":
                 time.sleep(WAIT)
             read = subprocess.run([system, "-W", "ignore", str(HERE / "read.py"), "10", "Save"],
                                   capture_output=True, text=True, timeout=60)
-            said = json.loads(read.stdout) if read.returncode == 0 else {"nodes": [], "pressed": None}
+            if read.returncode != 0:
+                raise RuntimeError(read.stderr.strip()[-300:] or f"read.py exit {read.returncode}")
+            said = json.loads(read.stdout)
             time.sleep(1)  # the handler runs in the app's loop, after the press returned
             return {"nodes": len(said["nodes"]), "pressed": said["pressed"], "effect": effect.is_file(),
                     "button": any(row.get("role") == "push button" for row in said["nodes"])}
@@ -66,7 +68,12 @@ def measure(pythons: dict, case: str, first: str) -> dict:
          json.dumps([python, pythons["system"], words, first])],
         capture_output=True, text=True, timeout=120, env={**__import__("os").environ, "QT_LINUX_ACCESSIBILITY_ALWAYS_ON": "1"})
     lines = ran.stdout.strip().splitlines()
-    return {"case": case, "first": first, **(json.loads(lines[-1]) if lines else {"failed": ran.stderr[-300:]})}
+    if ran.returncode == 0 and lines:
+        try:
+            return {"case": case, "first": first, **json.loads(lines[-1])}
+        except json.JSONDecodeError:
+            pass
+    return {"case": case, "first": first, "failed": (ran.stderr or ran.stdout)[-300:]}
 
 
 if __name__ == "__main__":

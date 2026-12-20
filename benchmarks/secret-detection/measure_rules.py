@@ -158,14 +158,16 @@ def _betterleaks(work: Path, project: Path, folder: Path, bare: Path) -> tuple[l
     no archives, no allow markers; it reads an ignore file only when told (`--ignore-file`). Its JSON report
     (`report/finding.go`) gives the value it takes (`match.value`) and the line where the whole match starts."""
     report = folder / "betterleaks.json"
-    run = subprocess.run([str(measure.tool("betterleaks", work)), "filesystem", str(project), "--config", str(bare),
-                          "--no-banner", "--output", str(report), "--exit-code", "0", "--log-level", "error",
-                          "--max-decode-depth", "0", "--max-archive-depth", "0", "--no-allow-signatures"],
-                         capture_output=True, timeout=measure.TIMEOUT)
-    if run.returncode:
-        raise RuntimeError(f"betterleaks exit {run.returncode}: {run.stderr.decode(errors='replace')[-400:]}")
-    found = json.loads(report.read_text(encoding="utf-8"))["findings"]
-    report.unlink()
+    try:
+        run = subprocess.run([str(measure.tool("betterleaks", work)), "filesystem", str(project), "--config", str(bare),
+                              "--no-banner", "--output", str(report), "--exit-code", "0", "--log-level", "error",
+                              "--max-decode-depth", "0", "--max-archive-depth", "0", "--no-allow-signatures"],
+                             capture_output=True, timeout=measure.TIMEOUT)
+        if run.returncode:
+            raise RuntimeError(f"betterleaks exit {run.returncode}: {run.stderr.decode(errors='replace')[-400:]}")
+        found = json.loads(report.read_text(encoding="utf-8"))["findings"]
+    finally:
+        report.unlink(missing_ok=True)
     out = []
     for item in found:
         file = os.path.relpath(item["location"]["path"], project)
@@ -179,15 +181,17 @@ def _kingfisher(work: Path, project: Path, folder: Path, bare: Path) -> tuple[li
     """`scan` of Kingfisher on the files of `project` as they are, with only the rules of `bare`, and how many
     matches it says its safe list dropped (`src/safe_list.rs`: no option turns it off, `--verbose` logs each)."""
     report = folder / "kingfisher.jsonl"
-    run = subprocess.run(
-        [str(measure.tool("kingfisher", work)), "scan", str(project), "--load-builtins=false", "--rules-path", str(bare),
-         "--no-validate", "--no-dedup", "--no-base64", "--no-extract-archives", "--no-ignore", "--no-ignore-if-contains",
-         "--git-history", "none", "--confidence", "low", "--no-update-check", "--verbose", "--format", "jsonl",
-         "--output", str(report)], capture_output=True, timeout=measure.TIMEOUT)
-    if run.returncode not in (0, 200):  # 200: it found something
-        raise RuntimeError(f"kingfisher exit {run.returncode}: {run.stderr.decode(errors='replace')[-400:]}")
-    found = [json.loads(line) for line in report.read_text(encoding="utf-8").splitlines() if line]
-    report.unlink()
+    try:
+        run = subprocess.run(
+            [str(measure.tool("kingfisher", work)), "scan", str(project), "--load-builtins=false", "--rules-path", str(bare),
+             "--no-validate", "--no-dedup", "--no-base64", "--no-extract-archives", "--no-ignore", "--no-ignore-if-contains",
+             "--git-history", "none", "--confidence", "low", "--no-update-check", "--verbose", "--format", "jsonl",
+             "--output", str(report)], capture_output=True, timeout=measure.TIMEOUT)
+        if run.returncode not in (0, 200):  # 200: it found something
+            raise RuntimeError(f"kingfisher exit {run.returncode}: {run.stderr.decode(errors='replace')[-400:]}")
+        found = [json.loads(line) for line in report.read_text(encoding="utf-8").splitlines() if line]
+    finally:
+        report.unlink(missing_ok=True)
     return [measure._finding(project, os.path.relpath(item["finding"]["path"], project), item["finding"]["line"],
                              item["rule"]["id"], item["finding"]["snippet"]) for item in found if "finding" in item
             ], run.stderr.count(b"Skipping match: safe-list match")

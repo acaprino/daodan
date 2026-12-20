@@ -40,6 +40,7 @@ import os
 import re
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -92,11 +93,14 @@ def checkout(project: Path, source: dict) -> None:
     token = os.environ.pop("CASE_GIT_TOKEN", None)
     header = (["-c", "http.extraHeader=Authorization: Basic "
                + base64.b64encode(f"x-access-token:{token}".encode()).decode()] if token else [])
+    git_env = {**os.environ, "GIT_LFS_SKIP_SMUDGE": "1", "GIT_TERMINAL_PROMPT": "0",
+               "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+    git = ["git", "-c", f"core.hooksPath={os.devnull}"]
     project.mkdir(parents=True)
-    for command in (["git", "init", "-q"], ["git", "config", "core.autocrlf", "false"],
-                    ["git", *header, "fetch", "-q", "--depth", "1", source["repo"], source["commit"]],
-                    ["git", "checkout", "-q", "FETCH_HEAD"]):
-        subprocess.run(command, cwd=project, check=True)
+    for command in ([*git, "init", "-q"], [*git, "config", "core.autocrlf", "false"],
+                    [*git, *header, "fetch", "-q", "--depth", "1", source["repo"], source["commit"]],
+                    [*git, "checkout", "-q", "FETCH_HEAD"]):
+        subprocess.run(command, cwd=project, env=git_env, check=True)
     (project / ".git" / "FETCH_HEAD").unlink(missing_ok=True)
 
 
@@ -417,8 +421,15 @@ def session(project: Path, label: str, prompt: str, model: str, limit: int, max_
 
 
 def written_after(project: Path, name: str, since: float) -> Path | None:
-    found = [path for path in project.rglob(name) if path.stat().st_mtime >= since]
-    return max(found, key=lambda path: path.stat().st_mtime) if found else None
+    found: list[tuple[float, Path]] = []
+    for path in project.rglob(name):
+        try:
+            st = path.stat()
+        except OSError:
+            continue
+        if stat.S_ISREG(st.st_mode) and st.st_mtime >= since:
+            found.append((st.st_mtime, path))
+    return max(found, key=lambda item: item[0])[1] if found else None
 
 
 def analysis(project: Path, source: dict) -> dict:
@@ -477,11 +488,18 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
     # The skill names the page REPORT.html; a review has also written report.html.
     shown = [str(path) for path in sorted(final.parent.iterdir())
              if path.is_file() and path.name.lower() in ("report.html", "report.md")] if final else []
-    try:
-        record = json.loads(report) if report else {}
-    except ValueError:
+    bad_report = None
+    if report:
+        try:
+            parsed = json.loads(report)
+        except ValueError as error:
+            parsed = None
+            bad_report = f"invalid final-report.json: {error}"
+        if parsed is not None and not isinstance(parsed, dict):
+            bad_report = f"invalid final-report.json: expected object, got {type(parsed).__name__}"
+        record = parsed if isinstance(parsed, dict) else {}
+    else:
         record = {}
-    record = record if isinstance(record, dict) else {}
     retained = record.get("retained_findings") if isinstance(record.get("retained_findings"), list) else []
     findings = [{**finding, "id": str(finding.get("id") or f"F{number}")} if isinstance(finding, dict)
                 else {"id": f"F{number}", "text": finding} for number, finding in enumerate(retained, 1)]
@@ -499,9 +517,9 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
             unlinked = repr(error)
     return {"configuration": configuration, "model": model, "claude_code": CLAUDE_CODE,
             "state": "invalid" if not loaded else f"{failed['label']}_failed" if failed
-            else "invalid" if mismatch else "reported" if report and len(sessions) == 2 else "no_report",
+            else "invalid" if mismatch else "reported" if report and not bad_report and len(sessions) == 2 else "no_report",
             "cause": failed and (failed["answer"] or failed["subtype"] or f"exit {failed['exit']}")
-            or "; ".join(mismatch) or None,
+            or "; ".join(mismatch) or bad_report or None,
             "map_use": use, "reviewers": list(reviewers), "not_as_claimed": mismatch, "linked": pairs, "flows": flow_pairs, "linked_error": unlinked,
             "findings": findings,
             "tokens": sum(one["tokens"] for one in sessions) if sessions and known("tokens") else None,
@@ -572,44 +590,46 @@ else:
         target.mkdir(parents=True, exist_ok=True)
         project, packed = WORK / "project", WORK / "project.tar.gz"
         local = None  # the checkout this machine makes and sends: with --sessions-here, or without --git-secret
-        if attach:  # the VM has the project and runs the driver already
-            if sessions_here:
-                raise SystemExit("--attach collects a run from its VM: --sessions-here runs the sessions here")
-        elif sessions_here:  # this machine holds what the image holds, at the image's paths
-            if WORK.exists() or Path("/repo").exists():
-                raise SystemExit("/work and /repo are a run's: remove them first")
-            if not Path(CLAUDE).exists() or not shutil.which("daodan"):
-                raise SystemExit(f"--sessions-here needs {CLAUDE} and the `daodan` command of the image (README)")
-            for name in ("daodan", "plugins"):
-                shutil.copytree(REPO / name, Path("/repo") / name, ignore=shutil.ignore_patterns("__pycache__"))
-            Path(DRIVER).parent.mkdir(parents=True)
-            shutil.copy(__file__, DRIVER)
-            WORK.mkdir()
-            checkout(project, source)  # with this machine's own access to the repository
-            subprocess.run(["tar", "-C", "/", "-czf", str(packed), "work/project"], check=True)
-            local = packed
-        elif not git_secret:
-            folder = Path(tempfile.mkdtemp())
-            checkout(folder / "work/project", source)
-            local = folder / "project.tar.gz"
-            subprocess.run(["tar", "-C", str(folder), "-czf", str(local), "work/project"], check=True)
-        boxes = modal.App.lookup("daodan-review-recall-vms", create_if_missing=True)
-        secrets = [modal.Secret.from_name(name) for name in (llm_secret, git_secret) if name]
-        routed = []  # an endpoint's key comes from the secret: `--llm-secret daodan-llm` for the profiles of the file
-        if endpoint:
-            profile = json.loads((REPO / ".mukade/endpoints.json").read_text(encoding="utf-8"))["endpoints"][endpoint]
-            routed = [f"REVIEW_GATEWAY_URL={profile['base_url'].rstrip('/').removesuffix('/v1')}",
-                      f"REVIEW_GATEWAY_MODEL={profile['model']}", f"REVIEW_GATEWAY_KEY_ENV={profile['key_env']}",
-                      f"REVIEW_GATEWAY_WINDOW={profile['context_window']}",
-                      f"REVIEW_GATEWAY_OUTPUT={profile['max_output']}"]
-            model = profile["model"]
-        box = modal.Sandbox.from_id(attach) if attach else modal.Sandbox.create(
-            app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=LIMIT + 900, secrets=secrets)
-        print("sandbox", box.object_id, flush=True)
-        driver = ["env", "PYTHONPATH=/repo", f"{MARKER}=1", *routed, "python", "-B", DRIVER, json.dumps(source),
-                  configuration, model, str(max_usd), where, json.dumps(reviewers)]
-        read, copy = box.filesystem.read_text, box.filesystem.copy_to_local
+        scratch: Path | None = None
+        box = None
         try:
+            if attach:  # the VM has the project and runs the driver already
+                if sessions_here:
+                    raise SystemExit("--attach collects a run from its VM: --sessions-here runs the sessions here")
+            elif sessions_here:  # this machine holds what the image holds, at the image's paths
+                if WORK.exists() or Path("/repo").exists():
+                    raise SystemExit("/work and /repo are a run's: remove them first")
+                if not Path(CLAUDE).exists() or not shutil.which("daodan"):
+                    raise SystemExit(f"--sessions-here needs {CLAUDE} and the `daodan` command of the image (README)")
+                for name in ("daodan", "plugins"):
+                    shutil.copytree(REPO / name, Path("/repo") / name, ignore=shutil.ignore_patterns("__pycache__"))
+                Path(DRIVER).parent.mkdir(parents=True)
+                shutil.copy(__file__, DRIVER)
+                WORK.mkdir()
+                checkout(project, source)  # with this machine's own access to the repository
+                subprocess.run(["tar", "-C", "/", "-czf", str(packed), "work/project"], check=True)
+                local = packed
+            elif not git_secret:
+                scratch = Path(tempfile.mkdtemp())
+                checkout(scratch / "work/project", source)
+                local = scratch / "project.tar.gz"
+                subprocess.run(["tar", "-C", str(scratch), "-czf", str(local), "work/project"], check=True)
+            boxes = modal.App.lookup("daodan-review-recall-vms", create_if_missing=True)
+            secrets = [modal.Secret.from_name(name) for name in (llm_secret, git_secret) if name]
+            routed = []  # an endpoint's key comes from the secret: `--llm-secret daodan-llm` for the profiles of the file
+            if endpoint:
+                profile = json.loads((REPO / ".mukade/endpoints.json").read_text(encoding="utf-8"))["endpoints"][endpoint]
+                routed = [f"REVIEW_GATEWAY_URL={profile['base_url'].rstrip('/').removesuffix('/v1')}",
+                          f"REVIEW_GATEWAY_MODEL={profile['model']}", f"REVIEW_GATEWAY_KEY_ENV={profile['key_env']}",
+                          f"REVIEW_GATEWAY_WINDOW={profile['context_window']}",
+                          f"REVIEW_GATEWAY_OUTPUT={profile['max_output']}"]
+                model = profile["model"]
+            box = modal.Sandbox.from_id(attach) if attach else modal.Sandbox.create(
+                app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=LIMIT + 900, secrets=secrets)
+            print("sandbox", box.object_id, flush=True)
+            driver = ["env", "PYTHONPATH=/repo", f"{MARKER}=1", *routed, "python", "-B", DRIVER, json.dumps(source),
+                      configuration, model, str(max_usd), where, json.dumps(reviewers)]
+            read, copy = box.filesystem.read_text, box.filesystem.copy_to_local
             if attach:  # the driver writes its result last; a VM that ends first has none
                 while box.poll() is None and box.exec("test", "-f", str(WORK / "result.json")).wait():
                     time.sleep(60)
@@ -652,6 +672,8 @@ else:
         finally:
             if box:
                 box.terminate()
+            if scratch is not None:
+                shutil.rmtree(scratch, ignore_errors=True)
         row["daodan"], row["sessions_here"] = daodan, sessions_here
         (target / "run.json").write_text(json.dumps(row, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(json.dumps({key: row.get(key) for key in ("state", "cause", "map_use", "tokens", "cost_usd", "seconds")}
