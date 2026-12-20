@@ -6,11 +6,11 @@ Il collegamento si aggiunge in Claude da Impostazioni, Connettori, «Aggiungi co
 
 ## Che cosa c'è nel file
 
-`ethel-load.json` contiene 132 voci, pronte per un solo progetto «Daodan».
+`ethel-load.json` contiene 140 voci, pronte per un solo progetto «Daodan».
 
 | Tipo | Quante | Titolo | Esempio |
 | --- | --- | --- | --- |
-| Attività | 102 | Numero di sequenza, codice, titolo breve | `19 · D03.2 Riconoscimento nei moduli corretti` |
+| Attività | 110 | Numero di sequenza, codice, titolo breve | `19 · D03.2 Riconoscimento nei moduli corretti` |
 | Sotto-attività di D03.2 | 7 | Numero con una lettera | `19a · D03.2a Prima verifica: uv, Docker Compose, MkDocs, Zensical` |
 | Decisioni tue | 23 | Sigla della deep review | `DR-D07 · Decidere: pnpm, Yarn e Bun` |
 
@@ -22,11 +22,11 @@ Ogni voce ha: titolo, note, priorità, etichette, passi, allegati e, per le 72 a
 
 1. Leggere i posti con `list_places` e trovare il progetto «Daodan». Se non c'è, chiedere prima di crearlo.
 2. Leggere le attività del vecchio progetto, mostrarne il numero e le prime cinque, e aspettare il tuo sì prima di cancellarle. Salvare gli identificativi cancellati in un file: `restore_task` le riporta indietro una per una.
-3. Creare le 132 voci nell'ordine del file con `create_task`: `title`, `notes`, `priority`, `tags` e il progetto come `placement`.
+3. Creare le 140 voci nell'ordine del file con `create_task`: `title`, `notes`, `priority`, `tags` e il progetto come `placement`.
 4. Per ogni voce aggiungere i passi con `add_subtask`, gli allegati con `add_attachment` (sono link), il commento con `add_comment`, e chiudere con `complete_task` quelle che hanno `done: true`.
-5. Rileggere il progetto: devono esserci 132 voci, di cui 3 completate. Controllarne tre a caso contro il file.
+5. Rileggere il progetto: devono esserci 140 voci, di cui 3 completate. Controllarne tre a caso contro il file.
 
-Sono circa 710 chiamate: 132 voci, 246 passi, 263 allegati, 72 commenti. Per un carico più leggero bastano voci e passi, 378 chiamate: le note contengono già i file da leggere e il link al piano.
+Sono circa 770 chiamate: 140 voci, 271 passi, 288 allegati, 72 commenti. Per un carico più leggero bastano voci e passi, 411 chiamate: le note contengono già i file da leggere e il link al piano.
 
 ## Come sono mappati i campi
 
@@ -47,20 +47,20 @@ Priorità: 1 per ciò che si può lanciare oggi o è in corso, 2 per il resto di
 
 | Gruppo | Etichette |
 | --- | --- |
-| Modulo | Le 27 del foglio Jira, uguali, più `daodan-mvp`, `daodan-mappa-flusso`, `daodan-whitehat` |
-| Wave | `w0` … `w10` |
+| Modulo | Le 27 del foglio Jira, uguali, più `daodan-mvp`, `daodan-mappa-flusso`, `daodan-whitehat`, `daodan-metagrafo` |
+| Wave | `w0` … `w11` |
 | Funzione | `misura`, `correzione`, `verifica`, `rilascio`, `decisione`, `estensione` |
 | Perimetro | `perimetro-mvp`, `dopo-mvp` |
 | Stato | `pronta`, `in-corso` |
 | Che cosa chiede | `decisione-tua`, `modal`, `modal-su-richiesta` |
-| Origine | `nuova`, `deep-review`, `sotto-attivita` |
+| Origine | `nuova`, `deep-review`, `sotto-attivita`, `intake` |
 
 Quando chiudi un'attività, l'etichetta `pronta` va messa su quelle che sblocca: il campo «SBLOCCA» nelle note dice quali.
 
 ## Limiti da sapere prima
 
 - Ethel non ha uno strumento per cancellare un progetto né per creare sezioni: il vecchio progetto si svuota e si riusa, e le wave sono etichette.
-- Ethel tiene gli ultimi 50 annullamenti per dieci minuti. Un carico di 132 voci non si annulla in blocco: si torna indietro cancellando le voci create.
+- Ethel tiene gli ultimi 50 annullamenti per dieci minuti. Un carico di 140 voci non si annulla in blocco: si torna indietro cancellando le voci create.
 - Un passo ha solo il titolo. Per questo le sotto-attività di D03.2 sono voci a parte.
 - Le note più lunghe arrivano a circa 6.300 caratteri. Non so se Ethel ha un limite: la prima voce lunga lo dice.
 - I link ai file puntano al ramo `develop` di `acaprino/daodan`, che è privato: si aprono solo con il tuo accesso a GitHub.

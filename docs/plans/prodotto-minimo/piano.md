@@ -6,7 +6,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Dove sei oggi.** D03.1 è chiusa come audit statico. D04.1 è chiusa dalla misura del passo 4 (pull request 134). D04.2 è entrata su `develop`: per chiuderla va rifatta su `develop` la misura di D04.1. D04.7 è pronta e D04.8 aspetta cinque tue risposte. In W6 la misura di Senior Review è partita in anticipo (pull request 136): D17.1 e D17.3 sono in corso. Le altre attività di W0 e W1 sono ancora da fare.
 
-**Che cosa contiene.** 102 attività in undici wave: 60 portano al prodotto minimo (W0–W5), 42 vengono dopo (W6–W10). 61 prompt pronti da incollare. 23 decisioni tue, di cui 22 ancora aperte.
+**Che cosa contiene.** 110 attività in dodici wave: 60 portano al prodotto minimo (W0–W5), 50 vengono dopo (W6–W11). 61 prompt pronti da incollare. 23 decisioni tue, di cui 22 ancora aperte.
 
 **Fonti.** Il foglio `Daodan-Jira.xlsx` (72 attività, 27 etichette, 65 legami); il rapporto della deep review del 13 dicembre; `matrix.json` di D03.1; il repository. Il documento vivo con le stesse schede è [il piano a wave](https://claude.ai/artifact/F69TmSJyEkSNrt53bAcnk1). Il carico per Ethel è in [`ethel/ethel-load.json`](ethel/ethel-load.json), accanto a questo file.
 
@@ -14,7 +14,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 1. Il piano in breve: perimetro, promesse, wave e cancelli
 2. Decisioni tue
-3. Sequenza unica, da 1 a 102
+3. Sequenza unica, da 1 a 110
 4. Etichette: modulo, wave, funzione e le altre
 5. Attività per area
 6. W0 · Si pubblica
@@ -23,7 +23,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 9. W3 · Esecuzione affidabile
 10. W4 · Dal gesto all'effetto
 11. W5 · Sicuro da consegnare
-12. Roadmap dopo il prodotto minimo: W6–W10
+12. Roadmap dopo il prodotto minimo: W6–W11
 13. Che cosa cambia rispetto al foglio Jira
 14. Che cosa ho verificato e che cosa no
 
@@ -57,7 +57,7 @@ Il prodotto minimo è fatto quando cinque promesse sono verificate sullo stesso 
 
 ### 1.3 Le wave e i loro cancelli
 
-Ordine: W0 e W1 possono correre insieme; poi W2, W3, W4 e W5, una dopo l'altra; dopo il prodotto minimo W6, W7, W8, W9 e W10, descritte nella sezione 12.
+Ordine: W0 e W1 possono correre insieme; poi W2, W3, W4 e W5, una dopo l'altra; dopo il prodotto minimo W6, W7, W8, W9, W10 e W11, descritte nella sezione 12.
 
 Ogni wave parte solo quando il cancello della precedente è passato, tranne W0 e W1, che possono correre insieme. Le durate sono una mia stima con più sessioni in parallelo, non una misura: il totale è di sei o sette settimane.
 
@@ -118,13 +118,13 @@ Cinque domande in più nascono dalla misura del passo 4 e stanno nella scheda di
 
 D28.2, in W1, controlla quali di queste hanno già una risposta nel repository e aggiorna la tabella.
 
-## 3. Sequenza unica, da 1 a 102
+## 3. Sequenza unica, da 1 a 110
 
 Se porti avanti una sola sessione per volta, segui i numeri da 1 a 60. Ogni numero rispetta tutte le dipendenze: quando arrivi a una riga, ciò che le serve è già chiuso. Il prompt è nella scheda della wave, sotto il titolo con lo stesso codice.
 
 La sequenza si ferma in cinque punti, dove serve una tua risposta prima di proseguire: prima del 17 (decisioni DR-D7, DR-D8, DR-D18), prima del 26 (le cinque domande di contratto del passo 4), prima del 30 (le nove decisioni di W3), prima del 44 (DR-D10, DR-D15, DR-D16) e prima del 49 (DR-D17 e DR-D22; DR-D12 è già presa). Le righe 4 e 60 chiedono a te la pull request verso `main`. Le righe 36 e 41 sono le due corse a pagamento del pilota.
 
-I numeri da 61 a 102 sono le attività dopo il prodotto minimo, nell’ordine delle wave da W6 a W10. L’ordine intero è controllato da uno script: nessuna attività viene prima di una da cui dipende.
+I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine delle wave da W6 a W11. L’ordine intero è controllato da uno script: nessuna attività viene prima di una da cui dipende.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Corsa a pagamento | Stato |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -217,19 +217,27 @@ I numeri da 61 a 102 sono le attività dopo il prodotto minimo, nell’ordine de
 | 87 | D30.2 Analisi white-hat su app con vulnerabilità note | W8 | misura | D30.1, D10.2 | Su richiesta |  |
 | 88 | D30.3 Rilievi white-hat nel rapporto, con la prova che si ripete | W8 | estensione | D30.2, D17.3 |  |  |
 | 89 | D12.3 Controlli leggibili per Kivy, Dear PyGui e PyQt5 | W9 | verifica | D12.2 | Su richiesta |  |
-| 90 | D22.4 Esplorazione guidata nel passo 7, spenta di default | W9 | correzione | D22.3 | Su richiesta |  |
-| 91 | D27.1 Prima piattaforma per una prova isolata | W9 | decisione | Nessuna |  |  |
-| 92 | D27.2 Prova minima per la piattaforma scelta | W9 | estensione | D27.1 |  |  |
-| 93 | D27.3 Prova minima eseguita sulla piattaforma scelta | W9 | estensione | D27.2 | Sì |  |
-| 94 | D29.1 Modello della mappa del flusso applicativo | W9 | decisione | D11.3, D12.2 |  |  |
-| 95 | D29.2 Mappa costruita dalle esplorazioni | W9 | estensione | D29.1, D08.3 | Su richiesta |  |
-| 96 | D29.3 Mappa del flusso aperta in una tela nell'App | W9 | estensione | D29.2, D13.2 |  |  |
-| 97 | D29.4 Mappa del flusso modificabile e annotata | W9 | estensione | D29.3, D14.2 |  |  |
-| 98 | D26.1 Lettura locale di un flusso salvato | W10 | estensione | Nessuna |  |  |
-| 99 | D26.2 Ripresa della stesura della guida | W10 | estensione | D26.1, D14.2 |  |  |
-| 100 | D26.3 Spiegare un singolo rilievo con Mxplain | W10 | estensione | D26.2 |  |  |
-| 101 | D26.4 Conservare e riesaminare le decisioni di review | W10 | estensione | D26.3 |  |  |
-| 102 | D26.5 Guida esportata come documentazione finale | W10 | estensione | D26.2 |  |  |
+| 90 | D12.4 Misure M1–M4 del turno «osserva, agisci, verifica» | W9 | misura | D12.2 | Su richiesta |  |
+| 91 | D12.5 Driver AT-SPI: lettore esteso o agent-desktop (M5) | W9 | misura | D12.4 | Su richiesta |  |
+| 92 | D22.4 Esplorazione guidata nel passo 7, spenta di default | W9 | correzione | D22.3 | Su richiesta |  |
+| 93 | D22.5 Intake di Cua Driver e Playwright MCP | W9 | misura | D22.2 | Su richiesta |  |
+| 94 | D27.1 Prima piattaforma per una prova isolata | W9 | decisione | Nessuna |  |  |
+| 95 | D27.4 Strumenti di prova su dispositivo per la piattaforma scelta | W9 | misura | D27.1 |  |  |
+| 96 | D27.2 Prova minima per la piattaforma scelta | W9 | estensione | D27.1, D27.4 |  |  |
+| 97 | D27.3 Prova minima eseguita sulla piattaforma scelta | W9 | estensione | D27.2 | Sì |  |
+| 98 | D31.1 Modello del metagrafo: prospettive, livelli e incroci | W10 | decisione | D08.3, D20.2 |  |  |
+| 99 | D29.1 Modello della mappa del flusso applicativo | W10 | decisione | D31.1, D11.3, D12.2 |  |  |
+| 100 | D29.2 Mappa costruita dalle esplorazioni | W10 | estensione | D29.1, D08.3 | Su richiesta |  |
+| 101 | D31.2 Livelli logico e dati nello stesso grafo | W10 | estensione | D31.1, D20.3 |  |  |
+| 102 | D31.3 Filtro per tipo di flusso, incrocio tecnico e funzionale | W10 | estensione | D31.2 |  |  |
+| 103 | D31.4 Schede sui nodi, sintetiche e dettagliate | W10 | estensione | D31.2, D14.2 |  |  |
+| 104 | D29.3 Mappa del flusso aperta in una tela nell'App | W10 | estensione | D29.2, D31.2, D13.2 |  |  |
+| 105 | D29.4 Mappa del flusso modificabile e annotata | W10 | estensione | D29.3, D14.2 |  |  |
+| 106 | D26.1 Lettura locale di un flusso salvato | W11 | estensione | Nessuna |  |  |
+| 107 | D26.2 Ripresa della stesura della guida | W11 | estensione | D26.1, D14.2 |  |  |
+| 108 | D26.3 Spiegare un singolo rilievo con Mxplain | W11 | estensione | D26.2 |  |  |
+| 109 | D26.4 Conservare e riesaminare le decisioni di review | W11 | estensione | D26.3 |  |  |
+| 110 | D26.5 Guida esportata come documentazione finale | W11 | estensione | D26.2 |  |  |
 
 ## 4. Etichette
 
@@ -237,13 +245,13 @@ Ogni attività porta quattro etichette fisse (modulo, wave, funzione, perimetro)
 
 | Gruppo | Etichette | A che cosa serve |
 | --- | --- | --- |
-| Modulo | Le 27 del foglio Jira, uguali, più `daodan-mvp`, `daodan-mappa-flusso` e `daodan-whitehat`: l'elenco è nella sezione 5 | Filtrare per area del prodotto. Restano uguali a quelle dei prompt |
-| Wave | `w0`, `w1`, `w2`, `w3`, `w4`, `w5`, `w6`, `w7`, `w8`, `w9`, `w10` | Vedere solo la wave aperta |
+| Modulo | Le 27 del foglio Jira, uguali, più `daodan-mvp`, `daodan-mappa-flusso`, `daodan-whitehat` e `daodan-metagrafo`: l'elenco è nella sezione 5 | Filtrare per area del prodotto. Restano uguali a quelle dei prompt |
+| Wave | `w0`, `w1`, `w2`, `w3`, `w4`, `w5`, `w6`, `w7`, `w8`, `w9`, `w10`, `w11` | Vedere solo la wave aperta |
 | Funzione | `misura`, `correzione`, `verifica`, `rilascio`, `decisione`, `estensione` | Sapere che tipo di lavoro è prima di aprirla |
 | Perimetro | `perimetro-mvp`, `dopo-mvp` | Separare il prodotto minimo dal resto |
 | Stato | `pronta`, `in-corso` | Trovare subito che cosa si può lanciare. `pronta` si sposta quando chiudi un'attività |
 | Che cosa chiede | `decisione-tua`, `modal`, `modal-su-richiesta` | Vedere dove la sequenza si ferma per te o per una corsa a pagamento |
-| Origine | `nuova`, `deep-review`, `sotto-attivita` | `nuova`: non era nel foglio Jira. `deep-review`: chiude un rilievo del rapporto. `sotto-attivita`: parte di D03.2 |
+| Origine | `nuova`, `deep-review`, `sotto-attivita`, `intake` | `nuova`: non era nel foglio Jira. `deep-review`: chiude un rilievo del rapporto. `sotto-attivita`: parte di D03.2. `intake`: valuta un progetto esterno prima di scrivere codice proprio |
 
 Le funzioni:
 
@@ -254,13 +262,13 @@ Le funzioni:
 - Decisione: chiude con una scelta scritta e la misura che la sostiene.
 - Estensione: aggiunge una capacità nuova.
 
-Conteggi: correzione 31, misura 30, estensione 20, verifica 13, decisione 6, rilascio 2. Per wave: W0 4, W1 12, W2 12, W3 13, W4 7, W5 12, W6 5, W7 9, W8 14, W9 9, W10 5.
+Conteggi: misura 34, correzione 31, estensione 23, verifica 13, decisione 7, rilascio 2. Per wave: W0 4, W1 12, W2 12, W3 13, W4 7, W5 12, W6 5, W7 9, W8 14, W9 9, W10 8, W11 5.
 
 L'etichetta di funzione è una mia classificazione dal titolo e dal prompt di ogni attività: cambiala dove non ti torna.
 
 ## 5. Attività per area
 
-Le 102 attività per etichetta di modulo: le 72 del foglio Jira, 13 nate dalla deep review, 15 aggiunte il 20 dicembre su tua richiesta e 2 nate dalla misura del passo 4. Le aree 29 e 30 sono nuove. La colonna «Stato dell’area» è quella del tuo foglio.
+Le 110 attività per etichetta di modulo: le 72 del foglio Jira, 13 nate dalla deep review, 23 aggiunte il 20 dicembre su tua richiesta, di cui 4 per l’intake degli strumenti UI e 4 per il metagrafo, e 2 nate dalla misura del passo 4. Le aree 29, 30 e 31 sono nuove. La colonna «Stato dell’area» è quella del tuo foglio.
 
 ### 01 Inventario e formati · `daodan-inventario`
 
@@ -382,13 +390,15 @@ Stato dell'area nel foglio: Parziale. Attività: 3, di cui 3 nel prodotto minimo
 
 ### 12 Desktop Linux · `daodan-desktop-linux`
 
-Stato dell'area nel foglio: Parziale. Attività: 3, di cui 2 nel prodotto minimo.
+Stato dell'area nel foglio: Parziale. Attività: 5, di cui 2 nel prodotto minimo.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 39 | D12.1 Lettori Tk e AT-SPI dopo il primo gesto | W3 | verifica | Nessuna | Da fare |
 | 40 | D12.2 Finestre cambiate e controlli assenti | W3 | correzione | D12.1 | Da fare |
 | 89 | D12.3 Controlli leggibili per Kivy, Dear PyGui e PyQt5 (nuova) | W9 | verifica | D12.2 | Da fare |
+| 90 | D12.4 Misure M1–M4 del turno «osserva, agisci, verifica» (nuova) | W9 | misura | D12.2 | Da fare |
+| 91 | D12.5 Driver AT-SPI: lettore esteso o agent-desktop (M5) (nuova) | W9 | misura | D12.4 | Da fare |
 
 ### 13 App e visualizzatore · `daodan-app-viewer`
 
@@ -481,14 +491,15 @@ Stato dell'area nel foglio: In prova. Attività: 2, di cui 0 nel prodotto minimo
 
 ### 22 Navigazione guidata da IA · `daodan-guida-ui-ia`
 
-Stato dell'area nel foglio: In prova. Attività: 4, di cui 0 nel prodotto minimo.
+Stato dell'area nel foglio: In prova. Attività: 5, di cui 0 nel prodotto minimo.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 72 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna | Da fare |
 | 73 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 | Da fare |
 | 74 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | W7 | decisione | D22.2, D16.2 | Da fare |
-| 90 | D22.4 Esplorazione guidata nel passo 7, spenta di default (nuova) | W9 | correzione | D22.3 | Da fare |
+| 92 | D22.4 Esplorazione guidata nel passo 7, spenta di default (nuova) | W9 | correzione | D22.3 | Da fare |
+| 93 | D22.5 Intake di Cua Driver e Playwright MCP (nuova) | W9 | misura | D22.2 | Da fare |
 
 ### 23 Accessi e credenziali · `daodan-accessi`
 
@@ -525,21 +536,22 @@ Stato dell'area nel foglio: Proposto. Attività: 5, di cui 0 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 98 | D26.1 Lettura locale di un flusso salvato | W10 | estensione | Nessuna | Da fare |
-| 99 | D26.2 Ripresa della stesura della guida | W10 | estensione | D26.1, D14.2 | Da fare |
-| 100 | D26.3 Spiegare un singolo rilievo con Mxplain | W10 | estensione | D26.2 | Da fare |
-| 101 | D26.4 Conservare e riesaminare le decisioni di review | W10 | estensione | D26.3 | Da fare |
-| 102 | D26.5 Guida esportata come documentazione finale (nuova) | W10 | estensione | D26.2 | Da fare |
+| 106 | D26.1 Lettura locale di un flusso salvato | W11 | estensione | Nessuna | Da fare |
+| 107 | D26.2 Ripresa della stesura della guida | W11 | estensione | D26.1, D14.2 | Da fare |
+| 108 | D26.3 Spiegare un singolo rilievo con Mxplain | W11 | estensione | D26.2 | Da fare |
+| 109 | D26.4 Conservare e riesaminare le decisioni di review | W11 | estensione | D26.3 | Da fare |
+| 110 | D26.5 Guida esportata come documentazione finale (nuova) | W11 | estensione | D26.2 | Da fare |
 
 ### 27 Piattaforme native e terminale · `daodan-piattaforme-native`
 
-Stato dell'area nel foglio: Differito. Attività: 3, di cui 0 nel prodotto minimo.
+Stato dell'area nel foglio: Differito. Attività: 4, di cui 0 nel prodotto minimo.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 91 | D27.1 Prima piattaforma per una prova isolata | W9 | decisione | Nessuna | Da fare |
-| 92 | D27.2 Prova minima per la piattaforma scelta | W9 | estensione | D27.1 | Da fare |
-| 93 | D27.3 Prova minima eseguita sulla piattaforma scelta (nuova) | W9 | estensione | D27.2 | Da fare |
+| 94 | D27.1 Prima piattaforma per una prova isolata | W9 | decisione | Nessuna | Da fare |
+| 95 | D27.4 Strumenti di prova su dispositivo per la piattaforma scelta (nuova) | W9 | misura | D27.1 | Da fare |
+| 96 | D27.2 Prova minima per la piattaforma scelta | W9 | estensione | D27.1, D27.4 | Da fare |
+| 97 | D27.3 Prova minima eseguita sulla piattaforma scelta (nuova) | W9 | estensione | D27.2 | Da fare |
 
 ### 28 Prodotto minimo · `daodan-mvp`
 
@@ -559,10 +571,10 @@ Stato dell'area nel foglio: Nuova. Attività: 4, di cui 0 nel prodotto minimo.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 94 | D29.1 Modello della mappa del flusso applicativo (nuova) | W9 | decisione | D11.3, D12.2 | Da fare |
-| 95 | D29.2 Mappa costruita dalle esplorazioni (nuova) | W9 | estensione | D29.1, D08.3 | Da fare |
-| 96 | D29.3 Mappa del flusso aperta in una tela nell'App (nuova) | W9 | estensione | D29.2, D13.2 | Da fare |
-| 97 | D29.4 Mappa del flusso modificabile e annotata (nuova) | W9 | estensione | D29.3, D14.2 | Da fare |
+| 99 | D29.1 Modello della mappa del flusso applicativo (nuova) | W10 | decisione | D31.1, D11.3, D12.2 | Da fare |
+| 100 | D29.2 Mappa costruita dalle esplorazioni (nuova) | W10 | estensione | D29.1, D08.3 | Da fare |
+| 104 | D29.3 Mappa del flusso aperta in una tela nell'App (nuova) | W10 | estensione | D29.2, D31.2, D13.2 | Da fare |
+| 105 | D29.4 Mappa del flusso modificabile e annotata (nuova) | W10 | estensione | D29.3, D14.2 | Da fare |
 
 ### 30 Analisi white-hat · `daodan-whitehat`
 
@@ -573,6 +585,17 @@ Stato dell'area nel foglio: Nuova. Attività: 3, di cui 0 nel prodotto minimo.
 | 86 | D30.1 Perimetro e regole d'ingaggio dell'analisi white-hat (nuova) | W8 | decisione | D25.2, D23.1 | Da fare |
 | 87 | D30.2 Analisi white-hat su app con vulnerabilità note (nuova) | W8 | misura | D30.1, D10.2 | Da fare |
 | 88 | D30.3 Rilievi white-hat nel rapporto, con la prova che si ripete (nuova) | W8 | estensione | D30.2, D17.3 | Da fare |
+
+### 31 Metagrafo a prospettive e livelli · `daodan-metagrafo`
+
+Stato dell'area nel foglio: Nuova. Attività: 4, di cui 0 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 98 | D31.1 Modello del metagrafo: prospettive, livelli e incroci (nuova) | W10 | decisione | D08.3, D20.2 | Da fare |
+| 101 | D31.2 Livelli logico e dati nello stesso grafo (nuova) | W10 | estensione | D31.1, D20.3 | Da fare |
+| 102 | D31.3 Filtro per tipo di flusso, incrocio tecnico e funzionale (nuova) | W10 | estensione | D31.2 | Da fare |
+| 103 | D31.4 Schede sui nodi, sintetiche e dettagliate (nuova) | W10 | estensione | D31.2, D14.2 | Da fare |
 
 ## 6. W0 · Si pubblica
 
@@ -593,7 +616,7 @@ Le schede seguono l'ordine della sequenza unica.
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 1 di 102 (prodotto minimo: 1–60) |
+| Numero | 1 di 110 (prodotto minimo: 1–60) |
 | Wave | W0 · Si pubblica |
 | Area | 18 Pubblicazione |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -645,7 +668,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 2 di 102 (prodotto minimo: 1–60) |
+| Numero | 2 di 110 (prodotto minimo: 1–60) |
 | Wave | W0 · Si pubblica |
 | Area | 13 App e visualizzatore |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -696,7 +719,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 3 di 102 (prodotto minimo: 1–60) |
+| Numero | 3 di 110 (prodotto minimo: 1–60) |
 | Wave | W0 · Si pubblica |
 | Area | 18 Pubblicazione |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -742,7 +765,7 @@ Chiudi con: corse ed esiti, ciò che non hai verificato, stato (completo, incomp
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 4 di 102 (prodotto minimo: 1–60) |
+| Numero | 4 di 110 (prodotto minimo: 1–60) |
 | Wave | W0 · Si pubblica |
 | Area | 18 Pubblicazione |
 | Funzione | Rilascio: porta una versione fino alla pubblicazione |
@@ -818,7 +841,7 @@ Le schede seguono l'ordine della sequenza unica.
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 5 di 102 (prodotto minimo: 1–60) |
+| Numero | 5 di 110 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 28 Prodotto minimo |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -868,7 +891,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 6 di 102 (prodotto minimo: 1–60) |
+| Numero | 6 di 110 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 28 Prodotto minimo |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -914,7 +937,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 7 di 102 (prodotto minimo: 1–60) |
+| Numero | 7 di 110 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 01 Inventario e formati |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -966,7 +989,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 8 di 102 (prodotto minimo: 1–60) |
+| Numero | 8 di 110 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 02 Lettura del codice |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1016,7 +1039,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 9 di 102 (prodotto minimo: 1–60) |
+| Numero | 9 di 110 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 03 Riconoscimento dello stack |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1072,7 +1095,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 10 di 102 (prodotto minimo: 1–60) |
+| Numero | 10 di 110 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 04 Moduli e dipendenze |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1136,7 +1159,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 11 di 102 (prodotto minimo: 1–60) |
+| Numero | 11 di 110 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 05 Collegamento delle chiamate |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1187,7 +1210,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 12 di 102 (prodotto minimo: 1–60) |
+| Numero | 12 di 110 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 06 Punti di ingresso |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1241,7 +1264,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 13 di 102 (prodotto minimo: 1–60) |
+| Numero | 13 di 110 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1295,7 +1318,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 14 di 102 (prodotto minimo: 1–60) |
+| Numero | 14 di 110 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 09 Sicurezza delle dipendenze |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1350,7 +1373,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 15 di 102 (prodotto minimo: 1–60) |
+| Numero | 15 di 110 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 10 Isolamento e rete |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1402,7 +1425,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 16 di 102 (prodotto minimo: 1–60) |
+| Numero | 16 di 110 (prodotto minimo: 1–60) |
 | Wave | W1 · Metro e misura di base |
 | Area | 16 Protezione dei segreti |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -1483,7 +1506,7 @@ Le schede seguono l'ordine della sequenza unica.
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 17 di 102 (prodotto minimo: 1–60) |
+| Numero | 17 di 110 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 01 Inventario e formati |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -1535,7 +1558,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 18 di 102 (prodotto minimo: 1–60) |
+| Numero | 18 di 110 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 02 Lettura del codice |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -1587,7 +1610,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 19 di 102 (prodotto minimo: 1–60) |
+| Numero | 19 di 110 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 03 Riconoscimento dello stack |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -1742,7 +1765,7 @@ Dieci tecnologie hanno supporto `full` nel registro ma la sola regola `catalogue
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 20 di 102 (prodotto minimo: 1–60) |
+| Numero | 20 di 110 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -1799,7 +1822,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 21 di 102 (prodotto minimo: 1–60) |
+| Numero | 21 di 110 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -1853,7 +1876,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 22 di 102 (prodotto minimo: 1–60) |
+| Numero | 22 di 110 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -1907,7 +1930,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 23 di 102 (prodotto minimo: 1–60) |
+| Numero | 23 di 110 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -1960,7 +1983,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 24 di 102 (prodotto minimo: 1–60) |
+| Numero | 24 di 110 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2008,7 +2031,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 25 di 102 (prodotto minimo: 1–60) |
+| Numero | 25 di 110 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2072,7 +2095,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 26 di 102 (prodotto minimo: 1–60) |
+| Numero | 26 di 110 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 04 Moduli e dipendenze |
 | Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
@@ -2137,7 +2160,7 @@ Chiudi con: modifiche, corse ed esiti, domande rimaste senza risposta, ciò che 
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 27 di 102 (prodotto minimo: 1–60) |
+| Numero | 27 di 110 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 05 Collegamento delle chiamate |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2189,7 +2212,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 28 di 102 (prodotto minimo: 1–60) |
+| Numero | 28 di 110 (prodotto minimo: 1–60) |
 | Wave | W2 · Struttura corretta |
 | Area | 06 Punti di ingresso |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2271,7 +2294,7 @@ Le schede seguono l'ordine della sequenza unica.
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 29 di 102 (prodotto minimo: 1–60) |
+| Numero | 29 di 110 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 10 Isolamento e rete |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -2325,7 +2348,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 30 di 102 (prodotto minimo: 1–60) |
+| Numero | 30 di 110 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2377,7 +2400,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 31 di 102 (prodotto minimo: 1–60) |
+| Numero | 31 di 110 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2426,7 +2449,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 32 di 102 (prodotto minimo: 1–60) |
+| Numero | 32 di 110 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2475,7 +2498,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 33 di 102 (prodotto minimo: 1–60) |
+| Numero | 33 di 110 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2523,7 +2546,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 34 di 102 (prodotto minimo: 1–60) |
+| Numero | 34 di 110 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2570,7 +2593,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 35 di 102 (prodotto minimo: 1–60) |
+| Numero | 35 di 110 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 10 Isolamento e rete |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2617,7 +2640,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 36 di 102 (prodotto minimo: 1–60) |
+| Numero | 36 di 110 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -2668,7 +2691,7 @@ Chiudi con: corse ed esiti, costo, ciò che non hai verificato, stato (completo,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 37 di 102 (prodotto minimo: 1–60) |
+| Numero | 37 di 110 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 11 Web e webview |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -2719,7 +2742,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 38 di 102 (prodotto minimo: 1–60) |
+| Numero | 38 di 110 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 11 Web e webview |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -2768,7 +2791,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 39 di 102 (prodotto minimo: 1–60) |
+| Numero | 39 di 110 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 12 Desktop Linux |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -2776,7 +2799,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | Nessuna |
 | Sblocca | D12.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. |
+| Stato al 20 dicembre | Da fare. Parte da una base nuova: la pull request 133, su `develop` dal 20 dicembre, dà ai due lettori `complete` e `unread`, gli stati `enabled` e `showing` e un banco di prova (`benchmarks/gui-atspi/turn.py`). Non è provata sul corpus né in Kiri. |
 | Nel foglio Jira | Sì: livello 1, priorità Medium |
 
 **Obiettivo.** Sapere, per Tk, Qt 6 e GTK, che cosa leggono i lettori dopo che la finestra è cambiata.
@@ -2820,15 +2843,15 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 40 di 102 (prodotto minimo: 1–60) |
+| Numero | 40 di 110 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 12 Desktop Linux |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
 | Etichette | `daodan-desktop-linux`, `w3`, `correzione`, `perimetro-mvp` |
 | Viene dopo | D12.1 Lettori Tk e AT-SPI dopo il primo gesto: serve «sequenze e casi limite osservati» |
-| Sblocca | Cancello W3, D12.3, D29.1 (dopo il prodotto minimo) |
+| Sblocca | Cancello W3, D12.3, D12.4, D29.1 (dopo il prodotto minimo) |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. |
+| Stato al 20 dicembre | Da fare. La pull request 133 ha già portato nei lettori il passo 1 del turno «osserva, agisci, verifica»: attesa per eventi dopo la pressione ed esito di consegna e di effetto. Qui resta l'arresto con una causa quando il bersaglio è cambiato. La risoluzione dei doppioni e il filtro di azionabilità aspettano le misure M2 e M4, in D12.4. |
 | Nel foglio Jira | Sì: livello 2, priorità Medium |
 
 **Obiettivo.** La seconda azione su una finestra desktop raggiunge il bersaglio attuale, oppure si ferma con una causa precisa.
@@ -2871,7 +2894,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 41 di 102 (prodotto minimo: 1–60) |
+| Numero | 41 di 110 (prodotto minimo: 1–60) |
 | Wave | W3 · Esecuzione affidabile |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -2942,7 +2965,7 @@ Le schede seguono l'ordine della sequenza unica.
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 42 di 102 (prodotto minimo: 1–60) |
+| Numero | 42 di 110 (prodotto minimo: 1–60) |
 | Wave | W4 · Dal gesto all'effetto |
 | Area | 08 Grafo e flussi |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -2993,7 +3016,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 43 di 102 (prodotto minimo: 1–60) |
+| Numero | 43 di 110 (prodotto minimo: 1–60) |
 | Wave | W4 · Dal gesto all'effetto |
 | Area | 08 Grafo e flussi |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -3046,7 +3069,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 44 di 102 (prodotto minimo: 1–60) |
+| Numero | 44 di 110 (prodotto minimo: 1–60) |
 | Wave | W4 · Dal gesto all'effetto |
 | Area | 11 Web e webview |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -3097,7 +3120,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 45 di 102 (prodotto minimo: 1–60) |
+| Numero | 45 di 110 (prodotto minimo: 1–60) |
 | Wave | W4 · Dal gesto all'effetto |
 | Area | 08 Grafo e flussi |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -3145,13 +3168,13 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 46 di 102 (prodotto minimo: 1–60) |
+| Numero | 46 di 110 (prodotto minimo: 1–60) |
 | Wave | W4 · Dal gesto all'effetto |
 | Area | 08 Grafo e flussi |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
 | Etichette | `daodan-grafo-flussi`, `w4`, `verifica`, `perimetro-mvp`, `modal` |
 | Viene dopo | D08.1 Effetti attesi di due flussi reali: serve «effetti e condizioni attese»; D08.2 Ingressi e chiamate uniti con la provenienza: serve «grafo con fonti distinte»; D11.3 Gesti e risposte nei due flussi web: serve «tracce di azione e risposta» |
-| Sblocca | Cancello W4, D29.2 (dopo il prodotto minimo) |
+| Sblocca | Cancello W4, D31.1, D29.2 (dopo il prodotto minimo) |
 | Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
 | Stato al 20 dicembre | Da fare. |
 | Nel foglio Jira | Sì: livello 5, priorità High |
@@ -3194,7 +3217,7 @@ Chiudi con: corse ed esiti, costo, ciò che non hai verificato, stato (completo,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 47 di 102 (prodotto minimo: 1–60) |
+| Numero | 47 di 110 (prodotto minimo: 1–60) |
 | Wave | W4 · Dal gesto all'effetto |
 | Area | 20 Mappa automatica con IA |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -3244,13 +3267,13 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 48 di 102 (prodotto minimo: 1–60) |
+| Numero | 48 di 110 (prodotto minimo: 1–60) |
 | Wave | W4 · Dal gesto all'effetto |
 | Area | 20 Mappa automatica con IA |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
 | Etichette | `daodan-mappa-ia`, `w4`, `correzione`, `perimetro-mvp` |
 | Viene dopo | D20.1 Riprodurre le risposte rifiutate dalla mappa: serve «risposte rifiutate e cause riproducibili» |
-| Sblocca | Cancello W4 |
+| Sblocca | Cancello W4, D31.1 (dopo il prodotto minimo) |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
 | Nel foglio Jira | Sì: livello 2, priorità High |
@@ -3325,7 +3348,7 @@ Le schede seguono l'ordine della sequenza unica.
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 49 di 102 (prodotto minimo: 1–60) |
+| Numero | 49 di 110 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 09 Sicurezza delle dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -3385,7 +3408,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 50 di 102 (prodotto minimo: 1–60) |
+| Numero | 50 di 110 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 16 Protezione dei segreti |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -3446,7 +3469,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 51 di 102 (prodotto minimo: 1–60) |
+| Numero | 51 di 110 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 16 Protezione dei segreti |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -3497,7 +3520,7 @@ Chiudi con: numeri, comando usato o da lanciare, ciò che non hai verificato, st
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 52 di 102 (prodotto minimo: 1–60) |
+| Numero | 52 di 110 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 14 File .daodan e cronologia |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -3554,13 +3577,13 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 53 di 102 (prodotto minimo: 1–60) |
+| Numero | 53 di 110 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 14 File .daodan e cronologia |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
 | Etichette | `daodan-storico-progetto`, `w5`, `correzione`, `perimetro-mvp` |
 | Viene dopo | D14.1 Continuità delle identità su revisioni reali: serve «coppie di revisioni verificate» |
-| Sblocca | D28.5, D26.2 (dopo), D29.4 (dopo il prodotto minimo) |
+| Sblocca | D28.5, D26.2 (dopo), D31.4, D29.4 (dopo il prodotto minimo) |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
 | Nel foglio Jira | Sì: livello 2, priorità Low |
@@ -3611,7 +3634,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 54 di 102 (prodotto minimo: 1–60) |
+| Numero | 54 di 110 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 15 CLI, MCP e Codebase Map |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -3668,7 +3691,7 @@ Chiudi con: file scritti, ciò che non hai verificato, stato (completo, incomple
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 55 di 102 (prodotto minimo: 1–60) |
+| Numero | 55 di 110 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 15 CLI, MCP e Codebase Map |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -3726,7 +3749,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 56 di 102 (prodotto minimo: 1–60) |
+| Numero | 56 di 110 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 13 App e visualizzatore |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -3783,7 +3806,7 @@ Chiudi con: numeri o comando pronto, ciò che non hai verificato, stato (complet
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 57 di 102 (prodotto minimo: 1–60) |
+| Numero | 57 di 110 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 13 App e visualizzatore |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -3836,7 +3859,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 58 di 102 (prodotto minimo: 1–60) |
+| Numero | 58 di 110 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 28 Prodotto minimo |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -3885,7 +3908,7 @@ Chiudi con: righe tolte per voce, corse ed esiti, ciò che non hai verificato, s
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 59 di 102 (prodotto minimo: 1–60) |
+| Numero | 59 di 110 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 28 Prodotto minimo |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -3937,7 +3960,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 60 di 102 (prodotto minimo: 1–60) |
+| Numero | 60 di 110 (prodotto minimo: 1–60) |
 | Wave | W5 · Sicuro da consegnare |
 | Area | 28 Prodotto minimo |
 | Funzione | Rilascio: porta una versione fino alla pubblicazione |
@@ -3988,7 +4011,7 @@ Chiudi con: scheda, link alla corsa, ciò che non hai verificato, stato (complet
 
 ## 12. Roadmap dopo il prodotto minimo
 
-Dopo il prodotto minimo ci sono 42 attività in cinque wave. 27 vengono dal foglio Jira e 15 le ho aggiunte il 20 dicembre, per le voci che hai chiesto di avere in roadmap. Hanno ordine, dipendenze e cancello. I prompt si scrivono quando la wave si apre, con i numeri misurati in W1–W5: scriverli oggi vorrebbe dire inventare il contesto.
+Dopo il prodotto minimo ci sono 50 attività in sei wave. 27 vengono dal foglio Jira e 23 le ho aggiunte il 20 dicembre, per le voci che hai chiesto di avere in roadmap. Hanno ordine, dipendenze e cancello. I prompt si scrivono quando la wave si apre, con i numeri misurati in W1–W5: scriverli oggi vorrebbe dire inventare il contesto.
 
 ### Le tue richieste del 20 dicembre e dove stanno
 
@@ -3998,19 +4021,22 @@ Dopo il prodotto minimo ci sono 42 attività in cinque wave. 27 vengono dal fogl
 | Analisi di sicurezza con ZAP | D25.1, D25.2, D25.3 | D25.4 | W8 |
 | Analisi white-hat, con Decepticon da valutare | Nessuna | D30.1, D30.2, D30.3 | W8 |
 | Finire gli esploratori UI | D11.1–D11.3, D12.1–D12.2 (prodotto minimo), D22.1–D22.3, D27.1–D27.2 | D12.3, D22.4, D27.3 | W3, W4, W7, W9 |
-| Mappa del flusso applicativo in un editor o visualizzatore | Nessuna | D29.1, D29.2, D29.3, D29.4 | W9 |
-| Creazione della documentazione finale | D26.1, D26.2 | D26.5 | W10 |
-| Spiegazione di ogni errore trovato dal revisore | D26.3, D26.4 | Nessuna | W10 |
+| Mappa del flusso applicativo in un editor o visualizzatore | Nessuna | D29.1, D29.2, D29.3, D29.4 | W10 |
+| Metagrafo unico, a più prospettive e più livelli di dettaglio, dove tecnico e funzionale si incrociano | Nessuna attività. Nel prodotto ci sono già cinque nature, apertura sul posto e filtro per natura | D31.1, D31.2, D31.3, D31.4 | W10 |
+| Valutazione e intake delle repo per esplorazione UI, device testing e computer use | Nessuna: l'intake è scritto nel repository, in `docs/plans/esplorazione-ui-guidata-dall-ai/intake.md` | D12.4, D12.5, D22.5, D27.4 | W9 |
+| Creazione della documentazione finale | D26.1, D26.2 | D26.5 | W11 |
+| Spiegazione di ogni errore trovato dal revisore | D26.3, D26.4 | Nessuna | W11 |
 
-Le 15 attività nuove hanno un lavoro e un criterio di completamento scritti da me a partire dai documenti del repository che cito in ogni scheda. Sono proposte: confermale o cambiale prima che la wave si apra.
+Le 23 attività nuove hanno un lavoro e un criterio di completamento scritti da me a partire dai documenti del repository che cito in ogni scheda. Sono proposte: confermale o cambiale prima che la wave si apra.
 
-**Ordine delle wave.** W8, W9 e W10 dipendono quasi solo dal prodotto minimo. Fanno eccezione D22.4, che aspetta D22.3 di W7, e D30.3, che aspetta D17.3 di W6. L'ordine fra le tre è una mia proposta: puoi scambiarle.
+**Ordine delle wave.** W8, W9, W10 e W11 dipendono quasi solo dal prodotto minimo. Fanno eccezione D22.4 e D22.5, che aspettano D22.3 e D22.2 di W7, D31.2, che aspetta D20.3 di W7, e D30.3, che aspetta D17.3 di W6. L'ordine fra le quattro è una mia proposta: puoi scambiarle.
 
-**Tre scelte tue che queste wave aprono.**
+**Quattro scelte tue che queste wave aprono.**
 
 1. Mappa del flusso (D29.1): una tela dentro l'App di Daodan, fatta con i componenti di Sigrid, oppure un file per un editor esterno. E se la tela è solo da guardare o anche da modificare.
 2. Analisi white-hat (D30.1): Decepticon lavora da un suo container Kali e usa il socket di Docker. In Daodan il codice del progetto gira solo in Kiri. D30.1 deve dire se le due cose stanno insieme.
 3. Prima piattaforma nativa (D27.1): Android o Windows.
+4. Metagrafo (D31.1): quali livelli di dettaglio e quali incroci fra tecnico e funzionale servono per primi.
 
 ### W6 · Senior Review misurata
 
@@ -4032,7 +4058,7 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 61 di 102 (dopo il prodotto minimo) |
+| Numero | 61 di 110 (dopo il prodotto minimo) |
 | Wave | W6 · Senior Review misurata |
 | Area | 17 Senior Review |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4059,7 +4085,7 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 62 di 102 (dopo il prodotto minimo) |
+| Numero | 62 di 110 (dopo il prodotto minimo) |
 | Wave | W6 · Senior Review misurata |
 | Area | 17 Senior Review |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4086,7 +4112,7 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 63 di 102 (dopo il prodotto minimo) |
+| Numero | 63 di 110 (dopo il prodotto minimo) |
 | Wave | W6 · Senior Review misurata |
 | Area | 17 Senior Review |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4113,7 +4139,7 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 64 di 102 (dopo il prodotto minimo) |
+| Numero | 64 di 110 (dopo il prodotto minimo) |
 | Wave | W6 · Senior Review misurata |
 | Area | 17 Senior Review |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4145,7 +4171,7 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 65 di 102 (dopo il prodotto minimo) |
+| Numero | 65 di 110 (dopo il prodotto minimo) |
 | Wave | W6 · Senior Review misurata |
 | Area | 15 CLI, MCP e Codebase Map |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4183,18 +4209,18 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 | 66 | D19.1 Piano per modulo sui risultati salvati | `daodan-piano-ia` | misura | Nessuna | D19.2 |
 | 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | `daodan-piano-ia` | misura | D19.1, D07.3, D07.2 | D19.3 |
 | 68 | D19.3 Decidere se estendere la prova del piano IA | `daodan-piano-ia` | decisione | D19.2 | Nessuna |
-| 69 | D20.3 Mappa generata contro due riferimenti indipendenti | `daodan-mappa-ia` | misura | D20.2, D08.2 | Nessuna |
+| 69 | D20.3 Mappa generata contro due riferimenti indipendenti | `daodan-mappa-ia` | misura | D20.2, D08.2 | D31.2 |
 | 70 | D21.1 Quali errori arrivano al modello | `daodan-verifica-stack-ia` | misura | Nessuna | D21.2 |
 | 71 | D21.2 Varianti di revisione dello stack | `daodan-verifica-stack-ia` | misura | D21.1 | Nessuna |
 | 72 | D22.1 Condizioni di un gesto autorizzato | `daodan-guida-ui-ia` | misura | Nessuna | D22.2 |
-| 73 | D22.2 Navigazione scritta e assistita su app reali | `daodan-guida-ui-ia` | misura | D22.1, D11.2, D12.2 | D22.3 |
+| 73 | D22.2 Navigazione scritta e assistita su app reali | `daodan-guida-ui-ia` | misura | D22.1, D11.2, D12.2 | D22.3, D22.5 |
 | 74 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | `daodan-guida-ui-ia` | decisione | D22.2, D16.2 | D22.4 |
 
 #### 66 · D19.1 · Verificare il piano per modulo sui risultati salvati
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 66 di 102 (dopo il prodotto minimo) |
+| Numero | 66 di 110 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 19 Piano di avvio con IA |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4222,7 +4248,7 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 67 di 102 (dopo il prodotto minimo) |
+| Numero | 67 di 110 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 19 Piano di avvio con IA |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4249,7 +4275,7 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 68 di 102 (dopo il prodotto minimo) |
+| Numero | 68 di 110 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 19 Piano di avvio con IA |
 | Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
@@ -4277,13 +4303,13 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 69 di 102 (dopo il prodotto minimo) |
+| Numero | 69 di 110 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 20 Mappa automatica con IA |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
 | Etichette | `daodan-mappa-ia`, `w7`, `misura`, `dopo-mvp`, `modal` |
 | Viene dopo | D08.2 Ingressi e chiamate uniti con la provenienza: serve «collegamenti con provenienza verificabile»; D20.2 Recuperare una risposta non valida: serve «gestione dei rifiuti verificata» |
-| Sblocca | Nessuna |
+| Sblocca | D31.2 |
 | Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
 | Stato al 20 dicembre | Da fare. |
 | Nel foglio Jira | Sì: livello 5, priorità High |
@@ -4304,7 +4330,7 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 70 di 102 (dopo il prodotto minimo) |
+| Numero | 70 di 110 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 21 Revisione dello stack con IA |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4331,7 +4357,7 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 71 di 102 (dopo il prodotto minimo) |
+| Numero | 71 di 110 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 21 Revisione dello stack con IA |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4358,7 +4384,7 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 72 di 102 (dopo il prodotto minimo) |
+| Numero | 72 di 110 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 22 Navigazione guidata da IA |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4385,14 +4411,14 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 73 di 102 (dopo il prodotto minimo) |
+| Numero | 73 di 110 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 22 Navigazione guidata da IA |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
 | Risponde alla tua richiesta | finire gli esploratori UI |
 | Etichette | `daodan-guida-ui-ia`, `w7`, `misura`, `dopo-mvp` |
 | Viene dopo | D11.2 Controlli di Chromium, Electron e Tauri: serve «controlli web di riferimento»; D12.2 Finestre cambiate e controlli assenti: serve «gestione dei cambi di finestra»; D22.1 Condizioni di un gesto autorizzato: serve «protocollo di consenso» |
-| Sblocca | D22.3 |
+| Sblocca | D22.3, D22.5 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
 | Nel foglio Jira | Sì: livello 3, priorità Low |
@@ -4413,7 +4439,7 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 74 di 102 (dopo il prodotto minimo) |
+| Numero | 74 di 110 (dopo il prodotto minimo) |
 | Wave | W7 · Funzioni con il modello |
 | Area | 22 Navigazione guidata da IA |
 | Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
@@ -4466,7 +4492,7 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 75 di 102 (dopo il prodotto minimo) |
+| Numero | 75 di 110 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 09 Sicurezza delle dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
@@ -4498,7 +4524,7 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 76 di 102 (dopo il prodotto minimo) |
+| Numero | 76 di 110 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 09 Sicurezza delle dipendenze |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4526,7 +4552,7 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 77 di 102 (dopo il prodotto minimo) |
+| Numero | 77 di 110 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 09 Sicurezza delle dipendenze |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4557,7 +4583,7 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 78 di 102 (dopo il prodotto minimo) |
+| Numero | 78 di 110 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 23 Accessi e credenziali |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4584,7 +4610,7 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 79 di 102 (dopo il prodotto minimo) |
+| Numero | 79 di 110 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 23 Accessi e credenziali |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4612,7 +4638,7 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 80 di 102 (dopo il prodotto minimo) |
+| Numero | 80 di 110 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 24 Indirizzi e connessioni |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4639,7 +4665,7 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 81 di 102 (dopo il prodotto minimo) |
+| Numero | 81 di 110 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 24 Indirizzi e connessioni |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4667,7 +4693,7 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 82 di 102 (dopo il prodotto minimo) |
+| Numero | 82 di 110 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 25 Scansione passiva ZAP |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4694,7 +4720,7 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 83 di 102 (dopo il prodotto minimo) |
+| Numero | 83 di 110 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 25 Scansione passiva ZAP |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4723,7 +4749,7 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 84 di 102 (dopo il prodotto minimo) |
+| Numero | 84 di 110 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 25 Scansione passiva ZAP |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4751,7 +4777,7 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 85 di 102 (dopo il prodotto minimo) |
+| Numero | 85 di 110 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 25 Scansione passiva ZAP |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
@@ -4784,7 +4810,7 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 86 di 102 (dopo il prodotto minimo) |
+| Numero | 86 di 110 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 30 Analisi white-hat |
 | Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
@@ -4811,7 +4837,7 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 87 di 102 (dopo il prodotto minimo) |
+| Numero | 87 di 110 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 30 Analisi white-hat |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
@@ -4838,7 +4864,7 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 88 di 102 (dopo il prodotto minimo) |
+| Numero | 88 di 110 (dopo il prodotto minimo) |
 | Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
 | Area | 30 Analisi white-hat |
 | Funzione | Estensione: aggiunge una capacità nuova |
@@ -4865,32 +4891,34 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 - [ ] Ogni rilievo nel rapporto ha passi, risposta osservata e punto del codice
 - [ ] Un rilievo senza prova non compare come confermato
 
-### W9 · Esploratori UI completi e mappa del flusso
+### W9 · Esploratori UI completi e intake degli strumenti
 
-W9 finisce gli esploratori delle interfacce e dà loro un risultato che si guarda: la mappa del flusso applicativo, con le schermate e i gesti che le collegano, in una tela che si apre e si modifica.
+W9 finisce gli esploratori delle interfacce e chiude l'intake degli strumenti esterni: ogni toolkit, ogni piattaforma e ogni progetto valutato ha un esito misurato.
 
-**Cancello di uscita.** Ogni toolkit e ogni piattaforma ha controlli letti oppure una lacuna con la causa. La mappa del flusso di due app reali si apre nell'App e coincide con il riferimento disegnato a mano.
+**Cancello di uscita.** Ogni toolkit e ogni piattaforma ha controlli letti oppure una lacuna con la causa. Ogni progetto dell'intake ha un esito misurato: adottato, in riserva o scartato con il motivo.
 
-Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux con Tk, Qt 6 e GTK. Restano fuori Kivy, Dear PyGui e PyQt5 (finestra aperta senza controlli), la guida con il modello nell'analisi ordinaria e le piattaforme native. La mappa del flusso è un'area nuova: il passo 7 registra già le schermate come nodi, ma non esiste ancora una tela che le mostri.
+Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux con Tk, Qt 6 e GTK. Restano fuori Kivy, Dear PyGui e PyQt5 (finestra aperta senza controlli), la guida con il modello nell'analisi ordinaria e le piattaforme native.
+
+**Intake degli strumenti UI.** La valutazione dei progetti esterni è già scritta nel repository: `docs/plans/esplorazione-ui-guidata-dall-ai/intake.md` ne elenca nove (fra cui agent-desktop, Cua Driver, Midscene, Playwright MCP e FlowState) e il disegno del turno «osserva, agisci, verifica» fissa cinque misure, da M1 a M5. La pull request 133 ha portato su `develop` il passo 1 nei lettori desktop. Qui stanno le misure che mancano: D12.4 esegue M1–M4, D12.5 sceglie il driver AT-SPI con M5, D22.5 valuta Cua Driver e Playwright MCP, D27.4 gli strumenti di prova su dispositivo. Sono le attività con l'etichetta `intake`.
 
 | N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
 | --- | --- | --- | --- | --- | --- |
 | 89 | D12.3 Controlli leggibili per Kivy, Dear PyGui e PyQt5 (nuova) | `daodan-desktop-linux` | verifica | D12.2 | Nessuna |
-| 90 | D22.4 Esplorazione guidata nel passo 7, spenta di default (nuova) | `daodan-guida-ui-ia` | correzione | D22.3 | Nessuna |
-| 91 | D27.1 Prima piattaforma per una prova isolata | `daodan-piattaforme-native` | decisione | Nessuna | D27.2 |
-| 92 | D27.2 Prova minima per la piattaforma scelta | `daodan-piattaforme-native` | estensione | D27.1 | D27.3 |
-| 93 | D27.3 Prova minima eseguita sulla piattaforma scelta (nuova) | `daodan-piattaforme-native` | estensione | D27.2 | Nessuna |
-| 94 | D29.1 Modello della mappa del flusso applicativo (nuova) | `daodan-mappa-flusso` | decisione | D11.3, D12.2 | D29.2 |
-| 95 | D29.2 Mappa costruita dalle esplorazioni (nuova) | `daodan-mappa-flusso` | estensione | D29.1, D08.3 | D29.3 |
-| 96 | D29.3 Mappa del flusso aperta in una tela nell'App (nuova) | `daodan-mappa-flusso` | estensione | D29.2, D13.2 | D29.4 |
-| 97 | D29.4 Mappa del flusso modificabile e annotata (nuova) | `daodan-mappa-flusso` | estensione | D29.3, D14.2 | Nessuna |
+| 90 | D12.4 Misure M1–M4 del turno «osserva, agisci, verifica» (nuova) | `daodan-desktop-linux` | misura | D12.2 | D12.5 |
+| 91 | D12.5 Driver AT-SPI: lettore esteso o agent-desktop (M5) (nuova) | `daodan-desktop-linux` | misura | D12.4 | Nessuna |
+| 92 | D22.4 Esplorazione guidata nel passo 7, spenta di default (nuova) | `daodan-guida-ui-ia` | correzione | D22.3 | Nessuna |
+| 93 | D22.5 Intake di Cua Driver e Playwright MCP (nuova) | `daodan-guida-ui-ia` | misura | D22.2 | Nessuna |
+| 94 | D27.1 Prima piattaforma per una prova isolata | `daodan-piattaforme-native` | decisione | Nessuna | D27.4 |
+| 95 | D27.4 Strumenti di prova su dispositivo per la piattaforma scelta (nuova) | `daodan-piattaforme-native` | misura | D27.1 | D27.2 |
+| 96 | D27.2 Prova minima per la piattaforma scelta | `daodan-piattaforme-native` | estensione | D27.1, D27.4 | D27.3 |
+| 97 | D27.3 Prova minima eseguita sulla piattaforma scelta (nuova) | `daodan-piattaforme-native` | estensione | D27.2 | Nessuna |
 
 #### 89 · D12.3 · Leggere i controlli di Kivy, Dear PyGui e PyQt5, o dichiarare la lacuna
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 89 di 102 (dopo il prodotto minimo) |
-| Wave | W9 · Esploratori UI completi e mappa del flusso |
+| Numero | 89 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
 | Area | 12 Desktop Linux |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
 | Risponde alla tua richiesta | finire gli esploratori UI |
@@ -4915,12 +4943,78 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 
 - [ ] Ogni toolkit ha un esito su un caso reale: controlli letti, oppure lacuna con la causa
 
-#### 90 · D22.4 · Portare nel passo 7 l'esplorazione guidata che D22.3 ha deciso
+#### 90 · D12.4 · Misurare attesa, azionabilità, completezza e identità nei lettori desktop
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 90 di 102 (dopo il prodotto minimo) |
-| Wave | W9 · Esploratori UI completi e mappa del flusso |
+| Numero | 90 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
+| Area | 12 Desktop Linux |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Risponde alla tua richiesta | valutazione e intake delle repo per esplorazione UI, device testing e computer use |
+| Etichette | `daodan-desktop-linux`, `w9`, `misura`, `dopo-mvp`, `modal-su-richiesta`, `nuova`, `intake` |
+| Viene dopo | D12.2 Finestre cambiate e controlli assenti |
+| Sblocca | D12.5 |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/plans/esplorazione-ui-guidata-dall-ai/osserva-agisci-verifica.md`
+- `benchmarks/gui-atspi/README.md`
+
+**Lavoro proposto.** Eseguire sul corpus, in Kiri, le quattro misure che il disegno del turno lascia aperte: M1 pausa fissa contro attesa per eventi, M2 pressioni filtrate per azionabilità, M3 letture tagliate o con nodi persi, M4 doppioni tolti contro doppioni risolti. Ogni parte entra nei lettori solo se la sua regola è superata. Il passo 1 è già su `develop` con la pull request 133: attesa per eventi, `complete` e `unread`, esito di consegna e di effetto.
+
+**Da dove viene.** `docs/plans/esplorazione-ui-guidata-dall-ai/osserva-agisci-verifica.md` («Piano di verifica») e `benchmarks/gui-atspi/README.md`.
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Per ogni misura da M1 a M4 il README di `benchmarks/gui-atspi/` riporta regola, progetti, numeri ed esito
+- [ ] Una parte che non supera la regola resta fuori, con il motivo
+- [ ] Nessuna pressione raggiunge il bersaglio sbagliato nello scambio di due omonimi
+
+#### 91 · D12.5 · Scegliere il driver AT-SPI con la misura M5
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 91 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
+| Area | 12 Desktop Linux |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Risponde alla tua richiesta | valutazione e intake delle repo per esplorazione UI, device testing e computer use |
+| Etichette | `daodan-desktop-linux`, `w9`, `misura`, `dopo-mvp`, `modal-su-richiesta`, `nuova`, `intake` |
+| Viene dopo | D12.4 Misure M1–M4 del turno «osserva, agisci, verifica» |
+| Sblocca | Nessuna |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/plans/esplorazione-ui-guidata-dall-ai/osserva-agisci-verifica.md`
+- `docs/research/prompt-ui-tools.md`
+
+**Lavoro proposto.** Confrontare sulle app Qt e GTK del corpus il lettore esteso di Daodan con l'eseguibile agent-desktop (Apache-2.0), sullo schermo e sul bus privati. Il 20 dicembre hai deciso che sceglie la misura. Se l'eseguibile entra nell'immagine, scrivere la versione del ponte e la riga di copertura del passo 9.
+
+**Da dove viene.** `docs/plans/esplorazione-ui-guidata-dall-ai/osserva-agisci-verifica.md` («Chi realizza la parte AT-SPI», M5) e `docs/research/prompt-ui-tools.md` (agent-desktop).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] La misura M5 riporta gestori raggiunti, app chiuse e avvio sull'immagine di Kiri per i due bracci
+- [ ] L'eseguibile entra solo se raggiunge almeno un gestore in più su due progetti e non chiude nessuna app
+- [ ] Altrimenti resta il lettore esteso, con il motivo scritto
+
+#### 92 · D22.4 · Portare nel passo 7 l'esplorazione guidata che D22.3 ha deciso
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 92 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
 | Area | 22 Navigazione guidata da IA |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
 | Risponde alla tua richiesta | finire gli esploratori UI |
@@ -4946,18 +5040,51 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 - [ ] Con la guida spenta l'analisi ordinaria dà lo stesso esito di prima
 - [ ] Con la guida accesa ogni gesto ha bersaglio verificato, effetto osservato e prova
 
-#### 91 · D27.1 · Scegliere la prima piattaforma per una prova isolata
+#### 93 · D22.5 · Valutare Cua Driver e Playwright MCP sullo schermo privato di Daodan
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 91 di 102 (dopo il prodotto minimo) |
-| Wave | W9 · Esploratori UI completi e mappa del flusso |
+| Numero | 93 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
+| Area | 22 Navigazione guidata da IA |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Risponde alla tua richiesta | valutazione e intake delle repo per esplorazione UI, device testing e computer use |
+| Etichette | `daodan-guida-ui-ia`, `w9`, `misura`, `dopo-mvp`, `modal-su-richiesta`, `nuova`, `intake` |
+| Viene dopo | D22.2 Navigazione scritta e assistita su app reali |
+| Sblocca | Nessuna |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/plans/esplorazione-ui-guidata-dall-ai/intake.md`
+- `docs/research/prompt-ui-tools.md`
+
+**Lavoro proposto.** Chiudere le due righe dell'intake rimaste «da valutare» e «da provare». Cua Driver (MIT per il driver): misurare la copertura in più rispetto ai lettori esistenti, spostando la finestra o aprendo una modale fra cattura e gesto. Playwright MCP (Apache-2.0): provare lo stesso contesto condiviso, con un solo invio del form. Le alternative in riserva, AutoCua e OpenAdapt, restano in riserva. Nessun accesso al desktop dell'utente.
+
+**Da dove viene.** `docs/plans/esplorazione-ui-guidata-dall-ai/intake.md` («Scelte per progetto») e `docs/research/prompt-ui-tools.md` (Cua Driver, Playwright e Playwright MCP, alternative in riserva).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni progetto ha un esito scritto nell'intake: adottato, tenuto in riserva o scartato, con la misura e la licenza
+- [ ] Nessun input raggiunge la finestra sbagliata
+- [ ] Recorder e misure del traffico restano associati alla visita
+
+#### 94 · D27.1 · Scegliere la prima piattaforma per una prova isolata
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 94 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
 | Area | 27 Piattaforme native e terminale |
 | Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
 | Risponde alla tua richiesta | finire gli esploratori UI |
 | Etichette | `daodan-piattaforme-native`, `w9`, `decisione`, `dopo-mvp` |
 | Viene dopo | Nessuna |
-| Sblocca | D27.2 |
+| Sblocca | D27.4 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
 | Nel foglio Jira | Sì: livello 1, priorità Low |
@@ -4974,17 +5101,50 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 - Lavoro richiesto: Confrontare Android e Windows nativo per domanda, supporto dei toolkit, isolamento, costo e osservabilità. Registrare separatamente iOS, macOS e terminale fuori dal perimetro corrente.
 - Criteri di accettazione: Una decisione motivata individua la piattaforma da provare o il motivo del rinvio. L’emulazione del browser mobile resta distinta dal supporto nativo.
 
-#### 92 · D27.2 · Definire la prova minima per la piattaforma scelta
+#### 95 · D27.4 · Valutare gli strumenti di prova su dispositivo per la piattaforma scelta
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 92 di 102 (dopo il prodotto minimo) |
-| Wave | W9 · Esploratori UI completi e mappa del flusso |
+| Numero | 95 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
+| Area | 27 Piattaforme native e terminale |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Risponde alla tua richiesta | valutazione e intake delle repo per esplorazione UI, device testing e computer use |
+| Etichette | `daodan-piattaforme-native`, `w9`, `misura`, `dopo-mvp`, `nuova`, `intake` |
+| Viene dopo | D27.1 Prima piattaforma per una prova isolata |
+| Sblocca | D27.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/backlog.md`
+- `docs/research/prompt-ui-tools.md`
+
+**Lavoro proposto.** Per la piattaforma scelta in D27.1 valutare lo strumento ufficiale prima di scrivere un pilota: per Android UI Automator, Appium e Maestro sull'emulatore headless; per Windows UI Automation, anche tramite Cua Driver. Per ognuno: licenza, che cosa legge, se gira nell'isolamento di Daodan e che cosa chiede alla macchina (`/dev/kvm`, disco, consenso).
+
+**Da dove viene.** `docs/backlog.md` (sezione 4, «Superfici differite»: Android e Windows) e `docs/research/prompt-ui-tools.md` (Cua Driver, guida Windows).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Una tabella dice per ogni strumento licenza, controlli letti, requisiti e se gira nell'isolamento
+- [ ] Uno è scelto per la prova minima di D27.2, oppure la lacuna è scritta con la causa
+- [ ] Nessuna esecuzione sull'host
+
+#### 96 · D27.2 · Definire la prova minima per la piattaforma scelta
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 96 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
 | Area | 27 Piattaforme native e terminale |
 | Funzione | Estensione: aggiunge una capacità nuova |
 | Risponde alla tua richiesta | finire gli esploratori UI |
 | Etichette | `daodan-piattaforme-native`, `w9`, `estensione`, `dopo-mvp` |
-| Viene dopo | D27.1 Prima piattaforma per una prova isolata: serve «piattaforma e perimetro approvati» |
+| Viene dopo | D27.1 Prima piattaforma per una prova isolata: serve «piattaforma e perimetro approvati»; D27.4 Strumenti di prova su dispositivo per la piattaforma scelta |
 | Sblocca | D27.3 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
@@ -5002,12 +5162,12 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 - Lavoro richiesto: Dopo la scelta, individuare un’app di riferimento, un ambiente isolato e un gesto verificabile. Definire limiti di risorse e condizioni di arresto.
 - Criteri di accettazione: Il piano specifica come provare avvio, azione, chiamata ed effetto. Se manca l’isolamento il piano registra il blocco e non prevede esecuzione sull’host.
 
-#### 93 · D27.3 · Eseguire la prova minima sulla piattaforma scelta
+#### 97 · D27.3 · Eseguire la prova minima sulla piattaforma scelta
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 93 di 102 (dopo il prodotto minimo) |
-| Wave | W9 · Esploratori UI completi e mappa del flusso |
+| Numero | 97 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
 | Area | 27 Piattaforme native e terminale |
 | Funzione | Estensione: aggiunge una capacità nuova |
 | Risponde alla tua richiesta | finire gli esploratori UI |
@@ -5034,17 +5194,70 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 - [ ] La prova riporta avvio, azione, chiamata ed effetto, oppure la lacuna con la causa (per Android `kvm_unavailable`)
 - [ ] Nessuna esecuzione sull'host
 
-#### 94 · D29.1 · Definire il modello della mappa del flusso applicativo
+### W10 · Metagrafo e mappa del flusso
+
+W10 fa della mappa un solo grafo da esplorare: più prospettive, più livelli di dettaglio, tecnico e funzionale sullo stesso disegno. La mappa del flusso applicativo, con schermate e gesti, è una delle sue prospettive.
+
+**Cancello di uscita.** Su due progetti reali il grafo mostra le cinque nature e si apre dal più sintetico al più dettagliato. Da un flusso funzionale si arriva ai simboli e da un simbolo si risale ai flussi. La mappa del flusso di due app reali coincide con il riferimento disegnato a mano.
+
+Il modello ha già molto (`docs/concepts/map-model.md`): cinque nature (`persone`, `logico`, `dati`, `codice`, `fisico`), nodi che si aprono sul posto nei loro sottonodi, corrispondenze fra nature, un filtro che evidenzia o nasconde, flussi con un nome e sette tipi fra cui `funzionale`. Manca l'unione: il grafo dell'App costruisce solo `persone`, `codice` e `fisico`, i tipi di flusso non filtrano il grafo e le schede stanno in un elenco. Il passo 7 registra già le schermate come nodi, ma non esiste ancora una tela che le mostri. Archify, che hai indicato, disegna i flussi operativi con corsie, fasi e percorso principale scritti da un agente, senza eseguire nulla: è un riferimento per la forma, non per la prova.
+
+| N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
+| --- | --- | --- | --- | --- | --- |
+| 98 | D31.1 Modello del metagrafo: prospettive, livelli e incroci (nuova) | `daodan-metagrafo` | decisione | D08.3, D20.2 | D29.1, D31.2 |
+| 99 | D29.1 Modello della mappa del flusso applicativo (nuova) | `daodan-mappa-flusso` | decisione | D31.1, D11.3, D12.2 | D29.2 |
+| 100 | D29.2 Mappa costruita dalle esplorazioni (nuova) | `daodan-mappa-flusso` | estensione | D29.1, D08.3 | D29.3 |
+| 101 | D31.2 Livelli logico e dati nello stesso grafo (nuova) | `daodan-metagrafo` | estensione | D31.1, D20.3 | D31.3, D31.4, D29.3 |
+| 102 | D31.3 Filtro per tipo di flusso, incrocio tecnico e funzionale (nuova) | `daodan-metagrafo` | estensione | D31.2 | Nessuna |
+| 103 | D31.4 Schede sui nodi, sintetiche e dettagliate (nuova) | `daodan-metagrafo` | estensione | D31.2, D14.2 | Nessuna |
+| 104 | D29.3 Mappa del flusso aperta in una tela nell'App (nuova) | `daodan-mappa-flusso` | estensione | D29.2, D31.2, D13.2 | D29.4 |
+| 105 | D29.4 Mappa del flusso modificabile e annotata (nuova) | `daodan-mappa-flusso` | estensione | D29.3, D14.2 | Nessuna |
+
+#### 98 · D31.1 · Scrivere il modello del metagrafo a prospettive e livelli
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 94 di 102 (dopo il prodotto minimo) |
-| Wave | W9 · Esploratori UI completi e mappa del flusso |
+| Numero | 98 di 110 (dopo il prodotto minimo) |
+| Wave | W10 · Metagrafo e mappa del flusso |
+| Area | 31 Metagrafo a prospettive e livelli |
+| Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
+| Risponde alla tua richiesta | metagrafo unico a più prospettive e più livelli di dettaglio |
+| Etichette | `daodan-metagrafo`, `w10`, `decisione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D08.3 Dal gesto al risultato; D20.2 Recuperare una risposta non valida |
+| Sblocca | D29.1, D31.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/concepts/map-model.md`
+- `daodan/core/app_view.py`
+
+**Lavoro proposto.** Scrivere in un documento di disegno che cosa manca perché la mappa sia un solo grafo da esplorare. Il modello ha già cinque nature, apertura sul posto, corrispondenze e filtro per natura, ma il grafo dell'App costruisce solo `persone`, `codice` e `fisico`: `logico` e `dati` stanno nella mappa del sistema, i tipi di flusso non filtrano il grafo e le schede stanno in un elenco. Definire i livelli di dettaglio dal più sintetico al più dettagliato, come un flusso funzionale si legge sui nodi tecnici che attraversa e che cosa si vede a ogni livello. Disegnare a mano due progetti reali come riferimento.
+
+**Da dove viene.** Tua richiesta del 20 dicembre. Il modello attuale è in `docs/concepts/map-model.md`; il limite dei livelli è in `daodan/core/app_view.py` (`SUPPORTED_LEVELS`).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il documento dice, per ogni natura e ogni livello, quali nodi si vedono, in che cosa si aprono e quali frecce restano
+- [ ] Dice come si incrociano un flusso funzionale e i nodi tecnici
+- [ ] I due riferimenti disegnati a mano sono nel repository
+- [ ] Ogni scelta aperta è scritta come domanda per te
+
+#### 99 · D29.1 · Definire il modello della mappa del flusso applicativo
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 99 di 110 (dopo il prodotto minimo) |
+| Wave | W10 · Metagrafo e mappa del flusso |
 | Area | 29 Mappa del flusso applicativo |
 | Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
 | Risponde alla tua richiesta | mappa del flusso in un editor o visualizzatore tipo FigCraft |
-| Etichette | `daodan-mappa-flusso`, `w9`, `decisione`, `dopo-mvp`, `nuova` |
-| Viene dopo | D12.2 Finestre cambiate e controlli assenti; D11.3 Gesti e risposte nei due flussi web |
+| Etichette | `daodan-mappa-flusso`, `w10`, `decisione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D12.2 Finestre cambiate e controlli assenti; D11.3 Gesti e risposte nei due flussi web; D31.1 Modello del metagrafo: prospettive, livelli e incroci |
 | Sblocca | D29.2 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
@@ -5053,10 +5266,11 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 **File da avere davanti** (esistono su `develop`):
 
 - `docs/architecture/steps/07-run-and-observe.md`
+- `docs/comparison.md`
 
-**Lavoro proposto.** Definire schermate, gesti e transizioni a partire da ciò che il passo 7 registra già (nodi `schermata`, pressioni, effetti). Decidere il formato del file e se la tela è di sola lettura o anche di modifica. Disegnare a mano due app reali con quel modello, come riferimento.
+**Lavoro proposto.** Dentro il modello del metagrafo di D31.1, come prospettiva `persone` e non come grafo separato, definire schermate, gesti e transizioni a partire da ciò che il passo 7 registra già (nodi `schermata`, pressioni, effetti). Decidere il formato del file e se la tela è di sola lettura o anche di modifica. Disegnare a mano due app reali con quel modello, come riferimento. Valutare come forma del flusso le corsie per attore, le fasi e il percorso principale del tipo «Workflow» di Archify (Apache-2.0): lì li scrive un agente e nessuno li osserva, in Daodan vengono dalle esplorazioni.
 
-**Da dove viene.** Tua richiesta del 20 dicembre. Il passo 7 ha già i nodi `schermata` (`docs/architecture/steps/07-run-and-observe.md`).
+**Da dove viene.** Tua richiesta del 20 dicembre. Il passo 7 ha già i nodi `schermata` (`docs/architecture/steps/07-run-and-observe.md`). Archify è in `docs/comparison.md`, letto al commit `93151de4`.
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
 
@@ -5065,16 +5279,16 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 - [ ] Una specifica dice che cosa è una schermata, quando due schermate sono la stessa, che cosa porta una freccia e dove sta il file
 - [ ] I due riferimenti disegnati a mano sono nel repository
 
-#### 95 · D29.2 · Costruire la mappa del flusso dalle esplorazioni
+#### 100 · D29.2 · Costruire la mappa del flusso dalle esplorazioni
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 95 di 102 (dopo il prodotto minimo) |
-| Wave | W9 · Esploratori UI completi e mappa del flusso |
+| Numero | 100 di 110 (dopo il prodotto minimo) |
+| Wave | W10 · Metagrafo e mappa del flusso |
 | Area | 29 Mappa del flusso applicativo |
 | Funzione | Estensione: aggiunge una capacità nuova |
 | Risponde alla tua richiesta | mappa del flusso in un editor o visualizzatore tipo FigCraft |
-| Etichette | `daodan-mappa-flusso`, `w9`, `estensione`, `dopo-mvp`, `modal-su-richiesta`, `nuova` |
+| Etichette | `daodan-mappa-flusso`, `w10`, `estensione`, `dopo-mvp`, `modal-su-richiesta`, `nuova` |
 | Viene dopo | D08.3 Dal gesto al risultato; D29.1 Modello della mappa del flusso applicativo |
 | Sblocca | D29.3 |
 | Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
@@ -5092,17 +5306,116 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 - [ ] Su Robot Shop e Linkding la mappa generata è confrontata con il riferimento di D29.1: schermate e frecce giuste, mancanti e in più sono contate
 - [ ] Una schermata non raggiunta è una lacuna con la causa
 
-#### 96 · D29.3 · Aprire la mappa del flusso in una tela nell'App
+#### 101 · D31.2 · Portare i livelli logico e dati nel grafo dell'App
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 96 di 102 (dopo il prodotto minimo) |
-| Wave | W9 · Esploratori UI completi e mappa del flusso |
+| Numero | 101 di 110 (dopo il prodotto minimo) |
+| Wave | W10 · Metagrafo e mappa del flusso |
+| Area | 31 Metagrafo a prospettive e livelli |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | metagrafo unico a più prospettive e più livelli di dettaglio |
+| Etichette | `daodan-metagrafo`, `w10`, `estensione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D20.3 Mappa generata contro due riferimenti indipendenti; D31.1 Modello del metagrafo: prospettive, livelli e incroci |
+| Sblocca | D31.3, D31.4, D29.3 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/concepts/map-model.md`
+- `daodan/core/system_levels.py`
+
+**Lavoro proposto.** Far costruire al servizio della mappa anche le nature `logico` e `dati`, con i nodi della mappa del sistema (funzionalità, servizi, entità) nello stesso grafo dei moduli. Un nodo logico si apre in ciò che lo realizza, con le corrispondenze che il modello ha già. Vista e filtro restano calcolati in un solo punto, sul servizio.
+
+**Da dove viene.** `docs/concepts/map-model.md` («Natures», «Depth», «Correspondences») e `daodan/core/system_levels.py`.
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Su due progetti reali il grafo mostra le cinque nature, e un nodo logico si apre nei file e nei simboli che lo realizzano
+- [ ] Con le sole nature di oggi la vista è identica a prima
+- [ ] Un nodo senza prova resta dichiarato, oppure è una lacuna con la causa
+
+#### 102 · D31.3 · Filtrare il grafo per tipo di flusso e incrociare tecnico e funzionale
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 102 di 110 (dopo il prodotto minimo) |
+| Wave | W10 · Metagrafo e mappa del flusso |
+| Area | 31 Metagrafo a prospettive e livelli |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | metagrafo unico a più prospettive e più livelli di dettaglio |
+| Etichette | `daodan-metagrafo`, `w10`, `estensione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D31.2 Livelli logico e dati nello stesso grafo |
+| Sblocca | Nessuna |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/concepts/map-model.md`
+- `daodan/core/system_map.py`
+
+**Lavoro proposto.** Aggiungere al filtro i tipi di flusso della mappa del sistema (`funzionale`, `operativo`, `tecnico`, `dati` e gli altri). Scelto un flusso con un nome, il grafo accende i nodi che attraversa a ogni livello aperto, e da un nodo tecnico si vedono i flussi funzionali che lo usano. Il flusso si segue passo per passo anche attraverso i gruppi chiusi, come già fa la vista di un flusso.
+
+**Da dove viene.** `docs/concepts/map-model.md` («Flows», «Nature filter», «Following a flow across groups») e `daodan/core/system_map.py` (`FLOW_TYPES`).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Su due progetti reali, da un flusso funzionale si arriva ai simboli che lo realizzano e da un simbolo si risale ai flussi che lo attraversano, con la prova di ogni passo
+- [ ] Un tratto senza prova è segnato come da provare
+- [ ] Il tempo di risposta della vista è misurato sul progetto più denso
+
+#### 103 · D31.4 · Mostrare le schede sui nodi a ogni livello di dettaglio
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 103 di 110 (dopo il prodotto minimo) |
+| Wave | W10 · Metagrafo e mappa del flusso |
+| Area | 31 Metagrafo a prospettive e livelli |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | metagrafo unico a più prospettive e più livelli di dettaglio |
+| Etichette | `daodan-metagrafo`, `w10`, `estensione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D14.2 Conflitti, note e fonti dopo una nuova analisi; D31.2 Livelli logico e dati nello stesso grafo |
+| Sblocca | Nessuna |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/overview/surfaces.md`
+- `docs/concepts/map-model.md`
+
+**Lavoro proposto.** Portare sul nodo la sua scheda: una riga di sintesi quando il nodo è chiuso, la scheda intera quando è aperto, con la data e chi l'ha scritta o confermata. Vale per le schede legate ai simboli e per i nodi, i flussi e le aree della mappa del sistema. Solo componenti di Sigrid: ciò che manca si aggiunge a Sigrid, generico.
+
+**Da dove viene.** `docs/overview/surfaces.md` («Read a project's history», le schede) e `docs/concepts/map-model.md` («Compact view»).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni nodo con una scheda la mostra ai due livelli, e da lì si arriva alla sua cronologia
+- [ ] Una scheda il cui simbolo è cambiato è segnata come da rivedere
+- [ ] Nessun segreto compare in una scheda
+
+#### 104 · D29.3 · Aprire la mappa del flusso in una tela nell'App
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 104 di 110 (dopo il prodotto minimo) |
+| Wave | W10 · Metagrafo e mappa del flusso |
 | Area | 29 Mappa del flusso applicativo |
 | Funzione | Estensione: aggiunge una capacità nuova |
 | Risponde alla tua richiesta | mappa del flusso in un editor o visualizzatore tipo FigCraft |
-| Etichette | `daodan-mappa-flusso`, `w9`, `estensione`, `dopo-mvp`, `nuova` |
-| Viene dopo | D13.2 Recupero quando il grafo supera il limite; D29.2 Mappa costruita dalle esplorazioni |
+| Etichette | `daodan-mappa-flusso`, `w10`, `estensione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D13.2 Recupero quando il grafo supera il limite; D29.2 Mappa costruita dalle esplorazioni; D31.2 Livelli logico e dati nello stesso grafo |
 | Sblocca | D29.4 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
@@ -5112,7 +5425,7 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 
 - `AGENTS.md`
 
-**Lavoro proposto.** Mostrare le schermate come riquadri e i gesti come frecce su una tela che si naviga, con i soli componenti di Sigrid. Da una freccia si apre la prova del passo.
+**Lavoro proposto.** Mostrare le schermate come riquadri e i gesti come frecce sulla stessa tela del metagrafo, con gli stessi livelli e lo stesso filtro e con i soli componenti di Sigrid. Da una freccia si apre la prova del passo.
 
 **Da dove viene.** Tua richiesta del 20 dicembre; regola «Un solo aspetto per tutta la suite» di `AGENTS.md`.
 
@@ -5124,16 +5437,16 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 - [ ] Da ogni freccia si arriva alla prova e si torna alla stessa posizione
 - [ ] Ciò che manca a Sigrid è aggiunto a Sigrid, generico
 
-#### 97 · D29.4 · Modificare e annotare la mappa del flusso
+#### 105 · D29.4 · Modificare e annotare la mappa del flusso
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 97 di 102 (dopo il prodotto minimo) |
-| Wave | W9 · Esploratori UI completi e mappa del flusso |
+| Numero | 105 di 110 (dopo il prodotto minimo) |
+| Wave | W10 · Metagrafo e mappa del flusso |
 | Area | 29 Mappa del flusso applicativo |
 | Funzione | Estensione: aggiunge una capacità nuova |
 | Risponde alla tua richiesta | mappa del flusso in un editor o visualizzatore tipo FigCraft |
-| Etichette | `daodan-mappa-flusso`, `w9`, `estensione`, `dopo-mvp`, `nuova` |
+| Etichette | `daodan-mappa-flusso`, `w10`, `estensione`, `dopo-mvp`, `nuova` |
 | Viene dopo | D14.2 Conflitti, note e fonti dopo una nuova analisi; D29.3 Mappa del flusso aperta in una tela nell'App |
 | Sblocca | Nessuna |
 | Corsa a pagamento | No |
@@ -5151,9 +5464,9 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 - [ ] Dopo una nuova analisi le modifiche valide restano e quelle su schermate scomparse sono segnalate
 - [ ] Ciò che è scritto a mano è distinto da ciò che è osservato
 
-### W10 · Guida finale e spiegazione dei rilievi
+### W11 · Guida finale e spiegazione dei rilievi
 
-W10 trasforma ciò che Daodan sa del progetto in una guida che si legge, in una spiegazione per ogni rilievo del revisore e in una documentazione finale che si esporta.
+W11 trasforma ciò che Daodan sa del progetto in una guida che si legge, in una spiegazione per ogni rilievo del revisore e in una documentazione finale che si esporta.
 
 **Cancello di uscita.** Da un file `.daodan` si apre la guida. Ogni rilievo della review ha la sua spiegazione con le fonti. La documentazione finale si esporta senza segreti e si apre senza Daodan.
 
@@ -5161,22 +5474,22 @@ Nel repository la guida è una proposta con specifica e piano (`docs/specs/propo
 
 | N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
 | --- | --- | --- | --- | --- | --- |
-| 98 | D26.1 Lettura locale di un flusso salvato | `daodan-guida-mxplain` | estensione | Nessuna | D26.2 |
-| 99 | D26.2 Ripresa della stesura della guida | `daodan-guida-mxplain` | estensione | D26.1, D14.2 | D26.3, D26.5 |
-| 100 | D26.3 Spiegare un singolo rilievo con Mxplain | `daodan-guida-mxplain` | estensione | D26.2 | D26.4 |
-| 101 | D26.4 Conservare e riesaminare le decisioni di review | `daodan-guida-mxplain` | estensione | D26.3 | Nessuna |
-| 102 | D26.5 Guida esportata come documentazione finale (nuova) | `daodan-guida-mxplain` | estensione | D26.2 | Nessuna |
+| 106 | D26.1 Lettura locale di un flusso salvato | `daodan-guida-mxplain` | estensione | Nessuna | D26.2 |
+| 107 | D26.2 Ripresa della stesura della guida | `daodan-guida-mxplain` | estensione | D26.1, D14.2 | D26.3, D26.5 |
+| 108 | D26.3 Spiegare un singolo rilievo con Mxplain | `daodan-guida-mxplain` | estensione | D26.2 | D26.4 |
+| 109 | D26.4 Conservare e riesaminare le decisioni di review | `daodan-guida-mxplain` | estensione | D26.3 | Nessuna |
+| 110 | D26.5 Guida esportata come documentazione finale (nuova) | `daodan-guida-mxplain` | estensione | D26.2 | Nessuna |
 
-#### 98 · D26.1 · Realizzare la lettura locale di un flusso salvato
+#### 106 · D26.1 · Realizzare la lettura locale di un flusso salvato
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 98 di 102 (dopo il prodotto minimo) |
-| Wave | W10 · Guida finale e spiegazione dei rilievi |
+| Numero | 106 di 110 (dopo il prodotto minimo) |
+| Wave | W11 · Guida finale e spiegazione dei rilievi |
 | Area | 26 Guida del progetto e Mxplain |
 | Funzione | Estensione: aggiunge una capacità nuova |
 | Risponde alla tua richiesta | creazione della documentazione finale |
-| Etichette | `daodan-guida-mxplain`, `w10`, `estensione`, `dopo-mvp` |
+| Etichette | `daodan-guida-mxplain`, `w11`, `estensione`, `dopo-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D26.2 |
 | Corsa a pagamento | No |
@@ -5195,16 +5508,16 @@ Nel repository la guida è una proposta con specifica e piano (`docs/specs/propo
 - Lavoro richiesto: Comporre la guida da grafo, flussi e schede già presenti. Provare Robot Shop e Linkding senza motore IA.
 - Criteri di accettazione: Da un file portabile si apre la prova di un passaggio e si torna alla stessa posizione della guida. Le parti senza prova sono esplicite.
 
-#### 99 · D26.2 · Consentire la ripresa della stesura della guida
+#### 107 · D26.2 · Consentire la ripresa della stesura della guida
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 99 di 102 (dopo il prodotto minimo) |
-| Wave | W10 · Guida finale e spiegazione dei rilievi |
+| Numero | 107 di 110 (dopo il prodotto minimo) |
+| Wave | W11 · Guida finale e spiegazione dei rilievi |
 | Area | 26 Guida del progetto e Mxplain |
 | Funzione | Estensione: aggiunge una capacità nuova |
 | Risponde alla tua richiesta | creazione della documentazione finale |
-| Etichette | `daodan-guida-mxplain`, `w10`, `estensione`, `dopo-mvp` |
+| Etichette | `daodan-guida-mxplain`, `w11`, `estensione`, `dopo-mvp` |
 | Viene dopo | D14.2 Conflitti, note e fonti dopo una nuova analisi: serve «gestione di modifiche e conflitti»; D26.1 Lettura locale di un flusso salvato: serve «navigazione e fonti della guida» |
 | Sblocca | D26.3, D26.5 |
 | Corsa a pagamento | No |
@@ -5223,16 +5536,16 @@ Nel repository la guida è una proposta con specifica e piano (`docs/specs/propo
 - Lavoro richiesto: Associare le sezioni alle fonti della revisione. Aggiornare le sole sezioni interessate da modifiche e preservare le note manuali.
 - Criteri di accettazione: Dopo interruzione e ripresa le sezioni valide rimangono identiche. Le sezioni superate indicano la fonte cambiata.
 
-#### 100 · D26.3 · Spiegare un singolo rilievo con Mxplain
+#### 108 · D26.3 · Spiegare un singolo rilievo con Mxplain
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 100 di 102 (dopo il prodotto minimo) |
-| Wave | W10 · Guida finale e spiegazione dei rilievi |
+| Numero | 108 di 110 (dopo il prodotto minimo) |
+| Wave | W11 · Guida finale e spiegazione dei rilievi |
 | Area | 26 Guida del progetto e Mxplain |
 | Funzione | Estensione: aggiunge una capacità nuova |
 | Risponde alla tua richiesta | spiegazione di ogni errore trovato dal revisore |
-| Etichette | `daodan-guida-mxplain`, `w10`, `estensione`, `dopo-mvp` |
+| Etichette | `daodan-guida-mxplain`, `w11`, `estensione`, `dopo-mvp` |
 | Viene dopo | D26.2 Ripresa della stesura della guida: serve «salvataggio e ripresa delle sezioni» |
 | Sblocca | D26.4 |
 | Corsa a pagamento | No |
@@ -5251,16 +5564,16 @@ Nel repository la guida è una proposta con specifica e piano (`docs/specs/propo
 - Lavoro richiesto: Importare un rapporto con rilievi provati e contestati. Aprire una spiegazione legata a un solo rilievo e alle sue fonti.
 - Criteri di accettazione: Il lettore distingue fatto, valutazione e dubbio. La spiegazione si riapre sulla stessa revisione e non rigenera l’intero rapporto.
 
-#### 101 · D26.4 · Conservare e riesaminare le decisioni di review
+#### 109 · D26.4 · Conservare e riesaminare le decisioni di review
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 101 di 102 (dopo il prodotto minimo) |
-| Wave | W10 · Guida finale e spiegazione dei rilievi |
+| Numero | 109 di 110 (dopo il prodotto minimo) |
+| Wave | W11 · Guida finale e spiegazione dei rilievi |
 | Area | 26 Guida del progetto e Mxplain |
 | Funzione | Estensione: aggiunge una capacità nuova |
 | Risponde alla tua richiesta | spiegazione di ogni errore trovato dal revisore |
-| Etichette | `daodan-guida-mxplain`, `w10`, `estensione`, `dopo-mvp` |
+| Etichette | `daodan-guida-mxplain`, `w11`, `estensione`, `dopo-mvp` |
 | Viene dopo | D26.3 Spiegare un singolo rilievo con Mxplain: serve «rilievo persistente e collegato alle fonti» |
 | Sblocca | Nessuna |
 | Corsa a pagamento | No |
@@ -5279,16 +5592,16 @@ Nel repository la guida è una proposta con specifica e piano (`docs/specs/propo
 - Lavoro richiesto: Registrare scelta, autore, motivazione e prove per il rilievo. Segnalare le decisioni da riesaminare dopo una modifica pertinente.
 - Criteri di accettazione: Riaprendo il progetto si vedono la decisione attuale e quelle precedenti. Una modifica estranea non invalida la decisione.
 
-#### 102 · D26.5 · Esportare la guida come documentazione finale del progetto
+#### 110 · D26.5 · Esportare la guida come documentazione finale del progetto
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 102 di 102 (dopo il prodotto minimo) |
-| Wave | W10 · Guida finale e spiegazione dei rilievi |
+| Numero | 110 di 110 (dopo il prodotto minimo) |
+| Wave | W11 · Guida finale e spiegazione dei rilievi |
 | Area | 26 Guida del progetto e Mxplain |
 | Funzione | Estensione: aggiunge una capacità nuova |
 | Risponde alla tua richiesta | creazione della documentazione finale |
-| Etichette | `daodan-guida-mxplain`, `w10`, `estensione`, `dopo-mvp`, `nuova` |
+| Etichette | `daodan-guida-mxplain`, `w11`, `estensione`, `dopo-mvp`, `nuova` |
 | Viene dopo | D26.2 Ripresa della stesura della guida |
 | Sblocca | Nessuna |
 | Corsa a pagamento | No |
@@ -5328,7 +5641,9 @@ Tre attività non dipendono da nulla del prodotto minimo e possono partire in pa
 - Quattro dipendenze aggiunte: D07.3 aspetta D04.5, perché il pilota contiene monorepo pnpm. D07.4 aspetta le correzioni D07.5–D07.8 e D10.3. D11.1 aspetta D07.7. D09.2 aspetta la decisione DR-D17.
 - Le priorità del foglio non servono più all’ordine: decide la wave. Dentro una wave parte prima ciò che non dipende da nulla.
 
-- Quindici attività aggiunte il 20 dicembre su tua richiesta, tutte dopo il prodotto minimo: D09.4, D09.5, D12.3, D17.4, D22.4, D25.4, D26.5, D27.3, D29.1–D29.4 e D30.1–D30.3. Due aree nuove: 29 Mappa del flusso applicativo e 30 Analisi white-hat. L'ex W8 è divisa in W8, W9 e W10.
+- Quindici attività aggiunte il 20 dicembre su tua richiesta, tutte dopo il prodotto minimo: D09.4, D09.5, D12.3, D17.4, D22.4, D25.4, D26.5, D27.3, D29.1–D29.4 e D30.1–D30.3. Due aree nuove: 29 Mappa del flusso applicativo e 30 Analisi white-hat. L'ex W8 è divisa in quattro: W8, W9, W10 e W11.
+- Quattro attività per il metagrafo aggiunte il 20 dicembre su tua richiesta, in W10: D31.1–D31.4, nell'area nuova 31 Metagrafo a prospettive e livelli. La mappa del flusso (D29.1–D29.4) passa da W9 a W10 e diventa una prospettiva del metagrafo. La guida (D26.1–D26.5) passa da W10 a W11.
+- Quattro attività di intake aggiunte il 20 dicembre su tua richiesta, in W9: D12.4, D12.5, D22.5 e D27.4. Portano nel piano le misure M1–M5 e i progetti che l'intake del repository lascia «da valutare». D12.1 e D12.2 dicono ora da dove partono dopo la pull request 133.
 - Due attività nate dalla misura del passo 4 (pull request 134), nel prodotto minimo: D04.7 con i tre difetti che ricorrono in due casi e D04.8 con cinque domande di contratto. D04.1 è chiusa.
 - D03.2 ha sette sotto-attività nate dall'esito di D03.1. Le altre attività si dividono allo stesso modo quando la loro misura esiste: dividerle prima vorrebbe dire inventare i casi.
 - DR-D12 non è più aperta: l'ha chiusa l'ADR del 14 dicembre.
@@ -5353,6 +5668,8 @@ Non verificato:
 - `matrix.json` e lo script che lo produce non sono su `develop`.
 - Niente è stato compilato, provato o lanciato su Modal per scrivere questo piano.
 - In Ethel non è stato caricato nulla: questa sessione non ha il collegamento.
-- Le 15 attività aggiunte il 20 dicembre sono mie proposte, scritte dai documenti del repository. Di Decepticon ho letto solo la pagina del progetto: non l'ho provato.
+- Le 23 attività aggiunte il 20 dicembre sono mie proposte, scritte dai documenti del repository. Di Decepticon ho letto solo la pagina del progetto: non l'ho provato.
+- Dell'intake degli strumenti UI ho letto i documenti su `develop` e la pull request 133: non ho rifatto nessuna misura e non ho provato nessuno dei progetti. Di Archify ho letto README, riferimento degli schemi e un esempio di workflow al commit `93151de4`.
+- Del metagrafo ho letto il modello su `develop` (`docs/concepts/map-model.md`) e il limite dei livelli in `daodan/core/app_view.py`: non ho aperto l'App.
 
 I passi «Fatto quando» sono ricavati in automatico dal criterio di completamento di ogni prompt, spezzato alle pause: qualcuno è lungo.
