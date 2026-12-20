@@ -35,7 +35,14 @@ const WINDOW_READERS = { atspi: 'window_reader.py', tk: 'window_tk.py' };
 const WINDOW_BUTTONS = Object.freeze(['button', 'push button']);
 const WINDOW_ROLES = new Set([...WINDOW_BUTTONS, 'toggle button', 'check box', 'radio button', 'menu item', 'check menu item',
   'radio menu item', 'page tab', 'link']);
-const WINDOW_LIMITS = { presses: 40, seconds: 240, settle: 400 }; // `seconds` is within `app.WINDOW_PRESS`, the launcher's
+// `seconds` is within `app.WINDOW_PRESS`, the launcher's. `settle` is the pause after a press whose reader did not
+// wait for the app itself (`ended` of its answer: `window_reader.py` waits, `window_tk.py` asks Tk's loop).
+const WINDOW_LIMITS = { presses: 40, seconds: 240, settle: 400 };
+// Whether a press reached the app, apart from what it did there: only `not_delivered` proves nothing was sent, so a
+// reader that does not say is `uncertain`. The effect is what the reader's wait heard of the GUI, which the calls
+// of the interval do not depend on (`docs/plans/esplorazione-ui-guidata-dall-ai/osserva-agisci-verifica.md`).
+const DELIVERIES = new Set(['delivered', 'not_delivered', 'uncertain']);
+const EFFECTS = { quiet: 'observed', silent: 'not_observed', limit: 'indeterminate' };
 
 // The driver and the app share a fresh X server, so a mapped top-level window belongs to this run.
 // The probe uses the system interpreter in isolated mode, independently of the project's venv.
@@ -137,14 +144,16 @@ async function pressWindow(reading, recorder, app, title, ask = askReader, guide
         entry.state = 'pressed';
         return true;
       }
-      if (guide && !await proof.current()) { entry.reason = 'stale'; return false; }
+      if (guide && !await proof.current()) { Object.assign(entry, { reason: 'stale', delivery: 'not_delivered' }); return false; }
       const said = await ask(['press', JSON.stringify({ path: control.path, role: control.role, name: control.name })], 10, reader);
+      entry.delivery = DELIVERIES.has(said.delivery) ? said.delivery : said.pressed === true ? 'delivered' : 'uncertain';
       if (said.pressed !== true) {
         Object.assign(entry, { state: 'failed', reason: String(said.reason || said.failed || 'no answer').slice(0, 320) });
         return false;
       }
-      await sleep(WINDOW_LIMITS.settle);
-      if (guide && !await proof.delivered()) { entry.reason = 'unverified'; return false; }
+      if (EFFECTS[said.ended]) entry.effect = EFFECTS[said.ended];
+      else await sleep(WINDOW_LIMITS.settle);
+      if (guide && !await proof.delivered()) { Object.assign(entry, { reason: 'unverified', delivery: 'uncertain' }); return false; }
       Object.assign(entry, { state: 'pressed', action: said.action });
       return true;
     }, entry, guide && gaps);

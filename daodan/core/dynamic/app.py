@@ -108,15 +108,21 @@ WINDOW_PRESS = 300  # seconds a window's presses may add to its driver: above `W
 # `window-<n>.json`). The project's processes share the output folder, so the file is checked before use
 # (`runner.checked_json`). maxLength gives headroom above the readers' `LETTERS` (120) so Kiri's `[redacted]`
 # substitutions cannot invalidate the file; a path is the bus's child indexes, or Tk's application, widget and index.
+# `complete` false is a reading that left something unread (`cut`, `unread` branches, a control past the readers'
+# `CONTROLS`): what is not among its controls is then not known to be absent. `states` are the bus's alone.
 WINDOW_READING = {
     "type": "object", "required": ["apps", "nodes", "controls"],
     "properties": {
         "apps": {"type": "integer", "minimum": 0}, "nodes": {"type": "integer", "minimum": 0},
         "cut": {"type": "boolean"}, "by": {"enum": ["tk"]}, "tk_failed": {"type": "string", "maxLength": 2048},
+        "unread": {"type": "integer", "minimum": 0}, "complete": {"type": "boolean"},
         "controls": {"type": "array", "maxItems": 300, "items": {
             "type": "object", "required": ["role", "name", "actions"],
             "properties": {"role": {"type": "string", "maxLength": 256}, "name": {"type": "string", "maxLength": 256},
                            "actions": {"type": "array", "items": {"type": "string", "maxLength": 256}},
+                           "states": {"type": "object", "properties": {
+                               "enabled": {"type": "string", "maxLength": 256},
+                               "showing": {"type": "string", "maxLength": 256}}},
                            "path": {"type": "array", "items": {"type": ["integer", "string"], "maxLength": 2048}}}}},
     },
 }
@@ -746,6 +752,8 @@ EXPLORATION = {
         "control": {"type": "object", "required": ["role", "name"], "not": {"anyOf": [
             {"required": ["joined"]}, {"required": ["handler_id"]}]}, "properties": {
             "role": _TEXT, "name": _TEXT, "state": _TEXT, "occurrence": {"type": "integer"},
+            # a window's press (`app.cjs`): whether it reached the app, and what its reader's wait heard of the GUI
+            "delivery": _TEXT, "effect": _TEXT,
             "url": {"type": ["string", "null"]}, "navigated": _TEXT, "opened_by": _TEXTS,
             # An in-place observation has no executable references or trusted evidence of another click.
             "arrival": {"type": "object", "required": ["url", "login", "controls"], "additionalProperties": False,
