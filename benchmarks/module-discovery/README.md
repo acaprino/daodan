@@ -40,7 +40,9 @@ The fifteen cases of [`cases.json`](cases.json), each at the commit of its `exam
 The expected structure of a case is its `examples/<case>/graph.json`, written from the source at the pinned commit and
 never from Daodan's output ([Reference corpus](../../docs/reference/reference-corpus.md)): its `modules` are the
 units, its `module_edges` of a build kind (`workspace-member`, `dependency`, `dev-dependency`, `build-dependency`,
-`project-reference`) cited in a build file are the internal dependencies. An edge the reference took from code (an
+`project-reference`) cited in a build file (a manifest of
+[The build unit](../../docs/concepts/modules.md#the-build-unit), `*.tf` included, or a workspace file beside it) are the
+internal dependencies. An edge the reference took from code (an
 import, a client call) is not asked of Step 4, which writes no `imports` or `calls` edges; the report counts them as
 `from_code_not_asked`.
 
@@ -54,14 +56,17 @@ contradicted it. The differences and their verdicts are in [`results/truth-revie
 - **Units.** A detected build unit matches an expected one when both have the same folder and the same ecosystem
   family (`module_taxonomy.ecosystem_family`: `npm`, `pnpm`, `yarn` and `bun` are one family, `pip`, `poetry` and
   `uv` another). Among several candidates the same manifest wins, then the same name. A second detected unit for an
-  expected unit, or one with the folder, family and name of another, is a duplicate; any other unmatched one is extra.
+  expected unit, or one with the folder, family, name and manifests of another, is a duplicate; any other unmatched
+  one is extra (two Compose services named `db` in two Compose files are two units).
   Unit precision is correct over detected build units, recall correct over expected units. Recall in scope counts only
   the expected units of a family Step 4 claims (the ecosystems of `build_units` and of the pre-map's models, read from
   Daodan's code); a Helm chart or a Dockerfile-only service is expected but outside it. Virtual source trees are
   listed, never counted as units. A different name on a matched unit is listed (`renamed`), not counted.
 - **Files.** Every file a detected module lists is compared with the expected unit whose folder holds it at the most
   specific path ([File membership](../../docs/concepts/modules.md#file-membership)); a file outside every expected
-  unit is right only in a virtual source tree. File accuracy is files right over files listed.
+  unit is right only in a virtual source tree. File accuracy is files right over files listed. A wrong file whose
+  expected unit is of a family outside Step 4's scope is counted apart (`wrong_outside_scope`): it can only go to the
+  enclosing unit.
 - **Internal dependencies.** Step 4's `contains` is a `workspace-member`, its `declares` any of the four dependency
   kinds. An expected edge is found when Step 4 states the same relation between the two matched units, in the same
   direction. A missing edge whose two units were found is told apart from one whose unit is missing (recall with the
@@ -103,12 +108,92 @@ Written before the results were read:
 
 ## Result
 
-Not measured yet.
+Measured on 2026-12-20 with Daodan `5c46b2bf` (nothing in `daodan/` changed) on the corpus as the review left it.
+`full`: Modal app `ap-z83FWjuJFcA4x0lE7TOLvs`, 45 runs, 13,520 VM seconds, 7,202 of them polar's two stopped runs; the
+model commands asked for 17 public hosts (GitHub, package and release registries), each allowed once for its run (154
+answers `once` in the runs' `network`), none added to a list. `fast`: 45 runs in a cloud session. Every deviation is in
+[`results/report.md`](results/report.md) (data in `report.json`), its cause in [`results/causes.md`](results/causes.md),
+the review of the reference in [`results/truth-review.md`](results/truth-review.md).
+
+### Repeatability (rule 1)
+
+- `full`: on 14 cases the three runs gave the same three digests, so Step 4 is repeatable there. On polar, run 2
+  finished in 508 s; runs 1 and 3 were stopped at the 3,600 s limit of one run, with no output (`exit -1`): Step 4 did
+  not finish in two runs of three, and where it stopped is not measured. Rule 1 is not decided on polar.
+- `fast`: 45 of 45 runs finished; on all 15 cases the three runs gave the same three digests.
+
+### Units, files and internal dependencies, mode `full`
+
+| Case | Runs | Units exp / det | Correct | Missing | Extra | Unit P | Unit R | R in scope | File acc. | Edges exp / det | Edge P | Edge R | Identical runs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| actual | 3/3 | 18 / 4 | 3 | 15 | 1 | 75% | 17% | 18% | 8% | 31 / 1 | 100% | 3% | yes |
+| bank-of-anthos | 3/3 | 14 / 11 | 10 | 4 | 1 | 91% | 71% | 91% | 85% | 4 / 6 | 0% | 0% | yes |
+| blueprint | 3/3 | 22 / 23 | 22 | 0 | 1 | 96% | 100% | 100% | 100% | 111 / 111 | 100% | 100% | yes |
+| bruno | 3/3 | 20 / 39 | 20 | 0 | 19 | 51% | 100% | 100% | 99% | 51 / 51 | 100% | 100% | yes |
+| full-stack-fastapi | 3/3 | 5 / 9 | 3 | 2 | 6 | 33% | 60% | 60% | 43% | 3 / 5 | 20% | 33% | yes |
+| hono | 3/3 | 20 / 19 | 19 | 1 | 0 | 100% | 95% | 95% | 100% | 18 / 8 | 100% | 44% | yes |
+| kotaemon | 3/3 | 3 / 5 | 3 | 0 | 2 | 60% | 100% | 100% | 94% | 4 / 2 | 100% | 50% | yes |
+| kuvasz | 3/3 | 8 / 29 | 6 | 2 | 23 | 21% | 75% | 86% | 95% | 13 / 8 | 50% | 31% | yes |
+| mall | 3/3 | 8 / 8 | 8 | 0 | 0 | 100% | 100% | 100% | 100% | 15 / 15 | 100% | 100% | yes |
+| nowinandroid | 3/3 | 38 / 47 | 38 | 0 | 9 | 81% | 100% | 100% | 100% | 171 / 45 | 80% | 21% | yes |
+| nx-examples | 3/3 | 19 / 2 | 2 | 17 | 0 | 100% | 10% | 10% | 7% | 46 / 0 | – | 0% | yes |
+| pdfsam | 3/3 | 23 / 23 | 23 | 0 | 0 | 100% | 100% | 100% | 100% | 85 / 85 | 100% | 100% | yes |
+| polar | 1/3 | 83 / 98 | 78 | 5 | 20 | 80% | 94% | 95% | 97% | 141 / 186 | 54% | 72% | – |
+| reflex-llm-examples | 3/3 | 13 / 0 | 0 | 13 | 0 | – | 0% | 0% | 2% | 0 / 0 | – | – | yes |
+| spring-boot-admin | 3/3 | 27 / 36 | 26 | 1 | 10 | 72% | 96% | 96% | 100% | 70 / 56 | 66% | 53% | yes |
+
+No duplicate unit in any run. Pooled over the 43 runs that finished (polar counts once, the other cases three times):
+
+| Group | Runs | Unit P | Unit R | File acc. | Edge P | Edge R |
+| --- | --- | --- | --- | --- | --- | --- |
+| all | 43 | 73% | 79% | 81% | 84% | 57% |
+| jvm | 21 | 72% | 84% | 66% | 82% | 46% |
+| monorepo | 19 | 78% | 72% | 75% | 86% | 66% |
+| multimodule | 24 | 68% | 86% | 94% | 83% | 50% |
+| node | 22 | 74% | 76% | 77% | 82% | 64% |
+| python | 16 | 55% | 68% | 90% | 49% | 57% |
+
+The [deviation matrix](results/report.md#deviation-matrix-mode-full) counts, case by case, the units missing in and
+outside Step 4's scope, the extra units, the files given to the wrong unit and the edges missing, extra or of the other
+relation; the lines under it name each one.
+
+### Before the container, mode `fast`
+
+The readers alone: units P 95%, R 33%; files 23%; edges P 61%, R 17%. The map opens with units on blueprint (22 of
+22), polar (69 of 83), hono (14 of 20), bank-of-anthos (1 of 14) and kotaemon (2 units, neither of them
+expected); the other ten cases open with none, because their units come from the models the container runs.
+
+### Causes (rules 2 and 3)
+
+Every deviation of `full` has one of 21 causes; [`results/causes.md`](results/causes.md) ranks them by rule 3, gives
+the code and the contract of each, and the count of each cause by case. Rule 2 gives:
+
+- Detector work, each in a change of its own (a defect in at least two cases): any file named `setup.py` is a unit,
+  fixtures included (C04: kotaemon, polar); a Maven reactor is one flat workspace rooted at its first project (C08:
+  bank-of-anthos, spring-boot-admin); uv's tree reader drops a package printed without a version (C16: kotaemon,
+  polar).
+- The owner settles the contract first (Daodan's documents disagree, at least two cases): Compose services as build
+  units (C01, 6 cases, 56 units added); npm's model on Yarn, Bun and pnpm workspaces (C02, 4 cases, 16 units, 79 edges
+  and 2,807 files); folders with only `requirements*.txt` (C05, 2 cases, 14 units); Terraform roots without a local
+  module call (C06, 2 cases, 4 units).
+- Code and corpus differ by design (C03: every manifest a tool accepts is a unit, 4 cases; C07: a Terraform module call
+  is also a membership, 2 cases) or by scope (C22: CocoaPods, Dockerfile-only and Helm units, 4 cases).
+- One case only, a gap with its cause: Nx's model never starts on nx-examples (C15: 17 units and 46 edges lost), and
+  Daodan's Gradle init script breaks Isolated Projects on nowinandroid (C11: 135 edges lost), with eight more of one
+  case each; one more cause (C14) is latent in these runs.
 
 ## Limits
 
 - The expected structure is one reading of the source per case, checked by a second; a convention of the corpus
   (which deploy charts count as units) weighs on recall, and recall in scope shows how much.
 - Names are compared and listed, not scored: the corpus writes Maven units as `groupId:artifactId`, Step 4 as the
-  artifact id.
+  artifact id, and a Gradle path with dashes for its colons.
 - Step 4 states no code dependency, so the internal dependencies are the declared ones only.
+- polar's two stopped runs left no output, so where Step 4 stopped is not known; a run of the launcher now writes the
+  limit into the cause.
+- The corpus writes a Terraform module call as a membership on polar and not on bank-of-anthos (C07). It was seen
+  through Daodan's output, so this review left it to a case review of its own
+  ([Reference corpus](../../docs/reference/reference-corpus.md)).
+- Nx's model fails at the ownership step of the copy (C15); why that step fails is not proven.
+- A Compose service has no folder and shows `.` in the report; no expected unit is of that family, so no score
+  changes.

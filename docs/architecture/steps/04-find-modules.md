@@ -3,7 +3,7 @@
 [← Recognize stack](03-recognize-stack.md) · [L3 · Pipeline 4 of 9](../../README.md#l3--architecture) · [Link calls →](05-link-calls.md)
 
 > **Pipeline position:** Step 4 (`find_modules`, second step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-4-of-9--find_modules-build-the-module-and-command-model) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Build tool cards](../../reference/build-tools/README.md) · [`daodan.ui`](../../../daodan/ui/README.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-4-of-9--find_modules-build-the-module-and-command-model) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Build tool cards](../../reference/build-tools/README.md) · [`daodan.ui`](../../../daodan/ui/README.md) · [Measured against the corpus](../../../benchmarks/module-discovery/README.md)
 
 ## Responsibility
 

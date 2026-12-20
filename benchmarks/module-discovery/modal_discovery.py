@@ -57,8 +57,10 @@ def _run(boxes, source: dict) -> dict:
         for line in reversed(output.splitlines()):
             if line.startswith("RESULT "):
                 return {**json.loads(line.removeprefix("RESULT ")), "vm_seconds": round(time.monotonic() - started)}
-        return {"state": "blocked", "cause": f"exit {code}: {process.stderr.read()[-1500:]}",
-                "vm_seconds": round(time.monotonic() - started)}
+        seconds = round(time.monotonic() - started)
+        stopped = f"stopped at the {LIMIT} s limit, " if seconds >= LIMIT else ""  # Modal's timeout leaves no output
+        return {"state": "blocked", "cause": f"{stopped}exit {code}: {process.stderr.read()[-1500:]}",
+                "vm_seconds": seconds}
     except Exception as error:
         return {"state": "blocked", "cause": f"{type(error).__name__}: {error}"[:1500],
                 "vm_seconds": round(time.monotonic() - started)}
