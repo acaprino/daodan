@@ -996,7 +996,7 @@ try {
       await scopeButton.click();
       await filter('Direzione').waitFor();
       const found = await act();
-      await page.keyboard.press('Escape');
+      await scopeButton.click();
       await filter('Direzione').waitFor({ state: 'detached' });
       return found;
     };
