@@ -80,6 +80,15 @@ def test_invalid_record_never_reaches_a_consumer(manifest, field, bad, state):
     assert premap.state(manifest)["state"] == "fresh"
 
 
+def test_an_image_start_without_a_command_is_a_valid_record(manifest):
+    """`dockerfile` and `compose` write `argv: None` for a start that is an image."""
+    target = premap.path(manifest)
+    record = json.loads(target.read_bytes())
+    image = {"root": ".", "mode": "image", "runner": "docker", "argv": None, "declared_in": "Dockerfile"}
+    target.write_text(json.dumps({**record, "starts": [image]}), encoding="utf-8")
+    assert premap.load_record(manifest)["starts"] == [image]
+
+
 @pytest.mark.parametrize("key, value", [("inventory_digest", "0" * 64), ("root", "elsewhere")])
 def test_the_recorded_stamp_alone_does_not_prove_the_binding(manifest, key, value):
     record = premap.load_record(manifest)
