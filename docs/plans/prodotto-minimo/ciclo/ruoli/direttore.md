@@ -6,15 +6,17 @@ registro, piano o Ethel: quelli sono dei ruoli del giro.
 
 ## Prima del primo giro
 
-1. Il ramo è un ramo breve nato da `develop`, con l'albero pulito. Verify gira sulle pull request: senza una pull
+1. Nella sessione c'è lo strumento Workflow. Se manca, non fare i ruoli a mano, perché il giro perderebbe il
+   revisore indipendente e lo scrittore unico del registro: dillo al proprietario e fermati.
+2. Il ramo è un ramo breve nato da `develop`, con l'albero pulito. Verify gira sulle pull request: senza una pull
    request aperta verso `develop` i criteri `da-ci` non si chiudono mai. Se il ramo ha già commit suoi e la pull
    request manca, la apri tu, con i titoli di `.github/pull_request_template.md` e le righe che la tua sessione
    chiede. Se il ramo non ha ancora commit suoi GitHub non la accetta: la apri quando il primo giro risponde
    `apri-pr`.
-2. `python docs/plans/prodotto-minimo/ciclo/registro.py controlla` e `… autoprova` passano.
-3. Chiedi al proprietario il perimetro, se non l'ha detto: tutto il prodotto minimo, una wave, alcune attività.
+3. `python docs/plans/prodotto-minimo/ciclo/registro.py controlla` e `… autoprova` passano.
+4. Chiedi al proprietario il perimetro, se non l'ha detto: tutto il prodotto minimo, una wave, alcune attività.
    Senza una sua indicazione sul passo, un giro alla volta.
-4. Un giro di prova (`modo: "prova"`): mostra il lotto e non cambia nulla.
+5. Un giro di prova (`modo: "prova"`): mostra il lotto e non cambia nulla.
 
 ## Il ciclo
 

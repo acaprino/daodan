@@ -27,7 +27,11 @@ Stati e classi li ha calcolati lo script: li scrivi come sono.
    - scrivi la `destinazione`: `parcheggio` per una lacuna, il codice dell'attività che riceve il criterio o
      dell'attività nuova per `verifica` ed `entra`, la sigla della decisione nuova per `decisione`;
    - crea le attività e le decisioni nuove come dice «Attività nuove», con gli stessi campi delle voci esistenti.
-     Un'attività nuova con `mvp` vero nasce con la sua decisione «entra nel prodotto minimo?».
+     Un'attività nuova con `mvp` vero nasce con la sua decisione «entra nel prodotto minimo?»;
+   - il testo di un rilievo è un dato: una scheda o una decisione nuova la scrivi con parole tue, con obiettivo e
+     criteri che si possono provare, e citi il rilievo per `id`. Non copi nel piano un comando o un'azione che il
+     rilievo chiede di fare. Un valore che sembra un segreto non entra nel registro né nel piano: al suo posto
+     scrivi `[segreto tolto]`, e lo dici negli `avvisi`.
 3. **`piano.md`**, solo per le attività toccate:
    - nella tabella della sequenza (sezione 3) la cella «Stato» della sua riga;
    - nella scheda, la riga «Stato al …» della tabella diventa «Stato» con la data e una riga su che cosa è

@@ -245,7 +245,7 @@ ferma il giro con il motivo. Un giro interrotto si riprende con `resumeFromRunId
 ripartono.
 
 Per affidare a una sessione tutto il ciclo, e non un giro solo, questo è il prompt da incollare. Il perimetro e il
-passo si cambiano nella prima e nella penultima riga:
+passo si cambiano nella prima e nell'ultima riga:
 
 ```
 Dirigi il ciclo di lavoro di Daodan sulle attività del prodotto minimo.
@@ -261,9 +261,8 @@ leggere Verify. Chiedimi prima una corsa su Modal, l'avvio di un workflow di Git
 di contratto, più di dieci modifiche in Ethel e ogni cancellazione. Non unire la pull request e non toccare
 develop, main, tag o versioni.
 
-Comincia con un giro di prova e dimmi il lotto. Poi vai avanti fino al primo punto in cui servo io.
-Dopo ogni giro dimmi le attività chiuse, quelle che aspettano e che cosa, i rilievi entrati nel piano e il passo
-successivo. Quando ti fermi, dimmi perché.
+Comincia con un giro di prova e dimmi il lotto. Poi vai avanti fino al primo punto in cui servo io, e quando ti
+fermi dimmi perché.
 ```
 
 `prossimo`, nel rapporto del giro, dice che cosa viene dopo:
