@@ -683,6 +683,104 @@
  ],
  "module_edges": [
   {
+   "from": "actual",
+   "to": "@actual-app/api",
+   "kind": "workspace-member",
+   "at": "package.json:17",
+   "via": "yarn workspace member (the glob packages/*)"
+  },
+  {
+   "from": "actual",
+   "to": "@actual-app/ci-actions",
+   "kind": "workspace-member",
+   "at": "package.json:17",
+   "via": "yarn workspace member (the glob packages/*)"
+  },
+  {
+   "from": "actual",
+   "to": "@actual-app/cli",
+   "kind": "workspace-member",
+   "at": "package.json:17",
+   "via": "yarn workspace member (the glob packages/*)"
+  },
+  {
+   "from": "actual",
+   "to": "@actual-app/components",
+   "kind": "workspace-member",
+   "at": "package.json:17",
+   "via": "yarn workspace member (the glob packages/*)"
+  },
+  {
+   "from": "actual",
+   "to": "@actual-app/crdt",
+   "kind": "workspace-member",
+   "at": "package.json:17",
+   "via": "yarn workspace member (the glob packages/*)"
+  },
+  {
+   "from": "actual",
+   "to": "@actual-app/web",
+   "kind": "workspace-member",
+   "at": "package.json:17",
+   "via": "yarn workspace member (the glob packages/*)"
+  },
+  {
+   "from": "actual",
+   "to": "desktop-electron",
+   "kind": "workspace-member",
+   "at": "package.json:17",
+   "via": "yarn workspace member (the glob packages/*)"
+  },
+  {
+   "from": "actual",
+   "to": "docs",
+   "kind": "workspace-member",
+   "at": "package.json:17",
+   "via": "yarn workspace member (the glob packages/*)"
+  },
+  {
+   "from": "actual",
+   "to": "eslint-plugin-actual",
+   "kind": "workspace-member",
+   "at": "package.json:17",
+   "via": "yarn workspace member (the glob packages/*)"
+  },
+  {
+   "from": "actual",
+   "to": "@actual-app/core",
+   "kind": "workspace-member",
+   "at": "package.json:17",
+   "via": "yarn workspace member (the glob packages/*)"
+  },
+  {
+   "from": "actual",
+   "to": "mobile-client",
+   "kind": "workspace-member",
+   "at": "package.json:17",
+   "via": "yarn workspace member (the glob packages/*)"
+  },
+  {
+   "from": "actual",
+   "to": "plugins-service",
+   "kind": "workspace-member",
+   "at": "package.json:17",
+   "via": "yarn workspace member (the glob packages/*)"
+  },
+  {
+   "from": "actual",
+   "to": "@actual-app/sync-server",
+   "kind": "workspace-member",
+   "at": "package.json:17",
+   "via": "yarn workspace member (the glob packages/*)"
+  },
+  {
+   "from": "actual",
+   "to": "@actual-app/vite-plugin-peggy",
+   "kind": "workspace-member",
+   "at": "package.json:17",
+   "via": "yarn workspace member (the glob packages/*)"
+  },
+  {
    "from": "@actual-app/api",
    "to": "@actual-app/core",
    "kind": "dependency",
@@ -838,23 +936,25 @@
   {
    "from": "packages/mobile-client/android",
    "to": "app",
-   "kind": "dependency",
+   "kind": "workspace-member",
    "at": "packages/mobile-client/android/settings.gradle:1",
    "via": "gradle include"
   },
   {
-   "from": "mobile-client",
-   "to": "packages/mobile-client/android",
-   "kind": "dependency",
-   "at": "packages/mobile-client/package.json:11",
-   "via": "capacitor platform"
+   "from": "app",
+   "to": "mobile-client",
+   "kind": "assets",
+   "at": "packages/mobile-client/capacitor.config.ts:8",
+   "via": "capacitor web bundle",
+   "note": "cap sync android (script sync:android, packages/mobile-client/package.json:11) copies www, staged from the mobile web build by bin/stage-www.mjs, into android/app/src/main/assets/public (packages/mobile-client/android/.gitignore:96)"
   },
   {
-   "from": "mobile-client",
-   "to": "packages/mobile-client/ios/App",
-   "kind": "dependency",
-   "at": "packages/mobile-client/package.json:10",
-   "via": "capacitor platform"
+   "from": "packages/mobile-client/ios/App",
+   "to": "mobile-client",
+   "kind": "assets",
+   "at": "packages/mobile-client/capacitor.config.ts:8",
+   "via": "capacitor web bundle",
+   "note": "cap sync ios (script sync:ios, packages/mobile-client/package.json:10) copies www, staged from the mobile web build by bin/stage-www.mjs, into ios/App/App/public (packages/mobile-client/ios/.gitignore:4)"
   }
  ],
  "externals": [

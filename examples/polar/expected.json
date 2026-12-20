@@ -356,11 +356,6 @@
    "evidence": "clients/adapters/nuxt/playground/package.json#L11"
   },
   {
-   "name": "Nuxt",
-   "unit": "basic",
-   "evidence": "clients/adapters/nuxt/test/fixtures/basic/nuxt.config.ts#L3"
-  },
-  {
    "name": "Mintlify",
    "unit": "polar-docs",
    "evidence": "docs/package.json#L17"
@@ -814,7 +809,7 @@
  ],
  "traps": [
   "server/pyproject.toml and clients/package.json both name their unit polar (one Python, one npm), so those two units are referred to by root: server and clients; clients, the private root of the pnpm workspace, has no framework",
-  "the root package.json only sets packageManager: clients/pnpm-workspace.yaml globs apps/*, adapters/*, packages/*, examples/* (absent) and scripts/*, while docs, handbook, sdk/typescript, sdk/e2e, server/emails and server/polar/backoffice are separate pnpm projects with their own lockfile, and better-auth/example, nuxt/playground and nuxt/test/fixtures/basic are nested packages outside the workspace",
+  "the root package.json only sets packageManager: clients/pnpm-workspace.yaml globs apps/*, adapters/*, packages/*, examples/* (absent) and scripts/*, while docs, handbook, sdk/typescript, sdk/e2e, server/emails and server/polar/backoffice are separate pnpm projects with their own lockfile, better-auth/example and nuxt/playground are nested packages outside the workspace, and nuxt/test/fixtures/basic is the rootDir of a test of @polar-sh/nuxt (clients/adapters/nuxt/test/basic.test.ts:7), test data and not a unit",
   "most versions in clients are catalog: references to clients/pnpm-workspace.yaml (vitest, tailwindcss, zod, effect, tsdown, @stylexjs/*), so the manifest line names the framework without a version",
   "sdk/generator/typescript/template/package.json is a Jinja template ({{ version }}, {% for %}) and not JSON; it and sdk/generator/python/template and sdk/generator/cli_commands/template are inputs that sdk/generator renders into sdk/typescript, sdk/python and sdk/cli-commands, not units, and they repeat the names @polar-sh/sdk, polar-sdk and @polar-sh/cli-commands",
   "dev/cli/pyproject.toml has no [project] table, only Ruff settings: the dev CLI declares Typer in the PEP 723 header of dev/cli/cli.py and has no name, so it is referred to by its root",
@@ -1123,16 +1118,6 @@
    "depends_on": []
   },
   {
-   "name": "basic",
-   "kind": "npm-package",
-   "root": "clients/adapters/nuxt/test/fixtures/basic",
-   "manifest": "clients/adapters/nuxt/test/fixtures/basic/package.json",
-   "source_roots": [
-    "clients/adapters/nuxt/test/fixtures/basic"
-   ],
-   "depends_on": []
-  },
-  {
    "name": "@polar-sh/tanstack-start",
    "kind": "npm-package",
    "root": "clients/adapters/tanstack-start",
@@ -1233,12 +1218,442 @@
    "depends_on": []
   },
   {
-   "name": "terraform",
-   "kind": "terraform-unit",
-   "root": "terraform",
-   "manifest": "terraform/production/terraform.tf",
+   "name": "terraform/global",
+   "kind": "terraform-module",
+   "root": "terraform/global",
+   "manifest": "terraform/global/main.tf",
    "source_roots": [
-    "terraform"
+    "terraform/global"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/identity",
+   "kind": "terraform-module",
+   "root": "terraform/identity",
+   "manifest": "terraform/identity/main.tf",
+   "source_roots": [
+    "terraform/identity"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/organization",
+   "kind": "terraform-module",
+   "root": "terraform/organization",
+   "manifest": "terraform/organization/main.tf",
+   "source_roots": [
+    "terraform/organization"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/production",
+   "kind": "terraform-module",
+   "root": "terraform/production",
+   "manifest": "terraform/production/main.tf",
+   "source_roots": [
+    "terraform/production"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/sandbox",
+   "kind": "terraform-module",
+   "root": "terraform/sandbox",
+   "manifest": "terraform/sandbox/main.tf",
+   "source_roots": [
+    "terraform/sandbox"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/security",
+   "kind": "terraform-module",
+   "root": "terraform/security",
+   "manifest": "terraform/security/main.tf",
+   "source_roots": [
+    "terraform/security"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/test",
+   "kind": "terraform-module",
+   "root": "terraform/test",
+   "manifest": "terraform/test/main.tf",
+   "source_roots": [
+    "terraform/test"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/application_access",
+   "kind": "terraform-module",
+   "root": "terraform/modules/application_access",
+   "manifest": "terraform/modules/application_access/main.tf",
+   "source_roots": [
+    "terraform/modules/application_access"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/athena_spans",
+   "kind": "terraform-module",
+   "root": "terraform/modules/athena_spans",
+   "manifest": "terraform/modules/athena_spans/main.tf",
+   "source_roots": [
+    "terraform/modules/athena_spans"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/aws_redis",
+   "kind": "terraform-module",
+   "root": "terraform/modules/aws_redis",
+   "manifest": "terraform/modules/aws_redis/main.tf",
+   "source_roots": [
+    "terraform/modules/aws_redis"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/aws_task_worker",
+   "kind": "terraform-module",
+   "root": "terraform/modules/aws_task_worker",
+   "manifest": "terraform/modules/aws_task_worker/main.tf",
+   "source_roots": [
+    "terraform/modules/aws_task_worker"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/backend_environment",
+   "kind": "terraform-module",
+   "root": "terraform/modules/backend_environment",
+   "manifest": "terraform/modules/backend_environment/main.tf",
+   "source_roots": [
+    "terraform/modules/backend_environment"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/backups",
+   "kind": "terraform-module",
+   "root": "terraform/modules/backups",
+   "manifest": "terraform/modules/backups/main.tf",
+   "source_roots": [
+    "terraform/modules/backups"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/cloudflare_ips",
+   "kind": "terraform-module",
+   "root": "terraform/modules/cloudflare_ips",
+   "manifest": "terraform/modules/cloudflare_ips/main.tf",
+   "source_roots": [
+    "terraform/modules/cloudflare_ips"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/cloudfront_distribution",
+   "kind": "terraform-module",
+   "root": "terraform/modules/cloudfront_distribution",
+   "manifest": "terraform/modules/cloudfront_distribution/main.tf",
+   "source_roots": [
+    "terraform/modules/cloudfront_distribution"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/compliance_auditor",
+   "kind": "terraform-module",
+   "root": "terraform/modules/compliance_auditor",
+   "manifest": "terraform/modules/compliance_auditor/main.tf",
+   "source_roots": [
+    "terraform/modules/compliance_auditor"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/ec2_tailscale",
+   "kind": "terraform-module",
+   "root": "terraform/modules/ec2_tailscale",
+   "manifest": "terraform/modules/ec2_tailscale/main.tf",
+   "source_roots": [
+    "terraform/modules/ec2_tailscale"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/ecr_repository",
+   "kind": "terraform-module",
+   "root": "terraform/modules/ecr_repository",
+   "manifest": "terraform/modules/ecr_repository/main.tf",
+   "source_roots": [
+    "terraform/modules/ecr_repository"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/ecs_cluster",
+   "kind": "terraform-module",
+   "root": "terraform/modules/ecs_cluster",
+   "manifest": "terraform/modules/ecs_cluster/main.tf",
+   "source_roots": [
+    "terraform/modules/ecs_cluster"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/ecs_service",
+   "kind": "terraform-module",
+   "root": "terraform/modules/ecs_service",
+   "manifest": "terraform/modules/ecs_service/main.tf",
+   "source_roots": [
+    "terraform/modules/ecs_service"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/github_oidc",
+   "kind": "terraform-module",
+   "root": "terraform/modules/github_oidc",
+   "manifest": "terraform/modules/github_oidc/main.tf",
+   "source_roots": [
+    "terraform/modules/github_oidc"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/grafana_cloudwatch_role",
+   "kind": "terraform-module",
+   "root": "terraform/modules/grafana_cloudwatch_role",
+   "manifest": "terraform/modules/grafana_cloudwatch_role/main.tf",
+   "source_roots": [
+    "terraform/modules/grafana_cloudwatch_role"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/guardduty_scan_events",
+   "kind": "terraform-module",
+   "root": "terraform/modules/guardduty_scan_events",
+   "manifest": "terraform/modules/guardduty_scan_events/main.tf",
+   "source_roots": [
+    "terraform/modules/guardduty_scan_events"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/guardduty_scan_forwarding",
+   "kind": "terraform-module",
+   "root": "terraform/modules/guardduty_scan_forwarding",
+   "manifest": "terraform/modules/guardduty_scan_forwarding/main.tf",
+   "source_roots": [
+    "terraform/modules/guardduty_scan_forwarding"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/hash_secret",
+   "kind": "terraform-module",
+   "root": "terraform/modules/hash_secret",
+   "manifest": "terraform/modules/hash_secret/main.tf",
+   "source_roots": [
+    "terraform/modules/hash_secret"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/inspector",
+   "kind": "terraform-module",
+   "root": "terraform/modules/inspector",
+   "manifest": "terraform/modules/inspector/main.tf",
+   "source_roots": [
+    "terraform/modules/inspector"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/jwks_signing_key",
+   "kind": "terraform-module",
+   "root": "terraform/modules/jwks_signing_key",
+   "manifest": "terraform/modules/jwks_signing_key/main.tf",
+   "source_roots": [
+    "terraform/modules/jwks_signing_key"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/lambda_edge_resizer",
+   "kind": "terraform-module",
+   "root": "terraform/modules/lambda_edge_resizer",
+   "manifest": "terraform/modules/lambda_edge_resizer/main.tf",
+   "source_roots": [
+    "terraform/modules/lambda_edge_resizer"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/malware_protection",
+   "kind": "terraform-module",
+   "root": "terraform/modules/malware_protection",
+   "manifest": "terraform/modules/malware_protection/main.tf",
+   "source_roots": [
+    "terraform/modules/malware_protection"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/permission_boundary",
+   "kind": "terraform-module",
+   "root": "terraform/modules/permission_boundary",
+   "manifest": "terraform/modules/permission_boundary/main.tf",
+   "source_roots": [
+    "terraform/modules/permission_boundary"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/planetscale_metrics",
+   "kind": "terraform-module",
+   "root": "terraform/modules/planetscale_metrics",
+   "manifest": "terraform/modules/planetscale_metrics/main.tf",
+   "source_roots": [
+    "terraform/modules/planetscale_metrics"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/planetscale_migration",
+   "kind": "terraform-module",
+   "root": "terraform/modules/planetscale_migration",
+   "manifest": "terraform/modules/planetscale_migration/main.tf",
+   "source_roots": [
+    "terraform/modules/planetscale_migration"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/planetscale_postgres",
+   "kind": "terraform-module",
+   "root": "terraform/modules/planetscale_postgres",
+   "manifest": "terraform/modules/planetscale_postgres/main.tf",
+   "source_roots": [
+    "terraform/modules/planetscale_postgres"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/planetscale_private_link",
+   "kind": "terraform-module",
+   "root": "terraform/modules/planetscale_private_link",
+   "manifest": "terraform/modules/planetscale_private_link/main.tf",
+   "source_roots": [
+    "terraform/modules/planetscale_private_link"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/redis_private_link",
+   "kind": "terraform-module",
+   "root": "terraform/modules/redis_private_link",
+   "manifest": "terraform/modules/redis_private_link/main.tf",
+   "source_roots": [
+    "terraform/modules/redis_private_link"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/render_secrets_kms",
+   "kind": "terraform-module",
+   "root": "terraform/modules/render_secrets_kms",
+   "manifest": "terraform/modules/render_secrets_kms/main.tf",
+   "source_roots": [
+    "terraform/modules/render_secrets_kms"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/render_service",
+   "kind": "terraform-module",
+   "root": "terraform/modules/render_service",
+   "manifest": "terraform/modules/render_service/main.tf",
+   "source_roots": [
+    "terraform/modules/render_service"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/s3_buckets",
+   "kind": "terraform-module",
+   "root": "terraform/modules/s3_buckets",
+   "manifest": "terraform/modules/s3_buckets/main.tf",
+   "source_roots": [
+    "terraform/modules/s3_buckets"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/static_egress_ip",
+   "kind": "terraform-module",
+   "root": "terraform/modules/static_egress_ip",
+   "manifest": "terraform/modules/static_egress_ip/main.tf",
+   "source_roots": [
+    "terraform/modules/static_egress_ip"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/tailscale_router",
+   "kind": "terraform-module",
+   "root": "terraform/modules/tailscale_router",
+   "manifest": "terraform/modules/tailscale_router/main.tf",
+   "source_roots": [
+    "terraform/modules/tailscale_router"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/terraform_cloud_run_role",
+   "kind": "terraform-module",
+   "root": "terraform/modules/terraform_cloud_run_role",
+   "manifest": "terraform/modules/terraform_cloud_run_role/main.tf",
+   "source_roots": [
+    "terraform/modules/terraform_cloud_run_role"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/vercel",
+   "kind": "terraform-module",
+   "root": "terraform/modules/vercel",
+   "manifest": "terraform/modules/vercel/main.tf",
+   "source_roots": [
+    "terraform/modules/vercel"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/vercel_services",
+   "kind": "terraform-module",
+   "root": "terraform/modules/vercel_services",
+   "manifest": "terraform/modules/vercel_services/main.tf",
+   "source_roots": [
+    "terraform/modules/vercel_services"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "terraform/modules/vpc",
+   "kind": "terraform-module",
+   "root": "terraform/modules/vpc",
+   "manifest": "terraform/modules/vpc/main.tf",
+   "source_roots": [
+    "terraform/modules/vpc"
    ],
    "depends_on": []
   },

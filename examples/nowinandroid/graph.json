@@ -1071,6 +1071,582 @@
       "via": "included-build"
     },
     {
+      "from": ":",
+      "to": ":app",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:48",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":app-nia-catalog",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:49",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":benchmarks",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:50",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:analytics",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:51",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:common",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:52",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:data",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:53",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:data-test",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:54",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:database",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:55",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:datastore",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:56",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:datastore-proto",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:57",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:datastore-test",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:58",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:designsystem",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:59",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:domain",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:60",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:model",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:61",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:navigation",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:62",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:network",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:63",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:notifications",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:64",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:screenshot-testing",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:65",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:testing",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:66",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":core:ui",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:67",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":feature:foryou:api",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:69",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":feature:foryou:impl",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:70",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":feature:interests:api",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:71",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":feature:interests:impl",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:72",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":feature:bookmarks:api",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:73",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":feature:bookmarks:impl",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:74",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":feature:topic:api",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:75",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":feature:topic:impl",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:76",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":feature:search:api",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:77",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":feature:search:impl",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:78",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":feature:settings:impl",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:79",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":lint",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:80",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":sync:work",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:81",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":sync:sync-test",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:82",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":ui-test-hilt-manifest",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "settings.gradle.kts:83",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":build-logic",
+      "to": ":build-logic:convention",
+      "kind": "workspace-member",
+      "scope": "include",
+      "at": "build-logic/settings.gradle.kts:43",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "build.gradle.kts:42",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":app",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "app/build.gradle.kts:19",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":app-nia-catalog",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "app-nia-catalog/build.gradle.kts:35",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":benchmarks",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "benchmarks/build.gradle.kts:20",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:analytics",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/analytics/build.gradle.kts:17",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:common",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/common/build.gradle.kts:17",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:data",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/data/build.gradle.kts:17",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:data-test",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/data-test/build.gradle.kts:17",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:database",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/database/build.gradle.kts:18",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:datastore",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/datastore/build.gradle.kts:18",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:datastore-proto",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/datastore-proto/build.gradle.kts:18",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:datastore-test",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/datastore-test/build.gradle.kts:17",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:designsystem",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/designsystem/build.gradle.kts:17",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:domain",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/domain/build.gradle.kts:17",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:model",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/model/build.gradle.kts:18",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:navigation",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/navigation/build.gradle.kts:18",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:network",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/network/build.gradle.kts:22",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:notifications",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/notifications/build.gradle.kts:17",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:screenshot-testing",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/screenshot-testing/build.gradle.kts:17",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:testing",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/testing/build.gradle.kts:17",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":core:ui",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "core/ui/build.gradle.kts:17",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":feature:foryou:api",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "feature/foryou/api/build.gradle.kts:18",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "feature/foryou/impl/build.gradle.kts:18",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":feature:interests:api",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "feature/interests/api/build.gradle.kts:18",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "feature/interests/impl/build.gradle.kts:18",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":feature:bookmarks:api",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "feature/bookmarks/api/build.gradle.kts:18",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":feature:bookmarks:impl",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "feature/bookmarks/impl/build.gradle.kts:18",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":feature:topic:api",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "feature/topic/api/build.gradle.kts:18",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":feature:topic:impl",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "feature/topic/impl/build.gradle.kts:18",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":feature:search:api",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "feature/search/api/build.gradle.kts:18",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "feature/search/impl/build.gradle.kts:18",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":feature:settings:impl",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "feature/settings/impl/build.gradle.kts:18",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":lint",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "lint/build.gradle.kts:22",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":sync:work",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "sync/work/build.gradle.kts:17",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":sync:sync-test",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "sync/sync-test/build.gradle.kts:17",
+      "via": "convention-plugin"
+    },
+    {
+      "from": ":ui-test-hilt-manifest",
+      "to": ":build-logic:convention",
+      "kind": "build-dependency",
+      "scope": "plugins",
+      "at": "ui-test-hilt-manifest/build.gradle.kts:17",
+      "via": "convention-plugin"
+    },
+    {
       "from": ":app",
       "to": ":feature:interests:api",
       "kind": "dependency",
@@ -1233,7 +1809,7 @@
     {
       "from": ":app",
       "to": ":core:data-test",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "app/build.gradle.kts:117",
       "via": "test-dependency"
@@ -1241,7 +1817,7 @@
     {
       "from": ":app",
       "to": ":core:datastore-test",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "app/build.gradle.kts:118",
       "via": "test-dependency"
@@ -1249,7 +1825,7 @@
     {
       "from": ":app",
       "to": ":sync:sync-test",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "app/build.gradle.kts:120",
       "via": "test-dependency"
@@ -1257,7 +1833,7 @@
     {
       "from": ":app",
       "to": ":core:screenshot-testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testDemoImplementation",
       "at": "app/build.gradle.kts:126",
       "via": "test-dependency"
@@ -1265,7 +1841,7 @@
     {
       "from": ":app",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testDemoImplementation",
       "at": "app/build.gradle.kts:127",
       "via": "test-dependency"
@@ -1273,7 +1849,7 @@
     {
       "from": ":app",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "androidTestImplementation",
       "at": "app/build.gradle.kts:129",
       "via": "android-test-dependency"
@@ -1281,7 +1857,7 @@
     {
       "from": ":app",
       "to": ":core:data-test",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "androidTestImplementation",
       "at": "app/build.gradle.kts:130",
       "via": "android-test-dependency"
@@ -1289,7 +1865,7 @@
     {
       "from": ":app",
       "to": ":core:datastore-test",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "androidTestImplementation",
       "at": "app/build.gradle.kts:131",
       "via": "android-test-dependency"
@@ -1297,7 +1873,7 @@
     {
       "from": ":app",
       "to": ":benchmarks",
-      "kind": "dependency",
+      "kind": "build-dependency",
       "scope": "baselineProfile",
       "at": "app/build.gradle.kts:137",
       "via": "baseline-profile-producer"
@@ -1377,7 +1953,7 @@
     {
       "from": ":core:data",
       "to": ":core:datastore-test",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "core/data/build.gradle.kts:39",
       "via": "test-dependency"
@@ -1385,7 +1961,7 @@
     {
       "from": ":core:data",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "core/data/build.gradle.kts:40",
       "via": "test-dependency"
@@ -1433,7 +2009,7 @@
     {
       "from": ":core:datastore",
       "to": ":core:datastore-test",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "core/datastore/build.gradle.kts:37",
       "via": "test-dependency"
@@ -1457,7 +2033,7 @@
     {
       "from": ":core:designsystem",
       "to": ":lint",
-      "kind": "dependency",
+      "kind": "build-dependency",
       "scope": "lintPublish",
       "at": "core/designsystem/build.gradle.kts:29",
       "via": "lint-publish"
@@ -1465,7 +2041,7 @@
     {
       "from": ":core:designsystem",
       "to": ":core:screenshot-testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "core/designsystem/build.gradle.kts:47",
       "via": "test-dependency"
@@ -1489,7 +2065,7 @@
     {
       "from": ":core:domain",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "core/domain/build.gradle.kts:32",
       "via": "test-dependency"
@@ -1601,7 +2177,7 @@
     {
       "from": ":core:ui",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "androidTestImplementation",
       "at": "core/ui/build.gradle.kts:37",
       "via": "android-test-dependency"
@@ -1617,7 +2193,7 @@
     {
       "from": ":feature:interests:api",
       "to": ":core:navigation",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "api",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29",
       "via": "convention-dependency"
@@ -1625,7 +2201,7 @@
     {
       "from": ":feature:bookmarks:api",
       "to": ":core:navigation",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "api",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29",
       "via": "convention-dependency"
@@ -1633,7 +2209,7 @@
     {
       "from": ":feature:topic:api",
       "to": ":core:navigation",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "api",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29",
       "via": "convention-dependency"
@@ -1641,7 +2217,7 @@
     {
       "from": ":feature:search:api",
       "to": ":core:navigation",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "api",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29",
       "via": "convention-dependency"
@@ -1657,7 +2233,7 @@
     {
       "from": ":feature:topic:api",
       "to": ":core:ui",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "implementation",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38",
       "via": "convention-dependency"
@@ -1665,7 +2241,7 @@
     {
       "from": ":feature:topic:api",
       "to": ":core:designsystem",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "implementation",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39",
       "via": "convention-dependency"
@@ -1697,7 +2273,7 @@
     {
       "from": ":feature:bookmarks:impl",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "feature/bookmarks/impl/build.gradle.kts:31",
       "via": "test-dependency"
@@ -1705,7 +2281,7 @@
     {
       "from": ":feature:bookmarks:impl",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "androidTestImplementation",
       "at": "feature/bookmarks/impl/build.gradle.kts:34",
       "via": "android-test-dependency"
@@ -1713,7 +2289,7 @@
     {
       "from": ":feature:bookmarks:impl",
       "to": ":core:ui",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "implementation",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38",
       "via": "convention-dependency"
@@ -1721,7 +2297,7 @@
     {
       "from": ":feature:bookmarks:impl",
       "to": ":core:designsystem",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "implementation",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39",
       "via": "convention-dependency"
@@ -1761,7 +2337,7 @@
     {
       "from": ":feature:foryou:impl",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "feature/foryou/impl/build.gradle.kts:38",
       "via": "test-dependency"
@@ -1769,7 +2345,7 @@
     {
       "from": ":feature:foryou:impl",
       "to": ":core:screenshot-testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testDemoImplementation",
       "at": "feature/foryou/impl/build.gradle.kts:39",
       "via": "test-dependency"
@@ -1777,7 +2353,7 @@
     {
       "from": ":feature:foryou:impl",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "androidTestImplementation",
       "at": "feature/foryou/impl/build.gradle.kts:42",
       "via": "android-test-dependency"
@@ -1785,7 +2361,7 @@
     {
       "from": ":feature:foryou:impl",
       "to": ":core:ui",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "implementation",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38",
       "via": "convention-dependency"
@@ -1793,7 +2369,7 @@
     {
       "from": ":feature:foryou:impl",
       "to": ":core:designsystem",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "implementation",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39",
       "via": "convention-dependency"
@@ -1825,7 +2401,7 @@
     {
       "from": ":feature:interests:impl",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "feature/interests/impl/build.gradle.kts:37",
       "via": "test-dependency"
@@ -1833,7 +2409,7 @@
     {
       "from": ":feature:interests:impl",
       "to": ":core:data-test",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "feature/interests/impl/build.gradle.kts:38",
       "via": "test-dependency"
@@ -1841,7 +2417,7 @@
     {
       "from": ":feature:interests:impl",
       "to": ":ui-test-hilt-manifest",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "feature/interests/impl/build.gradle.kts:43",
       "via": "test-dependency"
@@ -1849,7 +2425,7 @@
     {
       "from": ":feature:interests:impl",
       "to": ":feature:topic:impl",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "feature/interests/impl/build.gradle.kts:44",
       "via": "test-dependency"
@@ -1857,7 +2433,7 @@
     {
       "from": ":feature:interests:impl",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "androidTestImplementation",
       "at": "feature/interests/impl/build.gradle.kts:48",
       "via": "android-test-dependency"
@@ -1865,7 +2441,7 @@
     {
       "from": ":feature:interests:impl",
       "to": ":core:ui",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "implementation",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38",
       "via": "convention-dependency"
@@ -1873,7 +2449,7 @@
     {
       "from": ":feature:interests:impl",
       "to": ":core:designsystem",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "implementation",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39",
       "via": "convention-dependency"
@@ -1913,7 +2489,7 @@
     {
       "from": ":feature:search:impl",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "feature/search/impl/build.gradle.kts:33",
       "via": "test-dependency"
@@ -1921,7 +2497,7 @@
     {
       "from": ":feature:search:impl",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "androidTestImplementation",
       "at": "feature/search/impl/build.gradle.kts:36",
       "via": "android-test-dependency"
@@ -1929,7 +2505,7 @@
     {
       "from": ":feature:search:impl",
       "to": ":core:ui",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "implementation",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38",
       "via": "convention-dependency"
@@ -1937,7 +2513,7 @@
     {
       "from": ":feature:search:impl",
       "to": ":core:designsystem",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "implementation",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39",
       "via": "convention-dependency"
@@ -1953,7 +2529,7 @@
     {
       "from": ":feature:settings:impl",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "feature/settings/impl/build.gradle.kts:32",
       "via": "test-dependency"
@@ -1961,7 +2537,7 @@
     {
       "from": ":feature:settings:impl",
       "to": ":core:ui",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "implementation",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38",
       "via": "convention-dependency"
@@ -1969,7 +2545,7 @@
     {
       "from": ":feature:settings:impl",
       "to": ":core:designsystem",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "implementation",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39",
       "via": "convention-dependency"
@@ -1993,7 +2569,7 @@
     {
       "from": ":feature:topic:impl",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "testImplementation",
       "at": "feature/topic/impl/build.gradle.kts:33",
       "via": "test-dependency"
@@ -2001,7 +2577,7 @@
     {
       "from": ":feature:topic:impl",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "androidTestImplementation",
       "at": "feature/topic/impl/build.gradle.kts:37",
       "via": "android-test-dependency"
@@ -2009,7 +2585,7 @@
     {
       "from": ":feature:topic:impl",
       "to": ":core:ui",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "implementation",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38",
       "via": "convention-dependency"
@@ -2017,7 +2593,7 @@
     {
       "from": ":feature:topic:impl",
       "to": ":core:designsystem",
-      "kind": "config",
+      "kind": "dependency",
       "scope": "implementation",
       "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39",
       "via": "convention-dependency"
@@ -2065,7 +2641,7 @@
     {
       "from": ":sync:work",
       "to": ":core:testing",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "scope": "androidTestImplementation",
       "at": "sync/work/build.gradle.kts:45",
       "via": "android-test-dependency"
