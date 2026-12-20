@@ -51,8 +51,8 @@ pressed control. Sharing its recording interval does not establish which functio
 5. **The controls.** A reader says what the window shows: each control with its role, its name and how it is
    pressed. Which reader answers depends on the toolkit ([Readers](#readers)).
 6. **The presses.** Where the exploration is asked (`app.plan`'s `explore`), the driver presses each control a
-   press is the use of, one at a time: a mark, the press, a pause (`WINDOW_LIMITS.settle`), a second mark. The calls
-   between the two marks are what that press ran (`pressWindow`).
+   press is the use of, one at a time: a mark, the press, the wait for the app ([After a press](#after-a-press)), a
+   second mark. The calls between the two marks are what that press ran (`pressWindow`).
 7. **What is kept.** The presses are written as one page of an exploration, `window:/`, in the file a browser's
    visit writes (`explore-<n>.json`). The host places it as it places a page's (`app.record`,
    `_join_control_calls`): a pressed control whose interval holds calls of the project becomes an observed entry
@@ -65,13 +65,14 @@ The table below describes the native readers in ordinary step 7. A window with n
 controls can still be a candidate for the [opt-in visual experiment](../../../benchmarks/ui-vision/window-vision.md).
 
 A reader runs under the system interpreter in isolated mode (`/usr/bin/python3 -I`), outside the project's
-environment, and puts no code in the app. All print the same object (`apps`, `nodes`, `controls`), which the host
-checks before use (`app.WINDOW_READING`); the reader that read a window is the one that presses it.
+environment, and puts no code in the app. All print the same object (`apps`, `nodes`, `controls`, and whether the
+reading is `complete`), which the host checks before use (`app.WINDOW_READING`); the reader that read a window is
+the one that presses it.
 
 | Reader | Asks through | Toolkits | A control is | A press is |
 |---|---|---|---|---|
 | `window_tk.py` | Tk's own `send` command, from the system's `tkinter` | Tk and ttk; of customtkinter the menus, which are Tk's | a widget with `invoke`, a menu's entry; none that Tk says is disabled | `invoke`, run from the app's own loop and waited for until the loop is free again |
-| `window_reader.py` | the accessibility bus (AT-SPI, libatspi through PyGObject) | Qt 6 (PyQt6, PySide6), GTK 3, GTK 4 | an accessible that offers an action | its first action (`do_action(0)`), the one the toolkit calls the default |
+| `window_reader.py` | the accessibility bus (AT-SPI, libatspi through PyGObject) | Qt 6 (PyQt6, PySide6), GTK 3, GTK 4 | an accessible that offers an action, with whether it is enabled and shown | its first action (`do_action(0)`), the one the toolkit calls the default, then waited for until the app is free and quiet |
 | none | | Dear PyGui, Kivy; PyQt5 from its wheel; the buttons customtkinter draws on Tk | | the gap `window_not_explored`, or for customtkinter no control read |
 
 - **The order.** The driver asks Tk first (`readWindow`): a Tk application answers at once on its display, while
@@ -88,6 +89,42 @@ checks before use (`app.WINDOW_READING`); the reader that read a window is the o
   observed `button` with libatspi 2.56.2.
 - **A control that changed.** Before a press the reader finds the control again at its path, with its role and
   name; one that is no longer there is not pressed (`not_found_again`).
+- **What a reading left unread.** `complete` is false where the reader stopped at a limit (`cut`, a control past
+  the 300th) or did not read a branch (`unread`: a node that left the bus or the display, one below the walk's
+  depth). What is not among the controls of such a reading was not read, which is not absent.
+- **Enabled and shown.** The bus's reader says of each control whether it is `enabled` and `showing`: `yes`, `no`,
+  or `unknown` where its states were not read. They are told and not used yet: a disabled control is still read and
+  pressed, until a measure on two projects says what leaving it out removes
+  ([M2](../../plans/esplorazione-ui-guidata-dall-ai/osserva-agisci-verifica.md#piano-di-verifica)). GTK gives a
+  disabled button its action and the state `no`; Qt gives it no action, so it is no control. Tk's reader reads only
+  what Tk says is enabled, so its controls carry no states.
+
+### After a press
+
+A press answers with its `delivery`, apart from what it did in the app. The driver writes it on the control's entry
+(`app.EXPLORATION`), with the `effect` where the reader waited for the app.
+
+| `delivery` | When | After it |
+|---|---|---|
+| `not_delivered` | the control was not found again, another window held the grab, or the app refused the action: nothing was sent | the press may be tried again |
+| `delivered` | the reader asked the action and the app accepted it | the calls of the interval say what ran |
+| `uncertain` | the bus or the send failed while the action was asked, the reader gave no answer, or a guided press did not show what it expected | the press is not sent again |
+
+The bus's reader then waits for the app in place of a fixed pause. It hears the app's events on the bus, listened to
+from before the action, until none came for 0.4 s (`QUIET`); it then asks the app a question only its loop answers.
+An app that takes its time to answer was busy with what the press ran, and the wait goes on after it, up to 2 s
+(`LIMIT`; a question asked just before the limit can take as long again). GTK and Qt run the action after they accepted it, so a handler longer than the pause used to end outside
+its interval ([measured](../../../benchmarks/gui-atspi/README.md#the-turn-of-a-press)).
+
+| `ended` | `effect` | What the wait saw |
+|---|---|---|
+| `silent` | `not_observed` | no event; the app was free. This does not say that nothing ran: the calls say that |
+| `quiet` | `observed` | events, then none |
+| `limit` | `indeterminate` | the app was still busy or still speaking at the limit |
+
+Tk's reader asks Tk's loop instead and hears no event: its presses carry no `effect`, and the driver holds its pause
+(`WINDOW_LIMITS.settle`, 400 ms) after them. An effect that begins after 0.4 s with the app free and silent (a timer)
+is outside the wait, as it was outside the pause.
 - **A window that holds the pointer.** In Tk a modal dialog or a posted menu holds the application's grab, and a
   person cannot reach the other windows: the Tk reader presses nothing outside it (`grabbed by`, a failed press).
 

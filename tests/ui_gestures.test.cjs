@@ -88,6 +88,8 @@ test('guide invokes just its selected control and uses only the closing interval
   assert.deepEqual(entry.server_sites, [site]);
   assert.equal(entry.name, 'Save');
   assert.equal(entry.server_python, '3.13');
+  assert.equal(entry.delivery, 'delivered');
+  assert.equal(entry.effect, undefined); // Tk's reader asks the app's loop and hears no event
   assert.deepEqual(gaps, []);
 });
 
@@ -105,8 +107,35 @@ for (const fault of ['replace', 'lost', 'double']) {
     assert.equal(reply.status, fault === 'replace' ? 'stale' : 'unknown');
     assert.equal(entry.state, 'failed');
     assert.equal(entry.server_sites, undefined);
+    // only a press that was not sent may be tried again
+    assert.equal(entry.delivery, fault === 'replace' ? 'not_delivered' : 'uncertain');
   });
 }
+
+test('a press records its delivery, and the effect where its reader waited for the app', async () => {
+  const answers = {
+    Save: { pressed: true, action: 'Press', delivery: 'delivered', events: 3, waited: 1.2, ended: 'quiet' },
+    Old: { pressed: true, action: 'invoke' }, // a reader that says neither: delivered, and the fixed pause
+    Idle: { pressed: true, action: 'Press', delivery: 'delivered', events: 0, waited: 0.4, ended: 'silent' },
+    Clock: { pressed: true, action: 'Press', delivery: 'delivered', events: 40, waited: 2, ended: 'limit' },
+    Gone: { pressed: false, reason: 'not_found_again', delivery: 'not_delivered' },
+    Busy: { pressed: false, reason: 'Did not receive a reply', delivery: 'uncertain' },
+    Lost: { failed: 'no answer' },
+    Mute: { pressed: false, reason: 'refused' },
+  };
+  const controls = Object.keys(answers).map((name, index) => ({ role: 'push button', name, path: [0, 0, index] }));
+  const asked = {};
+  const ask = async ([, control]) => { const { name } = JSON.parse(control); asked[name] = Date.now(); return answers[name]; };
+  const result = await pressWindow({ controls }, null, { ended: null }, 'Shop', ask);
+  assert.deepEqual(result.pages[0].controls.map(one => [one.name, one.state, one.delivery, one.effect]), [
+    ['Save', 'pressed', 'delivered', 'observed'], ['Old', 'pressed', 'delivered', undefined],
+    ['Idle', 'pressed', 'delivered', 'not_observed'], ['Clock', 'pressed', 'delivered', 'indeterminate'],
+    ['Gone', 'failed', 'not_delivered', undefined], ['Busy', 'failed', 'uncertain', undefined],
+    ['Lost', 'failed', 'uncertain', undefined], ['Mute', 'failed', 'uncertain', undefined]]);
+  // the reader's wait replaces the pause: none after «Save», the pause after «Old»
+  assert.ok(asked.Old - asked.Save < 300, `paused ${asked.Old - asked.Save} ms after a reader that waited`);
+  assert.ok(asked.Idle - asked.Old >= 390, `paused ${asked.Idle - asked.Old} ms after a reader that did not`);
+});
 
 test('a guided press starts at the current page after a previous navigation',
   { skip: !process.env.DAODAN_PLAYWRIGHT, timeout: 30000 }, async t => {

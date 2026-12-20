@@ -3,7 +3,7 @@
 [← L3 · Memoria e stati](memoria-e-stati.md) · [L3 · Prompt e azioni](turno-guidato.md) · [↑ Piano UI](../esplorazione-ui-guidata-dall-ai.md) · [L4 · Scheda di agent-desktop →](../../research/prompt-ui-tools.md#agent-desktop)
 
 - **Autore:** Alfio (`acaprino`)
-- **Stato:** Proposta. Le quattro decisioni sono prese, il testo aspetta la lettura di Alfio
+- **Stato:** Proposta. Le quattro decisioni sono prese. Del passo 1 sono scritti stati, completezza, consegna e attesa ([che cosa c’è e che cosa aspetta](#passo-1--lettori-anche-senza-modello))
 - **Data:** 20 dicembre 2026
 
 ## In breve
@@ -17,10 +17,10 @@ controlla già da solo che un pulsante sia visibile e abilitato e aspetta l’ef
 Daodan oggi preme e aspetta 400 ms fissi. Il disegno porta il desktop allo stesso livello del web e dà ai
 due la stessa lingua per dire com’è andata.
 
-> **Esempio.** Daodan preme «Esporta» in una finestra Qt. L’app impiega due secondi ad aprire il dialogo.
-> Oggi la pausa di 400 ms è già finita: il dialogo non viene letto e le chiamate del gestore finiscono
-> fuori dall’intervallo. Con il turno proposto Daodan aspetta l’evento dell’app, entro un limite, e chiude
-> l’intervallo dopo.
+> **Esempio.** Daodan preme «Esporta» in una finestra Qt. Il gestore lavora un secondo, poi apre il dialogo.
+> Con la pausa fissa di 400 ms l’intervallo si chiude a metà del gestore: il dialogo non viene letto e le
+> chiamate successive finiscono fuori. Con il turno proposto Daodan aspetta che l’app sia libera e quieta,
+> entro un limite, e chiude l’intervallo dopo.
 
 ## Il problema
 
@@ -67,9 +67,9 @@ I punti 1, 2 e 3 valgono anche per il giro scritto, senza modello. I punti 4, 5 
 
 ### 1 · L’effetto arriva tardi
 
-- **Dato:** una finestra Qt con «Esporta», che apre un dialogo dopo due secondi.
+- **Dato:** una finestra Qt con «Esporta», il cui gestore lavora un secondo e poi apre un dialogo.
 - **Quando:** la sessione preme «Esporta».
-- **Allora:** il turno aspetta l’evento di apertura, chiude l’intervallo del recorder dopo l’evento e la vista successiva contiene il dialogo. L’esito è `executed`, effetto `observed`.
+- **Allora:** il turno aspetta che l’app torni libera e che gli eventi di apertura finiscano, chiude l’intervallo del recorder dopo e la vista successiva contiene il dialogo. L’esito è `executed`, effetto `observed`.
 
 ### 2 · Due pulsanti con lo stesso nome
 
@@ -173,12 +173,16 @@ nello stesso processo del lettore: un’attesa avviata dopo può perdere un effe
 
 ### 5 · Verifica
 
-L’attesa fissa è sostituita da una condizione:
+L’attesa fissa è sostituita da una condizione, corretta dopo la [prova sulle app di prova](../../../benchmarks/gui-atspi/README.md#the-turn-of-a-press):
 
-- finisce quando il bus non emette eventi dell’app per un intervallo di quiete, dopo almeno un evento;
-- oppure quando scade il limite, senza eventi.
+1. Il lettore ascolta gli eventi dell’app da prima dell’azione.
+2. Dopo 0,4 s senza eventi fa all’app una domanda a cui risponde solo il suo ciclo. Un’app occupata dal gestore risponde tardi, e l’attesa riparte da quella risposta.
+3. L’attesa finisce quando l’app è libera e muta, oppure al limite di 2 s.
 
-Il risultato dice quale. Poi il recorder chiude l’intervallo e il lettore rilegge. L’effetto ha tre testimoni,
+La prima stesura aspettava il limite intero quando non arrivava nessun evento. Costava il limite a ogni
+pressione senza effetto visibile, e la sola quiete degli eventi non copriva un gestore lento: per questo c’è la domanda.
+
+Il risultato dice come è finita: `silent`, `quiet` o `limit`. Poi il recorder chiude l’intervallo e il lettore rilegge. L’effetto ha tre testimoni,
 tenuti separati come nel [riscontro a doppia novità](../esplorazione-ui-guidata-dall-ai.md#il-ciclo-di-esplorazione):
 
 | Testimone | Chi lo dà | Che cosa prova |
@@ -269,6 +273,18 @@ Le ragioni sotto sono la proposta di chi ha steso la bozza. Lo scarto è di Alfi
 In tre passi. Ogni passo si ferma alla sua misura.
 
 ### Passo 1 · Lettori, anche senza modello
+
+**Scritto il 20 dicembre 2026**, con la prova sulle app di prova di [`benchmarks/gui-atspi`](../../../benchmarks/gui-atspi/README.md#the-turn-of-a-press) (GTK 3, GTK 4, Qt 5 e Qt 6), non sul corpus:
+
+- **Lettura.** `complete` e `unread` nei due lettori. `states` per controllo nel lettore AT-SPI. Gli stati sono detti e non usati: nessun controllo è escluso finché M2 non lo misura.
+- **Consegna.** Ogni pressione risponde `delivered`, `not_delivered` o `uncertain`. Il giro la scrive sulla voce del controllo.
+- **Attesa.** Il lettore AT-SPI ascolta gli eventi da prima dell’azione e poi fa all’app una domanda a cui risponde solo il suo ciclo. Sulle app di prova la sola quiete degli eventi non bastava: il gestore parte dopo che l’azione ha già risposto. La regola di [Verifica](#5--verifica) cambia di conseguenza: senza eventi e con l’app libera l’attesa dura quanto la pausa di prima, 0,4 s, e non il limite intero.
+- **Effetto.** `observed`, `not_observed`, `indeterminate` dalla fine dell’attesa.
+
+**Aspettano la loro misura:** lettura per regioni (M3), `id`, `scope` e risoluzione dei doppioni (M4), controllo di azionabilità con limite ed esclusione dei controlli spenti (M2), la corsa sul corpus dell’attesa (M1).
+Un effetto che parte dopo 0,4 s con l’app libera e muta, per esempio un timer, resta fuori dall’attesa come restava fuori dalla pausa.
+
+Elenco di partenza del passo:
 
 1. `daodan/core/dynamic/window_reader.py` (modifica). La lettura aggiunge `complete`, `regions`, e per controllo `states`, `id`, `scope`. Un errore del bus su un nodo segna il ramo come non letto. Nuovo modo `read --root PERCORSO` per una regione. `press` ritrova per identità e contenitore, controlla gli stati con un limite, registra gli ascoltatori di eventi prima dell’azione, aspetta quiete o limite e risponde con `delivery`, `effect` e il motivo della fine dell’attesa.
 2. `daodan/core/dynamic/window_tk.py` (modifica). Stessi campi dove Tk li dice: `-state` per `enabled`, `winfo viewable` per `showing`. `press` risponde con `delivery`.

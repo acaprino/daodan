@@ -1285,64 +1285,99 @@ def test_each_window_s_start_calls_replace_only_those_the_same_start_gave(tmp_pa
     assert app.startup(tmp_path, "e", {".": [SITE]}) == [SITE]
 
 
+class FakeGLibError(Exception):
+    """`GLib.Error`, as libatspi raises it for a node or an app that left the bus."""
+
+
+class FakeStates:
+    def __init__(self, held):
+        self._held = set(held)
+
+    def contains(self, kind):
+        return kind in self._held
+
+
+class FakeNode:
+    """An accessible as `window_reader` asks it: `actions` holds a name, or an error raised when it is asked."""
+
+    def __init__(self, role: str, name: str, actions=(), children=(), fail_desc=False, states=("ENABLED", "SHOWING"),
+                 done=True):
+        self._role, self._name, self._actions, self._children, self._fail_desc = role, name, actions, children, fail_desc
+        self._states, self._done, self.asked = states, done, 0
+
+    def get_child_count(self):
+        return len(self._children)
+
+    def get_child_at_index(self, index):
+        return self._children[index]
+
+    def get_action_iface(self):
+        return bool(self._actions)
+
+    def get_n_actions(self):
+        return len(self._actions)
+
+    def get_action_name(self, index):
+        if isinstance(self._actions[index], Exception):
+            raise self._actions[index]
+        return self._actions[index]
+
+    def get_role_name(self):
+        if self._fail_desc:
+            raise FakeGLibError("gone")
+        return self._role
+
+    def get_name(self):
+        return self._name
+
+    def get_state_set(self):
+        return None if self._states is None else FakeStates(self._states)
+
+    def do_action(self, _index):
+        self.asked += 1
+        if isinstance(self._done, Exception):
+            raise self._done
+        return self._done
+
+
+class FakeDesktop:
+    def __init__(self, apps, fail_second=False):
+        self._apps, self._fail_second, self.cleared = apps, fail_second, 0
+
+    def clear_cache(self):
+        self.cleared += 1
+
+    def get_child_count(self):
+        return len(self._apps)
+
+    def get_child_at_index(self, index):
+        if self._fail_second and index > 0:
+            raise AssertionError("outer loop continued querying apps after NODES cut")
+        return self._apps[index]
+
+
+def fake_bus(monkeypatch, **atspi):
+    """`gi.repository` with `GLib.Error` and libatspi's state names, for a reader run without a bus."""
+    import types
+    fake_gi = types.ModuleType("gi")
+    fake_repo = types.ModuleType("gi.repository")
+    fake_repo.GLib = types.SimpleNamespace(Error=FakeGLibError)
+    kinds = types.SimpleNamespace(ENABLED="ENABLED", SENSITIVE="SENSITIVE", SHOWING="SHOWING", DEFUNCT="DEFUNCT")
+    fake_repo.Atspi = types.SimpleNamespace(StateType=kinds, **atspi)
+    fake_gi.repository = fake_repo
+    fake_gi.require_version = lambda *_args: None
+    monkeypatch.setitem(sys.modules, "gi", fake_gi)
+    monkeypatch.setitem(sys.modules, "gi.repository", fake_repo)
+    return fake_repo
+
+
 def test_window_reader_caps_truncates_and_retries_glib_errors(tmp_path, monkeypatch, capsys):
     """`window_reader` caps role/name/actions at LETTERS, halts both loops at NODES, respects DEPTH,
     validates against `app.WINDOW_READING`, and retries transient `GLib.Error` until deadline."""
     import types
     from daodan.core.dynamic import window_reader
 
-    class FakeGLibError(Exception):
-        pass
-
-    class FakeNode:
-        def __init__(self, role: str, name: str, actions=(), children=(), fail_desc=False):
-            self._role, self._name, self._actions, self._children, self._fail_desc = role, name, actions, children, fail_desc
-
-        def get_child_count(self):
-            return len(self._children)
-
-        def get_child_at_index(self, index):
-            return self._children[index]
-
-        def get_action_iface(self):
-            return bool(self._actions)
-
-        def get_n_actions(self):
-            return len(self._actions)
-
-        def get_action_name(self, index):
-            return self._actions[index]
-
-        def get_role_name(self):
-            if self._fail_desc:
-                raise FakeGLibError("gone")
-            return self._role
-
-        def get_name(self):
-            return self._name
-
-    class FakeDesktop:
-        def __init__(self, apps, fail_second=False):
-            self._apps, self._fail_second, self.cleared = apps, fail_second, 0
-
-        def clear_cache(self):
-            self.cleared += 1
-
-        def get_child_count(self):
-            return len(self._apps)
-
-        def get_child_at_index(self, index):
-            if self._fail_second and index > 0:
-                raise AssertionError("outer loop continued querying apps after NODES cut")
-            return self._apps[index]
-
-    fake_gi = types.ModuleType("gi")
-    fake_repo = types.ModuleType("gi.repository")
-    fake_repo.GLib = types.SimpleNamespace(Error=FakeGLibError)
-    fake_gi.repository = fake_repo
-    fake_gi.require_version = lambda *_args: None
-    monkeypatch.setitem(sys.modules, "gi", fake_gi)
-    monkeypatch.setitem(sys.modules, "gi.repository", fake_repo)
+    fake_repo = fake_bus(monkeypatch)
 
     long_node = FakeNode("r" * 200, "n" * 200, actions=["a" * 200, ""])
     assert window_reader.described(long_node) == ("r" * window_reader.LETTERS, "n" * window_reader.LETTERS, ["a" * window_reader.LETTERS])
@@ -1357,6 +1392,9 @@ def test_window_reader_caps_truncates_and_retries_glib_errors(tmp_path, monkeypa
     reading = window_reader.read(desktop)
     assert reading["cut"] is True and reading["nodes"] == 3 and desktop.cleared == 1
     assert [c["name"] for c in reading["controls"]] == ["Save", "Extra"]
+    # «Save» is at DEPTH and has a child: its branch is unread, and with the cut the reading is not complete
+    assert (reading["unread"], reading["complete"]) == (1, False)
+    assert reading["controls"][0]["states"] == {"enabled": "yes", "showing": "yes"}
     out_file = tmp_path / "window-0.json"
     out_file.write_text(json.dumps(reading), encoding="utf-8")
     assert runner_module.checked_json(out_file, app.WINDOW_READING) == reading
@@ -1372,14 +1410,120 @@ def test_window_reader_caps_truncates_and_retries_glib_errors(tmp_path, monkeypa
             raise FakeGLibError("bus starting")
         return ready_desktop
 
-    fake_repo.Atspi = types.SimpleNamespace(get_desktop=get_desktop)
+    fake_repo.Atspi.get_desktop = get_desktop
     assert window_reader.main(5.0) == 0
     said = json.loads(capsys.readouterr().out)
     assert attempts[0] == 2 and said["nodes"] == 2 and said["controls"][0]["name"] == "Save"
+    assert (said["unread"], said["complete"]) == (0, True)
 
-    fake_repo.Atspi = types.SimpleNamespace(get_desktop=lambda _idx: (_ for _ in ()).throw(FakeGLibError("bus gone")))
+    fake_repo.Atspi.get_desktop = lambda _idx: (_ for _ in ()).throw(FakeGLibError("bus gone"))
     assert window_reader.main(0.0) == 0
     assert json.loads(capsys.readouterr().out) == {"failed": "bus gone"}
+    # a press with no bus to ask sent nothing
+    assert window_reader.pressing("{}") == 0
+    assert json.loads(capsys.readouterr().out) == {"pressed": False, "reason": "bus gone", "delivery": "not_delivered"}
+
+
+def test_window_reader_tells_states_and_what_it_left_unread(tmp_path, monkeypatch):
+    """`window_reader.read`: each control says whether it is enabled and shown, in three values; a node that left the
+    bus and a control past `CONTROLS` make the reading not complete, and the rest of it is still read."""
+    from daodan.core.dynamic import window_reader
+
+    fake_bus(monkeypatch)
+    press = ["click"]
+    gtk4 = FakeNode("push button", "Gtk4", press, states=("SENSITIVE", "SHOWING"))  # GTK 4 never sets ENABLED
+    off = FakeNode("push button", "Off", press, states=("SHOWING",))
+    hidden = FakeNode("push button", "Hidden", press, states=("ENABLED",))
+    assert [window_reader.states(one) for one in (gtk4, off, hidden)] == [
+        {"enabled": "yes", "showing": "yes"}, {"enabled": "no", "showing": "yes"}, {"enabled": "yes", "showing": "no"}]
+    unknown = {"enabled": "unknown", "showing": "unknown"}
+    assert window_reader.states(FakeNode("push button", "Left", press, states=("DEFUNCT", "SHOWING"))) == unknown
+    assert window_reader.states(FakeNode("push button", "None", press, states=None)) == unknown
+    # GTK 4 counts the actions of a disabled widget's label and names none: the node is read, with no action
+    label = FakeNode("label", "Off", [FakeGLibError("No action with index 0"), "menu.popup"])
+    assert window_reader.described(label) == ("label", "Off", ["menu.popup"])
+
+    gone = FakeNode("push button", "Gone", press, fail_desc=True)
+    window = FakeNode("frame", "Shop", children=[gtk4, gone, off, label])
+    reading = window_reader.read(FakeDesktop([FakeNode("application", "shop", children=[window])]))
+    assert [(one["name"], one["states"]["enabled"]) for one in reading["controls"]] == [
+        ("Gtk4", "yes"), ("Off", "no"), ("Off", "yes")]  # a disabled control is still a control: told, not left out
+    assert (reading["nodes"], reading["cut"], reading["unread"], reading["complete"]) == (5, False, 1, False)
+    out_file = tmp_path / "window-0.json"
+    out_file.write_text(json.dumps(reading), encoding="utf-8")
+    assert runner_module.checked_json(out_file, app.WINDOW_READING) == reading
+
+    whole = FakeDesktop([FakeNode("application", "shop", children=[FakeNode("frame", "Shop", children=[gtk4, off])])])
+    assert (window_reader.read(whole)["unread"], window_reader.read(whole)["complete"]) == (0, True)
+    monkeypatch.setattr(window_reader, "CONTROLS", 1)
+    dropped = window_reader.read(whole)
+    assert (len(dropped["controls"]), dropped["cut"], dropped["unread"], dropped["complete"]) == (1, False, 0, False)
+
+
+def test_window_reader_s_press_says_whether_it_was_delivered_and_how_its_wait_ended(monkeypatch):
+    """`window_reader.press` and `settled`: only a press that asked nothing of the app, or that the app refused, is
+    `not_delivered`; a bus error while the action was asked is `uncertain`. The wait ends when the app is silent for
+    `QUIET` and then answers at once, goes on after an app that was busy or spoke, and stops at `LIMIT`."""
+    from daodan.core.dynamic import window_reader
+
+    fake_bus(monkeypatch)
+
+    def tree(**button):
+        save = FakeNode("push button", "Save", ["click"], **button)
+        return save, FakeDesktop([FakeNode("application", "shop", children=[FakeNode("frame", "Shop", children=[save])])])
+
+    control = {"path": [0, 0, 0], "role": "push button", "name": "Save"}
+    save, desktop = tree()
+    waits = []
+    assert window_reader.press(desktop, control, lambda node: waits.append(node) or {"events": 2, "ended": "quiet"}) == {
+        "pressed": True, "action": "click", "delivery": "delivered", "events": 2, "ended": "quiet"}
+    assert waits == [save] and save.asked == 1
+    assert window_reader.press(desktop, control) == {"pressed": True, "action": "click", "delivery": "delivered"}
+    gone = {"pressed": False, "reason": "not_found_again", "delivery": "not_delivered"}
+    for other in ({**control, "name": "Saved"}, {**control, "path": [0, 0, 5]}):
+        assert window_reader.press(desktop, other, waits.append) == gone
+    assert len(waits) == 1 and save.asked == 2  # nothing was asked of the app, and nothing waited for
+    refused, desktop = tree(done=False)
+    assert window_reader.press(desktop, control, waits.append) == {
+        "pressed": False, "reason": "refused", "delivery": "not_delivered"}
+    lost, desktop = tree(done=FakeGLibError("Did not receive a reply"))
+    assert window_reader.press(desktop, control, waits.append) == {
+        "pressed": False, "reason": "Did not receive a reply", "delivery": "uncertain"}
+    assert len(waits) == 1 and (refused.asked, lost.asked) == (1, 1)
+
+    monkeypatch.setattr(window_reader, "QUIET", 0.5)
+    monkeypatch.setattr(window_reader, "LIMIT", 2.0)
+
+    def wait(events=(), answers=()):
+        """The wait on a clock of the test's: `events` come at their times, each answer takes `(seconds, came)`."""
+        now, heard, pumps, coming, replies = [0.0], [], [], sorted(events), list(answers)
+
+        def pump(seconds):
+            pumps.append(seconds)
+            now[0] += seconds
+            while coming and coming[0] <= now[0]:
+                heard.append(coming.pop(0))
+
+        def free():
+            took, came = replies.pop(0) if replies else (0.0, True)
+            now[0] += took
+            return came
+
+        return window_reader.settled(heard, pump, free, lambda: now[0]), pumps
+
+    # no event and a free app: the pause it replaces, and no longer
+    assert wait() == ({"events": 0, "waited": 0.5, "ended": "silent"}, [0.5, 0])
+    # an event restarts the quiet time
+    assert wait([0.25])[0] == {"events": 1, "waited": 0.75, "ended": "quiet"}
+    # an app that took its time to answer was busy (a slow handler): the wait goes on after it, and hears what it did
+    assert wait([1.0], [(0.75, True)])[0] == {"events": 1, "waited": 1.75, "ended": "quiet"}
+    assert wait(answers=[(0.75, True)])[0] == {"events": 0, "waited": 1.75, "ended": "silent"}
+    # an app that never falls quiet, or is still busy when the question gives up, ends at the limit
+    assert wait([0.25 * step for step in range(1, 12)])[0] == {"events": 8, "waited": 2.0, "ended": "limit"}
+    assert wait(answers=[(2.0, False)])[0] == {"events": 0, "waited": 2.5, "ended": "limit"}
+    # no answer at once: the press ended the app, and the wait ends with what it heard
+    assert wait(answers=[(0.0, False)])[0] == {"events": 0, "waited": 0.5, "ended": "silent"}
+    assert wait([0.25], [(0.0, False)])[0] == {"events": 1, "waited": 0.75, "ended": "quiet"}
 
 
 class TkApp:
@@ -1454,6 +1598,8 @@ def test_the_tk_reader_takes_what_tk_says_a_control_is_and_presses_it_only_where
     reading = window_tk.read(shop)
     assert jsonschema.Draft202012Validator(app.WINDOW_READING).is_valid(reading)
     assert (reading["by"], reading["apps"], reading["nodes"], reading["cut"]) == ("tk", 1, 14, False)  # not `.#menu.file`
+    # `.gone`, the children of `.pick` and the widget at a path past `PATH` were not read: not complete
+    assert (reading["unread"], reading["complete"]) == (3, False)
     assert reading["roles"] == {"Button": 5, "Label": 1, "Menu": 4, "Radiobutton": 1, "TButton": 1, "TCheckbutton": 1,
                                 "Tk": 1}
     assert [(one["role"], one["name"], one["actions"], one["path"][1:]) for one in reading["controls"]] == [
@@ -1463,28 +1609,33 @@ def test_the_tk_reader_takes_what_tk_says_a_control_is_and_presses_it_only_where
         ("push button", "Go", ["invoke"], [".go"]), ("radio button", "Pick", ["invoke"], [".pick"]),
         ("push button", "x" * window_tk.LETTERS, ["invoke"], [".long"])]  # and not the one at a path past `PATH`
     save, wrap, quit_, *_others = reading["controls"]
-    assert window_tk.press(shop, save) == {"pressed": True, "action": "invoke"}
-    assert window_tk.press(shop, wrap) == {"pressed": True, "action": "invoke"}
+    pressed = {"pressed": True, "action": "invoke", "delivery": "delivered"}
+    assert window_tk.press(shop, save) == pressed
+    assert window_tk.press(shop, wrap) == pressed
     assert shop.told == [(".save", "invoke"), (".menu", "invoke", 2)]
     shop.told.clear()
     # a window that holds the grab (a modal dialog, a posted menu) keeps the press from the others
     shop.grab = ".menu.file"
-    held = {"pressed": False, "reason": "grabbed by .menu.file"}
+    held = {"pressed": False, "reason": "grabbed by .menu.file", "delivery": "not_delivered"}
     assert [window_tk.press(shop, one) for one in (save, wrap)] == [held] * 2 and shop.told == []
-    assert window_tk.press(shop, quit_) == {"pressed": True, "action": "invoke"}
+    assert window_tk.press(shop, quit_) == pressed
     shop.grab = "."
     assert window_tk.press(shop, save)["pressed"] is True
     shop.grab = ""
     shop.told.clear()
-    gone = {"pressed": False, "reason": "not_found_again"}
+    gone = {"pressed": False, "reason": "not_found_again", "delivery": "not_delivered"}
     shop.widgets[".save"]["-text"] = "Saved"  # another control at its place
     assert [window_tk.press(shop, one) for one in (save, {**wrap, "path": ["other", ".menu", 2]},
                                                    {**wrap, "path": ["shop", ".menu", 1]})] == [gone] * 3
     assert shop.told == []
     shop.widgets[".go"]["-state"] = "disabled"  # disabled since it was read
     assert window_tk.press(shop, _others[1]) == gone and shop.told == []
+    # a send that failed may have left the press with the app: not sent again
+    shop.tell = lambda *_words: (_ for _ in ()).throw(KeyError("send failed"))
+    assert window_tk.press(shop, quit_) == {"pressed": False, "reason": "'send failed'", "delivery": "uncertain"}
     monkeypatch.setattr(window_tk, "CONTROLS", 3)
-    assert len(window_tk.read(shop)["controls"]) == 3
+    few = window_tk.read(shop)
+    assert (len(few["controls"]), few["cut"], few["complete"]) == (3, False, False)
     monkeypatch.setattr(window_tk, "NODES", 2)
     cut = window_tk.read(shop)
     assert (cut["nodes"], cut["cut"]) == (2, True)
@@ -1597,8 +1748,10 @@ def test_the_driver_presses_the_read_controls_between_two_marks_until_one_ends_t
     assert [(one["name"], one["occurrence"], one["state"], one.get("reason")) for one in page["controls"]] == [
         ("Save", 0, "pressed", None), ("Save", 1, "pressed", None), ("Gone", 0, "failed", "not_found_again"),
         ("Quit", 0, "pressed", None), ("Remember", 0, "skipped", "app_closed")]
-    first, _second, _gone, quit_, _last = page["controls"]
+    first, _second, gone, quit_, last = page["controls"]
     assert first["server_sites"] == [{"file": "main.py", "line": 1}] and first["server_python"] == "3.13"
+    # a reader that does not say whether a failed press was sent leaves it uncertain; one not asked has no delivery
+    assert (first["delivery"], gone["delivery"], "delivery" in last) == ("delivered", "uncertain", False)
     assert quit_["closed_the_app"] is True and "server_sites" not in quit_
     assert found["totals"] == {"pages": 1, "controls": 5, "pressed": 3, "skipped": 1, "failed": 1, "recorded": 1}
     [gap] = found["gaps"]

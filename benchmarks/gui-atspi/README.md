@@ -33,8 +33,8 @@ no code of its own in the app, so that the press runs the app's handler under th
 
 ## Method
 
-`run.py` starts each toy app of `apps/` (a window with the button «Save», whose handler writes a file) under one
-interpreter, in the two orders, and prints a row for each:
+`run.py` starts each toy app of `apps/` (a window with the button «Save», whose handler writes a file, and the
+buttons of [the turn of a press](#the-turn-of-a-press)) under one interpreter, in the two orders, and prints a row for each:
 
 ```sh
 uv venv --python 3.12 /tmp/wheels && uv pip install --python /tmp/wheels/bin/python PyQt5 PyQt6 PySide6-Essentials
@@ -78,9 +78,71 @@ effect agree in every row, so one column:
   action names (`Press` in Qt, `click` in GTK). An entry of the links needs the handler: that is the call the
   recorder sees after the press, not something the tree says.
 
+## The turn of a press
+
+Measured on 20 December 2026, in a cloud session and outside Daodan's container, on the toy apps. It is step 1 of
+[the turn of the exploration](../../docs/plans/esplorazione-ui-guidata-dall-ai/osserva-agisci-verifica.md): what
+happens between a press and the mark that closes its interval.
+
+**Question.** After a press the driver held a fixed pause of 0.4 s (`WINDOW_LIMITS.settle`), then closed the
+recorder's interval. Is the app done by then? Does the reader's own wait (`window_reader.hearing`) hold until it is?
+
+**Method.** The toy apps now have four buttons: «Save» writes a file at once, «Slow» after a second and a half of
+work in its handler, «Later» a second after its handler returned, and «Off» is disabled. `turn.py` reads each
+window with the product's reader and presses the first three in two arms, `pause` (the press, then 0.4 s) and `wait`
+(the press with the reader's wait). The effect counts if the file is there when the turn ends.
+
+```sh
+python3 benchmarks/gui-atspi/turn.py --system /usr/bin/python3 --wheels /tmp/wheels/bin/python
+```
+
+**Parameters.** `QUIET` 0.4 s (the wait without an event, the old pause), `LIMIT` 2 s (the wait at most, and the
+longest a question to the app waits), the events heard (`object:` and `window:`, every event of the two classes).
+
+**Rule.** Written with the first measure, not before it. The wait replaces the pause in the driver if, on at least
+Qt and GTK, it loses no effect the pause had, has «Slow»'s where the pause has not, and takes no longer than the
+pause where the app is free. The rule for the corpus is M1 of the design, and waits for a run on Modal.
+
+**Result.** Ubuntu 24.04, at-spi2-core 2.52.0, GTK 3.24.41, GTK 4.14.5, PyQt5 5.15.10 of the distribution, wheels
+PyQt6 6.12.1 and PySide6 6.12.1. Effect at the end of the turn, with the seconds of the turn and how the wait ended:
+
+| Case | «Save» pause | «Save» wait | «Slow» pause | «Slow» wait | «Later», both | «Off» in the reading |
+| --- | --- | --- | --- | --- | --- | --- |
+| GTK 3 | yes, 0.40 | yes, 0.41, `silent` | **no**, 0.40 | yes, 1.91, `quiet`, 8 events | no, 0.4 | `enabled: no` |
+| GTK 4 | yes, 0.40 | yes, 0.41, `silent` | **no**, 0.40 | yes, 2.01, `limit`, 12 events | no, 0.4 | `enabled: no` |
+| PyQt6, wheel | yes, 0.40 | yes, 0.41, `silent` | **no**, 0.40 | yes, 2.01, `limit`, 1 event | no, 0.4 | no control |
+| PySide6, wheel | yes, 0.40 | yes, 0.41, `silent` | **no**, 0.40 | yes, 2.01, `limit`, 1 event | no, 0.4 | no control |
+| PyQt5, the distribution's | yes, 0.40 | yes, 0.41, `silent` | **no**, 0.40 | yes, 2.01, `limit`, 1 event | no, 0.4 | no control |
+
+The PyQt5 wheel and tkinter gave no tree, as in the first result.
+
+- **The rule holds** on the five cases with a tree. The pause closed the interval while «Slow»'s handler was still
+  at work; the wait closed it after.
+- **Why the pause loses it.** In every case the action was answered at once and the handler ran after it: the
+  `pause` turn of «Slow» lasts 0.40 s while its handler works for a second and a half. So only a question asked
+  later is held by the handler.
+- **Events alone are not enough.** A first form of the wait heard events only: on GTK 4 «Slow» gave none in its
+  first 0.4 s and that wait ended `silent`, before the effect. Seen once while the wait was written, not kept as an
+  arm. The question to the app is what holds the wait.
+- **«Later» is outside both.** A timer that fires after 0.4 s with the app free and silent is not waited for, as
+  before.
+- **A disabled control.** GTK gives a disabled button its action and says `enabled: no`; Qt gives it no action. On
+  GTK 4 the label of a disabled button counts its actions and names none: the reader skipped the node in silence
+  before, and now reads it with no action.
+- **`limit` on «Slow».** One and a half seconds of work plus 0.4 s of quiet reach 2 s: the toy sits on the limit, so
+  the label can be `quiet` or `limit` from one run to the next. The effect is inside the turn in both.
+
+Three facts the reader's comments state were checked on the same bus with a handler of five seconds: without a
+limit of its own a question to the busy app was answered after 4.7 s; the product's wait ended at 2.4 s, `limit`;
+the registry held no listener after the reader's process ended, and a node whose app left has the state `defunct`
+alone. These checks were scripts of the session, not kept.
+
+Not measured: the corpus, Daodan's container, the driver's own loop (`app.cjs`) on a real window, an app that changes
+by itself (a clock), and whether leaving disabled controls out removes presses with calls (M2).
+
 ## Limits
 
-- Toy apps, one button: no menu, dialog, list, custom-drawn widget or second window was measured.
+- Toy apps of four buttons: no menu, dialog, list, custom-drawn widget or second window was measured.
 - The spike itself was not run in Daodan's container, nor on a case of the corpus. The reading on the corpus is
   measured in `benchmarks/gui-python` («F4, reading the window»): the packages are in the desktop preparation
   (`preparation.display.WINDOW`) and a desktop start has its session bus (`PRIVATE_SCREEN`).
