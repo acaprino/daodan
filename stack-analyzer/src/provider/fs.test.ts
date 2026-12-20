@@ -6,6 +6,8 @@ import { expect, test, vi } from 'vitest';
 
 import { FSProvider } from './fs.js';
 import { analyser } from '../analyser/index.js';
+import { cleanPath } from '../common/helpers.js';
+import { writeAtomically } from '../common/write.js';
 import { flatten } from '../payload/helpers.js';
 import '../autoload.js';
 
@@ -237,3 +239,51 @@ test('a provider retries a missing root and excludes secondary reads inside skip
     await fs.rm(temp, { recursive: true, force: true });
   }
 });
+
+test('normalizes redundant separators in ignorePaths and keeps cleanPath on segment boundaries', async () => {
+  expect(cleanPath(['/app-2/a.ts', '/app/a.ts', '/app'], '/app/')).toStrictEqual([
+    '/app-2/a.ts',
+    '/a.ts',
+    '',
+  ]);
+  expect(cleanPath(['/index.html', '/'], '/')).toStrictEqual(['index.html', '']);
+
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'specfy-provider-'));
+  try {
+    await fs.mkdir(path.join(temp, 'a', 'generated'), { recursive: true });
+    await fs.writeFile(path.join(temp, 'a', 'generated', 'data.json'), '{}');
+    await fs.writeFile(path.join(temp, 'a', 'keep.json'), '{}');
+
+    for (const rule of ['a//generated', 'a/./generated', String.raw`a\generated`]) {
+      const provider = new FSProvider({ path: temp, skipDirs: [], ignorePaths: [rule] });
+
+      expect(await provider.open(path.join(temp, 'a', 'generated', 'data.json'))).toBeNull();
+      expect(await provider.open(path.join(temp, 'a', 'keep.json'))).toBe('{}');
+    }
+
+    const rootIgnored = new FSProvider({ path: temp, skipDirs: [], ignorePaths: ['.'] });
+
+    expect(await rootIgnored.listDir(temp)).toStrictEqual([]);
+  } finally {
+    await fs.rm(temp, { recursive: true, force: true });
+  }
+});
+
+test.skipIf(process.platform === 'win32')(
+  'replaces a symlink pointing to a device instead of writing through it',
+  async () => {
+    const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'specfy-write-'));
+    try {
+      const out = path.join(temp, 'out.json');
+      await fs.symlink('/dev/null', out);
+      await writeAtomically(out, '{"ok":true}');
+      const stat = await fs.lstat(out);
+
+      expect(stat.isSymbolicLink()).toBe(false);
+      expect(stat.isFile()).toBe(true);
+      expect(await fs.readFile(out, 'utf8')).toBe('{"ok":true}');
+    } finally {
+      await fs.rm(temp, { recursive: true, force: true });
+    }
+  }
+);

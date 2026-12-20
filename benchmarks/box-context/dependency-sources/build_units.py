@@ -25,12 +25,13 @@ PHASES = [(stack_recognition, "fresh"), (stack_recognition, "_inputs"), (pipelin
 
 
 def phases():
-    """Patches recording each phase's peak above its entry, in KiB; the measure's own peak is then left out."""
-    found, stack = {}, []
+    """Patches recording each phase's peak above its entry, in KiB; the measure's own peak is kept across resets."""
+    found, stack, highest = {}, [], [0]
 
     def wrap(name, function):
         def wrapper(*args, **kwargs):
             entered, peak = tracemalloc.get_traced_memory()
+            highest[0] = max(highest[0], peak)
             if stack:
                 stack[-1] = max(stack[-1], peak)
             stack.append(0)
@@ -39,6 +40,7 @@ def phases():
                 return function(*args, **kwargs)
             finally:
                 inner = max(stack.pop(), tracemalloc.get_traced_memory()[1])
+                highest[0] = max(highest[0], inner)
                 found[name] = max(found.get(name, 0), (inner - entered) // 1024)
                 if stack:
                     stack[-1] = max(stack[-1], inner)
@@ -47,7 +49,7 @@ def phases():
 
     patches = [patch.object(module, name, wrap(f"{module.__name__.rsplit('.', 1)[-1]}.{name}", getattr(module, name)))
                for module, name in PHASES]
-    return found, patches
+    return found, patches, highest
 
 
 def measure(root, dest, profile=False):
@@ -57,7 +59,7 @@ def measure(root, dest, profile=False):
     stack = stack_recognition.ensure(manifest)
     assert "stack-analyser" in stack["ran"], stack["gaps"]
     context = pipeline.Context(manifest, pipeline.events.Bus(), fast_scan=True)
-    found, patches = phases() if profile else ({}, [])
+    found, patches, highest = phases() if profile else ({}, [], [0])
     with ExitStack() as stack_ctx:
         for patcher in patches:
             stack_ctx.enter_context(patcher)
@@ -67,7 +69,7 @@ def measure(root, dest, profile=False):
             start = time.perf_counter()
             pipeline.FindModules.run(context)
             seconds = time.perf_counter() - start
-            peak = tracemalloc.get_traced_memory()[1]
+            peak = max(highest[0], tracemalloc.get_traced_memory()[1])
         finally:
             tracemalloc.stop()
         passes = reads.call_count

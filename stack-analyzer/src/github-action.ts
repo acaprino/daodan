@@ -20,15 +20,16 @@ try {
   }
 
   // Analyze
+  const provider = new FSProvider({ path: workspace });
   const res = await analyser({
-    provider: new FSProvider({ path: workspace }),
+    provider,
   });
 
   // Output to file
-  const file = path.join(workspace, 'stack-output.json');
+  const file = path.join(provider.basePath, 'stack-output.json');
   l.log('Output to file', file);
 
-  await writeAtomically(file, JSON.stringify(res.toJson(workspace), undefined, 2));
+  await writeAtomically(file, JSON.stringify(res.toJson(provider.basePath), undefined, 2));
 
   l.log('Done');
 } catch (err: unknown) {

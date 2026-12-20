@@ -175,7 +175,8 @@ export function flatten(src: Payload, options: { merge?: boolean } = {}): Payloa
     const canonical = child.serviceTech ? byTech.get(child.serviceTech) : undefined;
     if (canonical) {
       canonical.combine(child);
-      for (const edge of child.edges) canonical.addEdges(edge.target);
+      for (const edge of child.edges) canonical.edges.push({ ...edge });
+      canonical.inComponent ??= child.inComponent;
       byId.set(child.id, canonical);
     } else {
       if (child.serviceTech) byTech.set(child.serviceTech, child);

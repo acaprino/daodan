@@ -101,14 +101,16 @@ export async function detectPythonImports(
             const dot = prefix.lastIndexOf('.');
             prefix = dot === -1 ? '' : prefix.slice(0, dot);
           }
-          const tech = pythonImports.get(prefix);
-          if (!tech || seen.has(prefix)) continue;
+          const techs = pythonImports.get(prefix);
+          if (!techs || seen.has(prefix)) continue;
           seen.add(prefix);
           for (; offset < at; offset++) if (text[offset] === '\n') line++;
-          payload.addTech(tech, {
-            reason: [`import ${prefix} in ${path.basename(file.fp)}`],
-            evidence: [{ kind: 'source', value: prefix, path: file.fp, line }],
-          });
+          for (const tech of techs) {
+            payload.addTech(tech, {
+              reason: [`import ${prefix} in ${path.basename(file.fp)}`],
+              evidence: [{ kind: 'source', value: prefix, path: file.fp, line }],
+            });
+          }
         }
         return false;
       },

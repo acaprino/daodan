@@ -28,22 +28,30 @@ export class FSProvider implements BaseProvider {
   /** The string rules, written once the way a path is compared, so that a lookup costs the same however many there are. */
   private readonly ignoredPaths = new Set<string>();
   private readonly ignoredPatterns: RegExp[] = [];
+  private readonly ignoreAll: boolean;
 
   constructor(opts: FSProviderOptions) {
     this.opts = opts;
     this.basePath = path.resolve(opts.path);
     this.skipDirs = opts.skipDirs && [...opts.skipDirs];
     this.folders = folderFilter(this.skipDirs);
+    let ignoreAll = false;
     for (const rule of opts.ignorePaths ?? []) {
-      // `/gen`, `./gen`, `gen/` and `gen` all name the same folder, relative to the root.
-      if (typeof rule === 'string')
-        this.ignoredPaths.add(
-          portablePath(rule)
-            .replace(/^(?:\.?\/)+/, '')
-            .replace(/\/+$/, '')
-        );
-      else this.ignoredPatterns.push(rule);
+      // `/gen`, `./gen`, `gen/`, `gen` and `a//b` all name the same folder, relative to the root.
+      if (typeof rule === 'string') {
+        const trimmed = rule.trim();
+        if (trimmed === '') continue;
+        const normalized = trimmed
+          .split(/[\\/]/)
+          .filter((part) => part !== '' && part !== '.')
+          .join('/');
+        if (normalized === '') ignoreAll = true;
+        else this.ignoredPaths.add(normalized);
+      } else {
+        this.ignoredPatterns.push(rule);
+      }
     }
+    this.ignoreAll = ignoreAll;
     this.maxFileBytes = opts.maxFileBytes ?? 32 * 1024 * 1024;
     if (!Number.isSafeInteger(this.maxFileBytes) || this.maxFileBytes <= 0) {
       throw new RangeError('maxFileBytes must be a positive integer');
@@ -121,7 +129,9 @@ export class FSProvider implements BaseProvider {
     const relative = path.relative(base, target);
     if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative))
       return false;
-    if (!relative || !(this.ignoredPaths.size > 0 || this.ignoredPatterns.length > 0)) return true;
+    if (!relative) return true;
+    if (this.ignoreAll) return false;
+    if (!(this.ignoredPaths.size > 0 || this.ignoredPatterns.length > 0)) return true;
     let prefix = '';
     for (const part of portablePath(relative).split('/')) {
       prefix = prefix ? `${prefix}/${part}` : part;

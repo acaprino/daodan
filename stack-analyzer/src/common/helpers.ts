@@ -5,9 +5,18 @@ export function portablePath(value: string): string {
 }
 
 export function cleanPath(paths: string[], root: string): string[] {
-  const base = portablePath(root);
+  if (root === '') {
+    return paths.map((value) => portablePath(value));
+  }
+  const base = portablePath(root).replace(/\/+$/, '');
   return paths.map((value) => {
     const normalized = portablePath(value);
-    return normalized.startsWith(base) ? normalized.slice(base.length) : normalized;
+    if (base === '') {
+      return normalized.startsWith('/') ? normalized.slice(1) : normalized;
+    }
+    if (normalized === base) {
+      return '';
+    }
+    return normalized.startsWith(`${base}/`) ? normalized.slice(base.length) : normalized;
   });
 }

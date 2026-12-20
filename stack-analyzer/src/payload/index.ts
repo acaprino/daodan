@@ -1,5 +1,3 @@
-import path from 'node:path';
-
 import { cleanPath } from '../common/helpers.js';
 import { detectLang } from '../common/languages.js';
 import { nid } from '../common/nid.js';
@@ -181,9 +179,7 @@ export class Payload implements Analyser {
         continue;
       }
 
-      const fp = path.join(filePath, file.name);
-
-      await ctx.recurse(options, fp);
+      await ctx.recurse(options, file.fp);
     }
   }
 
@@ -467,9 +463,7 @@ export class Payload implements Analyser {
         .map((service) => {
           return service.toJson(root, includeDeclarations);
         })
-        .sort((a, b) => {
-          return a.name > b.name ? 1 : -1;
-        }),
+        .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)),
       techs: [...this.techs].sort(),
       languages: { ...this.languages },
       licenses: [...this.licenses.values()],

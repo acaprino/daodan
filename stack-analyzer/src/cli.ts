@@ -224,8 +224,11 @@ program
           )
         )
           fail('--npm-aliases accepts only --output');
+        if (!options.npmAliases) fail('--npm-aliases needs a file name');
+        const aliasesFile = path.resolve(pathAtExecution, options.npmAliases);
         try {
-          const input: unknown = JSON.parse(await fs.readFile(options.npmAliases, 'utf8'));
+          const raw = await fs.readFile(aliasesFile, 'utf8');
+          const input: unknown = JSON.parse(raw.replace(/^\uFEFF/, ''));
           if (!Array.isArray(input)) fail('Expected npm alias pairs');
           const targets = input.map((pair: unknown) => {
             if (
@@ -238,8 +241,8 @@ program
             return npmAlias(pair[0], pair[1]);
           });
           await writeAtomically(outputFile, JSON.stringify(targets));
-        } catch {
-          fail('Could not read npm aliases or write their targets');
+        } catch (err) {
+          fail('Could not read npm aliases or write their targets:', inputError(err));
         }
         return;
       }
@@ -331,7 +334,9 @@ program
         declarations,
         onHostGap: (gap) => hostGaps.push(gap),
         onHostHint: options.evidenceOnly ? (hint) => hostHints.push(hint) : undefined,
-      }).catch(() => fail('Analysis failed while reading project data'));
+      }).catch((err: unknown) =>
+        fail('Analysis failed while reading project data:', inputError(err))
+      );
       spinner.succeed('Analysed');
 
       const output = options.flat ? flatten(res, { merge: true }) : res;

@@ -578,13 +578,6 @@ def _analyze_case(case: dict, engine) -> dict:
                 base[f"{IN}/{fname}"] = preparation.fetched(url, digest, fname)
         return base
 
-    registries = tuple(dict.fromkeys([
-        *preparation.NODE_REGISTRIES,
-        *preparation.RESTORES["pnpm"]["hosts"],
-        *preparation.RESTORES["uv"]["hosts"],
-        *container.REGISTRIES,
-    ]))
-
     t1 = time.monotonic()
     dyn_rounds = []
     for _ in range(ROUNDS):
@@ -594,7 +587,7 @@ def _analyze_case(case: dict, engine) -> dict:
                 prepare=["sh", "-c", prepare], outputs=[OUT],
                 env={**preparation.ENV, "TERM": "dumb", "CI": "true"},
                 timeout=600, prepare_timeout=1800, memory=4 * 2**30, engine=engine,
-                inputs=inputs, registries=registries,
+                inputs=inputs,
             )
         asked = egress.pending(egress.name(project))
         if not asked:

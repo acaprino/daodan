@@ -4342,6 +4342,17 @@ export const rawList: LangListItem[] = [
 export const languages = rawList.filter((l) => l.type === 'programming');
 export const others = rawList.filter((l) => l.type !== 'programming');
 
+const byExtension = new Map<string, LangListItem>();
+for (const list of [languages, others]) {
+  for (const item of list) {
+    for (const ext of item.extensions) {
+      if (!byExtension.has(ext)) {
+        byExtension.set(ext, item);
+      }
+    }
+  }
+}
+
 /**
  * Detect language of a file at this level.
  */
@@ -4351,9 +4362,7 @@ export function detectLang(filename: string): LangListItem | null {
   if (!ext || base === 'go.mod' || ext === '.m') return null;
   const previous = path.extname(name);
   for (const suffix of previous ? [previous + ext, ext] : [ext]) {
-    const found =
-      languages.find((lang) => lang.extensions.includes(suffix)) ??
-      others.find((lang) => lang.extensions.includes(suffix));
+    const found = byExtension.get(suffix);
     if (found) return found;
   }
   return null;

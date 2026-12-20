@@ -39,29 +39,6 @@ from daodan.core.dynamic import APP, RUNS, app  # noqa: E402
 from daodan.core.premap import cargo, compose, dockerfile, dotnet, go, gradle, maven, renovate  # noqa: E402
 from daodan.core.snapshot_store import STORAGE_VERSION  # noqa: E402
 
-# Hosts that belong to package/toolchain installation rather than the project's own external runtime APIs.
-TOOLCHAIN_HOSTS = (
-    "github.com",
-    "api.github.com",
-    "objects.githubusercontent.com",
-    "release-assets.githubusercontent.com",
-    "codeload.github.com",
-    "raw.githubusercontent.com",
-    "nodejs.org",
-    "mise.jdx.dev",
-    "mise-versions.jdx.dev",
-    "registry.npmjs.org",
-    "registry.yarnpkg.com",
-    "cdn.playwright.dev",
-    "storage.googleapis.com",
-)
-
-
-def _is_toolchain_host(host: str) -> bool:
-    h = host.lower().strip(".")
-    return any(h == allowed or h.endswith("." + allowed) for allowed in TOOLCHAIN_HOSTS)
-
-
 def _prepare_project(project: Path, commit_override: str = "") -> dict | None:
     real = Path("/work/real/source.json")
     source = None
@@ -120,7 +97,7 @@ def _run_case(project: Path, source: dict | None, started: float) -> dict:
                     for row in rows:
                         host = row["host"]
                         tool = row.get("tool") or ""
-                        decision = "once" if (tool != APP or _is_toolchain_host(host)) else "no"
+                        decision = "once" if tool != APP else "no"
                         (allow if decision == "once" else deny).append(host)
                         entry = {"host": host, "port": row.get("port"), "tool": tool, "decision": decision}
                         egress_log.append(entry)
