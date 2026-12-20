@@ -3,7 +3,7 @@
 [← L3 · Memoria e stati](memoria-e-stati.md) · [L3 · Prompt e azioni](turno-guidato.md) · [↑ Piano UI](../esplorazione-ui-guidata-dall-ai.md) · [L4 · Scheda di agent-desktop →](../../research/prompt-ui-tools.md#agent-desktop)
 
 - **Autore:** Alfio (`acaprino`)
-- **Stato:** Bozza, da approvare sezione per sezione
+- **Stato:** Proposta. Le quattro decisioni sono prese, il testo aspetta la lettura di Alfio
 - **Data:** 20 dicembre 2026
 
 ## In breve
@@ -315,11 +315,10 @@ Decise il 20 dicembre 2026:
 
 - **Chi realizza la parte AT-SPI lo sceglie la misura M5**, fra lettore di Daodan esteso ed eseguibile agent-desktop.
 - **Dopo un riferimento scaduto (`stale`) la visita rilegge e continua**, consumando un turno del budget.
+- **Dopo un controllo che non diventa azionabile in tempo (`failed`) la visita rilegge e continua**, come per `stale`.
 - **I verbi oltre il clic entrano dopo una necessità misurata su due progetti.** Il turno parte con il solo clic.
 
-Resta aperta:
-
-1. **Ripresa dopo `failed`.** Anche qui nulla è stato inviato. La proposta la tratta come `stale`. La decisione presa riguarda solo `stale`.
+Nessuna decisione resta aperta. Il testo delle sezioni aspetta ancora la lettura di Alfio.
 
 ## Fonti
 
