@@ -144,7 +144,8 @@ const casi = {
     assert.equal(p.rapporto.prossimo, 'attende-ci')
     assert.equal(p.rapporto.poi, 'altro-giro')
     assert.deepEqual(p.rapporto.attendono_proprietario.map((x) => [x.codice, x.che]), [['D01.1', 'decisione']])
-    assert.deepEqual(p.etichette.filter((e) => !e.includes(':')), ['apertura', 'unisci', 'aggiorna', 'controlla', 'pubblica', 'ethel'])
+    assert.deepEqual(p.etichette.filter((e) => !e.includes(':')), ['apertura', 'unisci', 'aggiorna', 'controlla', 'pubblica'])
+    assert.equal(p.rapporto.ethel, null)
     assert.ok(p.chiamate.filter((c) => c.etichetta.startsWith('esegui:')).every((c) => c.isolato))
     assert.deepEqual(p.etichette.filter((e) => e.startsWith('rivedi:')).sort(), ['rivedi:D18.1', 'rivedi:D28.1'])
     const scritto = perAggiornatore(p)
@@ -505,7 +506,7 @@ const casi = {
 
   async 'il revisore vede ciò che l’esecutore ha avuto, ed Ethel non riceve un sì che non è suo'() {
     const risposte = [{ per: 'DR-D7', testo: 'opzione A', fonte: 'messaggio' }]
-    const p = await lancia({ risposte, confermato: true }, { ...base, apertura: apri({ attendono: [voce('D04.5', { decisioni_aperte: ['DR-D7'] })] }), esegui: esito('D04.5') })
+    const p = await lancia({ risposte, ethel: true, confermato: true }, { ...base, apertura: apri({ attendono: [voce('D04.5', { decisioni_aperte: ['DR-D7'] })] }), esegui: esito('D04.5') })
     assert.deepEqual(chiamata(p, 'rivedi:D04.5').ingressi.risposte, risposte)
     assert.equal(chiamata(p, 'rivedi:D04.5').ingressi.ramo, 'giro/D04.5')
     assert.equal(chiamata(p, 'ethel').ingressi.confermato, false)

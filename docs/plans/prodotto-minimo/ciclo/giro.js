@@ -1,6 +1,6 @@
 export const meta = {
   name: 'daodan-giro',
-  description: 'Un giro del ciclo Daodan: sceglie le attività pronte, le esegue in parallelo, le fa rivedere, le integra e aggiorna registro, piano ed Ethel',
+  description: 'Un giro del ciclo Daodan sceglie le attività pronte, le esegue in parallelo, le fa rivedere, le integra e aggiorna registro e piano',
   whenToUse: 'Per portare avanti il piano di docs/plans/prodotto-minimo. Leggi prima docs/plans/prodotto-minimo/ciclo/README.md.',
   phases: [
     { title: 'Apri', detail: 'legge Verify e registro, allinea il ramo' },
@@ -8,7 +8,7 @@ export const meta = {
     { title: 'Rivedi', detail: 'revisore indipendente, una sola correzione' },
     { title: 'Integra', detail: 'unisce i rami approvati' },
     { title: 'Aggiorna', detail: 'registro, piano e rilievi, poi il controllo' },
-    { title: 'Pubblica', detail: 'push ed Ethel' },
+    { title: 'Pubblica', detail: 'push del ramo' },
   ],
 }
 
@@ -26,7 +26,7 @@ export const meta = {
 //   corse       [{ codici: ['D07.3'] | ['cancello:W2'], esito: 'verde' | 'rossa', comando, riferimento, risultati }]:
 //               corse Modal fatte; «risultati» è la cartella dei loro file, fuori dall'albero di lavoro
 //   parcheggia  [{ codice, causa }]: attività che il proprietario toglie dal perimetro
-//   ethel       false per saltare Ethel
+//   ethel       true solo su richiesta per riallineare le voci dopo il push
 //   confermato  true, con modo 'ethel' e «solo»: il proprietario ha detto sì a quelle voci
 //   radice      il percorso assoluto del repository, se la sessione non parte da lì
 //   apertura    uno stato già letto, al posto del ruolo di apertura (serve alle prove dello script)
@@ -524,7 +524,7 @@ if (pushRichiesto) {
 const pubblicato = !!pubblicazione && !vuoto(pubblicazione.push)
 let ethel = null
 const perEthel = [...esiti.map((e) => e.codice), ...chiusure.map((c) => c.codice), ...(aggiornamento ? aggiornamento.nuove.map((x) => x.codice) : [])]
-if (A.ethel !== false && pubblicato && perEthel.length) {
+if (A.ethel === true && pubblicato && perEthel.length) {
   // Il sì del proprietario vale per le voci che ha visto: un giro normale non lo porta mai con sé.
   ethel = await agent(
     incarico('ethel', 'Riallinea le voci di Ethel.', { tutto: false, codici: perEthel, confermato: false, pr: apertura.pr, giro: GIRO }),

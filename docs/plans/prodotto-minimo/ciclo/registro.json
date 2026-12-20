@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "nota": "Stato del piano per il ciclo di lavoro. Lo scrive solo il ruolo aggiornatore; le regole sono in README.md, accanto a questo file.",
+ "nota": "Questo registro tiene traccia dell’avanzamento del piano. Il 20 dicembre 2026 le 117 attività e le 23 decisioni sono state confrontate con develop (86f28abe0) e con le schede di Ethel prima della loro rimozione. Il ruolo aggiornatore registra ogni giro secondo README.md.",
  "base": {
   "ramo": "develop",
   "commit": "4bb14d02",
@@ -361,15 +361,17 @@
    "corsa": "no",
    "stato": "fatta",
    "attende": null,
-   "nota": "Chiusa come audit statico: `matrix.json` copre i 238 progetti. Resta da mettere su `develop` lo script che lo produce e un riepilogo, perché oggi non ci sono.",
+   "nota": "20 dicembre 2026. Audit statico su 238 progetti e 1.880 moduli. D03.2 parte da 126 tecnologie, 72 presenti in più progetti.",
    "criteri": [
     {
      "testo": "La tabella è un file CSV o JSON accanto alla scheda, rigenerabile con un comando che riporti",
      "stato": "prima-del-ciclo",
-     "prova": null
+     "prova": "benchmarks/stack-coverage/ contiene matrix.json, audit.py e il comando di rigenerazione nel README.md."
     }
    ],
-   "prove": [],
+   "prove": [
+    "d9a5dfe68"
+   ],
    "madre": null
   },
   {
@@ -641,7 +643,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": "Parte dalla sotto-attività D03.2a.",
+   "nota": "È in corso la prima verifica D03.2a. D03.2 si chiude dopo le sotto-attività elencate nel campo «dopo».",
    "criteri": [],
    "prove": [],
    "madre": null
@@ -659,9 +661,9 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": "È il tuo prompt, con cinque aggiunte",
+   "nota": "20 dicembre 2026. Prima verifica scelta dal proprietario per uv, Docker Compose, MkDocs e Zensical. Resta da misurare il riconoscimento per modulo e consegnare a D04.4 la matrice prima/dopo.",
    "criteri": [],
    "prove": [],
    "madre": "D03.2"
@@ -793,27 +795,35 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "in-corso",
-   "attende": null,
-   "nota": "Il lavoro è entrato su `develop` con il commit `7ac9e4e2` e la regressione su `typer` è corretta dal commit `6eefc390`, con un test. Per chiuderla va rifatta su `develop` la misura di D04.1, che è del commit `5c46b2bf` e quindi precede questo lavoro: non è ancora stato fatto.",
+   "stato": "attende",
+   "attende": {
+    "che": "risposta",
+    "testo": "D04.2 in revisione. Attende l’esito della revisione della PR #137 sulla scrittura di premap.json e sulla ripresa dal passo 8.",
+    "comando": ""
+   },
+   "nota": "20 dicembre 2026. PR #137 integrata in develop. Il passo 4 scrive premap.json e il passo 8 ricontrolla il modello alla ripresa. La misura fast di D04.1 è invariata. La misura full resta quella originale.",
    "criteri": [
     {
      "testo": "Un test dimostra che con modello valido, assente e scaduto nessun passo oltre il 4 scrive il file, anche in una ripresa parziale della pipeline",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "tests/test_premap_ownership.py copre lettura, ripresa parziale e riuso del grafo. Verify su 955da3278 superato su Linux, https://github.com/acaprino/daodan/actions/runs/50678173211/job/156377531324."
     },
     {
      "testo": "La misura di D04.1 non peggiora",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/module-discovery/README.md, D04.2. Confronto fast di d9a5dfe68 con 5c46b2bf su 15 progetti, 45 esecuzioni e 135 firme identiche."
     },
     {
      "testo": "La documentazione del passo dice chi scrive",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "docs/architecture/steps/04-find-modules.md e docs/architecture/steps/08-assemble-graph.md assegnano la scrittura al passo 4."
     }
    ],
-   "prove": [],
+   "prove": [
+    "7ac9e4e2",
+    "6eefc390",
+    "955da3278"
+   ],
    "madre": null
   },
   {
@@ -2379,22 +2389,28 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "in-corso",
-   "attende": null,
-   "nota": "Un caso su due esiste (pull request 136): `ethel-app-core`, seconda edizione, con tre difetti confermati, costruita il 20 dicembre dalla storia successiva del progetto con una regola scritta prima. La prima edizione è andata persa con la cartella che la teneva e il caso sta fuori dal repository: propongo di aggiungere al criterio un posto dove non si perda di nuovo. Manca il secondo progetto.",
+   "stato": "attende",
+   "attende": {
+    "che": "risposta",
+    "testo": "D17.1 in revisione. Attende l’esito della revisione dei due casi e delle prove indipendenti della PR #138.",
+    "comando": ""
+   },
+   "nota": "20 dicembre 2026. PR #138 integrata in develop. ethel-app-core-d17 e rental-desk-py-d17 hanno ciascuno tre difetti confermati per ispezione e tre controlli corretti. I test privati di regressione non sono stati eseguiti. I rapporti dei nuovi casi spettano a D17.2.",
    "criteri": [
     {
      "testo": "I difetti hanno posizione, comportamento atteso, rilevanza e prova indipendente",
      "stato": "aperto",
-     "prova": null
+     "prova": "benchmarks/review-recall/README.md descrive il metodo. Gli archivi privati degli ingressi e del giudice sono distinti e identificati da benchmarks/review-recall/d17-1.sha256. Resta la revisione delle prove."
     },
     {
      "testo": "Typer senza difetti annotati resta una prova del processo",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/review-recall/README.md, D17.1. Typer è escluso dai due progetti usati per misurare il richiamo."
     }
    ],
-   "prove": [],
+   "prove": [
+    "86f28abe0"
+   ],
    "madre": null
   },
   {
@@ -2412,7 +2428,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": "La misura del 20 dicembre (pull request 136) lascia due difetti aperti da chiudere qui: `flow-groups` ha fatto la review senza la mappa che dichiara in due modi, con un elenco `light` su un solo incarico e leggendo `--no-map-tools` come mappa negata.",
+   "nota": "Dopo la chiusura di D17.1, produrre e verificare i rapporti di ethel-app-core-d17 e rental-desk-py-d17. Tenere le chiavi del giudice separate dai revisori. Restano da chiudere due difetti di flow-groups della PR #136, l’elenco light su un solo incarico e l’interpretazione di --no-map-tools come mappa negata. D17.3 e D17.4 si sbloccano insieme. Il ciclo le esegue in giri separati perché hanno la stessa area.",
    "criteri": [
     {
      "testo": "I rapporti distinguono lavori incompleti, limiti di costo, prove mancanti e rilievi effettivamente verificati",
@@ -2421,6 +2437,11 @@
     },
     {
      "testo": "Ogni incarico ha un solo esito valido",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Per entrambi i casi di D17.1 sono indicati i riferimenti ai rapporti verificati con assegnazioni effettive, copertura e costi",
      "stato": "aperto",
      "prova": null
     }
@@ -2441,9 +2462,9 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "da-fare",
    "attende": null,
-   "nota": "Prime due misure su `ethel-app-core`, una corsa ciascuna su Sonnet, in `benchmarks/review-recall/README.md` (pull request 136): `map-docs` richiamo 0 su 3 e precisione 0,55; `map-queries` richiamo 0 su 3 e precisione 0,79. Nessuna corsa valida di `source-only` e di `flow-groups`. La regola di decisione chiede tre corse valide per configurazione. Quattro mancati su sei hanno causa `interpretation`: il revisore ha letto i file e non ha riconosciuto il difetto.",
+   "nota": "20 dicembre 2026. Tornata da fare. Prima servono i rapporti verificati di D17.2 per ethel-app-core-d17 e rental-desk-py-d17. Le misure della PR #136 riguardano la precedente edizione di ethel-app-core (benchmarks/review-recall/README.md). Una corsa Sonnet per configurazione, richiamo 0 su 3 per entrambe, precisione 0,55 per map-docs e 0,79 per map-queries. Quattro mancati su sei per interpretation. Nessuna corsa valida per source-only e flow-groups. La regola richiede tre corse valide per configurazione.",
    "criteri": [
     {
      "testo": "Per ciascun progetto sono riportati difetti noti trovati e mancati, falsi positivi, precisione, richiamo e costo per difetto verificato quando calcolabile",

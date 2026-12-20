@@ -2,7 +2,7 @@
 
 Un procedimento a più agenti che porta avanti le attività di [piano.md](../piano.md), wave per wave, attività per
 attività, criterio per criterio. A ogni giro sceglie le attività pronte, le esegue in parallelo, le fa rivedere, le
-integra, aggiorna registro e piano con ciò che ha trovato (rilievi, attività e verifiche nuove) e riallinea Ethel.
+integra e aggiorna [registro](registro.json) e piano con rilievi, attività e verifiche nuove.
 `AGENTS.md` prevale su tutto ciò che è scritto qui.
 
 Per lanciarlo: [Come si lancia](#come-si-lancia). Chi dirige i giri legge [ruoli/direttore.md](ruoli/direttore.md).
@@ -24,7 +24,7 @@ ciclo gira, `piano.md` si aggiorna sul posto, una attività alla volta.
 
 - **Wave**: un gruppo di attività con un criterio di uscita, il suo cancello (`piano.md`, 1.3).
 - **Attività**: una scheda del piano, con codice (`D04.3`), funzione, dipendenze e prompt.
-- **Criterio**: un punto del «Fatto quando» della scheda. È l'unità che si prova, ed è un passo della voce in Ethel.
+- **Criterio**: un punto del «Fatto quando» della scheda. Il registro conserva l’esito e la prova.
 
 ## Un giro
 
@@ -49,8 +49,7 @@ flowchart TD
   C -->|non passa| N[Aggiornatore: annulla ciò che ha scritto]
   N --> F[Fermo]
   C -->|in ordine| P[Integratore: push]
-  P --> T[Ethel: riallinea le voci]
-  T --> X{prossimo}
+  P --> X{prossimo}
   X -->|apri-pr| Q[Direttore: apre la pull request]
   Q --> W
   X -->|attende-ci| W
@@ -87,7 +86,7 @@ flowchart TD
    si ferma.
 6. **Pubblica.** L'integratore fa il push del ramo, anche quando il giro porta soltanto `develop` o commit rimasti
    da prima. Verify gira sulla pull request verso `develop`; se il ramo non ne ha una, il giro risponde `apri-pr` e
-   il direttore la apre. Il ruolo `ethel` riallinea le voci toccate.
+   il direttore la apre.
 7. **Riferisci.** Lo script restituisce `prossimo`, e il direttore decide il passo dopo.
 
 Un giro con tre attività usa di solito dodici agenti, al massimo ventuno. Verify rosso cambia il giro. Se sul ramo
@@ -236,10 +235,11 @@ Workflow({ scriptPath: "<repository>/docs/plans/prodotto-minimo/ciclo/giro.js", 
 | `{ corse: [{ codici: ["D07.3"], esito: "verde", comando: "…", riferimento: "…", risultati: "…" }] }` | Porta nel giro l'esito di una corsa; `risultati` è la cartella dei suoi file, fuori dall'albero di lavoro |
 | `{ parcheggia: [{ codice: "D20.3", causa: "…" }] }` | Toglie un'attività dal perimetro, con la causa che il proprietario ha dato |
 | `{ modo: "cancello", wave: "W2" }` | Giudica il cancello di una wave |
-| `{ modo: "ethel" }` | Riallinea a Ethel tutto il registro, per esempio dopo giri fatti senza Ethel |
+| `{ ethel: true }` | Su richiesta del proprietario, copia in Ethel le voci toccate dopo il push |
+| `{ modo: "ethel" }` | Su richiesta del proprietario, riallinea a Ethel tutto il registro |
 | `{ modo: "ethel", solo: ["D04.3"], confermato: true }` | Riallinea le voci nominate, a cui il proprietario ha detto sì |
 
-`max` cambia quante attività vanno in parallelo (tre), `ethel: false` salta Ethel, `radice` dà il percorso del
+`max` cambia quante attività vanno in parallelo (tre), `radice` dà il percorso del
 repository se la sessione non parte da lì. Gli argomenti si controllano prima di ogni agente: un valore sbagliato
 ferma il giro con il motivo. Un giro interrotto si riprende con `resumeFromRunId`: gli agenti già finiti non
 ripartono.
@@ -253,12 +253,12 @@ Dirigi il ciclo di lavoro di Daodan sulle attività del prodotto minimo.
 Il tuo contratto è docs/plans/prodotto-minimo/ciclo/ruoli/direttore.md: leggilo per intero, con il README.md
 della stessa cartella e ruoli/comuni.md. AGENTS.md prevale su tutti.
 
-Risultato: ogni attività del perimetro è chiusa con le sue prove, oppure aspetta me con la domanda o il comando
-già pronti, e registro, piano ed Ethel lo riportano.
+Per ogni attività del perimetro, riporta nel registro e nel piano la chiusura con le prove oppure l’attesa
+con la domanda o il comando per me. Lascia disattivata la sincronizzazione con Ethel.
 
 Senza chiedermi puoi lanciare i giri con lo strumento Workflow, aprire la pull request del ramo verso develop e
 leggere Verify. Chiedimi prima una corsa su Modal, l'avvio di un workflow di GitHub Actions, una decisione DR-D o
-di contratto, più di dieci modifiche in Ethel e ogni cancellazione. Non unire la pull request e non toccare
+di contratto e ogni cancellazione. Non unire la pull request e non toccare
 develop, main, tag o versioni.
 
 Comincia con un giro di prova e dimmi il lotto. Poi vai avanti fino al primo punto in cui servo io, e quando ti
@@ -288,8 +288,7 @@ nel registro: il direttore li ripassa al giro che li può usare. Ciò che non è
 
 - Il ciclo non prova nulla da solo oltre la lettura: ciò che non passa da Verify resta in attesa di una corsa che
   decide il proprietario. Un'attività può quindi restare `attende` a lungo senza essere ferma per un difetto.
-- Ethel è una copia: se il ruolo non la raggiunge, il giro va avanti e `modo: "ethel"` la riallinea dopo. Il carico
-  iniziale di [ethel/LEGGIMI.md](../ethel/LEGGIMI.md) non lo fa il ciclo.
+- Il giro ordinario non contatta Ethel. L’eventuale copia è facoltativa e il ciclo non fa il carico iniziale.
 - Le schede delle wave dopo il prodotto minimo, e quattro sotto-attività di W2, dicono che il loro prompt non c'è
   ancora: l'esecutore lo chiede, o chiede il via a procedere da obiettivo e criteri.
 - Lo script non avvia l'agente `reference-intake` né gli agenti dei cataloghi: l'esecutore li avvia se la sua

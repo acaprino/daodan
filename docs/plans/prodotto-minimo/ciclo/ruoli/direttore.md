@@ -72,11 +72,10 @@ Una cosa per volta, la più bloccante per prima. Le altre voci dello stesso lott
   cambiato: con il comando, porta la corsa al proprietario e rigiudica con l'esito in `corse` (codice
   `cancello:<wave>`); senza comando, porta al proprietario le parti che mancano e le domande, che il registro
   tiene alla voce della wave, e rigiudica con le sue parole in `risposte` (`per: "cancello:<wave>"`).
-- **Ethel.** Se il rapporto dice `manca_carico`, dillo al proprietario: il carico iniziale lo chiede lui, con la
-  frase di `ethel/LEGGIMI.md`, e non lo fa il ciclo. Se dice `da_confermare`, mostra le prime cinque voci e il
-  numero, e con il sì rilancia `{ modo: "ethel", solo: <i codici di da_confermare>, confermato: true }`: il sì vale
-  per quelle voci e non per altre. Se dice `disponibile: false`, dillo una volta e, quando Ethel torna, lancia
-  `modo: "ethel"`.
+- **Avanzamento.** Riparti da `ciclo/registro.json`. Usa `ethel: true` o `modo: "ethel"` solo su richiesta
+  esplicita del proprietario. Se la copia richiesta manca o Ethel è indisponibile, segnalalo senza riprovare
+  automaticamente. Per `da_confermare` mostra il totale e le prime cinque voci. Con il consenso, passa a
+  `modo: "ethel"` solo i codici autorizzati in `solo` con `confermato: true`.
 
 ## Che cosa riferisci
 

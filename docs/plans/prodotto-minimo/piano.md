@@ -2,13 +2,13 @@
 
 Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al commit `4bb14d02`.
 
-**Da dove partire.** La prossima attività da lanciare a mano è D03.2a (numero 19a), che hai scelto tu: il prompt è nella sezione W2. Il [ciclo di lavoro](ciclo/README.md), senza altre indicazioni, parte invece da W0 e W1 (primo lotto D18.1, D28.1, D01.1) ed esegue D03.2a, che è in W2, solo se la nomini in `solo`. Per vedere tutto in fila, vai alla sezione 3.
+**Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json). D03.2a (19a, W2) è in corso. Per riprenderla subito nel [ciclo di lavoro](ciclo/README.md) usa `solo: ["D03.2a"]`. La sezione 3 riporta la sequenza delle attività principali.
 
-**Dove sei oggi.** D03.1 è chiusa come audit statico. D04.1 è chiusa dalla misura del passo 4 (pull request 134). D04.2 è entrata su `develop`: per chiuderla va rifatta su `develop` la misura di D04.1. D04.7 è pronta e D04.8 aspetta cinque tue risposte. In W6 la misura di Senior Review è partita in anticipo (pull request 136): D17.1 e D17.3 sono in corso. Le altre attività di W0 e W1 sono ancora da fare.
+**Avanzamento al 20 dicembre 2026.** D03.1 e D04.1 sono chiuse. D04.2 e D17.1 sono in revisione dopo l’integrazione delle PR #137 e #138 in `develop`. D04.7 è pronta e D04.8 aspetta cinque risposte. In W6, dopo D17.1, D17.2 deve produrre e verificare i rapporti dei due nuovi casi prima che partano D17.3 e D17.4.
 
 **Che cosa contiene.** 110 attività in dodici wave: 60 portano al prodotto minimo (W0–W5), 50 vengono dopo (W6–W11). 61 prompt pronti da incollare. 23 decisioni tue, di cui 22 ancora aperte.
 
-**Fonti.** Il foglio `Daodan-Jira.xlsx` (72 attività, 27 etichette, 65 legami); il rapporto della deep review del 13 dicembre; `matrix.json` di D03.1; il repository. Il documento vivo con le stesse schede è [il piano a wave](https://claude.ai/artifact/F69TmSJyEkSNrt53bAcnk1). Il carico per Ethel è in [`ethel/ethel-load.json`](ethel/ethel-load.json), accanto a questo file.
+**Fonti.** Il foglio `Daodan-Jira.xlsx` (72 attività, 27 etichette, 65 legami), il rapporto della deep review del 13 dicembre, la [matrice di D03.1](../../../benchmarks/stack-coverage/matrix.json), il repository e il [piano a wave originale](https://claude.ai/artifact/F69TmSJyEkSNrt53bAcnk1). I riferimenti ai passi in Ethel descrivono il [carico iniziale](ethel/LEGGIMI.md). Oggi i criteri e le prove si aggiornano nel registro.
 
 ## Indice
 
@@ -146,8 +146,8 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna |  | Pronta |
 | 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 |  |  |
 | 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 |  |  |
-| 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 |  | Pronta |
-| 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 |  | In corso |
+| 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 e sotto-attività |  | Da fare · D03.2a in corso |
+| 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 |  | In revisione · #137 |
 | 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 |  |  |
 | 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 |  |  |
 | 23 | D04.5 Monorepo pnpm, Yarn e Bun | W2 | correzione | D04.1, D28.2, DR-D7 |  |  |
@@ -188,9 +188,9 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 58 | D28.3 Semplificazione | W5 | correzione | Cancelli W2 e W3, DR-D17, DR-D22 |  |  |
 | 59 | D28.4 Governo e orchestrazione | W5 | correzione | D10.3, DR-D12, DR-D22 |  |  |
 | 60 | D28.5 Release del prodotto minimo | W5 | rilascio | Tutte le attività W0–W5 |  |  |
-| 61 | D17.1 Due casi di review con difetti noti | W6 | misura | Nessuna |  | In corso |
-| 62 | D17.2 Assegnazioni, copertura e costo della review | W6 | misura | D17.1 |  |  |
-| 63 | D17.3 Difetti rilevati con e senza mappa | W6 | misura | D17.2 |  | In corso |
+| 61 | D17.1 Due casi di review con difetti noti | W6 | misura | Nessuna |  | In revisione · #138 |
+| 62 | D17.2 Assegnazioni, copertura e costo della review | W6 | misura | D17.1 |  | Da fare |
+| 63 | D17.3 Difetti rilevati con e senza mappa | W6 | misura | D17.2 |  | Da fare |
 | 64 | D17.4 Ruoli e lenti di sicurezza della review misurati | W6 | misura | D17.2 |  |  |
 | 65 | D15.3 Risparmio di token a parità di qualità | W6 | misura | D15.2 |  |  |
 | 66 | D19.1 Piano per modulo sui risultati salvati | W7 | misura | Nessuna |  |  |
@@ -295,7 +295,7 @@ Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minim
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 9 | D03.1 Tecnologie senza regola | W1 | misura | Nessuna | Fatta |
-| 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 | Pronta |
+| 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 e sotto-attività | Da fare · D03.2a in corso |
 
 ### 04 Moduli e dipendenze · `daodan-moduli`
 
@@ -304,7 +304,7 @@ Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 10 | D04.1 Moduli attesi e rilevati | W1 | misura | Nessuna | Fatta |
-| 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 | In corso |
+| 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 | In revisione · #137 |
 | 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 | Da fare |
 | 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 | Da fare |
 | 23 | D04.5 Monorepo pnpm, Yarn e Bun (nuova) | W2 | correzione | D04.1, D28.2, DR-D7 | Da fare |
@@ -445,9 +445,9 @@ Stato dell'area nel foglio: Parziale. Attività: 4, di cui 0 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 61 | D17.1 Due casi di review con difetti noti | W6 | misura | Nessuna | In corso |
+| 61 | D17.1 Due casi di review con difetti noti | W6 | misura | Nessuna | In revisione · #138 |
 | 62 | D17.2 Assegnazioni, copertura e costo della review | W6 | misura | D17.1 | Da fare |
-| 63 | D17.3 Difetti rilevati con e senza mappa | W6 | misura | D17.2 | In corso |
+| 63 | D17.3 Difetti rilevati con e senza mappa | W6 | misura | D17.2 | Da fare |
 | 64 | D17.4 Ruoli e lenti di sicurezza della review misurati (nuova) | W6 | misura | D17.2 | Da fare |
 
 ### 18 Pubblicazione · `daodan-release`
@@ -1047,7 +1047,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Viene dopo | Nessuna |
 | Sblocca | D03.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Fatta. Chiusa come audit statico: `matrix.json` copre i 238 progetti. Resta da mettere su `develop` lo script che lo produce e un riepilogo, perché oggi non ci sono. |
+| Stato | 20 dicembre 2026 · Fatta. Audit statico pubblicato in `d9a5dfe68`. |
 | Nel foglio Jira | Sì: livello 1, priorità Low |
 
 **Obiettivo.** Una tabella che dice, per ogni tecnologia del perimetro, se Daodan la riconosce davvero nei progetti di riferimento.
@@ -1084,7 +1084,9 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] La tabella è un file CSV o JSON accanto alla scheda, rigenerabile con un comando che riporti
+- [x] La matrice JSON è rigenerabile con il comando documentato.
+
+**Esito.** L’[audit statico](../../../benchmarks/stack-coverage/README.md) copre 238 progetti e 1.880 moduli. D03.2 verifica il riconoscimento effettivo a partire da 126 tecnologie.
 
 **Scheda originale del foglio Jira.** Titolo: Classificare le tecnologie prive di regola. Bloccata da: Nessuno. Sblocca: D03.2.
 
@@ -1614,11 +1616,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Wave | W2 · Struttura corretta |
 | Area | 03 Riconoscimento dello stack |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
-| Etichette | `daodan-stack`, `w2`, `correzione`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-stack`, `w2`, `correzione`, `perimetro-mvp` |
 | Viene dopo | D03.1 Tecnologie senza regola (fatta): serve «tecnologie e casi prioritari» |
 | Sblocca | D04.4 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta. Parte dalla sotto-attività D03.2a. |
+| Stato | 20 dicembre 2026 · Da fare. È in corso la prima verifica D03.2a. |
 | Nel foglio Jira | Sì: livello 2, priorità Low |
 
 **Contesto e note.**
@@ -1651,7 +1653,7 @@ DR-D12 sul fork non serve più: l’ADR del 14 dicembre, «Accepted», tiene il 
 
 #### 19a · D03.2a · Prima verifica dei quattro casi
 
-**Oggetto.** Prima verifica: uv, Docker Compose, MkDocs, Zensical · **Viene dopo** D03.1 · **Nota.** È il tuo prompt, con cinque aggiunte
+**Stato · 20 dicembre 2026.** In corso dopo D03.1. Resta da misurare il riconoscimento per modulo di uv, Docker Compose, MkDocs e Zensical e consegnare la matrice prima/dopo a D04.4.
 
 **Contesto.** L’audit D03.1 è statico: dice dove un segnale dovrebbe esserci, non dove si perde. Questa sotto-attività lo dimostra su quattro tecnologie e corregge solo ciò che si riproduce su più progetti. I casi del prompt sono tutti nella matrice: NormCap, GeoLibre e CTFd per uv; CTFd, GeoLibre e Linkding per Compose; NormCap, Paperless-ngx e Atuin per la documentazione.
 
@@ -1752,9 +1754,7 @@ Non ha ancora un prompt: vedi la nota qui sopra.
 
 Dieci tecnologie hanno supporto `full` nel registro ma la sola regola `catalogueOnly`: `apple.maps`, `fabric`, `meilisearchcloud`, quattro `railway.*`, `replit.postgres`, `typesensecloud`, `vialink`. Nove non compaiono in nessun progetto del corpus. È una correzione di etichetta nel registro, da fare con il profilo `stack-catalog` in coda a D03.2f.
 
-**Prima di chiudere D03.1.** Non ho trovato `matrix.json` né lo script che lo produce su `develop`. La regola del repository chiede che una prova resti come benchmark che si riesegue: vanno committati lo script e un riepilogo, con il comando accanto.
-
-**Passi in Ethel:** le sette sotto-attività qui sopra, nell'ordine.
+**Chiusura di D03.2.** Segui le dipendenze nel [registro](ciclo/registro.json). D03.2e è parcheggiata perché il lavoro sull’inventario è passato a D01.2.
 
 **Scheda originale del foglio Jira.** Titolo: Provare il riconoscimento nei moduli corretti. Bloccata da: D03.1. Sblocca: D04.4.
 
@@ -1769,18 +1769,18 @@ Dieci tecnologie hanno supporto `full` nel registro ma la sola regola `catalogue
 | Wave | W2 · Struttura corretta |
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
-| Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp`, `in-corso` |
+| Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp` |
 | Viene dopo | D04.1 Moduli attesi e rilevati (fatta): serve «casi di controllo sulle radici e sul modello» |
 | Sblocca | D06.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | In corso. Il lavoro è entrato su `develop` con il commit `7ac9e4e2` e la regressione su `typer` è corretta dal commit `6eefc390`, con un test. Per chiuderla va rifatta su `develop` la misura di D04.1, che è del commit `5c46b2bf` e quindi precede questo lavoro: non è ancora stato fatto. |
+| Stato | 20 dicembre 2026 · In revisione. [PR #137](https://github.com/acaprino/daodan/pull/137) integrata in `develop` con `955da3278`. |
 | Nel foglio Jira | Sì: livello 2, priorità Medium |
 
 **Obiettivo.** Solo il passo 4 scrive premap.json; gli altri passi lo leggono senza effetti.
 
 **Contesto e note.**
 
-**Stato al 20 dicembre.** Il lavoro è entrato su `develop` con il commit `7ac9e4e2`. È corretta dal commit 6eefc390, con un test, la regressione sull’analisi statica di `typer` («invalid pre-map starts command»). Verify su develop è verde. La misura di D04.1 è del commit `5c46b2bf`, che precede questo lavoro: l’attività si chiude rifacendola su `develop` e confrontando i numeri. La corsa `fast` gira in una sessione cloud senza costi (`uv run python benchmarks/module-discovery/run.py --out <cartella>`); la corsa `full` su Modal parte solo su tua richiesta.
+La [misura fast di D04.1](../../../benchmarks/module-discovery/README.md) ripetuta a `d9a5dfe68` ha restituito le stesse 135 firme di `5c46b2bf` su 15 progetti e 45 esecuzioni. La misura `full` resta quella originale. Il passo 8 ricontrolla il modello alla ripresa. Il [test di ripresa](../../../tests/test_premap_ownership.py) è passato in [Verify su Linux](https://github.com/acaprino/daodan/actions/runs/50678173211/job/156377531324).
 
 **File da avere davanti** (esistono su `develop`):
 
@@ -1809,9 +1809,9 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Un test dimostra che con modello valido, assente e scaduto nessun passo oltre il 4 scrive il file, anche in una ripresa parziale della pipeline
-- [ ] La misura di D04.1 non peggiora
-- [ ] La documentazione del passo dice chi scrive
+- [x] Un test dimostra che con modello valido, assente e scaduto nessun passo oltre il 4 scrive il file, anche in una ripresa parziale della pipeline
+- [x] La misura di D04.1 non peggiora nel confronto `fast`
+- [x] La documentazione del passo dice chi scrive
 
 **Scheda originale del foglio Jira.** Titolo: Assegnare al passo 4 la scrittura del modello preliminare. Bloccata da: D04.1. Sblocca: D06.2.
 
@@ -4044,7 +4044,7 @@ Senior Review esce nel prodotto minimo così com'è oggi, dichiarata come non mi
 
 **Cancello di uscita.** Su due casi con difetti noti il richiamo è misurato con e senza mappa, con costo e copertura. Il risparmio di token del contesto è misurato a parità di qualità. Ogni ruolo e ogni lente di sicurezza ha un valore misurato, oppure esce dal catalogo.
 
-Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `typer`, 2 su `ethel-app-core`) e nessun difetto noto trovato. D17.1 parte da lì e non da zero. La seconda prova su `ethel-app-core` è finita `invalid` con la causa «the bind bound no map»: va capita prima di spendere altre corse.
+I [due casi di D17.1](../../../benchmarks/review-recall/README.md) hanno chiavi nuove. Le prove su `typer` verificano il metodo. Le misure della PR #136 riguardano un’edizione precedente di `ethel-app-core` e restano separate.
 
 | N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
 | --- | --- | --- | --- | --- | --- |
@@ -4062,11 +4062,11 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 | Wave | W6 · Senior Review misurata |
 | Area | 17 Senior Review |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-senior-review`, `w6`, `misura`, `dopo-mvp`, `in-corso` |
+| Etichette | `daodan-senior-review`, `w6`, `misura`, `dopo-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D17.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | In corso. Un caso su due esiste (pull request 136): `ethel-app-core`, seconda edizione, con tre difetti confermati, costruita il 20 dicembre dalla storia successiva del progetto con una regola scritta prima. La prima edizione è andata persa con la cartella che la teneva e il caso sta fuori dal repository: propongo di aggiungere al criterio un posto dove non si perda di nuovo. Manca il secondo progetto. |
+| Stato | 20 dicembre 2026 · In revisione. [PR #138](https://github.com/acaprino/daodan/pull/138) integrata in `develop` con `86f28abe0`. Restano da rivedere le prove indipendenti. |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
@@ -4074,7 +4074,9 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
 - [ ] I difetti hanno posizione, comportamento atteso, rilevanza e prova indipendente
-- [ ] Typer senza difetti annotati resta una prova del processo
+- [x] Typer senza difetti annotati resta una prova del processo
+
+`ethel-app-core-d17` e `rental-desk-py-d17` hanno ciascuno tre difetti confermati per ispezione e tre controlli corretti. Le [impronte degli archivi](../../../benchmarks/review-recall/d17-1.sha256) identificano gli ingressi e il materiale privato del giudice. I test privati di regressione non sono stati eseguiti.
 
 **Scheda originale del foglio Jira.** Titolo: Costruire due casi di review con difetti noti. Bloccata da: Nessuno. Sblocca: D17.2.
 
@@ -4093,7 +4095,7 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 | Viene dopo | D17.1 Due casi di review con difetti noti: serve «casi e controlli annotati» |
 | Sblocca | D17.3, D17.4 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. La misura del 20 dicembre (pull request 136) lascia due difetti aperti da chiudere qui: `flow-groups` ha fatto la review senza la mappa che dichiara in due modi, con un elenco `light` su un solo incarico e leggendo `--no-map-tools` come mappa negata. |
+| Stato | 20 dicembre 2026 · Da fare dopo la chiusura di D17.1. Produrre i rapporti dei due nuovi casi mantenendo le chiavi del giudice separate dai revisori. Restano da risolvere i due problemi di `flow-groups` della PR #136, l’elenco `light` su un solo incarico e l’interpretazione di `--no-map-tools` come mappa negata. |
 | Nel foglio Jira | Sì: livello 2, priorità High |
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
@@ -4102,6 +4104,7 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 
 - [ ] I rapporti distinguono lavori incompleti, limiti di costo, prove mancanti e rilievi effettivamente verificati
 - [ ] Ogni incarico ha un solo esito valido
+- [ ] Per entrambi i casi di D17.1 sono indicati i riferimenti ai rapporti verificati con assegnazioni effettive, copertura e costi
 
 **Scheda originale del foglio Jira.** Titolo: Verificare assegnazioni, copertura e costo della review. Bloccata da: D17.1. Sblocca: D17.3.
 
@@ -4117,11 +4120,11 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 | Area | 17 Senior Review |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
 | Risponde alla tua richiesta | scanner di sicurezza |
-| Etichette | `daodan-senior-review`, `w6`, `misura`, `dopo-mvp`, `in-corso` |
+| Etichette | `daodan-senior-review`, `w6`, `misura`, `dopo-mvp` |
 | Viene dopo | D17.2 Assegnazioni, copertura e costo della review: serve «rapporti con assegnazioni e costi attendibili» |
 | Sblocca | D30.3 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | In corso. Prime due misure su `ethel-app-core`, una corsa ciascuna su Sonnet, in `benchmarks/review-recall/README.md` (pull request 136): `map-docs` richiamo 0 su 3 e precisione 0,55; `map-queries` richiamo 0 su 3 e precisione 0,79. Nessuna corsa valida di `source-only` e di `flow-groups`. La regola di decisione chiede tre corse valide per configurazione. Quattro mancati su sei hanno causa `interpretation`: il revisore ha letto i file e non ha riconosciuto il difetto. |
+| Stato | 20 dicembre 2026 · Da fare. Attende i rapporti verificati di D17.2 per `ethel-app-core-d17` e `rental-desk-py-d17`. |
 | Nel foglio Jira | Sì: livello 3, priorità High |
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
@@ -4129,6 +4132,8 @@ Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
 - [ ] Per ciascun progetto sono riportati difetti noti trovati e mancati, falsi positivi, precisione, richiamo e costo per difetto verificato quando calcolabile
+
+**Misure storiche della [PR #136](https://github.com/acaprino/daodan/pull/136).** Su `ethel-app-core`, una corsa Sonnet per configurazione, richiamo 0 su 3 per entrambe, precisione 0,55 per `map-docs` e 0,79 per `map-queries`. Quattro mancati su sei per `interpretation`. Nessuna corsa valida di `source-only` o `flow-groups`. La regola chiede tre corse valide per configurazione.
 
 **Scheda originale del foglio Jira.** Titolo: Misurare difetti rilevati con e senza mappa. Bloccata da: D17.2. Sblocca: Nessuna.
 
@@ -5665,9 +5670,7 @@ Non verificato:
 - Della misura di D04.1 ho letto il README del benchmark, il rapporto e le cause su `develop`: non l'ho rifatta e non ho aperto le 97 correzioni al corpus. Della correzione di D04.2 ho letto il commit e il suo test e ho visto Verify verde su `develop`.
 - D04.7 e D04.8 sono mie proposte, scritte dalle cause della misura: i loro prompt non sono stati provati.
 - Della misura di Senior Review (pull request 136) ho letto il README del benchmark: il caso sta fuori dal repository e non l'ho visto.
-- `matrix.json` e lo script che lo produce non sono su `develop`.
 - Niente è stato compilato, provato o lanciato su Modal per scrivere questo piano.
-- In Ethel non è stato caricato nulla: questa sessione non ha il collegamento.
 - Le 23 attività aggiunte il 20 dicembre sono mie proposte, scritte dai documenti del repository. Di Decepticon ho letto solo la pagina del progetto: non l'ho provato.
 - Dell'intake degli strumenti UI ho letto i documenti su `develop` e la pull request 133: non ho rifatto nessuna misura e non ho provato nessuno dei progetti. Di Archify ho letto README, riferimento degli schemi e un esempio di workflow al commit `93151de4`.
 - Del metagrafo ho letto il modello su `develop` (`docs/concepts/map-model.md`) e il limite dei livelli in `daodan/core/app_view.py`: non ho aperto l'App.

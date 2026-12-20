@@ -1,4 +1,7 @@
-# Carico del piano Daodan in Ethel
+# Archivio del carico iniziale di Daodan in Ethel
+
+L’avanzamento è in [ciclo/registro.json](../ciclo/registro.json). Il file di carico fotografa il piano iniziale.
+La procedura seguente serve solo se il proprietario chiede esplicitamente di ricreare la copia in Ethel.
 
 Per caricarlo: collega Ethel a Claude, apri una sessione nuova e scrivi «Carica in Ethel `docs/plans/prodotto-minimo/ethel/ethel-load.json` seguendo `docs/plans/prodotto-minimo/ethel/LEGGIMI.md`».
 
