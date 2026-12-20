@@ -139,7 +139,7 @@ describe('flatten', () => {
     expect(flat.childs[2].inComponent!.id).toBe('4');
   });
 
-  it('preserves edge flags and hosting link when deduplicating services', () => {
+  it('should preserve edge flags and hosting link when deduplicating services', () => {
     const main = new Payload({ id: '1', name: 'main', folderPath: '/' });
     const host = new Payload({ id: '2', name: 'AWS', folderPath: '/', tech: 'aws' });
     const target = new Payload({ id: '3', name: 'Redis', folderPath: '/', tech: 'redis' });
