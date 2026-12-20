@@ -849,37 +849,156 @@
   ],
   "module_edges": [
     {
+      "from": "nx-example",
+      "to": "@nx-example/cart",
+      "kind": "workspace-member",
+      "declared_in": "package.json:6",
+      "via": "the yarn workspaces glob apps/*"
+    },
+    {
+      "from": "nx-example",
+      "to": "@nx-example/cart-e2e",
+      "kind": "workspace-member",
+      "declared_in": "package.json:6",
+      "via": "the yarn workspaces glob apps/*"
+    },
+    {
+      "from": "nx-example",
+      "to": "@nx-example/products",
+      "kind": "workspace-member",
+      "declared_in": "package.json:6",
+      "via": "the yarn workspaces glob apps/*"
+    },
+    {
+      "from": "nx-example",
+      "to": "@nx-example/products-e2e",
+      "kind": "workspace-member",
+      "declared_in": "package.json:6",
+      "via": "the yarn workspaces glob apps/*"
+    },
+    {
+      "from": "nx-example",
+      "to": "@nx-example/cart-cart-page",
+      "kind": "workspace-member",
+      "declared_in": "package.json:8",
+      "via": "the yarn workspaces glob libs/*/*"
+    },
+    {
+      "from": "nx-example",
+      "to": "@nx-example/products-home-page",
+      "kind": "workspace-member",
+      "declared_in": "package.json:8",
+      "via": "the yarn workspaces glob libs/*/*"
+    },
+    {
+      "from": "nx-example",
+      "to": "@nx-example/products-product-detail-page",
+      "kind": "workspace-member",
+      "declared_in": "package.json:8",
+      "via": "the yarn workspaces glob libs/*/*"
+    },
+    {
+      "from": "nx-example",
+      "to": "@nx-example/shared-assets",
+      "kind": "workspace-member",
+      "declared_in": "package.json:8",
+      "via": "the yarn workspaces glob libs/*/*"
+    },
+    {
+      "from": "nx-example",
+      "to": "@nx-example/shared-e2e-utils",
+      "kind": "workspace-member",
+      "declared_in": "package.json:8",
+      "via": "the yarn workspaces glob libs/*/*"
+    },
+    {
+      "from": "nx-example",
+      "to": "@nx-example/shared-header",
+      "kind": "workspace-member",
+      "declared_in": "package.json:8",
+      "via": "the yarn workspaces glob libs/*/*"
+    },
+    {
+      "from": "nx-example",
+      "to": "@nx-example/shared-jsxify",
+      "kind": "workspace-member",
+      "declared_in": "package.json:8",
+      "via": "the yarn workspaces glob libs/*/*"
+    },
+    {
+      "from": "nx-example",
+      "to": "@nx-example/shared-styles",
+      "kind": "workspace-member",
+      "declared_in": "package.json:8",
+      "via": "the yarn workspaces glob libs/*/*"
+    },
+    {
+      "from": "nx-example",
+      "to": "@nx-example/shared-cart-state",
+      "kind": "workspace-member",
+      "declared_in": "package.json:9",
+      "via": "the yarn workspaces glob libs/*/*/*"
+    },
+    {
+      "from": "nx-example",
+      "to": "@nx-example/shared-product-data",
+      "kind": "workspace-member",
+      "declared_in": "package.json:9",
+      "via": "the yarn workspaces glob libs/*/*/*"
+    },
+    {
+      "from": "nx-example",
+      "to": "@nx-example/shared-product-state",
+      "kind": "workspace-member",
+      "declared_in": "package.json:9",
+      "via": "the yarn workspaces glob libs/*/*/*"
+    },
+    {
+      "from": "nx-example",
+      "to": "@nx-example/shared-product-types",
+      "kind": "workspace-member",
+      "declared_in": "package.json:9",
+      "via": "the yarn workspaces glob libs/*/*/*"
+    },
+    {
+      "from": "nx-example",
+      "to": "@nx-example/shared-product-ui",
+      "kind": "workspace-member",
+      "declared_in": "package.json:9",
+      "via": "the yarn workspaces glob libs/*/*/*"
+    },
+    {
       "from": "@nx-example/products",
       "to": "@nx-example/products-home-page",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "apps/products/package.json:6",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products",
       "to": "@nx-example/products-product-detail-page",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "apps/products/package.json:7",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products",
       "to": "@nx-example/shared-assets",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "apps/products/package.json:8",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products",
       "to": "@nx-example/shared-header",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "apps/products/package.json:9",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products",
       "to": "@nx-example/shared-styles",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "apps/products/package.json:10",
       "via": "workspace-dependency"
     },
@@ -900,7 +1019,7 @@
     {
       "from": "@nx-example/products-e2e",
       "to": "@nx-example/shared-e2e-utils",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "apps/products-e2e/package.json:6",
       "via": "workspace-dependency"
     },
@@ -914,28 +1033,28 @@
     {
       "from": "@nx-example/cart",
       "to": "@nx-example/cart-cart-page",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "apps/cart/package.json:6",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/cart",
       "to": "@nx-example/shared-assets",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "apps/cart/package.json:7",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/cart",
       "to": "@nx-example/shared-header",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "apps/cart/package.json:8",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/cart",
       "to": "@nx-example/shared-styles",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "apps/cart/package.json:9",
       "via": "workspace-dependency"
     },
@@ -956,7 +1075,7 @@
     {
       "from": "@nx-example/cart-e2e",
       "to": "@nx-example/shared-e2e-utils",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "apps/cart-e2e/package.json:6",
       "via": "workspace-dependency"
     },
@@ -970,98 +1089,98 @@
     {
       "from": "@nx-example/cart-cart-page",
       "to": "@nx-example/shared-cart-state",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "libs/cart/cart-page/package.json:14",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/cart-cart-page",
       "to": "@nx-example/shared-product-state",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "libs/cart/cart-page/package.json:15",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/cart-cart-page",
       "to": "@nx-example/shared-product-ui",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "libs/cart/cart-page/package.json:16",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products-home-page",
       "to": "@nx-example/shared-product-state",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "libs/products/home-page/package.json:14",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products-home-page",
       "to": "@nx-example/shared-product-types",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "libs/products/home-page/package.json:15",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products-home-page",
       "to": "@nx-example/shared-product-ui",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "libs/products/home-page/package.json:16",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products-product-detail-page",
       "to": "@nx-example/shared-product-state",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "libs/products/product-detail-page/package.json:14",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products-product-detail-page",
       "to": "@nx-example/shared-product-ui",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "libs/products/product-detail-page/package.json:15",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/shared-cart-state",
       "to": "@nx-example/shared-product-data",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "libs/shared/cart/state/package.json:20",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/shared-cart-state",
       "to": "@nx-example/shared-product-state",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "libs/shared/cart/state/package.json:21",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/shared-header",
       "to": "@nx-example/shared-jsxify",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "libs/shared/header/package.json:14",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/shared-product-data",
       "to": "@nx-example/shared-product-types",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "libs/shared/product/data/package.json:20",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/shared-product-state",
       "to": "@nx-example/shared-product-data",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "libs/shared/product/state/package.json:20",
       "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/shared-product-state",
       "to": "@nx-example/shared-product-types",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "libs/shared/product/state/package.json:21",
       "via": "workspace-dependency"
     },
@@ -1075,7 +1194,7 @@
     {
       "from": "@nx-example/shared-product-ui",
       "to": "@nx-example/shared-jsxify",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "declared_in": "libs/shared/product/ui/package.json:14",
       "via": "workspace-dependency"
     }

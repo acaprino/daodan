@@ -12315,8 +12315,8 @@
     },
     {
       "class": "other_kind",
-      "unit": "terraform",
-      "what": "terraform fmt -check -recursive -diff, tflint --init, tflint --recursive --format=compact, terraform init and plan of the drift check",
+      "unit": null,
+      "what": "for the Terraform modules under terraform/: terraform fmt -check -recursive -diff, tflint --init, tflint --recursive --format=compact, terraform init and plan of the drift check",
       "why": "format, lint and release"
     },
     {

@@ -668,6 +668,132 @@
       "via": "embedded-assets"
     },
     {
+      "from": "usebruno",
+      "to": "@usebruno/app",
+      "kind": "workspace-member",
+      "at": "package.json:5",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "bruno",
+      "kind": "workspace-member",
+      "at": "package.json:6",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "@usebruno/cli",
+      "kind": "workspace-member",
+      "at": "package.json:7",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "@usebruno/common",
+      "kind": "workspace-member",
+      "at": "package.json:8",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "@usebruno/converters",
+      "kind": "workspace-member",
+      "at": "package.json:9",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "@usebruno/schema",
+      "kind": "workspace-member",
+      "at": "package.json:10",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "@usebruno/schema-types",
+      "kind": "workspace-member",
+      "at": "package.json:11",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "@usebruno/query",
+      "kind": "workspace-member",
+      "at": "package.json:12",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "@usebruno/js",
+      "kind": "workspace-member",
+      "at": "package.json:13",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "@usebruno/lang",
+      "kind": "workspace-member",
+      "at": "package.json:14",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "@usebruno/mock-server",
+      "kind": "workspace-member",
+      "at": "package.json:15",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "@usebruno/tests",
+      "kind": "workspace-member",
+      "at": "package.json:16",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "@usebruno/toml",
+      "kind": "workspace-member",
+      "at": "package.json:17",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "@usebruno/graphql-docs",
+      "kind": "workspace-member",
+      "at": "package.json:18",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "@usebruno/requests",
+      "kind": "workspace-member",
+      "at": "package.json:19",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "@usebruno/filestore",
+      "kind": "workspace-member",
+      "at": "package.json:20",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "@usebruno/io",
+      "kind": "workspace-member",
+      "at": "package.json:21",
+      "via": "npm workspace member"
+    },
+    {
+      "from": "usebruno",
+      "to": "@usebruno/sqlite",
+      "kind": "workspace-member",
+      "at": "package.json:22",
+      "via": "npm workspace member"
+    },
+    {
       "from": "@usebruno/app",
       "to": "@usebruno/common",
       "kind": "dependency",
@@ -850,10 +976,8 @@
     {
       "from": "@usebruno/converters",
       "to": "@usebruno/schema-types",
-      "kind": "dependency",
-      "declared_in": [
-        "packages/bruno-converters/package.json"
-      ],
+      "kind": "dev-dependency",
+      "at": "packages/bruno-converters/package.json:42",
       "via": "workspace-dependency"
     },
     {
@@ -877,10 +1001,8 @@
     {
       "from": "@usebruno/filestore",
       "to": "@usebruno/schema-types",
-      "kind": "dependency",
-      "declared_in": [
-        "packages/bruno-filestore/package.json"
-      ],
+      "kind": "dev-dependency",
+      "at": "packages/bruno-filestore/package.json:33",
       "via": "workspace-dependency"
     },
     {
@@ -904,10 +1026,8 @@
     {
       "from": "@usebruno/io",
       "to": "@usebruno/schema-types",
-      "kind": "dependency",
-      "declared_in": [
-        "packages/bruno-io/package.json"
-      ],
+      "kind": "dev-dependency",
+      "at": "packages/bruno-io/package.json:30",
       "via": "workspace-dependency"
     },
     {

@@ -12,8 +12,7 @@
         "java",
         "xml",
         "yaml",
-        "shell",
-        "hcl"
+        "shell"
       ],
       "toolchains": [
         {
@@ -38,7 +37,7 @@
         "bash"
       ],
       "runnable": false,
-      "description": "Maven aggregator and repository root with the Makefile, Skaffold, Kubernetes manifests and Terraform that build and deploy the services.",
+      "description": "Maven aggregator and repository root with the Makefile, Skaffold and Kubernetes manifests that build and deploy the services.",
       "category": "support",
       "kind": "workspace",
       "surfaces": []
@@ -488,8 +487,8 @@
     {
       "name": null,
       "root": ".github/workflows/ui-tests",
-      "tool": "cypress",
-      "manifest": ".github/workflows/ui-tests/cypress.config.js",
+      "tool": "docker",
+      "manifest": ".github/workflows/ui-tests/Dockerfile",
       "lockfile": null,
       "languages": [
         "javascript",
@@ -514,6 +513,59 @@
       "description": "Cypress end-to-end tests of the front end, run in a container against a deployed environment.",
       "category": "support",
       "kind": "test",
+      "surfaces": []
+    },
+    {
+      "name": null,
+      "root": "iac/tf-anthos-gke",
+      "tool": "terraform",
+      "manifest": "iac/tf-anthos-gke/main.tf",
+      "lockfile": null,
+      "languages": [
+        "hcl"
+      ],
+      "toolchains": [
+        {
+          "tool": "terraform",
+          "version": ">= 0.14",
+          "declared_in": "iac/tf-anthos-gke/providers.tf:18"
+        }
+      ],
+      "technologies": [
+        "terraform",
+        "gcp.gke",
+        "istio",
+        "kubernetes"
+      ],
+      "runnable": false,
+      "description": "Terraform root module that creates a GKE cluster with Anthos Config Management and Anthos Service Mesh and deploys Bank of Anthos on it.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
+    },
+    {
+      "name": null,
+      "root": "iac/tf-multienv-cicd-anthos-autopilot",
+      "tool": "terraform",
+      "manifest": "iac/tf-multienv-cicd-anthos-autopilot/main.tf",
+      "lockfile": null,
+      "languages": [
+        "hcl"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "terraform",
+        "gcp.gke",
+        "gcp.sql",
+        "gcp.artifactregistry",
+        "gcp.cloudbuild",
+        "cloud-deploy",
+        "gcp.gcs"
+      ],
+      "runnable": false,
+      "description": "Terraform root module, with its child module modules/ci-cd-pipeline, that creates the development, staging and production GKE Autopilot clusters, Cloud SQL, Artifact Registry and the Cloud Build and Cloud Deploy pipeline of each team.",
+      "category": "support",
+      "kind": "config",
       "surfaces": []
     }
   ],
@@ -3138,10 +3190,6 @@
     {
       "what": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py is a standalone optional Kopf operator with no package manifest or integration in the main deployment",
       "class": "optional_extra"
-    },
-    {
-      "what": "iac/tf-anthos-gke and iac/tf-multienv-cicd-anthos-autopilot are Terraform infrastructure modules validated in GitHub Actions rather than application runtime modules",
-      "class": "infrastructure_as_code"
     },
     {
       "what": "Kubernetes manifests embed literal demo passwords and database credentials in ConfigMaps (kubernetes-manifests/config.yaml:42, accounts-db.yaml:17,19, ledger-db.yaml:18,20); those lines were masked and omitted",

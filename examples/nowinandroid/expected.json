@@ -956,7 +956,7 @@
    "name": ":build-logic",
    "kind": "gradle-project",
    "root": "build-logic",
-   "manifest": null,
+   "manifest": "build-logic/settings.gradle.kts",
    "source_roots": [],
    "depends_on": [],
    "config": {}
