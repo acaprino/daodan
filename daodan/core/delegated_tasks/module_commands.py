@@ -1,4 +1,4 @@
-"""The model's plan of each module, measured apart from the pipeline task: one call per unit on a text Daodan builds
+"""The model's plan of each module, the `commands` variant its setting selects: one call per unit on a text Daodan builds
 (`prepared`), an answer that is a closed, ordered plan (`TYPES`), each item naming a node or citing its line or resting
 on project files, and what the model set aside, with why (`check` keeps what holds). v13 is F2 of
 `docs/plans/avvio-guidato-dal-modello.md` on the text of F1 (v7: the project's CI, every job and step with Daodan's

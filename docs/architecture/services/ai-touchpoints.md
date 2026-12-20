@@ -193,8 +193,9 @@ input, calls, output and checks. See [`commands.py`](../../../daodan/core/delega
   `proposed_by: daodan.box.commands`.
 
 The `runnable` task (`runnable.py`, `VERSION = 10`) classifies each module (`category`, `kind`, `surfaces`,
-`runnable`, `description`). In `daodan/` only the command line asks it (`daodan delegate runnable <manifest>`, which
-calls `runnable.ensure`); no pipeline step does. `visual.py` overlays a record that ran and reports an unreadable or
+`runnable`, `description`). In `daodan/` the command line asks it (`daodan delegate runnable <manifest>`, which
+calls `runnable.ensure`), and so does the [module planner](#module-planner-variant) when the `commands` setting
+selects it (`module_commands.ensure`). `visual.py` overlays a record that ran and reports an unreadable or
 incompatible file as a gap.
 
 ### Module planner variant

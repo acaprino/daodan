@@ -1,8 +1,8 @@
 """The delegated task `runnable`: which modules of the project start and can be watched, of what type, and what each does.
 
 The judgement by which the commands `commands` gathers for every module are to be selected
-(`benchmarks/box-context/starts-and-tests.md`, «Component»); no step of the pipeline applies it yet. Daodan knows the
-modules (the static graph); the model judges each on the facts Daodan already has and the names of the commands its
+(`benchmarks/box-context/starts-and-tests.md`, «Component»); only the planner applies it (`module_commands.ensure`). Daodan
+knows the modules (the static graph); the model judges each on the facts Daodan already has and the names of the commands its
 files declare (`commands`: the command nodes of `premap.command_nodes`, read and never run; the owner's rule,
 5 December 2026: a library with a declared command line is not judged from its stack alone). Input (`INPUT`,
 `given`): `modules`, one row for each module a file can belong to, under the unit the task

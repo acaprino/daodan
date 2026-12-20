@@ -31,7 +31,7 @@ A run has two scripts in one container: `prepare`, which has the network behind 
 
 ### 2. Preparation
 
-- [CI prerequisites](../adr/2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md) come from
+- [CI prerequisites](../adr/2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md) come from
   GitHub Actions and GitLab CI. A linked setup step follows its test. Unlinked installations and model proposals
   require selection for the module. Kiri installs literal Ubuntu packages before the restore and retains the
   prepared image for execution. Other selected commands run with the CI steps after the restore.
