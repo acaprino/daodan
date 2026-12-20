@@ -1,9 +1,11 @@
-// What the canvas draws of the server view: nodes and open groups at ELK's places, relations, flow steps and the key of the lines.
+// What the canvas draws of the server view: nodes and open groups at ELK's places in the colour of their nature, relations in the colour
+// of their family, flow steps and the key of the things and the lines.
 import type { GraphEdge, GraphLegendEntry, GraphNode } from '@acaprino/sigrid/graph';
 import { cycleStepsPrefix, flowPathProjection } from './flow-steps.ts';
+import { colorOf, natureLegend } from './kinds.ts';
 import type { Layout, LayoutGraph } from './layoutClient.ts';
-import { legendOf, LINES } from './lines.ts';
-import type { LineKind } from './lines.ts';
+import { keyLineOf, legendOf, lookOf } from './lines.ts';
+import type { KeyLine, LineKind } from './lines.ts';
 import { nodeMeta, nodeName, thingIcon } from './names.ts';
 import { isViaEdge, litLabel, viaLabel } from './natures.ts';
 import { divergingNodeIds, edgeProfileLabel } from './profiles.ts';
@@ -110,7 +112,7 @@ function nodeOf(
   compact = false,
   diverging?: ReadonlySet<string>,
 ): GraphNode {
-  const base = { ...sizeOf(compact), ...layout.nodes[thing.id], id: thing.id, label: nodeName(thing), icon: thingIcon(thing) || undefined, image: imageOf(markOf(thing)) };
+  const base = { ...sizeOf(compact), ...layout.nodes[thing.id], id: thing.id, label: nodeName(thing), icon: thingIcon(thing) || undefined, image: imageOf(markOf(thing)), ...colorOf(thing) };
   if (isOpenGroup(thing)) return { ...base, open: true, group: thing.parent ?? undefined };
   const canOpen = opens(thing);
   const lit = litLabel(thing.lit, natures);
@@ -127,25 +129,26 @@ function nodeOf(
   };
 }
 
+// A line of the followed flow runs (`flow`): a still dot and, with continuous motion, beads.
 function viewLineOf(edge: ViewEdge, index: number, layout: Layout, onPath: boolean, stepNumbers?: readonly number[]): GraphEdge {
   const id = viewEdgeId(edge, index);
-  const { style, tone } = LINES[viewEdgeKind(edge, onPath)];
+  const look = lookOf(keyLineOf(viewEdgeKind(edge, onPath), edge));
   const via = viaLabel(edge.through);
   const cycle = cycleStepsPrefix(stepNumbers);
   const profile = edgeProfileLabel(edge);
   const label = [cycle, via, profile, relationCounts(edge.counts), proofLabel(edge.status, edge.conflict, edge.generators)].filter(Boolean).join(' · ');
   return {
-    id, from: edge.source, to: edge.target, points: layout.edges[id], directed: true, style, tone,
-    path: onPath, label, labelShown: onPath || isViaEdge(edge) || Boolean(edge.profile) ? 'always' : 'chosen',
+    id, from: edge.source, to: edge.target, points: layout.edges[id], directed: true, ...look,
+    path: onPath, ...(onPath ? { flow: true } : {}), label, labelShown: onPath || isViaEdge(edge) || Boolean(edge.profile) ? 'always' : 'chosen',
   };
 }
 
 function flowLineOf(edge: FlowEdge, layout: Layout): GraphEdge {
-  const { style, tone } = LINES[flowEdgeKind(edge)];
+  const { style, tone } = lookOf(flowEdgeKind(edge));
   const kinds = edge.kinds.map(kind => LINK_LABEL[kind] ?? kind).join(', ');
   const data = edge.labels?.length ? edge.labels.join(', ') : null;
   const label = [kinds, data, edge.uncertain ? 'prova insufficiente' : null].filter(Boolean).join(' · ');
-  return { id: edge.id, from: edge.source, to: edge.target, points: layout.edges[edge.id], directed: true, style, tone, path: true, label, labelShown: 'always' };
+  return { id: edge.id, from: edge.source, to: edge.target, points: layout.edges[edge.id], directed: true, style, tone, path: true, flow: true, label, labelShown: 'always' };
 }
 
 export function sceneOf(drawing: Drawing, layout: Layout, imageOf: ImageOf = () => undefined): Scene {
@@ -154,9 +157,9 @@ export function sceneOf(drawing: Drawing, layout: Layout, imageOf: ImageOf = () 
   const ids = visibleIdSet(nodes, open);
   const projection = flowPathProjection(flow ?? null, ids, viewEdgeIdSet(edges));
   const diverging = divergingNodeIds(flow ?? null);
-  const kinds: LineKind[] = [
+  const lines: KeyLine[] = [
     ...projection.fallbackEdges.map(flowEdgeKind),
-    ...edges.map((edge, index) => viewEdgeKind(edge, projection.pathEdgeIds.has(viewEdgeId(edge, index)))),
+    ...edges.map((edge, index) => keyLineOf(viewEdgeKind(edge, projection.pathEdgeIds.has(viewEdgeId(edge, index))), edge)),
   ];
   return {
     nodes: things.map(thing => nodeOf(thing, layout, imageOf, natures, compact, diverging)),
@@ -170,7 +173,7 @@ export function sceneOf(drawing: Drawing, layout: Layout, imageOf: ImageOf = () 
     direction,
     layoutKey: layoutKeyOf(drawing),
     steps: flow ? projection.steps : undefined,
-    legend: legendOf(kinds),
+    legend: [...natureLegend(things), ...legendOf(lines)],
     ids,
   };
 }

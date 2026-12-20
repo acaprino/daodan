@@ -20,17 +20,17 @@ export type GraphNode = NodeSources & {
   node_type?: string | null; responsibility?: string; lines?: number[]; members?: string[]; mark?: string | null;
   evidence?: Evidence[]; projects?: Technology[]; other_dependencies?: number;
   surface?: string; ui_kind?: string; technology?: string; root?: string; flows?: ScreenFlow[];
-  lit?: number; dim?: boolean;
+  lit?: number; dim?: boolean; natures?: string[];
   manual?: boolean; conflict?: boolean; analysis_name?: string;  // manual edit, open conflict, and original analysis name when renamed
 };
 export type GraphEdge = {
   id?: string; source: string; target: string; counts: Record<string, number>; status?: string; conflict?: boolean; evidence: EdgeEvidence[];
-  relations?: string[]; through?: string[]; steps?: GraphEdge[]; generators?: string[];
+  relations?: string[]; through?: string[]; steps?: GraphEdge[]; generators?: string[]; families?: string[];
   profile?: string; condition?: string;
 };
 // A group open in place: `parent` is the open group that holds it, which comes before it.
 export type OpenGroup = NodeSources & {
-  id: string; name: string; kind?: string; species?: string; parent: string | null; projects?: Technology[]; other_dependencies?: number;
+  id: string; name: string; kind?: string; species?: string; parent: string | null; natures?: string[]; projects?: Technology[]; other_dependencies?: number;
   surface?: string; ui_kind?: string; technology?: string; root?: string; analysis_name?: string;
 };
 export type Graph = {

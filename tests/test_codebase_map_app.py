@@ -2738,6 +2738,27 @@ def test_highlighting_dims_the_others_and_lights_a_closed_group_with_how_many_it
     assert {ref for ref, node in code.items() if node.get("dim")} == {"external:gateway", "external:stripe"}
 
 
+def test_the_view_gives_each_node_and_open_group_its_natures_and_each_edge_the_families_it_counts():
+    envelope = natured()
+    envelope["relations"].append({"ref": "triggers:build:web->external:gateway", "kind": "triggers",
+                                  "source": "build:web", "target": "external:gateway", "status": "confirmed",
+                                  "evidence": []})
+    found = app_view.view(envelope, ("build:api", "group:technologies"))
+    assert {node["id"]: node["natures"] for node in found["nodes"]} == {
+        "build:web": ["codice"], "file:api/main.py": ["codice"], "technology:react": ["codice"],
+        "external:gateway": ["logico", "fisico"], "external:stripe": ["logico", "fisico"]}
+    assert {group["id"]: group["natures"] for group in found["open"]} == {
+        "build:api": ["codice"], "group:technologies": ["codice"]}
+    # a kind the table does not know adds no family
+    assert {edge["id"]: edge["families"] for edge in found["edges"]} == {
+        "external:gateway->build:api": ["Flusso"], "file:api/main.py->external:stripe": ["Comunicazione"],
+        "build:web->file:api/main.py": ["Dipendenza"], "build:web->technology:react": ["Comunicazione"],
+        "build:web->external:gateway": []}
+    # an arrow through hidden nodes has the families of every kind it counts, in the order of EDGE_FAMILIES
+    arrow, = app_view.view(natured(), natures=["logico"], mode="hide")["edges"]
+    assert arrow["counts"] == {"calls": 1, "uses": 1} and arrow["families"] == ["Comunicazione", "Flusso"]
+
+
 def test_a_large_group_opens_in_blocks_with_a_node_for_the_others_and_loses_no_child():
     paths = [f"big/f{index:03}.py" for index in range(700)]
     envelope = {"entities": [{"ref": "build:big", "type": "build", "name": "big"},

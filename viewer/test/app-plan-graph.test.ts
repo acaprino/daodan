@@ -59,9 +59,9 @@ test('a live plan maps states, controls, needs edges, upstream blocks, fan-out g
   assert.deepEqual([node('run_and_observe:app:web')?.actionLabel, node('run_and_observe:app:web')?.actionIcon], ['Comando', 'terminal']);
   assert.equal(node('read_code:go')?.actionLabel, undefined);
 
-  // Explicit `needs` edges: active running branch accented, failed upstream marks downstream edge blocked.
-  assert.deepEqual([edge('read_code:go->link_calls:scip-go')?.style, edge('read_code:go->link_calls:scip-go')?.tone], ['solid', 'accent']);
-  assert.deepEqual([edge('read_code:python->link_calls:scip-python')?.style, edge('read_code:python->link_calls:scip-python')?.tone], ['solid', 'default']);
+  // Explicit `needs` edges: the work runs along the line into the running step (`flow`), failed upstream marks downstream edge blocked.
+  assert.deepEqual([edge('read_code:go->link_calls:scip-go')?.style, edge('read_code:go->link_calls:scip-go')?.tone, edge('read_code:go->link_calls:scip-go')?.flow], ['solid', 'default', true]);
+  assert.deepEqual([edge('read_code:python->link_calls:scip-python')?.style, edge('read_code:python->link_calls:scip-python')?.tone, edge('read_code:python->link_calls:scip-python')?.flow], ['solid', 'default', undefined]);
   const blocked = edge('link_calls:scip-python->run_and_observe:pytest');
   assert.deepEqual([blocked?.style, blocked?.tone, blocked?.label], ['dashed', 'destructive', 'bloccato']);
   const pytestMeta = g.meta.get('run_and_observe:pytest');
@@ -82,8 +82,9 @@ test('a live plan maps states, controls, needs edges, upstream blocks, fan-out g
   assert.ok(edge('link_calls:scip-go->assemble_graph'));
 
   assert.deepEqual(g.legend.map(entry => entry.label), [
-    'Dipendenza diretta', 'Ordine della pipeline', 'Bloccato a monte', 'Lacuna dichiarata',
+    'Dipendenza diretta', 'Ordine della pipeline', 'In esecuzione', 'Bloccato a monte', 'Lacuna dichiarata',
   ]);
+  assert.equal(g.legend.find(entry => entry.flow)?.count, g.edges.filter(line => line.flow).length);
 });
 
 test('live progress updates node detail without changing layoutKey when topology is unchanged', () => {

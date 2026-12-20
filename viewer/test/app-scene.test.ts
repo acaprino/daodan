@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { COLORS } from '@acaprino/sigrid';
 import type { GraphEdge, GraphNode, OpenGroup } from '../app/graph.ts';
 import { centralNode, graphOf, iconOf, legendFor, sceneOf as drawnOf } from '../app/scene.ts';
 import type { Layout } from '../src/layoutClient.ts';
@@ -75,6 +76,21 @@ test('a line says its kind by its dash and its words, and each is a line of its 
     ['Relazioni', 1], ['Osservata in esecuzione', 1], ['Prova insufficiente', 2],
   ]);
   assert.deepEqual(sceneOf({ nodes: [], edges: [] }).legend, []);
+});
+
+test('the App colours a thing by its nature and a relation by its one family, and its key says each', () => {
+  const nodes = [node('a', { natures: ['codice'] }), node('b', { location: 'external', species: 'servizio o API', files: [], natures: ['logico', 'fisico'] }),
+    node('c', { group: 'g', natures: ['dati'] }), node('d', { group: 'g', natures: ['codice'] })];
+  const open: OpenGroup[] = [{ id: 'g', name: 'g', kind: 'group', species: 'gruppo', parent: null, natures: ['dati', 'codice'] }];
+  const edges = [edge('confirmed', { families: ['Flusso'] }), edge('confirmed', { counts: { calls: 1, imports: 1 }, families: ['Dipendenza', 'Flusso'] }),
+    edge('uncertain', { families: ['Flusso'] })];
+  const drawn = sceneOf({ nodes, edges, open });
+  // a group of things of several natures stays plain
+  assert.deepEqual(Object.fromEntries(drawn.nodes.map(thing => [thing.id, thing.color])), { a: COLORS[11], b: COLORS[13], c: COLORS[2], d: COLORS[11], g: undefined });
+  assert.deepEqual(drawn.edges.map(line => [line.tone, line.color]), [['default', COLORS[17]], ['default', undefined], ['warning', undefined]]);
+  const key = [['Persone', 0], ['Logico', 1], ['Dati', 1], ['Codice', 2], ['Flusso', 1], ['Altre relazioni', 1], ['Prova insufficiente', 1]].filter(([, count]) => count);
+  assert.deepEqual(drawn.legend.map(entry => [entry.label, entry.count]), key);
+  assert.deepEqual(legendFor([...nodes, ...open], edges).map(entry => [entry.label, entry.count]), key);
 });
 
 test('the name of a layout changes with its things and its lines alone', () => {
@@ -154,11 +170,11 @@ test('an active flow on the App graph highlights only its exact parallel edge, p
   };
   const drawn = sceneOf({ nodes: [node('a'), node('b')], edges, flow });
   assert.equal(drawn.edges.length, 2);
-  assert.deepEqual([drawn.edges[0].path, drawn.edges[0].labelShown], [undefined, 'chosen']);
-  assert.deepEqual([drawn.edges[1].path, drawn.edges[1].labelShown, drawn.edges[1].label], [true, 'always', 'passi 1, 3 · 1 chiamata · osservata in esecuzione']);
+  assert.deepEqual([drawn.edges[0].path, drawn.edges[0].flow, drawn.edges[0].labelShown], [undefined, undefined, 'chosen']);
+  assert.deepEqual([drawn.edges[1].path, drawn.edges[1].flow, drawn.edges[1].labelShown, drawn.edges[1].label], [true, true, 'always', 'passi 1, 3 · 1 chiamata · osservata in esecuzione']);
   assert.deepEqual(Object.fromEntries(drawn.steps!), { a: [1, 3], b: [1, 2, 3] });
-  assert.deepEqual(drawn.legend.map(entry => [entry.label, entry.count]), [['Relazioni', 1], ['Linee del flusso', 1]]);
-  assert.deepEqual(legendFor(edges, flow).map(entry => [entry.label, entry.count]), [['Relazioni', 1], ['Linee del flusso', 1]]);
+  assert.deepEqual(drawn.legend.map(entry => [entry.label, entry.count]), [['Relazioni', 1], ['Flusso seguito', 1]]);
+  assert.deepEqual(legendFor([node('a'), node('b')], edges, flow).map(entry => [entry.label, entry.count]), [['Relazioni', 1], ['Flusso seguito', 1]]);
 });
 
 test('compact view on the App graph omits detail, uses narrower 144x32 boxes, keeps logos/icons and changes layout key', () => {

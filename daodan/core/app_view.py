@@ -341,7 +341,9 @@ def view(envelope: dict, groups: tuple = (), shown: tuple | None = None, symbols
     calls; a relation with no finer end (a module's own, a file's import) stays on its open group, which `open` lists
     with its parent so that it is drawn around what it holds. So a summary arrow becomes the arrows that make it up,
     with their counts, status and evidence, and the gaps stay. An asked id the graph does not show, or that holds
-    nothing to open (an external node, a symbol holding no other), is refused, ending with the id.
+    nothing to open (an external node, a symbol holding no other), is refused, ending with the id. Each node and open
+    group carries its `natures` (`_natures`) and each edge the `families` of the kinds it counts (`_families`), so that
+    a page colours them without a table of its own.
 
     `natures` (`system_levels.natures_asked`) filters the same view, computed with the opening and never opening a
     group (`_filter`). `highlight` dims other nodes. `hide` contracts paths through them, retaining dense
@@ -360,7 +362,8 @@ def view(envelope: dict, groups: tuple = (), shown: tuple | None = None, symbols
         envelope, groups, symbols_of, include_ui=include_ui
     )
     unassigned = _unassigned(entities, files, owner)
-    nodes = {ref: {**item, "level": _node_level(item), "group": holder[ref]} for ref, item in nodes.items()}
+    nodes = {ref: {**item, "level": _node_level(item), "group": holder[ref], "natures": _natures(item, entities)}
+             for ref, item in nodes.items()}
     nodes = {ref: item for ref, item in nodes.items() if item["level"] in effective_shown}
     if envelope.get("passive"):
         from daodan.core import passive
@@ -395,6 +398,13 @@ def _natures(node: dict, entities: dict) -> list[str]:
     if species == "gruppo":
         return node_model.natures("gruppo", contained=_held(node, entities))
     return node_model.natures(species, node["location"])
+
+
+def _families(counts: dict) -> list[str]:
+    """The families of the kinds an edge counts (`node_model.edge_family`), in the order of `EDGE_FAMILIES`; a kind
+    the table does not know adds none."""
+    found = {node_model.edge_family(kind) for kind in counts}
+    return [family for family in node_model.EDGE_FAMILIES if family in found]
 
 
 def _held(node: dict, entities: dict) -> list[list[str]]:
@@ -509,7 +519,8 @@ def _projected_edge(arrow: dict, by_id: dict) -> dict:
     gens = {g for part in parts for g in part.get("generators", ())}
     provs = {part["provenance"] for part in parts if part.get("provenance")}
     return {"id": f"{arrow['from']}->{arrow['to']} via{suffix}" + (f" @{profile}" if profile else ""),
-            "source": arrow["from"], "target": arrow["to"], "counts": dict(counts), "status": status,
+            "source": arrow["from"], "target": arrow["to"], "counts": dict(counts), "families": _families(counts),
+            "status": status,
             **({"profile": profile} if profile else {}),
             **({"condition": condition} if condition else {}),
             **({"generators": [g for g in edge_view.GENERATORS if g in gens]} if gens else {}),
@@ -863,7 +874,8 @@ def _open(envelope: dict, groups, symbols_of, *, include_ui: bool = False) -> tu
                 children = _contents(top[ref], node["files"], entities)
             children, parent = _block(ref, 1, children, rest), ref
             opened.append({"id": ref, "name": node["name"], "kind": node["kind"], "species": node["species"],
-                           "parent": holder[ref],  # a module its stack, an application its UI metadata
+                           "parent": holder[ref], "natures": _natures(node, entities),
+                           # a module its stack, an application its UI metadata
                            **{key: node[key] for key in ("projects", "other_dependencies", "surface", "ui_kind",
                                                          "technology", "root", "analysis_name", "provenance",
                                                          "generators", "field_provenance",
@@ -1285,7 +1297,8 @@ def _edges(relations: list, nodes: dict, owner: dict) -> list:
     symbol's outermost shown holder): one between two files counts once, with the pair as its site; any
     other keeps its counts and sites (a module's, a use, a symbol's call), a deduced link its key too; an uncertain one
     is its own edge. A summary takes the weakest status and only a condition shared by all its relations.
-    It lists every relation ref even when the displayed sites reach EVIDENCE."""
+    It lists every relation ref even when the displayed sites reach EVIDENCE, and the families of its kinds
+    (`_families`)."""
     def relation_order(item):
         # Match the envelope's ref order before taking the first EVIDENCE sites. Calls read on
         # demand can share a ref across sites in the same symbol.
@@ -1338,6 +1351,7 @@ def _edges(relations: list, nodes: dict, owner: dict) -> list:
             edge["generators"] = [g for g in edge_view.GENERATORS if g in gens]
         if len(provs) == 1:
             edge["provenance"] = next(iter(provs))
+        edge["families"] = _families(edge["counts"])
         out.append(edge)
     return sorted(out, key=lambda edge: edge["id"])
 
