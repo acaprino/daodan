@@ -21,6 +21,10 @@ contract» in the [architecture index](../architecture/README.md#where-the-code-
 | [Visual envelope](visual-envelope.md) | The fields of `daodan/visual@1`, the map as the App and the explorer receive it |
 | [Project file](project-file.md) | How the `.daodan` database preserves identities, revisions, manual edits and conflicts |
 
+[Step 9](../architecture/steps/09-check-dependencies.md) checks dependency versions for known vulnerabilities,
+including CVEs. See [current coverage](../architecture/services/security.md#what-the-inventory-covers)
+and [planned work on dependency security](../plans/prodotto-minimo/piano.md#09-sicurezza-delle-dipendenze--daodan-sicurezza-dipendenze).
+
 ## Implemented experiments
 
 [AI stack review](proposed/stack-review.md) can flag missing or conflicting technology assignments in step 4.

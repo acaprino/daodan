@@ -10,7 +10,7 @@ e la proposta per il [passo 7](../architecture/steps/07-run-and-observe.md). L�
 e chi se ne occuperebbe. «Verifica» indica come accettarla o scartarla. Le misure di Daodan sono in fondo.
 L’aggiornamento del **18 dicembre 2026** distingue gli estratti MIT di FlowState nel benchmark dai riferimenti di progetto.
 
-[Alumnium](#alumnium) · [Midscene](#midscene) · [Agent TARS](#agent-tars) · [Playwright](#playwright-e-playwright-mcp) · [FlowState](#flowstate) · [Cua Driver](#cua-driver) · [agent-desktop](#agent-desktop) · [Mukade](#mukade) · [Misure](#misure-di-daodan) · [Confronto](#confronto-proposto)
+[Alumnium](#alumnium) · [Midscene](#midscene) · [Agent TARS](#agent-tars) · [Playwright](#playwright-e-playwright-mcp) · [FlowState](#flowstate) · [Cua Driver](#cua-driver) · [agent-desktop](#agent-desktop) · [Mukade](#mukade) · [Studi](#studi-sulla-verifica-dei-gesti) · [Misure](#misure-di-daodan) · [Confronto](#confronto-proposto)
 
 ## Alumnium
 
@@ -191,6 +191,22 @@ o segnalare la lacuna. Nessuna sostituzione automatica del motore.
 Le licenze indicate sono quelle delle fonti consultate. Per ogni futuro riuso di testo o codice,
 registrare revisione, file d’origine, destinazione, modifiche e avvisi richiesti dalla licenza.
 Per una nuova dipendenza valutare anche la [copertura del passo 9](../adr/2026-12-13-evolve-the-dependency-check-with-each-technology-daodan-recognizes.md).
+
+## Studi sulla verifica dei gesti
+
+Il [confronto D22.2](../plans/prodotto-minimo/piano.md#73--d222--confrontare-navigazione-scritta-e-assistita-su-app-reali)
+chiede di contare i passaggi che l’agente dichiara conclusi per errore. Le tre fonti raccolte il **20 dicembre 2026**
+suggeriscono come controllare l’esito indipendentemente dall’agente. Le ipotesi restano da misurare in Daodan.
+
+| Studio | Metodo degli autori | Ipotesi per Daodan |
+| --- | --- | --- |
+| Zhou et al., [WebArena](https://arxiv.org/abs/2307.13854) (2023, §3.2) | Per la navigazione e le modifiche verificano lo stato della pagina o i dati del sito. Più percorsi possono soddisfare lo stesso obiettivo. | Usare lo stesso controllo finale per la navigazione scritta e quella assistita, anche se cambiano i gesti. |
+| Rawles et al., [AndroidWorld](https://arxiv.org/abs/2405.14573) (2024, §§3.3–3.4) | Preparano compiti parametrizzati, verificano lo stato del dispositivo e ripristinano l’ambiente. Quando lo stato è inaccessibile controllano la UI. | Variare il dato da salvare a ogni prova e controllare che fosse assente all’inizio. Registrare quando l’unica prova è visiva. |
+| Raffalli, [Explore, Compile, Replay](https://doi.org/10.5281/zenodo.24565285) (2026, solo abstract) | La traccia contiene azioni e verifiche. Il test generato gira senza modello. Una correzione del gesto deve conservare le verifiche originali. | Nel [replay](../plans/esplorazione-ui-guidata-dall-ai.md#validazione-registro-replay-copertura) tenere fisso l’esito atteso quando cambia il controllo. Una verifica fallita resta tale. |
+
+**Controprova proposta.** Su più progetti in Kiri, confrontare due casi in cui appare «Salvato».
+In uno il nuovo valore persiste alla riapertura, nell’altro manca. Se l’agente dichiara riuscito il
+salvataggio e il valore manca, contare un falso successo. Se la rilettura è impossibile, indicare «non verificato».
 
 ## Misure di Daodan
 
