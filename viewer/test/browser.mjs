@@ -1760,8 +1760,8 @@ try {
   assert.equal(await elements.getByText('file · in web', { exact: true }).count(), 3);
   await opens('checkout.tsx').click();  // nested group in place
   await frame('checkout.tsx').waitFor();
+  await comes('pay');  // Keep the focus on the opened group: fitting the whole graph can take it out of view.
   await rest();
-  await fitAll();
   assert.ok(await inFrame('pay', 'checkout.tsx') && await inFrame('api.ts', 'web'));
   await thing('pay').click();
   await details.getByRole('heading', { name: 'pay', exact: true }).waitFor();
