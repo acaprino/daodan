@@ -5,6 +5,9 @@
 **Quali dipendenze Daodan riconosce, esegue e verifica?** La [matrice di copertura](plans/copertura-dipendenze.md)
 elenca anche i gestori senza supporto, con lo stato per fase e le prove che mancano.
 
+**Che cosa manca al prodotto minimo, e in che ordine?** Il [piano a wave](plans/prodotto-minimo/README.md) mette in
+fila 100 attività con dipendenze, prompt e decisioni aperte. È una proposta del 20 dicembre 2026.
+
 Per gli altri filoni lo stato di ogni voce si aggiorna nel [piano attivo di refactoring](plans/refactoring.md)
 o nel [backlog differito](backlog.md). La [documentazione tecnica](architecture/README.md) descrive i passi in uso.
 
