@@ -2538,7 +2538,7 @@ def run_step(tmp_path, entries: list[dict], runs: list[list[dict]], state: str =
     static_store(manifest)
     seen: dict = {}
     record = {"services": entries, "tests": [], "ci_steps": list(ci_steps)}
-    with mock.patch.object(premap, "ensure", return_value=record), \
+    with mock.patch.object(premap, "current", return_value=record), \
             mock.patch.object(dynamic, "observers", return_value=[observer_of(seen, runs, state, stepped, found)]):
         _result, events, _asked = step(manifest)
     return seen, events
@@ -2590,7 +2590,7 @@ def test_the_app_s_run_gets_the_services_says_its_own_gaps_and_not_again_those_t
         given.update(services=services, env=env)
         said.services.extend(started)
         return {"state": "done", "exit_code": 0, "outputs": []}
-    with mock.patch.object(premap, "ensure", return_value=record), \
+    with mock.patch.object(premap, "current", return_value=record), \
             mock.patch.object(dynamic, "observers", return_value=[observer_of(seen, [started])]):
         _result, events, _asked = step(manifest, box)
     assert given == {"services": seen["services"], "env": {"DATABASE_URL": DATABASE_URL}}
@@ -2637,7 +2637,7 @@ def runs_of_two_steps(tmp_path, entries: list[dict], runs=(), ci_steps=(), stepp
     observe = module.observe
     module.observe = lambda *given: calls.append(given) or observe(*given)
     record = {"services": entries, "tests": [], "ci_steps": list(ci_steps)}
-    with mock.patch.object(premap, "ensure", return_value=record), \
+    with mock.patch.object(premap, "current", return_value=record), \
             mock.patch.object(dynamic, "observers", return_value=[module]):
         step(manifest)
         step(manifest)

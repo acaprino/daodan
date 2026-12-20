@@ -18,7 +18,7 @@ import audit
 from daodan.core import module_derive, modules, pipeline, premap, snapshot, stack_recognition, technologies
 
 
-PHASES = [(stack_recognition, "fresh"), (stack_recognition, "_inputs"), (premap, "ensure"), (premap, "derive"),
+PHASES = [(stack_recognition, "fresh"), (stack_recognition, "_inputs"), (pipeline.FindModules, "ensure_premap"), (premap, "derive"),
           (module_derive, "_read_units"), (modules, "ensure_structure"), (technologies, "ensure"),
           (technologies, "state"), (technologies, "derive"), (technologies, "_inputs")]
 

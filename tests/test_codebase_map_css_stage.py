@@ -18,7 +18,7 @@ SCRIPTS = HERE.parent / "daodan/core"
 for path in (str(HERE),):
     if path not in sys.path:
         sys.path.insert(0, path)
-from daodan.core import resolve_edges  # noqa: E402
+from daodan.core import premap, resolve_edges  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.indexers import css, runtime  # noqa: E402
 from test_codebase_map_css_graph import project_copy, replayer  # noqa: E402
@@ -32,6 +32,7 @@ def project(tmp_path):
     root, recording = project_copy("css", tmp_path)
     manifest = tmp_path / "manifest.sqlite"
     snapshot.read_project(root, manifest)
+    premap.write(manifest)
     return root, manifest, replayer(recording)
 
 

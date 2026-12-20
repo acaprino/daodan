@@ -225,9 +225,8 @@ def snapshot(manifest: Path):
             return _unavailable("snapshot missing")
         from daodan.core import premap, technologies
         confinement.reject_link_chain(technologies.path(manifest))
-        confinement.reject_link_chain(premap.path(manifest))
-        facts = premap.load_record(manifest)
-        if not premap.binding_matches(manifest, facts["binding"]) or technologies.state(manifest, facts=facts) != "fresh":
+        facts = premap.current(manifest)
+        if technologies.state(manifest, facts=facts) != "fresh":
             return _unavailable("stale dependency evidence, refresh the snapshot first")
         return _analyze(path, manifest, technologies.recorded(manifest), facts)
     except Exception as error:

@@ -161,7 +161,12 @@ def write_graph(manifest: Path, *, edges: bool = True, record=None, inventory=No
             previous = None
     stamp = _edges_stamp(manifest)
     if record is None:
-        record = _premap_record(manifest)
+        if previous and previous.get("premap_digest") and not previous.get("premap_in_memory"):
+            # A resumed assembly must not erase the build units when their model becomes unavailable.
+            from daodan.core import premap
+            record = premap.load_record(manifest)
+        else:
+            record = _premap_record(manifest)
     with open_snapshot(manifest) as store:
         digest = inventory_digest(store)
         before = _inputs_digest(manifest, store, digest)
@@ -199,8 +204,7 @@ def _premap_record(manifest: Path) -> dict | None:
     """The pre-map beside the manifest when it is this snapshot's; None without one, so the graph is `derive`'s alone."""
     from daodan.core import premap  # imports this module
     try:
-        record = premap.load_record(manifest)
-        return record if premap.binding_matches(manifest, record["binding"]) else None
+        return premap.load_record(manifest)
     except (OSError, ValueError, KeyError):
         return None
 

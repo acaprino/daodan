@@ -57,6 +57,7 @@ def test_check_dependencies_runs_when_link_calls_fails(tmp_path, monkeypatch, fa
     (project / "requirements.txt").write_text("requests==2.0.0\n", encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(Path(project), manifest)
+    pipeline.run(manifest, stop="find_modules", fast_scan=True)
 
     def broken(*args, **kwargs):
         raise failure

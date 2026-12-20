@@ -94,12 +94,14 @@ RESOLVER = dynamic.resolver(observer)
 
 
 def write_project(folder: Path, files: dict = FILES) -> tuple[Path, Path]:
+    from daodan.core import premap
     project = folder / "project"
     for rel, text in files.items():
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
         (project / rel).write_text(text, encoding="utf-8", newline="\n")
     manifest = folder / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
+    premap.write(manifest)
     return project, manifest
 
 
@@ -464,7 +466,7 @@ def test_with_nothing_said_the_step_runs_the_preselection_until_the_person_choos
               for root in ("web", "api")]
     explored = mock.Mock(return_value={"state": "ran", "apps": [{"root": "api", "state": "ready"}], "kept": 1, "gaps": []})
     assert dynamic.DEFAULT == "chosen"
-    with mock.patch.object(premap, "ensure", return_value={"starts": starts}), \
+    with mock.patch.object(premap, "current", return_value={"starts": starts}), \
             mock.patch.object(app, "explore", explored):
         for said in (None, "chosen", "preselected"):
             result, _seen, _asked = step(manifest, run_commands=said)
@@ -664,7 +666,7 @@ def test_new_dynamic_step_expires_only_previous_passive_decisions(tmp_path, file
                                       {**ordinary[1], "passive_gap": "passive_scan_not_started"}])
     start = dict(root=".", mode="start", runner=command[0], argv=command, surface="web",
                  declared_in=next(iter(files)), port=None, needs_build=False)
-    with mock.patch.object(premap, "ensure", return_value={"starts": [start]}), \
+    with mock.patch.object(premap, "current", return_value={"starts": [start]}), \
             mock.patch.object(app, "explore", side_effect=RuntimeError("interrupted")) as launch:
         step(manifest, run_commands=mode)
         assert launch.call_count == int(mode != "none")
@@ -685,7 +687,7 @@ def test_the_app_starts_only_in_the_folders_chosen_and_with_none_chosen_nothing_
                "declared_in": f"{root}/package.json#scripts.dev", "port": None, "needs_build": False}
               for root in ("web", "api")]
     explored = mock.Mock(return_value={"state": "ran", "apps": [{"root": "api", "state": "ready"}], "kept": 1, "gaps": []})
-    with mock.patch.object(premap, "ensure", return_value={"starts": starts}), \
+    with mock.patch.object(premap, "current", return_value={"starts": starts}), \
             mock.patch.object(app, "explore", explored):
         step(manifest, run_commands="none")
         offered = dynamic.offered_of(manifest)[dynamic.APP]
@@ -730,7 +732,7 @@ def test_the_base_plan_is_what_the_declarations_preselect_as_kept_items_and_only
                     "declared_in": "web/package.json#scripts.build"}]}
 
     def based(given: dict) -> dict:
-        with mock.patch.object(premap, "ensure", return_value=given):
+        with mock.patch.object(premap, "current", return_value=given):
             step(manifest, run_commands="none")  # nothing runs: a container would raise
         return dynamic.base_of(manifest)
 
@@ -833,7 +835,7 @@ def test_a_phase_of_the_modules_run_is_an_event_with_its_data_and_no_sentence_of
         report("test", **test)
         return {"state": "ran", "apps": [{"root": "web", "state": "ready"}], "kept": 1, "gaps": []}
 
-    with mock.patch.object(premap, "ensure", return_value={"starts": [start]}), \
+    with mock.patch.object(premap, "current", return_value={"starts": [start]}), \
             mock.patch.object(app, "explore", explored):
         _result, seen, _asked = step(manifest)
     said = [(event["kind"], event["message"], event["data"]) for event in seen
@@ -1019,7 +1021,7 @@ def test_any_observer_s_finished_run_that_asked_for_hosts_nobody_answered_is_the
         container.BESIDE.get()[3].asked.extend(asked)
         return {**done, "asked": asked}
     tests = [{"root": ".", "runner": "pytest", "declared_in": "pyproject.toml", "args": ["tests"]}]
-    with mock.patch.object(premap, "ensure", return_value={"tests": tests}), \
+    with mock.patch.object(premap, "current", return_value={"tests": tests}), \
             mock.patch.object(dynamic, "observers", return_value=[observer]):
         _result, seen, _asked = step(manifest, box)
         step(manifest, box)
@@ -1452,7 +1454,7 @@ def chooser(tmp_path: Path) -> tuple[Path, str, SimpleNamespace, list]:
 def test_yes_includes_every_suite_even_with_an_override_and_never_approves_a_proposal_implicitly(tmp_path):
     from daodan.core import commands, premap
     manifest, project, stub, ran = chooser(tmp_path)
-    with mock.patch.object(premap, "ensure", return_value=go_record(CI, PROJECT, ASSISTANT)), \
+    with mock.patch.object(premap, "current", return_value=go_record(CI, PROJECT, ASSISTANT)), \
             mock.patch.object(dynamic, "observers", return_value=[stub]):
         step(manifest, run_commands="none")
         offered = dynamic.offered_of(manifest)
@@ -1481,7 +1483,7 @@ def test_yes_keeps_two_independent_scripts_of_the_same_runner_in_one_folder(tmp_
     stub.plan = javascript.plan
     stub.observe = mock.Mock(side_effect=lambda root, batch, out, engine: {
         "state": "ran", "sites": [], "gaps": [], "runs": [{**run, "state": "ran"} for run in batch["runs"]]})
-    with mock.patch.object(premap, "ensure", return_value=record), \
+    with mock.patch.object(premap, "current", return_value=record), \
             mock.patch.object(dynamic, "observers", return_value=[stub]):
         step(manifest, run_commands="none")
         offered = dynamic.offered_of(manifest)
@@ -1532,7 +1534,7 @@ def test_the_step_offers_every_alternative_and_runs_only_the_chosen_slots_reusin
     from daodan.core import premap
     from daodan.core.dynamic import go
     manifest, project, stub, ran = chooser(tmp_path)
-    with mock.patch.object(premap, "ensure", return_value=go_record(CI, PROJECT)), \
+    with mock.patch.object(premap, "current", return_value=go_record(CI, PROJECT)), \
             mock.patch.object(dynamic, "observers", return_value=[stub]):
         off, seen, _asked = step(manifest, run_commands="none")
         assert off["skipped"] and seen == [] and ran == []  # planned, with nothing said and nothing run
@@ -1563,7 +1565,7 @@ def test_changed_project_memory_invalidates_test_results(tmp_path, monkeypatch):
     from daodan.core import commands, premap
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     manifest, project, stub, ran = chooser(tmp_path)
-    with mock.patch.object(premap, "ensure", return_value=go_record(CI, PROJECT)), \
+    with mock.patch.object(premap, "current", return_value=go_record(CI, PROJECT)), \
             mock.patch.object(dynamic, "observers", return_value=[stub]):
         step(manifest, run_commands="none")
         offer = next(one for one in dynamic.offered_of(manifest)[stub.NAME] if one["source"] == "project")
@@ -1581,7 +1583,7 @@ def test_a_chosen_command_the_project_no_longer_offers_is_a_gap_and_does_not_run
     gone = {"kind": "tests", "root": "svc", "runner": "go test", "source": "ci", "argv": ["go", "test", "./..."],
             "declared_in": ".github/workflows/old.yml#jobs.test.steps.1"}
     commands.choose(project, [gone, {"kind": "tests", "root": "lib", "runner": "go test", "source": None}])
-    with mock.patch.object(premap, "ensure", return_value=go_record(CI, PROJECT)), \
+    with mock.patch.object(premap, "current", return_value=go_record(CI, PROJECT)), \
             mock.patch.object(dynamic, "observers", return_value=[stub]):
         _result, seen, asked = step(manifest, run_commands="chosen")
     [gap] = gaps(seen, "chosen_command_gone")
@@ -1591,7 +1593,7 @@ def test_a_chosen_command_the_project_no_longer_offers_is_a_gap_and_does_not_run
     assert _result["outcome"] == "none"
     assert [one["state"] for one in _result["work"]] == ["no_longer_offered"]
     commands.choose(project, [gone, {**CI, "kind": "tests", "root": "."}])
-    with mock.patch.object(premap, "ensure", return_value=go_record(CI, PROJECT)), \
+    with mock.patch.object(premap, "current", return_value=go_record(CI, PROJECT)), \
             mock.patch.object(dynamic, "observers", return_value=[stub]):
         result, _, _ = step(manifest, run_commands="chosen")
     assert result["outcome"] == "partial"
@@ -1621,7 +1623,7 @@ def test_each_test_batch_gets_only_its_command_environment_and_steps(tmp_path):
 
     stub.observe = inspect
     stored = {commands.env_slot_key("tests", ".", "go test"): {"PRIVATE": "test-private-value"}}
-    with mock.patch.object(premap, "ensure", return_value=record), \
+    with mock.patch.object(premap, "current", return_value=record), \
             mock.patch.object(commands, "env_values", return_value=stored), \
             mock.patch.object(dynamic, "observers", return_value=[stub]):
         step(manifest, run_commands="none")
@@ -1671,7 +1673,7 @@ def test_stage_builds_follow_saved_test_choices(tmp_path):
              "image": {"dockerfile": "Dockerfile", "context": ".", "target": "test"}}
     second = {**first, "declared_in": "ci.yml#jobs.test.steps.2", "image": {**first["image"], "target": "lint"}}
     record = go_record(first, second)
-    with mock.patch.object(premap, "ensure", return_value=record), \
+    with mock.patch.object(premap, "current", return_value=record), \
             mock.patch.object(dynamic, "observers", return_value=[stub]), \
             mock.patch.object(runner, "stage_tests", return_value={"runs": [], "gaps": []}) as staged:
         step(manifest, run_commands="none")
@@ -1805,7 +1807,7 @@ def test_an_arbitrary_command_no_observer_takes_is_a_gap_and_a_proposal_is_none(
     manifest, _project, stub, _ran = chooser(tmp_path)
     record = {**go_record({**SCRIPT, "root": "tools"}, {**SCRIPT, "root": "etc", "by": "assistant", "grade": "proposto"}),
               "units": [{"kind": "go-module", "root": root, "name": root} for root in (".", "lib", "svc")]}
-    with mock.patch.object(premap, "ensure", return_value=record), \
+    with mock.patch.object(premap, "current", return_value=record), \
             mock.patch.object(dynamic, "observers", return_value=[stub]):
         _result, seen, _asked = step(manifest)
     [gap] = gaps(seen, "runner_not_observed")
@@ -1844,7 +1846,7 @@ def test_of_the_person_s_and_the_project_s_pytest_for_one_folder_only_the_picked
     stub.plan = observer.plan
     stub.observe = lambda project, planned, out_dir, engine: given.append(planned["runs"]) or {
         "state": "ran", "sites": [], "gaps": [], "runs": [{**run, "state": "ran"} for run in planned["runs"]]}
-    with mock.patch.object(premap, "ensure", return_value={"tests": [mine, theirs]}), \
+    with mock.patch.object(premap, "current", return_value={"tests": [mine, theirs]}), \
             mock.patch.object(dynamic, "observers", return_value=[stub]):
         step(manifest)
         found = next(one for one in dynamic.offered_of(manifest)[stub.NAME] if one["source"] == "project")

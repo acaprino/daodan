@@ -184,17 +184,12 @@ def one_entry(declared: list[dict]) -> list[dict]:
 
 
 def write(manifest: Path, sources=None, runner=None, report=None, stated: dict | None = None) -> dict:
-    """Derive and publish `entry-points.json` beside the manifest, on the pre-map `stated`: by default the one beside it, of
-    this snapshot, else one derived now (`premap.ensure`)."""
-    from daodan.core.entry_points import flow_entries
+    """Derive entry points from the supplied model or the pre-map already bound to this snapshot."""
     manifest = Path(manifest).resolve()
     target = path(manifest)
     confinement.reject_link_chain(target)
     if stated is None:
-        try:
-            stated = flow_entries.read_record(manifest)
-        except (OSError, KeyError, TypeError, ValueError):
-            stated = premap.ensure(manifest)
+        stated = premap.current(manifest)
     with open_snapshot(manifest) as store:
         stamp = premap._snapshot_stamp(manifest)
         record = derive(manifest, store, stated, sources, runner, report, _found(manifest, inventory_digest(store)))
@@ -252,9 +247,9 @@ def state(manifest: Path, sources=None, runner=None) -> dict:
         return {**report, "state": "corrupt", "reason": str(error)}
     binding = record.get("binding") or {}
     try:
-        stated = _premap_inputs(premap.load_record(manifest))
-    except (OSError, ValueError, TypeError, KeyError):
-        stated = _premap_inputs({})
+        stated = _premap_inputs(premap.current(manifest))
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        return {**report, "state": "stale", "reason": str(error)}
     sources = _chosen(sources, _found(manifest, binding.get("inventory_digest")))
     inputs = _inputs(binding.get("inventory_digest"), binding.get("root"), stated, sources)
     if record.get("inputs_digest") != inputs or not premap.binding_matches(manifest, binding):

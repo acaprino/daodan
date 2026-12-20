@@ -140,8 +140,10 @@ def _run_case(project: Path, source: dict | None, started: float) -> dict:
         stop_responder.set()
         thread.join(timeout=2)
 
-    premap_file = premap.path(manifest)
-    premap_record = json.loads(premap_file.read_text(encoding="utf-8")) if premap_file.is_file() else {}
+    try:
+        premap_record = premap.current(manifest)
+    except premap.Unavailable:
+        premap_record = {}
     try:
         ep_record = entry_points.read_record(manifest) or {}
     except (OSError, ValueError, KeyError, TypeError):
@@ -262,7 +264,7 @@ def _run_fixture(project: Path, asks: dict, started: float) -> dict:
     snapshot.read_project(project, manifest)
 
     def mapped() -> dict:
-        return premap.write(
+        return pipeline.FindModules.ensure_premap(
             manifest,
             sources=[item for item in premap.SOURCES
                      if not hasattr(item, "commands") or item in (

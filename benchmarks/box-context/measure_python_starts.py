@@ -17,7 +17,7 @@ def measure(case: str, work: Path) -> dict:
     stack = stack_recognition.recorded(manifest)
     if "stack-analyser" not in stack.get("ran", ()):
         raise RuntimeError(f"{case}: stack-analyser unavailable: {stack.get('gaps')}")
-    record = json.loads(premap.path(manifest).read_text(encoding="utf-8"))
+    record = premap.load_record(manifest)
     proof = next((entry["signs"] for entry in stack["found"] if entry["id"] == "python"), [])
     reader = next((s["state"] for s in record["sources"] if s["source"] == premap.label(premap.python_build)), None)
     scripts = {s["declared_in"]: s["argv"] for s in record.get("starts", ()) if "#project.scripts." in s["declared_in"]}

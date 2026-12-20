@@ -177,9 +177,9 @@ class FlowFixtureTests(unittest.TestCase):
         (project / "app/web/package.json").write_text('{"name": "web", "dependencies": {"express": "5"}}', encoding="utf-8")
         from daodan.core import premap
         from model_answers import answered, npm_package
-        with answered(premap.npm, [npm_package("app/web", "web")]):
-            service.create_run("app", "flows", engine=False)
-            asked = service.flows("flows")
+        self.enterContext(answered(premap.npm, [npm_package("app/web", "web")]))
+        service.create_run("app", "flows", engine=False)
+        asked = service.flows("flows")
         self.assertEqual(asked["status"], "needs_rules")
         self.assertEqual([(unit["paths"], unit["technologies"]) for unit in asked["technologies"]],
                          [(["."], ["python"]), (["app/web"], ["express", "nodejs", "typescript"])])

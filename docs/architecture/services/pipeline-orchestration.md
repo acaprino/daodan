@@ -81,6 +81,12 @@ the code meets it.
    re-raised after `step.failed` when the step's `WITHOUT` is `None`; otherwise it is logged as an error with
    `WITHOUT` as remedy, the result is `{failed}`, and `step.finished` carries `failed`.
 
+Resuming at steps 5, 6 or 7 requires a current `premap.json`, even when step 6 has cached entries.
+A missing, stale or corrupt record causes `step.failed` with the remedy to
+[restart at step 4](../steps/04-find-modules.md#pre-map-ownership-and-recovery). The runner keeps the
+requested bounds. Step 8 can assemble a graph that never used a pre-map. If an existing graph depends on
+a missing or invalid record, assembly reports the gap and preserves the graph. Step 9 reports `unavailable`.
+
 `link_calls` and `assemble_graph` each have one independent successor: when `link_calls` fails, `_run_steps` runs a
 selected `find_entry_points` once before stopping or re-raising; when `assemble_graph` fails, `_run_steps` runs a
 selected `check_dependencies` once and preserves the assembly failure. Cancellation skips both finalizations.

@@ -16,6 +16,7 @@ def test_noir_candidates_reopen_without_running_a_command_or_installing_packages
     outside = {**route, "handler": {**route["handler"], "path": "/work/vendor/other.py"}}
     calls, run = recorder([{"returncode": 0, "stdout": json.dumps({"endpoints": [route, outside]}), "stderr": ""}])
     runner = container_runner.runner(manifest)
+    premap.write(manifest)
     with patch.object(container, "run_commands", run):
         original = entry_points.ensure(manifest, (noir,), runner)
         with patch.object(premap, "inventory_digest", side_effect=AssertionError("unchanged snapshot reread")), \
@@ -46,6 +47,7 @@ def test_no_engine_carries_the_reason_and_never_runs_noir_on_the_host(tmp_path):
     from daodan.core.entry_points import noir
     _, manifest = manifest_of(tmp_path, {"app.py": "pass\n"})
     _, run = recorder(state="gap")
+    premap.write(manifest)
     with patch.object(container, "run_commands", run):
         entry_points.write(manifest, sources=(noir,), runner=container_runner.runner(manifest))
     candidates, gaps = noir.evidence(manifest)
@@ -59,6 +61,7 @@ def test_only_a_repeat_of_the_same_disabled_container_skips_the_premap(tmp_path,
     _, manifest = manifest_of(tmp_path, {"api.py": "pass\n"})
     sources = (noir,)
     monkeypatch.setenv("DAODAN_CONTAINER", "off")
+    premap.write(manifest)
     entry_points.ensure(manifest, sources)  # reader-only scan, no container attempt yet
     with patch.object(container, "find_engine", wraps=container.find_engine) as probe:
         attempted = entry_points.ensure(manifest, sources, pipeline._runner(manifest))
@@ -99,6 +102,7 @@ def test_a_noir_server_action_is_no_entry_and_no_route_of_the_flows(tmp_path):
                 "handler": {"path": f"/work/{file}", "line": line, "name": name}}
     report = {"endpoints": [endpoint("/api/pay", "", "app/api/pay/route.ts", "POST", 1),
                             endpoint("/pay", "server-action", "app/checkout/actions.ts", "pay", 3)]}
+    premap.write(manifest)
     entry_points.write(manifest, sources=(noir,), runner=lambda commands: [
         {"root": "/work", "returncode": 0, "stdout": json.dumps(report), "stderr": ""}])
     assert [(r["path"], r["shape"], r["kind"]) for r in noir.recorded(manifest)] == [
@@ -111,6 +115,7 @@ def test_new_premap_toolchains_invalidate_entry_points(tmp_path):
     from daodan.core import premap
     from daodan.core.entry_points import noir
     _, manifest = manifest_of(tmp_path, {"api.py": "pass\n"})
+    premap.write(manifest)
     entry_points.write(manifest, sources=(noir,), runner=lambda _commands: [
         {"root": "/work", "returncode": 0, "stdout": '{"endpoints": []}', "stderr": ""}])
     assert entry_points.state(manifest, sources=(noir,))["state"] == "fresh"
@@ -123,6 +128,7 @@ def test_new_premap_toolchains_invalidate_entry_points(tmp_path):
 def test_a_premap_made_with_the_old_noir_marker_is_stale(tmp_path):
     from daodan.core.entry_points import noir
     _, manifest = manifest_of(tmp_path, {"api.py": "pass\n"})
+    premap.write(manifest)
     record = entry_points.write(manifest, sources=(noir,), runner=lambda commands: [
         {"root": "/work", "returncode": 0, "stdout": '{"endpoints": []}', "stderr": ""}])
     assert entry_points.state(manifest, sources=(noir,))["state"] == "fresh"

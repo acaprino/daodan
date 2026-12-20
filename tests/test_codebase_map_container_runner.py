@@ -38,8 +38,9 @@ def write_both(manifest, sources, runner=None) -> dict:
     first, then the record of the entry points of the others on it, which is returned."""
     def entry(source):
         return source.__name__.startswith("daodan.core.entry_points.")
-    premap.write(manifest, sources=tuple(source for source in sources if not entry(source)))
-    return entry_points.write(manifest, sources=tuple(source for source in sources if entry(source)), runner=runner)
+    stated = premap.write(manifest, sources=tuple(source for source in sources if not entry(source)))
+    return entry_points.write(manifest, sources=tuple(source for source in sources if entry(source)),
+                              runner=runner, stated=stated)
 
 
 def bound(manifest, record) -> list[dict]:
@@ -399,6 +400,8 @@ def test_smoke_each_tool_runs_in_the_container_and_states_its_facts(tmp_path, to
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     writer = entry_points if source in entry_points.SOURCES else premap  # Noir and the frameworks write their own record
+    if writer is entry_points:
+        premap.write(manifest)
     record = writer.write(manifest, sources=sources, runner=container_runner.runner(manifest, engine=engine))
     print(json.dumps({"tool": tool, "sources": record["sources"], "units": len(record.get("units", ())),
                       "gaps": record["gaps"][:5]}, indent=1)[:3000])

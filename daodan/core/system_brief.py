@@ -317,7 +317,7 @@ def _observations(manifest: Path, edges: list[dict]) -> tuple[bool, dict]:
 def brief(manifest: Path, rules: list[dict]) -> dict:
     """The system brief of a snapshot under its link rules."""
     manifest = Path(manifest).resolve()
-    facts = premap.ensure(manifest)
+    facts = premap.current(manifest)
     record = technologies.ensure(manifest, facts=facts)  # before the links, whose external nodes are its services
     links = flows.cached_links(manifest, rules)
     graph = modules.load_graph(Path(modules.ensure_graph(manifest)["graph"]))

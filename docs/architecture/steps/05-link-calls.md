@@ -34,7 +34,7 @@ leaves the index available with state `partial` and a cause. The next analysis a
 | **Reads** | `snapshot` with its files read, and `premap` (units, packages, toolchains, declared hosts) |
 | **Writes** | `engine-edges.sqlite` (`EDGE_SCHEMA = 5`; tables `meta`, `edges`, `holes`, `externals`) and `engine-report.json` beside the manifest; each stage's index in `index-cache/<NAME>/` |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`): every analyzer declares `NEEDS_CONTAINER = True`, Python and the stylesheets included. See [Run the analysed project's code only in Daodan's container](../../adr/2026-12-11-run-project-code-only-in-daodans-container.md) |
-| **Failure** | Fatal (`WITHOUT = None`) when the store cannot be read or holds only its inventory (`StepFailed`: «the snapshot holds only its inventory»). Inside the pass a failed stage stops no other language, except a stage that ran out of memory, which stops the heavier ones after it |
+| **Failure** | Fatal (`WITHOUT = None`) when the store cannot be read, holds only its inventory or lacks a current pre-map. Inside the pass a failed stage stops no other language, except a stage that ran out of memory, which stops the heavier ones after it |
 | **Freshness** | Per analyzer, not per step. A stage is skipped when the store is bound to this snapshot (`read_edge_store`: `EDGE_SCHEMA`, `logical_digest`, parser fingerprint, resolver version) and each of its languages' entries is `fresh`, written by the same adapter code and engine pin (`engine_pass.from_source`) under the same pre-map facts (`configured_languages`). A stage that runs reuses its index from `index-cache/` when its inputs are unchanged (`engine_pass._inputs`: the adapter's fingerprint, its options, the manifests and build files, a digest of each file with everything it imports) |
 
 The step guarantees, for each language it writes, the accounting invariant `sites = answered + holes` over all the
@@ -54,14 +54,10 @@ A cache hit requires matching SHA-256 checksums for the stored artifacts, includ
 Pyright configuration and distribution file inventory when available. Missing or damaged files cause a
 cache miss. Entries written before checksums were introduced are rebuilt on first use.
 
-### Contract departures
-
-The step's inputs, output, `EXECUTES`, `WITHOUT` and per-analyzer skipping match
-[`pipeline-contract.md`](../../specs/pipeline-contract.md#the-nine-steps). One departure from «one owner per fact»:
-
-- **A stage can derive the pre-map.** `index_stage` takes the pre-map with `premap.ensure`, which derives and writes
-  `premap.json`, the record of Step 4, when the one beside the manifest is not fresh. In a pipeline run Step 4 has
-  written it before; a stage run alone (`resolve_edges --engine NAME`) may write it.
+Both `engine_pass.run_pass` and a standalone stage (`resolve_edges --engine NAME`) require a current
+pre-map before indexing. If the record is missing, corrupt or stale, the caller gets the cause and the
+remedy to [resume at Step 4](04-find-modules.md#pre-map-ownership-and-recovery). Index and report
+destinations cannot overwrite `premap.json`.
 
 ## Mechanics
 

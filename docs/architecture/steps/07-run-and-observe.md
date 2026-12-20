@@ -29,7 +29,7 @@ for the remaining checks before enabling a model during an analysis.
 | **Module edges** | Before command discovery, `script_discovery.assist` calls `modules.ensure_graph` to fill missing `imports` and `calls` in `modules.json`. In a full pass this step writes them [before step 8](../../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md). |
 | **Observation records** | When commands run, `code_graph.write_observed` stores observed edges in `engine-edges.sqlite`. Observer records go under `dynamic-runs/<observer>/`, Dockerfile test stages in `dynamic-runs/stages/stages.json` and explored controls in `observed-controls.json`. |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`, through `container.run_in_container`) |
-| **Failure** | Non-fatal (`WITHOUT = "the graph is the static one; run the analysis again"`) |
+| **Failure** | A missing, corrupt or stale [pre-map](04-find-modules.md#pre-map-ownership-and-recovery) raises `StepFailed` before command discovery, even in mode `none`. On observation failure the static graph remains available. |
 | **Default** | `chosen` uses the local selection, or the preselection when no choice exists. An empty selection stays empty. With `none`, the step lists alternatives and ends `step.skipped` without starting a container. [Decision and amendment](../../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md) |
 
 The step guarantees that planning runs nothing, that a command is never guessed, and that an observed edge proves a
@@ -92,9 +92,10 @@ no call site
    and tests
    ([AI touchpoints](../services/ai-touchpoints.md#command-discovery-task)). A failure here is a warning, never the
    step's.
-2. **Plan** (`dynamic.run`). Each observer whose languages have a fresh graph in the store plans from the pre-map
-   merged with the stated commands and the proposals of the `commands` task and of `ui.json`
-   (`script_discovery.proposed`). The alternatives are written to `dynamic-runs/offered.json`, with the app's
+2. **Plan** (`dynamic.run`). The planner reads `premap.current(manifest)` even when no observer applies.
+   It merges the stated commands and proposals from the `commands` task and `ui.json` in memory
+   (`script_discovery.proposed`). Each observer whose languages have a fresh graph plans from that model.
+   The alternatives are written to `dynamic-runs/offered.json`, with the app's
    starts and the Dockerfile stages. Beside them, `dynamic-runs/base.json` (`dynamic.base`, `dynamic.base_of`) is the
    base plan: what each slot preselects from the project's declarations alone, never a command the person stated or a
    proposal, as the items of a plan of the model (`module_commands.item`): a declared test has the words of its FOUND

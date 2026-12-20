@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from daodan.core import service_registry, snapshot, stack_analyser, stack_recognition, technologies
+from daodan.core import pipeline, service_registry, snapshot, stack_analyser, stack_recognition, technologies
 
 
 def test_every_catalogue_host_matches_only_its_exact_authority(real_stack, tmp_path):
@@ -92,6 +92,7 @@ def test_host_evidence_reaches_the_stack_without_claiming_a_configured_service(r
     (project / ".env").write_text('URL=https://api.telegram.org/not-read', encoding="utf-8")
     manifest = tmp_path / "output" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
+    pipeline.run(manifest, stop="find_modules", fast_scan=True)
     result = technologies.ensure(manifest)
     mention = next(e for e in result["mentioned"] if e["id"] == "telegram")
     (sign,) = mention["signs"]

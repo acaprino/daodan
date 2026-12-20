@@ -29,6 +29,7 @@ def test_angulars_pre_map_rows_are_the_same_whether_or_not_the_snapshot_declares
         _, manifest = manifest_of(tmp_path / name, angular_tests.project_files())
         if strip:
             _without_declarations(manifest)
+        premap.write(manifest)
         record = entry_points.write(manifest, sources=(entry_points.angular,), runner=lambda commands: angular_tests.recorded("fixture.json"))
         rows.append(sorted(record["framework_entries"], key=lambda row: (row["site"], row["column"], repr(row))))
     assert rows[0] and rows[0] == rows[1]
@@ -39,6 +40,7 @@ def test_the_links_still_bind_each_event_to_the_method_of_its_class(tmp_path):
     """The binding moved to the links: the three cases of the fixture still end on their methods there."""
     from daodan.core import entries
     _, manifest = manifest_of(tmp_path, angular_tests.project_files())
+    premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.angular,), runner=lambda commands: angular_tests.recorded("fixture.json"))
     bound = {(row["site"], row["symbol"]) for row in entries.compiled([], manifest) if not row.get("gap")}
     app, html = angular_tests.APP, "src/app/app.component.html"

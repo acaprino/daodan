@@ -826,13 +826,18 @@ def test_the_graph_groups_files_by_their_smallest_module_or_else_by_their_direct
     assert (tree["grouping"], tree["nodes"], tree["edges"]) == ("directories", alone["nodes"], alone["edges"])
 
 
+def _levels_npm():
+    from daodan.core import premap
+    from model_answers import answered, npm_package
+    return answered(premap.npm, [npm_package("web", "web"), npm_package("admin", "admin")])
+
+
 @pytest.fixture(scope="module")
-def levels(real_stack, tmp_path_factory):
+def levels_run(real_stack, tmp_path_factory):
     """A run with three build units, a service the stack recognises, declared and mentioned by a host in a URL, a
     framework two of them declare, a service only mentioned by a host, a library the registry knows, a tool and a library it does not know, a deduced link between two units and a module with a
     directory whose files call each other, one holding a class with two methods."""
-    from daodan.core import mcp_service, premap
-    from model_answers import answered, npm_package
+    from daodan.core import mcp_service
     pets = HERE.parent / "tests/fixtures/benchmarks/connection-points/fixtures/pets"
     project = tmp_path_factory.mktemp("levels") / "project"
     shutil.copytree(pets / "app", project)
@@ -862,10 +867,17 @@ def levels(real_stack, tmp_path_factory):
     git(project, "add", "-A")
     git(project, "commit", "-q", "-m", "levels")
     service = mcp_service.MapService(project)
-    with answered(premap.npm, [npm_package("web", "web"), npm_package("admin", "admin")]):  # npm names its packages
+    with _levels_npm():
         service.create_run(".", "levels", engine=False)
         service.flows("levels", rules=json.loads((pets / "rules.json").read_text(encoding="utf-8"))["rules"])
     return service
+
+
+@pytest.fixture
+def levels(levels_run):
+    # The source mode is part of the pre-map digest. Keep it stable only for tests that use this run.
+    with _levels_npm():
+        yield levels_run
 
 
 def leveled(service, folder: Path):

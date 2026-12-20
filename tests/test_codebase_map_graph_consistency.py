@@ -78,6 +78,7 @@ def test_bad_scip_is_never_reused(tmp_path, exit_code, corrupt, vue):
     if vue:
         files["app.vue"] = '<script lang="ts">export const f = 1;</script>\n'
     root, manifest = manifest_of(tmp_path, files)
+    premap.write(manifest)
 
     def fake(*args, out_dir, **kwargs):
         (out_dir / "out").mkdir(parents=True)
@@ -90,8 +91,7 @@ def test_bad_scip_is_never_reused(tmp_path, exit_code, corrupt, vue):
         (out_dir / container.RECORD_NAME).write_text(json.dumps(row) + "\n", encoding="utf-8")
         return {"state": "done", "exit_code": exit_code, "outputs": ["out/index.scip"]}
 
-    with (patch.object(premap, "ensure", return_value={}),
-          patch.object(sandbox_factory.ContainerRuntimeFactory, "acquire", return_value=nullcontext(None)),
+    with (patch.object(sandbox_factory.ContainerRuntimeFactory, "acquire", return_value=nullcontext(None)),
           patch.object(typescript, "_project_files", side_effect=AssertionError("rescanned the checkout")),
           patch.object(typescript, "_extending", wraps=typescript._extending) as extending,
           patch.object(container, "run_in_container", side_effect=fake) as runner):

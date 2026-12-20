@@ -344,7 +344,7 @@ class DependencyCliTests(unittest.TestCase):
         })
 
     def check_cli(self, old, new, extra=None, sources=None):
-        from daodan.core import technologies
+        from daodan.core import pipeline
 
         # No external program. Use Daodan's npm reader, module graph and store receipts.
         npm = {"id": "npm", "category": "tool", "name": "npm", "kind": "project",
@@ -369,7 +369,7 @@ class DependencyCliTests(unittest.TestCase):
                 manifest = folder / side / "manifest.sqlite"
                 manifest.parent.mkdir()
                 snapshot.read_project(project, manifest)
-                technologies.ensure(manifest)
+                pipeline.run(manifest, stop="find_modules", fast_scan=True)
                 paths.append(str(manifest))
                 with snapshot.open_snapshot(manifest) as store:
                     context[side] = snapshot._snapshot_info(store)

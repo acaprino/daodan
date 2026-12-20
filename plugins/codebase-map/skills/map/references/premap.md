@@ -1,8 +1,8 @@
 # Pre-map
 
-`scripts/premap/` writes `premap.json` (`daodan/premap/v1`) beside the
-manifest, in Daodan's store, never in the project: what the project holds and
-what each unit's analysis needs, before any indexer. The indexer stage and the
+Only Step 4 (`find_modules`) writes `premap.json` (`daodan/premap/v1`) beside the
+manifest in Daodan's store. It records what the project holds and
+what each unit's analysis needs before indexing. The indexer stage and the
 container read it and decide nothing on their own. It holds the project's
 structure (units, workspaces and their members, the edges between units,
 source roots and configuration, excluded files), the toolchain
@@ -14,14 +14,15 @@ reachable external crates and their exact versions under each build module's `re
 A member's development dependencies count when that member is the root of the query.
 An empty inventory records a successful resolution with no external crates. A missing
 resolution leaves the field absent and the pre-map records the reason when the command did not run or failed.
-`premap.ensure(manifest, runner=None)` returns it, derived again when the
-snapshot or a source version changed, or when a runner is given and the model
-commands have not run; `premap.state(manifest, runner=None)` says `fresh`,
-`stale`, `missing` or `corrupt`.
+
+`premap.current(manifest)` reads the model for the current snapshot and source inputs.
+`premap.state(manifest)` reports `fresh`, `stale`, `missing` or `corrupt`.
+When the record is unavailable, resume at `find_modules`. A full pass through
+that step retries deferred model commands in Daodan's container.
 
 ## Sources
 
-A source is a thin adapter in `scripts/premap/` (`NAME`, `VERSION`, `RANK`)
+A source is a thin adapter in `daodan/core/premap/` (`NAME`, `VERSION`, `RANK`)
 that states facts in the shape below; Daodan detects nothing on its own. A
 reader reads files and runs nothing (`run(context)`). A model source is a
 build system's own command, run in Daodan's container: `commands(context)`

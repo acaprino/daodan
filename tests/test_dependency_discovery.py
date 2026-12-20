@@ -5,6 +5,7 @@ from contextlib import closing, nullcontext
 import pytest
 
 from daodan.core import edge_store, edge_view, engine_pass, mcp_service, premap, sandbox_factory, snapshot
+from daodan.core.pipeline import FindModules
 from daodan.core.dynamic import app
 from daodan.core.indexers import python
 from daodan.core.premap import requirements, uv_pip
@@ -44,10 +45,10 @@ def test_failed_uv_resolution_can_recover_on_next_full_pass(checkout):
     def offline(commands, **_):
         return [{"returncode": 1, "stdout": "", "stderr": "network timeout", "root": "/work"} for _ in commands]
 
-    record = premap.ensure(checkout, runner=offline)
+    record = FindModules.ensure_premap(checkout, runner=offline)
     assert record["packages"] and any(g["kind"] == "model_failed" for g in record["gaps"])
-    assert premap.ensure(checkout)["gaps"] == record["gaps"]  # a read never retries a tool
-    recovered = premap.ensure(checkout, runner=uv("3.11"))
+    assert premap.load_record(checkout)["gaps"] == record["gaps"]  # a read never retries a tool
+    recovered = FindModules.ensure_premap(checkout, runner=uv("3.11"))
     assert recovered["package_graphs"][0]["nodes"][1]["version"] == "3.11"
     assert not any(g["kind"] == "model_failed" for g in recovered["gaps"])
 
@@ -291,7 +292,10 @@ def test_an_invalid_python_graph_does_not_break_freshness_for_go(checkout):
     entries = {"go": {"options_digest": engine_pass._key(options)}}
     assert engine_pass.configured_languages(checkout, entries) == entries
     graph = record["package_graphs"][0]
-    for malformed in (None, {}, {"sources": None}, {"sources": [None]}, {"sources": 1}):
+    record["package_graphs"] = [None]
+    premap.path(checkout).write_text(json.dumps(record), encoding="utf-8")
+    assert engine_pass.configured_languages(checkout, entries) == {}  # invalid record, no trustworthy model
+    for malformed in ({}, {"sources": None}, {"sources": [None]}, {"sources": 1}):
         record["package_graphs"] = [malformed]
         premap.path(checkout).write_text(json.dumps(record), encoding="utf-8")
         assert engine_pass.configured_languages(checkout, entries) == entries

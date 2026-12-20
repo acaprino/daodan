@@ -391,6 +391,7 @@ def test_a_page_control_posting_to_a_methodless_server_route_links_page_to_serve
     from daodan.core import entry_points
     import test_codebase_map_premap_sveltekit as sk
     _, manifest = sk.manifest_of(tmp_path, sk.project())
+    sk.premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.sveltekit,), runner=sk.runner_for(sk.answers())[1])
     post_blog = {
         "role": "button", "name": "Comment", "url": None, "occurrence": 0, "state": "pressed",

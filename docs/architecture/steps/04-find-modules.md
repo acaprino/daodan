@@ -40,6 +40,25 @@ in `stack-review-box.json` beside the technology record. The suggestions do not 
 `technologies.json`. Without an engine the task records a stub. See the [data model](../../concepts/data-model.md)
 for the records and their readers.
 
+### Pre-map ownership and recovery
+
+Only `FindModules.ensure_premap` decides whether to reuse or rebuild `premap.json`. Step 4 resolves the
+optional stack input before choosing the sources. On a rebuild, `premap.write` checks that the snapshot
+stayed unchanged during discovery, validates the record and replaces the file atomically.
+
+`premap.load_record` checks the schema and rows, then compares the inventory digest, root, unread files
+and exclusions with the snapshot. It also accepts records built from a caller-selected subset of sources.
+Steps 5 to 7 use `premap.current(manifest)`, which additionally verifies the selected sources and
+their inputs. It returns the checked record or raises `premap.Unavailable`. The read-only
+`premap.state(manifest)` reports `fresh`, `missing`, `corrupt` (unreadable or malformed) or `stale`
+(different snapshot or inputs). Only Step 4 retries deferred or failed model commands with a runner.
+
+To restore the record on a published snapshot, run
+`pipeline.run(manifest, start="find_modules", stop="find_modules", fast_scan=True)`.
+Check the `find_modules` result before resuming the interrupted step. Omit `fast_scan=True` to include
+native model commands, or omit `stop` to continue through the remaining steps.
+The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, partial runs and stepwise sessions.
+
 ### Contract departures
 
 - **Recognition of build tools has two owners.** `build-tools.json` gates only the source names it lists; every other
@@ -142,10 +161,10 @@ A `model_not_run` gap with the cause `deferred` explains the deferral and gives 
 action `pending`, and `premap.state` counts these sources in `pending_sources`.
 When an expected unit or workspace is absent, `model_unit_missing` identifies its manifest, the source state and a remedy.
 A manifest a reader cannot read, while its build tool has not run, has its `manifest_unreadable` instead.
-A syntax reader uses `manifest_syntax.tree` for strict parsing. Command readers can inspect individual subtrees. A pass with a
-runner (`resolve_edges.py --pass`) finds the pre-map stale while sources are `not_run` and derives it whole again
-(`premap.freshness`); it stays fresh only when the container is switched off (`DAODAN_CONTAINER=off`) and that is the
-recorded cause.
+A syntax reader uses `manifest_syntax.tree` for strict parsing. Command readers can inspect individual subtrees.
+In a full pass (`resolve_edges.py --pass`), Step 4 uses the runner to retry `not_run` sources unless the
+container remains switched off (`DAODAN_CONTAINER=off`) and that is the recorded cause. A run starting
+after Step 4 reads the available facts and keeps the pending work visible.
 
 A file outside every build unit can appear under a virtual source tree. The following table describes what a
 person sees when opening a map before the container pass. The full scan replaces the pending view.
@@ -277,7 +296,7 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | | `code_outside_units` | Files of a language that no unit able to index it holds, per outermost folder |
 | | `no_analyzer` | Unread files of a programming language that no analyzer lists |
 | | `attributes_unread` | The inventory's `excluded_unknown`, restated |
-| | `approval_required`, `host_denied` | A model command needs a network host nobody approved, or one the person refused ([Container & Egress](../services/container-and-egress.md#network-egress-with-approval)). `premap.egress_state` keeps the answers, so the pre-map is stale once an answer changes |
+| | `approval_required`, `host_denied` | A model command needs a network host nobody approved, or one the person refused ([Container & Egress](../services/container-and-egress.md#network-egress-with-approval)). Step 4 retries with a runner when an answer recorded by `premap.egress_state` changes |
 | | the inventory's kinds | The header gaps of [Step 1](01-list-files.md#gaps), restated with source `list_files` |
 | `modules.json` | `manifest_unreadable`, `directory_missing` | A manifest that cannot be parsed; a unit whose folder is absent from the snapshot |
 | | `member_missing`, `evidence_missing` | A member or an evidence line of a declared or proposed module does not resolve |

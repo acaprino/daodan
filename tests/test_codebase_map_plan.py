@@ -179,9 +179,11 @@ def test_a_file_in_no_parse_node_keeps_its_row_and_says_why(tmp_path):
 
 
 def test_no_resolver_runs_outside_the_plan(tmp_path):
+    from daodan.core import premap
     root = _project(tmp_path / "project", {"billing.go": GO, "pay.py": PY})
     manifest, launched = tmp_path / "out" / "manifest.sqlite", []
     snapshot.read_project(root, manifest)
+    premap.write(manifest)
 
     def launch(spec, wanted, path):
         launched.append(spec.name)
@@ -201,6 +203,7 @@ def test_no_observer_runs_outside_the_plan(tmp_path, dropped, seen):
     root = _project(tmp_path / "project", {"billing.go": GO, "pay.py": PY})
     manifest, asked = tmp_path / "out" / "manifest.sqlite", []
     snapshot.read_project(root, manifest)
+    pipeline.run(manifest, stop="find_modules", fast_scan=True)
     graphs = {"manifest_digest": "d", "parser_fingerprint": "p", "resolver_version": 1,
               "languages": {language: {"state": "fresh", "engine": "x", "coverage": {}}
                             for language in ("go", "python")}}
@@ -233,6 +236,7 @@ def _chain(tmp_path):
     root = _project(tmp_path / "project", {"billing.go": GO, "pay.py": PY})
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(root, manifest)
+    pipeline.run(manifest, stop="find_modules", fast_scan=True)
     launched, asked, seen, fresh = [], [], [], {}
 
     def launch(spec, wanted, path):
@@ -448,7 +452,7 @@ def test_history_and_live_plan_count_the_same_readers(tmp_path, shared, monkeypa
         {"source": "npm", "rank": "model", "state": "ran"},
         {"source": "python-tests", "rank": "reader", "state": "failed", "reason": "reader failed"}]}))
     monkeypatch.setattr(premap, "state", lambda _: {"state": "fresh"})
-    monkeypatch.setattr(premap, "path", lambda _: model)
+    monkeypatch.setattr(premap, "load_record", lambda _: json.loads(model.read_bytes()))
     recorded = [events.Bus().emit("step.finished", "done", step="find_modules")]
     live = _planning().current(manifest, recorded=recorded)
     saved = _planning().current(manifest, recorded=recorded, history=True)
@@ -653,7 +657,7 @@ def test_an_app_the_person_or_the_assistant_starts_is_an_explore_action_with_who
          "declared_in": f"{root}/package.json#scripts.start", "port": None, "needs_build": False}
         for root in ("api", "web")]}), encoding="utf-8")
     monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
-    monkeypatch.setattr(premap, "path", lambda manifest: record)
+    monkeypatch.setattr(premap, "load_record", lambda manifest: json.loads(record.read_bytes()))
     monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
     monkeypatch.setattr(stack_recognition, "fresh", lambda manifest: None)
     project = tmp_path / "project"
@@ -701,7 +705,7 @@ def test_a_folder_on_a_surface_not_run_yet_is_an_explore_action_not_possible_wit
         {"id": "mobile", "name": "mobile", "paths": ["mobile"], "technologies": [ident],
          "technology_evidence": {ident: {"path": "mobile/manifest.file"}}}]}), encoding="utf-8")
     monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
-    monkeypatch.setattr(premap, "path", lambda manifest: record)
+    monkeypatch.setattr(premap, "load_record", lambda manifest: json.loads(record.read_bytes()))
     monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
     monkeypatch.setattr(stack_recognition, "fresh", lambda manifest: None)
     project = tmp_path / "project"
@@ -749,7 +753,7 @@ def test_a_start_that_states_no_surface_shows_its_module_s_and_waits_only_where_
          "technology_evidence": {ident: {"path": f"{root}/package.json"} for ident in idents}}
         for root, idents in (("app", [deferred, active]), ("mobile", [deferred]))]}), encoding="utf-8")
     monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
-    monkeypatch.setattr(premap, "path", lambda manifest: record)
+    monkeypatch.setattr(premap, "load_record", lambda manifest: json.loads(record.read_bytes()))
     monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
     monkeypatch.setattr(stack_recognition, "fresh", lambda manifest: None)
     found = planning._found(manifest, {}, {}, [], lambda tools, hosts=(): None, None)
@@ -862,7 +866,7 @@ def test_an_explore_action_lists_the_starts_of_its_folder(tmp_path, shared, monk
     technologies.path(manifest).write_text(json.dumps({"schema": technologies.SCHEMA, "technologies": [], "units": [
         {"id": "unit-web", "name": "web", "paths": ["web"]}]}), encoding="utf-8")
     monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
-    monkeypatch.setattr(premap, "path", lambda manifest: record)
+    monkeypatch.setattr(premap, "load_record", lambda manifest: json.loads(record.read_bytes()))
     monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
     monkeypatch.setattr(stack_recognition, "fresh", lambda manifest: None)
     project = tmp_path / "project"
@@ -915,7 +919,7 @@ def test_tauri_mobile_targets_keep_an_active_desktop_action_runnable_and_defer_a
     }), encoding="utf-8")
     technologies.path(manifest).write_text(json.dumps({"schema": technologies.SCHEMA, "technologies": [], "units": []}), encoding="utf-8")
     monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
-    monkeypatch.setattr(premap, "path", lambda manifest: record)
+    monkeypatch.setattr(premap, "load_record", lambda manifest: json.loads(record.read_bytes()))
     monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
     monkeypatch.setattr(stack_recognition, "fresh", lambda manifest: None)
     actions = {action["target"]["root"]: action for action in planning._found(manifest, {}, {}, [], lambda *_: None)["explore"]}
@@ -984,7 +988,7 @@ def test_plan_lists_command_variables_with_all_sources_hides_secrets_and_never_p
     }), encoding="utf-8")
     technologies.path(manifest).write_text(json.dumps({"schema": technologies.SCHEMA, "technologies": [], "units": []}), encoding="utf-8")
     monkeypatch.setattr(premap, "state", lambda m: {"state": "fresh"})
-    monkeypatch.setattr(premap, "path", lambda m: record)
+    monkeypatch.setattr(premap, "load_record", lambda m: json.loads(record.read_bytes()))
     monkeypatch.setattr(entry_points, "state", lambda m: {"state": "stale"})
     monkeypatch.setattr(stack_recognition, "fresh", lambda m: None)
 
