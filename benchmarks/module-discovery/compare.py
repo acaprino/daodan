@@ -35,14 +35,17 @@ from real_references import _lookup_ref, _unit_lookup  # noqa: E402  (the corpus
 REFERENCE_EDGES = {"workspace-member": "member", "dependency": "depends", "dev-dependency": "depends",
                    "build-dependency": "depends", "project-reference": "depends"}
 DAODAN_EDGES = {"contains": "member", "declares": "depends"}
-# Files that declare a build relation besides each unit's own manifest. A file name is text without a grammar, so a
-# set of names is enough here (AGENTS.md: expressions on file names are allowed).
+# Files that declare a build relation besides each unit's own manifest: the manifests of "The build unit" in
+# docs/concepts/modules.md, with the workspace files beside them. A file name is text without a grammar, so a set of
+# names is enough here (AGENTS.md: expressions on file names are allowed).
 BUILD_FILES = {"package.json", "pnpm-workspace.yaml", "lerna.json", "nx.json", "workspace.json", "project.json",
                "angular.json", "turbo.json", "deno.json", "deno.jsonc", "pyproject.toml", "setup.py", "setup.cfg",
                "pom.xml", "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts",
-               "libs.versions.toml", "build.sbt", "Cargo.toml", "go.mod", "go.work", "Package.swift", "mix.exs",
-               "composer.json", "Gemfile", "pubspec.yaml", "melos.yaml", "CMakeLists.txt", "deps.edn"}
-BUILD_SUFFIXES = (".csproj", ".fsproj", ".vbproj", ".vcxproj", ".sln", ".slnx", ".gemspec", ".gradle", ".gradle.kts")
+               "libs.versions.toml", "build.sbt", "Cargo.toml", "go.mod", "go.work", "build.zig.zon", "Package.swift",
+               "mix.exs", "composer.json", "Gemfile", "pubspec.yaml", "melos.yaml", "CMakeLists.txt", "deps.edn",
+               "stack.yaml", "Project.toml", "dune-project", "buf.yaml", "plugin.toml"}
+BUILD_SUFFIXES = (".csproj", ".fsproj", ".vbproj", ".vcxproj", ".vcproj", ".sln", ".slnx", ".gemspec", ".gradle",
+                  ".gradle.kts", ".cabal", ".tf", ".tf.json")
 SAMPLES = 3  # paths shown per misassigned owner pair
 
 
@@ -128,7 +131,7 @@ def detected(result: dict) -> tuple[list[Detected], list[tuple[str, str, str]]]:
 
 def match(units: list[Unit], found: list[Detected]) -> tuple[dict[str, str], list[str], list[str]]:
     """`{expected key: detected id}`, the duplicates (a second detected unit for one expected unit, or the same
-    folder, family and name twice) and the detected units the reference does not have."""
+    folder, family, name and manifests twice) and the detected units the reference does not have."""
     builds = [one for one in found if one.build]
     pairs = []
     for unit in units:
@@ -146,13 +149,13 @@ def match(units: list[Unit], found: list[Detected]) -> tuple[dict[str, str], lis
     duplicates, extras = [], []
     for one in sorted(builds, key=lambda d: d.id):
         if one.id in taken:
-            seen.setdefault((one.root, one.families, one.name), one.id)
+            seen.setdefault((one.root, one.families, one.name, one.manifests), one.id)
             continue
-        if one.id in candidates or (one.root, one.families, one.name) in seen:
+        if one.id in candidates or (one.root, one.families, one.name, one.manifests) in seen:
             duplicates.append(one.id)
         else:
             extras.append(one.id)
-            seen.setdefault((one.root, one.families, one.name), one.id)
+            seen.setdefault((one.root, one.families, one.name, one.manifests), one.id)
     return matched, duplicates, extras
 
 
@@ -160,15 +163,17 @@ def _holds(root: str, path: str) -> bool:
     return root == "." or path == root or path.startswith(root + "/")
 
 
-def ownership(units: list[Unit], found: list[Detected], matched: dict[str, str]) -> dict:
-    """Each file of the detected modules against the expected unit that holds it most specifically."""
+def ownership(units: list[Unit], found: list[Detected], matched: dict[str, str], scope: set[str]) -> dict:
+    """Each file of the detected modules against the expected unit that holds it most specifically; a wrong file
+    whose expected units are all of a family outside Step 4's scope is marked so."""
     by_id = {one.id: one for one in found}
+    family = {unit.key: unit.family for unit in units}
     back = {ident: key for key, ident in matched.items()}
     owners: dict[str, set[str]] = defaultdict(set)
     for one in found:
         for path in one.files:
             owners[path].add(one.id)
-    wrong: dict[tuple[str, str], list[str]] = defaultdict(list)
+    wrong: dict[tuple[str, str, bool], list[str]] = defaultdict(list)
     correct = shared = 0
     for path, idents in owners.items():
         holders = [unit for unit in units if _holds(unit.root, path)]
@@ -180,10 +185,12 @@ def ownership(units: list[Unit], found: list[Detected], matched: dict[str, str])
         if (expected & got) or (not expected and got == {"(virtual)"}):
             correct += 1
         else:
-            wrong[(" | ".join(sorted(expected)) or "(no unit)", " | ".join(sorted(got)))].append(path)
+            inside = not expected or any(family[key] in scope for key in expected)
+            wrong[(" | ".join(sorted(expected)) or "(no unit)", " | ".join(sorted(got)), inside)].append(path)
     return {"files": len(owners), "correct": correct, "shared": shared,
-            "wrong": [{"expected": exp, "detected": got, "count": len(paths), "sample": sorted(paths)[:SAMPLES]}
-                      for (exp, got), paths in sorted(wrong.items(), key=lambda item: (-len(item[1]), item[0]))]}
+            "wrong": [{"expected": exp, "detected": got, "in_scope": inside, "count": len(paths),
+                       "sample": sorted(paths)[:SAMPLES]}
+                      for (exp, got, inside), paths in sorted(wrong.items(), key=lambda item: (-len(item[1]), item[0]))]}
 
 
 def edge_score(units: list[Unit], expected: set, found: list[Detected], edges: list, matched: dict) -> dict:
@@ -194,7 +201,7 @@ def edge_score(units: list[Unit], expected: set, found: list[Detected], edges: l
         relation = DAODAN_EDGES[kind]
         ends = back.get(source), back.get(target)
         if None in ends:
-            extra_ends.append(f"{kind} {roots.get(source, source)} -> {roots.get(target, target)}")
+            extra_ends.append(f"{kind} {source} ({roots.get(source, '?')}) -> {target} ({roots.get(target, '?')})")
         else:
             got.add((ends[0], ends[1], relation))
     present = set(matched)
@@ -220,7 +227,8 @@ def gaps_at(result: dict, unit: Unit) -> list[str]:
     for gap in [*result.get("premap", {}).get("gaps", ()), *result.get("module_gaps", ())]:
         where = gap.get("path") or gap.get("unit") or ""
         if where and (where == unit.manifest or where == unit.root or posixpath.dirname(where) == unit.root):
-            said.append(f"{gap['kind']}: {gap.get('cause') or gap.get('detail') or ''}"[:200])
+            text = " ".join(str(gap.get("cause") or gap.get("detail") or "").split())  # one line in a table
+            said.append(f"{gap['kind']}: {text}"[:200])
     return sorted(set(said))
 
 
@@ -236,7 +244,7 @@ def score(graph: dict, result: dict, scope: set[str]) -> dict:
     renamed = [{"unit": key, "expected": by_key[key].name, "detected": by_id[ident].name}
                for key, ident in sorted(matched.items())
                if by_key[key].name is not None and by_key[key].name != by_id[ident].name]
-    files = ownership(units, found, matched)
+    files = ownership(units, found, matched, scope)
     links = edge_score(units, expected_edges, found, edges, matched)
     builds = sum(one.build for one in found)
     return {
@@ -248,6 +256,7 @@ def score(graph: dict, result: dict, scope: set[str]) -> dict:
                   "virtual": sorted(one.root for one in found if not one.build)},
         "files": {**{k: v for k, v in files.items() if k != "wrong"},
                   "wrong": sum(row["count"] for row in files["wrong"]),
+                  "wrong_outside_scope": sum(row["count"] for row in files["wrong"] if not row["in_scope"]),
                   "accuracy": _ratio(files["correct"], files["files"])},
         "edges": {"expected": links["expected"], "detected": links["detected"], "correct": links["correct"],
                   "from_code_not_asked": from_code,
@@ -300,8 +309,8 @@ def _merged(scored: list[dict]) -> dict[str, list[dict]]:
     merged: dict[str, Counter] = defaultdict(Counter)
     for one in scored:
         for kind, items in one["deviations"].items():
-            for item in items:
-                merged[kind][json.dumps(item, sort_keys=True)] += 1
+            for item in {json.dumps(item, sort_keys=True) for item in items}:  # once per run
+                merged[kind][item] += 1
     def entry(item: str, count: int) -> dict:
         value = json.loads(item)
         return {**value, "runs": count} if isinstance(value, dict) else {"item": value, "runs": count}
@@ -321,8 +330,10 @@ def case_report(graph: dict, rows: list[dict], scope: set[str]) -> dict:
         scored.append(one)
         signatures.append(signature(row))
         sources = row.get("premap", {}).get("sources", {})
+        counts = {kind: len(items) for kind, items in one["deviations"].items() if kind != "files"}
+        counts["missing_in_scope"] = sum(item["in_scope"] for item in one["deviations"]["missing"])
         runs.append({**entry, **{part: one[part] for part in ("units", "files", "edges")},
-                     "signature": signatures[-1],
+                     "deviation_counts": counts, "signature": signatures[-1],
                      "sources_not_ran": sorted(f"{name}: {state['state']}" for name, state in sources.items()
                                                if state["state"] not in ("ran", "not_needed")),
                      "network": row.get("network", [])})
@@ -408,6 +419,22 @@ def markdown(data: dict) -> str:
             lines.append(f"| {group} | {total['runs']} | {_pct(total['units']['precision'])} | "
                          f"{_pct(total['units']['recall'])} | {_pct(total['files']['accuracy'])} | "
                          f"{_pct(total['edges']['precision'])} | {_pct(total['edges']['recall'])} |")
+        lines += ["", f"### Deviation matrix, mode `{mode}`", "",
+                  "Counts of one run (the first that ran; the table above says whether the runs agree).", "",
+                  "| Case | Units missing, in scope | Units missing, outside | Units extra | Duplicates "
+                  "| Files wrong, in scope | Files wrong, outside "
+                  "| Edges missing, units found | Edges missing, a unit missing | Other relation | Edges extra "
+                  "| Edges to an extra unit | Renamed |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for case, one in block["cases"].items():
+            ran = [run for run in one["runs"] if run["state"] == "ran"]
+            if not ran:
+                continue
+            c, files = ran[0]["deviation_counts"], ran[0]["files"]
+            outside = files.get("wrong_outside_scope", 0)
+            lines.append(f"| {case} | {c['missing_in_scope']} | {c['missing'] - c['missing_in_scope']} | {c['extra']} | "
+                         f"{c['duplicate']} | {files['wrong'] - outside} | {outside} | {c['edges_missing_ends_found']} | "
+                         f"{c['edges_missing_end_absent']} | {c['edges_other_relation']} | {c['edges_extra']} | "
+                         f"{c['edges_extra_unexpected_end']} | {c['renamed']} |")
         lines += ["", f"### Deviations, mode `{mode}`", "",
                   "Each row is one deviation; `runs` is how many runs of the case had it.", ""]
         for case, one in block["cases"].items():
@@ -430,7 +457,8 @@ def markdown(data: dict) -> str:
                 lines.append(f"- name of `{item['unit']}`: expected `{item['expected']}`, detected "
                              f"`{item['detected']}`, runs {item['runs']}")
             for item in dev.get("files", ()):
-                lines.append(f"- {item['count']} files of `{item['expected']}` owned by `{item['detected']}`, "
+                scope = "" if item.get("in_scope", True) else " (expected unit outside Step 4's scope)"
+                lines.append(f"- {item['count']} files of `{item['expected']}` owned by `{item['detected']}`{scope}, "
                              f"runs {item['runs']} (e.g. {', '.join(item['sample'])})")
             labels = {"edges_missing_ends_found": "missing edge, both units found",
                       "edges_missing_end_absent": "missing edge, a unit missing",

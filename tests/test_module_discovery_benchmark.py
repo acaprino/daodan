@@ -75,6 +75,13 @@ def test_the_reference_asks_only_build_edges_cited_in_a_build_file():
     assert from_code == 1  # the dependency taken from an import; the http call is no build kind at all
 
 
+def test_a_terraform_module_call_in_any_tf_file_is_a_build_edge():
+    graph = {"modules": [_module("prod", "infra/prod", "terraform", "infra/prod/main.tf"),
+                         _module("network", "infra/modules/network", "terraform", "infra/modules/network/main.tf")],
+             "module_edges": [{"from": "prod", "to": "network", "kind": "dependency", "at": "infra/prod/network.tf:3"}]}
+    assert compare.reference(graph)[1:] == ({("prod", "network", "depends")}, 0)
+
+
 def test_a_run_that_states_the_reference_scores_everything_found_but_the_unit_outside_the_scope():
     scored = compare.score(GRAPH, PERFECT, SCOPE)
     assert scored["units"] | {"virtual": []} == {
@@ -98,6 +105,15 @@ def test_a_unit_of_another_family_in_the_same_folder_is_no_match_and_a_second_on
     assert scored["units"]["precision"] == 0.6  # 3 correct of 5 detected
 
 
+def test_two_units_with_one_name_from_two_manifests_are_two_extras_not_a_duplicate():
+    modules = [dict(one) for one in PERFECT["modules"]]
+    modules += [_found("db", ".", ["docker-compose"], ["compose.yml"], [], name="db"),
+                _found("db-2", ".", ["docker-compose"], ["dev/compose.yml"], [], name="db")]
+    scored = compare.score(GRAPH, _result(modules, []), SCOPE)
+    assert [one["manifests"] for one in scored["deviations"]["extra"]] == [["compose.yml"], ["dev/compose.yml"]]
+    assert scored["deviations"]["duplicate"] == []
+
+
 def test_the_manifest_then_the_name_choose_between_two_candidates():
     units = [compare.Unit("b", "b", "x", "dotnet", "x/b.csproj"), compare.Unit("a", "a", "x", "dotnet", "x/a.csproj")]
     found = [compare.Detected("one", "a", "x", frozenset({"dotnet"}), ("x/a.csproj",), (), True, True),
@@ -106,12 +122,15 @@ def test_the_manifest_then_the_name_choose_between_two_candidates():
 
 
 def test_files_are_owned_by_the_most_specific_expected_folder():
-    modules = [_found("shop", ".", ["pnpm"], ["package.json"], ["package.json", "apps/web/a.ts", "docs/x.md"]),
+    modules = [_found("shop", ".", ["pnpm"], ["package.json"],
+                      ["package.json", "apps/web/a.ts", "docs/x.md", "deploy/chart/Chart.yaml"]),
                _found("tree", ".", [], [], ["services/api/app.py"], provenance="virtual", name="project")]
     scored = compare.score(GRAPH, _result(modules), SCOPE)
-    assert scored["files"] | {"wrong": 0} == {"files": 4, "correct": 2, "shared": 0, "wrong": 0, "accuracy": 0.5}
-    assert [(row["expected"], row["detected"], row["count"]) for row in scored["deviations"]["files"]] == [
-        ("@shop/web", "shop", 1), ("api", "(virtual)", 1)]
+    assert scored["files"] == {"files": 5, "correct": 2, "shared": 0, "wrong": 3, "wrong_outside_scope": 1,
+                               "accuracy": 0.4}
+    assert [(row["expected"], row["detected"], row["in_scope"], row["count"])
+            for row in scored["deviations"]["files"]] == [
+        ("@shop/web", "shop", True, 1), ("api", "(virtual)", True, 1), ("chart", "shop", False, 1)]
 
 
 def test_edges_tell_a_missing_end_from_a_missing_declaration_and_the_other_relation():
@@ -123,7 +142,7 @@ def test_edges_tell_a_missing_end_from_a_missing_declaration_and_the_other_relat
     assert dev["edges_missing_ends_found"] == [["@shop/web", "@shop/ui", "depends"], ["shop", "@shop/web", "member"]]
     assert dev["edges_missing_end_absent"] == [["@shop/ui", "api", "depends"]]
     assert dev["edges_other_relation"] == [["shop", "@shop/web", "depends"]]
-    assert dev["edges_extra_unexpected_end"] == ["declares apps/web -> tools"]
+    assert dev["edges_extra_unexpected_end"] == ["declares shop-web (apps/web) -> ghost (tools)"]
     assert scored["edges"] | {"from_code_not_asked": 0} == {
         "expected": 4, "detected": 3, "correct": 1, "from_code_not_asked": 0, "precision": 0.333, "recall": 0.25,
         "recall_ends_found": 0.333}
@@ -158,6 +177,7 @@ def test_a_case_report_counts_runs_per_deviation_and_says_which_part_changed():
     text = compare.markdown({"modes": {"full": {"cases": {"shop": {**case, "groups": ["node"]}},
                                                 "totals": compare.totals({"shop": case}), "groups": {}}}})
     assert "| shop | 2/3 | 5 / 4 |" in text and "run 3: **blocked**: VM lost" in text
+    assert "| shop | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |" in text  # the matrix row of run 1: the chart is outside
 
 
 def test_the_driver_reduces_modules_and_premap_to_what_the_scoring_reads(tmp_path):
