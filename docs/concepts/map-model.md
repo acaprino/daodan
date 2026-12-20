@@ -128,11 +128,11 @@ places: it is a dependency, not an action.
 
 A kind the table does not know has no family (`node_model.edge_family` answers none). The envelope writes one such
 kind, `triggers`, from a screen to a handler its page runs. The family table is the definition of the model. The
-view gives each edge the `families` of the kinds it counts, in the order above, and none for a kind the table does
-not know. A relation line with exactly one family wears its colour (`viewer/src/kinds.ts`); a line that warns (an
-uncertain one), a line seen at run time and the line of the followed flow keep the look their status gives them. The
-lines of the followed flow also run (`flow`): a still dot and, with continuous motion, beads. The key names each
-colour and the mark of the followed flow.
+view gives each edge the `families` of the kinds it counts, in the order above. If any kind is unknown, the list
+is empty and the relation stays neutral. A relation line with exactly one family wears its colour
+(`viewer/src/kinds.ts`). Uncertain lines and lines seen at run time keep their own appearance. The selected
+flow marks its lines with a still dot and, with continuous motion, moving beads (`flow`). The key shows
+the same mark, including on an uncertain line.
 
 An edge also carries a **status**, one of `uncertain`, `declared`, `observed`, `inferred`, `confirmed`
 (`node_model.STATUSES`, weakest first), and it is never more certain than the weaker of its two nodes: a `confirmed`

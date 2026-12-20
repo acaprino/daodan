@@ -20,9 +20,13 @@ test('a relation line wears its family only when every kind it counts is of that
   assert.equal(familyOf({ families: [] }), undefined);
   assert.equal(familyOf({}), undefined);
   assert.equal(familyOf({ families: ['Altro'] }), undefined);
-  assert.equal(keyLineOf('relation', { families: ['Dipendenza'] }), 'Dipendenza');
+  const relation = { families: ['Dipendenza'] };
+  assert.equal(keyLineOf(relation), 'Dipendenza');
   // a line that warns, one seen at run time and one of the followed flow keep the look of their kind
-  assert.deepEqual((['uncertain', 'observed', 'flow'] as const).map(kind => keyLineOf(kind, { families: ['Dipendenza'] })), ['uncertain', 'observed', 'flow']);
+  assert.equal(keyLineOf({ ...relation, status: 'uncertain' }), 'uncertain');
+  assert.equal(keyLineOf({ ...relation, status: 'observed' }), 'observed');
+  assert.equal(keyLineOf(relation, true), 'flow');
+  assert.equal(keyLineOf({ ...relation, conflict: true }, true), 'uncertainFlow');
   assert.deepEqual(lookOf('Dipendenza'), { style: 'solid', tone: 'default', color: COLORS[3] });
   assert.deepEqual(lookOf('uncertain'), { style: 'dashed', tone: 'warning' });
 });

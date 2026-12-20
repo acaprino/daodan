@@ -4,8 +4,8 @@ import type { GraphEdge, GraphLegendEntry, GraphNode } from '@acaprino/sigrid/gr
 import { cycleStepsPrefix, flowPathProjection } from './flow-steps.ts';
 import { colorOf, natureLegend } from './kinds.ts';
 import type { Layout, LayoutGraph } from './layoutClient.ts';
-import { keyLineOf, legendOf, lookOf } from './lines.ts';
-import type { KeyLine, LineKind } from './lines.ts';
+import { flowKindOf, keyLineOf, legendOf, lookOf } from './lines.ts';
+import type { KeyLine } from './lines.ts';
 import { nodeMeta, nodeName, thingIcon } from './names.ts';
 import { isViaEdge, litLabel, viaLabel } from './natures.ts';
 import { divergingNodeIds, edgeProfileLabel } from './profiles.ts';
@@ -40,10 +40,6 @@ export type ImageOf = (mark: string | undefined) => string | undefined;
 const SIZE = { width: 256, height: 64 };
 const COMPACT_SIZE = { width: 144, height: 32 };
 const sizeOf = (compact?: boolean) => (compact ? COMPACT_SIZE : SIZE);
-
-const viewEdgeKind = (edge: ViewEdge, onPath = false): LineKind =>
-  (edge.conflict || edge.status === 'uncertain' ? 'uncertain' : onPath ? 'flow' : edge.status === 'observed' ? 'observed' : 'relation');
-const flowEdgeKind = (edge: FlowEdge): LineKind => (edge.uncertain ? 'uncertain' : 'flow');
 
 function viewEdgeIdSet(edges: readonly ViewEdge[]): Set<string> {
   return new Set(edges.map((edge, index) => viewEdgeId(edge, index)));
@@ -132,23 +128,23 @@ function nodeOf(
 // A line of the followed flow runs (`flow`): a still dot and, with continuous motion, beads.
 function viewLineOf(edge: ViewEdge, index: number, layout: Layout, onPath: boolean, stepNumbers?: readonly number[]): GraphEdge {
   const id = viewEdgeId(edge, index);
-  const look = lookOf(keyLineOf(viewEdgeKind(edge, onPath), edge));
+  const look = lookOf(keyLineOf(edge, onPath));
   const via = viaLabel(edge.through);
   const cycle = cycleStepsPrefix(stepNumbers);
   const profile = edgeProfileLabel(edge);
   const label = [cycle, via, profile, relationCounts(edge.counts), proofLabel(edge.status, edge.conflict, edge.generators)].filter(Boolean).join(' · ');
   return {
     id, from: edge.source, to: edge.target, points: layout.edges[id], directed: true, ...look,
-    path: onPath, ...(onPath ? { flow: true } : {}), label, labelShown: onPath || isViaEdge(edge) || Boolean(edge.profile) ? 'always' : 'chosen',
+    path: onPath, label, labelShown: onPath || isViaEdge(edge) || Boolean(edge.profile) ? 'always' : 'chosen',
   };
 }
 
 function flowLineOf(edge: FlowEdge, layout: Layout): GraphEdge {
-  const { style, tone } = lookOf(flowEdgeKind(edge));
+  const look = lookOf(flowKindOf(edge));
   const kinds = edge.kinds.map(kind => LINK_LABEL[kind] ?? kind).join(', ');
   const data = edge.labels?.length ? edge.labels.join(', ') : null;
   const label = [kinds, data, edge.uncertain ? 'prova insufficiente' : null].filter(Boolean).join(' · ');
-  return { id: edge.id, from: edge.source, to: edge.target, points: layout.edges[edge.id], directed: true, style, tone, path: true, flow: true, label, labelShown: 'always' };
+  return { id: edge.id, from: edge.source, to: edge.target, points: layout.edges[edge.id], directed: true, ...look, path: true, label, labelShown: 'always' };
 }
 
 export function sceneOf(drawing: Drawing, layout: Layout, imageOf: ImageOf = () => undefined): Scene {
@@ -158,8 +154,8 @@ export function sceneOf(drawing: Drawing, layout: Layout, imageOf: ImageOf = () 
   const projection = flowPathProjection(flow ?? null, ids, viewEdgeIdSet(edges));
   const diverging = divergingNodeIds(flow ?? null);
   const lines: KeyLine[] = [
-    ...projection.fallbackEdges.map(flowEdgeKind),
-    ...edges.map((edge, index) => keyLineOf(viewEdgeKind(edge, projection.pathEdgeIds.has(viewEdgeId(edge, index))), edge)),
+    ...projection.fallbackEdges.map(flowKindOf),
+    ...edges.map((edge, index) => keyLineOf(edge, projection.pathEdgeIds.has(viewEdgeId(edge, index)))),
   ];
   return {
     nodes: things.map(thing => nodeOf(thing, layout, imageOf, natures, compact, diverging)),

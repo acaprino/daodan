@@ -177,6 +177,26 @@ test('an active flow on the App graph highlights only its exact parallel edge, p
   assert.deepEqual(legendFor([node('a'), node('b')], edges, flow).map(entry => [entry.label, entry.count]), [['Relazioni', 1], ['Flusso seguito', 1]]);
 });
 
+test('only the uncertain line followed by the flow has its mark in the App and both keys', () => {
+  const nodes = [node('a'), node('b')];
+  const edges = [edge('uncertain', { id: 'followed' }), edge('observed', { id: 'other', conflict: true })];
+  const flow: FlowDetail = {
+    flow: 'pay', entry: 'a', complete: false, groups: [], to_prove: [], gaps: [],
+    steps: [{ n: 1, parent: null, source: 'a', target: 'b', edge: 'followed',
+      relation: { source: 'a', target: 'b', type: 'chiama', confidence: 'uncertain' }, proof: [] }],
+  };
+  const drawn = sceneOf({ nodes, edges, flow });
+  assert.deepEqual(drawn.edges.map(line => [line.style, line.tone, line.flow]), [
+    ['dashed', 'warning', true], ['dashed', 'warning', undefined],
+  ]);
+  assert.deepEqual(drawn.legend, [
+    { label: 'Flusso con prova insufficiente', style: 'dashed', tone: 'warning', flow: true, count: 1 },
+    { label: 'Prova insufficiente', style: 'dashed', tone: 'warning', count: 1 },
+  ]);
+  assert.deepEqual(legendFor(nodes, edges, flow), drawn.legend);
+  assert.deepEqual(legendFor(nodes, edges), [{ label: 'Prova insufficiente', style: 'dashed', tone: 'warning', count: 2 }]);
+});
+
 test('compact view on the App graph omits detail, uses narrower 144x32 boxes, keeps logos/icons and changes layout key', () => {
   const nodes = [
     node('web', { projects: [{ mark: 'react', name: 'React', category: 'framework', evidence: [] }] }),

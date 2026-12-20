@@ -6,8 +6,8 @@ import { iconFor, NO_ICON } from '../src/icons.ts';
 import type { NodeIcon } from '../src/icons.ts';
 import { colorOf, natureLegend } from '../src/kinds.ts';
 import type { Layout, LayoutGraph } from '../src/layoutClient.ts';
-import { keyLineOf, legendOf, lookOf } from '../src/lines.ts';
-import type { KeyLine, LineKind } from '../src/lines.ts';
+import { flowKindOf, keyLineOf, legendOf, lookOf } from '../src/lines.ts';
+import type { KeyLine } from '../src/lines.ts';
 import { isViaEdge, litLabel } from '../src/natures.ts';
 import { divergingNodeIds } from '../src/profiles.ts';
 import { blockCount, isMoreBlock } from '../src/projection.ts';
@@ -37,11 +37,6 @@ export function centralNode(nodes: readonly Drawn[]): string | null {
 const SIZE = { width: 256, height: 64 };
 const COMPACT_SIZE = { width: 144, height: 32 };
 const sizeOf = (compact?: boolean) => (compact ? COMPACT_SIZE : SIZE);
-
-const kindOf = (edge: GraphEdge, onPath = false): LineKind => (edge.conflict || edge.status === 'uncertain' ? 'uncertain'
-  : onPath ? 'flow'
-  : edge.status === 'observed' ? 'observed' : 'relation');
-const flowKindOf = (edge: FlowEdge): LineKind => (edge.uncertain ? 'uncertain' : 'flow');
 
 // What a thing is, by its species (else its kind); a group of any other kind is layers, `funzionalità` keeps the empty slot.
 export const iconOf = (thing: Pick<OpenGroup, 'kind' | 'species'> & Partial<Pick<GraphNode, 'location' | 'node_type'>>): NodeIcon => {
@@ -93,24 +88,24 @@ function drawn(
 // Each relation is a line of its own, also between the same two things. Its words are drawn on a choice, or always on a path, profile-scoped or contracted `… via` line.
 // A line of the followed flow runs (`flow`): a still dot and, with continuous motion, beads.
 function lineOf(edge: GraphEdge, index: number, layout?: Layout, onPath = false, stepNumbers?: readonly number[]): Line {
-  const look = lookOf(keyLineOf(kindOf(edge, onPath), edge));
+  const look = lookOf(keyLineOf(edge, onPath));
   const id = graphEdgeId(edge, index);
   const cycle = cycleStepsPrefix(stepNumbers);
   const label = [cycle, relationWords(edge)].filter(Boolean).join(' · ');
   return {
     id, from: edge.source, to: edge.target, points: layout ? layout.edges[id] : undefined, directed: true,
-    ...look, ...(onPath ? { path: true, flow: true } : {}), label, labelShown: onPath || isViaEdge(edge) || Boolean(edge.profile) ? 'always' : 'chosen',
+    ...look, ...(onPath ? { path: true } : {}), label, labelShown: onPath || isViaEdge(edge) || Boolean(edge.profile) ? 'always' : 'chosen',
   };
 }
 
 function flowLineOf(edge: FlowEdge, layout?: Layout): Line {
-  const { style, tone } = lookOf(flowKindOf(edge));
+  const look = lookOf(flowKindOf(edge));
   const kinds = edge.kinds.map(kind => LINK_LABEL[kind] ?? kind).join(', ');
   const data = edge.labels?.length ? edge.labels.join(', ') : null;
   const label = [kinds, data, edge.uncertain ? 'prova insufficiente' : null].filter(Boolean).join(' · ');
   return {
     id: edge.id, from: edge.source, to: edge.target, points: layout ? layout.edges[edge.id] : undefined, directed: true,
-    style, tone, path: true, flow: true, label, labelShown: 'always',
+    ...look, path: true, label, labelShown: 'always',
   };
 }
 
@@ -120,7 +115,7 @@ export function legendFor(things: readonly Thing[], edges: readonly GraphEdge[],
   const projection = flowPathProjection(flow ?? null, new Set(things.map(thing => thing.id)), edgeIds);
   return [...natureLegend(things), ...legendOf([
     ...projection.fallbackEdges.map(flowKindOf),
-    ...edges.map((edge, index) => keyLineOf(kindOf(edge, projection.pathEdgeIds.has(graphEdgeId(edge, index))), edge)),
+    ...edges.map((edge, index) => keyLineOf(edge, projection.pathEdgeIds.has(graphEdgeId(edge, index)))),
   ])];
 }
 
@@ -163,7 +158,7 @@ export function sceneOf(slice: GraphSlice, imageOf: ImageOf, layout?: Layout): S
   const diverging = divergingNodeIds(flow ?? null);
   const lines: KeyLine[] = [
     ...projection.fallbackEdges.map(flowKindOf),
-    ...edges.map((edge, index) => keyLineOf(kindOf(edge, projection.pathEdgeIds.has(graphEdgeId(edge, index))), edge)),
+    ...edges.map((edge, index) => keyLineOf(edge, projection.pathEdgeIds.has(graphEdgeId(edge, index)))),
   ];
   return {
     nodes: things.map(thing => drawn(thing, imageOf, layout, natures, compact, diverging)),

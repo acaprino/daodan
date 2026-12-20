@@ -152,6 +152,16 @@ test('view edges and flow overlay edges keep distinct tones, styles, labels and 
   assert.deepEqual(withFlow.legend.filter(entry => entry.flow).map(entry => entry.label), ['Flusso seguito']);
 });
 
+test('an uncertain flow overlay keeps the warning and the flow mark in the map key', () => {
+  const step = PAY.steps[1];
+  const flow = { ...PAY, steps: [{ ...step, n: 1, parent: null, relation: { ...step.relation, conflict: true } }] };
+  const drawn = scene(drawing({ flow, edges: [] }));
+  assert.deepEqual(drawn.edges.map(edge => [edge.style, edge.tone, edge.flow]), [['dashed', 'warning', true]]);
+  assert.deepEqual(drawn.legend, [
+    { label: 'Flusso con prova insufficiente', style: 'dashed', tone: 'warning', flow: true, count: 1 },
+  ]);
+});
+
 test('layoutKeyOf tracks direction, open groups and flow, and graphOf passes nested parents and edges to ELK', () => {
   const base = drawing();
   assert.notEqual(layoutKeyOf(base), layoutKeyOf(drawing({ direction: 'down' })));

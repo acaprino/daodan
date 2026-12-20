@@ -401,9 +401,10 @@ def _natures(node: dict, entities: dict) -> list[str]:
 
 
 def _families(counts: dict) -> list[str]:
-    """The families of the kinds an edge counts (`node_model.edge_family`), in the order of `EDGE_FAMILIES`; a kind
-    the table does not know adds none."""
+    """Only classify an arrow when every kind it counts has a known family."""
     found = {node_model.edge_family(kind) for kind in counts}
+    if None in found:
+        return []
     return [family for family in node_model.EDGE_FAMILIES if family in found]
 
 
