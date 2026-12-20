@@ -1,5 +1,28 @@
 # Audit delle fonti delle dipendenze in Daodan
 
+## D04.1 · radici dei moduli dopo una ripresa
+
+Il [test di regressione](../../../tests/test_premap_ownership.py) confronta il passo 4 con gli
+`expected.json` del [corpus](../../../tests/fixtures/benchmarks/project-model/fixtures) e riproduce le
+[risposte registrate in container](../../../tests/fixtures/benchmarks/project-model/results/premap-runs).
+In Verify su Linux, `pytest tests/test_premap_ownership.py -k d04_1` copre la scansione senza modello,
+il completamento delle fonti rinviate e il recupero da JSON corrotto. Confronta le liste ordinate di
+radice, tipo e nome per rilevare anche duplicati, poi verifica l'assegnazione dei file alle radici.
+
+Su [`7ac9e4e2b`](https://github.com/acaprino/daodan/actions/runs/50604812340/job/156147729279)
+i tre casi hanno superato entrambi i confronti. La scansione rapida ha lasciato le fonti in attesa,
+senza unità inventate. Un altro test dello stesso job aveva una risposta simulata incompleta.
+
+| Progetto | Strumento | Unità attive attese e rilevate | Radici |
+|---|---|---:|---|
+| js-npm-workspaces | npm | 3/3 | `.`, `packages/cli`, `packages/core` |
+| py-uv-workspace | uv | 2/2 | `packages/app`, `packages/core` |
+| jvm-maven-multi-bom-profile | Maven | 3/3 | `.`, `model`, `service` |
+
+La [misura del 16 novembre](../../../tests/fixtures/benchmarks/project-model/results/pipeline/2026-11-16-finale.json)
+contava anche `cli` fra le quattro unità Maven. Il comando registrato usa il profilo predefinito.
+Il confronto segue la prova in Kiri riportata sotto e separa `cli/pom.xml`, che richiede il profilo `cli`.
+
 ## Build Units · verifica del 13 dicembre 2026
 
 **[Matrice per tecnologia, dato e consumatore](build-units-audit.md)** · [misuratore ripetibile](build_units.py) · [regressioni](../../../tests/test_build_unit_evidence.py)
