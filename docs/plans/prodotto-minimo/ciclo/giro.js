@@ -160,9 +160,12 @@ if (apertura.radice && !/^[\w.:\\/-]+$/.test(apertura.radice)) return fermati('L
 radice = apertura.radice || radice
 
 const GIRO = apertura.giro
-// Verify parla dell'ultimo commit pubblicato: vale per le attese solo se sul ramo non c'è lavoro non pubblicato.
-const ciVerde = apertura.ci === 'verde' && apertura.non_pubblicati === 0
+// Verify precede l'allineamento a develop e vale solo per il commit che ha controllato.
 const daPubblicare = apertura.non_pubblicati + apertura.da_develop
+const ciVerde = apertura.ci === 'verde' && daPubblicare === 0
+if (ciVerde && (vuoto(apertura.testa_pubblicata) || apertura.testa !== apertura.testa_pubblicata)) {
+  return fermati('Verify è verde ma il commit pubblicato non coincide con quello locale. Controlla il ramo remoto.')
+}
 const risposteA = (chi) => RISPOSTE.filter((r) => r.per === chi)
 const corsaDi = (codice) => CORSE.find((c) => c.codici.includes(codice)) || null
 const nominata = (t) => !!SOLO && SOLO.includes(t.codice)
@@ -452,16 +455,20 @@ if (MODO === 'cancello') {
     { label: `cancello:${sigla}`, phase: 'Aggiorna', schema: CANCELLO },
   )
   if (!giudizio) return nonParte('fermo', 'Il ruolo del cancello non ha risposto.')
+  if (giudizio.wave !== sigla) return nonParte('fermo', `Il giudizio ricevuto non riguarda il cancello di ${sigla}.`)
+  if (!giudizio.parti.length || giudizio.parti.some((p) => vuoto(p.testo) || (p.stato === 'provata' && vuoto(p.prova)))) {
+    return nonParte('fermo', `Giudizio incompleto per ${sigla}. Occorrono le parti del criterio e una prova per ogni parte dichiarata provata.`)
+  }
   const suoi = giudizio.rilievi.map((x) => ({ ...x, da: `cancello ${sigla}`, classe: classe(x) }))
   rilievi.push(...suoi)
   // Una wave passa solo se il ruolo lo dice, ogni parte è provata, nessuna attività è aperta e nessun
-  // rilievo del cancello chiede altro lavoro nella wave. La wave è quella chiesta, non quella restituita.
+  // rilievo del cancello chiede altro lavoro nella wave.
   const passato =
     giudizio.passato &&
     giudizio.parti.every((p) => p.stato === 'provata') &&
     !giudizio.attivita_aperte.length &&
     !suoi.some((x) => x.classe === 'entra' || x.classe === 'verifica')
-  cancello = { ...giudizio, wave: sigla, passato }
+  cancello = { ...giudizio, passato }
 }
 
 // ───────────────────────────── Aggiorna e controlla ─────────────────────────────
@@ -506,14 +513,15 @@ const annullato = !!annullo && annullo.annullato
 // ───────────────────────────── Pubblica ed Ethel ─────────────────────────────
 phase('Pubblica')
 let pubblicazione = null
-if (registroInOrdine && (unione.uniti.length || aggiornamento || daPubblicare > 0)) {
+const pushRichiesto = registroInOrdine && (unione.uniti.length > 0 || !!aggiornamento || daPubblicare > 0)
+if (pushRichiesto) {
   const sintesi = [...esiti.map((e) => `${e.codice}: ${e.stato_nuovo || 'invariata'}`), ...chiusure.map((c) => `${c.codice}: ${c.stato_nuovo}`)]
   pubblicazione = await agent(
     incarico('integratore', 'Il tuo compito è «pubblica».', { compito: 'pubblica', ramo: apertura.ramo, giro: GIRO, sintesi, pr: apertura.pr }),
     { label: 'pubblica', phase: 'Pubblica', schema: PUBBLICAZIONE },
   )
 }
-const pubblicato = !!pubblicazione && !!pubblicazione.push
+const pubblicato = !!pubblicazione && !vuoto(pubblicazione.push)
 let ethel = null
 const perEthel = [...esiti.map((e) => e.codice), ...chiusure.map((c) => c.codice), ...(aggiornamento ? aggiornamento.nuove.map((x) => x.codice) : [])]
 if (A.ethel !== false && pubblicato && perEthel.length) {
@@ -561,9 +569,11 @@ if (!registroInOrdine) {
       ? 'Ciò che l’aggiornatore aveva scritto è stato annullato con un commit: il giro dopo riscrive il registro, sotto un controllo nuovo.'
       : 'L’annullamento non è riuscito: i commit non controllati sono ancora sul ramo locale e un altro giro li pubblicherebbe. Non rilanciare.'
   } Leggi «controllo».`
-} else if (pubblicazione && !pubblicato) {
+} else if (pushRichiesto && !pubblicato) {
   prossimo = 'fermo'
-  motivo = `Il push non è riuscito: ${pubblicazione.errore}`
+  motivo = pubblicazione && !vuoto(pubblicazione.errore)
+    ? `Il push non è riuscito: ${pubblicazione.errore}`
+    : 'Push non confermato. Controlla il commit sul ramo remoto prima di riprovare.'
 } else if (MODO === 'cancello') {
   prossimo = 'fine-cancello'
 } else if (pubblicato && !apertura.pr) {
@@ -615,7 +625,7 @@ return {
   cancello,
   controllo,
   annullo,
-  push: pubblicazione ? pubblicazione.push : '',
+  push: pubblicato ? pubblicazione.push : '',
   pr: apertura.pr,
   ethel,
 }

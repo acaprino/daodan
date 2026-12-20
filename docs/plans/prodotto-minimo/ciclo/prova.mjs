@@ -6,8 +6,7 @@
 // Non tocca il repository, il registro su disco, la rete o Ethel.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -100,27 +99,29 @@ const annulla = { annullato: true, commit: ['fff6666'], errore: '' }
 const base = { rivedi: revisione, unisci, aggiorna, 'aggiorna:annulla': annulla, controlla: controlloOk, pubblica, ethel }
 const correggi = { verdetto: 'correggi', difetti: [{ gravita: 'blocca', testo: 'manca il test', dove: 'tests/', regola: 'AGENTS.md' }] }
 const chiamata = (prova, etichetta) => prova.chiamate.find((c) => c.etichetta === etichetta)
-// Applica al registro vero, in memoria, un oggetto del giro e restituisce lo stato delle attività nominate.
-function applicaInMemoria(oggetto, codici, prepara = '') {
-  const cartella = mkdtempSync(join(tmpdir(), 'giro-'))
-  try {
-    writeFileSync(join(cartella, 'giro.json'), JSON.stringify(oggetto))
-    const python = `import json, sys, registro\nr = json.loads(registro.REGISTRO.read_text(encoding="utf-8"))\nv = {a["codice"]: a for a in r["attivita"]}\n${prepara}\nresta = registro.applica(r, json.load(open(sys.argv[1])))\nprint(json.dumps({"resta": resta, "stati": [v[c]["stato"] for c in sys.argv[2:]], "note": [v[c]["nota"] for c in sys.argv[2:]], "difetti": registro.difetti(r)}))`
-    return JSON.parse(execFileSync('python3', ['-c', python, join(cartella, 'giro.json'), ...codici], { cwd: QUI, encoding: 'utf8' }))
-  } finally {
-    rmSync(cartella, { recursive: true })
-  }
+// Ogni prova parte dallo stesso registro in memoria, anche dopo i primi giri reali.
+function applicaInMemoria(oggetto, codici) {
+  const python = `
+import json, sys, registro
+r = registro.registro_di_prova()
+resta = registro.applica(r, json.load(sys.stdin.buffer))
+v = {a["codice"]: a for a in r["attivita"]}
+print(json.dumps({"resta": resta, "stati": [v[c]["stato"] for c in sys.argv[1:]],
+                  "note": [v[c]["nota"] for c in sys.argv[1:]], "difetti": registro.difetti(r)}))
+`
+  return JSON.parse(execFileSync('python3', ['-c', python, ...codici], { cwd: QUI, input: JSON.stringify(oggetto), encoding: 'utf8' }))
 }
 const stati = (rapporto) => Object.fromEntries(rapporto.esiti.map((e) => [e.codice, e.stato]))
 const perAggiornatore = (prova) => prova.chiamate.find((c) => c.etichetta === 'aggiorna').ingressi
 
 const casi = {
-  async 'prova a secco sul registro vero: dice il lotto e non chiama agenti'() {
-    const frontiera = JSON.parse(execFileSync('python3', [join(QUI, 'registro.py'), 'frontiera', '--pronte', '12', 'mvp'], { encoding: 'utf8' }))
+  async 'prova a secco sul registro di prova: dice il lotto e non chiama agenti'() {
+    const python = 'import json, registro; print(json.dumps(registro.frontiera(registro.registro_di_prova(), ["mvp"], limite=12)))'
+    const frontiera = JSON.parse(execFileSync('python3', ['-c', python], { cwd: QUI, encoding: 'utf8' }))
     const apertura = { ...apri(), ...frontiera }
     const p = await lancia({ modo: 'prova', apertura }, {})
     assert.equal(p.rapporto.prossimo, 'prova')
-    assert.equal(p.rapporto.lotto.length, 3)
+    assert.deepEqual(p.rapporto.lotto, ['D18.1', 'D28.1', 'D01.1'])
     assert.equal(new Set(apertura.pronte.filter((t) => p.rapporto.lotto.includes(t.codice)).map((t) => t.area)).size, 3)
     assert.deepEqual(p.etichette, [])
     return `lotto ${p.rapporto.lotto.join(', ')}; rimandate ${p.rapporto.rimandate.length}`
@@ -148,14 +149,9 @@ const casi = {
     assert.deepEqual(p.etichette.filter((e) => e.startsWith('rivedi:')).sort(), ['rivedi:D18.1', 'rivedi:D28.1'])
     const scritto = perAggiornatore(p)
     assert.equal(scritto.rilievi[0].classe, 'lacuna')
-    // Lo stesso oggetto deve entrare nel registro vero, su tre attività pronte davvero.
-    const vere = JSON.parse(execFileSync('python3', [join(QUI, 'registro.py'), 'frontiera', '--pronte', '3', 'mvp'], { encoding: 'utf8' })).pronte
-    const finti = ['D18.1', 'D28.1', 'D01.1']
-    const adattato = JSON.parse(JSON.stringify(scritto), (k, v) => (typeof v === 'string' && finti.includes(v) ? vere[finti.indexOf(v)].codice : v))
-    for (const e of adattato.esiti) e.criteri = e.criteri.slice(0, vere.find((t) => t.codice === e.codice).criteri)
-    const uscita = applicaInMemoria(adattato, vere.map((t) => t.codice))
+    const uscita = applicaInMemoria(scritto, ['D18.1', 'D28.1', 'D01.1'])
     assert.equal(uscita.resta.length, 1) // il rilievo nuovo aspetta la sua destinazione
-    assert.equal(uscita.stati.filter((x) => x === 'attende').length, 2)
+    assert.deepEqual(uscita.stati, ['fatta', 'attende', 'attende'])
     return 'tre attività, due rami uniti, un rilievo, registro aggiornato in memoria'
   },
 
@@ -225,9 +221,16 @@ const casi = {
     assert.ok(!p.etichette.some((e) => e.startsWith('esegui:')))
     assert.deepEqual(p.rapporto.chiuse_ora.sort(), ['D07.4', 'D28.1'])
     // Con un commit non ancora pubblicato Verify non dice nulla su quel commit: l'attesa resta.
-    const sporco = await lancia({}, { ...base, apertura: apri({ attendono: attendono.slice(0, 1), non_pubblicati: 1 }) })
-    assert.deepEqual(sporco.rapporto.chiusure, [])
-    assert.deepEqual(sporco.etichette, ['apertura', 'pubblica'])
+    for (const modifiche of [{ non_pubblicati: 1 }, { da_develop: 1 }]) {
+      const sporco = await lancia({}, { ...base, apertura: apri({ attendono: attendono.slice(0, 1), ...modifiche }) })
+      assert.deepEqual(sporco.rapporto.chiusure, [])
+      assert.deepEqual(sporco.etichette, ['apertura', 'pubblica'])
+      assert.equal(sporco.rapporto.prossimo, 'attende-ci')
+    }
+    for (const testa_pubblicata of ['bbb2222', '']) {
+      const indietro = await lancia({}, { apertura: apri({ attendono, testa_pubblicata }) })
+      assert.deepEqual([indietro.rapporto.prossimo, indietro.etichette], ['fermo', ['apertura']])
+    }
     return 'due chiuse, una passa dall’attesa di Verify a quella della corsa'
   },
 
@@ -290,7 +293,15 @@ const casi = {
     const p = await lancia({}, { ...base, apertura: apri({ pronte: [voce('D04.3'), voce('D05.2')] }), esegui: (i) => (i.attivita.codice === 'D04.3' ? null : esito('D05.2')), rivedi: null })
     assert.deepEqual(stati(p.rapporto), { 'D04.3': 'invariata', 'D05.2': 'in-corso' })
     assert.ok(!p.etichette.includes('unisci') || p.chiamate.find((c) => c.etichetta === 'unisci').ingressi.rami.length === 0)
-    return 'una invariata, una in corso senza unione'
+    for (const risposta of [null, { push: ' ', pr: '', errore: '' }]) {
+      const muto = await lancia({}, { ...base, apertura: apri({ pronte: [voce('D04.3')] }), esegui: esito('D04.3'), pubblica: risposta })
+      assert.deepEqual([muto.rapporto.prossimo, muto.rapporto.push, muto.etichette.at(-1)], ['fermo', '', 'pubblica'])
+      assert.match(muto.rapporto.motivo, /remoto/)
+    }
+    const rifiuto = await lancia({}, { apertura: apri({ non_pubblicati: 1 }), pubblica: { push: '', pr: '', errore: 'conflitto' } })
+    assert.equal(rifiuto.rapporto.prossimo, 'fermo')
+    assert.match(rifiuto.rapporto.motivo, /conflitto/)
+    return 'una invariata, una in corso senza unione, push non confermato'
   },
 
   async 'cancello di una wave, perimetro chiuso e riallineamento di Ethel'() {
@@ -379,11 +390,8 @@ const casi = {
     assert.deepEqual([scritte['D18.3'].stato_nuovo, scritte['D07.4'].stato_nuovo], ['in-corso', 'in-corso'])
     assert.match(scritte['D07.4'].riga, /Corsa rossa, da riprendere: log della corsa/)
     assert.deepEqual(p.rapporto.non_scritte, { risposte: [], corse: [], parcheggia: [] })
-    // Il registro vero accetta la chiusura: l'attività torna in corso, senza attesa, con la riga nella storia.
-    const vera = JSON.parse(execFileSync('python3', [join(QUI, 'registro.py'), 'frontiera', '--pronte', '1', 'mvp'], { encoding: 'utf8' })).pronte[0].codice
-    const oggetto = { giro: 1, oggi: '2026-12-21', testa: 'abc', esiti: [], rilievi: [], cancello: null, riparazione: null, risposte: [{ ...args.risposte[0], per: vera }], chiusure: [{ ...scritte['D18.3'], codice: vera }] }
-    const uscita = applicaInMemoria(oggetto, [vera], `v["${vera}"].update(stato="attende", attende={"che": "risposta", "testo": "?"})`)
-    assert.deepEqual([uscita.stati, uscita.difetti], [['in-corso'], []])
+    const uscita = applicaInMemoria(perAggiornatore(p), ['D18.3', 'D07.4'])
+    assert.deepEqual([uscita.stati, uscita.difetti], [['in-corso', 'in-corso'], []])
     // Un giro che esce all'apertura non ha scritto nulla, e lo dice.
     const fermo = await lancia(args, { apertura: apri({ ci: 'in-corso', pronte, attendono }) })
     assert.deepEqual([fermo.rapporto.lotto, fermo.rapporto.chiusure, fermo.rapporto.non_scritte.corse.length], [[], [], 1])
@@ -414,15 +422,25 @@ const casi = {
     const vecchio = await lancia({}, { ...base, apertura: apri({ ci: 'rossa', riparazioni: 2, da_develop: 4, pronte: [voce('D04.3')] }) })
     assert.deepEqual(vecchio.etichette, ['apertura', 'pubblica'])
     assert.deepEqual([vecchio.rapporto.prossimo, vecchio.rapporto.poi, vecchio.rapporto.lotto], ['attende-ci', 'altro-giro', []])
-    const giudizio = { wave: 'W1', passato: true, parti: [], comando_corsa: '', attivita_aperte: [], rilievi: [], domande: [], non_verificato: [] }
-    const rosso = await lancia({ modo: 'cancello', wave: 'W1' }, { ...base, apertura: apri({ ci: 'rossa' }), cancello: giudizio })
+    const rosso = await lancia({ modo: 'cancello', wave: 'W1' }, { apertura: apri({ ci: 'rossa' }) })
     assert.deepEqual([rosso.rapporto.prossimo, rosso.etichette], ['fermo', ['apertura']])
     return 'apri-pr; solo il push; fermo'
   },
 
   async 'il cancello passa solo se lo script lo può confermare'() {
     const parte = (stato) => ({ testo: 'p', stato, prova: stato === 'provata' ? 'tests/x.py:1' : '' })
-    const giudizio = (altro) => ({ wave: 'W0', passato: true, parti: [parte('provata')], comando_corsa: '', attivita_aperte: [], rilievi: [], domande: [], non_verificato: [], ...altro })
+    const giudizio = (altro) => ({ wave: 'W1', passato: true, parti: [parte('provata')], comando_corsa: '', attivita_aperte: [], rilievi: [], domande: [], non_verificato: [], ...altro })
+    const args = { modo: 'cancello', wave: 'W1', risposte: [{ per: 'cancello:W1', testo: 'resta', fonte: 'messaggio' }] }
+    for (const errato of [
+      { wave: 'W0' }, { parti: [] },
+      { parti: [{ ...parte('provata'), testo: ' ' }] },
+      { parti: [{ ...parte('provata'), prova: '' }] },
+      { parti: [parte('provata'), { ...parte('provata'), prova: ' ' }] },
+    ]) {
+      const p = await lancia(args, { apertura: apri(), cancello: giudizio(errato) })
+      assert.deepEqual([p.rapporto.prossimo, p.etichette], ['fermo', ['apertura', 'cancello:W1']])
+      assert.deepEqual(p.rapporto.non_scritte.risposte, args.risposte)
+    }
     const rilievo = { tipo: 'verifica', testo: 'documento diverso dal codice', prova: 'y', dove: 'docs/x.md', casi: 1, blocca_cancello: false, proposta: '' }
     const casi = [
       [giudizio(), true],
@@ -431,12 +449,12 @@ const casi = {
       [giudizio({ rilievi: [rilievo] }), false],
     ]
     for (const [uscita, atteso] of casi) {
-      const p = await lancia({ modo: 'cancello', wave: 'W1', risposte: [{ per: 'cancello:W1', testo: 'resta', fonte: 'messaggio' }] }, { ...base, apertura: apri(), cancello: uscita })
+      const p = await lancia(args, { ...base, apertura: apri(), cancello: uscita })
       assert.deepEqual([perAggiornatore(p).cancello.wave, perAggiornatore(p).cancello.passato], ['W1', atteso])
       assert.equal(chiamata(p, 'cancello:W1').ingressi.risposte.length, 1)
       assert.deepEqual(p.rapporto.non_scritte.risposte, [])
     }
-    return 'wave chiesta e non restituita; non passa con parti, attività o rilievi aperti'
+    return 'wave corretta e parti provate, senza attività o rilievi aperti'
   },
 
   async '«poi» dice ciò che resta davvero'() {
@@ -476,13 +494,11 @@ const casi = {
   },
 
   async 'il proprietario parcheggia un’attività: esce dal lotto ed entra nel registro con la causa'() {
-    const p = await lancia({ parcheggia: [{ codice: 'D04.3', causa: 'esce dal prodotto minimo' }] }, { ...base, apertura: apri({ pronte: [voce('D04.3'), voce('D05.2')] }), esegui: esito('D05.2') })
-    assert.deepEqual(p.rapporto.lotto, ['D05.2'])
+    const p = await lancia({ parcheggia: [{ codice: 'D04.3', causa: 'esce dal prodotto minimo' }] }, { ...base, apertura: apri({ pronte: [voce('D04.3'), voce('D01.1')] }), esegui: esito('D01.1') })
+    assert.deepEqual(p.rapporto.lotto, ['D01.1'])
     const chiusura = perAggiornatore(p).chiusure.find((c) => c.codice === 'D04.3')
     assert.deepEqual([chiusura.stato_nuovo, chiusura.nota], ['parcheggiata', 'esce dal prodotto minimo'])
-    const vera = JSON.parse(execFileSync('python3', [join(QUI, 'registro.py'), 'frontiera', '--pronte', '1', 'mvp'], { encoding: 'utf8' })).pronte[0].codice
-    const oggetto = { giro: 1, oggi: '2026-12-21', testa: 'abc', esiti: [], rilievi: [], cancello: null, riparazione: null, risposte: [], chiusure: [{ ...chiusura, codice: vera }] }
-    const uscita = applicaInMemoria(oggetto, [vera])
+    const uscita = applicaInMemoria(perAggiornatore(p), ['D04.3'])
     assert.deepEqual([uscita.stati, uscita.note, uscita.difetti], [['parcheggiata'], ['esce dal prodotto minimo'], []])
     return 'parcheggiata con la causa, e il registro la accetta'
   },

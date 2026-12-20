@@ -4,13 +4,12 @@
     python registro.py attivita D04.3     # la voce di un'attività, con i criteri numerati e i suoi rilievi
     python registro.py applica giro.json  # scrive nel registro ciò che un giro ha prodotto
     python registro.py controlla          # la forma del registro; esce con 1 e l'elenco dei difetti
-    python registro.py autoprova          # prova «applica» e «frontiera» su una copia in memoria
+    python registro.py autoprova          # prova «applica» e «frontiera» su dati fissi in memoria
 
 Solo libreria standard. Il registro lo scrive «applica», lanciato dal ruolo aggiornatore, che poi completa a mano
 ciò che chiede giudizio (la destinazione dei rilievi, le attività e le decisioni nuove).
 """
 import argparse
-import copy
 import datetime
 import graphlib
 import json
@@ -123,6 +122,24 @@ def frontiera(registro, filtri=(), limite=0, nomi=()):
     }
 
 
+def _giudizio_valido(giudizio):
+    """Un cancello ha almeno una parte e ogni parte dichiarata provata ha la sua prova."""
+    if not isinstance(giudizio, dict) or not isinstance(giudizio.get("passato"), bool):
+        return False
+    parti = giudizio.get("parti")
+    if not isinstance(parti, list) or not parti:
+        return False
+    for parte in parti:
+        if not isinstance(parte, dict) or not isinstance(parte.get("testo"), str) or not parte["testo"].strip():
+            return False
+        if parte.get("stato") == "provata":
+            if not isinstance(parte.get("prova"), str) or not parte["prova"].strip():
+                return False
+        elif giudizio["passato"] or parte.get("stato") not in ("manca", "da-corsa"):
+            return False
+    return True
+
+
 def applica(registro, giro):
     """Porta nel registro ciò che un giro ha prodotto (l'oggetto che lo script del giro dà all'aggiornatore).
 
@@ -134,6 +151,8 @@ def applica(registro, giro):
     voci = {a["codice"]: a for a in registro["attivita"]}
     decisioni = {d["sigla"]: d for d in registro["decisioni"]}
     cancello = giro.get("cancello")
+    if cancello is not None and not _giudizio_valido(cancello):
+        raise SystemExit("nulla è stato scritto: giudizio del cancello senza parti o prove valide")
     # Prima di scrivere: un nome che il registro non ha, o una risposta senza parole, non lascia il registro a metà.
     ignoti = [x["codice"] for x in giro["esiti"] + giro["chiusure"] if x["codice"] not in voci]
     ignoti += [cancello["wave"]] if cancello and all(w["sigla"] != cancello["wave"] for w in registro["wave"]) else []
@@ -259,6 +278,9 @@ def difetti(registro):
         aperte = [a["codice"] for a in attivita if a["wave"] == w["sigla"] and a["stato"] not in CHIUSI]
         if w["stato"] not in WAVE or (w["stato"] == "passato" and aperte):
             trovati.append(f"{w['sigla']}: stato {w['stato']!r} con {len(aperte)} attività aperte")
+        giudizio, passato = w.get("giudizio"), w["stato"] == "passato"
+        if (passato or giudizio is not None) and (not _giudizio_valido(giudizio) or giudizio["passato"] != passato):
+            trovati.append(f"{w['sigla']}: giudizio del cancello mancante, non valido o diverso dallo stato")
         trovati += [f"{w['sigla']}: aspetta il cancello di {d}, che non esiste" for d in w["dopo"] if d not in wave]
     ids = [r["id"] for r in registro["rilievi"]]
     trovati += [f"rilievo ripetuto: {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
@@ -271,25 +293,41 @@ def difetti(registro):
     return trovati
 
 
+def registro_di_prova():
+    """Un registro nuovo per ogni caso di autoprova e prova.mjs, anche a piano concluso."""
+    def voce(codice, n, wave, area, attesa=None):
+        return {
+            "codice": codice, "n": str(n), "wave": wave, "area": area, "titolo": codice, "mvp": True,
+            "funzione": "correzione", "corsa": "no", "madre": None, "dopo": [], "decisioni": [], "nota": None,
+            "stato": "attende" if attesa else "da-fare", "attende": {"che": attesa} if attesa else None, "prove": [],
+            "criteri": [{"testo": nome, "stato": "da-corsa" if attesa == "corsa" else "aperto", "prova": None}
+                        for nome in ("A", "B")],
+        }
+
+    return {
+        "wave": [{"sigla": w, "dopo": ["W1"] if w == "W2" else [], "stato": "aperto"} for w in ("W0", "W1", "W2")],
+        "attivita": [
+            voce("D18.1", 1, "W0", "release"), voce("D02.1", 2, "W1", "release"),
+            voce("D28.1", 3, "W1", "misura"), voce("D01.1", 4, "W1", "inventario"),
+            voce("D18.3", 5, "W0", "release", "risposta"), voce("D07.4", 6, "W1", "avvio", "corsa"),
+            voce("D04.3", 7, "W2", "moduli"),
+        ],
+        "decisioni": [{"sigla": "DR-D7", "stato": "aperta", "risposta": None}], "rilievi": [], "giri": [],
+    }
+
+
 def autoprova():
-    """Giri finti su una copia del registro: stati, criteri, attese, risposte, rilievi, cancelli e frontiera."""
-    registro = copy.deepcopy(json.loads(REGISTRO.read_text(encoding="utf-8")))
-    for w in registro["wave"]:
-        w["stato"] = "aperto"
-    for a in registro["attivita"]:
-        if a["wave"] == "W2" and a["stato"] != "parcheggiata":
-            a.update(stato="da-fare", attende=None, dopo=[])
+    """Giri finti in memoria: stati, criteri, attese, risposte, rilievi, cancelli e frontiera."""
+    registro = registro_di_prova()
     prima = frontiera(registro, ["mvp"], nomi=["D01.1", "cancello:W1", "D99.9"])
     assert prima["sconosciuti"] == ["D99.9"] and frontiera(registro, ["w2"])["sconosciuti"] == ["w2"]
     assert {"wave": "W2", "aspetta": ["W1"]} in prima["wave_chiuse"]
     assert not any(v["wave"] == "W2" for v in prima["pronte"])
     assert any(v["wave"] == "W2" for v in frontiera(registro, ["W1", "W2"])["pronte"])
-    libera = next(v for v in prima["pronte"] if v["aperti"] >= 2)
-    decisione = registro["decisioni"][0]["sigla"] if registro["decisioni"][0]["stato"] == "aperta" else None
+    libera = prima["pronte"][0]
     criteri = [{"n": 1, "testo": "", "stato": "da-ci", "prova": "riga linux di .github/verify.json"},
                {"n": 2, "testo": "", "stato": "provato", "prova": "tests/x.py:1"},
                {"n": 0, "testo": "criterio nato nel giro", "stato": "provato", "prova": "tests/x.py:9"}]
-    criteri += [{"n": i, "testo": "", "stato": "provato", "prova": "tests/x.py:2"} for i in range(3, libera["aperti"] + 1)]
     rilievo = {"da": libera["codice"], "tipo": "lacuna", "testo": "x", "prova": "y", "dove": "z", "casi": 1,
                "blocca_cancello": False, "proposta": "", "classe": "lacuna"}
     giro = {
@@ -297,7 +335,7 @@ def autoprova():
         "riparazione": None,
         "esiti": [{"codice": libera["codice"], "stato_nuovo": "attende", "sintesi": "consegnata", "prove": ["abc1234"],
                    "attende": {"che": "ci", "testo": "Aspetta Verify", "comando": ""}, "criteri": criteri}],
-        "risposte": [{"per": decisione, "testo": "sì", "fonte": "messaggio del proprietario"}] if decisione else [],
+        "risposte": [{"per": "DR-D7", "testo": "sì", "fonte": "messaggio del proprietario"}],
         "rilievi": [rilievo, rilievo, rilievo],
     }
     vuoto = {**giro, "esiti": [], "risposte": [], "rilievi": []}
@@ -322,8 +360,7 @@ def autoprova():
     fine = frontiera(registro, ["mvp"])
     assert fine["riparazioni"] == 1 and fine["aperte"] == prima["aperte"] - 1
     assert all(v["codice"] != libera["codice"] for v in fine["pronte"] + fine["attendono"])
-    if decisione:
-        assert registro["decisioni"][0]["stato"] == "decisa"
+    assert registro["decisioni"][0]["stato"] == "decisa"
     # Il cancello: un giudizio non passato vale finché nulla cambia nella wave, poi la wave torna da giudicare.
     w1 = [a for a in registro["attivita"] if a["wave"] == "W1"]
     for a in w1[1:]:
@@ -345,11 +382,25 @@ def autoprova():
     assert applica(registro, {**vuoto, "giro": fine["giro"] + 2, "chiusure": [riapre], "risposte": [risposta]}) != []
     assert "W1" in frontiera(registro)["cancelli_pronti"]
     assert difetti(registro) == [], difetti(registro)
-    # Ciò che «applica» rifiuta prima di scrivere: un giro già scritto, un'attività che non c'è, una risposta muta.
+    passato = {**giudizio, "passato": True, "domande": [],
+               "parti": [{"testo": "p", "stato": "provata", "prova": "tests/x.py:1"}]}
+    applica(registro, {**vuoto, "giro": fine["giro"] + 3, "cancello": passato})
+    assert difetti(registro) == [], difetti(registro)
+    assert any(v["wave"] == "W2" for v in frontiera(registro, ["mvp"])["pronte"])
+    wave = next(w for w in registro["wave"] if w["sigla"] == "W1")
+    valido = wave["giudizio"]
+    parte = valido["parti"][0]
+    for parti in ([], [{**parte, "stato": "manca"}], [{**parte, "testo": ""}], [{**parte, "prova": " "}]):
+        wave["giudizio"] = {**valido, "parti": parti}
+        assert difetti(registro)
+    wave["giudizio"] = valido
+    # Ciò che «applica» rifiuta prima di scrivere.
     rifiutati = [
         {**giro, "giro": 1},
         {**vuoto, "giro": 99, "chiusure": [{**chiusura, "codice": "D99.9"}]},
         {**vuoto, "giro": 99, "risposte": [{"per": "DR-D7", "testo": "", "fonte": ""}]},
+        {**vuoto, "giro": 99, "cancello": {**passato, "parti": []}},
+        {**vuoto, "giro": 99, "cancello": {**passato, "parti": [{**parte, "prova": " "}]}},
     ]
     scritti = len(registro["giri"])
     for rifiutato in rifiutati:
@@ -374,6 +425,9 @@ def main(argv):
     comandi.add_parser("controlla")
     comandi.add_parser("autoprova")
     scelta = lettore.parse_args(argv[1:])
+    if scelta.comando == "autoprova":
+        print(autoprova())
+        return 0
     registro = json.loads(REGISTRO.read_text(encoding="utf-8"))
     if scelta.comando == "frontiera":
         nomi = [nome for nome in scelta.nomi.split(",") if nome]
@@ -395,12 +449,9 @@ def main(argv):
         REGISTRO.write_text(json.dumps(registro, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print("\n".join(restano) or "giro scritto nel registro: nulla da completare a mano")
         return 0
-    if scelta.comando == "controlla":
-        trovati = difetti(registro)
-        print("\n".join(trovati) or f"registro in ordine: {len(registro['attivita'])} attività")
-        return 1 if trovati else 0
-    print(autoprova())
-    return 0
+    trovati = difetti(registro)
+    print("\n".join(trovati) or f"registro in ordine: {len(registro['attivita'])} attività")
+    return 1 if trovati else 0
 
 
 if __name__ == "__main__":
