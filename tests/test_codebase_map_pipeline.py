@@ -482,10 +482,7 @@ def test_the_union_counts_the_routes_of_the_static_links_and_says_the_calls_no_r
     back): it reports the routes offered, called and linked, and a gap with the HTTP calls no single route answers;
     links that cannot be computed are an error that stops neither the other reports nor the graph."""
     from daodan.core import flows
-    manifest = tmp_path / "out" / "manifest.sqlite"
-    (tmp_path / "p").mkdir()
-    (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
-    snapshot.read_project(tmp_path / "p", manifest)
+    manifest = _scanned_snapshot(tmp_path)
     asked = []
 
     def links(path, rules):
@@ -514,10 +511,7 @@ def test_the_union_counts_the_routes_of_the_static_links_and_says_the_calls_no_r
 def test_the_union_reports_observed_route_count_beside_static_counts(tmp_path):
     """`AssembleGraph.routes` keeps `observed` beside `offered`, `called` and `linked` (`T3.B.20`)."""
     from daodan.core import flows
-    manifest = tmp_path / "out" / "manifest.sqlite"
-    (tmp_path / "p").mkdir()
-    (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
-    snapshot.read_project(tmp_path / "p", manifest)
+    manifest = _scanned_snapshot(tmp_path)
     seen = []
     with mock.patch.object(flows, "cached_links",
                            return_value={"routes": {"offered": 1, "called": 0, "linked": 0, "observed": 1}}):
@@ -529,11 +523,7 @@ def test_the_union_reports_observed_route_count_beside_static_counts(tmp_path):
 def test_the_union_keeps_recoverable_entry_source_gaps(tmp_path):
     from daodan.core import flows
 
-    project = tmp_path / "p"
-    project.mkdir()
-    (project / "a.py").write_text("x = 1\n", encoding="utf-8")
-    manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.read_project(project, manifest)
+    manifest = _scanned_snapshot(tmp_path)
     gap = {"kind": "model_not_run", "source": "framework", "detail": "the model tool was unavailable"}
     linked = {"routes": {"offered": 0, "called": 0, "linked": 0}, "source_gaps": [gap]}
     with mock.patch.object(flows, "cached_links", return_value=linked):

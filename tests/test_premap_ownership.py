@@ -116,7 +116,8 @@ def test_partial_runs_refuse_bad_evidence_until_step_four_is_selected(manifest, 
         graph = identity(modules.graph_name(manifest))
         remaining = pipeline.run(manifest, start="assemble_graph")
         assembly = remaining["assemble_graph"]["assembly"]
-        assert assembly["state"] == "failed" and "find_modules" in assembly["reason"]
+        assert assembly["state"] == "failed" and state in assembly["reason"] and "find_modules" in assembly["reason"]
+        assert "find_modules" in assembly["gaps"][0]["remedy"]
         assert identity(modules.graph_name(manifest)) == graph
         security = remaining["check_dependencies"]
         assert security["state"] == "unavailable" and "find_modules" in security["reason"]
@@ -129,6 +130,21 @@ def test_partial_runs_refuse_bad_evidence_until_step_four_is_selected(manifest, 
     assert "entry_points" in resumed["find_entry_points"] and "skipped" in resumed["run_and_observe"]
     assert "check_dependencies" in resumed
     assert identity(target) == before
+
+
+def test_assembly_rechecks_sources_before_reusing_the_graph_and_links(manifest, monkeypatch):
+    pipeline.run(manifest, start="assemble_graph", stop="assemble_graph")
+    paths = (premap.path(manifest), modules.graph_name(manifest), manifest.with_name("flow-links.json"))
+    before = [identity(path) for path in paths]
+    assert all(before)
+    # The snapshot and the saved graph still match. Only a source version changed.
+    monkeypatch.setattr(premap.module_graph, "VERSION", "changed")
+    result = pipeline.run(manifest, start="assemble_graph", stop="assemble_graph")["assemble_graph"]
+    assert result["assembly"]["state"] == "failed"
+    [gap] = result["assembly"]["gaps"]
+    assert "stale" in gap["detail"] and "find_modules" in gap["remedy"]
+    assert not result["languages"] and "routes" not in result
+    assert [identity(path) for path in paths] == before
 
 
 def test_standalone_index_stage_refuses_a_missing_model_before_indexing(manifest):

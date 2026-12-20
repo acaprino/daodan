@@ -51,7 +51,11 @@ included.
 
 `AssembleGraph.run` does five things in order.
 
-1. **Complete the module graph** (`modules.ensure_graph`). A structure-only graph, as Step 4 leaves it, gets its
+1. **Complete the module graph** (`modules.ensure_graph`). Assembly sets `require_premap=True` to check the
+   [Step 4 model](04-find-modules.md#pre-map-ownership-and-recovery) against the snapshot and current sources
+   before reusing or completing the graph. A missing, corrupt or stale model leaves the graph and links untouched.
+   The step skips the index and route reads and reports `graph.failed` with the cause and how to resume at `find_modules`.
+   A structure-only graph, as Step 4 leaves it, gets its
    `imports` edges from the resolved imports between files of different modules and its `calls` edges from the
    resolved and observed calls of the edge view (`module_derive._import_edges`, `_call_edges`), even for a
    physical-only graph. The caller's declaration ID distinguishes functions on one line. The same
