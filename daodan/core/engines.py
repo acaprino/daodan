@@ -74,11 +74,12 @@ def _outcome(state: str, text: str = "", session: str | None = None, cause: str 
     return {"state": state, "text": text, "session": session, "cause": cause}
 
 
-def _program_on_path(command: str, path_value: str) -> str | None:
+def _program_on_path(command: str, path_value: str | None = None) -> str | None:
     if not isinstance(command, str) or not command or command in (".", ".."):
         return None
     if os.path.basename(command) != command or os.path.splitdrive(command)[0]:
         return None
+    from daodan.core import tree_scope
     return tree_scope.program(command, path=path_value)
 
 
@@ -93,10 +94,7 @@ def _program(command: str) -> str | None:
             else [command]
         )
         return next((path for path in candidates if os.path.isfile(path) and os.access(path, os.X_OK)), None)
-    if command in (".", "..") or os.path.basename(command) != command or os.path.splitdrive(command)[0]:
-        return None
-    from daodan.core import tree_scope
-    return tree_scope.program(command)
+    return _program_on_path(command)
 
 
 def tool_executable(name: str, env_var: str, environment=None) -> str | None:

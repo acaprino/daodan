@@ -225,6 +225,9 @@ def test_flow_resolves_steps_onto_projected_via_edges_under_hide_filter():
     )
     view_ids = {e["id"] for e in hide_view["edges"]}
     assert view_ids == {"schermata:shop/checkout->external:stripe via"}
+    arrow, = hide_view["edges"]
+    assert arrow["counts"] == {"triggers": 1, "uses": 1}
+    assert arrow["families"] == []  # triggers has no family, so the whole arrow stays neutral
     assert [s["edge"] for s in flow_detail["steps"]] == [
         "schermata:shop/checkout->external:stripe via",
         "schermata:shop/checkout->external:stripe via",

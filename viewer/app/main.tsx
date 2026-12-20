@@ -31,6 +31,7 @@ import { explorationActions, ExplorationScreen } from './exploration-screen.tsx'
 import { serviceLine } from './notices.ts';
 import { finishedNotice, runningAnalysis, statusOf } from './plan.ts';
 import { overviewActions, OverviewScreen } from './overview-screen.tsx';
+import { KEY } from '../src/lines.ts';
 import { legendFor } from './scene.ts';
 import { ctx, slug } from './snapshot.ts';
 import { AgainCommand } from './step-tools.tsx';
@@ -97,13 +98,13 @@ function Key() {
   const s = useModel();
   const shown = useVisible(s.graph), edges = s.kept.screen === 'graph' ? shown?.edges : s.graph?.edges;
   const flow = s.kept.screen === 'graph' && s.activeFlow?.flow === s.activeFlowRef ? s.activeFlow : null;
-  const visibleIds = useMemo(() => {
+  const things = useMemo(() => {
     const nodes = s.kept.screen === 'graph' ? shown?.nodes : s.graph?.nodes;
     const open = s.kept.screen === 'graph' ? s.graph?.open : [];
-    return new Set<string>([...(nodes ?? []).map(n => n.id), ...(open ?? []).map(g => g.id)]);
+    return [...(nodes ?? []), ...(open ?? [])];
   }, [s.kept.screen, shown?.nodes, s.graph?.nodes, s.graph?.open]);
-  const entries = useMemo(() => legendFor(edges ?? [], flow, visibleIds), [edges, flow, visibleIds]);
-  return entries.length > 0 && <GraphLegend aria-label="Tipi di linea" entries={entries} />;
+  const entries = useMemo(() => legendFor(things, edges ?? [], flow), [things, edges, flow]);
+  return entries.length > 0 && <GraphLegend aria-label={KEY} entries={entries} />;
 }
 
 function App() {

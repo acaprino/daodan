@@ -140,8 +140,10 @@ function edgeProps(from: string, to: string, kind: EdgeKind, runningTarget: bool
   const id = `${from}->${to}`;
   if (kind === 'blocked') return { id, from, to, style: 'dashed', tone: 'destructive', label: 'bloccato', labelShown: 'chosen', directed: true };
   if (kind === 'gap') return { id, from, to, style: 'dotted', tone: 'warning', label: 'lacuna', labelShown: 'chosen', directed: true };
-  if (kind === 'order') return { id, from, to, style: 'dashed', tone: runningTarget ? 'accent' : 'default', directed: true };
-  return { id, from, to, style: 'solid', tone: runningTarget ? 'accent' : 'default', directed: true };
+  // Into a step that runs, the work runs along the line now: Sigrid's running line (`flow`), its dot and, with motion, its beads.
+  const running = runningTarget ? { flow: true } : {};
+  if (kind === 'order') return { id, from, to, style: 'dashed', tone: 'default', directed: true, ...running };
+  return { id, from, to, style: 'solid', tone: 'default', directed: true, ...running };
 }
 
 function pushNode(b: Builder, node: GraphNode, info: PlanNodeMeta) {
@@ -295,10 +297,11 @@ function attachGaps(b: Builder) {
   }
 }
 
-function buildLegend(counts: Record<EdgeKind, number>): GraphLegendEntry[] {
+function buildLegend(counts: Record<EdgeKind, number>, running: number): GraphLegendEntry[] {
   const entries: GraphLegendEntry[] = [
     { style: 'solid', label: 'Dipendenza diretta', count: counts.direct },
     { style: 'dashed', label: 'Ordine della pipeline', count: counts.order },
+    { style: 'solid', flow: true, label: 'In esecuzione', count: running },
     { style: 'dashed', tone: 'destructive', label: 'Bloccato a monte', count: counts.blocked },
     { style: 'dotted', tone: 'warning', label: 'Lacuna dichiarata', count: counts.gap },
   ];
@@ -328,5 +331,5 @@ export function planGraphOf(s: Run, now = Date.now()): PlanGraph | null {
   wirePipelineTracks(b);
   attachGaps(b);
   const layoutKey = `${b.nodes.map(node => node.id).join(',')}|${b.edges.map(edge => edge.id ?? `${edge.from}->${edge.to}`).join(',')}`;
-  return { nodes: b.nodes, edges: b.edges, legend: buildLegend(b.counts), meta: b.meta, layoutKey };
+  return { nodes: b.nodes, edges: b.edges, legend: buildLegend(b.counts, b.edges.filter(edge => edge.flow).length), meta: b.meta, layoutKey };
 }

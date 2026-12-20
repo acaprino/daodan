@@ -22,17 +22,17 @@ export type ViewNode = NodeSources & {
   lines?: number[]; members?: string[]; mark?: string | null; freshness?: string;
   evidence?: Evidence[]; projects?: Technology[]; other_dependencies?: number;
   surface?: string; ui_kind?: string; technology?: string; root?: string; flows?: ScreenFlow[];
-  lit?: number; dim?: boolean;
+  lit?: number; dim?: boolean; natures?: string[];
   manual?: boolean; conflict?: boolean; analysis_name?: string;
 };
 export type ViewEdge = {
   id?: string; source: string; target: string; counts: Record<string, number>; status?: string; conflict?: boolean;
-  evidence: EdgeEvidence[]; relations?: string[]; generators?: string[];
+  evidence: EdgeEvidence[]; relations?: string[]; generators?: string[]; families?: string[];
   through?: string[]; steps?: ViewEdge[];
   profile?: string; condition?: string;
 };
 export type OpenGroup = NodeSources & {
-  id: string; name: string; kind?: string; species?: string; parent: string | null;
+  id: string; name: string; kind?: string; species?: string; parent: string | null; natures?: string[];
   projects?: Technology[]; other_dependencies?: number;
   surface?: string; ui_kind?: string; technology?: string; root?: string; analysis_name?: string;
 };

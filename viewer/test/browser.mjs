@@ -635,7 +635,7 @@ try {
     await button(canvas, 'Client, 1 file · confermato').waitFor();
     await button(canvas, 'Server, 6 file · confermato').waitFor();
     assert.equal(await canvas.getByRole('button', { name: /^Apri / }).count(), 0);  // nothing opens in the preview
-    assert.match(await page.getByRole('list', { name: 'Tipi di linea', exact: true }).innerText(),
+    assert.match(await page.getByRole('list', { name: 'Tipi di nodo e di linea', exact: true }).innerText(),
       /Relazioni\s*1[\s\S]*Osservata in esecuzione\s*1[\s\S]*Prova insufficiente\s*2/);
     await thing('Client').click();
     await groupIs('Client');
@@ -860,6 +860,8 @@ try {
     await back.click();
     await stepPanel('Esecuzione').waitFor();
     await back.click();
+    await entries.waitFor();
+    await back.click();
     await run.waitFor();
     assert.ok(await fits());
     await page.setViewportSize({ width: 1280, height: 850 });
@@ -994,7 +996,7 @@ try {
       await scopeButton.click();
       await filter('Direzione').waitFor();
       const found = await act();
-      await page.keyboard.press('Escape');
+      await scopeButton.click();
       await filter('Direzione').waitFor({ state: 'detached' });
       return found;
     };
@@ -1030,7 +1032,7 @@ try {
     for (const text of ['1 chiamata · osservata in esecuzione, verso Server', '1 chiamata · incerta', 'destinazioni in conflitto', 'Alt e una freccia lo spostano']) {
       assert.ok(heard.includes(text), text);
     }
-    const lineKinds = page.getByRole('list', { name: 'Tipi di linea', exact: true });  // in the foot
+    const lineKinds = page.getByRole('list', { name: 'Tipi di nodo e di linea', exact: true });  // in the foot
     assert.match(await lineKinds.innerText(),
       /Relazioni\s*1[\s\S]*Osservata in esecuzione\s*1[\s\S]*Prova insufficiente\s*2/);
     await says(panel, '4 relazioni nel grafo');
@@ -1204,11 +1206,11 @@ try {
     await appFlow.getByRole('heading', { name: 'Pagamento', exact: true }).waitFor();
     await thing('Client, passi 1 e 2').waitFor();
     await thing('Server, passi 1, 2 e 3').waitFor();
-    await page.getByRole('contentinfo').getByText(/Linee del flusso\s*2/).waitFor();
+    await page.getByRole('contentinfo').getByText(/Flusso seguito\s*2/).waitFor();
     const appSteps = appFlow.getByRole('list', { name: 'Passi del flusso', exact: true }).getByRole('listitem');
     assert.equal(await appSteps.count(), 3);
-    const appEdgeConfirmed = canvas.getByRole('button', { name: 'Client verso Server, 1 chiamata', exact: true });
-    const appEdgeObserved = canvas.getByRole('button', { name: 'Client verso Server, 1 chiamata · osservata in esecuzione', exact: true });
+    const appEdgeConfirmed = canvas.getByRole('button', { name: 'Client verso Server, 1 chiamata, In corso', exact: true });
+    const appEdgeObserved = canvas.getByRole('button', { name: 'Client verso Server, 1 chiamata · osservata in esecuzione, In corso', exact: true });
     const appStep1 = appSteps.nth(0).getByRole('button', { name: /^1\. Client chiama Server/ });
     const appStep2 = appSteps.nth(1).getByRole('button', { name: /^2\. Client chiama Server/ });
     await appStep1.click();
@@ -1229,6 +1231,8 @@ try {
     await appFlow.getByText(/da dimostrare: nessun arco dentro Pagamenti lega a\.py · charge a b\.py · record/).waitFor();
     await appFlows.getByRole('button', { name: 'Tutto il grafo', exact: true }).click();
     await appFlow.waitFor({ state: 'hidden' });
+    await button(canvas, 'Client verso Server, 1 chiamata').waitFor({ state: 'attached' });
+    await button(canvas, 'Client verso Server, 1 chiamata · osservata in esecuzione').waitFor({ state: 'attached' });
     mode.appFlows = false;
     await page.reload();
     await thing('Client').waitFor();
@@ -1574,7 +1578,7 @@ try {
   const onGroup = action => name => canvas.getByRole('button', { name: `${action} ${name}`, exact: true });
   const [opens, closes] = ['Apri', 'Chiudi'].map(onGroup);
   const frame = name => canvas.getByRole('group', { name: new RegExp(`^${name}, aperto, contiene`) });
-  const kinds = main.getByRole('list', { name: 'Tipi di linea', exact: true });
+  const kinds = main.getByRole('list', { name: 'Tipi di nodo e di linea', exact: true });
   const kindOfLine = text => kinds.getByRole('listitem').filter({ hasText: text });
   const busy = main.locator('[aria-busy="true"]');
   const focusOn = start => page.waitForFunction(text => document.activeElement?.getAttribute('aria-label')?.startsWith(text), start);
@@ -1756,8 +1760,8 @@ try {
   assert.equal(await elements.getByText('file · in web', { exact: true }).count(), 3);
   await opens('checkout.tsx').click();  // nested group in place
   await frame('checkout.tsx').waitFor();
+  await comes('pay');  // Keep the focus on the opened group: fitting the whole graph can take it out of view.
   await rest();
-  await fitAll();
   assert.ok(await inFrame('pay', 'checkout.tsx') && await inFrame('api.ts', 'web'));
   await thing('pay').click();
   await details.getByRole('heading', { name: 'pay', exact: true }).waitFor();
@@ -2075,8 +2079,8 @@ try {
   assert.match(await steps.first().innerText(), /1\. web chiama web[\s\S]*web\/checkout\.tsx:12 · diretto/);
   assert.ok(await selectable(steps.first().getByText('web/checkout.tsx:12', { exact: false })));
   // Bidirectional step <-> edge selection and openable proof (T2.D.9).
-  const webToServer = canvas.getByRole('button', { name: 'web verso server, 1 import', exact: true });
-  const serverToStripe = canvas.getByRole('button', { name: 'server verso card payment provider, 1 utilizzo', exact: true });
+  const webToServer = canvas.getByRole('button', { name: 'web verso server, 1 import, In corso', exact: true });
+  const serverToStripe = canvas.getByRole('button', { name: 'server verso card payment provider, 1 utilizzo, In corso', exact: true });
   const mapStep2 = steps.nth(1).getByRole('button', { name: /^2\. web chiama server/ });
   const mapStep5 = steps.nth(4).getByRole('button', { name: /^5\. server usa card payment provider/ });
   await mapStep2.click();
@@ -2098,8 +2102,8 @@ try {
   await thing('web, passi 1 e 2').waitFor();
   await thing('server, passi 2, 3, 4, 5, 6, 7 e 8').waitFor();
   await thing('card payment provider, passo 5').waitFor();
-  await kindOfLine('Linee del flusso').waitFor();
-  assert.match(await kindOfLine('Linee del flusso').innerText(), /Linee del flusso\s*4/);
+  await kindOfLine('Flusso seguito').waitFor();
+  assert.match(await kindOfLine('Flusso seguito').innerText(), /Flusso seguito\s*4/);
   await panAway();
   await comes('web, passi 1 e 2', false);
   await pay.click();
@@ -2124,7 +2128,7 @@ try {
   assert.match(await flowPanel.getByRole('list', { name: 'Confini dei gruppi chiusi', exact: true }).innerText(), /entra in Pagamenti da a\.py · charge \(passo 1\)[\s\S]*esce da Pagamenti da b\.py · record \(passo 2\)/);
   await flowPanel.getByText(/da dimostrare: nessun arco dentro Pagamenti lega a\.py · charge a b\.py · record/).waitFor();
   await flowPanel.getByRole('list', { name: 'Dove si ferma la prova' }).getByText('call to refund is unresolved').waitFor();
-  const long = row(/^Flusso lungo\b.*\b43\s*passi$/);
+  const long = row(/^Flusso lungo\b.*\b4\s*3\s*passi$/);  // Count can space the animated digits in the accessible name.
   await long.click();
   await flowPanel.getByRole('heading', { name: 'Flusso lungo', exact: true }).waitFor();
   assert.equal(await steps.count(), 40);
@@ -2162,7 +2166,7 @@ try {
   await whole.click();
   await page.waitForFunction(() => document.querySelector('nav[aria-label="Mappa"] [aria-current="page"]').textContent === 'Tutta la mappa');
   await thing('web, contiene 3 elementi').waitFor();
-  await kindOfLine('Linee del flusso').waitFor({ state: 'detached' });
+  await kindOfLine('Flusso seguito').waitFor({ state: 'detached' });
   // What is chosen in the list is brought into view; when already in sight, view stays put.
   await panAway();
   await comes('card payment provider', false);

@@ -1,0 +1,5675 @@
+# Daodan: piano completo verso il prodotto minimo
+
+Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al commit `4bb14d02`.
+
+**Da dove partire.** La prossima attività da lanciare a mano è D03.2a (numero 19a), che hai scelto tu: il prompt è nella sezione W2. Il [ciclo di lavoro](ciclo/README.md), senza altre indicazioni, parte invece da W0 e W1 (primo lotto D18.1, D28.1, D01.1) ed esegue D03.2a, che è in W2, solo se la nomini in `solo`. Per vedere tutto in fila, vai alla sezione 3.
+
+**Dove sei oggi.** D03.1 è chiusa come audit statico. D04.1 è chiusa dalla misura del passo 4 (pull request 134). D04.2 è entrata su `develop`: per chiuderla va rifatta su `develop` la misura di D04.1. D04.7 è pronta e D04.8 aspetta cinque tue risposte. In W6 la misura di Senior Review è partita in anticipo (pull request 136): D17.1 e D17.3 sono in corso. Le altre attività di W0 e W1 sono ancora da fare.
+
+**Che cosa contiene.** 110 attività in dodici wave: 60 portano al prodotto minimo (W0–W5), 50 vengono dopo (W6–W11). 61 prompt pronti da incollare. 23 decisioni tue, di cui 22 ancora aperte.
+
+**Fonti.** Il foglio `Daodan-Jira.xlsx` (72 attività, 27 etichette, 65 legami); il rapporto della deep review del 13 dicembre; `matrix.json` di D03.1; il repository. Il documento vivo con le stesse schede è [il piano a wave](https://claude.ai/artifact/F69TmSJyEkSNrt53bAcnk1). Il carico per Ethel è in [`ethel/ethel-load.json`](ethel/ethel-load.json), accanto a questo file.
+
+## Indice
+
+1. Il piano in breve: perimetro, promesse, wave e cancelli
+2. Decisioni tue
+3. Sequenza unica, da 1 a 110
+4. Etichette: modulo, wave, funzione e le altre
+5. Attività per area
+6. W0 · Si pubblica
+7. W1 · Metro e misura di base
+8. W2 · Struttura corretta
+9. W3 · Esecuzione affidabile
+10. W4 · Dal gesto all'effetto
+11. W5 · Sicuro da consegnare
+12. Roadmap dopo il prodotto minimo: W6–W11
+13. Che cosa cambia rispetto al foglio Jira
+14. Che cosa ho verificato e che cosa no
+
+## 1. Il piano in breve
+
+Il prodotto minimo si raggiunge in sei wave, da W0 a W5, con 60 attività: ogni wave si chiude con un cancello misurabile e lascia un prodotto pubblicabile. Il piano unisce il backlog Jira del 20 dicembre e gli interventi ancora aperti della deep review del 13 dicembre, i cui difetti aperti sono ancora marcati `xfail` nei 13 file `tests/test_findings_*.py`.
+
+### 1.1 Perimetro del prodotto minimo
+
+Il prodotto minimo copre solo ciò che Daodan esegue già oggi, secondo `docs/technology-support.md`, e lo rende completo e corretto. Nessuna tecnologia nuova entra prima della fine di W5.
+
+| Cosa | Dentro | Fuori, rinviato |
+| --- | --- | --- |
+| Linguaggi | Python, JavaScript, TypeScript, Rust, C#, Java, Kotlin, Go, C, C++ | F#, Visual Basic, Scala, Clojure, Zig oltre la build; SQL e PL/SQL oltre la lettura |
+| Interfacce | Web con Chromium, Electron, Tauri su Linux, desktop Linux con Tk, ttk, Qt 6, GTK 3 e 4 | Android, Windows nativo, iOS, macOS, terminale; Kivy, Dear PyGui e PyQt5 restano «finestra aperta senza controlli» |
+| Avvisi sulle dipendenze | npm, PyPI, crates.io | Maven, NuGet, Go e gli altri ecosistemi |
+| Funzioni | Pipeline in nove passi, Kiri, App e mappa, file `.daodan`, CLI e MCP, mascheramento dei segreti, mappa del sistema a fine analisi | Piano di avvio dal modello, revisione dello stack dal modello, navigazione UI guidata dal modello, ZAP, accessi, guida e Mxplain |
+| Senior Review | Resta nel pacchetto com’è oggi | La misura di efficacia è la prima wave dopo il prodotto minimo |
+
+**Android non è nel perimetro dell’esecuzione.** Oggi Daodan riconosce e indicizza i progetti Android ma non avvia un emulatore: l’esecuzione è allo 0%. Vale il criterio «le tecnologie che abbiamo in essere», quindi nel prodotto minimo Android ha la sola lettura statica. La scheda «Dopo il prodotto minimo» dice cosa costa portare dentro l’esecuzione. Le app Python con interfaccia grafica sono dentro, con Tk, Qt 6 e GTK.
+
+### 1.2 Quando il prodotto minimo è fatto
+
+Il prodotto minimo è fatto quando cinque promesse sono verificate sullo stesso insieme fisso di progetti. Le soglie numeriche si scrivono in W1, dopo la misura di base e prima di ogni correzione, come chiede la regola del repository sulle regole di decisione.
+
+1. **Si installa.** Una release pubblicata porta wheel e zip Windows della stessa versione, e il test di release passa.
+2. **Capisce la struttura.** Moduli, dipendenze, stack, chiamate e punti di ingresso superano le soglie contro i riferimenti di `examples/`.
+3. **Esegue in sicurezza.** Build, test e avvio girano in Kiri sui progetti del pilota. Ogni avvio mancato ha una causa. Nessun codice del progetto gira sull’host.
+4. **Mostra un flusso vero.** Due flussi reali sono provati dal gesto dell’utente all’effetto sui dati, nella stessa esecuzione.
+5. **Non afferma ciò che non sa.** Ogni lacuna ha una causa, nessun segreto esce in chiaro, App, CLI e MCP danno lo stesso esito, e i rilievi della deep review nel perimetro hanno il test verde senza `xfail`.
+
+### 1.3 Le wave e i loro cancelli
+
+Ordine: W0 e W1 possono correre insieme; poi W2, W3, W4 e W5, una dopo l'altra; dopo il prodotto minimo W6, W7, W8, W9, W10 e W11, descritte nella sezione 12.
+
+Ogni wave parte solo quando il cancello della precedente è passato, tranne W0 e W1, che possono correre insieme. Le durate sono una mia stima con più sessioni in parallelo, non una misura: il totale è di sei o sette settimane.
+
+| Wave | Aree toccate | Cancello di uscita | Corsa a pagamento |
+| --- | --- | --- | --- |
+| W0 | Pubblicazione, App | Release su GitHub con wheel e zip della stessa versione; test di release verde | Nessuna |
+| W1 | Tutte, sola misura | Scheda del prodotto minimo con regole di decisione; misura di base dei passi 1–6, del passo 9 e dei segreti; rilievi aperti assegnati a una wave. Nessuna modifica al prodotto | Una, per i passi che chiedono Kiri |
+| W2 | Inventario, lettura, stack, moduli, chiamate, ingressi | Soglie dei passi 1–6 superate; test dei rilievi F3 e F7 verdi senza `xfail`; F12 e F13, che oggi non hanno un test, ne ricevono uno verde; nessun caso prima corretto ora sbagliato | Una |
+| W3 | Kiri, isolamento, web, desktop Linux | Il pilota dei cinque progetti raggiunge gli obiettivi di D07.1; ogni avvio mancato ha una causa; test dei rilievi F2, F4, F5, F6 e F11 verdi senza `xfail`; F15, che oggi non ha un test, ne riceve uno verde | Due: base e ripetizione |
+| W4 | Grafo e flussi, web, mappa finale | Robot Shop e Linkding provati dal gesto all’effetto, con un controllo negativo; la mappa a fine analisi accetta le risposte valide; test F8 e F9 verdi | Una |
+| W5 | Avvisi, segreti, cronologia, CLI e MCP, App, qualità | Scheda tutta verde; App, CLI e MCP concordi; nessun segreto di prova in chiaro; release del prodotto minimo | Una |
+
+### 1.4 Come si usano i prompt
+
+Ogni attività nelle schede delle wave ha un prompt da incollare in una sessione nuova di un agente di codice, una attività per sessione. Il prompt dice l’obiettivo e la prova di completamento e lascia la strada all’agente.
+
+- **Le regole del repository prevalgono.** Ogni prompt rimanda ad `AGENTS.md` e `CLAUDE.md`: niente build o test in locale, codice dei progetti solo in Kiri, strumenti ufficiali prima di regole scritte a mano, nessun caso singolo che diventa codice.
+- **Le corse a pagamento restano tue.** Un agente prepara il comando `modal run` e si ferma. Ogni wave ha una sola corsa di cancello, che parte quando la chiedi.
+- **Le attività di misura non toccano il prodotto.** In W1 si costruiscono casi e confronti; le correzioni iniziano in W2.
+- **Un’attività parte solo se quelle da cui dipende sono chiuse.** Dentro una wave, le attività senza dipendenze reciproche vanno in parallelo.
+- **Il rapporto della deep review** sta accanto a questo file, in [`fonti/rapporto-deep-review-daodan.md`](fonti/rapporto-deep-review-daodan.md). Un agente che parte da una base senza questa cartella lo riceve come allegato; i test `tests/test_findings_*.py` nominano già ogni rilievo nel motivo dell’`xfail`.
+
+Ogni prompt ha la stessa forma: una prima riga con repository, attività, wave e regole; poi `Obiettivo`, `Contesto`, `Lavoro`, `Fuori perimetro`, `Fatto quando` e `Chiudi con`. Fa eccezione D03.2a, che è il tuo prompt con cinque aggiunte.
+
+## 2. Decisioni tue
+
+Le decisioni aperte della deep review sono 23; 22 aspettano ancora una tua risposta. Le sigle DR-D sono le decisioni D1–D23 del rapporto, rinominate per non confonderle con i codici delle attività. Le domande sono copiate dal rapporto, parola per parola. Conviene rispondere a tutte quelle di una wave insieme, prima che la wave parta.
+
+| Sigla | Domanda | Rilievi | Wave | Attività che aspettano | Stato |
+| --- | --- | --- | --- | --- | --- |
+| DR-D7 | pnpm, Yarn e Bun: sorgente modello del gestore del lockfile, o un buco nel registro? | F7 | W2 | D04.5 | Aperta |
+| DR-D8 | L'inventario registra ogni file visitato? Linguist toglie evidenze di stack e sicurezza o solo statistiche? Disattivare `IGNORED_DIVE_PATHS` del fork è voluto? | F1, F12 | W2 | D01.2 | Aperta |
+| DR-D18 | Interprete GitLab: misura su più progetti o riduzione a gap? | F3, F14 | W2 | D04.6 | Aperta |
+| DR-D1 | APT: basta verificare i pacchetti dopo l'installazione, o la release del job deve anche scegliere l'immagine? | F2 | W3 | D07.6 | Aperta |
+| DR-D2 | «Pronto» deve voler dire «il processo serve» o «l'app è sana»? Le ricevute distinguono `partial`? | F5 | W3 | D07.7 | Aperta |
+| DR-D3 | La verifica dei moduli resta un'esecuzione separata con un cancello sui test, o riusa l'esito degli osservatori? Il test rosso blocca lo start? | F4, F6 | W3 | D07.2 | Aperta |
+| DR-D4 | Più moduli condividono un container (APT, variabili, servizi) con conflitti segnalati, o girano separati? | F6, F15 | W3 | D10.3 | Aperta |
+| DR-D5 | Gli start scelti di un progetto (backend e frontend) girano insieme? | F5 | W3 | D07.7 | Aperta |
+| DR-D6 | CLI e worker sono start con uno stato proprio (`completed`, `running`)? | F5 | W3 | D07.7 | Aperta |
+| DR-D9 | `prepares` vuol dire «installare» o «preparare»? Dati, setup e servizi Compose dichiarati diventano passi opzionali? | F11 | W3 | D07.8 | Aperta |
+| DR-D14 | «Riprova» rigioca l'insieme approvato o quello mostrato? | F6 | W3 | D07.2 | Aperta |
+| DR-D19 | Rieseguire `module-runtime` completo su `develop` con `explore=True`, risultati committati e regola scritta prima. | F18 | W3 | Nessuna attività del prodotto minimo | Aperta. Chiede una corsa a pagamento: nel piano la leggo come la corsa di base del pilota, D07.3. È una mia lettura |
+| DR-D21 | Un solo ambiente Python per unità, condiviso da indice, moduli e osservatore? L'indice solo wheel è ancora voluto? | F4 | W3 | D07.5 | Aperta |
+| DR-D10 | Gli esiti di preparazione ed esecuzione tornano al modello e al passo 9? | F18 | W4 | D08.4 | Aperta |
+| DR-D15 | Le righe osservate di una corsa precedente restano nella mappa dopo un «No» o un fallimento, e con quale provenienza? | F9 | W4 | D08.4 | Aperta |
+| DR-D16 | `webview` resta «Active» senza un'esecuzione reale riuscita? Tuple DOM e ZAP hanno un consumatore pianificato? | F18, F14 | W4 | D11.3 | Aperta |
+| DR-D12 | Il fork è uno strumento proprio con ADR, o si torna a differenze puntuali con PR a monte? | F17 | W5 | D28.4 | Già presa: l'ADR del 14 dicembre, «Accepted», tiene il riconoscitore come pacchetto di Daodan in `stack-analyzer/`. |
+| DR-D17 | Valutazione scritta di osv-scanner offline contro `daodan/security`. | F14 | W5 | D09.2, D28.3 | Aperta |
+| DR-D22 | `docker_build.pinned` resta (doppione di `container.pin`, contatto dall'host con il registry)? | F14, F17 | W5 | D28.3, D28.4 | Aperta |
+| DR-D11 | Le regole di link del modello possono valere `confirmed`? | F17 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
+| DR-D13 | Il task `hosts` resta nel passo 4 prima di una misura? `runnable` entra nella pipeline? | F10, F16 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
+| DR-D20 | Rendere `llm.janura.com:443` raggiungibile da Modal (o dare un endpoint alternativo) per misurare L1-L3 e il costo in token. | F10 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
+| DR-D23 | Chi possiede «qui c'è un'interfaccia»? Il modello può decidere `no_ui` senza conferma? | F10 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
+
+Una decisione in più nasce da D03.2 e non dalla deep review: se approvare l'ADR del 13 dicembre, ancora «Proposed», che sposta indirizzi e connessioni fuori dal riconoscitore. Se lo approvi, D03.2c diventa parte di D24.1.
+
+Cinque domande in più nascono dalla misura del passo 4 e stanno nella scheda di D04.8, in W2: i servizi Compose come unità, le cartelle con solo `requirements*.txt`, le cartelle Terraform, fixture e template con un manifesto, e le famiglie fuori perimetro (CocoaPods, Helm, servizi con solo Dockerfile). La domanda su pnpm, Yarn e Bun della stessa misura è DR-D7.
+
+D28.2, in W1, controlla quali di queste hanno già una risposta nel repository e aggiorna la tabella.
+
+## 3. Sequenza unica, da 1 a 110
+
+Se porti avanti una sola sessione per volta, segui i numeri da 1 a 60. Ogni numero rispetta tutte le dipendenze: quando arrivi a una riga, ciò che le serve è già chiuso. Il prompt è nella scheda della wave, sotto il titolo con lo stesso codice.
+
+La sequenza si ferma in cinque punti, dove serve una tua risposta prima di proseguire: prima del 17 (decisioni DR-D7, DR-D8, DR-D18), prima del 26 (le cinque domande di contratto del passo 4), prima del 30 (le nove decisioni di W3), prima del 44 (DR-D10, DR-D15, DR-D16) e prima del 49 (DR-D17 e DR-D22; DR-D12 è già presa). Le righe 4 e 60 chiedono a te la pull request verso `main`. Le righe 36 e 41 sono le due corse a pagamento del pilota.
+
+I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine delle wave da W6 a W11. L’ordine intero è controllato da uno script: nessuna attività viene prima di una da cui dipende.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Corsa a pagamento | Stato |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | D18.1 Verificare la correzione di `/orders` | W0 | verifica | Nessuna |  | Pronta |
+| 2 | D13.3 Riapertura del progetto nella finestra Windows | W0 | verifica | D18.1 |  |  |
+| 3 | D18.2 Collaudare i due pacchetti | W0 | verifica | D13.3 |  |  |
+| 4 | D18.3 Controllare la pubblicazione | W0 | rilascio | D18.2 |  |  |
+| 5 | D28.1 Scheda del prodotto minimo | W1 | misura | Nessuna |  | Pronta |
+| 6 | D28.2 Inventario dei rilievi aperti | W1 | misura | Nessuna |  | Pronta |
+| 7 | D01.1 Casi limite dell’inventario | W1 | misura | Nessuna |  | Pronta |
+| 8 | D02.1 Casi di lettura completa e parziale | W1 | misura | Nessuna |  | Pronta |
+| 9 | D03.1 Tecnologie senza regola | W1 | misura | Nessuna |  | Fatta |
+| 10 | D04.1 Moduli attesi e rilevati | W1 | misura | Nessuna |  | Fatta |
+| 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna |  | Pronta |
+| 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna |  | Pronta |
+| 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna |  | Pronta |
+| 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna |  | Pronta |
+| 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna |  | Pronta |
+| 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna |  | Pronta |
+| 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 |  |  |
+| 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 |  |  |
+| 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 |  | Pronta |
+| 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 |  | In corso |
+| 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 |  |  |
+| 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 |  |  |
+| 23 | D04.5 Monorepo pnpm, Yarn e Bun | W2 | correzione | D04.1, D28.2, DR-D7 |  |  |
+| 24 | D04.6 Lettore CI completo | W2 | correzione | D28.2, DR-D18 |  |  |
+| 25 | D04.7 Tre difetti ricorrenti del passo 4 | W2 | correzione | D04.1 |  | Pronta |
+| 26 | D04.8 Contratto del passo 4: cinque domande | W2 | decisione | D04.1 |  |  |
+| 27 | D05.2 Risoluzione delle chiamate e indici parziali | W2 | correzione | D05.1, D02.2 |  |  |
+| 28 | D06.2 Ingressi riuniti nel passo 6 | W2 | correzione | D06.1, D04.2 |  |  |
+| 29 | D10.2 Rifiuto sicuro e ripristino del container | W3 | verifica | D10.1 | Su richiesta |  |
+| 30 | D07.2 Gira solo ciò che è approvato | W3 | correzione | D28.2, DR-D3, DR-D14 | Su richiesta |  |
+| 31 | D07.5 Un solo ambiente per modulo | W3 | correzione | D28.2, DR-D21 | Su richiesta |  |
+| 32 | D07.6 Pacchetti di sistema verificati | W3 | correzione | D04.6, DR-D1 | Su richiesta |  |
+| 33 | D07.7 Prontezza ed esito dell’avvio | W3 | correzione | D28.2, DR-D2, DR-D5, DR-D6 | Su richiesta |  |
+| 34 | D07.8 Requisiti di esecuzione in un solo modello | W3 | correzione | D28.2, DR-D9 | Su richiesta |  |
+| 35 | D10.3 Kiri: memoria e ciclo di vita | W3 | correzione | D10.2, DR-D4 | Su richiesta |  |
+| 36 | D07.3 Corsa di base del pilota | W3 | misura | D07.1, D10.2, D04.5 | Sì |  |
+| 37 | D11.1 Arresti prima della prima schermata | W3 | correzione | D07.7 |  |  |
+| 38 | D11.2 Controlli di Chromium, Electron e Tauri | W3 | verifica | Nessuna |  |  |
+| 39 | D12.1 Lettori Tk e AT-SPI dopo il primo gesto | W3 | verifica | Nessuna |  |  |
+| 40 | D12.2 Finestre cambiate e controlli assenti | W3 | correzione | D12.1 |  |  |
+| 41 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | Sì |  |
+| 42 | D08.1 Effetti attesi di due flussi reali | W4 | misura | Nessuna |  |  |
+| 43 | D08.2 Ingressi e chiamate uniti con la provenienza | W4 | correzione | D05.2, D06.2 |  |  |
+| 44 | D11.3 Gesti e risposte nei due flussi web | W4 | correzione | D11.1, D08.1, DR-D16 |  |  |
+| 45 | D08.4 Freschezza ed evidenze osservate | W4 | correzione | D28.2, DR-D10, DR-D15 |  |  |
+| 46 | D08.3 Dal gesto al risultato | W4 | verifica | D08.1, D08.2, D11.3 | Sì |  |
+| 47 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna |  |  |
+| 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 |  |  |
+| 49 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 |  |  |
+| 50 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 |  |  |
+| 51 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Su richiesta |  |
+| 52 | D14.1 Continuità delle identità su revisioni reali | W5 | verifica | Nessuna |  |  |
+| 53 | D14.2 Conflitti, note e fonti dopo una nuova analisi | W5 | correzione | D14.1 |  |  |
+| 54 | D15.1 Compiti comparabili con e senza mappa | W5 | misura | Nessuna |  |  |
+| 55 | D15.2 CLI, MCP e Codebase Map a confronto | W5 | verifica | D15.1 |  |  |
+| 56 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Sì |  |
+| 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 |  |  |
+| 58 | D28.3 Semplificazione | W5 | correzione | Cancelli W2 e W3, DR-D17, DR-D22 |  |  |
+| 59 | D28.4 Governo e orchestrazione | W5 | correzione | D10.3, DR-D12, DR-D22 |  |  |
+| 60 | D28.5 Release del prodotto minimo | W5 | rilascio | Tutte le attività W0–W5 |  |  |
+| 61 | D17.1 Due casi di review con difetti noti | W6 | misura | Nessuna |  | In corso |
+| 62 | D17.2 Assegnazioni, copertura e costo della review | W6 | misura | D17.1 |  |  |
+| 63 | D17.3 Difetti rilevati con e senza mappa | W6 | misura | D17.2 |  | In corso |
+| 64 | D17.4 Ruoli e lenti di sicurezza della review misurati | W6 | misura | D17.2 |  |  |
+| 65 | D15.3 Risparmio di token a parità di qualità | W6 | misura | D15.2 |  |  |
+| 66 | D19.1 Piano per modulo sui risultati salvati | W7 | misura | Nessuna |  |  |
+| 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | W7 | misura | D19.1, D07.3, D07.2 |  |  |
+| 68 | D19.3 Decidere se estendere la prova del piano IA | W7 | decisione | D19.2 |  |  |
+| 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Sì |  |
+| 70 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna |  |  |
+| 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 |  |  |
+| 72 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna |  |  |
+| 73 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 |  |  |
+| 74 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | W7 | decisione | D22.2, D16.2 |  |  |
+| 75 | D09.4 Cancelli del motore prima di un nuovo feed | W8 | correzione | D09.2 |  |  |
+| 76 | D09.3 Avvisi per Go, Maven e NuGet | W8 | estensione | D09.2, D09.4 |  |  |
+| 77 | D09.5 Avvisi per RubyGems, Composer e pacchetti Debian e Ubuntu | W8 | estensione | D09.3 |  |  |
+| 78 | D23.1 Blocco all’avvio o barriera di accesso | W8 | estensione | Nessuna |  |  |
+| 79 | D23.2 Riuso della sessione di test del progetto | W8 | estensione | D23.1, D16.2 |  |  |
+| 80 | D24.1 Copertura degli indirizzi variabili | W8 | estensione | Nessuna |  |  |
+| 81 | D24.2 Connessioni attribuite al punto del codice | W8 | estensione | D24.1, D10.2, D16.2 |  |  |
+| 82 | D25.1 Perimetro di acquisizione passiva | W8 | estensione | Nessuna |  |  |
+| 83 | D25.2 Isolamento e continuità in caso di guasto | W8 | estensione | D25.1, D10.2, D16.2 |  |  |
+| 84 | D25.3 Comando esplicito in App e MCP | W8 | estensione | D25.2 |  |  |
+| 85 | D25.4 Acquisizione ZAP su consenso, misurata su app reali | W8 | verifica | D25.3, D23.1 | Su richiesta |  |
+| 86 | D30.1 Perimetro e regole d'ingaggio dell'analisi white-hat | W8 | decisione | D25.2, D23.1 |  |  |
+| 87 | D30.2 Analisi white-hat su app con vulnerabilità note | W8 | misura | D30.1, D10.2 | Su richiesta |  |
+| 88 | D30.3 Rilievi white-hat nel rapporto, con la prova che si ripete | W8 | estensione | D30.2, D17.3 |  |  |
+| 89 | D12.3 Controlli leggibili per Kivy, Dear PyGui e PyQt5 | W9 | verifica | D12.2 | Su richiesta |  |
+| 90 | D12.4 Misure M1–M4 del turno «osserva, agisci, verifica» | W9 | misura | D12.2 | Su richiesta |  |
+| 91 | D12.5 Driver AT-SPI: lettore esteso o agent-desktop (M5) | W9 | misura | D12.4 | Su richiesta |  |
+| 92 | D22.4 Esplorazione guidata nel passo 7, spenta di default | W9 | correzione | D22.3 | Su richiesta |  |
+| 93 | D22.5 Intake di Cua Driver e Playwright MCP | W9 | misura | D22.2 | Su richiesta |  |
+| 94 | D27.1 Prima piattaforma per una prova isolata | W9 | decisione | Nessuna |  |  |
+| 95 | D27.4 Strumenti di prova su dispositivo per la piattaforma scelta | W9 | misura | D27.1 |  |  |
+| 96 | D27.2 Prova minima per la piattaforma scelta | W9 | estensione | D27.1, D27.4 |  |  |
+| 97 | D27.3 Prova minima eseguita sulla piattaforma scelta | W9 | estensione | D27.2 | Sì |  |
+| 98 | D31.1 Modello del metagrafo: prospettive, livelli e incroci | W10 | decisione | D08.3, D20.2 |  |  |
+| 99 | D29.1 Modello della mappa del flusso applicativo | W10 | decisione | D31.1, D11.3, D12.2 |  |  |
+| 100 | D29.2 Mappa costruita dalle esplorazioni | W10 | estensione | D29.1, D08.3 | Su richiesta |  |
+| 101 | D31.2 Livelli logico e dati nello stesso grafo | W10 | estensione | D31.1, D20.3 |  |  |
+| 102 | D31.3 Filtro per tipo di flusso, incrocio tecnico e funzionale | W10 | estensione | D31.2 |  |  |
+| 103 | D31.4 Schede sui nodi, sintetiche e dettagliate | W10 | estensione | D31.2, D14.2 |  |  |
+| 104 | D29.3 Mappa del flusso aperta in una tela nell'App | W10 | estensione | D29.2, D31.2, D13.2 |  |  |
+| 105 | D29.4 Mappa del flusso modificabile e annotata | W10 | estensione | D29.3, D14.2 |  |  |
+| 106 | D26.1 Lettura locale di un flusso salvato | W11 | estensione | Nessuna |  |  |
+| 107 | D26.2 Ripresa della stesura della guida | W11 | estensione | D26.1, D14.2 |  |  |
+| 108 | D26.3 Spiegare un singolo rilievo con Mxplain | W11 | estensione | D26.2 |  |  |
+| 109 | D26.4 Conservare e riesaminare le decisioni di review | W11 | estensione | D26.3 |  |  |
+| 110 | D26.5 Guida esportata come documentazione finale | W11 | estensione | D26.2 |  |  |
+
+## 4. Etichette
+
+Ogni attività porta quattro etichette fisse (modulo, wave, funzione, perimetro) e, quando serve, altre che dicono a che punto è o che cosa chiede. Sono le stesse nel carico per Ethel.
+
+| Gruppo | Etichette | A che cosa serve |
+| --- | --- | --- |
+| Modulo | Le 27 del foglio Jira, uguali, più `daodan-mvp`, `daodan-mappa-flusso`, `daodan-whitehat` e `daodan-metagrafo`: l'elenco è nella sezione 5 | Filtrare per area del prodotto. Restano uguali a quelle dei prompt |
+| Wave | `w0`, `w1`, `w2`, `w3`, `w4`, `w5`, `w6`, `w7`, `w8`, `w9`, `w10`, `w11` | Vedere solo la wave aperta |
+| Funzione | `misura`, `correzione`, `verifica`, `rilascio`, `decisione`, `estensione` | Sapere che tipo di lavoro è prima di aprirla |
+| Perimetro | `perimetro-mvp`, `dopo-mvp` | Separare il prodotto minimo dal resto |
+| Stato | `pronta`, `in-corso` | Trovare subito che cosa si può lanciare. `pronta` si sposta quando chiudi un'attività |
+| Che cosa chiede | `decisione-tua`, `modal`, `modal-su-richiesta` | Vedere dove la sequenza si ferma per te o per una corsa a pagamento |
+| Origine | `nuova`, `deep-review`, `sotto-attivita`, `intake` | `nuova`: non era nel foglio Jira. `deep-review`: chiude un rilievo del rapporto. `sotto-attivita`: parte di D03.2. `intake`: valuta un progetto esterno prima di scrivere codice proprio |
+
+Le funzioni:
+
+- Misura: costruisce casi e numeri, non tocca il prodotto.
+- Correzione: cambia il prodotto e lascia una prova.
+- Verifica: prova un comportamento e corregge solo ciò che fallisce.
+- Rilascio: porta una versione fino alla pubblicazione.
+- Decisione: chiude con una scelta scritta e la misura che la sostiene.
+- Estensione: aggiunge una capacità nuova.
+
+Conteggi: misura 34, correzione 31, estensione 23, verifica 13, decisione 7, rilascio 2. Per wave: W0 4, W1 12, W2 12, W3 13, W4 7, W5 12, W6 5, W7 9, W8 14, W9 9, W10 8, W11 5.
+
+L'etichetta di funzione è una mia classificazione dal titolo e dal prompt di ogni attività: cambiala dove non ti torna.
+
+## 5. Attività per area
+
+Le 110 attività per etichetta di modulo: le 72 del foglio Jira, 13 nate dalla deep review, 23 aggiunte il 20 dicembre su tua richiesta, di cui 4 per l’intake degli strumenti UI e 4 per il metagrafo, e 2 nate dalla misura del passo 4. Le aree 29, 30 e 31 sono nuove. La colonna «Stato dell’area» è quella del tuo foglio.
+
+### 01 Inventario e formati · `daodan-inventario`
+
+Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 7 | D01.1 Casi limite dell’inventario | W1 | misura | Nessuna | Pronta |
+| 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 | Da fare |
+
+### 02 Lettura del codice · `daodan-lettura-codice`
+
+Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 8 | D02.1 Casi di lettura completa e parziale | W1 | misura | Nessuna | Pronta |
+| 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 | Da fare |
+
+### 03 Riconoscimento dello stack · `daodan-stack`
+
+Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 9 | D03.1 Tecnologie senza regola | W1 | misura | Nessuna | Fatta |
+| 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 | Pronta |
+
+### 04 Moduli e dipendenze · `daodan-moduli`
+
+Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 10 | D04.1 Moduli attesi e rilevati | W1 | misura | Nessuna | Fatta |
+| 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 | In corso |
+| 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 | Da fare |
+| 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 | Da fare |
+| 23 | D04.5 Monorepo pnpm, Yarn e Bun (nuova) | W2 | correzione | D04.1, D28.2, DR-D7 | Da fare |
+| 24 | D04.6 Lettore CI completo (nuova) | W2 | correzione | D28.2, DR-D18 | Da fare |
+| 25 | D04.7 Tre difetti ricorrenti del passo 4 (nuova) | W2 | correzione | D04.1 | Pronta |
+| 26 | D04.8 Contratto del passo 4: cinque domande (nuova) | W2 | decisione | D04.1 | Da fare |
+
+### 05 Collegamento delle chiamate · `daodan-chiamate`
+
+Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna | Pronta |
+| 27 | D05.2 Risoluzione delle chiamate e indici parziali | W2 | correzione | D05.1, D02.2 | Da fare |
+
+### 06 Punti di ingresso · `daodan-ingressi`
+
+Stato dell'area nel foglio: Parziale. Attività: 2, di cui 2 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna | Pronta |
+| 28 | D06.2 Ingressi riuniti nel passo 6 | W2 | correzione | D06.1, D04.2 | Da fare |
+
+### 07 Test e avvio in Kiri · `daodan-esecuzione-kiri`
+
+Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna | Pronta |
+| 30 | D07.2 Gira solo ciò che è approvato | W3 | correzione | D28.2, DR-D3, DR-D14 | Da fare |
+| 31 | D07.5 Un solo ambiente per modulo (nuova) | W3 | correzione | D28.2, DR-D21 | Da fare |
+| 32 | D07.6 Pacchetti di sistema verificati (nuova) | W3 | correzione | D04.6, DR-D1 | Da fare |
+| 33 | D07.7 Prontezza ed esito dell’avvio (nuova) | W3 | correzione | D28.2, DR-D2, DR-D5, DR-D6 | Da fare |
+| 34 | D07.8 Requisiti di esecuzione in un solo modello (nuova) | W3 | correzione | D28.2, DR-D9 | Da fare |
+| 36 | D07.3 Corsa di base del pilota | W3 | misura | D07.1, D10.2, D04.5 | Da fare |
+| 41 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | Da fare |
+
+### 08 Grafo e flussi · `daodan-grafo-flussi`
+
+Stato dell'area nel foglio: Parziale. Attività: 4, di cui 4 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 42 | D08.1 Effetti attesi di due flussi reali | W4 | misura | Nessuna | Da fare |
+| 43 | D08.2 Ingressi e chiamate uniti con la provenienza | W4 | correzione | D05.2, D06.2 | Da fare |
+| 45 | D08.4 Freschezza ed evidenze osservate (nuova) | W4 | correzione | D28.2, DR-D10, DR-D15 | Da fare |
+| 46 | D08.3 Dal gesto al risultato | W4 | verifica | D08.1, D08.2, D11.3 | Da fare |
+
+### 09 Sicurezza delle dipendenze · `daodan-sicurezza-dipendenze`
+
+Stato dell'area nel foglio: Parziale. Attività: 5, di cui 2 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna | Pronta |
+| 49 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 | Da fare |
+| 75 | D09.4 Cancelli del motore prima di un nuovo feed (nuova) | W8 | correzione | D09.2 | Da fare |
+| 76 | D09.3 Avvisi per Go, Maven e NuGet | W8 | estensione | D09.2, D09.4 | Da fare |
+| 77 | D09.5 Avvisi per RubyGems, Composer e pacchetti Debian e Ubuntu (nuova) | W8 | estensione | D09.3 | Da fare |
+
+### 10 Isolamento e rete · `daodan-isolamento-rete`
+
+Stato dell'area nel foglio: Operativo. Attività: 3, di cui 3 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna | Pronta |
+| 29 | D10.2 Rifiuto sicuro e ripristino del container | W3 | verifica | D10.1 | Da fare |
+| 35 | D10.3 Kiri: memoria e ciclo di vita (nuova) | W3 | correzione | D10.2, DR-D4 | Da fare |
+
+### 11 Web e webview · `daodan-web-webview`
+
+Stato dell'area nel foglio: Parziale. Attività: 3, di cui 3 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 37 | D11.1 Arresti prima della prima schermata | W3 | correzione | D07.7 | Da fare |
+| 38 | D11.2 Controlli di Chromium, Electron e Tauri | W3 | verifica | Nessuna | Da fare |
+| 44 | D11.3 Gesti e risposte nei due flussi web | W4 | correzione | D11.1, D08.1, DR-D16 | Da fare |
+
+### 12 Desktop Linux · `daodan-desktop-linux`
+
+Stato dell'area nel foglio: Parziale. Attività: 5, di cui 2 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 39 | D12.1 Lettori Tk e AT-SPI dopo il primo gesto | W3 | verifica | Nessuna | Da fare |
+| 40 | D12.2 Finestre cambiate e controlli assenti | W3 | correzione | D12.1 | Da fare |
+| 89 | D12.3 Controlli leggibili per Kivy, Dear PyGui e PyQt5 (nuova) | W9 | verifica | D12.2 | Da fare |
+| 90 | D12.4 Misure M1–M4 del turno «osserva, agisci, verifica» (nuova) | W9 | misura | D12.2 | Da fare |
+| 91 | D12.5 Driver AT-SPI: lettore esteso o agent-desktop (M5) (nuova) | W9 | misura | D12.4 | Da fare |
+
+### 13 App e visualizzatore · `daodan-app-viewer`
+
+Stato dell'area nel foglio: Operativo. Attività: 3, di cui 3 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 2 | D13.3 Riapertura del progetto nella finestra Windows | W0 | verifica | D18.1 | Da fare |
+| 56 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Da fare |
+| 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 | Da fare |
+
+### 14 File .daodan e cronologia · `daodan-storico-progetto`
+
+Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 52 | D14.1 Continuità delle identità su revisioni reali | W5 | verifica | Nessuna | Da fare |
+| 53 | D14.2 Conflitti, note e fonti dopo una nuova analisi | W5 | correzione | D14.1 | Da fare |
+
+### 15 CLI, MCP e Codebase Map · `daodan-mcp-contesto`
+
+Stato dell'area nel foglio: Operativo. Attività: 3, di cui 2 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 54 | D15.1 Compiti comparabili con e senza mappa | W5 | misura | Nessuna | Da fare |
+| 55 | D15.2 CLI, MCP e Codebase Map a confronto | W5 | verifica | D15.1 | Da fare |
+| 65 | D15.3 Risparmio di token a parità di qualità | W6 | misura | D15.2 | Da fare |
+
+### 16 Protezione dei segreti · `daodan-segreti`
+
+Stato dell'area nel foglio: Parziale. Attività: 3, di cui 3 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna | Pronta |
+| 50 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 | Da fare |
+| 51 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Da fare |
+
+### 17 Senior Review · `daodan-senior-review`
+
+Stato dell'area nel foglio: Parziale. Attività: 4, di cui 0 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 61 | D17.1 Due casi di review con difetti noti | W6 | misura | Nessuna | In corso |
+| 62 | D17.2 Assegnazioni, copertura e costo della review | W6 | misura | D17.1 | Da fare |
+| 63 | D17.3 Difetti rilevati con e senza mappa | W6 | misura | D17.2 | In corso |
+| 64 | D17.4 Ruoli e lenti di sicurezza della review misurati (nuova) | W6 | misura | D17.2 | Da fare |
+
+### 18 Pubblicazione · `daodan-release`
+
+Stato dell'area nel foglio: Bloccato. Attività: 3, di cui 3 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 1 | D18.1 Verificare la correzione di `/orders` | W0 | verifica | Nessuna | Pronta |
+| 3 | D18.2 Collaudare i due pacchetti | W0 | verifica | D13.3 | Da fare |
+| 4 | D18.3 Controllare la pubblicazione | W0 | rilascio | D18.2 | Da fare |
+
+### 19 Piano di avvio con IA · `daodan-piano-ia`
+
+Stato dell'area nel foglio: In prova. Attività: 3, di cui 0 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 66 | D19.1 Piano per modulo sui risultati salvati | W7 | misura | Nessuna | Da fare |
+| 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | W7 | misura | D19.1, D07.3, D07.2 | Da fare |
+| 68 | D19.3 Decidere se estendere la prova del piano IA | W7 | decisione | D19.2 | Da fare |
+
+### 20 Mappa automatica con IA · `daodan-mappa-ia`
+
+Stato dell'area nel foglio: In prova. Attività: 3, di cui 2 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 47 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna | Da fare |
+| 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 | Da fare |
+| 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Da fare |
+
+### 21 Revisione dello stack con IA · `daodan-verifica-stack-ia`
+
+Stato dell'area nel foglio: In prova. Attività: 2, di cui 0 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 70 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna | Da fare |
+| 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 | Da fare |
+
+### 22 Navigazione guidata da IA · `daodan-guida-ui-ia`
+
+Stato dell'area nel foglio: In prova. Attività: 5, di cui 0 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 72 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna | Da fare |
+| 73 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 | Da fare |
+| 74 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | W7 | decisione | D22.2, D16.2 | Da fare |
+| 92 | D22.4 Esplorazione guidata nel passo 7, spenta di default (nuova) | W9 | correzione | D22.3 | Da fare |
+| 93 | D22.5 Intake di Cua Driver e Playwright MCP (nuova) | W9 | misura | D22.2 | Da fare |
+
+### 23 Accessi e credenziali · `daodan-accessi`
+
+Stato dell'area nel foglio: Proposto. Attività: 2, di cui 0 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 78 | D23.1 Blocco all’avvio o barriera di accesso | W8 | estensione | Nessuna | Da fare |
+| 79 | D23.2 Riuso della sessione di test del progetto | W8 | estensione | D23.1, D16.2 | Da fare |
+
+### 24 Indirizzi e connessioni · `daodan-connessioni`
+
+Stato dell'area nel foglio: Parziale. Attività: 2, di cui 0 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 80 | D24.1 Copertura degli indirizzi variabili | W8 | estensione | Nessuna | Da fare |
+| 81 | D24.2 Connessioni attribuite al punto del codice | W8 | estensione | D24.1, D10.2, D16.2 | Da fare |
+
+### 25 Scansione passiva ZAP · `daodan-zap-passivo`
+
+Stato dell'area nel foglio: In prova. Attività: 4, di cui 0 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 82 | D25.1 Perimetro di acquisizione passiva | W8 | estensione | Nessuna | Da fare |
+| 83 | D25.2 Isolamento e continuità in caso di guasto | W8 | estensione | D25.1, D10.2, D16.2 | Da fare |
+| 84 | D25.3 Comando esplicito in App e MCP | W8 | estensione | D25.2 | Da fare |
+| 85 | D25.4 Acquisizione ZAP su consenso, misurata su app reali (nuova) | W8 | verifica | D25.3, D23.1 | Da fare |
+
+### 26 Guida del progetto e Mxplain · `daodan-guida-mxplain`
+
+Stato dell'area nel foglio: Proposto. Attività: 5, di cui 0 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 106 | D26.1 Lettura locale di un flusso salvato | W11 | estensione | Nessuna | Da fare |
+| 107 | D26.2 Ripresa della stesura della guida | W11 | estensione | D26.1, D14.2 | Da fare |
+| 108 | D26.3 Spiegare un singolo rilievo con Mxplain | W11 | estensione | D26.2 | Da fare |
+| 109 | D26.4 Conservare e riesaminare le decisioni di review | W11 | estensione | D26.3 | Da fare |
+| 110 | D26.5 Guida esportata come documentazione finale (nuova) | W11 | estensione | D26.2 | Da fare |
+
+### 27 Piattaforme native e terminale · `daodan-piattaforme-native`
+
+Stato dell'area nel foglio: Differito. Attività: 4, di cui 0 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 94 | D27.1 Prima piattaforma per una prova isolata | W9 | decisione | Nessuna | Da fare |
+| 95 | D27.4 Strumenti di prova su dispositivo per la piattaforma scelta (nuova) | W9 | misura | D27.1 | Da fare |
+| 96 | D27.2 Prova minima per la piattaforma scelta | W9 | estensione | D27.1, D27.4 | Da fare |
+| 97 | D27.3 Prova minima eseguita sulla piattaforma scelta (nuova) | W9 | estensione | D27.2 | Da fare |
+
+### 28 Prodotto minimo · `daodan-mvp`
+
+Stato dell'area nel foglio: Nuova. Attività: 5, di cui 5 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 5 | D28.1 Scheda del prodotto minimo (nuova) | W1 | misura | Nessuna | Pronta |
+| 6 | D28.2 Inventario dei rilievi aperti (nuova) | W1 | misura | Nessuna | Pronta |
+| 58 | D28.3 Semplificazione (nuova) | W5 | correzione | Cancelli W2 e W3, DR-D17, DR-D22 | Da fare |
+| 59 | D28.4 Governo e orchestrazione (nuova) | W5 | correzione | D10.3, DR-D12, DR-D22 | Da fare |
+| 60 | D28.5 Release del prodotto minimo (nuova) | W5 | rilascio | Tutte le attività W0–W5 | Da fare |
+
+### 29 Mappa del flusso applicativo · `daodan-mappa-flusso`
+
+Stato dell'area nel foglio: Nuova. Attività: 4, di cui 0 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 99 | D29.1 Modello della mappa del flusso applicativo (nuova) | W10 | decisione | D31.1, D11.3, D12.2 | Da fare |
+| 100 | D29.2 Mappa costruita dalle esplorazioni (nuova) | W10 | estensione | D29.1, D08.3 | Da fare |
+| 104 | D29.3 Mappa del flusso aperta in una tela nell'App (nuova) | W10 | estensione | D29.2, D31.2, D13.2 | Da fare |
+| 105 | D29.4 Mappa del flusso modificabile e annotata (nuova) | W10 | estensione | D29.3, D14.2 | Da fare |
+
+### 30 Analisi white-hat · `daodan-whitehat`
+
+Stato dell'area nel foglio: Nuova. Attività: 3, di cui 0 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 86 | D30.1 Perimetro e regole d'ingaggio dell'analisi white-hat (nuova) | W8 | decisione | D25.2, D23.1 | Da fare |
+| 87 | D30.2 Analisi white-hat su app con vulnerabilità note (nuova) | W8 | misura | D30.1, D10.2 | Da fare |
+| 88 | D30.3 Rilievi white-hat nel rapporto, con la prova che si ripete (nuova) | W8 | estensione | D30.2, D17.3 | Da fare |
+
+### 31 Metagrafo a prospettive e livelli · `daodan-metagrafo`
+
+Stato dell'area nel foglio: Nuova. Attività: 4, di cui 0 nel prodotto minimo.
+
+| N. | Attività | Wave | Funzione | Viene dopo | Stato |
+| --- | --- | --- | --- | --- | --- |
+| 98 | D31.1 Modello del metagrafo: prospettive, livelli e incroci (nuova) | W10 | decisione | D08.3, D20.2 | Da fare |
+| 101 | D31.2 Livelli logico e dati nello stesso grafo (nuova) | W10 | estensione | D31.1, D20.3 | Da fare |
+| 102 | D31.3 Filtro per tipo di flusso, incrocio tecnico e funzionale (nuova) | W10 | estensione | D31.2 | Da fare |
+| 103 | D31.4 Schede sui nodi, sintetiche e dettagliate (nuova) | W10 | estensione | D31.2, D14.2 | Da fare |
+
+## 6. W0 · Si pubblica
+
+W0 riporta Daodan a pubblicare: quattro attività in fila, circa un giorno, nessuna corsa a pagamento. Può correre insieme a W1.
+
+**Cancello di uscita.** Su GitHub c’è una release con wheel e zip Windows della stessa versione, scaricabili, e il test di release è verde.
+
+| Attività | Etichetta | Dipende da | Sblocca |
+| --- | --- | --- | --- |
+| D18.1 Verificare la correzione di `/orders` | `daodan-release` | Nessuna | D13.3 |
+| D13.3 Riapertura del progetto nella finestra Windows | `daodan-app-viewer` | D18.1 | D18.2 |
+| D18.2 Collaudare i due pacchetti | `daodan-release` | D13.3 | D18.3 |
+| D18.3 Controllare la pubblicazione | `daodan-release` | D18.2 | W5, D28.5 |
+
+Le schede seguono l'ordine della sequenza unica.
+
+### 1 · D18.1 · Verificare la correzione di /orders nel flusso di release
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 1 di 110 (prodotto minimo: 1–60) |
+| Wave | W0 · Si pubblica |
+| Area | 18 Pubblicazione |
+| Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
+| Etichette | `daodan-release`, `w0`, `verifica`, `perimetro-mvp`, `pronta` |
+| Viene dopo | Nessuna |
+| Sblocca | D13.3 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Nel foglio Jira | Sì: livello 1, priorità Highest |
+
+**Obiettivo.** Dimostrare che il test di release del viewer passa su develop, oppure correggerlo.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `.github/workflows/release.yml`
+- `viewer/test/browser.mjs`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D18.1, wave W0. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: compila e prova solo GitHub Actions.
+
+Obiettivo: dimostrare che il test di release del viewer passa su develop, oppure correggerlo.
+
+Contesto: il job «wheel / build» di .github/workflows/release.yml è fallito tre volte su main (18 e 19 dicembre 2026) in `npm run test:ui`, file viewer/test/browser.mjs, con un timeout di 8 secondi in attesa di «/orders» nella tabella «Punti di ingresso». Il commit 82a0cbdd su develop sposta il controllo dopo la fine del passo e non è mai passato dal flusso di release.
+
+Lavoro: avvia release.yml su develop con workflow_dispatch e leggi la corsa. Pubblica una pre-release dev-<commit>: è previsto. Se un job fallisce, trova la causa nel log, correggila in un ramo breve da develop con PR verso develop e ripeti la corsa.
+
+Fuori perimetro: cambi di versione, tag, merge in main.
+
+Fatto quando: una corsa di release.yml su develop è verde in tutti i job. Riporta il link.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Una corsa di release.yml su develop è verde in tutti i job
+- [ ] Riporta il link
+
+**Scheda originale del foglio Jira.** Titolo: Verificare la correzione di /orders nel flusso Release. Bloccata da: Nessuno. Sblocca: D13.3.
+
+- Lavoro richiesto: Controllare la presenza del commit 82a0cbdd7 su develop. Verificare su GitHub Actions la sequenza completa delle sei viste e il passaggio a Punti di ingresso. Correggere eventuali regressioni in develop.
+- Criteri di accettazione: Il test Playwright trova /orders dopo il completamento del passo. I processi di creazione della wheel e dello ZIP Windows terminano con successo. Allegare il collegamento alla corsa.
+
+### 2 · D13.3 · Controllare la riapertura del progetto nella finestra Windows
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 2 di 110 (prodotto minimo: 1–60) |
+| Wave | W0 · Si pubblica |
+| Area | 13 App e visualizzatore |
+| Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
+| Etichette | `daodan-app-viewer`, `w0`, `verifica`, `perimetro-mvp` |
+| Viene dopo | D18.1 Verificare la correzione di `/orders`: serve «pacchetto Windows della prova di rilascio» |
+| Sblocca | D18.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 2, priorità Highest |
+
+**Obiettivo.** Sapere se, nello zip Windows della corsa verde di D18.1, la finestra riapre il progetto selezionato dopo il riavvio del server locale.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `apps/desktop/src-tauri/`
+- `tests/test_daodan_desktop.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D13.3, wave W0. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale.
+
+Obiettivo: sapere se, nello zip Windows della corsa verde di D18.1, la finestra riapre il progetto selezionato dopo il riavvio del server locale.
+
+Contesto: dalla 0.0.5 l'app desktop (apps/desktop/src-tauri) riapre il progetto dopo il riavvio del server nella stessa finestra. Il job Windows della release esegue tests/test_daodan_desktop.py sul pacchetto.
+
+Lavoro: leggi nel log del job Windows quali casi di tests/test_daodan_desktop.py sono girati. Se la riapertura non è coperta, aggiungi il caso al test e fai ripetere la corsa di release su develop. Scrivi poi, in al più cinque passi, la prova manuale che il proprietario fa sul suo PC con lo zip.
+
+Fuori perimetro: modifiche alla shell di Sigrid; ciò che manca alla shell si segnala.
+
+Fatto quando: il test copre riapertura del progetto giusto e assenza di un secondo server, la corsa è verde, e la prova manuale è scritta.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il test copre riapertura del progetto giusto e assenza di un secondo server, la corsa è verde, e la prova manuale è scritta
+
+**Scheda originale del foglio Jira.** Titolo: Controllare la riapertura del progetto nella finestra Windows. Bloccata da: D18.1. Sblocca: D18.2.
+
+- Lavoro richiesto: Verificare l’avvio della finestra, il riavvio controllato del server locale e il recupero del progetto selezionato sul pacchetto di prova.
+- Criteri di accettazione: Il progetto riaperto è quello selezionato. Nessun doppio server resta attivo. Il rapporto indica versione del pacchetto e stato delle sei viste.
+
+### 3 · D18.2 · Collaudare i due pacchetti della stessa revisione
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 3 di 110 (prodotto minimo: 1–60) |
+| Wave | W0 · Si pubblica |
+| Area | 18 Pubblicazione |
+| Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
+| Etichette | `daodan-release`, `w0`, `verifica`, `perimetro-mvp` |
+| Viene dopo | D13.3 Riapertura del progetto nella finestra Windows: serve «prova di riapertura sul pacchetto Windows della stessa revisione» |
+| Sblocca | D18.3 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 3, priorità Highest |
+
+**Obiettivo.** Provare che wheel e zip Windows della pre-release dev-<commit> prodotta in D18.1 e D13.3 sono installabili e coerenti.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `examples/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D18.2, wave W0. AGENTS.md e CLAUDE.md prevalgono su questo testo. Non compilare nulla: usa solo i pacchetti già costruiti dalla corsa.
+
+Obiettivo: provare che wheel e zip Windows della pre-release dev-<commit> prodotta in D18.1 e D13.3 sono installabili e coerenti.
+
+Lavoro: scarica i due pacchetti dalla pre-release. Installa la wheel in un ambiente Python pulito, controlla la versione che riporta, avvia la CLI e apri una mappa salvata di examples/ (un file .daodan). Verifica che aprire il file non avvii il progetto analizzato. Per lo zip Windows controlla nome, versione e contenuto (Daodan.exe, runtime/), e lascia al proprietario l'avvio sul suo PC con i passi di D13.3.
+
+Fatto quando: i due pacchetti riportano la stessa versione, la CLI apre la mappa, e ogni controllo ha il comando e l'esito scritti.
+
+Chiudi con: corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I due pacchetti riportano la stessa versione, la CLI apre la mappa, e ogni controllo ha il comando e l'esito scritti
+
+**Scheda originale del foglio Jira.** Titolo: Collaudare i due pacchetti della stessa revisione. Bloccata da: D13.3. Sblocca: D18.3.
+
+- Lavoro richiesto: Verificare installazione pulita della wheel, avvio della CLI e apertura di una mappa salvata dalla finestra Windows. Usare gli artefatti della medesima corsa.
+- Criteri di accettazione: I due pacchetti riportano la versione prevista. L’apertura del file non avvia il progetto e le verifiche di riapertura sono superate.
+
+### 4 · D18.3 · Controllare la pubblicazione dopo il passaggio a main
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 4 di 110 (prodotto minimo: 1–60) |
+| Wave | W0 · Si pubblica |
+| Area | 18 Pubblicazione |
+| Funzione | Rilascio: porta una versione fino alla pubblicazione |
+| Etichette | `daodan-release`, `w0`, `rilascio`, `perimetro-mvp` |
+| Viene dopo | D18.2 Collaudare i due pacchetti: serve «collaudo dei pacchetti superato» |
+| Sblocca | W5, D28.5 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 4, priorità Highest |
+
+**Obiettivo.** Una release pubblicata su GitHub con tag, note, wheel e zip della stessa versione.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `CHANGELOG.md`
+- `.github/scripts/release.mjs`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D18.3, wave W0. AGENTS.md e CLAUDE.md prevalgono su questo testo.
+
+Obiettivo: una release pubblicata su GitHub con tag, note, wheel e zip della stessa versione.
+
+Contesto: main cambia solo con la pull request develop → main, aperta e unita dal proprietario con un merge commit. Il controllo «version and changelog» la rifiuta senza la sezione di CHANGELOG.md. L'ultima release pubblicata è v0.0.3; i file sono alla 0.0.6.
+
+Lavoro: prepara per il proprietario le prove di D18.1, D13.3 e D18.2 e controlla che versione e CHANGELOG.md siano pronti. Dopo il merge fatto dal proprietario, leggi la corsa di release su main e la pagina Releases.
+
+Fuori perimetro: non unire, non creare tag o release, non cambiare versione se non con `node .github/scripts/release.mjs bump` su develop e solo se il proprietario lo chiede.
+
+Fatto quando: la pagina Releases mostra tag, note, wheel e zip della stessa versione, scaricabili, con il link alla corsa.
+
+Chiudi con: corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] La pagina Releases mostra tag, note, wheel e zip della stessa versione, scaricabili, con il link alla corsa
+
+**Scheda originale del foglio Jira.** Titolo: Controllare la pubblicazione dopo il passaggio a main. Bloccata da: D18.2. Sblocca: Nessuna.
+
+- Lavoro richiesto: Preparare le evidenze per il proprietario che gestisce versione, note e PR da develop a main. Dopo il merge autorizzato verificare il flusso automatico e gli allegati pubblici.
+- Criteri di accettazione: La pagina GitHub Releases mostra tag, note, wheel e ZIP della stessa versione. I pacchetti sono scaricabili e il registro indica commit e corsa. Nessun tag viene creato a mano.
+
+## 7. W1 · Metro e misura di base
+
+W1 costruisce il metro: dodici attività senza dipendenze reciproche, tutte in parallelo, tre o quattro giorni. Nessuna tocca il codice del prodotto. D28.1 va chiusa per prima, perché le altre scrivono i loro risultati nella sua scheda.
+
+**Cancello di uscita.** La scheda del prodotto minimo è nel repository con le regole di decisione; la misura di base dei passi 1–6, del passo 9 e dei segreti è pubblicata; ogni rilievo aperto della deep review ha una wave.
+
+| Attività | Etichetta | Dipende da | Sblocca |
+| --- | --- | --- | --- |
+| D28.1 Scheda del prodotto minimo | `daodan-mvp` | Nessuna | Tutte le misure, D28.5 |
+| D28.2 Inventario dei rilievi aperti | `daodan-mvp` | Nessuna | D04.5, D04.6, D07.5–D07.8, D08.4, D10.3 |
+| D01.1 Casi limite dell’inventario | `daodan-inventario` | Nessuna | D01.2, D02.2 |
+| D02.1 Casi di lettura completa e parziale | `daodan-lettura-codice` | Nessuna | D02.2 |
+| D03.1 Tecnologie senza regola | `daodan-stack` | Nessuna | D03.2 |
+| D04.1 Moduli attesi e rilevati | `daodan-moduli` | Nessuna | D04.2–D04.5 |
+| D05.1 Chiamate con destinazione nota | `daodan-chiamate` | Nessuna | D05.2 |
+| D06.1 Rotte, eventi e funzioni di ingresso | `daodan-ingressi` | Nessuna | D06.2 |
+| D07.1 Obiettivi del pilota di avvio | `daodan-esecuzione-kiri` | Nessuna | D07.3 |
+| D09.1 Confronto dei tre ecosistemi attivi | `daodan-sicurezza-dipendenze` | Nessuna | D09.2 |
+| D10.1 Prove di isolamento e autorizzazione | `daodan-isolamento-rete` | Nessuna | D10.2 |
+| D16.1 Cinque omissioni note dei segreti | `daodan-segreti` | Nessuna | D16.2 |
+
+Ogni prompt di questa wave inizia con le stesse quattro regole, riportate una volta qui e ripetute in testa a ciascuno: le regole del repository prevalgono, niente build o test locali, nessuna corsa Modal avviata dall’agente, nessuna modifica a `daodan/`.
+
+Le schede seguono l'ordine della sequenza unica.
+
+### 5 · D28.1 · Scrivere la scheda del prodotto minimo
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 5 di 110 (prodotto minimo: 1–60) |
+| Wave | W1 · Metro e misura di base |
+| Area | 28 Prodotto minimo |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-mvp`, `w1`, `misura`, `perimetro-mvp`, `nuova`, `pronta` |
+| Viene dopo | Nessuna |
+| Sblocca | Tutte le misure, D28.5 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
+
+**Obiettivo.** Una scheda che dice, con misure ripetibili, quando Daodan è un prodotto minimo.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/`
+- `docs/technology-support.md`
+- `benchmarks/README.md`
+- `examples/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D28.1, wave W1, sola misura. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Nessuna corsa Modal: prepara il comando e fermati. Non modificare daodan/.
+
+Obiettivo: una scheda che dice, con misure ripetibili, quando Daodan è un prodotto minimo.
+
+Perimetro del prodotto: Python, JavaScript, TypeScript, Rust, C#, Java, Kotlin, Go, C, C++; interfacce web, Electron, Tauri su Linux, desktop Linux con Tk, Qt 6, GTK; avvisi npm, PyPI, crates.io (docs/technology-support.md).
+
+Lavoro: crea benchmarks/minimum-product/ con un README nella forma di benchmarks/README.md (domanda, componente, regola di decisione, risultato). Scegli fra i 238 casi di examples/ l'insieme fisso che sta nel perimetro, con il criterio scritto prima della scelta. Per ciascuna delle cinque promesse (si installa; capisce la struttura; esegue in sicurezza; mostra un flusso vero; non afferma ciò che non sa) indica la misura, la fonte del valore atteso e il benchmark che la produce. Lascia le soglie vuote: si scrivono a fine W1, sulla misura di base, prima di ogni correzione.
+
+Fuori perimetro: nuove misure eseguite, modifiche a examples/ (solo con l'agente reference-intake).
+
+Fatto quando: il README elenca casi, misure e regole; ogni misura rimanda a un file esistente o a un'attività di W1 che lo crea; benchmarks/README.md ha la nuova riga.
+
+Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il README elenca casi, misure e regole
+- [ ] Ogni misura rimanda a un file esistente o a un'attività di W1 che lo crea
+- [ ] Benchmarks/README.md ha la nuova riga
+
+### 6 · D28.2 · Inventariare i rilievi aperti della deep review
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 6 di 110 (prodotto minimo: 1–60) |
+| Wave | W1 · Metro e misura di base |
+| Area | 28 Prodotto minimo |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-mvp`, `w1`, `misura`, `perimetro-mvp`, `nuova`, `deep-review`, `pronta` |
+| Viene dopo | Nessuna |
+| Sblocca | D04.5, D04.6, D07.5–D07.8, D08.4, D10.3 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
+
+**Obiettivo.** Sapere quali rilievi della deep review del 13 dicembre 2026 sono ancora aperti e in quale wave si chiudono.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/`
+- `tests/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D28.2, wave W1, sola misura. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Non modificare daodan/ né i test.
+
+Obiettivo: sapere quali rilievi della deep review del 13 dicembre 2026 sono ancora aperti e in quale wave si chiudono.
+
+Contesto: i 13 file tests/test_findings_*.py tengono un test `xfail(strict=True)` per ogni rilievo aperto; il motivo nomina il rilievo (F1–F18) e il riferimento (R1–R4). Il rapporto, con gli interventi I0–I12 e le decisioni D1–D23 del proprietario, è nel repository: docs/plans/prodotto-minimo/fonti/rapporto-deep-review-daodan.md. Se non lo hai, chiedilo.
+
+Lavoro: elenca ogni test xfail con file, rilievo, intervento, area e wave del piano (W2 struttura: F3, F7, F12, F13; W3 esecuzione: F2, F4, F5, F6, F11, F15; W4 flussi: F8, F9; W5 qualità: F14, F16, F17; dopo: F10). Segna quali chiedono Kiri. Per le decisioni D1–D23 indica quali hanno già una risposta scritta e dove. Scrivi il risultato in benchmarks/minimum-product/findings.md.
+
+Fatto quando: ogni xfail ha una riga; i conteggi per rilievo tornano con una ricerca nel repository che riporti; le decisioni senza risposta sono elencate per wave.
+
+Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni xfail ha una riga
+- [ ] I conteggi per rilievo tornano con una ricerca nel repository che riporti
+- [ ] Le decisioni senza risposta sono elencate per wave
+
+### 7 · D01.1 · Fissare i casi limite dell’inventario
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 7 di 110 (prodotto minimo: 1–60) |
+| Wave | W1 · Metro e misura di base |
+| Area | 01 Inventario e formati |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-inventario`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Viene dopo | Nessuna |
+| Sblocca | D01.2, D02.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Nel foglio Jira | Sì: livello 1, priorità Low |
+
+**Obiettivo.** Un insieme di casi con esito atteso per il passo 1 (docs/architecture/steps/01-list-files.md, daodan/core/file_inventory.py).
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/`
+- `docs/architecture/steps/01-list-files.md`
+- `daodan/core/file_inventory.py`
+- `examples/`
+- `docs/reference/reference-corpus.md`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D01.1, wave W1, sola misura. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Non modificare daodan/.
+
+Obiettivo: un insieme di casi con esito atteso per il passo 1 (docs/architecture/steps/01-list-files.md, daodan/core/file_inventory.py).
+
+Lavoro: fra i casi di examples/ scelti in D28.1, trova esempi di file ignorati da Git, generati, vendored, illeggibili e con estensione ambigua. Aggiungi una configurazione privata con valori finti. Per ogni percorso scrivi esito atteso, motivo e revisione del progetto, letti dal sorgente e mai dall'uscita di Daodan. Rispetta la scelta già presa: una cartella di dipendenze o di build si legge solo se Git vi traccia un file e non è vendored.
+
+Fuori perimetro: correzioni al passo 1 (D01.2). Le aggiunte a examples/ seguono docs/reference/reference-corpus.md.
+
+Fatto quando: i casi stanno accanto alla scheda di D28.1, senza valori privati veri, e un confronto con l'inventario prodotto è pronto come test o driver.
+
+Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I casi stanno accanto alla scheda di D28.1, senza valori privati veri, e un confronto con l'inventario prodotto è pronto come test o driver
+
+**Scheda originale del foglio Jira.** Titolo: Fissare i casi limite dell’inventario. Bloccata da: Nessuno. Sblocca: D01.2, D02.2.
+
+- Lavoro richiesto: Selezionare nei riferimenti esempi di file ignorati, generati, rinominati, illeggibili e con estensione ambigua. Includere una configurazione privata fittizia.
+- Criteri di accettazione: Ogni percorso ha un esito atteso, il motivo e la revisione del progetto. I riferimenti non contengono valori privati.
+
+### 8 · D02.1 · Definire i casi di lettura completa e parziale
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 8 di 110 (prodotto minimo: 1–60) |
+| Wave | W1 · Metro e misura di base |
+| Area | 02 Lettura del codice |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-lettura-codice`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Viene dopo | Nessuna |
+| Sblocca | D02.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Nel foglio Jira | Sì: livello 1, priorità Low |
+
+**Obiettivo.** Casi con simboli attesi per il passo 2 (docs/architecture/steps/02-read-code.md, daodan/core/languages/).
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/`
+- `docs/architecture/steps/02-read-code.md`
+- `daodan/core/languages/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D02.1, wave W1, sola misura. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Non modificare daodan/.
+
+Obiettivo: casi con simboli attesi per il passo 2 (docs/architecture/steps/02-read-code.md, daodan/core/languages/).
+
+Lavoro: per ogni linguaggio del perimetro scegli un file con chiamate risolvibili e uno con sintassi incompleta; aggiungi un caso SQL o PL/SQL. Annota dal sorgente i simboli attesi, quelli fuori dal perimetro del lettore e il motivo di una lettura parziale. Il lettore usa tree-sitter: non proporre espressioni regolari.
+
+Fuori perimetro: correzioni ai lettori (D02.2).
+
+Fatto quando: ogni caso distingue atteso, fuori perimetro e parziale, e il confronto con lo snapshot è pronto come test o driver.
+
+Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni caso distingue atteso, fuori perimetro e parziale, e il confronto con lo snapshot è pronto come test o driver
+
+**Scheda originale del foglio Jira.** Titolo: Definire i casi di lettura completa e parziale. Bloccata da: Nessuno. Sblocca: D02.2.
+
+- Lavoro richiesto: Scegliere esempi con chiamate risolvibili, sintassi incompleta e SQL o PL/SQL. Annotare i simboli attesi direttamente dal sorgente.
+- Criteri di accettazione: Ogni caso distingue i simboli attesi, quelli fuori dal perimetro del lettore e la ragione di una lettura parziale.
+
+### 9 · D03.1 · Classificare le tecnologie senza regola
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 9 di 110 (prodotto minimo: 1–60) |
+| Wave | W1 · Metro e misura di base |
+| Area | 03 Riconoscimento dello stack |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-stack`, `w1`, `misura`, `perimetro-mvp` |
+| Viene dopo | Nessuna |
+| Sblocca | D03.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Fatta. Chiusa come audit statico: `matrix.json` copre i 238 progetti. Resta da mettere su `develop` lo script che lo produce e un riepilogo, perché oggi non ci sono. |
+| Nel foglio Jira | Sì: livello 1, priorità Low |
+
+**Obiettivo.** Una tabella che dice, per ogni tecnologia del perimetro, se Daodan la riconosce davvero nei progetti di riferimento.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/`
+- `stack-analyzer/`
+- `daodan/core/stack_analyser.py`
+- `daodan/data/service-registry.json`
+- `.claude/agents/stack-catalog.md`
+- `examples/`
+- `docs/reference/stack-catalog.md`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D03.1, wave W1, sola misura. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Non modificare daodan/ né stack-analyzer/.
+
+Obiettivo: una tabella che dice, per ogni tecnologia del perimetro, se Daodan la riconosce davvero nei progetti di riferimento.
+
+Contesto: il passo 3 usa Stack Analyzer (stack-analyzer/, daodan/core/stack_analyser.py, daodan/data/service-registry.json). Segui il profilo .claude/agents/stack-catalog.md. Ogni caso di examples/ ha `frameworks` e `services` attesi in expected.json. La pagina docs/reference/stack-catalog.md pubblica la copertura dichiarata.
+
+Lavoro: confronta registro, regole di riconoscimento e valori attesi dei casi scelti in D28.1. Per ogni tecnologia indica: solo nel registro, con regola, riconosciuta nei casi reali, con lettore dedicato, riconosciuta male. Per le mancanti cita l'indizio ufficiale e i casi interessati. Ordina per numero di casi.
+
+Fuori perimetro: nuove regole (D03.2). Una tecnologia vista in un solo caso resta una lacuna.
+
+Fatto quando: la tabella è un file CSV o JSON accanto alla scheda, rigenerabile con un comando che riporti.
+
+Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] La tabella è un file CSV o JSON accanto alla scheda, rigenerabile con un comando che riporti
+
+**Scheda originale del foglio Jira.** Titolo: Classificare le tecnologie prive di regola. Bloccata da: Nessuno. Sblocca: D03.2.
+
+- Lavoro richiesto: Confrontare il registro con le regole di Stack Analyzer e con le tecnologie dichiarate dai progetti di riferimento. Separare le voci solo descrittive.
+- Criteri di accettazione: La tabella riporta tecnologia, indizio ufficiale, progetti interessati e distinzione tra riconoscimento e lettore dedicato.
+
+### 10 · D04.1 · Misurare moduli attesi e rilevati
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 10 di 110 (prodotto minimo: 1–60) |
+| Wave | W1 · Metro e misura di base |
+| Area | 04 Moduli e dipendenze |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-moduli`, `w1`, `misura`, `perimetro-mvp` |
+| Viene dopo | Nessuna |
+| Sblocca | D04.2–D04.5, D04.7, D04.8 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Fatta. Chiusa dalla pull request 134: il benchmark `benchmarks/module-discovery/` è su `develop` dal commit `9024a516` e la corsa è stata eseguita. Resta aperta la ripetibilità su polar, dove due corse su tre si sono fermate al limite di tempo. |
+| Nel foglio Jira | Sì: livello 1, priorità Medium |
+
+**Obiettivo.** La misura di base del passo 4 contro i riferimenti, caso per caso.
+
+**Contesto e note.**
+
+**Esito della misura.** È su `develop` dal commit `9024a516` (pull request 134), in `benchmarks/module-discovery/`: 15 casi del corpus, tre corse per caso, 26 test del confronto. Con tutti gli strumenti in Kiri (`full`, 45 corse su Modal al commit `5c46b2bf`): unità con precisione 73% e richiamo 79%, file assegnati bene 81%, legami con precisione 84% e richiamo 57%, nessun doppione. È ripetibile su 14 casi su 15: su polar due corse su tre si sono fermate al limite di 3.600 secondi. Con i soli lettori, prima del container (`fast`): richiamo delle unità 33%. Le 21 cause sono in `benchmarks/module-discovery/results/causes.md`. Prima della misura una seconda lettura alla cieca ha corretto 97 punti in 12 casi di `examples/`.
+
+**Che cosa ne segue.** D04.5 è la causa con più perdite (C02). D04.7 raccoglie i tre difetti che ricorrono in due casi. D04.8 porta a te cinque domande di contratto. Le cause viste in un solo caso restano lacune con la causa, per la regola 2 del benchmark. D04.2 si chiude rifacendo questa misura su `develop`.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/`
+- `docs/architecture/steps/04-find-modules.md`
+- `daodan/core/premap/`
+- `daodan/core/modules.py`
+- `examples/`
+- `tests/references/`
+- `benchmarks/`
+- `benchmarks/module-discovery/`
+- `benchmarks/module-discovery/results/causes.md`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D04.1, wave W1, sola misura. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Nessuna corsa Modal: prepara il comando e fermati. Non modificare daodan/.
+
+Obiettivo: la misura di base del passo 4 contro i riferimenti, caso per caso.
+
+Contesto: il passo 4 (docs/architecture/steps/04-find-modules.md, daodan/core/premap/, daodan/core/modules.py) scrive premap.json. Ogni caso di examples/ ha già le unità attese in expected.json (`units`, `workspace`, `toolchains`, `dependencies`) e in graph.json (`modules`, `module_edges`), scritte senza leggere l'uscita di Daodan. Gli strumenti di build dei progetti girano solo in Kiri.
+
+Lavoro: scrivi il confronto fra premap.json e i riferimenti sui casi di D28.1, riusando tests/references/ dove già legge quei file. Conta moduli corretti, mancanti, inesistenti e doppi, file assegnati al modulo sbagliato, legami interni mancanti o errati, e la ripetibilità su due corse. Separa i casi senza modello di build. Prepara il driver come gli altri di benchmarks/.
+
+Fuori perimetro: correzioni al rilevatore.
+
+Fatto quando: il driver e il suo README sono nel repository, un test prova il confronto su un caso piccolo senza Kiri, e il comando della corsa è scritto.
+
+Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il driver e il suo README sono nel repository, un test prova il confronto su un caso piccolo senza Kiri, e il comando della corsa è scritto
+
+**Scheda originale del foglio Jira.** Titolo: Misurare le differenze fra moduli attesi e rilevati. Bloccata da: Nessuno. Sblocca: D04.2, D04.3, D04.4.
+
+- Lavoro richiesto: Confrontare i riferimenti di monorepo Node, Python e JVM con i risultati del passo 4. Distinguere moduli mancanti, duplicati e assegnazioni errate.
+- Criteri di accettazione: Per ogni errore sono disponibili revisione, radice del modulo, strumento, esito atteso ed esito rilevato. I casi senza modello di build sono distinti.
+
+### 11 · D05.1 · Preparare chiamate con destinazione nota
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 11 di 110 (prodotto minimo: 1–60) |
+| Wave | W1 · Metro e misura di base |
+| Area | 05 Collegamento delle chiamate |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-chiamate`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Viene dopo | Nessuna |
+| Sblocca | D05.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Nel foglio Jira | Sì: livello 1, priorità High |
+
+**Obiettivo.** Un campione di chiamate con destinazione attesa per il passo 5 (docs/architecture/steps/05-link-calls.md, daodan/core/indexers/, daodan/core/resolve_edges.py).
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/`
+- `docs/architecture/steps/05-link-calls.md`
+- `daodan/core/indexers/`
+- `daodan/core/resolve_edges.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D05.1, wave W1, sola misura. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Non modificare daodan/.
+
+Obiettivo: un campione di chiamate con destinazione attesa per il passo 5 (docs/architecture/steps/05-link-calls.md, daodan/core/indexers/, daodan/core/resolve_edges.py).
+
+Lavoro: per ogni linguaggio del perimetro scegli, nei casi di D28.1, una chiamata diretta, una ambigua (più destinazioni possibili) e una in un file senza indice SCIP. Annota dal sorgente posizione, destinazioni ammissibili e stato atteso: provata, candidata, mancante. Tieni separati i casi senza analizzatore.
+
+Fuori perimetro: correzioni agli indicizzatori (D05.2).
+
+Fatto quando: il campione è un file accanto alla scheda e il confronto con il risultato del passo 5 è pronto come test o driver.
+
+Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il campione è un file accanto alla scheda e il confronto con il risultato del passo 5 è pronto come test o driver
+
+**Scheda originale del foglio Jira.** Titolo: Preparare un campione di chiamate con destinazione nota. Bloccata da: Nessuno. Sblocca: D05.2.
+
+- Lavoro richiesto: Scegliere per ogni linguaggio considerato una chiamata diretta, una ambigua e un caso senza indice. Annotare le destinazioni attese sul sorgente.
+- Criteri di accettazione: Ogni esempio riporta posizione, destinazioni ammissibili e stato atteso. I casi senza analizzatore restano separati.
+
+### 12 · D06.1 · Annotare rotte, eventi e funzioni di ingresso
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 12 di 110 (prodotto minimo: 1–60) |
+| Wave | W1 · Metro e misura di base |
+| Area | 06 Punti di ingresso |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-ingressi`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Viene dopo | Nessuna |
+| Sblocca | D06.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Nel foglio Jira | Sì: livello 1, priorità High |
+
+**Obiettivo.** La misura di base del passo 6 (docs/architecture/steps/06-find-entry-points.md, daodan/core/entry_points/).
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/`
+- `docs/architecture/steps/06-find-entry-points.md`
+- `daodan/core/entry_points/`
+- `examples/`
+- `docs/reference/reference-corpus.md`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D06.1, wave W1, sola misura. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Non modificare daodan/.
+
+Obiettivo: la misura di base del passo 6 (docs/architecture/steps/06-find-entry-points.md, daodan/core/entry_points/).
+
+Contesto: graph.json di ogni caso di examples/ ha già `entry_points` e `routes` attesi.
+
+Lavoro: sui casi di D28.1 scrivi il confronto fra gli ingressi rilevati e quelli attesi. Copri rotte con metodo, pagine senza metodo, gestori di eventi e lo stesso percorso in due moduli. Conta trovati, mancanti, inesistenti e fusi per errore. Dove un riferimento manca, proponi l'aggiunta secondo docs/reference/reference-corpus.md, senza leggere l'uscita di Daodan.
+
+Fuori perimetro: correzioni al passo 6 (D06.2).
+
+Fatto quando: il confronto è nel repository con un test su un caso piccolo, e ogni ingresso atteso riporta modulo, posizione e metodo se noto.
+
+Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il confronto è nel repository con un test su un caso piccolo, e ogni ingresso atteso riporta modulo, posizione e metodo se noto
+
+**Scheda originale del foglio Jira.** Titolo: Annotare rotte, eventi e funzioni di ingresso. Bloccata da: Nessuno. Sblocca: D06.2.
+
+- Lavoro richiesto: Scegliere nei riferimenti rotte con metodo, pagine senza metodo e gestori di eventi. Aggiungere casi con lo stesso percorso in due moduli.
+- Criteri di accettazione: Ogni ingresso riporta modulo, posizione, metodo se noto e funzione attesa oppure una motivazione per l’assenza.
+
+### 13 · D07.1 · Fissare gli obiettivi del pilota di avvio
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 13 di 110 (prodotto minimo: 1–60) |
+| Wave | W1 · Metro e misura di base |
+| Area | 07 Test e avvio in Kiri |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-esecuzione-kiri`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Viene dopo | Nessuna |
+| Sblocca | D07.3 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Nel foglio Jira | Sì: livello 1, priorità High |
+
+**Obiettivo.** Scrivere, prima di ogni prova, che cosa deve riuscire nel pilota dei cinque progetti.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/`
+- `benchmarks/module-runtime/pilot.py`
+- `benchmarks/module-runtime/verification/LEGGIMI.md`
+- `examples/`
+- `benchmarks/module-runtime/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D07.1, wave W1, sola misura. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Nessuna corsa Modal. Non modificare daodan/.
+
+Obiettivo: scrivere, prima di ogni prova, che cosa deve riuscire nel pilota dei cinque progetti.
+
+Contesto: benchmarks/module-runtime/pilot.py lancia Healthchecks, NormCap, Paperless-ngx, LLDAP e Alacritty in Kiri. L'ultima matrice completa (benchmarks/module-runtime/verification/LEGGIMI.md) ha 117 moduli `ready` in 51 progetti su 238 e 148 comandi di test passati su 597. Ogni caso di examples/ ha i comandi attesi in commands.json.
+
+Lavoro: blocca le revisioni dei cinque progetti. Per ogni modulo elenca suite e avvii attesi, con la fonte. Definisci gli esiti ammessi (ready, not_verified, fallito, saltato, non applicabile), il criterio misurabile di ogni obiettivo e il limite di risorse. Scrivi la regola di decisione nel README del benchmark, prima della misura.
+
+Fuori perimetro: lanciare il pilota (D07.3).
+
+Fatto quando: obiettivi e regola sono nel README di benchmarks/module-runtime, con il comando della corsa di base.
+
+Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Obiettivi e regola sono nel README di benchmarks/module-runtime, con il comando della corsa di base
+
+**Scheda originale del foglio Jira.** Titolo: Fissare gli obiettivi del pilota di avvio. Bloccata da: Nessuno. Sblocca: D07.3.
+
+- Lavoro richiesto: Bloccare le revisioni di Healthchecks, NormCap, Paperless-ngx, LLDAP e Alacritty. Elencare per modulo suite e avvii attesi prima della prova.
+- Criteri di accettazione: Sono separati gli esiti ready, not_verified, fallito, saltato e non applicabile. Ogni obiettivo ha un criterio misurabile e un limite di risorse.
+
+### 14 · D09.1 · Verificare il confronto dei tre ecosistemi attivi
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 14 di 110 (prodotto minimo: 1–60) |
+| Wave | W1 · Metro e misura di base |
+| Area | 09 Sicurezza delle dipendenze |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-sicurezza-dipendenze`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Viene dopo | Nessuna |
+| Sblocca | D09.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Nel foglio Jira | Sì: livello 1, priorità Medium |
+
+**Obiettivo.** Casi di accettazione per il passo 9 su npm, PyPI e crates.io (docs/architecture/steps/09-check-dependencies.md, daodan/security/).
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/`
+- `docs/architecture/steps/09-check-dependencies.md`
+- `daodan/security/`
+- `daodan/core/versions.py`
+- `tests/test_security.py`
+- `tests/test_versions.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D09.1, wave W1, sola misura. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Non modificare daodan/.
+
+Obiettivo: casi di accettazione per il passo 9 su npm, PyPI e crates.io (docs/architecture/steps/09-check-dependencies.md, daodan/security/).
+
+Contesto: il passo 9 non legge il repository né i manifesti: usa l'inventario dei passi precedenti e il catalogo locale. Le versioni si confrontano solo con daodan/core/versions.py. tests/test_security.py e tests/test_versions.py girano in Verify.
+
+Lavoro: per ciascun ecosistema scrivi casi con versione colpita, versione corretta, fonte privata e catalogo mancante, a partire da un inventario già registrato. Aggiungili ai test esistenti come casi che affermano il comportamento corretto; un difetto riprodotto resta `xfail` con la causa.
+
+Fuori perimetro: correzioni a daodan/security (D09.2), nuovi ecosistemi.
+
+Fatto quando: i casi distinguono corrispondenza, nessun avviso e copertura assente, e Verify su develop li esegue.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I casi distinguono corrispondenza, nessun avviso e copertura assente, e Verify su develop li esegue
+
+**Scheda originale del foglio Jira.** Titolo: Verificare il confronto dei tre ecosistemi attivi. Bloccata da: Nessuno. Sblocca: D09.2.
+
+- Lavoro richiesto: Costruire casi per npm, PyPI e crates.io con versione colpita, versione corretta, fonte privata e catalogo mancante. Usare l’inventario già registrato.
+- Criteri di accettazione: I risultati distinguono corrispondenza, nessun avviso e copertura assente. Il riesame offline non legge il repository né esegue build.
+
+### 15 · D10.1 · Definire le prove di isolamento e autorizzazione
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 15 di 110 (prodotto minimo: 1–60) |
+| Wave | W1 · Metro e misura di base |
+| Area | 10 Isolamento e rete |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-isolamento-rete`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Viene dopo | Nessuna |
+| Sblocca | D10.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Nel foglio Jira | Sì: livello 1, priorità High |
+
+**Obiettivo.** La matrice delle prove che dimostrano la regola invalicabile: il codice del progetto analizzato gira solo in Kiri, mai sull'host.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/`
+- `daodan/core/container.py`
+- `docs/architecture/services/container-and-egress.md`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D10.1, wave W1, sola misura. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Nessuna corsa Modal. Non modificare daodan/.
+
+Obiettivo: la matrice delle prove che dimostrano la regola invalicabile: il codice del progetto analizzato gira solo in Kiri, mai sull'host.
+
+Contesto: daodan/core/container.py, kiri_linux.py, egress.py, network_guard.py, confinement.py; docs/architecture/services/container-and-egress.md. Ogni strumento che Daodan lancia sull'host deve avere un test su un file che, se eseguito, lascia un segno.
+
+Lavoro: elenca ogni strumento lanciato sull'host e il test che lo prova; segna quelli senza test. Definisci i casi: file sentinella innocui, Kiri assente, rete negata, «consenti una volta» che scade con l'analisi, risposta salvata del proprietario, arresto durante la preparazione. Per ogni caso scrivi il comportamento atteso su host e container, la decisione di rete e il dato che resta nel registro.
+
+Fuori perimetro: eseguire le prove (D10.2). Nessun host si aggiunge agli elenchi preapprovati.
+
+Fatto quando: la matrice è nel repository e ogni riga rimanda a un test esistente o a uno da scrivere in D10.2.
+
+Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] La matrice è nel repository e ogni riga rimanda a un test esistente o a uno da scrivere in D10.2
+
+**Scheda originale del foglio Jira.** Titolo: Definire le prove di isolamento e autorizzazione. Bloccata da: Nessuno. Sblocca: D10.2.
+
+- Lavoro richiesto: Includere file sentinella innocui, assenza di Kiri, rete negata, consenso singolo e risposta persistente del proprietario.
+- Criteri di accettazione: La matrice indica per ogni caso il comportamento atteso su host e container, la decisione di rete e il dato da conservare nel registro.
+
+### 16 · D16.1 · Riprodurre le cinque omissioni note dei segreti
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 16 di 110 (prodotto minimo: 1–60) |
+| Wave | W1 · Metro e misura di base |
+| Area | 16 Protezione dei segreti |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-segreti`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Viene dopo | Nessuna |
+| Sblocca | D16.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Nel foglio Jira | Sì: livello 1, priorità High |
+
+**Obiettivo.** Cinque casi sintetici che riproducono le omissioni note del mascheramento.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/`
+- `benchmarks/secret-detection/README.md`
+- `daodan/core/secret_mask.py`
+- `daodan/secrets/`
+- `.claude/agents/secret-catalog.md`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D16.1, wave W1, sola misura. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Non modificare daodan/.
+
+Obiettivo: cinque casi sintetici che riproducono le omissioni note del mascheramento.
+
+Contesto: benchmarks/secret-detection/README.md riporta le omissioni sul campione di 80 progetti: tre archivi binari, una configurazione Kubernetes, un valore in un elenco di proprietà. Componenti: daodan/core/secret_mask.py, daodan/secrets/. Segui il profilo .claude/agents/secret-catalog.md.
+
+Lavoro: crea i cinque esempi con valori finti. Classifica ciascuno per formato e per canale d'uscita (prompt, sorgente via MCP, log, rapporti, esportazioni). Separa i formati che non sono testo. Scrivi i test che affermano il comportamento corretto, marcati `xfail` con la causa finché l'omissione resta.
+
+Fuori perimetro: correzioni (D16.2). Nessuna credenziale vera in prove, allegati o messaggi.
+
+Fatto quando: i cinque test sono nel repository e ciascuno nomina formato e canale.
+
+Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I cinque test sono nel repository e ciascuno nomina formato e canale
+
+**Scheda originale del foglio Jira.** Titolo: Riprodurre le cinque omissioni note con dati fittizi. Bloccata da: Nessuno. Sblocca: D16.2.
+
+- Lavoro richiesto: Creare esempi sintetici dei tre archivi binari, della configurazione Kubernetes e del valore in un elenco di proprietà. Separare i formati che non sono testo.
+- Criteri di accettazione: I cinque casi sono classificati per formato e canale. Nessuna credenziale reale compare in prove, allegati o messaggi.
+
+## 8. W2 · Struttura corretta
+
+W2 rende corretti i passi da 1 a 6: dodici attività, una o due settimane. È la wave da cui dipende tutto il resto, perché un modulo sbagliato si propaga a chiamate, avvii, flussi e avvisi.
+
+**Cancello di uscita.** Sulla scheda di D28.1 i passi 1–6 superano le soglie scritte in W1. I test dei rilievi F3 e F7 sono verdi e i rilievi F12 e F13, che oggi non hanno un test, ne ricevono uno verde, senza `xfail`. Nessun caso prima corretto è ora sbagliato.
+
+**Prima di partire.** Servono le tue risposte a DR-D7, DR-D8 e DR-D18, e alle cinque domande di D04.8.
+
+| Attività | Etichetta | Dipende da | Sblocca |
+| --- | --- | --- | --- |
+| D01.2 Perimetro e ripetibilità della scansione | `daodan-inventario` | D01.1, DR-D8 | Cancello W2 |
+| D02.2 Snapshot incrementale e completo | `daodan-lettura-codice` | D02.1, D01.1 | D05.2 |
+| D03.2 Riconoscimento nei moduli corretti | `daodan-stack` | D03.1 | D04.4 |
+| D04.2 Il passo 4 unico autore di `premap.json` | `daodan-moduli` | D04.1 | D06.2 |
+| D04.3 Origine e versione delle dipendenze | `daodan-moduli` | D04.1 | D09.2 |
+| D04.4 Selezione degli strumenti dallo stack | `daodan-moduli` | D03.2, D04.1 | Cancello W2 |
+| D04.5 Monorepo pnpm, Yarn e Bun | `daodan-moduli` | D04.1, D28.2, DR-D7 | D07.3 |
+| D04.6 Lettore CI completo | `daodan-moduli` | D28.2, DR-D18 | D07.6 |
+| D04.7 Tre difetti ricorrenti del passo 4 | `daodan-moduli` | D04.1 | Cancello W2 |
+| D04.8 Contratto del passo 4: cinque domande | `daodan-moduli` | D04.1 | Cancello W2 |
+| D05.2 Risoluzione delle chiamate e indici parziali | `daodan-chiamate` | D05.1, D02.2 | D08.2 |
+| D06.2 Ingressi riuniti nel passo 6 | `daodan-ingressi` | D06.1, D04.2 | D08.2 |
+
+Ogni prompt di W2 inizia con le stesse regole: le regole del repository prevalgono, niente build o test locali, si legge Verify dopo il push, nessuna corsa Modal avviata dall’agente, il playbook dei servizi di analisi va letto prima di toccare la pipeline.
+
+Le schede seguono l'ordine della sequenza unica.
+
+### 17 · D01.2 · Verificare perimetro e ripetibilità della scansione
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 17 di 110 (prodotto minimo: 1–60) |
+| Wave | W2 · Struttura corretta |
+| Area | 01 Inventario e formati |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-inventario`, `w2`, `correzione`, `perimetro-mvp`, `decisione-tua`, `deep-review` |
+| Viene dopo | D01.1 Casi limite dell’inventario: serve «elenco dei file e degli esiti attesi»; DR-D8 cosa registra l'inventario (decisione tua, aperta) |
+| Sblocca | Cancello W2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D8. |
+| Nel foglio Jira | Sì: livello 2, priorità Low |
+
+**Obiettivo.** Due inventari della stessa revisione coincidono, e una rinomina cambia solo le voci coinvolte.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `daodan/core/file_inventory.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D01.2, wave W2. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal: prepara il comando e fermati. Prima leggi docs/architecture/analysis-playbook.md.
+
+Obiettivo: due inventari della stessa revisione coincidono, e una rinomina cambia solo le voci coinvolte.
+
+Contesto: passo 1, daodan/core/file_inventory.py. I casi sono quelli di D01.1. Il perimetro unico (rilievo F1 della deep review) è già in develop. Decisione del proprietario DR-D8: se l'inventario registra ogni file visitato e che cosa toglie Linguist; se manca, fermati e chiedila.
+
+Lavoro: confronta due inventari della stessa revisione e un terzo con un file rinominato. Correggi nel passo 1 le differenze riproducibili su più di un caso; una differenza vista su un solo progetto resta una lacuna con la causa.
+
+Fatto quando: a parità di contenuto coincidono impronte, classificazioni ed esclusioni; i file illeggibili conservano la causa; i casi di D01.1 passano; nessun test prima verde è rosso.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] A parità di contenuto coincidono impronte, classificazioni ed esclusioni
+- [ ] I file illeggibili conservano la causa
+- [ ] I casi di D01.1 passano
+- [ ] Nessun test prima verde è rosso
+
+**Scheda originale del foglio Jira.** Titolo: Verificare il perimetro e la ripetibilità della scansione. Bloccata da: D01.1. Sblocca: Nessuna.
+
+- Lavoro richiesto: Confrontare due inventari della stessa revisione e un terzo con un file rinominato. Correggere le discrepanze riproducibili.
+- Criteri di accettazione: A parità di contenuto coincidono impronte, classificazioni ed esclusioni. La rinomina cambia soltanto le voci coinvolte. I file illeggibili conservano la causa.
+
+### 18 · D02.2 · Confrontare lo snapshot incrementale con quello completo
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 18 di 110 (prodotto minimo: 1–60) |
+| Wave | W2 · Struttura corretta |
+| Area | 02 Lettura del codice |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-lettura-codice`, `w2`, `correzione`, `perimetro-mvp` |
+| Viene dopo | D01.1 Casi limite dell’inventario: serve «casi di rinomina e file esclusi»; D02.1 Casi di lettura completa e parziale: serve «simboli e lacune attesi» |
+| Sblocca | D05.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 2, priorità Low |
+
+**Obiettivo.** La lettura incrementale e quella completa danno gli stessi fatti.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `daodan/core/snapshot.py`
+- `daodan/core/languages/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D02.2, wave W2. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Prima leggi docs/architecture/analysis-playbook.md.
+
+Obiettivo: la lettura incrementale e quella completa danno gli stessi fatti.
+
+Contesto: passo 2, daodan/core/snapshot.py, snapshot_store.py, daodan/core/languages/. I casi sono quelli di D02.1.
+
+Lavoro: dopo una modifica, una cancellazione e una rinomina, confronta simboli, import e siti di chiamata fra le due letture. Correggi le differenze senza giustificazione. Verifica che una lettura interrotta lasci intatto lo snapshot precedente.
+
+Fatto quando: un test afferma l'uguaglianza delle due letture, al netto dei metadati variabili, sui tre cambi; un test copre la lettura interrotta; Verify è verde.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Un test afferma l'uguaglianza delle due letture, al netto dei metadati variabili, sui tre cambi
+- [ ] Un test copre la lettura interrotta
+- [ ] Verify è verde
+
+**Scheda originale del foglio Jira.** Titolo: Confrontare lo snapshot incrementale con quello completo. Bloccata da: D02.1, D01.1. Sblocca: D05.2.
+
+- Lavoro richiesto: Dopo una modifica, una cancellazione e una rinomina, confrontare simboli, import e siti di chiamata tra le due letture. Correggere le differenze ingiustificate.
+- Criteri di accettazione: I due percorsi danno gli stessi fatti e le stesse lacune al netto dei metadati variabili. Una lettura interrotta conserva lo snapshot precedente.
+
+### 19 · D03.2 · Provare il riconoscimento nei moduli corretti
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 19 di 110 (prodotto minimo: 1–60) |
+| Wave | W2 · Struttura corretta |
+| Area | 03 Riconoscimento dello stack |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-stack`, `w2`, `correzione`, `perimetro-mvp`, `pronta` |
+| Viene dopo | D03.1 Tecnologie senza regola (fatta): serve «tecnologie e casi prioritari» |
+| Sblocca | D04.4 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Pronta. Parte dalla sotto-attività D03.2a. |
+| Nel foglio Jira | Sì: livello 2, priorità Low |
+
+**Contesto e note.**
+
+Questa attività è riscritta il 20 dicembre sull’esito di D03.1 ed è il modello per tutte le altre: un’attività, le sue sotto-attività in ordine, e per ciascuna contesto, allegati e prompt.
+
+**Etichetta** `daodan-stack` · **Wave** W2 · **Viene dopo** D03.1 (chiusa come audit statico) · **Sblocca** D04.4
+
+**Esito di D03.1.** `matrix.json` copre i 238 progetti e mette 126 tecnologie in coda. Ho ricontato il file: 68 senza rilevatore, 40 senza identificativo, 10 parziali, 6 lacune dell’inventario, 1 mancato riconoscimento misurato, 1 attribuzione errata. 72 toccano almeno due progetti, 43 hanno prove ancorate in almeno due progetti, 38 non ne hanno nessuna.
+
+**Regola di perimetro.** Riceve codice solo una voce con prove ancorate in almeno due progetti: sono 43. Le 54 che toccano un solo progetto restano lacune con la causa, come chiede la regola del repository sull’overfitting. Le 38 senza prova ancorata si verificano prima di toccare qualcosa.
+
+**Allegati comuni a tutte le sotto-attività.** `matrix.json` di D03.1; `stack-analyzer/CONTRIBUTING.md` (sezione «Add a rule»); `.claude/agents/stack-catalog.md`; `docs/reference/service-registry.md`; `examples/normcap/`.
+
+| Sotto-attività | Oggetto | Viene dopo | Nota |
+| --- | --- | --- | --- |
+| D03.2a | Prima verifica: uv, Docker Compose, MkDocs, Zensical | D03.1 | È il tuo prompt, con cinque aggiunte |
+| D03.2b | Correzioni che la verifica lascia aperte | D03.2a | Il prompt nasce dalla matrice prima e dopo di D03.2a |
+| D03.2c | Docker Hub e GitHub Container Registry | Tua decisione | Non è un rilevatore: è una decisione. Vedi sotto |
+| D03.2d | pip, Xcode e strumenti di build | D03.2b | Prima la verifica: pip, Nix, SwiftPM e MSBuild hanno zero prove ancorate |
+| D03.2e | Lacune dell’inventario | Passa a D01.2 | È ammissione dei file, cioè passo 1. Solo Lua tocca più progetti (sei) |
+| D03.2f | Tecnologie ricorrenti restanti | D03.2d | Solo quelle fra le 43. A lotti di cinque, prompt scritto quando a e b sono chiuse |
+| D03.3 | Dieci voci `full` senza regola | Nessuna | Priorità bassa: nove su dieci non compaiono in nessun progetto del corpus |
+
+**Decisioni tue prima di partire.**
+
+1. D03.2c. Docker Hub e GHCR sono indirizzi di registro. La nota della matrice dice che un’immagine senza registro usa un valore predefinito e non prova una connessione. L’ADR del 13 dicembre, ancora «Proposed», sposta indirizzi e connessioni fuori dal riconoscitore. Se lo approvi, D03.2c diventa parte di D24.1 e qui non si scrive nulla.
+
+DR-D12 sul fork non serve più: l’ADR del 14 dicembre, «Accepted», tiene il riconoscitore in `stack-analyzer/` e dice di aggiungere lì le regole mancanti.
+
+#### 19a · D03.2a · Prima verifica dei quattro casi
+
+**Oggetto.** Prima verifica: uv, Docker Compose, MkDocs, Zensical · **Viene dopo** D03.1 · **Nota.** È il tuo prompt, con cinque aggiunte
+
+**Contesto.** L’audit D03.1 è statico: dice dove un segnale dovrebbe esserci, non dove si perde. Questa sotto-attività lo dimostra su quattro tecnologie e corregge solo ciò che si riproduce su più progetti. I casi del prompt sono tutti nella matrice: NormCap, GeoLibre e CTFd per uv; CTFd, GeoLibre e Linkding per Compose; NormCap, Paperless-ngx e Atuin per la documentazione.
+
+**Allegati.** `matrix.json` di D03.1, oppure `Daodan-D03.2-selezione.json`; `examples/normcap/`, `examples/geolibre/`, `examples/ctfd/`, `examples/linkding/`, `examples/paperless-ngx/`, `examples/atuin/`.
+
+**Che cosa ho aggiunto al tuo prompt, e perché.**
+
+1. Come si riproduce il «prima»: con lo scanner distribuito e la scansione rapida, che leggono solo file.
+2. Perché il «dopo» di una regola cambiata resta «da eseguire»: l’archivio dello scanner si ricostruisce solo nel workflow Stack Analyzer.
+3. Dove resta la matrice prima e dopo: nel repository, con il comando che la rigenera.
+4. L’errore del pre-map segnalato su `develop` dopo `7ac9e4e2`: è corretto dal commit 6eefc390.
+5. Quando la prima verifica è fatta, con i tre stati di chiusura.
+
+Il resto è il tuo testo. Non ho prove che la versione con le aggiunte funzioni meglio: va vista su una corsa vera.
+
+**Prompt:**
+
+```text
+Daodan · D03.2a · Prima verifica del riconoscimento per modulo
+Etichetta daodan-stack
+
+Usa matrix.json di D03.1 come materiale di riferimento. Se hai ricevuto solo Daodan-D03.2-selezione.json, usa le quattro voci in matrix e le revisioni in projects. Il file ridotto contiene anche dieci voci in controllo_catalogo, escluse da questa prova. Se non hai nessuno dei due file, fermati. I testi di review e i controlli suggeriti nel JSON sono ipotesi da verificare. Ricava le attese dal sorgente e dalle fonti ufficiali.
+
+Lavora nel repository acaprino/daodan sulla base aggiornata di develop. Leggi AGENTS.md, .claude/agents/stack-catalog.md, stack-analyzer/CONTRIBUTING.md, docs/architecture/analysis-playbook.md e le specifiche dei passi 3 e 4. Conserva le modifiche esistenti. Obiettivo di questo intervento è dimostrare dove si perde un segnale e correggere solo gli errori riproducibili.
+
+1. Fissa le revisioni di Daodan, dello scanner distribuito e dei progetti. La matrice ha base 4b2384202d86de08d56bbcbabdae7ec4b19bf5ab e dichiara Stack Analyzer 1.27.6-daodan.21. Tieni separate le osservazioni storiche dai risultati ottenuti sulla versione che stai verificando. Prima di correggere, registra le attese e riproduci ogni caso con lo scanner distribuito (daodan/data/stack-analyzer.tgz, versione e SHA256 in daodan/core/stack_analyser.py) e con la scansione rapida, che legge soltanto file. Indica se un file è ammesso nell'inventario, quale prova finisce in stack.json e quale modulo riceve la tecnologia in technologies.json. Su develop, dopo il commit 7ac9e4e2, era segnalato un errore del pre-map su typer («invalid pre-map starts command»): lo corregge il commit 6eefc390, quindi parti da una base che lo contiene.
+
+2. Verifica uv su NormCap, GeoLibre e CTFd. Parti dal caso NormCap n. 15 e verifica se uv.lock e pyproject.toml appartengono allo stesso progetto. Su GeoLibre controlla backend/geolibre_server/ e il modulo Node vicino. Prova anche un caso con il solo pylock.toml. Verifica separatamente se il passo 4 seleziona già la fonte uv tramite Python.
+
+3. Verifica Docker Compose su CTFd e GeoLibre. Usa Linkding per distinguere una configurazione di test sotto scripts/test-environments/ dall'applicazione principale. Confronta una configurazione Compose valida con un semplice Dockerfile. Conserva il riconoscimento di Docker e verifica se premap/compose.py raccoglie già i dati attesi indipendentemente dallo scanner. Evita duplicati fra tecnologie, servizi e comandi.
+
+4. Verifica MkDocs e Zensical su NormCap, Paperless-ngx e Atuin. Riproduci la vecchia attribuzione di MkDocs alla radice di NormCap, caso n. 26. Confronta configurazione, dipendenze dichiarate e comando di generazione della documentazione. La presenza di mkdocs.yml da sola è ambigua. Includi un controllo con MkDocs Material e verifica che la documentazione resti nel modulo corretto.
+
+5. Localizza ogni difetto fra inventario, scanner, costruzione dei moduli, attribuzione e selezione delle fonti. Correggi nel componente responsabile soltanto i problemi generali dimostrati su più progetti, con prove permanenti positive e negative. Segui il profilo stack-catalog, usa le fonti ufficiali e preserva gli identificativi esistenti. Se resta un singolo caso, documentalo con la sua causa. Tieni separati i cambiamenti di selezione previsti per D04.4. Una modifica in stack-analyzer/src entra nello scanner distribuito solo quando il workflow Stack Analyzer ricostruisce l'archivio: fino ad allora la colonna «dopo» di quelle righe è «da eseguire».
+
+Consegna una matrice prima/dopo per D04.4 con progetto e revisione, modulo, tecnologia, prova e posizione, atteso, osservato, valore di stack.json.tools, fonte del passo 4 effettivamente scelta ed eventuale causa residua. Distingui tools=null, elenco vuoto e strumenti riconosciuti. Per ogni prova dichiara se è confermata, smentita o ancora da eseguire. Segnala a parte eventuali regressioni nei moduli di controllo. Salva la matrice nel repository, accanto al materiale di D03.1, con il comando che la rigenera. Se matrix.json e il suo script non sono su develop, dillo e proponi dove metterli.
+
+Non eseguire codice dei progetti esaminati né build o test locali. Rispetta le responsabilità del profilo stack-catalog. Per le verifiche di CI e Modal consegna alla sessione responsabile i comandi e i riferimenti alle esecuzioni disponibili. Riporta soltanto misure ottenute.
+
+La prima verifica è fatta quando ogni riga dei quattro casi ha atteso, osservato e stato; ogni difetto ha il componente responsabile; ogni correzione ha una prova positiva e una negativa; ogni riga non misurata dice quale corsa manca. Chiudi con lo stato di questa prima verifica (completa, incompleta, bloccata) e, a parte, ciò che resta per chiudere l'intera D03.2.
+```
+
+#### 19b · D03.2b · Correzioni che la verifica lascia aperte
+
+**Oggetto.** Correzioni che la verifica lascia aperte · **Viene dopo** D03.2a · **Nota.** Il prompt nasce dalla matrice prima e dopo di D03.2a
+
+D03.2a può chiudere con difetti localizzati ma non corretti: una regola che aspetta la ricostruzione dell’archivio, un difetto in un componente diverso dallo scanner, un caso singolo. D03.2b li prende uno per uno. Il prompt si scrive dalla matrice prima e dopo di D03.2a, con una riga per difetto: componente, prova, progetti che lo mostrano. Per Zensical serve un identificativo nuovo: nome e sito vanno presi dalla fonte ufficiale.
+
+**Viene dopo** D03.2a e la corsa del workflow Stack Analyzer che ne misura il «dopo».
+
+#### 19c · D03.2c · Docker Hub e GitHub Container Registry
+
+**Oggetto.** Docker Hub e GitHub Container Registry · **Viene dopo** Tua decisione · **Nota.** Non è un rilevatore: è una decisione. Vedi sotto
+
+Non ha ancora un prompt: vedi la nota qui sopra.
+
+#### 19d · D03.2d · pip, Xcode e strumenti di build
+
+**Oggetto.** pip, Xcode e strumenti di build · **Viene dopo** D03.2b · **Nota.** Prima la verifica: pip, Nix, SwiftPM e MSBuild hanno zero prove ancorate
+
+**Contesto.** pip tocca 27 progetti ma ha zero prove ancorate: `requirements.txt` da solo è ambiguo, perché lo legge anche uv. Xcode tocca 22 progetti con 10 ancorati. Nix, SwiftPM e MSBuild hanno zero prove ancorate.
+
+**Allegati.** Le righe `pip`, `candidate:xcode`, `candidate:nix`, `candidate:swiftpm`, `candidate:msbuild` di `matrix.json`.
+
+**Prompt:**
+
+```text
+Daodan (acaprino/daodan), attività D03.2d, wave W2. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Nessuna corsa Modal. Segui .claude/agents/stack-catalog.md. Allegato: matrix.json di D03.1. Parti dopo D03.2b.
+
+Obiettivo: decidere con una prova, voce per voce, se pip, Xcode, Nix, SwiftPM e MSBuild meritano una regola.
+
+Contesto: regola di perimetro di D03.2: codice solo con prove ancorate in almeno due progetti. pip: stack-analyzer/src/rules/tool/pip.ts chiede la distribuzione pip; positivo un python -m pip install -r esplicito, negativo requirements.txt da solo. Xcode: positivo project.pbxproj in un bundle .xcodeproj; riconoscerlo non significa saper costruire per Apple in Kiri. SwiftPM e MSBuild hanno già una sorgente al passo 4 in build_units.py.
+
+Lavoro: per ogni voce cerca nel corpus due progetti con il segnale positivo ufficiale e uno con il negativo. Con la prova, aggiungi o correggi la regola. Senza, lascia la lacuna con la causa nel registro.
+
+Fuori perimetro: capacità di build Apple o Windows; voci fuori da queste cinque.
+
+Fatto quando: ogni voce ha una riga con esito (regola aggiunta, regola corretta, lacuna) e la prova che lo sostiene; ogni regola ha positivo e negativo.
+
+Chiudi con: tabella degli esiti, corse, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+#### 19e · D03.2e · Lacune dell’inventario
+
+**Oggetto.** Lacune dell’inventario · **Viene dopo** Passa a D01.2 · **Nota.** È ammissione dei file, cioè passo 1. Solo Lua tocca più progetti (sei)
+
+Non ha ancora un prompt: vedi la nota qui sopra.
+
+#### 19f · D03.2f · Tecnologie ricorrenti restanti
+
+**Oggetto.** Tecnologie ricorrenti restanti · **Viene dopo** D03.2d · **Nota.** Solo quelle fra le 43. A lotti di cinque, prompt scritto quando a e b sono chiuse
+
+Non ha ancora un prompt: vedi la nota qui sopra.
+
+#### 19g · D03.3 · Dieci voci dichiarate complete senza regola
+
+**Oggetto.** Dieci voci `full` senza regola · **Viene dopo** Nessuna · **Nota.** Priorità bassa: nove su dieci non compaiono in nessun progetto del corpus
+
+Dieci tecnologie hanno supporto `full` nel registro ma la sola regola `catalogueOnly`: `apple.maps`, `fabric`, `meilisearchcloud`, quattro `railway.*`, `replit.postgres`, `typesensecloud`, `vialink`. Nove non compaiono in nessun progetto del corpus. È una correzione di etichetta nel registro, da fare con il profilo `stack-catalog` in coda a D03.2f.
+
+**Prima di chiudere D03.1.** Non ho trovato `matrix.json` né lo script che lo produce su `develop`. La regola del repository chiede che una prova resti come benchmark che si riesegue: vanno committati lo script e un riepilogo, con il comando accanto.
+
+**Passi in Ethel:** le sette sotto-attività qui sopra, nell'ordine.
+
+**Scheda originale del foglio Jira.** Titolo: Provare il riconoscimento nei moduli corretti. Bloccata da: D03.1. Sblocca: D04.4.
+
+- Lavoro richiesto: Per le omissioni ricorrenti usare le fonti ufficiali e l’agente di catalogo previsto dal progetto. Controllare anche un modulo vicino che non usa la tecnologia.
+- Criteri di accettazione: Sui casi selezionati ogni attribuzione conserva file e riga. I moduli di controllo restano invariati. Ogni omissione residua ha una causa.
+
+### 20 · D04.2 · Fare del passo 4 l’unico autore di premap.json
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 20 di 110 (prodotto minimo: 1–60) |
+| Wave | W2 · Struttura corretta |
+| Area | 04 Moduli e dipendenze |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp`, `in-corso` |
+| Viene dopo | D04.1 Moduli attesi e rilevati (fatta): serve «casi di controllo sulle radici e sul modello» |
+| Sblocca | D06.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | In corso. Il lavoro è entrato su `develop` con il commit `7ac9e4e2` e la regressione su `typer` è corretta dal commit `6eefc390`, con un test. Per chiuderla va rifatta su `develop` la misura di D04.1, che è del commit `5c46b2bf` e quindi precede questo lavoro: non è ancora stato fatto. |
+| Nel foglio Jira | Sì: livello 2, priorità Medium |
+
+**Obiettivo.** Solo il passo 4 scrive premap.json; gli altri passi lo leggono senza effetti.
+
+**Contesto e note.**
+
+**Stato al 20 dicembre.** Il lavoro è entrato su `develop` con il commit `7ac9e4e2`. È corretta dal commit 6eefc390, con un test, la regressione sull’analisi statica di `typer` («invalid pre-map starts command»). Verify su develop è verde. La misura di D04.1 è del commit `5c46b2bf`, che precede questo lavoro: l’attività si chiude rifacendola su `develop` e confrontando i numeri. La corsa `fast` gira in una sessione cloud senza costi (`uv run python benchmarks/module-discovery/run.py --out <cartella>`); la corsa `full` su Modal parte solo su tua richiesta.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `docs/specs/pipeline-contract.md`
+- `daodan/core/premap/__init__.py`
+- `benchmarks/module-discovery/run.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D04.2, wave W2. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Prima leggi docs/architecture/analysis-playbook.md e docs/specs/pipeline-contract.md.
+
+Obiettivo: solo il passo 4 scrive premap.json; gli altri passi lo leggono senza effetti.
+
+Contesto: premap.json è nominato in daodan/core/premap/__init__.py, pipeline/__init__.py, pipeline_tree.py, snapshot.py, profile_flows.py, mcp_service.py e in delegated_tasks/ (stack_review.py, module_commands.py). I passi 5 e 6 hanno percorsi di ripiego che possono rigenerarlo.
+
+Lavoro: censisci ogni punto che scrive o rigenera il file. Lascia la scrittura al solo passo 4. Negli altri passi, un modello assente, scaduto rispetto allo snapshot o corrotto diventa una lacuna con la causa e l'indicazione di come recuperarlo dal passo 4.
+
+Fatto quando: un test dimostra che con modello valido, assente e scaduto nessun passo oltre il 4 scrive il file, anche in una ripresa parziale della pipeline; la misura di D04.1 non peggiora; la documentazione del passo dice chi scrive.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Un test dimostra che con modello valido, assente e scaduto nessun passo oltre il 4 scrive il file, anche in una ripresa parziale della pipeline
+- [ ] La misura di D04.1 non peggiora
+- [ ] La documentazione del passo dice chi scrive
+
+**Scheda originale del foglio Jira.** Titolo: Assegnare al passo 4 la scrittura del modello preliminare. Bloccata da: D04.1. Sblocca: D06.2.
+
+- Lavoro richiesto: Rivedere i percorsi di ripiego dei passi 5 e 6 che possono rigenerare premap.json. Usare il risultato del proprietario o esporre una lacuna recuperabile.
+- Criteri di accettazione: Con modello valido, assente e scaduto, solo il passo 4 lo scrive. I passi successivi non leggono dati obsoleti e indicano come recuperarli.
+
+### 21 · D04.3 · Conservare origine e versione delle dipendenze per modulo
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 21 di 110 (prodotto minimo: 1–60) |
+| Wave | W2 · Struttura corretta |
+| Area | 04 Moduli e dipendenze |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp` |
+| Viene dopo | D04.1 Moduli attesi e rilevati (fatta): serve «esempi di moduli con dipendenze condivise» |
+| Sblocca | D09.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 2, priorità Medium |
+
+**Obiettivo.** Ogni dipendenza mantiene modulo, ecosistema, identità, versione richiesta, risolta e installata, con la prova di ciascun valore.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `daodan/core/premap/`
+- `daodan/core/ecosystems.py`
+- `daodan/core/versions.py`
+- `daodan/security/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D04.3, wave W2. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Prima leggi docs/architecture/analysis-playbook.md e la regola «Evoluzione coordinata del controllo delle dipendenze» di AGENTS.md.
+
+Obiettivo: ogni dipendenza mantiene modulo, ecosistema, identità, versione richiesta, risolta e installata, con la prova di ciascun valore.
+
+Contesto: produttori in daodan/core/premap/ (origins.py, npm_lock.py, npm_installed.py, uv.py, poetry.py, cargo.py e gli altri). Identità in daodan/core/ecosystems.py, confronto solo in daodan/core/versions.py. Il passo 9 è un consumatore: un fatto che manca si aggiunge al passo che lo produce, mai in daodan/security/.
+
+Lavoro: segui una dipendenza dalla dichiarazione all'inventario letto dal passo 9. Dove un'aggregazione perde il modulo utilizzatore o la versione effettiva, correggi il produttore. Copri dipendenze condivise con versioni diverse fra moduli, workspace, fonti private e dati incompleti.
+
+Fatto quando: un test mostra che una dipendenza condivisa da due moduli conserva le due risoluzioni; una fonte privata o una versione mancante resta incerta con la causa; la misura di D04.1 non peggiora.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Un test mostra che una dipendenza condivisa da due moduli conserva le due risoluzioni
+- [ ] Una fonte privata o una versione mancante resta incerta con la causa
+- [ ] La misura di D04.1 non peggiora
+
+**Scheda originale del foglio Jira.** Titolo: Conservare origine e versione delle dipendenze per modulo. Bloccata da: D04.1. Sblocca: D09.2.
+
+- Lavoro richiesto: Separare versioni richieste, risolte e installate. Collegare ogni valore al gestore, al modulo e alla prova che lo ha prodotto.
+- Criteri di accettazione: Una dipendenza condivisa da due moduli mantiene le rispettive risoluzioni. Una fonte privata o una versione mancante non diventa una release pubblica certa.
+
+### 22 · D04.4 · Scegliere gli strumenti del passo 4 dallo stack
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 22 di 110 (prodotto minimo: 1–60) |
+| Wave | W2 · Struttura corretta |
+| Area | 04 Moduli e dipendenze |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp`, `deep-review` |
+| Viene dopo | D04.1 Moduli attesi e rilevati (fatta): serve «differenze iniziali sui moduli»; D03.2 Riconoscimento nei moduli corretti: serve «attribuzioni verificate per tecnologia» |
+| Sblocca | Cancello W2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 3, priorità Medium |
+
+**Obiettivo.** Il passo 4 sceglie i lettori dei moduli da ciò che il passo 3 ha riconosciuto, con un motivo per ogni scelta ed esclusione.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `daodan/core/router.py`
+- `daodan/core/premap/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D04.4, wave W2. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal: prepara il comando e fermati. Prima leggi docs/architecture/analysis-playbook.md.
+
+Obiettivo: il passo 4 sceglie i lettori dei moduli da ciò che il passo 3 ha riconosciuto, con un motivo per ogni scelta ed esclusione.
+
+Contesto: la selezione passa da daodan/core/router.py (CatalogRouter) e da build-tools.json; alcuni lettori di daodan/core/premap/ cercano ancora da soli i propri file. Il rilievo F12 della deep review dice che dichiarazioni e struttura dei moduli vengono da regole divergenti; non ha ancora un test nel repository. Servono la matrice di D03.2 e la misura di D04.1.
+
+Lavoro: scrivi prima il test che afferma il comportamento corretto di F12. Censisci per ogni lettore tecnologia, condizione di attivazione, fonte e comportamento attuale. Porta alla selezione comune i lettori che scansionano da soli, tenendo le fonti trasversali che servono davvero. Gestisci stack assente, incompleto, scaduto e progetti misti.
+
+Fuori perimetro: regole per un singolo repository.
+
+Fatto quando: il test di F12 è verde; la misura di D04.1 prima e dopo riporta strumenti eseguiti, scansioni evitate, moduli e dipendenze recuperati o persi; nessun caso prima corretto è perso.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il test di F12 è verde
+- [ ] La misura di D04.1 prima e dopo riporta strumenti eseguiti, scansioni evitate, moduli e dipendenze recuperati o persi
+- [ ] Nessun caso prima corretto è perso
+
+**Scheda originale del foglio Jira.** Titolo: Riconciliare la selezione degli strumenti con lo stack. Bloccata da: D03.2, D04.1. Sblocca: Nessuna.
+
+- Lavoro richiesto: Individuare quali strumenti cercano ancora i propri file fuori dal registro comune. Risolvere i casi ripetuti senza perdere progetti prima riconosciuti.
+- Criteri di accettazione: Per ogni strumento esaminato la scelta o l’esclusione ha un motivo. La prova prima e dopo riporta i moduli recuperati e le eventuali regressioni.
+
+### 23 · D04.5 · Riconoscere i monorepo pnpm, Yarn e Bun
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 23 di 110 (prodotto minimo: 1–60) |
+| Wave | W2 · Struttura corretta |
+| Area | 04 Moduli e dipendenze |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp`, `decisione-tua`, `nuova`, `deep-review` |
+| Viene dopo | D28.2 Inventario dei rilievi aperti; D04.1 Moduli attesi e rilevati (fatta); DR-D7 pnpm, Yarn e Bun (decisione tua, aperta) |
+| Sblocca | D07.3 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D7. |
+| Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
+
+**Obiettivo.** Chiudere il rilievo F7 della deep review: un monorepo JavaScript non npm ha i suoi moduli e i legami interni.
+
+**Contesto e note.**
+
+**Dalla misura di D04.1.** È la causa C02 di `benchmarks/module-discovery/results/causes.md`, quella con più perdite: in quattro casi (actual, full-stack-fastapi, hono, polar) si perdono 16 unità, 79 legami e 2.807 file. In nx-examples è una seconda causa, dietro C15.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `tests/test_findings_premap.py`
+- `daodan/core/preparation/node.py`
+- `benchmarks/module-discovery/results/causes.md`
+- `docs/upstream-gaps.md`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D04.5, wave W2. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal: prepara il comando e fermati. Prima leggi docs/architecture/analysis-playbook.md.
+
+Obiettivo: chiudere il rilievo F7 della deep review: un monorepo JavaScript non npm ha i suoi moduli e i legami interni.
+
+Contesto: è l'intervento I7 del rapporto. I test aperti sono in tests/test_findings_premap.py, con F7 nel motivo dell'xfail. Il codice scritto a mano da togliere è in daodan/core/preparation/node.py (`_workspaces`, `_lerna`). Nella misura di D04.1 è la causa C02 (benchmarks/module-discovery/results/causes.md): i casi actual, full-stack-fastapi, hono e polar danno il prima e il dopo. Decisione del proprietario DR-D7: modello dal gestore del lockfile nel container, oppure una lacuna nel registro. Se manca, fermati e chiedila.
+
+Lavoro: secondo DR-D7, prendi i workspace dal comando ufficiale del gestore che ha scritto il lockfile, eseguito nel container; non creare pacchetti per i riferimenti `workspace:`. Togli poi il codice a mano che diventa inutile e unifica la scelta del gestore Node. Aggiorna docs/upstream-gaps.md se resta un limite dello strumento.
+
+Fatto quando: i test F7 passano senza xfail; la misura di D04.1 sui monorepo migliora o resta uguale; nessun progetto npm cambia risultato.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I test F7 passano senza xfail
+- [ ] La misura di D04.1 sui monorepo migliora o resta uguale
+- [ ] Nessun progetto npm cambia risultato
+
+### 24 · D04.6 · Completare il lettore della CI
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 24 di 110 (prodotto minimo: 1–60) |
+| Wave | W2 · Struttura corretta |
+| Area | 04 Moduli e dipendenze |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp`, `decisione-tua`, `nuova`, `deep-review` |
+| Viene dopo | D28.2 Inventario dei rilievi aperti; DR-D18 interprete GitLab (decisione tua, aperta) |
+| Sblocca | D07.6 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D18. |
+| Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
+
+**Obiettivo.** Chiudere il rilievo F3 della deep review: il lettore della CI non scarta in silenzio ciò che non sa valutare.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `tests/test_findings_ci.py`
+- `tests/test_findings_ci_conditions.py`
+- `daodan/core/premap/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D04.6, wave W2. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal: prepara il comando e fermati. Prima leggi docs/architecture/analysis-playbook.md.
+
+Obiettivo: chiudere il rilievo F3 della deep review: il lettore della CI non scarta in silenzio ciò che non sa valutare.
+
+Contesto: è l'intervento I6 del rapporto. I test aperti sono in tests/test_findings_ci.py e tests/test_findings_ci_conditions.py, con F3 nel motivo dell'xfail. Il lettore sta in daodan/core/premap/ (workflow_linux.mjs, renovate.py). La lacuna `ci_not_read` va costruita sui gestori CI di Renovate e sui loro pattern di file, mai su un elenco scritto a mano. Decisione DR-D18 sull'interprete GitLab: misura su più progetti o riduzione a lacuna.
+
+Lavoro: servizi indipendenti dalla piattaforma; `cd` di primo livello; ogni comando CI distinto come alternativa, senza precedenza per la build; `uses` con `with` come toolchain con la sua working-directory; una sola funzione che avvia il runner. Ciò che non si sa valutare diventa una lacuna con la causa.
+
+Fatto quando: i test F3 passano senza xfail; nessun test prima verde è rosso; i comandi attesi in commands.json dei casi di D28.1 non peggiorano.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I test F3 passano senza xfail
+- [ ] Nessun test prima verde è rosso
+- [ ] I comandi attesi in commands.json dei casi di D28.1 non peggiorano
+
+### 25 · D04.7 · Correggere i tre difetti ricorrenti del passo 4
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 25 di 110 (prodotto minimo: 1–60) |
+| Wave | W2 · Struttura corretta |
+| Area | 04 Moduli e dipendenze |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp`, `nuova`, `pronta` |
+| Viene dopo | D04.1 Moduli attesi e rilevati (fatta) |
+| Sblocca | Cancello W2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Pronta. Non aspetta decisioni. |
+| Nel foglio Jira | No: attività nuova, nata dalla misura del passo 4 (pull request 134) |
+
+**Obiettivo.** Correggere i tre difetti del passo 4 che la misura di D04.1 trova in due casi ciascuno, una modifica per difetto.
+
+**Contesto e note.**
+
+**Nuova, nata dalla misura di D04.1.** La regola 2 del benchmark ammette lavoro sul rilevatore solo per una causa che ricorre in almeno due casi, e in una modifica a sé. Tre difetti la superano. L’attività è una mia proposta: difetti e numeri vengono da `benchmarks/module-discovery/results/causes.md`.
+
+| Causa | Difetto | Casi | Effetto misurato |
+| --- | --- | --- | --- |
+| C04 | Ogni file chiamato `setup.py` diventa un’unità, anche senza una chiamata `setup()` | kotaemon, polar | 2 unità in più, 27 file al modulo sbagliato |
+| C16 | Il lettore di `uv tree` salta un pacchetto stampato senza versione | kotaemon, polar | 3 legami persi, senza una lacuna |
+| C08 | Il reactor Maven è un solo workspace piatto, con la radice nel primo progetto | bank-of-anthos, spring-boot-admin | 13 legami persi e 13 in più |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `benchmarks/module-discovery/README.md`
+- `benchmarks/module-discovery/results/causes.md`
+- `daodan/core/build_units.py`
+- `daodan/core/python_manifests.py`
+- `daodan/core/premap/uv.py`
+- `daodan/core/premap/maven.py`
+- `examples/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D04.7, wave W2. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal: prepara il comando e fermati. Prima leggi docs/architecture/analysis-playbook.md.
+
+Obiettivo: correggere i tre difetti del passo 4 che la misura di D04.1 trova in due casi ciascuno, una modifica per difetto.
+
+Contesto: benchmarks/module-discovery/README.md ha la regola di decisione e benchmarks/module-discovery/results/causes.md le cause. C04: ogni file setup.py diventa un'unità Python anche quando il suo albero sintattico non contiene una chiamata setup() (daodan/core/build_units.py, daodan/core/python_manifests.py). C16: i legami fra unità uv vengono da `uv tree`, letto con un'espressione scritta a mano che pretende la versione dopo il nome; un pacchetto con versione dinamica è saltato senza lacuna (daodan/core/premap/uv.py). C08: il lettore Maven mette la radice del workspace nel primo progetto stampato da help:effective-pom e rende membri tutti gli altri, così sbaglia quando l'aggregatore non è il primo e quando c'è un aggregatore annidato (daodan/core/premap/maven.py).
+
+Lavoro: una modifica e un commit per difetto, in quest'ordine: C04, C16, C08. Per ognuno scrivi prima il test che fallisce su un caso minimo, poi la correzione nel lettore condiviso. Per C16 cerca prima un'uscita strutturata dello strumento ufficiale al posto dell'espressione; se non esiste, scrivi accanto quale è stata valutata e perché non si presta. Per C08 segui il contratto scritto in testa a daodan/core/premap/maven.py: i membri sono le cartelle che i <modules> della radice elencano. Non aggiungere regole sulla forma di un singolo progetto.
+
+Fuori perimetro: le cause viste in un solo caso, che restano lacune con la causa; le domande di contratto di D04.8; pnpm, Yarn e Bun (D04.5); i riferimenti in examples/.
+
+Fatto quando: ogni difetto ha un test che prima falliva e ora passa; la misura di D04.1 rifatta sui casi toccati (kotaemon, polar, bank-of-anthos, spring-boot-admin) migliora su quelle cause e non peggiora altrove; la documentazione degli strumenti toccati dice il comportamento nuovo.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni difetto ha un test che prima falliva e ora passa
+- [ ] La misura di D04.1 rifatta sui casi toccati (kotaemon, polar, bank-of-anthos, spring-boot-admin) migliora su quelle cause e non peggiora altrove
+- [ ] La documentazione degli strumenti toccati dice il comportamento nuovo
+
+### 26 · D04.8 · Decidere il contratto del passo 4 sulle domande della misura
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 26 di 110 (prodotto minimo: 1–60) |
+| Wave | W2 · Struttura corretta |
+| Area | 04 Moduli e dipendenze |
+| Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
+| Etichette | `daodan-moduli`, `w2`, `decisione`, `perimetro-mvp`, `decisione-tua`, `nuova` |
+| Viene dopo | D04.1 Moduli attesi e rilevati (fatta) |
+| Sblocca | Cancello W2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. Aspetta le tue risposte alle cinque domande. |
+| Nel foglio Jira | No: attività nuova, nata dalla misura del passo 4 (pull request 134) |
+
+**Obiettivo.** Su ogni domanda di contratto che la misura di D04.1 ha aperto, documenti, test, codice e corpus dicono la stessa cosa, secondo la risposta del proprietario.
+
+**Contesto e note.**
+
+**Nuova, nata dalla misura di D04.1. Le risposte sono tue.** Su cinque punti i documenti di Daodan, il codice e il corpus dicono cose diverse: finché non scegli, la misura conta come errore ciò che potrebbe essere voluto. L’attività è una mia proposta; le domande vengono da `benchmarks/module-discovery/results/causes.md`.
+
+| Domanda | Causa | Oggi | Casi | Effetto misurato |
+| --- | --- | --- | --- | --- |
+| 1. I servizi Compose sono unità di build? | C01 | Il codice e un test dicono sì, `docs/concepts/modules.md` dice no | 6 | 56 unità e 22 legami in più |
+| 2. Una cartella con solo `requirements*.txt` è un modulo? | C05 | Il codice e l’ADR del 12 dicembre dicono no, `docs/reference/build-tools/pip.md` dice sì | 2 | 14 unità perse |
+| 3. Una cartella Terraform è un’unità anche se non chiama un modulo locale? | C06 | Il codice e un test dicono no, i documenti non mettono condizioni | 2 | 4 unità perse |
+| 4. Fixture, template e manifesti annidati sono unità, o dati dell’unità che li contiene? | C03 | Codice e documenti dicono unità, il corpus dice dati | 4 | 24 unità in più, 171 file |
+| 5. CocoaPods, Helm e i servizi con solo Dockerfile rientrano nel passo 4? | C22 | Nessun lettore; il corpus li conta come unità | 4 | 6 unità perse, 84 file |
+
+Tre domande minori stanno nello stesso file e si possono chiudere insieme: una chiamata a un modulo Terraform è anche un’appartenenza (C07), i progetti padre impliciti di Gradle sono unità (C13), un `pom.xml` fuori da ogni reactor non dichiara nulla (C10). La domanda su pnpm, Yarn e Bun (C02) è DR-D7 e resta in D04.5.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `docs/concepts/modules.md`
+- `benchmarks/module-discovery/results/causes.md`
+- `examples/`
+- `docs/reference/build-tools/pip.md`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D04.8, wave W2. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal: prepara il comando e fermati. Prima leggi docs/architecture/analysis-playbook.md e docs/concepts/modules.md.
+
+Obiettivo: su ogni domanda di contratto che la misura di D04.1 ha aperto, documenti, test, codice e corpus dicono la stessa cosa, secondo la risposta del proprietario.
+
+Contesto: le domande sono le cause C01, C05, C06, C03 e C22 di benchmarks/module-discovery/results/causes.md, ciascuna con il codice e i documenti che si contraddicono. Le risposte del proprietario sono: [incolla qui le cinque risposte]. Se una manca, fermati su quella e chiedila: le altre procedono.
+
+Lavoro: per ogni risposta, una modifica a sé. Scrivi la regola una volta in docs/concepts/modules.md e allinea i documenti degli strumenti che dicono altro. Se la risposta conferma il codice, correggi solo i documenti. Se lo cambia, scrivi prima il test e poi la correzione nel lettore condiviso. Se la risposta cambia la convenzione del corpus, non toccare examples/: elenca i casi da rivedere e consegnali all'agente reference-intake, perché un riferimento non si scrive leggendo l'uscita di Daodan. Adegua il confronto del benchmark solo dove la risposta cambia che cosa è atteso.
+
+Fuori perimetro: i tre difetti di D04.7; pnpm, Yarn e Bun (D04.5); le cause viste in un solo caso.
+
+Fatto quando: per ogni domanda la regola è scritta in un solo punto e nessun documento o test la contraddice; la misura di D04.1 rifatta riporta il prima e il dopo per causa; i casi del corpus da rivedere sono elencati con il motivo.
+
+Chiudi con: modifiche, corse ed esiti, domande rimaste senza risposta, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Per ogni domanda la regola è scritta in un solo punto e nessun documento o test la contraddice
+- [ ] La misura di D04.1 rifatta riporta il prima e il dopo per causa
+- [ ] I casi del corpus da rivedere sono elencati con il motivo
+
+### 27 · D05.2 · Misurare e correggere la risoluzione delle chiamate
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 27 di 110 (prodotto minimo: 1–60) |
+| Wave | W2 · Struttura corretta |
+| Area | 05 Collegamento delle chiamate |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-chiamate`, `w2`, `correzione`, `perimetro-mvp` |
+| Viene dopo | D05.1 Chiamate con destinazione nota: serve «destinazioni annotate»; D02.2 Snapshot incrementale e completo: serve «snapshot coerenti dopo le modifiche» |
+| Sblocca | D08.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 3, priorità Low |
+
+**Obiettivo.** Sul campione di D05.1 ogni chiamata ha lo stato giusto, e un indice parziale non rende certa una destinazione ambigua.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `daodan/core/indexers/`
+- `daodan/core/resolve_edges.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D05.2, wave W2. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal: prepara il comando e fermati. Prima leggi docs/architecture/analysis-playbook.md.
+
+Obiettivo: sul campione di D05.1 ogni chiamata ha lo stato giusto, e un indice parziale non rende certa una destinazione ambigua.
+
+Contesto: passo 5, daodan/core/indexers/ (gli indicizzatori SCIP girano nel container), daodan/core/resolve_edges.py, edge_grading.py. Serve la lettura corretta di D02.2.
+
+Lavoro: confronta il risultato del passo 5 con il campione dopo una modifica e dopo un ripristino incompleto delle dipendenze. Riporta per linguaggio collegamenti provati, candidati, mancanti ed errati. Correggi gli errori che ricorrono in più casi; chi crea o tocca un indicizzatore scrive nel suo file come conta CPU e memoria nel container.
+
+Fatto quando: il rapporto per linguaggio è nel benchmark; un test afferma che un indice parziale lascia «candidata» una destinazione ambigua; nessun collegamento prima corretto è perso.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il rapporto per linguaggio è nel benchmark
+- [ ] Un test afferma che un indice parziale lascia «candidata» una destinazione ambigua
+- [ ] Nessun collegamento prima corretto è perso
+
+**Scheda originale del foglio Jira.** Titolo: Misurare la risoluzione e la gestione degli indici parziali. Bloccata da: D05.1, D02.2. Sblocca: D08.2.
+
+- Lavoro richiesto: Confrontare i risultati SCIP con i casi annotati dopo una modifica e dopo un ripristino incompleto delle dipendenze.
+- Criteri di accettazione: Il rapporto distingue collegamenti provati, candidati, mancanti ed errati per linguaggio. Un indice parziale non rende certa una destinazione ambigua.
+
+### 28 · D06.2 · Riunire gli ingressi nel risultato del passo 6
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 28 di 110 (prodotto minimo: 1–60) |
+| Wave | W2 · Struttura corretta |
+| Area | 06 Punti di ingresso |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-ingressi`, `w2`, `correzione`, `perimetro-mvp`, `deep-review` |
+| Viene dopo | D06.1 Rotte, eventi e funzioni di ingresso: serve «insieme di ingressi atteso»; D04.2 Il passo 4 unico autore di `premap.json`: serve «modello preliminare gestito dal passo 4» |
+| Sblocca | D08.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 3, priorità Medium |
+
+**Obiettivo.** Il risultato del passo 6 contiene tutti gli ingressi, compresi gli avvii dichiarati, e il grafo li legge da lì.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `daodan/core/entry_points/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D06.2, wave W2. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Prima leggi docs/architecture/analysis-playbook.md.
+
+Obiettivo: il risultato del passo 6 contiene tutti gli ingressi, compresi gli avvii dichiarati, e il grafo li legge da lì.
+
+Contesto: passo 6, daodan/core/entry_points/, entries.py, observed_entries.py. Oggi una parte degli ingressi si ricostruisce durante l'unione dei flussi. Il rilievo F13 della deep review dice che gli avvii dichiarati non diventano ingressi e che alcune fonti vengono saltate per identificativo; non ha ancora un test nel repository. Serve D04.2: premap.json scritto solo dal passo 4.
+
+Lavoro: scrivi prima il test che afferma il comportamento corretto di F13. Porta nel risultato del passo le informazioni ricostruite altrove, con fonte e incertezza, senza duplicare. Una sola lista degli ingressi; gli avvii come righe d'ingresso.
+
+Fatto quando: la lettura diretta e il grafo restituiscono gli stessi ingressi; percorsi omonimi in moduli diversi restano distinti; un metodo sconosciuto resta esplicito; la misura di D06.1 non peggiora.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] La lettura diretta e il grafo restituiscono gli stessi ingressi
+- [ ] Percorsi omonimi in moduli diversi restano distinti
+- [ ] Un metodo sconosciuto resta esplicito
+- [ ] La misura di D06.1 non peggiora
+
+**Scheda originale del foglio Jira.** Titolo: Riunire i candidati nel risultato del passo 6. Bloccata da: D06.1, D04.2. Sblocca: D08.2.
+
+- Lavoro richiesto: Ricondurre al risultato del passo le informazioni oggi ricostruite durante l’unione dei flussi. Conservare fonti e incertezze senza duplicare gli ingressi.
+- Criteri di accettazione: La lettura diretta e il grafo restituiscono gli stessi ingressi. I percorsi omonimi restano distinti e un metodo sconosciuto resta esplicito.
+
+## 9. W3 · Esecuzione affidabile
+
+W3 rende affidabili build, test e avvio in Kiri e l’esplorazione di web e desktop Linux: tredici attività, circa due settimane. È la wave con più rilievi aperti della deep review e con più decisioni tue.
+
+**Cancello di uscita.** Il pilota dei cinque progetti raggiunge gli obiettivi scritti in D07.1. Ogni avvio mancato ha una causa. I test dei rilievi F2, F4, F5, F6 e F11 sono verdi senza `xfail` e F15 riceve un test verde. Nessun file sentinella è stato eseguito sull’host.
+
+**Prima di partire.** Servono le tue risposte a DR-D1, DR-D2, DR-D3, DR-D4, DR-D5, DR-D6, DR-D9, DR-D14 e DR-D21.
+
+**Corse a pagamento.** Due: la base (D07.3) prima delle correzioni e la ripetizione (D07.4) dopo.
+
+| Attività | Etichetta | Dipende da | Sblocca |
+| --- | --- | --- | --- |
+| D10.2 Rifiuto sicuro e ripristino del container | `daodan-isolamento-rete` | D10.1 | D07.3 |
+| D07.3 Corsa di base del pilota | `daodan-esecuzione-kiri` | D07.1, D10.2, D04.5 | D07.4 |
+| D07.2 Gira solo ciò che è approvato | `daodan-esecuzione-kiri` | D28.2, DR-D3, DR-D14 | D07.4 |
+| D07.5 Un solo ambiente per modulo | `daodan-esecuzione-kiri` | D28.2, DR-D21 | D07.4 |
+| D07.6 Pacchetti di sistema verificati | `daodan-esecuzione-kiri` | D04.6, DR-D1 | D07.4 |
+| D07.7 Prontezza ed esito dell’avvio | `daodan-esecuzione-kiri` | D28.2, DR-D2, DR-D5, DR-D6 | D07.4, D11.1 |
+| D07.8 Requisiti di esecuzione in un solo modello | `daodan-esecuzione-kiri` | D28.2, DR-D9 | D07.4 |
+| D10.3 Kiri: memoria e ciclo di vita | `daodan-isolamento-rete` | D10.2, DR-D4 | D07.4 |
+| D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | `daodan-esecuzione-kiri` | D07.3, D07.2, D07.5–D07.8, D10.3 | Cancello W3 |
+| D11.1 Arresti prima della prima schermata | `daodan-web-webview` | D07.7 | D11.3 |
+| D11.2 Controlli di Chromium, Electron e Tauri | `daodan-web-webview` | Nessuna | D11.3 |
+| D12.1 Lettori Tk e AT-SPI dopo il primo gesto | `daodan-desktop-linux` | Nessuna | D12.2 |
+| D12.2 Finestre cambiate e controlli assenti | `daodan-desktop-linux` | D12.1 | Cancello W3 |
+
+Ogni prompt di W3 inizia con le stesse regole: le regole del repository prevalgono, niente build o test locali, il codice dei progetti gira solo in Kiri, nessuna corsa Modal avviata senza la tua richiesta, il playbook va letto prima di toccare la pipeline.
+
+Le schede seguono l'ordine della sequenza unica.
+
+### 29 · D10.2 · Verificare il rifiuto sicuro e il ripristino del container
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 29 di 110 (prodotto minimo: 1–60) |
+| Wave | W3 · Esecuzione affidabile |
+| Area | 10 Isolamento e rete |
+| Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
+| Etichette | `daodan-isolamento-rete`, `w3`, `verifica`, `perimetro-mvp`, `modal-su-richiesta` |
+| Viene dopo | D10.1 Prove di isolamento e autorizzazione: serve «matrice delle condizioni di isolamento» |
+| Sblocca | D07.3, D30.2 (dopo il prodotto minimo) |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 2, priorità High |
+
+**Obiettivo.** Ogni riga della matrice di D10.1 ha un test che passa.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/core/container.py`
+- `tests/modal_engine_pytest.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D10.2, wave W3. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. I test con Kiri girano solo su Modal e solo se il proprietario lo chiede in questa richiesta: altrimenti prepara il comando e fermati.
+
+Obiettivo: ogni riga della matrice di D10.1 ha un test che passa.
+
+Contesto: daodan/core/container.py, kiri_linux.py, egress.py, network_guard.py. I test con Kiri vero sono marcati `real_kiri` e partono con `modal run tests/modal_engine_pytest.py`.
+
+Lavoro: scrivi i test che mancano: file sentinella per ogni strumento lanciato sull'host, Kiri assente, rete negata, «consenti una volta» che scade con l'analisi, arresto durante la preparazione. Correggi i difetti che i test mostrano.
+
+Fuori perimetro: host aggiunti agli elenchi preapprovati; eccezioni alla regola invalicabile.
+
+Fatto quando: nessun file sentinella viene eseguito sull'host; senza Kiri il passo registra la causa; dopo un arresto non restano processi del progetto né permessi aggiunti; ogni esito ha il comando e il log.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Nessun file sentinella viene eseguito sull'host
+- [ ] Senza Kiri il passo registra la causa
+- [ ] Dopo un arresto non restano processi del progetto né permessi aggiunti
+- [ ] Ogni esito ha il comando e il log
+
+**Scheda originale del foglio Jira.** Titolo: Verificare il rifiuto sicuro e il ripristino del container. Bloccata da: D10.1. Sblocca: D07.3, D24.2, D25.2.
+
+- Lavoro richiesto: Eseguire le prove controllate, compreso un arresto durante la preparazione. Verificare che un’approvazione singola scada con l’analisi.
+- Criteri di accettazione: Nessun file sentinella viene eseguito sull’host. Senza Kiri il passo registra la causa. Dopo l’arresto non restano processi del progetto né permessi aggiunti.
+
+### 30 · D07.2 · Far girare solo ciò che la persona ha approvato
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 30 di 110 (prodotto minimo: 1–60) |
+| Wave | W3 · Esecuzione affidabile |
+| Area | 07 Test e avvio in Kiri |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-esecuzione-kiri`, `w3`, `correzione`, `perimetro-mvp`, `modal-su-richiesta`, `decisione-tua`, `deep-review` |
+| Viene dopo | D28.2 Inventario dei rilievi aperti; DR-D3 verifica dei moduli e test rosso (decisione tua, aperta); DR-D14 cosa rigioca «Riprova» (decisione tua, aperta) |
+| Sblocca | D07.4 |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D3, DR-D14. |
+| Nel foglio Jira | Sì: livello 1, priorità High |
+
+**Obiettivo.** Chiudere il rilievo F6 della deep review: ciò che gira coincide con ciò che la persona ha approvato.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `docs/specs/module-preparation-and-start.md`
+- `tests/test_findings_selection.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D07.2, wave W3. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push e leggi Verify. I test `real_kiri` girano solo su Modal, su richiesta del proprietario. Prima leggi docs/architecture/analysis-playbook.md e docs/specs/module-preparation-and-start.md.
+
+Obiettivo: chiudere il rilievo F6 della deep review: ciò che gira coincide con ciò che la persona ha approvato.
+
+Contesto: è parte dell'intervento I4. I test aperti sono in tests/test_findings_selection.py, con F6 nel motivo dell'xfail: uno slot mostrato spuntato non gira in una ripetizione; test mai offerti né scelti girano nella verifica del modulo; un test rosso mai scelto blocca l'avvio scelto. Decisioni del proprietario: DR-D3 (la verifica dei moduli resta separata o riusa l'esito degli osservatori; il test rosso blocca l'avvio) e DR-D14 (che cosa rigioca «Riprova»). Se mancano, fermati e chiedile.
+
+Lavoro: la verifica prende solo le righe scelte. Una proposta non confermata non entra nella preselezione. Il modo senza scelta non avvia app né test. Allinea codice e contratto.
+
+Fatto quando: i test F6 passano senza xfail; ogni scelta ha una decisione tracciata; nessun test prima verde è rosso.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I test F6 passano senza xfail
+- [ ] Ogni scelta ha una decisione tracciata
+- [ ] Nessun test prima verde è rosso
+
+**Scheda originale del foglio Jira.** Titolo: Verificare il consenso sui comandi proposti. Bloccata da: Nessuno. Sblocca: D19.2.
+
+- Lavoro richiesto: Confrontare i modi chosen, preselected e none. Chiarire il passaggio da selezione a conferma esplicita e allineare il comportamento al contratto.
+- Criteri di accettazione: Una proposta non confermata non entra nella preselezione. Il caso selezionato ha una decisione tracciata. La modalità none non avvia app o test.
+
+### 31 · D07.5 · Dare a ogni modulo un solo ambiente
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 31 di 110 (prodotto minimo: 1–60) |
+| Wave | W3 · Esecuzione affidabile |
+| Area | 07 Test e avvio in Kiri |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-esecuzione-kiri`, `w3`, `correzione`, `perimetro-mvp`, `modal-su-richiesta`, `decisione-tua`, `nuova`, `deep-review` |
+| Viene dopo | D28.2 Inventario dei rilievi aperti; DR-D21 un solo ambiente Python (decisione tua, aperta) |
+| Sblocca | D07.4 |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D21. |
+| Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
+
+**Obiettivo.** Chiudere il rilievo F4 della deep review: l'ambiente del modulo è uno solo.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `tests/test_findings_execution.py`
+- `tests/test_findings_requirements.py`
+- `daodan/core/preparation/`
+- `daodan/core/dynamic/module_runtime.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D07.5, wave W3. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push e leggi Verify. I test `real_kiri` girano solo su Modal, su richiesta del proprietario. Prima leggi docs/architecture/analysis-playbook.md.
+
+Obiettivo: chiudere il rilievo F4 della deep review: l'ambiente del modulo è uno solo.
+
+Contesto: è parte dell'intervento I4. I test aperti sono in tests/test_findings_execution.py e tests/test_findings_requirements.py, con F4 nel motivo dell'xfail. Componenti: daodan/core/preparation/, daodan/core/dynamic/module_runtime.py. Decisione DR-D21: un solo ambiente Python per unità, condiviso da indice, moduli e osservatore.
+
+Lavoro: una sola funzione calcola l'ambiente del modulo (PATH, VIRTUAL_ENV, UV_PROJECT_ENVIRONMENT, UV_FROZEN, dipendenze) e lo passa a righe di verifica, step della CI e avvii. Le variabili dello step CI di un modulo non raggiungono gli avvii di un altro.
+
+Fatto quando: i test F4 passano senza xfail; lo stesso calcolo serve i tre usi; nessun test prima verde è rosso.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I test F4 passano senza xfail
+- [ ] Lo stesso calcolo serve i tre usi
+- [ ] Nessun test prima verde è rosso
+
+### 32 · D07.6 · Verificare i pacchetti di sistema e confinarli al loro step
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 32 di 110 (prodotto minimo: 1–60) |
+| Wave | W3 · Esecuzione affidabile |
+| Area | 07 Test e avvio in Kiri |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-esecuzione-kiri`, `w3`, `correzione`, `perimetro-mvp`, `modal-su-richiesta`, `decisione-tua`, `nuova`, `deep-review` |
+| Viene dopo | D04.6 Lettore CI completo; DR-D1 verifica APT (decisione tua, aperta) |
+| Sblocca | D07.4 |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D1. |
+| Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
+
+**Obiettivo.** Chiudere il rilievo F2 della deep review: i prerequisiti di sistema presi dalla CI restano nel loro contesto e sono verificati.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `tests/test_findings_system_packages.py`
+- `tests/test_findings_ci.py`
+- `tests/test_findings_requirements.py`
+- `daodan/core/preparation/system_packages.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D07.6, wave W3. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push e leggi Verify. I test `real_kiri` girano solo su Modal, su richiesta del proprietario. Prima leggi docs/architecture/analysis-playbook.md.
+
+Obiettivo: chiudere il rilievo F2 della deep review: i prerequisiti di sistema presi dalla CI restano nel loro contesto e sono verificati.
+
+Contesto: è l'intervento I1. I test aperti sono in tests/test_findings_system_packages.py, tests/test_findings_ci.py e tests/test_findings_requirements.py, con F2 nel motivo dell'xfail. Componente: daodan/core/preparation/system_packages.py. Serve il lettore CI di D04.6. Decisione DR-D1: basta verificare i pacchetti dopo l'installazione, o la release del job sceglie anche l'immagine.
+
+Lavoro: dopo l'installazione verifica con `dpkg-query`. Un fallimento resta dello step, senza un'uscita globale. Un pacchetto si solleva fuori dal suo job solo se il job non ha comandi precedenti diversi da APT.
+
+Fatto quando: i test F2 passano senza xfail; un pacchetto non installato arriva alla persona come causa; nessun test prima verde è rosso.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I test F2 passano senza xfail
+- [ ] Un pacchetto non installato arriva alla persona come causa
+- [ ] Nessun test prima verde è rosso
+
+### 33 · D07.7 · Distinguere «il processo serve», «l’app è sana» e «osservato»
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 33 di 110 (prodotto minimo: 1–60) |
+| Wave | W3 · Esecuzione affidabile |
+| Area | 07 Test e avvio in Kiri |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-esecuzione-kiri`, `w3`, `correzione`, `perimetro-mvp`, `modal-su-richiesta`, `decisione-tua`, `nuova`, `deep-review` |
+| Viene dopo | D28.2 Inventario dei rilievi aperti; DR-D2 significato di «pronto» (decisione tua, aperta); DR-D5 avvii insieme (decisione tua, aperta); DR-D6 stato di CLI e worker (decisione tua, aperta) |
+| Sblocca | D07.4, D11.1 |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D2, DR-D5, DR-D6. |
+| Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
+
+**Obiettivo.** Chiudere il rilievo F5 della deep review: prontezza ed esito del passo 7 dicono cose distinte.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `docs/architecture/steps/07-run-and-observe.md`
+- `tests/test_findings_execution.py`
+- `daodan/core/dynamic/module_runtime.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D07.7, wave W3. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push e leggi Verify. I test `real_kiri` girano solo su Modal, su richiesta del proprietario. Prima leggi docs/architecture/analysis-playbook.md e docs/architecture/steps/07-run-and-observe.md.
+
+Obiettivo: chiudere il rilievo F5 della deep review: prontezza ed esito del passo 7 dicono cose distinte.
+
+Contesto: è l'intervento I5. I test aperti sono in tests/test_findings_execution.py, con F5 nel motivo dell'xfail. Componenti: daodan/core/dynamic/module_runtime.py, app.py, runner.py. Decisioni del proprietario: DR-D2 («pronto» vuol dire che il processo serve o che l'app è sana; le ricevute distinguono `partial`), DR-D5 (gli avvii scelti di un progetto girano insieme), DR-D6 (CLI e worker hanno uno stato proprio).
+
+Lavoro: metti nel record stato e percorso della sonda; aggiungi la ricevuta `partial`; gestisci gli stati `completed` e `running` per ciò che non serve HTTP; avvia insieme i backend scelti oppure registra una lacuna.
+
+Fatto quando: i test F5 passano senza xfail; un avvio partito con i test falliti resta «non verificato»; nessun test prima verde è rosso.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I test F5 passano senza xfail
+- [ ] Un avvio partito con i test falliti resta «non verificato»
+- [ ] Nessun test prima verde è rosso
+
+### 34 · D07.8 · Riunire i requisiti di esecuzione in un solo modello
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 34 di 110 (prodotto minimo: 1–60) |
+| Wave | W3 · Esecuzione affidabile |
+| Area | 07 Test e avvio in Kiri |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-esecuzione-kiri`, `w3`, `correzione`, `perimetro-mvp`, `modal-su-richiesta`, `decisione-tua`, `nuova`, `deep-review` |
+| Viene dopo | D28.2 Inventario dei rilievi aperti; DR-D9 significato di `prepares` (decisione tua, aperta) |
+| Sblocca | D07.4 |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D9. |
+| Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
+
+**Obiettivo.** Chiudere il rilievo F11 della deep review: dati, installatori fuori lista e servizi locali che un avvio richiede stanno in un solo modello.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `tests/test_findings_requirements.py`
+- `tests/test_findings_model_tasks.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D07.8, wave W3. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push e leggi Verify. I test `real_kiri` girano solo su Modal, su richiesta del proprietario. Prima leggi docs/architecture/analysis-playbook.md.
+
+Obiettivo: chiudere il rilievo F11 della deep review: dati, installatori fuori lista e servizi locali che un avvio richiede stanno in un solo modello.
+
+Contesto: è parte dell'intervento I9. I test aperti sono in tests/test_findings_requirements.py e tests/test_findings_model_tasks.py, con F11 nel motivo dell'xfail. Decisione del proprietario DR-D9: `prepares` vuol dire «installare» o «preparare», e se dati, setup e servizi Compose dichiarati diventano passi opzionali. Se manca, fermati e chiedila.
+
+Lavoro: secondo DR-D9, rappresenta ogni requisito come comando citato da eseguire prima, con la sua fonte. Un requisito che Daodan non sa soddisfare è una lacuna con la causa. Tocca solo la parte senza modello: il giudizio del modello (rilievo F10) è fuori dal prodotto minimo.
+
+Fatto quando: i test F11 che non dipendono dal modello passano senza xfail; gli altri restano xfail con la causa aggiornata; nessun test prima verde è rosso.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I test F11 che non dipendono dal modello passano senza xfail
+- [ ] Gli altri restano xfail con la causa aggiornata
+- [ ] Nessun test prima verde è rosso
+
+### 35 · D10.3 · Kiri: memoria, container condiviso e ciclo di vita
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 35 di 110 (prodotto minimo: 1–60) |
+| Wave | W3 · Esecuzione affidabile |
+| Area | 10 Isolamento e rete |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-isolamento-rete`, `w3`, `correzione`, `perimetro-mvp`, `modal-su-richiesta`, `decisione-tua`, `nuova`, `deep-review` |
+| Viene dopo | D10.2 Rifiuto sicuro e ripristino del container; DR-D4 container condiviso (decisione tua, aperta) |
+| Sblocca | D07.4 |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D4. |
+| Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
+
+**Obiettivo.** Chiudere il rilievo F15 della deep review: forma del container, condivisione fra moduli e fine dei processi hanno una regola sola.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/services/container-and-egress.md`
+- `daodan/core/container.py`
+- `daodan/core/preparation/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D10.3, wave W3. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push e leggi Verify. I test `real_kiri` girano solo su Modal, su richiesta del proprietario. Prima leggi docs/architecture/services/container-and-egress.md.
+
+Obiettivo: chiudere il rilievo F15 della deep review: forma del container, condivisione fra moduli e fine dei processi hanno una regola sola.
+
+Contesto: è parte dell'intervento I12. Il rilievo non ha ancora un test nel repository. Componenti: daodan/core/container.py (`container.shape`), kiri_linux.py, daodan/core/preparation/. AGENTS.md chiede a ogni esperto e launcher di scrivere con che cosa conta CPU e memoria, quale parametro riceve la forma del container e come un processo chiuso per memoria arriva alla persona. Decisione DR-D4: più moduli condividono un container con i conflitti segnalati, oppure girano separati.
+
+Lavoro: scrivi prima i test che affermano il comportamento corretto. Una sola forma del container, letta da `memory.events`; servizi per cartella del modulo; sessione di rete per identificativo di analisi; un tempo limite sulle attese dei passaggi staccati.
+
+Fatto quando: un processo chiuso per memoria arriva alla persona come causa; due analisi insieme non si scambiano permessi di rete; i test nuovi sono verdi.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Un processo chiuso per memoria arriva alla persona come causa
+- [ ] Due analisi insieme non si scambiano permessi di rete
+- [ ] I test nuovi sono verdi
+
+### 36 · D07.3 · Eseguire la corsa di base del pilota
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 36 di 110 (prodotto minimo: 1–60) |
+| Wave | W3 · Esecuzione affidabile |
+| Area | 07 Test e avvio in Kiri |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-esecuzione-kiri`, `w3`, `misura`, `perimetro-mvp`, `modal` |
+| Viene dopo | D07.1 Obiettivi del pilota di avvio: serve «obiettivi e limiti del pilota»; D04.5 Monorepo pnpm, Yarn e Bun; D10.2 Rifiuto sicuro e ripristino del container: serve «controlli di isolamento per la prova» |
+| Sblocca | D07.4 |
+| Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 3, priorità High |
+
+**Obiettivo.** La misura di base dei cinque progetti del pilota sul codice corrente, prima delle correzioni di W3.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `benchmarks/module-runtime/`
+- `benchmarks/module-runtime/pilot.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D07.3, wave W3. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. La corsa su Modal è a pagamento: parte solo se il proprietario la chiede in questa richiesta.
+
+Obiettivo: la misura di base dei cinque progetti del pilota sul codice corrente, prima delle correzioni di W3.
+
+Contesto: obiettivi e regola di decisione sono nel README di benchmarks/module-runtime (D07.1). Comando: `uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --out <cartella>`. Politica di rete ordinaria: a ogni richiesta di Kiri per un host pubblico rispondi «consenti una volta» e registra la decisione.
+
+Lavoro: lancia il pilota senza piano dal modello. Registra per modulo preparazione, build, suite e avvii, con log mascherati, minuti e costo. Un caso perso si rifà da solo con `--only`, mai con l'intera corsa. Committa i risultati nel benchmark.
+
+Fatto quando: ogni obiettivo di D07.1 ha un esito o una causa; un processo partito con i test falliti non conta come verificato; i risultati sono nel repository con il commit di Daodan usato.
+
+Chiudi con: corse ed esiti, costo, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni obiettivo di D07.1 ha un esito o una causa
+- [ ] Un processo partito con i test falliti non conta come verificato
+- [ ] I risultati sono nel repository con il commit di Daodan usato
+
+**Scheda originale del foglio Jira.** Titolo: Eseguire il confronto di base sui cinque progetti. Bloccata da: D07.1, D10.2. Sblocca: D07.4, D19.2.
+
+- Lavoro richiesto: Con la politica di rete ordinaria, registrare in Kiri preparazione, build, suite e avvii per il piano senza modello. Conservare log mascherati e costi.
+- Criteri di accettazione: Ogni obiettivo ha un esito o una causa esplicita. Un processo partito con test falliti non conta come verificato. Il confronto identifica le regressioni.
+
+### 37 · D11.1 · Spiegare gli arresti prima della prima schermata
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 37 di 110 (prodotto minimo: 1–60) |
+| Wave | W3 · Esecuzione affidabile |
+| Area | 11 Web e webview |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-web-webview`, `w3`, `correzione`, `perimetro-mvp` |
+| Viene dopo | D07.7 Prontezza ed esito dell’avvio |
+| Sblocca | D11.3 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 1, priorità High |
+
+**Obiettivo.** Ogni progetto web che non arriva alla prima pagina ha una causa ripetibile, distinta fra impedimento del progetto e difetto di Daodan.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/steps/07-run-and-observe.md`
+- `benchmarks/project-model/`
+- `daodan/core/dynamic/app.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D11.1, wave W3. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Nessuna corsa Modal senza la richiesta del proprietario.
+
+Obiettivo: ogni progetto web che non arriva alla prima pagina ha una causa ripetibile, distinta fra impedimento del progetto e difetto di Daodan.
+
+Contesto: superfici attive in docs/architecture/steps/07-run-and-observe.md; misura in benchmarks/project-model (pagine su avvio ed esplorazione). Componenti: daodan/core/dynamic/app.py, app.cjs, explore.cjs, premap/npm_start.py. Robot Shop e Linkding sono i due flussi di riferimento di W4: verifica che partano.
+
+Lavoro: riprendi dai risultati salvati i casi web non esplorati e classificali per comando, porta, preparazione e disponibilità del servizio. Correggi i difetti di Daodan che ricorrono in più casi, dopo D07.7.
+
+Fatto quando: ogni caso ha una causa o una pagina iniziale raggiunta; Robot Shop e Linkding hanno un avvio ripetibile o una causa scritta.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni caso ha una causa o una pagina iniziale raggiunta
+- [ ] Robot Shop e Linkding hanno un avvio ripetibile o una causa scritta
+
+**Scheda originale del foglio Jira.** Titolo: Riprodurre gli arresti prima della prima schermata. Bloccata da: Nessuno. Sblocca: D11.3.
+
+- Lavoro richiesto: Riprendere i sei casi non esplorati nel benchmark web e classificare comando, porta, preparazione e disponibilità del servizio. Verificare anche la fattibilità dei due flussi di riferimento.
+- Criteri di accettazione: Ogni caso ha una causa ripetibile o una pagina iniziale raggiunta. Sono distinti gli impedimenti del progetto da quelli di Daodan.
+
+### 38 · D11.2 · Verificare i controlli di Chromium, Electron e Tauri
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 38 di 110 (prodotto minimo: 1–60) |
+| Wave | W3 · Esecuzione affidabile |
+| Area | 11 Web e webview |
+| Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
+| Etichette | `daodan-web-webview`, `w3`, `verifica`, `perimetro-mvp`, `deep-review` |
+| Viene dopo | Nessuna |
+| Sblocca | D11.3 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 1, priorità High |
+
+**Obiettivo.** Per ogni driver un percorso minimo provato: un controllo azionato e un esito osservato.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/core/dynamic/explore.cjs`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D11.2, wave W3. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Nessuna corsa Modal senza la richiesta del proprietario.
+
+Obiettivo: per ogni driver un percorso minimo provato: un controllo azionato e un esito osservato.
+
+Contesto: Chromium ed Electron con Playwright (daodan/core/dynamic/explore.cjs, playwright_controls.cjs), Tauri con WebKitGTK (webkit.cjs), che vede solo la prima finestra, senza frame né shadow root. La deep review chiede (decisione DR-D16) se `webview` resti «attiva» senza un'esecuzione reale riuscita.
+
+Lavoro: definisci per ciascun driver una fixture minima e la prova in Kiri. Riporta controllo, azione, esito e limiti. Un elemento invisibile o fuori perimetro non conta come azionato.
+
+Fatto quando: tre prove ripetibili, una per driver, sono nel repository come test `real_kiri`; i limiti di Tauri sono scritti nella pagina del passo 7.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Tre prove ripetibili, una per driver, sono nel repository come test `real_kiri`
+- [ ] I limiti di Tauri sono scritti nella pagina del passo 7
+
+**Scheda originale del foglio Jira.** Titolo: Verificare i controlli di Chromium, Electron e Tauri. Bloccata da: Nessuno. Sblocca: D22.2.
+
+- Lavoro richiesto: Definire un percorso minimo per ogni driver con un controllo attivabile e un esito osservabile. Per Tauri indicare il limite della prima finestra.
+- Criteri di accettazione: Ogni driver riporta controllo, azione, esito e motivazione dei limiti. Un elemento invisibile o fuori perimetro non viene contato come azionato.
+
+### 39 · D12.1 · Provare i lettori Tk e AT-SPI dopo il primo gesto
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 39 di 110 (prodotto minimo: 1–60) |
+| Wave | W3 · Esecuzione affidabile |
+| Area | 12 Desktop Linux |
+| Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
+| Etichette | `daodan-desktop-linux`, `w3`, `verifica`, `perimetro-mvp` |
+| Viene dopo | Nessuna |
+| Sblocca | D12.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. Parte da una base nuova: la pull request 133, su `develop` dal 20 dicembre, dà ai due lettori `complete` e `unread`, gli stati `enabled` e `showing` e un banco di prova (`benchmarks/gui-atspi/turn.py`). Non è provata sul corpus né in Kiri. |
+| Nel foglio Jira | Sì: livello 1, priorità Medium |
+
+**Obiettivo.** Sapere, per Tk, Qt 6 e GTK, che cosa leggono i lettori dopo che la finestra è cambiata.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/core/dynamic/window_reader.py`
+- `docs/architecture/services/desktop-windows.md`
+- `benchmarks/gui-atspi/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D12.1, wave W3. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Nessuna corsa Modal senza la richiesta del proprietario.
+
+Obiettivo: sapere, per Tk, Qt 6 e GTK, che cosa leggono i lettori dopo che la finestra è cambiata.
+
+Contesto: daodan/core/dynamic/window_reader.py, window_tk.py, window_probe.py; docs/architecture/services/desktop-windows.md; prove precedenti in benchmarks/gui-atspi, gui-python e ui-vision. Oggi il giro ordinario usa la prima lettura.
+
+Lavoro: scegli una finestra per toolkit con un cambio di stato (un dialogo, una seconda finestra). Rileggi i controlli dopo il gesto. Riporta per toolkit se la nuova finestra appartiene al processo, quali controlli espone e quali chiamate Python sono state osservate.
+
+Fuori perimetro: Kivy, Dear PyGui, PyQt5; il clic guidato da un'immagine.
+
+Fatto quando: le tre prove sono fixture ripetibili in Kiri con il risultato scritto nel benchmark.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Le tre prove sono fixture ripetibili in Kiri con il risultato scritto nel benchmark
+
+**Scheda originale del foglio Jira.** Titolo: Provare i lettori Tk e AT-SPI dopo il primo gesto. Bloccata da: Nessuno. Sblocca: D12.2.
+
+- Lavoro richiesto: Scegliere finestre Tk, Qt e GTK con un cambio di stato. Rileggere i controlli dopo l’apertura di un dialogo o di una seconda finestra.
+- Criteri di accettazione: Per ogni toolkit risulta se la nuova finestra appartiene al processo, quali controlli espone e quali chiamate sono state osservate.
+
+### 40 · D12.2 · Gestire finestre cambiate e controlli non disponibili
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 40 di 110 (prodotto minimo: 1–60) |
+| Wave | W3 · Esecuzione affidabile |
+| Area | 12 Desktop Linux |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-desktop-linux`, `w3`, `correzione`, `perimetro-mvp` |
+| Viene dopo | D12.1 Lettori Tk e AT-SPI dopo il primo gesto: serve «sequenze e casi limite osservati» |
+| Sblocca | Cancello W3, D12.3, D12.4, D29.1 (dopo il prodotto minimo) |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. La pull request 133 ha già portato nei lettori il passo 1 del turno «osserva, agisci, verifica»: attesa per eventi dopo la pressione ed esito di consegna e di effetto. Qui resta l'arresto con una causa quando il bersaglio è cambiato. La risoluzione dei doppioni e il filtro di azionabilità aspettano le misure M2 e M4, in D12.4. |
+| Nel foglio Jira | Sì: livello 2, priorità Medium |
+
+**Obiettivo.** La seconda azione su una finestra desktop raggiunge il bersaglio attuale, oppure si ferma con una causa precisa.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/services/desktop-windows.md`
+- `docs/plans/esplorazione-ui-guidata-dall-ai.md`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D12.2, wave W3. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push e leggi Verify. Nessuna corsa Modal senza la richiesta del proprietario. Prima leggi docs/architecture/services/desktop-windows.md e docs/plans/esplorazione-ui-guidata-dall-ai.md.
+
+Obiettivo: la seconda azione su una finestra desktop raggiunge il bersaglio attuale, oppure si ferma con una causa precisa.
+
+Contesto: risultati di D12.1. Il piano dell'esplorazione UI registra già, come proposte, che una visita rilegge e continua dopo un riferimento scaduto e che altri gesti oltre il clic aspettano un bisogno misurato.
+
+Lavoro: invalida i riferimenti scaduti e limita la seconda azione alla finestra verificata. Segnala i toolkit senza controlli utilizzabili. Una finestra soltanto aperta resta `window_not_explored`.
+
+Fatto quando: sulle fixture di D12.1 la seconda azione riesce o si ferma con la causa; nessuna finestra soltanto aperta conta come esplorata; i test sono nel repository.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Sulle fixture di D12.1 la seconda azione riesce o si ferma con la causa
+- [ ] Nessuna finestra soltanto aperta conta come esplorata
+- [ ] I test sono nel repository
+
+**Scheda originale del foglio Jira.** Titolo: Gestire finestre cambiate e controlli non disponibili. Bloccata da: D12.1. Sblocca: D22.2.
+
+- Lavoro richiesto: Invalidare i riferimenti obsoleti e limitare la seconda azione alla finestra verificata. Segnalare i toolkit senza controlli utilizzabili.
+- Criteri di accettazione: La seconda azione raggiunge il bersaglio attuale oppure si ferma con causa precisa. Una finestra soltanto aperta non conta come esplorata.
+
+### 41 · D07.4 · Ripetere il pilota e chiudere i blocchi ricorrenti
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 41 di 110 (prodotto minimo: 1–60) |
+| Wave | W3 · Esecuzione affidabile |
+| Area | 07 Test e avvio in Kiri |
+| Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
+| Etichette | `daodan-esecuzione-kiri`, `w3`, `verifica`, `perimetro-mvp`, `modal` |
+| Viene dopo | D07.2 Gira solo ciò che è approvato; D07.5 Un solo ambiente per modulo; D07.6 Pacchetti di sistema verificati; D07.7 Prontezza ed esito dell’avvio; D07.8 Requisiti di esecuzione in un solo modello; D10.3 Kiri: memoria e ciclo di vita; D07.3 Corsa di base del pilota: serve «esiti e cause del piano di base» |
+| Sblocca | Cancello W3 |
+| Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 4, priorità High |
+
+**Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `benchmarks/module-runtime/`
+- `docs/upstream-gaps.md`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D07.4, wave W3. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. La corsa su Modal è a pagamento: parte solo se il proprietario la chiede in questa richiesta.
+
+Obiettivo: dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
+
+Contesto: base in benchmarks/module-runtime (D07.3). Correzioni: D07.2, D07.5, D07.6, D07.7, D07.8, D10.3. Regola di decisione scritta in D07.1.
+
+Lavoro: ripeti il pilota sugli stessi cinque progetti alle stesse revisioni. Raggruppa gli arresti rimasti per fase. Intervieni solo sui difetti comuni a più progetti, con lo strumento ufficiale; una regola per versione entra in `VERSION_RULES` solo con le quattro prove chieste da AGENTS.md e la sua riga in docs/upstream-gaps.md. I problemi di un solo progetto restano classificati con la causa.
+
+Fatto quando: il confronto con la base mostra avvii recuperati e nessuna suite o modulo pronto perso; ogni obiettivo di D07.1 ha esito o causa; i risultati sono committati.
+
+Chiudi con: modifiche, corse ed esiti, costo, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il confronto con la base mostra avvii recuperati e nessuna suite o modulo pronto perso
+- [ ] Ogni obiettivo di D07.1 ha esito o causa
+- [ ] I risultati sono committati
+
+**Scheda originale del foglio Jira.** Titolo: Risolvere i blocchi di avvio ricorrenti. Bloccata da: D07.3. Sblocca: Nessuna.
+
+- Lavoro richiesto: Raggruppare gli arresti per fase e intervenire sui difetti comuni confermati. Usare lo strumento ufficiale e la regola di versione solo quando giustificata.
+- Criteri di accettazione: Il confronto sugli stessi casi mostra quali avvii sono recuperati e se si perdono suite o moduli pronti. I problemi specifici dei progetti restano classificati.
+
+## 10. W4 · Dal gesto all'effetto
+
+W4 dimostra la promessa centrale di Daodan: seguire un’azione dell’utente fino all’effetto sui dati. Sette attività, circa una settimana.
+
+**Cancello di uscita.** Robot Shop e Linkding sono provati dal gesto all’effetto nella stessa esecuzione, con un controllo negativo che resta una lacuna. La mappa a fine analisi accetta le risposte valide del modello. I test dei rilievi F8 e F9 sono verdi senza `xfail`.
+
+**Prima di partire.** Servono le tue risposte a DR-D10, DR-D15 e DR-D16.
+
+| Attività | Etichetta | Dipende da | Sblocca |
+| --- | --- | --- | --- |
+| D08.1 Effetti attesi di due flussi reali | `daodan-grafo-flussi` | Nessuna | D11.3, D08.3 |
+| D11.3 Gesti e risposte nei due flussi web | `daodan-web-webview` | D11.1, D08.1, DR-D16 | D08.3 |
+| D08.2 Ingressi e chiamate uniti con la provenienza | `daodan-grafo-flussi` | D05.2, D06.2 | D08.3 |
+| D08.4 Freschezza ed evidenze osservate | `daodan-grafo-flussi` | D28.2, DR-D10, DR-D15 | Cancello W4 |
+| D08.3 Dal gesto al risultato | `daodan-grafo-flussi` | D08.1, D08.2, D11.3 | Cancello W4 |
+| D20.1 Riprodurre le risposte rifiutate dalla mappa | `daodan-mappa-ia` | Nessuna | D20.2 |
+| D20.2 Recuperare una risposta non valida | `daodan-mappa-ia` | D20.1 | Cancello W4 |
+
+Le schede seguono l'ordine della sequenza unica.
+
+### 42 · D08.1 · Definire gli effetti attesi di due flussi reali
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 42 di 110 (prodotto minimo: 1–60) |
+| Wave | W4 · Dal gesto all'effetto |
+| Area | 08 Grafo e flussi |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-grafo-flussi`, `w4`, `misura`, `perimetro-mvp` |
+| Viene dopo | Nessuna |
+| Sblocca | D11.3, D08.3 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 1, priorità High |
+
+**Obiettivo.** Per Robot Shop e Linkding, la catena attesa azione, chiamata, gestore, effetto, scritta prima di ogni prova.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/`
+- `examples/robot-shop/`
+- `examples/linkding/`
+- `docs/reference/reference-corpus.md`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D08.1, wave W4, sola misura. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Non modificare daodan/.
+
+Obiettivo: per Robot Shop e Linkding, la catena attesa azione, chiamata, gestore, effetto, scritta prima di ogni prova.
+
+Contesto: i due casi sono in examples/robot-shop e examples/linkding, con system.json e graph.json di riferimento. Il README del repository percorre Robot Shop: un aggiornamento del carrello seguito fino allo storefront. Il codice dei progetti non si esegue: i riferimenti si scrivono leggendo il sorgente, mai l'uscita di Daodan (docs/reference/reference-corpus.md).
+
+Lavoro: scegli un flusso per progetto con una scrittura osservabile. Per ogni passaggio indica il riferimento nel sorgente e la condizione di successo. Distingui ciò che si prova dal sorgente da ciò che richiede un'osservazione durante la corsa. Aggiungi un controllo negativo: la conferma appare ma l'effetto finale manca.
+
+Fatto quando: i due flussi attesi e il controllo negativo sono accanto alla scheda di D28.1, ogni passaggio con riferimento e condizione.
+
+Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I due flussi attesi e il controllo negativo sono accanto alla scheda di D28.1, ogni passaggio con riferimento e condizione
+
+**Scheda originale del foglio Jira.** Titolo: Definire gli effetti attesi di due flussi reali. Bloccata da: Nessuno. Sblocca: D08.3, D11.3.
+
+- Lavoro richiesto: Usare Robot Shop e Linkding per identificare azione, chiamata, gestore ed effetto. Distinguere prove dal sorgente e osservazioni necessarie durante la corsa.
+- Criteri di accettazione: Ogni passaggio ha un riferimento e una condizione di successo. In Robot Shop il totale passa da 67 € a 134 € aggiungendo due volte lo stesso articolo.
+
+### 43 · D08.2 · Unire ingressi e chiamate senza perdere la provenienza
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 43 di 110 (prodotto minimo: 1–60) |
+| Wave | W4 · Dal gesto all'effetto |
+| Area | 08 Grafo e flussi |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-grafo-flussi`, `w4`, `correzione`, `perimetro-mvp` |
+| Viene dopo | D05.2 Risoluzione delle chiamate e indici parziali: serve «destinazioni e incertezze misurate»; D06.2 Ingressi riuniti nel passo 6: serve «ingressi normalizzati» |
+| Sblocca | D08.3 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 4, priorità High |
+
+**Obiettivo.** Nel grafo ogni arco mostra fonte e stato, e un collegamento ambiguo non diventa certo.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `docs/architecture/steps/08-assemble-graph.md`
+- `daodan/core/flows.py`
+- `daodan/core/graph_algorithms.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D08.2, wave W4. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push e leggi Verify. Prima leggi docs/architecture/analysis-playbook.md e docs/architecture/steps/08-assemble-graph.md.
+
+Obiettivo: nel grafo ogni arco mostra fonte e stato, e un collegamento ambiguo non diventa certo.
+
+Contesto: passo 8, daodan/core/flows.py, flow_evidence.py, flow_paths.py, code_graph.py, edge_grading.py. Gli ingressi vengono dal passo 6 (D06.2) e le chiamate dal passo 5 (D05.2). Gli algoritmi sui grafi si prendono da daodan/core/graph_algorithms.py: nessuna visita riscritta.
+
+Lavoro: componi le destinazioni delle chiamate con gli ingressi. Tieni separati dati statici, regole proposte e passaggi osservati. Ingressi omonimi in moduli diversi non si fondono.
+
+Fatto quando: un test mostra fonte e stato per ogni arco di un caso piccolo; un collegamento ambiguo resta candidato; il grafo di riferimento dei casi di D28.1 non peggiora.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Un test mostra fonte e stato per ogni arco di un caso piccolo
+- [ ] Un collegamento ambiguo resta candidato
+- [ ] Il grafo di riferimento dei casi di D28.1 non peggiora
+
+**Scheda originale del foglio Jira.** Titolo: Unire ingressi e chiamate senza perdere la provenienza. Bloccata da: D05.2, D06.2. Sblocca: D08.3, D20.3.
+
+- Lavoro richiesto: Comporre le destinazioni delle chiamate con gli ingressi rilevati. Conservare separatamente dati statici, regole proposte e passaggi osservati.
+- Criteri di accettazione: Il grafo mostra per ogni arco fonte e stato. Un collegamento ambiguo non diventa certo e gli ingressi omonimi non si fondono.
+
+### 44 · D11.3 · Registrare gesti e risposte nei due flussi web
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 44 di 110 (prodotto minimo: 1–60) |
+| Wave | W4 · Dal gesto all'effetto |
+| Area | 11 Web e webview |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-web-webview`, `w4`, `correzione`, `perimetro-mvp`, `decisione-tua` |
+| Viene dopo | D11.1 Arresti prima della prima schermata: serve «diagnosi degli avvii»; D08.1 Effetti attesi di due flussi reali: serve «passi e risultati da osservare»; DR-D16 stato di `webview` (decisione tua, aperta) |
+| Sblocca | D08.3, D29.1 (dopo il prodotto minimo) |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D16. |
+| Nel foglio Jira | Sì: livello 2, priorità High |
+
+**Obiettivo.** Per Robot Shop e Linkding un registro che permette di seguire il gesto fino al risultato, o fino al primo punto senza prova.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/steps/07-run-and-observe.md`
+- `daodan/core/dynamic/app.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D11.3, wave W4. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Nessuna corsa Modal senza la richiesta del proprietario. Prima leggi docs/architecture/steps/07-run-and-observe.md.
+
+Obiettivo: per Robot Shop e Linkding un registro che permette di seguire il gesto fino al risultato, o fino al primo punto senza prova.
+
+Contesto: avvii resi ripetibili in D11.1; flussi attesi in D08.1. Componenti: daodan/core/dynamic/app.py, explore.cjs, observed_entries.py. Decisione del proprietario DR-D16: se le tuple DOM hanno un consumatore pianificato.
+
+Lavoro: acquisisci azione, richiesta, risposta e stato finale con un identificatore di esecuzione comune. Una risposta mascherata resta mascherata: non si ricostruisce.
+
+Fatto quando: sui due casi il registro lega ogni gesto alla sua richiesta e al suo esito nella stessa esecuzione; i test sono `real_kiri`; nessun valore privato compare nei log.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Sui due casi il registro lega ogni gesto alla sua richiesta e al suo esito nella stessa esecuzione
+- [ ] I test sono `real_kiri`
+- [ ] Nessun valore privato compare nei log
+
+**Scheda originale del foglio Jira.** Titolo: Registrare i gesti e le risposte nei due flussi web. Bloccata da: D11.1, D08.1. Sblocca: D08.3.
+
+- Lavoro richiesto: Rendere ripetibili gli avvii compatibili di Robot Shop e Linkding. Acquisire azione, richiesta, risposta e stato finale con un identificatore di esecuzione.
+- Criteri di accettazione: Per ciascun caso il registro consente di seguire il gesto fino al risultato o al primo punto senza prova. Nessuna risposta mascherata viene ricostruita.
+
+### 45 · D08.4 · Dare una regola a freschezza ed evidenze osservate
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 45 di 110 (prodotto minimo: 1–60) |
+| Wave | W4 · Dal gesto all'effetto |
+| Area | 08 Grafo e flussi |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-grafo-flussi`, `w4`, `correzione`, `perimetro-mvp`, `decisione-tua`, `nuova`, `deep-review` |
+| Viene dopo | D28.2 Inventario dei rilievi aperti; DR-D10 esiti al modello e al passo 9 (decisione tua, aperta); DR-D15 vita delle righe osservate (decisione tua, aperta) |
+| Sblocca | Cancello W4 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D10, DR-D15. |
+| Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
+
+**Obiettivo.** Chiudere i rilievi F8 e F9 della deep review: esiti transitori e deterministici sono distinti, e le evidenze osservate hanno provenienza e una regola di vita.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `docs/architecture/services/pipeline-orchestration.md`
+- `tests/test_findings_model_tasks.py`
+- `tests/test_findings_pipeline.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D08.4, wave W4. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push e leggi Verify. Prima leggi docs/architecture/analysis-playbook.md e docs/architecture/services/pipeline-orchestration.md.
+
+Obiettivo: chiudere i rilievi F8 e F9 della deep review: esiti transitori e deterministici sono distinti, e le evidenze osservate hanno provenienza e una regola di vita.
+
+Contesto: è l'intervento I8. I test aperti sono in tests/test_findings_model_tasks.py (F8: una revisione parziale degli host fa ripartire il passo 4 a ogni scansione veloce) e tests/test_findings_pipeline.py (F9). Decisioni del proprietario: DR-D15 (le righe osservate in una corsa precedente restano nella mappa dopo un «No» o un fallimento, e con quale provenienza) e DR-D10 (gli esiti di preparazione ed esecuzione tornano al passo 9).
+
+Lavoro: una sola classificazione transitorio o deterministico per record, cache degli osservatori e interfaccia; `hosts` fuori dalla freschezza del passo 4; `observed_at` fuori dal digest; le righe osservate portano la corsa che le ha prodotte.
+
+Fatto quando: i test F8 e F9 passano senza xfail; una rilettura identica non fa ripartire passi; nessun test prima verde è rosso.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I test F8 e F9 passano senza xfail
+- [ ] Una rilettura identica non fa ripartire passi
+- [ ] Nessun test prima verde è rosso
+
+### 46 · D08.3 · Provare il percorso completo dal gesto al risultato
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 46 di 110 (prodotto minimo: 1–60) |
+| Wave | W4 · Dal gesto all'effetto |
+| Area | 08 Grafo e flussi |
+| Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
+| Etichette | `daodan-grafo-flussi`, `w4`, `verifica`, `perimetro-mvp`, `modal` |
+| Viene dopo | D08.1 Effetti attesi di due flussi reali: serve «effetti e condizioni attese»; D08.2 Ingressi e chiamate uniti con la provenienza: serve «grafo con fonti distinte»; D11.3 Gesti e risposte nei due flussi web: serve «tracce di azione e risposta» |
+| Sblocca | Cancello W4, D31.1, D29.2 (dopo il prodotto minimo) |
+| Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 5, priorità High |
+
+**Obiettivo.** Su Robot Shop e Linkding, ogni effetto provato appartiene alla stessa esecuzione dell'azione che lo ha causato.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D08.3, wave W4. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. La corsa su Modal è a pagamento: parte solo se il proprietario la chiede in questa richiesta.
+
+Obiettivo: su Robot Shop e Linkding, ogni effetto provato appartiene alla stessa esecuzione dell'azione che lo ha causato.
+
+Contesto: flussi attesi in D08.1, registro dei gesti in D11.3, grafo con provenienza in D08.2.
+
+Lavoro: riconcilia le tracce del browser e del servizio con il grafo. Esegui anche il controllo negativo di D08.1. Committa il risultato come benchmark ripetibile, con la regola di decisione scritta prima.
+
+Fatto quando: i due flussi risultano provati passaggio per passaggio; il controllo negativo conserva la lacuna e non dichiara il flusso verificato; i risultati sono nel repository con il commit di Daodan.
+
+Chiudi con: corse ed esiti, costo, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I due flussi risultano provati passaggio per passaggio
+- [ ] Il controllo negativo conserva la lacuna e non dichiara il flusso verificato
+- [ ] I risultati sono nel repository con il commit di Daodan
+
+**Scheda originale del foglio Jira.** Titolo: Provare il percorso completo dal gesto al risultato. Bloccata da: D08.1, D08.2, D11.3. Sblocca: Nessuna.
+
+- Lavoro richiesto: Riconciliare le tracce del browser e del servizio con il grafo. Verificare anche un caso in cui appare la conferma ma manca l’effetto finale.
+- Criteri di accettazione: Per entrambi i flussi ogni effetto provato appartiene alla stessa esecuzione dell’azione. Il controllo negativo conserva la lacuna e non dichiara il flusso verificato.
+
+### 47 · D20.1 · Riprodurre le risposte rifiutate dalla mappa
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 47 di 110 (prodotto minimo: 1–60) |
+| Wave | W4 · Dal gesto all'effetto |
+| Area | 20 Mappa automatica con IA |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-mappa-ia`, `w4`, `misura`, `perimetro-mvp` |
+| Viene dopo | Nessuna |
+| Sblocca | D20.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 1, priorità High |
+
+**Obiettivo.** Riprodurre senza modello i cinque arresti della mappa su Bank of Anthos.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `benchmarks/blind-discovery/README.md`
+- `daodan/core/app.py`
+- `benchmarks/blind-discovery/results/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D20.1, wave W4, sola misura. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Nessuna chiamata a un modello.
+
+Obiettivo: riprodurre senza modello i cinque arresti della mappa su Bank of Anthos.
+
+Contesto: benchmarks/blind-discovery/README.md, corse del 19 dicembre 2026: 0 nodi su 47 e 0 flussi su 26 in cinque corse. In quattro l'App ha chiuso la mappa a una delle prime risposte che non poteva accettare (un JSON tra recinti, una nota dopo il JSON, un motivo oltre 400 caratteri). Nella quinta la mappa ha rivisto 105 ingressi su 131 senza provare flussi, perché la sessione dei legami non aveva scritto regole. Il codice è in daodan/core/app.py (`link`, `map`, `_follow`) e le sessioni salvate in benchmarks/blind-discovery/results.
+Lavoro: dalle sessioni salvate ricava una risposta registrata per ciascun tipo di arresto. Scrivi i test che la passano all'App e affermano il comportamento corretto, marcati xfail con la causa.
+
+Fatto quando: ogni arresto è un test ripetibile senza rete; il quinto caso identifica l'assenza di regole dei legami come causa separata.
+
+Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni arresto è un test ripetibile senza rete
+- [ ] Il quinto caso identifica l'assenza di regole dei legami come causa separata
+
+**Scheda originale del foglio Jira.** Titolo: Riprodurre le risposte rifiutate su Bank of Anthos. Bloccata da: Nessuno. Sblocca: D20.2.
+
+- Lavoro richiesto: Usare le cinque sessioni salvate per distinguere testo aggiuntivo, JSON incompatibile, motivazione oltre limite e assenza di collegamenti ai dati.
+- Criteri di accettazione: Ogni arresto è ripetibile senza chiamate al modello. La quinta prova identifica i 105 ingressi esaminati su 131 e l’assenza di prove di scrittura.
+
+### 48 · D20.2 · Recuperare una risposta di mappatura non valida
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 48 di 110 (prodotto minimo: 1–60) |
+| Wave | W4 · Dal gesto all'effetto |
+| Area | 20 Mappa automatica con IA |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-mappa-ia`, `w4`, `correzione`, `perimetro-mvp` |
+| Viene dopo | D20.1 Riprodurre le risposte rifiutate dalla mappa: serve «risposte rifiutate e cause riproducibili» |
+| Sblocca | Cancello W4, D31.1 (dopo il prodotto minimo) |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 2, priorità High |
+
+**Obiettivo.** Una risposta non valida del modello non chiude più la mappa a fine analisi.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/core/app.py`
+- `daodan/core/system_map.py`
+- `docs/architecture/analysis-playbook.md`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D20.2, wave W4. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push e leggi Verify. Nessuna chiamata a un modello: il prodotto resta spento di default e i test usano risposte registrate.
+
+Obiettivo: una risposta non valida del modello non chiude più la mappa a fine analisi.
+
+Contesto: test di D20.1; daodan/core/app.py (`link`, `map`, `_follow`), daodan/core/system_map.py. I contratti degli scambi con il modello sono nel playbook docs/architecture/analysis-playbook.md.
+
+Lavoro: restituisci al modello la violazione precisa, entro il numero di tentativi previsto. Conserva l'ultimo stato valido. Indica gli ingressi rimasti senza risposta. Distingui «mappa incompleta» da «nessun flusso». Se la sessione dei legami non ha scritto regole, dillo come causa.
+
+Fuori perimetro: accettare fatti senza prova; ripetere la corsa a pagamento su Bank of Anthos (attività D20.3, dopo il prodotto minimo).
+
+Fatto quando: i test di D20.1 passano senza xfail; una risposta corretta successiva viene accettata; nessun test prima verde è rosso.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I test di D20.1 passano senza xfail
+- [ ] Una risposta corretta successiva viene accettata
+- [ ] Nessun test prima verde è rosso
+
+**Scheda originale del foglio Jira.** Titolo: Rendere recuperabile una risposta di mappatura non valida. Bloccata da: D20.1. Sblocca: D20.3.
+
+- Lavoro richiesto: Restituire al modello la violazione precisa entro il numero di tentativi previsto. Conservare l’ultimo stato valido e indicare gli ingressi rimasti senza risposta.
+- Criteri di accettazione: Il controllo accetta una risposta corretta successiva, scarta quella invalida e distingue mappa incompleta da assenza di flussi. Non produce fatti privi di prova.
+
+## 11. W5 · Sicuro da consegnare
+
+W5 chiude il prodotto minimo: le superfici dicono la stessa cosa, nessun segreto esce in chiaro, il codice inutile sparisce e la versione si pubblica. Dodici attività, circa una settimana.
+
+**Cancello di uscita.** La scheda di D28.1 è tutta verde. App, CLI e MCP danno lo stesso esito sugli stessi dati. Nessun segreto di prova esce in chiaro da prompt, MCP, log, rapporti ed esportazioni. La release del prodotto minimo è pubblicata con wheel e zip della stessa versione.
+
+**Prima di partire.** Servono le tue risposte a DR-D17 e DR-D22. DR-D12 è già presa con l’ADR del 14 dicembre. D28.3 riusa anche DR-D16 e DR-D18, già date in W4 e W2.
+
+| Attività | Etichetta | Dipende da | Sblocca |
+| --- | --- | --- | --- |
+| D09.2 Inventario allineato al confronto delle versioni | `daodan-sicurezza-dipendenze` | D04.3, D09.1, DR-D17 | D28.5, D09.3 (dopo) |
+| D16.2 Formati scoperti nei canali protetti | `daodan-segreti` | D16.1 | D16.3 |
+| D16.3 Confronto ripetuto sui progetti etichettati | `daodan-segreti` | D16.2 | D28.5 |
+| D14.1 Continuità delle identità su revisioni reali | `daodan-storico-progetto` | Nessuna | D14.2 |
+| D14.2 Conflitti, note e fonti dopo una nuova analisi | `daodan-storico-progetto` | D14.1 | D28.5, D26.2 (dopo) |
+| D15.1 Compiti comparabili con e senza mappa | `daodan-mcp-contesto` | Nessuna | D15.2 |
+| D15.2 CLI, MCP e Codebase Map a confronto | `daodan-mcp-contesto` | D15.1 | D28.5, D15.3 (dopo) |
+| D13.1 Limite di disposizione dei grafi densi | `daodan-app-viewer` | Nessuna | D13.2 |
+| D13.2 Recupero quando il grafo supera il limite | `daodan-app-viewer` | D13.1 | D28.5 |
+| D28.3 Semplificazione | `daodan-mvp` | Cancelli W2 e W3, DR-D17, DR-D22 | D28.5 |
+| D28.4 Governo e orchestrazione | `daodan-mvp` | D10.3, DR-D12, DR-D22 | D28.5 |
+| D28.5 Release del prodotto minimo | `daodan-mvp` | Tutte le attività W0–W5 | Wave successive |
+
+D14, D15, D13 e D16 non dipendono tra loro: quattro sessioni possono lavorare in parallelo. D28.3 e D28.4 toccano molti file e partono solo dopo la chiusura di W3, una alla volta.
+
+Le schede seguono l'ordine della sequenza unica.
+
+### 49 · D09.2 · Inventario allineato al confronto delle versioni
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 49 di 110 (prodotto minimo: 1–60) |
+| Wave | W5 · Sicuro da consegnare |
+| Area | 09 Sicurezza delle dipendenze |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-sicurezza-dipendenze`, `w5`, `correzione`, `perimetro-mvp`, `decisione-tua`, `deep-review` |
+| Viene dopo | D09.1 Confronto dei tre ecosistemi attivi: serve «casi di confronto di riferimento»; D04.3 Origine e versione delle dipendenze: serve «versioni con origine per modulo»; DR-D17 osv-scanner offline (decisione tua, aperta) |
+| Sblocca | D28.5, D09.3 (dopo), D09.4 (dopo il prodotto minimo) |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D17. |
+| Nel foglio Jira | Sì: livello 3, priorità Medium |
+
+**Obiettivo.** Il passo 9 confronta solo identità e versioni con provenienza sufficiente, e App, CLI e MCP danno lo stesso esito.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/architecture/analysis-playbook.md`
+- `docs/architecture/steps/09-check-dependencies.md`
+- `daodan/security/`
+- `daodan/core/versions.py`
+- `daodan/core/ecosystems.py`
+- `tests/test_security.py`
+- `tests/test_versions.py`
+- `viewer/app/dependency-security.tsx`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D09.2, wave W5. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal: prepara il comando e fermati. Prima leggi docs/architecture/analysis-playbook.md, docs/architecture/steps/09-check-dependencies.md e la sezione «Evoluzione coordinata del controllo delle dipendenze» di AGENTS.md.
+
+Obiettivo: il passo 9 confronta solo identità e versioni con provenienza sufficiente, e App, CLI e MCP danno lo stesso esito.
+
+Contesto: daodan/security/ (inventory.py, matching.py, catalog.py, service.py, cli.py), daodan/core/versions.py, daodan/core/ecosystems.py, tests/test_security.py, tests/test_versions.py, viewer/app/dependency-security.tsx. Risultato di D09.1 (misura di base) e di D04.3 (origine delle dipendenze). La deep review del 13 dicembre segnala: npm con lock e installazione perde dichiarazione e modulo; «installato» significa il ripristino dell'indice e non quello dell'esecuzione; security.json non ha lettori; catalogo e matching reimplementati (F14, F16). Decisione DR-D17 (valutazione di osv-scanner offline): se manca, fermati e chiedila.
+
+Lavoro: passa al motore centrale solo le identità con ecosistema, nome e versione provati. Verifica alias, origini alternative (git, file, registro privato) e dati incompleti. Un fatto che manca si aggiunge al passo che lo produce, mai in daodan/security/. Ogni confronto di versione passa da daodan/core/versions.py.
+
+Fuori perimetro: nuovi ecosistemi oltre npm, PyPI e crates.io (attività D09.3); rileggere manifesti o lockfile nel passo 9; nuove fonti di avvisi.
+
+Fatto quando: sullo stesso inventario e catalogo App, CLI e MCP restituiscono lo stesso esito, provato da un test; ogni componente escluso conserva la causa; un componente unsupported_ecosystem resta visibile; Verify è verde.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Sullo stesso inventario e catalogo App, CLI e MCP restituiscono lo stesso esito, provato da un test
+- [ ] Ogni componente escluso conserva la causa
+- [ ] Un componente unsupported_ecosystem resta visibile
+- [ ] Verify è verde
+
+**Scheda originale del foglio Jira.** Titolo: Allineare l’inventario al confronto delle versioni. Bloccata da: D04.3, D09.1. Sblocca: D09.3.
+
+- Lavoro richiesto: Passare al motore centrale solo identità e versioni con provenienza sufficiente. Verificare alias, origini alternative e dati incompleti.
+- Criteri di accettazione: L’App, la CLI e MCP restituiscono lo stesso esito sul medesimo inventario e catalogo. I componenti esclusi conservano la causa.
+
+### 50 · D16.2 · Formati scoperti nei canali protetti
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 50 di 110 (prodotto minimo: 1–60) |
+| Wave | W5 · Sicuro da consegnare |
+| Area | 16 Protezione dei segreti |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-segreti`, `w5`, `correzione`, `perimetro-mvp` |
+| Viene dopo | D16.1 Cinque omissioni note dei segreti: serve «casi sintetici e classificazione» |
+| Sblocca | D16.3 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 2, priorità High |
+
+**Obiettivo.** I formati che la misura ha trovato scoperti non escono in chiaro da nessun canale protetto.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `.claude/agents/secret-catalog.md`
+- `daodan/secrets/README.md`
+- `benchmarks/secret-detection/README.md`
+- `daodan/secrets/`
+- `daodan/core/secret_mask.py`
+- `docs/architecture/services/secrets-and-masking.md`
+- `tests/`
+- `tests/test_codebase_map_secret_mask.py`
+- `tests/test_codebase_map_secret_files.py`
+- `examples/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D16.2, wave W5. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal. Il valore di un segreto non si scrive mai, nemmeno in un test: usa valori sintetici del formato. Segui il profilo .claude/agents/secret-catalog.md e daodan/secrets/README.md (sezione Maintenance).
+
+Obiettivo: i formati che la misura ha trovato scoperti non escono in chiaro da nessun canale protetto.
+
+Contesto: benchmarks/secret-detection/README.md (80 progetti su 238; mancati: tre archivi di chiavi PKCS#12, un PEM in base64 dentro un Secret Kubernetes di bank-of-anthos, una chiave API Google in un plist). Risultato di D16.1. Codice: daodan/secrets/ (catalog.py, engine.py, patterns.py, secretlint.py), daodan/core/secret_mask.py, docs/architecture/services/secrets-and-masking.md. Test: tests/test_secrets_*.py, tests/test_codebase_map_secret_mask.py, tests/test_codebase_map_secret_files.py.
+
+Lavoro: per i casi leggibili applica le regole del catalogo ufficiale prima di scriverne di proprie. Per i casi non ispezionabili (archivi binari) definisci quando trattenere l'intero contenuto e quando indicare il limite. Controlla ogni canale: prompt al modello, sorgente via MCP, log, rapporti, esportazioni e file .daodan.
+
+Fuori perimetro: una regola nata su un solo progetto senza formato riconoscibile (resta una lacuna con la causa); modifiche ai casi di examples/, che cambiano solo con l'agente reference-intake.
+
+Fatto quando: un test per formato e per canale mostra che l'esempio sintetico non esce in chiaro; i formati ancora non coperti sono elencati nel README del benchmark con la causa; nessun test dei falsi positivi prima verde è rosso.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Un test per formato e per canale mostra che l'esempio sintetico non esce in chiaro
+- [ ] I formati ancora non coperti sono elencati nel README del benchmark con la causa
+- [ ] Nessun test dei falsi positivi prima verde è rosso
+
+**Scheda originale del foglio Jira.** Titolo: Gestire i formati scoperti nei canali protetti. Bloccata da: D16.1. Sblocca: D16.3, D22.3, D23.2, D24.2, D25.2.
+
+- Lavoro richiesto: Applicare le regole del catalogo per i casi leggibili. Per i casi non ispezionabili definire quando trattenere il contenuto o indicare il limite.
+- Criteri di accettazione: Il controllo copre prompt, sorgente MCP, log, rapporti ed esportazioni interessate. Nessun esempio protetto esce in chiaro e i formati non coperti sono espliciti.
+
+### 51 · D16.3 · Confronto ripetuto sui progetti etichettati
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 51 di 110 (prodotto minimo: 1–60) |
+| Wave | W5 · Sicuro da consegnare |
+| Area | 16 Protezione dei segreti |
+| Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
+| Etichette | `daodan-segreti`, `w5`, `verifica`, `perimetro-mvp`, `modal-su-richiesta` |
+| Viene dopo | D16.2 Formati scoperti nei canali protetti: serve «regole e protezioni aggiornate» |
+| Sblocca | D28.5 |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 3, priorità High |
+
+**Obiettivo.** Sapere se D16.2 ha migliorato il rilevamento senza aggiungere falsi positivi.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `benchmarks/secret-detection/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D16.3, wave W5, sola misura. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Se il confronto chiede Modal, prepara il comando e fermati: una corsa a pagamento parte solo su richiesta del proprietario. Il valore di un segreto non si scrive mai nel rapporto.
+
+Obiettivo: sapere se D16.2 ha migliorato il rilevamento senza aggiungere falsi positivi.
+
+Contesto: benchmarks/secret-detection/ (README con regola di decisione e campione di 80 progetti: 40 gruppi di credenziali e 159 valori innocui). Versione di Daodan dopo D16.2.
+
+Lavoro: ripeti il confronto sullo stesso campione con la stessa regola di decisione. Separa credenziali dei fornitori, altri segreti, segnaposto e valori innocui. Esamina uno per uno i nuovi falsi positivi. Riporta il costo del controllo (tempo per progetto).
+
+Fuori perimetro: cambiare la regola di decisione dopo aver visto i numeri; correggere il rilevatore in questa attività.
+
+Fatto quando: il README riporta prima e dopo sui 40 gruppi e sui 159 innocui, il costo e le cause residue; ogni nuovo falso positivo ha una riga con la causa.
+
+Chiudi con: numeri, comando usato o da lanciare, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il README riporta prima e dopo sui 40 gruppi e sui 159 innocui, il costo e le cause residue
+- [ ] Ogni nuovo falso positivo ha una riga con la causa
+
+**Scheda originale del foglio Jira.** Titolo: Ripetere il confronto sui progetti etichettati. Bloccata da: D16.2. Sblocca: Nessuna.
+
+- Lavoro richiesto: Confrontare la versione corretta con il campione di 80 progetti. Separare credenziali dei fornitori, altri segreti, segnaposto e valori innocui.
+- Criteri di accettazione: Il confronto riporta i risultati sui 40 gruppi di credenziali e 159 innocui, il costo del controllo e le cause residue. Ogni nuovo falso positivo è esaminato.
+
+### 52 · D14.1 · Continuità delle identità su revisioni reali
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 52 di 110 (prodotto minimo: 1–60) |
+| Wave | W5 · Sicuro da consegnare |
+| Area | 14 File .daodan e cronologia |
+| Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
+| Etichette | `daodan-storico-progetto`, `w5`, `verifica`, `perimetro-mvp` |
+| Viene dopo | Nessuna |
+| Sblocca | D14.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 1, priorità Low |
+
+**Obiettivo.** Provare su due progetti reali che una nuova analisi riconosce gli stessi nodi e le stesse chiamate.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `benchmarks/project-history/README.md`
+- `daodan/core/project_file.py`
+- `docs/specs/project-file.md`
+- `docs/architecture/services/views-and-project-file.md`
+- `tests/test_codebase_map_project_file.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D14.1, wave W5. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal: prepara il comando e fermati. Il codice dei progetti analizzati non si esegue mai sull'host.
+
+Obiettivo: provare su due progetti reali che una nuova analisi riconosce gli stessi nodi e le stesse chiamate.
+
+Contesto: benchmarks/project-history/README.md (411 archi su 536 e 417 passi su 545 mantengono l'identità; nel caso da 2.000 schede uno spostamento aggiunge 1.204.224 byte). Codice: daodan/core/project_file.py (`analyse`), `project_rows.reconcile`; docs/specs/project-file.md (sezione «Recognising the same node at re-analysis»), docs/architecture/services/views-and-project-file.md. Test: tests/test_codebase_map_project_file.py.
+
+Lavoro: confronta due revisioni di Actual e due di Linkding che contengono spostamenti di riga e chiamate ambigue. Tieni il test sintetico come riferimento separato. Scrivi i casi come test che si rieseguono.
+
+Fuori perimetro: cambiare la regola di riconciliazione prima di avere i numeri; ridurre la crescita del file (lacuna separata, con la misura).
+
+Fatto quando: le corrispondenze univoche mantengono l'identità; le ambigue restano separate e visibili; posizione precedente e corrente sono entrambe consultabili; i numeri stanno nel README del benchmark.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Le corrispondenze univoche mantengono l'identità
+- [ ] Le ambigue restano separate e visibili
+- [ ] Posizione precedente e corrente sono entrambe consultabili
+- [ ] I numeri stanno nel README del benchmark
+
+**Scheda originale del foglio Jira.** Titolo: Provare la continuità delle identità su revisioni reali. Bloccata da: Nessuno. Sblocca: D14.2.
+
+- Lavoro richiesto: Confrontare due revisioni di Actual e Linkding con spostamenti di riga e chiamate ambigue. Usare il test sintetico come riferimento separato.
+- Criteri di accettazione: Le corrispondenze univoche mantengono l’identità. Le ambigue restano separate. La posizione precedente e quella corrente sono entrambe consultabili.
+
+### 53 · D14.2 · Conflitti, note e fonti dopo una nuova analisi
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 53 di 110 (prodotto minimo: 1–60) |
+| Wave | W5 · Sicuro da consegnare |
+| Area | 14 File .daodan e cronologia |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-storico-progetto`, `w5`, `correzione`, `perimetro-mvp` |
+| Viene dopo | D14.1 Continuità delle identità su revisioni reali: serve «coppie di revisioni verificate» |
+| Sblocca | D28.5, D26.2 (dopo), D31.4, D29.4 (dopo il prodotto minimo) |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 2, priorità Low |
+
+**Obiettivo.** Una correzione fatta a mano sopravvive a una nuova analisi e resta distinguibile dal dato letto.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/core/project_file.py`
+- `docs/specs/project-file.md`
+- `docs/architecture/services/views-and-project-file.md`
+- `tests/test_codebase_map_project_file.py`
+- `benchmarks/package-security/README.md`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D14.2, wave W5. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal.
+
+Obiettivo: una correzione fatta a mano sopravvive a una nuova analisi e resta distinguibile dal dato letto.
+
+Contesto: risultato di D14.1; daodan/core/project_file.py, docs/specs/project-file.md, docs/architecture/services/views-and-project-file.md (righe `confirm` e `pair`), tests/test_codebase_map_project_file.py, benchmarks/package-security/README.md (235 file .daodan, nessun segreto).
+
+Lavoro: modifica a mano una scheda, cambia il valore di origine nella revisione successiva, rianalizza, chiudi e riapri il file portabile. Verifica la cronologia. Scrivi il caso come test.
+
+Fuori perimetro: nuove funzioni di modifica nell'App; unione automatica dei conflitti.
+
+Fatto quando: fonte, autore, motivazione e valore precedente restano distinguibili; un conflitto irrisolto è visibile; una rilettura identica non crea revisioni spurie; nessun segreto entra nel file.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Fonte, autore, motivazione e valore precedente restano distinguibili
+- [ ] Un conflitto irrisolto è visibile
+- [ ] Una rilettura identica non crea revisioni spurie
+- [ ] Nessun segreto entra nel file
+
+**Scheda originale del foglio Jira.** Titolo: Verificare conflitti, note e fonti dopo una nuova analisi. Bloccata da: D14.1. Sblocca: D26.2.
+
+- Lavoro richiesto: Modificare manualmente una scheda e cambiare il valore di origine nella revisione successiva. Riaprire il file portabile e verificare la cronologia.
+- Criteri di accettazione: Fonte, autore, motivazione e valore precedente rimangono distinguibili. Un conflitto irrisolto è visibile e una rilettura identica non crea revisioni spurie.
+
+### 54 · D15.1 · Compiti comparabili con e senza mappa
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 54 di 110 (prodotto minimo: 1–60) |
+| Wave | W5 · Sicuro da consegnare |
+| Area | 15 CLI, MCP e Codebase Map |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-mcp-contesto`, `w5`, `misura`, `perimetro-mvp` |
+| Viene dopo | Nessuna |
+| Sblocca | D15.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 1, priorità Medium |
+
+**Obiettivo.** Tre compiti con soluzione di riferimento, pronti per confrontare un agente con e senza la mappa.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `benchmarks/context-retrieval/README.md`
+- `daodan/core/mcp_server.py`
+- `daodan/core/mcp_service.py`
+- `daodan/core/context_packet.py`
+- `daodan/core/retrieval.py`
+- `tests/test_codebase_map_mcp.py`
+- `tests/test_codebase_map_mcp_wire.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D15.1, wave W5, sola preparazione. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Nessuna chiamata a un modello e nessuna corsa Modal in questa attività.
+
+Obiettivo: tre compiti con soluzione di riferimento, pronti per confrontare un agente con e senza la mappa.
+
+Contesto: benchmarks/context-retrieval/README.md (stato «stopped»: la ricerca lessicale ha risolto 21 compiti privati su 23, la ibrida e il pacchetto statico 19 ciascuno). Codice: daodan/core/mcp_server.py, daodan/core/mcp_service.py, daodan/core/context_packet.py, daodan/core/retrieval.py. Test: tests/test_codebase_map_mcp.py, tests/test_codebase_map_mcp_wire.py.
+
+Lavoro: scegli su un progetto del corpus una ricerca di chiamanti, una modifica e una verifica di impatto. Fissa commit, modello, limite di contesto e rubrica di correttezza. Scrivi il protocollo: conta prima indicizzazione, richieste, letture e tentativi falliti. Scrivi la regola di decisione prima di ogni misura.
+
+Fuori perimetro: eseguire il confronto con un modello (attività D15.3, dopo il prodotto minimo); nuovi strumenti MCP.
+
+Fatto quando: ogni compito ha soluzione di riferimento e prova di riuscita verificabile senza giudizio umano; protocollo e regola di decisione sono nel README del benchmark.
+
+Chiudi con: file scritti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni compito ha soluzione di riferimento e prova di riuscita verificabile senza giudizio umano
+- [ ] Protocollo e regola di decisione sono nel README del benchmark
+
+**Scheda originale del foglio Jira.** Titolo: Preparare compiti comparabili con e senza mappa. Bloccata da: Nessuno. Sblocca: D15.2.
+
+- Lavoro richiesto: Scegliere una ricerca di chiamanti, una modifica e una verifica di impatto. Fissare commit, modello, limite di contesto e rubriche di correttezza.
+- Criteri di accettazione: Ogni compito ha una soluzione di riferimento e una prova di riuscita. Il protocollo conta prima indicizzazione, richieste, letture e tentativi falliti.
+
+### 55 · D15.2 · CLI, MCP e Codebase Map a confronto
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 55 di 110 (prodotto minimo: 1–60) |
+| Wave | W5 · Sicuro da consegnare |
+| Area | 15 CLI, MCP e Codebase Map |
+| Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
+| Etichette | `daodan-mcp-contesto`, `w5`, `verifica`, `perimetro-mvp`, `deep-review` |
+| Viene dopo | D15.1 Compiti comparabili con e senza mappa: serve «compiti con risultati attesi» |
+| Sblocca | D28.5, D15.3 (dopo) |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 2, priorità Medium |
+
+**Obiettivo.** Sulla stessa revisione CLI, MCP e App rispondono con gli stessi dati, e una mappa scaduta non passa per aggiornata.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `daodan/__main__.py`
+- `daodan/core/mcp_server.py`
+- `daodan/core/mcp_service.py`
+- `daodan/core/app.py`
+- `daodan/core/context_packet.py`
+- `tests/`
+- `tests/test_codebase_map_index_cli.py`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D15.2, wave W5. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal: prepara il comando e fermati.
+
+Obiettivo: sulla stessa revisione CLI, MCP e App rispondono con gli stessi dati, e una mappa scaduta non passa per aggiornata.
+
+Contesto: compiti di D15.1. Codice: daodan/__main__.py (CLI), daodan/core/mcp_server.py, daodan/core/mcp_service.py, daodan/core/app.py, daodan/core/context_packet.py. La deep review segnala che App e MCP usano `fast_scan` e la CLI no (F16): verifica se dopo D08.4 è ancora vero. Test: tests/test_codebase_map_mcp*.py, tests/test_codebase_map_index_cli.py.
+
+Lavoro: sulla stessa revisione confronta differenze, simboli, chiamanti e impatto restituiti dalle tre superfici. Includi una mappa scaduta e una risposta oltre il limite di contesto. Dove le superfici divergono, correggi nel nucleo applicativo comune e non nell'adattatore.
+
+Fuori perimetro: misurare il vantaggio per un agente (D15.3); cambiare il formato delle risposte MCP senza una divergenza provata.
+
+Fatto quando: un test mostra risposte uguali sui dati comuni; il contesto dichiara le informazioni omesse; una mappa scaduta è marcata come tale su tutte e tre le superfici.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Un test mostra risposte uguali sui dati comuni
+- [ ] Il contesto dichiara le informazioni omesse
+- [ ] Una mappa scaduta è marcata come tale su tutte e tre le superfici
+
+**Scheda originale del foglio Jira.** Titolo: Confrontare i risultati di CLI, MCP e Codebase Map. Bloccata da: D15.1. Sblocca: D15.3.
+
+- Lavoro richiesto: Usare la stessa revisione per verificare differenze, simboli, chiamanti e impatto. Includere una mappa scaduta e una risposta oltre il limite di contesto.
+- Criteri di accettazione: Gli strumenti concordano sui dati comuni. Il contesto segnala informazioni omesse e una mappa scaduta non viene presentata come aggiornata.
+
+### 56 · D13.1 · Limite di disposizione dei grafi densi
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 56 di 110 (prodotto minimo: 1–60) |
+| Wave | W5 · Sicuro da consegnare |
+| Area | 13 App e visualizzatore |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-app-viewer`, `w5`, `misura`, `perimetro-mvp`, `modal` |
+| Viene dopo | Nessuna |
+| Sblocca | D13.2 |
+| Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 1, priorità Medium |
+
+**Obiettivo.** Sapere dove un grafo reale supera il limite di disposizione e quale parte del tempo lo causa.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `benchmarks/codebase-explorer/modal_page_scale.py`
+- `benchmarks/codebase-explorer/README.md`
+- `viewer/src/layoutClient.ts`
+- `viewer/src/layout.worker.ts`
+- `viewer/src/elkGraph.ts`
+- `viewer/src/useLayout.ts`
+- `viewer/src/projection.ts`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D13.1, wave W5, sola misura. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. La misura della pagina gira su Modal (benchmarks/codebase-explorer/modal_page_scale.py): prepara il comando e fermati, parte solo su richiesta del proprietario.
+
+Obiettivo: sapere dove un grafo reale supera il limite di disposizione e quale parte del tempo lo causa.
+
+Contesto: benchmarks/codebase-explorer/README.md (soglie: 300 nodi disegnati entro 2 s, selezione p95 entro 100 ms, disposizione entro 5.000 ms; sei casi densi superano il limite e non vengono disegnati). Codice: viewer/src/layoutClient.ts, viewer/src/layout.worker.ts, viewer/src/elkGraph.ts, viewer/src/useLayout.ts, viewer/src/projection.ts.
+
+Lavoro: confronta i sei casi sintetici con grafi reali del corpus. Separa risposta del servizio, disposizione, disegno e selezione. Registra lo stato che la pagina mostra quando supera il limite.
+
+Fuori perimetro: cambiare il limite o l'algoritmo; correggere in questa attività.
+
+Fatto quando: il README riporta nodi, archi, tempi, configurazione e stato mostrato dalla pagina; un caso riuscito e uno oltre il limite sono riproducibili con il comando scritto accanto.
+
+Chiudi con: numeri o comando pronto, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il README riporta nodi, archi, tempi, configurazione e stato mostrato dalla pagina
+- [ ] Un caso riuscito e uno oltre il limite sono riproducibili con il comando scritto accanto
+
+**Scheda originale del foglio Jira.** Titolo: Riprodurre il limite di disposizione dei grafi densi. Bloccata da: Nessuno. Sblocca: D13.2.
+
+- Lavoro richiesto: Confrontare i sei casi sintetici oltre i cinque secondi con grafi reali. Separare risposta del servizio, disposizione, disegno e selezione.
+- Criteri di accettazione: Il rapporto riporta nodi, archi, tempi, configurazione e stato mostrato dalla pagina. Sono riproducibili sia un caso riuscito sia uno oltre il limite.
+
+### 57 · D13.2 · Recupero quando il grafo supera il limite
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 57 di 110 (prodotto minimo: 1–60) |
+| Wave | W5 · Sicuro da consegnare |
+| Area | 13 App e visualizzatore |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-app-viewer`, `w5`, `correzione`, `perimetro-mvp` |
+| Viene dopo | D13.1 Limite di disposizione dei grafi densi: serve «grafi critici e misure iniziali» |
+| Sblocca | D28.5, D29.3 (dopo il prodotto minimo) |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 2, priorità Medium |
+
+**Obiettivo.** Quando un grafo supera il limite la persona può proseguire senza ricaricare il progetto.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `viewer/src/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D13.2, wave W5. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Prima leggi viewer/node_modules/@acaprino/sigrid/AGENTS.md (dopo npm ci in CI, o nel repository acaprino/sigrid) e la sezione «Un solo aspetto per tutta la suite» di AGENTS.md: solo componenti di Sigrid, nessuna classe o stile propri. Ciò che manca si aggiunge a Sigrid, generico.
+
+Obiettivo: quando un grafo supera il limite la persona può proseguire senza ricaricare il progetto.
+
+Contesto: casi riproducibili di D13.1. Codice: viewer/src/ (projection.ts, useLayout.ts, layoutClient.ts, states.tsx, explorer.tsx), componente `GraphCanvas` di Sigrid (`@acaprino/sigrid/graph`). ADR del 12 dicembre sulla mappa costruita dal servizio e disegnata con GraphCanvas ed ELK.
+
+Lavoro: mostra una vista ridotta navigabile, oppure permetti di restringere il grafo, mantenendo selezione, gruppi e prove degli archi. La logica sta in un modulo senza interfaccia con il suo test. Lo stato oltre il limite ha un'azione successiva visibile.
+
+Fuori perimetro: un secondo motore di disposizione; alzare il limite per far passare i casi.
+
+Fatto quando: sui casi critici di D13.1 si prosegue senza ricaricare; espandendo un gruppo le prove conservano i riferimenti originari; sigrid-check è pulito su src, app, start e pipeline; Verify è verde.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Sui casi critici di D13.1 si prosegue senza ricaricare
+- [ ] Espandendo un gruppo le prove conservano i riferimenti originari
+- [ ] Sigrid-check è pulito su src, app, start e pipeline
+- [ ] Verify è verde
+
+**Scheda originale del foglio Jira.** Titolo: Offrire un recupero quando il grafo supera il limite. Bloccata da: D13.1. Sblocca: Nessuna.
+
+- Lavoro richiesto: Mostrare una vista ridotta navigabile o consentire di restringere il grafo mantenendo selezione, gruppi e prove degli archi.
+- Criteri di accettazione: Sui casi critici si può proseguire senza ricaricare il progetto. Espandendo un gruppo, le prove conservano i riferimenti originari.
+
+### 58 · D28.3 · Semplificazione
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 58 di 110 (prodotto minimo: 1–60) |
+| Wave | W5 · Sicuro da consegnare |
+| Area | 28 Prodotto minimo |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-mvp`, `w5`, `correzione`, `perimetro-mvp`, `decisione-tua`, `nuova`, `deep-review` |
+| Viene dopo | Cancelli W2 e W3; DR-D17 osv-scanner offline (decisione tua, aperta); DR-D22 `docker_build.pinned` (decisione tua, aperta) |
+| Sblocca | D28.5 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D17, DR-D22. |
+| Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
+
+**Obiettivo.** Togliere il codice che la deep review ha indicato come certamente inutile, senza cambiare alcun comportamento.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `benchmarks/`
+- `docs/architecture/README.md`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D28.3, wave W5. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal: prepara il comando e fermati. Parti solo dopo la chiusura dei cancelli W2 e W3.
+
+Obiettivo: togliere il codice che la deep review ha indicato come certamente inutile, senza cambiare alcun comportamento.
+
+Contesto: intervento I10 e rilievo F14 della deep review del 13 dicembre (il rapporto è in docs/plans/prodotto-minimo/fonti/rapporto-deep-review-daodan.md; se non lo hai, chiedilo al proprietario). Certe: circa 1.525 righe tra codice morto, codice usato solo dai test, `sandbox_factory`, `module_commands` e `module_graph` da spostare in benchmarks/, alias. Poi: `ecosystems.py` come unica tabella, una sola lista degli ingressi, le `starts` come righe d'ingresso. Inventario aggiornato in benchmarks/minimum-product/findings.md (D28.2). Le rimozioni condizionate dipendono da DR-D16, DR-D17, DR-D18 e DR-D22: senza la risposta, quella parte resta fuori.
+
+Lavoro: una rimozione per commit. Prima di cancellare, cerca ogni chiamante con grep e verifica che il test di comportamento del percorso esista. Per ogni sostituzione scrivi un test di equivalenza. Aggiorna gli elenchi di docs/architecture/README.md («Graph algorithms», «Syntax tree walks») se una variante sparisce.
+
+Fuori perimetro: riscritture di architettura (R1-15); rimozioni condizionate senza la decisione; nuove astrazioni.
+
+Fatto quando: le righe certe sono rimosse o spostate con il conteggio nel messaggio finale; nessun test prima verde è rosso; Verify è verde; le rimozioni rimandate sono elencate con la decisione che le blocca.
+
+Chiudi con: righe tolte per voce, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Le righe certe sono rimosse o spostate con il conteggio nel messaggio finale
+- [ ] Nessun test prima verde è rosso
+- [ ] Verify è verde
+- [ ] Le rimozioni rimandate sono elencate con la decisione che le blocca
+
+### 59 · D28.4 · Governo e orchestrazione
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 59 di 110 (prodotto minimo: 1–60) |
+| Wave | W5 · Sicuro da consegnare |
+| Area | 28 Prodotto minimo |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Etichette | `daodan-mvp`, `w5`, `correzione`, `perimetro-mvp`, `decisione-tua`, `nuova`, `deep-review` |
+| Viene dopo | D10.3 Kiri: memoria e ciclo di vita; DR-D12 fork dell'analyzer (già presa); DR-D22 `docker_build.pinned` (decisione tua, aperta) |
+| Sblocca | D28.5 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D22. |
+| Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
+
+**Obiettivo.** Chiudere i rilievi di governo e di orchestrazione che restano dopo W3 e W4.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `tests/test_findings_pipeline.py`
+- `docs/upstream-gaps.md`
+- `docs/adr/`
+- `daodan/core/egress.py`
+- `daodan/core/pipeline/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D28.4, wave W5. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal: prepara il comando e fermati.
+
+Obiettivo: chiudere i rilievi di governo e di orchestrazione che restano dopo W3 e W4.
+
+Contesto: intervento I12, rilievi F17 e F16 della deep review (F15 è chiuso da D10.3). Fatti segnalati: il fork di Stack Analyzer ha 1.015 file modificati da v1.27.6, tre righe nel registro e nessuna PR a monte; due ADR danno due nozioni di approvazione (5 e 13 dicembre); `docker_build.pinned` contatta il registry dall'host ed è un doppione di `container.pin`; il passo 9 non gira se `link_calls` solleva; `egress.begin/end` agiscono per progetto senza un id di analisi; un pass in attesa di una risposta di rete attende senza limite. Test: tests/test_findings_pipeline.py (F16). File: docs/upstream-gaps.md, docs/adr/, daodan/core/egress.py, daodan/core/pipeline/. Decisioni DR-D12 (fork) e DR-D22 (pinned): se mancano, fermati e chiedile.
+
+Lavoro: applica DR-D12 e aggiorna il registro in docs/upstream-gaps.md. Riscrivi l'ADR superato e dichiara quale vale. Applica DR-D22. Dai alla sessione di egress un id di analisi. Metti un timeout alle attese dei pass staccati, con la causa mostrata alla persona. Rendi il passo 9 indipendente dall'esito dei passi 6-8.
+
+Fuori perimetro: regole di link confermate dal modello (DR-D11, dopo il prodotto minimo); memoria e ciclo di vita di Kiri (D10.3).
+
+Fatto quando: i test di F16 passano senza xfail; un test di concorrenza mostra due analisi dello stesso progetto con sessioni di egress distinte; gli ADR non si contraddicono; il registro è aggiornato con la data.
+
+Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I test di F16 passano senza xfail
+- [ ] Un test di concorrenza mostra due analisi dello stesso progetto con sessioni di egress distinte
+- [ ] Gli ADR non si contraddicono
+- [ ] Il registro è aggiornato con la data
+
+### 60 · D28.5 · Release del prodotto minimo
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 60 di 110 (prodotto minimo: 1–60) |
+| Wave | W5 · Sicuro da consegnare |
+| Area | 28 Prodotto minimo |
+| Funzione | Rilascio: porta una versione fino alla pubblicazione |
+| Etichette | `daodan-mvp`, `w5`, `rilascio`, `perimetro-mvp`, `nuova` |
+| Viene dopo | Tutte le attività W0–W5 |
+| Sblocca | Wave successive |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
+
+**Obiettivo.** Preparare la release che dichiara il prodotto minimo, con la scheda a prova.
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `.github/scripts/release.mjs`
+- `.github/release.json`
+- `CHANGELOG.md`
+- `docs/technology-support.md`
+- `docs/roadmap.md`
+- `tests/`
+
+**Prompt** (da incollare in una sessione nuova, una attività per sessione):
+
+```text
+Daodan (acaprino/daodan), attività D28.5, wave W5. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale. Non creare tag o release a mano, non toccare main, non unire la pull request: lo fa il proprietario. La versione cambia solo con node .github/scripts/release.mjs bump su develop.
+
+Obiettivo: preparare la release che dichiara il prodotto minimo, con la scheda a prova.
+
+Contesto: scheda benchmarks/minimum-product/ (D28.1) con le soglie fissate a fine W1; inventario benchmarks/minimum-product/findings.md (D28.2); flusso di release della sezione «Git e rilasci» di AGENTS.md; .github/release.json; CHANGELOG.md; docs/technology-support.md; docs/roadmap.md.
+
+Lavoro: compila la scheda con l'esito di ogni promessa e il link alla prova (test, benchmark, corsa). Se una riga è rossa fermati e riportala: non si rilascia. Se tutto è verde: conta i test ancora xfail in tests/test_findings_*.py e spiega ogni residuo; esegui il bump (minor); scrivi la sezione di CHANGELOG.md su cosa cambia per chi usa Daodan; aggiorna docs/technology-support.md e docs/roadmap.md ai numeri misurati; avvia la pre-release su develop con gh workflow run release.yml --ref develop e leggi l'esito; prepara il testo della pull request develop verso main.
+
+Fuori perimetro: correggere difetti scoperti qui (tornano nell'attività che li possiede); aprire o unire la pull request verso main senza il proprietario.
+
+Fatto quando: la scheda è tutta verde con una prova per riga; la pre-release dev-<commit> contiene wheel e zip della stessa versione; il testo della pull request è pronto; il controllo «version and changelog» passerebbe.
+
+Chiudi con: scheda, link alla corsa, ciò che non hai verificato, stato (completo, incompleto, bloccato).
+```
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] La scheda è tutta verde con una prova per riga
+- [ ] La pre-release dev-<commit> contiene wheel e zip della stessa versione
+- [ ] Il testo della pull request è pronto
+- [ ] Il controllo «version and changelog» passerebbe
+
+## 12. Roadmap dopo il prodotto minimo
+
+Dopo il prodotto minimo ci sono 50 attività in sei wave. 27 vengono dal foglio Jira e 23 le ho aggiunte il 20 dicembre, per le voci che hai chiesto di avere in roadmap. Hanno ordine, dipendenze e cancello. I prompt si scrivono quando la wave si apre, con i numeri misurati in W1–W5: scriverli oggi vorrebbe dire inventare il contesto.
+
+### Le tue richieste del 20 dicembre e dove stanno
+
+| Richiesta | Già nel piano | Aggiunte ora | Wave |
+| --- | --- | --- | --- |
+| Scanner di sicurezza e vulnerabilità CVE | D09.1 (W1), D09.2 (W5), D09.3 | D09.4, D09.5; D17.4 per i ruoli di sicurezza della review | W8, W6 |
+| Analisi di sicurezza con ZAP | D25.1, D25.2, D25.3 | D25.4 | W8 |
+| Analisi white-hat, con Decepticon da valutare | Nessuna | D30.1, D30.2, D30.3 | W8 |
+| Finire gli esploratori UI | D11.1–D11.3, D12.1–D12.2 (prodotto minimo), D22.1–D22.3, D27.1–D27.2 | D12.3, D22.4, D27.3 | W3, W4, W7, W9 |
+| Mappa del flusso applicativo in un editor o visualizzatore | Nessuna | D29.1, D29.2, D29.3, D29.4 | W10 |
+| Metagrafo unico, a più prospettive e più livelli di dettaglio, dove tecnico e funzionale si incrociano | Nessuna attività. Nel prodotto ci sono già cinque nature, apertura sul posto e filtro per natura | D31.1, D31.2, D31.3, D31.4 | W10 |
+| Valutazione e intake delle repo per esplorazione UI, device testing e computer use | Nessuna: l'intake è scritto nel repository, in `docs/plans/esplorazione-ui-guidata-dall-ai/intake.md` | D12.4, D12.5, D22.5, D27.4 | W9 |
+| Creazione della documentazione finale | D26.1, D26.2 | D26.5 | W11 |
+| Spiegazione di ogni errore trovato dal revisore | D26.3, D26.4 | Nessuna | W11 |
+
+Le 23 attività nuove hanno un lavoro e un criterio di completamento scritti da me a partire dai documenti del repository che cito in ogni scheda. Sono proposte: confermale o cambiale prima che la wave si apra.
+
+**Ordine delle wave.** W8, W9, W10 e W11 dipendono quasi solo dal prodotto minimo. Fanno eccezione D22.4 e D22.5, che aspettano D22.3 e D22.2 di W7, D31.2, che aspetta D20.3 di W7, e D30.3, che aspetta D17.3 di W6. L'ordine fra le quattro è una mia proposta: puoi scambiarle.
+
+**Quattro scelte tue che queste wave aprono.**
+
+1. Mappa del flusso (D29.1): una tela dentro l'App di Daodan, fatta con i componenti di Sigrid, oppure un file per un editor esterno. E se la tela è solo da guardare o anche da modificare.
+2. Analisi white-hat (D30.1): Decepticon lavora da un suo container Kali e usa il socket di Docker. In Daodan il codice del progetto gira solo in Kiri. D30.1 deve dire se le due cose stanno insieme.
+3. Prima piattaforma nativa (D27.1): Android o Windows.
+4. Metagrafo (D31.1): quali livelli di dettaglio e quali incroci fra tecnico e funzionale servono per primi.
+
+### W6 · Senior Review misurata
+
+Senior Review esce nel prodotto minimo così com'è oggi, dichiarata come non misurata. W6 dà il primo numero di richiamo e misura anche i ruoli di sicurezza della review.
+
+**Cancello di uscita.** Su due casi con difetti noti il richiamo è misurato con e senza mappa, con costo e copertura. Il risparmio di token del contesto è misurato a parità di qualità. Ogni ruolo e ogni lente di sicurezza ha un valore misurato, oppure esce dal catalogo.
+
+Da sapere prima di aprirla: `benchmarks/review-recall` ha già 18 prove (16 su `typer`, 2 su `ethel-app-core`) e nessun difetto noto trovato. D17.1 parte da lì e non da zero. La seconda prova su `ethel-app-core` è finita `invalid` con la causa «the bind bound no map»: va capita prima di spendere altre corse.
+
+| N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
+| --- | --- | --- | --- | --- | --- |
+| 61 | D17.1 Due casi di review con difetti noti | `daodan-senior-review` | misura | Nessuna | D17.2 |
+| 62 | D17.2 Assegnazioni, copertura e costo della review | `daodan-senior-review` | misura | D17.1 | D17.3, D17.4 |
+| 63 | D17.3 Difetti rilevati con e senza mappa | `daodan-senior-review` | misura | D17.2 | D30.3 |
+| 64 | D17.4 Ruoli e lenti di sicurezza della review misurati (nuova) | `daodan-senior-review` | misura | D17.2 | Nessuna |
+| 65 | D15.3 Risparmio di token a parità di qualità | `daodan-mcp-contesto` | misura | D15.2 | Nessuna |
+
+#### 61 · D17.1 · Costruire due casi di review con difetti noti
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 61 di 110 (dopo il prodotto minimo) |
+| Wave | W6 · Senior Review misurata |
+| Area | 17 Senior Review |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-senior-review`, `w6`, `misura`, `dopo-mvp`, `in-corso` |
+| Viene dopo | Nessuna |
+| Sblocca | D17.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | In corso. Un caso su due esiste (pull request 136): `ethel-app-core`, seconda edizione, con tre difetti confermati, costruita il 20 dicembre dalla storia successiva del progetto con una regola scritta prima. La prima edizione è andata persa con la cartella che la teneva e il caso sta fuori dal repository: propongo di aggiungere al criterio un posto dove non si perda di nuovo. Manca il secondo progetto. |
+| Nel foglio Jira | Sì: livello 1, priorità High |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I difetti hanno posizione, comportamento atteso, rilevanza e prova indipendente
+- [ ] Typer senza difetti annotati resta una prova del processo
+
+**Scheda originale del foglio Jira.** Titolo: Costruire due casi di review con difetti noti. Bloccata da: Nessuno. Sblocca: D17.2.
+
+- Lavoro richiesto: Scegliere due progetti diversi con difetti documentati e casi corretti di controllo. Tenere le risposte attese fuori dal contesto dei revisori.
+- Criteri di accettazione: I difetti hanno posizione, comportamento atteso, rilevanza e prova indipendente. Typer senza difetti annotati resta una prova del processo.
+
+#### 62 · D17.2 · Verificare assegnazioni, copertura e costo della review
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 62 di 110 (dopo il prodotto minimo) |
+| Wave | W6 · Senior Review misurata |
+| Area | 17 Senior Review |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-senior-review`, `w6`, `misura`, `dopo-mvp` |
+| Viene dopo | D17.1 Due casi di review con difetti noti: serve «casi e controlli annotati» |
+| Sblocca | D17.3, D17.4 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. La misura del 20 dicembre (pull request 136) lascia due difetti aperti da chiudere qui: `flow-groups` ha fatto la review senza la mappa che dichiara in due modi, con un elenco `light` su un solo incarico e leggendo `--no-map-tools` come mappa negata. |
+| Nel foglio Jira | Sì: livello 2, priorità High |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] I rapporti distinguono lavori incompleti, limiti di costo, prove mancanti e rilievi effettivamente verificati
+- [ ] Ogni incarico ha un solo esito valido
+
+**Scheda originale del foglio Jira.** Titolo: Verificare assegnazioni, copertura e costo della review. Bloccata da: D17.1. Sblocca: D17.3.
+
+- Lavoro richiesto: Riprodurre i casi con gruppi per flusso e verificare specialisti necessari, letture ai due estremi dei collegamenti e consegne dei revisori.
+- Criteri di accettazione: I rapporti distinguono lavori incompleti, limiti di costo, prove mancanti e rilievi effettivamente verificati. Ogni incarico ha un solo esito valido.
+
+#### 63 · D17.3 · Misurare difetti rilevati con e senza mappa
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 63 di 110 (dopo il prodotto minimo) |
+| Wave | W6 · Senior Review misurata |
+| Area | 17 Senior Review |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Risponde alla tua richiesta | scanner di sicurezza |
+| Etichette | `daodan-senior-review`, `w6`, `misura`, `dopo-mvp`, `in-corso` |
+| Viene dopo | D17.2 Assegnazioni, copertura e costo della review: serve «rapporti con assegnazioni e costi attendibili» |
+| Sblocca | D30.3 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | In corso. Prime due misure su `ethel-app-core`, una corsa ciascuna su Sonnet, in `benchmarks/review-recall/README.md` (pull request 136): `map-docs` richiamo 0 su 3 e precisione 0,55; `map-queries` richiamo 0 su 3 e precisione 0,79. Nessuna corsa valida di `source-only` e di `flow-groups`. La regola di decisione chiede tre corse valide per configurazione. Quattro mancati su sei hanno causa `interpretation`: il revisore ha letto i file e non ha riconosciuto il difetto. |
+| Nel foglio Jira | Sì: livello 3, priorità High |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Per ciascun progetto sono riportati difetti noti trovati e mancati, falsi positivi, precisione, richiamo e costo per difetto verificato quando calcolabile
+
+**Scheda originale del foglio Jira.** Titolo: Misurare difetti rilevati con e senza mappa. Bloccata da: D17.2. Sblocca: Nessuna.
+
+- Lavoro richiesto: Confrontare la review sul solo sorgente con quella assistita dalla mappa sugli stessi casi, a modello e limiti costanti. Registrare anche le prove interrotte.
+- Criteri di accettazione: Per ciascun progetto sono riportati difetti noti trovati e mancati, falsi positivi, precisione, richiamo e costo per difetto verificato quando calcolabile.
+
+#### 64 · D17.4 · Misurare ruoli e lenti di sicurezza della review
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 64 di 110 (dopo il prodotto minimo) |
+| Wave | W6 · Senior Review misurata |
+| Area | 17 Senior Review |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Risponde alla tua richiesta | scanner di sicurezza |
+| Etichette | `daodan-senior-review`, `w6`, `misura`, `dopo-mvp`, `nuova` |
+| Viene dopo | D17.2 Assegnazioni, copertura e costo della review |
+| Sblocca | Nessuna |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/backlog.md`
+- `docs/research/review-security-classes.md`
+
+**Lavoro proposto.** Su casi con difetti di sicurezza noti e con esche, misurare che cosa trovano gli otto ruoli di sicurezza e le tre lenti (`control-parity`, `secure-default`, `value-abuse`) che i ruoli di dominio perdono, senza ripeterli.
+
+**Da dove viene.** `docs/backlog.md` (sezione 2, «Otto ruoli di sicurezza») e `docs/research/review-security-classes.md`.
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Per ogni ruolo e ogni lente sono riportati difetti trovati, mancati, doppioni e costo
+- [ ] Un ruolo senza valore misurato esce dal catalogo
+
+#### 65 · D15.3 · Misurare il risparmio di token a parità di qualità
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 65 di 110 (dopo il prodotto minimo) |
+| Wave | W6 · Senior Review misurata |
+| Area | 15 CLI, MCP e Codebase Map |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-mcp-contesto`, `w6`, `misura`, `dopo-mvp` |
+| Viene dopo | D15.2 CLI, MCP e Codebase Map a confronto: serve «letture e impatto verificati» |
+| Sblocca | Nessuna |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 3, priorità Medium |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Per ciascun compito sono disponibili successo, token totali, tempo e costo compreso l’indice
+- [ ] Il vantaggio è calcolato solo per esiti di qualità comparabile
+
+**Scheda originale del foglio Jira.** Titolo: Misurare il risparmio di token a parità di qualità. Bloccata da: D15.2. Sblocca: Nessuna.
+
+- Lavoro richiesto: Eseguire i compiti in condizioni equivalenti con e senza mappa. Tenere separati i casi in cui uno dei percorsi non completa il compito.
+- Criteri di accettazione: Per ciascun compito sono disponibili successo, token totali, tempo e costo compreso l’indice. Il vantaggio è calcolato solo per esiti di qualità comparabile.
+
+### W7 · Funzioni con il modello
+
+Le quattro funzioni che usano un modello restano spente di default nel prodotto minimo. W7 decide per ciascuna se entra, resta sperimentale o si ferma.
+
+**Cancello di uscita.** Ogni funzione ha una decisione scritta con la misura che la sostiene: entra nell'analisi ordinaria, resta su richiesta, oppure si chiude.
+
+**Decisioni tue.** DR-D11 (le regole di link del modello possono valere `confirmed`), DR-D13 (il task `hosts` nel passo 4 e `runnable` nella pipeline), DR-D20 (rendere il gateway del modello raggiungibile da Modal, per misurare il costo in token) e DR-D23 (chi decide che un modulo ha un’interfaccia, e se il modello può dire `no_ui` senza conferma).
+
+Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmarks/stack-review`, misurato il 18 dicembre, dice che nessuna delle due varianti avanza. D20.3 costa una corsa a pagamento su Bank of Anthos e ha senso solo dopo che D20.2 ha fatto accettare le risposte valide.
+
+| N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
+| --- | --- | --- | --- | --- | --- |
+| 66 | D19.1 Piano per modulo sui risultati salvati | `daodan-piano-ia` | misura | Nessuna | D19.2 |
+| 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | `daodan-piano-ia` | misura | D19.1, D07.3, D07.2 | D19.3 |
+| 68 | D19.3 Decidere se estendere la prova del piano IA | `daodan-piano-ia` | decisione | D19.2 | Nessuna |
+| 69 | D20.3 Mappa generata contro due riferimenti indipendenti | `daodan-mappa-ia` | misura | D20.2, D08.2 | D31.2 |
+| 70 | D21.1 Quali errori arrivano al modello | `daodan-verifica-stack-ia` | misura | Nessuna | D21.2 |
+| 71 | D21.2 Varianti di revisione dello stack | `daodan-verifica-stack-ia` | misura | D21.1 | Nessuna |
+| 72 | D22.1 Condizioni di un gesto autorizzato | `daodan-guida-ui-ia` | misura | Nessuna | D22.2 |
+| 73 | D22.2 Navigazione scritta e assistita su app reali | `daodan-guida-ui-ia` | misura | D22.1, D11.2, D12.2 | D22.3, D22.5 |
+| 74 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | `daodan-guida-ui-ia` | decisione | D22.2, D16.2 | D22.4 |
+
+#### 66 · D19.1 · Verificare il piano per modulo sui risultati salvati
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 66 di 110 (dopo il prodotto minimo) |
+| Wave | W7 · Funzioni con il modello |
+| Area | 19 Piano di avvio con IA |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-piano-ia`, `w7`, `misura`, `dopo-mvp` |
+| Viene dopo | Nessuna |
+| Sblocca | D19.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 1, priorità High |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni citazione è risolvibile oppure scartata con causa
+- [ ] Una risposta vuota non elimina l’avvio di base
+- [ ] La riproduzione non richiede una nuova macchina
+
+**Scheda originale del foglio Jira.** Titolo: Verificare il piano per modulo sui risultati salvati. Bloccata da: Nessuno. Sblocca: D19.2.
+
+- Lavoro richiesto: Riprodurre le proposte del pilota sulla variante v16. Controllare identificatori dei file di avvio, risposte vuote e conservazione dei comandi nativi.
+- Criteri di accettazione: Ogni citazione è risolvibile oppure scartata con causa. Una risposta vuota non elimina l’avvio di base. La riproduzione non richiede una nuova macchina.
+
+#### 67 · D19.2 · Confrontare piano nativo, piano IA e correzioni
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 67 di 110 (dopo il prodotto minimo) |
+| Wave | W7 · Funzioni con il modello |
+| Area | 19 Piano di avvio con IA |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-piano-ia`, `w7`, `misura`, `dopo-mvp` |
+| Viene dopo | D07.2 Gira solo ciò che è approvato: serve «regole per selezione e conferma»; D07.3 Corsa di base del pilota: serve «misura iniziale senza modello»; D19.1 Piano per modulo sui risultati salvati: serve «controlli sulle risposte salvate» |
+| Sblocca | D19.3 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 4, priorità High |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Per ciascuna variante sono riportati moduli pronti, suite eseguite, obiettivi persi, minuti Kiri e caratteri inviati
+- [ ] Le prove incomplete sono separate
+
+**Scheda originale del foglio Jira.** Titolo: Confrontare piano nativo, piano IA e correzioni. Bloccata da: D19.1, D07.3, D07.2. Sblocca: D19.3.
+
+- Lavoro richiesto: Ripetere il pilota sugli stessi cinque progetti. Fissare obiettivi e ripetizioni prima delle prove e conteggiare le correzioni senza sommare due volte la stessa sessione.
+- Criteri di accettazione: Per ciascuna variante sono riportati moduli pronti, suite eseguite, obiettivi persi, minuti Kiri e caratteri inviati. Le prove incomplete sono separate.
+
+#### 68 · D19.3 · Decidere se estendere la prova del piano IA
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 68 di 110 (dopo il prodotto minimo) |
+| Wave | W7 · Funzioni con il modello |
+| Area | 19 Piano di avvio con IA |
+| Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
+| Etichette | `daodan-piano-ia`, `w7`, `decisione`, `dopo-mvp` |
+| Viene dopo | D19.2 Piano nativo, piano IA e correzioni a confronto: serve «misure comparabili delle tre varianti» |
+| Sblocca | Nessuna |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 5, priorità High |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] La decisione cita le mediane delle ripetizioni e le regressioni per progetto
+- [ ] Una perdita di obiettivi impedisce di promuovere la variante
+- [ ] Le soglie della fase estesa sono riportate a parte
+
+**Scheda originale del foglio Jira.** Titolo: Decidere se estendere la prova del piano IA. Bloccata da: D19.2. Sblocca: Nessuna.
+
+- Lavoro richiesto: Applicare i criteri del pilota prima di valutare il campione esteso. Conservare il piano di base quando il modello non supera le condizioni previste.
+- Criteri di accettazione: La decisione cita le mediane delle ripetizioni e le regressioni per progetto. Una perdita di obiettivi impedisce di promuovere la variante. Le soglie della fase estesa sono riportate a parte.
+
+#### 69 · D20.3 · Confrontare la mappa generata con due riferimenti indipendenti
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 69 di 110 (dopo il prodotto minimo) |
+| Wave | W7 · Funzioni con il modello |
+| Area | 20 Mappa automatica con IA |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-mappa-ia`, `w7`, `misura`, `dopo-mvp`, `modal` |
+| Viene dopo | D08.2 Ingressi e chiamate uniti con la provenienza: serve «collegamenti con provenienza verificabile»; D20.2 Recuperare una risposta non valida: serve «gestione dei rifiuti verificata» |
+| Sblocca | D31.2 |
+| Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 5, priorità High |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Per ogni prova registrare nodi e flussi trovati, precisione, effetti raggiunti, arresti e costo
+- [ ] Confrontare Bank of Anthos con i precedenti 0 su 47 e 0 su 26
+
+**Scheda originale del foglio Jira.** Titolo: Confrontare la mappa generata con due riferimenti indipendenti. Bloccata da: D20.2, D08.2. Sblocca: Nessuna.
+
+- Lavoro richiesto: Ripetere la scoperta alla cieca su Bank of Anthos e su un secondo progetto con una scrittura osservabile. Tenere i risultati attesi fuori dall’input del modello.
+- Criteri di accettazione: Per ogni prova registrare nodi e flussi trovati, precisione, effetti raggiunti, arresti e costo. Confrontare Bank of Anthos con i precedenti 0 su 47 e 0 su 26.
+
+#### 70 · D21.1 · Misurare quali errori arrivano al modello
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 70 di 110 (dopo il prodotto minimo) |
+| Wave | W7 · Funzioni con il modello |
+| Area | 21 Revisione dello stack con IA |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-verifica-stack-ia`, `w7`, `misura`, `dopo-mvp` |
+| Viene dopo | Nessuna |
+| Sblocca | D21.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 1, priorità Low |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Per ciascun errore è noto se il modello ha ricevuto il caso e il motivo dell’eventuale esclusione
+- [ ] I controlli corretti sono tenuti separati
+
+**Scheda originale del foglio Jira.** Titolo: Misurare quali errori arrivano al modello. Bloccata da: Nessuno. Sblocca: D21.2.
+
+- Lavoro richiesto: Riprendere i 132 errori etichettati e classificare le omissioni per modulo assente, contesto insufficiente e domanda non generata.
+- Criteri di accettazione: Per ciascun errore è noto se il modello ha ricevuto il caso e il motivo dell’eventuale esclusione. I controlli corretti sono tenuti separati.
+
+#### 71 · D21.2 · Valutare le varianti di revisione dello stack
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 71 di 110 (dopo il prodotto minimo) |
+| Wave | W7 · Funzioni con il modello |
+| Area | 21 Revisione dello stack con IA |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-verifica-stack-ia`, `w7`, `misura`, `dopo-mvp` |
+| Viene dopo | D21.1 Quali errori arrivano al modello: serve «errori effettivamente presentati al modello» |
+| Sblocca | Nessuna |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 2, priorità Low |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] La decisione per variante riporta errori corretti, nuove contestazioni infondate e mediana per progetto
+- [ ] Un controllo alterato per errore impedisce la promozione
+
+**Scheda originale del foglio Jira.** Titolo: Valutare le varianti di revisione dello stack. Bloccata da: D21.1. Sblocca: Nessuna.
+
+- Lavoro richiesto: Confrontare il rilevamento iniziale e le varianti assistite sulle stesse etichette. Applicare la regola del benchmark senza modificare le soglie dopo la prova.
+- Criteri di accettazione: La decisione per variante riporta errori corretti, nuove contestazioni infondate e mediana per progetto. Un controllo alterato per errore impedisce la promozione.
+
+#### 72 · D22.1 · Definire le condizioni di un gesto autorizzato
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 72 di 110 (dopo il prodotto minimo) |
+| Wave | W7 · Funzioni con il modello |
+| Area | 22 Navigazione guidata da IA |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Etichette | `daodan-guida-ui-ia`, `w7`, `misura`, `dopo-mvp` |
+| Viene dopo | Nessuna |
+| Sblocca | D22.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 1, priorità Low |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il protocollo include rifiuto del permesso, schermata cambiata, bersaglio ambiguo e arresto sicuro
+- [ ] La condivisione delle immagini resta disattivata di default
+
+**Scheda originale del foglio Jira.** Titolo: Definire le condizioni di un gesto autorizzato. Bloccata da: Nessuno. Sblocca: D22.2.
+
+- Lavoro richiesto: Separare lettura nativa, ritaglio autorizzato, scelta del controllo e permesso di agire. Definire cosa succede se cambia la finestra o scade il riferimento.
+- Criteri di accettazione: Il protocollo include rifiuto del permesso, schermata cambiata, bersaglio ambiguo e arresto sicuro. La condivisione delle immagini resta disattivata di default.
+
+#### 73 · D22.2 · Confrontare navigazione scritta e assistita su app reali
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 73 di 110 (dopo il prodotto minimo) |
+| Wave | W7 · Funzioni con il modello |
+| Area | 22 Navigazione guidata da IA |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Risponde alla tua richiesta | finire gli esploratori UI |
+| Etichette | `daodan-guida-ui-ia`, `w7`, `misura`, `dopo-mvp` |
+| Viene dopo | D11.2 Controlli di Chromium, Electron e Tauri: serve «controlli web di riferimento»; D12.2 Finestre cambiate e controlli assenti: serve «gestione dei cambi di finestra»; D22.1 Condizioni di un gesto autorizzato: serve «protocollo di consenso» |
+| Sblocca | D22.3, D22.5 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 3, priorità Low |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il confronto ripetibile indica gesti riusciti, passaggi falsamente considerati conclusi, tempi e costo
+- [ ] Ogni azione su un bersaglio cambiato viene fermata
+
+**Scheda originale del foglio Jira.** Titolo: Confrontare navigazione scritta e assistita su app reali. Bloccata da: D22.1, D11.2, D12.2. Sblocca: D22.3.
+
+- Lavoro richiesto: Confrontare le stesse azioni su un caso web e uno desktop. Annotare comandi proposti, azioni eseguite, effetto e richieste di autorizzazione.
+- Criteri di accettazione: Il confronto ripetibile indica gesti riusciti, passaggi falsamente considerati conclusi, tempi e costo. Ogni azione su un bersaglio cambiato viene fermata.
+
+#### 74 · D22.3 · Decidere l’uso della guida IA nell’analisi ordinaria
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 74 di 110 (dopo il prodotto minimo) |
+| Wave | W7 · Funzioni con il modello |
+| Area | 22 Navigazione guidata da IA |
+| Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
+| Risponde alla tua richiesta | finire gli esploratori UI |
+| Etichette | `daodan-guida-ui-ia`, `w7`, `decisione`, `dopo-mvp` |
+| Viene dopo | D16.2 Formati scoperti nei canali protetti: serve «regole per i canali protetti»; D22.2 Navigazione scritta e assistita su app reali: serve «misure su app reali» |
+| Sblocca | D22.4 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 4, priorità Low |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Per ogni piattaforma esiste una decisione motivata con casi, limiti e modalità di disattivazione
+- [ ] Nessuna attivazione automatica deriva dalla sola prova sintetica
+
+**Scheda originale del foglio Jira.** Titolo: Decidere l’uso della guida IA nell’analisi ordinaria. Bloccata da: D22.2, D16.2. Sblocca: Nessuna.
+
+- Lavoro richiesto: Confrontare il vantaggio rispetto allo script, verificando che i ritagli autorizzati non rivelino dati privati. Separare le conclusioni per piattaforma.
+- Criteri di accettazione: Per ogni piattaforma esiste una decisione motivata con casi, limiti e modalità di disattivazione. Nessuna attivazione automatica deriva dalla sola prova sintetica.
+
+### W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat
+
+W8 porta la sicurezza oltre ciò che il prodotto minimo fa già: avvisi sulle vulnerabilità note delle dipendenze per altri ecosistemi, ZAP come proxy passivo in Kiri e l'analisi white-hat. Accessi e connessioni stanno qui perché ZAP e l'analisi white-hat si fermano davanti a un login.
+
+**Cancello di uscita.** Ogni ecosistema nuovo ha la decisione di attivazione con un caso reale. L'acquisizione ZAP gira su due app reali e solo con consenso. L'analisi white-hat ha vulnerabilità note trovate e mancate misurate, e nessun tentativo esce dal container.
+
+Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabilitata: Daodan legge solo le evidenze salvate. Per l'analisi white-hat nel repository non c'è ancora nulla. Decepticon, che hai indicato, è un agente di red team con licenza Apache-2.0: va valutato in D30.1 prima di scrivere codice proprio, come chiede la regola d'oro.
+
+| N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
+| --- | --- | --- | --- | --- | --- |
+| 75 | D09.4 Cancelli del motore prima di un nuovo feed (nuova) | `daodan-sicurezza-dipendenze` | correzione | D09.2 | D09.3 |
+| 76 | D09.3 Avvisi per Go, Maven e NuGet | `daodan-sicurezza-dipendenze` | estensione | D09.2, D09.4 | D09.5 |
+| 77 | D09.5 Avvisi per RubyGems, Composer e pacchetti Debian e Ubuntu (nuova) | `daodan-sicurezza-dipendenze` | estensione | D09.3 | Nessuna |
+| 78 | D23.1 Blocco all’avvio o barriera di accesso | `daodan-accessi` | estensione | Nessuna | D23.2, D25.4, D30.1 |
+| 79 | D23.2 Riuso della sessione di test del progetto | `daodan-accessi` | estensione | D23.1, D16.2 | Nessuna |
+| 80 | D24.1 Copertura degli indirizzi variabili | `daodan-connessioni` | estensione | Nessuna | D24.2 |
+| 81 | D24.2 Connessioni attribuite al punto del codice | `daodan-connessioni` | estensione | D24.1, D10.2, D16.2 | Nessuna |
+| 82 | D25.1 Perimetro di acquisizione passiva | `daodan-zap-passivo` | estensione | Nessuna | D25.2 |
+| 83 | D25.2 Isolamento e continuità in caso di guasto | `daodan-zap-passivo` | estensione | D25.1, D10.2, D16.2 | D25.3, D30.1 |
+| 84 | D25.3 Comando esplicito in App e MCP | `daodan-zap-passivo` | estensione | D25.2 | D25.4 |
+| 85 | D25.4 Acquisizione ZAP su consenso, misurata su app reali (nuova) | `daodan-zap-passivo` | verifica | D25.3, D23.1 | Nessuna |
+| 86 | D30.1 Perimetro e regole d'ingaggio dell'analisi white-hat (nuova) | `daodan-whitehat` | decisione | D25.2, D23.1 | D30.2 |
+| 87 | D30.2 Analisi white-hat su app con vulnerabilità note (nuova) | `daodan-whitehat` | misura | D30.1, D10.2 | D30.3 |
+| 88 | D30.3 Rilievi white-hat nel rapporto, con la prova che si ripete (nuova) | `daodan-whitehat` | estensione | D30.2, D17.3 | Nessuna |
+
+#### 75 · D09.4 · Chiudere i cancelli del motore prima di abilitare un nuovo feed di avvisi
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 75 di 110 (dopo il prodotto minimo) |
+| Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
+| Area | 09 Sicurezza delle dipendenze |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Risponde alla tua richiesta | scanner di sicurezza e vulnerabilità CVE |
+| Etichette | `daodan-sicurezza-dipendenze`, `w8`, `correzione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D09.2 Inventario allineato al confronto delle versioni |
+| Sblocca | D09.3 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/plans/analisi-motore-sca.md`
+
+**Lavoro proposto.** Correggere i tre difetti che diventano bloccanti quando si abilita un feed: prefissi fissi, ecosistema confrontato per stringa esatta, feed abilitabile senza schema di versione. Portare registro, catalogo v2 e adattatori di versione.
+
+**Da dove viene.** `docs/plans/analisi-motore-sca.md` («In breve»).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Un feed senza schema di versione non si abilita
+- [ ] Ogni confronto di versione passa da `daodan/core/versions.py`
+- [ ] npm, PyPI e crates.io danno lo stesso esito di prima
+
+#### 76 · D09.3 · Valutare gli avvisi per Go, Maven e NuGet
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 76 di 110 (dopo il prodotto minimo) |
+| Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
+| Area | 09 Sicurezza delle dipendenze |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | scanner di sicurezza e vulnerabilità CVE |
+| Etichette | `daodan-sicurezza-dipendenze`, `w8`, `estensione`, `dopo-mvp` |
+| Viene dopo | D09.2 Inventario allineato al confronto delle versioni: serve «contratto verificato per identità e versioni»; D09.4 Cancelli del motore prima di un nuovo feed |
+| Sblocca | D09.5 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 4, priorità Medium |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Tre schede indicano dati mancanti, prerequisiti e decisione di attivazione
+- [ ] Nessuna copertura viene dichiarata sulla sola lettura del manifesto
+
+**Scheda originale del foglio Jira.** Titolo: Valutare gli avvisi per Go, Maven e NuGet. Bloccata da: D09.2. Sblocca: Nessuna.
+
+- Lavoro richiesto: Per ciascun ecosistema censire il produttore della versione, le regole di confronto, la fonte di avvisi e la licenza. Definire casi di accettazione separati.
+- Criteri di accettazione: Tre schede indicano dati mancanti, prerequisiti e decisione di attivazione. Nessuna copertura viene dichiarata sulla sola lettura del manifesto.
+
+#### 77 · D09.5 · Estendere gli avvisi a RubyGems, Composer e ai pacchetti Debian e Ubuntu dell'immagine
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 77 di 110 (dopo il prodotto minimo) |
+| Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
+| Area | 09 Sicurezza delle dipendenze |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | scanner di sicurezza e vulnerabilità CVE |
+| Etichette | `daodan-sicurezza-dipendenze`, `w8`, `estensione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D09.3 Avvisi per Go, Maven e NuGet |
+| Sblocca | Nessuna |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/plans/copertura-dipendenze.md`
+
+**Lavoro proposto.** Per ogni ecosistema verificare identità, confronto con il gestore nativo, fonte degli avvisi con licenza verificata e confine tra release affette e corrette.
+
+**Da dove viene.** `docs/plans/copertura-dipendenze.md` («Ordine di lavoro proposto»).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni ecosistema ha una scheda con la decisione di attivazione e un caso reale
+- [ ] Dove manca una release confrontabile il componente resta visibile come `unsupported_ecosystem`
+
+#### 78 · D23.1 · Distinguere il blocco all’avvio dalla barriera di accesso
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 78 di 110 (dopo il prodotto minimo) |
+| Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
+| Area | 23 Accessi e credenziali |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Etichette | `daodan-accessi`, `w8`, `estensione`, `dopo-mvp` |
+| Viene dopo | Nessuna |
+| Sblocca | D23.2, D25.4, D30.1 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 1, priorità Medium |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni arresto ha una fase e una prova
+- [ ] Una pagina mai raggiunta non viene classificata come login fallito
+
+**Scheda originale del foglio Jira.** Titolo: Distinguere il blocco all’avvio dalla barriera di accesso. Bloccata da: Nessuno. Sblocca: D23.2.
+
+- Lavoro richiesto: Riprodurre i casi full-stack-fastapi, umami, auth0-go e sveltekit-realworld. Separare errori di build, servizio irraggiungibile, login e credenziale mancante.
+- Criteri di accettazione: Ogni arresto ha una fase e una prova. Una pagina mai raggiunta non viene classificata come login fallito.
+
+#### 79 · D23.2 · Provare il riuso della sessione di test del progetto
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 79 di 110 (dopo il prodotto minimo) |
+| Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
+| Area | 23 Accessi e credenziali |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Etichette | `daodan-accessi`, `w8`, `estensione`, `dopo-mvp` |
+| Viene dopo | D16.2 Formati scoperti nei canali protetti: serve «protezione delle credenziali»; D23.1 Blocco all’avvio o barriera di accesso: serve «casi con accesso raggiungibile» |
+| Sblocca | Nessuna |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 3, priorità Medium |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Una funzione dopo l’accesso è osservabile in almeno un caso compatibile
+- [ ] Le prove negative si fermano con causa
+- [ ] Nessun valore privato è esposto in log o mappa
+
+**Scheda originale del foglio Jira.** Titolo: Provare il riuso della sessione di test del progetto. Bloccata da: D23.1, D16.2. Sblocca: Nessuna.
+
+- Lavoro richiesto: Usare la modalità di accesso dichiarata dal progetto e valori di test autorizzati. Verificare anche la sessione scaduta e il rifiuto della persona.
+- Criteri di accettazione: Una funzione dopo l’accesso è osservabile in almeno un caso compatibile. Le prove negative si fermano con causa. Nessun valore privato è esposto in log o mappa.
+
+#### 80 · D24.1 · Misurare la copertura degli indirizzi variabili
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 80 di 110 (dopo il prodotto minimo) |
+| Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
+| Area | 24 Indirizzi e connessioni |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Etichette | `daodan-connessioni`, `w8`, `estensione`, `dopo-mvp` |
+| Viene dopo | Nessuna |
+| Sblocca | D24.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 1, priorità Medium |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il rapporto distingue host menzionato, destinazione dedotta e connessione osservata
+- [ ] Ogni indizio conserva origine e livello di certezza
+
+**Scheda originale del foglio Jira.** Titolo: Misurare la copertura degli indirizzi variabili. Bloccata da: Nessuno. Sblocca: D24.2.
+
+- Lavoro richiesto: Confrontare host espliciti, valori configurati e destinazioni calcolate. Riutilizzare i casi di Microblog e Full Stack FastAPI con configurazioni autorizzate.
+- Criteri di accettazione: Il rapporto distingue host menzionato, destinazione dedotta e connessione osservata. Ogni indizio conserva origine e livello di certezza.
+
+#### 81 · D24.2 · Attribuire le connessioni al punto del codice
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 81 di 110 (dopo il prodotto minimo) |
+| Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
+| Area | 24 Indirizzi e connessioni |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Etichette | `daodan-connessioni`, `w8`, `estensione`, `dopo-mvp` |
+| Viene dopo | D10.2 Rifiuto sicuro e ripristino del container: serve «permessi di rete verificati»; D16.2 Formati scoperti nei canali protetti: serve «regole per i log»; D24.1 Copertura degli indirizzi variabili: serve «campione con destinazioni note» |
+| Sblocca | Nessuna |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 3, priorità Medium |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Due casi con configurazione diversa distinguono la destinazione effettiva
+- [ ] Una coincidenza di nome non prova una connessione
+- [ ] I log non contengono valori privati
+
+**Scheda originale del foglio Jira.** Titolo: Attribuire le connessioni al punto del codice. Bloccata da: D24.1, D10.2, D16.2. Sblocca: Nessuna.
+
+- Lavoro richiesto: Correlare la traccia del proxy con fase, modulo e chiamata. Trattare più destinazioni possibili come ambigue e conservare solo i dati necessari.
+- Criteri di accettazione: Due casi con configurazione diversa distinguono la destinazione effettiva. Una coincidenza di nome non prova una connessione. I log non contengono valori privati.
+
+#### 82 · D25.1 · Definire il perimetro di acquisizione passiva
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 82 di 110 (dopo il prodotto minimo) |
+| Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
+| Area | 25 Scansione passiva ZAP |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | analisi di sicurezza con ZAP |
+| Etichette | `daodan-zap-passivo`, `w8`, `estensione`, `dopo-mvp` |
+| Viene dopo | Nessuna |
+| Sblocca | D25.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 1, priorità Low |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] La matrice indica cosa può essere acquisito, cosa va escluso e quali esiti restano sconosciuti se il proxy non parte
+
+**Scheda originale del foglio Jira.** Titolo: Definire il perimetro di acquisizione passiva. Bloccata da: Nessuno. Sblocca: D25.2.
+
+- Lavoro richiesto: Censire origine HTTP dell’app, servizi autorizzati, percorsi sensibili e campi di testo libero. Distinguere le prove già salvate dalle nuove acquisizioni.
+- Criteri di accettazione: La matrice indica cosa può essere acquisito, cosa va escluso e quali esiti restano sconosciuti se il proxy non parte.
+
+#### 83 · D25.2 · Verificare isolamento e continuità in caso di guasto
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 83 di 110 (dopo il prodotto minimo) |
+| Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
+| Area | 25 Scansione passiva ZAP |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | analisi di sicurezza con ZAP |
+| Etichette | `daodan-zap-passivo`, `w8`, `estensione`, `dopo-mvp` |
+| Viene dopo | D10.2 Rifiuto sicuro e ripristino del container: serve «isolamento e rifiuti verificati»; D16.2 Formati scoperti nei canali protetti: serve «protezione dei dati nei rapporti»; D25.1 Perimetro di acquisizione passiva: serve «perimetro autorizzato» |
+| Sblocca | D25.3, D30.1 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 3, priorità Low |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Restano invariati i permessi di rete e le chiamate osservate
+- [ ] Nessun guasto produce un falso esito pulito
+- [ ] I campi sensibili restano esclusi dai rapporti
+
+**Scheda originale del foglio Jira.** Titolo: Verificare isolamento e continuità in caso di guasto. Bloccata da: D25.1, D10.2, D16.2. Sblocca: D25.3.
+
+- Lavoro richiesto: Confrontare una visita ordinaria e una con ZAP nel perimetro autorizzato. Ripetere i casi di proxy assente, interrotto e rapporto incompleto.
+- Criteri di accettazione: Restano invariati i permessi di rete e le chiamate osservate. Nessun guasto produce un falso esito pulito. I campi sensibili restano esclusi dai rapporti.
+
+#### 84 · D25.3 · Definire il comando esplicito in App e MCP
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 84 di 110 (dopo il prodotto minimo) |
+| Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
+| Area | 25 Scansione passiva ZAP |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | analisi di sicurezza con ZAP |
+| Etichette | `daodan-zap-passivo`, `w8`, `estensione`, `dopo-mvp` |
+| Viene dopo | D25.2 Isolamento e continuità in caso di guasto: serve «esiti della prova di isolamento» |
+| Sblocca | D25.4 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 4, priorità Low |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] La specifica distingue disattivata, non avviata, incompleta e conclusa
+- [ ] App e MCP espongono lo stesso stato e nessuna nuova acquisizione parte senza consenso
+
+**Scheda originale del foglio Jira.** Titolo: Definire il comando esplicito in App e MCP. Bloccata da: D25.2. Sblocca: Nessuna.
+
+- Lavoro richiesto: Progettare la scelta di acquisizione solo dopo il confronto di isolamento. Conservare la lettura delle prove precedenti senza riattivare la cattura.
+- Criteri di accettazione: La specifica distingue disattivata, non avviata, incompleta e conclusa. App e MCP espongono lo stesso stato e nessuna nuova acquisizione parte senza consenso.
+
+#### 85 · D25.4 · Abilitare l'acquisizione ZAP su consenso e misurarla su app reali
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 85 di 110 (dopo il prodotto minimo) |
+| Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
+| Area | 25 Scansione passiva ZAP |
+| Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
+| Risponde alla tua richiesta | analisi di sicurezza con ZAP |
+| Etichette | `daodan-zap-passivo`, `w8`, `verifica`, `dopo-mvp`, `modal-su-richiesta`, `nuova` |
+| Viene dopo | D23.1 Blocco all’avvio o barriera di accesso; D25.3 Comando esplicito in App e MCP |
+| Sblocca | Nessuna |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/plans/zap-passive-scan.md`
+- `docs/roadmap.md`
+
+**Lavoro proposto.** Con il comando definito in D25.3, far partire l'acquisizione passiva in Kiri su due app reali del corpus. Consegnare gli avvisi al solo revisore del gestore.
+
+**Da dove viene.** `docs/plans/zap-passive-scan.md` e `docs/roadmap.md` (oggi l'acquisizione è disabilitata).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Per ogni app sono riportati scambi acquisiti, avvisi per rischio, lacune e costo
+- [ ] Senza consenso non parte nulla
+- [ ] Un guasto di ZAP non ferma l'analisi
+
+#### 86 · D30.1 · Definire perimetro e regole d'ingaggio dell'analisi white-hat
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 86 di 110 (dopo il prodotto minimo) |
+| Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
+| Area | 30 Analisi white-hat |
+| Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
+| Risponde alla tua richiesta | analisi white-hat |
+| Etichette | `daodan-whitehat`, `w8`, `decisione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D23.1 Blocco all’avvio o barriera di accesso; D25.2 Isolamento e continuità in caso di guasto |
+| Sblocca | D30.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**Lavoro proposto.** Scrivere che cosa può essere attaccato (solo l'app del progetto avviata in Kiri), con quale consenso, con quale rete e con quali arresti. Valutare Decepticon prima di scrivere codice proprio: è un agente di red team con licenza Apache-2.0 che lavora da un suo container Kali tramite il socket di Docker, mentre in Daodan il bersaglio vive in Kiri.
+
+**Da dove viene.** Tua richiesta del 20 dicembre e la pagina di [Decepticon](https://github.com/BitterSecurity/Decepticon). Nel repository non c'è ancora nulla.
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Una specifica dice bersagli ammessi, consenso, isolamento, arresti e forma della prova
+- [ ] Dice se Decepticon si può usare dentro l'isolamento di Kiri, con che cosa è stato provato, oppure perché non si presta
+
+#### 87 · D30.2 · Provare l'analisi white-hat su app con vulnerabilità note
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 87 di 110 (dopo il prodotto minimo) |
+| Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
+| Area | 30 Analisi white-hat |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Risponde alla tua richiesta | analisi white-hat |
+| Etichette | `daodan-whitehat`, `w8`, `misura`, `dopo-mvp`, `modal-su-richiesta`, `nuova` |
+| Viene dopo | D10.2 Rifiuto sicuro e ripristino del container; D30.1 Perimetro e regole d'ingaggio dell'analisi white-hat |
+| Sblocca | D30.3 |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**Lavoro proposto.** Eseguire l'analisi in Kiri su due app con vulnerabilità note e su un'esca senza difetti. Registrare ogni tentativo e ogni uscita di rete rifiutata.
+
+**Da dove viene.** Tua richiesta del 20 dicembre.
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Sono riportate vulnerabilità trovate, mancate, falsi positivi e costo
+- [ ] Nessun tentativo esce dal container e nessun codice del progetto gira sull'host
+
+#### 88 · D30.3 · Portare i rilievi white-hat nel rapporto, con la prova che si ripete
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 88 di 110 (dopo il prodotto minimo) |
+| Wave | W8 · Sicurezza: vulnerabilità, ZAP e analisi white-hat |
+| Area | 30 Analisi white-hat |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | analisi white-hat |
+| Etichette | `daodan-whitehat`, `w8`, `estensione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D17.3 Difetti rilevati con e senza mappa; D30.2 Analisi white-hat su app con vulnerabilità note |
+| Sblocca | Nessuna |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/backlog.md`
+
+**Lavoro proposto.** Consegnare al rapporto solo i rilievi con una prova riproducibile nel container. Gli altri restano ipotesi dichiarate.
+
+**Da dove viene.** `docs/backlog.md` (sezione 1, «Riproduzione finding e indagine nel container»).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni rilievo nel rapporto ha passi, risposta osservata e punto del codice
+- [ ] Un rilievo senza prova non compare come confermato
+
+### W9 · Esploratori UI completi e intake degli strumenti
+
+W9 finisce gli esploratori delle interfacce e chiude l'intake degli strumenti esterni: ogni toolkit, ogni piattaforma e ogni progetto valutato ha un esito misurato.
+
+**Cancello di uscita.** Ogni toolkit e ogni piattaforma ha controlli letti oppure una lacuna con la causa. Ogni progetto dell'intake ha un esito misurato: adottato, in riserva o scartato con il motivo.
+
+Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux con Tk, Qt 6 e GTK. Restano fuori Kivy, Dear PyGui e PyQt5 (finestra aperta senza controlli), la guida con il modello nell'analisi ordinaria e le piattaforme native.
+
+**Intake degli strumenti UI.** La valutazione dei progetti esterni è già scritta nel repository: `docs/plans/esplorazione-ui-guidata-dall-ai/intake.md` ne elenca nove (fra cui agent-desktop, Cua Driver, Midscene, Playwright MCP e FlowState) e il disegno del turno «osserva, agisci, verifica» fissa cinque misure, da M1 a M5. La pull request 133 ha portato su `develop` il passo 1 nei lettori desktop. Qui stanno le misure che mancano: D12.4 esegue M1–M4, D12.5 sceglie il driver AT-SPI con M5, D22.5 valuta Cua Driver e Playwright MCP, D27.4 gli strumenti di prova su dispositivo. Sono le attività con l'etichetta `intake`.
+
+| N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
+| --- | --- | --- | --- | --- | --- |
+| 89 | D12.3 Controlli leggibili per Kivy, Dear PyGui e PyQt5 (nuova) | `daodan-desktop-linux` | verifica | D12.2 | Nessuna |
+| 90 | D12.4 Misure M1–M4 del turno «osserva, agisci, verifica» (nuova) | `daodan-desktop-linux` | misura | D12.2 | D12.5 |
+| 91 | D12.5 Driver AT-SPI: lettore esteso o agent-desktop (M5) (nuova) | `daodan-desktop-linux` | misura | D12.4 | Nessuna |
+| 92 | D22.4 Esplorazione guidata nel passo 7, spenta di default (nuova) | `daodan-guida-ui-ia` | correzione | D22.3 | Nessuna |
+| 93 | D22.5 Intake di Cua Driver e Playwright MCP (nuova) | `daodan-guida-ui-ia` | misura | D22.2 | Nessuna |
+| 94 | D27.1 Prima piattaforma per una prova isolata | `daodan-piattaforme-native` | decisione | Nessuna | D27.4 |
+| 95 | D27.4 Strumenti di prova su dispositivo per la piattaforma scelta (nuova) | `daodan-piattaforme-native` | misura | D27.1 | D27.2 |
+| 96 | D27.2 Prova minima per la piattaforma scelta | `daodan-piattaforme-native` | estensione | D27.1, D27.4 | D27.3 |
+| 97 | D27.3 Prova minima eseguita sulla piattaforma scelta (nuova) | `daodan-piattaforme-native` | estensione | D27.2 | Nessuna |
+
+#### 89 · D12.3 · Leggere i controlli di Kivy, Dear PyGui e PyQt5, o dichiarare la lacuna
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 89 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
+| Area | 12 Desktop Linux |
+| Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
+| Risponde alla tua richiesta | finire gli esploratori UI |
+| Etichette | `daodan-desktop-linux`, `w9`, `verifica`, `dopo-mvp`, `modal-su-richiesta`, `nuova` |
+| Viene dopo | D12.2 Finestre cambiate e controlli assenti |
+| Sblocca | Nessuna |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/technology-support.md`
+
+**Lavoro proposto.** Misurare su un caso reale per toolkit se esiste un lettore ufficiale dei controlli. Dove esiste, collegarlo. Dove manca, lasciare `window_not_explored` con la causa e lo strumento valutato.
+
+**Da dove viene.** `docs/technology-support.md` (riga «Kivy, Dear PyGui or PyQt5», oggi al 50%).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni toolkit ha un esito su un caso reale: controlli letti, oppure lacuna con la causa
+
+#### 90 · D12.4 · Misurare attesa, azionabilità, completezza e identità nei lettori desktop
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 90 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
+| Area | 12 Desktop Linux |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Risponde alla tua richiesta | valutazione e intake delle repo per esplorazione UI, device testing e computer use |
+| Etichette | `daodan-desktop-linux`, `w9`, `misura`, `dopo-mvp`, `modal-su-richiesta`, `nuova`, `intake` |
+| Viene dopo | D12.2 Finestre cambiate e controlli assenti |
+| Sblocca | D12.5 |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/plans/esplorazione-ui-guidata-dall-ai/osserva-agisci-verifica.md`
+- `benchmarks/gui-atspi/README.md`
+
+**Lavoro proposto.** Eseguire sul corpus, in Kiri, le quattro misure che il disegno del turno lascia aperte: M1 pausa fissa contro attesa per eventi, M2 pressioni filtrate per azionabilità, M3 letture tagliate o con nodi persi, M4 doppioni tolti contro doppioni risolti. Ogni parte entra nei lettori solo se la sua regola è superata. Il passo 1 è già su `develop` con la pull request 133: attesa per eventi, `complete` e `unread`, esito di consegna e di effetto.
+
+**Da dove viene.** `docs/plans/esplorazione-ui-guidata-dall-ai/osserva-agisci-verifica.md` («Piano di verifica») e `benchmarks/gui-atspi/README.md`.
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Per ogni misura da M1 a M4 il README di `benchmarks/gui-atspi/` riporta regola, progetti, numeri ed esito
+- [ ] Una parte che non supera la regola resta fuori, con il motivo
+- [ ] Nessuna pressione raggiunge il bersaglio sbagliato nello scambio di due omonimi
+
+#### 91 · D12.5 · Scegliere il driver AT-SPI con la misura M5
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 91 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
+| Area | 12 Desktop Linux |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Risponde alla tua richiesta | valutazione e intake delle repo per esplorazione UI, device testing e computer use |
+| Etichette | `daodan-desktop-linux`, `w9`, `misura`, `dopo-mvp`, `modal-su-richiesta`, `nuova`, `intake` |
+| Viene dopo | D12.4 Misure M1–M4 del turno «osserva, agisci, verifica» |
+| Sblocca | Nessuna |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/plans/esplorazione-ui-guidata-dall-ai/osserva-agisci-verifica.md`
+- `docs/research/prompt-ui-tools.md`
+
+**Lavoro proposto.** Confrontare sulle app Qt e GTK del corpus il lettore esteso di Daodan con l'eseguibile agent-desktop (Apache-2.0), sullo schermo e sul bus privati. Il 20 dicembre hai deciso che sceglie la misura. Se l'eseguibile entra nell'immagine, scrivere la versione del ponte e la riga di copertura del passo 9.
+
+**Da dove viene.** `docs/plans/esplorazione-ui-guidata-dall-ai/osserva-agisci-verifica.md` («Chi realizza la parte AT-SPI», M5) e `docs/research/prompt-ui-tools.md` (agent-desktop).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] La misura M5 riporta gestori raggiunti, app chiuse e avvio sull'immagine di Kiri per i due bracci
+- [ ] L'eseguibile entra solo se raggiunge almeno un gestore in più su due progetti e non chiude nessuna app
+- [ ] Altrimenti resta il lettore esteso, con il motivo scritto
+
+#### 92 · D22.4 · Portare nel passo 7 l'esplorazione guidata che D22.3 ha deciso
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 92 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
+| Area | 22 Navigazione guidata da IA |
+| Funzione | Correzione: cambia il prodotto e lascia una prova |
+| Risponde alla tua richiesta | finire gli esploratori UI |
+| Etichette | `daodan-guida-ui-ia`, `w9`, `correzione`, `dopo-mvp`, `modal-su-richiesta`, `nuova` |
+| Viene dopo | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria |
+| Sblocca | Nessuna |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/plans/esplorazione-ui-guidata-dall-ai.md`
+
+**Lavoro proposto.** Integrare nel passo 7 la sessione con memoria, frontiera e prestito al modello che oggi vive nel benchmark, con la guida spenta di default.
+
+**Da dove viene.** `docs/plans/esplorazione-ui-guidata-dall-ai.md` («Stato al 17 dicembre», riga «Futuro»).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Con la guida spenta l'analisi ordinaria dà lo stesso esito di prima
+- [ ] Con la guida accesa ogni gesto ha bersaglio verificato, effetto osservato e prova
+
+#### 93 · D22.5 · Valutare Cua Driver e Playwright MCP sullo schermo privato di Daodan
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 93 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
+| Area | 22 Navigazione guidata da IA |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Risponde alla tua richiesta | valutazione e intake delle repo per esplorazione UI, device testing e computer use |
+| Etichette | `daodan-guida-ui-ia`, `w9`, `misura`, `dopo-mvp`, `modal-su-richiesta`, `nuova`, `intake` |
+| Viene dopo | D22.2 Navigazione scritta e assistita su app reali |
+| Sblocca | Nessuna |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/plans/esplorazione-ui-guidata-dall-ai/intake.md`
+- `docs/research/prompt-ui-tools.md`
+
+**Lavoro proposto.** Chiudere le due righe dell'intake rimaste «da valutare» e «da provare». Cua Driver (MIT per il driver): misurare la copertura in più rispetto ai lettori esistenti, spostando la finestra o aprendo una modale fra cattura e gesto. Playwright MCP (Apache-2.0): provare lo stesso contesto condiviso, con un solo invio del form. Le alternative in riserva, AutoCua e OpenAdapt, restano in riserva. Nessun accesso al desktop dell'utente.
+
+**Da dove viene.** `docs/plans/esplorazione-ui-guidata-dall-ai/intake.md` («Scelte per progetto») e `docs/research/prompt-ui-tools.md` (Cua Driver, Playwright e Playwright MCP, alternative in riserva).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni progetto ha un esito scritto nell'intake: adottato, tenuto in riserva o scartato, con la misura e la licenza
+- [ ] Nessun input raggiunge la finestra sbagliata
+- [ ] Recorder e misure del traffico restano associati alla visita
+
+#### 94 · D27.1 · Scegliere la prima piattaforma per una prova isolata
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 94 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
+| Area | 27 Piattaforme native e terminale |
+| Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
+| Risponde alla tua richiesta | finire gli esploratori UI |
+| Etichette | `daodan-piattaforme-native`, `w9`, `decisione`, `dopo-mvp` |
+| Viene dopo | Nessuna |
+| Sblocca | D27.4 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 1, priorità Low |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Una decisione motivata individua la piattaforma da provare o il motivo del rinvio
+- [ ] L’emulazione del browser mobile resta distinta dal supporto nativo
+
+**Scheda originale del foglio Jira.** Titolo: Scegliere la prima piattaforma per una prova isolata. Bloccata da: Nessuno. Sblocca: D27.2.
+
+- Lavoro richiesto: Confrontare Android e Windows nativo per domanda, supporto dei toolkit, isolamento, costo e osservabilità. Registrare separatamente iOS, macOS e terminale fuori dal perimetro corrente.
+- Criteri di accettazione: Una decisione motivata individua la piattaforma da provare o il motivo del rinvio. L’emulazione del browser mobile resta distinta dal supporto nativo.
+
+#### 95 · D27.4 · Valutare gli strumenti di prova su dispositivo per la piattaforma scelta
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 95 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
+| Area | 27 Piattaforme native e terminale |
+| Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
+| Risponde alla tua richiesta | valutazione e intake delle repo per esplorazione UI, device testing e computer use |
+| Etichette | `daodan-piattaforme-native`, `w9`, `misura`, `dopo-mvp`, `nuova`, `intake` |
+| Viene dopo | D27.1 Prima piattaforma per una prova isolata |
+| Sblocca | D27.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/backlog.md`
+- `docs/research/prompt-ui-tools.md`
+
+**Lavoro proposto.** Per la piattaforma scelta in D27.1 valutare lo strumento ufficiale prima di scrivere un pilota: per Android UI Automator, Appium e Maestro sull'emulatore headless; per Windows UI Automation, anche tramite Cua Driver. Per ognuno: licenza, che cosa legge, se gira nell'isolamento di Daodan e che cosa chiede alla macchina (`/dev/kvm`, disco, consenso).
+
+**Da dove viene.** `docs/backlog.md` (sezione 4, «Superfici differite»: Android e Windows) e `docs/research/prompt-ui-tools.md` (Cua Driver, guida Windows).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Una tabella dice per ogni strumento licenza, controlli letti, requisiti e se gira nell'isolamento
+- [ ] Uno è scelto per la prova minima di D27.2, oppure la lacuna è scritta con la causa
+- [ ] Nessuna esecuzione sull'host
+
+#### 96 · D27.2 · Definire la prova minima per la piattaforma scelta
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 96 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
+| Area | 27 Piattaforme native e terminale |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | finire gli esploratori UI |
+| Etichette | `daodan-piattaforme-native`, `w9`, `estensione`, `dopo-mvp` |
+| Viene dopo | D27.1 Prima piattaforma per una prova isolata: serve «piattaforma e perimetro approvati»; D27.4 Strumenti di prova su dispositivo per la piattaforma scelta |
+| Sblocca | D27.3 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 2, priorità Low |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il piano specifica come provare avvio, azione, chiamata ed effetto
+- [ ] Se manca l’isolamento il piano registra il blocco e non prevede esecuzione sull’host
+
+**Scheda originale del foglio Jira.** Titolo: Definire la prova minima per la piattaforma scelta. Bloccata da: D27.1. Sblocca: Nessuna.
+
+- Lavoro richiesto: Dopo la scelta, individuare un’app di riferimento, un ambiente isolato e un gesto verificabile. Definire limiti di risorse e condizioni di arresto.
+- Criteri di accettazione: Il piano specifica come provare avvio, azione, chiamata ed effetto. Se manca l’isolamento il piano registra il blocco e non prevede esecuzione sull’host.
+
+#### 97 · D27.3 · Eseguire la prova minima sulla piattaforma scelta
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 97 di 110 (dopo il prodotto minimo) |
+| Wave | W9 · Esploratori UI completi e intake degli strumenti |
+| Area | 27 Piattaforme native e terminale |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | finire gli esploratori UI |
+| Etichette | `daodan-piattaforme-native`, `w9`, `estensione`, `dopo-mvp`, `modal`, `nuova` |
+| Viene dopo | D27.2 Prova minima per la piattaforma scelta |
+| Sblocca | Nessuna |
+| Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/roadmap.md`
+- `docs/plans/refactoring.md`
+
+**Lavoro proposto.** Avviare l'app di riferimento nell'ambiente isolato, compiere il gesto e collegarlo alla chiamata e all'effetto.
+
+**Da dove viene.** `docs/roadmap.md` (Fase 3) e `docs/plans/refactoring.md` (T4.A.4).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] La prova riporta avvio, azione, chiamata ed effetto, oppure la lacuna con la causa (per Android `kvm_unavailable`)
+- [ ] Nessuna esecuzione sull'host
+
+### W10 · Metagrafo e mappa del flusso
+
+W10 fa della mappa un solo grafo da esplorare: più prospettive, più livelli di dettaglio, tecnico e funzionale sullo stesso disegno. La mappa del flusso applicativo, con schermate e gesti, è una delle sue prospettive.
+
+**Cancello di uscita.** Su due progetti reali il grafo mostra le cinque nature e si apre dal più sintetico al più dettagliato. Da un flusso funzionale si arriva ai simboli e da un simbolo si risale ai flussi. La mappa del flusso di due app reali coincide con il riferimento disegnato a mano.
+
+Il modello ha già molto (`docs/concepts/map-model.md`): cinque nature (`persone`, `logico`, `dati`, `codice`, `fisico`), nodi che si aprono sul posto nei loro sottonodi, corrispondenze fra nature, un filtro che evidenzia o nasconde, flussi con un nome e sette tipi fra cui `funzionale`. Manca l'unione: il grafo dell'App costruisce solo `persone`, `codice` e `fisico`, i tipi di flusso non filtrano il grafo e le schede stanno in un elenco. Il passo 7 registra già le schermate come nodi, ma non esiste ancora una tela che le mostri. Archify, che hai indicato, disegna i flussi operativi con corsie, fasi e percorso principale scritti da un agente, senza eseguire nulla: è un riferimento per la forma, non per la prova.
+
+| N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
+| --- | --- | --- | --- | --- | --- |
+| 98 | D31.1 Modello del metagrafo: prospettive, livelli e incroci (nuova) | `daodan-metagrafo` | decisione | D08.3, D20.2 | D29.1, D31.2 |
+| 99 | D29.1 Modello della mappa del flusso applicativo (nuova) | `daodan-mappa-flusso` | decisione | D31.1, D11.3, D12.2 | D29.2 |
+| 100 | D29.2 Mappa costruita dalle esplorazioni (nuova) | `daodan-mappa-flusso` | estensione | D29.1, D08.3 | D29.3 |
+| 101 | D31.2 Livelli logico e dati nello stesso grafo (nuova) | `daodan-metagrafo` | estensione | D31.1, D20.3 | D31.3, D31.4, D29.3 |
+| 102 | D31.3 Filtro per tipo di flusso, incrocio tecnico e funzionale (nuova) | `daodan-metagrafo` | estensione | D31.2 | Nessuna |
+| 103 | D31.4 Schede sui nodi, sintetiche e dettagliate (nuova) | `daodan-metagrafo` | estensione | D31.2, D14.2 | Nessuna |
+| 104 | D29.3 Mappa del flusso aperta in una tela nell'App (nuova) | `daodan-mappa-flusso` | estensione | D29.2, D31.2, D13.2 | D29.4 |
+| 105 | D29.4 Mappa del flusso modificabile e annotata (nuova) | `daodan-mappa-flusso` | estensione | D29.3, D14.2 | Nessuna |
+
+#### 98 · D31.1 · Scrivere il modello del metagrafo a prospettive e livelli
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 98 di 110 (dopo il prodotto minimo) |
+| Wave | W10 · Metagrafo e mappa del flusso |
+| Area | 31 Metagrafo a prospettive e livelli |
+| Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
+| Risponde alla tua richiesta | metagrafo unico a più prospettive e più livelli di dettaglio |
+| Etichette | `daodan-metagrafo`, `w10`, `decisione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D08.3 Dal gesto al risultato; D20.2 Recuperare una risposta non valida |
+| Sblocca | D29.1, D31.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/concepts/map-model.md`
+- `daodan/core/app_view.py`
+
+**Lavoro proposto.** Scrivere in un documento di disegno che cosa manca perché la mappa sia un solo grafo da esplorare. Il modello ha già cinque nature, apertura sul posto, corrispondenze e filtro per natura, ma il grafo dell'App costruisce solo `persone`, `codice` e `fisico`: `logico` e `dati` stanno nella mappa del sistema, i tipi di flusso non filtrano il grafo e le schede stanno in un elenco. Definire i livelli di dettaglio dal più sintetico al più dettagliato, come un flusso funzionale si legge sui nodi tecnici che attraversa e che cosa si vede a ogni livello. Disegnare a mano due progetti reali come riferimento.
+
+**Da dove viene.** Tua richiesta del 20 dicembre. Il modello attuale è in `docs/concepts/map-model.md`; il limite dei livelli è in `daodan/core/app_view.py` (`SUPPORTED_LEVELS`).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il documento dice, per ogni natura e ogni livello, quali nodi si vedono, in che cosa si aprono e quali frecce restano
+- [ ] Dice come si incrociano un flusso funzionale e i nodi tecnici
+- [ ] I due riferimenti disegnati a mano sono nel repository
+- [ ] Ogni scelta aperta è scritta come domanda per te
+
+#### 99 · D29.1 · Definire il modello della mappa del flusso applicativo
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 99 di 110 (dopo il prodotto minimo) |
+| Wave | W10 · Metagrafo e mappa del flusso |
+| Area | 29 Mappa del flusso applicativo |
+| Funzione | Decisione: chiude con una scelta scritta e la misura che la sostiene |
+| Risponde alla tua richiesta | mappa del flusso in un editor o visualizzatore tipo FigCraft |
+| Etichette | `daodan-mappa-flusso`, `w10`, `decisione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D12.2 Finestre cambiate e controlli assenti; D11.3 Gesti e risposte nei due flussi web; D31.1 Modello del metagrafo: prospettive, livelli e incroci |
+| Sblocca | D29.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/architecture/steps/07-run-and-observe.md`
+- `docs/comparison.md`
+
+**Lavoro proposto.** Dentro il modello del metagrafo di D31.1, come prospettiva `persone` e non come grafo separato, definire schermate, gesti e transizioni a partire da ciò che il passo 7 registra già (nodi `schermata`, pressioni, effetti). Decidere il formato del file e se la tela è di sola lettura o anche di modifica. Disegnare a mano due app reali con quel modello, come riferimento. Valutare come forma del flusso le corsie per attore, le fasi e il percorso principale del tipo «Workflow» di Archify (Apache-2.0): lì li scrive un agente e nessuno li osserva, in Daodan vengono dalle esplorazioni.
+
+**Da dove viene.** Tua richiesta del 20 dicembre. Il passo 7 ha già i nodi `schermata` (`docs/architecture/steps/07-run-and-observe.md`). Archify è in `docs/comparison.md`, letto al commit `93151de4`.
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Una specifica dice che cosa è una schermata, quando due schermate sono la stessa, che cosa porta una freccia e dove sta il file
+- [ ] I due riferimenti disegnati a mano sono nel repository
+
+#### 100 · D29.2 · Costruire la mappa del flusso dalle esplorazioni
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 100 di 110 (dopo il prodotto minimo) |
+| Wave | W10 · Metagrafo e mappa del flusso |
+| Area | 29 Mappa del flusso applicativo |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | mappa del flusso in un editor o visualizzatore tipo FigCraft |
+| Etichette | `daodan-mappa-flusso`, `w10`, `estensione`, `dopo-mvp`, `modal-su-richiesta`, `nuova` |
+| Viene dopo | D08.3 Dal gesto al risultato; D29.1 Modello della mappa del flusso applicativo |
+| Sblocca | D29.3 |
+| Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**Lavoro proposto.** Per ogni schermata osservata salvare immagine, controlli e ingresso. Per ogni gesto salvare la freccia verso la schermata raggiunta, con le funzioni eseguite.
+
+**Da dove viene.** Tua richiesta del 20 dicembre.
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Su Robot Shop e Linkding la mappa generata è confrontata con il riferimento di D29.1: schermate e frecce giuste, mancanti e in più sono contate
+- [ ] Una schermata non raggiunta è una lacuna con la causa
+
+#### 101 · D31.2 · Portare i livelli logico e dati nel grafo dell'App
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 101 di 110 (dopo il prodotto minimo) |
+| Wave | W10 · Metagrafo e mappa del flusso |
+| Area | 31 Metagrafo a prospettive e livelli |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | metagrafo unico a più prospettive e più livelli di dettaglio |
+| Etichette | `daodan-metagrafo`, `w10`, `estensione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D20.3 Mappa generata contro due riferimenti indipendenti; D31.1 Modello del metagrafo: prospettive, livelli e incroci |
+| Sblocca | D31.3, D31.4, D29.3 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/concepts/map-model.md`
+- `daodan/core/system_levels.py`
+
+**Lavoro proposto.** Far costruire al servizio della mappa anche le nature `logico` e `dati`, con i nodi della mappa del sistema (funzionalità, servizi, entità) nello stesso grafo dei moduli. Un nodo logico si apre in ciò che lo realizza, con le corrispondenze che il modello ha già. Vista e filtro restano calcolati in un solo punto, sul servizio.
+
+**Da dove viene.** `docs/concepts/map-model.md` («Natures», «Depth», «Correspondences») e `daodan/core/system_levels.py`.
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Su due progetti reali il grafo mostra le cinque nature, e un nodo logico si apre nei file e nei simboli che lo realizzano
+- [ ] Con le sole nature di oggi la vista è identica a prima
+- [ ] Un nodo senza prova resta dichiarato, oppure è una lacuna con la causa
+
+#### 102 · D31.3 · Filtrare il grafo per tipo di flusso e incrociare tecnico e funzionale
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 102 di 110 (dopo il prodotto minimo) |
+| Wave | W10 · Metagrafo e mappa del flusso |
+| Area | 31 Metagrafo a prospettive e livelli |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | metagrafo unico a più prospettive e più livelli di dettaglio |
+| Etichette | `daodan-metagrafo`, `w10`, `estensione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D31.2 Livelli logico e dati nello stesso grafo |
+| Sblocca | Nessuna |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/concepts/map-model.md`
+- `daodan/core/system_map.py`
+
+**Lavoro proposto.** Aggiungere al filtro i tipi di flusso della mappa del sistema (`funzionale`, `operativo`, `tecnico`, `dati` e gli altri). Scelto un flusso con un nome, il grafo accende i nodi che attraversa a ogni livello aperto, e da un nodo tecnico si vedono i flussi funzionali che lo usano. Il flusso si segue passo per passo anche attraverso i gruppi chiusi, come già fa la vista di un flusso.
+
+**Da dove viene.** `docs/concepts/map-model.md` («Flows», «Nature filter», «Following a flow across groups») e `daodan/core/system_map.py` (`FLOW_TYPES`).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Su due progetti reali, da un flusso funzionale si arriva ai simboli che lo realizzano e da un simbolo si risale ai flussi che lo attraversano, con la prova di ogni passo
+- [ ] Un tratto senza prova è segnato come da provare
+- [ ] Il tempo di risposta della vista è misurato sul progetto più denso
+
+#### 103 · D31.4 · Mostrare le schede sui nodi a ogni livello di dettaglio
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 103 di 110 (dopo il prodotto minimo) |
+| Wave | W10 · Metagrafo e mappa del flusso |
+| Area | 31 Metagrafo a prospettive e livelli |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | metagrafo unico a più prospettive e più livelli di dettaglio |
+| Etichette | `daodan-metagrafo`, `w10`, `estensione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D14.2 Conflitti, note e fonti dopo una nuova analisi; D31.2 Livelli logico e dati nello stesso grafo |
+| Sblocca | Nessuna |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/overview/surfaces.md`
+- `docs/concepts/map-model.md`
+
+**Lavoro proposto.** Portare sul nodo la sua scheda: una riga di sintesi quando il nodo è chiuso, la scheda intera quando è aperto, con la data e chi l'ha scritta o confermata. Vale per le schede legate ai simboli e per i nodi, i flussi e le aree della mappa del sistema. Solo componenti di Sigrid: ciò che manca si aggiunge a Sigrid, generico.
+
+**Da dove viene.** `docs/overview/surfaces.md` («Read a project's history», le schede) e `docs/concepts/map-model.md` («Compact view»).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Ogni nodo con una scheda la mostra ai due livelli, e da lì si arriva alla sua cronologia
+- [ ] Una scheda il cui simbolo è cambiato è segnata come da rivedere
+- [ ] Nessun segreto compare in una scheda
+
+#### 104 · D29.3 · Aprire la mappa del flusso in una tela nell'App
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 104 di 110 (dopo il prodotto minimo) |
+| Wave | W10 · Metagrafo e mappa del flusso |
+| Area | 29 Mappa del flusso applicativo |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | mappa del flusso in un editor o visualizzatore tipo FigCraft |
+| Etichette | `daodan-mappa-flusso`, `w10`, `estensione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D13.2 Recupero quando il grafo supera il limite; D29.2 Mappa costruita dalle esplorazioni; D31.2 Livelli logico e dati nello stesso grafo |
+| Sblocca | D29.4 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `AGENTS.md`
+
+**Lavoro proposto.** Mostrare le schermate come riquadri e i gesti come frecce sulla stessa tela del metagrafo, con gli stessi livelli e lo stesso filtro e con i soli componenti di Sigrid. Da una freccia si apre la prova del passo.
+
+**Da dove viene.** Tua richiesta del 20 dicembre; regola «Un solo aspetto per tutta la suite» di `AGENTS.md`.
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] La tela si apre da un file `.daodan` senza i sorgenti
+- [ ] Da ogni freccia si arriva alla prova e si torna alla stessa posizione
+- [ ] Ciò che manca a Sigrid è aggiunto a Sigrid, generico
+
+#### 105 · D29.4 · Modificare e annotare la mappa del flusso
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 105 di 110 (dopo il prodotto minimo) |
+| Wave | W10 · Metagrafo e mappa del flusso |
+| Area | 29 Mappa del flusso applicativo |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | mappa del flusso in un editor o visualizzatore tipo FigCraft |
+| Etichette | `daodan-mappa-flusso`, `w10`, `estensione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D14.2 Conflitti, note e fonti dopo una nuova analisi; D29.3 Mappa del flusso aperta in una tela nell'App |
+| Sblocca | Nessuna |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**Lavoro proposto.** Rinominare schermate, unire doppioni, aggiungere note e flussi con un nome. Conservare le modifiche dopo una nuova analisi.
+
+**Da dove viene.** Tua richiesta del 20 dicembre.
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Dopo una nuova analisi le modifiche valide restano e quelle su schermate scomparse sono segnalate
+- [ ] Ciò che è scritto a mano è distinto da ciò che è osservato
+
+### W11 · Guida finale e spiegazione dei rilievi
+
+W11 trasforma ciò che Daodan sa del progetto in una guida che si legge, in una spiegazione per ogni rilievo del revisore e in una documentazione finale che si esporta.
+
+**Cancello di uscita.** Da un file `.daodan` si apre la guida. Ogni rilievo della review ha la sua spiegazione con le fonti. La documentazione finale si esporta senza segreti e si apre senza Daodan.
+
+Nel repository la guida è una proposta con specifica e piano (`docs/specs/proposed/guida-e-review.md`, `docs/plans/guida-e-review.md`). D26.3 apre la spiegazione su un rilievo alla volta, per ciascun rilievo del rapporto: è la tua richiesta di spiegare ogni errore trovato dal revisore.
+
+| N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
+| --- | --- | --- | --- | --- | --- |
+| 106 | D26.1 Lettura locale di un flusso salvato | `daodan-guida-mxplain` | estensione | Nessuna | D26.2 |
+| 107 | D26.2 Ripresa della stesura della guida | `daodan-guida-mxplain` | estensione | D26.1, D14.2 | D26.3, D26.5 |
+| 108 | D26.3 Spiegare un singolo rilievo con Mxplain | `daodan-guida-mxplain` | estensione | D26.2 | D26.4 |
+| 109 | D26.4 Conservare e riesaminare le decisioni di review | `daodan-guida-mxplain` | estensione | D26.3 | Nessuna |
+| 110 | D26.5 Guida esportata come documentazione finale (nuova) | `daodan-guida-mxplain` | estensione | D26.2 | Nessuna |
+
+#### 106 · D26.1 · Realizzare la lettura locale di un flusso salvato
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 106 di 110 (dopo il prodotto minimo) |
+| Wave | W11 · Guida finale e spiegazione dei rilievi |
+| Area | 26 Guida del progetto e Mxplain |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | creazione della documentazione finale |
+| Etichette | `daodan-guida-mxplain`, `w11`, `estensione`, `dopo-mvp` |
+| Viene dopo | Nessuna |
+| Sblocca | D26.2 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 1, priorità Low |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Da un file portabile si apre la prova di un passaggio e si torna alla stessa posizione della guida
+- [ ] Le parti senza prova sono esplicite
+
+**Scheda originale del foglio Jira.** Titolo: Realizzare la lettura locale di un flusso salvato. Bloccata da: Nessuno. Sblocca: D26.2.
+
+- Lavoro richiesto: Comporre la guida da grafo, flussi e schede già presenti. Provare Robot Shop e Linkding senza motore IA.
+- Criteri di accettazione: Da un file portabile si apre la prova di un passaggio e si torna alla stessa posizione della guida. Le parti senza prova sono esplicite.
+
+#### 107 · D26.2 · Consentire la ripresa della stesura della guida
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 107 di 110 (dopo il prodotto minimo) |
+| Wave | W11 · Guida finale e spiegazione dei rilievi |
+| Area | 26 Guida del progetto e Mxplain |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | creazione della documentazione finale |
+| Etichette | `daodan-guida-mxplain`, `w11`, `estensione`, `dopo-mvp` |
+| Viene dopo | D14.2 Conflitti, note e fonti dopo una nuova analisi: serve «gestione di modifiche e conflitti»; D26.1 Lettura locale di un flusso salvato: serve «navigazione e fonti della guida» |
+| Sblocca | D26.3, D26.5 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 3, priorità Low |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Dopo interruzione e ripresa le sezioni valide rimangono identiche
+- [ ] Le sezioni superate indicano la fonte cambiata
+
+**Scheda originale del foglio Jira.** Titolo: Consentire la ripresa della stesura della guida. Bloccata da: D26.1, D14.2. Sblocca: D26.3.
+
+- Lavoro richiesto: Associare le sezioni alle fonti della revisione. Aggiornare le sole sezioni interessate da modifiche e preservare le note manuali.
+- Criteri di accettazione: Dopo interruzione e ripresa le sezioni valide rimangono identiche. Le sezioni superate indicano la fonte cambiata.
+
+#### 108 · D26.3 · Spiegare un singolo rilievo con Mxplain
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 108 di 110 (dopo il prodotto minimo) |
+| Wave | W11 · Guida finale e spiegazione dei rilievi |
+| Area | 26 Guida del progetto e Mxplain |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | spiegazione di ogni errore trovato dal revisore |
+| Etichette | `daodan-guida-mxplain`, `w11`, `estensione`, `dopo-mvp` |
+| Viene dopo | D26.2 Ripresa della stesura della guida: serve «salvataggio e ripresa delle sezioni» |
+| Sblocca | D26.4 |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 4, priorità Low |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il lettore distingue fatto, valutazione e dubbio
+- [ ] La spiegazione si riapre sulla stessa revisione e non rigenera l’intero rapporto
+
+**Scheda originale del foglio Jira.** Titolo: Spiegare un singolo rilievo con Mxplain. Bloccata da: D26.2. Sblocca: D26.4.
+
+- Lavoro richiesto: Importare un rapporto con rilievi provati e contestati. Aprire una spiegazione legata a un solo rilievo e alle sue fonti.
+- Criteri di accettazione: Il lettore distingue fatto, valutazione e dubbio. La spiegazione si riapre sulla stessa revisione e non rigenera l’intero rapporto.
+
+#### 109 · D26.4 · Conservare e riesaminare le decisioni di review
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 109 di 110 (dopo il prodotto minimo) |
+| Wave | W11 · Guida finale e spiegazione dei rilievi |
+| Area | 26 Guida del progetto e Mxplain |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | spiegazione di ogni errore trovato dal revisore |
+| Etichette | `daodan-guida-mxplain`, `w11`, `estensione`, `dopo-mvp` |
+| Viene dopo | D26.3 Spiegare un singolo rilievo con Mxplain: serve «rilievo persistente e collegato alle fonti» |
+| Sblocca | Nessuna |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | Sì: livello 5, priorità Low |
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Riaprendo il progetto si vedono la decisione attuale e quelle precedenti
+- [ ] Una modifica estranea non invalida la decisione
+
+**Scheda originale del foglio Jira.** Titolo: Conservare e riesaminare le decisioni di review. Bloccata da: D26.3. Sblocca: Nessuna.
+
+- Lavoro richiesto: Registrare scelta, autore, motivazione e prove per il rilievo. Segnalare le decisioni da riesaminare dopo una modifica pertinente.
+- Criteri di accettazione: Riaprendo il progetto si vedono la decisione attuale e quelle precedenti. Una modifica estranea non invalida la decisione.
+
+#### 110 · D26.5 · Esportare la guida come documentazione finale del progetto
+
+| Campo | Valore |
+| --- | --- |
+| Numero | 110 di 110 (dopo il prodotto minimo) |
+| Wave | W11 · Guida finale e spiegazione dei rilievi |
+| Area | 26 Guida del progetto e Mxplain |
+| Funzione | Estensione: aggiunge una capacità nuova |
+| Risponde alla tua richiesta | creazione della documentazione finale |
+| Etichette | `daodan-guida-mxplain`, `w11`, `estensione`, `dopo-mvp`, `nuova` |
+| Viene dopo | D26.2 Ripresa della stesura della guida |
+| Sblocca | Nessuna |
+| Corsa a pagamento | No |
+| Stato al 20 dicembre | Da fare. |
+| Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
+
+**File da avere davanti** (esistono su `develop`):
+
+- `docs/specs/proposed/guida-e-review.md`
+
+**Lavoro proposto.** Produrre dalla guida un documento autonomo del progetto, con le fonti di ogni sezione e i rilievi spiegati.
+
+**Da dove viene.** `docs/specs/proposed/guida-e-review.md` (esportazione facoltativa).
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+
+**Fatto quando** (i punti diventano i passi dell'attività in Ethel):
+
+- [ ] Il documento si apre senza Daodan
+- [ ] Ogni sezione cita la sua fonte, le parti senza prova sono esplicite e nessun segreto compare
+
+### Android
+
+Hai nominato Android tra le tecnologie «in essere». Oggi Daodan legge il codice Kotlin e Java (copertura dichiarata 80%), ma l’esecuzione di un’app Android è allo 0% in `docs/technology-support.md`: non c’è un emulatore dentro Kiri. Per questo Android entra nel prodotto minimo solo come lettura statica (moduli, chiamate, ingressi, dipendenze) e l’esecuzione sta in D27.1, D27.2 e D27.3, in W9.
+
+Il passo esiste già nel piano del repository: T4.A.4 in `docs/plans/refactoring.md`, un emulatore senza finestra dentro il container. Chiede `/dev/kvm` esposto dal motore e il tuo consenso per i termini dell’SDK e circa 4 GB di download. Dove `/dev/kvm` manca resta la lacuna `kvm_unavailable`.
+
+Se vuoi l’esecuzione Android dentro il prodotto minimo, D27.1, D27.2 e D27.3 salgono in W3 con Android come piattaforma scelta. Stima mia, non misurata: due o tre settimane in più e almeno una corsa a pagamento su una macchina con `/dev/kvm`.
+
+### Che cosa può anticipare
+
+Tre attività non dipendono da nulla del prodotto minimo e possono partire in parallelo a W2 o W3 se hai una sessione libera: D17.1, D19.1 e D21.1. Sono sole misure o preparazioni e non toccano `daodan/`.
+
+## 13. Che cosa cambia rispetto al foglio Jira
+
+- Tredici attività nuove: D04.5, D04.6, D07.5, D07.6, D07.7, D07.8, D08.4, D10.3 e D28.1–D28.5.
+- Quattro dipendenze aggiunte: D07.3 aspetta D04.5, perché il pilota contiene monorepo pnpm. D07.4 aspetta le correzioni D07.5–D07.8 e D10.3. D11.1 aspetta D07.7. D09.2 aspetta la decisione DR-D17.
+- Le priorità del foglio non servono più all’ordine: decide la wave. Dentro una wave parte prima ciò che non dipende da nulla.
+
+- Quindici attività aggiunte il 20 dicembre su tua richiesta, tutte dopo il prodotto minimo: D09.4, D09.5, D12.3, D17.4, D22.4, D25.4, D26.5, D27.3, D29.1–D29.4 e D30.1–D30.3. Due aree nuove: 29 Mappa del flusso applicativo e 30 Analisi white-hat. L'ex W8 è divisa in quattro: W8, W9, W10 e W11.
+- Quattro attività per il metagrafo aggiunte il 20 dicembre su tua richiesta, in W10: D31.1–D31.4, nell'area nuova 31 Metagrafo a prospettive e livelli. La mappa del flusso (D29.1–D29.4) passa da W9 a W10 e diventa una prospettiva del metagrafo. La guida (D26.1–D26.5) passa da W10 a W11.
+- Quattro attività di intake aggiunte il 20 dicembre su tua richiesta, in W9: D12.4, D12.5, D22.5 e D27.4. Portano nel piano le misure M1–M5 e i progetti che l'intake del repository lascia «da valutare». D12.1 e D12.2 dicono ora da dove partono dopo la pull request 133.
+- Due attività nate dalla misura del passo 4 (pull request 134), nel prodotto minimo: D04.7 con i tre difetti che ricorrono in due casi e D04.8 con cinque domande di contratto. D04.1 è chiusa.
+- D03.2 ha sette sotto-attività nate dall'esito di D03.1. Le altre attività si dividono allo stesso modo quando la loro misura esiste: dividerle prima vorrebbe dire inventare i casi.
+- DR-D12 non è più aperta: l'ha chiusa l'ADR del 14 dicembre.
+
+## 14. Che cosa ho verificato e che cosa no
+
+Verificato:
+
+- I prompt del prodotto minimo hanno tutti obiettivo, lavoro, criterio di completamento e forma del rapporto finale.
+- I percorsi di file citati nei prompt esistono su `develop`, tranne tre che le attività stesse devono creare.
+- La sequenza intera non mette mai un'attività prima di una da cui dipende.
+- I conteggi di `matrix.json` che D03.2 cita li ho ricontati sul file.
+- Le domande delle 23 decisioni sono copiate dal rapporto della deep review.
+
+Non verificato:
+
+- Nessun prompt è stato provato in una sessione vera, tranne D03.1, che hai lanciato tu. Non ho prove che le cinque aggiunte a D03.2a migliorino il tuo testo.
+- Le durate delle wave sono una mia stima, non una misura.
+- Della misura di D04.1 ho letto il README del benchmark, il rapporto e le cause su `develop`: non l'ho rifatta e non ho aperto le 97 correzioni al corpus. Della correzione di D04.2 ho letto il commit e il suo test e ho visto Verify verde su `develop`.
+- D04.7 e D04.8 sono mie proposte, scritte dalle cause della misura: i loro prompt non sono stati provati.
+- Della misura di Senior Review (pull request 136) ho letto il README del benchmark: il caso sta fuori dal repository e non l'ho visto.
+- `matrix.json` e lo script che lo produce non sono su `develop`.
+- Niente è stato compilato, provato o lanciato su Modal per scrivere questo piano.
+- In Ethel non è stato caricato nulla: questa sessione non ha il collegamento.
+- Le 23 attività aggiunte il 20 dicembre sono mie proposte, scritte dai documenti del repository. Di Decepticon ho letto solo la pagina del progetto: non l'ho provato.
+- Dell'intake degli strumenti UI ho letto i documenti su `develop` e la pull request 133: non ho rifatto nessuna misura e non ho provato nessuno dei progetti. Di Archify ho letto README, riferimento degli schemi e un esempio di workflow al commit `93151de4`.
+- Del metagrafo ho letto il modello su `develop` (`docs/concepts/map-model.md`) e il limite dei livelli in `daodan/core/app_view.py`: non ho aperto l'App.
+
+I passi «Fatto quando» sono ricavati in automatico dal criterio di completamento di ogni prompt, spezzato alle pause: qualcuno è lungo.

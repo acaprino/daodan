@@ -1393,7 +1393,7 @@ def test_the_app_goes_from_an_address_to_a_run_and_says_its_state(tmp_path, monk
         assert [(file["path"], file["language"], file["status"], file["symbols"], file.get("mark")) for file in premap["files"]] == [("a.py", "Python", "parsed", 1, "python")]
         assert premap["languages"] == [{"name": "Python", "files": 1}] and isinstance(premap["excluded"], list)
         assert isinstance(request(port, "/api/app/entries")[1]["entries"], list)
-        assert request(port, "/api/app/unlinked")[1] == {"gaps": [], "count": 0}  # no rule is recorded
+        assert request(port, "/api/app/unlinked") == (200, {"gaps": [], "count": 0, "available": False})  # no rule is recorded
         drawn = request(port, "/api/app/graph")[1]
         assert drawn["files"] == 1 and sum(len(node["files"]) for node in drawn["nodes"]) == 1
         assert drawn["open"] == []
@@ -2736,6 +2736,27 @@ def test_highlighting_dims_the_others_and_lights_a_closed_group_with_how_many_it
     assert {ref: node.get("lit") for ref, node in code.items() if node.get("lit")} == {
         "build:api": 1, "build:web": 1, "group:technologies": 1}
     assert {ref for ref, node in code.items() if node.get("dim")} == {"external:gateway", "external:stripe"}
+
+
+def test_the_view_gives_each_node_and_open_group_its_natures_and_each_edge_the_families_it_counts():
+    envelope = natured()
+    envelope["relations"].append({"ref": "triggers:build:web->external:gateway", "kind": "triggers",
+                                  "source": "build:web", "target": "external:gateway", "status": "confirmed",
+                                  "evidence": []})
+    found = app_view.view(envelope, ("build:api", "group:technologies"))
+    assert {node["id"]: node["natures"] for node in found["nodes"]} == {
+        "build:web": ["codice"], "file:api/main.py": ["codice"], "technology:react": ["codice"],
+        "external:gateway": ["logico", "fisico"], "external:stripe": ["logico", "fisico"]}
+    assert {group["id"]: group["natures"] for group in found["open"]} == {
+        "build:api": ["codice"], "group:technologies": ["codice"]}
+    # a kind the table does not know adds no family
+    assert {edge["id"]: edge["families"] for edge in found["edges"]} == {
+        "external:gateway->build:api": ["Flusso"], "file:api/main.py->external:stripe": ["Comunicazione"],
+        "build:web->file:api/main.py": ["Dipendenza"], "build:web->technology:react": ["Comunicazione"],
+        "build:web->external:gateway": []}
+    # an arrow through hidden nodes has the families of every kind it counts, in the order of EDGE_FAMILIES
+    arrow, = app_view.view(natured(), natures=["logico"], mode="hide")["edges"]
+    assert arrow["counts"] == {"calls": 1, "uses": 1} and arrow["families"] == ["Comunicazione", "Flusso"]
 
 
 def test_a_large_group_opens_in_blocks_with_a_node_for_the_others_and_loses_no_child():
