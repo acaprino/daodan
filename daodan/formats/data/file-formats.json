@@ -26,5 +26,5 @@
  "makefiles": "(?i)^((gnu)?makefile(\\..+)?|.+\\.(mak|mms)|descrip\\.mms)$",
  "build_folders": ["profiles"],
  "dependency_directories": ["__pycache__", "build", "dist", "node_modules", "target", "vendor", "venv"],
- "read_dot_directories": [".config", ".github", ".maestro", ".mise"]
+ "read_dot_directories": [".buildkite", ".config", ".github", ".maestro", ".mise", ".mvn", ".pipelines"]
 }

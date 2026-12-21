@@ -7,7 +7,7 @@ One rule, owned here, for every script that walks a tree:
 - what Git ignores, when the target is inside a work tree that does not
   ignore it and git answers;
 - every directory whose name starts with a dot, but those whose files the
-  stack tool reads (`file_formats.READ_DOT_DIRECTORIES`: `.github`, `.maestro`);
+  stack tool reads (the format register's `READ_DOT_DIRECTORIES`);
 - dependency and build directories, by name, but those Git tracks a file in and
   Linguist does not call vendored: pypa/build keeps its own code in `src/build/`,
   a Go project its packaging in `build/package/`, and the name is no reason to
