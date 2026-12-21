@@ -320,17 +320,19 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. 14 casi da NormCap, GeoLibre e Linkding con varianti controllate. Il confronto è pronto, la misura è da eseguire.",
    "criteri": [
     {
      "testo": "I casi stanno accanto alla scheda di D28.1, senza valori privati veri, e un confronto con l'inventario prodotto è pronto come test o driver",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/inventory.tsv, cases.tsv e inventory.py. Esito, motivo e revisione per ogni caso, dati privati fittizi."
     }
    ],
-   "prove": [],
+   "prove": [
+    "1ee5e27da"
+   ],
    "madre": null
   },
   {

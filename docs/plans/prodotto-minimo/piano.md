@@ -134,7 +134,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 4 | D18.3 Controllare la pubblicazione | W0 | rilascio | D18.2 |  |  |
 | 5 | D28.1 Scheda del prodotto minimo | W1 | misura | Nessuna |  | Fatta |
 | 6 | D28.2 Inventario dei rilievi aperti | W1 | misura | Nessuna |  | Fatta |
-| 7 | D01.1 Casi limite dell’inventario | W1 | misura | Nessuna |  | Pronta |
+| 7 | D01.1 Casi limite dell’inventario | W1 | misura | Nessuna |  | Fatta |
 | 8 | D02.1 Casi di lettura completa e parziale | W1 | misura | Nessuna |  | Pronta |
 | 9 | D03.1 Tecnologie senza regola | W1 | misura | Nessuna |  | Fatta |
 | 10 | D04.1 Moduli attesi e rilevati | W1 | misura | Nessuna |  | Fatta |
@@ -276,7 +276,7 @@ Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minim
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 7 | D01.1 Casi limite dell’inventario | W1 | misura | Nessuna | Pronta |
+| 7 | D01.1 Casi limite dell’inventario | W1 | misura | Nessuna | Fatta |
 | 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 | Da fare |
 
 ### 02 Lettura del codice · `daodan-lettura-codice`
@@ -941,11 +941,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Wave | W1 · Metro e misura di base |
 | Area | 01 Inventario e formati |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-inventario`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-inventario`, `w1`, `misura`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D01.2, D02.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. 14 casi da NormCap, GeoLibre e Linkding con varianti controllate. Il confronto è pronto, la misura è da eseguire. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità Low |
 
 **Obiettivo.** Un insieme di casi con esito atteso per il passo 1 (docs/architecture/steps/01-list-files.md, daodan/core/file_inventory.py).
@@ -978,7 +978,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] I casi stanno accanto alla scheda di D28.1, senza valori privati veri, e un confronto con l'inventario prodotto è pronto come test o driver
+- [x] I casi stanno accanto alla scheda di D28.1, senza valori privati veri, e un confronto con l'inventario prodotto è pronto come test o driver
 
 **Scheda originale del foglio Jira.** Titolo: Fissare i casi limite dell’inventario. Bloccata da: Nessuno. Sblocca: D01.2, D02.2.
 
