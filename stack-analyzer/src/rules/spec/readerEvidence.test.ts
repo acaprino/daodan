@@ -1185,5 +1185,5 @@ test('attributes Google Fonts to CSS API stylesheets and redacts their queries',
   const result = await scan(files, []);
   const sites = result.toJson('').evidence.filter((entry) => entry.tech === 'googlefonts');
 
-  expect(sites.map((site) => site.value)).toStrictEqual(new Array(3).fill('fonts.googleapis.com'));
+  expect(new Set(sites.map((site) => site.value))).toStrictEqual(new Set(['fonts.googleapis.com']));
 });

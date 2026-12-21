@@ -42,7 +42,7 @@ function named(segments: string[]): { name: string; version: string } | undefine
   return npmName.test(name) ? { name, version: at === -1 ? '' : spec.slice(at + 1) } : undefined;
 }
 
-function webUrl(address: string): URL | undefined {
+function webUrl(address: string): undefined | URL {
   try {
     const url = new URL(address.startsWith('//') ? `https:${address}` : address);
     return url.protocol === 'https:' || url.protocol === 'http:' ? url : undefined;
