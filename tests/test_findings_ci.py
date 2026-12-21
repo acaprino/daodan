@@ -798,7 +798,7 @@ def test_conditional_chdir_does_not_assign_commands_to_the_wrong_package():
     for script, expected in (("cd api && make", "api"), ("cd api || make", None),
                              ("(cd api && make)", None), ("cd api & make", None)):
         job = {}
-        renovate._alternatives(job, [("job", script, ".")])
+        renovate._alternatives(job, [("job", script, ".", ())])
         assert job["alternatives"][-1]["cwd"] == expected
 
 

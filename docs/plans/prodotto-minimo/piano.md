@@ -4,7 +4,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json), i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). La [verifica D03.2b](../../../benchmarks/stack-coverage/ownership.md) distingue i moduli osservati in Kiri dalle attribuzioni della scansione rapida. La sezione 3 riporta la sequenza delle attività principali.
 
-**Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 6 attività principali su 12. La [PR #155](https://github.com/acaprino/daodan/pull/155) documenta i [risultati sui moduli](../../../benchmarks/module-discovery/w2/README.md) e le [prove sui passi 4–6](../../../benchmarks/minimum-product/w2.md). Restano sei verifiche aperte. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
+**Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 7 attività principali su 12. La [PR #155](https://github.com/acaprino/daodan/pull/155) documenta i [risultati sui moduli](../../../benchmarks/module-discovery/w2/README.md) e le [prove sui passi 4–6](../../../benchmarks/minimum-product/w2.md). La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. Restano cinque verifiche aperte. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
 
 **Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue, di cui 18 ancora aperte.
 
@@ -170,7 +170,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 |  | In corso · confronto W2 |
 | 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 |  | In corso · dati W1 parziali |
 | 23 | D04.5 Monorepo pnpm, Yarn e Bun | W2 | correzione | D04.1, D28.2, DR-D7 |  | In corso · Hono e Polar |
-| 24 | D04.6 Lettore CI completo | W2 | correzione | D28.2, DR-D18 |  | In corso · matrice CI |
+| 24 | D04.6 Lettore CI completo | W2 | correzione | D28.2, DR-D18 |  | Fatta · #158 |
 | 25 | D04.7 Tre difetti ricorrenti del passo 4 | W2 | correzione | D04.1 |  | In corso · 1 legame uv |
 | 26 | D04.8 Contratto del passo 4: cinque domande | W2 | decisione | D04.1 |  | Fatta · #155 |
 | 27 | D05.2 Risoluzione delle chiamate e indici parziali | W2 | correzione | D05.1, D02.2 |  | In corso · indici nativi |
@@ -327,7 +327,7 @@ Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo
 | 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 | In corso · confronto W2 |
 | 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 | In corso · dati W1 parziali |
 | 23 | D04.5 Monorepo pnpm, Yarn e Bun (nuova) | W2 | correzione | D04.1, D28.2, DR-D7 | In corso · Hono e Polar |
-| 24 | D04.6 Lettore CI completo (nuova) | W2 | correzione | D28.2, DR-D18 | In corso · matrice CI |
+| 24 | D04.6 Lettore CI completo (nuova) | W2 | correzione | D28.2, DR-D18 | Fatta · #158 |
 | 25 | D04.7 Tre difetti ricorrenti del passo 4 (nuova) | W2 | correzione | D04.1 | In corso · 1 legame uv |
 | 26 | D04.8 Contratto del passo 4: cinque domande (nuova) | W2 | decisione | D04.1 | Fatta · #155 |
 
@@ -1517,7 +1517,7 @@ Una libreria presente su disco può offrire un indizio. Per attribuirla a un mod
 
 **21 dicembre · PR #155.** La [misura comune](../../../benchmarks/module-discovery/w2/README.md) dà 304 moduli corretti su 321 e 542 collegamenti su 763. W1 ne aveva rispettivamente 261 e 452. Mancano sette unità prima corrette. Il lettore aggiornato ritrova quattro dichiarazioni e 44 collegamenti su dati salvati. Per le tre unità rimanenti serve una verifica del contratto sulle sorgenti di Polar. Le correzioni successive alla misura richiedono ancora conferma su una mappa completa.
 
-I [risultati sui comandi e sui passi 5 e 6](../../../benchmarks/minimum-product/w2.md) tengono separati i casi già dimostrati e quelli da verificare. Restano aperti la matrice di Indicatif e il confronto con indici nativi aggiornati. Le tabelle seguenti conservano gli obiettivi iniziali.
+I [risultati sui comandi e sui passi 5 e 6](../../../benchmarks/minimum-product/w2.md) tengono separati i casi già dimostrati e quelli da verificare. La [matrice di Indicatif](../../../benchmarks/minimum-product/w2.md#matrix-comparison) spiega il comando atteso. Resta aperto il confronto con indici nativi aggiornati. Le tabelle seguenti conservano gli obiettivi iniziali.
 
 **Tre correzioni già motivate su più progetti.** Seguire l’ordine di D04.7, un test e una modifica per causa. I numeri vengono dalla [misura dei moduli](../../../benchmarks/module-discovery/results/causes.md).
 
@@ -2090,7 +2090,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D28.2 Inventario dei rilievi aperti; DR-D18 interprete GitLab (decisa il 21 dicembre) |
 | Sblocca | D07.6 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | [Comandi, chiamate e ingressi](../../../benchmarks/minimum-product/w2.md) · PR #155. F3 e GitLab verificati. Su 1.874 comandi confrontabili le corrispondenze tipizzate passano da 197 a 223. Due passano a forma condizionale o calcolata. La matrice di Indicatif richiede ancora verifica. |
+| Stato al 21 dicembre | [Comandi, chiamate e ingressi](../../../benchmarks/minimum-product/w2.md) · Fatta nelle PR #155 e #158. F3 e GitLab verificati. Restano visibili tutte le 197 dichiarazioni iniziali. Due sono condizionali. Su 1.874 etichette, 223 hanno un riscontro tipizzato e 1.317 almeno una prova, comprese 14 aggiunte dalle matrici. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Chiudere il rilievo F3 della deep review: il lettore della CI non scarta in silenzio ciò che non sa valutare.

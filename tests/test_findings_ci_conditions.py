@@ -72,6 +72,72 @@ def read(doc: dict, tests=()) -> tuple[dict, list[dict]]:
                                lambda _: None, list(tests))
 
 
+def test_matrix_argument_proof_stays_separate_from_runnable_commands(evaluate):
+    matrix = {"os": ["windows-latest", "ubuntu-latest"], "feature": ["--extended", "--skip"],
+              "exclude": [{"os": "ubuntu-latest", "feature": "--skip"}],
+              "include": [{"os": "ubuntu-latest", "feature": ""}]}
+    job = {"runs-on": "${{ matrix.os }}", "strategy": {"matrix": matrix}, "steps": [
+        {"run": "cargo test ${{ matrix.feature }}", "working-directory": "lib"},
+        {"run": "probe scan ${{ matrix.feature }}", "if": "matrix.feature == ''"}]}
+    doc = evaluate({"jobs": {"check": job}})
+    facts, _ = read(doc)
+    [first, second] = facts["ci_jobs"][0]["alternatives"]
+    assert first["computed"] and first["cwd"] == "lib"
+    assert first["matrix"] == {"axis": "feature", "rows": [2, 3], "empty": [3]}
+    assert second["matrix"] == {"axis": "feature", "rows": [3], "empty": [3]}
+    assert "--extended" not in json.dumps(facts["ci_jobs"])
+    assert not facts.get("tests") and not facts.get("ci_steps")
+
+
+def test_matrix_evidence_requires_a_simple_literal_argument_in_a_proven_shell(evaluate):
+    token = "${{ matrix.mode }}"
+    step = {"run": "tool scan " + token}
+    steps = [step, {**step, "if": "github.ref == 'refs/heads/main'"}, {**step, "shell": "pwsh"},
+             {**step, "working-directory": "${{ matrix.folder }}"}, {"run": "tool scan prefix" + token},
+             {"run": "tool scan $(echo " + token + ")"}, {"run": "tool scan " + token + " --tail"},
+             {"run": "tool $MODE " + token}, {"run": "tool scan ${{ matrix.unknown }}"}]
+    job = {"runs-on": "ubuntu-latest", "steps": steps, "strategy": {"matrix": {
+        "mode": ["plain", "$(echo hidden)", "two words", "${{ secrets.KEY }}", "*", "x;run"]}}}
+    facts, _ = read(evaluate({"jobs": {"check": job}}))
+    sites = facts["ci_jobs"][0]["alternatives"]
+    assert [s["matrix"] for s in sites if "matrix" in s] == [{"axis": "mode", "rows": [0], "empty": []}]
+    assert "hidden" not in json.dumps(facts["ci_jobs"])
+
+
+def test_matrix_support_respects_defaults_and_overwrites_yaml_annotations(evaluate):
+    step = {"run": "tool scan ${{ matrix.flag }}", "daodanRows": [9]}
+    job = {"runs-on": "ubuntu-latest", "daodanMatrix": {"9": {"flag": "fake"}},
+           "strategy": {"matrix": {"include": [{"flag": "real"}]}}, "steps": [step, {**step, "shell": "sh"}]}
+    doc = evaluate({"defaults": {"run": {"shell": "pwsh"}}, "jobs": {"check": job}})
+    first, second = read(doc)[0]["ci_jobs"][0]["alternatives"]
+    assert "matrix" not in first
+    assert second["matrix"] == {"axis": "flag", "rows": [0], "empty": []}
+
+
+def test_pinned_matrix_labels_retain_the_previous_ci_declarations(evaluate, monkeypatch):
+    directory = Path(__file__).resolve().parents[1] / "benchmarks" / "minimum-product"
+    monkeypatch.syspath_prepend(str(directory))
+    from ci_matrix import cases, matches
+
+    def records(name):
+        return [json.loads(line) for line in (directory / "results" / name).read_bytes().splitlines()]
+
+    labels = {(case, sha): commands for case, sha, commands in cases()}
+    samples = records("ci-matrix.jsonl")
+    assert len(samples) == 19 and len({s["case"] for s in samples}) == 14
+    conditional = {(s["case"], index) for s in samples
+                   for index in matches(s, labels[s["case"], s["commit"]], evaluate, renovate)}
+    expected = {"dokploy": [0, 1, 4], "indicatif": [0, 1, 2], "mitmproxy": [3, 4, 5, 6],
+                "python-semver": [0], "ratatui-lib": [2, 3, 4, 5]}
+    assert conditional == {(case, index) for case, indices in expected.items() for index in indices}
+    old = {(r["case"], i) for r in records("ci-before.jsonl") for i in r.get("matched", [])}
+    strict = {(r["case"], i) for r in records("ci-after.jsonl") for i in r.get("matched", []) + r.get("sites", [])}
+    assert len(old) == 197 and len(strict) == 1303
+    assert old - strict == {("indicatif", 1)}
+    combined = strict | conditional
+    assert old <= combined and len(combined) == 1317
+
+
 # ------------------------------------------------------------------------------------------------ runners
 
 def test_the_evaluator_resolves_the_runner_and_condition_forms_it_knows(evaluate):

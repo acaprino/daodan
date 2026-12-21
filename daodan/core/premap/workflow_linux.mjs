@@ -1,5 +1,5 @@
-// Kiri only. Preserve the YAML document. GitHub's evaluator answers only which install steps apply
-// to the Ubuntu runner. An unknown input cannot become true through null coercion or negation.
+// Kiri only. Keep the replay verdict separate from evidence of compatible matrix rows.
+// An unknown input cannot become true through null coercion or negation.
 import { readFileSync } from 'node:fs';
 import { Lexer, Parser, Evaluator, data } from './expressions/dist/index.js';
 
@@ -64,12 +64,17 @@ function rows(matrix) {
   for (const rule of include) {
     const matches = result.filter(row => Object.keys(axes).every(k => !Object.hasOwn(rule, k) || row[k] === rule[k]));
     if (!matches.length) extra.push(rule);
-    for (const row of matches) Object.assign(row, rule);
+    for (const row of matches) Object.defineProperties(row, Object.getOwnPropertyDescriptors(rule));
   }
   return result.length + extra.length <= 256 ? [...result, ...extra] : [];
 }
 
-function ubuntu(job) {
+function literal(value) {
+  if (typeof value === 'string') return value.length <= 256 && !value.includes('${{');
+  return typeof value === 'number' || typeof value === 'boolean';
+}
+
+function ubuntu(job, eligible) {
   const allowed = condition(job.if, {github});
   if (allowed === false) return false;
   if (job.container || allowed !== true) return;
@@ -78,27 +83,43 @@ function ubuntu(job) {
   if (typeof label !== 'string') return;
   if (label.startsWith('windows-') || label.startsWith('macos-')) return false;
   const matrix = job.strategy?.matrix;
-  let choice;
-  for (const row of matrix === undefined ? [null] : rows(matrix)) {
+  let choice, preferred;
+  const candidates = matrix === undefined ? [null] : rows(matrix);
+  for (const [index, row] of candidates.entries()) {
     let os;
     try {
       os = label.startsWith('${{') ? expression(label, {matrix: row}) : label;
     } catch { continue; }
     if (typeof os !== 'string' || !os.startsWith('ubuntu-')) continue;
-    if (os === 'ubuntu-24.04') return {matrix: row};
+    if (row && Object.values(row).every(literal)) eligible.set(index, row);
+    if (os === 'ubuntu-24.04') preferred ??= {matrix: row};
     if (!choice || os === 'ubuntu-latest') choice = {matrix: row};
   }
-  return choice;
+  return preferred ?? choice;
 }
 
 for (const job of Object.values(doc?.jobs ?? {})) {
   if (!job || typeof job !== 'object') continue;
-  const matrix = ubuntu(job);
+  delete job.daodanMatrix;
+  const eligible = new Map();
+  const matrix = ubuntu(job, eligible);
   job.daodanUbuntu = matrix ? true : (matrix ?? null);
   if (!Array.isArray(job.steps)) continue;
   for (const step of job.steps) {
     if (!step || typeof step !== 'object') continue;
+    delete step.daodanRows;
     step.daodanUbuntu = matrix ? condition(step.if, {...matrix, github, runner: {os: 'Linux'}}) : (matrix ?? null);
+    const shell = step.shell ?? job.defaults?.run?.shell ?? doc.defaults?.run?.shell ?? 'bash';
+    if (!eligible.size || !['bash', 'sh'].includes(shell) || typeof step.run !== 'string'
+        || !step.run.includes('${{')) continue;
+    const applicable = [];
+    for (const [index, row] of eligible) {
+      if (condition(step.if, {matrix: row, github, runner: {os: 'Linux'}}) === true) applicable.push(index);
+    }
+    if (applicable.length) {
+      job.daodanMatrix ??= Object.fromEntries(eligible);
+      step.daodanRows = applicable;
+    }
   }
 }
 process.stdout.write(JSON.stringify(doc) + '\n');
