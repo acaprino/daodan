@@ -1,0 +1,37 @@
+{
+  "normcap": [
+    {"root": ".", "sites": ["uv.lock:1", "pyproject.toml:6"], "present": ["uv"]},
+    {"root": ".", "sites": ["mkdocs.yml:1", "pyproject.toml:67", "pyproject.toml:106"], "present": ["zensical"], "absent": ["mkdocs"]}
+  ],
+  "geolibre": [
+    {"root": "backend/geolibre_server", "sites": ["backend/geolibre_server/uv.lock:1", "backend/geolibre_server/pyproject.toml:2"], "present": ["uv"]},
+    {"root": ".", "sites": ["package.json:2"], "absent": ["uv"]},
+    {"root": "apps/geolibre-desktop", "sites": ["apps/geolibre-desktop/package.json:2"], "absent": ["uv", "docker-compose", "zensical", "mkdocs"]},
+    {"root": ".", "sites": ["docker-compose.yml:5"], "present": ["docker", "docker-compose"]},
+    {"root": ".", "sites": ["mkdocs.yml:1", "requirements-docs.txt:1", ".github/workflows/pages.yml:146"], "present": ["zensical"], "absent": ["mkdocs"]}
+  ],
+  "ctfd": [
+    {"root": ".", "sites": ["uv.lock:1", "pyproject.toml:2"], "present": ["uv"]},
+    {"root": ".", "sites": ["docker-compose.yml:3"], "present": ["docker", "docker-compose"]},
+    {"root": "CTFd/themes/core", "sites": ["CTFd/themes/core/package.json:2"], "absent": ["uv", "docker-compose"]}
+  ],
+  "linkding": [
+    {"root": ".", "sites": ["docker-compose.yml:4"], "present": ["docker", "docker-compose"]},
+    {"root": "scripts/test-environments/authelia-oidc", "sites": ["scripts/test-environments/authelia-oidc/compose.yml:11"], "present": ["docker", "docker-compose"]},
+    {"root": "scripts/test-environments/postgres", "sites": ["scripts/test-environments/postgres/compose.yml:7"], "present": ["docker", "docker-compose"]}
+  ],
+  "paperless-ngx": [
+    {"root": ".", "sites": ["zensical.toml:3", "pyproject.toml:105", ".github/workflows/ci-docs.yml:96"], "present": ["zensical"], "absent": ["mkdocs"]},
+    {"root": "src-ui", "sites": ["src-ui/package.json:2"], "absent": ["zensical", "mkdocs"]}
+  ],
+  "atuin": [
+    {"root": "docs", "sites": ["docs/mkdocs.yml:9", "docs/pyproject.toml:7", "docs/uv.lock:434", ".github/actions/docs-deploy-main/action.yml:10"], "present": ["mkdocs", "mkdocs-material"], "absent": ["zensical"]},
+    {"root": ".", "sites": ["Cargo.toml:1"], "absent": ["mkdocs", "mkdocs-material", "zensical"]}
+  ],
+  "pylock-only": [
+    {"root": ".", "sites": ["pylock.toml:1"], "absent": ["uv"]}
+  ],
+  "dockerfile-only": [
+    {"root": ".", "sites": ["Dockerfile:1"], "present": ["docker"], "absent": ["docker-compose"]}
+  ]
+}
