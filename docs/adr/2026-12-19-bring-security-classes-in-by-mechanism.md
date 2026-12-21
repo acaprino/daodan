@@ -89,9 +89,9 @@ enter some precedents on what is not a finding, as anti-patterns for the reviewe
 
 ## Consequences
 
-- Nothing here is measured. `benchmarks/review-recall` has never run, and no case with seeded defects and decoys
-  covers the new roles, classes or the critic's new category. Reviewers added without a measured value have
-  been withdrawn once before.
+- The [review recall trials](../../benchmarks/review-recall/README.md#ethel-app-core) do not measure the
+  contribution of these roles, classes or the critic's new category. Reviewers added without a measured
+  value have been withdrawn once before.
 - The tests prove only that the catalogue lists the roles, that their files exist and that every taxonomy
   reference is named by a role.
 - The catalogue has 84 identities.

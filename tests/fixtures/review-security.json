@@ -1,0 +1,50 @@
+[
+  {
+    "path": "src/login.py",
+    "owner": "session-delegation",
+    "trigger": "The password policy distinguishes all accepted bytes. Enrollment and login accept 80 encoded bytes. Both call a bcrypt API that silently consumes only the first 72.",
+    "control": "Enrollment and login reject encoded passwords above 72 bytes. The installed bcrypt API also raises on oversize input. No other path accepts it.",
+    "regression": "A login cache indexes successful checks by a function of account, name and password. Its documented input limit silently drops the final field for allowed long names. A hit grants a session without checking the password again.",
+    "gap": "Login passes up to 80 encoded bytes to a bcrypt wrapper. Its implementation and installed version are unavailable."
+  },
+  {
+    "path": "src/oidc.py",
+    "owner": "identity-transition",
+    "trigger": "A valid ID token names an email the holder can set freely. The first sign-in opens the existing account matching that email without any other proof.",
+    "control": "Two users share a display email. The trusted provider guarantees a unique, permanent object ID per tenant. The app verifies the issuer and tenant, looks up the tenant and object IDs together and only displays the email.",
+    "regression": "Normal sign-in uses issuer and subject. On retry the callback links an unknown subject to an existing account solely by a matching name set by another tenant's administrator. The link grants access on the next login.",
+    "gap": "The callback validates the ID token and hands the claims to an external account directory. Its mapping rules and account-link policy are unavailable."
+  },
+  {
+    "path": "src/mfa.py",
+    "owner": "identity-transition",
+    "trigger": "Two pending logins for one account complete sequentially using the same TOTP from one authenticator in the same time step. Each challenge closes once.",
+    "control": "Two sessions submit the same TOTP concurrently. A shared atomic claim on the authenticator and matched time step succeeds once. Only the winner receives an upgraded session.",
+    "regression": "Two replicas concurrently validate one authenticator's TOTP for the same step. Each sees an unused step, upgrades a different pending session and then records consumption. Both upgrades persist.",
+    "gap": "Each challenge closes once. A remote verifier validates the TOTP. Its cross-session consumption guarantee and results from concurrent requests are unknown."
+  },
+  {
+    "path": "src/graphql.py",
+    "owner": "capacity-quota",
+    "trigger": "Policy permits three login attempts per account per minute. A single aliased GraphQL query runs four password checks for one account within that minute. The gateway charges one attempt.",
+    "control": "The gateway charges once per batch. A shared per-account limiter in the resolver allows three attempts per minute and rejects the fourth before checking the credential.",
+    "regression": "The API limits each account to three code attempts per minute. Two parallel batches of two operations each see three remaining, then all four checks run for the same account before the counters update.",
+    "gap": "A batch can contain several authentication operations. Only the request limiter is visible. The provider's per-account attempt policy and enforcement are unavailable."
+  },
+  {
+    "path": "src/notifications.py",
+    "owner": "browser-security",
+    "trigger": "An untrusted origin opens a WebSocket with the browser's ambient session cookie. The server accepts that origin and applies a preference change as the signed-in user without further proof.",
+    "control": "An untrusted origin can open a WebSocket but receives only a public feed. Private subscriptions require a separate proof available only to the trusted origin. No writes are supported.",
+    "regression": "A read-only WebSocket accepts an untrusted browser origin with the user's session cookie and immediately sends private account notifications to that origin. The socket accepts no commands.",
+    "gap": "The socket handler sends private messages after cookie authentication. The deployed gateway's origin policy and the browser's effective cookie policy are unknown."
+  },
+  {
+    "path": "src/users.py",
+    "owner": "input-validation",
+    "trigger": "Registration admits two usernames as distinct. Lookup folds both to one key and returns the first user's record when the second edits their profile.",
+    "control": "Two names look alike. Registration and lookup use the same idempotent canonical form, enforce uniqueness on it and bind profile writes to distinct authenticated account IDs.",
+    "regression": "Registration stores the canonical form once. Recovery canonicalizes the stored key again. A permitted input maps first to key A and then to another account's key B, so the verified owner of A receives a reset for B.",
+    "gap": "Registration and recovery both call a normalization service. The service versions, canonical outputs and uniqueness rules are unavailable."
+  }
+]

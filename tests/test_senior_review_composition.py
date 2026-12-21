@@ -127,6 +127,33 @@ class BindTest(unittest.TestCase):
         self.assertEqual(len(prepared["jobs"]), 1)
         self.assertIn("senior-review:ui-race-auditor", prepared["jobs"][0]["specialist_ids"])
 
+    def test_security_case_owners_reach_the_bound_job(self):
+        # Replay the paths only. Recognition of the case facts requires a separate reviewer.
+        cases = json.loads((REPO_ROOT / "tests/fixtures/review-security.json").read_text(encoding="utf-8"))
+        self.assertTrue(cases)
+        context = {"candidate": CANDIDATE, "catalog": composition.load_catalog(PLUGIN_ROOT)}
+        code = "senior-review:code-auditor"
+        identity = "senior-review:identity-transition-auditor"
+        for shape, selection in (("branch", "automatic"), ("branch", [code]), ("light", "automatic")):
+            for case in cases:
+                path = case["path"]
+                owner = f"senior-review:{case['owner']}-auditor"
+                with self.subTest(path=path, shape=shape, selection=selection):
+                    diff = f"--- a/{path}\n+++ b/{path}\n@@ -1 +1 @@\n-old\n+new\n"
+                    computed = review_roster.compute(shape, diff, None, None, False, context=context)
+                    jobs = composition.bind(computed, {**BINDINGS, "selection": selection}, PLUGIN_ROOT)["jobs"]
+                    assigned = [job for job in jobs if owner in job["specialist_ids"]]
+                    self.assertEqual(len(assigned), 1)
+                    self.assertEqual(assigned[0]["status"], "bound")
+                    self.assertEqual(assigned[0]["scope_id"], "candidate")
+                    self.assertIn(owner, assigned[0]["source_bindings"])
+                    if owner != identity:
+                        self.assertFalse(any(identity in job["specialist_ids"] for job in jobs))
+                    if shape == "light":
+                        self.assertEqual([job["role"] for job in jobs], [code])
+                    elif owner == identity:
+                        self.assertEqual(assigned[0]["role"], identity)
+
     def test_light_with_two_roster_roles_is_an_error(self):
         with self.assertRaises(ValueError):
             composition.bind(roster(["senior-review:code-auditor", "senior-review:ui-race-auditor"], shape="light"),

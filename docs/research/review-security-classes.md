@@ -12,6 +12,7 @@ Source: [`cloudflare/security-audit-skill`](https://github.com/cloudflare/securi
 the text does not.
 
 The sources were read again on 19 December 2026, together with two more: see [The reading of 19 December 2026](#the-reading-of-19-december-2026).
+A checklist of twenty attacks was compared on 21 December 2026: see [The reading of 21 December 2026](#the-reading-of-21-december-2026).
 
 ## What entered
 
@@ -176,8 +177,8 @@ lives only in tests or documentation is not the product's; a missing hardening l
 
 ### Open choices and evidence
 
-- **No measure.** `benchmarks/review-recall` has never run; nothing shows that a lens finds what the domain
-  roles miss, or that it does not repeat them.
+- **Detection.** The [Ethel trials](../../benchmarks/review-recall/README.md#ethel-app-core) did not isolate
+  whether a lens finds defects the domain roles miss or repeats their findings.
 - **A lens next to a domain role** can report one cause twice. Consolidation merges by root cause and trigger.
 - **Path rules.** Each of the five roles has a rule in `review_roster.BOUNDARIES`, added when the work met
   the selective routing of `develop`, which requires an automatic route for every atomic role. The routing
@@ -187,3 +188,59 @@ lives only in tests or documentation is not the product's; a missing hardening l
   went from 11.2 KB to 17.5 KB; the body of a `code-auditor` job gains 17 words.
 - `tests/test_senior_review_composition.py` proves that the catalogue lists 84 identities, that the role files
   exist and that a role names every taxonomy reference.
+
+## The reading of 21 December 2026
+
+[The PATCH Guide](https://chiefagent-guides.vercel.app/g/patch-mj0okl) by chiefagent.ai (16 November 2026)
+lists twenty web attacks. We checked the original page after an initial summary and applied the
+[19 December rule](#the-rule-written-before-the-comparison). We used the mechanisms only. The guide states
+no licence. We did not independently verify every incident or affected version.
+
+The table compares the instructions at `8d5826e2d` with this revision. “Existing” means a reviewer already
+had the stated check. It promises neither automatic assignment nor detection. Section numbers refer to
+[`security.md`](../../plugins/senior-review/skills/defect-taxonomy/references/security.md) and T numbers to
+[`trust-boundaries.md`](../../plugins/senior-review/skills/defect-taxonomy/references/trust-boundaries.md).
+
+| # | Failure | Owner and previous check | Change |
+|---|---|---|---|
+| 1 | HTTP/2 Rapid Reset | `capacity-quota` checks per-frame work (6.20), `dependency-provenance` checks effective versions | Existing |
+| 2 | Truncated credential input | `session-delegation` checks password storage. T6.3 compares different transformations | 6.7 follows required bytes through verification and cache hits even with identical transformations. [An API may reject oversize input](https://pypi.org/project/bcrypt/5.0.0/#changelog) |
+| 3 | SAML response forgery | `identity-transition` checks which signed element supplies identity, `dependency-provenance` checks versions | Existing |
+| 4 | Sign-in by a mutable claim | `identity-transition` checks token bindings and identifier reuse (T6.2) | Check the local account key and proof of ownership. [OIDC issuer and subject](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability) and [Entra tenant and object IDs](https://learn.microsoft.com/en-us/entra/identity-platform/claims-validation#validate-the-subject) illustrate stable keys |
+| 5 | Multiple GraphQL attempts | `capacity-quota` checks aliases and batches (6.20) | Compare per-account charges with actual attempts, including concurrent batches |
+| 6 | TOTP reuse | `identity-transition` checked each challenge once and its context (T5.1) | Check [single use after success](https://www.rfc-editor.org/rfc/rfc6238#section-5.2) across distinct challenges and concurrent verifiers |
+| 7 | Regular expression denial of service | `input-validation` checks work and bounds (6.15) | Existing |
+| 8 | JWT algorithm confusion | `session-delegation` checks allowed algorithms and key selection (6.6, 6.7) | Existing |
+| 9 | Request smuggling | `http-framing` compares parsers (T4.1) | Existing |
+| 10 | Cache poisoning through a forwarded host | `http-framing` compares response inputs with the cache key | Existing |
+| 11 | Caller-supplied client address | `http-framing` checks the trusted hop (T7.2), `capacity-quota` checks quota identity | Existing |
+| 12 | View bypassing row-level security | `authorization` checks the effective execution role | Existing |
+| 13 | Predictable secret | `session-delegation` checks token randomness (6.7) | Existing |
+| 14 | Secret comparison timing | `secret-exposure` checks observable timing (6.11) | Existing |
+| 15 | Padding oracle | `secret-exposure` checks authenticated encryption and distinct failures (6.7) | Existing |
+| 16 | Prototype pollution | `input-validation` follows a written property to its reader | Existing |
+| 17 | Server-side template injection | `input-validation` checks which inputs become template source (6.5) | Existing |
+| 18 | XML external entities | `untrusted-resource` and `input-validation` check resolution and parser settings (6.18) | Existing |
+| 19 | Cross-site WebSocket hijacking | `browser-security` required a state change for CSRF including upgrades | Check whether an [untrusted origin](https://www.rfc-editor.org/rfc/rfc6455#section-10.2) can also receive private messages on a read-only channel |
+| 20 | Username collisions | `input-validation` compared canonical storage and lookup | Include uniqueness and [changes on repeated normalization](https://engineering.atspotify.com/2013/06/creative-usernames) |
+
+### Assignment and cost
+
+The six changes affect discovery. For a fixed selection, job counts, members and context paths stay the same.
+The three edited members of the default `code-auditor` composition shrink by 298 bytes in total.
+`identity-transition-auditor` grows by 370 bytes. A branch assigns it a separate job when selected.
+In [light mode](../../daodan/core/composition.py#L656-L664) it joins the single job, so a job with all four
+edited roles grows by 72 bytes. At four bytes per token these deltas are about −75, +93 and +18 initial
+tokens respectively. The on-demand reference grows by 694 bytes. Actual reads and token use are unmeasured.
+
+### Regression cases
+
+The [six public fixtures](../../tests/fixtures/review-security.json) each contain four independent observations.
+For a manual replay, give the named reviewer one observation and its path at a time, withholding its label
+and the other observations. Require a consequence and supporting facts for `trigger` and `regression`,
+the effective safeguard for `control`, and the missing fact for `gap`. Record each decision before comparing
+it with the label. These cases are separate from the [blind recall corpus](../../benchmarks/review-recall/README.md).
+
+[`BindTest`](../../tests/test_senior_review_composition.py) replays the paths with automatic and explicit
+branch selection and in light mode. It checks which job receives the role. Detection on these cases remains
+unmeasured.

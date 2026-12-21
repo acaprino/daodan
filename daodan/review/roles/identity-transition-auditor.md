@@ -22,16 +22,18 @@ Read only T5.1, T6.2 and T6.3 of `${CLAUDE_PLUGIN_ROOT}/skills/defect-taxonomy/r
 
 ## Causal checks
 
-- For OAuth/OIDC bind `state` to the initiating session, the code to its PKCE verifier and client, the ID token to issuer, audience, signature and nonce, and the callback to the provider that was selected. Exact `redirect_uri` ownership is the authorization server's duty, not the client's. Compare first callback, retry, deep-link and account-link routes.
+- For OAuth/OIDC bind `state` to the initiating session, the code to its PKCE verifier and client, and the callback to the selected provider. Check exact `redirect_uri` matching at the authorization server. For OIDC verify the ID token's signature, issuer, audience and nonce.
+- Trace account lookup on first sign-in, retry, deep link and linking. Check OIDC `(iss, sub)` or an equivalent stable, non-reassignable identity scoped to the trusted provider and tenant. Can a user or tenant admin set an email or name that alone grants another account? Check independent proof of ownership.
 - For SAML verify that the element whose signature is checked is the element used as identity; follow unsigned and fallback paths, parser configuration, validity window, audience/recipient, request correlation and replay state.
-- For MFA follow enrollment, replacement, disablement, recovery codes, trusted devices and fallback login: each needs the assurance the policy requires, and a valid first factor alone must not enroll or replace the second. A completed challenge must upgrade only its own session, account, tenant and operation, once, before expiry; compare UI, API, batch and resumed-flow routes.
+- Check MFA assurance on enrollment, replacement, disablement, recovery codes, trusted devices and fallback login. A first factor alone must not enroll or replace the second. Across UI, API, batch and resumed flows, a challenge may upgrade only its own session, account, tenant and operation once before expiry.
+- For TOTP check atomic single use per authenticator and matched time step across sessions and concurrent verifiers. Can two distinct challenges each accept the same proof once?
 - For WebAuthn bind challenge, RP ID, origin, credential, user handle and required user verification to the initiating session at registration and at authentication; check credential-to-account confusion in discovery and linking.
 - For linking an IdP, email, phone, device or passkey, and for invite acceptance, require a current session, verified ownership of the new identifier and state bound to the account that started it. Check verified-identifier and tenant collisions on unlink and relink.
 - For reset and recovery check user and action binding, expiry, single use, the trust of the URL delivered, and invalidation of earlier tokens and sessions; include support and administrative recovery. Where account existence is not public, compare response, status and timing for existing and missing accounts on login, registration, invite and reset.
 
 ## Counterevidence
 
-Provider or library verification with its bindings evidenced, a deliberately lower assurance stated by policy, and responses that reveal only public account existence refute a finding. A missing prompt or rate limit alone is a lead.
+Credit provider or library checks only for the bindings they enforce. A valid token alone cannot establish the local account mapping. Consider documented assurance policy and intentionally public account existence. A missing prompt or rate limit alone is a lead.
 
 ## Boundaries and output
 
