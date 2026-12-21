@@ -13,6 +13,8 @@ on:
       - tests/test_findings_perimeter.py
       - tests/test_w2_modules.py
       - tests/test_findings_premap.py
+      - tests/test_findings_ci*.py
+      - daodan/core/premap/workflow_linux.mjs
       - tests/test_codebase_map_manifest_syntax.py
       - daodan/core/premap/*.py
       - daodan/core/module_derive.py
@@ -66,6 +68,9 @@ jobs:
             tests/test_codebase_map_premap.py::test_npm_reader_links_a_package_to_the_local_folder_a_file_dependency_names \
             tests/test_codebase_map_modules.py::test_compose_modules_show_both_sides_of_each_declared_dependency_within_their_stack \
             tests/test_build_unit_evidence.py::test_npm_lock_cannot_settle_two_requests_by_name
+      - name: Check CI readers on synthetic documents and the pinned expression library
+        run: |
+          python -m pytest -q -rs tests/test_findings_ci.py tests/test_findings_ci_conditions.py -k 'not real_kiri'
       - name: Check shipped tool identities, registry metadata and marks
         run: python -m daodan.core.registry_build check daodan/data/service-registry.json
       - name: Check entry comparisons and replay saved module assignments
