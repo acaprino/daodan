@@ -1018,7 +1018,8 @@ class MapService:
 
     @staticmethod
     def _flow_page(flow, direction, level, limit, manifest):
-        """A trace as a tool answers it: at `level`, its first `limit` records and the count of all of them."""
+        """A trace as a tool answers it: at `level`, its first `limit` links and gaps and the count of all of them
+        (`edge_count`, `gap_count` of the summary)."""
         from daodan.core import flows as flow_model
         if direction == "through":
             for records in ("entries", "incomplete_entries"):
@@ -1026,7 +1027,7 @@ class MapService:
                 flow[records] = flow[records][:limit]
             return flow
         gaps = flow_evidence.trace_gaps(flow, keep_edges=True)
-        flow = {**flow, "evidence_summary": flow_evidence.summary(flow["edges"], gaps), "gaps": gaps}
+        flow = {**flow, "evidence_summary": flow_evidence.summary(flow["edges"], gaps), "gaps": gaps[:limit]}
         flow = flow_model.at_level(flow, level, flow_model.file_modules(manifest) if level == "moduli" else {})
         flow["edge_count"] = len(flow["edges"])
         flow["edges"] = flow["edges"][:limit]

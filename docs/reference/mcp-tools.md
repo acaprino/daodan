@@ -174,7 +174,7 @@ links the recorded rules give, and the snapshot's alone before any rule, so it n
 | `start` | string, required | A node: `file::symbol`, `store:name/key` or `module:name`; at most 1000 characters |
 | `direction` | string, `"from"` | `from`, `to` or `through`; with `uncertain`, `from` or `to` |
 | `level` | string, `"codice"` | As for `codebase_map_flows`; with `uncertain`, `codice` |
-| `limit` | integer, 100 | 1 to 1000; with `uncertain`, the links kept, cheapest first |
+| `limit` | integer, 100 | 1 to 1000: the links and the gaps listed; with `uncertain`, the links kept, cheapest first |
 | `uncertain` | boolean, false | Also follow the alternatives a trace stops at ([Investigating uncertain paths](../specs/proposed/uncertain-paths.md)) |
 
 | Call | Returns |

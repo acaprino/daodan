@@ -78,7 +78,8 @@ Only `kind` is always there. For example, a host the person refused:
 
 A flow link gap can have just `site`, `symbol` and `reason`. A missing route has
 `kind: unmatched_route` and a suggested check. A route call that several routes answer adds `key`, `candidates` and
-`offered`. See [Flows and links](flows-and-links.md).
+`offered`. A call whose destination the analysis leaves open adds `candidates`, the `resolver` and
+`confidence: uncertain`. See [Flows and links](flows-and-links.md).
 
 **When no container can run.** The cause and the remedy travel together as the exception `container.Gap(cause,
 remedy)`: for example "WSL is not installed" with the command that enables it. The plan shows the same pair under
@@ -105,7 +106,7 @@ interpreting the returned page.
 | `observed_steps` | Steps with run evidence and no unresolved destination |
 | `observed_requests` | Observed steps involving a route. Several steps can refer to one request |
 | `uncertain_steps` | Steps shown as barriers. Unresolved calls without an edge appear only in the gaps |
-| `gap_count` | Gap records on this trace. Check `stopped` and `outside_boundary` separately |
+| `gap_count` | Gap records on this trace. `gaps` lists the first ones up to `limit`. Check `stopped` and `outside_boundary` separately |
 
 For example, `complete: true` with 4 steps and 0 observed steps means that all four links were
 searched and none carries an observation. `edge_count` is the size of the selected view before
@@ -123,7 +124,7 @@ investigation returns alternatives for inspection and makes no completeness clai
 | `stack.json`, `premap.json`, `entry-points.json` | the `gaps` list of steps 3, 4 and 6 |
 | the results of the analyzers (step 5) and of the observers (step 7) | each one's `gaps` list |
 | `pipeline-events.jsonl` | each gap a step emits, as an event of kind `gap` with its step |
-| `flow-links.json` | the gaps of the links, and `source_gaps` of the entry sources |
+| `flow-links.json` | the gaps of the links, the calls left open (`undecided`), and `source_gaps` of the entry sources |
 | the envelope and the `.daodan` file | the gaps of the map |
 
 The run folder and its files are described in the [data model](data-model.md).

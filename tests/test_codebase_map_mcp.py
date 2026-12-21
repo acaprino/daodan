@@ -1165,6 +1165,10 @@ class SystemMapServiceTests(unittest.TestCase):
         self.assertNotIn(second["to"], page()["nodes"])
         truncated = flows.trace(links, start, "from", max_edges=0)
         self.assertEqual(flow_evidence.trace_gaps(truncated)[0]["site"], first["site"])
+        links["undecided"] = [{"site": f"client.ts:{line}", "symbol": start, "reason": "call to go: undecided destination",
+                               "candidates": ["db.py::save", "db.py::keep"]} for line in (2, 3)]
+        result = page()
+        self.assertEqual((len(result["gaps"]), result["evidence_summary"]["gap_count"]), (1, 3))
 
     def test_trace_answers_one_flow_and_its_uncertain_alternatives_and_records_nothing(self):
         badge, snapshot_dir = "app/web/badge.ts::renderBadge", Path(self.temporary.name).resolve() / ".daodan/map/runs/system/snapshot"

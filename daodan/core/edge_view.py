@@ -36,6 +36,7 @@ __all__ = [
     "classify_target_kind",
     "generators",
     "load_edge_view",
+    "undecided",
 ]
 
 EDGE_VIEW_SCHEMA = "daodan/edge-view/v1"
@@ -51,6 +52,21 @@ def call_ends(ref: dict):
         yield {"target_id": target, "confidence": ref.get("confidence") or "confirmed", "resolver": ref.get("resolver"), **flag}
     for end in observed:
         yield {**end, **flag}
+
+
+def undecided(ref: dict) -> dict | None:
+    """What the static analysis leaves open at a call: the project destinations it names and does not choose among
+    (`target_ids`, empty when it knows only the declaration), why, and the tool that says so. A run changes nothing
+    here: an end it saw is an edge of its own (`call_ends`), and an answer only runs give has no static alternative."""
+    if ref.get("implementation_gap"):
+        found = {"target_ids": ref["implementation_candidates"], "reason": ref["implementation_gap"],
+                 "resolver": ref["provenance"][-1]}  # the analyzer, last, where the lexical resolver agrees with it
+    elif candidate := ref.get("engine_candidate"):
+        found = {"target_ids": candidate.get("target_ids") or [i for i in [candidate["target_id"]] if i],
+                 "reason": candidate["verdict"] or "uncertain", "resolver": candidate["resolver"]}
+    else:
+        return None
+    return None if found["resolver"] in {end["resolver"] for end in ref.get("observations", ())} else found
 
 
 GENERATORS = ("analysis", "model", "run")  # who generated a link, in the order a link lists them

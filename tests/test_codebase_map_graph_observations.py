@@ -9,17 +9,26 @@ import pytest
 
 from daodan.core import app_view
 from daodan.core import code_graph
+from daodan.core import dynamic
 from daodan.core import edge_store
 from daodan.core import edge_view
 from daodan.core import engine_pass
+from daodan.core import entry_points
+from daodan.core import flow_paths
 from daodan.core import flows
 from daodan.core import module_derive
 from daodan.core import modules
+from daodan.core import node_model
 from daodan.core import premap
 from daodan.core import snapshot
 from daodan.core import source_reader
 from daodan.core import system_brief
 from daodan.core import visual
+from daodan.core.snapshot_store import STORAGE_VERSION
+from test_codebase_map_container_runner import manifest_of
+from test_codebase_map_dynamic import observer
+from test_codebase_map_edge_view import end, write_answers
+from test_codebase_map_manifest_entries import noir_route
 
 
 def test_polymorphic_call_keeps_its_observed_ends_in_both_directions(tmp_path):
@@ -208,3 +217,167 @@ def test_a_proven_call_a_test_executed_keeps_its_link_and_gains_an_observed_one(
             for edge in flows.trace(links, "main.py::main", "from")["edges"]} == {
         ("diretto", None, "main.py:2"), ("osservato", "observed", "main.py:2")}
     assert [edge["origin"] for edge in flows.trace(links, "other.py::other", "from")["edges"]] == ["diretto"]
+
+
+# One call of each kind: a contract with two implementations, a name two methods answer, a callable value, a proven
+# call, a call a link rule reads as a write, and a proven call a run contradicts.
+NOTIFY = {
+    "contracts.py": "from typing import Protocol\n\nclass Sender(Protocol):\n    def send(self, text): ...\n",
+    "channels.py": ("from ledger import bill\n\nclass Mail:\n    def send(self, text): pass\n\n"
+                    "class Sms:\n    def send(self, text):\n        bill(text)\n"),
+    "ledger.py": "def audit(text): pass\ndef bill(text): pass\ndef record(text): pass\ndef save(key): pass\n",
+    "app.py": ("from ledger import audit, record, save\n\n@command('notify')\ndef notify(sender, channel, hook):\n"
+               "    sender.send('a')\n    channel.send('b')\n    hook('c')\n    record('d')\n    save('orders')\n"
+               "    audit('e')\n"),
+}
+NOTIFY_RULES = [{"link": "ingresso", "written": "command", "entry": "comando", "decorates": True},
+                {"link": "scrive", "callee": "ledger.py::save", "store": "db", "key": "arg0"}]
+MAIL, SMS = "channels.py::Mail.send", "channels.py::Sms.send"
+
+
+@pytest.fixture
+def notify(tmp_path, monkeypatch):
+    """The snapshot of `NOTIFY` with a static analyzer's answers, and a function that joins a run's: the first
+    implementation at line 5, nothing at line 6, `record` at the others."""
+    monkeypatch.setattr(engine_pass, "superseded_languages", lambda *args, **kwargs: set())  # the hand-written answers
+    root = tmp_path / "src"
+    root.mkdir()
+    for rel, text in NOTIFY.items():
+        (root / rel).write_text(text, encoding="utf-8")
+    manifest = tmp_path / "run" / "snapshot" / "manifest.sqlite"
+    manifest.parent.mkdir(parents=True)
+    snapshot.read_project(root, manifest)
+    premap.write(manifest)
+    out = edge_store.default_edge_store(manifest)
+    first, second = ("channels.py", "send", 4), ("channels.py", "send", 7)
+    write_answers(manifest, out, {
+        ("app.py", 5): [end("contracts.py", "send", 4), end(*first, "implementation"), end(*second, "implementation")],
+        ("app.py", 6): [end(*first, uncertain="ambiguous-target"), end(*second, uncertain="ambiguous-target")],
+        ("app.py", 8): [end("ledger.py", "record", 3)], ("app.py", 9): [end("ledger.py", "save", 4)],
+        ("app.py", 10): [end("ledger.py", "audit", 1)]}, languages=("python",))
+
+    def run():
+        ledger = ("ledger.py", "record", 3)
+        lines = NOTIFY["app.py"].splitlines()
+        sites = [{"file": "app.py", "line": line - 1, "column": lines[line - 1].index(name + "("), "name": name,
+                  "role": "call", "callees": [{"kind": "project", "file": file, "name": callee, "line": at - 1}]}
+                 for line, name, (file, callee, at) in ((5, "send", first), (7, "hook", ledger), (8, "record", ledger),
+                                                        (10, "audit", ledger))]
+        with code_graph.Snapshot(manifest) as snap:
+            static, _, _ = edge_store.read_edge_store(out, snap.store)
+            rows, facts = dynamic.join(snap, "python", sites, static, observer)
+            code_graph.write_observed(snap, out, "python", rows, {"resolver": "recorder", **facts})
+        return facts
+    return manifest, run
+
+
+def undecided(links):
+    return {gap["site"]: gap for gap in links["undecided"]}
+
+
+def test_every_link_of_a_small_graph_names_its_source_and_its_state(notify):
+    manifest, run = notify
+    assert run()["conflicts"]["count"] == 1
+    links = flows.link_facts(manifest, NOTIFY_RULES)
+    found = {(edge["site"].rpartition(":")[2], edge["to"], edge["origin"], node_model.step_status(edge),
+              *edge_view.generators(edge), *(("conflict",) if edge.get("conflict") else ()))
+             for edge in links["edges"] if edge["from"] == "app.py::notify"}
+    assert found == {
+        ("5", "contracts.py::Sender.send", "diretto", "confirmed", "analysis"),  # the declaration, never the body that runs
+        ("5", MAIL, "osservato", "observed", "run"),
+        ("7", "ledger.py::record", "osservato", "observed", "run"),  # no static answer: a run alone names the value called
+        ("8", "ledger.py::record", "diretto", "confirmed", "analysis"),
+        ("8", "ledger.py::record", "osservato", "observed", "run"),
+        ("9", "ledger.py::save", "diretto", "confirmed", "analysis"),
+        ("9", "store:db/orders", "dedotto", "confirmed", "model"),  # a rule proposed where to look
+        ("10", "ledger.py::audit", "diretto", "confirmed", "analysis", "conflict"),  # both sources of a divergence
+        ("10", "ledger.py::record", "osservato", "observed", "run", "conflict")}
+    (manifest.parent.parent / "state.json").write_text(json.dumps({"snapshot": {
+        "format": "sqlite", "storage_version": STORAGE_VERSION, "path": "snapshot/manifest.sqlite"}}), encoding="utf-8")
+    manifest.with_name("flow-rules.json").write_text(
+        json.dumps({"schema": flows.RULES_SCHEMA, "rules": NOTIFY_RULES}), encoding="utf-8")
+    envelope = visual.build_envelope(manifest.parent.parent)
+    visual.validate_envelope(envelope)
+    assert all(item["status"] in node_model.STATUSES and item["generators"] for item in envelope["relations"])
+    [flow] = envelope["flows"]
+    assert {(step["site"].rpartition(":")[2], step["target"].partition(":")[2], step["origin"], *step["generators"])
+            for step in flow["steps"] if step["source"] == "symbol:app.py::notify"} == {
+        (site, to.removeprefix("store:"), origin, generator) for site, to, origin, _, generator, *_ in found}
+    assert not flow["complete"]
+    assert {gap["site"]: (gap["kind"], gap["candidates"], gap["confidence"], gap["resolver"], gap["generators"])
+            for gap in flow["gaps"] if gap.get("candidates")} == {
+        site: ("unproved_destination", [MAIL, SMS], "uncertain", "stub@1.0", ["analysis"]) for site in ("app.py:5", "app.py:6")}
+    assert not [gap for gap in envelope["gaps"] if gap.get("candidates")]  # a path's evidence, not the project's list
+
+
+def test_a_call_the_analyzer_leaves_open_stays_a_candidate_after_a_run_saw_one_destination(notify):
+    manifest, run = notify
+    before = undecided(flows.link_facts(manifest, []))
+    assert {site: gap["candidates"] for site, gap in before.items()} == {"app.py:5": [MAIL, SMS], "app.py:6": [MAIL, SMS]}
+    assert [before[site]["reason"] for site in ("app.py:5", "app.py:6")] == [
+        "call to send: undecided destination, partial-index", "call to send: undecided destination, ambiguous-target"]
+    assert not flows.trace(flows.link_facts(manifest, []), "app.py::notify", "from")["complete"]
+    run()
+    links = flows.link_facts(manifest, [])
+    assert undecided(links) == before  # what a run saw is a link of its own: the static answer is as it was
+    trace = flows.trace(links, "app.py::notify", "from")
+    assert MAIL in trace["nodes"] and not {SMS, "ledger.py::bill"} & set(trace["nodes"])  # no run took that path
+    assert {gap["site"] for gap in trace["gaps"] if gap.get("candidates")} == {"app.py:5", "app.py:6"}
+    costs = {(edge["from"], edge["to"]): edge["uncertain_steps"] for edge in flows.investigate(links, "app.py::notify")["edges"]
+             if edge["to"] in (SMS, "ledger.py::bill")}
+    assert costs == {("app.py::notify", SMS): 1, (SMS, "ledger.py::bill"): 1}
+    [card] = flow_paths.page(manifest, NOTIFY_RULES)["cards"]  # the numbered path of the command
+    assert {step["site"] for step in flow_paths.page(manifest, NOTIFY_RULES, card_id=card["card_id"])["steps"]
+            if step["end"] == "lacuna" and "undecided destination" in step["reason"]} == {"app.py:5", "app.py:6"}
+
+
+def test_a_contract_with_no_known_body_ends_a_trace_as_an_open_destination(notify):
+    manifest, _ = notify
+    write_answers(manifest, edge_store.default_edge_store(manifest), {
+        ("app.py", 5): [end("contracts.py", "send", 4)], ("app.py", 8): [end("ledger.py", "record", 3)]}, languages=("python",))
+    links = flows.link_facts(manifest, [])
+    [gap] = links["undecided"]
+    assert gap["site"] == "app.py:5" and "candidates" not in gap
+    trace = flows.trace(links, "app.py::notify", "from")
+    assert "contracts.py::Sender.send" in trace["nodes"] and trace["gaps"] == [gap] and not trace["complete"]
+
+
+def test_an_answer_only_the_runs_give_leaves_no_static_alternative(notify):
+    """Two ends of a call no analyzer answers are two observed links: nothing is hidden, and no candidate is invented."""
+    manifest, _ = notify
+    out = edge_store.default_edge_store(manifest)
+    with code_graph.Snapshot(manifest) as snap:
+        (ident, line, col, caller), = snap.connection.execute(
+            "SELECT id,l0,c0,caller FROM sem_references WHERE file='app.py' AND last_name='hook' AND kind='call'")
+        targets = [identity for identity, in snap.connection.execute(
+            "SELECT id FROM sem_declarations WHERE file='ledger.py' AND name IN ('audit','bill')")]
+        code_graph.write_observed(snap, out, "python", [
+            {"reference_id": ident, "file": "app.py", "language": "python", "kind": "call", "l0": line, "c0": col,
+             "caller": caller, "verdict": "project-callable", "symbol": target, "target_id": target, "resolver": "rec@1",
+             "confidence": edge_store.OBSERVED, "payload": {"chain": []}} for target in targets], {"resolver": "rec@1"})
+    links = flows.link_facts(manifest, [])
+    assert {edge["to"] for edge in links["edges"] if edge["site"] == "app.py:7"} == {"ledger.py::audit", "ledger.py::bill"}
+    assert "app.py:7" not in undecided(links)
+
+
+def test_two_modules_with_the_same_route_and_handler_name_stay_two_entries_and_a_call_of_either_a_candidate(tmp_path):
+    """`GET /health` of two services: each entry keeps the calls of its own module, and the client reaches neither."""
+    service = "from {0}.db import ping\n\ndef health():\n    ping()\n"
+    files = {**{f"{name}/api.py": service.format(name) for name in ("billing", "shipping")},
+             **{f"{name}/db.py": "def ping(): pass\n" for name in ("billing", "shipping")},
+             "web/client.ts": "declare function apiGet(url: string): void;\nexport function check() { apiGet('/health'); }\n"}
+    _, manifest = manifest_of(tmp_path, files)
+    premap.write(manifest)
+    routes = json.dumps({"endpoints": [noir_route("/health", "GET", f"{name}/api.py", "health", 3)
+                                       for name in ("billing", "shipping")]})
+    entry_points.write(manifest, sources=(entry_points.noir,), runner=lambda commands: [
+        {"root": "/work", "returncode": 0, "stdout": routes, "stderr": ""} for _ in commands])
+    links = flows.link_facts(manifest, [{"written": "apiGet", "in": ["web"], "link": "rotta",
+                                         "route": {"service": "api", "method": "GET", "path": "arg0"}}])
+    assert [entry["symbol"] for entry in links["entries"]] == ["billing/api.py::health", "shipping/api.py::health"]
+    for name, other in (("billing", "shipping"), ("shipping", "billing")):
+        nodes = flows.trace(links, f"{name}/api.py::health", "from")["nodes"]
+        assert f"{name}/db.py::ping" in nodes and not [node for node in nodes if node.startswith(other)]
+    call = flows.trace(links, "web/client.ts::check", "from")
+    assert not [edge for edge in call["edges"] if edge.get("route")] and not call["complete"]
+    assert [gap["candidates"] for gap in call["gaps"]] == [["billing/api.py::health", "shipping/api.py::health"]]

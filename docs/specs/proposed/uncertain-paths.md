@@ -26,7 +26,8 @@ and point to the evidence needed to tell them apart.
 ## How to select the subgraph
 
 1. **Keep the evidence.** Leave the graph independent of the question. Use the existing links, conflicts,
-   source locations and route candidates. A gap with no known destination still ends the branch.
+   source locations, route candidates and the candidates of a call the analysis leaves open. A gap with no known
+   destination still ends the branch.
 2. **Follow supported links first.** Use 0–1 breadth-first search (0–1 BFS). Daodan takes the totals from
    Dijkstra's algorithm in NetworkX (`graph_algorithms.least_cost`), which gives the same totals with costs 0 and 1. A link the current trace
    can cross costs 0. Crossing a conflict or trying a recorded candidate costs 1. A conflict stays

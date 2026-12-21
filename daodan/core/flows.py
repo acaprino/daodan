@@ -72,6 +72,9 @@ first call (`dedotto`, with the engine's resolver); a call in a test file is no 
 `in_tests`. Code outside
 any named function, a callback passed as an argument included, belongs to its module,
 the node `file::<module>`; a route it declares or an entry point needs a named function.
+A call whose destination the static analysis leaves open (`edge_view.undecided`) links what is proved, the
+declaration of its contract, and goes in `undecided` with its candidates: no candidate is a link, and a run that saw
+one of them adds that link and takes none away.
 A component written as an element (`<Paywall />`) is called by the function that writes it.
 
     python flows.py links MANIFEST --rules RULES
@@ -1168,6 +1171,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         facts._nodes.update((symbol, symbol) for symbol in callbacks)
         members = {id(rule): facts.property_functions(rule["actions_in"]) for rule in rules if rule.get("actions_in")}
         plain, sent, heard = [], [], []
+        undecided: dict[tuple, dict] = {}  # the calls whose destination the static analysis leaves open, once per site
         for ref in view["references"]:
             target = facts.named(ref.get("target_id")) if ref["resolution"] == "resolved" else None
             named = facts.node(ref.get("caller"))
@@ -1214,6 +1218,12 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                         if end["confidence"] == edge_view.OBSERVED:
                             evidence["origin"] = "osservato"
                     calls.append({"from": caller, "to": callee, "site": site, **evidence})
+            if found := edge_view.undecided(ref):
+                ends = sorted({node for end in found["target_ids"] if (node := facts.node(end))})
+                undecided.setdefault((caller, site, found["reason"], *ends), {
+                    "site": site, "symbol": caller, "origin": "diretto", "confidence": "uncertain",
+                    "resolver": found["resolver"], **({"candidates": ends} if ends else {}),
+                    "reason": f"call to {parts[-1] if parts else '?'}: undecided destination, {found['reason']}"})
             if target is None and len(parts) == 1 and parts[0] in wanted:
                 # A callable value: the call names the binding the rule names.
                 holders = facts.targets(parts[0], ref["file"], -1, -1, ("binding",))
@@ -1464,7 +1474,8 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                        "observed": sum(1 for e in unique.values() if e.get("route") and e.get("observed"))},
             "external": [{"id": m["id"], "name": m["name"], "status": m["status"],
                           **({"in_tests": in_tests[m["id"]]} if m["id"] in in_tests else {})} for m in external],
-            "gaps": sorted(gaps, key=lambda g: (g["site"], g["reason"]))}
+            "gaps": sorted(gaps, key=lambda g: (g["site"], g["reason"])),
+            "undecided": sorted(undecided.values(), key=lambda g: (g["site"], g["reason"]))}
 
 
 def reached_symbols(entries, edges, *, kinds=("chiama", "attiva")) -> set[str]:
@@ -1980,10 +1991,16 @@ def _inside(boundary, node):
     return "::" not in node or _under(node.split("::", 1)[0], boundary)
 
 
+def open_links(links):
+    """What a path meets and cannot cross: the gaps of the links, then the calls the static analysis leaves open. The
+    calls have a list of their own because a project has one for each call of a contract, too many for its gaps."""
+    return [*links["gaps"], *links.get("undecided", ())]
+
+
 def _reached_gaps(links, seen):
     """The gaps of the reached symbols, and those with no symbol whose site is in a reached file."""
     files = {node.split("::", 1)[0] for node in seen if "::" in node}
-    return files, [gap for gap in links["gaps"] if gap.get("symbol") in seen or (
+    return files, [gap for gap in open_links(links) if gap.get("symbol") in seen or (
         not gap.get("symbol") and gap.get("site", "").rsplit(":", 1)[0] in files)]
 
 
@@ -2043,11 +2060,11 @@ def investigate(links: dict, start: str, direction: str = "from", boundary: list
 
     The links are those `trace` follows in `direction`, plus the ones it stops at: a link with a
     conflict (`edge_view.uncertainty`), even when a run saw one destination, and each candidate of a
-    gap with `candidates` (a route several handlers meet). Crossing either costs 1, any other link 0;
-    a gap with no candidate still ends its branch. Each link gets the least total cost of a path
-    from `start` that reaches it (Dijkstra with costs 0 and 1, `graph_algorithms.least_cost`, the
-    totals of a 0-1 BFS) and `max_edges` keeps the cheapest: alternatives that lead to the same
-    node stay. Every returned link carries `uncertain_steps`; an uncertain one also `uncertain`
+    gap with `candidates` (a route several handlers meet, a call the static analysis leaves open).
+    Crossing either costs 1, any other link 0; a gap with no candidate still ends its branch. Each
+    link gets the least total cost of a path from `start` that reaches it (Dijkstra with costs 0 and
+    1, `graph_algorithms.least_cost`, the totals of a 0-1 BFS) and `max_edges` keeps the cheapest:
+    alternatives that lead to the same node stay. Every returned link carries `uncertain_steps`; an uncertain one also `uncertain`
     (its reason) and a candidate `candidate: true`. `cut` counts the links left out by the budget.
     The count orders the search and proves nothing: the result has its own schema and no `complete`,
     and `trace` is unchanged. Only what `start` reaches is priced; the budget then cuts the result.
@@ -2059,7 +2076,7 @@ def investigate(links: dict, start: str, direction: str = "from", boundary: list
         outgoing[edge["from"]].append(edge)
         incoming[edge["to"]].append(edge)
     offered = set()  # a static and an observed gap can name the same candidates of one call
-    for gap in links["gaps"]:
+    for gap in open_links(links):
         if not gap.get("symbol") or profile is not None and gap.get("profile") not in (None, profile):
             continue
         for candidate in gap.get("candidates") or ():
@@ -2067,7 +2084,7 @@ def investigate(links: dict, start: str, direction: str = "from", boundary: list
                 offered.add((gap["symbol"], candidate))
                 outgoing[gap["symbol"]].append({
                     "from": gap["symbol"], "to": candidate, "type": "chiama", "site": gap.get("site"),
-                    **{key: gap[key] for key in ("origin", "confidence", "profile") if key in gap},
+                    **{key: gap[key] for key in ("origin", "confidence", "resolver", "profile") if key in gap},
                     "candidate": True, "uncertain": gap.get("reason") or "several candidates"})
 
     def doubt(edge):

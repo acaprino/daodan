@@ -361,7 +361,7 @@ ones that affect its path. Entry source gaps remain visible at project scope.
 | `unmatched_route` | `flows.py` | no route matches the request | compare method and path with the service routes |
 | `ambiguous_link` | `flow_evidence.py` | several possible handlers | check the deployment profile against the candidates |
 | `conflict` | `flow_evidence.py` | a site has conflicting destinations | compare the destinations on the same snapshot |
-| `unproved_destination`, `unproved_entry` | `flow_evidence.py`, `visual.py` | the target or entry binding is uncertain | verify the binding at the site |
+| `unproved_destination`, `unproved_entry` | `flow_evidence.py`, `visual.py` | the target or entry binding is uncertain; for a call the analysis leaves open, `candidates` holds the destinations it names | verify the binding at the site |
 | `limit` | `flow_evidence.py` | the trace reached its edge budget | narrow the boundary or continue from the omitted site |
 | `incoherent_relation` | `daodan/core/visual.py` | a relation names a node the map does not have, or is more certain than the weaker of its two nodes; `relation` is its ref, `refs` its nodes, `reason` the cause. The relation is left as it is | run the analysis again; if the gap stays, what produced the relation is wrong |
 

@@ -137,7 +137,7 @@ class _PathGraph:
                 nodes.update((src, dst))
                 if _effect(edge):
                     effects.add(dst)
-        for gap in links["gaps"]:
+        for gap in flows.open_links(links):
             if gap.get("symbol"):
                 self.gaps[gap["symbol"]].append(gap)
             else:

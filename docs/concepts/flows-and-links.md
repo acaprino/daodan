@@ -177,7 +177,8 @@ each emitter to each listener of the same name on the other side of the bridge.
    (`route ...: several handlers`). No match leaves a gap with the reason `route ...: no handler`.
 
 The links are computed when step 8 assembles the graph, and cached beside the snapshot as `flow-links.json`. See
-[08 · Graph assembly](../architecture/steps/08-assemble-graph.md).
+[08 · Graph assembly](../architecture/steps/08-assemble-graph.md). Beside `edges` and `gaps`, `undecided` lists the
+[calls the analysis leaves open](../adr/2026-12-21-keep-the-destinations-a-call-leaves-open-beside-the-links.md).
 
 ## Link rules
 
@@ -251,7 +252,7 @@ combining evidence on the map, weakest first (`node_model.STATUSES`).
 
 | `status` | When |
 | --- | --- |
-| `uncertain` | Several routes tie for the best match. The map can show each candidate. |
+| `uncertain` | Several routes tie for the best match. The map can show each candidate. The candidates of a call the analysis leaves open are in the flow's gaps. |
 | `declared` | A project file states the link. |
 | `observed` | A run supplies the evidence, such as a browser request matched to a route. |
 | `inferred` | A registry or UI detection supplies the relation or one of its endpoints. |
@@ -292,6 +293,7 @@ has no conflict.
 | --- | --- | --- |
 | A store connects a writer to a reader | `from` stops at the reader, as in the weekly report. `to` stops at a store the function writes. | None by itself |
 | Several routes tie and profiles cannot separate them | The join records a gap with `candidates`. There is no link to follow at that site. | `false` |
+| The analysis leaves a call open: several bodies implement the contract it goes through, or several functions answer its name | The trace follows the link to the declaration, when one is proved, and lists the call in `gaps` with its `candidates`. It enters none of them. A run that saw one adds an `observed` link to it, and the gap stays. | `false` |
 | A call has conflicting destinations | `edge_view.uncertainty` checks `conflict`. The trace lists the edge and puts the reason in `gaps` without crossing it. | `false` |
 | A link leaves the requested scope | The trace lists it in `outside_boundary` and skips it. | `false` |
 | The next edge would exceed `max_edges` (default 5,000) | The search stops with `stopped: "budget"` and records `stopped_at`. | `false` |
