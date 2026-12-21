@@ -245,9 +245,6 @@ def test_real_kiri_a_data_package_in_a_script_cited_by_the_readme_is_offered(wor
                                                 "observed": (found.get("observed") or {}).get("gaps")}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A CI step `python -m nltk.downloader` before `pytest` runs without the module's Python environment (`python: "
-    "command not found`), so the data are missing and the suite fails (F4, R4-GEN-1)"))
 def test_real_kiri_a_data_download_in_ci_before_pytest_is_replayed_and_the_suite_passes(world):
     """c2_nltk_ci: the CI runs `python -m nltk.downloader stopwords` before `pytest`. Correct: the step is linked to the
     suite, taken by default, run in the preparation (its network allowed once) with the module's Python, and the data

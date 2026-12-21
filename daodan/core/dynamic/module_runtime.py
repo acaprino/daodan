@@ -89,6 +89,7 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
         if not argv and script:
             argv = ["npm", "run", script]
         row = {"root": root, "path": path, "runner": test.get("runner"), "argv": argv,
+               **({"deps": test["deps"]} if test.get("deps") else {}),
                **({"script": script} if script and not test.get("argv") else {})}
         found.setdefault(tuple(argv) if argv else (None, path), row)
     if project is not None:
@@ -103,6 +104,7 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
                     path = entry["path"]
                     del found[key]
             found.setdefault(tuple(run["argv"]), {"root": run["root"], "path": path, "argv": run["argv"],
+                                                  **({"deps": run["deps"]} if run.get("deps") else {}),
                                                   **({"runner": run["runner"]} if run.get("runner") else {})})
     return list(found.values())
 
@@ -181,7 +183,7 @@ def memory_kills(log: str) -> set[tuple[int, str, int | None]]:
     return killed
 
 
-def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None, path_prefix: str = "") -> list[str]:
+def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None) -> list[str]:
     """Run each declared suite at the app's cwd. A suite prints its own exit code and stops nothing: the start is
     tried after a failed one too, and the module is then `not_verified` (`runner.run_processes`)."""
     lines = []
@@ -201,7 +203,7 @@ def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None, path
             line = wrap(f"cd {cwd} && {line}")
         lines += [
             f"echo 'DAODAN-MODULE {number} test {index}'",
-            f"( cd {cwd} && {path_prefix}{node_runtime.prefix(scope)}{line} )"
+            f"( cd {cwd} && {node_runtime.prefix(scope)}{line} )"
             f" > {out}/verify-{number}-{index}.log 2>&1; t=$?",
             memory_line(number, "test", index),
             f'echo "DAODAN-MODULE {number} test {index} $t"',

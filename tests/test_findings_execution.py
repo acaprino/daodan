@@ -170,9 +170,6 @@ def test_real_kiri_the_backend_picked_beside_a_frontend_answers_while_the_fronte
     assert "UPSTREAM 200" in log or told, (log, run["seen"]["gaps"])
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Test dependencies declared as an extra (`optional-dependencies.test`) are not installed for the module "
-    "verification (`No module named pytest`), and the failing test keeps the start from running (F4, R3-4 = R1-6)"))
 def test_real_kiri_a_test_dependency_declared_as_an_extra_is_installed_and_the_start_runs(run):
     """`py/pyproject.toml`, setuptools with no lock, pytest only in `optional-dependencies.test` (the pre-map's reader
     writes `deps.extras: ["test"]`), one passing test, the start `python -m http.server`. Correct: the test passes and
@@ -282,9 +279,6 @@ UV_FILES = {  # a uv project (virtual, no dependencies) with uv.lock; its start 
 }
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A `uv run` start creates its own `.venv` in the project's copy instead of running in the environment the "
-    "preparation restored (F4, R3-19)"))
 def test_real_kiri_a_uv_run_start_uses_the_prepared_environment(tmp_path):
     """`uvapp` with pyproject and uv.lock (restored by `uv sync --locked` under `/daodan/state/venvs`), the start
     `uv run python serve.py`, which prints `sys.prefix`. Correct: the start runs in the prepared environment (its
@@ -307,4 +301,4 @@ def test_real_kiri_a_uv_run_start_uses_the_prepared_environment(tmp_path):
     prefixes = [line.split(" ", 1)[1].strip() for line in text.splitlines() if line.startswith("PREFIX ")]
     if not prefixes:
         pytest.fail(f"setup: the start printed no prefix: {seen.get('state')} {seen.get('cause')} {text[-800:]}")
-    assert all(p.startswith(prepared.VENVS) for p in prefixes), {"prefixes": prefixes, "log": text[-800:]}
+    assert set(prefixes) == {prepared.venv("uvapp")}, {"prefixes": prefixes, "log": text[-800:]}

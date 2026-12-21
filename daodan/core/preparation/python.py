@@ -296,6 +296,41 @@ def python_interpreter(env: str, manager: str, workdir: str) -> str:
     return shlex.quote(f"{venv(env)}/bin/python")
 
 
+TOX_ONLY = re.compile(r"\{|^[!\w,.-]+:\s")  # a tox substitution, or a factor's condition: Daodan evaluates neither
+
+
+def suite_installs(env: str | None, manager: str | None, deps: dict, python: str) -> list[tuple[str, str]]:
+    """`(folder, command)` of what installs a run's `deps` in its environment. In a folder uv restores, its
+    groups and extras are uv sync's, from the lock and the workspace; the rest is `uv pip install`'s, from the
+    folder of the file that declares them, where its relative paths start: an option line split as a shell would,
+    a requirement as written, the extras with the project, the groups by name. A line `TOX_ONLY` stays out."""
+    found = []
+    named = [word for key, flag in (("groups", "--group"), ("extras", "--extra")) for name in deps.get(key, ())
+             for word in (flag, name)]
+    if manager == "uv" and env is not None and named:
+        environment = shlex.quote(venv(env))
+        found.append((env, f"UV_PROJECT_ENVIRONMENT={environment} uv sync -q --locked --inexact --all-packages"
+                           f" --no-install-project {shlex.join(named)}"))
+        deps = {"declared_in": deps["declared_in"], "requirements": deps.get("requirements", ())}
+    words = [word for line in deps.get("requirements", ()) if not TOX_ONLY.search(line)
+             for word in (shlex.split(line) if line.startswith("-") else [line])]
+    words += ["-e", f".[{','.join(deps['extras'])}]"] if deps.get("extras") else []
+    words += [word for group in deps.get("groups", ()) for word in ("--group", group)]
+    if words:
+        found.append((posixpath.dirname(deps["declared_in"].split("#", 1)[0]) or ".",
+                      f"uv pip install -q --python {python} {shlex.join(words)}"))
+    return found
+
+
+def activate(python: str, directory: str) -> str:
+    """Activate the restored interpreter in one process scope. Both arguments are shell words."""
+    return (f'_daodan_py={python}\n'
+            'export VIRTUAL_ENV="${_daodan_py%/bin/*}"\n'
+            'export PATH="$VIRTUAL_ENV/bin:$PATH"\n'
+            'export UV_PROJECT_ENVIRONMENT="$VIRTUAL_ENV"\n'
+            f'if [ -f {directory}/uv.lock ]; then export UV_FROZEN=1; fi\n')
+
+
 def pip_prefix(words):
     return next((p for p in PIP if tuple(words[:len(p)]) == p), None)
 
@@ -318,11 +353,11 @@ def install_steps(steps, interpreters: dict[str, str]) -> list[dict]:
     def bind(step):
         script = step.get("run")
         root = step.get("root") or step.get("cwd") or "."
-        python = interpreters.get(root, fallback)
-        if not script or not python:
+        if not script:
             return step
         commands = list(_installers(script))
-        if not commands:
+        python = interpreters.get(root, fallback if commands else None)
+        if not python:
             return step
         text = script.encode()
         for node, prefix in reversed(commands):
@@ -330,11 +365,7 @@ def install_steps(steps, interpreters: dict[str, str]) -> list[dict]:
                 # Replace through the 'install' argument only. Preserve quotes, expansions and continuations.
                 end = node.children_by_field_name("argument")[len(prefix) - 2].end_byte
                 text = text[:node.start_byte] + b"uv pip install" + text[end:]
-        # python_interpreter returns a shell word, including Poetry's environment lookup.
-        setup = (f'_daodan_py={python}\n'
-                 'export VIRTUAL_ENV="${_daodan_py%/bin/*}"\n'
-                 'export UV_PROJECT_ENVIRONMENT="$VIRTUAL_ENV"\n')
-        return {**step, "run": setup + text.decode()}
+        return {**step, "run": activate(python, folder(root)) + text.decode()}
 
     return [bind(step) for step in steps]
 
@@ -522,7 +553,7 @@ def plan(
 
     restores: dict[str, list[str]] = {}
     installs: list[str] = []
-    paths: dict[str, str] = {}
+    test_setup: list[tuple[str, str]] = []
     checks_map: dict[str, str] = {}
     interpreters: dict[str, str] = {}
     empty = set()
@@ -531,7 +562,9 @@ def plan(
     for one, env, manager in resolved:
         python_bin = python_interpreter(env, manager or "pip", "/work")
         interpreters[one["root"]] = python_bin
-        paths[one["root"]] = f'"$(dirname {python_bin})"'
+        for check in one.get("verify") or ():
+            if deps := check.get("deps"):
+                test_setup.extend(suite_installs(env, manager, deps, python_bin))
         if manager is None:
             empty.add(env)
             checks_map[one["root"]] = f"test -x {python_bin}"
@@ -570,6 +603,12 @@ def plan(
     if empty:
         needs.append("uv")
         restore_lines.extend(f"uv venv -q --python python3 {shlex.quote(venv(env))}" for env in sorted(empty))
+    for cwd, command in dict.fromkeys(test_setup):
+        restore_lines.append(
+            f"( cd {folder(cwd)} && {command} ) > {target_log} 2>&1 || {{"
+            f" printf 'DAODAN-RESTORE-FAILED uv %s\\n' {shlex.quote(cwd)};"
+            f" tail -n 30 {target_log}; echo DAODAN-RESTORE-END; }} >&2"
+        )
     hosts = (
         *(RESTORES["uv"]["hosts"] if any("project_line" in RESTORES[manager] for manager in restores) else ()),
         *(host for manager in restores for host in RESTORES[manager]["hosts"]),
@@ -600,7 +639,7 @@ def plan(
         "needs": needs,
         "lines": [f"mkdir -p {VENVS}", *restore_lines, *installs],
         "hosts": hosts,
-        "paths": paths,
+        "module_setup": {root: activate(python, folder(root)) for root, python in interpreters.items()},
         "checks": checks_map,
         "interpreters": interpreters,
     }

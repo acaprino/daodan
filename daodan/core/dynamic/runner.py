@@ -254,7 +254,7 @@ def restored(project: Path, planned: dict) -> dict:
     extra_inputs: dict[str, Path] = {}
     lines: list[str] = []
     extra_hosts: list[str] = []
-    paths: dict[str, str] = {}
+    module_setup: dict[str, list[str]] = {}
     checks: dict[str, str] = {}
     interpreters: dict[str, str] = {}
     steps = (planned.get("beside") or {}).get("steps") or []
@@ -274,7 +274,8 @@ def restored(project: Path, planned: dict) -> dict:
         extra_inputs.update(part.get("inputs") or {})
         lines.extend(part.get("lines", ()))
         extra_hosts.extend(part.get("hosts", ()))
-        paths.update(part.get("paths") or {})
+        for root, script in part.get("module_setup", {}).items():
+            module_setup.setdefault(root, []).append(script)
         checks.update(part.get("checks") or {})
         interpreters.update(part.get("interpreters") or {})
         if part and steps and (bind := getattr(technology, "install_steps", None)):
@@ -292,7 +293,7 @@ def restored(project: Path, planned: dict) -> dict:
         "inputs": extra_inputs,
         "lines": lines,
         "hosts": (*tools["hosts"], *extra_hosts),
-        "paths": paths,
+        "module_setup": module_setup,
         "checks": checks,
         "interpreters": interpreters,
         "steps": steps,
@@ -317,15 +318,15 @@ def build_scripts(
     *,
     extra_prepare: Sequence[str] = (),
     extra_execute: Sequence[str] = (),
-    per_process: Callable[[int, int, dict, dict, str], dict] | None = None,
+    per_process: Callable[[int, int, dict, dict], dict] | None = None,
 ) -> tuple[str, str]:
     """Generate container `(prepare, execute)` shell scripts for `planned['apps']`.
 
     Defaults to `app.cjs` (`DRIVER`) with zero browser or UI assumptions. Callers can inject
-    optional `extra_prepare`, `extra_execute`, and `per_process(idx, number, one, own, path_prefix)`
+    optional `extra_prepare`, `extra_execute`, and `per_process(idx, number, one, own)`
     overrides (keys: `driver`, `more`, `pre_lines`, `app_env`, `extra_timeout`).
     """
-    own = own or {"setup": [], "lines": [], "paths": {}, "jvm": []}
+    own = own or {"setup": [], "lines": [], "jvm": []}
     tc = chains(planned)
     runtime = own.get("node") or {}
     scopes = runtime.get("scopes") or {}
@@ -362,6 +363,7 @@ def build_scripts(
             execute.append('if [ -z "${DAODAN_SERVE:-}" ]' + (f' || [ "$DAODAN_SERVE" = {number} ]' if serving else "")
                            + "; then")
         execute.append("(")  # module-specific overrides expire with the module, including Next's CI setting
+        execute.extend(own.get("module_setup", {}).get(one["root"], ()))
         for technology in preparation.TECHNOLOGIES.values():
             execute.extend(preparation.base.module_lines(technology, one))
         execute.append("s=$(date +%s); c=0")
@@ -380,9 +382,8 @@ def build_scripts(
                 f"else echo 'DAODAN-ENVIRONMENT {number} passed'",
                 "fi",
             ]
-        path_prefix = f'PATH={own["paths"][one["root"]]}:"$PATH" ' if one["root"] in own["paths"] else ""
         if one.get("build") and not one.get("image") and planned.get("_phase") != "start":
-            command = f"{node_env}{path_prefix}timeout -k 30 {BUILD} {_exec_command(one['build'])}"
+            command = f"{node_env}timeout -k 30 {BUILD} {_exec_command(one['build'])}"
             if "jvm" in one and posixpath.basename(one["build"]["runner"]) in JVM:
                 command = jvm_started(one["jvm"], f"cd {cwd} && {command}")
             execute += [
@@ -394,7 +395,7 @@ def build_scripts(
                 "fi",
             ]
         port = one.get("port") or "-"
-        spec = per_process(idx, number, one, own, path_prefix) if per_process else {}
+        spec = per_process(idx, number, one, own) if per_process else {}
         driver = spec.get("driver", DRIVER)
         more = spec.get("more", "")
         app_env = spec.get("app_env", "")
@@ -407,7 +408,7 @@ def build_scripts(
         window_probe = "DAODAN_READY_WINDOW=1 " if by_window(one) else ""
         screen = preparation.base.command_prefix(preparation.TECHNOLOGIES.values(), one)
         line = (
-            f"{node_env}{path_prefix}{app_env}{http_probe}{window_probe}timeout -k 30 {extra_timeout + ready + 60}"
+            f"{node_env}{app_env}{http_probe}{window_probe}timeout -k 30 {extra_timeout + ready + 60}"
             f" {screen}{T}/node/bin/node"
             f" {IN}/{driver.name} {OUT} {number} {cwd} {port} {ready} {shlex.quote(cmd_word)}{more}"
             f" > {OUT}/driver-{number}.log 2>&1"
@@ -416,7 +417,7 @@ def build_scripts(
             line = f"echo 'DAODAN-PASSIVE {number}'"
         started = jvm_started(one["jvm"], line, number=number if verify else None) if "jvm" in one else line
         if serving:  # the start alone, by `app.cjs`, which prints `DAODAN-READY <port> <marks>` and waits for the visit
-            served = (f"{node_env}{path_prefix}{app_env}{http_probe}DAODAN_SERVE_SECONDS={SERVE}"
+            served = (f"{node_env}{app_env}{http_probe}DAODAN_SERVE_SECONDS={SERVE}"
                       f" timeout -k 30 {SERVE + ready + 60} {screen}{T}/node/bin/node"
                       f" {IN}/{DRIVER.name} {OUT} {number} {cwd} {port} {ready} {shlex.quote(cmd_word)}"
                       f" 2> {OUT}/driver-{number}.log")
@@ -428,7 +429,7 @@ def build_scripts(
             for technology in preparation.TECHNOLOGIES.values():
                 execute.extend(preparation.base.version_lines(technology, one, number, own))
             execute += ['if [ "$c" = 0 ]' + (' && [ -z "${DAODAN_SERVE:-}" ]' if serving else "") + "; then",
-                        *module_runtime.test_lines(one, number, scope, OUT, wrap=wrap, path_prefix=path_prefix), "  :",
+                        *module_runtime.test_lines(one, number, scope, OUT, wrap=wrap), "  :",
                         "fi", f'if [ "$c" = 0 ]; then echo "DAODAN-MODULE {number} start -"; fi']
         if planned.get("_phase") == "checks":
             # One selected module per private run. Its exit status gates delivery in the next container.

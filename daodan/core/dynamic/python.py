@@ -81,7 +81,7 @@ RAN = ("passed", "failed", "xfailed", "xpassed")
 # what the preparation could not install for a run: the project, or its tests' dependencies; then the install's tail
 NOT_INSTALLED = re.compile(r"DAODAN-DYNAMIC (\d+) (not-installed|deps-failed)\n((?:.*\n)*?)DAODAN-DYNAMIC-END")
 VERSION_FILES = (".python-version", ".python-versions")  # what uv reads before a pyproject's requires-python
-TOX_ONLY = re.compile(r"\{|^[!\w,.-]+:\s")  # a tox substitution, or a factor's condition: Daodan evaluates neither
+TOX_ONLY = preparation.python.TOX_ONLY
 
 
 def _tox_env(argv: list[str]) -> str | None:
@@ -274,29 +274,6 @@ def _interpreter(number: int, run: dict) -> str:
     return preparation.python_interpreter(run["env"], run["manager"], "/work")
 
 
-def _installs(run: dict, python: str) -> list[tuple[str, str]]:
-    """`(folder, command)` of what installs a run's `deps` in its environment. In a folder uv restores, its
-    groups and extras are uv sync's, from the lock and the workspace; the rest is `uv pip install`'s, from the
-    folder of the file that declares them, where its relative paths start: an option line split as a shell would,
-    a requirement as written, the extras with the project, the groups by name. A line `TOX_ONLY` stays out."""
-    deps, found = run.get("deps") or {}, []
-    named = [word for key, flag in (("groups", "--group"), ("extras", "--extra")) for name in deps.get(key, ())
-             for word in (flag, name)]
-    if run["manager"] == "uv" and named:
-        venv = shlex.quote(preparation.python.venv(run["env"]))
-        found.append((run["env"], f"UV_PROJECT_ENVIRONMENT={venv} uv sync -q --locked --inexact --all-packages"
-                                  f" --no-install-project {shlex.join(named)}"))
-        deps = {"requirements": deps.get("requirements", ())}
-    words = [word for line in deps.get("requirements", ()) if not TOX_ONLY.search(line)
-             for word in (shlex.split(line) if line.startswith("-") else [line])]
-    words += ["-e", f".[{','.join(deps['extras'])}]"] if deps.get("extras") else []
-    words += [word for group in deps.get("groups", ()) for word in ("--group", group)]
-    if words:
-        found.append((posixpath.dirname(run["deps"]["declared_in"].split("#", 1)[0]) or ".",
-                      f"uv pip install -q --python {python} {shlex.join(words)}"))
-    return found
-
-
 def scripts(planned: dict) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts,
     gaps, tools}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has,
@@ -326,14 +303,15 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                 "sys.version_info[:3], int(hasattr(sys, \"monitoring\")))')\"",
                 "  \"$py\" -c 'import sys; sys.exit(not hasattr(sys, \"monitoring\"))' || return",
                 "  start=$(date +%s)",
-                f'  ( cd "/work/$folder" && exec env PYTHONPATH={SITE} DYN_ROOT=/work DYN_OUT={OUT}/observed-$n-%p.json'
+                '  ( cd "/work/$folder" || exit 1',
+                preparation.python.activate('"$py"', "."),
+                f'    exec env PYTHONPATH={SITE} DYN_ROOT=/work DYN_OUT={OUT}/observed-$n-%p.json'
                 f' timeout -s INT -k 30 {LIMIT} {command} ) > {OUT}/tests-$n.log 2>&1',
                 '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', "}"]
 
     execute = ["set -u", f"mkdir -p {OUT}", f"{PYTHON3} {IN}/{RECORDER.name} site {SITE} || exit 70",
                *function("run", '"$py" "$@"'),
-               # an arbitrary command, its environment first on the path as an activated one is
-               *(function("script", 'env PATH="${py%/*}:$PATH" "$@"')
+               *(function("script", '"$@"')
                  if any(run.get("script") for run in runs) else ()),
                *(["toxrun() {", "  n=$1; folder=$2; work=$3; shift 3",
                   f'  vpy=$(ls "$work"/*/bin/python 2>/dev/null | head -n 1); vpy=${{vpy:-{PYTHON3}}}',
@@ -363,7 +341,8 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
         python = _interpreter(number, run)
         if run["env"] is None:
             prepare.append(f"uv venv -q --python python3 {preparation.python.venv(f'.daodan-{number}')} >&2")
-        for folder, command in _installs(run, python):
+        setup = preparation.python.suite_installs(run["env"], run["manager"], run.get("deps") or {}, python)
+        for folder, command in setup:
             prepare.append(f"( cd {shlex.quote('/work/' + folder)} && {command} ) > /tmp/daodan-deps.log 2>&1 || {{"
                            f" echo 'DAODAN-DYNAMIC {number} deps-failed'; tail -n 8 /tmp/daodan-deps.log;"
                            " echo DAODAN-DYNAMIC-END; } >&2")

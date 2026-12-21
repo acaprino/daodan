@@ -119,7 +119,7 @@ Delle 23 decisioni della deep review, 18 aspettano ancora una tua risposta. Le s
 | DR-D9 | `prepares` vuol dire «installare» o «preparare»? Dati, setup e servizi Compose dichiarati diventano passi opzionali? | F11 | W3 | D07.8 | Aperta |
 | DR-D14 | «Riprova» rigioca l'insieme approvato o quello mostrato? | F6 | W3 | D07.2 | [Solo l’insieme approvato. Un nuovo Sì può comprendere anche le novità.](../../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md) |
 | DR-D19 | Rieseguire `module-runtime` completo su `develop` con `explore=True`, risultati committati e regola scritta prima. | F18 | W3 | Nessuna attività del prodotto minimo | Aperta. Chiede una corsa a pagamento: nel piano la leggo come la corsa di base del pilota, D07.3. È una mia lettura |
-| DR-D21 | Un solo ambiente Python per unità, condiviso da indice, moduli e osservatore? L'indice solo wheel è ancora voluto? | F4 | W3 | D07.5 | Aperta |
+| DR-D21 | Un solo ambiente Python per unità, condiviso da indice, moduli e osservatore? L'indice solo wheel è ancora voluto? | F4 | W3 | D07.5 | [Stesso interprete nelle verifiche, nella CI e negli avvii del modulo](../../adr/2026-12-21-share-the-prepared-python-environment-within-each-module.md). L’indice conserva l’ambiente separato con sole wheel. |
 | DR-D10 | Gli esiti di preparazione ed esecuzione tornano al modello e al passo 9? | F18 | W4 | D08.4 | Aperta |
 | DR-D15 | Le righe osservate di una corsa precedente restano nella mappa dopo un «No» o un fallimento, e con quale provenienza? | F9 | W4 | D08.4 | Aperta |
 | DR-D16 | `webview` resta «Active» senza un'esecuzione reale riuscita? Tuple DOM e ZAP hanno un consumatore pianificato? | F18, F14 | W4 | D11.3 | Aperta |

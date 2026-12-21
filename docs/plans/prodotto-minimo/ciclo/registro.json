@@ -2036,28 +2036,45 @@
     "DR-D21"
    ],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "Un solo calcolo dell’ambiente di esecuzione per suite selezionate, CI collegata e avvii. Resta separata la preparazione con sole wheel per l’indice. Restano visibili sette casi su intervalli Python, manifesti e condizioni CI.",
    "criteri": [
     {
      "testo": "I test F4 passano senza xfail",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Tre regressioni F4 riprodotte e poi superate in Kiri senza xfail. Con i casi vicini passano 18 verifiche, altre 16 restano xfail."
     },
     {
      "testo": "Lo stesso calcolo serve i tre usi",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "python_interpreter, suite_installs e activate sono condivisi fra osservatore, verifiche e avvii. Il modulo esegue le esportazioni nella propria subshell, la CI nel passo collegato."
     },
     {
      "testo": "Nessun test prima verde è rosso",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Nessun nuovo rosso sui casi confrontati. Modal passa 350 verifiche, con 7 xfail e 10 esclusioni. Verificati anche due interpreti indipendenti."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/w3.md#python-environments",
+    "docs/adr/2026-12-21-share-the-prepared-python-environment-within-each-module.md",
+    "daodan/core/preparation/python.py",
+    "tests/test_findings_environment.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-uUYxx9tbnbkqDZ2iTmDqqs",
+    "https://modal.com/apps/alfio-caprino/main/ap-34fLtXXPgAleomRbm8NFxc",
+    "https://modal.com/apps/alfio-caprino/main/ap-f2SJn5Lm59HAH9TI79lmw3",
+    "https://modal.com/apps/alfio-caprino/main/ap-HdHvdwC4Eb4xcX0scYxAhi"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 32,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Un solo calcolo dell’ambiente di esecuzione per suite selezionate, CI collegata e avvii. Resta separata la preparazione con sole wheel per l’indice. Restano visibili sette casi su intervalli Python, manifesti e condizioni CI."
+    }
+   ]
   },
   {
    "codice": "D07.6",
@@ -5146,8 +5163,8 @@
    "blocca": [
     "D07.5"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Riutilizzare l’ambiente di esecuzione del modulo per dipendenze della suite selezionata, verifiche, passi CI associati e avvii. Tenere l’indice in un ambiente separato con sole wheel per evitare codice di installazione durante l’indicizzazione. (Decisione tecnica su delega esplicita del proprietario, 21 dicembre 2026)"
   },
   {
    "sigla": "DR-D22",
@@ -5531,6 +5548,17 @@
    "testa": "e717d3e70ed9220c856d03d16eac59a143d3f790",
    "eseguite": [
     "D07.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 32,
+   "data": "2026-12-21",
+   "testa": "c26aded7d681119f81d9eeafc00b488a007653e8",
+   "eseguite": [
+    "D07.5"
    ],
    "chiuse": [],
    "riparazione": false,

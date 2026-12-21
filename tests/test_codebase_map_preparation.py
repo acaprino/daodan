@@ -1637,7 +1637,9 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
     assert own["keep_root"] and set(preparation.ARCHIVES) <= set(own["hosts"])
     assert prepare.index(built) < prepare.index(own["lines"][0])
     assert "setup" not in python.plan(tmp_path, {"apps": [py_app]})
-    assert f'PATH="$(dirname {py_bin})":"$PATH" timeout -k 30 900 python manage.py collectstatic' in execute
+    activation = python.activate(py_bin, "/work/svc")
+    assert execute.count(activation) == 1
+    assert execute.index(activation) < execute.index("timeout -k 30 900 python manage.py collectstatic")
     assert "step providers" in own["jvm"][0]
     assert node.NX_ENV in execute and "corepack enable" in prepare
     assert "DAODAN-VERSION 0 python" in execute and "DAODAN-VERSION 0 pip" in execute
