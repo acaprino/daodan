@@ -1,4 +1,4 @@
-"""D03.2a. Record the fast scan by site and owner. No native model commands."""
+"""D03.2a–b. Record the fast scan by site and owner. No native model commands."""
 from __future__ import annotations
 
 import argparse
@@ -105,17 +105,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", type=Path, required=True, help="directory outside Git for checkouts and snapshots")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--cases", type=Path, default=HERE / "module-cases.json")
     args = parser.parse_args()
     work = args.work.resolve()
     if work.is_relative_to(REPO):
         parser.error("--work must be outside Daodan")
     work.mkdir(parents=True, exist_ok=True)
-    cases = read(HERE / "module-cases.json")
+    cases = read(args.cases)
     pins = read(HERE / "matrix.json")["projects"]
     if digest(stack_analyser.ARCHIVE) != stack_analyser.SHA256 or git(REPO, "status", "--porcelain", "--", "daodan"):
         parser.error("commit the scanner and its verified pins before measuring")
     report = {"daodan": git(REPO, "rev-parse", "HEAD"), "version": stack_analyser.VERSION,
-              "archive": stack_analyser.SHA256, "cases": digest(HERE / "module-cases.json"), "projects": {}}
+              "archive": stack_analyser.SHA256, "cases": digest(args.cases), "projects": {}}
     for case, expectations in cases.items():
         with tempfile.TemporaryDirectory(dir=work) as temporary:
             control = (HERE / "controls" / case).is_dir()
