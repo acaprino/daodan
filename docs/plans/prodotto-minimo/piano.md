@@ -4,9 +4,9 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json). Per la prossima fase leggi i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). La sezione 3 riporta la sequenza delle attività principali.
 
-**Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. In [W1](https://github.com/acaprino/daodan/pull/140) sono pronte 11 consegne su 12, incluse D03.1 e D04.1. Per D09.1 manca Verify su `develop`. Il [quadro delle misure](../../../benchmarks/minimum-product/README.md) distingue i casi preparati dai risultati disponibili. D04.2 e D17.1 sono in revisione dopo l’integrazione delle PR #137 e #138 in `develop`. D04.7 è pronta e D04.8 aspetta cinque risposte. In W6, dopo D17.1, D17.2 deve produrre e verificare i rapporti dei due nuovi casi prima che partano D17.3 e D17.4.
+**Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. D04.2 e D17.1 sono in revisione dopo l’integrazione delle PR #137 e #138 in `develop`. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 aspetta cinque risposte. In W6, dopo D17.1, D17.2 deve produrre e verificare i rapporti dei due nuovi casi prima che partano D17.3 e D17.4.
 
-**Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue, di cui 21 ancora aperte.
+**Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue, di cui 18 ancora aperte.
 
 **Fonti.** Il foglio `Daodan-Jira.xlsx` (72 attività, 27 etichette, 65 legami), il rapporto della deep review del 13 dicembre, la [matrice di D03.1](../../../benchmarks/stack-coverage/matrix.json), il repository e il [piano a wave originale](https://claude.ai/artifact/F69TmSJyEkSNrt53bAcnk1). I riferimenti ai passi in Ethel descrivono il [carico iniziale](ethel/LEGGIMI.md). Oggi i criteri e le prove si aggiornano nel registro.
 
@@ -103,13 +103,13 @@ Ogni prompt ha la stessa forma: una prima riga con repository, attività, wave e
 
 ## 2. Decisioni tue
 
-Le decisioni aperte della deep review sono 23; 21 aspettano ancora una tua risposta. Le sigle DR-D sono le decisioni D1–D23 del rapporto, rinominate per non confonderle con i codici delle attività. Le domande sono copiate dal rapporto, parola per parola. Conviene rispondere a tutte quelle di una wave insieme, prima che la wave parta.
+Delle 23 decisioni della deep review, 18 aspettano ancora una tua risposta. Le sigle DR-D sono le decisioni D1–D23 del rapporto, rinominate per non confonderle con i codici delle attività. Le domande sono copiate dal rapporto, parola per parola. Conviene rispondere a tutte quelle di una wave insieme, prima che la wave parta.
 
 | Sigla | Domanda | Rilievi | Wave | Attività che aspettano | Stato |
 | --- | --- | --- | --- | --- | --- |
-| DR-D7 | pnpm, Yarn e Bun: sorgente modello del gestore del lockfile, o un buco nel registro? | F7 | W2 | D04.5 | Aperta |
-| DR-D8 | L'inventario registra ogni file visitato? Linguist toglie evidenze di stack e sicurezza o solo statistiche? Disattivare `IGNORED_DIVE_PATHS` del fork è voluto? | F1, F12 | W2 | D01.2 | Aperta |
-| DR-D18 | Interprete GitLab: misura su più progetti o riduzione a gap? | F3, F14 | W2 | D04.6 | Aperta |
+| DR-D7 | pnpm, Yarn e Bun: sorgente modello del gestore del lockfile, o un buco nel registro? | F7 | W2 | D04.5 | Decisa il 21 dicembre. Usare in Kiri il gestore ufficiale del progetto per ricostruire il workspace. |
+| DR-D8 | L'inventario registra ogni file visitato? Linguist toglie evidenze di stack e sicurezza o solo statistiche? Disattivare `IGNORED_DIVE_PATHS` del fork è voluto? | F1, F12 | W2 | D01.2 | Decisa il 21 dicembre. Conservare le fonti rilevanti, incluse librerie, CSS e JavaScript, anche in `vendor/` e `cache/`. |
+| DR-D18 | Interprete GitLab: misura su più progetti o riduzione a gap? | F3, F14 | W2 | D04.6 | Decisa il 21 dicembre. Misurare su più progetti e segnalare le parti senza prova. |
 | DR-D1 | APT: basta verificare i pacchetti dopo l'installazione, o la release del job deve anche scegliere l'immagine? | F2 | W3 | D07.6 | Aperta |
 | DR-D2 | «Pronto» deve voler dire «il processo serve» o «l'app è sana»? Le ricevute distinguono `partial`? | F5 | W3 | D07.7 | Aperta |
 | DR-D3 | La verifica dei moduli resta un'esecuzione separata con un cancello sui test, o riusa l'esito degli osservatori? Il test rosso blocca lo start? | F4, F6 | W3 | D07.2 | [Il test rosso non blocca il tentativo di avvio](../../adr/2026-12-18-try-a-modules-start-whatever-its-tests-say.md). Resta aperto il riuso degli esiti. |
@@ -141,7 +141,7 @@ Cinque domande in più nascono dalla misura del passo 4 e stanno nella scheda di
 
 Se porti avanti una sola sessione per volta, segui i numeri da 1 a 60. Ogni numero rispetta tutte le dipendenze: quando arrivi a una riga, ciò che le serve è già chiuso. Il prompt è nella scheda della wave, sotto il titolo con lo stesso codice.
 
-La sequenza si ferma in cinque punti, dove serve una tua risposta prima di proseguire: prima del 17 (decisioni DR-D7, DR-D8, DR-D18), prima del 26 (le cinque domande di contratto del passo 4), prima del 30 (le nove decisioni di W3), prima del 44 (DR-D10, DR-D15, DR-D16) e prima del 49 (DR-D17 e DR-D22; DR-D12 è già presa). Le righe 4 e 60 chiedono a te la pull request verso `main`. Le righe 36 e 41 sono le due corse a pagamento del pilota.
+La sequenza si ferma in quattro punti dove serve una tua risposta. Il primo è prima del 26 (le cinque domande di contratto del passo 4), poi prima del 30 (le nove decisioni di W3), del 44 (DR-D10, DR-D15, DR-D16) e del 49 (DR-D17 e DR-D22). DR-D12 è già presa. Le righe 4 e 60 chiedono a te la pull request verso `main`. Le righe 36 e 41 sono le due corse a pagamento del pilota.
 
 I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine delle wave da W6 a W11. L’ordine intero è controllato da uno script: nessuna attività viene prima di una da cui dipende.
 
@@ -160,18 +160,18 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna |  | Fatta |
 | 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna |  | Fatta |
 | 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna |  | Fatta |
-| 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna |  | In attesa di Verify |
+| 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna |  | Fatta |
 | 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna |  | Fatta |
 | 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna |  | Fatta |
-| 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 |  |  |
-| 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 |  |  |
+| 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 |  | In corso · #143 |
+| 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 |  | In corso · #143 |
 | 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 e sotto-attività |  | Da fare · D03.2a in corso |
 | 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 |  | In revisione · #137 |
 | 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 |  |  |
 | 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 |  |  |
-| 23 | D04.5 Monorepo pnpm, Yarn e Bun | W2 | correzione | D04.1, D28.2, DR-D7 |  |  |
-| 24 | D04.6 Lettore CI completo | W2 | correzione | D28.2, DR-D18 |  |  |
-| 25 | D04.7 Tre difetti ricorrenti del passo 4 | W2 | correzione | D04.1 |  | Pronta |
+| 23 | D04.5 Monorepo pnpm, Yarn e Bun | W2 | correzione | D04.1, D28.2, DR-D7 |  | Pronta |
+| 24 | D04.6 Lettore CI completo | W2 | correzione | D28.2, DR-D18 |  | Pronta |
+| 25 | D04.7 Tre difetti ricorrenti del passo 4 | W2 | correzione | D04.1 |  | In attesa della misura |
 | 26 | D04.8 Contratto del passo 4: cinque domande | W2 | decisione | D04.1 |  |  |
 | 27 | D05.2 Risoluzione delle chiamate e indici parziali | W2 | correzione | D05.1, D02.2 |  |  |
 | 28 | D06.2 Ingressi riuniti nel passo 6 | W2 | correzione | D06.1, D04.2 |  |  |
@@ -296,7 +296,7 @@ Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minim
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 7 | D01.1 Casi limite dell’inventario | W1 | misura | Nessuna | Fatta |
-| 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 | Da fare |
+| 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 | In corso · #143 |
 
 ### 02 Lettura del codice · `daodan-lettura-codice`
 
@@ -305,7 +305,7 @@ Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minim
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 8 | D02.1 Casi di lettura completa e parziale | W1 | misura | Nessuna | Fatta |
-| 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 | Da fare |
+| 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 | In corso · #143 |
 
 ### 03 Riconoscimento dello stack · `daodan-stack`
 
@@ -326,9 +326,9 @@ Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo
 | 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 | In revisione · #137 |
 | 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 | Da fare |
 | 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 | Da fare |
-| 23 | D04.5 Monorepo pnpm, Yarn e Bun (nuova) | W2 | correzione | D04.1, D28.2, DR-D7 | Da fare |
-| 24 | D04.6 Lettore CI completo (nuova) | W2 | correzione | D28.2, DR-D18 | Da fare |
-| 25 | D04.7 Tre difetti ricorrenti del passo 4 (nuova) | W2 | correzione | D04.1 | Pronta |
+| 23 | D04.5 Monorepo pnpm, Yarn e Bun (nuova) | W2 | correzione | D04.1, D28.2, DR-D7 | Pronta |
+| 24 | D04.6 Lettore CI completo (nuova) | W2 | correzione | D28.2, DR-D18 | Pronta |
+| 25 | D04.7 Tre difetti ricorrenti del passo 4 (nuova) | W2 | correzione | D04.1 | In attesa della misura |
 | 26 | D04.8 Contratto del passo 4: cinque domande (nuova) | W2 | decisione | D04.1 | Da fare |
 
 ### 05 Collegamento delle chiamate · `daodan-chiamate`
@@ -381,7 +381,7 @@ Stato dell'area nel foglio: Parziale. Attività: 5, di cui 2 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna | In attesa di Verify |
+| 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna | Fatta |
 | 49 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 | Da fare |
 | 75 | D09.4 Cancelli del motore prima di un nuovo feed (nuova) | W8 | correzione | D09.2 | Da fare |
 | 76 | D09.3 Avvisi per Go, Maven e NuGet | W8 | estensione | D09.2, D09.4 | Da fare |
@@ -833,7 +833,7 @@ Chiudi con: corse ed esiti, ciò che non hai verificato, stato (completo, incomp
 
 ## 7. W1 · Metro e misura di base
 
-W1 costruisce il metro: dodici attività senza dipendenze reciproche, tutte in parallelo, tre o quattro giorni. Nessuna tocca il codice del prodotto. D28.1 va chiusa per prima, perché le altre scrivono i loro risultati nella sua scheda.
+**Chiusa il 21 dicembre 2026.** La [PR #140](https://github.com/acaprino/daodan/pull/140) ha portato in `develop` le misure e i controlli senza modifiche a `daodan/`. Le [soglie](../../../benchmarks/minimum-product/README.md#decision-rule) valgono per i confronti successivi. Le tre fonti private di D09.1 e i tre archivi binari di D16.1 restano da correggere in W5.
 
 **Cancello di uscita.** La scheda del prodotto minimo è nel repository con le regole di decisione; la misura di base dei passi 1–6, del passo 9 e dei segreti è pubblicata; ogni rilievo aperto della deep review ha una wave.
 
@@ -868,7 +868,7 @@ Le schede seguono l'ordine della sequenza unica.
 | Viene dopo | Nessuna |
 | Sblocca | Tutte le misure, D28.5 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | Fatta. [Scheda e selezione](../../../benchmarks/minimum-product/README.md) su 234 dei 238 progetti. Fissata la soglia di zero false certezze sulle 20 chiamate per ciascuna fase da W2 a W4. Restano da fissare le altre soglie a fine W1. |
+| Stato al 21 dicembre | Fatta. [Scheda e selezione](../../../benchmarks/minimum-product/README.md) su 234 dei 238 progetti. Fissata la soglia di zero false certezze sulle 20 chiamate per ciascuna fase da W2 a W4. Le [soglie per famiglia](../../../benchmarks/minimum-product/README.md#w2-thresholds) conservano i risultati corretti e indicano i difetti da eliminare. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Una scheda che dice, con misure ripetibili, quando Daodan è un prodotto minimo.
@@ -906,6 +906,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 - [x] Ogni misura rimanda a un file esistente o a un'attività di W1 che lo crea
 - [x] Benchmarks/README.md ha la nuova riga
 - [x] La scheda distingue copertura e false certezze sulle stesse 20 chiamate in W2, W3 e W4
+- [x] Le cinque promesse hanno soglie misurabili per i confronti successivi a W1
 
 ### 6 · D28.2 · Inventariare i rilievi aperti della deep review
 
@@ -1348,7 +1349,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Viene dopo | Nessuna |
 | Sblocca | D09.2 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | [Dodici casi](../../../benchmarks/minimum-product/README.md) scritti per i tre ecosistemi. [Verify sulla PR #140](https://github.com/acaprino/daodan/actions/runs/50758576221) ha rilevato tre falsi positivi sulle fonti private. Gli altri nove casi passano. Per chiudere serve Verify su `develop`. |
+| Stato al 21 dicembre | Fatta. [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942) a `82dcf0e05` ha eseguito i [dodici casi](../../../benchmarks/minimum-product/README.md#d091--recorded-component-versions). Nove verdetti corretti. Le tre fonti private producono ancora un falso avviso ciascuna, registrato come errore atteso fino a D09.2. |
 | Nel foglio Jira | Sì: livello 1, priorità Medium |
 
 **Obiettivo.** Casi di accettazione per il passo 9 su npm, PyPI e crates.io (docs/architecture/steps/09-check-dependencies.md, daodan/security/).
@@ -1384,7 +1385,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] I casi distinguono corrispondenza, nessun avviso e copertura assente, e Verify su develop li esegue
+- [x] I casi distinguono corrispondenza, nessun avviso e copertura assente, e Verify su develop li esegue
 
 **Scheda originale del foglio Jira.** Titolo: Verificare il confronto dei tre ecosistemi attivi. Bloccata da: Nessuno. Sblocca: D09.2.
 
@@ -1503,7 +1504,14 @@ W2 rende corretti i passi da 1 a 6: dodici attività, una o due settimane. È la
 
 **Cancello di uscita.** I passi 1–6 rispettano le soglie di D28.1. I test F3 e F7 e i nuovi test specifici per F12 e F13 passano senza `xfail`. Sul [campione comune](#confronto-delle-20-chiamate) D05.2 presenta 20 esiti statici e zero false certezze. Nessun caso prima corretto peggiora, incluse le nove chiamate dirette confermate e le cinque rotte distinte.
 
-**Prima di partire.** Servono le tue risposte a DR-D7, DR-D8 e DR-D18, e alle cinque domande di D04.8.
+**Decisioni di W2.** DR-D7, DR-D8 e DR-D18 sono decise. Restano aperte le cinque domande di D04.8.
+
+| Scelta | Conseguenza per chi usa Daodan | Decisione o proposta |
+| --- | --- | --- |
+| DR-D7 · Pacchetti interni | In [Actual](../../../benchmarks/module-discovery/results/causes.md#c02) la lettura con npm perde 14 moduli e 30 legami. Su quattro progetti si perdono 16 moduli e 79 legami. Una libreria interna può sembrare esterna. | **Decisa.** Nella scansione completa interrogare in Kiri il gestore ufficiale che ha scritto il lockfile. Se il modello è indisponibile o incompleto, indicare quali legami restano ignoti e perché. |
+| DR-D8 · File esclusi | La [prova iniziale](https://github.com/acaprino/daodan/actions/runs/50790535609) perde due sorgenti JavaScript in `vendor/`, Readability in Linkding e supports-color in Chalk. In `internal/cache/` una dichiarazione già registrata può sparire dalle verifiche. | **Decisa.** Conservare le fonti utili anche in queste cartelle. La [PR #143](https://github.com/acaprino/daodan/pull/143) usa `vendored` per le statistiche e passa al riconoscitore il perimetro dell’inventario. Restano i filtri per i formati, i file ignorati da Git, i collegamenti e i limiti di lettura. |
+
+Una libreria presente su disco può offrire un indizio. Per attribuirla a un modulo, dichiararla vulnerabile o provarne l’esecuzione servono prove distinte.
 
 ### Difetti e verifiche di W2
 
@@ -1525,7 +1533,7 @@ W2 rende corretti i passi da 1 a 6: dodici attività, una o due settimane. È la
 | D05.2 | In [Ardalis](../../../benchmarks/minimum-product/results/native.jsonl) l’indice C# parziale lascia due candidati per `AddLoggerConfigs`. Delle 10 chiamate con più destinazioni possibili, 7 indicano un solo metodo, 1 nessuno e 2 includono candidati ulteriori | Verificare i confini dei moduli e distinguere dichiarazioni, candidati e destinazioni provate. Riesaminare gli insiemi di `chi` e Ardalis. Le otto risposte senza alternative richiedono una valutazione individuale |
 | D06.2 | [Linkding e Next Subscriptions](../../../benchmarks/minimum-product/README.md#d061--routes-pages-and-event-handlers) perdono rispettivamente 3 registrazioni e 3 pagine | Riprodurre l’effetto di `.bind(this)` su altri progetti. Acquisire l’esito di `next typegen`, assente nella CLI 14.2.3. Il dato salvato in W1 non basta per attribuire la causa esatta |
 
-Le 14 verifiche di inventario, le 23 letture e i 10 controlli sull’assenza di documenti sono riusciti in W1. D01.2 e D02.2 verificano ancora ripetibilità e aggiornamenti incrementali. Le cinque domande di D04.8 restano decisioni di contratto.
+Le 14 verifiche di inventario, le 23 letture e i 10 controlli sull’assenza di documenti sono riusciti in W1. Il riferimento di W1 considerava corretta l’assenza di Readability. Con DR-D8, D01.2 richiede la presenza della libreria e aggiunge Chalk. Sugli stessi 15 casi, la [misura iniziale](https://github.com/acaprino/daodan/actions/runs/50790535609) dà 13/15 e la [correzione](https://github.com/acaprino/daodan/actions/runs/50791331324) 15/15. D02.2 confronta gli aggiornamenti con una lettura da zero. Le cinque domande di D04.8 restano decisioni di contratto.
 
 ### Dipendenze di W2
 
@@ -1557,10 +1565,10 @@ Le schede seguono l'ordine della sequenza unica.
 | Area | 01 Inventario e formati |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
 | Etichette | `daodan-inventario`, `w2`, `correzione`, `perimetro-mvp`, `decisione-tua`, `deep-review` |
-| Viene dopo | D01.1 Casi limite dell’inventario: serve «elenco dei file e degli esiti attesi»; DR-D8 cosa registra l'inventario (decisione tua, aperta) |
+| Viene dopo | D01.1 Casi limite dell’inventario e DR-D8, decisa il 21 dicembre |
 | Sblocca | Cancello W2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D8. |
+| Stato al 21 dicembre | In corso nella [PR #143](https://github.com/acaprino/daodan/pull/143). Prove superate sul ramo, integrazione in `develop` da verificare. |
 | Nel foglio Jira | Sì: livello 2, priorità Low |
 
 **Obiettivo.** Due inventari della stessa revisione coincidono, e una rinomina cambia solo le voci coinvolte.
@@ -1579,7 +1587,7 @@ Daodan (acaprino/daodan), attività D01.2, wave W2. AGENTS.md e CLAUDE.md preval
 
 Obiettivo: due inventari della stessa revisione coincidono, e una rinomina cambia solo le voci coinvolte.
 
-Contesto: passo 1, daodan/core/file_inventory.py. I casi sono quelli di D01.1. Il perimetro unico (rilievo F1 della deep review) è già in develop. Decisione del proprietario DR-D8: se l'inventario registra ogni file visitato e che cosa toglie Linguist; se manca, fermati e chiedila.
+Il passo 1 usa daodan/core/file_inventory.py. Parti dai casi D01.1 e dal perimetro unico di F1. DR-D8 richiede di conservare librerie e codice rilevante anche in vendor/ e cache/. Verifica che il solo contrassegno vendored non nasconda JavaScript, CSS e dichiarazioni di dipendenze allo stack o al controllo di sicurezza.
 
 Lavoro: confronta due inventari della stessa revisione e un terzo con un file rinominato. Correggi nel passo 1 le differenze riproducibili su più di un caso; una differenza vista su un solo progetto resta una lacuna con la causa.
 
@@ -1590,10 +1598,10 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] A parità di contenuto coincidono impronte, classificazioni ed esclusioni
-- [ ] I file illeggibili conservano la causa
-- [ ] I casi di D01.1 passano
-- [ ] Nessun test prima verde è rosso
+- [x] A parità di contenuto coincidono impronte, classificazioni ed esclusioni
+- [x] I file illeggibili conservano la causa
+- [x] I casi di D01.1 passano secondo DR-D8
+- [x] Nessun test prima verde è rosso nelle verifiche della PR
 
 **Scheda originale del foglio Jira.** Titolo: Verificare il perimetro e la ripetibilità della scansione. Bloccata da: D01.1. Sblocca: Nessuna.
 
@@ -1612,7 +1620,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D01.1 Casi limite dell’inventario: serve «casi di rinomina e file esclusi»; D02.1 Casi di lettura completa e parziale: serve «simboli e lacune attesi» |
 | Sblocca | D05.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. |
+| Stato al 21 dicembre | In corso nella [PR #143](https://github.com/acaprino/daodan/pull/143). [72 confronti su 72 e tre interruzioni su tre](https://github.com/acaprino/daodan/actions/runs/50791953549) superati sul ramo. [Verify](https://github.com/acaprino/daodan/actions/runs/50791953415) verde. Manca l’integrazione in `develop`. |
 | Nel foglio Jira | Sì: livello 2, priorità Low |
 
 **Obiettivo.** La lettura incrementale e quella completa danno gli stessi fatti.
@@ -1643,9 +1651,9 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Un test afferma l'uguaglianza delle due letture, al netto dei metadati variabili, sui tre cambi
-- [ ] Un test copre la lettura interrotta
-- [ ] Verify è verde
+- [x] Un test afferma l'uguaglianza delle due letture, al netto dei metadati variabili, sui tre cambi
+- [x] Un test copre la lettura interrotta
+- [x] Verify è verde
 
 **Scheda originale del foglio Jira.** Titolo: Confrontare lo snapshot incrementale con quello completo. Bloccata da: D02.1, D01.1. Sblocca: D05.2.
 
@@ -1979,15 +1987,17 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
 | Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp`, `decisione-tua`, `nuova`, `deep-review` |
-| Viene dopo | D28.2 Inventario dei rilievi aperti; D04.1 Moduli attesi e rilevati (fatta); DR-D7 pnpm, Yarn e Bun (decisione tua, aperta) |
+| Viene dopo | D28.2 Inventario dei rilievi aperti; D04.1 Moduli attesi e rilevati (fatta); DR-D7 pnpm, Yarn e Bun (decisa il 21 dicembre) |
 | Sblocca | D07.3 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D7. |
+| Stato al 21 dicembre | Pronta. DR-D7 conferma il gestore ufficiale per ciascun progetto. Restano da implementare e misurare i tre modelli. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Chiudere il rilievo F7 della deep review: un monorepo JavaScript non npm ha i suoi moduli e i legami interni.
 
 **Contesto e note.**
+
+**Origine del problema.** Il [lettore del 15 novembre](https://github.com/acaprino/daodan/commit/22524b57b) interroga npm nelle cartelle con `package.json`. Anche pnpm, Yarn e Bun usano quel file. I rispettivi lockfile descrivono i legami che npm non può confermare. Dal [14 dicembre](https://github.com/acaprino/daodan/commit/13904cab8) il lettore segnala il gestore mancante. DR-D7 richiede di interrogarlo direttamente in Kiri.
 
 **Dalla misura di D04.1.** È la causa C02 di `benchmarks/module-discovery/results/causes.md`, quella con più perdite: in quattro casi (actual, full-stack-fastapi, hono, polar) si perdono 16 unità, 79 legami e 2.807 file. In nx-examples è una seconda causa, dietro C15.
 
@@ -2008,9 +2018,9 @@ Daodan (acaprino/daodan), attività D04.5, wave W2. AGENTS.md e CLAUDE.md preval
 
 Obiettivo: chiudere il rilievo F7 della deep review: un monorepo JavaScript non npm ha i suoi moduli e i legami interni.
 
-Contesto: è l'intervento I7 del rapporto. I test aperti sono in tests/test_findings_premap.py, con F7 nel motivo dell'xfail. Il codice scritto a mano da togliere è in daodan/core/preparation/node.py (`_workspaces`, `_lerna`). Nella misura di D04.1 è la causa C02 (benchmarks/module-discovery/results/causes.md): i casi actual, full-stack-fastapi, hono e polar danno il prima e il dopo. Decisione del proprietario DR-D7: modello dal gestore del lockfile nel container, oppure una lacuna nel registro. Se manca, fermati e chiedila.
+Contesto: è l'intervento I7 del rapporto. I test aperti sono in tests/test_findings_premap.py, con F7 nel motivo dell'xfail. Il codice scritto a mano da togliere è in daodan/core/preparation/node.py (`_workspaces`, `_lerna`). Nella misura di D04.1 è la causa C02 (benchmarks/module-discovery/results/causes.md): i casi actual, full-stack-fastapi, hono e polar danno il prima e il dopo. DR-D7 è decisa. Ricava il modello dal gestore ufficiale del progetto in Kiri. Un package.json da solo non identifica il gestore. Se mancano le prove, segnala la lacuna senza attribuire a npm il workspace di un altro gestore.
 
-Lavoro: secondo DR-D7, prendi i workspace dal comando ufficiale del gestore che ha scritto il lockfile, eseguito nel container; non creare pacchetti per i riferimenti `workspace:`. Togli poi il codice a mano che diventa inutile e unifica la scelta del gestore Node. Aggiorna docs/upstream-gaps.md se resta un limite dello strumento.
+Usa il comando ufficiale del gestore che ha scritto il lockfile per ottenere membri e legami interni. Evita di classificare i riferimenti `workspace:` come dipendenze esterne. Togli poi il codice a mano che diventa inutile e unifica la scelta del gestore Node. Aggiorna docs/upstream-gaps.md se resta un limite dello strumento.
 
 Fatto quando: i test F7 passano senza xfail; la misura di D04.1 sui monorepo migliora o resta uguale; nessun progetto npm cambia risultato.
 
@@ -2032,10 +2042,10 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
 | Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp`, `decisione-tua`, `nuova`, `deep-review` |
-| Viene dopo | D28.2 Inventario dei rilievi aperti; DR-D18 interprete GitLab (decisione tua, aperta) |
+| Viene dopo | D28.2 Inventario dei rilievi aperti; DR-D18 interprete GitLab (decisa il 21 dicembre) |
 | Sblocca | D07.6 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D18. |
+| Stato al 21 dicembre | Pronta. DR-D18 richiede una misura su più progetti e una segnalazione per ogni parte senza prova. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Chiudere il rilievo F3 della deep review: il lettore della CI non scarta in silenzio ciò che non sa valutare.
@@ -2056,7 +2066,9 @@ Daodan (acaprino/daodan), attività D04.6, wave W2. AGENTS.md e CLAUDE.md preval
 
 Obiettivo: chiudere il rilievo F3 della deep review: il lettore della CI non scarta in silenzio ciò che non sa valutare.
 
-Contesto: è l'intervento I6 del rapporto. I test aperti sono in tests/test_findings_ci.py e tests/test_findings_ci_conditions.py, con F3 nel motivo dell'xfail. Il lettore sta in daodan/core/premap/ (workflow_linux.mjs, renovate.py). La lacuna `ci_not_read` va costruita sui gestori CI di Renovate e sui loro pattern di file, mai su un elenco scritto a mano. Decisione DR-D18 sull'interprete GitLab: misura su più progetti o riduzione a lacuna.
+Contesto: è l'intervento I6 del rapporto. I test aperti sono in tests/test_findings_ci.py e tests/test_findings_ci_conditions.py, con F3 nel motivo dell'xfail. Il lettore sta in daodan/core/premap/ (workflow_linux.mjs, renovate.py). La lacuna `ci_not_read` va costruita sui gestori CI di Renovate e sui loro pattern di file, mai su un elenco scritto a mano. DR-D18 è decisa. Misura l'interprete GitLab su più progetti e segnala le parti senza prova.
+
+Prima della misura usa le revisioni di benchmarks/minimum-product/cases.tsv. In examples/opengym/commands.json cerca i due comandi di build alle righe 395 e 396 di .gitlab-ci.yml. Devono restare due alternative distinte. In examples/apache-answer/commands.json il riferimento a .deploy-helm.yml è esterno al repository. Segnala il limite senza attribuire comandi non letti. Riporta per ciascun progetto comandi corretti, mancanti, spuri e parti non verificabili.
 
 Lavoro: servizi indipendenti dalla piattaforma; `cd` di primo livello; ogni comando CI distinto come alternativa, senza precedenza per la build; `uses` con `with` come toolchain con la sua working-directory; una sola funzione che avvia il runner. Ciò che non si sa valutare diventa una lacuna con la causa.
 
@@ -2068,6 +2080,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
 - [ ] I test F3 passano senza xfail
+- [ ] Il confronto GitLab distingue i due comandi di OpenGym e segnala il modello esterno di Apache Answer senza inventarne i comandi
 - [ ] Nessun test prima verde è rosso
 - [ ] I comandi attesi in commands.json dei casi di D28.1 non peggiorano
 
@@ -2083,12 +2096,14 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D04.1 Moduli attesi e rilevati (fatta) |
 | Sblocca | Cancello W2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta. Non aspetta decisioni. |
+| Stato al 21 dicembre | [PR #142](https://github.com/acaprino/daodan/pull/142) in bozza. [Tre test falliti](https://github.com/acaprino/daodan/actions/runs/50787131185) prima delle correzioni. [Verify verde](https://github.com/acaprino/daodan/actions/runs/50787730261) dopo le correzioni. Manca il confronto sulle stesse revisioni dei quattro progetti. |
 | Nel foglio Jira | No: attività nuova, nata dalla misura del passo 4 (pull request 134) |
 
 **Obiettivo.** Correggere i tre difetti del passo 4 che la misura di D04.1 trova in due casi ciascuno, una modifica per difetto.
 
 **Contesto e note.**
+
+**Prove del 21 dicembre.** I tre test di regressione in `tests/test_module_discovery_readers.py` fallivano su `6545035b6`. Le correzioni sono `33517e8ea` per C04, `b3f763117` per C16 e `2508350c7` per C08. Sul terzo commit il gruppo Linux che li esegue ha superato 83 test. I conteggi nella tabella sono quelli iniziali. Per misurare il recupero, ripetere la [misura di D04.1](../../../benchmarks/module-discovery/README.md) in modalità rapida e completa sul ramo della PR. Il [registro](ciclo/registro.json) conserva il comando Kiri per i soli quattro casi, da usare su richiesta del proprietario.
 
 **Nuova, nata dalla misura di D04.1.** La regola 2 del benchmark ammette lavoro sul rilevatore solo per una causa che ricorre in almeno due casi, e in una modifica a sé. Tre difetti la superano. L’attività è una mia proposta: difetti e numeri vengono da `benchmarks/module-discovery/results/causes.md`.
 
@@ -2131,9 +2146,9 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Ogni difetto ha un test che prima falliva e ora passa
+- [x] Ogni difetto ha un test che prima falliva e ora passa
 - [ ] La misura di D04.1 rifatta sui casi toccati (kotaemon, polar, bank-of-anthos, spring-boot-admin) migliora su quelle cause e non peggiora altrove
-- [ ] La documentazione degli strumenti toccati dice il comportamento nuovo
+- [x] La documentazione degli strumenti toccati dice il comportamento nuovo
 
 ### 26 · D04.8 · Decidere il contratto del passo 4 sulle domande della misura
 

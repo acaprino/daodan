@@ -34,23 +34,47 @@ python -I -B benchmarks/minimum-product/select_cases.py > benchmarks/minimum-pro
 Record numerator, denominator, missing cases with cause, project commit, Daodan commit and run reference for
 each measure. Compare revisions on identical cases and settings. Report fast and full scans separately. Use the
 fixed subsets below for the expensive paths. A missing run, empty denominator or missing reference stays open.
-Freeze numeric thresholds at the end of W1 before correcting each measured baseline. A failed control keeps
-its promise open. W5 requires all five promises on the same release candidate.
+W1 closed on 21 December with the thresholds below. The measurements establish the starting point.
+A failed control keeps its promise open. W5 requires all five promises on the same release candidate.
 
-| Promise | Measure | Expected evidence | Producer | W1 threshold |
+| Promise | Measure | Expected evidence | Producer | Required result |
 | --- | --- | --- | --- | --- |
-| Installs | Package versions equal the release version, both downloads open, smoke steps passed / attempted | [Release plan](../../.github/release.json), [Windows smoke](../../tests/test_daodan_desktop.py) | [Release workflow](../../.github/workflows/release.yml), D18.1–3 and D13.3 | |
-| Understands structure | Included and excluded paths correct / labelled, full and partial parses with correct causes / labelled | `expected.json` in each selected case plus W1 boundary cases | D01.1, D02.1 | |
-| Understands structure | Per-module precision and recall for stack IDs, units, build edges, call targets and entry sites. Record wrong file owners separately | `graph.json`, `expected.json` and independently reviewed positive and negative sites | [Stack coverage](../stack-coverage/README.md), [module discovery](../module-discovery/README.md), D05.1, D06.1 | |
-| States uncertainty | Sites with unsupported claims and sites with evidence, reported separately | [Same 20 calls across W2–W4](#same-20-calls-across-w2-w4) | D05.2, D07.3–4, D08.2–3 | Zero false certainties in each wave |
-| Runs safely | Required builds, suites and starts completed / requested by kind, failed starts with a cause / failed starts, isolation breaches and unsanctioned network approvals | Pilot references in `commands.json`, stated network policy and isolated controls of D10.1 | [Pilot](../module-runtime/pilot.py) base profile on normcap, healthchecks, paperless-ngx, alacritty, lldap. D07.1 and D10.1 | |
-| Shows a real flow | Complete same-run gesture → handler → data effect chains / labelled chains, spurious effects in negative controls | [Robot Shop](../../examples/robot-shop/graph.json) and [Linkding](../../examples/linkding/graph.json), paired fixture states | D08.1–3 and D11.3 in [W4](../../docs/plans/prodotto-minimo/piano.md), [flow extraction](../../daodan/core/flows.py) | |
-| States uncertainty | Correct advisory verdicts / labelled component versions by ecosystem, missed and leaked canaries, false masks | D09.1 frozen catalog examples, [secret labels](../secret-detection/labels.json) | D09.1 and D16.1, [secret detection](../secret-detection/README.md) | |
-| States uncertainty | Gaps with a cause / gaps, same verdict across App, CLI and MCP / shared requests, open in-scope review findings | [Pipeline contract](../../docs/specs/pipeline-contract.md), saved project histories and [review inventory](findings.md) | D28.2, [project history](../project-history/README.md), D15.2 and D28.5 | |
+| Installs | Package versions equal the release version, both downloads open, smoke steps passed / attempted | [Release plan](../../.github/release.json), [Windows smoke](../../tests/test_daodan_desktop.py) | [Release workflow](../../.github/workflows/release.yml), D18.1–3 and D13.3 | 2/2 downloads usable at the release version, all required smoke steps pass |
+| Understands structure | Included and excluded paths correct / labelled, full and partial parses with correct causes / labelled | `expected.json` in each selected case plus W1 boundary cases and [DR-D8](https://github.com/acaprino/daodan/pull/143) | D01.1–2, D02.1–2 | 15/15 inventory checks under DR-D8 and 23/23 readings. Zero unexplained differences on repeat and incremental scans |
+| Understands structure | Per-module precision and recall for stack IDs, units, build edges, call targets and entry sites. Record wrong file owners separately | `graph.json`, `expected.json` and independently reviewed positive and negative sites | [Stack coverage](../stack-coverage/README.md), [module discovery](../module-discovery/README.md), D05.1, D06.1 | [W2 thresholds](#w2-thresholds) for each family |
+| States uncertainty | Sites with unsupported claims and sites with evidence, reported separately | [Same 20 calls across W2–W4](#same-20-calls-across-w2-w4) | D05.2, D07.3–4, D08.2–3 | 20/20 sites assessed in each wave, zero false certainties |
+| Runs safely | Required builds, suites and starts completed / requested by kind, failed starts with a cause / failed starts, isolation breaches and unsanctioned network approvals | Pilot references in `commands.json`, stated network policy and isolated controls of D10.1 | [Pilot](../module-runtime/pilot.py) base profile on normcap, healthchecks, paperless-ngx, alacritty, lldap. D07.1 and D10.1 | 5/5 projects meet the applicable [pilot objectives](../module-runtime/README.md#d071--base-pilot-targets-before-execution). Every failed start explained, zero isolation breaches or unauthorized approvals |
+| Shows a real flow | Complete same-run gesture → handler → data effect chains / labelled chains, spurious effects in negative controls | [Robot Shop](../../examples/robot-shop/graph.json) and [Linkding](../../examples/linkding/graph.json), paired fixture states | D08.1–3 and D11.3 in [W4](../../docs/plans/prodotto-minimo/piano.md), [flow extraction](../../daodan/core/flows.py) | 2/2 complete flows, zero spurious effects in paired controls |
+| States uncertainty | Correct advisory verdicts / labelled component versions by ecosystem, missed and leaked canaries, false masks | D09.1 frozen catalog examples, [secret labels](../secret-detection/labels.json) | D09.1 and D16.1, [secret detection](../secret-detection/README.md) | 12/12 verdicts, 5/5 masking and refusal controls including 3/3 binary refusals. Zero exposed canaries or false masks on labelled negatives |
+| States uncertainty | Gaps with a cause / gaps, same verdict across App, CLI and MCP / shared requests, open in-scope review findings | [Pipeline contract](../../docs/specs/pipeline-contract.md), saved project histories and [review inventory](findings.md) | D28.2, [project history](../project-history/README.md), D15.2 and D28.5 | 100% of gaps explained, 100% agreement on shared requests, zero open in-scope findings |
 
 For precision divide correct predictions by all predictions on adjudicated sites. For recall divide correct
 predictions by expected positives at those sites. Report unlabelled predictions separately. A configured
 service is a declaration. A process, gesture or data change requires an observation from that same run.
+
+### W2 thresholds
+
+Retain every previously correct labelled outcome on the same inputs. Score new cases separately.
+A changed reference needs a recorded decision and a comparison of both revisions against that reference.
+A missing rerun keeps the comparison open. No gain in another family can offset a loss.
+
+| Family | Required comparison |
+| --- | --- |
+| Inventory | Keep the 13 unchanged W1 cases. DR-D8 requires bundled JavaScript to stay visible. Preserve the `vendored` label on Linkding's revised case and on Chalk's added case. Compare both revisions against these same [15 controls](https://github.com/acaprino/daodan/blob/aba7f165a/benchmarks/minimum-product/inventory.tsv). |
+| Stack | Keep all 234 pinned projects in scope. Preserve 100% of reviewed correct matches. For each new rule require a positive and a negative control. Report precision and recall on reviewed module labels separately from the 1,469 historical repository matches. |
+| Modules | Compare [fast and full](#d031-and-d041--existing-structural-evidence) separately on paired completed runs. For each mode require zero decrease in unit and edge precision and recall, file ownership accuracy and repeatability. Keep at least 45/45 fast and 43/45 full runs on the full panel. Track the two Polar timeouts separately. |
+| D04.7 | On kotaemon and polar remove the 2 spurious Python units, correct the owners of the 27 affected files and recover 3 uv edges. On bank-of-anthos and spring-boot-admin recover 13 Maven edges and remove 13 spurious edges. Use the [per-case counts](../module-discovery/results/causes.md) once per project. |
+| Calls | Preserve the same 9 confirmed direct calls out of 10 and 10/10 paired omission controls. Review all 10 dispatch sites individually under the rule below. |
+| Entries | Keep 5/5 distinct routes, zero false fusions or extras and agreement between Step 6 and the graph. For all 3 pages and all 3 listeners document a recovery or an evidenced gap. Count only recoveries as detections. |
+
+W2 also requires F3, F7 and dedicated F12 and F13 tests passing without expected failures.
+[The review inventory](findings.md) assigns the remaining findings to their waves.
+
+On the [D01.2 and D02.2 branch](https://github.com/acaprino/daodan/pull/143), the
+[run at `6141eb2c5`](https://github.com/acaprino/daodan/actions/runs/50791953549) matched 15/15 inventory
+expectations and 23/23 reader expectations. Each of 24 incremental sequences matched a clean read after an
+edit, a rename and a deletion (72/72 comparisons). All three interruptions preserved the published snapshot.
+The [Linux and Windows checks](https://github.com/acaprino/daodan/actions/runs/50791953415) passed on that revision.
 
 ### Same 20 calls across W2–W4
 
@@ -104,13 +128,12 @@ differences. W2 requires all inventory expectations to match. The `w1-readers` a
 | [D01.1, D02.1](https://github.com/acaprino/daodan/actions/runs/50759480082) at `2e3005453` | 14/14 inventory expectations and 23/23 readings matched | Reuse the same cases for repeatability and incremental scans |
 | [D05.1](results/native.jsonl) | 9/10 direct calls confirmed and [10/10 omission pairs](https://github.com/acaprino/daodan/actions/runs/50768329243) distinguished | One ambiguous direct call. Eight dispatch sites lack alternatives and two require review in D05.2 |
 | [D06.1](results/native.jsonl) | 5/5 routes, 0/3 pages and [0/3 listeners](https://github.com/acaprino/daodan/actions/runs/50759992311) found. No false fusions or extras at labelled sites | D06.2 needs to address the six missing sites |
-| [D09.1](https://github.com/acaprino/daodan/actions/runs/50758576221) | 9/12 verdicts correct | Three public advisories on private selections. Verify on `develop` pending |
+| [D09.1](https://github.com/acaprino/daodan/actions/runs/50758576221) | 9/12 verdicts correct | Three public advisories on private selections confirmed by [Verify on `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). D09.2 owns the fix |
 | [D16.1](https://github.com/acaprino/daodan/actions/runs/50758576046) | 2/2 text controls passed, 0/3 binary archives blocked | Three expected failures for D16.2 |
 
 The Step 3 and Step 4 measurements below predate W1. Join by case and exact project commit in
 [cases.tsv](cases.tsv). Keep both the original run count and the number of unique projects.
-W0 is on hold. The certainty threshold was set on 21 December. The remaining coverage thresholds
-and release verdict are open.
+W0 remains on hold. The W2–W5 results and the release verdict are still open.
 
 ### D03.1 and D04.1 · Existing structural evidence
 
@@ -389,7 +412,9 @@ with certainty. D09.2 needs to preserve this uncertainty when the inventory lack
 
 Only that exact false match is an expected failure. A different finding, missing component, unexpected
 exception or unexpected pass fails Verify. [The rerun](https://github.com/acaprino/daodan/actions/runs/50759039583) reported three expected failures.
-Record the run on `develop` before closing D09.1.
+[Verify on `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942) at `82dcf0e05` passed on Linux
+and Windows. The Linux group including these cases reported 234 passed, 23 deselected and 3 expected
+failures. This closes the D09.1 measurement at 9/12. D09.2 must pass all 12 without expected failures.
 
 ## D10.1 · Isolation
 

@@ -12,18 +12,27 @@ D04.2 ([#137](https://github.com/acaprino/daodan/pull/137)) e D17.1 ([#138](http
 sono in revisione. Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.3 e D17.4.
 
 **W0 e W1 · 21 dicembre 2026.** La pre-release resta in attesa su indicazione del proprietario.
-Nella [PR #140 di W1](https://github.com/acaprino/daodan/pull/140) sono pronte 11 consegne su 12, compresi i [rilievi della revisione](../../../benchmarks/minimum-product/findings.md).
-D09.1 attende Verify su `develop`. La CI della PR ha riprodotto i tre falsi positivi sulle fonti private.
+[W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12. La scheda fissa le
+[soglie](../../../benchmarks/minimum-product/README.md#decision-rule) e assegna i [rilievi](../../../benchmarks/minimum-product/findings.md) alle fasi.
+[Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942) chiude D09.1 con 9 verdetti corretti su 12.
+I tre falsi positivi sulle fonti private restano aperti in D09.2.
 L’inventario e la lettura corrispondono alle attese. Mancano tre eventi di Linkding.
 La [scheda W1](../../../benchmarks/minimum-product/README.md) riporta le misure con Kiri su 12 progetti.
 Daodan conferma 9 chiamate dirette su 10. Per le chiamate con più destinazioni possibili, 8 non mostrano
 alternative e 2 richiedono revisione. Trova 5 rotte su 5 e nessuna delle 3 pagine attese.
 I progressi di D03.2a sono nel ramo della [PR #139](https://github.com/acaprino/daodan/pull/139).
 
+**W2 · 21 dicembre.** La [PR #142](https://github.com/acaprino/daodan/pull/142) affronta i tre difetti di D04.7.
+Per D04.5 il proprietario ha scelto il gestore ufficiale di ogni progetto per ricostruire i workspace in Kiri.
+Per D04.6 il proprietario ha scelto di misurare GitLab CI su più progetti e segnalare le parti senza prova.
+Per D01.2 la [PR #143](https://github.com/acaprino/daodan/pull/143) conserva i file utili in `vendor/` e `cache/`,
+inclusi JavaScript e CSS. Nella stessa PR, D02.2 dà [72 confronti concordi su 72 e tre interruzioni sicure](https://github.com/acaprino/daodan/actions/runs/50791953549).
+L’integrazione delle due attività in `develop` resta aperta, come le [cinque domande sul contratto di D04.8](piano.md#8-w2--struttura-corretta).
+
 **W2–W4 · decisione del 21 dicembre.** Sulle [stesse 20 chiamate](piano.md#confronto-delle-20-chiamate)
 misuriamo separatamente copertura e attendibilità. Ogni fase richiede zero false certezze.
 L’[elenco operativo di W2](piano.md#difetti-e-verifiche-di-w2) distingue le tre correzioni già motivate
-dalle verifiche su CI, moduli, chiamate e ingressi. I criteri sono fissati e le prove restano da eseguire.
+dalle verifiche su CI, moduli, chiamate e ingressi. I test minimi di D04.7 passano. Il confronto sui quattro progetti resta aperto.
 
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate
 (W0–W5), le altre 50 vengono dopo (W6–W11).
@@ -44,10 +53,10 @@ Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo s
 
 ## Limiti
 
-- Restano al proprietario l'ordine delle wave, le 21 decisioni aperte e le cinque risposte di D04.8.
+- Restano al proprietario l'ordine delle wave, le 19 decisioni aperte e le cinque risposte di D04.8.
 - Le 23 attività aggiunte il 20 dicembre (sicurezza, esploratori UI e intake degli strumenti, metagrafo e mappa del
   flusso, guida finale, analisi white-hat) hanno lavoro e criteri proposti, senza una specifica. D04.7 e D04.8 sono proposte nate dalla misura del
   passo 4 in `benchmarks/module-discovery/`.
 - Le durate delle wave sono stime.
-- Il ciclo di lavoro è provato con agenti finti e con un giro a secco: nessun giro vero ha ancora eseguito
-  un'attività.
+- La chiusura di W1 è registrata con `registro.py applica`. L’orchestrazione a più agenti è stata provata solo
+  con agenti finti e con un giro a secco.

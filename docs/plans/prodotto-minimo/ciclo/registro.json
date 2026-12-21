@@ -21,7 +21,42 @@
    "mvp": true,
    "dopo": [],
    "cancello": "Scheda del prodotto minimo con regole di decisione; misura di base dei passi 1–6, del passo 9 e dei segreti; rilievi aperti assegnati a una wave. Nessuna modifica al prodotto",
-   "stato": "aperto"
+   "stato": "passato",
+   "giudizio": {
+    "giro": 1,
+    "data": "2026-12-21",
+    "passato": true,
+    "parti": [
+     {
+      "testo": "Scheda con regole di decisione",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/README.md#decision-rule con 234 progetti, soglie per famiglia e 20 chiamate comuni a W2–W4."
+     },
+     {
+      "testo": "Misure dei passi 1–6",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/README.md, risultati CI 50783935498, matrice 4b2384202, rapporto 5c46b2bf e benchmarks/minimum-product/results/native.jsonl sui 12 progetti con Kiri."
+     },
+     {
+      "testo": "Misure del passo 9 e dei segreti",
+      "stato": "provata",
+      "prova": "https://github.com/acaprino/daodan/actions/runs/50785960942 con 9/12 verdetti corretti. Secret catalog 50758576046 con 2/2 controlli testuali riusciti e 0/3 rifiuti binari."
+     },
+     {
+      "testo": "Rilievi assegnati",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/findings.md assegna i rilievi a una wave e distingue 39 associazioni esplicite da 53 proposte."
+     },
+     {
+      "testo": "Nessuna modifica al prodotto",
+      "stato": "provata",
+      "prova": "Nessuna differenza in daodan/ tra bc142f78b e 82dcf0e05 dopo la PR #140."
+     }
+    ],
+    "comando_corsa": "",
+    "domande": [],
+    "risposte": []
+   }
   },
   {
    "sigla": "W2",
@@ -251,7 +286,7 @@
    "corsa": "no",
    "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. Selezionati 234 progetti su 238 per la misura statica. Decisione del proprietario sulle 20 chiamate di D05.1 in W2, W3 e W4. Zero false certezze in ciascuna fase e copertura separata. Le altre soglie restano da fissare a fine W1.",
+   "nota": "21 dicembre 2026. Selezionati 234 progetti su 238. Fissate le soglie di confronto per le cinque promesse. Decisione del proprietario sulle stesse 20 chiamate in W2, W3 e W4 con zero false certezze in ciascuna fase e copertura separata.",
    "criteri": [
     {
      "testo": "Il README elenca casi, misure e regole",
@@ -272,6 +307,11 @@
      "testo": "La scheda distingue copertura e false certezze sulle stesse 20 chiamate in W2, W3 e W4",
      "stato": "provato",
      "prova": "La sezione Same 20 calls across W2–W4 di benchmarks/minimum-product/README.md fissa campione, prove, conteggi e soglia. Restano da eseguire le verifiche di W2–W4."
+    },
+    {
+     "testo": "Le cinque promesse hanno soglie misurabili per i confronti successivi a W1",
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/README.md#decision-rule"
     }
    ],
    "prove": [
@@ -280,9 +320,18 @@
     "cb3d17449",
     "https://github.com/acaprino/daodan/pull/140",
     "benchmarks/minimum-product/README.md#same-20-calls-across-w2-w4",
-    "docs/plans/prodotto-minimo/piano.md#confronto-delle-20-chiamate"
+    "docs/plans/prodotto-minimo/piano.md#confronto-delle-20-chiamate",
+    "benchmarks/minimum-product/README.md#decision-rule"
    ],
-   "madre": null
+   "madre": null,
+   "storia": [
+    {
+     "giro": 1,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. Selezionati 234 progetti su 238. Fissate le soglie di confronto per le cinque promesse. Decisione del proprietario sulle stesse 20 chiamate in W2, W3 e W4 con zero false certezze in ciascuna fase e copertura separata."
+    }
+   ]
   },
   {
    "codice": "D28.2",
@@ -545,18 +594,14 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "attende",
-   "attende": {
-    "che": "ci",
-    "testo": "Dopo l’integrazione della PR #140 attendere Verify su develop con i dodici casi.",
-    "comando": ""
-   },
-   "nota": "21 dicembre 2026. PR #140. Su f3a56e103 Verify riproduce tre falsi positivi da fonte privata, uno per ecosistema. Gli altri nove casi passano. Solo questi tre errori sono attesi fino a D09.2. La seconda corsa su GitHub è verde con tre fallimenti attesi.",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. Verify su develop a 82dcf0e05 dopo la PR #140 ha eseguito i dodici casi. Nove verdetti corretti. I tre falsi avvisi su fonti private restano errori attesi fino a D09.2.",
    "criteri": [
     {
      "testo": "I casi distinguono corrispondenza, nessun avviso e copertura assente, e Verify su develop li esegue",
-     "stato": "da-ci",
-     "prova": "tests/test_security.py::test_minimum_product_recorded_selection, Verify 50758576221 sulla PR #140. Manca Verify su develop."
+     "stato": "provato",
+     "prova": "tests/test_security.py::test_minimum_product_recorded_selection, https://github.com/acaprino/daodan/actions/runs/50785960942 su develop. Su npm, PyPI e crates.io passano versione colpita, versione corretta e catalogo mancante. Per le tre fonti private resta un falso avviso ciascuna."
     }
    ],
    "prove": [
@@ -564,9 +609,18 @@
     "c440ee82c",
     "https://github.com/acaprino/daodan/actions/runs/50758576221",
     "https://github.com/acaprino/daodan/pull/140",
-    "https://github.com/acaprino/daodan/actions/runs/50759039583"
+    "https://github.com/acaprino/daodan/actions/runs/50759039583",
+    "https://github.com/acaprino/daodan/actions/runs/50785960942"
    ],
-   "madre": null
+   "madre": null,
+   "storia": [
+    {
+     "giro": 1,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Verify 50785960942 verde su develop. Confermati i tre errori attesi sulle fonti private."
+    }
+   ]
   },
   {
    "codice": "D10.1",
@@ -639,33 +693,50 @@
     "DR-D8"
    ],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. DR-D8 applicata. Il solo contrassegno vendored lascia disponibili i file per stack e sicurezza. Due estratti JavaScript reali e controlli sintetici per CSS e manifesti. Nessuna deduzione sull’esecuzione. PR #143. Manca l’integrazione in develop.",
    "criteri": [
     {
      "testo": "A parità di contenuto coincidono impronte, classificazioni ed esclusioni",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "tests/test_findings_perimeter.py in 50791331324. Due letture identiche e una rinomina con la stessa impronta. Controllate anche le due liste passate allo scanner e la copia dei file."
     },
     {
      "testo": "I file illeggibili conservano la causa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "NormCap, normcap/app.py, 50791331324. Il rifiuto di lettura conserva file_unreadable."
     },
     {
      "testo": "I casi di D01.1 passano",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "W1 resta 14/14 con la regola precedente. Con DR-D8, 13 casi invariati, Linkding aggiornato e Chalk aggiunto. PR #143 da 13/15 a 15/15 sulle stesse revisioni, corse 50790535609 e 50790876741."
     },
     {
      "testo": "Nessun test prima verde è rosso",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "15 test mirati verdi in 50791331324. Verify Linux e Windows verde su daa12d984 nella corsa 50791331307."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/143",
+    "aba7f165a",
+    "https://github.com/acaprino/daodan/actions/runs/50790535609",
+    "05fad9a4d",
+    "https://github.com/acaprino/daodan/actions/runs/50790876741",
+    "daa12d984",
+    "https://github.com/acaprino/daodan/actions/runs/50791331324",
+    "https://github.com/acaprino/daodan/actions/runs/50791331307"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 4,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. DR-D8 applicata. Il solo contrassegno vendored lascia disponibili i file per stack e sicurezza. Due estratti JavaScript reali e controlli sintetici per CSS e manifesti. Nessuna deduzione sull’esecuzione. PR #143. Manca l’integrazione in develop."
+    }
+   ]
   },
   {
    "codice": "D02.2",
@@ -681,28 +752,41 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. Confrontate 23 letture D02.1 e un foglio CSS in vendor/ con una fonte invariata in internal/cache/. Controllato il riuso reale. Nessuna differenza riscontrata nei casi misurati. PR #143. Manca l’integrazione in develop.",
    "criteri": [
     {
      "testo": "Un test afferma l'uguaglianza delle due letture, al netto dei metadati variabili, sui tre cambi",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/test_incremental.py nella corsa 50791953549. 24 casi per 3 cambi. Voci, import, simboli, siti di chiamata disponibili, classificazione e lacune confrontati a ogni passaggio."
     },
     {
      "testo": "Un test copre la lettura interrotta",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Nella stessa corsa, interruzione in lettura, analisi e validazione. Lo snapshot precedente rimane identico byte per byte e leggibile."
     },
     {
      "testo": "Verify è verde",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Verify Linux e Windows verde su 6141eb2c5 nella corsa 50791953415."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/143",
+    "6141eb2c55bace853b5bd5c9086bdb153fc61140",
+    "https://github.com/acaprino/daodan/actions/runs/50791953549",
+    "https://github.com/acaprino/daodan/actions/runs/50791953415"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 4,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. Confrontate 23 letture D02.1 e un foglio CSS in vendor/ con una fonte invariata in internal/cache/. Controllato il riuso reale. Nessuna differenza riscontrata nei casi misurati. PR #143. Manca l’integrazione in develop."
+    }
+   ]
   },
   {
    "codice": "D03.2",
@@ -1037,7 +1121,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. DR-D18 decisa. Confrontare i comandi GitLab dichiarati da OpenGym e il riferimento esterno di Apache Answer. Misura da eseguire.",
    "criteri": [
     {
      "testo": "I test F3 passano senza xfail",
@@ -1053,10 +1137,26 @@
      "testo": "I comandi attesi in commands.json dei casi di D28.1 non peggiorano",
      "stato": "aperto",
      "prova": null
+    },
+    {
+     "testo": "Il confronto GitLab distingue i due comandi di OpenGym e segnala il modello esterno di Apache Answer senza inventarne i comandi",
+     "stato": "aperto",
+     "prova": null
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "examples/opengym/commands.json",
+    "examples/apache-answer/commands.json"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 2,
+     "data": "2026-12-21",
+     "stato": "da-fare",
+     "riga": "21 dicembre 2026. DR-D18 decisa. Confrontare i comandi GitLab dichiarati da OpenGym e il riferimento esterno di Apache Answer. Misura da eseguire."
+    }
+   ]
   },
   {
    "codice": "D04.7",
@@ -1071,28 +1171,48 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
-   "attende": null,
-   "nota": "Non aspetta decisioni.",
+   "stato": "attende",
+   "attende": {
+    "che": "corsa",
+    "testo": "D04.1 sui quattro casi della PR #142. Per la parte completa serve Kiri. Eseguire solo su richiesta del proprietario, dal ramo con le correzioni.",
+    "comando": "uv run --with 'modal[api-proxy-support]' modal run benchmarks/module-discovery/modal_discovery.py --out /workspace/scratch/w2/d04-7 --only kotaemon,polar,bank-of-anthos,spring-boot-admin --repeat 3 --parallel 4"
+   },
+   "nota": "21 dicembre 2026. PR #142 in bozza. C04, C16 e C08 riprodotti su 6545035b6 e corretti in tre commit. Verify verde su 2508350c7. Manca il confronto della scoperta dei moduli sui quattro progetti reali. Nessuna corsa a pagamento avviata.",
    "criteri": [
     {
      "testo": "Ogni difetto ha un test che prima falliva e ora passa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "tests/test_module_discovery_readers.py in Verify Linux. I tre difetti falliscono su 6545035b6 e passano su 2508350c7. Corse 50787131185 e 50787730261."
     },
     {
      "testo": "La misura di D04.1 rifatta sui casi toccati (kotaemon, polar, bank-of-anthos, spring-boot-admin) migliora su quelle cause e non peggiora altrove",
-     "stato": "aperto",
-     "prova": null
+     "stato": "da-corsa",
+     "prova": "Rifare D04.1 sulle stesse revisioni nelle due modalità e confrontare con benchmarks/module-discovery/results/report.json. Il test minimo non misura i progetti."
     },
     {
      "testo": "La documentazione degli strumenti toccati dice il comportamento nuovo",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "PR #142, docs/concepts/modules.md, docs/architecture/steps/04-find-modules.md, docs/reference/build-tools/uv.md e docs/reference/build-tools/maven.md."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/142",
+    "6545035b6",
+    "https://github.com/acaprino/daodan/actions/runs/50787131185",
+    "33517e8ea",
+    "b3f763117",
+    "2508350c7",
+    "https://github.com/acaprino/daodan/actions/runs/50787730261"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 2,
+     "data": "2026-12-21",
+     "stato": "attende",
+     "riga": "21 dicembre 2026. PR #142 in bozza. C04, C16 e C08 riprodotti su 6545035b6 e corretti in tre commit. Verify verde su 2508350c7. Manca il confronto della scoperta dei moduli sui quattro progetti reali. Nessuna corsa a pagamento avviata."
+    }
+   ]
   },
   {
    "codice": "D04.8",
@@ -4206,8 +4326,8 @@
    "blocca": [
     "D04.5"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Usare il gestore ufficiale di ciascun progetto per ricostruire il workspace in Kiri. (Risposta del proprietario del 21 dicembre 2026)"
   },
   {
    "sigla": "DR-D8",
@@ -4217,8 +4337,8 @@
    "blocca": [
     "D01.2"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Conservare il codice rilevante anche in vendor/ e cache/, incluse librerie, CSS e JavaScript. Il solo nome della cartella non giustifica l’esclusione. (Risposta del proprietario del 21 dicembre 2026)"
   },
   {
    "sigla": "DR-D9",
@@ -4324,8 +4444,8 @@
    "blocca": [
     "D04.6"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Misura l’interprete su più progetti e segnala le parti senza prova. (Risposta del proprietario del 21 dicembre 2026)"
   },
   {
    "sigla": "DR-D19",
@@ -4379,5 +4499,52 @@
   }
  ],
  "rilievi": [],
- "giri": []
+ "giri": [
+  {
+   "n": 1,
+   "data": "2026-12-21",
+   "testa": "82dcf0e055bbdc77283b8990e2bb5a3f9110676b",
+   "eseguite": [
+    "D28.1"
+   ],
+   "chiuse": [
+    "D09.1"
+   ],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 2,
+   "data": "2026-12-21",
+   "testa": "2508350c7074a6d781297e61ef21877082565d3c",
+   "eseguite": [
+    "D04.7",
+    "D04.6"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 3,
+   "data": "2026-12-21",
+   "testa": "4d6ba817aea664cecfd6c639173df7752a00506e",
+   "eseguite": [],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 4,
+   "data": "2026-12-21",
+   "testa": "6141eb2c55bace853b5bd5c9086bdb153fc61140",
+   "eseguite": [
+    "D01.2",
+    "D02.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  }
+ ]
 }
