@@ -848,6 +848,7 @@ class MultiLanguageTests(unittest.TestCase):
             path.write_text(text, encoding="utf-8")
         self.manifest = self.root.parent / "manifest.sqlite"
         snapshot.read_project(self.root, self.manifest)
+        premap.write(self.manifest)  # step 4 owns the pre-map that step 5 reads
 
     def declarations(self, rel):
         with open_snapshot(self.manifest) as store:

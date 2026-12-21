@@ -21,6 +21,7 @@ def test_stylesheet_warm_index_is_invalidated_by_a_tsx_edit(tmp_path):
     manifest = tmp_path / "manifest.sqlite"
     rel = "src/App.tsx"
     snapshot.read_project(root, manifest)
+    premap.write(manifest)
     replay = Mock(spec_set=[], wraps=replayer(recording))
     assert stage(root, manifest, replay)["available"]
     with snapshot.open_snapshot(manifest) as store:
@@ -31,6 +32,7 @@ def test_stylesheet_warm_index_is_invalidated_by_a_tsx_edit(tmp_path):
     replay.assert_not_called()
     (root / rel).write_text("export const App = () => null;\n", encoding="utf-8")
     snapshot.read_project(root, manifest)
+    premap.write(manifest)
     # The recording predates the edit. Stop at the first new parser request.
     with pytest.raises(RuntimeError, match="new parser request"):
         stage(root, manifest, Mock(spec_set=[], side_effect=RuntimeError("new parser request")))
