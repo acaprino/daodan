@@ -153,6 +153,9 @@ CONFIG_FILES = ("tsconfig*.json", "jsconfig.json")
 ADAPTER_FILES = ("indexers/typescript.py", "indexers/components.py", "indexers/components.cjs",
                  "languages/stylesheet.py", "indexers/css_engines/*.json")
 READS = SUFFIXES  # the stage hands `index` the snapshot's files with these suffixes
+# A sheet Linguist calls vendored (`vendor/`, `*.min.css`, `linguist-vendored`) is a library copied into the project: the
+# stage hands it not (`analyzer_strategy`), and the graph reads it as an external sheet with its package (`sheet_package`).
+VENDORED_AS_DEPENDENCY = True
 # The snapshot's languages whose files bring this entry into the pass.
 SNAPSHOT_LANGUAGES = ("css", "markup", "vue", "svelte", "astro")
 PINS = Path(__file__).resolve().with_name("css_engines")  # package.json and lockfile of the engines
@@ -191,9 +194,9 @@ def structure(record: dict) -> dict:
 
 def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str | None = None,
           paths: dict | None = None, refused=(), declared: dict | None = None, engine=None) -> IndexResult:
-    """The analyzer's run: the graph over `files`, the snapshot's (its perimeter already left dependency directories
-    out), all Node parsers and project tools exclusively inside Daodan's container (`SandboxSession`,
-    `egress.preflight`), never on the host."""
+    """The analyzer's run: the graph over `files`, the snapshot's without its vendored files
+    (`VENDORED_AS_DEPENDENCY`), all Node parsers and project tools exclusively inside Daodan's container
+    (`SandboxSession`, `egress.preflight`), never on the host."""
     from daodan.core import sandbox_factory
     from . import runtime
     project_dir = Path(project_dir).resolve()
@@ -464,8 +467,9 @@ def _batched_runner(runner: ParserRunner, calls: list[ParserCall]) -> ParserRunn
 
 
 def walk(project_dir: Path) -> list[str]:
-    """The project's stylesheet, markup and script files, outside dot and dependency directories (the snapshot's
-    perimeter, `tree_scope.DEPENDENCY_DIRS`); the ones no reader takes included, to be listed as missing."""
+    """The project's stylesheet, markup and script files, outside dot and dependency directories
+    (`tree_scope.DEPENDENCY_DIRS`); the ones no reader takes included, to be listed as missing. The fixtures' stand-in
+    for what the pass hands: the snapshot's files without the vendored ones (`VENDORED_AS_DEPENDENCY`)."""
     return sorted(path.relative_to(project_dir).as_posix() for path in Path(project_dir).rglob("*")
                   if path.is_file() and path.suffix.lower() in SUFFIXES
                   and not any(part in DEPENDENCY_DIRS or part.startswith(".")

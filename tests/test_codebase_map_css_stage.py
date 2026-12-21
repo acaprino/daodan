@@ -85,6 +85,12 @@ def test_the_stage_writes_one_stylesheet_entry_with_its_coverage(project):
     assert reason is None and edges and {edge["language"] for edge in edges} == {"stylesheet"}
     assert holes and {hole["language"] for hole in holes} == {"stylesheet"}
     assert any(edge["symbol"] == "src/styles/base.css" and edge["kind"] == "import" for edge in edges)
+    # A library copied into `vendor/` (Linguist: vendored) stays in the snapshot (D01.2), and its names are a package's
+    with snapshot.open_snapshot(manifest) as store:
+        assert "src/vendor/icons/icons.min.css" in dict(store.iter_listed())
+    icons = [edge for edge in edges if edge["symbol"] == "src/vendor/icons/icons.min.css .ic-star"]
+    assert icons and all(edge["verdict"] == "external" and edge["external"] == {
+        "manager": "checkout", "package": "Icons Kit", "version": "2.1.0"} for edge in icons)
 
 
 def test_an_engine_that_cannot_run_leaves_the_entry_unavailable(project):

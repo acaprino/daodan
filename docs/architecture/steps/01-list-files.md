@@ -93,7 +93,9 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 
 Step 2 reads every inventoried file. A `vendored` label alone affects language statistics.
 Steps 3 and 9 retain evidence from these files, including JavaScript and CSS in `vendor/` and manifests
-under `cache/`. The usual ignore, link, format, size and readability checks still apply.
+under `cache/`. The usual ignore, link, format, size and readability checks still apply. In Step 5 a vendored
+stylesheet is an external sheet with its package and version, not the project's code
+([Stylesheets](05-link-calls.md)).
 
 Every reader that holds the inventory against the tree (`snapshot.compare_files`, the lexical index, scope selection,
 the semantic map, the scope confirmation) asks `file_inventory.inventoried_paths`: the walk less what this step leaves
