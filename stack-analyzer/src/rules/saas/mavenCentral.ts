@@ -25,7 +25,9 @@ function central(address: string | undefined): boolean {
 }
 
 const detectWrapper: ComponentMatcher = async (files, provider) => {
-  const file = files.find((item) => item.type === 'file' && item.name === 'maven-wrapper.properties');
+  const file = files.find(
+    (item) => item.type === 'file' && item.name === 'maven-wrapper.properties'
+  );
   if (!file) return false;
   const relative = projectPath(provider.basePath, file.fp);
   if (!('/' + relative).endsWith('/.mvn/wrapper/maven-wrapper.properties')) return false;

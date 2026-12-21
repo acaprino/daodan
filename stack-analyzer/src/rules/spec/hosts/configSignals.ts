@@ -2,11 +2,17 @@ import { isMap, isScalar, isSeq } from 'yaml';
 
 import type { Document, LineCounter } from 'yaml';
 
-export type Declaration = (
-  tech: 'buildkite' | 'istio' | 'mergify' | 'node-test',
-  value: string,
-  line: number
-) => void;
+export interface Signal {
+  tech: 'buildkite' | 'istio' | 'mergify' | 'node-test';
+  value: string;
+  line: number;
+}
+
+interface SignalContext {
+  path: string;
+  counter: LineCounter;
+  declare: (signal: Signal) => void;
+}
 
 function command(value: unknown): boolean {
   if (typeof value === 'string') return value.trim() !== '';
@@ -17,9 +23,7 @@ function command(value: unknown): boolean {
 // existing tree instead. Keep aliases unresolved and evidence free of command text.
 export function configurationSignals(
   doc: Document,
-  path: string,
-  counter: LineCounter,
-  declare: Declaration
+  { path, counter, declare }: SignalContext
 ): void {
   if (!isMap(doc.contents)) return;
   const api = doc.get('apiVersion', true);
@@ -30,14 +34,16 @@ export function configurationSignals(
     api.value.startsWith('networking.istio.io/') &&
     doc.get('kind') === 'Gateway'
   ) {
-    declare('istio', 'networking.istio.io', counter.linePos(api.range[0]).line);
+    const line = counter.linePos(api.range[0]).line;
+    declare({ tech: 'istio', value: 'networking.istio.io', line });
   }
   if (/^(?:\.mergify|\.github\/mergify)\.ya?ml$/.test(path)) {
     for (const key of ['pull_request_rules', 'queue_rules']) {
       const rules = doc.get(key);
       if (!isSeq(rules) || !rules.range) continue;
       if (rules.items.some((rule) => isMap(rule) && typeof rule.get('name') === 'string')) {
-        declare('mergify', key, counter.linePos(rules.range[0]).line);
+        const line = counter.linePos(rules.range[0]).line;
+        declare({ tech: 'mergify', value: key, line });
         break;
       }
     }
@@ -50,7 +56,8 @@ export function configurationSignals(
     for (const key of ['command', 'commands']) {
       const field = step.get(key, true);
       if ((isScalar(field) || isSeq(field)) && field.range && command(step.get(key))) {
-        declare('buildkite', key, counter.linePos(field.range[0]).line);
+        const line = counter.linePos(field.range[0]).line;
+        declare({ tech: 'buildkite', value: key, line });
         return;
       }
     }

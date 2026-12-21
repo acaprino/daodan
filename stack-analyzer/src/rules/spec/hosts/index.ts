@@ -9,7 +9,7 @@ import { endpointHosts, rulesDotEnv } from '../../../loader.js';
 import { envTemplate } from '../dotenv/index.js';
 import { MAX_SOURCE_BYTES } from '../manifestTokens.js';
 
-import type { Declaration } from './configSignals.js';
+import type { Signal } from './configSignals.js';
 import type { Emit, Slot } from './source.js';
 import type { AnalyserOptions } from '../../../analyser/index.js';
 import type { ProviderFile } from '../../../provider/base.js';
@@ -27,10 +27,16 @@ const locks = new Set([
   'composer.lock',
 ]);
 
+interface Configuration {
+  name: string;
+  emit: Emit;
+  relative: string;
+  declare?: ((signal: Signal) => void) | undefined;
+}
+
 function configuration(
   content: string,
-  { name, emit, relative }: { name: string; emit: Emit; relative: string },
-  declare?: Declaration
+  { name, emit, relative, declare }: Configuration
 ): boolean {
   if (name.endsWith('.json')) {
     // YAML supplies source positions but accepts documents that JSON rejects.
@@ -49,7 +55,7 @@ function configuration(
   const docs = parseAllDocuments(content, { lineCounter, logLevel: 'silent' });
   for (const doc of docs) {
     if (doc.errors.length > 0) continue;
-    if (declare) configurationSignals(doc, relative, lineCounter, declare);
+    if (declare) configurationSignals(doc, { path: relative, counter: lineCounter, declare });
     visit(doc, {
       // eslint-disable-next-line @typescript-eslint/naming-convention -- yaml visitor node type
       Scalar: (key, node) => {
@@ -126,10 +132,13 @@ function candidate(
   if (matches.length === 1) return { ...matches[0], basis };
 }
 
+type ReaderOptions = AnalyserOptions & {
+  onDeclaration?: (file: string, signal: Signal) => void;
+};
+
 export async function findHostMentions(
   files: ProviderFile[],
-  { provider, onHostGap: onGap, onHostHint: onHint }: AnalyserOptions,
-  onDeclaration?: (file: string, ...args: Parameters<Declaration>) => void
+  { provider, onHostGap: onGap, onHostHint: onHint, onDeclaration }: ReaderOptions
 ): Promise<HostMention[]> {
   const results: HostMention[] = [];
   if (endpointHosts.size === 0 && !onDeclaration) return results;
@@ -180,15 +189,15 @@ export async function findHostMentions(
         continue;
       }
       // Reuse the same bounded file read and grammar for declaration evidence.
-      const declare: Declaration | undefined = onDeclaration
-        ? (...args) => onDeclaration(file.fp, ...args)
+      const declare = onDeclaration
+        ? (signal: Signal) => onDeclaration(file.fp, signal)
         : undefined;
       const onNodeTest =
         declare &&
         grammar &&
         ['javascript', 'typescript', 'tsx'].includes(grammar) &&
         content.includes('node:test')
-          ? (line: number) => declare('node-test', 'node:test', line)
+          ? (line: number) => declare({ tech: 'node-test', value: 'node:test', line })
           : undefined;
       const config =
         declare &&
@@ -224,8 +233,10 @@ export async function findHostMentions(
       try {
         if (grammar) await sourceValues(content, { grammar, emit, onNodeTest });
         else if (env) template(content, emit);
-        else if (!configuration(content, { name, emit, relative }, config ? declare : undefined))
-          onGap?.({ path: relative, reason: 'invalid' });
+        else {
+          const input = { name, emit, relative, declare: config ? declare : undefined };
+          if (!configuration(content, input)) onGap?.({ path: relative, reason: 'invalid' });
+        }
       } catch {
         // Parser diagnostics may contain the entire line, including credentials.
         onGap?.({ path: relative, reason: grammar ? 'parser' : 'invalid' });

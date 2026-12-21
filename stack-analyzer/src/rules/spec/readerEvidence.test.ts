@@ -1219,7 +1219,10 @@ test('keeps package identities distinct from features, siblings and local paths'
     '/cli/requirements.txt': ['pytest-cov'],
   })) {
     for (const tech of ids) {
-      expect(evidence.filter((e) => e.tech === tech).map((e) => e.path), tech).toStrictEqual([file]);
+      expect(
+        evidence.filter((e) => e.tech === tech).map((e) => e.path),
+        tech
+      ).toStrictEqual([file]);
     }
   }
 });
@@ -1246,16 +1249,17 @@ test('accepts a paired Cargo source and a Maven wrapper URL, excluding other reg
   ]);
 });
 
+const xcodeProject = (settings: string): string =>
+  '// !$*UTF8*$!\n{ objects = { A = { isa = XCBuildConfiguration; buildSettings = { ' +
+  settings +
+  ' }; }; }; }';
+
 test('uses only iOS settings from the same Xcode configuration', async () => {
-  const project = (settings: string) =>
-    '// !$*UTF8*$!\n{ objects = { A = { isa = XCBuildConfiguration; buildSettings = { ' +
-    settings +
-    ' }; }; }; }';
-  const ios = project('SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 18.5;');
+  const ios = xcodeProject('SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 18.5;');
   const files = {
     'App.xcodeproj/project.pbxproj': ios,
     'Mac.xcodeproj/project.pbxproj': ios.replace('iphoneos', 'macosx'),
-    'Sample.xcodeproj/project.pbxproj': project('SDKROOT = iphoneos;'),
+    'Sample.xcodeproj/project.pbxproj': xcodeProject('SDKROOT = iphoneos;'),
     'Bad.xcodeproj/project.pbxproj': '{',
     'other/project.pbxproj': ios,
   };

@@ -164,11 +164,14 @@ export class Payload implements Analyser {
     if (modules.size === 1 || (modules.size === 0 && filePath === provider.basePath))
       findHosting(ctx, matched);
     // Reuse the source pass and the owning module, including in repositories without package.json.
-    const mentions = await findHostMentions(files, options, (file, tech, value, line) => {
-      ctx.addTech(tech, {
-        reason: [`declared ${tech}`],
-        evidence: [{ kind: 'source', value, path: file, line }],
-      });
+    const mentions = await findHostMentions(files, {
+      ...options,
+      onDeclaration: (file, { tech, value, line }) => {
+        ctx.addTech(tech, {
+          reason: [`declared ${tech}`],
+          evidence: [{ kind: 'source', value, path: file, line }],
+        });
+      },
     });
     for (const mention of mentions) ctx.mentions.push(mention);
 

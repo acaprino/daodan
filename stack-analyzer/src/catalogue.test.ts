@@ -168,7 +168,7 @@ describe('catalogue', () => {
     }
   });
 
-  it('distinguishes names without a detector from shared readers and parent IDs', () => {
+  it('should distinguish names without a detector from shared readers and parent IDs', () => {
     const names = catalogue(rules.list).filter((entry) => entry.catalogueOnly);
 
     expect(names).toHaveLength(10);
