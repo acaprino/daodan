@@ -139,7 +139,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 9 | D03.1 Tecnologie senza regola | W1 | misura | Nessuna |  | Fatta |
 | 10 | D04.1 Moduli attesi e rilevati | W1 | misura | Nessuna |  | Fatta |
 | 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna |  | Fatta |
-| 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna |  | Pronta |
+| 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna |  | Fatta |
 | 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna |  | Pronta |
 | 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna |  | Pronta |
 | 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna |  | Pronta |
@@ -327,7 +327,7 @@ Stato dell'area nel foglio: Parziale. Attività: 2, di cui 2 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna | Pronta |
+| 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna | Fatta |
 | 28 | D06.2 Ingressi riuniti nel passo 6 | W2 | correzione | D06.1, D04.2 | Da fare |
 
 ### 07 Test e avvio in Kiri · `daodan-esecuzione-kiri`
@@ -1216,11 +1216,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Wave | W1 · Metro e misura di base |
 | Area | 06 Punti di ingresso |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-ingressi`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-ingressi`, `w1`, `misura`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D06.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. 11 ingressi con modulo, sito e metodo ove dichiarato. Confronto e test pronti, esecuzione da fare. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** La misura di base del passo 6 (docs/architecture/steps/06-find-entry-points.md, daodan/core/entry_points/).
@@ -1255,7 +1255,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Il confronto è nel repository con un test su un caso piccolo, e ogni ingresso atteso riporta modulo, posizione e metodo se noto
+- [x] Il confronto è nel repository con un test su un caso piccolo, e ogni ingresso atteso riporta modulo, posizione e metodo se noto
 
 **Scheda originale del foglio Jira.** Titolo: Annotare rotte, eventi e funzioni di ingresso. Bloccata da: Nessuno. Sblocca: D06.2.
 

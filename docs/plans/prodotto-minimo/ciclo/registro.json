@@ -448,17 +448,19 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. 11 ingressi con modulo, sito e metodo ove dichiarato. Confronto e test pronti, esecuzione da fare.",
    "criteri": [
     {
      "testo": "Il confronto è nel repository con un test su un caso piccolo, e ogni ingresso atteso riporta modulo, posizione e metodo se noto",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/entries.tsv, entry_measure.py e test_entry_measure.py. Tre eventi di Linkding proposti per la raccolta dei riferimenti."
     }
    ],
-   "prove": [],
+   "prove": [
+    "6d78f9f71"
+   ],
    "madre": null
   },
   {
