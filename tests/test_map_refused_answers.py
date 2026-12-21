@@ -123,10 +123,11 @@ def test_an_answer_refused_twice_leaves_its_question_open_and_the_map_goes_on(tm
         left = state["discovery"]["unanswered"]
         assert left["count"] == 1 and violation in left["questions"][0]["cause"]
         assert "panel.py" in left["questions"][0]["site"]
-        assert "1 question left without an answer that could be taken" in state["cause"]
-        # the entries behind a shape left open are not known yet: no cause says that every entry is answered
-        assert "every entry is answered" not in state["cause"]
-        assert ("entry forms still pending" in state["cause"]) == ("shape" in on)
+        # the entries behind a shape left open are not known yet: the cause never says that every entry is answered
+        assert state["cause"].split("; ") == [
+            *(["entry forms still pending", "0 entries pending"] if "shape" in on else ["1 entries pending"]),
+            "1 unresolved", "1 question left without an answer that could be taken", NO_STORE]
+        assert state["discovery"].get("remaining_shapes") == (1 if "shape" in on else None)
         # the valid answer after it is kept, and nothing is recorded for the refused one
         assert state["discovery"]["reviewed"] == {"accepted": 0, "excluded": 0, "unresolved": 1}
         assert service.flows("map", next_question=True)["remaining"] == (0 if "shape" in on else 1)
@@ -146,10 +147,34 @@ def test_a_model_that_never_answers_as_asked_is_not_asked_every_entry(tmp_path, 
         state, prompts = mapped(app, monkeypatch, refusing(recorded(4), TRACE, times=100))
     finally:
         app.close()
-    assert len(prompts) == 1 + 2 * flow_questions.IN_A_ROW
+    assert len(prompts) == 1 + 2 * 3  # one shape, then three entries asked twice
     assert state["state"] == "incomplete" and "429 characters" in state["cause"]
-    assert state["discovery"]["remaining"] == 8
-    assert state["discovery"]["unanswered"]["count"] == flow_questions.IN_A_ROW
+    assert state["discovery"]["remaining"] == 8 and state["discovery"]["unanswered"]["count"] == 3
+
+
+def test_questions_left_open_between_valid_answers_do_not_end_the_map(tmp_path, monkeypatch):
+    names = [f"act{n}" for n in range(8)]
+    app, _ = project(tmp_path, "def write(key): pass\ndef subscribe(callback): pass\n" + "".join(
+        f"def {name}(): write('orders')\nsubscribe({name})\n" for name in names), rules=WRITES)
+    monkeypatch.setattr(flow_questions, "SHOWN", 3)
+    turns = iter(range(100))
+
+    def answer(prompt):
+        if TRACE not in prompt:
+            return CONTROL
+        turn = next(turns)
+        if turn % 3 < 2:  # two refused answers, then one the App takes
+            return {"disposition": "maybe", "reason": "r"}
+        return {"name": f"Order {turn}", "area": AREA, "types": ["funzionale"], "steps": [1], "data": ["order"]}
+    try:
+        state, _ = mapped(app, monkeypatch, answer)
+    finally:
+        app.close()
+    left = state["discovery"]["unanswered"]
+    assert (state["discovery"]["reviewed"]["accepted"], state["discovery"]["remaining"]) == (4, 4)
+    assert (left["count"], len(left["questions"])) == (4, 3)
+    assert left["questions"][0]["cause"] == "the disposition 'maybe' is neither excluded nor unresolved"
+    assert state["cause"].endswith("; 4 questions left without an answer that could be taken")
 
 
 def test_the_fifth_run_had_no_store_rule_and_the_map_says_so(tmp_path, monkeypatch):
@@ -305,6 +330,8 @@ def test_an_answer_of_any_shape_is_refused_with_a_cause_and_never_ends_the_map(t
         state, _ = mapped(app, monkeypatch, refusing(text, TRACE, times=2))
     finally:
         app.close()
-    assert state["discovery"]["unanswered"]["count"] == 1 and state["discovery"]["unanswered"]["questions"][0]["cause"]
+    assert state["discovery"]["unanswered"]["count"] == 1
+    cause = state["discovery"]["unanswered"]["questions"][0]["cause"]
+    assert cause.startswith(flow_questions.NOT_TEXT) if "ud83d" in text else cause
     assert state["discovery"]["reviewed"]["unresolved"] == 1
     assert json.dumps(state, ensure_ascii=False).encode()  # as the App sends it to the page

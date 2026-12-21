@@ -7,7 +7,7 @@
 
 The App maps a system by asking the model one closed question per engine turn: code shapes, then entries. An answer
 can break its form while the model still understands the task: a JSON object inside a code fence, a note after it, a
-reason a few characters over the limit. On Bank of Anthos one such answer ended the whole map and left up to 131
+reason a few characters over the limit. On Bank of Anthos one such answer ended the whole map and left up to 186
 entries never asked. A map that stopped for this reason also read like one that had found no flow.
 
 ## Decision
@@ -33,6 +33,8 @@ it records nothing for that question, leaves it open and asks the next one. Deci
 
 A map can end `incomplete` with entries nobody answered, and says which. A model that never follows the form costs six
 turns before the review ends. An engine that fails, instead of answering badly, still ends the map with its cause.
+The next map asks the open questions first. A model that breaks the form again on the same three never reaches the
+entries after them.
 
 ## Evidence
 

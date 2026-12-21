@@ -48,6 +48,7 @@ def answered(manifest, rules, decision):
 
 
 NOT_JSON = "the answer is not one JSON object with nothing around it"
+NOT_TEXT = "the answer holds half of an escaped character"  # valid JSON that can be neither recorded nor shown
 IN_A_ROW = 3  # questions left unanswered one after the other: the model does not follow the form, and each turn is paid
 SHOWN = 20  # unanswered questions the state names, beside how many they are
 
@@ -185,14 +186,14 @@ class Review:
             return None
         try:
             decision = json.loads(outcome.get("text") or "")
-            # Half of an escaped emoji is valid JSON, and can be neither recorded nor shown.
             json.dumps(decision, ensure_ascii=False).encode()
+            broken = None if isinstance(decision, dict) else NOT_JSON
+        except UnicodeEncodeError as error:
+            broken = f"{NOT_TEXT} ({error})"
         except (ValueError, RecursionError) as error:
-            decision, why = None, f" ({error})"
-        else:
-            why = ""
-        if not isinstance(decision, dict):
-            self.refused = NOT_JSON + why
+            broken = f"{NOT_JSON} ({error})"
+        if broken:
+            self.refused = broken
         else:
             if self.shape:
                 question_id, row = self.shape
