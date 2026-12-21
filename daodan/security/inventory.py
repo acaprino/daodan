@@ -85,8 +85,8 @@ def inventory(stack, facts, environment, gaps, references=()):
     locks = set()
     for unit in facts.get("node_declarations", ()):
         for row in unit.get("locked", ()):
-            path = Path(row["path"]).with_name("package.json").as_posix()
-            selected[path, row["location"].removeprefix("node_modules/")].append(row)
+            if slot := versions.npm_lock_slot(row):
+                selected[slot].append(row)
             locks.add((row["path"], row["location"], row["name"], row.get("version")))
     for tree in facts.get("node_installations", ()):
         if tree.get("partial"):
@@ -150,7 +150,7 @@ def inventory(stack, facts, environment, gaps, references=()):
         for row in declaration.get("locked", ()):
             local = row["location"].rsplit("node_modules/", 1)[-1]
             yield "npm", row["name"], row.get("version"), {
-                "kind": "locked", "path": row["path"], "location": row["location"],
+                "kind": "locked", "path": row["path"], "location": row["location"], **_site(row),
                 **({"alias": local} if local != row["name"] else {})}
         gaps["ignored_lock_entries"] += declaration.get("ignored_lock_entries", 0)
     for root, packages in python.items():

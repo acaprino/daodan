@@ -16,7 +16,7 @@ from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v8", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v9", "reader"
 PUBLIC_REGISTRY = {"https://registry.npmjs.org", "https://registry.npmjs.org:443"}
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
@@ -112,7 +112,7 @@ def locked(packages, path, *, public_only=False):
     workspaces here. A lock entry is evidence of selection, never an installed package.
     """
     locked = []
-    ignored = 0
+    gaps = {}
     for location, raw in packages.items():
         entry = _table(raw)
         if not location or entry.get("link") or "node_modules" not in PurePosixPath(location).parts:
@@ -121,17 +121,31 @@ def locked(packages, path, *, public_only=False):
             continue
         name = entry.get("name") or location.rsplit("node_modules/", 1)[-1]
         version = entry.get("version")
-        if (not isinstance(name, str) or not name or not isinstance(version, str) or not version
-                or entry.get("resolved") and origin(entry["resolved"]) not in PUBLIC_REGISTRY):
-            ignored += 1
+        reason = None
+        if entry.get("resolved") and origin(entry["resolved"]) not in PUBLIC_REGISTRY:
+            reason = "non_public_source"
+        elif not isinstance(name, str) or not name or not isinstance(version, str) or not version:
+            reason = "missing_identity_or_version"
+        if reason:
+            gaps[reason] = gaps.get(reason, 0) + 1
             continue
-        locked.append({"name": name, "version": version, "path": path,
-                       "location": location})
+        row = {"name": name, "version": version, "path": path, "location": location}
+        # Only the exact workspace's own slot and declaration establish its request.
+        # A hoisted or transitive package needs the manager's graph to identify its consumers.
+        folder, separator, local = location.rpartition("/node_modules/")
+        if separator and folder and not public_only:
+            relative = PurePosixPath(folder)
+            workspace = _table(packages.get(folder))
+            if (not relative.is_absolute() and relative.as_posix() == folder and ":" not in folder
+                    and "\\" not in folder and not {"..", "node_modules"}.intersection(relative.parts)
+                    and any(local in _table(workspace.get(field)) for field in DECLARED)):
+                row["declared_in"] = (PurePosixPath(path).parent / relative / "package.json").as_posix()
+        locked.append(row)
     declaration = {}
     if locked:
         declaration["locked"] = locked
-    if ignored:
-        declaration["ignored_lock_entries"] = ignored
+    if gaps:
+        declaration.update(ignored_lock_entries=sum(gaps.values()), lock_gaps=gaps)
     return declaration
 
 

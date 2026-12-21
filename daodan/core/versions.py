@@ -263,6 +263,16 @@ def library_key(item: dict) -> tuple:
     return eco, name, item.get("marker"), item.get("target")
 
 
+def npm_lock_slot(row: dict) -> tuple[str, str] | None:
+    """The exact consumer and local import name recorded by the producer. Keep transitive slots separate."""
+    location = row["location"]
+    if row.get("declared_in"):
+        return row["declared_in"], location.rsplit("/node_modules/", 1)[-1]
+    if location.startswith("node_modules/") and "/node_modules/" not in location:
+        return PurePosixPath(row["path"]).with_name("package.json").as_posix(), location.removeprefix("node_modules/")
+    return None
+
+
 def npm_alias_target(item: dict) -> str | None:
     """Only explicit npm aliases identify a registry target independently of the local name."""
     if item.get("package_name") and ecosystems.canonical(item["ecosystem"]) == "npm":
