@@ -84,6 +84,9 @@ records the local changes to uv, Compose, MkDocs and Zensical, their evidence an
 The [D03.2d comparison](../benchmarks/stack-coverage/build-tools.md) at the same upstream revision
 extends pip evidence and adds Xcode, MSBuild, Nix and SwiftPM as distinct tools. The four IDs
 are new. Existing IDs and the Specfy MIT attribution are preserved.
+The [first D03.2f group](../benchmarks/stack-coverage/recurring-1.md) uses the same upstream
+commit on 21 December 2026. Recheck the public exports of the npm package `radix-ui` when
+updating the dependency list. Keep the existing identity for FFmpeg from the CNCF Landscape.
 
 1. **Compare Specfy releases and `main`** on each [new release](https://github.com/specfy/stack-analyser/releases) and
    at least monthly. In [Compare](https://github.com/specfy/stack-analyser/compare) choose the last reviewed

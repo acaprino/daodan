@@ -72,11 +72,13 @@ def compare(before, after, snapshots, case_file=CASES):
                          "before": observe(a, old, value), "after": observe(b, new, value),
                          **({"value": value} if value is not None else {}),
                          "lines": [s["line"] for s in new["signs"] if s["line"] is not None]})
-        evidence = {m["id"]: m["evidence"] for m in b["modules"] if m["evidence"]}
+        prior, evidence = ({m["id"]: m["evidence"] for m in p["modules"] if m["evidence"]}
+                           for p in (a, b))
         old_paths, old_packages, old_ids = inputs(snapshots[0], name, a)
         paths, packages, ids = inputs(snapshots[1], name, b)
         result["projects"][name] = {
             "commit": pin, "checks": rows, "fast_module_evidence": evidence,
+            **({"fast_module_evidence_before": prior} if prior else {}),
             "files": {"before": len(old_paths), "after": len(paths), "removed": len(old_paths - paths)},
             "packages": {"before": old_packages.total(), "added": (packages - old_packages).total(),
                          "removed": (old_packages - packages).total()},

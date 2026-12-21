@@ -7,12 +7,14 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**21 dicembre 2026 · base `develop` a `6cd8b0e2a`.** Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
+**21 dicembre 2026 · base `develop` a `426870159`.** Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
 [D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).
 [D03.2c](../../../benchmarks/stack-coverage/registries.md) include i registri delle immagini nei servizi di preparazione. Sette controlli su sette in cinque progetti.
 [D03.2d](../../../benchmarks/stack-coverage/build-tools.md) nella [PR #148](https://github.com/acaprino/daodan/pull/148)
 riconosce 13 dichiarazioni su 13 e supera i 10 controlli negativi su 12 progetti.
-D03.2f inizia da Sass, PostCSS, Radix UI, PyPI e FFmpeg.
+Il [primo lotto di D03.2f](../../../benchmarks/stack-coverage/recurring-1.md) nella [PR #149](https://github.com/acaprino/daodan/pull/149)
+porta da 2 a 16 su 16 le dichiarazioni riconosciute in nove progetti. Tutti e dieci i controlli negativi restano corretti.
+Restano da verificare 31 tecnologie su 36.
 D04.2 ([#137](https://github.com/acaprino/daodan/pull/137)) e D17.1 ([#138](https://github.com/acaprino/daodan/pull/138))
 sono in revisione. Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.3 e D17.4.
 

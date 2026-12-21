@@ -1697,7 +1697,7 @@ Questa attività è riscritta il 20 dicembre sull’esito di D03.1 ed è il mode
 | D03.2c | Docker Hub e GitHub Container Registry | Decisione del 21 dicembre | [Registri nei servizi di preparazione](../../../benchmarks/stack-coverage/registries.md) |
 | D03.2d | pip, Xcode e strumenti di build | D03.2b | [13 dichiarazioni trovate e 10 controlli negativi superati](../../../benchmarks/stack-coverage/build-tools.md) |
 | D03.2e | Lacune dell’inventario | Passa a D01.2 | È ammissione dei file, cioè passo 1. Solo Lua tocca più progetti (sei) |
-| D03.2f | Tecnologie ricorrenti restanti | D03.2d | 36 voci da verificare in ordine di matrice, a lotti di cinque |
+| D03.2f | Tecnologie ricorrenti restanti | D03.2d | 5 voci verificate su 36, ne restano 31 in ordine di matrice, a lotti di cinque |
 | D03.3 | Dieci voci `full` senza regola | Nessuna | Priorità bassa: nove su dieci non compaiono in nessun progetto del corpus |
 
 **Decisione del proprietario.** D03.2c espone il registro previsto tra i servizi del progetto. Un’immagine senza registro esplicito conserva l’indicazione dell’origine predefinita. La verifica di un contatto effettivo resta a D24.1.
@@ -1815,9 +1815,11 @@ Non ha ancora un prompt: vedi la nota qui sopra.
 
 #### 19f · D03.2f · Tecnologie ricorrenti restanti
 
-**Viene dopo D03.2d.** Delle 43 voci con prove in almeno due progetti nella [matrice iniziale](../../../benchmarks/stack-coverage/matrix.json), sette sono già passate per D03.2a, c e d. Sono uv, Docker Compose, MkDocs, Zensical, Docker Hub, GitHub Container Registry e Xcode. Restano 36 voci da verificare. Le altre quattro tecnologie di D03.2d hanno acquisito le prove solo dopo l’audit iniziale.
+**Viene dopo D03.2d.** Delle 43 voci con prove in almeno due progetti nella [matrice iniziale](../../../benchmarks/stack-coverage/matrix.json), sette sono già passate per D03.2a, c e d. Sono uv, Docker Compose, MkDocs, Zensical, Docker Hub, GitHub Container Registry e Xcode. Le 36 rimanenti costituiscono D03.2f. Le altre quattro tecnologie di D03.2d hanno acquisito le prove solo dopo l’audit iniziale.
 
-**Primo lotto in ordine di matrice.** Sass, PostCSS, Radix UI, PyPI e FFmpeg.
+**[Primo lotto](../../../benchmarks/stack-coverage/recurring-1.md) · [PR #149](https://github.com/acaprino/daodan/pull/149).** Sass, PostCSS, Radix UI, PyPI e FFmpeg. Sugli stessi nove progetti lo scanner passa da 2 a 16 dichiarazioni riconosciute su 16. Tutti e dieci i controlli negativi restano corretti. Invariati i 4.200 file e le 816 dichiarazioni di pacchetti. La scansione rapida mostra PyPI come servizio e FFmpeg come strumento richiesto. Non misura connessioni, esecuzioni o attribuzione con i modelli nativi.
+
+**Prossimo lotto.** Delle 31 voci rimaste, le prime cinque sono jsdom, CocoaPods, Uvicorn, Google Fonts e reqwest.
 
 ```text
 Daodan (acaprino/daodan), W2 D03.2f. Segui AGENTS.md, CLAUDE.md e il profilo stack-catalog. Niente build o test locali e nessuna corsa Modal.

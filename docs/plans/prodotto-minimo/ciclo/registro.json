@@ -839,11 +839,12 @@
    "corsa": "no",
    "stato": "in-corso",
    "attende": null,
-   "nota": "21 dicembre 2026. Completate D03.2a, D03.2b, D03.2c e D03.2d. Restano D03.2f con 36 voci da verificare a lotti di cinque e D03.3 sulle dieci etichette full.",
+   "nota": "21 dicembre 2026. Primo lotto D03.2f nella PR #149. Delle 43 voci iniziali con prove in almeno due progetti, 12 sono state esaminate e 31 restano da verificare. D03.3 resta in coda.",
    "criteri": [],
    "prove": [
     "https://github.com/acaprino/daodan/pull/145",
-    "https://github.com/acaprino/daodan/pull/148"
+    "https://github.com/acaprino/daodan/pull/148",
+    "https://github.com/acaprino/daodan/pull/149"
    ],
    "madre": null,
    "storia": [
@@ -858,6 +859,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. Completate D03.2a, D03.2b, D03.2c e D03.2d. Restano D03.2f con 36 voci da verificare a lotti di cinque e D03.3 sulle dieci etichette full."
+    },
+    {
+     "giro": 9,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. Primo lotto D03.2f nella PR #149. Delle 43 voci iniziali con prove in almeno due progetti, 12 sono state esaminate e 31 restano da verificare. D03.3 resta in coda."
     }
    ]
   },
@@ -1094,12 +1101,36 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": "Solo quelle fra le 43. A lotti di cinque, prompt scritto quando a e b sono chiuse",
-   "criteri": [],
-   "prove": [],
-   "madre": "D03.2"
+   "nota": "21 dicembre 2026. PR #149. Primo lotto verificato su nove progetti. Sass, PostCSS, Radix UI, PyPI e FFmpeg passano da 2 dichiarazioni su 16 a 16 su 16. Dieci controlli negativi corretti su dieci. Restano 31 voci. Seguono jsdom, CocoaPods, Uvicorn, Google Fonts e reqwest.",
+   "criteri": [
+    {
+     "testo": "Verificare il primo lotto di cinque voci su progetti indipendenti, prima e dopo, con i controlli negativi e i moduli della scansione rapida.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/recurring-1.json. Confronto delle versioni .23 e .24 agli stessi commit dei nove progetti. Restano invariate 816 dichiarazioni di pacchetti. L’attribuzione tramite modelli nativi non è stata misurata."
+    }
+   ],
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/149",
+    "benchmarks/stack-coverage/recurring-1.md",
+    "benchmarks/stack-coverage/recurring-1.json"
+   ],
+   "madre": "D03.2",
+   "storia": [
+    {
+     "giro": 9,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. PR #149. Primo lotto verificato su nove progetti. Sass, PostCSS, Radix UI, PyPI e FFmpeg passano da 2 dichiarazioni su 16 a 16 su 16. Dieci controlli negativi corretti su dieci. Restano 31 voci. Seguono jsdom, CocoaPods, Uvicorn, Google Fonts e reqwest."
+    },
+    {
+     "giro": 9,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "Risposta del proprietario: Sì, aggiorna a .24 e rigenera in Cloud (proprietario, 21 dicembre 2026, solo Stack Analyzer e dati generati del primo lotto nella PR #149)"
+    }
+   ]
   },
   {
    "codice": "D03.3",
@@ -4767,6 +4798,18 @@
    "testa": "95ac705168fdd7447f6567a64ffbd0fd2ba8ce09",
    "eseguite": [
     "D03.2d",
+    "D03.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 9,
+   "data": "2026-12-21",
+   "testa": "a1aa2824efec42714961b75d1538c2403ce51667",
+   "eseguite": [
+    "D03.2f",
     "D03.2"
    ],
    "chiuse": [],

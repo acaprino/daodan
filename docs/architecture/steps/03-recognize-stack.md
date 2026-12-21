@@ -63,6 +63,12 @@ root, a SwiftPM directive with its import, and Nix flake bindings identify build
 An explicit pip requirements install can also supply a sign in a Dockerfile or a GitHub Actions
 step. None of these signs is a request to execute the tool or to add a dependency version.
 
+The [first recurring group](../../../benchmarks/stack-coverage/recurring-1.md) uses exact
+npm targets for Sass, PostCSS and the public Radix primitives. One manifest can supply several
+distinct pieces of evidence for the same UI library. The Python reader can identify PyPI from
+the registry of a package in a paired uv lock. A shell instruction to install FFmpeg identifies a
+tool requirement. Network contacts and executed versions require their own evidence.
+
 For `"pretty": "npm:@scope/real@^2"`, [npm-package-arg](../../../stack-analyzer/src/rules/spec/nodejs/component.ts)
 identifies the registry package and the request. Daodan records `name=pretty` for the import and lock location,
 `package_name=@scope/real` for technology and advisory lookup, and `version=^2`. A match requires both the

@@ -1,4 +1,4 @@
-"""D03.2b and D03.2d separate attribution, inventory admission and scanner success."""
+"""D03.2 separates attribution, inventory admission and scanner success."""
 import pytest
 
 from module_comparison import HERE, compare, native_assignment, read
@@ -25,6 +25,26 @@ def test_tool_evidence_requires_the_scanner_and_an_admitted_site():
     package = {**ROW, "signs": [{"value": "@radix-ui/react-label", "line": None}]}
     assert observe(project, package, "@radix-ui/react-label") == "found"
     assert observe(project, package, "@radix-ui/react-tooltip") == "missing value"
+
+
+def test_locked_index_is_a_service_of_its_owner_without_an_installed_version(tmp_path):
+    from daodan.core import app_view, service_registry, technologies
+
+    registry = service_registry.load()
+    index = next(item for item in registry["entries"] if item["id"] == "pypi")
+    site = {"sign": "file", "path": "api/uv.lock", "line": None, "value": "pypi.org",
+            "strength": "declared", "source": "stack-analyser"}
+    recognized = {"found": [{**index, "signs": [site]}], "ran": ["stack-analyser"],
+                  "inputs_digest": "stack", "gaps": [], "checkers": []}
+    owners = [{"id": name, "name": name, "kind": "python-package", "provenance": "build",
+               "paths": [name], "files": [f"{name}/uv.lock"]} for name in ("api", "worker")]
+    stack = technologies.derive(tmp_path / "manifest.sqlite", registry, {"packages": []},
+                                recognized=recognized, inputs=("digest", "project", ".", {"modules": owners}))
+    assert [m["services"] for m in stack["modules"]] == [["pypi"], []]
+    rows = app_view.premap(stack, {}, {})["technologies"]
+    assert [(r["name"], r["category"], r["source"], r["unit"], r["state"]) for r in rows] == [
+        ("PyPI", "service", "api/uv.lock", "api", "recognized")]
+    assert not rows[0].get("version")
 
 
 def test_service_needs_its_own_manifest_and_evidence():

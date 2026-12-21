@@ -86,7 +86,7 @@ segue la riga npm. Un'immagine del progetto può comunque avviare un'applicazion
 | Nix e Nixpkgs | File `.nix` nell’inventario. I nomi degli input di un flake non identificano i pacchetti installati | Correlare il lock con le derivazioni effettive, definirne identità, versioni e fonte degli avvisi |
 | Homebrew · macOS e Linux | Nessun gestore dedicato | Formule, cask, revisioni e piattaforma |
 | WinGet, Chocolatey, Scoop · Windows | Nessun gestore dedicato | Identità del produttore e versione effettiva su Windows |
-| Eseguibili e runtime | Richieste degli strumenti e alcuni pacchetti dichiarati. Cicli di supporto limitati a identità note | Identificare l'eseguibile realmente usato e chi lo distribuisce, anche per FFmpeg e ImageMagick |
+| Eseguibili e runtime | Richieste degli strumenti e alcuni pacchetti dichiarati. Il passo 3 riconosce le richieste esplicite di FFmpeg con `apt-get install` e `apk add` | Identificare l'eseguibile realmente usato, la distribuzione, la versione e la fonte degli avvisi anche per FFmpeg e ImageMagick |
 | Librerie native | Alcuni grafi e librerie condivise nella preparazione desktop | Collegamento statico, copie incorporate, commit e patch per OpenSSL, zlib, Qt, OpenCV e simili |
 | Docker, Compose, BuildKit | Riferimenti a immagini e servizi, alcuni avvii e build | Collegare il digest effettivo ai componenti dell'immagine, distinguere build e runtime |
 | Helm, Kustomize, Skaffold | Profili e rendering secondo lo strumento | Separare immagini dichiarate e distribuite. Nessuna deduzione di versione da un nome di servizio |
