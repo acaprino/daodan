@@ -41,6 +41,8 @@ in Apache Answer.
 
 - [Command comparison and remaining gaps](../../benchmarks/minimum-product/w2.md#ci-declarations-d046)
 - [Replay of pinned workflow data](../../benchmarks/minimum-product/ci_replay.py)
+- [Matrix evidence and limits](../../benchmarks/minimum-product/w2.md#matrix-comparison)
+- [Conditional argument and runner controls](../../tests/test_findings_ci_conditions.py)
 - [CI reader](../../daodan/core/premap/renovate.py)
 
 ## Related

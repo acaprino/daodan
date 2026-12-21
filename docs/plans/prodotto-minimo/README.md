@@ -7,8 +7,8 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**21 dicembre 2026 · base `develop` a `ff7c9d9df`.** Delle 60 attività principali del prodotto minimo, 18 sono chiuse.
-Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, 6 in W2, 13 in W3, 7 in W4 e 12 in W5.
+**21 dicembre 2026 · base `develop` a `c8a8ade9b`.** Delle 60 attività principali del prodotto minimo, 19 sono chiuse.
+Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, 5 in W2, 13 in W3, 7 in W4 e 12 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
 [D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).
@@ -61,8 +61,8 @@ La [misura dei moduli](../../../benchmarks/module-discovery/w2/README.md) trova 
 Il miglioramento complessivo lascia aperta la verifica di sette perdite su Hono e Polar.
 Le modifiche successive recuperano quattro dichiarazioni e 44 legami sui dati salvati del gestore.
 Restano da verificare tre unità, una dipendenza uv ambigua e i risultati sul grafo completo.
-Per il router mancano i conteggi storici. Nei [risultati CI e chiamate](../../../benchmarks/minimum-product/w2.md)
-restano aperti un comando con matrice e il confronto con nuovi indici nativi.
+Per il router mancano i conteggi storici. Per le chiamate resta da completare il confronto con nuovi indici nativi.
+La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. Le [matrici CI](../../../benchmarks/minimum-product/w2.md#matrix-comparison) spiegano altre 14 dichiarazioni e conservano tutte le 197 iniziali, due delle quali sono condizionali.
 La misura a pagamento autorizzata per i moduli è esaurita.
 
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate

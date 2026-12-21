@@ -72,6 +72,11 @@ A missing rerun keeps the comparison open. No gain in another family can offset 
 W2 also requires F3, F7 and dedicated F12 and F13 tests passing without expected failures.
 [The review inventory](findings.md) assigns the remaining findings to their waves.
 
+The [CI comparison](w2.md#matrix-comparison) keeps the 197 previous command declarations.
+On the same 1,874 eligible labels, 1,303 have a typed match or a literal site with its
+directory. A final matrix argument explains a further 14 labels across the pinned workflows.
+Keep this evidence separate from the runnable command count.
+
 On the [D01.2 and D02.2 branch](https://github.com/acaprino/daodan/pull/143), the
 [run at `6141eb2c5`](https://github.com/acaprino/daodan/actions/runs/50791953549) matched 15/15 inventory
 expectations and 23/23 reader expectations. Each of 24 incremental sequences matched a clean read after an

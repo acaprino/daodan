@@ -1520,9 +1520,9 @@
     "DR-D18"
    ],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. PR #155. F3 e GitLab verificati. Su 1.874 comandi confrontabili le corrispondenze tipizzate passano da 197 a 223. Due passano a forma condizionale o calcolata. La matrice di Indicatif richiede ancora verifica.",
+   "nota": "21 dicembre 2026. PR #155 e #158. F3 e GitLab verificati. Tutte le 197 dichiarazioni iniziali sono conservate, due in forma condizionale. Dei 1.874 comandi confrontabili, 223 hanno una corrispondenza tipizzata e 1.317 almeno una prova. Le matrici aggiungono 14 riscontri.",
    "criteri": [
     {
      "testo": "I test F3 passano senza xfail",
@@ -1536,8 +1536,8 @@
     },
     {
      "testo": "I comandi attesi in commands.json dei casi di D28.1 non peggiorano",
-     "stato": "aperto",
-     "prova": "28 corrispondenze nuove, due perse. Memos resta localizzabile, Indicatif etichetta 1 resta calcolata e manca dai due conteggi letterali. Non espandere una matrice senza prove. benchmarks/minimum-product/w2.md"
+     "stato": "provato",
+     "prova": "Le 197 dichiarazioni iniziali restano riconoscibili. Memos ha una diramazione e Indicatif una variante con argomento vuoto. Le 589 righe del confronto precedente restano identiche. 15 alternative verificate, 14 aggiuntive, per 1.317 etichette su 1.874. Prova di dichiarazione, nessuna esecuzione dedotta. benchmarks/minimum-product/w2.md#matrix-comparison"
     },
     {
      "testo": "Il confronto GitLab distingue i due comandi di OpenGym e segnala il modello esterno di Apache Answer senza inventarne i comandi",
@@ -1552,7 +1552,14 @@
     "https://github.com/acaprino/daodan/actions/runs/50889143825",
     "https://github.com/acaprino/daodan/actions/runs/50889143890",
     "benchmarks/minimum-product/w2.md",
-    "docs/adr/2026-12-21-preserve-ci-alternatives-and-report-unread-configuration.md"
+    "docs/adr/2026-12-21-preserve-ci-alternatives-and-report-unread-configuration.md",
+    "https://github.com/acaprino/daodan/pull/158",
+    "https://github.com/acaprino/daodan/actions/runs/50899951349",
+    "https://github.com/acaprino/daodan/actions/runs/50899951260",
+    "benchmarks/minimum-product/w2.md#matrix-comparison",
+    "benchmarks/minimum-product/ci_matrix.py",
+    "benchmarks/minimum-product/results/ci-matrix.jsonl",
+    "tests/test_findings_ci_conditions.py"
    ],
    "madre": null,
    "storia": [
@@ -1573,6 +1580,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "ADR del 21 dicembre 2026. DR-D18. Conservare le alternative CI e segnalare la configurazione senza prova."
+    },
+    {
+     "giro": 21,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. PR #155 e #158. F3 e GitLab verificati. Tutte le 197 dichiarazioni iniziali sono conservate, due in forma condizionale. Dei 1.874 comandi confrontabili, 223 hanno una corrispondenza tipizzata e 1.317 almeno una prova. Le matrici aggiungono 14 riscontri."
     }
    ]
   },
@@ -5243,6 +5256,17 @@
     "D04.5",
     "D04.6",
     "D04.8"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 21,
+   "data": "2026-12-21",
+   "testa": "912d79053ee6fe95086c8ff7f4d99f6b75adc7e6",
+   "eseguite": [
+    "D04.6"
    ],
    "chiuse": [],
    "riparazione": false,
