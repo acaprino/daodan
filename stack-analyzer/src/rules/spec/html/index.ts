@@ -58,7 +58,10 @@ function webUrl(address: string): undefined | URL {
  */
 export function cdnPackage(address: string): { name: string; version: string } | undefined {
   const url = webUrl(address);
-  if (!url) return undefined;
+  return url && packageAt(url);
+}
+
+function packageAt(url: URL): { name: string; version: string } | undefined {
   const host = url.hostname.toLowerCase();
   const parts = url.pathname.split('/').filter(Boolean);
   if (host === 'cdn.jsdelivr.net' || host === 'fastly.jsdelivr.net') {
@@ -123,7 +126,7 @@ export async function pageReferences(content: string): Promise<Reference[]> {
         found.push({
           address: resource.text.trim(),
           line: resource.startPosition.row + 1,
-          ...(stylesheet && { stylesheet }),
+          ...(name === 'link' && { stylesheet }),
         });
       }
     }
@@ -134,13 +137,9 @@ export async function pageReferences(content: string): Promise<Reference[]> {
 }
 
 // The public CSS API names at least one family. Preconnect hints and local fonts are insufficient.
-function googleFonts(address: string): boolean {
-  const url = webUrl(address);
+function googleFonts(url: URL): boolean {
   return Boolean(
-    url &&
-      url.host === 'fonts.googleapis.com' &&
-      !url.username &&
-      !url.password &&
+    url.host === 'fonts.googleapis.com' &&
       (url.pathname === '/css' || url.pathname === '/css2') &&
       url.searchParams.get('family')?.trim()
   );
@@ -159,7 +158,9 @@ export async function detectPageReferences(
     const content = await provider.open(file.fp, maxFileSize);
     if (!content || content.includes('\0') || !cdnHost.test(content)) continue;
     for (const { address, line, stylesheet } of await pageReferences(content)) {
-      if (stylesheet && googleFonts(address)) {
+      const url = webUrl(address);
+      if (!url || url.username || url.password) continue;
+      if (stylesheet && googleFonts(url)) {
         payload ??= new Payload({ name: null, folderPath: file.fp });
         payload.path.add(file.fp);
         payload.addTech('googlefonts', {
@@ -168,8 +169,19 @@ export async function detectPageReferences(
         });
         continue;
       }
-      const served = cdnPackage(address);
+      const served = packageAt(url);
       if (!served) continue;
+      if (
+        stylesheet !== false &&
+        (url.host === 'cdn.jsdelivr.net' || url.host === 'fastly.jsdelivr.net')
+      ) {
+        payload ??= new Payload({ name: null, folderPath: file.fp });
+        payload.path.add(file.fp);
+        payload.addTech('jsdelivr', {
+          reason: ['jsDelivr npm resource'],
+          evidence: [{ kind: 'source', value: url.host, path: file.fp, line }],
+        });
+      }
       // Only a page that gives a technology is a path of the module.
       if (matchDependencies([served.name], 'npm').size === 0) continue;
       payload ??= new Payload({ name: null, folderPath: file.fp });

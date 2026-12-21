@@ -1,5 +1,6 @@
 import './apple.signin.js';
 import './auth0.js';
+import './authelia.js';
 import './aws.cognito.js';
 import './betterauth.js';
 import './clerk.js';

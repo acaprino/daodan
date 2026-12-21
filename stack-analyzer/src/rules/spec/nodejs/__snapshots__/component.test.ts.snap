@@ -308,6 +308,7 @@ exports[`npm > should match everything 1`] = `
   "grpc",
   "grunt",
   "gulp",
+  "handlebars",
   "hanko",
   "hashicorp_vault",
   "headlessui",
@@ -325,9 +326,11 @@ exports[`npm > should match everything 1`] = `
   "hugeicons",
   "huggingface",
   "hugo",
+  "husky",
   "hyperdx",
   "hyperscript",
   "hypertune",
+  "i18next",
   "imago",
   "immich",
   "infernojs",
@@ -376,6 +379,7 @@ exports[`npm > should match everything 1`] = `
   "likec4",
   "line",
   "linear",
+  "lint-staged",
   "litefs",
   "litjs",
   "livechat",
@@ -623,6 +627,7 @@ exports[`npm > should match everything 1`] = `
   "tablericons",
   "tailscale",
   "tailwind",
+  "tanstackquery",
   "tanstackrouter",
   "tanstackstart",
   "tauri",
@@ -703,6 +708,7 @@ exports[`npm > should match everything 1`] = `
   "zod",
   "zoom",
   "zuora",
+  "zustand",
 ]
 `;
 
@@ -3995,6 +4001,11 @@ exports[`npm > should match everything 2`] = `
   ],
   [
     "npm",
+    "@tanstack/react-query",
+    "0.0.0",
+  ],
+  [
+    "npm",
     "@tanstack/react-router",
     "0.0.0",
   ],
@@ -5480,6 +5491,11 @@ exports[`npm > should match everything 2`] = `
   ],
   [
     "npm",
+    "handlebars",
+    "0.0.0",
+  ],
+  [
+    "npm",
     "hexo",
     "0.0.0",
   ],
@@ -5520,12 +5536,22 @@ exports[`npm > should match everything 2`] = `
   ],
   [
     "npm",
+    "husky",
+    "0.0.0",
+  ],
+  [
+    "npm",
     "hyperscript.org",
     "0.0.0",
   ],
   [
     "npm",
     "hypertune",
+    "0.0.0",
+  ],
+  [
+    "npm",
+    "i18next",
     "0.0.0",
   ],
   [
@@ -5731,6 +5757,11 @@ exports[`npm > should match everything 2`] = `
   [
     "npm",
     "lighthouse",
+    "0.0.0",
+  ],
+  [
+    "npm",
+    "lint-staged",
     "0.0.0",
   ],
   [
@@ -7111,6 +7142,11 @@ exports[`npm > should match everything 2`] = `
   [
     "npm",
     "zuora-sdk-js",
+    "0.0.0",
+  ],
+  [
+    "npm",
+    "zustand",
     "0.0.0",
   ],
 ]

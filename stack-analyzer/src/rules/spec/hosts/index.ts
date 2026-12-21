@@ -3,11 +3,13 @@ import path from 'node:path';
 import { parse } from 'dotenv';
 import { LineCounter, parseAllDocuments, visit } from 'yaml';
 
+import { configurationSignals } from './configSignals.js';
 import { grammars, sourceValues } from './source.js';
 import { endpointHosts, rulesDotEnv } from '../../../loader.js';
 import { envTemplate } from '../dotenv/index.js';
 import { MAX_SOURCE_BYTES } from '../manifestTokens.js';
 
+import type { Declaration } from './configSignals.js';
 import type { Emit, Slot } from './source.js';
 import type { AnalyserOptions } from '../../../analyser/index.js';
 import type { ProviderFile } from '../../../provider/base.js';
@@ -25,7 +27,11 @@ const locks = new Set([
   'composer.lock',
 ]);
 
-function configuration(content: string, { name, emit }: { name: string; emit: Emit }): boolean {
+function configuration(
+  content: string,
+  { name, emit, relative }: { name: string; emit: Emit; relative: string },
+  declare?: Declaration
+): boolean {
   if (name.endsWith('.json')) {
     // YAML supplies source positions but accepts documents that JSON rejects.
     const data: unknown = JSON.parse(content);
@@ -43,6 +49,7 @@ function configuration(content: string, { name, emit }: { name: string; emit: Em
   const docs = parseAllDocuments(content, { lineCounter, logLevel: 'silent' });
   for (const doc of docs) {
     if (doc.errors.length > 0) continue;
+    if (declare) configurationSignals(doc, relative, lineCounter, declare);
     visit(doc, {
       // eslint-disable-next-line @typescript-eslint/naming-convention -- yaml visitor node type
       Scalar: (key, node) => {
@@ -121,10 +128,11 @@ function candidate(
 
 export async function findHostMentions(
   files: ProviderFile[],
-  { provider, onHostGap: onGap, onHostHint: onHint }: AnalyserOptions
+  { provider, onHostGap: onGap, onHostHint: onHint }: AnalyserOptions,
+  onDeclaration?: (file: string, ...args: Parameters<Declaration>) => void
 ): Promise<HostMention[]> {
   const results: HostMention[] = [];
-  if (endpointHosts.size === 0) return results;
+  if (endpointHosts.size === 0 && !onDeclaration) return results;
   const candidates = [];
   for (const file of files) {
     const name = file.name.toLowerCase();
@@ -171,9 +179,32 @@ export async function findHostMentions(
         onGap?.({ path: relative, reason: content.includes('\0') ? 'unreadable' : 'too-large' });
         continue;
       }
-      // Without a literal prefix a source has no candidate. Configurations
-      // still need validation when the caller asks for gaps.
-      if (!content.includes('://') && !content.includes('\\') && (grammar || !onGap)) continue;
+      // Reuse the same bounded file read and grammar for declaration evidence.
+      const declare: Declaration | undefined = onDeclaration
+        ? (...args) => onDeclaration(file.fp, ...args)
+        : undefined;
+      const onNodeTest =
+        declare &&
+        grammar &&
+        ['javascript', 'typescript', 'tsx'].includes(grammar) &&
+        content.includes('node:test')
+          ? (line: number) => declare('node-test', 'node:test', line)
+          : undefined;
+      const config =
+        declare &&
+        !grammar &&
+        !env &&
+        (content.includes('networking.istio.io/') ||
+          relative.startsWith('.buildkite/') ||
+          name.includes('mergify'));
+      if (
+        !config &&
+        !onNodeTest &&
+        !content.includes('://') &&
+        !content.includes('\\') &&
+        (grammar || !onGap)
+      )
+        continue;
       const seen = new Set<string>();
       const emit: Emit = (value, { line, partial = false, slot }) => {
         const host = hostname(value, { partial });
@@ -191,9 +222,9 @@ export async function findHostMentions(
         for (const tech of owners) results.push({ tech, host, path: relative, line });
       };
       try {
-        if (grammar) await sourceValues(content, { grammar, emit });
+        if (grammar) await sourceValues(content, { grammar, emit, onNodeTest });
         else if (env) template(content, emit);
-        else if (!configuration(content, { name, emit }))
+        else if (!configuration(content, { name, emit, relative }, config ? declare : undefined))
           onGap?.({ path: relative, reason: 'invalid' });
       } catch {
         // Parser diagnostics may contain the entire line, including credentials.
