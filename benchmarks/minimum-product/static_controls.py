@@ -24,10 +24,12 @@ def call_control(manifest, row):
         if len(sites) != 1:
             return {"result": "ambiguous-site" if sites else "missing-site"}
         identity, span = sites[0]
-        if row["scenario"] != "no-document":
-            return {"result": "located", "span": span}
         index = code_graph.Index(snap.root)
         _, absent = code_graph.build(index, snap, language, {}, {})
+        if row["scenario"] != "no-document":
+            ref = absent[identity]
+            return {"result": "located", "span": span, "lexical": ref["resolution"],
+                    "empty_index": {"reason": ref["hole"], "targets": len(ref["ends"])}}
         index.documents[path] = []
         _, empty = code_graph.build(index, snap, language, {}, {})
         first, second = absent[identity], empty[identity]
@@ -66,10 +68,19 @@ def measure(directory):
         checkout = pinned_checkout(directory, case, pins[case])
         with tempfile.TemporaryDirectory() as work:
             root = Path(work) / "source"
-            put(root, path, git(checkout, "show", f"{pins[case]}:{path}"))
+            source = git(checkout, "show", f"{pins[case]}:{path}")
+            put(root, path, source)
             manifest = root.parent / "manifest.sqlite"
             snapshot.read_project(root, manifest)
-            yield {"kind": kind, **row, "commit": pins[case], **call_control(manifest, row)}
+            result = call_control(manifest, row)
+            if kind == "site":
+                # Shift the site without changing its expression. Use a fresh manifest so that
+                # a stale byte position cannot pass by reusing the old store.
+                put(root, path, b"\n" + source)
+                edited = root.parent / "after.sqlite"
+                snapshot.read_project(root, edited)
+                result["edited"] = call_control(edited, {**row, "line": int(row["line"]) + 1})
+            yield {"kind": kind, **row, "commit": pins[case], **result}
 
     labels = [r for r in table("entries.tsv") if r["kind"] == "event"]
     for case in sorted({row["case"] for row in labels}):

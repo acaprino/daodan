@@ -794,6 +794,14 @@ def test_ci_keeps_conditional_sites_without_turning_them_into_runs_or_exporting_
     assert not facts.get("tests")
 
 
+def test_conditional_chdir_does_not_assign_commands_to_the_wrong_package():
+    for script, expected in (("cd api && make", "api"), ("cd api || make", None),
+                             ("(cd api && make)", None), ("cd api & make", None)):
+        job = {}
+        renovate._alternatives(job, [("job", script, ".")])
+        assert job["alternatives"][-1]["cwd"] == expected
+
+
 def test_a_ci_gap_of_what_a_job_runs_leaves_the_security_coverage_whole():
     """A `model_partial` of a CI file (a job's services or tests, an installation) says what the job runs, and hides no
     dependency: the security report stays whole. The same kind on a manifest still makes it partial."""

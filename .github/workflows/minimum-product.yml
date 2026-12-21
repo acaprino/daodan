@@ -107,7 +107,15 @@ jobs:
             ([.[] | select(.kind=="events") | .details[] | select(.state!="nonexistent")] | length) == 3 and
             ([.[] | select(.kind=="probe") | .case] | sort) == ["bound","direct"]
           ' "$RUNNER_TEMP/controls.jsonl"
-          jq -c '{kind, case, result, counts}' "$RUNNER_TEMP/controls.jsonl"
+          jq -c '{kind, case, result, counts, scenario, empty_index, edited, bound: [.details[]? | .bound]}' "$RUNNER_TEMP/controls.jsonl"
+          jq -se '
+            ([.[] | select(.kind=="site")] | length == 20 and all(
+              .result=="located" and .edited.result=="located" and .lexical==.edited.lexical and
+              .edited.span[2]==(.span[2]+1) and .empty_index.targets==0 and
+              .empty_index==.edited.empty_index and (.empty_index.reason | length>0))) and
+            all(.[] | select(.kind=="omission"); .result=="match") and
+            all(.[] | select(.kind=="events" or .kind=="probe"); all(.details[]; .bound))
+          ' "$RUNNER_TEMP/controls.jsonl"
       - name: Check W2 inventory admission, repeatability and dependency evidence
         run: |
           python -m pytest -q tests/test_findings_perimeter.py \

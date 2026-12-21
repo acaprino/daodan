@@ -548,10 +548,13 @@ def _alternatives(job, commands):
             cwd = posixpath.normpath(str(start))
             if cwd.startswith(("/", "..")) or "$" in cwd:
                 cwd = None
+        direct = None
         for node, (_, words, line, whole) in shell.command_sites(script) or ():
             top = node.parent.type == "program"
             if words[:1] == ["cd"]:
-                cwd = _chdir(words, cwd) if top or node.parent.type == "list" else None
+                if direct is None:
+                    direct = {part.start_byte for group in shell.direct_commands(script) for part, _ in group}
+                cwd = _chdir(words, cwd) if node.start_byte in direct else None
                 continue
             site = {"declared_in": place, "line": node.start_point.row + 1,
                     "bytes": [node.start_byte, node.end_byte], "cwd": cwd}

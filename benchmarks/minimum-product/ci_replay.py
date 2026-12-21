@@ -89,7 +89,7 @@ def measure(directory, reader):
         for i, label in enumerate(labels):
             rel = label["declared_in"].rsplit(":", 1)[0]
             sites.setdefault(rel, []).append((i, label))
-        if case == "apache-answer":
+        if (directory / (case + "-" + sha[:8]) / reader.GITLAB).is_file():
             sites.setdefault(reader.GITLAB, [])
         for rel, group in sites.items():
             item = {"case": case, "path": rel, "expected": [i for i, _ in group]}

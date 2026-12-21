@@ -27,6 +27,11 @@ def test_deferred_native_source_is_pending_even_in_a_fresh_record():
     assert pending_source("page", record) == "next: not_run"
     assert pending_source("route", record) is None
     assert pending_source("route", {"sources": []}) == "noir: absent"
+    record["sources"][0]["state"] = "ran"
+    record["gaps"] = [{"source": "next@1", "kind": "model_failed"}]
+    assert pending_source("page", record) == "next: unavailable validator"
+    record["gaps"] = []
+    assert pending_source("page", record) is None
 
 
 def test_native_selection_leaves_the_static_controls_out():
