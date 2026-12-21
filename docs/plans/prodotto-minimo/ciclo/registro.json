@@ -1091,7 +1091,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. DR-D18 decisa. Confrontare i comandi GitLab dichiarati da OpenGym e il riferimento esterno di Apache Answer. Misura da eseguire.",
    "criteri": [
     {
      "testo": "I test F3 passano senza xfail",
@@ -1107,10 +1107,26 @@
      "testo": "I comandi attesi in commands.json dei casi di D28.1 non peggiorano",
      "stato": "aperto",
      "prova": null
+    },
+    {
+     "testo": "Il confronto GitLab distingue i due comandi di OpenGym e segnala il modello esterno di Apache Answer senza inventarne i comandi",
+     "stato": "aperto",
+     "prova": null
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "examples/opengym/commands.json",
+    "examples/apache-answer/commands.json"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 2,
+     "data": "2026-12-21",
+     "stato": "da-fare",
+     "riga": "21 dicembre 2026. DR-D18 decisa. Confrontare i comandi GitLab dichiarati da OpenGym e il riferimento esterno di Apache Answer. Misura da eseguire."
+    }
+   ]
   },
   {
    "codice": "D04.7",
@@ -1125,28 +1141,48 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
-   "attende": null,
-   "nota": "Non aspetta decisioni.",
+   "stato": "attende",
+   "attende": {
+    "che": "corsa",
+    "testo": "D04.1 sui quattro casi della PR #142. Per la parte completa serve Kiri. Eseguire solo su richiesta del proprietario, dal ramo con le correzioni.",
+    "comando": "uv run --with 'modal[api-proxy-support]' modal run benchmarks/module-discovery/modal_discovery.py --out /workspace/scratch/w2/d04-7 --only kotaemon,polar,bank-of-anthos,spring-boot-admin --repeat 3 --parallel 4"
+   },
+   "nota": "21 dicembre 2026. PR #142 in bozza. C04, C16 e C08 riprodotti su 6545035b6 e corretti in tre commit. Verify verde su 2508350c7. Manca il confronto della scoperta dei moduli sui quattro progetti reali. Nessuna corsa a pagamento avviata.",
    "criteri": [
     {
      "testo": "Ogni difetto ha un test che prima falliva e ora passa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "tests/test_module_discovery_readers.py in Verify Linux. I tre difetti falliscono su 6545035b6 e passano su 2508350c7. Corse 50787131185 e 50787730261."
     },
     {
      "testo": "La misura di D04.1 rifatta sui casi toccati (kotaemon, polar, bank-of-anthos, spring-boot-admin) migliora su quelle cause e non peggiora altrove",
-     "stato": "aperto",
-     "prova": null
+     "stato": "da-corsa",
+     "prova": "Rifare D04.1 sulle stesse revisioni nelle due modalità e confrontare con benchmarks/module-discovery/results/report.json. Il test minimo non misura i progetti."
     },
     {
      "testo": "La documentazione degli strumenti toccati dice il comportamento nuovo",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "PR #142, docs/concepts/modules.md, docs/architecture/steps/04-find-modules.md, docs/reference/build-tools/uv.md e docs/reference/build-tools/maven.md."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/142",
+    "6545035b6",
+    "https://github.com/acaprino/daodan/actions/runs/50787131185",
+    "33517e8ea",
+    "b3f763117",
+    "2508350c7",
+    "https://github.com/acaprino/daodan/actions/runs/50787730261"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 2,
+     "data": "2026-12-21",
+     "stato": "attende",
+     "riga": "21 dicembre 2026. PR #142 in bozza. C04, C16 e C08 riprodotti su 6545035b6 e corretti in tre commit. Verify verde su 2508350c7. Manca il confronto della scoperta dei moduli sui quattro progetti reali. Nessuna corsa a pagamento avviata."
+    }
+   ]
   },
   {
    "codice": "D04.8",
@@ -4378,8 +4414,8 @@
    "blocca": [
     "D04.6"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Misura l’interprete su più progetti e segnala le parti senza prova. (Risposta del proprietario del 21 dicembre 2026)"
   },
   {
    "sigla": "DR-D19",
@@ -4444,6 +4480,18 @@
    "chiuse": [
     "D09.1"
    ],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 2,
+   "data": "2026-12-21",
+   "testa": "2508350c7074a6d781297e61ef21877082565d3c",
+   "eseguite": [
+    "D04.7",
+    "D04.6"
+   ],
+   "chiuse": [],
    "riparazione": false,
    "nota": ""
   }

@@ -22,10 +22,14 @@ Daodan conferma 9 chiamate dirette su 10. Per le chiamate con più destinazioni 
 alternative e 2 richiedono revisione. Trova 5 rotte su 5 e nessuna delle 3 pagine attese.
 I progressi di D03.2a sono nel ramo della [PR #139](https://github.com/acaprino/daodan/pull/139).
 
+**W2 · 21 dicembre.** La [PR #142](https://github.com/acaprino/daodan/pull/142) affronta i tre difetti di D04.7.
+Per D04.6 il proprietario ha scelto di misurare GitLab CI su più progetti e segnalare le parti senza prova.
+Le [scelte ancora aperte](piano.md#8-w2--struttura-corretta) riguardano il recupero dei pacchetti interni, i file esclusi e il contratto di D04.8.
+
 **W2–W4 · decisione del 21 dicembre.** Sulle [stesse 20 chiamate](piano.md#confronto-delle-20-chiamate)
 misuriamo separatamente copertura e attendibilità. Ogni fase richiede zero false certezze.
 L’[elenco operativo di W2](piano.md#difetti-e-verifiche-di-w2) distingue le tre correzioni già motivate
-dalle verifiche su CI, moduli, chiamate e ingressi. I criteri sono fissati e le prove restano da eseguire.
+dalle verifiche su CI, moduli, chiamate e ingressi. I test minimi di D04.7 passano. Il confronto sui quattro progetti resta aperto.
 
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate
 (W0–W5), le altre 50 vengono dopo (W6–W11).
@@ -46,7 +50,7 @@ Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo s
 
 ## Limiti
 
-- Restano al proprietario l'ordine delle wave, le 21 decisioni aperte e le cinque risposte di D04.8.
+- Restano al proprietario l'ordine delle wave, le 20 decisioni aperte e le cinque risposte di D04.8.
 - Le 23 attività aggiunte il 20 dicembre (sicurezza, esploratori UI e intake degli strumenti, metagrafo e mappa del
   flusso, guida finale, analisi white-hat) hanno lavoro e criteri proposti, senza una specifica. D04.7 e D04.8 sono proposte nate dalla misura del
   passo 4 in `benchmarks/module-discovery/`.
