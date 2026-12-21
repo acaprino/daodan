@@ -84,7 +84,7 @@ Ogni prompt ha la stessa forma: una prima riga con repository, attività, wave e
 
 ## 2. Decisioni tue
 
-Le decisioni aperte della deep review sono 23; 22 aspettano ancora una tua risposta. Le sigle DR-D sono le decisioni D1–D23 del rapporto, rinominate per non confonderle con i codici delle attività. Le domande sono copiate dal rapporto, parola per parola. Conviene rispondere a tutte quelle di una wave insieme, prima che la wave parta.
+Le decisioni aperte della deep review sono 23; 21 aspettano ancora una tua risposta. Le sigle DR-D sono le decisioni D1–D23 del rapporto, rinominate per non confonderle con i codici delle attività. Le domande sono copiate dal rapporto, parola per parola. Conviene rispondere a tutte quelle di una wave insieme, prima che la wave parta.
 
 | Sigla | Domanda | Rilievi | Wave | Attività che aspettano | Stato |
 | --- | --- | --- | --- | --- | --- |
@@ -109,7 +109,7 @@ Le decisioni aperte della deep review sono 23; 22 aspettano ancora una tua rispo
 | DR-D22 | `docker_build.pinned` resta (doppione di `container.pin`, contatto dall'host con il registry)? | F14, F17 | W5 | D28.3, D28.4 | Aperta |
 | DR-D11 | Le regole di link del modello possono valere `confirmed`? | F17 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
 | DR-D13 | Il task `hosts` resta nel passo 4 prima di una misura? `runnable` entra nella pipeline? | F10, F16 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
-| DR-D20 | Rendere `llm.janura.com:443` raggiungibile da Modal (o dare un endpoint alternativo) per misurare L1-L3 e il costo in token. | F10 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
+| DR-D20 | Rendere `llm.janura.com:443` raggiungibile da Modal (o dare un endpoint alternativo) per misurare L1-L3 e il costo in token. | F10 | W7 | Nessuna attività del prodotto minimo | Decisa il 21 dicembre. Modal raggiunge il gateway. Janura è attivo dal lunedì al venerdì, dalle 8:30 alle 19:00; il 21 dicembre alle 10:22 `tests/modal_live_llm.py` su Modal ha passato 8 test live su 8. I quattro tentativi falliti del rapporto non hanno un orario: probabilmente cadevano fuori fascia. Misurare L1-L3 e il costo in token resta lavoro di W7. |
 | DR-D23 | Chi possiede «qui c'è un'interfaccia»? Il modello può decidere `no_ui` senza conferma? | F10 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
 
 Una decisione in più nasce da D03.2 e non dalla deep review: se approvare l'ADR del 13 dicembre, ancora «Proposed», che sposta indirizzi e connessioni fuori dal riconoscitore. Se lo approvi, D03.2c diventa parte di D24.1.

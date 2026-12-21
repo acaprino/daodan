@@ -100,7 +100,7 @@ This command skips Janura entirely.
 DAODAN_LIVE_LLM=1 python -B benchmarks/ui-vision/ui_vision.py --local-openrouter --control
 ```
 
-For `janura-fast` (`janura-qwen`), supply `JANURA_LLM_API_KEY` through the environment.
+For `janura-fast` (`janura-chat`), supply `JANURA_LLM_API_KEY` through the environment.
 This command stays on Janura even if the request fails.
 
 ```sh

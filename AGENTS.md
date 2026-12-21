@@ -226,6 +226,9 @@ Nei test automatici di preparazione e avvio dei progetti, inclusi i benchmark, p
   che richiede un modello reale, usa il gateway OpenAI-compatible interno configurato nella cartella Mukade portabile
   [`.mukade/endpoints.json`](.mukade/endpoints.json) (`https://llm.janura.com/v1/`): `janura-fast` per test live e
   prove rapide, `janura-bench` per le black box e i benchmark, `janura` come profilo generale.
+- Il gateway Janura è attivo dal lunedì al venerdì, dalle 8:30 alle 19:00 (ora italiana). Fuori da quella fascia non
+  accetta connessioni, da Modal come dal PC: lancia lì test live, prove, black box e benchmark, e prima di chiamare
+  guasto di rete o di setup una corsa fallita guarda a che ora è partita.
 - Usa `tests/llm_gateway.py` (download on-demand del binario `mukade` in `.mukade/bin/`, ignorato da git, e staging
   esterno di `MUKADE_DATA_DIR` fuori dal repository) e imposta le box con
   `{"engine": "remote", "endpoint": "janura-bench"}` (o `janura-fast` per `DAODAN_UI_ENGINE`).
