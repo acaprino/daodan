@@ -25,8 +25,9 @@ with pip's own parser and lets uv resolve and install them.
 | 5 `link_calls` | Container | The indexer passes the pre-map's parsed registry requirements to the [wheel-only environment](families/python.md#the-index-step-5) | The environment `scip-python` reads |
 | 7 `run_and_observe` | Container | `uv venv` and `uv pip install` restore the folder | `/daodan/state/venvs/<key>`, the folder's [own](families/python.md#restore-restores) |
 
-How a file belongs to a unit: a folder whose only Python manifest is a requirements file is a unit of its own; a file
-beside a `pyproject.toml` or below a Python unit adds to that unit. A `-r` include belongs to the unit of the file
+The [technical module rule](../../concepts/modules.md#what-is-not-a-module) distinguishes
+an environment from a Python project. Files beside a `pyproject.toml` or below a Python unit
+add to that unit. A `-r` include belongs to the unit of the file
 that includes it, a `-c` constraint to none. Includes are followed to the last, as pip reads them, each file read by
 pip's parser. A file `pip-compile` wrote goes with the `.in` its header names.
 

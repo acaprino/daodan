@@ -33,7 +33,7 @@ source reads files and runs nothing of the project.
 | Source | Where | What it states |
 |---|---|---|
 | module graph (`daodan/core/build_units.py`) | host | pnpm workspace declarations and named standalone Nx projects outside an Nx workspace |
-| `npm` (`premap/npm.py`) | container | npm's own model: units, the workspace, edges between units, entry files, confirmed script nodes ([npm](../npm.md)) |
+| `npm` (`premap/npm.py`) | container | the selected manager's package units, membership, edges and entry files. npm can also confirm script nodes |
 | `npm-files` (`premap/npm_lock.py`) | host | dependency names and version declarations, descriptions, file links, registry URLs and install script warnings |
 | `npm-tests` (`premap/npm_tests.py`) | host | the `tests` entries: the `test` script and the runner it names |
 | `npm-start` (`premap/npm_start.py`) | host | the `starts` and `builds` entries of the `dev`, `start` and `build` scripts, Electron and Tauri apps |
@@ -46,9 +46,15 @@ Nx workspace projects and Angular projects wait for their tools in the container
 each pending source. The `node_declarations` facet stores descriptions, local dependency paths and registry
 origins by folder. When a model supplies the package, its unit receives the folder's metadata.
 
+**Workspace evidence.** The model asks each root's manager once. [Yarn](../yarn.md),
+[pnpm](../pnpm.md) and [Bun](../bun.md) supply their own membership and local link evidence.
+A `workspace:` request stays local even if no target is proven. Missing or ambiguous evidence
+leaves a gap. Preparation still needs candidate restore roots before any model can run.
+A glob in a restore plan cannot establish membership.
+
 **Runner of a script.** `npm_start.runner` gives each package the manager that runs its scripts: the one of the
 nearest lockfile in the folder or above it (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `bun.lockb`,
-`package-lock.json`, `npm-shrinkwrap.json`), else the one the nearest `packageManager` field names, else npm. The
+`package-lock.json`, `npm-shrinkwrap.json`), then a pnpm workspace declaration, then the nearest `packageManager` field. Plain packages default to npm. The
 command is `<runner> run <script>`.
 
 **Scripts are read from their syntax tree.** `npm-start` and `npm-tests` read Bash commands and their arguments

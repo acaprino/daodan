@@ -9,7 +9,7 @@ Family: [Node.js](families/node.md).
 | Field | Value |
 | --- | --- |
 | Support level | [5/5](README.md#support-scale) |
-| Capabilities | static read of `pnpm-workspace.yaml`; model through `npm query` (pnpm has no model command of its own in Daodan); command nodes `pnpm run <script>`; restore and `pnpm rebuild` through Corepack; step 5 index; step 7 recorded tests, builds and starts |
+| Capabilities | static read of `pnpm-workspace.yaml`; model through pnpm's own project list; command nodes `pnpm run <script>`; restore and `pnpm rebuild` through Corepack; step 5 index; step 7 recorded tests, builds and starts |
 | Official site | [pnpm.io](https://pnpm.io/) |
 | Pinned version | none of Daodan's: the project's, through Corepack `corepack@>=0.31.0 <=0.36.0` (`COREPACK_INSTALL` in `daodan/core/preparation/node.py`); fallback table `PNPM_LOCKS` |
 | Trigger files | `pnpm-lock.yaml`, `pnpm-workspace.yaml`, a `packageManager` field that names `pnpm` |
@@ -20,7 +20,7 @@ Family: [Node.js](families/node.md).
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 4 `find_modules` | host | `build_units._pnpm_workspace` reads the `packages` list; `npm-files` reads the origins in `pnpm-lock.yaml`; `npm-start` names the runner | a unit `pnpm-workspace` with its `members`; `registries`; `starts` and `builds` with `runner: "pnpm"` |
-| 4 `find_modules` | container | as [npm](npm.md): `npm query`, whose lockfile answer needs npm's own lockfile | units from the manifests, with no workspace fact and no edge between units |
+| 4 `find_modules` | container | Corepack runs `pnpm --recursive list --depth -1 --json`. The workspace's lockfile importers supply the resolved local links | [Package units, membership and local links](families/node.md#model-step-4) |
 | 5, 6 | container | as the [family](families/node.md#restore-then-lifecycle-scripts) | |
 | 7 `run_and_observe` | container | builds and starts run with `pnpm`; recorded test scripts start with `npm run` as the [family](families/node.md#tests-and-apps-step-7) | observed call sites, run logs |
 

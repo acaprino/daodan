@@ -124,7 +124,7 @@ EVIDENCE = {
     "premap.json gaps": _GAPS,
     "premap.json superseded": _GAPS,
     **dict.fromkeys(("premap.json schema", "premap.json binding", "premap.json egress", "premap.json inputs_digest",
-                     "premap.json sources"), _MADE),
+                     "premap.json sources", "premap.json routes"), _MADE),
     # step 4, `module_derive`: the module graph
     "modules.json modules[].name": "UNIT",
     "modules.json modules[].id": "UNIT",  # its unit's name stands for it

@@ -156,3 +156,28 @@ def test_yarn_classic_resolves_names_and_rejects_an_outside_location():
     response["local"]["location"] = "../lib"
     with pytest.raises(ValueError):
         node_workspaces.read(command, {"returncode": 0, "stdout": json.dumps(response)}, docs, None)
+
+
+def test_workspace_identity_follows_evidence_across_names_and_layouts():
+    """Same structure, changed names and depth. Remove proof while keeping every path."""
+    from daodan.core.premap import node_workspaces
+
+    for folder, package in (("tools/editor", "@studio/theme"), ("vendor/zone/worker", "layout-kit"),
+                            ("cache/b", "@teamone/common"), ("apps/example", "shared")):
+        slot = f"{folder}/node_modules/{package}"
+        packages = {folder: {"dependencies": {package: "^3"}}, slot: {"version": "3.2.1"}}
+        [direct] = premap.npm_lock.locked(packages, "package-lock.json")["locked"]
+        assert direct["declared_in"] == f"{folder}/package.json"
+        packages[folder]["dependencies"].clear()
+        [unbound] = premap.npm_lock.locked(packages, "package-lock.json")["locked"]
+        assert "declared_in" not in unbound
+
+        docs = {folder: {"name": "client", "dependencies": {package: "workspace:*"}}, "source": {"name": package}}
+        command = node_workspaces.command(".", "yarn")
+        for edges in (["source"], []):
+            rows = [{"name": "client", "location": folder, "workspaceDependencies": edges},
+                    {"location": "source", "name": package, "workspaceDependencies": []}]
+            result = {"returncode": 0, "stdout": "\n".join(map(json.dumps, rows))}
+            members, gaps = node_workspaces.read(command, result, docs, None)
+            assert members[folder] == ([package] if edges else [])
+            assert [g["path"] for g in gaps] == ([] if edges else [folder])
