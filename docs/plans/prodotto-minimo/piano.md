@@ -2,7 +2,7 @@
 
 Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al commit `4bb14d02`.
 
-**Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json), i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). Dopo la [prima verifica D03.2a](../../../benchmarks/stack-coverage/modules.md) della [PR #139](https://github.com/acaprino/daodan/pull/139), D03.2b riparte dai casi di GeoLibre e Atuin. La sezione 3 riporta la sequenza delle attività principali.
+**Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json), i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). La [verifica D03.2b](../../../benchmarks/stack-coverage/ownership.md) distingue i moduli osservati in Kiri dalle attribuzioni della scansione rapida. La sezione 3 riporta la sequenza delle attività principali.
 
 **Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. D04.2 e D17.1 sono in revisione dopo l’integrazione delle PR #137 e #138 in `develop`. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 aspetta cinque risposte. In W6, dopo D17.1, D17.2 deve produrre e verificare i rapporti dei due nuovi casi prima che partano D17.3 e D17.4.
 
@@ -131,7 +131,7 @@ Delle 23 decisioni della deep review, 18 aspettano ancora una tua risposta. Le s
 | DR-D20 | Rendere `llm.janura.com:443` raggiungibile da Modal (o dare un endpoint alternativo) per misurare L1-L3 e il costo in token. | F10 | W7 | Nessuna attività del prodotto minimo | Decisa il 21 dicembre. Modal raggiunge il gateway. Janura è attivo dal lunedì al venerdì, dalle 8:30 alle 19:00; il 21 dicembre alle 10:22 `tests/modal_live_llm.py` su Modal ha passato 8 test live su 8. I quattro tentativi falliti del rapporto non hanno un orario: probabilmente cadevano fuori fascia. Misurare L1-L3 e il costo in token resta lavoro di W7. |
 | DR-D23 | Chi possiede «qui c'è un'interfaccia»? Il modello può decidere `no_ui` senza conferma? | F10 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
 
-Una decisione in più nasce da D03.2 e non dalla deep review: se approvare l'ADR del 13 dicembre, ancora «Proposed», che sposta indirizzi e connessioni fuori dal riconoscitore. Se lo approvi, D03.2c diventa parte di D24.1.
+Il 21 dicembre il proprietario ha scelto di mostrare i registri delle immagini tra i servizi di preparazione, assumendo un ambiente pulito. D03.2c distingue l’origine esplicita da quella predefinita. D24.1 confronterà le origini previste con i contatti osservati. L’ADR del 13 dicembre sugli indirizzi resta proposto.
 
 Cinque domande in più nascono dalla misura del passo 4 e stanno nella scheda di D04.8, in W2: i servizi Compose come unità, le cartelle con solo `requirements*.txt`, le cartelle Terraform, fixture e template con un manifesto, e le famiglie fuori perimetro (CocoaPods, Helm, servizi con solo Dockerfile). La domanda su pnpm, Yarn e Bun della stessa misura è DR-D7.
 
@@ -1527,7 +1527,7 @@ Una libreria presente su disco può offrire un indizio. Per attribuirla a un mod
 
 | Attività | Evidenza | Intervento |
 | --- | --- | --- |
-| D03.2b e D04.4 | Nella [scansione rapida della PR #139](https://github.com/acaprino/daodan/blob/f8cab50c0/benchmarks/stack-coverage/modules.md) la radice virtuale di GeoLibre riceve il lockfile uv del backend | Verificare chi possiede il file nel modello completo. Ad Atuin verificare separatamente i due segnali di documentazione esclusi |
+| D03.2b e D04.4 | [GeoLibre e Kuvasz](../../../benchmarks/stack-coverage/ownership.md) riproducono l’errore della radice virtuale. Atuin, Bottom e Kuvasz perdono le dipendenze della documentazione | La [PR #145](https://github.com/acaprino/daodan/pull/145) corregge entrambi i difetti. D04.4 riparte dalle differenze tra strumenti riconosciuti e fonti selezionate |
 | D04.5 e D04.6 | I [test F7 e F3](../../../benchmarks/minimum-product/findings.md) documentano membri pnpm e Yarn trattati come esterni o scollegati, suite CI attribuite al job sbagliato e comandi di build scambiati per test | Applicare DR-D7 e DR-D18. Riprodurre i casi e togliere gli `xfail` soltanto dopo la correzione |
 | D04.4 e D06.2 | F12 segnala criteri discordanti fra riconoscimento e moduli. F13 segnala avvii dichiarati assenti dagli ingressi e fonti saltate | Scrivere prima i test specifici mancanti. Verificare ogni segnalazione sul codice corrente |
 | D05.2 | In [Ardalis](../../../benchmarks/minimum-product/results/native.jsonl) l’indice C# parziale lascia due candidati per `AddLoggerConfigs`. Delle 10 chiamate con più destinazioni possibili, 7 indicano un solo metodo, 1 nessuno e 2 includono candidati ulteriori | Verificare i confini dei moduli e distinguere dichiarazioni, candidati e destinazioni provate. Riesaminare gli insiemi di `chi` e Ardalis. Le otto risposte senza alternative richiedono una valutazione individuale |
@@ -1690,16 +1690,14 @@ Questa attività è riscritta il 20 dicembre sull’esito di D03.1 ed è il mode
 | Sotto-attività | Oggetto | Viene dopo | Nota |
 | --- | --- | --- | --- |
 | D03.2a | Prima verifica: uv, Docker Compose, MkDocs, Zensical | D03.1 | È il tuo prompt, con cinque aggiunte |
-| D03.2b | Correzioni che la verifica lascia aperte | D03.2a | Il prompt nasce dalla matrice prima e dopo di D03.2a |
-| D03.2c | Docker Hub e GitHub Container Registry | Tua decisione | Non è un rilevatore: è una decisione. Vedi sotto |
+| D03.2b | Correzioni che la verifica lascia aperte | D03.2a | [Quattro modelli completi e due controlli indipendenti](../../../benchmarks/stack-coverage/ownership.md) |
+| D03.2c | Docker Hub e GitHub Container Registry | Decisione del 21 dicembre | [Registri nei servizi di preparazione](../../../benchmarks/stack-coverage/registries.md) |
 | D03.2d | pip, Xcode e strumenti di build | D03.2b | Prima la verifica: pip, Nix, SwiftPM e MSBuild hanno zero prove ancorate |
 | D03.2e | Lacune dell’inventario | Passa a D01.2 | È ammissione dei file, cioè passo 1. Solo Lua tocca più progetti (sei) |
 | D03.2f | Tecnologie ricorrenti restanti | D03.2d | Solo quelle fra le 43. A lotti di cinque, prompt scritto quando a e b sono chiuse |
 | D03.3 | Dieci voci `full` senza regola | Nessuna | Priorità bassa: nove su dieci non compaiono in nessun progetto del corpus |
 
-**Decisioni tue prima di partire.**
-
-1. D03.2c. Docker Hub e GHCR sono indirizzi di registro. La nota della matrice dice che un’immagine senza registro usa un valore predefinito e non prova una connessione. L’ADR del 13 dicembre, ancora «Proposed», sposta indirizzi e connessioni fuori dal riconoscitore. Se lo approvi, D03.2c diventa parte di D24.1 e qui non si scrive nulla.
+**Decisione del proprietario.** D03.2c espone il registro previsto tra i servizi del progetto. Un’immagine senza registro esplicito conserva l’indicazione dell’origine predefinita. La verifica di un contatto effettivo resta a D24.1.
 
 DR-D12 sul fork non serve più: l’ADR del 14 dicembre, «Accepted», tiene il riconoscitore in `stack-analyzer/` e dice di aggiungere lì le regole mancanti.
 
@@ -1752,6 +1750,13 @@ La prima verifica è fatta quando ogni riga dei quattro casi ha atteso, osservat
 
 **Viene dopo** D03.2a. Riparti dai [risultati per modulo](../../../benchmarks/stack-coverage/modules.md) e usa le stesse revisioni. D03.2 resta aperta.
 
+**Esito del 21 dicembre 2026.** La [PR #145](https://github.com/acaprino/daodan/pull/145) conserva la [matrice per sito e modulo](../../../benchmarks/stack-coverage/module-comparison.json).
+Una scansione Kiri per progetto, prima delle correzioni, conferma 11 delle 14 attribuzioni aperte. GeoLibre assegna uv al backend e tiene separato il desktop. Il tema di CTFd resta separato. A Linkding i cinque servizi di test si identificano tramite i due file Compose. I quattro controlli senza modulo restano distinti.
+
+Per Atuin il modello trova `atuin-cli-docs`, ma il filtro della documentazione nasconde le dichiarazioni. La [scheda di verifica](../../../benchmarks/stack-coverage/ownership.md) distingue le tre righe originali dal controllo che riusa le associazioni tra file e moduli salvate in Kiri. Nessuna seconda corsa a pagamento.
+
+Dopo le correzioni, la scansione rapida conferma 43 attese su 43 per i segnali nei file e 12 su 12 nei controlli aggiuntivi. Per le attribuzioni rapide si passa da 24 a 25 conferme su 43, con 18 righe senza modulo corrispondente e nessuna attribuzione smentita. La selezione delle fonti resta a D04.4.
+
 **Prompt**
 
 ```text
@@ -1767,9 +1772,11 @@ Leggi AGENTS.md e le specifiche dei passi 1, 3 e 4. Confronta module-before.json
 
 #### 19c · D03.2c · Docker Hub e GitHub Container Registry
 
-**Oggetto.** Docker Hub e GitHub Container Registry · **Viene dopo** Tua decisione · **Nota.** Non è un rilevatore: è una decisione. Vedi sotto
+**Esito del 21 dicembre 2026.** La [PR #145](https://github.com/acaprino/daodan/pull/145) aggiunge i registri delle immagini ai Servizi della mappa preliminare. [Sette controlli su sette in cinque progetti](../../../benchmarks/stack-coverage/image-registries.json). Il [protocollo](../../../benchmarks/stack-coverage/registries.md) comprende un’immagine che GeoLibre costruisce dal sorgente.
 
-Non ha ancora un prompt: vedi la nota qui sopra.
+**Presupposto fissato dal proprietario, 21 dicembre 2026.** Si parte da un ambiente pulito, senza immagini locali. [Linkding](https://github.com/sissbruecker/linkding/blob/27b7303baf41bb28babc610ac8eaa486e1ddfab5/scripts/test-environments/postgres/compose.yml#L7) dichiara `image: 'postgres:16'` nei test. Sappiamo già che i test prevedono PostgreSQL 16. Per preparare l’ambiente, [`container.qualified`](../../../daodan/core/container.py) completa il nome in `docker.io/library/postgres:16`. Docker Hub è quindi l’origine prevista del download. Se il file scrive `ghcr.io`, il registro è esplicito.
+
+**Cosa mostra Daodan.** Il servizio riporta il file, la posizione quando disponibile e il motivo dell’attribuzione. Un download durante la preparazione non prova che l’applicazione contatti il registro durante l’uso. La decisione sull’uso di un modello remoto rimane aperta.
 
 #### 19d · D03.2d · pip, Xcode e strumenti di build
 
@@ -1949,6 +1956,8 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Nel foglio Jira | Sì: livello 3, priorità Medium |
 
 **Obiettivo.** Il passo 4 sceglie i lettori dei moduli da ciò che il passo 3 ha riconosciuto, con un motivo per ogni scelta ed esclusione.
+
+**Ingresso da D03.2b.** Confronta `base.tools`, `base.sources`, `fixed_changes` e `native.sources` nella [matrice per sito](../../../benchmarks/stack-coverage/module-comparison.json). Per Atuin la fonte uv era già attiva grazie a Python. Distingui sempre una fonte scelta da un comando eseguito.
 
 **File da avere davanti** (esistono su `develop`):
 
@@ -4718,6 +4727,8 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 - Criteri di accettazione: Una funzione dopo l’accesso è osservabile in almeno un caso compatibile. Le prove negative si fermano con causa. Nessun valore privato è esposto in log o mappa.
 
 #### 80 · D24.1 · Misurare la copertura degli indirizzi variabili
+
+**Ingresso da D03.2c.** Confrontare i [registri delle immagini](../../../benchmarks/stack-coverage/registries.md) con i contatti osservati. Conservare separatamente il registro esplicito, quello predefinito, il download durante la preparazione e le connessioni dell’applicazione. Un permesso di rete da solo non prova un contatto.
 
 | Campo | Valore |
 | --- | --- |
