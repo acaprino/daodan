@@ -350,6 +350,31 @@ class ImplementationTests(unittest.TestCase):
                        "}\n"),
     }
 
+    def test_only_a_bodyless_interface_method_is_a_contract(self):
+        from daodan.core import edge_view
+
+        sources = {
+            "Dispatch.kt": "interface Reader {\n    fun get(): Int\n    fun fallback() = 0\n}\n"
+                           "class Text : Reader {\n    override fun get() = 1\n}\n",
+            "Dispatch.cs": "interface Reader {\n    int Get();\n    int Fallback() => 0;\n}\n"
+                           "class Text : Reader {\n    public int Get() { return 1; }\n}\n",
+            "Dispatch.java": "interface Reader {\n    int get();\n    default int fallback() { return 0; }\n}\n"
+                             "class Text implements Reader {\n    public int get() { return 1; }\n}\n",
+        }
+        with tempfile.TemporaryDirectory() as work:
+            project = Path(work) / "source"
+            project.mkdir()
+            for name, source in sources.items():
+                (project / name).write_text(source, encoding="utf-8")
+            manifest = project.parent / "manifest.sqlite"
+            snapshot.read_project(project, manifest)
+            with open_snapshot(manifest) as store:
+                kinds = {(path, line): edge_view.classify_target_kind(store, identity)
+                         for identity, path, line in store.connection.execute(
+                             "SELECT id, file, l0 FROM sem_declarations WHERE kind IN ('function','method')")}
+        self.assertEqual(kinds, {(name, line): "interface" if line == 2 else "concrete"
+                                for name in sources for line in (2, 3, 6)})
+
     def test_one_implementation_is_the_target_and_several_keep_the_contract(self):
         from daodan.core import edge_view
 

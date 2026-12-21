@@ -1,0 +1,5 @@
+case	file	line	method	expected
+klaxon	klaxon/src/main/kotlin/com/beust/klaxon/Converter.kt	10	canConvert	interface
+klaxon	klaxon/src/main/kotlin/com/beust/klaxon/DefaultConverter.kt	16	canConvert	concrete
+ardalis-cleanarchitecture	src/Clean.Architecture.Core/Interfaces/IEmailSender.cs	5	SendEmailAsync	interface
+ardalis-cleanarchitecture	src/Clean.Architecture.Infrastructure/Email/FakeEmailSender.cs	8	SendEmailAsync	concrete

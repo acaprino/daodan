@@ -428,6 +428,48 @@ Results are saved as `<out>/<Daodan revision>/<case>.json`. Existing files are s
 project alone, keep its original record and use `--only <case>` with another output directory. Review every
 pending or blocked site separately. A completed VM does not establish a correct target or handler.
 
+### W2 native call comparison
+
+Freeze the same ten pins, twenty call labels and admissible targets as W1. The clean baseline
+is the original run with the single C# direct-site correction described above. In a disposable
+checkout, check the Git blob and prepend one newline to each distinct caller file. Shift
+caller and target labels only in those files. Collect a new native index through Step 5
+once per project. Keep the nine confirmed direct targets, report every lost or missing
+one, and review the ten dispatch claims separately. A declaration does not prove which
+body ran. Keep the ten absent-document probes outside the score.
+
+Record actual analyzer states and gap kinds. Also read the same native edges and holes
+in a separate store with the labelled language's coverage lowered to partial. This control
+exercises the reader in isolation. It cannot demonstrate a failed dependency restore.
+The [driver](edited_calls.py) records hashes of the modified files and separate control results.
+The [fixture](test_edited_calls.py) verifies the shift and the two independent stores.
+
+After separate authorization for this paid comparison, use
+
+```sh
+uv run --no-project --no-build --with 'modal[api-proxy-support]' modal run benchmarks/minimum-product/modal_gate.py --edited --out /work/w2-calls
+```
+
+Four VMs at most run concurrently, each with four CPUs, 16 GiB and a total timeout of one
+hour including the two-minute shutdown margin. Each project reserves a marker before VM
+creation under `<out>/<Daodan revision>/edited`. Keep that directory for the entire comparison.
+An interrupted or failed observation keeps its slot. Never repeat a paid slot automatically.
+
+The [ten results](results/native-edited.jsonl) retain both views and the network decisions.
+The [interface check](results/native-interfaces.jsonl) uses a separate output directory
+and adds `--only klaxon,javapoet,ardalis-cleanarchitecture` after correcting the reader.
+[Compare the results](w2.md#native-indexes-after-the-edit) by pinned call, including
+the line shifts for declarations and candidate implementations.
+
+### Declaration controls
+
+On the same pins as the call comparison, check the [four declarations](interfaces.tsv)
+at their source locations. Require the bodyless interface method and a method with a body
+to have distinct target kinds in each of two projects. Check the original parser before
+changing the shared semantic reader. Recheck the three direct targets from [calls.tsv](calls.tsv)
+in C#, Java and Kotlin. Keep this source-only comparison separate from native index generation
+and observed dispatch.
+
 ## D07.1 · Pilot
 
 The [five project targets](../module-runtime/README.md) separate commands reported by the project,

@@ -1758,9 +1758,9 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. PR #155. Valutate 20 chiamate in dieci linguaggi. Nove destinazioni concrete dimostrate sulle dieci dirette e zero sulle dieci a più destinazioni. Nessuna certezza aggiunta senza prova. Mancano nuovi indici nativi dopo la modifica e il ripristino parziale.",
+   "nota": "21 dicembre 2026. PR #159. Indici rigenerati in Kiri su 20 chiamate dopo la modifica in dieci progetti. Restano 9/10 chiamate dirette con destinazione provata. Una chiamata C# ha due candidati. Le dieci a più destinazioni mantengono dichiarazioni, candidati o lacune. W3 deve documentare il percorso delle esecuzioni osservate.",
    "criteri": [
     {
      "testo": "Il rapporto per linguaggio è nel benchmark",
@@ -1774,8 +1774,8 @@
     },
     {
      "testo": "Nessun collegamento prima corretto è perso",
-     "stato": "da-corsa",
-     "prova": "20 siti ritrovati anche dopo la modifica e 10 controlli su documenti mancanti. I dati nativi storici non provano il mantenimento dei nove legami con indici rigenerati. benchmarks/minimum-product/w2.md"
+     "stato": "provato",
+     "prova": "Confronto per posizione dopo una riga aggiunta a ogni file chiamante. Conservate 9/9 destinazioni dirette dimostrate, compresi i bersagli spostati, e le alternative di W1. Nessuna implementazione scelta senza prova. Quattro ripristini C# due Python e uno TypeScript falliti. Copia parziale sui 20 siti e controllo separato da copertura completa a parziale. Nuova misura dopo la correzione su tre linguaggi, sei esiti invariati salvo la classificazione dell’interfaccia Kotlin. benchmarks/minimum-product/w2.md#native-indexes-after-the-edit"
     },
     {
      "testo": "Le 20 chiamate di D05.1 hanno un esito statico motivato, con zero false certezze e copertura separata per gruppo",
@@ -1787,7 +1787,15 @@
     "https://github.com/acaprino/daodan/pull/155",
     "https://github.com/acaprino/daodan/actions/runs/50889143825",
     "https://github.com/acaprino/daodan/actions/runs/50889143890",
-    "benchmarks/minimum-product/w2.md"
+    "benchmarks/minimum-product/w2.md",
+    "https://github.com/acaprino/daodan/pull/159",
+    "https://github.com/acaprino/daodan/actions/runs/50903084373",
+    "https://github.com/acaprino/daodan/actions/runs/50903508478",
+    "benchmarks/minimum-product/w2.md#native-indexes-after-the-edit",
+    "benchmarks/minimum-product/results/native-edited.jsonl",
+    "benchmarks/minimum-product/results/native-interfaces.jsonl",
+    "benchmarks/minimum-product/test_edited_calls.py",
+    "docs/adr/2026-12-21-separate-call-declarations-from-implementation-evidence.md"
    ],
    "madre": null,
    "storia": [
@@ -1796,6 +1804,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. PR #155. Valutate 20 chiamate in dieci linguaggi. Nove destinazioni concrete dimostrate sulle dieci dirette e zero sulle dieci a più destinazioni. Nessuna certezza aggiunta senza prova. Mancano nuovi indici nativi dopo la modifica e il ripristino parziale."
+    },
+    {
+     "giro": 22,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. PR #159. Indici rigenerati in Kiri su 20 chiamate dopo la modifica in dieci progetti. Restano 9/10 chiamate dirette con destinazione provata. Una chiamata C# ha due candidati. Le dieci a più destinazioni mantengono dichiarazioni, candidati o lacune. W3 deve documentare il percorso delle esecuzioni osservate."
     }
    ]
   },
@@ -5267,6 +5281,17 @@
    "testa": "912d79053ee6fe95086c8ff7f4d99f6b75adc7e6",
    "eseguite": [
     "D04.6"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 22,
+   "data": "2026-12-21",
+   "testa": "d6a800ec42505d7471e53c86ff2bd0cc5c9c5992",
+   "eseguite": [
+    "D05.2"
    ],
    "chiuse": [],
    "riparazione": false,
