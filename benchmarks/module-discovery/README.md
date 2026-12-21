@@ -1,5 +1,7 @@
 # Module discovery against the reference corpus
 
+[W2 results and independent pnpm check](w2/README.md) · [Commands, calls and entries](../minimum-product/w2.md)
+
 ## Question
 
 How reliably does Step 4 (`find_modules`) find the build units of a real project, give each file to the unit that
@@ -59,6 +61,15 @@ same four repositories is a regression check only.
 Freeze the collision repair before measuring a second, independent cohort. Use the same
 protocol for SvelteKit, UnoCSS and TanStack Query. Report requests without support even if
 the cause is a missing file or an unaudited alias. Leave the reader frozen for this cohort.
+
+### Independent Python package check
+
+Before expanding the C16 fix, inspect all distinct pinned reference revisions available in
+the W2 checkouts and any other reference listing more than one uv unit.
+Require at least two projects where a uv path resolves to one of several
+local Python packages of the same normalized name. Use tracked TOML files only. Count each
+project once. Keep unparseable or missing files separate. Do not select by folder, package
+name alone or whether a path looks like a template. A single observed project stays a gap.
 
 ### Corpus
 
