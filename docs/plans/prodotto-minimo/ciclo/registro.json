@@ -737,7 +737,8 @@
     "benchmarks/minimum-product/bundled.py",
     "tests/test_codebase_map_css_stage.py",
     "https://github.com/acaprino/daodan/actions/runs/50830555492",
-    "https://github.com/acaprino/daodan/actions/runs/50831132303"
+    "https://github.com/acaprino/daodan/actions/runs/50831132303",
+    "docs/adr/2026-12-21-keep-bundled-sources-and-their-links-in-the-analysis.md"
    ],
    "madre": null,
    "storia": [
@@ -758,6 +759,12 @@
      "data": "2026-12-21",
      "stato": "fatta",
      "riga": "DR-D8, seguito al passo 5 nella PR #147. Il filtro introdotto dalla #146 toglieva 42 script e 11 fogli di stile su sei progetti. Il lettore ora riceve tutti i 4.597 file compatibili degli otto progetti. La prova dei collegamenti usa risposte dei parser registrate."
+    },
+    {
+     "giro": 20,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "ADR del 21 dicembre 2026. DR-D8. Conservare i sorgenti inclusi e i loro collegamenti, a prescindere dalla provenienza."
     }
    ]
   },
@@ -1479,7 +1486,8 @@
     "https://github.com/acaprino/daodan/actions/runs/50889143825",
     "https://github.com/acaprino/daodan/actions/runs/50889143890",
     "benchmarks/module-discovery/w2/README.md",
-    "benchmarks/module-discovery/w2/comparison.jsonl"
+    "benchmarks/module-discovery/w2/comparison.jsonl",
+    "docs/adr/2026-12-21-read-node-workspaces-with-the-projects-package-manager.md"
    ],
    "madre": null,
    "storia": [
@@ -1488,6 +1496,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. PR #155. pnpm, Yarn e Bun usano i modelli ufficiali. Il lettore aggiornato ritrova quattro delle sette dichiarazioni perse e 44 legami sui dati salvati. Mancano tre unità di Polar e la conferma sul grafo completo."
+    },
+    {
+     "giro": 20,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "ADR del 21 dicembre 2026. DR-D7. Ricostruire i workspace con il gestore del progetto e mantenere le lacune in caso di errore."
     }
    ]
   },
@@ -1537,7 +1551,8 @@
     "https://github.com/acaprino/daodan/pull/155",
     "https://github.com/acaprino/daodan/actions/runs/50889143825",
     "https://github.com/acaprino/daodan/actions/runs/50889143890",
-    "benchmarks/minimum-product/w2.md"
+    "benchmarks/minimum-product/w2.md",
+    "docs/adr/2026-12-21-preserve-ci-alternatives-and-report-unread-configuration.md"
    ],
    "madre": null,
    "storia": [
@@ -1552,6 +1567,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. PR #155. F3 e GitLab verificati. Su 1.874 comandi confrontabili le corrispondenze tipizzate passano da 197 a 223. Due passano a forma condizionale o calcolata. La matrice di Indicatif richiede ancora verifica."
+    },
+    {
+     "giro": 20,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "ADR del 21 dicembre 2026. DR-D18. Conservare le alternative CI e segnalare la configurazione senza prova."
     }
    ]
   },
@@ -1673,7 +1694,8 @@
     "docs/concepts/modules.md",
     "benchmarks/module-discovery/w2/parents.jsonl",
     "benchmarks/module-discovery/w2/README.md#technical-parents",
-    "tests/test_w2_modules.py"
+    "tests/test_w2_modules.py",
+    "docs/adr/2026-12-21-preserve-technical-module-identity-across-nested-builds.md"
    ],
    "madre": null,
    "storia": [
@@ -1700,6 +1722,12 @@
      "data": "2026-12-21",
      "stato": "fatta",
      "riga": "Risposta del proprietario: Un modulo tecnico può contenere a sua volta altri moduli tecnici. (Proprietario, 21 dicembre 2026)"
+    },
+    {
+     "giro": 20,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "ADR del 21 dicembre 2026. Distinguere identità tecnica, appartenenza diretta e responsabilità funzionale. Un modulo può essere sia padre sia figlio."
     }
    ]
   },
@@ -5200,6 +5228,20 @@
    "data": "2026-12-21",
    "testa": "720400f4709c6e1664f3543e23c2516643250038",
    "eseguite": [
+    "D04.8"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 20,
+   "data": "2026-12-21",
+   "testa": "a3447bc6059959b97d440d7914742d9112d50058",
+   "eseguite": [
+    "D01.2",
+    "D04.5",
+    "D04.6",
     "D04.8"
    ],
    "chiuse": [],
