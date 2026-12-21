@@ -308,12 +308,14 @@ def _key(row: dict) -> str | None:
     return identity.get("key") if isinstance(identity, dict) else None
 
 
-def _unplaced(key: str) -> str | None:
-    """The key of a symbol without the lines its name holds: a function with no name of its own is called after its
-    place, `function@<line>:<column>` (`languages/semantic.py`; an identifier, no grammar). None when it holds none."""
+def _unplaced(key: str) -> tuple[str, list[int]] | None:
+    """The key of a symbol without the lines its name holds, and those lines: a function with no name of its own is
+    called after its place, `function@<line>:<column>` (`languages/semantic.py`; an identifier, no grammar). None when
+    it holds none."""
     path, _, name = key.partition("::")
-    unplaced = re.sub(r"@\d+:", "@:", name)
-    return f"{path}::{unplaced}" if unplaced != name else None
+    lines: list[int] = []
+    unplaced = re.sub(r"@(\d+):", lambda found: lines.append(int(found[1])) or "@:", name)
+    return (f"{path}::{unplaced}", lines) if lines else None
 
 
 def _signature(row: dict) -> tuple:
@@ -350,10 +352,10 @@ def _step_signatures(rows: list[dict], ids) -> dict:
 def _returned(db, head: int, wanted: list[tuple[str, str]]) -> dict[tuple[str, str], str]:
     """(kind, key) -> the id of the node, flow or record that had that key and is not active at `head`, for the keys
     of `wanted`: an object the analysis took away and brings again is the same object, so it takes its id back and its
-    history goes on. Of several that had the key, the one that ended last. One read of each table, whatever the
-    number of keys."""
+    history goes on. Of several that had the key, the one that ended last; an object that had several of the keys, as a
+    line moved, takes the last. One read of each table, whatever the number of keys."""
     wanted = set(wanted)
-    found: dict[tuple[str, str], tuple[int, str]] = {}
+    last: dict[str, tuple[int, str, str]] = {}  # id -> (ended, kind, key)
     for kind, (table, column) in KEYED.items() if wanted else ():
         for object_id, key, ended in db.execute(
                 f"SELECT v.object_id, json_extract(t.{column}, '$.identity.key'), max(v.until_rev)"
@@ -361,9 +363,9 @@ def _returned(db, head: int, wanted: list[tuple[str, str]]) -> dict[tuple[str, s
                 f" WHERE v.until_rev IS NOT NULL AND v.until_rev <= ? AND NOT EXISTS (SELECT 1 FROM versions AS w"
                 f" WHERE w.object_id = v.object_id AND w.from_rev <= ? AND (w.until_rev IS NULL OR ? < w.until_rev))"
                 f" GROUP BY v.object_id, 2", (head, head, head)):
-            if (kind, key) in wanted and found.get((kind, key), (0, "")) < (ended, object_id):
-                found[kind, key] = (ended, object_id)
-    return {slot: object_id for slot, (_, object_id) in found.items()}
+            if (kind, key) in wanted:
+                last[object_id] = max(last.get(object_id, (0, "", "")), (ended, kind, key))
+    return {(kind, key): object_id for object_id, (_, kind, key) in sorted(last.items(), key=lambda item: (item[1][0], item[0]))}
 
 
 def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()) -> list[dict]:
@@ -431,18 +433,27 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
     def through(key):
         return ids.get(key, key)
 
-    def follow(olds, news, place):
-        """A row that differs from an old one by its line alone keeps the id. `place` says all the rest that identifies
-        a row; a second candidate on either side makes the correspondence ambiguous, and nothing is matched."""
-        before, after = {}, {}
-        for side, read, found in ((olds, itself, before), (news, through, after)):
-            for row in side:
-                key = place(row, read)
-                if key is not None:
-                    found[key] = row if key not in found else None
-        for key, row in after.items():
-            if row is not None and before.get(key) is not None:
-                ids[row["key"]] = before[key]["id"]
+    gone = project_file.taken_away(db)  # in the file for a person's choices alone: no analysis finds them any more
+
+    def follow(kind, place):
+        """A row that differs from an old one by its line alone keeps the id. `place` gives all the rest that identifies
+        a row, and the line. A second candidate on either side makes the correspondence ambiguous, and nothing is
+        matched; nor is a pair with an exact match of the same group between its two lines, as a shift equal to the
+        distance between two rows leaves the first and the last."""
+        settled = {*ids.values(), *gone}
+        groups: dict = {}  # the rest -> (old rows left, new rows left, the lines of the exact matches), rows as (line, id)
+        for row in old.values():
+            if row["kind"] == kind and row["id"] not in settled and (found := place(row, itself)):
+                groups.setdefault(found[0], ([], [], []))[0].append((found[1], row["id"]))
+        for row in rows:
+            if row["kind"] == kind and (found := place(row, through)):
+                exact = row["key"] in ids
+                groups.setdefault(found[0], ([], [], []))[2 if exact else 1].append(found[1] if exact else (found[1], row["key"]))
+        for left, come, exact in groups.values():
+            if len(left) == len(come) == 1:
+                (was, object_id), (now, key) = left[0], come[0]
+                if not any(min(was, now) < line < max(was, now) for line in exact):
+                    ids[key] = object_id
 
     names = {object_id: key for (_, key), object_id in keyed.items()}
     entered = {row["fields"]["flow_id"]: end["node_id"] for row in (*old.values(), *rows) if row["kind"] == "variant"
@@ -459,12 +470,10 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
         if "start_line" not in place:
             return None
         return (read(entered.get(row.get("id") or row["key"])), place["locator"],
-                *(attrs.get(key) for key in ("column", "event", "shape")))
+                *(attrs.get(key) for key in ("column", "event", "shape"))), place["start_line"]
 
-    for kind, place in (("node", placed), ("flow", bound)):  # a flow enters a node: the nodes first
-        matched = set(ids.values())
-        follow([row for row in old.values() if row["kind"] == kind and row["id"] not in matched],
-               [row for row in rows if row["kind"] == kind and row["key"] not in ids], place)
+    follow("node", placed)  # a flow enters a node: the nodes first
+    follow("flow", bound)
     for row in rows:
         if row["kind"] in KEYED and row["key"] not in ids:
             ids[row["key"]] = str(uuid.uuid4())
@@ -483,7 +492,7 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
             return None
         at_file = {**fields, "attributes": {**attrs, "site": place["locator"]}}
         return (mapped({**edge, "fields": at_file}, read),
-                json.dumps([attrs.get("route"), attrs.get("condition")], sort_keys=True))
+                json.dumps([attrs.get("route"), attrs.get("condition")], sort_keys=True)), place["start_line"]
 
     def match(kind):
         """Match exact signatures first, preferring the same grade when several edges share a signature."""
@@ -502,7 +511,7 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
                          if one["fields"].get("grade") == row["fields"].get("grade")), 0)
             ids[row["key"]] = found.pop(same)["id"]
         if kind == "edge" and left:
-            follow([edge for group in olds.values() for edge in group], left, called)
+            follow(kind, called)
         for row in left:
             if row["key"] not in ids:
                 ids[row["key"]] = str(uuid.uuid4())

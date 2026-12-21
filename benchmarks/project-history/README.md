@@ -96,7 +96,9 @@ without either word are of the rule in force.
 | Viewer | flows | 11 | 2 | 11 | 9 | 0 | 9 | 0 | 0 | 0 |
 | Viewer | nodes of the flows | 64 | 58 | 64 | 6 | 0 | 6 | 0 | 0 | 0 |
 
-No id was swapped, before or after. The steps that keep their id go from 339 to 487 of 528 in Actual, from 463 to 599 of
+No id was swapped, before or after. One flow of Actual counts as ended because its line was rewritten, although a reader
+would follow it: the search box of `ManagePayees.tsx` binds `applyFilter` at column 10 of line 288, then at column 12 of
+line 228, one level deeper. The rule compares the column, so the flow gets a new id. The steps that keep their id go from 339 to 487 of 528 in Actual, from 463 to 599 of
 630 in Linkding and from 185 to 186 of 186 in the viewer. The unmoved flows left out of the records are 181 in Actual, 57
 in Linkding and 154 in the viewer, counted on the older commit.
 
@@ -139,8 +141,8 @@ Ignoring line changes would leave an outdated source location in the current ver
 - The real revisions are three pairs mapped without a container. The links of the engines, with their grades and
   conflicts, and the routes of the framework tools are not measured. One function that answers several routes may bind
   them at one place, which would make them ambiguous.
-- An exact line comes first. A call that moves onto the line another call of the same two functions had would take its
-  id. No recorded pair has the case.
+- An exact line comes first. A call that moves onto the line another call of the same two functions had takes its id,
+  and the other gets a new one. No recorded pair has the case.
 - No file was renamed between the commits. The calls and the flows of a renamed file get new ids, because a site holds
   its path.
 - Gaps are not measured. Their text can hold a line, and it is part of what identifies them.

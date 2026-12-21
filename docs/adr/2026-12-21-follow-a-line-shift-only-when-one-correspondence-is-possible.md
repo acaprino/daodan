@@ -16,7 +16,10 @@ stayed on an object that looked removed.
 
 An analysis compares the exact identity first. What is left is compared once more by everything but the line, within its
 kind and its file. One old and one new candidate are the same object. Two candidates on either side are ambiguous: every
-one of them gets a new id, and none is guessed. `project_rows.reconcile` (`follow`) carries the one rule for the three.
+one of them gets a new id, and none is guessed. An exact match of the same group between the two lines stops the pair
+too: two rows shifted by the distance between them leave the first of the old and the last of the new, which are not the
+same object. An object that stays in the file only for a person's choices, because an analysis no longer finds it, is no
+candidate. `project_rows.reconcile` (`follow`) carries the one rule for the three.
 
 | Object | What it is compared by, besides the file |
 | --- | --- |
@@ -40,7 +43,11 @@ of the comparison, because a person can write them. The new version holds the ne
 
 - An ambiguous call, flow or function is one object removed and another added, and its history stops there.
 - An exact line comes first. When a shift equals the distance between two candidates, one lands on the line the other
-  had and takes its id. The recorded revisions hold no such case, so nothing guards against it.
+  had and takes its id, and a person's name for the other goes to a conflict instead of moving to a wrong object.
+- An object can have had two keys, one for each line. When both come back it takes the last, and the other line gets a
+  new object.
+- A binding that changes column with its line, as when its block is indented once more, is a new flow. One of 70 flows of
+  the recorded Actual pair is such a case, and one project is no ground for a looser comparison.
 - A deleted function called after its place and another one written at the same column of the same file are taken for
   one, when nothing else in the file was left unmatched.
 - A site holds its path, so the calls and the flows of a renamed file still get new ids.
