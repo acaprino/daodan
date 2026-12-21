@@ -30,7 +30,7 @@ from daodan.core.source_files import (git_attributes, git_binary, git_info, is_i
 from daodan.core.tree_scope import Perimeter
 
 SCHEMA = 1  # the only header schema `SnapshotWriter.finish` accepts
-WHY = ("generated", "documentation", "vendored")  # vendored alone is a statistics label
+WHY = ("generated", "documentation", "vendored")  # vendored: statistics, and a package's sheet in step 5 (`css`)
 ATTRIBUTES = {"vendored": "linguist-vendored", "generated": "linguist-generated",
               "documentation": "linguist-documentation"}
 EXPRESSIONS = {"vendored": "vendor", "documentation": "documentation"}  # the catalogue's table of each reason
