@@ -4296,8 +4296,8 @@
    "blocca": [
     "D04.5"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Usare il gestore ufficiale di ciascun progetto per ricostruire il workspace in Kiri. (Risposta del proprietario del 21 dicembre 2026)"
   },
   {
    "sigla": "DR-D8",
@@ -4491,6 +4491,15 @@
     "D04.7",
     "D04.6"
    ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 3,
+   "data": "2026-12-21",
+   "testa": "4d6ba817aea664cecfd6c639173df7752a00506e",
+   "eseguite": [],
    "chiuse": [],
    "riparazione": false,
    "nota": ""

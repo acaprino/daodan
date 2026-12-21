@@ -6,7 +6,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. D04.2 e D17.1 sono in revisione dopo l’integrazione delle PR #137 e #138 in `develop`. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 aspetta cinque risposte. In W6, dopo D17.1, D17.2 deve produrre e verificare i rapporti dei due nuovi casi prima che partano D17.3 e D17.4.
 
-**Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue, di cui 20 ancora aperte.
+**Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue, di cui 19 ancora aperte.
 
 **Fonti.** Il foglio `Daodan-Jira.xlsx` (72 attività, 27 etichette, 65 legami), il rapporto della deep review del 13 dicembre, la [matrice di D03.1](../../../benchmarks/stack-coverage/matrix.json), il repository e il [piano a wave originale](https://claude.ai/artifact/F69TmSJyEkSNrt53bAcnk1). I riferimenti ai passi in Ethel descrivono il [carico iniziale](ethel/LEGGIMI.md). Oggi i criteri e le prove si aggiornano nel registro.
 
@@ -103,11 +103,11 @@ Ogni prompt ha la stessa forma: una prima riga con repository, attività, wave e
 
 ## 2. Decisioni tue
 
-Delle 23 decisioni della deep review, 20 aspettano ancora una tua risposta. Le sigle DR-D sono le decisioni D1–D23 del rapporto, rinominate per non confonderle con i codici delle attività. Le domande sono copiate dal rapporto, parola per parola. Conviene rispondere a tutte quelle di una wave insieme, prima che la wave parta.
+Delle 23 decisioni della deep review, 19 aspettano ancora una tua risposta. Le sigle DR-D sono le decisioni D1–D23 del rapporto, rinominate per non confonderle con i codici delle attività. Le domande sono copiate dal rapporto, parola per parola. Conviene rispondere a tutte quelle di una wave insieme, prima che la wave parta.
 
 | Sigla | Domanda | Rilievi | Wave | Attività che aspettano | Stato |
 | --- | --- | --- | --- | --- | --- |
-| DR-D7 | pnpm, Yarn e Bun: sorgente modello del gestore del lockfile, o un buco nel registro? | F7 | W2 | D04.5 | Aperta |
+| DR-D7 | pnpm, Yarn e Bun: sorgente modello del gestore del lockfile, o un buco nel registro? | F7 | W2 | D04.5 | Decisa il 21 dicembre. Usare in Kiri il gestore ufficiale del progetto per ricostruire il workspace. |
 | DR-D8 | L'inventario registra ogni file visitato? Linguist toglie evidenze di stack e sicurezza o solo statistiche? Disattivare `IGNORED_DIVE_PATHS` del fork è voluto? | F1, F12 | W2 | D01.2 | Aperta |
 | DR-D18 | Interprete GitLab: misura su più progetti o riduzione a gap? | F3, F14 | W2 | D04.6 | Decisa il 21 dicembre. Misurare su più progetti e segnalare le parti senza prova. |
 | DR-D1 | APT: basta verificare i pacchetti dopo l'installazione, o la release del job deve anche scegliere l'immagine? | F2 | W3 | D07.6 | Aperta |
@@ -141,7 +141,7 @@ Cinque domande in più nascono dalla misura del passo 4 e stanno nella scheda di
 
 Se porti avanti una sola sessione per volta, segui i numeri da 1 a 60. Ogni numero rispetta tutte le dipendenze: quando arrivi a una riga, ciò che le serve è già chiuso. Il prompt è nella scheda della wave, sotto il titolo con lo stesso codice.
 
-La sequenza si ferma in cinque punti, dove serve una tua risposta prima di proseguire: prima del 17 (DR-D7 e DR-D8), prima del 26 (le cinque domande di contratto del passo 4), prima del 30 (le nove decisioni di W3), prima del 44 (DR-D10, DR-D15, DR-D16) e prima del 49 (DR-D17 e DR-D22; DR-D12 è già presa). Le righe 4 e 60 chiedono a te la pull request verso `main`. Le righe 36 e 41 sono le due corse a pagamento del pilota.
+La sequenza si ferma in cinque punti, dove serve una tua risposta prima di proseguire: prima del 17 (DR-D8), prima del 26 (le cinque domande di contratto del passo 4), prima del 30 (le nove decisioni di W3), prima del 44 (DR-D10, DR-D15, DR-D16) e prima del 49 (DR-D17 e DR-D22; DR-D12 è già presa). Le righe 4 e 60 chiedono a te la pull request verso `main`. Le righe 36 e 41 sono le due corse a pagamento del pilota.
 
 I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine delle wave da W6 a W11. L’ordine intero è controllato da uno script: nessuna attività viene prima di una da cui dipende.
 
@@ -169,7 +169,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 |  | In revisione · #137 |
 | 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 |  |  |
 | 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 |  |  |
-| 23 | D04.5 Monorepo pnpm, Yarn e Bun | W2 | correzione | D04.1, D28.2, DR-D7 |  |  |
+| 23 | D04.5 Monorepo pnpm, Yarn e Bun | W2 | correzione | D04.1, D28.2, DR-D7 |  | Pronta |
 | 24 | D04.6 Lettore CI completo | W2 | correzione | D28.2, DR-D18 |  | Pronta |
 | 25 | D04.7 Tre difetti ricorrenti del passo 4 | W2 | correzione | D04.1 |  | In attesa della misura |
 | 26 | D04.8 Contratto del passo 4: cinque domande | W2 | decisione | D04.1 |  |  |
@@ -326,7 +326,7 @@ Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo
 | 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 | In revisione · #137 |
 | 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 | Da fare |
 | 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 | Da fare |
-| 23 | D04.5 Monorepo pnpm, Yarn e Bun (nuova) | W2 | correzione | D04.1, D28.2, DR-D7 | Da fare |
+| 23 | D04.5 Monorepo pnpm, Yarn e Bun (nuova) | W2 | correzione | D04.1, D28.2, DR-D7 | Pronta |
 | 24 | D04.6 Lettore CI completo (nuova) | W2 | correzione | D28.2, DR-D18 | Pronta |
 | 25 | D04.7 Tre difetti ricorrenti del passo 4 (nuova) | W2 | correzione | D04.1 | In attesa della misura |
 | 26 | D04.8 Contratto del passo 4: cinque domande (nuova) | W2 | decisione | D04.1 | Da fare |
@@ -1504,11 +1504,11 @@ W2 rende corretti i passi da 1 a 6: dodici attività, una o due settimane. È la
 
 **Cancello di uscita.** I passi 1–6 rispettano le soglie di D28.1. I test F3 e F7 e i nuovi test specifici per F12 e F13 passano senza `xfail`. Sul [campione comune](#confronto-delle-20-chiamate) D05.2 presenta 20 esiti statici e zero false certezze. Nessun caso prima corretto peggiora, incluse le nove chiamate dirette confermate e le cinque rotte distinte.
 
-**Decisioni di W2.** DR-D18 è presa. Le risposte a DR-D7, DR-D8 e alle cinque domande di D04.8 servono per le rispettive attività.
+**Decisioni di W2.** DR-D7 e DR-D18 sono decise. Restano aperte DR-D8 e le cinque domande di D04.8.
 
-| Scelta | Conseguenza per chi usa Daodan | Proposta da decidere |
+| Scelta | Conseguenza per chi usa Daodan | Decisione o proposta |
 | --- | --- | --- |
-| DR-D7 · Pacchetti interni | In [Actual](../../../benchmarks/module-discovery/results/causes.md#c02) la lettura con npm perde 14 moduli e 30 legami. Su quattro progetti si perdono 16 moduli e 79 legami. Una libreria interna può sembrare esterna. | Nella scansione completa interrogare in Kiri il gestore che ha scritto il lockfile. Costa tempo, ma può recuperare la struttura. Se manca la prova, segnalare il limite. L’alternativa è lasciare quei collegamenti irrisolti e dichiararlo. |
+| DR-D7 · Pacchetti interni | In [Actual](../../../benchmarks/module-discovery/results/causes.md#c02) la lettura con npm perde 14 moduli e 30 legami. Su quattro progetti si perdono 16 moduli e 79 legami. Una libreria interna può sembrare esterna. | **Decisa.** Nella scansione completa interrogare in Kiri il gestore ufficiale che ha scritto il lockfile. Se il modello è indisponibile o incompleto, indicare quali legami restano ignoti e perché. |
 | DR-D8 · File esclusi | In [Linkding](../../../benchmarks/minimum-product/inventory.tsv) una libreria tracciata in `vendor/` manca dall’inventario. Anche codice del progetto in `internal/cache/` può sparire dalle verifiche secondo F12. | Registrare i file visitati e il motivo delle esclusioni. Usare Linguist solo per le statistiche e lasciare disattivato il secondo filtro del riconoscitore. Richiede più letture. Mantenere il filtro attuale limita le letture ma lascia zone scoperte. Restano i vincoli Git e di sicurezza. |
 
 Una libreria presente su disco può offrire un indizio. Per attribuirla a un modulo, dichiararla vulnerabile o provarne l’esecuzione servono prove distinte.
@@ -1987,15 +1987,17 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
 | Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp`, `decisione-tua`, `nuova`, `deep-review` |
-| Viene dopo | D28.2 Inventario dei rilievi aperti; D04.1 Moduli attesi e rilevati (fatta); DR-D7 pnpm, Yarn e Bun (decisione tua, aperta) |
+| Viene dopo | D28.2 Inventario dei rilievi aperti; D04.1 Moduli attesi e rilevati (fatta); DR-D7 pnpm, Yarn e Bun (decisa il 21 dicembre) |
 | Sblocca | D07.3 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D7. |
+| Stato al 21 dicembre | Pronta. DR-D7 conferma il gestore ufficiale per ciascun progetto. Restano da implementare e misurare i tre modelli. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Chiudere il rilievo F7 della deep review: un monorepo JavaScript non npm ha i suoi moduli e i legami interni.
 
 **Contesto e note.**
+
+**Origine del problema.** Il [lettore del 15 novembre](https://github.com/acaprino/daodan/commit/22524b57b) interroga npm nelle cartelle con `package.json`. Anche pnpm, Yarn e Bun usano quel file. I rispettivi lockfile descrivono i legami che npm non può confermare. Dal [14 dicembre](https://github.com/acaprino/daodan/commit/13904cab8) il lettore segnala il gestore mancante. DR-D7 richiede di interrogarlo direttamente in Kiri.
 
 **Dalla misura di D04.1.** È la causa C02 di `benchmarks/module-discovery/results/causes.md`, quella con più perdite: in quattro casi (actual, full-stack-fastapi, hono, polar) si perdono 16 unità, 79 legami e 2.807 file. In nx-examples è una seconda causa, dietro C15.
 
@@ -2016,9 +2018,9 @@ Daodan (acaprino/daodan), attività D04.5, wave W2. AGENTS.md e CLAUDE.md preval
 
 Obiettivo: chiudere il rilievo F7 della deep review: un monorepo JavaScript non npm ha i suoi moduli e i legami interni.
 
-Contesto: è l'intervento I7 del rapporto. I test aperti sono in tests/test_findings_premap.py, con F7 nel motivo dell'xfail. Il codice scritto a mano da togliere è in daodan/core/preparation/node.py (`_workspaces`, `_lerna`). Nella misura di D04.1 è la causa C02 (benchmarks/module-discovery/results/causes.md): i casi actual, full-stack-fastapi, hono e polar danno il prima e il dopo. Decisione del proprietario DR-D7: modello dal gestore del lockfile nel container, oppure una lacuna nel registro. Se manca, fermati e chiedila.
+Contesto: è l'intervento I7 del rapporto. I test aperti sono in tests/test_findings_premap.py, con F7 nel motivo dell'xfail. Il codice scritto a mano da togliere è in daodan/core/preparation/node.py (`_workspaces`, `_lerna`). Nella misura di D04.1 è la causa C02 (benchmarks/module-discovery/results/causes.md): i casi actual, full-stack-fastapi, hono e polar danno il prima e il dopo. DR-D7 è decisa. Ricava il modello dal gestore ufficiale del progetto in Kiri. Un package.json da solo non identifica il gestore. Se mancano le prove, segnala la lacuna senza attribuire a npm il workspace di un altro gestore.
 
-Lavoro: secondo DR-D7, prendi i workspace dal comando ufficiale del gestore che ha scritto il lockfile, eseguito nel container; non creare pacchetti per i riferimenti `workspace:`. Togli poi il codice a mano che diventa inutile e unifica la scelta del gestore Node. Aggiorna docs/upstream-gaps.md se resta un limite dello strumento.
+Usa il comando ufficiale del gestore che ha scritto il lockfile per ottenere membri e legami interni. Evita di classificare i riferimenti `workspace:` come dipendenze esterne. Togli poi il codice a mano che diventa inutile e unifica la scelta del gestore Node. Aggiorna docs/upstream-gaps.md se resta un limite dello strumento.
 
 Fatto quando: i test F7 passano senza xfail; la misura di D04.1 sui monorepo migliora o resta uguale; nessun progetto npm cambia risultato.
 

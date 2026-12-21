@@ -23,8 +23,9 @@ alternative e 2 richiedono revisione. Trova 5 rotte su 5 e nessuna delle 3 pagin
 I progressi di D03.2a sono nel ramo della [PR #139](https://github.com/acaprino/daodan/pull/139).
 
 **W2 · 21 dicembre.** La [PR #142](https://github.com/acaprino/daodan/pull/142) affronta i tre difetti di D04.7.
+Per D04.5 il proprietario ha scelto il gestore ufficiale di ogni progetto per ricostruire i workspace in Kiri.
 Per D04.6 il proprietario ha scelto di misurare GitLab CI su più progetti e segnalare le parti senza prova.
-Le [scelte ancora aperte](piano.md#8-w2--struttura-corretta) riguardano il recupero dei pacchetti interni, i file esclusi e il contratto di D04.8.
+Le [scelte ancora aperte](piano.md#8-w2--struttura-corretta) riguardano i file esclusi e il contratto di D04.8.
 
 **W2–W4 · decisione del 21 dicembre.** Sulle [stesse 20 chiamate](piano.md#confronto-delle-20-chiamate)
 misuriamo separatamente copertura e attendibilità. Ogni fase richiede zero false certezze.
@@ -50,7 +51,7 @@ Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo s
 
 ## Limiti
 
-- Restano al proprietario l'ordine delle wave, le 20 decisioni aperte e le cinque risposte di D04.8.
+- Restano al proprietario l'ordine delle wave, le 19 decisioni aperte e le cinque risposte di D04.8.
 - Le 23 attività aggiunte il 20 dicembre (sicurezza, esploratori UI e intake degli strumenti, metagrafo e mappa del
   flusso, guida finale, analisi white-hat) hanno lavoro e criteri proposti, senza una specifica. D04.7 e D04.8 sono proposte nate dalla misura del
   passo 4 in `benchmarks/module-discovery/`.
