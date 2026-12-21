@@ -33,6 +33,7 @@ from daodan.core.entry_points import frameworks
 NAME, VERSION, RANK = "react-router", "daodan/premap/v6", "scanner"  # v6: select the CLI by its npm registry name
 ENTRY_KIND = "route"
 CLI = {"@react-router/dev": "react-router", "@remix-run/dev": "remix"}  # the package that installs the command -> the command
+PACKAGES = tuple(CLI)
 LIBRARY = ("react-router", "react-router-dom")  # the library: routes written in code, which no command lists
 APP = "app"  # the app directory the tool prints its files against, by default
 ENV = {"npm_config_offline": "true"}

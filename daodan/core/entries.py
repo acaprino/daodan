@@ -186,6 +186,25 @@ def _assignments(assigned: dict, file: str, source: bytes, root) -> list[tuple[s
     return assigned[file]
 
 
+def _bound_receiver(node, source: bytes, member: str) -> bool:
+    """ECMAScript Function.prototype.bind preserves the target. An index typically sees an
+    assignment of a call result here, without the identity of its bound target."""
+    if node.type != "call_expression" or node.has_error:
+        return False
+    callee = node.child_by_field_name("function")
+    if callee is None or callee.type != "member_expression":
+        return False
+    method = callee.child_by_field_name("object")
+    bind = callee.child_by_field_name("property")
+    if method is None or method.type != "member_expression" or bind is None or _text(source, bind) != "bind":
+        return False
+    obj = method.child_by_field_name("object")
+    prop = method.child_by_field_name("property")
+    arguments = _arguments(node, source)
+    return (obj is not None and obj.type == "this" and prop is not None and _text(source, prop) == member
+            and len(arguments) == 1 and arguments[0][1].type == "this")
+
+
 def _held(node, source: bytes, grammar: str) -> bool:
     """Whether an assigned value is one the object holds, not a function: the result of a call, or a text."""
     return node.child_by_field_name("arguments") is not None or \
@@ -224,6 +243,11 @@ def _function(facts: flows.Facts, classes: dict, anonymous: set, parsed: tuple, 
         owner = _holder(classes, file, line)
         values = [value for target, at, value in _assignments(assigned, file, source, root) if owner
                   and target == text and owner["line"] <= at[0] <= (owner["end"] or owner["line"])]
+        if (values and receiver.type == "this" and grammar in ("javascript", "typescript", "tsx")
+                and all(_bound_receiver(value, source, name) for value in values)):
+            symbol, why = _method(facts, classes, file, line, name)
+            if symbol:
+                return symbol, None, "classe"
         if values:
             # A type index may identify the declared method even when an instance field shadows it.
             if grammar == "python":

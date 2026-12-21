@@ -205,10 +205,10 @@ def classify_target_kind(store: SnapshotStore, target_id: str | None) -> str | N
         return _build_target_kinds(store, sem_db).get(target_id, "concrete")
 
 
-def _store_answer(rows, target_kinds: dict) -> dict | None:
+def _store_answer(rows, target_kinds: dict, *, complete: bool = True) -> dict | None:
     """The one answer the store's rows give a reference, or None when they give none.
 
-    A direct callable end is the target; a contract with one project implementation and no
+    A direct callable end is the target; a contract with one project implementation in a complete index and no
     external end points to the implementation; several callable ends, or an uncertain one, are a
     candidate; with only external ends the reference is external, and `external_symbols` lists the symbol of each
     (`external` keeps the first end's package); with only values it stays unresolved, `project-value`, and the one
@@ -226,16 +226,28 @@ def _store_answer(rows, target_kinds: dict) -> dict | None:
     implemented = list(dict.fromkeys(row["target_id"] for row in reached if "implementation" in chains[id(row)]))
     external = [row for row in sure if row["verdict"] == "external"]
     doubtful = [row for row in rows if row["confidence"] == "uncertain"]
-    target = None
+    target, dispatch = None, {}
     if not doubtful:
         if len(direct) == 1:
             target = direct[0]
-            if target_kinds.get(target) in ("interface", "protocol") and len(implemented) == 1 and not external:
+            contract = target_kinds.get(target) in ("interface", "protocol")
+            if contract or implemented:
+                dispatch["declaration_id"] = target
+            if (contract and complete and len(implemented) == 1 and not external
+                    and target_kinds[implemented[0]] == "concrete"):
                 target = implemented[0]
+            elif implemented or contract:
+                dispatch["implementation_candidates"] = sorted(implemented)
+                dispatch["implementation_gap"] = (
+                    "partial-index" if not complete else "external-alternative" if external else
+                    "unresolved-dispatch" if implemented else "declaration-only")
         elif not direct and len(implemented) == 1 and not external:
+            if not complete:
+                return {"target": None, "row": reached[0], "candidate": "partial-index"}
             target = implemented[0]
     if target is not None:
-        return {"target": target, "row": next(row for row in reached if row["target_id"] == target)}
+        return {"target": target, "row": next(row for row in reached if row["target_id"] == target),
+                "dispatch": dispatch}
     if doubtful:
         row = next((row for row in doubtful if row.get("target_id")), doubtful[0])
         candidates = sorted({r["target_id"] for r in (*reached, *doubtful) if r.get("target_id")})
@@ -407,7 +419,9 @@ def load_edge_view(
                         ends[(row["target_id"], row["confidence"], row["resolver"])] = end
                 if ends:
                     record["observations"] = [ends[key] for key in sorted(ends)]
-            answer = _store_answer([row for row in found_rows if row["confidence"] != OBSERVED], target_kinds)
+            static = [row for row in found_rows if row["confidence"] != OBSERVED]
+            complete = all(languages_covered.get(row["language"], {}).get("state") == "complete" for row in static)
+            answer = _store_answer(static, target_kinds, complete=complete)
             if answer is None:
                 # No proven answer from the store: the lexical one stands, and a hole says why the store has
                 # none; where the lexical resolver has none either, an end seen in a run answers.
@@ -478,6 +492,8 @@ def load_edge_view(
                     if kind == "read" and "detail" in answer:
                         record["detail"] = answer["detail"]
 
+                if record["target_id"] and record["target_id"] == found:
+                    record.update(answer.get("dispatch", {}))
             if kind == "read":
                 reads.append(record)
                 continue

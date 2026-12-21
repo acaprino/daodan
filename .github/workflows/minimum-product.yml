@@ -78,7 +78,8 @@ jobs:
           python -m pytest -q -rs tests/test_findings_ci.py tests/test_findings_ci_conditions.py -k 'not real_kiri'
       - name: Check declarations, dispatch and declared starts
         run: |
-          python -m pytest -q tests/test_codebase_map_edge_view.py::ImplementationTests tests/test_codebase_map_entry_sources.py
+          python -m pytest -q tests/test_codebase_map_edge_view.py::ImplementationTests tests/test_codebase_map_entry_sources.py \
+            tests/test_codebase_map_flows_declared_routes.py tests/test_codebase_map_premap_nextjs.py -k 'not real_kiri'
       - name: Check shipped tool identities, registry metadata and marks
         run: python -m daodan.core.registry_build check daodan/data/service-registry.json
       - name: Check entry comparisons and replay saved module assignments

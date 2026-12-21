@@ -167,6 +167,7 @@ def test_typegen_failing_in_one_folder_is_that_folder_s_gap_and_the_other_is_sti
     answers = {"apps/a": failed("Error: Cannot find module 'next/dist/bin/next'"), "apps/b": done()}
     record, [gap], _ = read(tmp_path, files, answers)
     assert gap["kind"] == "model_failed" and gap["path"] == "apps/a"
+    assert (gap["stage"], gap["exit"]) == ("typegen", 1)
     assert "exited with 1" in gap["detail"] and "Cannot find module" in gap["detail"]
     assert found(record) == {f"apps/b/{site}": row for site, row in CANDIDATES.items()}
 
@@ -174,6 +175,7 @@ def test_typegen_failing_in_one_folder_is_that_folder_s_gap_and_the_other_is_sti
 def test_a_validator_that_typegen_did_not_write_is_a_gap_naming_the_likely_causes(tmp_path):
     record, [gap], _ = read(tmp_path, SHOP, {".": (done()[0], failed("")[1])})
     assert gap["kind"] == "model_failed" and gap["path"] == "."
+    assert (gap["stage"], gap["exit"]) == ("validator", 1)
     assert "distDir" in gap["detail"] and "typegen" in gap["detail"] and ".next/types/validator.ts" in gap["detail"]
     assert "framework_entries" not in record
 

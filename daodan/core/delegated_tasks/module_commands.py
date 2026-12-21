@@ -185,6 +185,8 @@ EVIDENCE = {
     "entry-points.json noir_entries": _NOT + "the HTTP routes Noir finds: a route is no start (`commands.entries`)",
     "entry-points.json framework_entries": _PART + "ENTRY has the entries that start something; a route is no start",
     "entry-points.json gaps": _GAPS,
+    "entry-points.json declared_entries": _PART + "ENTRY uses the step 4 declarations behind these rows",
+    "entry-points.json declaration_gaps": _GAPS,
     **dict.fromkeys(("entry-points.json schema", "entry-points.json binding", "entry-points.json bound",
                      "entry-points.json egress", "entry-points.json inputs_digest", "entry-points.json sources"),
                     _MADE),

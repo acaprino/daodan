@@ -52,10 +52,13 @@ def compare(case, commit, rows, directory):
             continue
         ref = sites[0]
         candidate = ref.get("engine_candidate") or {}
-        ids = candidate.get("target_ids") or [candidate.get("target_id")]
+        ids = ref.get("implementation_candidates") or candidate.get("target_ids") or [candidate.get("target_id")]
         locations = sorted({declarations[i] for i in ids if i in declarations})
         target = declarations.get(ref.get("target_id"))
         result.update(target=target, candidates=locations, hole=ref.get("hole"), resolver=ref["resolver"])
+        if ref.get("declaration_id"):
+            result.update(declaration=declarations.get(ref["declaration_id"]),
+                          implementation_gap=ref.get("implementation_gap"))
         expected = set(row["admissible_or_examples"].split())
         if row["scenario"] == "no-document":
             # Never score an ordinary indexed file as a failed missing-document experiment.
@@ -64,6 +67,8 @@ def compare(case, commit, rows, directory):
             engine = any(r != view["profile"]["lexical_resolver"] for r in ref["provenance"])
             status = "match" if (engine and ref["confidence"] == "confirmed" and not candidate
                                  and not ref.get("hole") and target in expected) else "unproven-or-wrong"
+        elif ref.get("implementation_gap"):
+            status = "candidate-implementations" if locations else "declaration-only"
         elif not candidate or target:
             status = "single-or-missing"
         elif set(locations) - expected:
