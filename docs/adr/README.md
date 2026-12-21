@@ -77,7 +77,7 @@ reasons live here.
 | 2026-12-12 | [Keep each stated command as a log, with its source and author, and trust only what the person approved](2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md) | Accepted |
 | 2026-12-12 | [Keep network answers as a log in the project's `.daodan`, applied only where the person approved them](2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md) | Accepted |
 | 2026-12-12 | [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md) | Accepted |
-| 2026-12-13 | [Run project commands for observation only when the person asks](2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md) | Accepted |
+| 2026-12-21 | [Verify only selected suites before application starts](2026-12-21-verify-only-selected-suites-before-application-starts.md) | Accepted |
 | 2026-12-13 | [Run passive ZAP in Kiri inside the analysis VM](2026-12-13-run-passive-zap-in-kiri.md) | Proposed |
 | 2026-12-15 | [Join Secretlint's rules, the rule catalogues and Daodan's own in one Secretlint configuration](2026-12-15-join-secretlints-rules-the-rule-catalogues-and-daodans-own-in-one-secretlint-configuration.md) | Accepted, configuration superseded |
 | 2026-12-16 | [Run the rule catalogues in Daodan's own engine](2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md) | Accepted |

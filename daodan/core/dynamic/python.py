@@ -4,7 +4,7 @@
 `premap/python_tests.py`): `python -m pytest` or `python -m unittest` with the arguments written, in the folder
 stated, pytest with its own `KEEP_GOING` so a module that does not import stops no other; a project that
 declares neither is a `no_test_command` gap, never a command of ours. A pytest entry
-inside the folders another one is given is collected by that one, and makes no run. Each run uses the
+inside the scope of another is reported without a separate run. Each run uses the
 environment of the Python folder that holds it (`preparation.restores`: the folder with the manifest, restored
 by uv, Poetry or pip as its lockfile says), else the project's only one (a manifest inside the test folders is
 a fixture's, not the tests'), else an empty one. The recorder needs
@@ -210,10 +210,13 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
     files, runs, gaps, toolchains = set(files), [], [], []
     for test in tests:
         root = test["root"]
-        # A folder inside what another pytest run is given is collected by that run: a fixture project, or a member.
+        # A parent can collect a nested suite, but its testpaths and ignore rules may also exclude it.
         if test["runner"] == "pytest" and any(
                 other is not test and other["runner"] == "pytest" and folder != root and inside(root, folder)
                 for other in tests for folder in _given(other)):
+            gaps.append({"kind": "not_planned", "root": root, "runner": "pytest", "path": test.get("declared_in"),
+                         "detail": f"{root}: no separate pytest run inside another suite's scope. "
+                                   "Collection by the parent has not been verified."})
             continue
         # Outside every Python folder: the project's only one, the manifests inside the test folders apart.
         apart = [folder for folder in held if test["runner"] != "pytest"

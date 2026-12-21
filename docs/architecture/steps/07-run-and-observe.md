@@ -30,7 +30,7 @@ for the remaining checks before enabling a model during an analysis.
 | **Observation records** | When commands run, `code_graph.write_observed` stores observed edges in `engine-edges.sqlite`. Observer records go under `dynamic-runs/<observer>/`, Dockerfile test stages in `dynamic-runs/stages/stages.json` and explored controls in `observed-controls.json`. |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`, through `container.run_in_container`) |
 | **Failure** | A missing, corrupt or stale [pre-map](04-find-modules.md#pre-map-ownership-and-recovery) raises `StepFailed` before command discovery, even in mode `none`. On observation failure the static graph remains available. |
-| **Default** | `chosen` uses the local selection, or the preselection when no choice exists. An empty selection stays empty. With `none`, the step lists alternatives and ends `step.skipped` without starting a container. [Decision and amendment](../../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md) |
+| **Default** | `chosen` uses the local selection, or the preselection when no choice exists. An empty selection stays empty. With `none`, the step lists alternatives and ends `step.skipped` without starting a container. [Execution decision](../../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md) |
 
 The step guarantees that planning runs nothing, that a command is never guessed, and that an observed edge proves a
 call can reach a callee, never that it reaches only that one. A call no test executed keeps what the static steps
@@ -112,7 +112,11 @@ no call site
      recorder enters it from its environment (`dynamic.scripted`). .NET's recorder does not follow such a command.
 3. **Pick** (`dynamic.picked`). The App asks once for the whole step. On Yes, `dynamic.all_commands` includes
    one alternative per eligible suite, one start per app folder and each named CI stage.
-   The worker replays the locally approved set (`commands.chosen`). MCP and the CLI can ask for `preselected`.
+   Retry replays the locally approved set (`commands.chosen`). New defaults remain outside this set.
+   The plan lists missing approvals under `none_chosen`. MCP and the CLI can ask for `preselected`.
+   The module launcher verifies only matching suites in its own environment. An unsuccessful check leaves
+   the module unverified and the start still runs. A test step's variables require an explicit choice
+   to enter the start environment. Nested pytest suites without an independent run get `not_planned`.
    A [local choice](../../reference/configuration.md#project-settings-in-kiri) can grant file assignments
    (`file_env`) and process variables (`env`) independently. A change to a suite's arguments invalidates
    its private selection. A BuildKit test stage rejects private test inputs.

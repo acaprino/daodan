@@ -316,7 +316,7 @@ Si propone di raccogliere insieme le variabili mancanti e gli host previsti prim
 | Consenso per effetti reali | Perimetro del progetto e azione a rischio, da definire nella decisione 4 | Questione aperta nella spec proposta |
 | OTP e CAPTCHA | Emergono sulla pagina | Restano blocchi con la causa |
 
-Con la [scelta salvata dal 16 dicembre](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md) la pausa andrebbe prima del passo 7, quando il passo 4 ha reso disponibili le variabili. Si possono riusare `egress.collect` per gli host previsti e `variables_of` per i nomi noti, conservando anche quelli dei segreti CI mancanti. Le variabili citate soltanto nel codice restano fuori. I valori di prova richiedono il keyring. Oggi `env_values` sta in un JSON nella cache locale (`commands.py:375-385`).
+Con la [scelta salvata dal 16 dicembre](../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md) la pausa andrebbe prima del passo 7, quando il passo 4 ha reso disponibili le variabili. Si possono riusare `egress.collect` per gli host previsti e `variables_of` per i nomi noti, conservando anche quelli dei segreti CI mancanti. Le variabili citate soltanto nel codice restano fuori. I valori di prova richiedono il keyring. Oggi `env_values` sta in un JSON nella cache locale (`commands.py:375-385`).
 
 ## Segreti
 

@@ -2338,14 +2338,12 @@ CI_STEPS = [{"declared_in": "ci.yml#jobs.test.steps.2", "tests": "package.json#s
              "run": "npm run fixtures"}]
 
 
-def test_the_app_gets_the_ci_s_services_and_what_it_gives_the_tests_of_its_folder_and_nothing_more():
-    """The services the CI starts, the variables of their job and of the test step of the tests of the app's folder
-    that a job runs, and the steps before them (as `dynamic.services` and `dynamic.ci_steps` give them to an observer);
-    not those of another folder's tests, nor a value the CI computes, which is a gap. Without an app, none."""
+def test_the_app_keeps_the_service_and_setup_without_the_test_steps_environment():
+    """The job supplies the service URL. The test step's NODE_ENV is private to the test."""
     record = {"starts": [start(".", "start")], "services": [POSTGRES], "tests": CI_TESTS, "ci_steps": CI_STEPS}
     planned = app.plan(record)
     assert planned["beside"] == {"services": dynamic.services(record)["services"],
-                                 "env": {"DATABASE_URL": "postgres://localhost:5432/shelf", "NODE_ENV": "test"},
+                                 "env": {"DATABASE_URL": "postgres://localhost:5432/shelf"},
                                  "steps": [{"declared_in": "ci.yml#jobs.test.steps.2", "name": "Seed", "cwd": ".",
                                             "run": "node db/seed.js"}],
                                  "paths": {"postgres": "ci.yml#jobs.test.services.postgres"}}

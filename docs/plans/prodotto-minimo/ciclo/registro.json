@@ -1981,28 +1981,45 @@
     "DR-D14"
    ],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "La verifica prende le sole suite selezionate e rispetta la scelta vuota. Nessuna variabile del passo di test raggiunge automaticamente gli avvii. Riprova conserva la selezione. Una suite pytest annidata senza corsa autonoma ha una lacuna.",
    "criteri": [
     {
      "testo": "I test F6 passano senza xfail",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Sei difetti F6 riprodotti prima e superati senza xfail. 23 test passati in Kiri, tre xfail di altri rilievi. Nessun segnale dello script non selezionato, gli avvii web e api risultano pronti."
     },
     {
      "testo": "Ogni scelta ha una decisione tracciata",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "DR-D3 e DR-D14 nel piano e nell’ADR. Il controllo separato conserva l’esito di avvio anche con una suite fallita."
     },
     {
      "testo": "Nessun test prima verde è rosso",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Confronto sulla stessa selezione di nove file. Da 612 a 617 passati, nessun errore nuovo. Restano 18 fallimenti precedenti, nove nei prerequisiti CI e nove nei servizi."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/w3.md#command-selection",
+    "docs/adr/2026-12-21-verify-only-selected-suites-before-application-starts.md",
+    "tests/test_findings_selection.py",
+    "tests/test_codebase_map_dynamic_app.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-t8IWcvlBZ4M0cQMwtdstXr",
+    "https://modal.com/apps/alfio-caprino/main/ap-2mYzAoxZrsgy8P1wgB9Zhd",
+    "https://modal.com/apps/alfio-caprino/main/ap-JU0d0tOqG99SMFljfSjc8K",
+    "https://modal.com/apps/alfio-caprino/main/ap-uzbiE1S1sAERiYxlBHEEjh"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 31,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "La verifica prende le sole suite selezionate e rispetta la scelta vuota. Nessuna variabile del passo di test raggiunge automaticamente gli avvii. Riprova conserva la selezione. Una suite pytest annidata senza corsa autonoma ha una lacuna."
+    }
+   ]
   },
   {
    "codice": "D07.5",
@@ -4938,8 +4955,8 @@
    "blocca": [
     "D07.2"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Verifica separata nell’ambiente del modulo, limitata alle suite selezionate. Un test fallito lascia il modulo non verificato e il tentativo di avvio prosegue. (Decisione tecnica su delega esplicita del proprietario, 21 dicembre 2026)"
   },
   {
    "sigla": "DR-D4",
@@ -5055,8 +5072,8 @@
    "blocca": [
     "D07.2"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Riprova usa l’insieme approvato. Le nuove proposte richiedono una scelta esplicita. Un nuovo Sì può comprendere i nuovi comandi idonei. (Decisione tecnica su delega esplicita del proprietario, 21 dicembre 2026)"
   },
   {
    "sigla": "DR-D15",
@@ -5503,6 +5520,17 @@
    "testa": "cef91ac8e6285f55fe4de0631a4028d3275c7332",
    "eseguite": [
     "D12.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 31,
+   "data": "2026-12-21",
+   "testa": "e717d3e70ed9220c856d03d16eac59a143d3f790",
+   "eseguite": [
+    "D07.2"
    ],
    "chiuse": [],
    "riparazione": false,

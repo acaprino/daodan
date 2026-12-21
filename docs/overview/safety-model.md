@@ -134,7 +134,7 @@ recorded author is the person running Daodan apply
 
 Opening a saved map starts no analysis. During a new analysis, [step 7](../architecture/steps/07-run-and-observe.md)
 uses your saved local selection. Where there is no selection it uses eligible commands from the project.
-An explicitly empty selection stays empty. The [amended decision](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md#amendment-of-16-december)
+An explicitly empty selection stays empty. The [execution decision](../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md#decision)
 explains the default.
 
 | Interface | Skip tests and app launches |

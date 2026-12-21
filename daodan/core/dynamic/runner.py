@@ -151,7 +151,7 @@ def beside(
     if project is None and choices is None:
         return {
             "services": declared["services"],
-            "env": {**declared["env"], **stepped["env"]},
+            "env": declared["env"],
             "steps": stepped["steps"],
             "paths": _service_paths(record),
             "gaps": [*declared["gaps"], *stepped["gaps"]],

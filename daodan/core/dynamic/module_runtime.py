@@ -55,25 +55,23 @@ def cpus_seen(log: str) -> tuple[int, int] | None:
 
 
 def tests(record: dict, one: dict, project: Path | str | None = None, choices=None) -> list[dict]:
-    """The selected folder's declared suites. Keep the original cwd and argv where the pre-map has them."""
+    """Verify only selected suites. Standalone pilots can explicitly request all checks with choices=None."""
     from daodan.core import dynamic
     from daodan.core.dynamic import jvm
 
     root = posixpath.normpath(one["root"] or ".")
     jvm_tools = {program: tool for tool, programs in jvm.PROGRAMS.items() for program in programs}
-    # A convention discovered again by the launcher must not replace the reviewed command.
-    selected = {}
-    for choice in choices or ():
-        if choice.get("kind") == "tests":
-            selected.setdefault(dynamic.slot(choice), set()).add(choice.get("declared_in"))
+    def identity(test):
+        return dynamic.slot(test), dynamic.source(test), test.get("declared_in")
 
-    def omitted(test):
-        paths = selected.get(dynamic.slot(test))
-        return paths is not None and test.get("declared_in") not in paths
+    selected = {identity(choice) for choice in choices or () if choice.get("kind") == "tests" and choice.get("source")}
+    if choices is not None and not selected:
+        return []
+    declarations = [test for test in record.get("tests") or () if choices is None or identity(test) in selected]
 
     found = {}
-    for test in record.get("tests") or ():
-        if posixpath.normpath(test.get("root") or ".") != root or omitted(test):
+    for test in declarations:
+        if posixpath.normpath(test.get("root") or ".") != root:
             continue
         alternative = {**test, "kind": "tests", "root": root, "source": dynamic.source(test)}
         if test.get("grade") == GRADES["assistant"] and not any(
@@ -94,8 +92,8 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
                **({"script": script} if script and not test.get("argv") else {})}
         found.setdefault(tuple(argv) if argv else (None, path), row)
     if project is not None:
-        for run in _conventional_tests(record, one, Path(project)):
-            if omitted(run):
+        for run in _conventional_tests({**record, "tests": declarations}, one, Path(project)):
+            if choices is not None and identity(run) not in selected:
                 continue
             path = run.get("declared_in") or run["root"] or "."
             for key, entry in tuple(found.items()):

@@ -294,7 +294,7 @@ Three invariants hold over every part below (the owner, 13 December 2026):
   - F3 and F4, since revisions run inside the perimeter of an approved plan: rule 3 of
     [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md),
     the re-selection clauses of
-    [Run project commands for observation only when the person asks](2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)
+    [Verify only selected suites before application starts](2026-12-21-verify-only-selected-suites-before-application-starts.md)
     and [Keep each stated command as a log](2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md).
   - F5, since the planner then replaces the per-unit task: the input rules of
     [Let the commands model choose from an index of files what it reads](2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md),

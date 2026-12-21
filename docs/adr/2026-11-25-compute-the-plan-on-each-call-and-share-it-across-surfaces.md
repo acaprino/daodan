@@ -50,4 +50,4 @@ exposed its own per-step keys, so each surface showed its own version of the sta
 
 - [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)
 - [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)
-- [Run project commands for observation only when the person asks](2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)
+- [Verify only selected suites before application starts](2026-12-21-verify-only-selected-suites-before-application-starts.md)

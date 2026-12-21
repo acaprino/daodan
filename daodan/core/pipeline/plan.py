@@ -350,9 +350,9 @@ def _env_context(manifest, project: str | None, *, history: bool = False) -> dic
 
 def _listed(shown: list[dict], choices: list[dict] | None, env_ctx: dict | None = None) -> dict:
     """What an `observe` or `explore` action says of its commands: its `alternatives` (`_alternatives`),
-    `none_chosen`, the slots among theirs the person chose none for (`source` None in `commands.chosen`), each
-    `{kind, root, runner}` (`runner` None for a start), so the App shows them «Nessuno»; a slot the stored choice
-    leaves out arrives with its preselection; and `variables`, every slot's environment variables and CI pre-steps with
+    `none_chosen`, the slots explicitly declined or with a default outside the saved selection on replay, each
+    `{kind, root, runner}` (`runner` None for a start). A fresh Yes still asks for all eligible slots.
+    `variables` lists every slot's environment variables and CI pre-steps with
     values, sources, profiles and active choice (`dynamic.variables_of`)."""
     from daodan.core import commands, dynamic
 
@@ -361,6 +361,9 @@ def _listed(shown: list[dict], choices: list[dict] | None, env_ctx: dict | None 
         return one["kind"], root, runner if one["kind"] == "tests" else None
     held = {key(one) for one in shown}
     none = {key(choice) for choice in choices or () if choice.get("source") is None} & held
+    if choices is not None:
+        none.update({key(one) for one in shown if one.get("preselected")}
+                    - {key(one) for one in shown if one.get("chosen")})
     variables = []
     if env_ctx is not None and held:
         by_slot: dict[tuple, list[dict]] = {}

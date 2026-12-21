@@ -401,6 +401,7 @@ def plan(
     choices: list[dict] | None = None,
     ui_record: dict | None = None,
     verify: bool = False,
+    checks: list[dict] | None = None,
 ) -> dict:
     """Plan container process starts and optional browser exploration from `record`, `units`, and optional `ui_record`.
 
@@ -500,7 +501,8 @@ def plan(
             }
             _attach_docker_stages(planned_entry, record)
             if verify:
-                planned_entry["verify"] = module_runtime.tests(record, planned_entry, project, choices)
+                planned_entry["verify"] = module_runtime.tests(
+                    record, planned_entry, project, choices if checks is None else checks)
                 planned_entry["technologies"] = sorted({
                     technology for unit in units if unit_root(unit) == norm_root
                     for technology in unit.get("technologies") or ()
@@ -1107,6 +1109,7 @@ def explore(
     choices: list[dict] | None = None,
     report=None,
     graphs: dict | None = None,
+    checks: list[dict] | None = None,
 ) -> AppResult:
     """Plan UI exploration from `record_`, `technologies`, and cached `ui.json`, run in container, cache on `digest`."""
     from daodan.core import commands, edge_store, observed_entries, technologies, ui_context
@@ -1122,6 +1125,7 @@ def explore(
         choices=choices,
         ui_record=ui_context.recorded(manifest),
         verify=picked is not None or choices is not None,
+        checks=checks,
     )
     cache = Path(folder) / "explore.json"
     drivers = hashlib.sha256()

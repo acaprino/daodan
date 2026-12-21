@@ -57,7 +57,7 @@ di Kiri e nel cancello di test, e vanno corretti in ogni caso. Anche la metà LL
 e le prove della funzione non misurano ancora l'esito (C07.1, C07.4).
 
 **Che cosa è cambiato intorno.** Il passo dinamico ora non esegue nulla per default
-([ADR del 13 dicembre](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)): la
+([ADR sulle scelte di esecuzione](../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md)): la
 «corsa predefinita» della revisione oggi è il Sì dell'App (`dynamic.all_commands`) o `preselected` da MCP e riga di
 comando. I difetti restano gli stessi. C02.1 e C05.9 ora colpiscono anche il Sì dell'App, non solo MCP.
 

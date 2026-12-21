@@ -77,7 +77,7 @@ def test_a_test_folder_outside_every_python_project_uses_the_only_environment_th
 
 def test_manifests_inside_the_test_folders_are_fixtures_not_the_environment_nor_tests_of_their_own():
     """A test tree holds fixture projects: their manifests are not where the tests' dependencies are declared, and
-    a pytest declared inside the folders another pytest run is given is collected by that run."""
+    the parent may collect the inner tests. Its actual collection stays unverified until the run."""
     tests = [{"root": ".", "runner": "pytest", "declared_in": "tests/conftest.py", "args": ["tests"]},
              {"root": "tests/fixtures/app", "runner": "pytest", "declared_in": "tests/fixtures/app/pytest.ini",
               "args": []},
@@ -86,7 +86,8 @@ def test_manifests_inside_the_test_folders_are_fixtures_not_the_environment_nor_
              "tests/fixtures/app/pytest.ini", "tests/fixtures/lib/requirements.txt", "tools/pytest.ini"]
     found = plan(tests, files)
     assert [(run["root"], run["env"]) for run in found["runs"]] == [(".", "scripts"), ("tools", None)]
-    assert found["gaps"] == []
+    [gap] = found["gaps"]
+    assert (gap["kind"], gap["root"], gap["path"]) == ("not_planned", "tests/fixtures/app", "tests/fixtures/app/pytest.ini")
 
 
 def test_without_a_manifest_the_tests_run_in_an_empty_environment():

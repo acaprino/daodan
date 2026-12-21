@@ -408,13 +408,13 @@ def all_commands(offered: dict, overrides: list[dict]) -> list[dict]:
     return list(chosen.values())
 
 
-def _planned(record: dict, alternatives: list[dict], picks: list[dict], *, keep_defaults=True) -> dict:
+def _planned(record: dict, alternatives: list[dict], picks: list[dict]) -> dict:
     """`record` with, in each slot, the `tests` entry of one alternative alone: the one picked, else the preselected
     one, so the plan, and the key of its cache (`execution_cache.key`), stays the same when a slot is picked or left.
     An entry that is no alternative's stays, with the gaps it gives, except an unchosen `proposto` proposal."""
     from daodan.core.commands import GRADES
     slots = list(command_slots(alternatives))
-    kept = _defaults(slots) if keep_defaults else {}
+    kept = _defaults(slots)
     selected = {id(one) for one in picks}
     kept.update((key, one) for key, one in slots if id(one) in selected)
 
@@ -1183,8 +1183,8 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         if not job or job in seen_jobs:
             continue
         seen_jobs.add(job)
-        roots_for_job = job_roots.get(job)
-        is_other = bool(roots_for_job and norm not in roots_for_job)
+        roots_for_job = job_roots.get(job, {"."})
+        is_other = norm not in roots_for_job
         other_dir = sorted(roots_for_job)[0] if is_other else None
         computed = set(entry.get("computed") or ())
         for key, raw_val in (entry.get("job_env") or {}).items():
@@ -1196,6 +1196,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
 
     # 2. CI test steps env (exact folder first, other folders included with other_folder=True and never preselected)
     pre_steps: list[dict] = []
+    test_variables = set()
     explicit_steps = choice.get("ci_steps") if choice and "ci_steps" in choice else None
     for item in _slot_steps(record, norm, declared_in, test_roots):
         path = item["declared_in"]
@@ -1204,6 +1205,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
             step_root = offer_root(item, test_roots)
         is_other = step_root != norm
         if item.get("test"):
+            test_variables.add(f"ci:{path}")
             computed = set(item.get("computed") or ())
             for key, raw_val in (item.get("env") or {}).items():
                 text = None if key in computed else _given(raw_val)
@@ -1268,14 +1270,19 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         add(key, {"id": USER_ENV, "kind": USER_ENV, "source": "persona", "value": None, "hidden": True,
                   "has_value": key in (user_values or {}), "other_folder": False})
 
-    has_ci = any(opt["kind"] == "ci" and not opt["other_folder"] for opts in by_var.values() for opt in opts)
+    # A test step can be selected explicitly for a start, but is never its implicit runtime environment.
+    def eligible_for_default(option):
+        return kind == "tests" or option["id"] not in test_variables
+
+    local_ci = [opt for opts in by_var.values() for opt in opts if opt["kind"] == "ci" and not opt["other_folder"]]
     has_example = any(opt["kind"] == "example" and not opt["other_folder"] for opts in by_var.values() for opt in opts)
-    profiles = [p for p, ok in (("ci", has_ci), ("example", has_example)) if ok]
-    default_profile = "ci" if has_ci else "example" if has_example else None
+    profiles = [p for p, ok in (("ci", local_ci), ("example", has_example)) if ok]
+    default_profile = "ci" if any(map(eligible_for_default, local_ci)) else "example" if has_example else None
     active_profile = choice["env_profile"] if choice and "env_profile" in choice else default_profile
 
-    def _ci_default(opts: list[dict]) -> str | None:
-        exact = [o for o in opts if o["kind"] == "ci" and not o["other_folder"]]
+    def _ci_default(opts: list[dict], *, explicit=False) -> str | None:
+        exact = [o for o in opts if o["kind"] == "ci" and not o["other_folder"]
+                 and (explicit or eligible_for_default(o))]
         if not exact:
             return None
         own_steps = [o for o in exact if o.get("_own")]
@@ -1293,6 +1300,8 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         opts = by_var[name]
         ci_id, ex_id = _ci_default(opts), _example_default(opts)
         pre_id = ci_id if default_profile == "ci" else ex_id if default_profile == "example" else None
+        if choice and choice.get("env_profile") == "ci":
+            ci_id = _ci_default(opts, explicit=True)
         prof_id = ci_id if active_profile == "ci" else ex_id if active_profile == "example" else None
         if name in file_keys:
             prof_id = None  # Only an explicit process selection may shadow a file assignment.
@@ -1809,11 +1818,10 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
         bus.progress(STEP, len(waiting), len(waiting))
         staged = _stage_tests(manifest, snapshot, bus, say, record, choices, found[STAGES], work)
         starts = picked(found[APP], choices)
-        # Module verification uses the observer selection too. Unobserved mandatory checks stay in the record.
+        # Keep the declarations for preparation. Only selected observer alternatives may authorize a check.
         suites = [one for name, group in found.items() if name not in (APP, STAGES) for one in group]
-        verification = _planned(record, suites, picked(suites, choices), keep_defaults=False)
-        explored = _app(manifest, snapshot, bus, say, verification, starts,
-                        declared["gaps"] if declared else (), choices=choices, work=work, graphs=graphs)
+        explored = _app(manifest, snapshot, bus, say, record, starts, declared["gaps"] if declared else (),
+                        choices=choices, checks=picked(suites, choices), work=work, graphs=graphs)
         startup = explored.pop("sites", None)
         if startup is not None:  # the app reader owns the recorder that produced these calls
             from .app import STARTUP_OBSERVER as module
@@ -1881,7 +1889,8 @@ def _stage_tests(manifest: Path, snapshot, bus, say, record: dict, choices: list
 
 
 def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], told=(),
-         choices: list[dict] | None = None, *, work: list[dict], graphs: dict | None = None) -> dict:
+         choices: list[dict] | None = None, *, work: list[dict], graphs: dict | None = None,
+         checks: list[dict] | None = None) -> dict:
     """The app the project declares in `record` (the pre-map with the project's commands), in the folders of `picks`
     (the starts picked, `picked`), started and explored in the container (`app.explore`), with what the CI gives the
     tests of its folder (`app.plan`'s `beside`): the controls it showed are kept beside the manifest for the entries.
@@ -1917,7 +1926,7 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
     try:
         with egress.asking(APP), egress.within(project):  # its hosts are asked about together, as an observer's
             seen = app.explore(manifest, snapshot.root, record, digest, manifest.parent / RUNS / APP, pages=pages,
-                               picked=picks, choices=choices, report=report, graphs=graphs)
+                               picked=picks, choices=choices, checks=checks, report=report, graphs=graphs)
             check_apps(seen)
     except Exception as error:  # noqa: BLE001 - the exploration is one part of the step: the others stay
         cause = f"{type(error).__name__}: {error}"

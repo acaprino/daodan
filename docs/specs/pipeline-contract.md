@@ -130,9 +130,11 @@ can follow a failed assembly. Cancellation and an explicit stop at step 8 always
   A cached build model does not imply a current security catalog.
 - `run_and_observe` uses the saved selection by default, or the preselection where no selection exists.
   With `run_commands` set to `none` it plans, runs nothing and records `step.skipped` with the cause
-  ([decision and amendment](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
+  ([execution decision](../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md)).
   Yes runs every eligible command. The worker uses `preselected` for defaults or `chosen` for locally approved
-  alternatives. Each named Dockerfile test stage is independent.
+  alternatives. Each named Dockerfile test stage is independent. A retry leaves new defaults unselected.
+  Module verification may only repeat selected suites. A failed check leaves the module unverified and
+  permits the start attempt.
 
 The plan and the analysis revision include the same sources, including file readers, in their step and action
 results. `state` records progress, `reused`

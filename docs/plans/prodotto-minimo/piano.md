@@ -112,12 +112,12 @@ Delle 23 decisioni della deep review, 18 aspettano ancora una tua risposta. Le s
 | DR-D18 | Come verificare l’interprete GitLab? | F3, F14 | W2 | D04.6 | [ADR del 21 dicembre](../../adr/2026-12-21-preserve-ci-alternatives-and-report-unread-configuration.md). Misurare su più progetti e segnalare le parti senza prova. |
 | DR-D1 | APT: basta verificare i pacchetti dopo l'installazione, o la release del job deve anche scegliere l'immagine? | F2 | W3 | D07.6 | Aperta |
 | DR-D2 | «Pronto» deve voler dire «il processo serve» o «l'app è sana»? Le ricevute distinguono `partial`? | F5 | W3 | D07.7 | Aperta |
-| DR-D3 | La verifica dei moduli resta un'esecuzione separata con un cancello sui test, o riusa l'esito degli osservatori? Il test rosso blocca lo start? | F4, F6 | W3 | D07.2 | [Il test rosso non blocca il tentativo di avvio](../../adr/2026-12-18-try-a-modules-start-whatever-its-tests-say.md). Resta aperto il riuso degli esiti. |
+| DR-D3 | La verifica dei moduli resta un'esecuzione separata con un cancello sui test, o riusa l'esito degli osservatori? Il test rosso blocca lo start? | F4, F6 | W3 | D07.2 | [Verifica separata per le sole suite selezionate](../../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md). [Il test rosso non blocca il tentativo di avvio](../../adr/2026-12-18-try-a-modules-start-whatever-its-tests-say.md). |
 | DR-D4 | Più moduli condividono un container (APT, variabili, servizi) con conflitti segnalati, o girano separati? | F6, F15 | W3 | D10.3 | Aperta |
 | DR-D5 | Gli start scelti di un progetto (backend e frontend) girano insieme? | F5 | W3 | D07.7 | Aperta |
 | DR-D6 | CLI e worker sono start con uno stato proprio (`completed`, `running`)? | F5 | W3 | D07.7 | Aperta |
 | DR-D9 | `prepares` vuol dire «installare» o «preparare»? Dati, setup e servizi Compose dichiarati diventano passi opzionali? | F11 | W3 | D07.8 | Aperta |
-| DR-D14 | «Riprova» rigioca l'insieme approvato o quello mostrato? | F6 | W3 | D07.2 | Aperta |
+| DR-D14 | «Riprova» rigioca l'insieme approvato o quello mostrato? | F6 | W3 | D07.2 | [Solo l’insieme approvato. Un nuovo Sì può comprendere anche le novità.](../../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md) |
 | DR-D19 | Rieseguire `module-runtime` completo su `develop` con `explore=True`, risultati committati e regola scritta prima. | F18 | W3 | Nessuna attività del prodotto minimo | Aperta. Chiede una corsa a pagamento: nel piano la leggo come la corsa di base del pilota, D07.3. È una mia lettura |
 | DR-D21 | Un solo ambiente Python per unità, condiviso da indice, moduli e osservatore? L'indice solo wheel è ancora voluto? | F4 | W3 | D07.5 | Aperta |
 | DR-D10 | Gli esiti di preparazione ed esecuzione tornano al modello e al passo 9? | F18 | W4 | D08.4 | Aperta |

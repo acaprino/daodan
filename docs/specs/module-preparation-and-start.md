@@ -22,8 +22,9 @@ A run has two scripts in one container: `prepare`, which has the network behind 
 - One plan entry per selected start command, at the folder (`root`) of that command.
 - An entry carries its runtime `family`, its `surface`, its `build` when the start needs one, the services of its
   build unit, and, for a module to verify, its tests (`verify`) and the `technologies` of the build units at that folder.
-- The tests are the test commands the pre-map declares at the same folder, with their original working directory and
-  arguments. A test proposed by the commands model counts only when the person chose it. Where the runner supplies the
+- Step 7 passes the [selected observer suites](../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md) to the launcher.
+  Their checks keep the declared working directory and arguments. Rediscovering another test in the folder grants
+  no permission to run it. A model proposal requires an explicit choice. Where the runner supplies the
   invocation (Cargo, Go, .NET, Python, tox, Gradle, Maven, Ant, sbt), the dynamic observer of that family plans it.
 - The toolchains are those the registered technologies state for the entry, each with the file that declares it.
 - A start whose family is not one of `runner.FAMILIES`, or whose technology gives a reason, is not prepared: it is the
@@ -61,7 +62,7 @@ For each module, in this order; each later step runs only while the module's sta
 | Tests | each test of `verify`, in its own folder | 900 s each | `verify-<n>-<i>.log` | see below |
 | Start | the declared start, through `app.cjs` | 90 s to be ready (990 s for an entry whose `pilot` is `tauri`) | `driver-<n>.log`, `app-<n>.log` | see section 4 |
 
-- Every test of the module runs, also after another one failed, and each prints its own exit code
+- Every selected check runs even after another failed. Each prints its own exit code
   (`DAODAN-MODULE <n> test <i> <code>`). The module's record has one result per required test: `passed`, `failed`,
   `not_run` or `no_tests`. A suite that runs no test is `no_tests`, with the gap `no_tests`: code 5 from pytest or
   from unittest (from Python 3.12), told by its runner or by the command it starts (`python -m pytest`), or code 0
