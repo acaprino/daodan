@@ -46,9 +46,16 @@ the number of single and multi-document files read.
 
 An unlisted package needs its own dependencies and JavaScript or TypeScript source within its own
 package boundary. If the manager failed, require an independent lock and a declared script or export
-as well. Never upgrade these declarations to membership or resolved links. Exclude workspace roots
-and explicit workspace requests from this fallback. Check at least two projects and the negative
+as well. Never upgrade these declarations to membership or resolved links. The first replay excluded
+workspace roots and explicit workspace requests from this fallback. Check at least two projects and the negative
 controls of an empty package, a nested child supplying all code and a failed workspace.
+
+For the [scope comparison](w2/README.md#local-and-recursive-pnpm-queries), require
+the local pnpm query to return exactly its own directory outside a declared workspace.
+Inside a workspace keep the recursive query so it can establish membership. Keep roots
+with a workspace definition out of the fallback. An unlisted app with a workspace
+request also needs a recognised start and a non-empty build script. If a public source
+entry is present, require a parseable entry. Keep the manager's gaps in all cases.
 
 ### Transfer check outside the W2 sample
 

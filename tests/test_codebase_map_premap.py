@@ -1062,10 +1062,12 @@ def test_the_graph_keeps_file_names_and_refers_to_unnamed_or_ambiguous_units_by_
     assert module_graph.references(graph) == {"a": "apps/a", "b": "apps/b", "p": "scripts"}
 
 
-def test_writing_a_snapshot_derives_the_pre_map_before_anything_reads_the_project(tmp_path):
+def test_writing_a_snapshot_derives_the_pre_map_before_anything_reads_the_project(tmp_path, monkeypatch):
     """The pre-map is the first thing an analysis knows about a project: `snapshot.py write` leaves it beside the
     manifest with the module graph it is built on, and fresh."""
     import subprocess
+    # --no-engine controls the background indexer. Keep the module probes offline as well.
+    monkeypatch.setenv("DAODAN_CONTAINER", "off")
     project = tmp_path / "proj"
     for rel, text in PROJECTS["go_nested"].items():
         (project / rel).parent.mkdir(parents=True, exist_ok=True)

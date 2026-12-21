@@ -188,7 +188,7 @@ person sees when opening a map before the container pass. The full scan replaces
 | Maven, Gradle, sbt and Clojure | Literal package and toolchain declarations where supported | Reactor and build projects, sbt project names and edges, tools.deps units |
 | .NET and Visual C++ | XML package references and Visual C++ project declarations | Solution membership for `.sln` and `.slnx`, SDK projects and MSBuild references |
 | CMake, Autotools, Meson, Make and Bazel | Static configuration and commands where available | Configured projects, targets and build relationships |
-| Node and Deno | npm declarations and scripts, pnpm patterns, standalone Nx declarations and Deno units | npm packages and links, Nx, Lerna and Angular workspace models |
+| Node and Deno | npm declarations and scripts, standalone Nx declarations and Deno units | [The project's Node manager](../../adr/2026-12-21-query-node-projects-at-their-declared-workspace-scope.md) supplies package and workspace evidence, alongside Nx, Lerna and Angular models |
 | Python | Units outside frozen uv projects, requirements and literal settings | Frozen uv units and membership, evaluated tox settings |
 | Docker and Compose | Literal Compose service declarations | Resolved Compose configuration and external base images from BuildKit |
 

@@ -59,7 +59,7 @@ dalle verifiche su CI, moduli, chiamate e ingressi.
 **W2 · [PR #155](https://github.com/acaprino/daodan/pull/155).** D04.8 e D06.2 completate.
 La [misura dei moduli](../../../benchmarks/module-discovery/w2/README.md) trova 304 unità attese su 321 e 542 legami su 763.
 Il miglioramento complessivo lascia aperta la verifica di sette perdite su Hono e Polar.
-Le modifiche successive recuperano quattro dichiarazioni e 44 legami sui dati salvati del gestore.
+Le [tre scansioni complete](../../../benchmarks/module-discovery/w2/README.md#three-full-scans-before-the-scope-change) confermano il recupero di quattro dichiarazioni e 44 legami. Su Polar mancano ancora tre moduli presenti in W1. Il [confronto dei comandi pnpm](../../../benchmarks/module-discovery/w2/README.md#local-and-recursive-pnpm-queries) distingue il singolo progetto dal workspace dichiarato.
 Il [confronto su Polar e Dagster](../../../benchmarks/module-discovery/w2/README.md#local-python-targets) ripristina entrambi i collegamenti uv selezionando fra gli omonimi il pacchetto nella cartella indicata dal gestore. Restano da verificare tre unità e i risultati sul grafo completo.
 La [scansione rapida](../../../benchmarks/module-discovery/w2/README.md#fast-scans) sale da 106 a 123 moduli attesi. Conserva i 130 legami. Su 15 progetti ci sono 82 richieste di strumenti in attesa, una in più. I conteggi della scansione completa restano separati.
 La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. Le [matrici CI](../../../benchmarks/minimum-product/w2.md#matrix-comparison) spiegano altre 14 dichiarazioni e conservano tutte le 197 iniziali, due delle quali sono condizionali.

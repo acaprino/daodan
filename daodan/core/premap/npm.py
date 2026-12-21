@@ -17,7 +17,7 @@ from daodan.core.premap import node_workspaces, npm_lock, npm_start
 from daodan.core.premap.origins import origin
 
 NAME, VERSION, RANK = "npm", "bundled with Node", "model"  # the version that answers (`npm --version`) labels the facts
-CACHE_KEYS = ("npm-registry-aliases-v2", "npm-command-files-v2", "npm-manager-gaps-v1", "npm-workspace-roots-v3")
+CACHE_KEYS = ("npm-registry-aliases-v2", "npm-command-files-v2", "npm-manager-gaps-v1", "npm-workspace-roots-v4")
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("package.json",)
 MODEL_FACETS = ("units", "workspace")
@@ -82,8 +82,10 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
     if ordinary:
         batch.extend([{"tool": "npm", "argv": ["npm", "--version"], "cwd": ".", "env": env, "phase": "execute"},
                       {"tool": "npm", "argv": [*MODEL, *ordinary], "cwd": ".", "env": env, "phase": "execute"}])
-    batch.extend(node_workspaces.command(root, manager) for root, manager in native
-                 if manager in node_workspaces.PROBES)
+    for root, manager in native:
+        if manager in node_workspaces.PROBES:
+            workspace = _join(root, "pnpm-workspace.yaml") in context.inventory.headers
+            batch.append(node_workspaces.command(root, manager, workspace=workspace))
     batch.extend({"tool": "npm", "argv": HOSTS, "cwd": folder, "env": env, "phase": "execute"}
                  for folder in sorted(manifests) if npm_lock.needs_host_parser(manifests[folder]))
     return batch or None
@@ -113,6 +115,29 @@ def _unit(node, root):
     if entries := _entries(node, root):
         unit["config"] = {"entry_files": entries}
     return unit
+
+
+def _usable_entry(inventory, entries):
+    """A public source entry is stronger evidence than an unrelated script beside it.
+
+    Check only entries already in the inventory. Build outputs can still be absent.
+    The package manager lists paths without parsing the files they expose.
+    """
+    from daodan.core import manifest_syntax
+
+    present = False
+    for path in entries:
+        language = inventory.headers.get(path, {}).get("language")
+        if language not in node_workspaces.SCRIPT_LANGUAGES:
+            continue
+        present = True
+        text = inventory.text(path)
+        try:
+            manifest_syntax.tree(language, text)
+        except ValueError:
+            continue
+        return True
+    return not present
 
 
 def _json(result):
@@ -283,8 +308,10 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         elif not any(w["root"] == top for w in workspaces):
             workspaces.append({"tool": "npm", "root": top,
                                "members": sorted(place(n) for n in local if n.get("location") and place(n) not in other_roots)})
-    for folder in node_workspaces.independent(context.inventory, manifests, unlisted, failed):
+    for folder in node_workspaces.independent(context, manifests, unlisted, failed):
         unit = _unit(manifests[folder], folder)
+        if not _usable_entry(context.inventory, unit.get("config", {}).get("entry_files", ())):
+            continue  # retain the manager's gap and all source files
         unit.setdefault("config", {})["independent"] = True
         units.append(unit)
     facts = {"units": units, "workspace": workspaces, "command_files": command_files}

@@ -24,8 +24,9 @@ const members = Object.keys(lock.workspaces);
 const links = Object.entries(lock.packages).filter(([, p]) =>
   typeof p[0] === "string" && p[0].includes("@workspace:")).map(([name]) => name);
 console.log(JSON.stringify({members, links}))'"""
+PNPM_LIST = ["list", "--depth", "-1", "--json"]
 PROBES = {"yarn": ["sh", "-c", YARN], "bun": ["sh", "-c", BUN],
-          "pnpm": ["corepack", "pnpm", "--recursive", "list", "--depth", "-1", "--json"]}
+          "pnpm": ["corepack", "pnpm", "--recursive", *PNPM_LIST]}
 
 
 def scopes(inventory, documents):
@@ -45,35 +46,49 @@ def scopes(inventory, documents):
     return ordinary, native
 
 
-def command(root, manager):
+def command(root, manager, *, workspace=True):
     env = {"DAODAN_WORKSPACE": manager, "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0", "NODE_USE_ENV_PROXY": "1",
            "PATH": f"{preparation.T}/corepack/bin:{preparation.T}/bun/bin:{preparation.PATH}"}
-    return {"tool": "npm", "cwd": root, "phase": "prepare", "env": env, "argv": PROBES[manager]}
+    # A pnpm lock or version pin can belong to a single project. Recursive discovery
+    # outside a declared workspace also visits unrelated nested packages.
+    argv = ["corepack", "pnpm", *PNPM_LIST] if manager == "pnpm" and not workspace else PROBES[manager]
+    return {"tool": "npm", "cwd": root, "phase": "prepare", "env": env, "argv": argv}
 
 
-def independent(inventory, documents, unlisted, failed):
+SCRIPT_LANGUAGES = {"javascript", "typescript", "jsx", "tsx"}
+
+
+def independent(context, documents, unlisted, failed):
     """Workspace lists cannot identify independent packages outside their scope.
 
     Require a dependency declaration and source owned by the nearest package. After a
     failed probe, accept only an independently locked root with a script or public entry.
+    A local request can remain unresolved even when npm-start identifies an app.
     No membership, effective manager or links follow from this structural evidence.
     """
+    if not unlisted and not failed:
+        return []
+    inventory = context.inventory
+    starts = {row.get("root") for row in context.stated.get("starts", ()) if row.get("mode") in npm_start.MODES}
     candidates = set()
     for path in unlisted | failed:
         doc = documents[path]
         if "workspaces" in doc or _join(path, "pnpm-workspace.yaml") in inventory.headers:
             continue
-        if path in failed and not (any(isinstance(s, str) and s.strip() for s in _table(doc.get("scripts")).values())
+        scripts = _table(doc.get("scripts"))
+        if path in failed and not (any(isinstance(s, str) and s.strip() for s in scripts.values())
                                    or doc.get("exports") or doc.get("bin")):
             continue
         specs = [spec for _, _, spec in npm_lock.dependencies(doc)]
-        if specs and not any(spec.startswith("workspace:") for spec in specs):
+        build = scripts.get("build")
+        app = path in starts and isinstance(build, str) and build.strip()
+        if specs and (app or not any(spec.startswith("workspace:") for spec in specs)):
             candidates.add(path)
     if not candidates:
         return []
     owned = set()
     for file, header in inventory.headers.items():
-        if header.get("language") not in {"javascript", "typescript", "jsx", "tsx"}:
+        if header.get("language") not in SCRIPT_LANGUAGES:
             continue
         folder = posixpath.dirname(file) or "."
         while folder not in documents and folder != ".":
@@ -129,6 +144,8 @@ def read(command, answer, manifests, inventory):
         raw = _yarn(text)
     elif manager == "pnpm":
         raw = _pnpm(text, answer.get("root"), root, inventory, manifests)
+        if "--recursive" not in command["argv"] and set(raw) != {"."}:
+            raise ValueError("unexpected pnpm project scope")
     else:
         lock = json.loads(text)
         raw = {path or ".": [] for path in lock["members"]}

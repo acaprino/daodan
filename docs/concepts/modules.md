@@ -20,9 +20,11 @@ preserve the declarations and report the gap.
 A Node package outside a workspace can still own a module. When a workspace omits it,
 Step 4 looks for its own dependencies and script source within its nearest package boundary.
 After a failed probe, the package also needs its own lock, a script or public entry, and
-no other package in that manager scope. A workspace definition or a `workspace:` request
-leaves this decision to the manager. A declaration-only unit keeps the gap and supplies
-neither a workspace membership nor a resolved dependency.
+no other package in that manager scope. A workspace definition leaves the decision
+to the manager. A package with a `workspace:` request needs evidence of its own
+start and build. If the inventory contains exposed script sources, at least one must
+parse. The declaration keeps its gap and cannot establish membership or a resolved
+dependency. See [Node project scope](../adr/2026-12-21-query-node-projects-at-their-declared-workspace-scope.md).
 
 A **functional module** groups the parts that carry out a responsibility. In the
 [example shop](../overview/what-is-daodan.md), “Orders” can include the web form, its API

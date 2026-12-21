@@ -4,6 +4,11 @@ tests/modal_pytest.py's image locally):
     modal run tests/modal_pytest.py --command "python tests/fixtures/premap/outputs/record.py cargo rust_bin" \
         --fetch tests/fixtures/premap/outputs/rust_bin.json
 
+For npm and other Node managers in a synthetic fixture use Kiri, including its network policy.
+
+    modal run tests/modal_engine_pytest.py --command "python tests/fixtures/premap/outputs/record.py --node local_deps" \\
+        --fetch tests/fixtures/premap/outputs/local_deps.json
+
 The tool is its name in `container_runner.TOOLS`, and its version what the program of that name, else the one its first
 command runs (a path in the project, `./node_modules/.bin/turbo`, from that command's folder), answers to `--version`.
 Not recorded here (`OWN`, with the recorder of its own where there is one): a tool whose program answers none
@@ -61,7 +66,7 @@ OWN = {"angular-workspace": None, "daodan-dockerfile": None, "go": None, "zig": 
        "make": None, "autotools-model": None}
 
 
-def _asked(tool: str, name: str, path: Path, record: dict) -> tuple[list[dict], tuple, tuple]:
+def _asked(tool: str, name: str, path: Path, record: dict, *, project=None) -> tuple[list[dict], tuple, tuple]:
     """The tool's commands as the pre-map asks them of the case in `WORK`, the `yarn.lock` entries the sources before
     it refused and the toolchains the readers state (`premap.derive`); the other tools answer as the tests replay the
     case (`recording.answers`, or the runs of its corpus archive)."""
@@ -82,7 +87,7 @@ def _asked(tool: str, name: str, path: Path, record: dict) -> tuple[list[dict], 
         raise NotRecorded(f"{commands[0]['tool']}: not recorded")
     with tempfile.TemporaryDirectory() as out:
         manifest = Path(out) / "manifest.sqlite"
-        snapshot.read_project(WORK, manifest)
+        snapshot.read_project(project or WORK, manifest)
         premap.write(manifest, runner=runner)
     if missing:  # the tests' replay fails that source, and the tool would be asked under a pre-map they do not replay
         raise SystemExit(f"{name}: the recording holds no answer to {sorted(set(missing))}")
@@ -98,9 +103,7 @@ def _case(name: str) -> tuple[Path, dict]:
     shutil.rmtree(WORK, ignore_errors=True)
     projects = json.loads((HERE.parent / "projects.json").read_text(encoding="utf-8"))
     if name in projects:
-        for rel, text in projects[name].items():
-            (WORK / rel).parent.mkdir(parents=True, exist_ok=True)
-            (WORK / rel).write_text(text, encoding="utf-8", newline="\n")
+        _write_project(WORK, projects[name])
         path = HERE / f"{name}.json"
         return path, json.loads(path.read_text(encoding="utf-8"))
     if (CORPUS / "fixtures" / name).is_dir():
@@ -116,7 +119,52 @@ def _case(name: str) -> tuple[Path, dict]:
     return path, json.loads(gzip.decompress(path.read_bytes()))
 
 
+def record_node_project(name: str) -> None:
+    """Refresh a synthetic project's npm and workspace commands with the production Kiri runner."""
+    from daodan.core import egress
+    projects = json.loads((HERE.parent / "projects.json").read_text(encoding="utf-8"))
+    files = projects[name]
+    with tempfile.TemporaryDirectory() as out:
+        work = Path(out) / "project"
+        _write_project(work, files)
+        path = HERE / f"{name}.json"
+        record = json.loads(path.read_bytes())
+        commands, refused, toolchains = _asked("npm", name, path, record, project=work)
+        manifest = Path(out) / "manifest.sqlite"
+        snapshot.read_project(work, manifest)
+        with egress.analysis(str(work), allow_all_hosts=True):
+            results = container_runner.runner(manifest)(commands, toolchains, refused)
+            print(json.dumps(egress.answered(str(work))))
+        version = next((r["stdout"].strip() for c, r in zip(commands, results, strict=True)
+                        if c["argv"] == ["npm", "--version"] and not r["returncode"]), "workspace managers")
+        _store(path, record, "npm", commands, results, f"{version}: Kiri, outputs/record.py --node {name}")
+
+
+def _write_project(work, files):
+    for rel, text in files.items():
+        if Path(rel).is_absolute() or ".." in Path(rel).parts:
+            raise ValueError(f"invalid project file {rel!r}")
+        (work / rel).parent.mkdir(parents=True, exist_ok=True)
+        (work / rel).write_text(text, encoding="utf-8", newline="\n")
+
+
+def _store(path, record, tool, commands, results, version):
+    old = [n for n, run in enumerate(record["runs"]) if run["command"]["tool"] == tool]
+    kept = [run for run in record["runs"] if run["command"]["tool"] != tool]
+    at = old[0] if old else len(kept)
+    kept[at:at] = [{"command": c, "result": r} for c, r in zip(commands, results, strict=True)]
+    record["runs"] = kept
+    record["versions"][tool] = version
+    text = json.dumps(record, indent=1) + "\n"
+    path.write_bytes(gzip.compress(text.encode("utf-8"), 9, mtime=0) if path.suffix == ".gz" else text.encode("utf-8"))
+    print(f"{path.stem}: {len(commands)} {tool} commands, {sum(r['returncode'] != 0 for r in results)} failed")
+
+
 def main(tool: str, *cases: str) -> None:
+    if tool == "--node":
+        for name in cases:
+            record_node_project(name)
+        return
     require_container("the tools' answers")
     if tool in OWN or container_runner.TOOLS[tool].get("asks"):
         raise SystemExit(f"{tool} needs what this script does not set up: "
@@ -137,16 +185,8 @@ def main(tool: str, *cases: str) -> None:
         said += printed
         if stated := [*planned, *container_runner.setup_gaps(said, setup["stderr"])]:
             results[0]["gaps"] = stated
-        old = [n for n, run in enumerate(record["runs"]) if run["command"]["tool"] == tool]
-        kept = [run for run in record["runs"] if run["command"]["tool"] != tool]
-        at = old[0] if old else len(kept)
-        kept[at:at] = [{"command": c, "result": r} for c, r in zip(commands, results)]
-        record["runs"] = kept
-        record["versions"][tool] = (f"{version}: tests/fixtures/premap/outputs/record.py, in tests/modal_pytest.py's"
-                                    " image, not Daodan's engine")
-        text = json.dumps(record, indent=1) + "\n"
-        path.write_bytes(gzip.compress(text.encode("utf-8"), 9, mtime=0) if path.suffix == ".gz" else text.encode("utf-8"))
-        print(f"{name}: {len(commands)} {tool} commands, {sum(r['returncode'] != 0 for r in results)} failed")
+        _store(path, record, tool, commands, results,
+               f"{version}: tests/fixtures/premap/outputs/record.py, in tests/modal_pytest.py's image, not Daodan's engine")
 
 
 if __name__ == "__main__":

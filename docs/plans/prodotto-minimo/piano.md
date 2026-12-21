@@ -107,7 +107,7 @@ Delle 23 decisioni della deep review, 18 aspettano ancora una tua risposta. Le s
 
 | Sigla | Domanda | Rilievi | Wave | Attività che aspettano | Stato |
 | --- | --- | --- | --- | --- | --- |
-| DR-D7 | Come ricostruire i workspace pnpm, Yarn e Bun? | F7 | W2 | D04.5 | [ADR del 21 dicembre](../../adr/2026-12-21-read-node-workspaces-with-the-projects-package-manager.md). Usare in Kiri il gestore ufficiale del progetto. |
+| DR-D7 | Come ricostruire i workspace pnpm, Yarn e Bun? | F7 | W2 | D04.5 | [ADR del 21 dicembre](../../adr/2026-12-21-query-node-projects-at-their-declared-workspace-scope.md). Usare in Kiri il gestore ufficiale del progetto. |
 | DR-D8 | L'inventario registra ogni file visitato? Linguist toglie evidenze di stack e sicurezza o solo statistiche? Disattivare `IGNORED_DIVE_PATHS` del fork è voluto? | F1, F12 | W2 | D01.2 | [ADR del 21 dicembre](../../adr/2026-12-21-keep-bundled-sources-and-their-links-in-the-analysis.md). Conservare i collegamenti e le fonti rilevanti, incluse librerie, CSS e JavaScript in `vendor/` e `cache/`. |
 | DR-D18 | Come verificare l’interprete GitLab? | F3, F14 | W2 | D04.6 | [ADR del 21 dicembre](../../adr/2026-12-21-preserve-ci-alternatives-and-report-unread-configuration.md). Misurare su più progetti e segnalare le parti senza prova. |
 | DR-D1 | APT: basta verificare i pacchetti dopo l'installazione, o la release del job deve anche scegliere l'immagine? | F2 | W3 | D07.6 | Aperta |

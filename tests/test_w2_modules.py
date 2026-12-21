@@ -266,6 +266,83 @@ def test_colliding_workspace_names_keep_members_and_unrelated_links():
     assert {g["path"] for g in gaps} == {"client", "blue", "red"}
 
 
+def test_pnpm_reads_its_local_project_without_recursing_outside_a_workspace(tmp_path):
+    from daodan.core.premap import npm, npm_lock
+
+    # A manager pin is inherited by a nested package. Only the inner workspace registers members.
+    manifest = project(tmp_path, {
+        "package.json": '{"private":true,"packageManager":"pnpm@10.0.0"}',
+        "pnpm-lock.yaml": "importers: {'.': {}}",
+        "tool/package.json": '{"name":"cmd","dependencies":{"lib":"*"}}',
+        "tool/file.ts": "export {};",
+        "inner/package.json": '{"name":"workspace"}',
+        "inner/pnpm-workspace.yaml": "packages: ['child']",
+        "inner/child/package.json": '{"name":"child"}',
+    })
+    requests = []
+
+    def run(commands):
+        answers = []
+        for cmd in commands:
+            folder = cmd["cwd"]
+            requests.append((folder, "--recursive" in cmd["argv"]))
+            paths = ["/work"] if folder == "." else ["/work/inner", "/work/inner/child"]
+            answers.append({"returncode": 0, "root": "/work", "stderr": "",
+                            "stdout": json.dumps([{"path": p} for p in paths])})
+        return answers
+
+    report = premap.write(manifest, sources=(npm_lock, npm), runner=run)
+    assert sorted(requests) == [(".", False), ("inner", True)]
+    assert {u["root"] for u in report["units"]} == {".", "tool", "inner", "inner/child"}
+    [workspace] = report["workspace"]
+    assert workspace["root"] == "inner" and workspace["members"] == ["inner/child"]
+    assert any(g.get("path") == "tool" and g["kind"] == "model_partial" for g in report["gaps"])
+
+
+def test_local_pnpm_query_rejects_an_unrequested_child():
+    from types import SimpleNamespace
+    import pytest
+    from daodan.core.premap import node_workspaces
+
+    command = node_workspaces.command(".", "pnpm", workspace=False)
+    answer = {"returncode": 0, "root": "/work", "stdout": '[{"path":"/work"},{"path":"/work/lib"}]'}
+    with pytest.raises(ValueError, match="unexpected pnpm project scope"):
+        node_workspaces.read(command, answer, {".": {}, "lib": {}}, SimpleNamespace(_pnpm_importers={".": {}}))
+
+
+def test_omitted_packages_keep_launch_evidence_separate_from_local_resolution(tmp_path):
+    from daodan.core.premap import npm, npm_lock, npm_start
+
+    application = json.dumps({"scripts": {"dev": "vite", "build": "vite build"},
+                              "dependencies": {"ui": "workspace:*", "vite": "7"}})
+    library = json.dumps({"name": "tool", "exports": {".": "./src/index.ts"},
+                          "peerDependencies": {"events": "*"}})
+    manifest = project(tmp_path, {
+        "package.json": '{"packageManager":"pnpm@10.0.0"}',
+        "pnpm-workspace.yaml": "packages: ['packages/*']",
+        "packages/ui/package.json": '{"name":"ui"}',
+        "app/package.json": application, "app/index.js": "export {};",
+        "empty/package.json": application,
+        "empty/nested/package.json": "{}", "empty/nested/index.js": "export {};",
+        "other/package.json": application.replace('"vite"', '"vitest"', 1), "other/index.js": "export {};",
+        "blank/package.json": application.replace("vite build", "  "), "blank/index.js": "export {};",
+        "original/package.json": library, "original/src/index.ts": "export function run() {}",
+        "generated/package.json": library, "generated/src/index.ts": "export { {{ api_name }} };",
+        "generated/valid.ts": "export {};",
+    })
+
+    def run(commands):
+        return [{"returncode": 0, "root": "/work", "stderr": "",
+                 "stdout": '[{"path":"/work"},{"path":"/work/packages/ui"}]'} for cmd in commands]
+
+    record = premap.write(manifest, sources=(npm_lock, npm_start, npm), runner=run)
+    assert record["workspace"][0]["members"] == ["packages/ui"]
+    independent = {unit["root"] for unit in record["units"] if unit.get("config", {}).get("independent")}
+    assert independent == {"app", "original"}
+    assert not any(u.get("depends_on") for u in record["units"])
+    assert independent <= {g.get("path") for g in record["gaps"]}
+
+
 def test_independent_code_outside_a_workspace_survives_without_inventing_links(tmp_path):
     from daodan.core.premap import npm, npm_lock
 

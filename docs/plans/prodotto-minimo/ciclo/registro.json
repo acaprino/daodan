@@ -1496,7 +1496,12 @@
     "https://github.com/acaprino/daodan/actions/runs/50889143890",
     "benchmarks/module-discovery/w2/README.md",
     "benchmarks/module-discovery/w2/comparison.jsonl",
-    "docs/adr/2026-12-21-read-node-workspaces-with-the-projects-package-manager.md"
+    "docs/adr/2026-12-21-query-node-projects-at-their-declared-workspace-scope.md",
+    "benchmarks/module-discovery/w2/README.md#three-full-scans-before-the-scope-change",
+    "benchmarks/module-discovery/w2/manager-probes.jsonl",
+    "benchmarks/module-discovery/manager_probe.py",
+    "tests/test_w2_modules.py",
+    "tests/fixtures/premap/outputs/local_deps.json"
    ],
    "madre": null,
    "storia": [
@@ -1511,6 +1516,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "ADR del 21 dicembre 2026. DR-D7. Ricostruire i workspace con il gestore del progetto e mantenere le lacune in caso di errore."
+    },
+    {
+     "giro": 25,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. Sui grafi completi di tre progetti tornano quattro delle sette dichiarazioni perse e 44 legami. Su otto progetti il confronto di 18 coppie di risposte di pnpm mostra quando interrogare la sola radice. Verificare su tutte le mappe il nuovo criterio, le tre unità di Polar e la proprietà dei file."
     }
    ]
   },
@@ -5337,6 +5348,17 @@
    "testa": "27f97a3db66dc129dce5b9b8eefb7f5d31d5bcf9",
    "eseguite": [
     "D04.7"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 25,
+   "data": "2026-12-21",
+   "testa": "78f02dc7c15b9b905c32173e3fe3fd9e2d0cab62",
+   "eseguite": [
+    "D04.5"
    ],
    "chiuse": [],
    "riparazione": false,

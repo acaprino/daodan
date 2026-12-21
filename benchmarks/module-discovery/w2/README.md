@@ -153,6 +153,61 @@ family. Deno and pnpm share two Hono folders. The manager was never rerun. These
 are reader results only. The full graph, file ownership and the three other Polar units remain
 unverified on the changed code.
 
+### Three full scans before the scope change
+
+The [targeted Kiri rerun](https://modal.com/apps/alfio-caprino/main/ap-taXrhpUCKeV0kDWWwzbhDR)
+at `d6a800ec4` used the same pins, one run each. Counts below compare the first
+W2 observation with that rerun. They verify the replay in the full pipeline.
+
+| Case | Expected units found | Expected links found | Files with wrong owner | VM seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Blueprint | 22 → 22 | 111 → 111 | 0 → 0 | 216 |
+| Hono | 16 → 19 | 8 → 16 | 30 → 0 | 142 |
+| Polar | 77 → 78 | 101 → 137 | 396 → 388 | 463 |
+
+Polar still lacks the repository root, the CLI library and an adapter example
+previously detected in W1. Even with the same unit count as W1, file assignment
+is worse there (185 wrong in W1). Check paths and owners again in the shared run.
+
+### Local and recursive pnpm queries
+
+Run the [same two queries](../manager_probe.py) from each selected folder of the
+eight pinned projects. The [18 pairs](manager-probes.jsonl) cover two scopes.
+A project lookup must include its own folder. A workspace lookup must preserve
+the registered siblings. A reply is usable only if the command succeeded and the
+returned paths are present in its JSON. Gaps remain separate from package identity.
+
+| Folder | Recursive list | Local list |
+| --- | --- | --- |
+| Polar root | Exit 1, empty output | The root alone |
+| React Native Obytes template root | Exit 0, no usable JSON paths | The root alone |
+| GraphiQL and Dokploy workspace roots | 27 and 5 projects | One project each |
+| GraphiQL Next.js example and Dokploy email package | The same 27 and 5, omitting the queried folder | The queried folder |
+| Polar clients, Hono and Beekeeper Studio roots | 22, 9 and 3 projects | Same counts |
+| Remaining nine checks | Each reports its own folder | Same result |
+
+Both roots without a workspace definition in the first two rows need the local
+query. A package manager pin applies below the root without making those packages
+members. The recursive query is still necessary when the workspace is declared.
+The [first four](https://modal.com/apps/alfio-caprino/main/ap-MR82dreK17Eli0nd4Cf8MX)
+and [other four](https://modal.com/apps/alfio-caprino/main/ap-ffPaNGAIu5jC6xgefdJn5Z)
+ran with Kiri. No network approvals were requested. Run both cohorts together with
+
+```sh
+modal run tests/modal_engine_pytest.py --command "python benchmarks/module-discovery/manager_probe.py probes.jsonl" --fetch probes.jsonl
+```
+
+[Reader controls](../../../tests/test_w2_modules.py) exercise a standalone root with
+a nested workspace and unlisted packages with their own sources. A launch and build
+can establish an application even if a workspace dependency is unresolved. A
+declared public source must parse when present. The controls retain the manager
+gap and reject a template with an invalid entry, a test-only script and a parent
+whose child owns all the code. [Scope decision](../../../docs/adr/2026-12-21-query-node-projects-at-their-declared-workspace-scope.md).
+
+The [recorded fixture](../../../tests/fixtures/premap/outputs/local_deps.json) uses
+the [Kiri recorder](../../../tests/fixtures/premap/outputs/record.py) for all five Node
+commands. In that run Yarn Classic found no workspace. Its failure is retained.
+
 ## Earlier fixes and reference review (D04.7, D04.8)
 
 Use the [module definition](../../../docs/concepts/modules.md) and [cause IDs](../results/causes.md).

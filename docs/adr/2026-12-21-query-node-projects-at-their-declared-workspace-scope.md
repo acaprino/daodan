@@ -1,4 +1,4 @@
-# Read Node workspaces with the project's package manager
+# Query Node projects at their declared workspace scope
 
 - **Status:** Accepted
 - **Date:** 2026-12-21
@@ -19,7 +19,11 @@ declared manager. npm is the default when no manager is identified.
 
 `node_workspaces.scopes` groups manifests by root and manager. `npm.commands` and
 `node_workspaces.command` supply commands for Kiri. Use npm's query, pnpm's recursive
-list, Yarn's version-specific workspace output or Bun's workspace lock data.
+list for a pnpm workspace, Yarn's version-specific workspace output or Bun's workspace
+lock data. A pnpm root without a `pnpm-workspace.yaml` uses the project's local list.
+Require exactly that folder. Recursive discovery there can pick up unrelated projects
+or fail on duplicate names.
+
 `npm.read` keeps packages, workspace membership and dependency links separate.
 `node_workspaces.read` retains distinct member paths even when names collide.
 For pnpm, local links require the declaring request and a matching importer resolution.
@@ -34,12 +38,17 @@ For pnpm, local links require the declaring request and a matching importer reso
 
 The full scan may take longer. If a probe fails, keep the gap. A standalone package
 can still have its own technical identity under the evidence rules of
-`node_workspaces.independent`. This alone proves no membership or resolved link.
+`node_workspaces.independent`. Its own dependencies and source must belong to that
+package. For a workspace request, require a recorded start and build as additional
+evidence. If an exposed JavaScript or TypeScript source is present, at least one such
+entry must parse. A file intended for generation may still be useful as input.
+Preserve those files and any gaps. These declarations prove no membership or resolved link.
 A replay with supplied paths can test link resolution only. Changes after a full
 measurement still require a new map for end-to-end confirmation.
 
 ## Evidence
 
+- [Local and recursive pnpm answers on eight pins](../../benchmarks/module-discovery/w2/README.md#local-and-recursive-pnpm-queries)
 - [Workspace models and saved evidence](../../benchmarks/module-discovery/w2/README.md#workspace-models-d045)
 - [Transfer and negative controls](../../benchmarks/module-discovery/w2/README.md#guard-against-overfitting)
 - [Workspace reader](../../daodan/core/premap/node_workspaces.py)
