@@ -51,7 +51,8 @@ def test_only_the_exact_functions_solve_a_search(task):
     right = sorted(check.REFERENCE[task])
     assert check.functions(task, answer(reversed(right))) == {"solved": True, "missing": [], "extra": []}
     assert check.functions(task, answer(right[1:])) == {"solved": False, "missing": right[:1], "extra": []}
-    assert check.functions(task, answer([*right, "manage.py::main"]))["extra"] == ["manage.py::main"]
+    assert check.functions(task, answer([*right, "manage.py::main"])) == {
+        "solved": False, "missing": [], "extra": ["manage.py::main"]}
     without_class = [name.split("::")[0] + "::" + name.split(".")[-1] for name in right]
     assert not check.functions(task, answer(without_class))["solved"]
     assert check.functions(task, answer([]))["missing"] == right
@@ -123,10 +124,12 @@ def test_an_edit_that_does_not_apply_is_not_solved_and_says_why(project, given):
     assert not verdict["solved"] and verdict["cause"]
 
 
-def test_the_judge_leaves_the_clone_as_it_was(project):
-    before = git(project, "count-objects", "-v"), git(project, "status", "--porcelain")
-    check.edit(REFERENCE, project)
-    assert (git(project, "count-objects", "-v"), git(project, "status", "--porcelain")) == before
+def test_the_judge_leaves_the_clone_as_it_was(project, tmp_path):
+    clone = tmp_path / "clone"  # its own: the other tests have already judged this edit on `project`
+    git(tmp_path, "clone", "-q", "--no-hardlinks", str(project), str(clone))
+    before = git(clone, "count-objects", "-v"), git(clone, "status", "--porcelain")
+    assert check.edit(REFERENCE, clone)["solved"]
+    assert (git(clone, "count-objects", "-v"), git(clone, "status", "--porcelain")) == before
 
 
 @pytest.fixture(scope="module")

@@ -1,6 +1,6 @@
 case	flow	step	turn	stage	site	has	proof	observe	expected	control	condition
 robot-shop	Product addition to the cart	1	0	setup	web/static/index.html:46	href="product/{{ prod.sku }}"	browser	path	/product/STAN-1	=	The run opens /, then the category Robot, then the article Stan, and never reloads. nginx has no file for a direct visit.
-robot-shop	Product addition to the cart	2	0	setup	mongo/catalogue.js:15	sku: 'STAN-1', name: 'Stan'	browser	GET /api/catalogue/product/STAN-1 price	67	=	The page loads the article to add twice at its seeded price. The seed runs only on an empty Mongo volume.
+robot-shop	Product addition to the cart	2	0	setup	mongo/catalogue.js:15	sku: 'STAN-1', name: 'Stan', description: 'Observability guru', price: 67	browser	GET /api/catalogue/product/STAN-1 price	67	=	The page loads the article to add twice at its seeded price. The seed runs only on an empty Mongo volume.
 robot-shop	Product addition to the cart	3	0	setup	user/server.js:75	uuid: 'anonymous-' + r	browser	text .footer	{cart}	=	Read the id on the product page and keep it as {cart}. The start page asks for two ids and the last answer wins.
 robot-shop	Product addition to the cart	4	0	setup	web/static/index.html:35	Empty	browser	text .carttotal	Empty	=	The menu shows no total before the first gesture.
 robot-shop	Product addition to the cart	5	0	setup	cart/server.js:171	data == null	store	EXISTS {cart}	0	=	Redis holds no cart under the id.

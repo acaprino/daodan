@@ -40,6 +40,19 @@ def test_the_control_confirms_the_last_gesture_and_misses_its_effect_on_the_page
     assert all(row["control"] not in {"=", "-", row["expected"]} for row in ended["effect"])
 
 
+def test_every_total_of_the_cart_is_the_seeded_price_times_the_articles_that_were_kept():
+    [seed] = [row for row in steps("robot-shop") if row["stage"] == "setup" and "price: " in row["has"]]
+    price = int(seed["has"].split("price: ")[1])
+    assert seed["expected"] == str(price)
+    totals = [row for row in steps("robot-shop") if "total" in row["observe"] and row["turn"] != "0"]
+    assert len(totals) == 8  # Redis, the answer, the menu and the stored cart, for each of the two gestures
+    for row in totals:
+        turn = int(row["turn"])
+        for text, articles in ((row["expected"], turn), (row["control"], 1)):
+            if text not in {"=", "-"}:
+                assert float(text.split()[-1].lstrip("€")) == price * articles, row
+
+
 @pytest.mark.parametrize("fault, kept", [(False, 1), (True, 0)])
 def test_the_trigger_answers_the_insert_and_keeps_no_row(fault, kept):
     [trigger] = [row["control"] for row in steps("linkding") if row["stage"] == "fault"]

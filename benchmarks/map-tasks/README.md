@@ -72,6 +72,10 @@ Two arms, and one difference between them.
 | Prompt | `context`, the task, `answer` | `context`, `map`, the task, `answer` |
 | Tools | Read, Grep, Glob, Edit, Write | The same, and the six map tools above |
 
+Every copy, of both arms, stands at the absolute path where the index was built: a run of Daodan is bound to that
+folder, and in any other every map tool answers `snapshot and state target bindings differ`. So the copies replace
+one another at that path, or each session has a machine of its own.
+
 The prompt joins those texts of `tasks.json` with an empty line between them. `edit` has no `answer`: its answer is
 the diff of the copy. The launcher makes it after the session with `git add -A -- . ':(exclude).daodan'` and
 `git diff --cached --binary COMMIT`.
@@ -80,7 +84,7 @@ Fixed for every run:
 
 | Parameter | Value |
 | --- | --- |
-| Models | Qwen 4 (`openrouter-qwen4-35b`) and Sonnet (`openrouter-sonnet`), profiles of `.mukade/endpoints.json` |
+| Models | Qwen 4 (`openrouter-qwen4-35b`) and Sonnet (`openrouter-sonnet`), profiles of `.mukade/endpoints.json`: the two models to test on, by the [owner's rule of 18 December 2026](../stack-review/README.md) |
 | Context limit | 200,000 tokens for both models, the smaller of the two windows, and 16,384 tokens of output for each request |
 | Agent | Claude Code at the version `review-recall/modal_review.py` pins, one `claude -p` session, no subagent, no shell, no web, no settings or plugin of the project |
 | Limits of a run | 60 turns and 1,500 seconds, as in the end-to-end gate of `context-retrieval` |
@@ -89,8 +93,8 @@ Fixed for every run:
 
 The agent has no shell, so no code of the project runs outside Daodan's container. This folder never enters the
 machine of the sessions: it receives the checkout, the index and the prompt. The index is built once, in a VM with
-Kiri, and serves every `map` run. Before the first session `codebase_map_index` with `check=true` must say `fresh`
-there, for the search index and for the calls. The map is not indexed again during a run.
+Kiri, and serves every `map` run. Before each `map` session `codebase_map_index` with `check=true` must say `fresh`
+in its copy, for the search index and for the calls. The map is not indexed again during a run.
 
 No launcher exists yet, and no record in this repository shows Claude Code answering on the Qwen 4 profile. D15.3
 writes the launcher and tries each profile with one request before it pays for the index. A model that does not
@@ -110,7 +114,8 @@ Every count comes from the session's `stream-json` events or from the pipeline, 
 | Time and cost | Seconds of the session. The four token counts at the endpoint's list price of the day, written in the record. The cost Claude Code prints is not used: it prices a model it does not know as Opus |
 
 A run is invalid when the gateway failed, another model answered, the tools of the `init` event are not those of its
-arm, or the map's server did not connect. It is repeated alone and stays in the report with its cause and cost. The
+arm, the map's server did not connect, or the map refused its own run (`fresh` was not said, or a tool answered that
+the bindings differ). It is repeated alone and stays in the report with its cause and cost. The
 third invalid run closes that cell as not measured.
 
 ## Decision rule
