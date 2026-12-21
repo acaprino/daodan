@@ -9,7 +9,7 @@ version the files hold is the release's notes on GitHub; the pull request into m
   each relation the colour of its family, and a key under the graph names every colour.
 - The viewer uses Sigrid 0.0.64. Choosing a flow keeps all its steps in view, the sidebar's collapse button sits on
   the account row, and headers, search fields and trees share one navigation column. The viewer shows observed steps,
-  incomplete sources and recovery advice.
+  incomplete sources and recovery advice. The Windows app bundles Mukade 0.1.19.
 - Senior Review has a Rust specialist. Reviewers cite calls that the map run actually executed, check unit and
   scale errors and twenty common web attacks, and an uncertain verdict names the fact that would decide it.
 - Before restoring npm dependencies, Daodan refuses a release that the local catalog marks as known malware.
