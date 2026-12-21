@@ -1097,3 +1097,86 @@ test('locates FFmpeg package operands in build instructions, including continued
     '/win/Dockerfile:4',
   ]);
 });
+
+test('finds a jsdom dependency independently of its Jest environment', async () => {
+  const files = {
+    'web/package.json': JSON.stringify({ devDependencies: { dom: 'npm:jsdom@27' } }),
+    'demo/package.json': JSON.stringify({
+      devDependencies: { '@types/jsdom': '1', 'jest-environment-jsdom': '1' },
+      jest: { testEnvironment: 'jsdom' },
+    }),
+  };
+  expect(await toolSites('jsdom', files)).toStrictEqual(['/web/package.json']);
+});
+
+test('finds Uvicorn in Python requirements and optional groups', async () => {
+  const files = {
+    'cli/requirements.txt': 'uvicorn[standard]==0.38.0',
+    'api/pyproject.toml': '[project]\nname="app"\n[project.optional-dependencies]\nweb=["uvicorn"]',
+    'other/requirements.txt': 'fastapi\nuvicorn-worker',
+  };
+  expect(await toolSites('uvicorn', files)).toStrictEqual([
+    '/api/pyproject.toml',
+    '/cli/requirements.txt',
+  ]);
+});
+
+test('finds reqwest on a Cargo member and a renamed crate, excluding local paths', async () => {
+  const files = {
+    'Cargo.toml': '[workspace]\nmembers=["api"]\n[workspace.dependencies.reqwest]\nversion="0.11"',
+    'api/Cargo.toml': '[package]\nname="api"\n[dependencies.reqwest]\nworkspace=true',
+    'app/Cargo.toml':
+      '[package]\nname="app"\n[dependencies]\nweb={package="reqwest",version="0.12"}',
+    'local/Cargo.toml': '[package]\nname="demo"\n[dependencies]\nreqwest={path="../lib"}',
+  };
+  expect(await toolSites('reqwest', files)).toStrictEqual(['/api/Cargo.toml', '/app/Cargo.toml']);
+});
+
+test('reads the CocoaPods version in a paired lock without evaluating Ruby', async () => {
+  const lock = 'PODS:\n  - Lib (1.0.0)\nCOCOAPODS: 1.16.2\n';
+  const files = {
+    'ios/Podfile': 'raise "do not run"',
+    'ios/Podfile.lock': lock,
+    'vendor/app/Podfile': 'target "Demo" do\nend',
+    'vendor/app/Podfile.lock': lock,
+    'alone/Podfile.lock': lock,
+    'nested/Podfile': 'target "Demo" do\nend',
+    'nested/Podfile.lock': 'other:\n  COCOAPODS: 1.16.2',
+    'invalid/Podfile': 'target "Demo" do\nend',
+    'invalid/Podfile.lock': 'COCOAPODS: [',
+    'fake/Podfile': 'target "Demo" do\nend',
+    'fake/Podfile.lock': 'COCOAPODS: unknown',
+  };
+  expect(await toolSites('cocoapods', files)).toStrictEqual([
+    '/ios/Podfile.lock',
+    '/vendor/app/Podfile.lock',
+  ]);
+});
+
+test('attributes Google Fonts to CSS API stylesheets and redacts their queries', async () => {
+  const files = {
+    'app/index.html': [
+      '<link rel="preconnect" href="https://fonts.googleapis.com">',
+      '<link rel="stylesheet"',
+      ' href="https://fonts.googleapis.com/css2?family=Inter&display=swap">',
+      '<link rel="stylesheet" href="//fonts.googleapis.com/css?family=Open+Sans">',
+      '<link rel="stylesheet" href="https://fonts.googleapis.com.invalid/css2?family=Other">',
+      '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap">',
+      '<link rel="stylesheet" href="https://fonts.googleapis.com/other?family=Other">',
+      '<link rel="stylesheet" href="https://user@fonts.googleapis.com/css?family=Other">',
+      '<link rel="preload" href="https://fonts.googleapis.com/css?family=Other">',
+      '<script src="https://fonts.googleapis.com/css?family=Other"></script>',
+    ].join('\n'),
+    'local/index.html': '<link rel="stylesheet" href="static/fonts.css">',
+    'vendor/lib/index.html':
+      '<link rel="stylesheet" href="//fonts.googleapis.com/css?family=Nunito">',
+  };
+  expect(await toolSites('googlefonts', files)).toStrictEqual([
+    '/app/index.html:3',
+    '/app/index.html:4',
+    '/vendor/lib/index.html:1',
+  ]);
+  const result = await scan(files, []);
+  const sites = result.toJson('').evidence.filter((entry) => entry.tech === 'googlefonts');
+  expect(sites.map((site) => site.value)).toStrictEqual(Array(3).fill('fonts.googleapis.com'));
+});
