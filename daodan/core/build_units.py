@@ -91,7 +91,7 @@ def msbuild_version(node) -> str | None:
 
 
 def _family(ecosystem: str) -> str:
-    return {"pnpm": "npm", "lerna": "npm", "nx": "npm", "angular": "npm", "rubygems": "bundler",
+    return {"pnpm": "npm", "yarn": "npm", "bun": "npm", "lerna": "npm", "nx": "npm", "angular": "npm", "rubygems": "bundler",
             "melos": "pub", "stack": "cabal"}.get(ecosystem, ecosystem)
 
 

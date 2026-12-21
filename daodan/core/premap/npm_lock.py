@@ -1,6 +1,6 @@
 """Declared Node dependencies, install scripts and registry URLs, without inferring packages of the workspace.
 
-npm query owns package units, resolved links and membership. JSON gives the declarations independently, including
+The package manager owns package units, resolved links and membership. JSON gives the declarations independently, including
 the script warning and the URLs a lockfile writes. npm's bundled npm-package-arg resolves hosted Git shorthand
 in the container (premap.npm). Yarn's parser reads yarn.lock beside Renovate (premap.renovate).
 """
@@ -16,7 +16,7 @@ from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v9", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v10", "reader"
 PUBLIC_REGISTRY = {"https://registry.npmjs.org", "https://registry.npmjs.org:443"}
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
@@ -80,9 +80,21 @@ def needs_host_parser(manifest: dict) -> bool:
                for _, _, spec in dependencies(manifest))
 
 
+def pnpm_importers(inventory, root: str) -> dict:
+    """Keep only the importer table after collecting registries, even for large dependency trees."""
+    cache = getattr(inventory, "_pnpm_importers", {})
+    if root not in cache:
+        return _table(_document(inventory, _join(root, "pnpm-lock.yaml"), [], _yaml).get("importers"))
+    return cache[root]
+
+
 def _registries(inventory, root: str, packages: dict, gaps: list[dict]) -> set:
     urls = [_table(entry).get("resolved") for entry in packages.values()]
     pnpm = _document(inventory, _join(root, "pnpm-lock.yaml"), gaps, _yaml)
+    if pnpm:
+        if not hasattr(inventory, "_pnpm_importers"):
+            inventory._pnpm_importers = {}
+        inventory._pnpm_importers[root] = _table(pnpm.get("importers"))
     for entry in _table(pnpm.get("packages")).values():
         resolution = _table(_table(entry).get("resolution"))
         urls.extend((resolution.get("tarball"), resolution.get("repo")))
@@ -208,6 +220,9 @@ def run(context: FactContext) -> FactResult | None:
             gaps.append({"kind": "manifest_unreadable", "path": rel,
                          "detail": "JSON declaration lines unavailable. Restore the bundled grammar and scan again."})
         for field, name, spec in dependencies(manifest):
+            if spec.startswith("workspace:"):
+                declaration.setdefault("workspace_dependencies", []).append({"name": name, "group": field})
+                continue
             if spec.startswith(("file:", "link:")):
                 declaration.setdefault("path_dependencies", []).append(
                     {"name": name, "path": _join(root, spec.partition(":")[2])})
@@ -238,6 +253,11 @@ def run(context: FactContext) -> FactResult | None:
 def attach(record: dict) -> None:
     """Enrich only the package units a model supplied. A declaration on its own cannot establish a unit."""
     by_root = {row["root"]: row for row in record.get("node_declarations", ())}
+    local = {(_join(root, "package.json"), dep["name"], dep["group"])
+             for root, row in by_root.items() for dep in row.get("workspace_dependencies", ())}
+    if local and "packages" in record:
+        record["packages"] = [p for p in record["packages"] if p.get("ecosystem") != "npm" or
+                              (p["declared_in"].partition("#")[0], p["name"], p.get("group")) not in local]
     for unit in record.get("units", ()):
         if unit["kind"] != "npm-package" or unit["root"] not in by_root:
             continue

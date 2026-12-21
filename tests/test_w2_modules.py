@@ -118,3 +118,31 @@ def test_terraform_units_with_no_local_calls_and_shared_folder(tmp_path):
     units = [m for m in graph["modules"] if m["provenance"] == "build"]
     assert sorted(m["members"][0]["path"] for m in units) == ["infra", "storage"]
     assert not [e for e in graph["edges"] if e["kind"] == "declares"]
+
+
+def test_bun_membership_and_links_are_scoped_to_the_selected_root():
+    from daodan.core.premap import node_workspaces
+
+    docs = {"nested": {}, "nested/ui": {"name": "ui", "dependencies": {"local": "workspace:*", "also-public": "^1"}},
+            "nested/lib": {"name": "local"}, "nested/public": {"name": "also-public"}}
+    command = node_workspaces.command("nested", "bun")
+    answer = {"returncode": 0, "stdout": json.dumps({"members": ["", "ui", "lib", "public"],
+                                                      "links": ["local", "also-public"]})}
+    members, missing = node_workspaces.read(command, answer, docs, None)
+    assert members["nested/ui"] == ["local"] and not missing
+    assert "--ignore-scripts" in command["argv"][-1]
+
+
+def test_yarn_classic_resolves_names_and_rejects_an_outside_location():
+    import pytest
+    from daodan.core.premap import node_workspaces
+
+    docs = {"apps": {"name": "app", "dependencies": {"local": "*"}}, "lib": {"name": "local"}}
+    response = {"app": {"location": "apps", "workspaceDependencies": ["local"]},
+                "local": {"location": "lib", "workspaceDependencies": []}}
+    command = node_workspaces.command(".", "yarn")
+    members, missing = node_workspaces.read(command, {"returncode": 0, "stdout": json.dumps(response)}, docs, None)
+    assert members["apps"] == ["local"] and not missing
+    response["local"]["location"] = "../lib"
+    with pytest.raises(ValueError):
+        node_workspaces.read(command, {"returncode": 0, "stdout": json.dumps(response)}, docs, None)
