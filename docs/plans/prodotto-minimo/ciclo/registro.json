@@ -290,7 +290,7 @@
    "corsa": "no",
    "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. 92 xfail in 12 file, di cui 21 richiedono Kiri. 39 associazioni esplicite e 53 proposte. DR-D12 decisa, DR-D3 parziale, 22 decisioni aperte.",
+   "nota": "21 dicembre 2026. 92 xfail in 12 file, di cui 21 richiedono Kiri. 39 associazioni esplicite e 53 proposte. DR-D12 e DR-D20 decise, DR-D3 parziale, 21 decisioni aperte.",
    "criteri": [
     {
      "testo": "Ogni xfail ha una riga",
@@ -440,7 +440,7 @@
    "corsa": "no",
    "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. Documento assente e documento vuoto distinti nei dieci linguaggi. Restano 20 chiamate da misurare con gli indici nativi.",
+   "nota": "21 dicembre 2026. Documento assente e documento vuoto distinti nei dieci linguaggi. Daodan conferma 9 chiamate dirette su 10. Ripetuto solo Ardalis dopo la correzione del confronto sulle chiamate su più righe. Due candidati omonimi per AddLoggerConfigs. D05.2 deve esaminare anche 8 chiamate prive di alternative e 2 con candidati aggiuntivi.",
    "criteri": [
     {
      "testo": "Il campione è un file accanto alla scheda e il confronto con il risultato del passo 5 è pronto come test o driver",
@@ -453,7 +453,14 @@
     "https://github.com/acaprino/daodan/pull/140",
     "2e3005453",
     "https://github.com/acaprino/daodan/actions/runs/50759480082",
-    "ec3f02d9b"
+    "ec3f02d9b",
+    "534f7f00d",
+    "1a56a1828",
+    "https://github.com/acaprino/daodan/actions/runs/50768329243",
+    "https://modal.com/apps/alfio-caprino/main/ap-thIfQthStDkdeLwpotTiQQ",
+    "https://modal.com/apps/alfio-caprino/main/ap-IsoZLYpY92lRbPxd0mCFT0",
+    "https://modal.com/apps/alfio-caprino/main/ap-uANuc3T8URhIYx0HajCRi4",
+    "benchmarks/minimum-product/results/native.jsonl"
    ],
    "madre": null
   },
@@ -470,7 +477,7 @@
    "corsa": "no",
    "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. Nessuno dei tre eventi di Linkding compare tra i candidati sintattici. Le registrazioni e i metodi sono nello snapshot. Cinque rotte e tre pagine attendono la misura nativa.",
+   "nota": "21 dicembre 2026. Robot Shop conserva 5/5 rotte GET /health in moduli diversi con i rispettivi gestori. Mancano 3 pagine su 3 in Next Subscriptions e 3 eventi su 3 in Linkding. Nessun ingresso in più o fuso per errore nei punti annotati. Per D06.2 restano da verificare la compatibilità con Next.js 14.2.3 e il trattamento dei gestori dopo bind.",
    "criteri": [
     {
      "testo": "Il confronto è nel repository con un test su un caso piccolo, e ogni ingresso atteso riporta modulo, posizione e metodo se noto",
@@ -485,7 +492,11 @@
     "2e3005453",
     "https://github.com/acaprino/daodan/actions/runs/50759480082",
     "ec3f02d9b",
-    "fd194966e"
+    "fd194966e",
+    "534f7f00d",
+    "https://github.com/acaprino/daodan/actions/runs/50759992311",
+    "https://modal.com/apps/alfio-caprino/main/ap-IsoZLYpY92lRbPxd0mCFT0",
+    "benchmarks/minimum-product/results/native.jsonl"
    ],
    "madre": null
   },
@@ -4294,8 +4305,8 @@
    "rilievi": "F10",
    "wave": "W7",
    "blocca": [],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Modal raggiunge il gateway. Janura è attivo dal lunedì al venerdì, dalle 8:30 alle 19:00; il 21 dicembre alle 10:22 `tests/modal_live_llm.py` su Modal ha passato 8 test live su 8. I quattro tentativi falliti del rapporto non hanno un orario: probabilmente cadevano fuori fascia. Misurare L1-L3 e il costo in token resta lavoro di W7. (proprietario, 21 dicembre 2026; corsa Modal ap-2YzO4izftayTqHh0HQKa44)"
   },
   {
    "sigla": "DR-D21",

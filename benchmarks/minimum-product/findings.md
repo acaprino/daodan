@@ -148,7 +148,7 @@ F18 needs current measurements in W1 and W3. I0 is the evidence intake. I11 owns
 
 ## Owner decisions
 
-The [register](../../docs/plans/prodotto-minimo/ciclo/registro.json) has one complete answer and 22 open decisions.
+The [register](../../docs/plans/prodotto-minimo/ciclo/registro.json) has two complete answers and 21 open decisions.
 The [full questions](../../docs/plans/prodotto-minimo/piano.md#2-decisioni-tue) remain with the plan. These are
 the outstanding parts, grouped by the first wave that needs them.
 
@@ -175,5 +175,5 @@ the outstanding parts, grouped by the first wave that needs them.
 | W5 | D22 | Ownership of Docker image pinning |
 | W7 | D11 | Reconcile model-created links with [human confirmation](../../docs/adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md). The ADR explicitly records implementation departures. |
 | W7 | D13 | Placement and measurement of host and runnable tasks |
-| W7 | D20 | Live gateway access and budget for the three model checks |
+| W7 | D20 | **Decided.** [Gateway access verified on 21 December](https://github.com/acaprino/daodan/commit/bc142f78b). The three model checks and token costs remain W7 work. |
 | W7 | D23 | Authority to reject a UI target |

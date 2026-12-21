@@ -6,7 +6,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. In [W1](https://github.com/acaprino/daodan/pull/140) sono pronte 11 consegne su 12, incluse D03.1 e D04.1. Per D09.1 manca Verify su `develop`. Il [quadro delle misure](../../../benchmarks/minimum-product/README.md) distingue i casi preparati dai risultati disponibili. D04.2 e D17.1 sono in revisione dopo l’integrazione delle PR #137 e #138 in `develop`. D04.7 è pronta e D04.8 aspetta cinque risposte. In W6, dopo D17.1, D17.2 deve produrre e verificare i rapporti dei due nuovi casi prima che partano D17.3 e D17.4.
 
-**Che cosa contiene.** 110 attività in dodici wave: 60 portano al prodotto minimo (W0–W5), 50 vengono dopo (W6–W11). 61 prompt pronti da incollare. 23 decisioni tue, di cui 22 ancora aperte.
+**Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue, di cui 21 ancora aperte.
 
 **Fonti.** Il foglio `Daodan-Jira.xlsx` (72 attività, 27 etichette, 65 legami), il rapporto della deep review del 13 dicembre, la [matrice di D03.1](../../../benchmarks/stack-coverage/matrix.json), il repository e il [piano a wave originale](https://claude.ai/artifact/F69TmSJyEkSNrt53bAcnk1). I riferimenti ai passi in Ethel descrivono il [carico iniziale](ethel/LEGGIMI.md). Oggi i criteri e le prove si aggiornano nel registro.
 
@@ -84,7 +84,7 @@ Ogni prompt ha la stessa forma: una prima riga con repository, attività, wave e
 
 ## 2. Decisioni tue
 
-Le decisioni aperte della deep review sono 23; 22 aspettano ancora una tua risposta. Le sigle DR-D sono le decisioni D1–D23 del rapporto, rinominate per non confonderle con i codici delle attività. Le domande sono copiate dal rapporto, parola per parola. Conviene rispondere a tutte quelle di una wave insieme, prima che la wave parta.
+Le decisioni aperte della deep review sono 23; 21 aspettano ancora una tua risposta. Le sigle DR-D sono le decisioni D1–D23 del rapporto, rinominate per non confonderle con i codici delle attività. Le domande sono copiate dal rapporto, parola per parola. Conviene rispondere a tutte quelle di una wave insieme, prima che la wave parta.
 
 | Sigla | Domanda | Rilievi | Wave | Attività che aspettano | Stato |
 | --- | --- | --- | --- | --- | --- |
@@ -109,7 +109,7 @@ Le decisioni aperte della deep review sono 23; 22 aspettano ancora una tua rispo
 | DR-D22 | `docker_build.pinned` resta (doppione di `container.pin`, contatto dall'host con il registry)? | F14, F17 | W5 | D28.3, D28.4 | Aperta |
 | DR-D11 | Le regole di link del modello possono valere `confirmed`? | F17 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
 | DR-D13 | Il task `hosts` resta nel passo 4 prima di una misura? `runnable` entra nella pipeline? | F10, F16 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
-| DR-D20 | Rendere `llm.janura.com:443` raggiungibile da Modal (o dare un endpoint alternativo) per misurare L1-L3 e il costo in token. | F10 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
+| DR-D20 | Rendere `llm.janura.com:443` raggiungibile da Modal (o dare un endpoint alternativo) per misurare L1-L3 e il costo in token. | F10 | W7 | Nessuna attività del prodotto minimo | Decisa il 21 dicembre. Modal raggiunge il gateway. Janura è attivo dal lunedì al venerdì, dalle 8:30 alle 19:00; il 21 dicembre alle 10:22 `tests/modal_live_llm.py` su Modal ha passato 8 test live su 8. I quattro tentativi falliti del rapporto non hanno un orario: probabilmente cadevano fuori fascia. Misurare L1-L3 e il costo in token resta lavoro di W7. |
 | DR-D23 | Chi possiede «qui c'è un'interfaccia»? Il modello può decidere `no_ui` senza conferma? | F10 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
 
 Una decisione in più nasce da D03.2 e non dalla deep review: se approvare l'ADR del 13 dicembre, ancora «Proposed», che sposta indirizzi e connessioni fuori dal riconoscitore. Se lo approvi, D03.2c diventa parte di D24.1.
@@ -1169,7 +1169,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Viene dopo | Nessuna |
 | Sblocca | D05.2 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | Fatta. Documento assente e documento vuoto distinti nei dieci linguaggi. Restano 20 chiamate da misurare con gli indici nativi. [Prove](../../../benchmarks/minimum-product/README.md). |
+| Stato al 21 dicembre | Fatta. Nei dieci linguaggi Daodan distingue un documento assente da uno vuoto. Conferma 9 chiamate dirette su 10. Per le altre 10 chiamate mancano le alternative in 8 casi e serve una revisione in 2. Recuperata la misura C# dopo aver corretto il confronto sulle chiamate su più righe. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** Un campione di chiamate con destinazione attesa per il passo 5 (docs/architecture/steps/05-link-calls.md, daodan/core/indexers/, daodan/core/resolve_edges.py).
@@ -1220,7 +1220,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Viene dopo | Nessuna |
 | Sblocca | D06.2 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | Fatta. Nessuno dei tre eventi di Linkding compare tra i candidati sintattici. Le registrazioni e i metodi sono nello snapshot. Cinque rotte e tre pagine attendono la misura nativa. [Prove](../../../benchmarks/minimum-product/README.md). |
+| Stato al 21 dicembre | Fatta. Robot Shop conserva 5/5 rotte con il rispettivo gestore. Mancano 3/3 pagine di Next Subscriptions e 3/3 eventi di Linkding. Nessun ingresso in più o fuso per errore nei punti annotati. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** La misura di base del passo 6 (docs/architecture/steps/06-find-entry-points.md, daodan/core/entry_points/).

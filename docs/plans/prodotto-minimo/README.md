@@ -15,8 +15,10 @@ sono in revisione. Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.
 Nella [PR #140 di W1](https://github.com/acaprino/daodan/pull/140) sono pronte 11 consegne su 12, compresi i [rilievi della revisione](../../../benchmarks/minimum-product/findings.md).
 D09.1 attende Verify su `develop`. La CI della PR ha riprodotto i tre falsi positivi sulle fonti private.
 L’inventario e la lettura corrispondono alle attese. Mancano tre eventi di Linkding.
-La [scheda W1](../../../benchmarks/minimum-product/README.md) riporta i risultati e il comando per le
-20 chiamate e gli 8 ingressi che richiedono Kiri. La corsa a pagamento resta da autorizzare. I progressi di D03.2a sono nel ramo della [PR #139](https://github.com/acaprino/daodan/pull/139).
+La [scheda W1](../../../benchmarks/minimum-product/README.md) riporta le misure con Kiri su 12 progetti.
+Daodan conferma 9 chiamate dirette su 10. Per le chiamate con più destinazioni possibili, 8 non mostrano
+alternative e 2 richiedono revisione. Trova 5 rotte su 5 e nessuna delle 3 pagine attese.
+I progressi di D03.2a sono nel ramo della [PR #139](https://github.com/acaprino/daodan/pull/139).
 
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate
 (W0–W5), le altre 50 vengono dopo (W6–W11).
@@ -37,7 +39,7 @@ Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo s
 
 ## Limiti
 
-- È una proposta: l'ordine delle wave, le 22 decisioni aperte e le cinque domande di D04.8 sono del proprietario.
+- Restano al proprietario l'ordine delle wave, le 21 decisioni aperte e le cinque risposte di D04.8.
 - Le 23 attività aggiunte il 20 dicembre (sicurezza, esploratori UI e intake degli strumenti, metagrafo e mappa del
   flusso, guida finale, analisi white-hat) hanno lavoro e criteri proposti, senza una specifica. D04.7 e D04.8 sono proposte nate dalla misura del
   passo 4 in `benchmarks/module-discovery/`.

@@ -70,8 +70,8 @@ records were produced. Product misses remain in the measurements. The `w1-reader
 | Sample | Result | Remaining work |
 | --- | --- | --- |
 | [D01.1, D02.1](https://github.com/acaprino/daodan/actions/runs/50759480082) at `2e3005453` | 14/14 inventory expectations and 23/23 readings matched | Reuse the same cases for repeatability and incremental scans |
-| [D05.1](https://github.com/acaprino/daodan/actions/runs/50759480082) | 10/10 paired omission controls distinguished a missing document from an empty one | 10 direct and 10 dispatch sites need native indexes |
-| [D06.1](https://github.com/acaprino/daodan/actions/runs/50759480082) | 0/3 expected Linkding listeners in the syntax results | Investigate the three misses in D06.2. Five routes and three pages need native discovery |
+| [D05.1](results/native.jsonl) | 9/10 direct calls confirmed and [10/10 omission pairs](https://github.com/acaprino/daodan/actions/runs/50768329243) distinguished | One ambiguous direct call. Eight dispatch sites lack alternatives and two require review in D05.2 |
+| [D06.1](results/native.jsonl) | 5/5 routes, 0/3 pages and [0/3 listeners](https://github.com/acaprino/daodan/actions/runs/50759992311) found. No false fusions or extras at labelled sites | D06.2 needs to address the six missing sites |
 | [D09.1](https://github.com/acaprino/daodan/actions/runs/50758576221) | 9/12 verdicts correct | Three public advisories on private selections. Verify on `develop` pending |
 | [D16.1](https://github.com/acaprino/daodan/actions/runs/50758576046) | 2/2 text controls passed, 0/3 binary archives blocked | Three expected failures for D16.2 |
 
@@ -171,8 +171,9 @@ only when its failures list is empty.
 
 ## D05.1 · Call sites
 
-The [30 source labels](calls.tsv) join to [cases.tsv](cases.tsv) by case. Coordinates are one-based and
-the named callee disambiguates a line. Each language contributes three independent sites.
+The [30 source labels](calls.tsv) join to [cases.tsv](cases.tsv) by case. Use the one-based line of
+the called name, as in [Snapshot.callee](../../daodan/core/code_graph.py). The name disambiguates
+calls on the same line. Each language contributes three independent sites.
 
 - **Direct** requires a confirmed Step 5 target at the named declaration. Lexical resolution alone is insufficient.
 - **Dispatch** expects candidates. The listed implementations are source witnesses. Additional plausible
@@ -225,11 +226,60 @@ Unlabelled files are outside this comparison.
 Linkding at `27b7303baf41` had three missing registrations, zero false fusions and zero extra entries
 at the labelled sites. The snapshot contains all three calls and handler declarations. Lines 6–8 of the
 class reassign the handlers through `.bind(this)`. The [reader](../../daodan/core/entries.py) treats
-call results assigned to fields as held values. Compare a synthetic listener before and after binding
-its receiver in isolation. Keep those two probes outside the project score. A single project is insufficient
-evidence for a general change.
+call results assigned to fields as held values. The [paired controls](https://github.com/acaprino/daodan/actions/runs/50759992311)
+found the direct handler and lost it after binding the receiver. Both probes stay outside the project score.
 
-### W1 native measurements still pending
+On the [native sample](results/native.jsonl), Noir preserved all five `GET /health` routes in Robot Shop
+with their handlers. The three Node handlers have synthetic route names. The other two matched the labelled
+function names. Neither native project had a false fusion or an extra entry at the labelled sites.
+
+Next Subscriptions yielded no page at `/`, `/account` or `/signin`. The [lockfile](https://github.com/vercel/nextjs-subscription-payments/blob/bdd0813206e47e6b218d42f15a7976c8a0d3c3eb/pnpm-lock.yaml#L32-L34)
+pins Next.js 14.2.3. The [reader](../../daodan/core/entry_points/nextjs.py) requests `next typegen`.
+The [14.2.3 CLI](https://github.com/vercel/next.js/blob/v14.2.3/packages/next/src/bin/next.ts)
+lacks that command. The [15.5.0 CLI](https://github.com/vercel/next.js/blob/v15.5.0/packages/next/src/bin/next.ts#L387)
+includes it. The saved source state `ran` establishes that the reader ran. The record lacks the command's
+exit status and diagnostic, so the precise failure in this run remains unverified.
+
+### W1 native measurements
+
+The [records](results/native.jsonl) include each source revision, analyzer states, per-site outcomes,
+network decisions and elapsed time. The first 12 records are the original sample at `534f7f00d`,
+ordered by case. [Chi](https://modal.com/apps/alfio-caprino/main/ap-thIfQthStDkdeLwpotTiQQ)
+ran first, then [the other 11 projects](https://modal.com/apps/alfio-caprino/main/ap-IsoZLYpY92lRbPxd0mCFT0).
+All 12 drivers completed. The driver reported 3,821 seconds including setup, with 40 one-time network
+approvals and one denial. GeoLibre's TypeScript index was fresh. Its Python and Kotlin analyses failed.
+Atuin and Linkding had partial Python indexes outside their labelled calls.
+
+The original comparison found nine direct matches. It missed Ardalis `AddLoggerConfigs` because
+the expression starts on line 5 and the name is on line 6. [W1 measurements](https://github.com/acaprino/daodan/actions/runs/50768329243)
+at `1a56a1828` located 20/20 labels in the pinned caller files. Only this call crossed lines.
+The labels and product are unchanged. The last record is the [Ardalis retry](https://modal.com/apps/alfio-caprino/main/ap-uANuc3T8URhIYx0HajCRi4).
+Use only its direct site to replace the lost observation. Count its dispatch site once, from the original run.
+The retry took 182 seconds and repeated the same dispatch result. Across the 13 executions, 56 network
+requests were allowed once and both requests to the link-local address were denied.
+
+**9/10 direct calls** have the expected confirmed target. With partial C# coverage, the corrected
+comparison found the expected `LoggerConfigs.cs` and the namesake under `MinimalClean` as candidates.
+Neither was confirmed. NormCap's Python coverage was also partial, but its labelled direct call
+was confirmed. The other eight labelled languages had fresh indexes.
+
+| Project | Labelled language | Dispatch evidence |
+| --- | --- | --- |
+| Ardalis Clean Architecture | C# | Ten candidates for `SendEmailAsync`. Two expected implementations, their interface, and seven declarations from the separate MinimalClean and SampleToDo projects |
+| Atuin | Rust | Only the `Importer.entries` trait declaration |
+| chi | Go | Four `ServeHTTP` candidates. Both expected methods plus an example handler and a test middleware |
+| cJSON | C | No target or candidates for the `allocate` function pointer |
+| GeoLibre | TypeScript | Only the `MapEngine.fitBounds` interface declaration |
+| JavaPoet | Java | Only the base `TypeName.emit` method |
+| Klaxon | Kotlin | Only the `Converter.canConvert` interface declaration |
+| Linkding | JavaScript | Only the empty base `init` method |
+| NormCap | Python | Only the `HandlerProtocol.copy` declaration |
+| tinyxml2 | C++ | Only the pure virtual `XMLNode.Accept` declaration |
+
+Eight sites lack a candidate set. The other two retain `review-other-implementations`.
+In chi the example registers its handler directly. The test passes a handler to middleware.
+In Ardalis, lookalike methods in other namespaces need scope checks. No extra method is assumed
+reachable solely because its signature matches. Keep both cases open for D05.2.
 
 [Preview the selection](native.py) with `python -I -B benchmarks/minimum-product/native.py`.
 The [launcher](modal_gate.py) reuses the [Step 4 VM](../module-discovery/modal_discovery.py).
@@ -241,9 +291,11 @@ No test suites or application starts are requested.
 Only after explicit authorization for the paid run, from a clean checkout outside GitHub Actions, use
 
 ```sh
-uv run --with 'modal[api-proxy-support]' modal run benchmarks/minimum-product/modal_gate.py --out /work/w1
+uv run --no-project --no-build --with 'modal[api-proxy-support]' modal run benchmarks/minimum-product/modal_gate.py --out /work/w1
 ```
 
+If the Cloud proxy signs the connection, set `MODAL_EXTRA_CA_CERT_FILE` to its supplied CA file
+(`$CODEX_PROXY_CERT` in this session). Keep certificate verification enabled.
 Results are saved as `<out>/<Daodan revision>/<case>.json`. Existing files are skipped. To retry a failed
 project alone, keep its original record and use `--only <case>` with another output directory. Review every
 pending or blocked site separately. A completed VM does not establish a correct target or handler.
