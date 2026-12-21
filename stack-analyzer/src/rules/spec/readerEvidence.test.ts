@@ -1258,13 +1258,22 @@ test('uses only iOS settings from the same Xcode configuration', async () => {
   const ios = xcodeProject('SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 18.5;');
   const files = {
     'App.xcodeproj/project.pbxproj': ios,
+    'Shell.xcodeproj/project.pbxproj': ios
+      .replace('18.5', '14.0')
+      .replace(
+        'objects = {',
+        'objects = { B = { isa = PBXShellScriptBuildPhase; shellPath = /bin/sh; };'
+      ),
     'Mac.xcodeproj/project.pbxproj': ios.replace('iphoneos', 'macosx'),
     'Sample.xcodeproj/project.pbxproj': xcodeProject('SDKROOT = iphoneos;'),
     'Bad.xcodeproj/project.pbxproj': '{',
     'other/project.pbxproj': ios,
   };
 
-  expect(await toolSites('ios', files)).toStrictEqual(['/App.xcodeproj/project.pbxproj']);
+  expect(await toolSites('ios', files)).toStrictEqual([
+    '/App.xcodeproj/project.pbxproj',
+    '/Shell.xcodeproj/project.pbxproj',
+  ]);
 });
 
 test('separates Node test imports from ordinary string values', async () => {

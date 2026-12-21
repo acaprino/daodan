@@ -62,7 +62,7 @@ identificano il fornitore e da soli non risolvono una versione. `node:test` fa p
 
 La configurazione iOS, le pipeline Buildkite e Mergify, il Gateway Istio e un riferimento a Jina
 Reader non aggiungono pacchetti installati. Per Authelia resta da verificare l'immagine risolta.
-Lo scanner include `@plist/openstep.parse` 1.1.1, `@plist/common` 1.1.0 e `properties-file` 5.0.8
+Lo scanner include `rork-xcode` 0.13.0 e `properties-file` 5.0.8
 per leggere i file di configurazione. Sono dipendenze dello scanner, separate da quelle del progetto.
 
 ## Manifesti parziali o gestori senza percorso dedicato

@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { parse } from '@plist/openstep.parse';
+import { parsePbxproj } from 'rork-xcode';
 
 import { Payload } from '../../payload/index.js';
 import { register } from '../../register.js';
@@ -13,17 +13,16 @@ import type { ComponentMatcher } from '../../types/rule.js';
 // both settings in the same Xcode configuration, never a project name or a Swift file.
 function targetsIos(text: string): boolean {
   try {
-    const project: unknown = parse(text);
+    const project: unknown = parsePbxproj(text);
     if (!isRecord(project) || !isRecord(project.objects)) return false;
     return Object.values(project.objects).some((entry) => {
       if (!isRecord(entry) || entry.isa !== 'XCBuildConfiguration') return false;
       const settings = entry.buildSettings;
-      return (
-        isRecord(settings) &&
-        settings.SDKROOT === 'iphoneos' &&
-        typeof settings.IPHONEOS_DEPLOYMENT_TARGET === 'string' &&
-        settings.IPHONEOS_DEPLOYMENT_TARGET.trim() !== ''
-      );
+      if (!isRecord(settings) || settings.SDKROOT !== 'iphoneos') return false;
+      const target = settings.IPHONEOS_DEPLOYMENT_TARGET;
+      return typeof target === 'number'
+        ? Number.isFinite(target) && target > 0
+        : typeof target === 'string' && target.trim() !== '';
     });
   } catch {
     return false;

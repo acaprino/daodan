@@ -95,7 +95,7 @@ unrelated HTTP clients and preconnect hints when replacing local rules with upst
 For [groups 3–8](../benchmarks/stack-coverage/recurring-rest.md), HEAD and v1.27.6 still pointed
 to `14b97f27855679ec02bfae28ed8aa2af03704547` on 21 December 2026. Preserve the package,
 configuration and host distinctions and the ten `catalogueOnly` identifiers. Recheck the
-bundled OpenStep and Java properties parsers, license files and the packed CLI on each update.
+bundled Xcode and Java properties parsers, license files and the packed CLI on each update.
 
 1. **Compare Specfy releases and `main`** on each [new release](https://github.com/specfy/stack-analyser/releases) and
    at least monthly. In [Compare](https://github.com/specfy/stack-analyser/compare) choose the last reviewed
