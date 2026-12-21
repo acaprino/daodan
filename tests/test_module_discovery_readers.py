@@ -46,6 +46,11 @@ def test_uv_keeps_unversioned_roots_and_children_and_their_own_edges():
         "app": ["lib"], "lib": ["core"], "core": []}
 
 
+def test_uv_group_roots_and_diagnostics_do_not_create_packages():
+    tree = "lint (group: dev)\napp v1\n└── lib v2\nResolved 3 packages in 1ms\n(*) Package tree already displayed\n"
+    assert uv._tree(tree) == {uv.VIRTUAL: ["lint"], "app": ["lib"]}
+
+
 def test_maven_members_come_from_each_aggregator_even_if_a_leaf_is_first():
     def project(name, folder, *modules):
         entries = "".join(f"<module>{path}</module>" for path in modules)
