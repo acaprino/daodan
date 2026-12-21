@@ -20,6 +20,7 @@ from pathlib import PurePosixPath
 from daodan.core import edge_view, flow_evidence, graph_algorithms, versions
 from daodan.core import node_model
 from daodan.core.paths import inside
+from daodan.core.premap.module_graph import DOCKER_HUB_HOSTS
 from daodan.formats import STACK_SOURCES, unambiguous_formats
 from daodan.core.premap.suffix_table import NAMES
 from daodan.core.service_registry import load as load_registry, marked
@@ -236,6 +237,15 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
             technologies.append({"name": service["name"], "category": "servizio configurato",
                                  "source": service["declared_in"], "unit": root, "state": "configured",
                                  **({"image": service["image"]} if service.get("image") else {})})
+    for registry in stack.get("image_registries", []):
+        host = registry["host"]
+        label = "Docker Hub" if host in DOCKER_HUB_HOSTS else "GitHub Container Registry" if host == "ghcr.io" else host
+        basis = "predefinito" if registry["basis"] == "default" else "esplicito"
+        site = registry["path"] + (f":{registry['line']}" if registry.get("line") else "")
+        owners = service_roots.get((registry.get("service"), registry.get("declared_in")), {""})
+        for root in sorted(owners):
+            technologies.append({"name": label, "category": "service", "state": "configured", "unit": root,
+                                 "source": f"{site} · registro immagini {basis} ({host})"})
     for unit in units:
         parents = [other for other in units if other is not unit and other["root"] != unit["root"]
                    and inside(unit["root"], other["root"])]

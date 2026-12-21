@@ -42,7 +42,7 @@ from daodan.core import versions  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 16  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 17  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
@@ -452,7 +452,8 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
             **({"host_hints": hints} if hints else {}),
             "inputs_digest": digest, "stack_digest": recognized["inputs_digest"],
             "technologies": entries, "mentioned": mentioned, "units": units,
-            "configured_services": configured, "modules": all_modules,
+            "configured_services": configured, "image_registries": service_registry.image_registries(facts, left_out),
+            "modules": all_modules,
             "checkers": recognized["checkers"], "gaps": [*recognized["gaps"], *kept]}
 
 

@@ -191,6 +191,47 @@ def image_sites(facts: dict):
                 yield image, dockerfile, stage.get("line"), base
 
 
+def image_registries(facts: dict, excluded: tuple[str, ...]) -> list[dict]:
+    """Preparation services in a clean environment. A registry reference never attests to a connection.
+
+    Reuse the engine's qualification of short names and the pre-map's literal image identity.
+    BuildKit already excludes stage aliases and scratch. A Compose build can tag its own output.
+    """
+    from daodan.core import container
+    from daodan.core.premap.origins import origin
+
+    def references():
+        for service in [*(facts.get("configured_services") or ()), *(facts.get("services") or ())]:
+            policy = service.get("pull_policy")
+            if policy in ("never", "build") or (policy and (not isinstance(policy, str) or "$" in policy)):
+                continue
+            if (service.get("has_build") or "build" in service) and policy != "always":
+                continue
+            path, line = service_site(service)
+            yield service.get("image"), path, service.get("image_line") or line, service
+        for _, path, line, image in image_sites({"docker_builds": facts.get("docker_builds", ())}):
+            yield image, path, line, None
+
+    sites = {}
+    for image, path, line, service in references():
+        if not path or _is_excluded(path, excluded) or not image or not declared_image(image):
+            continue
+        if (any(c.isspace() for c in image) or "://" in image or image.startswith(("/", "sha256:"))
+                or image.endswith("/") or "//" in image):
+            continue
+        reference = container.qualified(image)
+        host = reference.partition("/")[0].lower()
+        # Parse only the authority. Never project credentials, query strings or invalid ports as contacts.
+        if any(c in host for c in "@?#$\\") or origin(f"https://{host}") != f"https://{host}":
+            continue
+        basis = "explicit" if reference == image else "default"
+        site = service["declared_in"] if service else path
+        sites[host, path, line, site] = {
+            "host": host, "basis": basis, "path": path, **({"line": line} if line else {}),
+            **({"service": service["name"], "declared_in": site} if service else {})}
+    return list(sites.values())
+
+
 def entry_category(entry: dict) -> str:
     """The entry's `category`; without one, a service when its kind is, else a framework."""
     return entry.get("category") or ("service" if entry.get("kind") == "service" else "framework")
