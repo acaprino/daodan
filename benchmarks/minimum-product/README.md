@@ -207,6 +207,19 @@ verified copy sent to the scanner and check declared dependencies without assumi
 The JavaScript extracts are pinned. The stylesheet and cache manifest are synthetic. These checks
 establish what the readers can see. They do not measure runtime use or identify every bundled library.
 
+### DR-D8 · Links through bundled files
+
+Compare the stylesheet strategy's actual inputs with all eligible files in the eight saved Step 3
+checkouts from [the module comparison](../stack-coverage/module-comparison.json), excluding its
+four synthetic controls. Measure the same paths before and after the change, separately for scripts,
+markup and sheets. Require evidence in at least two projects that the label alone removes files.
+Count admission separately from resolving a reference. A path says nothing about authorship.
+
+Use the recorded CSS parsers to check both ends of a link. Require the same sites when the file using a
+class is labelled vendored. Keep package evidence on a copied sheet even if it is also a source of
+links. An unreferenced file must never manufacture a use. A local copy alone cannot prove installation,
+third-party ownership or execution. Leave the normal inventory exclusions in place.
+
 ## D02.1 · Whole and partial readings
 
 [The driver](reading.py) reuses the [nine existing pairs of call sites](../../tests/test_codebase_map_snapshot_partial.py)
