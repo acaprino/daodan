@@ -1,0 +1,25 @@
+{
+  "linkding": {
+    "commits": ["b1e4109fab00a3dbb422bc702b5eec303bf3235a", "27b7303baf41bb28babc610ac8eaa486e1ddfab5"],
+    "entries": {
+      "argomento": {
+        "path#arg1": "rotta",
+        "re_path#arg1": "rotta",
+        "(expr).addEventListener#arg1": "controllo dell'interfaccia",
+        "*.addEventListener#arg1": "controllo dell'interfaccia",
+        "document.addEventListener#arg1": "controllo dell'interfaccia",
+        "window.addEventListener#arg1": "controllo dell'interfaccia"
+      },
+      "decoratore": {"action": "rotta", "task": "messaggio", "huey.periodic_task": "orario"}
+    }
+  },
+  "actual": {
+    "commits": ["d9c184777ef201bb77b5e552354693024a85a9f7", "9f046e7d638b0e775d678af3c15380fa43a2f3d3"],
+    "entries": {"argomento": {"*.method#arg1": "messaggio"}}
+  },
+  "viewer": {
+    "commits": ["fc953007171dc917a6214b1991bd1f4e48943d2a", "ab68e14a4960dc6db46167aedc595af3602a8412"],
+    "folder": ["viewer"],
+    "entries": {}
+  }
+}

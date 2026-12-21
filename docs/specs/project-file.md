@@ -531,6 +531,7 @@ The persistent identity is `objects.object_id`. Each analysis reconciles its row
 | One or more vanished paths with the new file's digest, but the digest is not unique in both inventories | No automatic match. The new file gets a new id, and an `identity_match` record plus a gap with `subject_id` on that record, cause `identity_match` and remedy `confermare la corrispondenza` (confirm the match), ask for a confirmation |
 | File renamed and changed | No automatic match: the new file gets a new id. A person can pair the two (`project_file.pair`) |
 | File a partial analysis did not read | Its node stays as it is, with what it needs, and a gap with cause `analisi parziale` (partial analysis) |
+| A flow whose binding moved, or a function called after its place (`function@<line>:<column>`), in the same file | Keeps the id when [one correspondence is possible](#a-line-that-moved) |
 | Anything with no candidate | A new UUID |
 
 Edges, variants, steps and gaps are reconciled after the nodes and flows, by signature read through the reconciled
@@ -543,12 +544,23 @@ ids:
 | step | variant, first edge, and its occurrence among the steps of that variant on that edge |
 | gap | subject, description and cause |
 
-Exact sites match first. For the remaining flow edges with a `path:line` site, the writer compares the same
-signature using the path alone, also requiring equal route and condition. Only one old and one new candidate
-may share that signature. A match keeps the edge id and lets its steps keep theirs. The new version records
-the new line, and the previous version keeps the old citation. A confirmation on the grade still holds.
-Confirming the location itself can produce a conflict when the line moves. Several unmatched calls between
-the same endpoints in the same file get separate new ids when their other attributes cannot distinguish them.
+### A line that moved
+
+Exact identities match first. What they leave unmatched is compared once more by everything but its line, in the
+same file ([ADR](../adr/2026-12-21-follow-a-line-shift-only-when-one-correspondence-is-possible.md)):
+
+| Object | Compared by |
+|---|---|
+| function called after its place | the rest of its name, its column included |
+| flow | the function it enters, and the `column`, `event` and `shape` of its binding |
+| edge with a `path:line` site | its signature with the path alone, and equal route and condition |
+
+Only one old and one new candidate may share it. A match keeps the id, and lets the steps of a flow or of an edge keep
+theirs. The new version records the new line, and the previous version keeps the old one. A name a person gave to the
+flow and a confirmation on the grade still hold. Confirming the location itself can produce a conflict when the line
+moves. Several unmatched candidates that nothing else distinguishes, such as two calls between the same endpoints, get
+separate new ids: the revision removes the old ones and adds the new ones. The calls and flows of a renamed file get new
+ids too, because a site holds its path.
 
 Open identity proposals are carried to the next revision until a person settles them:
 

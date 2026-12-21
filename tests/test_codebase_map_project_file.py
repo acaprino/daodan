@@ -491,6 +491,66 @@ def test_exact_sites_match_first_and_a_line_shift_must_be_unambiguous(tmp_path, 
         assert {place: prior for place, oid in after.items() for prior, prev in before.items() if oid == prev} == kept
 
 
+@pytest.mark.parametrize("old,new,kept", [
+    ([(2, 4)], [(9, 4)], {9: 2}),
+    ([(2, 4), (5, 8)], [(9, 4), (12, 8)], {9: 2, 12: 5}),  # the column tells two buttons apart
+    ([(2, 4), (5, 4)], [(2, 4), (9, 4)], {2: 2, 9: 5}),
+    ([(2, 4), (5, 4)], [(9, 4), (12, 4)], {}),
+    ([(2, 4)], [(9, 4), (12, 4)], {}),
+    ([(2, 4), (5, 4)], [(9, 4)], {}),
+])
+@pytest.mark.parametrize("name", ["run", "function@{0}:{1}"], ids=["named", "called after its place"])
+def test_a_moved_binding_keeps_the_flow_its_steps_and_its_handler_only_when_it_is_unambiguous(tmp_path, name, old, new, kept):
+    def rows(places):
+        env = _envelope()
+        handler, flow = env["entities"][4], env["flows"][0]
+        refs = {place: f"symbol:src/a.py::{name.format(*place)}" for place in places}
+        env["entities"] = [*env["entities"], *({**handler, "ref": ref, "name": ref.rpartition("::")[2]}
+                                               for ref in dict.fromkeys(refs.values()) if ref != handler["ref"])]
+        env["flows"] = [{**flow, "ref": f"flow:{line}:{column}", "entry": ref, "site": f"src/a.py:{line}", "column": column,
+                         "event": "click", "steps": [{**flow["steps"][0], "source": ref,  # `run` holds one call, a handler in place its own
+                                                      "site": f"src/a.py:{line if 'function' in ref else 40}"}]}
+                        for (line, column), ref in refs.items()]
+        return project_rows.from_envelope(env, HASHES)
+
+    def found(db, rev):
+        state = project_file.state(db, rev)
+        steps = {state[row["fields"]["variant_id"]]["fields"]["flow_id"]: row["id"] for row in state.values() if row["kind"] == "step"}
+        entries = {row["fields"]["flow_id"]: row["endpoints"][0]["node_id"] for row in state.values() if row["kind"] == "variant"}
+        return {int(row["fields"]["attributes"]["site"].rpartition(":")[2]): (row["id"], entries[row["id"]], steps[row["id"]])
+                for row in state.values() if row["kind"] == "flow"}
+
+    path = tmp_path / "bindings.daodan"
+    project_file.create(path, name="demo", source={"git_commit": "a" * 40}, analysis=ANALYSIS,
+                        rows=project_rows.assign(rows(old), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        first = found(db, 1)
+        project_file.analyse(db, rows=rows(new), hashes=HASHES, source={"git_commit": "b" * 40}, analysis=ANALYSIS, author="daodan")
+        second = found(db, 2)
+        assert {line: before for line, ids in second.items() for before, was in first.items() if ids[0] == was[0]} == kept
+        for line, before in kept.items():
+            assert second[line] == first[before]
+        fresh = {ids[0] for line, ids in second.items() if line not in kept}
+        assert len(fresh) == len(second) - len(kept) and not fresh & {ids[0] for ids in first.values()}
+
+
+def test_a_moved_flow_keeps_the_name_a_person_gave_it(tmp_path):
+    with closing(project_file.open_project(_analysed(tmp_path), write=True)) as db:
+        env = _envelope()
+        env["flows"][0].update(ref="flow:2", site="src/a.py:2", column=4, event="click")
+        project_file.analyse(db, rows=project_rows.from_envelope(env, HASHES), hashes=HASHES, source={"git_commit": "a" * 40},
+                             analysis=ANALYSIS, author="daodan")
+        flow = _object(db, "flow:2")
+        project_file.edit(db, object_id=flow, field_path="/name", value="Pay now", author="ada", base_rev=2)
+        env["flows"][0].update(ref="flow:9", site="src/a.py:9")
+        project_file.analyse(db, rows=project_rows.from_envelope(env, HASHES), hashes=HASHES, source={"git_commit": "b" * 40},
+                             analysis=ANALYSIS, author="daodan")
+        assert _object(db, "flow:9") == flow and not project_file.conflicts(db)
+        assert project_file.state(db)[flow]["fields"]["name"] == "Pay now"
+        assert [entry["value"]["value"] for entry in project_file.field_history(db, flow, "/attributes/site")] == [
+            "src/a.py:2", "src/a.py:9"]
+
+
 def test_the_reason_for_an_edit_survives_in_all_three_histories(tmp_path):
     path = _analysed(tmp_path)
     with closing(project_file.open_project(path, write=True)) as db:
