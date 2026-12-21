@@ -1,0 +1,58 @@
+"""Small Step 4 regressions from the module-discovery benchmark. No build tool runs here."""
+from types import SimpleNamespace
+
+import pytest
+
+from daodan.core import build_units
+from daodan.core.premap import maven, uv
+
+
+def test_ordinary_python_module_named_setup_does_not_claim_its_directory():
+    source = '''# setup(name="example")
+message = "setup()"
+def setup():
+    return configure()
+'''
+    assert build_units._setup_py(None, "pages/setup.py", source) == []
+
+
+@pytest.mark.parametrize("source", ["setup()", "setuptools.setup(name=read_name())", "setup()\nsetup()"])
+def test_setup_call_without_a_static_name_still_declares_a_unit(source):
+    [unit] = build_units._setup_py(None, "pkg/setup.py", source)
+    assert unit["directory"] == "pkg"
+    assert unit["name"] is None
+    assert any(g["kind"] == "not_executed" for g in unit["gaps"])
+
+
+def test_uv_keeps_unversioned_roots_and_children_and_their_own_edges():
+    lock = ''.join(f'[[packages]]\nname = "{name}"\ndirectory = {{ path = "{name}" }}\n'
+                   for name in ("app", "lib", "core"))
+    tree = ("app v1.0\n└── lib[web] (*)\nlib\n├── core (extra: web)\n└── external v1.0\n"
+            "core\n(*) Package tree already displayed\n")
+    commands = [{"argv": argv, "cwd": "."} for argv in (uv.EXPORT, uv.TREE)]
+    results = [{"returncode": 0, "stdout": text, "stderr": ""} for text in (lock, tree)]
+    result = uv.read(None, commands, results)
+    assert not result["gaps"]
+    assert {u["name"]: u["depends_on"] for u in result["facts"]["units"]} == {
+        "app": ["lib"], "lib": ["core"], "core": []}
+
+
+def test_maven_members_come_from_each_aggregator_even_if_a_leaf_is_first():
+    def project(name, folder, *modules):
+        entries = "".join(f"<module>{path}</module>" for path in modules)
+        return (f"<project><groupId>g</groupId><artifactId>{name}</artifactId>"
+                f"<build><directory>/repo/{folder}/target</directory></build>"
+                f"<modules>{entries}</modules></project>")
+
+    pom = ('<projects xmlns="http://maven.apache.org/POM/4.0.0">'
+           + project("leaf", "app/samples/web")
+           + project("root", "app", "./samples", "core")
+           + project("core", "app/core")
+           + project("samples", "app/samples", "web")
+           + "</projects>")
+    context = SimpleNamespace(inventory=SimpleNamespace(directories=set()))
+    result = maven.read(context, [{"cwd": "app"}], [{"root": "/repo", "stdout": pom, "returncode": 0}])
+    assert not result["gaps"]
+    assert result["facts"]["workspace"] == [
+        {"tool": "maven", "root": "app", "members": ["app/core", "app/samples"]},
+        {"tool": "maven", "root": "app/samples", "members": ["app/samples/web"]}]
