@@ -138,7 +138,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 8 | D02.1 Casi di lettura completa e parziale | W1 | misura | Nessuna |  | Fatta |
 | 9 | D03.1 Tecnologie senza regola | W1 | misura | Nessuna |  | Fatta |
 | 10 | D04.1 Moduli attesi e rilevati | W1 | misura | Nessuna |  | Fatta |
-| 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna |  | Pronta |
+| 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna |  | Fatta |
 | 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna |  | Pronta |
 | 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna |  | Pronta |
 | 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna |  | Pronta |
@@ -318,7 +318,7 @@ Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minim
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna | Pronta |
+| 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna | Fatta |
 | 27 | D05.2 Risoluzione delle chiamate e indici parziali | W2 | correzione | D05.1, D02.2 | Da fare |
 
 ### 06 Punti di ingresso · `daodan-ingressi`
@@ -1165,11 +1165,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Wave | W1 · Metro e misura di base |
 | Area | 05 Collegamento delle chiamate |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-chiamate`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-chiamate`, `w1`, `misura`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D05.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. 30 siti per 10 linguaggi. Il controllo senza documento SCIP è una condizione di prova, da misurare insieme ai collegamenti diretti e alle destinazioni candidate. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** Un campione di chiamate con destinazione attesa per il passo 5 (docs/architecture/steps/05-link-calls.md, daodan/core/indexers/, daodan/core/resolve_edges.py).
@@ -1201,7 +1201,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Il campione è un file accanto alla scheda e il confronto con il risultato del passo 5 è pronto come test o driver
+- [x] Il campione è un file accanto alla scheda e il confronto con il risultato del passo 5 è pronto come test o driver
 
 **Scheda originale del foglio Jira.** Titolo: Preparare un campione di chiamate con destinazione nota. Bloccata da: Nessuno. Sblocca: D05.2.
 

@@ -422,17 +422,19 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. 30 siti per 10 linguaggi. Il controllo senza documento SCIP è una condizione di prova, da misurare insieme ai collegamenti diretti e alle destinazioni candidate.",
    "criteri": [
     {
      "testo": "Il campione è un file accanto alla scheda e il confronto con il risultato del passo 5 è pronto come test o driver",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/calls.tsv e calls.py con siti e destinazioni letti su 10 revisioni di cases.tsv."
     }
    ],
-   "prove": [],
+   "prove": [
+    "2557a429a"
+   ],
    "madre": null
   },
   {
