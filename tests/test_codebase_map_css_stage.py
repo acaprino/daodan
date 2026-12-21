@@ -7,6 +7,7 @@ analyzer builds (`css.node_runner`), patched here.
 """
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 from unittest import mock
@@ -18,7 +19,7 @@ SCRIPTS = HERE.parent / "daodan/core"
 for path in (str(HERE),):
     if path not in sys.path:
         sys.path.insert(0, path)
-from daodan.core import premap, resolve_edges  # noqa: E402
+from daodan.core import analyzer_strategy, code_graph, premap, resolve_edges  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.indexers import css, runtime  # noqa: E402
 from test_codebase_map_css_graph import project_copy, replayer  # noqa: E402
@@ -65,6 +66,44 @@ def test_the_pass_serves_stylesheets_the_snapshot_reads_lexically(project):
     plan, _fresh, _digest = resolve_edges.pass_plan(manifest)
     assert [(spec.name, languages) for spec, languages in plan if "stylesheet" in languages] == [
         ("stylesheet", ["stylesheet"])]
+
+
+def test_bundled_scripts_markup_and_sheets_reach_the_stylesheet_reader(tmp_path):
+    root = tmp_path / "source"
+    library = root / "vendor" / "widget"
+    library.mkdir(parents=True)
+    files = {"index.html": '<script src="panel.js"></script>', "panel.js": 'import "./theme.css";',
+             "panel.ts": 'document.body.classList.add("panel");', "theme.css": ".panel { color: red }"}
+    for name, content in files.items():
+        (library / name).write_text(content, encoding="utf-8")
+    manifest = tmp_path / "manifest.sqlite"
+    snapshot.read_project(root, manifest)
+    with code_graph.Snapshot(manifest) as saved:
+        paths = analyzer_strategy.adapter_for("css").snapshot_options(saved)["files"]
+    assert set(paths) == {f"vendor/widget/{name}" for name in files}
+
+
+def test_vendored_sources_keep_the_same_incoming_and_outgoing_links(project):
+    root, manifest, runner = project
+
+    def links():
+        assert stage(root, manifest, runner)["available"]
+        with snapshot.open_snapshot(manifest) as store:
+            edges, _, reason = resolve_edges.read_edge_store(resolve_edges.default_edge_store(manifest), store)
+        assert reason is None
+        return {(e["file"], e["l0"], e["kind"], e["symbol"]) for e in edges}
+
+    original = links()
+    assert ("src/App.tsx", 3, "import", "src/styles/theme.css") in original
+    assert ("src/styles/theme.css", 1, "import", "src/styles/base.css") in original
+    assert ("src/index.html", 4, "import", "src/styles/theme.css") in original
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True, timeout=30)
+    (root / ".gitattributes").write_text(
+        "src/App.tsx linguist-vendored\nsrc/index.html linguist-vendored\nsrc/styles/theme.css linguist-vendored\n",
+        encoding="utf-8")
+    snapshot.read_project(root, manifest)
+    premap.write(manifest)
+    assert links() == original
 
 
 def test_the_stage_writes_one_stylesheet_entry_with_its_coverage(project):
