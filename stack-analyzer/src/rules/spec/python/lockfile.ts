@@ -56,15 +56,24 @@ function uvLocalSources(tool: unknown): Set<string> {
 
 export const detectPythonLockfile: ComponentMatcher = async (files, provider) => {
   const manifests: Payload[] = [];
+  // uv's project layout pairs these siblings. A PEP 751 pylock file has no such owner.
+  const uvLock = files.find((item) => item.type === 'file' && item.name === 'uv.lock');
   for (const file of files) {
-    if (file.name === PROJECT) {
+    if (file.type === 'file' && file.name === PROJECT) {
       const content = await provider.open(file.fp);
       if (!content) {
         continue;
       }
 
       const pl = parsePyproject(content, file);
-      if (pl !== false) manifests.push(pl);
+      if (pl === false) continue;
+      if (uvLock) {
+        pl.addTech('uv', {
+          reason: ['uv.lock beside pyproject.toml'],
+          evidence: [{ kind: 'file', value: uvLock.name, path: uvLock.fp }],
+        });
+      }
+      manifests.push(pl);
     } else if (
       file.type === 'file' &&
       (requirementsName.test(file.name) ||

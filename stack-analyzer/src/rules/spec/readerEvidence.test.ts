@@ -97,6 +97,54 @@ test('reads dependencies from an unnamed private npm project and tolerates non-o
   expect([...result.techs]).toContain('react');
 });
 
+test('attributes uv to the lock beside the parsed project, including a nested project', async () => {
+  const result = await scan({
+    'api/pyproject.toml': '[project]\nname = "api"\n',
+    'api/uv.lock': 'version = 1\n',
+    'web/uv.lock': 'version = 1\n',
+  });
+
+  expect(result.toJson('').evidence.filter((e) => e.tech === 'uv')).toStrictEqual([
+    {
+      tech: 'uv',
+      kind: 'file',
+      value: 'uv.lock',
+      path: '/api/uv.lock',
+      source: 'stack-analyser',
+    },
+  ]);
+});
+
+test('rejects a generic lock, an orphan and a lock beside a broken project as uv signs', async () => {
+  const result = await scan({
+    'pyproject.toml': '[project]\nname = "demo"\n',
+    'pylock.toml': 'lock-version = "1.0"\n',
+    'nested/uv.lock': 'version = 1\n',
+    'other/uv.lock': 'version = 1\n',
+    'other/pyproject.toml': '[project',
+  });
+
+  expect(result.techs.has('uv')).toBe(false);
+});
+
+test.each([
+  ['', false, false, false],
+  ['zensical', true, false, false],
+  ['mkdocs', false, true, false],
+  ['mkdocs-material', false, true, true],
+  ['zensical\nmkdocs', true, true, false],
+] as const)('uses declared documentation packages with a shared config (%s)', async (...args) => {
+  const [packages, zensical, mkdocs, material] = args;
+  const result = await scan({
+    'mkdocs.yml': 'site_name: Test\n',
+    'requirements-docs.txt': packages,
+  });
+
+  expect(result.techs.has('zensical')).toBe(zensical);
+  expect(result.techs.has('mkdocs')).toBe(mkdocs);
+  expect(result.techs.has('mkdocs-material')).toBe(material);
+});
+
 test('reads Python dependency groups and Poetry tables, retaining extras and ignoring local Poetry projects', async () => {
   const result = await scan({
     'pyproject.toml': `[dependency-groups]\ntest = ["pytest>=7", {include-group="web"}]\nweb = ["fastapi[standard] (>=0.100)"]\n[tool.poetry.dependencies]\npython="^3.11"\nflask="^3"\ndjango={path="../django"}\n[tool.poetry.group.optional.dependencies]\npydantic={version="^2",optional=true}\n`,
@@ -381,6 +429,7 @@ test.each([
   const all = [result, ...result.childs].flatMap((c) => c.toJson('').evidence);
 
   expect(result.techs.has('docker')).toBe(true);
+  expect(result.techs.has('docker-compose')).toBe(name !== 'Dockerfile');
   expect(all).toContainEqual({
     tech: 'docker',
     kind: 'file',
@@ -408,6 +457,20 @@ test('reads docker from a Compose file that only includes other Compose files', 
   const included = await scan({ 'docker-compose.yml': 'include: []\n' });
 
   expect(included.techs.has('docker')).toBe(false);
+  expect(included.techs.has('docker-compose')).toBe(false);
+  expect(all).toContainEqual({
+    tech: 'docker-compose',
+    kind: 'file',
+    value: 'docker-compose.yml',
+    path: '/docker-compose.yml',
+    source: 'stack-analyser',
+  });
+});
+
+test('ignores a services address book without a Compose service', async () => {
+  const result = await scan({ 'compose.yml': 'services: { db: { address: localhost } }' });
+
+  expect(result.techs.has('docker-compose')).toBe(false);
 });
 
 test.each([

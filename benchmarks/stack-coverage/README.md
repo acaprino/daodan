@@ -87,6 +87,10 @@ one of `postgresql`, `postgresql-cncf` or `docker:postgres`.
 
 ## D03.2
 
+[First per-module comparison](modules.md) on six pinned repositories and four controls. The .22 archive
+meets 41 of 43 site expectations. One virtual-root control regressed. See the separate assignment counts
+before using these results for Step 4. The figures in the original audit below remain pinned to its own revision.
+
 The 126 rows comprise 68 missing detectors on registry entries, 40 proposed identities outside the
 registry, 10 partial cases, six inventory gaps, one measured omission and one contradicted assignment.
 72 names appear in two or more projects. Leave the other 54 as evidence requests unless independent

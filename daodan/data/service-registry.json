@@ -1,7 +1,7 @@
 {
  "schema": "daodan/service-registry/v1",
  "versions": {
-  "stack-analyser": "1.27.6-daodan.21",
+  "stack-analyser": "1.27.6-daodan.22",
   "simple-icons": "16.37.0",
   "rune-brands": "0.1.0",
   "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
@@ -8809,9 +8809,12 @@
    "site": "https://docs.docker.com/compose/",
    "mark": null,
    "from": [
-    "cncf-landscape"
+    "additions",
+    "cncf-landscape",
+    "stack-analyser"
    ],
-   "support": "none"
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "docker-hub",
@@ -35683,6 +35686,21 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "zensical",
+   "name": "Zensical",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://zensical.org/",
+   "mark": "marks/zensical.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "zesty",

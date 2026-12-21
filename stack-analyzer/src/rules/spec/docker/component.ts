@@ -46,10 +46,12 @@ export const detectDockerComponent: ComponentMatcher = async (files, provider) =
     const pl = new Payload({ name: null, folderPath: file.fp });
     const reason =
       services.length > 0 ? `Compose services in ${file.name}` : `Compose include in ${file.name}`;
-    pl.addTech('docker', {
-      reason: [reason],
-      evidence: [{ kind: 'file', value: file.name, path: file.fp }],
-    });
+    for (const tech of ['docker', 'docker-compose'] as const) {
+      pl.addTech(tech, {
+        reason: [reason],
+        evidence: [{ kind: 'file', value: file.name, path: file.fp }],
+      });
+    }
 
     for (const [name, service] of services) {
       if (typeof service.image !== 'string' || !service.image.trim()) {

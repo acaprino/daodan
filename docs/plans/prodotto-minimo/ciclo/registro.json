@@ -693,9 +693,9 @@
     "DR-D8"
    ],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. DR-D8 applicata. Il solo contrassegno vendored lascia disponibili i file per stack e sicurezza. Due estratti JavaScript reali e controlli sintetici per CSS e manifesti. Nessuna deduzione sull’esecuzione. PR #143. Manca l’integrazione in develop.",
+   "nota": "21 dicembre 2026. DR-D8 applicata. Il solo contrassegno vendored lascia disponibili i file per stack e sicurezza. Due estratti JavaScript reali e controlli sintetici per CSS e manifesti. Nessuna deduzione sull’esecuzione. PR #143 integrata in develop con 8f5a2d037.",
    "criteri": [
     {
      "testo": "A parità di contenuto coincidono impronte, classificazioni ed esclusioni",
@@ -726,7 +726,8 @@
     "https://github.com/acaprino/daodan/actions/runs/50790876741",
     "daa12d984",
     "https://github.com/acaprino/daodan/actions/runs/50791331324",
-    "https://github.com/acaprino/daodan/actions/runs/50791331307"
+    "https://github.com/acaprino/daodan/actions/runs/50791331307",
+    "https://github.com/acaprino/daodan/commit/8f5a2d037f47d2314f062f4b3f78f57d7c0b19e6"
    ],
    "madre": null,
    "storia": [
@@ -735,6 +736,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. DR-D8 applicata. Il solo contrassegno vendored lascia disponibili i file per stack e sicurezza. Due estratti JavaScript reali e controlli sintetici per CSS e manifesti. Nessuna deduzione sull’esecuzione. PR #143. Manca l’integrazione in develop."
+    },
+    {
+     "giro": 5,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. DR-D8 applicata. Il solo contrassegno vendored lascia disponibili i file per stack e sicurezza. Due estratti JavaScript reali e controlli sintetici per CSS e manifesti. Nessuna deduzione sull’esecuzione. PR #143 integrata in develop con 8f5a2d037."
     }
    ]
   },
@@ -752,9 +759,9 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. Confrontate 23 letture D02.1 e un foglio CSS in vendor/ con una fonte invariata in internal/cache/. Controllato il riuso reale. Nessuna differenza riscontrata nei casi misurati. PR #143. Manca l’integrazione in develop.",
+   "nota": "21 dicembre 2026. Confrontate 23 letture D02.1 e un foglio CSS in vendor/ con una fonte invariata in internal/cache/. Controllato il riuso reale. Nessuna differenza riscontrata nei casi misurati. PR #143 integrata in develop con 8f5a2d037.",
    "criteri": [
     {
      "testo": "Un test afferma l'uguaglianza delle due letture, al netto dei metadati variabili, sui tre cambi",
@@ -776,7 +783,8 @@
     "https://github.com/acaprino/daodan/pull/143",
     "6141eb2c55bace853b5bd5c9086bdb153fc61140",
     "https://github.com/acaprino/daodan/actions/runs/50791953549",
-    "https://github.com/acaprino/daodan/actions/runs/50791953415"
+    "https://github.com/acaprino/daodan/actions/runs/50791953415",
+    "https://github.com/acaprino/daodan/commit/8f5a2d037f47d2314f062f4b3f78f57d7c0b19e6"
    ],
    "madre": null,
    "storia": [
@@ -785,6 +793,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. Confrontate 23 letture D02.1 e un foglio CSS in vendor/ con una fonte invariata in internal/cache/. Controllato il riuso reale. Nessuna differenza riscontrata nei casi misurati. PR #143. Manca l’integrazione in develop."
+    },
+    {
+     "giro": 5,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. Confrontate 23 letture D02.1 e un foglio CSS in vendor/ con una fonte invariata in internal/cache/. Controllato il riuso reale. Nessuna differenza riscontrata nei casi misurati. PR #143 integrata in develop con 8f5a2d037."
     }
    ]
   },
@@ -809,7 +823,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": "È in corso la prima verifica D03.2a. D03.2 si chiude dopo le sotto-attività elencate nel campo «dopo».",
+   "nota": "21 dicembre 2026. Prima verifica completata nella PR #139. Restano le altre sotto-attività, inclusi i controlli di attribuzione di D03.2b.",
    "criteri": [],
    "prove": [],
    "madre": null
@@ -827,11 +841,34 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "20 dicembre 2026. Prima verifica scelta dal proprietario per uv, Docker Compose, MkDocs e Zensical. Resta da misurare il riconoscimento per modulo e consegnare a D04.4 la matrice prima/dopo.",
-   "criteri": [],
-   "prove": [],
+   "nota": "21 dicembre 2026. Prima verifica completa nella PR #139 su sei progetti e quattro controlli. Segnali confermati da 27 a 41 su 43. Attribuzioni dopo la modifica, 24 confermate, 18 da verificare e una smentita. GeoLibre e Atuin passano a D03.2b. Nessuna corsa Modal.",
+   "criteri": [
+    {
+     "testo": "Ogni riga dei quattro casi ha atteso, osservato e stato.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/module-cases.json, module-before.json e module-after.json. 43 righe per scansione, con esiti distinti per segnale e attribuzione."
+    },
+    {
+     "testo": "Ogni difetto ha il componente responsabile e le misure mancanti indicano la prova richiesta.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/modules.md localizza i difetti e le esclusioni e indica le prove mancanti per D03.2b e D04.4."
+    },
+    {
+     "testo": "Ogni correzione ha prove positive e negative.",
+     "stato": "provato",
+     "prova": "stack-analyzer/src/rules/spec/readerEvidence.test.ts e controlli permanenti. Vitest nella corsa 50752218658 con 3391 test superati prima del riallineamento dell’archivio."
+    }
+   ],
+   "prove": [
+    "c013256a7",
+    "10b2604cb",
+    "efcc06ae4",
+    "3c2b98879",
+    "https://github.com/acaprino/daodan/pull/139",
+    "https://github.com/acaprino/daodan/actions/runs/50752218658"
+   ],
    "madre": "D03.2"
   },
   {
@@ -849,9 +886,11 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": "Il prompt nasce dalla matrice prima e dopo di D03.2a",
+   "nota": "21 dicembre 2026. Confrontare l’attribuzione del lock del backend alla radice virtuale di GeoLibre con il modello completo. Verificare il filtro documentation di Atuin. Le indicazioni e la matrice sono in benchmarks/stack-coverage/modules.md.",
    "criteri": [],
-   "prove": [],
+   "prove": [
+    "3c2b98879"
+   ],
    "madre": "D03.2"
   },
   {
@@ -1174,10 +1213,10 @@
    "stato": "attende",
    "attende": {
     "che": "corsa",
-    "testo": "D04.1 sui quattro casi della PR #142. Per la parte completa serve Kiri. Eseguire solo su richiesta del proprietario, dal ramo con le correzioni.",
+    "testo": "Confronto D04.1 sui quattro casi della PR #142 integrata in develop. La parte completa richiede Kiri e parte solo su richiesta del proprietario.",
     "comando": "uv run --with 'modal[api-proxy-support]' modal run benchmarks/module-discovery/modal_discovery.py --out /workspace/scratch/w2/d04-7 --only kotaemon,polar,bank-of-anthos,spring-boot-admin --repeat 3 --parallel 4"
    },
-   "nota": "21 dicembre 2026. PR #142 in bozza. C04, C16 e C08 riprodotti su 6545035b6 e corretti in tre commit. Verify verde su 2508350c7. Manca il confronto della scoperta dei moduli sui quattro progetti reali. Nessuna corsa a pagamento avviata.",
+   "nota": "21 dicembre 2026. PR #142 integrata in develop con 3c49e55cb. C04, C16 e C08 riprodotti su 6545035b6 e corretti in tre commit. Verify verde su 2508350c7. Manca il confronto della scoperta dei moduli sui quattro progetti reali. Nessuna corsa a pagamento avviata.",
    "criteri": [
     {
      "testo": "Ogni difetto ha un test che prima falliva e ora passa",
@@ -1202,7 +1241,8 @@
     "33517e8ea",
     "b3f763117",
     "2508350c7",
-    "https://github.com/acaprino/daodan/actions/runs/50787730261"
+    "https://github.com/acaprino/daodan/actions/runs/50787730261",
+    "https://github.com/acaprino/daodan/commit/3c49e55cb4a2bac4395f49072a010b708c4775e2"
    ],
    "madre": null,
    "storia": [
@@ -1211,6 +1251,12 @@
      "data": "2026-12-21",
      "stato": "attende",
      "riga": "21 dicembre 2026. PR #142 in bozza. C04, C16 e C08 riprodotti su 6545035b6 e corretti in tre commit. Verify verde su 2508350c7. Manca il confronto della scoperta dei moduli sui quattro progetti reali. Nessuna corsa a pagamento avviata."
+    },
+    {
+     "giro": 5,
+     "data": "2026-12-21",
+     "stato": "attende",
+     "riga": "21 dicembre 2026. PR #142 integrata in develop con 3c49e55cb. C04, C16 e C08 riprodotti su 6545035b6 e corretti in tre commit. Verify verde su 2508350c7. Manca il confronto della scoperta dei moduli sui quattro progetti reali. Nessuna corsa a pagamento avviata."
     }
    ]
   },
@@ -4541,6 +4587,19 @@
    "eseguite": [
     "D01.2",
     "D02.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 5,
+   "data": "2026-12-21",
+   "testa": "425c54df7535f004c17a92235c539fef1cde38c3",
+   "eseguite": [
+    "D01.2",
+    "D02.2",
+    "D04.7"
    ],
    "chiuse": [],
    "riparazione": false,

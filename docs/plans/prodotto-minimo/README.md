@@ -7,7 +7,8 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**20 dicembre 2026 · `develop` a `86f28abe0`.** D03.2a è in corso. Per riprenderla subito usa `solo: ["D03.2a"]`.
+**21 dicembre 2026 · base `develop` a `1f43562d3`.** [D03.2a](../../../benchmarks/stack-coverage/modules.md) è completa nella [PR #139](https://github.com/acaprino/daodan/pull/139).
+D03.2b riparte da GeoLibre e Atuin in W2.
 D04.2 ([#137](https://github.com/acaprino/daodan/pull/137)) e D17.1 ([#138](https://github.com/acaprino/daodan/pull/138))
 sono in revisione. Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.3 e D17.4.
 
@@ -20,14 +21,13 @@ L’inventario e la lettura corrispondono alle attese. Mancano tre eventi di Lin
 La [scheda W1](../../../benchmarks/minimum-product/README.md) riporta le misure con Kiri su 12 progetti.
 Daodan conferma 9 chiamate dirette su 10. Per le chiamate con più destinazioni possibili, 8 non mostrano
 alternative e 2 richiedono revisione. Trova 5 rotte su 5 e nessuna delle 3 pagine attese.
-I progressi di D03.2a sono nel ramo della [PR #139](https://github.com/acaprino/daodan/pull/139).
 
-**W2 · 21 dicembre.** La [PR #142](https://github.com/acaprino/daodan/pull/142) affronta i tre difetti di D04.7.
+**W2 · 21 dicembre.** La [PR #142](https://github.com/acaprino/daodan/pull/142) ha portato in `develop` le tre correzioni di D04.7 con `3c49e55cb`.
 Per D04.5 il proprietario ha scelto il gestore ufficiale di ogni progetto per ricostruire i workspace in Kiri.
 Per D04.6 il proprietario ha scelto di misurare GitLab CI su più progetti e segnalare le parti senza prova.
 Per D01.2 la [PR #143](https://github.com/acaprino/daodan/pull/143) conserva i file utili in `vendor/` e `cache/`,
 inclusi JavaScript e CSS. Nella stessa PR, D02.2 dà [72 confronti concordi su 72 e tre interruzioni sicure](https://github.com/acaprino/daodan/actions/runs/50791953549).
-L’integrazione delle due attività in `develop` resta aperta, come le [cinque domande sul contratto di D04.8](piano.md#8-w2--struttura-corretta).
+D01.2 e D02.2 sono chiuse dopo il merge in `develop` con `8f5a2d037`. Restano aperte le [cinque domande sul contratto di D04.8](piano.md#8-w2--struttura-corretta).
 
 **W2–W4 · decisione del 21 dicembre.** Sulle [stesse 20 chiamate](piano.md#confronto-delle-20-chiamate)
 misuriamo separatamente copertura e attendibilità. Ogni fase richiede zero false certezze.

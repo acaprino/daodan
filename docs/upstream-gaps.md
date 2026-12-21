@@ -76,10 +76,11 @@ The upstream stays Specfy's official repository: Daodan's copy is a branch of it
 ancestors of the import (`14b97f27` is in this repository's history), so a later Specfy commit merges into
 `stack-analyzer/` as a normal three-way merge.
 
-**Last upstream review, 15 December 2026.** [Specfy v1.27.6](https://github.com/specfy/stack-analyser/releases/tag/v1.27.6)
+**Last upstream review, 21 December 2026.** [Specfy v1.27.6](https://github.com/specfy/stack-analyser/releases/tag/v1.27.6)
 (`14b97f27855679ec02bfae28ed8aa2af03704547`) was the base of the import and still the latest release, and
 Specfy's `main` pointed at the same commit (`git ls-remote https://github.com/specfy/stack-analyser HEAD`).
-There were no newer changes to port.
+There were no newer changes to port. The [D03.2a comparison](../benchmarks/stack-coverage/modules.md)
+records the local changes to uv, Compose, MkDocs and Zensical, their evidence and the rollback set.
 
 1. **Compare Specfy releases and `main`** on each [new release](https://github.com/specfy/stack-analyser/releases) and
    at least monthly. In [Compare](https://github.com/specfy/stack-analyser/compare) choose the last reviewed
