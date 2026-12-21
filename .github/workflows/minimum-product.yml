@@ -43,7 +43,11 @@ jobs:
       - name: Compare absent documents, empty documents and event sites
         run: |
           python -I -B benchmarks/minimum-product/static_controls.py --checkouts "$RUNNER_TEMP/checkouts" > "$RUNNER_TEMP/controls.jsonl"
-          jq -se '([.[] | select(.kind=="omission") | .language] | unique | length) == 10 and ([.[] | select(.kind=="events") | .details[] | select(.state!="nonexistent")] | length) == 3' "$RUNNER_TEMP/controls.jsonl"
+          jq -se '
+            ([.[] | select(.kind=="omission") | .language] | unique | length) == 10 and
+            ([.[] | select(.kind=="events") | .details[] | select(.state!="nonexistent")] | length) == 3 and
+            ([.[] | select(.kind=="probe") | .case] | sort) == ["bound","direct"]
+          ' "$RUNNER_TEMP/controls.jsonl"
           jq -c '{kind, case, result, counts}' "$RUNNER_TEMP/controls.jsonl"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

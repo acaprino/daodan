@@ -39,3 +39,15 @@ def test_native_selection_leaves_the_static_controls_out():
     assert len(calls) == 20 and {r["scenario"] for r in calls} == {"direct", "dispatch"}
     assert len(entries) == 8 and {r["kind"] for r in entries} == {"route", "page"}
     assert [r["case"] for r in plan("linkding")] == ["linkding"]
+
+
+def test_missing_stores_leave_the_sample_pending(tmp_path):
+    import calls
+    from entry_measure import measure
+    from native import plan
+
+    call_case, page_case = plan("linkding,next-subscriptions")
+    result = list(calls.compare(call_case["case"], call_case["commit"], call_case["calls"], tmp_path))
+    assert [r["result"] for r in result] == ["pending-snapshot"] * 2
+    pages = measure(page_case["case"], page_case["commit"], page_case["entries"], tmp_path)
+    assert pages["pending"] == "snapshot"
