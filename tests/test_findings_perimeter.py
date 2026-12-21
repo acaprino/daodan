@@ -267,3 +267,51 @@ def test_explicit_generated_and_documentation_flags_still_apply_to_bundled_files
     }))
     header = file_inventory.write(project, tmp_path / "inventory.sqlite")
     assert set(stack_recognition._left_out(header)) == {"vendor/generated.js", "vendor/manual.css"}
+
+
+def test_documentation_build_inputs_reach_the_scanner_and_security(tmp_path, monkeypatch):
+    from daodan.core import file_inventory, stack_analyser, stack_recognition
+    from daodan.security.inventory import inventory
+
+    manifests = {"docs/requirements.txt": "mkdocs==1.6.1\n",
+                 "docs/pyproject.toml": '[project]\ndependencies = ["mkdocs-material"]\n',
+                 "docs/uv.lock": "version = 1\n"}
+    project = git(files(tmp_path / "source", {
+        **manifests, ".gitattributes": "docs/requirements-dev.txt linguist-documentation\n"
+                                      "docs/requirements-build.txt linguist-generated\n",
+        "docs/requirements-dev.txt": "private\n", "docs/requirements-build.txt": "generated\n",
+        "docs/intro.md": "example", "docs/example/pyproject.toml": "[project]\n",
+        "docs/compose.yml": "services: {}", "examples/requirements.txt": "sample\n",
+    }))
+    manifest = tmp_path / "inventory.sqlite"
+    header = file_inventory.write(project, manifest)
+    staged = set()
+
+    def scan(copy, *, skip_dirs, ignore):
+        staged.update(p.relative_to(copy).as_posix() for p in copy.rglob("*") if p.is_file())
+        return {"childs": [], "evidence": [], "hostGaps": [], "mentions": [], "declarations": []}
+
+    monkeypatch.setattr(stack_analyser, "run", scan)
+    assert not stack_recognition.run(manifest, {"entries": []})["gaps"]
+    assert staged - {".gitattributes"} == set(manifests)
+    facts = {"excluded": header["excluded"], "packages": [
+        {"ecosystem": "pypi", "name": "mkdocs", "version": "1.6.1", "declared_in": path}
+        for path in ("docs/requirements.txt", "docs/requirements-dev.txt", "examples/requirements.txt")]}
+    assert [(site["kind"], site["path"]) for _, _, _, site in inventory({}, facts, {}, {})] == [
+        ("declared", "docs/requirements.txt")]
+
+
+def test_virtual_tree_keeps_its_own_declarations_and_waits_for_nested_python_models():
+    from daodan.core import technologies
+
+    nested = {"client/pyproject.toml", "client/uv.lock"}
+    local = {"pyproject.toml", "uv.lock", "client/main.py", "config/requirements.txt", "other/pyproject.toml"}
+    unit = {"provenance": "virtual", "kind": "source-tree", "paths": ["."],
+            "files": sorted(local | nested | {"docs/requirements.txt"})}
+    requirements = {".": ("config/requirements.txt",), "docs": ("docs/requirements.txt",)}
+    assert technologies.owned_files(unit, [unit], requirements) == local
+    owner = {"provenance": "build", "kind": "python-package", "ecosystems": ["python"],
+             "paths": ["client"], "files": sorted(nested)}
+    assert technologies.owned_files(owner, [owner], requirements) == nested
+    docs = {**owner, "paths": ["docs"], "files": []}
+    assert technologies.owned_files(docs, [docs], requirements) == {"docs/requirements.txt"}

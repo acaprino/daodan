@@ -35,13 +35,14 @@ from daodan.core import graph_algorithms  # noqa: E402
 from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM, package_scopes  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import premap  # noqa: E402
+from daodan.core import python_manifests  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import stack_recognition  # noqa: E402
 from daodan.core import versions  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 15  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 16  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
@@ -157,6 +158,16 @@ def owned_files(unit: dict, physical: list[dict], requirements: dict[str, tuple]
     """The files whose declarations are a module's: its own, the requirements of its Python folders and a compose
     service's sites."""
     owned = _module_files(unit, physical)
+    if unit["provenance"] == "virtual":
+        # The fallback tree contains files of projects whose model has not produced a build module.
+        # Keep their declarations at project level until the model supplies an owner. Requirements
+        # already have a home from pip includes. The same manifest pair selects the frozen uv model.
+        for folder, files in requirements.items():
+            if folder not in unit["paths"]:
+                owned.difference_update(files)
+        for folder in python_manifests.uv_projects(owned, owned):
+            if folder not in unit["paths"]:
+                owned.difference_update((f"{folder}/pyproject.toml", f"{folder}/uv.lock"))
     for folder in python_roots(unit):
         owned.update(requirements.get(folder, ()))
     if unit["kind"] == "compose-service":

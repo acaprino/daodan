@@ -10,10 +10,20 @@ import tomllib
 from packaging.requirements import InvalidRequirement, Requirement
 
 
+def is_requirements(rel: str) -> bool:
+    path = PurePosixPath(rel)
+    return path.suffix in (".txt", ".in") and ("requirements" in path.name or path.parent.name == "requirements")
+
+
+def uv_projects(files, headers) -> list[str]:
+    """Return manifest folders with a sibling lock, also usable on the files of an individual module."""
+    return [str(PurePosixPath(rel).parent) for rel in files
+            if rel.rsplit("/", 1)[-1] == "pyproject.toml" and str(PurePosixPath(rel).with_name("uv.lock")) in headers]
+
+
 def uv_roots(inventory) -> list[str]:
     """The directories in which the pre-map can ask uv for a frozen model."""
-    return [str(PurePosixPath(rel).parent) for rel in inventory.files
-            if PurePosixPath(rel).name == "pyproject.toml" and str(PurePosixPath(rel).with_name("uv.lock")) in inventory.headers]
+    return uv_projects(inventory.files, inventory.headers)
 
 
 def document(inventory, rel: str, text: str):
