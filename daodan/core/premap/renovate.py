@@ -90,7 +90,7 @@ from daodan.core.premap.module_graph import declared_image
 
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
 CACHE_KEYS = (
-    "npm-registry-aliases-v2",
+    "npm-registry-aliases-v3",
     "ci-prerequisites-v5",
     "workflow-triggers-v4",
     "yarn-origins-v1",
@@ -1300,6 +1300,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 if not name or (manager in WRAPPER_SELF and name in WRAPPER_SELF):
                     continue
                 raw = dep.get("currentRawValue") or current
+                if eco == "npm" and isinstance(raw, str) and raw.startswith("workspace:"):
+                    continue  # Local even if the package manager could not resolve the link.
                 alias = manager == "npm" and npm_lock.is_alias(raw)
                 if alias and posixpath.basename(path) == "package.json" and dep.get("depType") in (*npm_lock.DECLARED, None):
                     continue  # npm-files already owns these manifest sections, but not shared catalogs.

@@ -133,6 +133,16 @@ def test_bun_membership_and_links_are_scoped_to_the_selected_root():
     assert "--ignore-scripts" in command["argv"][-1]
 
 
+def test_local_request_does_not_hide_an_independent_public_request():
+    local = {"ecosystem": "npm", "declared_in": "app/package.json", "name": "local"}
+    public = {**local, "group": "dependencies", "version": "^2"}
+    other = {**local, "declared_in": "external/package.json"}
+    record = {"node_declarations": [{"root": "app", "workspace_dependencies": [
+        {"name": "local", "group": "devDependencies"}]}], "packages": [local, public, other]}
+    premap.npm_lock.attach(record)
+    assert record["packages"] == [public, other]
+
+
 def test_yarn_classic_resolves_names_and_rejects_an_outside_location():
     import pytest
     from daodan.core.premap import node_workspaces

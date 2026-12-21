@@ -253,8 +253,9 @@ def run(context: FactContext) -> FactResult | None:
 def attach(record: dict) -> None:
     """Enrich only the package units a model supplied. A declaration on its own cannot establish a unit."""
     by_root = {row["root"]: row for row in record.get("node_declarations", ())}
-    local = {(_join(root, "package.json"), dep["name"], dep["group"])
-             for root, row in by_root.items() for dep in row.get("workspace_dependencies", ())}
+    local = {(_join(root, "package.json"), dep["name"], group)
+             for root, row in by_root.items() for dep in row.get("workspace_dependencies", ())
+             for group in (None, dep["group"])}  # Renovate also reports the name without its group.
     if local and "packages" in record:
         record["packages"] = [p for p in record["packages"] if p.get("ecosystem") != "npm" or
                               (p["declared_in"].partition("#")[0], p["name"], p.get("group")) not in local]
