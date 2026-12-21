@@ -34,6 +34,16 @@ def put(root, path, data):
     target.write_bytes(data)
 
 
+def pinned_checkout(directory, case, commit):
+    checkout = directory / f"{case}-{commit[:8]}"
+    if not checkout.exists():
+        source = json.loads((REPO / "examples" / case / "source.json").read_bytes())
+        discovery.checkout(checkout, {"repo": source["repo"], "commit": commit})
+    if git(checkout, "rev-parse", "HEAD").decode().strip() != commit:
+        raise ValueError(f"{case}: wrong checkout at {checkout}")
+    return checkout
+
+
 def prepare(root, checkout, commit, cases):
     git(root, "init", "-q")
     for row in cases:
@@ -125,10 +135,7 @@ def main():
             for record in compare(store, rows, commit):
                 print(json.dumps(record))
             continue
-        checkout = args.checkouts / f"{case}-{commit[:8]}"
-        if not checkout.exists():
-            source = json.loads((REPO / "examples" / case / "source.json").read_bytes())
-            discovery.checkout(checkout, {"repo": source["repo"], "commit": commit})
+        checkout = pinned_checkout(args.checkouts, case, commit)
         with tempfile.TemporaryDirectory() as work:
             root = Path(work).resolve() / case
             root.mkdir()

@@ -1,0 +1,70 @@
+"""W1. Measure the Step 5 omission controls and the Step 6 syntax reader without a native tool."""
+import argparse
+import json
+from pathlib import Path
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+from inventory import git, pinned_checkout, put, table  # noqa: E402
+from entry_measure import compare  # noqa: E402
+from daodan.core import code_graph, entries, snapshot  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
+
+
+def omission(manifest, row):
+    """Feed the same one-file snapshot to the product with the document absent and present but empty."""
+    path, language = row["file"], row["language"]
+    with code_graph.Snapshot(manifest) as snap:
+        keys = [identity for identity, rel, kind, _, _, span, parts, _ in snap.references(language)
+                if kind == "call" and rel == path and span[0] == int(row["line"]) and parts[-1:] == [row["call"]]]
+        if len(keys) != 1:
+            return {"result": "ambiguous-site" if keys else "missing-site"}
+        index = code_graph.Index(snap.root)
+        _, absent = code_graph.build(index, snap, language, {}, {})
+        index.documents[path] = []
+        _, empty = code_graph.build(index, snap, language, {}, {})
+        first, second = absent[keys[0]], empty[keys[0]]
+        ok = (first["hole"] == "no-document" and second["hole"] == "no-occurrence"
+              and not first["ends"] and not second["ends"])
+        return {"result": "match" if ok else "mismatch", "absent": first["hole"], "empty": second["hole"]}
+
+
+def measure(directory):
+    pins = {row["case"]: row["commit"] for row in table("cases.tsv") if row["languages"] != "-"}
+    for row in table("calls.tsv"):
+        if row["scenario"] != "no-document":
+            continue
+        case, path = row["case"], row["file"]
+        checkout = pinned_checkout(directory, case, pins[case])
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work) / "source"
+            put(root, path, git(checkout, "show", f"{pins[case]}:{path}"))
+            manifest = root.parent / "manifest.sqlite"
+            snapshot.read_project(root, manifest)
+            yield {"kind": "omission", **row, "commit": pins[case], **omission(manifest, row)}
+
+    labels = [r for r in table("entries.tsv") if r["kind"] == "event"]
+    for case in sorted({row["case"] for row in labels}):
+        checkout = pinned_checkout(directory, case, pins[case])
+        with tempfile.TemporaryDirectory() as work:
+            manifest = Path(work) / "manifest.sqlite"
+            snapshot.read_project(checkout, manifest)
+            with open_snapshot(manifest) as store:
+                revision = store.get("git") or {}
+                if revision.get("commit") != pins[case][:12] or revision.get("dirty") is not False:
+                    raise ValueError(f"{case}: need the clean reference at {pins[case]}")
+            events = [row for row in entries._stored_rows(manifest) if row.get("event")]
+            sample = [row for row in labels if row["case"] == case]
+            yield {"kind": "events", "case": case, "commit": pins[case], **compare(sample, events, events)}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--checkouts", type=Path, required=True)
+    args = parser.parse_args()
+    args.checkouts.mkdir(exist_ok=True, parents=True)
+    for record in measure(args.checkouts):
+        print(json.dumps(record))
