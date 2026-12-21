@@ -891,7 +891,7 @@ async function toolSites(tech: string, files: Record<string, string>): Promise<s
   const all = [result, ...result.childs].flatMap((c) => c.toJson('').evidence);
   return all
     .filter((entry) => entry.tech === tech)
-    .map((entry) => entry.path + (entry.line ? ':' + entry.line : ''))
+    .map((entry) => entry.path + (entry.line !== undefined ? ':' + entry.line : ''))
     .sort();
 }
 
@@ -909,7 +909,8 @@ test('identifies Xcode by the project bundle, even under vendor', async () => {
 test('requires a Swift package directive and an actual PackageDescription import', async () => {
   const directive = '// swift-tools-version: 5.9\n';
   const files = {
-    'lib/Package.swift': directive + '\nimport PackageDescription\nlet package = Package(name: "Store")',
+    'lib/Package.swift':
+      directive + '\nimport PackageDescription\nlet package = Package(name: "Store")',
     'copy/Package.swift': directive + 'let text = "import PackageDescription"',
     'Package.swift': 'import PackageDescription',
     'View.swift': 'import SwiftUI',
@@ -966,9 +967,9 @@ test('records literal pip installs in Docker build commands without mistaking uv
 });
 
 test('locates pip in workflow run steps and ignores prose, uses and other shells', async () => {
-  const path = '.github/workflows/test.yml';
+  const workflow = '.github/workflows/test.yml';
   const files = {
-    [path]: [
+    [workflow]: [
       'on: push',
       'jobs:',
       '  test:',
@@ -985,5 +986,5 @@ test('locates pip in workflow run steps and ignores prose, uses and other shells
     ].join('\n'),
   };
 
-  expect(await toolSites('pip', files)).toStrictEqual(['/' + path + ':8', '/' + path + ':9']);
+  expect(await toolSites('pip', files)).toStrictEqual(['/' + workflow + ':8', '/' + workflow + ':9']);
 });
