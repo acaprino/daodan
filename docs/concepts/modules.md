@@ -139,7 +139,7 @@ root.
 
 A name counts as taken also when an unnamed unit sits in a folder of that name. `tool` is the tool as written, not
 its family. In `modules.json` every module has a name, so the tasks use only the first three forms. See the
-[ADR](../adr/2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md).
+[ADR](../adr/2026-12-21-preserve-technical-module-identity-across-nested-builds.md).
 
 ## File membership
 

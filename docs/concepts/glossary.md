@@ -23,7 +23,7 @@ runner. See [07 · Dynamic observation](../architecture/steps/07-run-and-observe
 **`unit_key`.** The unique, deterministic identifier of a build unit in a project. It is the unit's `name` when that
 is unique, else `name@root`, else `name@root@tool`; an unnamed unit takes its `root`, or `root@tool` when the folder
 holds more than one. See [Identity](modules.md#identity-id-and-unit_key) and the
-[ADR](../adr/2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md).
+[ADR](../adr/2026-12-21-preserve-technical-module-identity-across-nested-builds.md).
 
 **Action.** One unit of work the plan lists for a step: a kind (`read`, `model`, `resolve`, `observe`, ...), a
 target, whether it needs the container, and a state. See [The plan](../specs/pipeline-contract.md#the-plan).

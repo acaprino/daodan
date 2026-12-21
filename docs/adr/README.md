@@ -109,7 +109,6 @@ reasons live here.
 | 2026-12-11 | [Resolve references lexically only when unambiguous](2026-12-11-resolve-references-lexically-only-when-unambiguous.md) | Accepted |
 | 2026-12-11 | [Run analyzers lightest first and stop the heavier ones after an out-of-memory](2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md) | Accepted |
 | 2026-12-12 | [Keep the service registry as Daodan's own data, built from pinned public catalogs and its own additions](2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md) | Accepted |
-| 2026-12-12 | [Make each build unit a module, keep loose files in one virtual module, and classify modules on four orthogonal axes with a deterministic key](2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md) | Accepted |
 | 2026-12-12 | [Make every edge in deterministic code, mark its generators, and keep it no more certain than its nodes](2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) | Accepted |
 | 2026-12-13 | [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md) | Accepted |
 | 2026-12-13 | [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md) | Accepted |
@@ -120,6 +119,8 @@ reasons live here.
 | 2026-12-14 | [Recognize the stack from the inventory with Daodan's internal package](2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md) | Accepted |
 | 2026-12-15 | [Link calls before finding entry points](2026-12-15-link-calls-before-finding-entry-points.md) | Accepted |
 | 2026-12-19 | [Refuse known malicious releases through the producer, before dependency code runs](2026-12-19-refuse-known-malicious-releases-through-the-producer-before-dependency-code-runs.md) | Accepted |
+| 2026-12-21 | [Keep bundled sources and their links in the analysis](2026-12-21-keep-bundled-sources-and-their-links-in-the-analysis.md) | Accepted |
+| 2026-12-21 | [Preserve technical module identity across nested builds](2026-12-21-preserve-technical-module-identity-across-nested-builds.md) | Accepted |
 
 ### Build tools
 
@@ -145,6 +146,8 @@ reasons live here.
 | 2026-12-11 | [Take Gradle and Maven only from verified official distributions, never through the project's wrapper](2026-12-11-take-gradle-and-maven-only-from-verified-official-distributions.md) | Accepted |
 | 2026-12-12 | [Install the most specific version of each declared toolchain, with mise, in the container](2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md) | Accepted |
 | 2026-12-18 | [Take programmatic commands from four sources, and give launch files to the model as command nodes](2026-12-18-take-programmatic-commands-from-four-sources.md) | Accepted |
+| 2026-12-21 | [Preserve CI alternatives and report unread configuration](2026-12-21-preserve-ci-alternatives-and-report-unread-configuration.md) | Accepted |
+| 2026-12-21 | [Read Node workspaces with the project's package manager](2026-12-21-read-node-workspaces-with-the-projects-package-manager.md) | Accepted |
 
 ### Models
 

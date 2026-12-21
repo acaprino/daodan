@@ -1,0 +1,51 @@
+# Read Node workspaces with the project's package manager
+
+- **Status:** Accepted
+- **Date:** 2026-12-21
+
+## Context
+
+A monorepo can contain npm, pnpm, Yarn and Bun projects. One package manager can
+read a manifest while missing the members another manager resolves. Package names
+also repeat across paths. Treating a failed command as an empty workspace loses
+the distinction between an unknown result and an explicit exclusion.
+
+## Decision
+
+Use the project's own manager to establish Node workspace membership. In
+`daodan/core/premap/npm_start.py`, `scope` walks from the package towards the root.
+At each folder it considers a local lock, a pnpm workspace declaration and the
+declared manager. npm is the default when no manager is identified.
+
+`node_workspaces.scopes` groups manifests by root and manager. `npm.commands` and
+`node_workspaces.command` supply commands for Kiri. Use npm's query, pnpm's recursive
+list, Yarn's version-specific workspace output or Bun's workspace lock data.
+`npm.read` keeps packages, workspace membership and dependency links separate.
+`node_workspaces.read` retains distinct member paths even when names collide.
+For pnpm, local links require the declaring request and a matching importer resolution.
+
+## Alternatives considered
+
+- Run npm for every project. Its model cannot establish another manager's membership.
+- Infer membership from package names or folder globs. Both can match unrelated packages.
+- Switch managers after a failure. The resulting graph would have a different source of truth.
+
+## Consequences
+
+The full scan may take longer. If a probe fails, keep the gap. A standalone package
+can still have its own technical identity under the evidence rules of
+`node_workspaces.independent`. This alone proves no membership or resolved link.
+A replay with supplied paths can test link resolution only. Changes after a full
+measurement still require a new map for end-to-end confirmation.
+
+## Evidence
+
+- [Workspace models and saved evidence](../../benchmarks/module-discovery/w2/README.md#workspace-models-d045)
+- [Transfer and negative controls](../../benchmarks/module-discovery/w2/README.md#guard-against-overfitting)
+- [Workspace reader](../../daodan/core/premap/node_workspaces.py)
+- [Reader tests](../../tests/test_w2_modules.py)
+
+## Related
+
+- [Preserve technical module identity across nested builds](2026-12-21-preserve-technical-module-identity-across-nested-builds.md)
+- [Choose a folder's pnpm version](2026-12-10-choose-the-pnpm-version-from-corepack-then-engines-then-the-lockfile.md)
