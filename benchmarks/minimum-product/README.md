@@ -63,3 +63,23 @@ monitorcontrol, wikipedia-ios and zls. Repositories can count in several languag
 Only selection is measured here. D03.1 covers all 238 references statically. D04.1 reports its own 15-project
 subset. Neither supplies a score for all 234. W0 still needs an authorized pre-release. No threshold or
 release verdict has been set.
+
+## D01.1 · Inventory boundaries
+
+[Fourteen expectations](inventory.tsv) join to [the pins](cases.tsv) by case. The [driver](inventory.py)
+reads the named blobs from Git into disposable repositories. It takes only the relevant ignore line from
+NormCap so the build controls can vary the tracked flag independently. It preserves the vendor path in
+Linkding and compares a generated GeoLibre file with and without a Git attribute. The changed paths,
+translation, fictional environment values and forced read error are fixture inputs. Access failure is
+injected at the file read so a privileged runner sees the same denial. No reference checkout is modified.
+
+On an authorized benchmark runner, use an empty checkout directory or the pinned module-discovery checkouts.
+
+```sh
+python -I -B benchmarks/minimum-product/inventory.py --checkouts /work/checkouts > /work/inventory.jsonl
+```
+
+Compare row presence, language, exclusion reason (including a grouped parent) and gap kind in this order.
+A dash means absent. Each of the 14 rows must have one result. Report mismatches by change and path.
+Results are pending. The expectations come from the source, Git metadata and the
+[Step 1 contract](../../docs/architecture/steps/01-list-files.md).
