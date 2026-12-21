@@ -17,11 +17,11 @@
     {"root": ".", "sites": [".github/workflows/docs.yml:50"], "present": ["pip"]}
   ],
   "jjui": [
-    {"root": ".", "sites": ["flake.nix:9"], "present": ["nix"]},
-    {"root": "nix", "sites": ["nix/package.nix:1"], "absent": ["nix"]}
+    {"root": ".", "sites": ["flake.nix:9"], "present": ["nix"]}
   ],
   "yazi": [
-    {"root": ".", "sites": ["flake.nix:11"], "present": ["nix"]}
+    {"root": ".", "sites": ["flake.nix:11"], "present": ["nix"]},
+    {"root": "yazi-config", "sites": ["yazi-config/preset/theme-dark.toml:807"], "absent": ["nix"]}
   ],
   "eartrumpet": [
     {"root": "EarTrumpet", "sites": ["EarTrumpet/EarTrumpet.csproj:2"], "present": ["msbuild"]},
@@ -36,7 +36,7 @@
     {"root": "ios/App/CapApp-SPM", "sites": ["ios/App/CapApp-SPM/Package.swift:2"], "present": ["swiftpm"], "absent": ["xcode"]}
   ],
   "geolibre": [
-    {"root": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/ios", "sites": ["apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/ios/Package.swift:5"], "present": ["swiftpm"], "absent": ["xcode"]}
+    {"root": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/ios", "sites": ["apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/ios/Package.swift:6"], "present": ["swiftpm"], "absent": ["xcode"]}
   ],
   "icecubesapp": [
     {"root": ".", "sites": ["IceCubesApp.xcodeproj/project.pbxproj:1"], "present": ["xcode"]},
