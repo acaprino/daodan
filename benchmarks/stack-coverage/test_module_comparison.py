@@ -22,6 +22,9 @@ def test_tool_evidence_requires_the_scanner_and_an_admitted_site():
     assert observe(project, {**ROW, "signs": [{"line": 2}]}) == "wrong line"
     assert observe(project, {**ROW, "signs": [{"line": 4}]}) == "found"
     assert observe(project, {**ROW, "technology": "xcode", "signs": [{"line": None}]}) == "found"
+    package = {**ROW, "signs": [{"value": "@radix-ui/react-label", "line": None}]}
+    assert observe(project, package, "@radix-ui/react-label") == "found"
+    assert observe(project, package, "@radix-ui/react-tooltip") == "missing value"
 
 
 def test_service_needs_its_own_manifest_and_evidence():
