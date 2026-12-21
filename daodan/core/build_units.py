@@ -32,9 +32,8 @@ def parse_error(error: BaseException) -> str:
     return str(error)
 
 
-def _yaml(text: str) -> dict:
-    """Parse YAML workspace/package manifests with PyYAML (safe, null -> None, all other scalars kept as strings), on
-    libyaml where PyYAML has it, as the other YAML readers do: a whole `pnpm-lock.yaml` is read at every map open."""
+def _yaml_loader():
+    """Safe manifest loader. Keep every non-null scalar as text, using libyaml when available."""
     global _YAML_LOADER
     import yaml
     if _YAML_LOADER is None:
@@ -46,8 +45,13 @@ def _yaml(text: str) -> dict:
                 if tag == "tag:yaml.org,2002:null":
                     _Loader.add_implicit_resolver(tag, pattern, [first] if first is not None else [None])
         _YAML_LOADER = _Loader
+    return _YAML_LOADER
+
+
+def _yaml(text: str) -> dict:
+    import yaml
     try:
-        loaded = yaml.load(text, Loader=_YAML_LOADER)
+        loaded = yaml.load(text, Loader=_yaml_loader())
     except yaml.YAMLError as error:
         raise ValueError(parse_error(error)) from None
     return loaded if isinstance(loaded, dict) else {}

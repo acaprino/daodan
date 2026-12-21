@@ -181,3 +181,32 @@ def test_workspace_identity_follows_evidence_across_names_and_layouts():
             members, gaps = node_workspaces.read(command, result, docs, None)
             assert members[folder] == ([package] if edges else [])
             assert [g["path"] for g in gaps] == ([] if edges else [folder])
+
+
+def test_pnpm_distinguishes_the_environment_from_the_project():
+    import pytest
+    from daodan.core.premap.npm_lock import _pnpm_lock
+
+    tools = "---\nimporters: {'.': {configDependencies: {}, packageManagerDependencies: {pnpm: 12}}}\n"
+    graph = "---\nimporters: {widget: {dependencies: {ui: {version: 'link:../ui'}}}}\n"
+    assert _pnpm_lock(tools) == {}
+    assert _pnpm_lock(tools + graph) == _pnpm_lock(graph)
+    assert _pnpm_lock(graph)["importers"]["widget"]["dependencies"]["ui"]["version"] == "link:../ui"
+    for bad in (graph + graph, tools + graph + graph, tools + "---\n[broken"):
+        with pytest.raises(ValueError):
+            _pnpm_lock(bad)
+
+
+def test_stale_link_for_another_request_does_not_confirm_a_workspace_edge():
+    from types import SimpleNamespace
+    from daodan.core.premap import node_workspaces
+
+    docs = {"client": {"dependencies": {"package": "workspace:*"}}, "lib": {"name": "package"}}
+    answer = {"returncode": 0, "root": "/work", "stdout": json.dumps([{"path": "/work/" + d} for d in docs])}
+    command = node_workspaces.command(".", "pnpm")
+    for key in ("old-name", "package"):
+        dependencies = {key: {"version": "link:../lib"}}
+        inv = SimpleNamespace(_pnpm_importers={".": {"client": {"dependencies": dependencies}}})
+        members, gaps = node_workspaces.read(command, answer, docs, inv)
+        assert members["client"] == (["package"] if key == "package" else [])
+        assert bool(gaps) == (key != "package")

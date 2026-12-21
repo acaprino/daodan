@@ -66,7 +66,7 @@ def _yarn(text):
     return {entry["location"]: entry["workspaceDependencies"] for entry in rows}
 
 
-def _pnpm(text, base, root, inventory):
+def _pnpm(text, base, root, inventory, manifests):
     if not base:
         raise ValueError("missing container root")
     here = posixpath.join(base, root)
@@ -75,10 +75,13 @@ def _pnpm(text, base, root, inventory):
     for folder, links in members.items():
         importer = _table(importers.get(folder))
         for field in npm_lock.DECLARED:
-            for dep in _table(importer.get(field)).values():
+            for name, dep in _table(importer.get(field)).items():
                 version = dep.get("version") if isinstance(dep, dict) else dep
                 if isinstance(version, str) and version.startswith("link:"):
-                    links.append(posixpath.normpath(posixpath.join(folder, version.removeprefix("link:"))))
+                    target = posixpath.normpath(posixpath.join(folder, version.removeprefix("link:")))
+                    # A stale link for a different request cannot prove this dependency.
+                    if target in members and manifests.get(_join(root, target), {}).get("name") == name:
+                        links.append(target)
     return members
 
 
@@ -91,7 +94,7 @@ def read(command, answer, manifests, inventory):
     if manager == "yarn":
         raw = _yarn(text)
     elif manager == "pnpm":
-        raw = _pnpm(text, answer.get("root"), root, inventory)
+        raw = _pnpm(text, answer.get("root"), root, inventory, manifests)
     else:
         lock = json.loads(text)
         raw = {path or ".": [] for path in lock["members"]}

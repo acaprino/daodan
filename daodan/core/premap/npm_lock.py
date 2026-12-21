@@ -11,12 +11,12 @@ from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import FactContext, FactResult
 
-from daodan.core.build_units import _described, _table, _yaml, jsonc
+from daodan.core.build_units import _described, _table, _yaml, _yaml_loader, jsonc
 from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v10", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v11", "reader"
 PUBLIC_REGISTRY = {"https://registry.npmjs.org", "https://registry.npmjs.org:443"}
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
@@ -80,17 +80,42 @@ def needs_host_parser(manifest: dict) -> bool:
                for _, _, spec in dependencies(manifest))
 
 
+def _pnpm_lock(text: str) -> dict:
+    """@pnpm/lockfile.fs lib/yamlDocuments.js separates an optional env lock from the project.
+
+    The list command gives members only. Keep the project's resolutions, never those of the
+    manager itself. Reject two project graphs even if one of them would supply a missing link.
+    """
+    import yaml
+
+    documents = yaml.load_all(text, Loader=_yaml_loader())
+    try:
+        first = next(documents, {})
+        importers = _table(_table(first).get("importers"))
+        tools = _table(importers.get("."))
+        if (set(importers) == {"."} and "configDependencies" in tools
+                and tools.keys() <= {"configDependencies", "packageManagerDependencies"}):
+            first = next(documents, {})
+        if any(True for _ in documents) or not isinstance(first, dict):
+            raise ValueError("ambiguous pnpm lock")
+        return first
+    except yaml.YAMLError:
+        raise ValueError("invalid pnpm lock") from None
+    finally:
+        documents.close()
+
+
 def pnpm_importers(inventory, root: str) -> dict:
     """Keep only the importer table after collecting registries, even for large dependency trees."""
     cache = getattr(inventory, "_pnpm_importers", {})
     if root not in cache:
-        return _table(_document(inventory, _join(root, "pnpm-lock.yaml"), [], _yaml).get("importers"))
+        return _table(_document(inventory, _join(root, "pnpm-lock.yaml"), [], _pnpm_lock).get("importers"))
     return cache[root]
 
 
 def _registries(inventory, root: str, packages: dict, gaps: list[dict]) -> set:
     urls = [_table(entry).get("resolved") for entry in packages.values()]
-    pnpm = _document(inventory, _join(root, "pnpm-lock.yaml"), gaps, _yaml)
+    pnpm = _document(inventory, _join(root, "pnpm-lock.yaml"), gaps, _pnpm_lock)
     if pnpm:
         if not hasattr(inventory, "_pnpm_importers"):
             inventory._pnpm_importers = {}
