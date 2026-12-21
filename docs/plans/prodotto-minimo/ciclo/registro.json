@@ -327,7 +327,7 @@
    "corsa": "no",
    "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. I quattro percorsi originali di NormCap, GeoLibre e Linkding corrispondono alle attese negli inventari di `c013256a7`. Restano da misurare le dieci varianti controllate.",
+   "nota": "21 dicembre 2026. I 14 casi di inventario corrispondono alle attese, comprese le dieci varianti controllate.",
    "criteri": [
     {
      "testo": "I casi stanno accanto alla scheda di D28.1, senza valori privati veri, e un confronto con l'inventario prodotto è pronto come test o driver",
@@ -338,7 +338,9 @@
    "prove": [
     "1ee5e27da",
     "c7ab84ac0",
-    "https://github.com/acaprino/daodan/pull/140"
+    "https://github.com/acaprino/daodan/pull/140",
+    "5c2295145",
+    "https://github.com/acaprino/daodan/actions/runs/50759480082"
    ],
    "madre": null
   },
@@ -355,17 +357,20 @@
    "corsa": "no",
    "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. 21 casi con confronto sullo snapshot pronto. Esiti da misurare.",
+   "nota": "21 dicembre 2026. Prima misura 19/21. Corretta l’attesa per le funzioni libere C++ e aggiunti i metodi di classe, 23 letture su 23 corrispondono al contratto.",
    "criteri": [
     {
      "testo": "Ogni caso distingue atteso, fuori perimetro e parziale, e il confronto con lo snapshot è pronto come test o driver",
      "stato": "provato",
-     "prova": "benchmarks/minimum-product/reading.py e README.md. Chiamate, simboli, limiti e cause dai sorgenti per dieci linguaggi e SQL."
+     "prova": "benchmarks/minimum-product/reading.py. 23 casi, compresi due controlli di mancata risoluzione e due sui metodi C++. Corsa 50759480082."
     }
    ],
    "prove": [
     "9d0699513",
-    "https://github.com/acaprino/daodan/pull/140"
+    "https://github.com/acaprino/daodan/pull/140",
+    "https://github.com/acaprino/daodan/actions/runs/50759039708",
+    "99661ead0",
+    "https://github.com/acaprino/daodan/actions/runs/50759480082"
    ],
    "madre": null
   },
@@ -435,7 +440,7 @@
    "corsa": "no",
    "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. 30 siti per 10 linguaggi. Il controllo senza documento SCIP è una condizione di prova, da misurare insieme ai collegamenti diretti e alle destinazioni candidate.",
+   "nota": "21 dicembre 2026. Documento assente e documento vuoto distinti nei dieci linguaggi. Restano 20 chiamate da misurare con gli indici nativi.",
    "criteri": [
     {
      "testo": "Il campione è un file accanto alla scheda e il confronto con il risultato del passo 5 è pronto come test o driver",
@@ -445,7 +450,10 @@
    ],
    "prove": [
     "2557a429a",
-    "https://github.com/acaprino/daodan/pull/140"
+    "https://github.com/acaprino/daodan/pull/140",
+    "2e3005453",
+    "https://github.com/acaprino/daodan/actions/runs/50759480082",
+    "ec3f02d9b"
    ],
    "madre": null
   },
@@ -462,7 +470,7 @@
    "corsa": "no",
    "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. 11 ingressi con modulo, sito e metodo ove dichiarato. Le fonti non eseguite restano in attesa. Confronto e test pronti, esecuzione da fare.",
+   "nota": "21 dicembre 2026. Nessuno dei tre eventi di Linkding compare tra i candidati sintattici. Le registrazioni e i metodi sono nello snapshot. Cinque rotte e tre pagine attendono la misura nativa.",
    "criteri": [
     {
      "testo": "Il confronto è nel repository con un test su un caso piccolo, e ogni ingresso atteso riporta modulo, posizione e metodo se noto",
@@ -473,7 +481,11 @@
    "prove": [
     "6d78f9f71",
     "fbc285f86",
-    "https://github.com/acaprino/daodan/pull/140"
+    "https://github.com/acaprino/daodan/pull/140",
+    "2e3005453",
+    "https://github.com/acaprino/daodan/actions/runs/50759480082",
+    "ec3f02d9b",
+    "fd194966e"
    ],
    "madre": null
   },
@@ -521,7 +533,7 @@
     "testo": "Dopo l’integrazione della PR #140 attendere Verify su develop con i dodici casi.",
     "comando": ""
    },
-   "nota": "21 dicembre 2026. PR #140. Su f3a56e103 Verify riproduce tre falsi positivi da fonte privata, uno per ecosistema. Gli altri nove casi passano. Solo questi tre errori sono attesi fino a D09.2.",
+   "nota": "21 dicembre 2026. PR #140. Su f3a56e103 Verify riproduce tre falsi positivi da fonte privata, uno per ecosistema. Gli altri nove casi passano. Solo questi tre errori sono attesi fino a D09.2. La seconda corsa su GitHub è verde con tre fallimenti attesi.",
    "criteri": [
     {
      "testo": "I casi distinguono corrispondenza, nessun avviso e copertura assente, e Verify su develop li esegue",
@@ -533,7 +545,8 @@
     "401e9f2d6",
     "c440ee82c",
     "https://github.com/acaprino/daodan/actions/runs/50758576221",
-    "https://github.com/acaprino/daodan/pull/140"
+    "https://github.com/acaprino/daodan/pull/140",
+    "https://github.com/acaprino/daodan/actions/runs/50759039583"
    ],
    "madre": null
   },

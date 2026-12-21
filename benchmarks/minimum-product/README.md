@@ -60,9 +60,24 @@ monitorcontrol, wikipedia-ios and zls. Repositories can count in several languag
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 130 | 92 | 66 | 43 | 40 | 26 | 22 | 17 | 12 | 11 |
 
-The following measurements predate W1. Join by case and exact project commit in [cases.tsv](cases.tsv).
-Keep both the original run count and the number of unique projects. W0 still needs an authorized pre-release.
-No numeric threshold or release verdict has been set.
+### W1 measurements on 21 December
+
+The [reader workflow](../../.github/workflows/minimum-product.yml) runs only on pull requests changing
+these drivers, their data or the workflow. A successful job means that the comparisons ran and the expected
+records were produced. Product misses remain in the measurements. The `w1-readers` artifact contains
+`inventory.jsonl`, `reading.jsonl` and `controls.jsonl`.
+
+| Sample | Result | Remaining work |
+| --- | --- | --- |
+| [D01.1, D02.1](https://github.com/acaprino/daodan/actions/runs/50759480082) at `2e3005453` | 14/14 inventory expectations and 23/23 readings matched | Reuse the same cases for repeatability and incremental scans |
+| [D05.1](https://github.com/acaprino/daodan/actions/runs/50759480082) | 10/10 paired omission controls distinguished a missing document from an empty one | 10 direct and 10 dispatch sites need native indexes |
+| [D06.1](https://github.com/acaprino/daodan/actions/runs/50759480082) | 0/3 expected Linkding listeners in the syntax results | Investigate the three misses in D06.2. Five routes and three pages need native discovery |
+| [D09.1](https://github.com/acaprino/daodan/actions/runs/50758576221) | 9/12 verdicts correct | Three public advisories on private selections. Verify on `develop` pending |
+| [D16.1](https://github.com/acaprino/daodan/actions/runs/50758576046) | 2/2 text controls passed, 0/3 binary archives blocked | Three expected failures for D16.2 |
+
+The Step 3 and Step 4 measurements below predate W1. Join by case and exact project commit in
+[cases.tsv](cases.tsv). Keep both the original run count and the number of unique projects.
+W0 is on hold. No numeric threshold or release verdict has been set.
 
 ### D03.1 and D04.1 · Existing structural evidence
 
@@ -107,7 +122,7 @@ The expectations come from the source, Git metadata and the
 
 The first D03.2a fast runs at [`c013256a7`](https://github.com/acaprino/daodan/commit/c013256a764627cf4f88c1d64734d32791317c76)
 supply independent observations for the four `original` rows. The three stored manifests report clean trees at
-the selected commits. All four agree with the source labels. The ten controlled variants still need a run.
+the selected commits. All four agree with the source labels. The later W1 run also confirmed all ten controlled variants.
 Read these four rows from an existing module-discovery snapshot directory with
 `python -I -B benchmarks/minimum-product/inventory.py --snapshots /work/snapshots`.
 
@@ -172,7 +187,16 @@ the named callee disambiguates a line. Each language contributes three independe
 `manifest.sqlite`, the pre-map and `engine-edges.sqlite` for the pinned clean checkout. Use separate
 directories for ordinary and withheld-document material. Score the corresponding rows from each.
 Report unsupported analyzers, missing stores, unexercised omissions and other candidates separately.
-All ten languages have registered analyzers at the base. No Step 5 run is claimed.
+All ten languages have registered analyzers at the base.
+
+[Static controls](static_controls.py) use each pinned caller file in isolation. For the same snapshot
+reference, build a graph first without the document, then with an empty document. Require `no-document`
+followed by `no-occurrence`, with no engine destination in either case. These synthetic index states
+measure gap handling only. Run together with the event controls using
+
+```sh
+python -I -B benchmarks/minimum-product/static_controls.py --checkouts /work/checkouts > /work/controls.jsonl
+```
 
 ## D06.1 · Routes, pages and event handlers
 
@@ -188,8 +212,7 @@ Run `python -I -B benchmarks/minimum-product/entry_measure.py /work/stores` agai
 snapshot and fresh [Step 6](../../docs/architecture/steps/06-find-entry-points.md) records. For events
 use the separately cached syntax candidates. A missing cache is pending. Require a completed Next.js reader
 for the page sample and Noir for the route sample. A current record with deferred commands is pending.
-Run the
-[small comparison test](test_entry_measure.py) with
+Run the [small comparison test](test_entry_measure.py) with
 `python -m pytest benchmarks/minimum-product/test_entry_measure.py -q` on a test runner.
 
 Score route identity by file, path and method, a page by file and path, and an event by file, registration
@@ -197,7 +220,33 @@ line and event name. Report handler binding independently. Count an unexpected m
 an unexpected page in a labelled file or an unexpected event at a labelled site as nonexistent. Repeated
 evidence for one identity counts once. A missing site counts as a false fusion only when it was present
 before reconciliation and a peer from a different module survived at that method and path.
-Unlabelled files are outside this comparison. All 11 expected entries and the small test await measurement.
+Unlabelled files are outside this comparison.
+
+Linkding at `27b7303baf41` had three missing registrations, zero false fusions and zero extra entries
+at the labelled sites. The snapshot contains all three calls and handler declarations. Lines 6–8 of the
+class reassign the handlers through `.bind(this)`. The [reader](../../daodan/core/entries.py) treats
+call results assigned to fields as held values. Compare a synthetic listener before and after binding
+its receiver in isolation. Keep those two probes outside the project score. A single project is insufficient
+evidence for a general change.
+
+### W1 native measurements still pending
+
+[Preview the selection](native.py) with `python -I -B benchmarks/minimum-product/native.py`.
+The [launcher](modal_gate.py) reuses the [Step 4 VM](../module-discovery/modal_discovery.py).
+It runs once per project, sequentially, with four CPUs, 16 GiB and a 3,600-second limit per driver.
+The 10 projects with call labels stop at Step 5. The other two use discovery through Step 6 without
+indexing. Project commands run only in Kiri. The analysis records one-time approvals of public hosts.
+No test suites or application starts are requested.
+
+Only after explicit authorization for the paid run, from a clean checkout outside GitHub Actions, use
+
+```sh
+uv run --with 'modal[api-proxy-support]' modal run benchmarks/minimum-product/modal_gate.py --out /work/w1
+```
+
+Results are saved as `<out>/<Daodan revision>/<case>.json`. Existing files are skipped. To retry a failed
+project alone, keep its original record and use `--only <case>` with another output directory. Review every
+pending or blocked site separately. A completed VM does not establish a correct target or handler.
 
 ## D07.1 · Pilot
 
@@ -226,7 +275,8 @@ A declared registry applies to the unit or workspace. Its presence does not iden
 with certainty. D09.2 needs to preserve this uncertainty when the inventory lacks that proof.
 
 Only that exact false match is an expected failure. A different finding, missing component, unexpected
-exception or unexpected pass fails Verify. Record the run on `develop` before closing D09.1.
+exception or unexpected pass fails Verify. [The rerun](https://github.com/acaprino/daodan/actions/runs/50759039583) reported three expected failures.
+Record the run on `develop` before closing D09.1.
 
 ## D10.1 · Isolation
 

@@ -945,7 +945,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Viene dopo | Nessuna |
 | Sblocca | D01.2, D02.2 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | Fatta. I quattro percorsi originali di NormCap, GeoLibre e Linkding corrispondono alle attese negli inventari di `c013256a7`. Restano da misurare le dieci varianti controllate. [Prove](../../../benchmarks/minimum-product/README.md). |
+| Stato al 21 dicembre | Fatta. I 14 casi di inventario corrispondono alle attese, comprese le dieci varianti controllate. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità Low |
 
 **Obiettivo.** Un insieme di casi con esito atteso per il passo 1 (docs/architecture/steps/01-list-files.md, daodan/core/file_inventory.py).
@@ -997,7 +997,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Viene dopo | Nessuna |
 | Sblocca | D02.2 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | Fatta. 21 casi con confronto sullo snapshot pronto. Esiti da misurare. [Prove](../../../benchmarks/minimum-product/README.md). |
+| Stato al 21 dicembre | Fatta. Prima misura 19/21. Corretta l’attesa per le funzioni libere C++ e aggiunti i metodi di classe, 23 letture su 23 corrispondono al contratto. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità Low |
 
 **Obiettivo.** Casi con simboli attesi per il passo 2 (docs/architecture/steps/02-read-code.md, daodan/core/languages/).
@@ -1169,7 +1169,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Viene dopo | Nessuna |
 | Sblocca | D05.2 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | Fatta. 30 siti per 10 linguaggi. Il controllo senza documento SCIP è una condizione di prova, da misurare insieme ai collegamenti diretti e alle destinazioni candidate. [Prove](../../../benchmarks/minimum-product/README.md). |
+| Stato al 21 dicembre | Fatta. Documento assente e documento vuoto distinti nei dieci linguaggi. Restano 20 chiamate da misurare con gli indici nativi. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** Un campione di chiamate con destinazione attesa per il passo 5 (docs/architecture/steps/05-link-calls.md, daodan/core/indexers/, daodan/core/resolve_edges.py).
@@ -1220,7 +1220,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Viene dopo | Nessuna |
 | Sblocca | D06.2 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | Fatta. 11 ingressi con modulo, sito e metodo ove dichiarato. Le fonti non eseguite restano in attesa. Confronto e test pronti, esecuzione da fare. [Prove](../../../benchmarks/minimum-product/README.md). |
+| Stato al 21 dicembre | Fatta. Nessuno dei tre eventi di Linkding compare tra i candidati sintattici. Le registrazioni e i metodi sono nello snapshot. Cinque rotte e tre pagine attendono la misura nativa. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** La misura di base del passo 6 (docs/architecture/steps/06-find-entry-points.md, daodan/core/entry_points/).
