@@ -2324,18 +2324,33 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": "Parte da una base nuova: la pull request 133, su `develop` dal 20 dicembre, dà ai due lettori `complete` e `unread`, gli stati `enabled` e `showing` e un banco di prova (`benchmarks/gui-atspi/turn.py`). Non è provata sul corpus né in Kiri.",
+   "nota": "Tre fixture in Kiri, due passaggi di misura. La visita guidata rifiuta il riferimento scaduto, poi raggiunge Salva sulla seconda finestra. Qt 6 continua a elencare Apri. La scansione ordinaria usa la prima lettura.",
    "criteri": [
     {
      "testo": "Le tre prove sono fixture ripetibili in Kiri con il risultato scritto nel benchmark",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Tk, Qt 6 e GTK 4 in due finestre ciascuno, stesso processo, titoli e identificativi X11 controllati. Tre esiti ripetuti. Il registratore vede show_details e rename negli intervalli distinti."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/gui-atspi/README.md#results-of-the-native-sequence",
+    "benchmarks/gui-atspi/test_window_sequence.py",
+    "benchmarks/gui-atspi/sequence.cjs",
+    "benchmarks/gui-atspi/apps/sequence.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-YKuE8p63j4GznmuPSEfRm7",
+    "https://modal.com/apps/alfio-caprino/main/ap-oGlOkxAML0q5kGaESvin4g"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 29,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Tre fixture in Kiri, due passaggi di misura. La visita guidata rifiuta il riferimento scaduto, poi raggiunge Salva sulla seconda finestra. Qt 6 continua a elencare Apri. La scansione ordinaria usa la prima lettura."
+    }
+   ]
   },
   {
    "codice": "D12.2",
@@ -5447,6 +5462,17 @@
    "testa": "c0c1dd0f0be8e4441634a1cdd035a49b0c375a48",
    "eseguite": [
     "D11.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 29,
+   "data": "2026-12-21",
+   "testa": "bb2704cf44fd45c42f1b77e3d37d0beb25eef50d",
+   "eseguite": [
+    "D12.1"
    ],
    "chiuse": [],
    "riparazione": false,

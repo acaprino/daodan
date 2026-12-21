@@ -151,3 +151,55 @@ by itself (a clock), and whether leaving disabled controls out removes presses w
 - PySide2 and the PyQt5 wheel are Qt 5 from PyPI: only the second was measured, with no tree.
 - The press was not run under the call recorder: that the handler's call is among the recorded ones is F4's first
   test.
+
+## W3 native window sequence
+
+For D12.1 use a single Tk, Qt 6 or GTK app on its own Xvfb screen in Kiri.
+Ask each toolkit to open a second top-level window, hide the first, then expose a
+different action. Identify the new window by its X11 ID and title. Require the app
+to report the same process at each state and require the recorder to confirm the
+Python calls. A reader alone cannot establish that an action ran. Keep the three
+outcomes separate even when one fails.
+
+For D12.2 compare the ordinary batch with a guided native visit. Try the old
+reference after a change. It must cause no action. Use a fresh view to address
+the new action only when the reader sees one app and one matching target.
+A disappeared window, a disabled control or an ambiguous view must give a
+reason. Keep a window without a successful action out of the explored count.
+Use no images, LLM or network beyond package preparation.
+
+## Results of the native sequence
+
+The [six visits](https://modal.com/apps/alfio-caprino/main/ap-YKuE8p63j4GznmuPSEfRm7)
+on 21 December 2026 used three independent app implementations. Each ran twice,
+once in the ordinary batch and once with a deterministic client of the guided
+reader. Both modes use the step 7 launcher, native readers and call recorder.
+The [repeat with reader and press checks](https://modal.com/apps/alfio-caprino/main/ap-oGlOkxAML0q5kGaESvin4g)
+gave the same outcomes. No additional network decision was requested.
+
+| Toolkit and reader | Home | Details after Open | Reused Home reference | Fresh reference |
+| --- | --- | --- | --- | --- |
+| Tk via Tk send | Open | Save | Stale | Save delivered |
+| Qt 6 via AT-SPI | Open | Open, Save | Stale | Save delivered |
+| GTK 4 via AT-SPI | Open | Save | Stale | Save delivered |
+
+On all three the ordinary batch called `show_details` and stopped after Open.
+It had one action in the initial tree. The guided reader obtained a fresh tree.
+The fixture recorded one process across both windows, with distinct X11 IDs.
+Save called `rename` and the title became Saved on the second ID. The recorder
+also placed `publish` in both intervals. These are calls during the interval.
+Attribution to the connected handler is a separate measurement. The visible
+title and fixture event were checked independently of the call list.
+
+Qt continued to list Open after hiding Home. The stale reference was refused
+even though the name was still present. Whether a *new* reference could point
+to that hidden control belongs to the actionability measurement in D12.4.
+A fixture can report its own process and events. This does not establish
+ownership for an arbitrary application's windows.
+
+Reproduce with the [Kiri test](test_window_sequence.py). The [app](apps/sequence.py)
+writes only the state needed to check the [native visit](sequence.cjs).
+
+```sh
+modal run tests/modal_engine_pytest.py --command "env DAODAN_SEQUENCE_SMOKE=1 python -B -m pytest -p no:cacheprovider -s benchmarks/gui-atspi/test_window_sequence.py -q --tb=short -rs"
+```
