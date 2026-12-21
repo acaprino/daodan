@@ -460,8 +460,9 @@ An interrupted or failed observation keeps its slot. Never repeat a paid slot au
 On the same pins as the call comparison, check the [four declarations](interfaces.tsv)
 at their source locations. Require the bodyless interface method and a method with a body
 to have distinct target kinds in each of two projects. Check the original parser before
-changing the shared semantic reader. Keep this source-only comparison separate from native
-index generation and observed dispatch.
+changing the shared semantic reader. Recheck the three direct targets from [calls.tsv](calls.tsv)
+in C#, Java and Kotlin. Keep this source-only comparison separate from native index generation
+and observed dispatch.
 
 ## D07.1 · Pilot
 

@@ -62,7 +62,13 @@ def paired_events():
 
 def interface_controls(directory, pins):
     """Classify a declaration and a concrete body separately at the pinned locations."""
-    for row in table("interfaces.tsv"):
+    controls = table("interfaces.tsv")
+    for label in table("calls.tsv"):
+        if label["scenario"] == "direct" and label["language"] in ("csharp", "java", "kotlin"):
+            path, line = label["admissible_or_examples"].rsplit(":", 1)
+            controls.append({"case": label["case"], "file": path, "line": line,
+                             "method": label["call"], "expected": "concrete"})
+    for row in controls:
         case, path = row["case"], row["file"]
         checkout = pinned_checkout(directory, case, pins[case])
         with tempfile.TemporaryDirectory() as work:

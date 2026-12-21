@@ -110,9 +110,9 @@ jobs:
             ([.[] | select(.kind=="events") | .details[] | select(.state!="nonexistent")] | length) == 3 and
             ([.[] | select(.kind=="probe") | .case] | sort) == ["bound","direct"]
           ' "$RUNNER_TEMP/controls.jsonl"
-          jq -c '{kind, case, result, expected, counts, scenario, empty_index, edited, bound: [.details[]? | .bound]}' "$RUNNER_TEMP/controls.jsonl"
+          jq -c '{kind, case, result, expected, method, file, line, counts, scenario, empty_index, edited, bound: [.details[]? | .bound]}' "$RUNNER_TEMP/controls.jsonl"
           jq -se '
-            ([.[] | select(.kind=="interface")] | length == 4 and all(.result == .expected)) and
+            ([.[] | select(.kind=="interface")] | length == 7 and all(.result == .expected)) and
             ([.[] | select(.kind=="site")] | length == 20 and all(
               .result=="located" and .edited.result=="located" and .lexical==.edited.lexical and
               .edited.span[2]==(.span[2]+1) and .empty_index.targets==0 and

@@ -1366,6 +1366,17 @@ class _TreeSitterEvidence(_Evidence):
         else:
             self.walk(node)
 
+    def _interface_member(self, node) -> bool:
+        """Only direct members. The Kotlin grammar uses class_declaration for interfaces too."""
+        parent = node.parent
+        owner = parent.parent if parent is not None else None
+        if owner is None or node.has_error:
+            return False
+        if self.language == "kotlin" and node.type == "function_declaration":
+            return owner.type == "class_declaration" and any(child.type == "interface" for child in owner.children)
+        return (self.language in ("java", "csharp") and node.type == "method_declaration"
+                and owner.type == "interface_declaration")
+
     def _contract(self, owner: str, item) -> None:
         """Declare an interface or trait method that has no body, so an engine's answer can land on it."""
         name = item.child_by_field_name("name")
@@ -1630,6 +1641,12 @@ class _TreeSitterEvidence(_Evidence):
             ))
             # Where an engine names this callable; an anonymous one has no name to answer with.
             named = {"name_span": self.span(name_node)} if name_node is not None and not anon else None
+            body_node = node.child_by_field_name("body") or next(
+                (c for c in node.named_children if c.type in ("function_body", "block", "arrow_expression_clause")),
+                None,
+            )
+            if named and body_node is None and self._interface_member(node):
+                named["contract"] = True
             identity = self.declaration(name, "function", self.span(node), extra=named)
             if non_lexical:
                 self.data["declarations"][-1]["lexical"] = False
@@ -1644,10 +1661,6 @@ class _TreeSitterEvidence(_Evidence):
                 None,
             )
             self._bind_params(params_node)
-            body_node = node.child_by_field_name("body") or next(
-                (c for c in node.named_children if c.type in ("function_body", "block", "arrow_expression_clause")),
-                None,
-            )
             self.walk(body_node, create_block=False)
             self.scope, self.caller = previous
             return
