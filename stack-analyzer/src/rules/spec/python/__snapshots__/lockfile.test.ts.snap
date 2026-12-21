@@ -4267,11 +4267,6 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   ],
   [
     "python",
-    "mkdocs-material",
-    "1.0.0",
-  ],
-  [
-    "python",
     "mlflow",
     "1.0.0",
   ],
