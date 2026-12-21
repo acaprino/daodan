@@ -243,7 +243,7 @@ def test_list_files_leaves_out_what_linguist_and_gitattributes_say_and_runs_noth
         ("README.md", "documentation"), ("gen/", "generated"), ("assets/", "binary"), ("notes.dat", "binary"),
         ("vendor/", "vendored")}  # node_modules/ is ignored by Git; an empty file is not binary
     # build/, which Git tracks nothing in, has no reason to be excluded: the perimeter names it where it pruned it
-    assert header["scope"]["skipped"]["dependency_directories"] == ["build", "vendor"]
+    assert header["scope"]["skipped"]["dependency_directories"] == ["build"]
     assert "excluded_unknown" not in header  # docs/ is unset by the attributes, gen/ set: Git answered
     assert list(marks.iterdir()) == []
 

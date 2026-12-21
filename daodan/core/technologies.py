@@ -41,7 +41,7 @@ from daodan.core import versions  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 14  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 15  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:

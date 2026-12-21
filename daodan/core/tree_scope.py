@@ -11,8 +11,8 @@ One rule, owned here, for every script that walks a tree:
 - dependency and build directories, by name, but those Git tracks a file in and
   Linguist does not call vendored: pypa/build keeps its own code in `src/build/`,
   a Go project its packaging in `build/package/`, and the name is no reason to
-  drop what the project commits. A committed `node_modules/`, `vendor/` or
-  `dist/` is other people's code or a build, as Linguist says (`vendor.yml`);
+  drop what the project commits. A bundled `vendor/` tree is walked even
+  without Git. Its files can identify dependencies and contribute to the graph.
 - every link, to a file or to a directory, whether or not its target exists.
 
 All four apply below the target. The target itself is analyzed as given, so
@@ -94,6 +94,9 @@ def program(name: str, *, path: str | None = None) -> str | None:
 # here because a project with no repository has no ignore rule to consult, and
 # because a build left untracked where no rule ignores it is not the project's.
 DEPENDENCY_DIRS = file_formats.DEPENDENCY_DIRECTORIES
+# Keep the full set for dependency attribution (for example imported CSS).
+# Bundled sources are inventory inputs even when Linguist marks them vendored.
+_PRUNABLE_DIRS = DEPENDENCY_DIRS - {"vendor"}
 # The dot directories that are the project's own configuration, read by the stack tool: a CI workflow once never
 # reached the stack, and with it 31 of 88 technologies of the corpus.
 READ_DOT_DIRECTORIES = file_formats.READ_DOT_DIRECTORIES
@@ -227,7 +230,7 @@ class Perimeter:
             if record and name not in _UNREPORTED:
                 self._dot.add(path)
             return True
-        if name in DEPENDENCY_DIRS and not self._committed(relative):
+        if name in _PRUNABLE_DIRS and not self._committed(relative):
             if record and _key(relative) not in self._ignored_dirs:
                 self._dependency.add(path)
             return True
@@ -349,7 +352,7 @@ class Perimeter:
     @property
     def dependency_directories(self) -> list[Path]:
         """The dependency and build directories the walk pruned by name and Git does not ignore, in a stable order:
-        what the project keeps of other people's code or of its builds (`vendor/`, a committed `dist/`, a `build/`
+        what the project keeps of other people's code or of its builds (a committed `dist/`, a `build/`
         Git tracks nothing in)."""
         return sorted(self._dependency)
 

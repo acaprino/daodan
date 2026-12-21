@@ -179,6 +179,7 @@ def test_vendored_sources_survive_repeated_walks_and_a_rename(tmp_path):
     project = git(files(tmp_path / "source", {
         "vendor/ui/theme.css": ".badge { color: red }\n",
         "vendor/ui/app.js": "export const badge = true;\n",
+        "internal/entry.js": "export const entry = true;\n",
         "internal/cache/package.json": '{"dependencies":{"sample":"1.0.0"}}',
         ".gitignore": "vendor/ignored/\n",
     }))

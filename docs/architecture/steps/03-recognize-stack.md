@@ -76,7 +76,8 @@ evidence. The shared [version engine](../../../daodan/core/versions.py) compares
 2. **Perimeter.** `stack_recognition.perimeter` writes what the scanner must not enter, passed as `perimeter.json`
    with `--perimeter`. `skipDirs` names the folders that hold no inventoried file; the scanner skips them by name at
    every depth. A folder of that kind that shares its name with a folder holding inventoried files goes by path to
-   `ignore`, as do every link and every path the header's `excluded` names.
+   `ignore`, as do links and the paths selected by `stack_recognition._left_out`. A `vendored` label alone
+   leaves inventoried files available. Steps 3 and 9 use the same selection for dependency evidence.
 3. **Private copy.** `_scanner_input` copies the inventoried files into a temporary folder, each checked against its
    inventory hash, within `MAX_STACK_COPY_BYTES` (512 MiB). A file with no hash, with changed bytes, unreadable or
    over the budget stops the scanner run.
