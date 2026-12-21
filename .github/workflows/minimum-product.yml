@@ -1,4 +1,4 @@
-name: W1 measurements
+name: Minimum product measurements
 
 on:
   pull_request:
@@ -7,6 +7,12 @@ on:
       - benchmarks/minimum-product/*.py
       - benchmarks/minimum-product/*.tsv
       - .github/workflows/minimum-product.yml
+      - tests/test_findings_perimeter.py
+      - daodan/core/tree_scope.py
+      - daodan/core/file_inventory.py
+      - daodan/core/stack_recognition.py
+      - daodan/core/snapshot.py
+      - daodan/core/snapshot_store.py
 
 permissions:
   contents: read
@@ -38,7 +44,7 @@ jobs:
       - name: Inventory pinned source extracts in disposable trees
         run: |
           python -I -B benchmarks/minimum-product/inventory.py --checkouts "$RUNNER_TEMP/checkouts" > "$RUNNER_TEMP/inventory.jsonl"
-          jq -se 'length == 14 and all(.match | type == "boolean")' "$RUNNER_TEMP/inventory.jsonl"
+          jq -se 'length == 15 and all(.match | type == "boolean")' "$RUNNER_TEMP/inventory.jsonl"
           cat "$RUNNER_TEMP/inventory.jsonl"
       - name: Locate call labels and compare absent documents, empty documents and event sites
         run: |
@@ -50,6 +56,14 @@ jobs:
             ([.[] | select(.kind=="probe") | .case] | sort) == ["bound","direct"]
           ' "$RUNNER_TEMP/controls.jsonl"
           jq -c '{kind, case, result, counts}' "$RUNNER_TEMP/controls.jsonl"
+      - name: Check W2 inventory admission, repeatability and dependency evidence
+        run: |
+          python -m pytest -q tests/test_findings_perimeter.py tests/test_codebase_map_file_formats.py::test_list_files_leaves_out_what_linguist_and_gitattributes_say_and_runs_nothing_of_the_checkout
+          jq -se 'length == 15 and all(.match)' "$RUNNER_TEMP/inventory.jsonl"
+      - name: Check clean and incremental readings after edits, renames, deletions and interruptions
+        run: |
+          jq -se 'length == 23 and all(.failures == [])' "$RUNNER_TEMP/reading.jsonl"
+          python -m pytest --noconftest -q benchmarks/minimum-product/test_incremental.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

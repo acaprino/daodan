@@ -170,3 +170,100 @@ def test_a_dependency_folder_outside_the_target_keeps_its_reason(tmp_path):
     inventory = module_inventory._Inventory(Listed(root=str(project), target="app"))
     assert inventory.absence("node_modules/a/index.js") == (
         "inside a dependency or build directory, outside the map perimeter")
+
+
+def test_vendored_sources_survive_repeated_walks_and_a_rename(tmp_path, monkeypatch):
+    """Labels describe provenance. Git ignores and links still limit the files that can enter the scanner."""
+    from daodan.core import file_inventory, stack_analyser, stack_recognition
+
+    project = git(files(tmp_path / "source", {
+        "vendor/ui/theme.css": ".badge { color: red }\n",
+        "vendor/ui/app.js": "export const badge = true;\n",
+        "internal/entry.js": "export const entry = true;\n",
+        "internal/cache/package.json": '{"dependencies":{"sample":"1.0.0"}}',
+        ".gitignore": "vendor/ignored/\n",
+    }))
+    files(project, {"vendor/ignored/debug.js": "debug()"})
+    (project / "vendor/link.js").symlink_to(tmp_path / "outside.js")
+    (tmp_path / "outside.js").write_text("outside()")
+    manifest = tmp_path / "inventory.sqlite"
+
+    def read_inventory():
+        header = file_inventory.write(project, manifest)
+        with open_snapshot(manifest) as store:
+            return dict(store.iter_listed()), header["excluded"], header["scope"]
+
+    rows, labels, scope = read_inventory()
+    assert read_inventory() == (rows, labels, scope)
+    assert rows["vendor/ui/theme.css"]["language"] == "css"
+    assert rows["vendor/ui/app.js"]["language"] == "javascript"
+    assert {"internal/cache/package.json", "vendor/ui/app.js", "vendor/ui/theme.css"} <= rows.keys()
+    assert not {"vendor/link.js", "vendor/ignored/debug.js"} & rows.keys()
+    assert {"vendor/", "internal/cache/"} <= {e["path"] for e in labels if e["why"] == "vendored"}
+    # Inspect the actual copy and both lists at the external scanner boundary.
+    staged = {}
+
+    def scan(copy, *, skip_dirs, ignore):
+        staged.update(files={p.relative_to(copy).as_posix(): p.read_bytes() for p in copy.rglob("*") if p.is_file()},
+                      skip=skip_dirs, ignore=ignore)
+        return {"childs": [], "evidence": [], "hostGaps": [], "mentions": [],
+                "declarations": [{"type": "npm", "name": "sample", "version": "1.0.0",
+                                  "path": "internal/cache/package.json", "source": "stack-analyser"}]}
+
+    monkeypatch.setattr(stack_analyser, "run", scan)
+    record = stack_recognition.run(manifest, {"entries": []})
+    assert not record["gaps"]
+    assert record["packages"] == [{"ecosystem": "npm", "name": "sample", "version": "1.0.0",
+                                   "declared_in": "internal/cache/package.json"}]
+    assert not {"vendor", "cache", "ui", "internal"} & set(staged["skip"])
+    assert not {"vendor", "vendor/ui", "internal", "internal/cache"} & set(staged["ignore"])
+    assert not {"vendor/link.js", "vendor/ignored/debug.js"} & staged["files"].keys()
+    for path in ("vendor/ui/app.js", "vendor/ui/theme.css", "internal/cache/package.json"):
+        assert staged["files"][path] == (project / path).read_bytes()
+    old, new = "vendor/ui/app.js", "vendor/ui/main.js"
+    (project / old).rename(project / new)
+    renamed, after, _ = read_inventory()
+    rows[new] = rows.pop(old)
+    assert renamed == rows
+    assert after == labels
+
+
+def test_vendored_declarations_reach_security_without_implying_installation():
+    from daodan.security.inventory import inventory
+
+    facts = {"excluded": [{"path": "internal/cache/", "why": "vendored"},
+                          {"path": "vendor/", "why": "vendored"},
+                          {"path": "sub/", "why": "submodule"}],
+             "packages": [{"ecosystem": "npm", "name": name, "version": "1.2.3",
+                           "declared_in": f"{path}/package.json"}
+                          for path, name in (("internal/cache", "cache-lib"), ("vendor", "ui-lib"), ("sub", "other"))]}
+    found = list(inventory({}, facts, {}, {}))
+    assert {(name, site["kind"], site["path"]) for _, name, _, site in found} == {
+        ("cache-lib", "declared", "internal/cache/package.json"), ("ui-lib", "declared", "vendor/package.json")}
+
+
+def test_vendored_binary_and_node_modules_stay_out_of_scanner_input(tmp_path):
+    from daodan.core import file_inventory, stack_recognition
+    from daodan.core.service_registry import _is_excluded
+
+    project = files(tmp_path / "source", {"vendor/ui/theme.css": "a { color: red }",
+                                          "node_modules/demo/index.js": "demo()"})
+    (project / "vendor/lib.js").write_bytes(b"\0binary")
+    header = file_inventory.write(project, tmp_path / "inventory.sqlite")
+    hidden = stack_recognition._left_out(header)
+    assert _is_excluded("vendor/lib.js", hidden)
+    assert not _is_excluded("vendor/ui/theme.css", hidden)
+    assert header["scope"]["skipped"]["dependency_directories"] == ["node_modules"]
+
+
+def test_explicit_generated_and_documentation_flags_still_apply_to_bundled_files(tmp_path):
+    from daodan.core import file_inventory, stack_recognition
+
+    project = git(files(tmp_path / "source", {
+        ".gitattributes": "vendor/generated.js linguist-generated\nvendor/manual.css linguist-documentation\n",
+        "vendor/main.js": "run()",
+        "vendor/generated.js": "generated()",
+        "vendor/manual.css": "a { color: red }",
+    }))
+    header = file_inventory.write(project, tmp_path / "inventory.sqlite")
+    assert set(stack_recognition._left_out(header)) == {"vendor/generated.js", "vendor/manual.css"}

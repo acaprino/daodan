@@ -27,6 +27,8 @@ rebuilding a graph or depending on HTTP routes.
 ## Evidence
 
 1. Validate the pre-map binding and the module technology record against the snapshot.
+   Keep declarations from bundled libraries even when the path carries a `vendored` label.
+   A declaration establishes the request at that site. Installation and execution need independent evidence.
 2. Read Python environments and external package coordinates from the snapshot-bound edge store. Check each
    producer and its model options. An obsolete or unreadable index leaves a gap. A partial index can still
    supply usable distributions and references. Keep distinct declarations by site, marker, group and target.

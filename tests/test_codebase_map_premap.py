@@ -966,7 +966,7 @@ def test_tsc_reader_gives_the_tsconfigs_in_reference_order_and_their_aliases(tmp
 
 def test_the_files_to_leave_out_come_from_list_files_with_why(tmp_path):
     """The snapshot's header leaves out what Linguist's expressions say (`file_inventory.excluded`), and the pre-map
-    holds it with no command: `vendor/` is a dependency folder the walk never enters, named by Linguist's expression,
+    holds it with no command: the walk lists `vendor/` and Linguist labels its contents for statistics,
     `gen/` is generated only where `.gitattributes` says so, and a dot folder is outside the perimeter."""
     _, _, record = build(tmp_path, "enry_files")
     assert {(e["path"], e["why"]) for e in record["excluded"]} == {("docs/", "documentation"),

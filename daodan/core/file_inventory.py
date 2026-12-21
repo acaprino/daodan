@@ -5,8 +5,8 @@ One row per file, `{size, mtime, raw_hash, language}`, in walk order, in a SQLit
 and type, the files of the perimeter no reader reads (`unread`), from their names alone, and names the files of the
 perimeter that are not the project's own code (`excluded`, `{path, why}`): vendored or documentation by Linguist's
 expressions on the path (`vendor`, `documentation` of `linguist-catalog.json`), or as `.gitattributes` says
-(`linguist-vendored`, `linguist-generated`, `linguist-documentation`, read by `git check-attr`); else binary, as Git
-tells it (`source_files.git_binary`). A dependency folder the walk never enters (`vendor/`, `node_modules/`, a
+(`linguist-vendored`, `linguist-generated`, `linguist-documentation`, read by `git check-attr`). Git's binary verdict
+(`source_files.git_binary`) takes priority. A dependency folder the walk never enters (`node_modules/`, a
 committed `dist/`) is named by the same expressions and attributes. A generated file is known only from
 `.gitattributes`: Linguist's `generated.rb` is code, not data. No file is left out for its name (the owner's rule of
 10 December 2026, `daodan.secrets`); an environment file is recorded by its name. Where
@@ -30,7 +30,7 @@ from daodan.core.source_files import (git_attributes, git_binary, git_info, is_i
 from daodan.core.tree_scope import Perimeter
 
 SCHEMA = 1  # the only header schema `SnapshotWriter.finish` accepts
-WHY = ("vendored", "generated", "documentation")  # the first that holds is the file's reason
+WHY = ("generated", "documentation", "vendored")  # vendored alone is a statistics label
 ATTRIBUTES = {"vendored": "linguist-vendored", "generated": "linguist-generated",
               "documentation": "linguist-documentation"}
 EXPRESSIONS = {"vendored": "vendor", "documentation": "documentation"}  # the catalogue's table of each reason
@@ -77,7 +77,7 @@ def excluded(root: Path, paths: list[str], folders: list[str] = ()) -> tuple[lis
     def reason(rel: str, key: str) -> str | None:
         return next((why for why in WHY if _holds(why, key, said.get(rel, {}).get(ATTRIBUTES[why]))), None)
 
-    reasons = {rel: reason(rel, rel) or ("binary" if rel in binary else None) for rel in paths}
+    reasons = {rel: "binary" if rel in binary else reason(rel, rel) for rel in paths}
     reasons.update({f"{rel}/": reason(rel, f"{rel}/") for rel in folders})  # Linguist's expressions end a folder in `/`
     return grouped(reasons), "; ".join(filter(None, (unknown, untold))) or None
 
