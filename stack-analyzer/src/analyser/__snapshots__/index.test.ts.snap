@@ -124,6 +124,13 @@ exports[`analyser > should register only component of the same tech 1`] = `
     },
     {
       "kind": "file",
+      "path": "/docker-compose.yml",
+      "source": "stack-analyser",
+      "tech": "docker-compose",
+      "value": "docker-compose.yml",
+    },
+    {
+      "kind": "file",
       "path": "/package.json",
       "source": "stack-analyser",
       "tech": "nodejs",
@@ -166,6 +173,7 @@ exports[`analyser > should register only component of the same tech 1`] = `
   "tech": null,
   "techs": [
     "docker",
+    "docker-compose",
     "nodejs",
     "postgresql",
   ],
@@ -1437,6 +1445,13 @@ exports[`analyser > should run correctly 1`] = `
       "tech": "docker",
       "value": "docker-compose.yml",
     },
+    {
+      "kind": "file",
+      "path": "/docker-compose.yml",
+      "source": "stack-analyser",
+      "tech": "docker-compose",
+      "value": "docker-compose.yml",
+    },
   ],
   "id": "9",
   "inComponent": null,
@@ -1453,6 +1468,7 @@ exports[`analyser > should run correctly 1`] = `
   "tech": null,
   "techs": [
     "docker",
+    "docker-compose",
   ],
 }
 `;
@@ -3037,6 +3053,13 @@ exports[`analyser > should run correctly 2`] = `
       "value": "docker-compose.yml",
     },
     {
+      "kind": "file",
+      "path": "/docker-compose.yml",
+      "source": "stack-analyser",
+      "tech": "docker-compose",
+      "value": "docker-compose.yml",
+    },
+    {
       "kind": "package",
       "path": "/package.json",
       "source": "stack-analyser",
@@ -3374,6 +3397,7 @@ exports[`analyser > should run correctly 2`] = `
     "datadog",
     "deno",
     "docker",
+    "docker-compose",
     "eslint",
     "fastify",
     "gcp",

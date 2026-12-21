@@ -47,6 +47,7 @@ exports[`docker > should match everything 1`] = `
   "deno",
   "discourse",
   "docker",
+  "docker-compose",
   "dokku",
   "droneci",
   "drupal",

@@ -396,6 +396,7 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "xgboost",
   "yandex-cloud",
   "youtube",
+  "zensical",
   "zuora",
 ]
 `;
@@ -2579,6 +2580,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   ],
   [
     "python",
+    "zensical",
+    "1.0.0",
+  ],
+  [
+    "python",
     "zuora-sdk",
     "1.0.0",
   ],
@@ -2982,6 +2988,7 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "xgboost",
   "yandex-cloud",
   "youtube",
+  "zensical",
   "zuora",
 ]
 `;
@@ -4260,6 +4267,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   ],
   [
     "python",
+    "mkdocs-material",
+    "1.0.0",
+  ],
+  [
+    "python",
     "mlflow",
     "1.0.0",
   ],
@@ -5156,6 +5168,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   [
     "python",
     "youtube-transcript-api",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "zensical",
     "1.0.0",
   ],
   [

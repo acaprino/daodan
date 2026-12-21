@@ -3,11 +3,18 @@ import { detectDockerfile } from './dockerfile.js';
 import { register } from '../../../register.js';
 
 register({
+  tech: 'docker-compose',
+  name: 'Docker Compose',
+  type: 'tool',
+  detect: detectDockerComponent,
+});
+
+register({
   tech: 'docker',
   name: 'Docker',
   type: 'tool',
   files: ['.dockerignore'],
-  detect: [detectDockerComponent, detectDockerfile],
+  detect: detectDockerfile,
   dependencies: [
     { type: 'githubAction', name: 'docker/login-action' },
     { type: 'npm', name: '@pulumi/docker' },

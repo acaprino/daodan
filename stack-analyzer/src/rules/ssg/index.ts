@@ -20,3 +20,4 @@ import './roq.js';
 import './slatedocs.js';
 import './vitepress.js';
 import './vuepress.js';
+import './zensical.js';
