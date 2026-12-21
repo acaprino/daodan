@@ -1,0 +1,51 @@
+name: W1 measurements
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - benchmarks/minimum-product/*.py
+      - benchmarks/minimum-product/*.tsv
+      - .github/workflows/minimum-product.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: minimum-product-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  readers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q pytest -r daodan/core/requirements.txt
+      - name: Check entry comparison on synthetic records
+        run: python -m pytest --noconftest -q benchmarks/minimum-product/test_entry_measure.py
+      # W1 measures the baseline. Require complete observations and report every difference.
+      - name: Read whole and partial parser fixtures
+        run: |
+          python -I -B benchmarks/minimum-product/reading.py > "$RUNNER_TEMP/reading.jsonl"
+          jq -se 'length == 21 and all(.failures | type == "array")' "$RUNNER_TEMP/reading.jsonl"
+          jq -c '{file, expected, failures}' "$RUNNER_TEMP/reading.jsonl"
+      - name: Inventory pinned source extracts in disposable trees
+        run: |
+          python -I -B benchmarks/minimum-product/inventory.py --checkouts "$RUNNER_TEMP/checkouts" > "$RUNNER_TEMP/inventory.jsonl"
+          jq -se 'length == 14 and all(.match | type == "boolean")' "$RUNNER_TEMP/inventory.jsonl"
+          cat "$RUNNER_TEMP/inventory.jsonl"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: w1-readers
+          path: |
+            ${{ runner.temp }}/reading.jsonl
+            ${{ runner.temp }}/inventory.jsonl
+          if-no-files-found: warn
+          retention-days: 7
