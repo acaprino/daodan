@@ -164,13 +164,7 @@ class ModuleIndexerAdapter:
         options = select(snapshot.checkout.values()) if select else {}
         suffixes = self.descriptor.suffixes
         if suffixes:
-            copied = ()
-            if getattr(self._module, "VENDORED_AS_DEPENDENCY", False):  # a library copied in is a package, not its code
-                from daodan.core.service_registry import _is_excluded
-                copied = tuple(item["path"] for item in snapshot.store.get("excluded") or ()
-                               if isinstance(item, dict) and item.get("why") == "vendored" and item.get("path"))
-            options["files"] = sorted(p for rel, p in snapshot.checkout.items() if Path(p).suffix.lower() in suffixes
-                                      and not (copied and _is_excluded(rel, copied)))
+            options["files"] = sorted(p for p in snapshot.checkout.values() if Path(p).suffix.lower() in suffixes)
         return options
 
     def structure(self, premap_record: dict) -> dict:

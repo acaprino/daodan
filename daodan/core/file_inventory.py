@@ -3,7 +3,7 @@
 One row per file, `{size, mtime, raw_hash, language}`, in walk order, in a SQLite store with no file entries.
 `snapshot.write_reading` reads the files it lists, in this order and language. The header counts, by Linguist's name
 and type, the files of the perimeter no reader reads (`unread`), from their names alone, and names the files of the
-perimeter that are not the project's own code (`excluded`, `{path, why}`): vendored or documentation by Linguist's
+perimeter labelled for statistics (`excluded`, `{path, why}`): vendored or documentation by Linguist's
 expressions on the path (`vendor`, `documentation` of `linguist-catalog.json`), or as `.gitattributes` says
 (`linguist-vendored`, `linguist-generated`, `linguist-documentation`, read by `git check-attr`). Git's binary verdict
 (`source_files.git_binary`) takes priority. A dependency folder the walk never enters (`node_modules/`, a
@@ -30,7 +30,7 @@ from daodan.core.source_files import (git_attributes, git_binary, git_info, is_i
 from daodan.core.tree_scope import Perimeter
 
 SCHEMA = 1  # the only header schema `SnapshotWriter.finish` accepts
-WHY = ("generated", "documentation", "vendored")  # vendored: statistics, and a package's sheet in step 5 (`css`)
+WHY = ("generated", "documentation", "vendored")  # vendored: statistics and origin, never a reason to drop links
 ATTRIBUTES = {"vendored": "linguist-vendored", "generated": "linguist-generated",
               "documentation": "linguist-documentation"}
 EXPRESSIONS = {"vendored": "vendor", "documentation": "documentation"}  # the catalogue's table of each reason

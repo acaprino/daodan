@@ -22,15 +22,30 @@ for path in (str(HERE),):
 from daodan.core import analyzer_strategy, code_graph, premap, resolve_edges  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.indexers import css, runtime  # noqa: E402
-from test_codebase_map_css_graph import project_copy, replayer  # noqa: E402
+from test_codebase_map_css_graph import ICONS, project_copy, replayer  # noqa: E402
 
 SPEC = next(spec for spec in resolve_edges.ENGINES if spec.name == "stylesheet")
+
+
+def stage_project(tmp_path):
+    """Replay the recorded Icons Kit tree in the input batch. The original parser read the same bytes on import."""
+    root, recording = project_copy("css", tmp_path)
+    batches = [call for call in recording["calls"] if call["script"] == "css_csstree"]
+    icons = next(call for call in batches if ICONS in call["data"]["sheets"])
+    assert icons["payload"]["items"] == [{"key": ICONS, "text": (root / ICONS).read_text(encoding="utf-8")}]
+    batch = batches[0]
+    items = batch["payload"]["items"]
+    first_inline = next(i for i, item in enumerate(items) if "text" in item)
+    items.insert(first_inline, {"key": ICONS, "path": ICONS, "words": False})
+    batch["data"]["sheets"][ICONS] = icons["data"]["sheets"][ICONS]
+    recording["calls"].remove(icons)
+    return root, recording
 
 
 @pytest.fixture()
 def project(tmp_path):
     """The fixture `css` with the package files its recording holds, its snapshot and its recorded runs."""
-    root, recording = project_copy("css", tmp_path)
+    root, recording = stage_project(tmp_path)
     manifest = tmp_path / "manifest.sqlite"
     snapshot.read_project(root, manifest)
     premap.write(manifest)
@@ -91,9 +106,11 @@ def test_vendored_sources_keep_the_same_incoming_and_outgoing_links(project):
         with snapshot.open_snapshot(manifest) as store:
             edges, _, reason = resolve_edges.read_edge_store(resolve_edges.default_edge_store(manifest), store)
         assert reason is None
-        return {(e["file"], e["l0"], e["kind"], e["symbol"]) for e in edges}
+        return {(e["file"], e["l0"], e["kind"], e["symbol"]): e["verdict"] for e in edges}
 
     original = links()
+    usage = ("src/App.tsx", 9, "class", "src/styles/theme.css:10 .dark")
+    assert original[usage] == "project-value"
     assert ("src/App.tsx", 3, "import", "src/styles/theme.css") in original
     assert ("src/styles/theme.css", 1, "import", "src/styles/base.css") in original
     assert ("src/index.html", 4, "import", "src/styles/theme.css") in original
@@ -103,7 +120,10 @@ def test_vendored_sources_keep_the_same_incoming_and_outgoing_links(project):
         encoding="utf-8")
     snapshot.read_project(root, manifest)
     premap.write(manifest)
-    assert links() == original
+    bundled = links()
+    assert bundled.keys() == original.keys()
+    assert bundled[usage] == "external"
+    assert bundled["src/styles/theme.css", 1, "import", "src/styles/base.css"] == "namespace"
 
 
 def test_the_stage_writes_one_stylesheet_entry_with_its_coverage(project):
@@ -127,9 +147,11 @@ def test_the_stage_writes_one_stylesheet_entry_with_its_coverage(project):
     # A library copied into `vendor/` (Linguist: vendored) stays in the snapshot (D01.2), and its names are a package's
     with snapshot.open_snapshot(manifest) as store:
         assert "src/vendor/icons/icons.min.css" in dict(store.iter_listed())
-    icons = [edge for edge in edges if edge["symbol"] == "src/vendor/icons/icons.min.css .ic-star"]
+    icons = [edge for edge in edges if edge["symbol"] == f"{ICONS}:1 .ic-star:before"]
     assert icons and all(edge["verdict"] == "external" and edge["external"] == {
         "manager": "checkout", "package": "Icons Kit", "version": "2.1.0"} for edge in icons)
+    assert {(e["file"], e["l0"], e["kind"]) for e in icons} == {("src/index.html", 15, "class")}
+    assert not any("ic-spin" in e["symbol"] for e in edges)  # declared, never used
 
 
 def test_an_engine_that_cannot_run_leaves_the_entry_unavailable(project):
