@@ -173,6 +173,12 @@ the pre-map's groups of requirements files. The virtual root cannot claim anothe
 declarations merely because its model is pending. The project keeps the signs and Step 9 can still
 read declarations without an owning module.
 
+The pre-map lists image registries as preparation services. `technologies.json` keeps their
+`image_registries` sites with the host and a basis of `explicit` or `default`. The latter uses Docker's
+short-name resolution for a clean environment. A possible local build without an explicit pull, a
+disabled pull or an unresolved registry leaves the origin open. These facts cannot add a runtime
+call or a network permission. See the [registry cases](../../../benchmarks/stack-coverage/registries.md).
+
 The following table describes what a
 person sees when opening a map before the container pass. The full scan replaces the pending view.
 
