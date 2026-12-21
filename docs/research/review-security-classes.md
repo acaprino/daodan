@@ -12,6 +12,7 @@ Source: [`cloudflare/security-audit-skill`](https://github.com/cloudflare/securi
 the text does not.
 
 The sources were read again on 19 December 2026, together with two more: see [The reading of 19 December 2026](#the-reading-of-19-december-2026).
+A checklist of twenty attacks was compared on 21 December 2026: see [The reading of 21 December 2026](#the-reading-of-21-december-2026).
 
 ## What entered
 
@@ -187,3 +188,43 @@ lives only in tests or documentation is not the product's; a missing hardening l
   went from 11.2 KB to 17.5 KB; the body of a `code-auditor` job gains 17 words.
 - `tests/test_senior_review_composition.py` proves that the catalogue lists 84 identities, that the role files
   exist and that a role names every taxonomy reference.
+
+## The reading of 21 December 2026
+
+Source: [The PATCH Guide](https://chiefagent-guides.vercel.app/g/patch-mj0okl) of chiefagent.ai, a checklist of
+twenty web attacks with one prompt for a coding agent, dated 16 November 2026. No licence is stated: no text is
+taken. It was read through a summary of the page; the incidents and versions it cites were not re-read at the
+vendors (not verified).
+
+The rule is the one [of 19 December](#the-rule-written-before-the-comparison). The comparison read the text of
+every role named below and of `security.md` and `trust-boundaries.md`.
+
+| # | Attack of the checklist | Already stated by | Status |
+|---|---|---|---|
+| 1 | HTTP/2 Rapid Reset | `security.md` 6.20 (work per frame on a long-lived connection); `capacity-quota`; the patched version: `dependency-provenance` | covered |
+| 2 | A password hash that truncates its input | `session-delegation` (password storage and key derivation); T6.3 for set and verify that transform differently | one clause in `security.md` 6.7: a hash that reads only a prefix of a long value or a concatenation |
+| 3 | SAML response forgery | `identity-transition` (the signed element is the element used); the patched version: `dependency-provenance` | covered |
+| 4 | Sign-in matched by a claim the holder can set | `identity-transition` for the bindings of the ID token; T6.2 for a reassigned identifier | one sentence in `identity-transition`: the account is selected by issuer and immutable subject |
+| 5 | Many attempts in one GraphQL request | `security.md` 6.20 (aliased queries, batches); `capacity-quota` | covered |
+| 6 | A one-time code accepted twice | `identity-transition` (a completed challenge upgrades its own session once); T5.1 | covered |
+| 7 | Regular expression denial of service | `input-validation`; `security.md` 6.15 | covered |
+| 8 | JWT algorithm confusion | `session-delegation` (allowed algorithms, key selection); `security.md` 6.6, 6.7 | covered |
+| 9 | Request smuggling | `http-framing`; T4.1 | covered |
+| 10 | Cache poisoning through a forwarded host | `http-framing` | covered |
+| 11 | A client address the caller writes | `http-framing`; T7.2; the quota it escapes: `capacity-quota` | covered |
+| 12 | A view that skips row-level security | `authorization` (a policy bypassed by its execution role); T1.2 | covered |
+| 13 | Predictable randomness for a secret | `session-delegation`; `security.md` 6.7 | covered |
+| 14 | Timing of a secret comparison | `secret-exposure`; `security.md` 6.11 | covered |
+| 15 | Padding oracle | `secret-exposure` (authenticated encryption); `security.md` 6.7 (failures that differ by cause); T5.2 | covered |
+| 16 | Prototype pollution | `input-validation` | covered |
+| 17 | Server-side template injection | `input-validation`; `security.md` 6.5 | covered |
+| 18 | XML external entities | `untrusted-resource`, `input-validation`; `security.md` 6.18 | covered |
+| 19 | Cross-site WebSocket hijacking | `browser-security` (CSRF, WebSocket upgrades included) | covered |
+| 20 | Confusable usernames | `input-validation` (one canonical form of an identity) | covered |
+
+What entered: the two forms of rows 2 and 4. No role and no lens enters: every attack has an owner, and a role
+for the checklist would report the same cause as that owner. `identity-transition-auditor` is outside
+`code-auditor`, so its sentence is paid only by a review that selects it; the clause of `security.md` is read
+only when a security role loads section 6.7. The body of a `code-auditor` job does not change.
+
+No measure, as for the earlier readings.

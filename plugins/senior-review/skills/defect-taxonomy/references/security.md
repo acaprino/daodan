@@ -68,7 +68,7 @@ Reference for defect taxonomy category 6.
 - **CWE**: 327 (broken algo), 330 (weak PRNG), 321 (hardcoded key) | **OWASP**: A02:2021
 - **Weak algorithms**: MD5, SHA1 (for security), DES, 3DES, RC4, ECB mode, PKCS1v1.5
 - **Weak PRNGs**: `Math.random()`, `random.random()`, `rand()`, `java.util.Random`
-- **Construction**: no associated data binding a ciphertext or MAC to its record, tenant or purpose; one key for several purposes; algorithm or parameters read from the message; decryption failures that differ by cause
+- **Construction**: no associated data binding a ciphertext or MAC to its record, tenant or purpose; one key for several purposes; algorithm or parameters read from the message; decryption failures that differ by cause; a password hash that reads only a prefix of its input (bcrypt: 72 bytes) over a long value or a concatenation, whose tail is then never verified
 - **Detection**: Flag calls to weak algorithm constructors, hardcoded key patterns
 - **Fix**:
   - Encryption: AES-256-GCM, ChaCha20-Poly1305
