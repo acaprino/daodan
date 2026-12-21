@@ -178,7 +178,9 @@ lines 58, 110 and 114. Their source labels are local to this benchmark.
 
 Run `python -I -B benchmarks/minimum-product/entry_measure.py /work/stores` against each case's existing
 snapshot and fresh [Step 6](../../docs/architecture/steps/06-find-entry-points.md) records. For events
-use the separately cached syntax candidates. A missing cache is pending. Run the
+use the separately cached syntax candidates. A missing cache is pending. Require a completed Next.js reader
+for the page sample and Noir for the route sample. A current record with deferred commands is pending.
+Run the
 [small comparison test](test_entry_measure.py) with
 `python -m pytest benchmarks/minimum-product/test_entry_measure.py -q` on a test runner.
 

@@ -1,5 +1,5 @@
 """The same route in two files is two entries. Missing and wrongly merged are different."""
-from entry_measure import compare
+from entry_measure import compare, pending_source
 
 
 def test_separate_sites_and_a_false_fusion():
@@ -20,3 +20,10 @@ def test_pages_have_no_http_method_and_listeners_have_distinct_lines():
                "method": "-", "handler": "open"} for line in (9, 10)]
     raw = [{"site": "app.js:9", "event": "click"}]
     assert compare(labels, raw, raw)["counts"]["missing"] == 1
+
+
+def test_deferred_native_source_is_pending_even_in_a_fresh_record():
+    record = {"sources": [{"source": "next@1", "state": "not_run"}, {"source": "noir@2", "state": "ran"}]}
+    assert pending_source("page", record) == "next: not_run"
+    assert pending_source("route", record) is None
+    assert pending_source("route", {"sources": []}) == "noir: absent"

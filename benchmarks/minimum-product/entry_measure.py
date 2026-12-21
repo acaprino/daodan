@@ -27,7 +27,7 @@ def observed(row):
     event = row.get("event")
     return {"site": row["site"], "kind": "event" if event else "page" if row.get("page") else "route",
             "value": event or row.get("path"), "method": row.get("method") or "-",
-            "symbol": row.get("symbol"), "gap": row.get("gap")}
+            "symbol": row.get("symbol"), "gap": row.get("gap") or row.get("unbound")}
 
 
 def compare(labels, raw, reconciled):
@@ -67,6 +67,15 @@ def compare(labels, raw, reconciled):
             "details": details}
 
 
+def pending_source(kind, record):
+    """Step 6 can have a current cache from a fast scan that deferred the native command."""
+    required = {"page": "next", "route": "noir"}[kind]
+    states = {row["source"].partition("@")[0]: row["state"] for row in record["sources"]}
+    if states.get(required) != "ran":
+        return f"{required}: {states.get(required, 'absent')}"
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stores", type=Path)
@@ -103,11 +112,14 @@ def main():
                 print(json.dumps({**result, "pending": state}))
                 continue
             data = entry_points.read_record(manifest)
+            result["sources"] = [(s["source"], s["state"]) for s in data["sources"]]
+            if waiting := pending_source(rows[0]["kind"], data):
+                print(json.dumps({**result, "pending": waiting}))
+                continue
             if "bound" not in data:
                 print(json.dumps({**result, "pending": "bound routes"}))
                 continue
             raw = data["bound"]["rows"]
-            result["sources"] = [(s["source"], s["state"]) for s in data["sources"]]
             final = entry_points.one_entry(raw)
         print(json.dumps({**result, **compare(rows, raw, final)}))
 
