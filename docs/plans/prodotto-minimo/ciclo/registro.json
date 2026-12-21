@@ -21,7 +21,42 @@
    "mvp": true,
    "dopo": [],
    "cancello": "Scheda del prodotto minimo con regole di decisione; misura di base dei passi 1–6, del passo 9 e dei segreti; rilievi aperti assegnati a una wave. Nessuna modifica al prodotto",
-   "stato": "aperto"
+   "stato": "passato",
+   "giudizio": {
+    "giro": 1,
+    "data": "2026-12-21",
+    "passato": true,
+    "parti": [
+     {
+      "testo": "Scheda con regole di decisione",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/README.md#decision-rule con 234 progetti, soglie per famiglia e 20 chiamate comuni a W2–W4."
+     },
+     {
+      "testo": "Misure dei passi 1–6",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/README.md, risultati CI 50783935498, matrice 4b2384202, rapporto 5c46b2bf e benchmarks/minimum-product/results/native.jsonl sui 12 progetti con Kiri."
+     },
+     {
+      "testo": "Misure del passo 9 e dei segreti",
+      "stato": "provata",
+      "prova": "https://github.com/acaprino/daodan/actions/runs/50785960942 con 9/12 verdetti corretti. Secret catalog 50758576046 con 2/2 controlli testuali riusciti e 0/3 rifiuti binari."
+     },
+     {
+      "testo": "Rilievi assegnati",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/findings.md assegna i rilievi a una wave e distingue 39 associazioni esplicite da 53 proposte."
+     },
+     {
+      "testo": "Nessuna modifica al prodotto",
+      "stato": "provata",
+      "prova": "Nessuna differenza in daodan/ tra bc142f78b e 82dcf0e05 dopo la PR #140."
+     }
+    ],
+    "comando_corsa": "",
+    "domande": [],
+    "risposte": []
+   }
   },
   {
    "sigla": "W2",
@@ -251,7 +286,7 @@
    "corsa": "no",
    "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. Selezionati 234 progetti su 238 per la misura statica. Decisione del proprietario sulle 20 chiamate di D05.1 in W2, W3 e W4. Zero false certezze in ciascuna fase e copertura separata. Le altre soglie restano da fissare a fine W1.",
+   "nota": "21 dicembre 2026. Selezionati 234 progetti su 238. Fissate le soglie di confronto per le cinque promesse. Decisione del proprietario sulle stesse 20 chiamate in W2, W3 e W4 con zero false certezze in ciascuna fase e copertura separata.",
    "criteri": [
     {
      "testo": "Il README elenca casi, misure e regole",
@@ -272,6 +307,11 @@
      "testo": "La scheda distingue copertura e false certezze sulle stesse 20 chiamate in W2, W3 e W4",
      "stato": "provato",
      "prova": "La sezione Same 20 calls across W2–W4 di benchmarks/minimum-product/README.md fissa campione, prove, conteggi e soglia. Restano da eseguire le verifiche di W2–W4."
+    },
+    {
+     "testo": "Le cinque promesse hanno soglie misurabili per i confronti successivi a W1",
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/README.md#decision-rule"
     }
    ],
    "prove": [
@@ -280,9 +320,18 @@
     "cb3d17449",
     "https://github.com/acaprino/daodan/pull/140",
     "benchmarks/minimum-product/README.md#same-20-calls-across-w2-w4",
-    "docs/plans/prodotto-minimo/piano.md#confronto-delle-20-chiamate"
+    "docs/plans/prodotto-minimo/piano.md#confronto-delle-20-chiamate",
+    "benchmarks/minimum-product/README.md#decision-rule"
    ],
-   "madre": null
+   "madre": null,
+   "storia": [
+    {
+     "giro": 1,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. Selezionati 234 progetti su 238. Fissate le soglie di confronto per le cinque promesse. Decisione del proprietario sulle stesse 20 chiamate in W2, W3 e W4 con zero false certezze in ciascuna fase e copertura separata."
+    }
+   ]
   },
   {
    "codice": "D28.2",
@@ -545,18 +594,14 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "attende",
-   "attende": {
-    "che": "ci",
-    "testo": "Dopo l’integrazione della PR #140 attendere Verify su develop con i dodici casi.",
-    "comando": ""
-   },
-   "nota": "21 dicembre 2026. PR #140. Su f3a56e103 Verify riproduce tre falsi positivi da fonte privata, uno per ecosistema. Gli altri nove casi passano. Solo questi tre errori sono attesi fino a D09.2. La seconda corsa su GitHub è verde con tre fallimenti attesi.",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. Verify su develop a 82dcf0e05 dopo la PR #140 ha eseguito i dodici casi. Nove verdetti corretti. I tre falsi avvisi su fonti private restano errori attesi fino a D09.2.",
    "criteri": [
     {
      "testo": "I casi distinguono corrispondenza, nessun avviso e copertura assente, e Verify su develop li esegue",
-     "stato": "da-ci",
-     "prova": "tests/test_security.py::test_minimum_product_recorded_selection, Verify 50758576221 sulla PR #140. Manca Verify su develop."
+     "stato": "provato",
+     "prova": "tests/test_security.py::test_minimum_product_recorded_selection, https://github.com/acaprino/daodan/actions/runs/50785960942 su develop. Su npm, PyPI e crates.io passano versione colpita, versione corretta e catalogo mancante. Per le tre fonti private resta un falso avviso ciascuna."
     }
    ],
    "prove": [
@@ -564,9 +609,18 @@
     "c440ee82c",
     "https://github.com/acaprino/daodan/actions/runs/50758576221",
     "https://github.com/acaprino/daodan/pull/140",
-    "https://github.com/acaprino/daodan/actions/runs/50759039583"
+    "https://github.com/acaprino/daodan/actions/runs/50759039583",
+    "https://github.com/acaprino/daodan/actions/runs/50785960942"
    ],
-   "madre": null
+   "madre": null,
+   "storia": [
+    {
+     "giro": 1,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Verify 50785960942 verde su develop. Confermati i tre errori attesi sulle fonti private."
+    }
+   ]
   },
   {
    "codice": "D10.1",
@@ -4379,5 +4433,19 @@
   }
  ],
  "rilievi": [],
- "giri": []
+ "giri": [
+  {
+   "n": 1,
+   "data": "2026-12-21",
+   "testa": "82dcf0e055bbdc77283b8990e2bb5a3f9110676b",
+   "eseguite": [
+    "D28.1"
+   ],
+   "chiuse": [
+    "D09.1"
+   ],
+   "riparazione": false,
+   "nota": ""
+  }
+ ]
 }

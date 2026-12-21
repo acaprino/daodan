@@ -4,7 +4,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json). Per la prossima fase leggi i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). La sezione 3 riporta la sequenza delle attività principali.
 
-**Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. In [W1](https://github.com/acaprino/daodan/pull/140) sono pronte 11 consegne su 12, incluse D03.1 e D04.1. Per D09.1 manca Verify su `develop`. Il [quadro delle misure](../../../benchmarks/minimum-product/README.md) distingue i casi preparati dai risultati disponibili. D04.2 e D17.1 sono in revisione dopo l’integrazione delle PR #137 e #138 in `develop`. D04.7 è pronta e D04.8 aspetta cinque risposte. In W6, dopo D17.1, D17.2 deve produrre e verificare i rapporti dei due nuovi casi prima che partano D17.3 e D17.4.
+**Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. D04.2 e D17.1 sono in revisione dopo l’integrazione delle PR #137 e #138 in `develop`. D04.7 è pronta e D04.8 aspetta cinque risposte. In W6, dopo D17.1, D17.2 deve produrre e verificare i rapporti dei due nuovi casi prima che partano D17.3 e D17.4.
 
 **Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue, di cui 21 ancora aperte.
 
@@ -160,7 +160,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna |  | Fatta |
 | 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna |  | Fatta |
 | 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna |  | Fatta |
-| 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna |  | In attesa di Verify |
+| 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna |  | Fatta |
 | 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna |  | Fatta |
 | 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna |  | Fatta |
 | 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 |  |  |
@@ -381,7 +381,7 @@ Stato dell'area nel foglio: Parziale. Attività: 5, di cui 2 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna | In attesa di Verify |
+| 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna | Fatta |
 | 49 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 | Da fare |
 | 75 | D09.4 Cancelli del motore prima di un nuovo feed (nuova) | W8 | correzione | D09.2 | Da fare |
 | 76 | D09.3 Avvisi per Go, Maven e NuGet | W8 | estensione | D09.2, D09.4 | Da fare |
@@ -833,7 +833,7 @@ Chiudi con: corse ed esiti, ciò che non hai verificato, stato (completo, incomp
 
 ## 7. W1 · Metro e misura di base
 
-W1 costruisce il metro: dodici attività senza dipendenze reciproche, tutte in parallelo, tre o quattro giorni. Nessuna tocca il codice del prodotto. D28.1 va chiusa per prima, perché le altre scrivono i loro risultati nella sua scheda.
+**Chiusa il 21 dicembre 2026.** La [PR #140](https://github.com/acaprino/daodan/pull/140) ha portato in `develop` le misure e i controlli senza modifiche a `daodan/`. Le [soglie](../../../benchmarks/minimum-product/README.md#decision-rule) valgono per i confronti successivi. Le tre fonti private di D09.1 e i tre archivi binari di D16.1 restano da correggere in W5.
 
 **Cancello di uscita.** La scheda del prodotto minimo è nel repository con le regole di decisione; la misura di base dei passi 1–6, del passo 9 e dei segreti è pubblicata; ogni rilievo aperto della deep review ha una wave.
 
@@ -868,7 +868,7 @@ Le schede seguono l'ordine della sequenza unica.
 | Viene dopo | Nessuna |
 | Sblocca | Tutte le misure, D28.5 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | Fatta. [Scheda e selezione](../../../benchmarks/minimum-product/README.md) su 234 dei 238 progetti. Fissata la soglia di zero false certezze sulle 20 chiamate per ciascuna fase da W2 a W4. Restano da fissare le altre soglie a fine W1. |
+| Stato al 21 dicembre | Fatta. [Scheda e selezione](../../../benchmarks/minimum-product/README.md) su 234 dei 238 progetti. Fissata la soglia di zero false certezze sulle 20 chiamate per ciascuna fase da W2 a W4. Le [soglie per famiglia](../../../benchmarks/minimum-product/README.md#w2-thresholds) conservano i risultati corretti e indicano i difetti da eliminare. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Una scheda che dice, con misure ripetibili, quando Daodan è un prodotto minimo.
@@ -906,6 +906,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 - [x] Ogni misura rimanda a un file esistente o a un'attività di W1 che lo crea
 - [x] Benchmarks/README.md ha la nuova riga
 - [x] La scheda distingue copertura e false certezze sulle stesse 20 chiamate in W2, W3 e W4
+- [x] Le cinque promesse hanno soglie misurabili per i confronti successivi a W1
 
 ### 6 · D28.2 · Inventariare i rilievi aperti della deep review
 
@@ -1348,7 +1349,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Viene dopo | Nessuna |
 | Sblocca | D09.2 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | [Dodici casi](../../../benchmarks/minimum-product/README.md) scritti per i tre ecosistemi. [Verify sulla PR #140](https://github.com/acaprino/daodan/actions/runs/50758576221) ha rilevato tre falsi positivi sulle fonti private. Gli altri nove casi passano. Per chiudere serve Verify su `develop`. |
+| Stato al 21 dicembre | Fatta. [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942) a `82dcf0e05` ha eseguito i [dodici casi](../../../benchmarks/minimum-product/README.md#d091--recorded-component-versions). Nove verdetti corretti. Le tre fonti private producono ancora un falso avviso ciascuna, registrato come errore atteso fino a D09.2. |
 | Nel foglio Jira | Sì: livello 1, priorità Medium |
 
 **Obiettivo.** Casi di accettazione per il passo 9 su npm, PyPI e crates.io (docs/architecture/steps/09-check-dependencies.md, daodan/security/).
@@ -1384,7 +1385,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] I casi distinguono corrispondenza, nessun avviso e copertura assente, e Verify su develop li esegue
+- [x] I casi distinguono corrispondenza, nessun avviso e copertura assente, e Verify su develop li esegue
 
 **Scheda originale del foglio Jira.** Titolo: Verificare il confronto dei tre ecosistemi attivi. Bloccata da: Nessuno. Sblocca: D09.2.
 

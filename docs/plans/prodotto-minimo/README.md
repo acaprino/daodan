@@ -12,8 +12,10 @@ D04.2 ([#137](https://github.com/acaprino/daodan/pull/137)) e D17.1 ([#138](http
 sono in revisione. Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.3 e D17.4.
 
 **W0 e W1 · 21 dicembre 2026.** La pre-release resta in attesa su indicazione del proprietario.
-Nella [PR #140 di W1](https://github.com/acaprino/daodan/pull/140) sono pronte 11 consegne su 12, compresi i [rilievi della revisione](../../../benchmarks/minimum-product/findings.md).
-D09.1 attende Verify su `develop`. La CI della PR ha riprodotto i tre falsi positivi sulle fonti private.
+[W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12. La scheda fissa le
+[soglie](../../../benchmarks/minimum-product/README.md#decision-rule) e assegna i [rilievi](../../../benchmarks/minimum-product/findings.md) alle fasi.
+[Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942) chiude D09.1 con 9 verdetti corretti su 12.
+I tre falsi positivi sulle fonti private restano aperti in D09.2.
 L’inventario e la lettura corrispondono alle attese. Mancano tre eventi di Linkding.
 La [scheda W1](../../../benchmarks/minimum-product/README.md) riporta le misure con Kiri su 12 progetti.
 Daodan conferma 9 chiamate dirette su 10. Per le chiamate con più destinazioni possibili, 8 non mostrano
@@ -49,5 +51,5 @@ Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo s
   flusso, guida finale, analisi white-hat) hanno lavoro e criteri proposti, senza una specifica. D04.7 e D04.8 sono proposte nate dalla misura del
   passo 4 in `benchmarks/module-discovery/`.
 - Le durate delle wave sono stime.
-- Il ciclo di lavoro è provato con agenti finti e con un giro a secco: nessun giro vero ha ancora eseguito
-  un'attività.
+- La chiusura di W1 è registrata con `registro.py applica`. L’orchestrazione a più agenti è stata provata solo
+  con agenti finti e con un giro a secco.
