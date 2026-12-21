@@ -765,6 +765,23 @@ def test_a_python_version_given_to_setup_python_is_a_toolchain(tmp_path):
     assert ("python", "3.9") in [(one.get("tool"), one.get("version")) for one in toolchains], out["facts"]
 
 
+def test_setup_action_respects_scope_and_does_not_invent_a_matrix_version():
+    setup = {"uses": "actions/setup-python@v5", "with": {"python-version": "3.12"}, "working-directory": "api"}
+    jobs = {"check": ubuntu(setup, {**setup, "with": {"python-version": "${{ matrix.python }}"}})}
+    facts, gaps = workflows((CI, {"jobs": jobs}))
+    tool, = facts["toolchains"]
+    assert (tool["root"], tool["version"]) == ("api", "3.12")
+    assert any(g["path"].endswith("steps.1") for g in gaps)
+
+
+def test_gitlab_distinguishes_build_targets_and_never_resolves_external_includes():
+    doc = {"include": [{"project": "team/templates", "file": "publish.yml"}],
+           "images": {"script": ["cd backend", "docker build --target api .", "docker build --target jobs ."]}}
+    facts, gaps = workflows((renovate.GITLAB, doc))
+    assert [(b["cwd"], b["argv"][-2]) for b in facts["ci_builds"]] == [("backend", "api"), ("backend", "jobs")]
+    assert any(g["kind"] == "include_not_read" for g in gaps)
+
+
 def test_a_ci_gap_of_what_a_job_runs_leaves_the_security_coverage_whole():
     """A `model_partial` of a CI file (a job's services or tests, an installation) says what the job runs, and hides no
     dependency: the security report stays whole. The same kind on a manifest still makes it partial."""

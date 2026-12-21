@@ -13,18 +13,28 @@ class Context extends data.Dictionary {
   }
 }
 
+// The replay is a successful run. No branch, PR payload or unselected event is assumed.
+const status = new Map(['always', 'success', 'failure', 'cancelled'].map(name =>
+  [name, {name, minArgs: 0, maxArgs: 0, call: () => new data.BooleanData(['always', 'success'].includes(name))}]));
+const events = typeof doc?.on === 'string' ? [doc.on] : Array.isArray(doc?.on) ? doc.on : Object.keys(doc?.on ?? {});
+const github = events.length === 1 && typeof events[0] === 'string' ? {event_name: events[0]} : {};
+
 function expression(source, inputs) {
   const text = source.trim();
   const body = text.startsWith('${{') && text.endsWith('}}') ? text.slice(3, -2) : text;
   const tokens = new Lexer(body).lex().tokens;
-  const tree = new Parser(tokens, Object.keys(inputs), []).parse();
+  const tree = new Parser(tokens, Object.keys(inputs), [...status.values()]).parse();
   const context = new Context();
   for (const [name, value] of Object.entries(inputs)) {
-    const fields = new Context();
-    for (const [key, word] of Object.entries(value)) fields.add(key, new data.StringData(word));
+    const fields = value === null ? new data.Dictionary() : new Context();
+    for (const [key, word] of Object.entries(value ?? {})) {
+      if (typeof word === 'string') fields.add(key, new data.StringData(word));
+      else if (typeof word === 'boolean') fields.add(key, new data.BooleanData(word));
+      else if (typeof word === 'number') fields.add(key, new data.NumberData(word));
+    }
     context.add(name, fields);
   }
-  return new Evaluator(tree, context).evaluate().value;
+  return new Evaluator(tree, context, status).evaluate().value;
 }
 
 function condition(test, inputs) {
@@ -37,23 +47,48 @@ function condition(test, inputs) {
   return null;
 }
 
+// Expressions evaluates one context at a time. GitHub bounds a job matrix at 256 rows.
+// Use a single compatible Linux row throughout the job, including all step guards.
+function rows(matrix) {
+  if (!matrix || typeof matrix !== 'object' || Array.isArray(matrix)) return [];
+  const {include = [], exclude = [], ...axes} = matrix;
+  if (!Array.isArray(include) || !Array.isArray(exclude) || include.length > 256 || exclude.length > 256) return [];
+  if ([...include, ...exclude].some(rule => !rule || typeof rule !== 'object' || Array.isArray(rule))) return [];
+  let result = Object.keys(axes).length ? [{}] : [];
+  for (const [key, values] of Object.entries(axes)) {
+    if (!Array.isArray(values) || !values.length || values.length * result.length > 256) return [];
+    result = result.flatMap(row => values.map(value => ({...row, [key]: value})));
+  }
+  result = result.filter(row => !exclude.some(rule => Object.entries(rule).every(([k, v]) => row[k] === v)));
+  const extra = [];
+  for (const rule of include) {
+    const matches = result.filter(row => Object.keys(axes).every(k => !Object.hasOwn(rule, k) || row[k] === rule[k]));
+    if (!matches.length) extra.push(rule);
+    for (const row of matches) Object.assign(row, rule);
+  }
+  return result.length + extra.length <= 256 ? [...result, ...extra] : [];
+}
+
 function ubuntu(job) {
-  const allowed = condition(job.if, {});
+  const allowed = condition(job.if, {github});
   if (allowed === false) return false;
   if (job.container || allowed !== true) return;
-  const label = job['runs-on'];
+  const labels = job['runs-on'];
+  const label = Array.isArray(labels) && labels.length === 1 ? labels[0] : labels;
   if (typeof label !== 'string') return;
   if (label.startsWith('windows-') || label.startsWith('macos-')) return false;
-  if (label.startsWith('ubuntu-')) return {};
   const matrix = job.strategy?.matrix;
-  if (!label.startsWith('${{') || matrix?.include || matrix?.exclude || !Array.isArray(matrix?.os)) return;
-  // Prefer the version of preparation.IMAGE. Never union packages from different matrix rows.
-  for (const os of ['ubuntu-24.04', 'ubuntu-latest', ...matrix.os]) {
-    if (typeof os !== 'string' || !os.startsWith('ubuntu-') || !matrix.os.includes(os)) continue;
+  let choice;
+  for (const row of matrix === undefined ? [null] : rows(matrix)) {
+    let os;
     try {
-      if (expression(label, {matrix: {os}}) === os) return {os};
-    } catch { return; }
+      os = label.startsWith('${{') ? expression(label, {matrix: row}) : label;
+    } catch { continue; }
+    if (typeof os !== 'string' || !os.startsWith('ubuntu-')) continue;
+    if (os === 'ubuntu-24.04') return {matrix: row};
+    if (!choice || os === 'ubuntu-latest') choice = {matrix: row};
   }
+  return choice;
 }
 
 for (const job of Object.values(doc?.jobs ?? {})) {
@@ -63,7 +98,7 @@ for (const job of Object.values(doc?.jobs ?? {})) {
   if (!Array.isArray(job.steps)) continue;
   for (const step of job.steps) {
     if (!step || typeof step !== 'object') continue;
-    step.daodanUbuntu = matrix ? condition(step.if, {matrix, runner: {os: 'Linux'}}) : (matrix ?? null);
+    step.daodanUbuntu = matrix ? condition(step.if, {...matrix, github, runner: {os: 'Linux'}}) : (matrix ?? null);
   }
 }
 process.stdout.write(JSON.stringify(doc) + '\n');

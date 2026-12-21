@@ -350,6 +350,7 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
     that kind and path."""
     order = sorted(range(len(parts)), key=lambda i: (RANKS.index(parts[i]["rank"]), i))
     out: dict[str, list[dict]] = {}
+    suite_sites = {}
     for i in order:
         for facet, items in (parts[i].get("facts") or {}).items():
             if facet not in identity:
@@ -361,7 +362,16 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
             match = (_package_matcher(entries, source) if facet == "packages"
                      else _matcher(facet, entries, source, identity))
             for item in items:
-                _add(facet, entries, item, source, match(item))
+                prior = match(item)
+                if facet == "tests" and prior and item.get("source") == "ci":
+                    if prior.get("argv") and item.get("argv") != prior["argv"]:
+                        prior = None  # a different invocation has its own setup, even in the same slot
+                    elif prior.get("declared_in") and item.get("declared_in"):
+                        suite_sites[item["declared_in"]] = prior["declared_in"]
+                _add(facet, entries, item, source, prior)
+    for step in out.get("ci_steps", ()):
+        if step.get("tests") in suite_sites:
+            step["tests"] = suite_sites[step["tests"]]
     for entries in out.values():
         for entry in entries:
             entry.pop("_from")

@@ -97,6 +97,15 @@ def test_a_job_whose_matrix_or_runner_list_names_ubuntu_latest_is_resolved(evalu
     assert marks(evaluate, {**job, "steps": [APT]}) == (True, [True])
 
 
+def test_excluded_rows_and_unknown_events_do_not_authorize_replay(evaluate):
+    matrix = {"platform": ["ubuntu-latest", "windows-latest"], "exclude": [{"platform": "ubuntu-latest"}]}
+    job = {"runs-on": "${{ matrix.platform }}", "strategy": {"matrix": matrix}, "steps": [APT]}
+    assert marks(evaluate, job)[0] is not True
+    guarded = {"runs-on": "ubuntu-latest", "if": "github.event_name != 'push'", "steps": [APT]}
+    result = evaluate({"on": ["push", "pull_request"], "jobs": {"check": guarded}})
+    assert result["jobs"]["check"]["daodanUbuntu"] is None
+
+
 @pytest.mark.parametrize("job", [
     {"runs-on": ["self-hosted", "linux"]},
     {"runs-on": "ubuntu-latest", "container": "node:22"},
