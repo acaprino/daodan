@@ -91,6 +91,8 @@ i [limiti del mascheramento](overview/safety-model.md#remaining-risks) prima di 
 
 Gli [esperimenti sul recupero del contesto](../benchmarks/context-retrieval/README.md) hanno studiato
 quale codice fornire all'agente. Resta da misurare il risparmio complessivo sul compito.
+I [compiti con e senza mappa](../benchmarks/map-tasks/README.md) fissano progetto, modelli, soluzioni di
+riferimento e regola di decisione del primo confronto, ancora da eseguire.
 
 ## Come si misura se Daodan ha ragione
 
@@ -103,4 +105,3 @@ un'osservazione durante un test rispondono a domande diverse.
 
 - Quale compito mettere al centro della prima esperienza per una persona e per un agente?
 - Quali misure del corpus rappresentano meglio ciascun pilastro?
-- Quali compiti e modelli includere nel primo confronto riproducibile sui token?
