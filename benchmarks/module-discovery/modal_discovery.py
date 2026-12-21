@@ -48,7 +48,8 @@ def _run(boxes, source: dict, *, vm_image=image, driver=DRIVER, limit=LIMIT) -> 
     """One run of a benchmark driver in a fresh VM; a VM that fails is the run's `blocked` state with its cause."""
     started, box = time.monotonic(), None
     try:
-        box = modal.Sandbox.create(app=boxes, image=vm_image, runtime="vm", cpu=4, memory=16384, timeout=limit + 120)
+        box = modal.Sandbox.create(app=boxes, image=vm_image, runtime="vm", cpu=4, memory=16384,
+                                   timeout=limit if driver == DRIVER else limit + 120)
         repo = {"repo": source["repo"], "commit": source["commit"]}
         process = box.exec("env", "PYTHONPATH=/repo", "python", "-B", driver, json.dumps(repo), "full",
                            workdir="/repo", timeout=limit)

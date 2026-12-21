@@ -1,0 +1,3 @@
+{"repository": "sveltejs/kit", "commit": "c44eb6ca8af5e80f4681bd7f8cd417e5600a8c92", "importers": 77, "requests": 92, "matched": 92, "other_links": 0, "unsupported": 0, "missing": [], "gaps": 2, "without_resolutions": 0}
+{"repository": "unocss/unocss", "commit": "230861ff5cc68789097257095f0da567629df2e3", "importers": 65, "requests": 204, "matched": 204, "other_links": 0, "unsupported": 0, "missing": [], "gaps": 0, "without_resolutions": 0}
+{"repository": "TanStack/query", "commit": "40991b1632e48d50b43c0016fdf4253bd78bc62e", "importers": 206, "requests": 101, "matched": 101, "other_links": 475, "unsupported": 0, "missing": [], "gaps": 0, "without_resolutions": 0}

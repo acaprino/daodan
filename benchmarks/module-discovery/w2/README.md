@@ -1,0 +1,178 @@
+# W2 module discovery
+
+21 December 2026 · [PR 155](https://github.com/acaprino/daodan/pull/155) · [CI, calls and entries](../../minimum-product/w2.md)
+
+## Full scans
+
+Compare [W1](../results/report.json) at `5c46b2bfe` with `2c0c841a6` using the same
+[15 project revisions](../cases.json), reference files and matcher. No edits to labels.
+For each project take the first run that produced a map. This weights projects equally
+when a run is unavailable. Also compare the **union of misses** across all scored runs
+to catch intermittent losses. An extra unit is a disagreement with the reference.
+It can be a runnable service that the reference omits.
+
+| Project | Expected units found | Extra units | Expected links found | Files with wrong owner | Readers ran | Skipped | Ran via declaration |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| actual | 3 → 17/18 | 1 → 1 | 1 → 31/31 | 2695 → 13 | 13 | 8 | 0 |
+| bank-of-anthos | 10 → 11/14 | 1 → 1 | 0 → 4/4 | 63 → 53 | 12 | 8 | 0 |
+| blueprint | 22 → 22/22 | 1 → 0 | 111 → 111/111 | 2 → 0 | 11 | 10 | 0 |
+| bruno | 20 → 20/20 | 19 → 19 | 51 → 51/51 | 53 → 53 | 14 | 6 | 2 |
+| full-stack-fastapi | 3 → 5/5 | 6 → 6 | 1 → 3/3 | 122 → 0 | 14 | 4 | 0 |
+| hono | 19 → 16/20 | 0 → 0 | 8 → 8/18 | 0 → 30 | 9 | 10 | 0 |
+| kotaemon | 3 → 3/3 | 2 → 1 | 2 → 4/4 | 21 → 6 | 9 | 10 | 0 |
+| kuvasz | 6 → 6/8 | 23 → 23 | 4 → 4/13 | 77 → 77 | 14 | 3 | 0 |
+| mall | 8 → 8/8 | 0 → 0 | 15 → 15/15 | 0 → 0 | 7 | 14 | 0 |
+| nowinandroid | 38 → 38/38 | 9 → 9 | 36 → 36/171 | 0 → 0 | 5 | 14 | 0 |
+| nx-examples | 2 → 19/19 | 0 → 0 | 0 → 43/46 | 201 → 0 | 10 | 10 | 0 |
+| pdfsam | 23 → 23/23 | 0 → 0 | 85 → 85/85 | 0 → 0 | 6 | 14 | 0 |
+| polar | 78 → 77/83 | 20 → 17 | 101 → 101/141 | 185 → 396 | 16 | 4 | 0 |
+| reflex-llm-examples | 0 → 13/13 | 0 → 0 | 0 → 0/0 | 94 → 0 | 4 | 10 | 0 |
+| spring-boot-admin | 26 → 26/27 | 10 → 10 | 37 → 46/70 | 4 → 4 | 14 | 8 | 0 |
+| **First available map** | **261 → 304/321** | **92 → 87** | **452 → 542/763** | **3517 → 632** | **158** | **133** | **2** |
+
+The denominator for files changed from 21,798 to 21,801. Detected links grew from 579
+to 656. No duplicate units were scored. The average improvement cannot clear a per-project
+non-regression requirement. In particular Hono and Polar lost previously matched units.
+
+Across the three maps per project, 50 previously missed units and 90 links were
+recovered. Seven previously matched units and zero links were lost.
+The [45 observations](comparison.jsonl) cover all 15 projects. W1 provided 43 maps.
+All three W2 signatures agree within each project for units, ownership and links.
+Polar's second observation skipped tsc, so the reader states differ even with the same map.
+
+The run used four concurrent sandboxes at most, four CPUs and 16 GiB each with a one-hour
+limit. Two launcher interruptions split the 45 slots across three apps
+(`ap-EAg6Jm9AmY7TWbxxJnsT79`, `ap-Xff8brmuUipbSvZXkR4KGd`, `ap-4ozBMw3LNtZ9jXBGIVUu0q`).
+No slot was repeated. Four results were reduced from completed sandbox files and four
+read from the original processes. VM timings are unavailable on those eight rows.
+Use [compare_waves.py](../compare_waves.py) on a results directory with the original
+`full/<case>-<run>.json` files to produce the compact records. The published file
+keeps counts, signatures, changed matches, reader selections and network decision totals.
+It omits raw diagnostics. A profile index is local to one project.
+
+## Reader selection and dependencies (D04.3, D04.4)
+
+W1 stored only exceptional source states. Historical counts of executed and skipped readers
+are unavailable. Holding W2 registry IDs and sources fixed, tool-only selection plus universal
+readers would keep 540 reader/project combinations and skip 150. W2 keeps 557 (450 universal,
+90 tool, 17 declaration) and skips 133. Of the 557, 395 are unnecessary and four fail
+(tsc, npm-installed and Nx in nx-examples, uv-pip in reflex-llm-examples).
+Two of the 158 successful readers ran thanks to the declaration route, requirements and uv-pip
+in Bruno. The other 156 have a universal or tool route. This comparison describes selection.
+It cannot isolate the effect of running a different set of tools on a repository.
+
+[Regression tests](../../../tests/test_w2_modules.py) exercise two different locked resolutions
+of one npm package, incomplete versions, private origins and activation with missing tool IDs.
+In Bruno (npm) the unit, edge and ownership signatures are unchanged. The perfect recall there
+still leaves 18 collection fixtures, one Compose service and 53 disputed file assignments.
+No new package registry, version comparator or security feed is required. Step 9 consumes
+the existing npm identity and module-specific evidence. A private or missing release stays
+uncertain even when the name is known.
+
+## Workspace models (D04.5)
+
+- Actual and nx-examples gain 31 units and 73 links together. The Nx source itself failed.
+  Full Stack FastAPI gains two units and two links. Keep the manager selected by the project.
+- Hono loses three previously recognised benchmark packages. pnpm omitted two and Corepack
+  refused Yarn under the parent's pnpm declaration for the third. The JSR unit was already
+  missing in W1.
+- Polar adds three Terraform units and loses four Node units. The root group failed.
+  The clients model omitted the Nuxt playground and the Better Auth example. The root
+  `package.json` states only a manager and privacy. The CLI package has a public export
+  but no separate lock. The example requests a workspace dependency without confirmed
+  membership. Treat the three cases separately when reviewing the technical unit evidence.
+
+For the seven lost matches, the files are still counted. The assignments below are
+from the first full map, compared with the original labels.
+
+| Project and package root | Files | Assigned to | Later reader |
+| --- | ---: | --- | --- |
+| Hono `benchmarks/fetch` | 7 | hono | Independent declaration |
+| Hono `benchmarks/utils` | 3 | hono | Independent declaration |
+| Hono `benchmarks/jsx` | 20 | hono | Independent declaration |
+| Polar `clients/adapters/nuxt/playground` | 8 | @polar-sh/nuxt | Independent declaration |
+| Polar `clients/adapters/better-auth/example` | 17 | @polar-sh/better-auth | Next app with start and build scripts. Workspace request remains unresolved. |
+| Polar `sdk/cli-commands` | 134 | Virtual source tree | Generated CLI library with an exported entry. Missing manager model and independent lock. |
+| Polar `.` | 91 | Virtual source tree | Review whether this manager declaration alone warrants a technical module. |
+
+The full observations contain manager failures or omissions in Blueprint, Hono and Polar.
+Only Polar combines the remaining unresolved cases. A lock establishes resolution evidence.
+Its absence alone cannot disprove a library or executable. Look for an independent example
+before broadening the fallback. Preserve the distinction between package identity and links.
+
+### Reading saved workspace evidence after the scans
+
+The later reader at `a5a31ffbe` reads pnpm's environment document separately when present.
+Of 30 root locks inspected in the minimum-product sample, eight had multiple documents
+(including Hono and Polar). All 30 could be read, three older files lacked an importer table.
+
+[Receipts](workspaces.json) preserve the package paths with a manifest and failed groups
+from the first full observations. Both receipts agree across all three runs. Reconstruct the pnpm path list from those packages.
+Keep failed probes failed. Re-read clean checkouts at the recorded SHAs with
+`python -I -B benchmarks/module-discovery/workspace_replay.py <projects> benchmarks/module-discovery/w2/workspaces.json`.
+Each checkout is named after its case. Compare with the [saved output](workspace-replay.jsonl).
+
+The reader preserves three independent Hono declarations (fetch, utils, jsx) and one in Polar
+(Nuxt playground). Their original gaps remain. The 8 Hono and 36 Polar links match missing
+reference dependencies by source package folder and target name, restricting both to the npm
+family. Deno and pnpm share two Hono folders. The manager was never rerun. These 44 links
+are reader results only. The full graph, file ownership and the three other Polar units remain
+unverified on the changed code.
+
+## Earlier fixes and reference review (D04.7, D04.8)
+
+Use the [module definition](../../../docs/concepts/modules.md) and [cause IDs](../results/causes.md).
+For the reference-intake review, check the following source evidence independently of the scores.
+Keep the reference untouched until that review. The functional view belongs with workflows,
+cards and semantic analysis. A one-to-one match with a technical module counts only once here.
+
+| Cause | Full comparison | Evidence to examine |
+| --- | --- | --- |
+| C01 | 56 extra services → 56 | In Actual, Bruno, Full Stack FastAPI, Kuvasz, Polar and Spring Boot Admin verify independently runnable Compose services, including those using external images. |
+| C03 | 24 extra fixtures and templates → 21 | Review Blueprint (1 → 0), Bruno (18 → 18), Kotaemon (1 → 1) and Polar (4 → 2) for independent use or a model-accepted target. Preserve all code and links, including vendored code. |
+| C05 | 14 missed Python units → 1 | The 13 Reflex examples have Python sources. Kuvasz docs has a requirements list. Check the latter for a usable target before calling it a module. |
+| C06 | 4 missed Terraform units → 0 | Bank of Anthos (1) and Polar (3) have standalone configurations. Retain the labels. |
+| C22 | 6 misses → 6 | Verify the CocoaPods target in Actual, Helm distribution in Kuvasz and Docker build targets in Bank of Anthos (3) and Polar (1). The reader lacks direct coverage for these six. |
+| C04 | 2 spurious setup units → 0 | Removing the false setup units corrects 15 file assignments in Kotaemon and 12 in Polar. |
+| C08 | 13 missing Maven memberships → 0 | Four recovered in Bank of Anthos, nine in Spring Boot Admin. |
+| C16 | 3 missing uv links → 1 | Both Kotaemon links recovered. Polar now reports an unresolved dependency from polar-sdk-e2e. The SDK and its generator template have the same package name. Do not select one by name alone. |
+
+### Python path ambiguity
+
+Polar's `sdk/e2e/pyproject.toml` explicitly names `../python` for polar-sdk.
+The dependency reaches the graph as a name and has two local candidates.
+The [predeclared check](../README.md#independent-python-package-check) covers 75 distinct
+reference revisions. Of these, 16 have Python manifests (32 parsed, zero skipped).
+Only Elia and Polar declare a uv path. Only Polar has a colliding target name.
+The sample gives no second occurrence to justify a new rule.
+
+The [audit](uv.jsonl) is reproducible with
+`python benchmarks/module-discovery/uv_paths.py <directory-of-checkouts>` at the listed
+commits. This reads tracked TOML blobs. It cannot certify installation or runtime resolution.
+
+## Guard against overfitting
+
+Follow the [predeclared method](../README.md#transfer-check-outside-the-w2-sample).
+All projects below are outside the 15-case comparison. The first four exposed a fault.
+Vite and Vitest had colliding names. With `0e0305522` a single collision invalidated the
+entire model. Multiple project paths with the same package name also occur in the initial
+corpus. The revised reader keeps distinct paths and blocks ambiguous name-based links.
+The second reading of these four projects is regression evidence.
+
+| Cohort | Projects | Supported direct workspace requests | Gaps |
+| --- | --- | --- | --- |
+| [First reading](transfer-first.jsonl) | Vue core and Astro, Vite and Vitest unavailable | 1,149 verified, 94 unavailable | Two rejected models |
+| [After repair](transfer-replay.jsonl) | Same four | 1,243/1,243 | 19 |
+| [New after freeze](transfer-new.jsonl) | SvelteKit, UnoCSS, TanStack Query | 92/92 + 204/204 + 101/101 | 2 in SvelteKit |
+
+In the last cohort another 475 resolved local links had a different request form. No
+returned link lacked supporting evidence. Removing importer resolutions returned zero
+links. This measures the pnpm link reader conditional on supplied candidate paths. It
+does not measure membership discovery, all managers, runtime behaviour or arbitrary
+technology detection. The sample is small and deliberately contains pnpm workspaces.
+
+To reproduce the last two rows, use [transfer.py](../transfer.py) at `a5a31ffbe`.
+For each entry in `PINS`, initialise a bare repository at `<objects>/<owner>` and fetch
+the listed commit with `git -C <objects>/<owner> fetch --depth 1 https://github.com/<owner>/<repo>.git <sha>`.
+Run `python -I -B benchmarks/module-discovery/transfer.py <objects>` in Daodan's environment.
+The first row uses the same four original pins with the reader from `0e0305522`.

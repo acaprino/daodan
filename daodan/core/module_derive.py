@@ -780,6 +780,23 @@ def package_scopes(modules, packages) -> dict[tuple[str, str, str], dict[str, di
     return scopes
 
 
+def _technical_units(units, inventory):
+    """A requirements list needs adjacent Python source. A nested project's files cannot promote its parent."""
+    code = None
+    for unit in units:
+        if not unit.get("name") and "manifest" not in unit:
+            continue
+        if unit["kind"] == "python-project":
+            sources = {s.partition("@")[0] for s in unit.get("sources", ())}
+            if sources == {"requirements"}:
+                if code is None:
+                    code = {_dirname(rel) for rel, header in inventory.headers.items()
+                            if header.get("language") == "python" and rel.endswith(".py")}
+                if unit["root"] not in code:
+                    continue
+        yield unit
+
+
 def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=None) -> dict:
     """Align a derived module graph with pre-map model units, excluded paths and inherited toolchains."""
     inventory = inventory or _Inventory(store)
@@ -797,7 +814,7 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
     added_dirs: set[str] = set()
     taken_ids = {m["id"] for m in modules}
     renamed = {}
-    units = [u for u in premap_record.get("units") or () if u.get("name") or "manifest" in u]
+    units = list(_technical_units(premap_record.get("units") or (), inventory))
     workspaces = premap_record.get("workspace") or ()
     for ws in workspaces:
         path = _workspace_file(ws, inventory)
@@ -805,8 +822,7 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
             units.append({"root": ws["root"], "kind": ws["tool"] + "-workspace", "manifest": path,
                           "workspace_family": _workspace_family(ws)})
     if any((u.get("root") or ".") == "." and u["kind"] != "compose-service"
-           and (u.get("workspace_family") or u["kind"] in PREMAP_KIND_ECOSYSTEM)
-           and set(s.split("@", 1)[0] for s in u.get("sources") or ()) != {"requirements"} for u in units):
+           and (u.get("workspace_family") or u["kind"] in PREMAP_KIND_ECOSYSTEM) for u in units):
         taken_ids -= {m["id"] for m in modules if m["provenance"] == "virtual"}
     solutions = {}
     for unit in units:
@@ -853,9 +869,6 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
             gaps.append({"kind": "directory_missing", "path": manifest_rel or root,
                          "detail": f"{unit['kind']} at {root} is outside the inventory",
                          "cause": "missing model directory", "remedy": "Include the project directory and rescan."})
-            continue
-        unit_sources = {s.split("@", 1)[0] for s in unit.get("sources") or ()}
-        if unit_sources and unit_sources <= {"requirements"}:
             continue
         raw_name = (unit.get("display_name") or (str(uname).lstrip(":").replace(":", "-") if uname else "")
                     or PurePosixPath(root).name or PurePosixPath(inventory.root).name)

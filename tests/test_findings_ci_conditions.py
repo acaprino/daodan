@@ -84,10 +84,6 @@ def test_the_evaluator_resolves_the_runner_and_condition_forms_it_knows(evaluate
     assert marks(evaluate, {**OS_MATRIX, "steps": [{**APT, "if": "matrix.os == 'ubuntu-latest'"}]}) == (True, [True])
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The evaluator resolves a runner only as a literal `ubuntu-*` label or a matrix keyed `os` without `include`: a "
-    "matrix under another key, a matrix with `include` and a `runs-on` list naming ubuntu-latest stay unresolved, so "
-    "the job's steps, services and tests are dropped (F3, C01.2, R1-A.3)"))
 @pytest.mark.parametrize("job", [
     {"runs-on": "${{ matrix.platform }}", "strategy": {"matrix": {"platform": ["windows-latest", "ubuntu-latest"]}}},
     {"runs-on": "${{ matrix.os }}", "strategy": {"matrix": {"os": ["ubuntu-latest"],
@@ -99,6 +95,15 @@ def test_a_job_whose_matrix_or_runner_list_names_ubuntu_latest_is_resolved(evalu
     """Each job runs on ubuntu-latest in at least one of its forms (as the `os` matrix of the control does).
     Correct: the job and its unconditional step are true."""
     assert marks(evaluate, {**job, "steps": [APT]}) == (True, [True])
+
+
+def test_excluded_rows_and_unknown_events_do_not_authorize_replay(evaluate):
+    matrix = {"platform": ["ubuntu-latest", "windows-latest"], "exclude": [{"platform": "ubuntu-latest"}]}
+    job = {"runs-on": "${{ matrix.platform }}", "strategy": {"matrix": matrix}, "steps": [APT]}
+    assert marks(evaluate, job)[0] is not True
+    guarded = {"runs-on": "ubuntu-latest", "if": "github.event_name != 'push'", "steps": [APT]}
+    result = evaluate({"on": ["push", "pull_request"], "jobs": {"check": guarded}})
+    assert result["jobs"]["check"]["daodanUbuntu"] is None
 
 
 @pytest.mark.parametrize("job", [
@@ -115,10 +120,6 @@ def test_a_self_hosted_runner_and_a_container_job_are_not_taken_for_the_image(ev
 
 # --------------------------------------------------------------------------------------------- conditions
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A condition with a status function (`always()`, `success()`, `!cancelled()`) or on the event of a workflow that "
-    "has only that event stays unresolved, so a job or step that runs in every replayed run is dropped (F3, C01.1, "
-    "R1-B.1)"))
 @pytest.mark.parametrize("condition,on_job", [
     ("always()", True),
     ("github.event_name == 'push'", True),
@@ -135,9 +136,6 @@ def test_a_condition_true_in_every_replayed_run_resolves_like_no_condition(evalu
     assert marks(evaluate, given) == marks(evaluate, {"runs-on": "ubuntu-latest", "steps": [APT]})
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A step guarded on `matrix.os` in a job without a matrix stays unresolved, although GitHub skips it there (the "
-    "matrix context is empty) (F3, C01.1, R1-B.1)"))
 def test_a_step_guarded_on_a_matrix_the_job_does_not_have_is_false(evaluate):
     """`if: matrix.os == 'ubuntu-latest'` in a job that has no `strategy.matrix`. Correct: the step is false."""
     assert marks(evaluate, {"runs-on": "ubuntu-latest",
@@ -200,9 +198,6 @@ def test_a_container_job_annotated_by_the_evaluator_keeps_its_tests_or_is_told(e
     assert "tests" in facts or told, {"facts": sorted(facts), "gaps": gaps}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A test step under `if: always()` stays unresolved, so its job binds no suite and the APT install before it is in "
-    "no fact and no gap (F3, C01.1, R1-B.1)"))
 def test_a_test_step_under_always_keeps_the_setup_of_its_job(evaluate):
     """`sudo apt-get install -y libpq-dev`, then `pytest` under `if: always()`. Correct: `libpq-dev` is in the suite's
     default steps."""

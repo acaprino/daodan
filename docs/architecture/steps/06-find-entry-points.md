@@ -19,12 +19,12 @@ With a Python desktop graph it also reads the syntax candidates before observati
 | Aspect | Value |
 |---|---|
 | **Step ID** | `find_entry_points` (`FindEntryPoints` in `daodan/core/pipeline/__init__.py`) |
-| **Reads** | `inventory`, `stack` (the registry ids and imports Step 3 found), `premap` (toolchains, restored packages, refused restores), `snapshot` (for the binding), optional `edges` for desktop arguments |
+| **Reads** | `inventory`, `stack` (the registry ids and imports Step 3 found), `premap` (toolchains, packages, units, starts, services, workflow triggers, declared entries, gaps and refused restores), `snapshot` (for the binding), optional `edges` for desktop arguments |
 | **Desktop cache** | `entry-candidates.json` beside the manifest. The cache key includes the edge store, the stack record and its receipt. A cache miss repeats the reading independently of the route tools. |
-| **Writes** | `entry-points.json` (`daodan/entry-points/v1`) beside the manifest: `binding`, `inputs_digest`, `sources` (one status per source), `noir_entries` (present when Noir ran, even with no row), `framework_entries` (present only when a framework source stated rows), `gaps`, `egress`, and `bound` (`{reading, rows, route_named}`) once the snapshot is read |
+| **Writes** | `entry-points.json` (`daodan/entry-points/v1`) beside the manifest: `binding`, `inputs_digest`, `sources` (one status per source), `noir_entries` (present when Noir ran, even with no row), `framework_entries` (present only when a framework source stated rows), `declared_entries`, `declaration_gaps`, `gaps`, `egress`, and `bound` (`{reading, rows, route_named}`) once the snapshot is read |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`): Noir and the frameworks' tools. See [Run the analysed project's code only in Daodan's container](../../adr/2026-12-11-run-project-code-only-in-daodans-container.md) |
 | **Failure** | An unreadable snapshot or a missing, corrupt or stale [pre-map](04-find-modules.md#pre-map-ownership-and-recovery) raises `StepFailed` even with cached entries. A source exception becomes a gap. Other failures allow the analysis to continue without routes. |
-| **Freshness** | `FindEntryPoints.fresh` asks `entry_points.state`: the record is fresh for the same inventory digest, root, pre-map inputs (`_premap_inputs`: its `inputs_digest`, `packages`, `toolchains`, refused restores) and `NAME@VERSION` of the chosen sources. With a runner (`premap.freshness`) it is stale while a source is `failed`, `unavailable` or `not_run`, or after the answer about a host it asked for changed. A `not_run` whose recorded cause is `DAODAN_CONTAINER=off`, still set, is kept. `bound` has its own stamp (`entry_points.reading`) |
+| **Freshness** | `FindEntryPoints.fresh` asks `entry_points.state`: the record is fresh for the same inventory digest, root, pre-map inputs (`_premap_inputs`: its `inputs_digest` and the pre-map facts listed above) and `NAME@VERSION` of the chosen sources. With a runner (`premap.freshness`) it is stale while a source is `failed`, `unavailable` or `not_run`, or after the answer about a host it asked for changed. A `not_run` whose recorded cause is `DAODAN_CONTAINER=off`, still set, is kept. `bound` has its own stamp (`entry_points.reading`) |
 
 The step guarantees that every source has a status in `sources` (`ran`, `not_needed`, `not_run`, `failed`,
 `unavailable`), that each source's rows stay apart (`IDENTITY` joins nothing: no two rows are one fact), and that a
@@ -45,8 +45,8 @@ match the contract; part of the entries is established outside the step:
 - **The union of the sources is made with the links** (`entry_points.one_entry`, called by `flows.link_facts`), not
   in the record.
 - **Template events are bound with the links.** `angular.bind` runs in `entries.compiled`, not in the step.
-- **The static entries of a project are in three files:** `entry-points.json` (the step), `entry-candidates.json`
-  (the tree readers' cache) and `premap.json` for the starts the manifests declare (`flow_entries.evidence`).
+- **Declared entries live in `entry-points.json`.** A separate `entry-candidates.json` holds syntax candidates.
+  `flow_entries.evidence` derives declarations from `premap.json` only if a matching Step 6 copy is unavailable.
 
 ## Mechanics
 
@@ -65,8 +65,9 @@ The package is `daodan/core/entry_points/`. `entry_points.write` uses the suppli
 (`premap.Context`, `premap._run`, `premap.join`) and writes the record; `daodan/core/binder.py` binds the rows.
 
 1. **Choose the sources** (`entry_points._chosen`). `CatalogRouter("entry_points.readers", …)` keeps a framework
-   source only when Step 3 found a registry id that `registry_build.READERS` maps to its module (`nextjs`,
-   `reactrouterdom` and `remixrun`, `nuxtjs`, `sveltekit`, `angular`, `astro`). Noir is not in `READERS` and runs on
+   source when Step 3 found a registry id that `registry_build.READERS` maps to its module (`nextjs`,
+   `reactrouterdom` and `remixrun`, `nuxtjs`, `sveltekit`, `angular`, `astro`). A matching direct npm declaration in
+   `package.json` can also enable the reader when Step 3 misses its identifier. Noir runs on
    every project. With no stack record (`found is None`) every source of `SOURCES` runs.
 2. **Run them in `SOURCES` order** (`noir`, `nextjs`, `react_router`, `nuxt`, `sveltekit`, `angular`, `astro`). Each
    source gives `commands(context)` and `read(context, commands, results)`; the runner executes the commands in the
@@ -94,7 +95,7 @@ The record is not the last word on the entries. When the links are made (`flows.
   diagnostic records the dropped row.
 - `entries.compiled` puts the rows of Angular's compiler in place of the tree reader's at the same events and binds
   them (`angular.bind`). Astro's rows are added as they are: each carries a gap and is bound to no function.
-- `flow_entries.evidence` adds the starts the manifests declare, read from the pre-map: Cargo binaries,
+- `flow_entries.evidence` reads the declarations saved by `flow_entries.from_premap` in Step 6. They include Cargo binaries,
   the programs of `[project.scripts]`, `[project.gui-scripts]`, `[tool.poetry.scripts]`, `setup.cfg` and a literal
   `setup()` (each citing the file that declares it), workflow triggers and Compose services.
 - `observed_entries.rows` adds the controls Step 7 pressed in the browser that no static candidate stands for.

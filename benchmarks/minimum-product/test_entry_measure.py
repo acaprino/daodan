@@ -2,6 +2,23 @@
 from entry_measure import compare, pending_source
 
 
+def test_reconcile_saved_routes_with_one_corroborating_framework_row():
+    """Replay the recorded sites through the current join, without pretending to rerun Noir."""
+    import json
+    from daodan.core import entry_points
+    from entry_measure import HERE
+
+    observations = [json.loads(line) for line in (HERE / "results/native.jsonl").read_text().splitlines()]
+    [saved] = [row["entries"] for row in observations if row["case"] == "robot-shop"]
+    routes = [{**site, "path": site["value"], "schema": site["value"], "module": label["module"], "reader": "noir"}
+              for label in saved["details"] for site in label["observed"]]
+    assert len(routes) == len({row["module"] for row in routes}) == 5
+    for duplicate in routes:
+        final = entry_points.one_entry([*routes, {**duplicate, "reader": "next"}])
+        assert len(final) == 5
+        assert compare(saved["details"], routes, final)["counts"] == saved["counts"]
+
+
 def test_separate_sites_and_a_false_fusion():
     labels = [{"module": module, "kind": "route", "site": f"{module}/server.js:5",
                "value": "/health", "method": "GET", "handler": "-"} for module in ("a", "b", "c")]
@@ -27,6 +44,11 @@ def test_deferred_native_source_is_pending_even_in_a_fresh_record():
     assert pending_source("page", record) == "next: not_run"
     assert pending_source("route", record) is None
     assert pending_source("route", {"sources": []}) == "noir: absent"
+    record["sources"][0]["state"] = "ran"
+    record["gaps"] = [{"source": "next@1", "kind": "model_failed"}]
+    assert pending_source("page", record) == "next: unavailable validator"
+    record["gaps"] = []
+    assert pending_source("page", record) is None
 
 
 def test_native_selection_leaves_the_static_controls_out():

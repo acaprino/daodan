@@ -53,7 +53,7 @@ def rows(report: dict, root: str, *, gaps: list[dict] | None = None) -> list[dic
         kind = entries.QUERIES["noir_kinds"][shape] if known else entries.QUERIES["noir"].get(shape)
         out.append({"reader": entries.NOIR, "shape": shape,
                     "site": f"{file}:{where['line']}" if where.get("line") else file,
-                    "symbol": f"{file}::{name or flows.MODULE}", "method": endpoint["method"], "path": endpoint["url"],
+                    "symbol": f"{file}::{name or flows.MODULE}", "method": endpoint.get("method") or None, "path": endpoint["url"],
                     "handler": name, **({"kind": kind} if kind else {}),
                     # Noir's own tag, an object with a `name` (a plain string is read too): only a specification declares it
                     **({"spec_only": True} if "spec-only" in {t.get("name") if isinstance(t, dict) else t

@@ -84,11 +84,11 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     for command, generated, printed in zip(commands[::2], results[::2], results[1::2]):
         folder = command["cwd"]
         if generated["returncode"] != 0:
-            gaps.append({"kind": "model_failed", "path": folder,
+            gaps.append({"kind": "model_failed", "path": folder, "stage": "typegen", "exit": generated["returncode"],
                          "detail": f"next typegen exited with {generated['returncode']}: {_tail(generated)}"})
             continue
         if printed["returncode"] != 0:
-            gaps.append({"kind": "model_failed", "path": folder,
+            gaps.append({"kind": "model_failed", "path": folder, "stage": "validator", "exit": printed["returncode"],
                          "detail": f"next typegen exited with 0 and wrote no {VALIDATOR}: its distDir is not .next, "
                                    "or this Next.js has no typegen command"})
             continue

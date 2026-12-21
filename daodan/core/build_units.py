@@ -32,9 +32,8 @@ def parse_error(error: BaseException) -> str:
     return str(error)
 
 
-def _yaml(text: str) -> dict:
-    """Parse YAML workspace/package manifests with PyYAML (safe, null -> None, all other scalars kept as strings), on
-    libyaml where PyYAML has it, as the other YAML readers do: a whole `pnpm-lock.yaml` is read at every map open."""
+def _yaml_loader():
+    """Safe manifest loader. Keep every non-null scalar as text, using libyaml when available."""
     global _YAML_LOADER
     import yaml
     if _YAML_LOADER is None:
@@ -46,8 +45,13 @@ def _yaml(text: str) -> dict:
                 if tag == "tag:yaml.org,2002:null":
                     _Loader.add_implicit_resolver(tag, pattern, [first] if first is not None else [None])
         _YAML_LOADER = _Loader
+    return _YAML_LOADER
+
+
+def _yaml(text: str) -> dict:
+    import yaml
     try:
-        loaded = yaml.load(text, Loader=_YAML_LOADER)
+        loaded = yaml.load(text, Loader=_yaml_loader())
     except yaml.YAMLError as error:
         raise ValueError(parse_error(error)) from None
     return loaded if isinstance(loaded, dict) else {}
@@ -91,7 +95,7 @@ def msbuild_version(node) -> str | None:
 
 
 def _family(ecosystem: str) -> str:
-    return {"pnpm": "npm", "lerna": "npm", "nx": "npm", "angular": "npm", "rubygems": "bundler",
+    return {"pnpm": "npm", "yarn": "npm", "bun": "npm", "lerna": "npm", "nx": "npm", "angular": "npm", "rubygems": "bundler",
             "melos": "pub", "stack": "cabal"}.get(ecosystem, ecosystem)
 
 
@@ -728,6 +732,10 @@ def _registration(inv, rel, text):
     return [unit]
 
 
+TERRAFORM_BLOCKS = {"terraform", "provider", "resource", "data", "variable", "locals", "output", "module",
+                    "moved", "import", "removed", "check", "ephemeral", "action"}
+
+
 def _hcl_modules(text):
     """Only direct source attributes of top-level module blocks can register local members."""
     from daodan.core.manifest_syntax import tree
@@ -746,7 +754,10 @@ def _hcl_modules(text):
         if block.parent != body:
             continue
         header = [c for c in block.named_children if c.type in ("identifier", "string_lit")]
-        if said(header[0]) != "module":
+        kind = said(header[0])
+        if kind != "module":
+            if kind in TERRAFORM_BLOCKS:
+                yield kind, None, None
             continue
         name = None
         if len(header) == 2:
@@ -759,7 +770,7 @@ def _hcl_modules(text):
             values = [c for c in sources[0].named_children if c.type != "comment"]
             if len(values) == 1 and values[0].type == "literal_value":
                 source = literal(values[0].named_children[0])
-        yield name, source
+        yield kind, name, source
 
 
 def _json_modules(text):
@@ -767,26 +778,33 @@ def _json_modules(text):
     data = json.loads(text) if text.strip() else {}
     if not isinstance(data, dict):
         raise ValueError("not an object")
+    for kind in (data.keys() & TERRAFORM_BLOCKS) - {"module"}:
+        if isinstance(data[kind], (dict, list)):
+            yield kind, None, None
     blocks = data.get("module")
     for group in blocks if isinstance(blocks, list) else [blocks] if blocks is not None else []:
         for name, body in group.items() if isinstance(group, dict) else [(None, None)]:
             if name == "//":
                 continue  # Terraform's JSON syntax keeps comments under this key
             source = body.get("source") if isinstance(body, dict) else None
-            yield name, source if isinstance(source, str) and "${" not in source else None
+            yield "module", name, source if isinstance(source, str) and "${" not in source else None
 
 
 def _terraform(inv, rel, text):
     unit = _unit(rel, "terraform-root")
     blocks = _json_modules if rel.lower().endswith(".tf.json") else _hcl_modules
-    for name, source in blocks(text):
+    configured = False
+    for kind, name, source in blocks(text):
+        configured = True
+        if kind != "module":
+            continue
         if not name or not source:
             _manifest_gap(unit, "Terraform module label or source is missing or not literal.",
                           "Check the module block and its source attribute with Terraform.")
         elif source.startswith(("./", "../")):
             unit["path_dependencies"].append({"name": name, "path": _join(unit["directory"], source)})
             unit["members"].append(source)
-    return [unit] if unit["members"] or unit.get("gaps") else []
+    return [unit] if configured else []
 
 
 def _zig(inv, rel, text):

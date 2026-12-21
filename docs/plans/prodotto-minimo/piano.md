@@ -4,7 +4,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json), i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). La [verifica D03.2b](../../../benchmarks/stack-coverage/ownership.md) distingue i moduli osservati in Kiri dalle attribuzioni della scansione rapida. La sezione 3 riporta la sequenza delle attività principali.
 
-**Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 4 attività principali su 12. D03.2 sblocca D04.4 e D04.2 sblocca D06.2. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
+**Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 6 attività principali su 12. La [PR #155](https://github.com/acaprino/daodan/pull/155) documenta i [risultati sui moduli](../../../benchmarks/module-discovery/w2/README.md) e le [prove sui passi 4–6](../../../benchmarks/minimum-product/w2.md). Restano sei verifiche aperte. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
 
 **Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue, di cui 18 ancora aperte.
 
@@ -133,7 +133,7 @@ Delle 23 decisioni della deep review, 18 aspettano ancora una tua risposta. Le s
 
 Il 21 dicembre il proprietario ha scelto di mostrare i registri delle immagini tra i servizi di preparazione, assumendo un ambiente pulito. D03.2c distingue l’origine esplicita da quella predefinita. D24.1 confronterà le origini previste con i contatti osservati. L’ADR del 13 dicembre sugli indirizzi resta proposto.
 
-Cinque domande in più nascono dalla misura del passo 4 e stanno nella scheda di D04.8, in W2: i servizi Compose come unità, le cartelle con solo `requirements*.txt`, le cartelle Terraform, fixture e template con un manifesto, e le famiglie fuori perimetro (CocoaPods, Helm, servizi con solo Dockerfile). La domanda su pnpm, Yarn e Bun della stessa misura è DR-D7.
+D04.8 applica la [definizione di modulo](../../concepts/modules.md) alle cinque domande del passo 4. La [misura](../../../benchmarks/module-discovery/w2/README.md) copre i servizi Compose come unità, le cartelle con solo `requirements*.txt`, le cartelle Terraform, fixture e template con un manifesto, e le famiglie fuori perimetro (CocoaPods, Helm, servizi con solo Dockerfile). La domanda su pnpm, Yarn e Bun della stessa misura è DR-D7.
 
 [D28.2](../../../benchmarks/minimum-product/findings.md) riporta le fonti per le decisioni già prese e quelle parziali.
 
@@ -167,14 +167,14 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 |  | Fatta · #143 |
 | 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 e sotto-attività |  | Fatta · PR #139, #145, #148, #149, #152 e #153 |
 | 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 |  | Fatta · #137 |
-| 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 |  |  |
-| 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 |  |  |
-| 23 | D04.5 Monorepo pnpm, Yarn e Bun | W2 | correzione | D04.1, D28.2, DR-D7 |  | Pronta |
-| 24 | D04.6 Lettore CI completo | W2 | correzione | D28.2, DR-D18 |  | Pronta |
-| 25 | D04.7 Tre difetti ricorrenti del passo 4 | W2 | correzione | D04.1 |  | In attesa della misura |
-| 26 | D04.8 Contratto del passo 4: cinque domande | W2 | decisione | D04.1 |  |  |
-| 27 | D05.2 Risoluzione delle chiamate e indici parziali | W2 | correzione | D05.1, D02.2 |  |  |
-| 28 | D06.2 Ingressi riuniti nel passo 6 | W2 | correzione | D06.1, D04.2 |  |  |
+| 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 |  | In corso · confronto W2 |
+| 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 |  | In corso · dati W1 parziali |
+| 23 | D04.5 Monorepo pnpm, Yarn e Bun | W2 | correzione | D04.1, D28.2, DR-D7 |  | In corso · Hono e Polar |
+| 24 | D04.6 Lettore CI completo | W2 | correzione | D28.2, DR-D18 |  | In corso · matrice CI |
+| 25 | D04.7 Tre difetti ricorrenti del passo 4 | W2 | correzione | D04.1 |  | In corso · 1 legame uv |
+| 26 | D04.8 Contratto del passo 4: cinque domande | W2 | decisione | D04.1 |  | Fatta · #155 |
+| 27 | D05.2 Risoluzione delle chiamate e indici parziali | W2 | correzione | D05.1, D02.2 |  | In corso · indici nativi |
+| 28 | D06.2 Ingressi riuniti nel passo 6 | W2 | correzione | D06.1, D04.2 |  | Fatta · #155 |
 | 29 | D10.2 Rifiuto sicuro e ripristino del container | W3 | verifica | D10.1 | Su richiesta |  |
 | 30 | D07.2 Gira solo ciò che è approvato | W3 | correzione | D28.2, DR-D3, DR-D14 | Su richiesta |  |
 | 31 | D07.5 Un solo ambiente per modulo | W3 | correzione | D28.2, DR-D21 | Su richiesta |  |
@@ -324,12 +324,12 @@ Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo
 | --- | --- | --- | --- | --- | --- |
 | 10 | D04.1 Moduli attesi e rilevati | W1 | misura | Nessuna | Fatta |
 | 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 | Fatta · #137 |
-| 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 | Da fare |
-| 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 | Da fare |
-| 23 | D04.5 Monorepo pnpm, Yarn e Bun (nuova) | W2 | correzione | D04.1, D28.2, DR-D7 | Pronta |
-| 24 | D04.6 Lettore CI completo (nuova) | W2 | correzione | D28.2, DR-D18 | Pronta |
-| 25 | D04.7 Tre difetti ricorrenti del passo 4 (nuova) | W2 | correzione | D04.1 | In attesa della misura |
-| 26 | D04.8 Contratto del passo 4: cinque domande (nuova) | W2 | decisione | D04.1 | Da fare |
+| 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 | In corso · confronto W2 |
+| 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 | In corso · dati W1 parziali |
+| 23 | D04.5 Monorepo pnpm, Yarn e Bun (nuova) | W2 | correzione | D04.1, D28.2, DR-D7 | In corso · Hono e Polar |
+| 24 | D04.6 Lettore CI completo (nuova) | W2 | correzione | D28.2, DR-D18 | In corso · matrice CI |
+| 25 | D04.7 Tre difetti ricorrenti del passo 4 (nuova) | W2 | correzione | D04.1 | In corso · 1 legame uv |
+| 26 | D04.8 Contratto del passo 4: cinque domande (nuova) | W2 | decisione | D04.1 | Fatta · #155 |
 
 ### 05 Collegamento delle chiamate · `daodan-chiamate`
 
@@ -338,7 +338,7 @@ Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minim
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna | Fatta |
-| 27 | D05.2 Risoluzione delle chiamate e indici parziali | W2 | correzione | D05.1, D02.2 | Da fare |
+| 27 | D05.2 Risoluzione delle chiamate e indici parziali | W2 | correzione | D05.1, D02.2 | In corso · indici nativi |
 
 ### 06 Punti di ingresso · `daodan-ingressi`
 
@@ -347,7 +347,7 @@ Stato dell'area nel foglio: Parziale. Attività: 2, di cui 2 nel prodotto minimo
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna | Fatta |
-| 28 | D06.2 Ingressi riuniti nel passo 6 | W2 | correzione | D06.1, D04.2 | Da fare |
+| 28 | D06.2 Ingressi riuniti nel passo 6 | W2 | correzione | D06.1, D04.2 | Fatta · #155 |
 
 ### 07 Test e avvio in Kiri · `daodan-esecuzione-kiri`
 
@@ -1515,6 +1515,10 @@ Una libreria presente su disco può offrire un indizio. Per attribuirla a un mod
 
 ### Difetti e verifiche di W2
 
+**21 dicembre · PR #155.** La [misura comune](../../../benchmarks/module-discovery/w2/README.md) dà 304 moduli corretti su 321 e 542 collegamenti su 763. W1 ne aveva rispettivamente 261 e 452. Mancano sette unità prima corrette. Il lettore aggiornato ritrova quattro dichiarazioni e 44 collegamenti su dati salvati. Per le tre unità rimanenti serve una verifica del contratto sulle sorgenti di Polar. Le correzioni successive alla misura richiedono ancora conferma su una mappa completa.
+
+I [risultati sui comandi e sui passi 5 e 6](../../../benchmarks/minimum-product/w2.md) tengono separati i casi già dimostrati e quelli da verificare. Restano aperti la matrice di Indicatif e il confronto con indici nativi aggiornati. Le tabelle seguenti conservano gli obiettivi iniziali.
+
 **Tre correzioni già motivate su più progetti.** Seguire l’ordine di D04.7, un test e una modifica per causa. I numeri vengono dalla [misura dei moduli](../../../benchmarks/module-discovery/results/causes.md).
 
 | Ordine | Difetto dimostrato | Come riconoscere la correzione |
@@ -1533,7 +1537,7 @@ Una libreria presente su disco può offrire un indizio. Per attribuirla a un mod
 | D05.2 | In [Ardalis](../../../benchmarks/minimum-product/results/native.jsonl) l’indice C# parziale lascia due candidati per `AddLoggerConfigs`. Delle 10 chiamate con più destinazioni possibili, 7 indicano un solo metodo, 1 nessuno e 2 includono candidati ulteriori | Verificare i confini dei moduli e distinguere dichiarazioni, candidati e destinazioni provate. Riesaminare gli insiemi di `chi` e Ardalis. Le otto risposte senza alternative richiedono una valutazione individuale |
 | D06.2 | [Linkding e Next Subscriptions](../../../benchmarks/minimum-product/README.md#d061--routes-pages-and-event-handlers) perdono rispettivamente 3 registrazioni e 3 pagine | Riprodurre l’effetto di `.bind(this)` su altri progetti. Acquisire l’esito di `next typegen`, assente nella CLI 14.2.3. Il dato salvato in W1 non basta per attribuire la causa esatta |
 
-Le 14 verifiche di inventario, le 23 letture e i 10 controlli sull’assenza di documenti sono riusciti in W1. Il riferimento di W1 considerava corretta l’assenza di Readability. Con DR-D8, D01.2 richiede la presenza della libreria e aggiunge Chalk. Sugli stessi 15 casi, la [misura iniziale](https://github.com/acaprino/daodan/actions/runs/50790535609) dà 13/15 e la [correzione](https://github.com/acaprino/daodan/actions/runs/50791331324) 15/15. D02.2 confronta gli aggiornamenti con una lettura da zero. Le cinque domande di D04.8 restano decisioni di contratto.
+Le 14 verifiche di inventario, le 23 letture e i 10 controlli sull’assenza di documenti sono riusciti in W1. Il riferimento di W1 considerava corretta l’assenza di Readability. Con DR-D8, D01.2 richiede la presenza della libreria e aggiunge Chalk. Sugli stessi 15 casi, la [misura iniziale](https://github.com/acaprino/daodan/actions/runs/50790535609) dà 13/15 e la [correzione](https://github.com/acaprino/daodan/actions/runs/50791331324) 15/15. D02.2 confronta gli aggiornamenti con una lettura da zero. D04.8 ha applicato la definizione di modulo alle cinque domande.
 
 ### Dipendenze di W2
 
@@ -1921,7 +1925,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D04.1 Moduli attesi e rilevati (fatta): serve «esempi di moduli con dipendenze condivise» |
 | Sblocca | D09.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. |
+| Stato al 21 dicembre | [Moduli](../../../benchmarks/module-discovery/w2/README.md) · PR #155. Risoluzioni npm distinte, fonti private e versioni assenti coperte dai test. Su Bruno le tre firme restano identiche. Il confronto comune perde sette unità in altri due progetti. |
 | Nel foglio Jira | Sì: livello 2, priorità Medium |
 
 **Obiettivo.** Ogni dipendenza mantiene modulo, ecosistema, identità, versione richiesta, risolta e installata, con la prova di ciascun valore.
@@ -1954,8 +1958,8 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Un test mostra che una dipendenza condivisa da due moduli conserva le due risoluzioni
-- [ ] Una fonte privata o una versione mancante resta incerta con la causa
+- [x] Un test mostra che una dipendenza condivisa da due moduli conserva le due risoluzioni
+- [x] Una fonte privata o una versione mancante resta incerta con la causa
 - [ ] La misura di D04.1 non peggiora
 
 **Scheda originale del foglio Jira.** Titolo: Conservare origine e versione delle dipendenze per modulo. Bloccata da: D04.1. Sblocca: D09.2.
@@ -1975,7 +1979,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D04.1 Moduli attesi e rilevati (fatta): serve «differenze iniziali sui moduli»; D03.2 Riconoscimento nei moduli corretti: serve «attribuzioni verificate per tecnologia» |
 | Sblocca | Cancello W2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. |
+| Stato al 21 dicembre | [Moduli](../../../benchmarks/module-discovery/w2/README.md) · PR #155. F12 verde. Su 690 combinazioni lettore e progetto il router ne salta 133. W1 non conserva i conteggi completi. Rimane il vincolo sulle perdite. |
 | Nel foglio Jira | Sì: livello 3, priorità Medium |
 
 **Obiettivo.** Il passo 4 sceglie i lettori dei moduli da ciò che il passo 3 ha riconosciuto, con un motivo per ogni scelta ed esclusione.
@@ -2010,7 +2014,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Il test di F12 è verde
+- [x] Il test di F12 è verde
 - [ ] La misura di D04.1 prima e dopo riporta strumenti eseguiti, scansioni evitate, moduli e dipendenze recuperati o persi
 - [ ] Nessun caso prima corretto è perso
 
@@ -2031,7 +2035,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D28.2 Inventario dei rilievi aperti; D04.1 Moduli attesi e rilevati (fatta); DR-D7 pnpm, Yarn e Bun (decisa il 21 dicembre) |
 | Sblocca | D07.3 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | Pronta. DR-D7 conferma il gestore ufficiale per ciascun progetto. Restano da implementare e misurare i tre modelli. |
+| Stato al 21 dicembre | [Moduli](../../../benchmarks/module-discovery/w2/README.md) · PR #155. pnpm, Yarn e Bun usano i modelli ufficiali. Il lettore aggiornato ritrova quattro delle sette dichiarazioni perse e 44 legami sui dati salvati. Mancano tre unità di Polar e la conferma sul grafo completo. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Chiudere il rilievo F7 della deep review: un monorepo JavaScript non npm ha i suoi moduli e i legami interni.
@@ -2070,9 +2074,9 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] I test F7 passano senza xfail
+- [x] I test F7 passano senza xfail
 - [ ] La misura di D04.1 sui monorepo migliora o resta uguale
-- [ ] Nessun progetto npm cambia risultato
+- [x] Nessun progetto npm cambia risultato
 
 ### 24 · D04.6 · Completare il lettore della CI
 
@@ -2086,7 +2090,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D28.2 Inventario dei rilievi aperti; DR-D18 interprete GitLab (decisa il 21 dicembre) |
 | Sblocca | D07.6 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | Pronta. DR-D18 richiede una misura su più progetti e una segnalazione per ogni parte senza prova. |
+| Stato al 21 dicembre | [Comandi, chiamate e ingressi](../../../benchmarks/minimum-product/w2.md) · PR #155. F3 e GitLab verificati. Su 1.874 comandi confrontabili le corrispondenze tipizzate passano da 197 a 223. Due passano a forma condizionale o calcolata. La matrice di Indicatif richiede ancora verifica. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Chiudere il rilievo F3 della deep review: il lettore della CI non scarta in silenzio ciò che non sa valutare.
@@ -2120,9 +2124,9 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] I test F3 passano senza xfail
-- [ ] Il confronto GitLab distingue i due comandi di OpenGym e segnala il modello esterno di Apache Answer senza inventarne i comandi
-- [ ] Nessun test prima verde è rosso
+- [x] I test F3 passano senza xfail
+- [x] Il confronto GitLab distingue i due comandi di OpenGym e segnala il modello esterno di Apache Answer senza inventarne i comandi
+- [x] Nessun test prima verde è rosso
 - [ ] I comandi attesi in commands.json dei casi di D28.1 non peggiorano
 
 ### 25 · D04.7 · Correggere i tre difetti ricorrenti del passo 4
@@ -2137,7 +2141,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D04.1 Moduli attesi e rilevati (fatta) |
 | Sblocca | Cancello W2 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | [PR #142](https://github.com/acaprino/daodan/pull/142) integrata in `develop` con `3c49e55cb`. [Tre test falliti](https://github.com/acaprino/daodan/actions/runs/50787131185) prima delle correzioni. [Verify verde](https://github.com/acaprino/daodan/actions/runs/50787730261) dopo le correzioni. Manca il confronto sulle stesse revisioni dei quattro progetti. |
+| Stato al 21 dicembre | [PR #142](https://github.com/acaprino/daodan/pull/142) integrata in `develop` con `3c49e55cb`. [Tre test falliti](https://github.com/acaprino/daodan/actions/runs/50787131185) prima delle correzioni. [Verify verde](https://github.com/acaprino/daodan/actions/runs/50787730261) dopo le correzioni. [Moduli](../../../benchmarks/module-discovery/w2/README.md) · PR #155. C04 elimina due unità spurie. C08 recupera 13 appartenenze. C16 recupera due legami su tre. In Polar l'omonimia del pacchetto SDK lascia un legame irrisolto. Su 75 revisioni manca un secondo caso. |
 | Nel foglio Jira | No: attività nuova, nata dalla misura del passo 4 (pull request 134) |
 
 **Obiettivo.** Correggere i tre difetti del passo 4 che la misura di D04.1 trova in due casi ciascuno, una modifica per difetto.
@@ -2203,7 +2207,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D04.1 Moduli attesi e rilevati (fatta) |
 | Sblocca | Cancello W2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Criterio ricevuto il 21 dicembre. Restano l’applicazione e la misura condivisa. |
+| Stato al 21 dicembre | [Moduli](../../../benchmarks/module-discovery/w2/README.md) · PR #155. Applicata la definizione del proprietario. La misura riguarda i moduli tecnici. Le funzionalità potranno coincidere con essi o attraversarli. Elenco per la revisione indipendente dei riferimenti pubblicato senza modificare examples/. |
 | Nel foglio Jira | No: attività nuova, nata dalla misura del passo 4 (pull request 134) |
 
 **Obiettivo.** Su ogni domanda di contratto che la misura di D04.1 ha aperto, documenti, test, codice e corpus dicono la stessa cosa, secondo la risposta del proprietario.
@@ -2212,7 +2216,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Decisione del proprietario del 21 dicembre.** Un [modulo tecnico](../../concepts/modules.md) può essere costruito, eseguito o utilizzato come unità, anche se è una libreria. Un modulo funzionale raggruppa moduli tecnici o parti di essi. I perimetri possono coincidere. Si identificano le funzionalità con i flussi anche di lavoro, le card e l’analisi semantica. La tabella riporta il punto di partenza di W1. Il proprietario ha autorizzato una sola misura finale condivisa in W2 sui 15 progetti, tre esecuzioni per progetto.
 
-| Domanda | Causa | Oggi | Casi | Effetto misurato |
+| Domanda | Causa | In W1 | Casi | Effetto misurato |
 | --- | --- | --- | --- | --- |
 | 1. I servizi Compose sono unità di build? | C01 | Il codice e un test dicono sì, `docs/concepts/modules.md` dice no | 6 | 56 unità e 22 legami in più |
 | 2. Una cartella con solo `requirements*.txt` è un modulo? | C05 | Il codice e l’ADR del 12 dicembre dicono no, `docs/reference/build-tools/pip.md` dice sì | 2 | 14 unità perse |
@@ -2239,7 +2243,7 @@ Daodan (acaprino/daodan), attività D04.8, wave W2. AGENTS.md e CLAUDE.md preval
 
 Obiettivo: su ogni domanda di contratto che la misura di D04.1 ha aperto, documenti, test, codice e corpus dicono la stessa cosa, secondo la risposta del proprietario.
 
-Contesto: le domande sono le cause C01, C05, C06, C03 e C22 di benchmarks/module-discovery/results/causes.md, ciascuna con il codice e i documenti che si contraddicono. Le risposte del proprietario sono: [incolla qui le cinque risposte]. Se una manca, fermati su quella e chiedila: le altre procedono.
+Contesto: le domande sono le cause C01, C05, C06, C03 e C22 di benchmarks/module-discovery/results/causes.md, ciascuna con il codice e i documenti che si contraddicono. Le risposte seguono il criterio del proprietario in docs/concepts/modules.md.
 
 Lavoro: per ogni risposta, una modifica a sé. Scrivi la regola una volta in docs/concepts/modules.md e allinea i documenti degli strumenti che dicono altro. Se la risposta conferma il codice, correggi solo i documenti. Se lo cambia, scrivi prima il test e poi la correzione nel lettore condiviso. Se la risposta cambia la convenzione del corpus, non toccare examples/: elenca i casi da rivedere e consegnali all'agente reference-intake, perché un riferimento non si scrive leggendo l'uscita di Daodan. Adegua il confronto del benchmark solo dove la risposta cambia che cosa è atteso.
 
@@ -2252,9 +2256,9 @@ Chiudi con: modifiche, corse ed esiti, domande rimaste senza risposta, ciò che 
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Per ogni domanda la regola è scritta in un solo punto e nessun documento o test la contraddice
-- [ ] La misura di D04.1 rifatta riporta il prima e il dopo per causa
-- [ ] I casi del corpus da rivedere sono elencati con il motivo
+- [x] Per ogni domanda la regola è scritta in un solo punto e nessun documento o test la contraddice
+- [x] La misura di D04.1 rifatta riporta il prima e il dopo per causa
+- [x] I casi del corpus da rivedere sono elencati con il motivo
 
 ### 27 · D05.2 · Misurare e correggere la risoluzione delle chiamate
 
@@ -2268,7 +2272,7 @@ Chiudi con: modifiche, corse ed esiti, domande rimaste senza risposta, ciò che 
 | Viene dopo | D05.1 Chiamate con destinazione nota: serve «destinazioni annotate»; D02.2 Snapshot incrementale e completo: serve «snapshot coerenti dopo le modifiche» |
 | Sblocca | D08.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. |
+| Stato al 21 dicembre | [Comandi, chiamate e ingressi](../../../benchmarks/minimum-product/w2.md) · PR #155. Valutate 20 chiamate in dieci linguaggi. Nove destinazioni concrete dimostrate sulle dieci dirette e zero sulle dieci a più destinazioni. Nessuna certezza aggiunta senza prova. Mancano nuovi indici nativi dopo la modifica e il ripristino parziale. |
 | Nel foglio Jira | Sì: livello 3, priorità Low |
 
 **Obiettivo.** Sul campione di D05.1 ogni chiamata ha lo stato giusto, e un indice parziale non rende certa una destinazione ambigua.
@@ -2299,10 +2303,10 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Il rapporto per linguaggio è nel benchmark
-- [ ] Un test afferma che un indice parziale lascia «candidata» una destinazione ambigua
+- [x] Il rapporto per linguaggio è nel benchmark
+- [x] Un test afferma che un indice parziale lascia «candidata» una destinazione ambigua
 - [ ] Nessun collegamento prima corretto è perso
-- [ ] Le 20 chiamate di D05.1 hanno un esito statico motivato, con zero false certezze e copertura separata per gruppo
+- [x] Le 20 chiamate di D05.1 hanno un esito statico motivato, con zero false certezze e copertura separata per gruppo
 
 **Scheda originale del foglio Jira.** Titolo: Misurare la risoluzione e la gestione degli indici parziali. Bloccata da: D05.1, D02.2. Sblocca: D08.2.
 
@@ -2321,7 +2325,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D06.1 Rotte, eventi e funzioni di ingresso: serve «insieme di ingressi atteso»; D04.2 Il passo 4 unico autore di `premap.json`: serve «modello preliminare gestito dal passo 4» |
 | Sblocca | D08.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. |
+| Stato al 21 dicembre | [Comandi, chiamate e ingressi](../../../benchmarks/minimum-product/w2.md) · PR #155. Il passo 6 conserva gli avvii. Il confronto dei dati salvati mantiene cinque rotte distinte. Linkding recupera tre eventi. Next 14.2.3 non offre typegen. Le tre pagine restano senza prova e la causa esatta della corsa W1 è ignota. |
 | Nel foglio Jira | Sì: livello 3, priorità Medium |
 
 **Obiettivo.** Il risultato del passo 6 contiene tutti gli ingressi, compresi gli avvii dichiarati, e il grafo li legge da lì.
@@ -2351,11 +2355,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] La lettura diretta e il grafo restituiscono gli stessi ingressi
-- [ ] Percorsi omonimi in moduli diversi restano distinti
-- [ ] Un metodo sconosciuto resta esplicito
-- [ ] La misura di D06.1 non peggiora
-- [ ] Restano distinte le cinque rotte di Robot Shop. Per ciascuna delle tre pagine e dei tre eventi è documentato il recupero oppure la lacuna con la prova disponibile
+- [x] La lettura diretta e il grafo restituiscono gli stessi ingressi
+- [x] Percorsi omonimi in moduli diversi restano distinti
+- [x] Un metodo sconosciuto resta esplicito
+- [x] La misura di D06.1 non peggiora
+- [x] Restano distinte le cinque rotte di Robot Shop. Per ciascuna delle tre pagine e dei tre eventi è documentato il recupero oppure la lacuna con la prova disponibile
 
 **Scheda originale del foglio Jira.** Titolo: Riunire i candidati nel risultato del passo 6. Bloccata da: D06.1, D04.2. Sblocca: D08.2.
 

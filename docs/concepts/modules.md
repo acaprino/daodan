@@ -6,6 +6,13 @@ A **technical module** is a unit that can be built, run or used independently. A
 an API, a reusable library and a Terraform configuration can each be a technical module.
 A library needs no start command. Technical identity follows evidence from the project.
 
+A Node package outside a workspace can still own a module. When a workspace omits it,
+Step 4 looks for its own dependencies and script source within its nearest package boundary.
+After a failed probe, the package also needs its own lock, a script or public entry, and
+no other package in that manager scope. A workspace definition or a `workspace:` request
+leaves this decision to the manager. A declaration-only unit keeps the gap and supplies
+neither a workspace membership nor a resolved dependency.
+
 A **functional module** groups the parts that carry out a responsibility. In the
 [example shop](../overview/what-is-daodan.md), “Orders” can include the web form, its API
 handlers and part of a shared library. A payment function can also coincide exactly with
@@ -74,10 +81,16 @@ is the gap `manifest_unreadable`.
   `packages/`. Its files belong to the build unit whose folder holds them.
 - **A member that a glob only selects.** A workspace pattern such as `packages/*` selects the units found there; it
   declares none. A member named without a glob and absent from the snapshot is the gap `member_missing`.
-- **A `Dockerfile`, a Compose file or a `requirements*.txt` alone.** These are runtime files: none is a build unit,
-  but each is enough for the source tree module to exist.
-- **Code that is not the project's own.** Paths the file inventory excludes (vendored, generated, documentation) are
-  left out of a module's language counts and of the pre-map's coverage check.
+- **A supporting file on its own.** A requirements list describes an environment. Adjacent Python
+  source gives the installer a usable project to describe. A valid Terraform configuration can
+  stand alone even when it calls no local modules. Comments alone supply no configuration.
+- **A file name or folder label.** A Compose service that can run independently is a technical
+  unit. Its image can come from an external registry. A Dockerfile, Helm chart or CocoaPods
+  declaration needs evidence of the corresponding build, distribution or usable target.
+  Keep the declaration and its links visible while that evidence is missing.
+- **An assumption about ownership.** Apply the same evidence rule to examples, templates,
+  generated files, caches and vendored code. A separate library can be maintained by the same
+  team. An external relationship preserves analysis of the files and the link to the consumer.
 
 Where the root holds no build unit and some file with a language, or a runtime file, lies outside every build unit,
 Daodan adds one module of provenance `virtual` and kind `source-tree` at `.`, so that those files have an owner.

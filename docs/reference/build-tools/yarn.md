@@ -9,7 +9,7 @@ Family: [Node.js](families/node.md).
 | Field | Value |
 | --- | --- |
 | Support level | [5/5](README.md#support-scale) |
-| Capabilities | `yarn.lock` checked in the container with Yarn's own parser; model through `npm query`; command nodes `yarn run <script>`; restore and rebuild for Classic and Berry through Corepack; step 5 index; step 7 recorded tests, builds and starts |
+| Capabilities | `yarn.lock` checked in the container with Yarn's own parser; model through Yarn's workspace commands; command nodes `yarn run <script>`; restore and rebuild for Classic and Berry through Corepack; step 5 index; step 7 recorded tests, builds and starts |
 | Official site | [yarnpkg.com](https://yarnpkg.com/) |
 | Pinned version | the CLI is the project's, through Corepack `corepack@>=0.31.0 <=0.36.0` (`COREPACK_INSTALL` in `daodan/core/preparation/node.py`); the lockfile parser is `@yarnpkg/parsers` `3.1.0` (`YARN_PARSERS` in `daodan/core/premap/renovate.py`), the one Daodan's Renovate `44.239.1` ships |
 | Trigger files | `yarn.lock`, `.yarnrc.yml`, a `packageManager` field that names `yarn` |
@@ -21,7 +21,7 @@ Family: [Node.js](families/node.md).
 | --- | --- | --- | --- |
 | 4 `find_modules` | host | `npm-files` reads `npmRegistryServer` in the YAML root and scopes of `.yarnrc.yml`. `npm-start` names the runner | `registries`, `starts` and `builds` with `runner: "yarn"` |
 | 4 `find_modules` | container | Yarn's parser beside Renovate reads `resolved` and `resolution` URLs and folder descriptors (`file:`, `link:`, `portal:`) | registry origins, `local_dependency_refused` gaps and Renovate's catalog entries |
-| 4 `find_modules` | container | as [npm](npm.md): `npm query`, whose lockfile answer needs npm's own lockfile | units from the manifests |
+| 4 `find_modules` | container | Corepack runs Classic's `workspaces info` or Berry's `workspaces list --verbose --json` | [Package units, membership and local links](families/node.md#model-step-4) |
 | 5 `link_calls` | container | as the family; a Plug'n'Play folder is laid out in `node_modules` | `build_edited` gap per folder |
 | 6 `find_entry_points` | container | as the [family](families/node.md#restore-then-lifecycle-scripts) | |
 | 7 `run_and_observe` | container | builds and starts run with `yarn`, on the project's own linker; recorded test scripts start with `npm run` | observed call sites, run logs |

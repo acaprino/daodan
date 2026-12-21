@@ -70,8 +70,10 @@ brings is written there only, in no manifest of the copy. One at an absolute pat
 """
 from __future__ import annotations
 
+from fnmatch import translate
+from functools import lru_cache
 import json
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 import posixpath
 import re
 import shlex  # only to write an argv back as a line (`shlex.join`)
@@ -83,15 +85,15 @@ from jsonpointer import JsonPointer, resolve_pointer
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
-from daodan.core import build_units, python_manifests
+from daodan.core import build_units, python_manifests, test_runners
 from daodan.core.preparation import system_packages
 from daodan.core.premap import compose, npm_lock, npm_tests, shell
 from daodan.core.premap.module_graph import declared_image
 
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
 CACHE_KEYS = (
-    "npm-registry-aliases-v2",
-    "ci-prerequisites-v5",
+    "npm-registry-aliases-v3",
+    "ci-prerequisites-v7",
     "workflow-triggers-v4",
     "yarn-origins-v1",
     "package-roles-v1",
@@ -133,6 +135,7 @@ DOCKER_RUNTIMES = {"node": "node", "python": "python", "golang": "go", "rust": "
                    "gradle": "gradle"}
 PACKAGE_TOOLS = (  # (manager, package, depType or None, tool): a package that is the language or its build tool
     ("npm", "typescript", None, "typescript"), ("bun", "typescript", None, "typescript"),
+    ("github-actions", "python", "uses-with", "python"),
     ("github-actions", "bun", "uses-with", "bun"),  # oven-sh/setup-bun's bun-version (known-actions/npm.ts)
     ("sbt", "scala", None, "scala"), ("sbt", "sbt/sbt", None, "sbt"),
     ("gradle", "org.jetbrains.kotlin.", "plugin", "kotlin"))  # a prefix ends with `.`: every Kotlin Gradle plugin
@@ -320,8 +323,8 @@ GITLAB_UNRESOLVED = ("Daodan cannot tell that the GitLab job runs on its Ubuntu 
 
 
 def _applies(item: dict) -> bool:
-    """Only the Actions evaluator resolves conditions. Old, unannotated reports can state unconditional steps."""
-    return item.get("daodanUbuntu", "if" not in item) is True
+    """Only an affirmative decision by the Actions evaluator authorizes replay."""
+    return item.get("daodanUbuntu") is True
 
 
 def _unresolved_job(job: dict) -> str:
@@ -353,6 +356,29 @@ def ci_file(rel: str) -> bool:
     """Whether GitHub or GitLab reads `rel` as a pipeline: a workflow of `WORKFLOWS` or `GITLAB`."""
     path = PurePosixPath(rel)
     return rel == GITLAB or (path.parent == PurePosixPath(WORKFLOWS) and path.suffix in (".yml", ".yaml"))
+
+
+@lru_cache(maxsize=1)
+def _ci_patterns():
+    # Filename patterns from Renovate's pinned schema and manager categories (ci_managers.py).
+    data = json.loads((Path(__file__).parents[2] / "data" / "ci-managers.json").read_text(encoding="utf-8"))
+    if data["renovate"] != VERSION:
+        raise ValueError("Refresh Renovate's CI manager snapshot")
+    return {name: [re.compile(pattern[1:-1] if pattern.startswith("/") else translate(pattern.removeprefix("**/")))
+                   for pattern in patterns] for name, patterns in data["managers"].items()}
+
+
+def _other_ci(context):
+    # The snapshot may omit hidden files. As for .gitlab-ci.yml, inspect names only.
+    files = set(context.inventory.files)
+    files.update(p.name for p in context.root.iterdir() if p.name.startswith(".") and not p.is_symlink() and p.is_file())
+    for path in sorted(files):
+        if ci_file(path):
+            continue
+        matching = [name for name, patterns in _ci_patterns().items() if any(p.search(path) for p in patterns)]
+        if matching:
+            yield {"kind": "ci_not_read", "path": path,
+                   "detail": f"Matches a CI file pattern ({', '.join(matching)}). Check commands and services manually."}
 
 
 def _services(rel: str, doc) -> list[dict]:
@@ -464,6 +490,90 @@ def _composed_tests(script: str, tests: list[dict], read) -> list[tuple[dict, st
     return found
 
 
+def _runner(command: list[str], runners) -> str | None:
+    """Identify a test invocation, never an installer argument or a build that skips tests."""
+    from daodan.core.premap import python_tests
+
+    if not command or _composed(command):
+        return None
+    words = npm_tests._program(command)
+    if words[:2] in (["uv", "run"], ["poetry", "run"]):
+        words = words[2:]
+    python, _ = python_tests.runner(words)
+    if python:
+        return python
+    runner = next((name for name in runners if _starts(words, name)), None)
+    if runner in test_runners.JVM_PROGRAMS["gradle"]:
+        tasks = [word.rsplit(":", 1)[-1] for word in words[1:]]
+        if not any(t in ("test", "check", "build") or t.endswith("Test") for t in tasks):
+            return None
+        if any(a in ("-x", "--exclude-task") and b.rsplit(":", 1)[-1] == "test" for a, b in zip(words, words[1:])):
+            return None
+    if runner in test_runners.JVM_PROGRAMS["maven"]:
+        if not set(words) & {"test", "verify", "package", "install", "integration-test"}:
+            return None
+        if any(arg.partition("=")[0] in ("-DskipTests", "-Dmaven.test.skip") and arg.partition("=")[2] != "false"
+               for arg in words):
+            return None
+    return runner
+
+
+def _chdir(words, cwd):
+    if (cwd is None or len(words) != 2 or words[1].startswith(("/", "~", "-"))
+            or any(c in words[1] for c in "$`*?[")):
+        return None
+    target = posixpath.normpath(posixpath.join(cwd, words[1]))
+    return None if target == ".." or target.startswith("../") else target
+
+
+def _cd(script, cwd):
+    """The leading literal directory changes in this shell. A computed target cannot bind a suite."""
+    for group in shell.direct_commands(script):
+        for _, words in group:
+            if words[:1] != ["cd"]:
+                return cwd
+            cwd = _chdir(words, cwd)
+    return cwd
+
+
+def _alternatives(job, commands):
+    """Retain separate, non-executable sites even when a guard or argument prevents replay.
+
+    A site points into the original script, so no additional shell text or secrets go in the record.
+    GitLab shares a working directory between script items. Actions starts a new shell in every step.
+    """
+    sites, cwd = [], "."
+    for place, script, start in commands:
+        if start is not None:
+            cwd = posixpath.normpath(str(start))
+            if cwd.startswith(("/", "..")) or "$" in cwd:
+                cwd = None
+        direct = None
+        for node, (_, words, line, whole) in shell.command_sites(script) or ():
+            top = node.parent.type == "program"
+            if words[:1] == ["cd"]:
+                if direct is None:
+                    direct = {part.start_byte for group in shell.direct_commands(script) for part, _ in group}
+                cwd = _chdir(words, cwd) if node.start_byte in direct else None
+                continue
+            site = {"declared_in": place, "line": node.start_point.row + 1,
+                    "bytes": [node.start_byte, node.end_byte], "cwd": cwd}
+            if not whole or "${{" in line or any("$" in w or "`" in w for w in words):
+                site["computed"] = True
+            if not top:
+                site["nested"] = True
+            sites.append(site)
+    if sites:
+        job["alternatives"] = sites
+
+
+def _gitlab_folders(lines):
+    cwd = "."
+    for _, script in lines:
+        cwd = _cd(script, cwd) if cwd is not None else None
+        yield cwd
+
+
 def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict, dict]]:
     """The `tests` entries a step's shell `script` run from `cwd` runs, each with the variables the commands that
     run it set for their program: a package script that starts what an entry's script starts
@@ -471,10 +581,13 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
     (`compose.followed`), from a folder inside the entry's or holding it; not inside a Compose service's container
     (`_composed_tests`)."""
     # A runner named as a package (pip install pytest) is not itself a test invocation.
+    if cwd is None or "${{" in script:
+        return []
     commands = [(sets, command) for text in (script, *map(read, compose.followed(script, cwd, read)))
                 for sets, command in compose.assigned(text or "") if not _composed(command)
                 and not system_packages.installer(command) and system_packages.requested(command) is None]
     package = posixpath.normpath(posixpath.join(cwd, "package.json"))
+    invocations = [(sets, _runner(command, _runners()), command) for sets, command in commands]
 
     def starts(name: str, scripts: dict) -> set:
         text = scripts.get(name)
@@ -490,9 +603,15 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
                        if run and (run == name or starts(name, scripts) & starts(run, scripts))]
         elif entry.get("runner") not in (None, *PACKAGE_MANAGERS) and (
                 _inside(cwd, entry.get("root") or ".") or _inside(entry.get("root") or ".", cwd)):
-            running = [sets for sets, command in commands
-                       if entry["runner"] in {word.rsplit("/", 1)[-1] for word in command}
-                       or _starts(command, entry["runner"])]
+            root = entry.get("root") or "."
+            running = []
+            for sets, runner, command in invocations:
+                if entry["runner"] != runner:
+                    continue
+                targets = [posixpath.normpath(posixpath.join(cwd, arg)) for arg in command[1:]
+                           if runner == "pytest" and "/" in arg and not arg.startswith("-")]
+                if not targets or any(_inside(path, root) for path in targets):
+                    running.append(sets)
         else:
             running = []
         if running:
@@ -506,23 +625,24 @@ def _starts(command: list[str], runner: str) -> bool:
     return bool(command) and [command[0].rsplit("/", 1)[-1], *command[1:len(parts)]] == parts
 
 
-def _runners() -> list[str]:
+@lru_cache(maxsize=1)
+def _runners() -> tuple[str, ...]:
     """The test runners the dynamic step's observers declare (`test_runners.ALL_OBSERVED_RUNNERS`), the longest first;
     a package manager is none: it runs a package's scripts."""
     from daodan.core import test_runners
     names = set(test_runners.ALL_OBSERVED_RUNNERS)
-    return sorted((name for name in names if name.split()[0] not in PACKAGE_MANAGERS),
-                  key=lambda name: (-len(name.split()), name))
+    return tuple(sorted((name for name in names if name.split()[0] not in PACKAGE_MANAGERS),
+                        key=lambda name: (-len(name.split()), name)))
 
 
 def _declared(here: str, script: str, cwd: str, tests: list[dict], read, runners: list[str]) -> dict | None:
     """The `tests` entry a CI step's shell `script` run from `cwd` declares (the module's docstring), None where it
     runs an entry of `tests` (`_tests_of`), starts no runner of `runners` or one `tests` holds for `cwd`."""
-    if _tests_of(script, cwd, tests, read):
+    if cwd is None or "${{" in script or _tests_of(script, cwd, tests, read):
         return None
     held = {(posixpath.normpath(entry.get("root") or "."), entry.get("runner")) for entry in tests}
     for _, command in compose.assigned(script):
-        runner = None if _composed(command) else next((name for name in runners if _starts(command, name)), None)
+        runner = _runner(command, runners)
         if runner is not None:
             return None if (cwd, runner) in held else {"root": cwd, "runner": runner, "argv": command,
                                                        "declared_in": here, "source": "ci"}
@@ -547,9 +667,55 @@ def _ci_tests(rel: str, doc, tests: list[dict], read, runners: list[str], resolv
                 continue
             if resolved is not None and (_applies(job) and _applies(step)) != resolved:
                 continue
-            entry = _declared(f"{rel}#jobs.{job_id}.steps.{index}", script, cwd, [*tests, *found], read, runners)
+            entry = _declared(f"{rel}#jobs.{job_id}.steps.{index}", script, _cd(script, cwd), [*tests, *found], read, runners)
             found += [entry] if entry else []
     return found
+
+
+def _docker_commands(path, script, cwd):
+    """Describe each Docker invocation separately. Buildx owns the final build decision."""
+    if cwd is None:
+        return []
+    found = []
+    # a folder the CI computes, or outside the checkout: Buildx still says which command builds
+    unknown = {"folder": cwd} if "${{" in cwd or cwd.startswith(("/", "..")) else {}
+    for _sets, words, _line, whole in shell.written(script) or ():
+        at = next((at for at in compose.programs(words) if words[at:at + 1] == ["docker"]), None)
+        if at is not None and words[at + 1:at + 2] != ["compose"]:
+            computed = unknown or not whole or any("$" in word or "`" in word for word in words[at:])
+            found.append({"declared_in": path, "cwd": "." if unknown else cwd, "argv": words[at:],
+                          **({"computed": True} if computed else {}), **unknown})
+    return found
+
+
+def _setup_tools(rel, doc, gaps):
+    """Use literal setup-action inputs when Renovate has no separate toolchain site."""
+    for name, job in build_units._table(doc.get("jobs")).items():
+        if not isinstance(job, dict) or not isinstance(job.get("steps"), list):
+            continue
+        for index, step in enumerate(job["steps"]):
+            if not isinstance(step, dict):
+                continue
+            place = f"{rel}#jobs.{name}.steps.{index}"
+            folder = str(step.get("working-directory") or _directory(job) or _directory(doc) or ".")
+            uses = str(step.get("uses") or "").partition("@")[0]
+            script = step.get("run")
+            if isinstance(script, str) and ("${{" in script or _cd(script, folder) is None):
+                gaps.append({"kind": "model_partial", "path": place,
+                             "detail": "Computed CI command or directory. Check the resolved workflow step."})
+            if not uses.startswith("actions/setup-"):
+                continue
+            tool = uses.removeprefix("actions/setup-")
+            version = build_units._table(step.get("with")).get(f"{tool}-version")
+            if version is None:
+                continue
+            if (not isinstance(version, (str, int, float)) or isinstance(version, bool) or
+                    "${{" in str(version) or "${{" in folder or folder.startswith(("/", ".."))):
+                gaps.append({"kind": "model_partial", "path": place,
+                             "detail": "Computed setup version or directory. Check the resolved workflow inputs."})
+                continue
+            yield {"tool": _tool(tool), "version": str(version), "declared_in": place,
+                   "root": posixpath.normpath(folder)}
 
 
 def _ci_builds(rel: str, doc) -> list[dict]:
@@ -583,14 +749,7 @@ def _ci_builds(rel: str, doc) -> list[dict]:
             if not isinstance(script, str):
                 continue
             cwd = posixpath.normpath(str(step.get("working-directory") or folder or "."))
-            # a folder the CI computes, or outside the checkout: Buildx still says which command builds
-            unknown = {"folder": cwd} if "${{" in cwd or cwd.startswith(("/", "..")) else {}
-            for _sets, words, _line, whole in shell.written(script) or ():
-                at = next((at for at in compose.programs(words) if words[at:at + 1] == ["docker"]), None)
-                if at is not None and words[at + 1:at + 2] != ["compose"]:
-                    computed = unknown or not whole or any("$" in word or "`" in word for word in words[at:])
-                    found.append({"declared_in": path, "cwd": "." if unknown else cwd, "argv": words[at:],
-                                  **({"computed": True} if computed else {}), **unknown})
+            found.extend(_docker_commands(path, script, _cd(script, cwd)))
     return found
 
 
@@ -603,7 +762,7 @@ def _step_fact(path: str, step: dict, cwd: str, env: dict, shell: str | None) ->
     uses, script = step.get("uses"), step.get("run")
     if isinstance(uses, str):
         action = uses.split("@")[0]
-        if action == CHECKOUT or SETUP.search(action.rsplit("/", 1)[-1]):
+        if action == CHECKOUT or (not action.startswith(".") and SETUP.search(action.rsplit("/", 1)[-1])):
             return None
         return {**base, "cause": f"it uses {uses}: Daodan runs no action but the checkout and a toolchain's setup"}
     if not isinstance(script, str):
@@ -618,6 +777,10 @@ def _step_fact(path: str, step: dict, cwd: str, env: dict, shell: str | None) ->
         return None
     shell = step.get("shell") or shell
     env = {key: _text(value) for key, value in env.items()}
+    # An unused workflow-level secret must not prevent a literal install. Only discard it
+    # when the parsed shell is a sequence of literal install commands, never arbitrary scripts.
+    if commands and all(system_packages.literal_install(words) is not None for words in commands):
+        env = {key: value for key, value in env.items() if "${{" not in value or "$" in script}
     # A scalar with a possible expression is unsafe to replay. Do not extract or display its contents.
     expression = any("${{" in text for text in (script, cwd, *env.values()))
     cause = (UNRESOLVED if step.get("daodanUbuntu", True) is None else
@@ -714,13 +877,14 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
         steps = [step if isinstance(step, dict) and step.get("daodanUbuntu") is not False else {} for step in job["steps"]]
         folder, shell = _directory(job) or where, _shell(job) or default
         cwds = [posixpath.normpath(str(step.get("working-directory") or folder or ".")) for step in steps]
-        tested = [_tests_of(step["run"], cwd, tests, read) if isinstance(step.get("run"), str) else []
+        tested = [_tests_of(step["run"], _cd(step["run"], cwd), tests, read) if isinstance(step.get("run"), str) else []
                   for step, cwd in zip(steps, cwds)]
         inside = [_composed_tests(step["run"], tests, read) if isinstance(step.get("run"), str) else []
                   for step in steps]
         installs = [_ubuntu(step, cwd, shell) for step, cwd in zip(steps, cwds)]
         # A wrapper may hide the test command. Offer the installation by folder, without selecting it, and say so.
-        unlinked = not any(tested) and not any(inside)
+        last_test = max((i for i, (suite, service) in enumerate(zip(tested, inside)) if suite or service), default=-1)
+        unlinked = last_test == -1
         offered = set()  # (step, suite): an unresolved condition left the step's installations as that suite's offer
         wanted = sorted({name for step, (names, _) in zip(steps, installs)
                          if _applies(job) and step.get("daodanUbuntu") is True for name in names}) if (
@@ -734,12 +898,20 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
             here = f"{rel}#jobs.{job_id}.steps.{index}"
             # Only the Actions reader can attest to the platform. Older reports carry no assessment.
             eligible = _applies(job) and _applies(steps[index])
-            if unlinked and "daodanUbuntu" in steps[index]:
+            if "daodanUbuntu" in steps[index] and index > last_test:
                 reason = None if eligible else UNRESOLVED
-                facts.extend(_unlinked(here, cwds[index], installs[index], reason,
-                                       project=reason is None and cwds[index] in projects))
+                script = steps[index].get("run")
+                target = _cd(script, cwds[index]) if isinstance(script, str) else None
+                if target is not None:
+                    facts.extend(_unlinked(here, target, installs[index], reason,
+                                           project=reason is None and target in projects))
             for entry, service, command, sets in [(entry, None, None, sets) for entry, sets in tested[index]] + [
                     (*item, {}) for item in inside[index]]:
+                if entry["declared_in"] in claimed:
+                    for number in range(index):
+                        facts.extend(_unlinked(f"{rel}#jobs.{job_id}.steps.{number}", cwds[number],
+                                               installs[number], None, entry["declared_in"]))
+                    continue
                 if not eligible:
                     # Unresolved is not absent: the job's literal installations up to its test step are offered,
                     # not selected, and the gap names where the job begins, or the test step its own condition.
@@ -751,8 +923,6 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                             offered.add((number, entry["declared_in"]))
                             facts.extend(_unlinked(f"{rel}#jobs.{job_id}.steps.{number}", cwds[number],
                                                    installs[number], None, entry["declared_in"]))
-                    continue
-                if entry["declared_in"] in claimed:
                     continue
                 claimed.add(entry["declared_in"])
                 why = service and (f"the job runs its tests in `{shlex.join(command)}`, inside the container of its "
@@ -960,10 +1130,14 @@ def _gitlab_runs(doc: dict, job: dict) -> bool:
     return not _gitlab_guarded(job) and not tagged
 
 
+def _gitlab_job(rel, doc, job_id, job):
+    return {"declared_in": f"{rel}#{job_id}", "ubuntu": True if _gitlab_runs(doc, job) else None}
+
+
 def _gitlab_ci_jobs(rel: str, doc) -> list[dict]:
     """Each job of GitLab's pipeline `doc` with a script as the `ci_jobs` facet states it: true where Daodan runs its
     lines (`_gitlab_runs`), else null."""
-    return [{"declared_in": f"{rel}#{job_id}", "ubuntu": True if _gitlab_runs(doc, job) else None}
+    return [_gitlab_job(rel, doc, job_id, job)
             for job_id, job, _lines in _gitlab_jobs(rel, doc)] if isinstance(doc, dict) else []
 
 
@@ -977,8 +1151,8 @@ def _gitlab_tests(rel: str, doc, tests: list[dict], read, runners: list[str], re
     for _job_id, job, lines in _gitlab_jobs(rel, doc):
         if resolved is not None and _gitlab_runs(doc, job) != resolved:
             continue
-        for here, line in lines:
-            entry = _declared(here, line, ".", [*tests, *found], read, runners) if isinstance(line, str) else None
+        for (here, line), cwd in zip(lines, _gitlab_folders(lines)):
+            entry = _declared(here, line, cwd, [*tests, *found], read, runners) if isinstance(line, str) else None
             found += [entry] if entry else []
     return found
 
@@ -1018,7 +1192,8 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
     for job_id, job, lines in _gitlab_jobs(rel, doc):
         variables, computed, _ = _variables(top, job)
         guarded = not _gitlab_runs(doc, job)
-        tested = [_tests_of(line, ".", tests, read) for _, line in lines]
+        folders = list(_gitlab_folders(lines))
+        tested = [_tests_of(line, cwd, tests, read) for (_, line), cwd in zip(lines, folders)]
         unlinked = not any(tested)
         offered = set()
         # A wrapper may hide the test command, as in a workflow's job (`_ci_steps`)
@@ -1026,9 +1201,9 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
             facts.append({"declared_in": f"{rel}#{job_id}", "wrapped": sorted(
                 {name for _, line in lines for name in system_packages.extract(line)[0]}) if tests else []})
         for number, (here, line) in enumerate(lines):
-            if unlinked:
+            if unlinked and folders[number] is not None:
                 reason = GITLAB_UNRESOLVED if guarded else None
-                facts.extend(_unlinked(here, ".", system_packages.extract(line), reason))
+                facts.extend(_unlinked(here, folders[number], system_packages.extract(line), reason))
             for entry, sets in tested[number]:
                 if guarded:
                     # As on GitHub: the gap on the job's first line, its literal installations offered, not selected.
@@ -1044,10 +1219,13 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
                     continue
                 claimed.add(entry["declared_in"])
                 name = {"tests": entry["declared_in"], "name": str(job_id)}
-                setup = _gitlab_setup(lines[:number], name, variables) if number else {}
+                prior = [row for i, row in enumerate(lines[:number]) if not tested[i]]
+                setup = _gitlab_setup(prior, name, variables) if prior else {}
+                if setup and number and prior != lines[:number]:
+                    setup["declared_in"] = prior[-1][0]
                 if setup:
                     facts.append(setup)
-                if "cause" not in setup and (inline := _inline_setup(here, line, ".", entry, read)):
+                if "cause" not in setup and (inline := _inline_setup(here, line, folders[number], entry, read)):
                     facts.append(inline)
                 shell = [key for key, value in sets.items() if "$" in value or "`" in value]
                 env = {**variables, **sets}
@@ -1135,16 +1313,24 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
         return {}, [{"kind": "model_failed", "path": WORKFLOWS, "detail": f"yaml: {quoted(answer['stderr'])[-400:]}"}]
     lines, errors = answer["stdout"].splitlines(), quoted(answer["stderr"]).splitlines()
     services, steps, triggers, gaps, before, claimed, declared, builds, jobs = [], [], [], [], [], set(), [], [], []
-    runners, docs = _runners(), []
+    runners, docs, tools = _runners(), [], []
     for rel, text in zip(lines[::2], lines[1::2]):
         doc = json.loads(text)
         if doc is None:  # the library's message is the line that names the error, above Node's stack
             said = [line.removeprefix(f"{rel}: ") for line in errors if line.startswith(f"{rel}: ")]
+            error = next((line for line in said if line.startswith("Error [ERR_")), None)
+            if error:
+                gaps.append({"kind": "model_failed", "path": rel,
+                             "detail": f"Workflow evaluator failed: {error.partition(']')[0]}]. Check the bundled evaluator."})
+                continue
             # The YAML tool reports the exception name in an unstructured log.
             said = next((line for line in said if re.match(r"\w+Error: ", line)), said[-1] if said else "")
             gaps.append({"kind": "model_failed", "path": rel,
                          "detail": f"{rel}: Renovate's YAML library does not read it: {said[:400]}"})
         else:
+            if shell.written("") is None:
+                gaps.append({"kind": "shell_grammar_unavailable", "path": rel,
+                             "detail": "Restore the bundled Bash grammar to read the CI commands."})
             docs.append((rel, _referenced(doc) if rel == GITLAB else doc))
     # The suite of a folder and runner is a job's Daodan runs; one whose condition is unresolved, only where none is.
     for resolved in (True, False):
@@ -1156,14 +1342,33 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
             found, said = _gitlab(rel, doc)
             services, gaps = services + found, gaps + said
             before += _gitlab_steps(rel, doc, [*tests, *declared], read, claimed)
-            jobs += _gitlab_ci_jobs(rel, doc)
+            for job_id, job, lines in _gitlab_jobs(rel, build_units._table(doc)):
+                summary = _gitlab_job(rel, doc, job_id, job)
+                _alternatives(summary, ((site, script, None) for site, script in lines))
+                jobs.append(summary)
+                if not summary["ubuntu"]:
+                    gaps.append({"kind": "model_partial", "path": f"{rel}#{job_id}", "detail": GITLAB_UNRESOLVED})
+                for (site, script), cwd in zip(lines, _gitlab_folders(lines)):
+                    if cwd is None:
+                        gaps.append({"kind": "model_partial", "path": site,
+                                     "detail": "Computed directory. Check this job in the runner."})
+                    builds.extend(_docker_commands(site, script, cwd))
         else:
+            tools.extend(_setup_tools(rel, build_units._table(doc), gaps))
             triggers.extend(workflow_triggers(rel, doc))
             found, said = _steps(rel, doc, read)
             services, steps, gaps = services + _services(rel, doc), steps + found, gaps + said
             before += _ci_steps(rel, doc, [*tests, *declared], read, claimed)
             builds += _ci_builds(rel, doc)
-            jobs += _ci_jobs(rel, doc)
+            for summary in _ci_jobs(rel, doc):
+                key = summary["declared_in"].removeprefix(f"{rel}#jobs.")
+                job = build_units._table(doc["jobs"].get(key))
+                folder = _directory(job) or _directory(doc) or "."
+                _alternatives(summary, ((f"{summary['declared_in']}.steps.{n}", step["run"],
+                                         step.get("working-directory") or folder)
+                                        for n, step in enumerate(job.get("steps") or [])
+                                        if isinstance(step, dict) and isinstance(step.get("run"), str)))
+                jobs.append(summary)
     # A setup step without a test binding has no observer to report it.
     gaps.extend({"kind": "model_partial", "path": item["declared_in"], "detail": item["cause"]}
                 for item in before if "cause" in item and not item.get("tests"))
@@ -1173,7 +1378,7 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
     gaps.extend(_wrapped(wrapped, prepares))
     untested = {item["declared_in"] for item in wrapped}
     jobs = [{**job, "tests": False} if job["declared_in"] in untested else job for job in jobs]
-    return {name: facts for name, facts in (("services", services), ("workflow_triggers", triggers),
+    return {name: facts for name, facts in (("services", services), ("toolchains", tools), ("workflow_triggers", triggers),
                                             ("compose", steps), ("ci_steps", before), ("tests", declared),
                                             ("prepares", prepares), ("packages", system_packages.packages(prepares)),
                                             ("ci_builds", builds), ("ci_jobs", jobs))
@@ -1263,7 +1468,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     started, unread = compose.scripts(context)  # and the test scripts that start Docker Compose
     declared = {**declared, "compose": [*declared.get("compose", ()), *started]} if started else declared
     declarations = []
-    gaps += [*unread, *(_yarn_refused(yarn, declarations) if yarn else ())]
+    gaps += [*unread, *_other_ci(context), *(_yarn_refused(yarn, declarations) if yarn else ())]
     if declarations:
         declared["node_declarations"] = declarations
     if result["returncode"] != 0:
@@ -1275,7 +1480,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     if _closed(report):  # ended by Renovate's error handling, nothing read
         return {"facts": declared, "gaps": [*gaps, _ended(repository)]}
 
-    toolchains, packages, seen_pkgs, central, uses = [], declared.pop("packages", []), set(), {}, []
+    toolchains = declared.pop("toolchains", [])
+    packages, seen_pkgs, central, uses = declared.pop("packages", []), set(), {}, []
     aliases = {}
     graph = getattr(context, "graph", None) or {}  # pub's SDKs, as the module graph read them (`build_units`)
     sdks = {(rel, sdk) for module in graph.get("modules", ()) for rel, names in (module.get("sdks") or {}).items()
@@ -1300,6 +1506,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 if not name or (manager in WRAPPER_SELF and name in WRAPPER_SELF):
                     continue
                 raw = dep.get("currentRawValue") or current
+                if eco == "npm" and isinstance(raw, str) and raw.startswith("workspace:"):
+                    continue  # Local even if the package manager could not resolve the link.
                 alias = manager == "npm" and npm_lock.is_alias(raw)
                 if alias and posixpath.basename(path) == "package.json" and dep.get("depType") in (*npm_lock.DECLARED, None):
                     continue  # npm-files already owns these manifest sections, but not shared catalogs.
@@ -1336,6 +1544,10 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     item = {"tool": tool, "declared_in": path}
                     if current is not None:
                         item["version"] = _image_version(current, name) if manager in IMAGE_MANAGERS else current
+                    if manager == "github-actions" and dep.get("depType") == "uses-with" and any(
+                            t["tool"] == tool and t.get("version") == current and t["declared_in"].startswith(path + "#")
+                            for t in toolchains):
+                        continue
                     if item not in toolchains:  # the Kotlin plugins of one file share one version
                         toolchains.append(item)
             known = {(t["tool"], t["declared_in"]) for t in toolchains}

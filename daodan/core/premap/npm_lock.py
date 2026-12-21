@@ -1,6 +1,6 @@
 """Declared Node dependencies, install scripts and registry URLs, without inferring packages of the workspace.
 
-npm query owns package units, resolved links and membership. JSON gives the declarations independently, including
+The package manager owns package units, resolved links and membership. JSON gives the declarations independently, including
 the script warning and the URLs a lockfile writes. npm's bundled npm-package-arg resolves hosted Git shorthand
 in the container (premap.npm). Yarn's parser reads yarn.lock beside Renovate (premap.renovate).
 """
@@ -11,12 +11,12 @@ from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import FactContext, FactResult
 
-from daodan.core.build_units import _described, _table, _yaml, jsonc
+from daodan.core.build_units import _described, _table, _yaml, _yaml_loader, jsonc
 from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v8", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v11", "reader"
 PUBLIC_REGISTRY = {"https://registry.npmjs.org", "https://registry.npmjs.org:443"}
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
@@ -80,9 +80,47 @@ def needs_host_parser(manifest: dict) -> bool:
                for _, _, spec in dependencies(manifest))
 
 
+def _pnpm_lock(text: str) -> dict:
+    """@pnpm/lockfile.fs lib/yamlDocuments.js separates an optional env lock from the project.
+
+    The list command gives members only. Keep the project's resolutions, never those of the
+    manager itself. Reject two project graphs even if one of them would supply a missing link.
+    """
+    import yaml
+
+    documents = yaml.load_all(text, Loader=_yaml_loader())
+    try:
+        first = next(documents, {})
+        importers = _table(_table(first).get("importers"))
+        tools = _table(importers.get("."))
+        if (set(importers) == {"."} and "configDependencies" in tools
+                and tools.keys() <= {"configDependencies", "packageManagerDependencies"}):
+            first = next(documents, {})
+        extra = object()
+        if not isinstance(first, dict) or next(documents, extra) is not extra:
+            raise ValueError("ambiguous pnpm lock")
+        return first
+    except yaml.YAMLError:
+        raise ValueError("invalid pnpm lock") from None
+    finally:
+        documents.close()
+
+
+def pnpm_importers(inventory, root: str) -> dict:
+    """Keep only the importer table after collecting registries, even for large dependency trees."""
+    cache = getattr(inventory, "_pnpm_importers", {})
+    if root not in cache:
+        return _table(_document(inventory, _join(root, "pnpm-lock.yaml"), [], _pnpm_lock).get("importers"))
+    return cache[root]
+
+
 def _registries(inventory, root: str, packages: dict, gaps: list[dict]) -> set:
     urls = [_table(entry).get("resolved") for entry in packages.values()]
-    pnpm = _document(inventory, _join(root, "pnpm-lock.yaml"), gaps, _yaml)
+    pnpm = _document(inventory, _join(root, "pnpm-lock.yaml"), gaps, _pnpm_lock)
+    if pnpm:
+        if not hasattr(inventory, "_pnpm_importers"):
+            inventory._pnpm_importers = {}
+        inventory._pnpm_importers[root] = _table(pnpm.get("importers"))
     for entry in _table(pnpm.get("packages")).values():
         resolution = _table(_table(entry).get("resolution"))
         urls.extend((resolution.get("tarball"), resolution.get("repo")))
@@ -112,7 +150,7 @@ def locked(packages, path, *, public_only=False):
     workspaces here. A lock entry is evidence of selection, never an installed package.
     """
     locked = []
-    ignored = 0
+    gaps = {}
     for location, raw in packages.items():
         entry = _table(raw)
         if not location or entry.get("link") or "node_modules" not in PurePosixPath(location).parts:
@@ -121,17 +159,31 @@ def locked(packages, path, *, public_only=False):
             continue
         name = entry.get("name") or location.rsplit("node_modules/", 1)[-1]
         version = entry.get("version")
-        if (not isinstance(name, str) or not name or not isinstance(version, str) or not version
-                or entry.get("resolved") and origin(entry["resolved"]) not in PUBLIC_REGISTRY):
-            ignored += 1
+        reason = None
+        if entry.get("resolved") and origin(entry["resolved"]) not in PUBLIC_REGISTRY:
+            reason = "non_public_source"
+        elif not isinstance(name, str) or not name or not isinstance(version, str) or not version:
+            reason = "missing_identity_or_version"
+        if reason:
+            gaps[reason] = gaps.get(reason, 0) + 1
             continue
-        locked.append({"name": name, "version": version, "path": path,
-                       "location": location})
+        row = {"name": name, "version": version, "path": path, "location": location}
+        # Only the exact workspace's own slot and declaration establish its request.
+        # A hoisted or transitive package needs the manager's graph to identify its consumers.
+        folder, separator, local = location.rpartition("/node_modules/")
+        if separator and folder and not public_only:
+            relative = PurePosixPath(folder)
+            workspace = _table(packages.get(folder))
+            if (not relative.is_absolute() and relative.as_posix() == folder and ":" not in folder
+                    and "\\" not in folder and not {"..", "node_modules"}.intersection(relative.parts)
+                    and any(local in _table(workspace.get(field)) for field in DECLARED)):
+                row["declared_in"] = (PurePosixPath(path).parent / relative / "package.json").as_posix()
+        locked.append(row)
     declaration = {}
     if locked:
         declaration["locked"] = locked
-    if ignored:
-        declaration["ignored_lock_entries"] = ignored
+    if gaps:
+        declaration.update(ignored_lock_entries=sum(gaps.values()), lock_gaps=gaps)
     return declaration
 
 
@@ -194,6 +246,9 @@ def run(context: FactContext) -> FactResult | None:
             gaps.append({"kind": "manifest_unreadable", "path": rel,
                          "detail": "JSON declaration lines unavailable. Restore the bundled grammar and scan again."})
         for field, name, spec in dependencies(manifest):
+            if spec.startswith("workspace:"):
+                declaration.setdefault("workspace_dependencies", []).append({"name": name, "group": field})
+                continue
             if spec.startswith(("file:", "link:")):
                 declaration.setdefault("path_dependencies", []).append(
                     {"name": name, "path": _join(root, spec.partition(":")[2])})
@@ -224,6 +279,12 @@ def run(context: FactContext) -> FactResult | None:
 def attach(record: dict) -> None:
     """Enrich only the package units a model supplied. A declaration on its own cannot establish a unit."""
     by_root = {row["root"]: row for row in record.get("node_declarations", ())}
+    local = {(_join(root, "package.json"), dep["name"], group)
+             for root, row in by_root.items() for dep in row.get("workspace_dependencies", ())
+             for group in (None, dep["group"])}  # Renovate also reports the name without its group.
+    if local and "packages" in record:
+        record["packages"] = [p for p in record["packages"] if p.get("ecosystem") != "npm" or
+                              (p["declared_in"].partition("#")[0], p["name"], p.get("group")) not in local]
     for unit in record.get("units", ()):
         if unit["kind"] != "npm-package" or unit["root"] not in by_root:
             continue

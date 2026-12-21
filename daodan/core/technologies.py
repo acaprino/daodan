@@ -42,7 +42,7 @@ from daodan.core import versions  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 17  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 18  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
@@ -322,8 +322,12 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
         entry = {k: v for k, v in found.items() if k != "source"}
         (entries if any(s["strength"] == "declared" for s in entry["signs"]) else mentioned).append(entry)
     configured = _configured_services(facts, left_out)
-    locked = {((Path(unit["root"]) / "package.json").as_posix(), row["location"]): (row, unit.get("sources"))
-              for unit in facts.get("node_declarations", ()) for row in unit.get("locked", ())}
+    locked = {}
+    for declaration in facts.get("node_declarations", ()):
+        for row in declaration.get("locked", ()):
+            if slot := versions.npm_lock_slot(row):
+                # Multiple locks for the same request are ambiguous. Never choose by input order.
+                locked[slot] = None if slot in locked else (row, declaration.get("sources"))
     installations = {(Path(tree["root"]) / "package.json").as_posix(): tree
                      for tree in facts.get("node_installations", ())}
     resolved_members = {}
@@ -407,7 +411,7 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
                 **({"version": version} if version else {}),
                 **({"id": reg_entry["id"], "title": reg_entry["name"]} if reg_entry else {}),
             }
-            if eco == "npm" and (entry := locked.get((pkg_path, "node_modules/" + pkg_name))):
+            if eco == "npm" and (entry := locked.get((pkg_path, pkg_name))):
                 pin, sources = entry
                 pins[pkg_path, pkg_name] = {**pin, "ecosystem": eco, "direct": True,
                                             **({"alias": pkg_name} if pin["name"] != pkg_name else {}),

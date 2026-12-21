@@ -100,9 +100,44 @@ def test_a_framework_source_runs_only_for_a_framework_the_stack_found():
     assert entry_points._chosen(None, ["remixrun", "tailwind"]) == (noir, react_router)
 
 
-def test_the_entry_points_follow_the_frameworks_of_the_stack_record_of_its_inventory(tmp_path):
-    """A stack record of this inventory chooses the sources, and the record is stale once it names other frameworks; a stack
-    that did not run, or a record of another inventory, chooses nothing."""
+def test_unknown_method_stays_explicit_and_sibling_modules_keep_their_own_routes():
+    endpoint = {"url": "/health", "protocol": "http", "handler": {"path": "/work/shared.py", "name": "health"}}
+    [route] = noir.rows({"endpoints": [endpoint]}, "/work")
+    assert "method" in route and route["method"] is None
+    first = {**route, "reader": "next", "module": "a", "method": "GET", "schema": "/health"}
+    second = {**first, "reader": "noir", "module": "b"}
+    assert entry_points.one_entry([first, second]) == [first, second]
+    unknown = {**second, "method": None, "module": "a"}
+    assert entry_points.one_entry([first, unknown]) == [first, unknown]
+
+
+@pytest.mark.parametrize("expr, expected", [
+    ("this.send.bind(this)", True), ("this.send.bind(other)", False), ("this.send.bind(this, 1)", False),
+    ("other.send.bind(this)", False), ("this.save.bind(this)", False), ("this.send()", False),
+])
+def test_bound_method_follows_only_the_same_receiver_and_member(expr, expected):
+    from daodan.core import entries
+    source = expr.encode()
+    value = entries._parse(source, "javascript").named_children[0].named_children[0]
+    assert entries._bound_receiver(value, source, "send") is expected
+
+
+def test_step_six_keeps_declared_starts_across_modules_without_reconstructing_in_flows(tmp_path):
+    files = {f"{root}/package.json": '{"scripts":{"start":"node secret-argument.js"}}' for root in ("ui", "tools/ui")}
+    _, manifest = manifest_of(tmp_path, files)
+    report = premap.write(manifest)
+    assert len(report["starts"]) == 2
+    record = entry_points.write(manifest, sources=(), stated=report)
+    direct, gaps = entry_points.rows(record)
+    assert {row["declared_in"] for row in direct} == {start["declared_in"] for start in report["starts"]}
+    assert all(row["gap"] and row["reader"] == "manifesto" for row in direct)
+    assert "secret-argument" not in json.dumps(direct)
+    assert evidence(manifest) == (direct, gaps)
+    assert entry_points._premap_inputs({**report, "starts": []}) != record["binding"]["premap"]
+
+
+def test_the_entry_points_keep_direct_framework_declarations_even_when_the_stack_misses_them(tmp_path):
+    """Only a change in effective sources invalidates the record."""
     from daodan.core import stack_recognition
     from daodan.core.snapshot_store import inventory_digest, open_snapshot
     _, manifest = manifest_of(tmp_path, {"web/package.json": '{"dependencies": {"next": "15.0.0"}}\n'})
@@ -126,12 +161,12 @@ def test_the_entry_points_follow_the_frameworks_of_the_stack_record_of_its_inven
     stack(["nodejs"])
     premap.write(manifest)
     record = entry_points.ensure(manifest, sources=(noir, nextjs), runner=run)
-    assert [s["source"].partition("@")[0] for s in record["sources"]] == ["noir"] and nextjs.NAME not in asked
+    assert [s["source"].partition("@")[0] for s in record["sources"]] == ["noir", "next"] and nextjs.NAME in asked
     assert entry_points.state(manifest, sources=(noir, nextjs), runner=run)["state"] == "fresh"
     stack(["nextjs"], strength="mentioned")
     assert entry_points.state(manifest, sources=(noir, nextjs), runner=run)["state"] == "fresh"
     stack(["nextjs", "nodejs"])
-    assert entry_points.state(manifest, sources=(noir, nextjs), runner=run)["state"] == "stale"
+    assert entry_points.state(manifest, sources=(noir, nextjs), runner=run)["state"] == "fresh"
     record = entry_points.ensure(manifest, sources=(noir, nextjs), runner=run)
     assert [s["source"].partition("@")[0] for s in record["sources"]] == ["noir", "next"] and nextjs.NAME in asked
     for other in ({"inventory": "another"}, {"ran": "failed"}):  # every source again

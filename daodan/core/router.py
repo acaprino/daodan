@@ -65,14 +65,33 @@ class CatalogRouter(Generic[T]):
     def __init__(self, name: str, catalog: Mapping[str, Iterable[str]], key_of: Callable[[T], str]):
         self.name = name
         self._key_of = key_of
-        self._catalog: dict[str, tuple[str, ...]] = {
-            ident: tuple(names) for ident, names in catalog.items()
-        }
-        self._gated: frozenset[str] = frozenset(item for items in self._catalog.values() for item in items)
+        self._owners: dict[str, set[str]] = {}
+        for ident, names in catalog.items():
+            for source in names:
+                self._owners.setdefault(source, set()).add(ident)
+
+    def plan(self, sources: Iterable[T], detected: Iterable[str] | None, *,
+             declarations: Mapping[str, set[str]] | None = None) -> tuple[tuple[T, ...], dict]:
+        """Keep source order and record why a source was selected or left out."""
+        tools = set(detected or ())
+        selected, decisions = [], {}
+        for source in sources:
+            name = self._key_of(source)
+            owners = self._owners.get(name)
+            if not owners:
+                reason = {"via": "universal"}
+            elif detected is None:
+                reason = {"via": "fallback"}
+            elif matched := owners & tools:
+                reason = {"via": "tool", "ids": sorted(matched)}
+            elif declarations and name in declarations:
+                reason = {"via": "declaration", "ecosystems": sorted(declarations[name])}
+            else:
+                reason = {"via": "skipped", "requires": sorted(owners)}
+            decisions[name] = reason
+            if reason["via"] != "skipped":
+                selected.append(source)
+        return tuple(selected), decisions
 
     def select(self, sources: Iterable[T], detected: Iterable[str] | None) -> tuple[T, ...]:
-        items = tuple(sources)
-        if detected is None:
-            return items
-        wanted = {name for ident in detected for name in self._catalog.get(ident, ())}
-        return tuple(src for src in items if self._key_of(src) not in self._gated or self._key_of(src) in wanted)
+        return self.plan(sources, detected)[0]

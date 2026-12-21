@@ -1350,28 +1350,42 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. PR #155. Risoluzioni npm distinte, fonti private e versioni assenti coperte dai test. Su Bruno le tre firme restano identiche. Il confronto comune perde sette unità in altri due progetti.",
    "criteri": [
     {
      "testo": "Un test mostra che una dipendenza condivisa da due moduli conserva le due risoluzioni",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Il test test_workspace_lock_selections_keep_the_requesting_modules conserva le due risoluzioni per modulo. benchmarks/module-discovery/w2/README.md"
     },
     {
      "testo": "Una fonte privata o una versione mancante resta incerta con la causa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "test_lock_gaps_withhold_private_values_and_report_missing_versions mantiene la causa senza esporre la fonte privata. benchmarks/module-discovery/w2/README.md"
     },
     {
      "testo": "La misura di D04.1 non peggiora",
-     "stato": "aperto",
-     "prova": null
+     "stato": "da-corsa",
+     "prova": "Restano le perdite di Hono e Polar nel confronto comune. Non attribuite al lettore delle versioni. benchmarks/module-discovery/w2/README.md"
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/155",
+    "https://github.com/acaprino/daodan/actions/runs/50889143825",
+    "https://github.com/acaprino/daodan/actions/runs/50889143890",
+    "benchmarks/module-discovery/w2/README.md",
+    "benchmarks/module-discovery/w2/comparison.jsonl"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 18,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. PR #155. Risoluzioni npm distinte, fonti private e versioni assenti coperte dai test. Su Bruno le tre firme restano identiche. Il confronto comune perde sette unità in altri due progetti."
+    }
+   ]
   },
   {
    "codice": "D04.4",
@@ -1387,28 +1401,42 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. PR #155. F12 verde. Su 690 combinazioni lettore e progetto il router ne salta 133. W1 non conserva i conteggi completi. Rimane il vincolo sulle perdite.",
    "criteri": [
     {
      "testo": "Il test di F12 è verde",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "test_mixed_stack_routes_include_manifest_signals_and_explain_omissions documenta la scelta dei lettori. benchmarks/module-discovery/w2/README.md"
     },
     {
      "testo": "La misura di D04.1 prima e dopo riporta strumenti eseguiti, scansioni evitate, moduli e dipendenze recuperati o persi",
      "stato": "aperto",
-     "prova": null
+     "prova": "158 lettori eseguiti con esito positivo. La selezione precedente sugli stessi segnali ne terrebbe 540 contro 557. Mancano le attivazioni storiche di W1. benchmarks/module-discovery/w2/README.md"
     },
     {
      "testo": "Nessun caso prima corretto è perso",
-     "stato": "aperto",
-     "prova": null
+     "stato": "da-corsa",
+     "prova": "Le dipendenze corrette passano da 452 a 542. Sette unità prima corrette mancano in Hono e Polar. benchmarks/module-discovery/w2/README.md"
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/155",
+    "https://github.com/acaprino/daodan/actions/runs/50889143825",
+    "https://github.com/acaprino/daodan/actions/runs/50889143890",
+    "benchmarks/module-discovery/w2/README.md",
+    "benchmarks/module-discovery/w2/comparison.jsonl"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 18,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. PR #155. F12 verde. Su 690 combinazioni lettore e progetto il router ne salta 133. W1 non conserva i conteggi completi. Rimane il vincolo sulle perdite."
+    }
+   ]
   },
   {
    "codice": "D04.5",
@@ -1426,28 +1454,42 @@
     "DR-D7"
    ],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. PR #155. pnpm, Yarn e Bun usano i modelli ufficiali. Il lettore aggiornato ritrova quattro delle sette dichiarazioni perse e 44 legami sui dati salvati. Mancano tre unità di Polar e la conferma sul grafo completo.",
    "criteri": [
     {
      "testo": "I test F7 passano senza xfail",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "F7 verde senza xfail. Prove negative su perdita della risoluzione e nomi ambigui. Tre progetti nuovi dopo la correzione confermano 397 richieste workspace su 397. benchmarks/module-discovery/w2/README.md"
     },
     {
      "testo": "La misura di D04.1 sui monorepo migliora o resta uguale",
-     "stato": "aperto",
-     "prova": null
+     "stato": "da-corsa",
+     "prova": "Hono passa da 19 a 16 unità attese e Polar da 78 a 77 con tre nuove unità Terraform. Le prove sul lettore successivo restano separate. benchmarks/module-discovery/w2/README.md"
     },
     {
      "testo": "Nessun progetto npm cambia risultato",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Bruno, caso npm, mantiene le tre firme. Nessun aggiornamento del riferimento. benchmarks/module-discovery/w2/README.md"
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/155",
+    "https://github.com/acaprino/daodan/actions/runs/50889143825",
+    "https://github.com/acaprino/daodan/actions/runs/50889143890",
+    "benchmarks/module-discovery/w2/README.md",
+    "benchmarks/module-discovery/w2/comparison.jsonl"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 18,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. PR #155. pnpm, Yarn e Bun usano i modelli ufficiali. Il lettore aggiornato ritrova quattro delle sette dichiarazioni perse e 44 legami sui dati salvati. Mancano tre unità di Polar e la conferma sul grafo completo."
+    }
+   ]
   },
   {
    "codice": "D04.6",
@@ -1464,34 +1506,38 @@
     "DR-D18"
    ],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": "21 dicembre 2026. DR-D18 decisa. Confrontare i comandi GitLab dichiarati da OpenGym e il riferimento esterno di Apache Answer. Misura da eseguire.",
+   "nota": "21 dicembre 2026. PR #155. F3 e GitLab verificati. Su 1.874 comandi confrontabili le corrispondenze tipizzate passano da 197 a 223. Due passano a forma condizionale o calcolata. La matrice di Indicatif richiede ancora verifica.",
    "criteri": [
     {
      "testo": "I test F3 passano senza xfail",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "I test delle condizioni e delle alternative CI passano senza xfail. Identità e cartelle di lavoro distinte. benchmarks/minimum-product/w2.md"
     },
     {
      "testo": "Nessun test prima verde è rosso",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Verify e i test CI di Minimum product measurements passano. benchmarks/minimum-product/w2.md"
     },
     {
      "testo": "I comandi attesi in commands.json dei casi di D28.1 non peggiorano",
      "stato": "aperto",
-     "prova": null
+     "prova": "28 corrispondenze nuove, due perse. Memos resta localizzabile, Indicatif etichetta 1 resta calcolata e manca dai due conteggi letterali. Non espandere una matrice senza prove. benchmarks/minimum-product/w2.md"
     },
     {
      "testo": "Il confronto GitLab distingue i due comandi di OpenGym e segnala il modello esterno di Apache Answer senza inventarne i comandi",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "OpenGym mantiene distinte le righe 395 e 396. Due inclusioni esterne segnalate in Apache Answer, nessun comando attribuito ai modelli. benchmarks/minimum-product/w2.md"
     }
    ],
    "prove": [
     "examples/opengym/commands.json",
-    "examples/apache-answer/commands.json"
+    "examples/apache-answer/commands.json",
+    "https://github.com/acaprino/daodan/pull/155",
+    "https://github.com/acaprino/daodan/actions/runs/50889143825",
+    "https://github.com/acaprino/daodan/actions/runs/50889143890",
+    "benchmarks/minimum-product/w2.md"
    ],
    "madre": null,
    "storia": [
@@ -1500,6 +1546,12 @@
      "data": "2026-12-21",
      "stato": "da-fare",
      "riga": "21 dicembre 2026. DR-D18 decisa. Confrontare i comandi GitLab dichiarati da OpenGym e il riferimento esterno di Apache Answer. Misura da eseguire."
+    },
+    {
+     "giro": 18,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. PR #155. F3 e GitLab verificati. Su 1.874 comandi confrontabili le corrispondenze tipizzate passano da 197 a 223. Due passano a forma condizionale o calcolata. La matrice di Indicatif richiede ancora verifica."
     }
    ]
   },
@@ -1516,13 +1568,9 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "attende",
-   "attende": {
-    "che": "corsa",
-    "testo": "Confronto D04.1 sui quattro casi della PR #142 integrata in develop. La parte completa richiede Kiri e parte solo su richiesta del proprietario.",
-    "comando": "uv run --with 'modal[api-proxy-support]' modal run benchmarks/module-discovery/modal_discovery.py --out /workspace/scratch/w2/d04-7 --only kotaemon,polar,bank-of-anthos,spring-boot-admin --repeat 3 --parallel 4"
-   },
-   "nota": "21 dicembre 2026. PR #142 integrata in develop con 3c49e55cb. C04, C16 e C08 riprodotti su 6545035b6 e corretti in tre commit. Verify verde su 2508350c7. Manca il confronto della scoperta dei moduli sui quattro progetti reali. Nessuna corsa a pagamento avviata.",
+   "stato": "in-corso",
+   "attende": null,
+   "nota": "21 dicembre 2026. PR #155. C04 elimina due unità spurie. C08 recupera 13 appartenenze. C16 recupera due legami su tre. In Polar l'omonimia del pacchetto SDK lascia un legame irrisolto. Su 75 revisioni manca un secondo caso.",
    "criteri": [
     {
      "testo": "Ogni difetto ha un test che prima falliva e ora passa",
@@ -1531,8 +1579,8 @@
     },
     {
      "testo": "La misura di D04.1 rifatta sui casi toccati (kotaemon, polar, bank-of-anthos, spring-boot-admin) migliora su quelle cause e non peggiora altrove",
-     "stato": "da-corsa",
-     "prova": "Rifare D04.1 sulle stesse revisioni nelle due modalità e confrontare con benchmarks/module-discovery/results/report.json. Il test minimo non misura i progetti."
+     "stato": "aperto",
+     "prova": "Kotaemon recupera i due legami uv. Rimane il collegamento dell'SDK in Polar. Il nuovo confronto rileva anche quattro perdite Node nello stesso progetto. benchmarks/module-discovery/w2/README.md"
     },
     {
      "testo": "La documentazione degli strumenti toccati dice il comportamento nuovo",
@@ -1548,7 +1596,12 @@
     "b3f763117",
     "2508350c7",
     "https://github.com/acaprino/daodan/actions/runs/50787730261",
-    "https://github.com/acaprino/daodan/commit/3c49e55cb4a2bac4395f49072a010b708c4775e2"
+    "https://github.com/acaprino/daodan/commit/3c49e55cb4a2bac4395f49072a010b708c4775e2",
+    "https://github.com/acaprino/daodan/pull/155",
+    "https://github.com/acaprino/daodan/actions/runs/50889143825",
+    "https://github.com/acaprino/daodan/actions/runs/50889143890",
+    "benchmarks/module-discovery/w2/README.md",
+    "benchmarks/module-discovery/w2/comparison.jsonl"
    ],
    "madre": null,
    "storia": [
@@ -1569,6 +1622,12 @@
      "data": "2026-12-21",
      "stato": "attende",
      "riga": "Risposta del proprietario: Un solo confronto finale W2 condiviso per D04, su Modal con Kiri, 15 progetti per 3 esecuzioni. Limite 4 macchine contemporanee, 4 CPU e 16 GB per un’ora ciascuna, senza ripetizioni ulteriori. (proprietario nella sessione W2, 21 dicembre 2026)"
+    },
+    {
+     "giro": 18,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. PR #155. C04 elimina due unità spurie. C08 recupera 13 appartenenze. C16 recupera due legami su tre. In Polar l'omonimia del pacchetto SDK lascia un legame irrisolto. Su 75 revisioni manca un secondo caso."
     }
    ]
   },
@@ -1585,27 +1644,33 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": "Aspetta le tue risposte alle cinque domande.",
+   "nota": "21 dicembre 2026. PR #155. Applicata la definizione del proprietario. La misura riguarda i moduli tecnici. Le funzionalità potranno coincidere con essi o attraversarli. Elenco per la revisione indipendente dei riferimenti pubblicato senza modificare examples/.",
    "criteri": [
     {
      "testo": "Per ogni domanda la regola è scritta in un solo punto e nessun documento o test la contraddice",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "docs/concepts/modules.md e tests/test_w2_modules.py. Distinzione tra servizio, ambiente, libreria e configurazione autonoma. benchmarks/module-discovery/w2/README.md"
     },
     {
      "testo": "La misura di D04.1 rifatta riporta il prima e il dopo per causa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "C01, C03, C05, C06 e C22 confrontate con W1. Trovati 13 progetti Python e quattro configurazioni Terraform prima assenti. benchmarks/module-discovery/w2/README.md"
     },
     {
      "testo": "I casi del corpus da rivedere sono elencati con il motivo",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Tabella per reference-intake con casi e prove da verificare nei sorgenti. benchmarks/module-discovery/w2/README.md"
     }
    ],
-   "prove": [],
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/155",
+    "https://github.com/acaprino/daodan/actions/runs/50889143825",
+    "https://github.com/acaprino/daodan/actions/runs/50889143890",
+    "benchmarks/module-discovery/w2/README.md",
+    "benchmarks/module-discovery/w2/comparison.jsonl"
+   ],
    "madre": null,
    "storia": [
     {
@@ -1613,6 +1678,12 @@
      "data": "2026-12-21",
      "stato": "da-fare",
      "riga": "Risposta del proprietario: Un modulo tecnico è costruibile, eseguibile o utilizzabile come unità, per esempio una libreria. I moduli funzionali possono comprendere interi moduli tecnici o loro parti, anche coincidere con essi. Si riconoscono con flussi anche di lavoro, card e analisi semantica. (proprietario nella sessione W2, 21 dicembre 2026)"
+    },
+    {
+     "giro": 18,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. PR #155. Applicata la definizione del proprietario. La misura riguarda i moduli tecnici. Le funzionalità potranno coincidere con essi o attraversarli. Elenco per la revisione indipendente dei riferimenti pubblicato senza modificare examples/."
     }
    ]
   },
@@ -1630,33 +1701,46 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": "21 dicembre 2026. Verificare i due omonimi C# di Ardalis. Distinguere le 8 chiamate senza alternative dai 2 insiemi più ampi del riferimento. Conservare le 9 chiamate dirette confermate.",
+   "nota": "21 dicembre 2026. PR #155. Valutate 20 chiamate in dieci linguaggi. Nove destinazioni concrete dimostrate sulle dieci dirette e zero sulle dieci a più destinazioni. Nessuna certezza aggiunta senza prova. Mancano nuovi indici nativi dopo la modifica e il ripristino parziale.",
    "criteri": [
     {
      "testo": "Il rapporto per linguaggio è nel benchmark",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Rapporto per progetto, linguaggio, sito e stato dell'indice in benchmarks/minimum-product/w2.md. benchmarks/minimum-product/w2.md"
     },
     {
      "testo": "Un test afferma che un indice parziale lascia «candidata» una destinazione ambigua",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "ImplementationTests conserva i candidati anche quando un ripristino parziale lascia una sola implementazione. benchmarks/minimum-product/w2.md"
     },
     {
      "testo": "Nessun collegamento prima corretto è perso",
-     "stato": "aperto",
-     "prova": null
+     "stato": "da-corsa",
+     "prova": "20 siti ritrovati anche dopo la modifica e 10 controlli su documenti mancanti. I dati nativi storici non provano il mantenimento dei nove legami con indici rigenerati. benchmarks/minimum-product/w2.md"
     },
     {
      "testo": "Le 20 chiamate di D05.1 hanno un esito statico motivato, con zero false certezze e copertura separata per gruppo",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Valutate 20 righe, 9/10 dirette e 0/10 indirette con implementazione dimostrata. Undici siti con esito motivato da approfondire. benchmarks/minimum-product/w2.md"
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/155",
+    "https://github.com/acaprino/daodan/actions/runs/50889143825",
+    "https://github.com/acaprino/daodan/actions/runs/50889143890",
+    "benchmarks/minimum-product/w2.md"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 18,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. PR #155. Valutate 20 chiamate in dieci linguaggi. Nove destinazioni concrete dimostrate sulle dieci dirette e zero sulle dieci a più destinazioni. Nessuna certezza aggiunta senza prova. Mancano nuovi indici nativi dopo la modifica e il ripristino parziale."
+    }
+   ]
   },
   {
    "codice": "D06.2",
@@ -1672,38 +1756,51 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. Riprodurre il caso di Linkding con e senza bind e verificare la disponibilità e la diagnostica di next typegen per Next Subscriptions.",
+   "nota": "21 dicembre 2026. PR #155. Il passo 6 conserva gli avvii. Il confronto dei dati salvati mantiene cinque rotte distinte. Linkding recupera tre eventi. Next 14.2.3 non offre typegen. Le tre pagine restano senza prova e la causa esatta della corsa W1 è ignota.",
    "criteri": [
     {
      "testo": "La lettura diretta e il grafo restituiscono gli stessi ingressi",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "tests/test_codebase_map_entry_sources.py confronta ingressi e lettura nel grafo, compresa l'invalidazione. benchmarks/minimum-product/w2.md"
     },
     {
      "testo": "Percorsi omonimi in moduli diversi restano distinti",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "La prova su due moduli e il confronto sui cinque siti di Robot Shop impediscono fusioni tra moduli. benchmarks/minimum-product/w2.md"
     },
     {
      "testo": "Un metodo sconosciuto resta esplicito",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Una rotta Noir con metodo ignoto mantiene il valore esplicito. benchmarks/minimum-product/w2.md"
     },
     {
      "testo": "La misura di D06.1 non peggiora",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Confronto sui dati di W1 in test_entry_measure.py e sui sorgenti di Linkding in static_controls.py. Nessuna nuova esecuzione dei framework. benchmarks/minimum-product/w2.md"
     },
     {
      "testo": "Restano distinte le cinque rotte di Robot Shop. Per ciascuna delle tre pagine e dei tre eventi è documentato il recupero oppure la lacuna con la prova disponibile",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Cinque rotte di Robot Shop. Tre eventi Linkding legati al ricevitore. Tre pagine Next senza prova della disponibilità del comando. benchmarks/minimum-product/w2.md"
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/155",
+    "https://github.com/acaprino/daodan/actions/runs/50889143825",
+    "https://github.com/acaprino/daodan/actions/runs/50889143890",
+    "benchmarks/minimum-product/w2.md"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 18,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. PR #155. Il passo 6 conserva gli avvii. Il confronto dei dati salvati mantiene cinque rotte distinte. Linkding recupera tre eventi. Next 14.2.3 non offre typegen. Le tre pagine restano senza prova e la causa esatta della corsa W1 è ignota."
+    }
+   ]
   },
   {
    "codice": "D10.2",
@@ -5059,6 +5156,24 @@
     "D03.2f",
     "D03.3",
     "D03.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 18,
+   "data": "2026-12-21",
+   "testa": "80afd3ff12201dd29420efc723002100c673eed0",
+   "eseguite": [
+    "D04.3",
+    "D04.4",
+    "D04.5",
+    "D04.6",
+    "D04.7",
+    "D04.8",
+    "D05.2",
+    "D06.2"
    ],
    "chiuse": [],
    "riparazione": false,

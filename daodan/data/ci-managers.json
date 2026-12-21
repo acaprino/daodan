@@ -1,0 +1,57 @@
+{
+  "managers": {
+    "azure-pipelines": [
+      "/(^|/).azuredevops/.+\\.ya?ml$/",
+      "/azure.*pipelines?.*\\.ya?ml$/"
+    ],
+    "bitbucket-pipelines": [
+      "**/*-pipelines.yml"
+    ],
+    "bitrise": [
+      "/(^|/)bitrise\\.ya?ml$/"
+    ],
+    "buildkite": [
+      "/buildkite\\.ya?ml/",
+      "/\\.buildkite/.+\\.ya?ml$/"
+    ],
+    "buildpacks": [
+      "/(^|/)project\\.toml$/"
+    ],
+    "circleci": [
+      "/(^|/)\\.circleci/.+\\.ya?ml$/"
+    ],
+    "cloudbuild": [
+      "/(^|/)cloudbuild\\.ya?ml/"
+    ],
+    "crow": [
+      "/^\\.crow(?:/[^/]+)?\\.ya?ml$/"
+    ],
+    "droneci": [
+      "/(^|/)\\.drone\\.yml$/"
+    ],
+    "github-actions": [
+      "/(^|/)(workflow-templates|\\.(?:github|gitea|forgejo)/(?:workflows|actions))/.+\\.ya?ml$/",
+      "/(^|/)action\\.ya?ml$/"
+    ],
+    "gitlabci": [
+      "/\\.gitlab-ci\\.ya?ml$/"
+    ],
+    "gitlabci-include": [
+      "/\\.gitlab-ci\\.ya?ml$/"
+    ],
+    "jenkins": [
+      "/(^|/)plugins\\.(txt|ya?ml)$/"
+    ],
+    "tekton": [],
+    "travis": [
+      "/^\\.travis\\.ya?ml$/"
+    ],
+    "velaci": [
+      "/(^|/)\\.vela\\.ya?ml$/"
+    ],
+    "woodpecker": [
+      "/^\\.woodpecker(?:/[^/]+)?\\.ya?ml$/"
+    ]
+  },
+  "renovate": "44.239.1"
+}

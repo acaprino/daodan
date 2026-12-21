@@ -113,7 +113,8 @@ module "dynamic" { source = "./${var.module_path}" }
     assert unit["path_dependencies"] == [{"name": "network", "path": "modules/network"}]
     gap, = unit["gaps"]
     assert "source" in gap["detail"] and gap["remedy"]
-    assert build_units._terraform(None, "main.tf", 'resource "example" "service" {}') == []
+    root, = build_units._terraform(None, "main.tf", 'resource "example" "service" {}')
+    assert root["kind"] == "terraform-root" and not root["members"]
 
 
 def test_zon_paths_belong_to_dependencies_and_quoted_identifiers_are_names():

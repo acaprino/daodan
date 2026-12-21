@@ -257,6 +257,12 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
     tools = None if asked & set(preparation.IMAGE_NEEDS) else {"lines": needs["lines"], "caps": needs["caps"]}
     lines = [f"mkdir -p {T}/bin {ENV['HOME']}", *spec["setup"], *chains["lines"],
              *(needs["lines"] if tools is None else ()), *restores]
+    managers = {c.get("env", {}).get("DAODAN_WORKSPACE") for c in commands} if tool == "npm" else set()
+    if managers & {"yarn", "pnpm"}:
+        lines.append(preparation.COREPACK_INSTALL)
+    if "bun" in managers:
+        lines.append(preparation.BUN_INSTALL)
+    registries = preparation.NODE_REGISTRIES if managers - {None} else ()
     # Tool archives carry upstream uid/gid values. Kiri needs only the files and modes in its state volume.
     first = {"tool": tool, "argv": ["sh", "-c", " && ".join(f"( {line} )" for line in lines)], "cwd": ".",
              "env": {**ENV, "TAR_OPTIONS": "--no-same-owner"}, "phase": phase}
@@ -264,7 +270,7 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
     if tool == "renovate" and any(c.get("env", {}).get("DAODAN_WORKFLOW") for c in commands):
         files.extend([renovate.EXPRESSIONS, (None, None, "workflow_linux.mjs")])
     return (first, files,
-            (*spec.get("hosts", ()), *chains["hosts"], *needs["hosts"]), chains["gaps"], tools)
+            (*spec.get("hosts", ()), *chains["hosts"], *needs["hosts"], *registries), chains["gaps"], tools)
 
 
 def _node(project: Path, refused=()) -> dict:

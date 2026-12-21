@@ -81,9 +81,6 @@ def bound(facts: dict) -> dict:
     return {f["tests"]: f["declared_in"] for f in facts.get("ci_steps", ()) if f.get("test")}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A GitLab job that runs `cd <folder>` before its tests is read from the repository root, so every suite is bound "
-    "to the first job whose folder contains it, and its setup runs in the wrong folder (F3, R3-26)"))
 def test_a_gitlab_cd_binds_each_suite_to_its_own_job():
     """`api-test` runs `cd api`, `pip install -r requirements.txt`, `pytest`; `worker-test` the same in `worker`.
     Correct: the worker suite's test step is in `worker-test`."""
@@ -94,9 +91,6 @@ def test_a_gitlab_cd_binds_each_suite_to_its_own_job():
         "bound": bound(facts), "prepares": facts.get("prepares")}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A GitHub job that runs `cd <folder> && pytest` without `working-directory` is read from the repository root, so "
-    "every suite is bound to the first job (F3, R3-26)"))
 def test_a_github_cd_binds_each_suite_to_its_own_job():
     """Job `api` runs `cd api && pytest`, job `worker` `cd worker && pytest`. Correct: the worker suite is bound to
     `jobs.worker`."""
@@ -126,9 +120,6 @@ def job(run: str) -> dict:
                                              "steps": [{"daodanUbuntu": True, "run": run}]}}}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The JVM observer takes the first CI Gradle command, `./gradlew assembleDebug` (a build), as its test command, "
-    "ahead of the CI's `./gradlew test` (F3, R1-4)"))
 def test_an_android_assemble_is_not_the_gradle_test_command():
     """`android.yml` runs `./gradlew assembleDebug`, `ci.yml` runs `./gradlew test` (Renovate lists them in glob order).
     Correct: the JVM observer's run for `.` does not run `assembleDebug`."""
@@ -139,8 +130,6 @@ def test_an_android_assemble_is_not_the_gradle_test_command():
                                                                         for t in facts.get("tests", [])]}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The JVM observer runs a CI `mvn package -DskipTests` as the command that should observe the tests (F3, R1-4)"))
 def test_a_maven_package_that_skips_the_tests_is_not_the_test_command():
     """The only CI step is `mvn -B package -DskipTests`. Correct: the observer does not run a command that skips the
     tests (the convention `mvn test`, or the CI command kept as an alternative)."""
@@ -454,9 +443,6 @@ def test_the_test_command_of_a_gitlab_job_with_rules_is_kept_or_told():
     assert facts.get("tests") or told, {"facts": facts, "gaps": gaps}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "When two jobs run the same suite, the first in the file binds it and the installs of the other are neither "
-    "bound, offered nor told (C03.3, R2-A.4)"))
 def test_the_installs_of_a_second_job_running_the_same_suite_are_offered_or_told():
     """Jobs `coverage` (`apt install lcov`, `pytest`) and `tests` (`apt install libpq-dev`, `pytest`). Correct:
     `libpq-dev` is offered, or a gap names it."""
@@ -494,9 +480,6 @@ def test_a_gitlab_apt_install_of_a_job_whose_tests_a_wrapper_runs_is_told():
     assert told and told[0]["kind"] == "model_partial", gaps
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A guarded job that reruns a suite another job already binds gives every run of the suite a `ci_step_not_run` "
-    "gap saying its test step «does not run before the tests», which is false (R4-V1.N1)"))
 def test_a_guarded_job_rerunning_a_bound_suite_gives_no_false_gap():
     """Job `check` runs `pytest`; job `nightly`, under `if: github.event_name == 'schedule'` (unresolved), runs it
     again. Correct: no gap calls the nightly test step a step before the tests."""
@@ -510,9 +493,6 @@ def test_a_guarded_job_rerunning_a_bound_suite_gives_no_false_gap():
     assert not false, plan["gaps"]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "An unlinked `npm ci` written after `cd frontend` in the same step is offered to run in the repository root: "
-    "the `cd` before it is ignored (C08.5, R1-A.6)"))
 def test_an_offered_install_after_a_cd_runs_in_that_folder():
     """One step: `cd frontend`, `npm ci`, `./check`; no suite. Correct: `npm ci` is offered in `frontend`, or not
     offered."""
@@ -521,10 +501,6 @@ def test_an_offered_install_after_a_cd_runs_in_that_folder():
     assert offered in ([], ["frontend"]), facts.get("ci_steps")
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A command that installs the test runner (`conda install -y pytest`, `pipx install pytest`, `pip3.11 install "
-    "pytest`) is taken for the job's test step, so the real test step and the setup between them are lost (C03.4, "
-    "R1-A.7, R1-C.8, R1-B.7)"))
 @pytest.mark.parametrize("install", ["conda install -y pytest", "pipx install pytest", "pip3.11 install pytest"],
                          ids=["conda", "pipx", "versioned-pip"])
 def test_an_install_of_the_runner_is_not_the_test_step(install):
@@ -557,9 +533,6 @@ def test_a_ci_step_that_starts_the_runner_declares_its_suite_and_binds_the_insta
     assert installs(facts) == [(None, True)]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A CI step declares a suite only when its first word is the runner: `python -m pytest`, `uv run pytest`, `npx "
-    "jest` and the like declare none, and the job's installs fall to optional offers with no gap (C03.4, R4-H1.1)"))
 @pytest.mark.parametrize("script,runner", [
     ("python -m pytest", "pytest"), ("uv run pytest", "pytest"), ("poetry run pytest", "pytest"),
     ("coverage run -m pytest", "pytest"), ("python -m unittest discover", "unittest"), ("npx jest --ci", "jest"),
@@ -571,9 +544,6 @@ def test_a_runner_started_through_another_program_declares_its_suite(script, run
         "tests": facts.get("tests"), "ci_steps": facts.get("ci_steps")}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A local action whose folder is named `setup` (`./.github/actions/setup`) is taken for a toolchain's setup action "
-    "and dropped with no cause, so what it does never runs and nothing says so (C08.7, R1-A.8)"))
 def test_a_local_setup_action_is_told():
     """`uses: ./.github/actions/setup`, then `pytest`. Correct: a gap names the step."""
     facts, gaps = workflows((CI, {"jobs": {"check": ubuntu({"uses": "./.github/actions/setup"}, "pytest")}}),
@@ -583,9 +553,6 @@ def test_a_local_setup_action_is_told():
         "gaps": gaps, "plan": plan}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A failure of the workflow evaluator (its module not found) is reported as «Renovate's YAML library does not read "
-    "it», with Node's version line as the cause (C08.10, R2-C.10)"))
 def test_an_evaluator_failure_is_told_as_such():
     """The evaluator's stderr says `ERR_MODULE_NOT_FOUND`, then Node's version. Correct: the gap names that error, not
     the YAML library."""
@@ -600,9 +567,6 @@ GITLAB_SUITES = [{"runner": "pytest", "root": ".", "declared_in": "pyproject.tom
                  {"runner": "jest", "root": ".", "declared_in": "package.json"}]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The setup GitLab gives the second suite of a job is every line before its test line, the first suite's test "
-    "line included, so preparing jest runs pytest (C03.6, R1-B.4)"))
 def test_the_setup_of_a_second_gitlab_suite_does_not_run_the_first_suite():
     """Job `all`: `pip install -r requirements.txt`, `pytest`, `npm ci`, `jest`. Correct: no setup of jest runs
     `pytest`."""
@@ -613,9 +577,6 @@ def test_the_setup_of_a_second_gitlab_suite_does_not_run_the_first_suite():
     assert not wrong, wrong
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The setups of two suites of one GitLab job carry the same `declared_in` (the job's first line), so when both "
-    "suites run, the second one's setup and its packages are dropped as a repeat (R1-E.5)"))
 def test_the_second_suite_of_a_gitlab_job_keeps_its_setup():
     """Job `qa`: `pip install -r requirements.txt`, `pytest`, `apt install -y graphviz`, `jest`; both suites run.
     Correct: `graphviz` is a default step, or a gap names it."""
@@ -643,18 +604,12 @@ def renovate_read(tmp_path: Path, files: dict, package_files: dict) -> dict:
                                                             "stderr": ""}])
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A CI other than GitHub Actions and GitLab (here Travis) is not read and no gap says so, so its setup and test "
-    "commands are silently missing (C08.11, R1-B.9)"))
 def test_a_ci_daodan_does_not_read_is_told(tmp_path):
     """A project whose only CI is `.travis.yml`. Correct: a fact or a gap names it."""
     out = renovate_read(tmp_path, {"package.json": "{}\n", ".travis.yml": "script: npm test\n"}, {})
     assert ".travis.yml" in json.dumps([out.get("facts"), out.get("gaps")]), out
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Without the Bash grammar the CI reader finds no setup and no test command in a GitLab job and says nothing, "
-    "where `shell.package_script` gives `shell_grammar_unavailable` (C08.12, R1-B.12)"))
 def test_a_missing_shell_grammar_is_told(monkeypatch):
     """The Bash grammar is unavailable; job `unit` installs ffmpeg and runs `pytest`. Correct: a gap says the grammar
     is missing, or names the job."""
@@ -666,9 +621,6 @@ def test_a_missing_shell_grammar_is_told(monkeypatch):
             or gap.get("path", "").startswith(".gitlab-ci.yml")], {"facts": facts, "gaps": gaps}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "`_applies` takes a step without the evaluator's `daodanUbuntu` mark as running on Ubuntu, a default for "
-    "unannotated reports that the evaluator never writes (C07.2, R1-G.7)"))
 def test_a_step_the_evaluator_did_not_mark_does_not_apply():
     """A step with no `daodanUbuntu`. Correct: like a step the evaluator left unresolved, it does not apply."""
     assert renovate._applies({"run": "pytest"}) is False
@@ -685,9 +637,6 @@ def test_the_gap_of_a_container_job_names_its_image_and_packages():
         "gaps": gaps + plan["gaps"], "ci_steps": facts.get("ci_steps")}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A CI test command with an unevaluated `${{ … }}` among its words is still declared as the suite's command, "
-    "with the words the shell grammar makes of the expression (R3-C.1)"))
 def test_a_test_command_with_a_ci_expression_is_not_declared_as_written():
     """`cargo test --target=${{ matrix.target }}`. Correct: the step declares no `tests` entry."""
     found = renovate._ci_tests(CI, {"jobs": {"build": ubuntu("cargo test --target=${{ matrix.target }}")}}, [],
@@ -698,9 +647,6 @@ def test_a_test_command_with_a_ci_expression_is_not_declared_as_written():
 TEST_THEN_INSTALL = {"jobs": {"check": ubuntu("ruff check .", "pytest", "sudo apt-get install -y pandoc")}}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "An installation written after the job's test step is in no fact and no gap: it is neither offered nor told "
-    "(R3-C.8)"))
 def test_an_install_after_the_test_step_is_offered_or_told():
     """`ruff check .`, `pytest`, then `sudo apt-get install -y pandoc`. Correct: `pandoc` is offered, or a gap names
     it."""
@@ -716,9 +662,6 @@ def test_documents_that_every_step_before_the_test_step_is_a_default_step():
     assert [step["run"] for step in planned(facts)["steps"]] == ["ruff check ."]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A workflow variable whose value is a CI expression (`${{ secrets.GITHUB_TOKEN }}`) gives every setup step of the "
-    "workflow a cause, even one that does not use it, so the suite runs without its dependencies (C08.8, R3-C.5)"))
 def test_a_secret_variable_does_not_stop_a_step_that_does_not_use_it():
     """Workflow `env: {GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}}`; `pip install -r requirements.txt`, then `pytest`.
     Correct: the install is a default step, without the expression."""
@@ -730,9 +673,6 @@ def test_a_secret_variable_does_not_stop_a_step_that_does_not_use_it():
         steps), {"steps": steps, "ci_steps": facts.get("ci_steps")}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A `pytest api/tests` step run from the repository root is taken to run every suite below the root, so the worker "
-    "suite gets the api job's packages and the worker job's are lost with no gap (C03.3, R3-C.9)"))
 def test_a_root_step_that_runs_one_folder_s_tests_binds_that_suite_only():
     """Job `test-api` installs `libpq-dev` and runs `pytest api/tests`; job `test-worker` installs `ffmpeg` and runs
     `pytest worker/tests`, both from the root. Correct: the worker suite does not get `libpq-dev`, and `ffmpeg` is in
@@ -753,10 +693,6 @@ def joined(tool, entry: dict, doc: dict) -> dict:
                         {"source": premap.label(tool), "rank": tool.RANK, "facts": {"tests": [entry]}}])
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "When the pre-map joins a CI test command with a build tool's own entry for the same suite, the joined entry "
-    "keeps the tool's `declared_in`, so the CI steps bound to the step no longer reach the suite and a false "
-    "`tests_not_in_ci` gap says the CI does not run it (F3, C03.1, R2-C.1)"))
 @pytest.mark.parametrize("name,runner,command,manifest,extra", [
     ("cargo", "cargo test", "cargo test", "Cargo.toml", {"args": []}),
     ("dotnet", "dotnet test", "dotnet test", "App.sln", {}),
@@ -775,9 +711,6 @@ def test_the_ci_steps_of_a_joined_suite_reach_it(name, runner, command, manifest
         gap for gap in plan["gaps"] if gap["kind"] == "tests_not_in_ci"], {"suite": chosen, "plan": plan}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A CI step whose link to its suite the pre-map's join lost counts as the root folder's: the Rust job's APT install "
-    "is preselected for the root's start and not for `cargo test` in `src-tauri` (C03.1, R3-C.4)"))
 def test_a_step_whose_suite_is_in_a_folder_is_preselected_for_that_suite_only():
     """A job installs `libwebkit2gtk-4.1-dev`, then runs `cargo test` in `src-tauri`, whose Cargo states the suite.
     Correct: the install is preselected for that suite, and not for a start at the root."""
@@ -793,9 +726,6 @@ def test_a_step_whose_suite_is_in_a_folder_is_preselected_for_that_suite_only():
         step["preselected"] for step in for_suite] == [True], {"root": for_root, "suite": for_suite}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Joining tox's own test command with the CI's keeps tox's command under the label `source: ci`, so a command the "
-    "CI never runs is shown as the CI's (C03.1, R4-V3.N1)"))
 def test_a_joined_suite_is_the_ci_s_only_with_the_ci_s_command():
     """CI runs `tox -e py311,lint`; tox states `tox run -e py313` for the same slot. Correct: an entry whose source is
     `ci` has the CI's command."""
@@ -824,9 +754,6 @@ def test_the_installs_of_a_job_without_a_test_step_it_reads_are_offered_not_inst
     assert planned(facts)["steps"] == []
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The Python version a workflow gives `actions/setup-python` is kept as a `github-actions` package named `python`, "
-    "not as a toolchain, so the run does not install that Python (C08.9, R1-G.5)"))
 def test_a_python_version_given_to_setup_python_is_a_toolchain(tmp_path):
     """Renovate's report gives the workflow's `python` dependency, version 3.9, as a `uses-with` input. Correct: a
     python 3.9 toolchain."""
@@ -836,6 +763,43 @@ def test_a_python_version_given_to_setup_python_is_a_toolchain(tmp_path):
         "packageFile": CI, "deps": [{"depName": "python", "currentValue": "3.9", "depType": "uses-with"}]}]})
     toolchains = out["facts"].get("toolchains") or []
     assert ("python", "3.9") in [(one.get("tool"), one.get("version")) for one in toolchains], out["facts"]
+
+
+def test_setup_action_respects_scope_and_does_not_invent_a_matrix_version():
+    setup = {"uses": "actions/setup-python@v5", "with": {"python-version": "3.12"}, "working-directory": "api"}
+    jobs = {"check": ubuntu(setup, {**setup, "with": {"python-version": "${{ matrix.python }}"}})}
+    facts, gaps = workflows((CI, {"jobs": jobs}))
+    tool, = facts["toolchains"]
+    assert (tool["root"], tool["version"]) == ("api", "3.12")
+    assert any(g["path"].endswith("steps.1") for g in gaps)
+
+
+def test_gitlab_distinguishes_build_targets_and_never_resolves_external_includes():
+    doc = {"include": [{"project": "team/templates", "file": "publish.yml"}],
+           "images": {"script": ["cd backend", "docker build --target api .", "docker build --target jobs ."]}}
+    facts, gaps = workflows((renovate.GITLAB, doc))
+    assert [(b["cwd"], b["argv"][-2]) for b in facts["ci_builds"]] == [("backend", "api"), ("backend", "jobs")]
+    assert any(g["kind"] == "include_not_read" for g in gaps)
+
+
+def test_ci_keeps_conditional_sites_without_turning_them_into_runs_or_exporting_shell_text():
+    gitlab = {"release": {"script": ["set -e\ncd app\nmake first\ncd lib\nmake second"]}}
+    facts, _ = workflows((renovate.GITLAB, gitlab))
+    sites = facts["ci_jobs"][0]["alternatives"]
+    assert [(s["line"], s["cwd"]) for s in sites] == [(1, "."), (3, "app"), (5, "app/lib")]
+    assert "make second" not in json.dumps(sites)
+    script = 'case "${{ matrix.job }}" in\n  a) go test ./store/... ;;\nesac'
+    facts, _ = workflows((CI, {"jobs": {"unit": ubuntu(script)}}))
+    assert any(s.get("nested") and s["line"] == 2 for s in facts["ci_jobs"][0]["alternatives"])
+    assert not facts.get("tests")
+
+
+def test_conditional_chdir_does_not_assign_commands_to_the_wrong_package():
+    for script, expected in (("cd api && make", "api"), ("cd api || make", None),
+                             ("(cd api && make)", None), ("cd api & make", None)):
+        job = {}
+        renovate._alternatives(job, [("job", script, ".")])
+        assert job["alternatives"][-1]["cwd"] == expected
 
 
 def test_a_ci_gap_of_what_a_job_runs_leaves_the_security_coverage_whole():

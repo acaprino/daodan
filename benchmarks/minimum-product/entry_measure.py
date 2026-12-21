@@ -73,6 +73,11 @@ def pending_source(kind, record):
     states = {row["source"].partition("@")[0]: row["state"] for row in record["sources"]}
     if states.get(required) != "ran":
         return f"{required}: {states.get(required, 'absent')}"
+    if kind == "page" and not any(row.get("reader") == required for row in record.get("framework_entries", ())):
+        if any(gap.get("source", "").partition("@")[0] == required and gap.get("kind") in
+               {"model_failed", "model_partial", "model_not_run", "source_failed", "source_unavailable"}
+               for gap in record.get("gaps", ())):
+            return "next: unavailable validator"
     return None
 
 
@@ -100,6 +105,16 @@ def measure(case, commit, rows, directory):
             return {**result, "pending": state}
         data = entry_points.read_record(manifest)
         result["sources"] = [(s["source"], s["state"]) for s in data["sources"]]
+        if rows[0]["kind"] == "page":
+            from daodan.core import premap, service_registry
+            packages = premap.load_record(manifest).get("packages")
+            result["next_declarations"] = [
+                {"path": path, "version": package.get("version")} for eco, local, path, _, package
+                in service_registry.package_declarations(packages)
+                if eco == "npm" and (package.get("package_name") or local) == "next"]
+            # Step 6 masks the tool output before truncation. Never retain the raw command streams.
+            result["diagnostics"] = [{k: g[k] for k in ("kind", "path", "stage", "exit", "detail") if k in g}
+                                     for g in data.get("gaps", ()) if g.get("source", "").partition("@")[0] == "next"]
         if waiting := pending_source(rows[0]["kind"], data):
             return {**result, "pending": waiting}
         if "bound" not in data:

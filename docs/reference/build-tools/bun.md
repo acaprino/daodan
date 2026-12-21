@@ -9,7 +9,7 @@ Family: [Node.js](families/node.md).
 | Field | Value |
 | --- | --- |
 | Support level | [5/5](README.md#support-scale) |
-| Capabilities | model through `npm query`; command nodes `bun run <script>`; restore with `bun install` (no rebuild); step 5 index; step 7 `bun test` recorded through Bun's inspector, builds and starts on the Bun the project states |
+| Capabilities | model through Bun's workspace model; command nodes `bun run <script>`; restore with `bun install` (no rebuild); step 5 index; step 7 `bun test` recorded through Bun's inspector, builds and starts on the Bun the project states |
 | Official site | [bun.sh](https://bun.sh/) |
 | Pinned version | `BUN = "1.4.4"` in `daodan/core/preparation/node.py`, installed from npm for the restore when no `bun` is on the path; a version, a name or an npm range the project states is installed by mise `2026.11.8` (`VERSION` in `daodan/core/preparation/mise.py`) |
 | Trigger files | `bun.lock`, `bun.lockb`, a `packageManager` field that names `bun`, a `test` script that runs `bun test` |
@@ -20,7 +20,7 @@ Family: [Node.js](families/node.md).
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 4 `find_modules` | host | `npm-start` names the runner from `bun.lock` or `bun.lockb`; `npm-tests` recognises `bun test`; `npm-files` reads the origins in `bun.lock` | `starts`, `builds` with `runner: "bun"`; `tests` with runner `bun`; `registries` |
-| 4 `find_modules` | container | as [npm](npm.md): `npm query`; the `renovate` source states the Bun toolchain | units from the manifests; `toolchains` (`bun`) |
+| 4 `find_modules` | container | Bun exports its lock with `--lockfile-only --ignore-scripts --save-text-lockfile`. Its JSONC reader gives the workspace paths and links | [Package units, membership and local links](families/node.md#model-step-4) |
 | 5, 6 | container | the restore runs in each consumer's own preparation: a Bun restore is not taken from the [shared seed volumes](families/node.md#shared-seed-volumes), because the restore itself installs the fallback Bun | restored packages |
 | 7 `run_and_observe` | container | `bun test` runs under Bun's own recorder; builds and starts run with the stated Bun | observed call sites (runtime callees belong to the package `bun` at the version that ran), run logs |
 

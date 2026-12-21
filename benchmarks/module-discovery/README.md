@@ -1,5 +1,7 @@
 # Module discovery against the reference corpus
 
+[W2 results and independent pnpm check](w2/README.md) · [Commands, calls and entries](../minimum-product/w2.md)
+
 ## Question
 
 How reliably does Step 4 (`find_modules`) find the build units of a real project, give each file to the unit that
@@ -23,6 +25,51 @@ benchmark changes none of it: it calls `snapshot.read_project` and `pipeline.run
 `modules.json` and `premap.json`.
 
 ## Method
+
+### W2 decision rule for independent Node packages
+
+Score the 15 pinned projects and all three repetitions with the original matcher. Keep every live
+result, including failures. Separately replay saved membership evidence on the same pins when the
+reader changes. The replay counts only recovered declarations and links. It cannot certify another
+tool run. For pnpm, also inspect all root locks labelled by the minimum-product sample and report
+the number of single and multi-document files read.
+
+An unlisted package needs its own dependencies and JavaScript or TypeScript source within its own
+package boundary. If the manager failed, require an independent lock and a declared script or export
+as well. Never upgrade these declarations to membership or resolved links. Exclude workspace roots
+and explicit workspace requests from this fallback. Check at least two projects and the negative
+controls of an empty package, a nested child supplying all code and a failed workspace.
+
+### Transfer check outside the W2 sample
+
+Freeze the workspace reader at `0e0305522` first. Use the default-branch tips of Vue core, Vite,
+Vitest and Astro, in that order. Keep all four results including missing evidence. Read Git data
+only. This isolates the pnpm link reader by supplying the lock's importer paths as the possible
+members. It does not measure the CLI's ability to list members. Independently enumerate the
+manifests' direct `workspace:` requests by name. Count a supported link only when both the
+declaring manifest and the exact local target agree with the resolved path. Count unsupported
+links and missing requests separately. Remove the resolution evidence as a negative control.
+Do not tune the reader against this check.
+
+The first transfer check is final for that revision. Investigate duplicate names separately in
+the original corpus. Compare the package paths grouped by manager root, before consulting
+the expected link counts. If independent projects show collisions, require these properties
+on synthetic data. Preserve each distinct listed path, make ambiguous names ineligible for
+name-based links, retain unrelated links and keep the gaps. A second measurement on the
+same four repositories is a regression check only.
+
+Freeze the collision repair before measuring a second, independent cohort. Use the same
+protocol for SvelteKit, UnoCSS and TanStack Query. Report requests without support even if
+the cause is a missing file or an unaudited alias. Leave the reader frozen for this cohort.
+
+### Independent Python package check
+
+Before expanding the C16 fix, inspect all distinct pinned reference revisions available in
+the W2 checkouts and any other reference listing more than one uv unit.
+Require at least two projects where a uv path resolves to one of several
+local Python packages of the same normalized name. Use tracked TOML files only. Count each
+project once. Keep unparseable or missing files separate. Do not select by folder, package
+name alone or whether a path looks like a template. A single observed project stays a gap.
 
 ### Corpus
 
