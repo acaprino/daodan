@@ -33,7 +33,7 @@ def outside(package):
             "external": {"manager": "npm", "package": package, "version": "1"}, "chain": []}
 
 
-def write_answers(manifest, out, answers, resolver="stub@1.0", languages=None, *, options_digest=None):
+def write_answers(manifest, out, answers, resolver="stub@1.0", languages=None, *, options_digest=None, files=None):
     """The edge store of an indexer's stage (`code_graph.write_store`), with ends written by hand: `answers` maps a
     call's `(file, line)`, or `(file, line, callee)` where a line holds several, to its ends (`end`, `outside`); a
     call or read without ends that the lexical resolver left unresolved is a `no-occurrence` hole. One entry per
@@ -71,7 +71,7 @@ def write_answers(manifest, out, answers, resolver="stub@1.0", languages=None, *
                                               **({"uncertain": {"reason": doubt}} if doubt else {})}})
                 if not ends and resolution != "resolved":
                     holes.append({**place, "class": "no-occurrence", "reason": "-", "resolver": resolver})
-            coverage = resolve_edges.language_coverage(code_graph._sites(snap, language), edges, holes)
+            coverage = resolve_edges.language_coverage(code_graph._sites(snap, language), edges, holes, files=files)
             rows[language] = (edges, holes, coverage, {"name": "stub", "version": "1.0"})
         return code_graph.write_store(snap, out, {}, resolver, rows, options_digest=options_digest)
 
@@ -377,6 +377,20 @@ class ImplementationTests(unittest.TestCase):
         self.assertEqual(by_line[4]["target_kind"], "concrete")
         self.assertTrue(by_line[5]["target_id"].startswith("app/contracts.ts::"))
         self.assertEqual(by_line[5]["target_kind"], "interface")
+        self.assertEqual({i.partition("::")[0] for i in by_line[5]["implementation_candidates"]},
+                         {"app/web.ts", "app/mobile.ts"})
+        self.assertEqual(by_line[4]["declaration_id"], by_line[5]["target_id"])
+
+        # A partial restore leaves only one visible implementation. The contract still holds.
+        write_answers(manifest, edges, {("app/use.ts", i): [contract, web] for i in (4, 5, 6)},
+                      languages=("typescript",), files={"missing": ["app/mobile.ts"]})
+        with open_snapshot(manifest) as store:
+            partial = edge_view.load_edge_view(store, engine_store=edges)
+        for ref in partial["references"]:
+            if ref["file"] == "app/use.ts":
+                self.assertEqual(ref["target_id"], by_line[5]["target_id"])
+                self.assertEqual(ref["implementation_candidates"], [by_line[4]["target_id"]])
+                self.assertEqual(ref["implementation_gap"], "partial-index")
 
 
 class IndexStoreTests(unittest.TestCase):
