@@ -12,8 +12,8 @@ D04.2 ([#137](https://github.com/acaprino/daodan/pull/137)) e D17.1 ([#138](http
 sono in revisione. Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.3 e D17.4.
 
 **W0 e W1 · 21 dicembre 2026.** La pre-release resta in attesa su indicazione del proprietario.
-Nel ramo di W1 sono pronte 11 consegne su 12, compresi i [rilievi della revisione](../../../benchmarks/minimum-product/findings.md).
-D09.1 attende Verify su `develop`. La [scheda W1](../../../benchmarks/minimum-product/README.md) indica quali misure
+Nella [PR #140 di W1](https://github.com/acaprino/daodan/pull/140) sono pronte 11 consegne su 12, compresi i [rilievi della revisione](../../../benchmarks/minimum-product/findings.md).
+D09.1 attende Verify su `develop`. La CI della PR ha riprodotto i tre falsi positivi sulle fonti private. La [scheda W1](../../../benchmarks/minimum-product/README.md) indica quali misure
 restano da eseguire e pubblicare prima di fissare le soglie. I progressi di D03.2a sono nel ramo della [PR #139](https://github.com/acaprino/daodan/pull/139).
 
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate

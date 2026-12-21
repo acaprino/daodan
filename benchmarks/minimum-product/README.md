@@ -211,7 +211,14 @@ A private registry alone cannot establish the identity of a public package.
 | crates.io | 1.9.9 | 2.0.0 | RUSTSEC-test |
 
 [Verify on Linux](../../.github/verify.json) includes `test_minimum_product_recorded_selection`.
-Record the results for each outcome and the run on `develop` before closing D09.1. Execution pending.
+[First run](https://github.com/acaprino/daodan/actions/runs/50758576221) on `f3a56e103` in [#140](https://github.com/acaprino/daodan/pull/140) showed **9 of 12** outcomes correct.
+Each ecosystem matched the affected version, cleared the fixed version and reported missing coverage
+without a catalog. All three private-source controls produced the public advisory in the table.
+A declared registry applies to the unit or workspace. Its presence does not identify a package's origin
+with certainty. D09.2 needs to preserve this uncertainty when the inventory lacks that proof.
+
+Only that exact false match is an expected failure. A different finding, missing component, unexpected
+exception or unexpected pass fails Verify. Record the run on `develop` before closing D09.1.
 
 ## D10.1 · Isolation
 
@@ -238,3 +245,9 @@ The text cases exercise the existing fixes. A key-only binary fixture is created
 Only the specific missing binary refusal is an expected failure. This tests a proposed boundary for D16.2.
 File-type labels do not establish that an archive was sent. Logs, reports and exports remain unmeasured
 by these five cases. No rule, catalog pin or upstream adapter changed.
+
+
+[Secret catalog](https://github.com/acaprino/daodan/actions/runs/50758576046) on `f3a56e103` exercised all five cases.
+Both text controls passed. The three PKCS#12 archives still reached the read boundary without a refusal.
+The synthetic cases measure that decision only. The intake report recorded no added, removed or changed
+rules. Both generated files matched the repository.

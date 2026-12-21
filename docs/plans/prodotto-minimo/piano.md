@@ -4,7 +4,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json). D03.2a (19a, W2) è in corso. Per riprenderla subito nel [ciclo di lavoro](ciclo/README.md) usa `solo: ["D03.2a"]`. La sezione 3 riporta la sequenza delle attività principali.
 
-**Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. In W1 sono pronte 11 consegne su 12, incluse D03.1 e D04.1. Per D09.1 manca Verify su `develop`. Il [quadro delle misure](../../../benchmarks/minimum-product/README.md) distingue i casi preparati dai risultati disponibili. D04.2 e D17.1 sono in revisione dopo l’integrazione delle PR #137 e #138 in `develop`. D04.7 è pronta e D04.8 aspetta cinque risposte. In W6, dopo D17.1, D17.2 deve produrre e verificare i rapporti dei due nuovi casi prima che partano D17.3 e D17.4.
+**Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. In [W1](https://github.com/acaprino/daodan/pull/140) sono pronte 11 consegne su 12, incluse D03.1 e D04.1. Per D09.1 manca Verify su `develop`. Il [quadro delle misure](../../../benchmarks/minimum-product/README.md) distingue i casi preparati dai risultati disponibili. D04.2 e D17.1 sono in revisione dopo l’integrazione delle PR #137 e #138 in `develop`. D04.7 è pronta e D04.8 aspetta cinque risposte. In W6, dopo D17.1, D17.2 deve produrre e verificare i rapporti dei due nuovi casi prima che partano D17.3 e D17.4.
 
 **Che cosa contiene.** 110 attività in dodici wave: 60 portano al prodotto minimo (W0–W5), 50 vengono dopo (W6–W11). 61 prompt pronti da incollare. 23 decisioni tue, di cui 22 ancora aperte.
 
@@ -1328,7 +1328,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Viene dopo | Nessuna |
 | Sblocca | D09.2 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | [Dodici casi](../../../benchmarks/minimum-product/README.md) scritti per i tre ecosistemi. In attesa della pubblicazione di W1 e di Verify su `develop`. |
+| Stato al 21 dicembre | [Dodici casi](../../../benchmarks/minimum-product/README.md) scritti per i tre ecosistemi. [Verify sulla PR #140](https://github.com/acaprino/daodan/actions/runs/50758576221) ha rilevato tre falsi positivi sulle fonti private. Gli altri nove casi passano. Per chiudere serve Verify su `develop`. |
 | Nel foglio Jira | Sì: livello 1, priorità Medium |
 
 **Obiettivo.** Casi di accettazione per il passo 9 su npm, PyPI e crates.io (docs/architecture/steps/09-check-dependencies.md, daodan/security/).
@@ -1435,7 +1435,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Viene dopo | Nessuna |
 | Sblocca | D16.2 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | Fatta. Cinque casi sintetici, tre archivi binari con fallimento atteso specifico e due regressioni testuali. Esecuzione in CI da verificare. [Prove](../../../benchmarks/minimum-product/README.md). |
+| Stato al 21 dicembre | Fatta. [Secret catalog sulla PR #140](https://github.com/acaprino/daodan/actions/runs/50758576046) ha confermato i due controlli testuali e i tre fallimenti attesi sugli archivi binari. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** Cinque casi sintetici che riproducono le omissioni note del mascheramento.
