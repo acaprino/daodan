@@ -72,6 +72,38 @@ def read(doc: dict, tests=()) -> tuple[dict, list[dict]]:
                                lambda _: None, list(tests))
 
 
+def test_matrix_argument_proof_stays_separate_from_runnable_commands(evaluate):
+    matrix = {"os": ["windows-latest", "ubuntu-latest"], "feature": ["--extended", "--skip"],
+              "exclude": [{"os": "ubuntu-latest", "feature": "--skip"}],
+              "include": [{"os": "ubuntu-latest", "feature": ""}]}
+    job = {"runs-on": "${{ matrix.os }}", "strategy": {"matrix": matrix}, "steps": [
+        {"run": "cargo test ${{ matrix.feature }}", "working-directory": "lib"},
+        {"run": "probe scan ${{ matrix.feature }}", "if": "matrix.feature == ''"}]}
+    doc = evaluate({"jobs": {"check": job}})
+    facts, _ = read(doc)
+    [first, second] = facts["ci_jobs"][0]["alternatives"]
+    assert first["computed"] and first["cwd"] == "lib"
+    assert first["matrix"] == {"axis": "feature", "rows": [2, 3], "empty": [3]}
+    assert second["matrix"] == {"axis": "feature", "rows": [3], "empty": [3]}
+    assert "--extended" not in json.dumps(facts["ci_jobs"])
+    assert not facts.get("tests") and not facts.get("ci_steps")
+
+
+def test_matrix_evidence_requires_a_simple_literal_argument_in_a_proven_shell(evaluate):
+    token = "${{ matrix.mode }}"
+    step = {"run": "tool scan " + token}
+    steps = [step, {**step, "if": "github.ref == 'refs/heads/main'"}, {**step, "shell": "pwsh"},
+             {**step, "working-directory": "${{ matrix.folder }}"}, {"run": "tool scan prefix" + token},
+             {"run": "tool scan $(echo " + token + ")"}, {"run": "tool scan " + token + " --tail"},
+             {"run": "tool $MODE " + token}, {"run": "tool scan ${{ matrix.unknown }}"}]
+    job = {"runs-on": "ubuntu-latest", "steps": steps, "strategy": {"matrix": {
+        "mode": ["plain", "$(echo hidden)", "two words", "${{ secrets.KEY }}", "*", "x;run"]}}}
+    facts, _ = read(evaluate({"jobs": {"check": job}}))
+    sites = facts["ci_jobs"][0]["alternatives"]
+    assert [s["matrix"] for s in sites if "matrix" in s] == [{"axis": "mode", "rows": [0], "empty": []}]
+    assert "hidden" not in json.dumps(facts["ci_jobs"])
+
+
 # ------------------------------------------------------------------------------------------------ runners
 
 def test_the_evaluator_resolves_the_runner_and_condition_forms_it_knows(evaluate):
