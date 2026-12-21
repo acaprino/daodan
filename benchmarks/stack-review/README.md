@@ -255,6 +255,10 @@ cause for the missing ones.
 - The frozen record keeps the assignments and the declared packages of a module, not the scanner's signs or the services.
   `not_in_record` cannot tell no trace at all from a weak one. That a declared package is in one file is deduced from the
   rule of `_questions`, which has not changed since the freeze.
+- A technology is looked up by its id or its package name, so one declared only through its CI action counts as not in
+  the record. A reading of the 42 found two: `uv` in `normcap` (`astral-sh/setup-uv`) and `mariadb` in `healthchecks`
+  (`ankane/setup-mariadb`). Their packages are in the record, each in one file: by the rule they are in one place, which
+  gives 82 context not enough and 32 question not generated. The counts above are the script's.
 - A label's second file can be a lockfile, a document or another module's file. It does not prove that a question would
   have passed the checks.
 - The order of the reasons decides 17 rows. Both states are in the file, so another order can be counted from it.

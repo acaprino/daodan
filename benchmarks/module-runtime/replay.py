@@ -1,6 +1,7 @@
 """Replay planner answers on the five pilot projects through the product's own check: no container, no model, no run.
 
-    uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/replay.py <work> --out <file>
+    uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/replay.py <work> --out <file> \\
+        [--pilot <folder>]
 
 `<work>` holds the checkouts and Daodan's records. Each project is fetched once at its pinned commit and only read
 (`benchmarks/box-context/cases.py`), with the container engine off. A scripted engine gives each answer to the
@@ -9,13 +10,16 @@ is the pilot's own choice (`modal_corpus._planned_run`): importing it needs the 
 
 The answers (README, «Offline replay, planner v16») cite every id the text lets an item cite, the launch files by the
 id listed where they have no room, and by their path, as an answer of the pilot did; four more have nothing to use.
-Exits 1 if a citation is lost without a cause, a launch file's id does not resolve or a native command moves."""
+`--pilot` names the folder of a pilot's extracted artifacts (`kiri-pilot-*`): the plans it saved go through the same
+choice of start. Exits 1 if a citation is lost without a cause, a project offers none, a launch file's id does not
+resolve or a native command moves."""
 from __future__ import annotations
 
 import argparse
 import json
 import os
 import posixpath
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -134,11 +138,37 @@ def replay(case: str, work: Path) -> dict:
                          if not ident.startswith("+")]  # the count of those past `LAUNCH_ITEMS`
                   for name, unit in units.items()}
         row["no_room"] = counted(units, ask({name: plan(*items) for name, items in listed.items()}), listed)
-    row["holds"] = all([row["ids"]["native_kept"], *(one["native_kept"] for one in row["unusable"].values()),
+    row["holds"] = all([row["ids"]["cited"], row["ids"]["launch_files"], row["ids"]["native_kept"],
+                        *(one["native_kept"] for one in row["unusable"].values()),
                         *(row[key]["each_kept_or_with_cause"] for key in ("ids", "by_path", "no_room")),
                         *(row[key]["launch_files_kept"] == row[key]["launch_files"] for key in ("ids", "no_room")),
                         not row["by_path"]["kept"]])
     return row
+
+
+def saved(folder: Path) -> dict:
+    """The plans a pilot kept, laid over today's base plan. A shard has what the check left of an answer and the cause
+    of each drop, never the answer: the check itself is not run again."""
+    rows, causes = [], Counter()
+    for shard in sorted(folder.glob("kiri-pilot-*/kiri-corpus-0.json")):
+        for case, row in json.loads(shard.read_bytes())["projects"].items():
+            record, base = row["discovery"], {"revision": row["goals"]["revision"], "plan": row["goals"]["base"]}
+            native = {kind: row.get(kind) or [] for kind in ("starts", "tests", "builds")}
+            problem = modal_corpus._plan_problem(base, record)
+            starts = [{one["root"]: one["declared_in"] for one in modal_corpus._planned_run(native, given, base)[1]}
+                      for given in ({}, record)]
+            dropped = [gap["detail"].partition(": ")[2] for gap in record["gaps"]
+                       if gap["kind"] == "box_commands_dropped"]
+            causes.update(re.sub(r"'[^']*'", "'...'", cause) for cause in dropped)  # what was quoted, out of a log line
+            modules = ((record.get("output") or {}).get("modules") or {}).values()
+            rows.append({"run": shard.parent.name.removeprefix("kiri-pilot-"), "project": case,
+                         "planner": record["version"], "unusable": problem,
+                         "kept": sum(len(module["plan"]) for module in modules), "dropped": len(dropped),
+                         "native_starts": len(starts[0]),
+                         "holds": all(dropped) and all(starts[1].get(root) == at for root, at in starts[0].items())})
+    return {"cases": len(rows), "kept": sum(row["kept"] for row in rows),
+            "dropped": sum(row["dropped"] for row in rows), "causes": dict(causes.most_common()),
+            "unusable": sum(bool(row["unusable"]) for row in rows), "rows": rows}
 
 
 def main() -> int:
@@ -146,13 +176,19 @@ def main() -> int:
     parser.add_argument("work", type=Path, help="the folder of the checkouts and of Daodan's records")
     parser.add_argument("--only", default=pilot.PROJECTS, help="comma-separated projects; default: the pilot's five")
     parser.add_argument("--out", type=Path, help="the results, as JSON")
+    parser.add_argument("--pilot", type=Path, help="the folder of a pilot's extracted artifacts")
     args = parser.parse_args()
     rows = [replay(case, args.work.resolve()) for case in args.only.split(",")]
-    report = json.dumps({"planner": module_commands.VERSION, "projects": rows}, ensure_ascii=False, indent=1) + "\n"
+    held = [row["holds"] for row in rows]
+    result = {"planner": module_commands.VERSION, "projects": rows}
+    if args.pilot:
+        result["saved"] = saved(args.pilot)
+        held += [bool(result["saved"]["rows"]), *(row["holds"] for row in result["saved"]["rows"])]
+    report = json.dumps(result, ensure_ascii=False, indent=1) + "\n"
     print(report)
     if args.out:
         args.out.write_text(report, encoding="utf-8")
-    return 0 if all(row["holds"] for row in rows) else 1
+    return 0 if all(held) else 1
 
 
 if __name__ == "__main__":

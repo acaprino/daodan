@@ -482,5 +482,341 @@
    },
    "holds": true
   }
- ]
+ ],
+ "saved": {
+  "cases": 30,
+  "kept": 77,
+  "dropped": 115,
+  "causes": {
+   "'...' does not hold '...'": 30,
+   "'...' is no node of this module's text": 19,
+   "it rests on '...', no place of the project": 8,
+   "root '...' is not a folder of the project": 7,
+   "start needs argv": 6,
+   "'...' is a FOUND prepares fact, no restore": 6,
+   "'...' is a FOUND prepares fact, no test": 5,
+   "test needs argv": 4,
+   "packages needs names": 3,
+   "'...' is a FOUND prepares fact, no toolchain": 3,
+   "no CI step is listed for a ci_step to cite": 3,
+   "'...' is no tool@version": 2,
+   "'...' is a FOUND builds fact, no restore": 2,
+   "restore needs names": 2,
+   "'...' does not write '...'": 2,
+   "'...' is a FOUND builds fact, no test": 2,
+   "'...' leaves no words open for args": 2,
+   "'...' is no listed CI step": 1,
+   "env needs names": 1,
+   "'...' is no APT package name": 1,
+   "pnpm 11.15.1: no installer for this tool": 1,
+   "an item that cites nothing rests on places of the project and says why": 1,
+   "uv 0.13.x: a range, and no resolver of uv's ranges is wired": 1,
+   "the quoted command does not show this installation": 1,
+   "cargo restores nothing at '...'": 1,
+   "command needs argv": 1
+  },
+  "unusable": 12,
+  "rows": [
+   {
+    "run": "openrouter-qwen-27b-1",
+    "project": "alacritty",
+    "planner": 11,
+    "unusable": null,
+    "kept": 8,
+    "dropped": 14,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-27b-1",
+    "project": "healthchecks",
+    "planner": 11,
+    "unusable": "empty",
+    "kept": 0,
+    "dropped": 4,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-27b-1",
+    "project": "lldap",
+    "planner": 11,
+    "unusable": null,
+    "kept": 6,
+    "dropped": 6,
+    "native_starts": 4,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-27b-1",
+    "project": "normcap",
+    "planner": 11,
+    "unusable": null,
+    "kept": 4,
+    "dropped": 1,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-27b-1",
+    "project": "paperless-ngx",
+    "planner": 11,
+    "unusable": null,
+    "kept": 3,
+    "dropped": 14,
+    "native_starts": 2,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-27b-2",
+    "project": "alacritty",
+    "planner": 11,
+    "unusable": null,
+    "kept": 4,
+    "dropped": 0,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-27b-2",
+    "project": "healthchecks",
+    "planner": 11,
+    "unusable": "failed",
+    "kept": 0,
+    "dropped": 0,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-27b-2",
+    "project": "lldap",
+    "planner": 11,
+    "unusable": null,
+    "kept": 9,
+    "dropped": 11,
+    "native_starts": 4,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-27b-2",
+    "project": "normcap",
+    "planner": 11,
+    "unusable": "failed",
+    "kept": 0,
+    "dropped": 0,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-27b-2",
+    "project": "paperless-ngx",
+    "planner": 11,
+    "unusable": null,
+    "kept": 6,
+    "dropped": 3,
+    "native_starts": 2,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-27b-3",
+    "project": "alacritty",
+    "planner": 11,
+    "unusable": "empty",
+    "kept": 0,
+    "dropped": 5,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-27b-3",
+    "project": "healthchecks",
+    "planner": 11,
+    "unusable": null,
+    "kept": 5,
+    "dropped": 9,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-27b-3",
+    "project": "lldap",
+    "planner": 11,
+    "unusable": null,
+    "kept": 7,
+    "dropped": 1,
+    "native_starts": 4,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-27b-3",
+    "project": "normcap",
+    "planner": 11,
+    "unusable": null,
+    "kept": 3,
+    "dropped": 1,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-27b-3",
+    "project": "paperless-ngx",
+    "planner": 11,
+    "unusable": null,
+    "kept": 2,
+    "dropped": 8,
+    "native_starts": 2,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-9b-1",
+    "project": "alacritty",
+    "planner": 11,
+    "unusable": "empty",
+    "kept": 0,
+    "dropped": 1,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-9b-1",
+    "project": "healthchecks",
+    "planner": 11,
+    "unusable": "empty",
+    "kept": 0,
+    "dropped": 9,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-9b-1",
+    "project": "lldap",
+    "planner": 11,
+    "unusable": null,
+    "kept": 5,
+    "dropped": 4,
+    "native_starts": 4,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-9b-1",
+    "project": "normcap",
+    "planner": 11,
+    "unusable": null,
+    "kept": 1,
+    "dropped": 0,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-9b-1",
+    "project": "paperless-ngx",
+    "planner": 11,
+    "unusable": null,
+    "kept": 3,
+    "dropped": 5,
+    "native_starts": 2,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-9b-2",
+    "project": "alacritty",
+    "planner": 11,
+    "unusable": "empty",
+    "kept": 0,
+    "dropped": 0,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-9b-2",
+    "project": "healthchecks",
+    "planner": 11,
+    "unusable": "empty",
+    "kept": 0,
+    "dropped": 0,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-9b-2",
+    "project": "lldap",
+    "planner": 11,
+    "unusable": null,
+    "kept": 4,
+    "dropped": 5,
+    "native_starts": 4,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-9b-2",
+    "project": "normcap",
+    "planner": 11,
+    "unusable": "empty",
+    "kept": 0,
+    "dropped": 2,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-9b-2",
+    "project": "paperless-ngx",
+    "planner": 11,
+    "unusable": null,
+    "kept": 2,
+    "dropped": 1,
+    "native_starts": 2,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-9b-3",
+    "project": "alacritty",
+    "planner": 11,
+    "unusable": "empty",
+    "kept": 0,
+    "dropped": 0,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-9b-3",
+    "project": "healthchecks",
+    "planner": 11,
+    "unusable": null,
+    "kept": 3,
+    "dropped": 1,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-9b-3",
+    "project": "lldap",
+    "planner": 11,
+    "unusable": null,
+    "kept": 2,
+    "dropped": 6,
+    "native_starts": 4,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-9b-3",
+    "project": "normcap",
+    "planner": 11,
+    "unusable": "empty",
+    "kept": 0,
+    "dropped": 1,
+    "native_starts": 1,
+    "holds": true
+   },
+   {
+    "run": "openrouter-qwen-9b-3",
+    "project": "paperless-ngx",
+    "planner": 11,
+    "unusable": "empty",
+    "kept": 0,
+    "dropped": 3,
+    "native_starts": 2,
+    "holds": true
+   }
+  ]
+ }
 }

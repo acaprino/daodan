@@ -86,16 +86,21 @@ launch file with no room was listed by its path under `== launch files`, while a
 (`tests/test_planner_context.py`). The rule is therefore not measured on a text the model could cite, and what
 follows from it (the nodes leave the model's text, or the rule is measured again on v15) is the owner's decision.
 
-**Offline replay, planner v16 (21 December 2026). The checks hold on rebuilt answers. The pilot's own answers are not in
-the repository.** The question is whether a planner answer can lose a citation silently or take away the native start.
+**Offline replay, planner v16 (21 December 2026). No plan citation is lost without a cause, and no answer moved a native
+start.** The question is whether a planner answer can lose a citation silently or take away the native start.
 
-What is saved. No answer to a v16 text exists here, and neither the checkout nor its git history (from 22 November
-2026) holds the pilot's shards. This README keeps the forms of the answers that failed and one exact citation, LLDAP's
-`app/build.sh`. The artifacts of the runs above are on GitHub until March 2027 and were not read for this measure. The
-21 cases of 19 December launched outside GitHub Actions have none. A shard has the plan after the check and the cause
-of each drop, not the model's answer (`tests/corpus_reader.py`): a new pilot has to save the answers to be replayed.
+The pilot's own plans. The [saved pilot](https://github.com/acaprino/daodan/actions/runs/50270699220) has 30 cases of
+planner v11: five projects, two models, three repetitions. `replay.py --pilot` lays each plan over the base plan with
+today's choice of start (`_planned_run`). The check had kept 77 items and dropped 115, each with its cause: 32 quotes
+the cited line does not hold or write, 19 ids that are no node of the module's text, 8 items that rest on no place of
+the project, and 56 others. Twelve answers left nothing to use (10 empty, 2 failed), on NormCap, Healthchecks,
+Alacritty and once on Paperless-ngx. In all 30 cases every native start stays the one that runs.
 
-Method. [`replay.py`](replay.py) reads the five projects at their pinned commits with the container engine off. It
+A shard has the plan after the check and the cause of each drop, not the model's answer (`tests/corpus_reader.py`), so
+the check cannot run again on it: a new pilot has to save the answers. The artifacts are on GitHub until March 2027 and
+are not in this repository; the 21 cases of 19 December launched outside GitHub Actions have none.
+
+Rebuilt answers, for the ids of the v16 text. [`replay.py`](replay.py) reads the five projects at their pinned commits with the container engine off. It
 builds the v16 text of all six units and gives scripted answers to the product's own task (`delegated_tasks.run`, with
 its schema and check). The start is then chosen by the pilot's `_planned_run`. No model is asked and no project code
 runs. The answers are
@@ -107,8 +112,8 @@ runs. The answers are
 - four answers with nothing to use: an empty plan, and the three failures the pilot recorded (no text, a wrong JSON
   root, the output limit).
 
-The replay passes if each citation is in the plan or in a gap with its cause, every launch file's id resolves, and
-after an answer with nothing to use the record is identical and the same starts are chosen.
+The replay passes if each text offers ids and launch files, each citation is in the plan or in a gap with its cause,
+every launch file's id resolves, and after an answer with nothing to use the record is identical and the same starts are chosen.
 
 | Project | Units | Ids kept / cited | Launch files | Kept by id | Kept by id, no room | Kept by path | Native starts, tests, builds | Proposed starts in a native start's folder |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
@@ -129,15 +134,18 @@ after an answer with nothing to use the record is identical and the same starts 
 Limits. Without a container Cargo and Compose are not read. Healthchecks, Alacritty and LLDAP therefore have no native
 command here, and for them the last two points show only that nothing is added or broken. No text has a `base:<i>` line,
 so those ids are not replayed, nor are quotes (`has`) and `rests_on`: their checks are in
-`tests/test_module_commands.py`. A Cargo crate is no unit here, so the texts are not those of the pilot. This says
+`tests/test_module_commands.py`. A reference in `set_aside` that resolves to nothing is kept as words, with no gap:
+in the saved pilot 118 rows of 123 did not resolve, some with an id among their words (`prepares:1 (wget)`). It cannot take a
+native start away, since a row that does not resolve is ignored. A Cargo crate is no unit here, so the texts are not those of the pilot. This says
 nothing of what a model answers on v16 nor of what starts.
 
 ```sh
 uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/replay.py <work> \
-  --out benchmarks/module-runtime/results/planner-replay.json
+  --pilot <artifacts> --out benchmarks/module-runtime/results/planner-replay.json
 ```
 
-`<work>` is a folder outside the repository. The `modal` package is only imported, for the pilot's selection. The
+`<work>` is a folder outside the repository. `<artifacts>` holds the extracted `kiri-pilot-*` folders of the saved pilot
+(`gh run download 50270699220`). The `modal` package is only imported, for the pilot's selection. The
 [results](results/planner-replay.json) have every count and cause, and the command exits 1 if a check fails.
 
 **A start no longer waits for the tests. Rule met.** In the
