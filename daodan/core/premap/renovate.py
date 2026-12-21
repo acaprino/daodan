@@ -76,7 +76,7 @@ import json
 from pathlib import Path, PurePosixPath
 import posixpath
 import re
-import shlex  # only to write an argv back as a line (`shlex.join`)
+import shlex  # render argument vectors and check whether a literal needs quoting
 from string import Template
 import tomllib
 from urllib.parse import urlsplit
@@ -536,20 +536,47 @@ def _cd(script, cwd):
     return cwd
 
 
-def _alternatives(job, commands):
+def _matrix_argument(node, words, matrix, indices):
+    """Only a standalone final Actions argument after a simple, literal command.
+
+    Bash leaves the Actions expression as a sibling error node. Require its entire text to
+    name a known axis. Persist the expanded row positions, never the substituted values.
+    """
+    tail = node.next_named_sibling
+    if (node.parent.type != "program" or node.parent.child_count != 2 or not tail or tail.type != "ERROR"
+            or tail.start_point[0] != node.end_point[0] or tail.start_byte <= node.end_byte
+            or any(not word or shlex.quote(word) != word for word in words)):
+        return
+    names = {axis for index in indices for axis in matrix[str(index)]}
+    key = next((name for name in names if name.isascii() and name.replace("-", "_").isidentifier()
+                and tail.text == ("${{ matrix." + name + " }}").encode()), None)
+    if not key:
+        return
+    supported, empty = [], []
+    for index in indices:
+        value = matrix[str(index)].get(key)
+        if isinstance(value, str) and (not value or shlex.quote(value) == value):
+            supported.append(index)
+            if not value:
+                empty.append(index)
+    if supported:
+        return {"axis": key, "rows": supported, "empty": empty}
+
+
+def _alternatives(job, commands, matrix=None):
     """Retain separate, non-executable sites even when a guard or argument prevents replay.
 
     A site points into the original script, so no additional shell text or secrets go in the record.
     GitLab shares a working directory between script items. Actions starts a new shell in every step.
     """
     sites, cwd = [], "."
-    for place, script, start in commands:
+    for place, script, start, indices in commands:
         if start is not None:
             cwd = posixpath.normpath(str(start))
             if cwd.startswith(("/", "..")) or "$" in cwd:
                 cwd = None
         direct = None
-        for node, (_, words, line, whole) in shell.command_sites(script) or ():
+        for node, (assigned, words, line, whole) in shell.command_sites(script) or ():
             top = node.parent.type == "program"
             if words[:1] == ["cd"]:
                 if direct is None:
@@ -560,6 +587,9 @@ def _alternatives(job, commands):
                     "bytes": [node.start_byte, node.end_byte], "cwd": cwd}
             if not whole or "${{" in line or any("$" in w or "`" in w for w in words):
                 site["computed"] = True
+                if matrix and indices and cwd and whole and not assigned:
+                    if proof := _matrix_argument(node, words, matrix, indices):
+                        site["matrix"] = proof
             if not top:
                 site["nested"] = True
             sites.append(site)
@@ -1344,7 +1374,7 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
             before += _gitlab_steps(rel, doc, [*tests, *declared], read, claimed)
             for job_id, job, lines in _gitlab_jobs(rel, build_units._table(doc)):
                 summary = _gitlab_job(rel, doc, job_id, job)
-                _alternatives(summary, ((site, script, None) for site, script in lines))
+                _alternatives(summary, ((site, script, None, ()) for site, script in lines))
                 jobs.append(summary)
                 if not summary["ubuntu"]:
                     gaps.append({"kind": "model_partial", "path": f"{rel}#{job_id}", "detail": GITLAB_UNRESOLVED})
@@ -1364,10 +1394,11 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
                 key = summary["declared_in"].removeprefix(f"{rel}#jobs.")
                 job = build_units._table(doc["jobs"].get(key))
                 folder = _directory(job) or _directory(doc) or "."
-                _alternatives(summary, ((f"{summary['declared_in']}.steps.{n}", step["run"],
-                                         step.get("working-directory") or folder)
-                                        for n, step in enumerate(job.get("steps") or [])
-                                        if isinstance(step, dict) and isinstance(step.get("run"), str)))
+                commands = ((f"{summary['declared_in']}.steps.{n}", step["run"],
+                             step.get("working-directory") or folder, step.get("daodanRows"))
+                            for n, step in enumerate(job.get("steps") or [])
+                            if isinstance(step, dict) and isinstance(step.get("run"), str))
+                _alternatives(summary, commands, job.get("daodanMatrix"))
                 jobs.append(summary)
     # A setup step without a test binding has no observer to report it.
     gaps.extend({"kind": "model_partial", "path": item["declared_in"], "detail": item["cause"]}

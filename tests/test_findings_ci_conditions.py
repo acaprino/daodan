@@ -104,6 +104,16 @@ def test_matrix_evidence_requires_a_simple_literal_argument_in_a_proven_shell(ev
     assert "hidden" not in json.dumps(facts["ci_jobs"])
 
 
+def test_matrix_support_respects_defaults_and_overwrites_yaml_annotations(evaluate):
+    step = {"run": "tool scan ${{ matrix.flag }}", "daodanRows": [9]}
+    job = {"runs-on": "ubuntu-latest", "daodanMatrix": {"9": {"flag": "fake"}},
+           "strategy": {"matrix": {"include": [{"flag": "real"}]}}, "steps": [step, {**step, "shell": "sh"}]}
+    doc = evaluate({"defaults": {"run": {"shell": "pwsh"}}, "jobs": {"check": job}})
+    first, second = read(doc)[0]["ci_jobs"][0]["alternatives"]
+    assert "matrix" not in first
+    assert second["matrix"] == {"axis": "flag", "rows": [0], "empty": []}
+
+
 # ------------------------------------------------------------------------------------------------ runners
 
 def test_the_evaluator_resolves_the_runner_and_condition_forms_it_knows(evaluate):
