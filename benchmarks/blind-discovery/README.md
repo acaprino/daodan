@@ -84,15 +84,15 @@ Five runs on 2026-12-19 from a cloud session, on one preparation: `bank-of-antho
 1 to 4 the App ended the map at one of its first answers, which it could not take. In run 5 the map went through 105
 of 131 entries and proved no flow, because the link session had written no store rule. The App takes an answer only as one bare JSON object (`json.loads` of the whole text,
 `Review.advance`) and a decision's reason only up to 400 characters (`flow_paths.review_reason`). In runs 1 to 3 it
-ended the map at the first answer it could not take; since run 4 it asks that question once more with the cause and
-ends the map at a second refusal (`Review._again`).
+ended the map at the first answer it could not take; from run 4 it asked that question once more with the cause and
+ended the map at a second refusal.
 
 Since D20.2 a second refusal leaves its question open and the map goes on
 ([decision](../../docs/adr/2026-12-21-leave-a-refused-answer-open-and-go-on-with-the-map.md)).
 [`tests/test_map_refused_answers.py`](../../tests/test_map_refused_answers.py) gives the kept answers of runs 2 to 5,
 and one written from run 1's cause, to the App again without a model. These five runs were not repeated.
 The kept session of run 5 also says why it wrote no store rule: its engine had failed after 24 tool rounds, while the
-App reported the links as `done` with no cause. The App now keeps that cause and the map repeats it.
+App reported the links as `done` with no cause. The App now keeps that cause while it runs, and the map repeats it.
 
 - Runs 1 and 2 ended at the first trace question, which then said neither that nothing may surround the object nor how
   long a reason may be. In run 2 Qwen 4 wrote its decision inside a ```` ```json ```` fence followed by a note, with a

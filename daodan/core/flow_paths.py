@@ -612,6 +612,8 @@ def next_question(manifest: Path, rules: list[dict], set_aside=()):
         counts[row["status"]] += 1
     first = next((card for ident, card in cards.items() if ident not in reviewed and ident not in set_aside), None)
     remaining = len(cards) - len(reviewed)
+    still_aside = {"still_aside": [ident for ident in set_aside if ident in cards and ident not in reviewed]}
     return {"status": "pending" if remaining else "complete", "count": len(cards), "remaining": remaining,
+            **(still_aside if set_aside else {}),
             "reviewed": counts, "effect_coverage": {k: coverage[k] for k in ("writes", "reached", "without_entry")},
             "question": _visible(first) if first else None}

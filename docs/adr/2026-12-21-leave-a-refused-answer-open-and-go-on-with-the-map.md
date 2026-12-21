@@ -7,7 +7,7 @@
 
 The App maps a system by asking the model one closed question per engine turn: code shapes, then entries. An answer
 can break its form while the model still understands the task: a JSON object inside a code fence, a note after it, a
-reason a few characters over the limit. On Bank of Anthos one such answer ended the whole map and left up to 131
+reason a few characters over the limit. On Bank of Anthos one such answer ended the whole map and left up to 186
 entries never asked. A map that stopped for this reason also read like one that had found no flow.
 
 ## Decision
@@ -17,9 +17,11 @@ it records nothing for that question, leaves it open and asks the next one. Deci
 
 - Three questions in a row without an answer that can be taken (`IN_A_ROW`) end the review.
 - The state names the open questions, their sites and causes (`discovery.unanswered`, at most `SHOWN`, beside their
-  count). The next map asks them again.
-- `App.map` tells a partial map from one whose entries are all answered and prove no flow. When the link rules find no
-  write to a store it says so, with the link session's cause if its engine failed.
+  count). The next map asks them again. The counts are read from the service once more at the end, because a later turn
+  can answer an open question with the tool.
+- `App.map` tells a partial map from one whose entries are all answered and prove no flow, entry by entry or with the
+  whole map. When the links prove no write that an entry can reach it says so, also beside a finished map, with the link
+  session's cause if its engine failed.
 
 ## Alternatives considered
 
@@ -31,6 +33,8 @@ it records nothing for that question, leaves it open and asks the next one. Deci
 
 A map can end `incomplete` with entries nobody answered, and says which. A model that never follows the form costs six
 turns before the review ends. An engine that fails, instead of answering badly, still ends the map with its cause.
+The next map asks the open questions first. A model that breaks the form again on the same three never reaches the
+entries after them.
 
 ## Evidence
 
