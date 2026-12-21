@@ -279,6 +279,9 @@ function stringList(items: Token[], start: number): string[] | undefined {
  * Python and is never run; a computed value is not read.
  */
 function setupPy(content: string, site: { pl: Payload; file: string }): Dependency[] {
+  // Every accepted callee below ends in the literal name setup. Avoid parsing
+  // unrelated modules with this filename. Only the syntax tree can confirm a call.
+  if (!content.includes('setup')) return [];
   const lines: string[] = [];
   // Lezer identifies the actual keyword arguments and excludes assignments and
   // computed expressions. Reuse the literal reader without importing setup.py.
