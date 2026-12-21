@@ -47,7 +47,7 @@ async function run() {
   execFileSync('/usr/bin/python3', ['-I', __dirname + '/python_record.py', 'site', site]);
   process.env.DAODAN_APP_ENV = JSON.stringify({ PYTHONPATH: site, DYN_ROOT: out, DYN_INTERVAL_DIR: out + '/intervals' });
   process.env.DAODAN_READY_WINDOW = process.env.DAODAN_PRESS_WINDOW = '1';
-  await app.run([out, '0', out, '-', '20', 'exec /usr/bin/python3 -B sequence.py ' + toolkit],
+  await app.run([out, '0', out, '-', '20', 'exec /usr/bin/python3 -B sequence.py ' + toolkit + ' ' + mode],
     null, undefined, mode === 'guided' ? guide : undefined);
   fs.writeFileSync(out + '/views.json', JSON.stringify({ views, attempts }));
 }

@@ -2365,28 +2365,47 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": "La pull request 133 ha già portato nei lettori il passo 1 del turno «osserva, agisci, verifica»: attesa per eventi dopo la pressione ed esito di consegna e di effetto. Qui resta l'arresto con una causa quando il bersaglio è cambiato. La risoluzione dei doppioni e il filtro di azionabilità aspettano le misure M2 e M4, in D12.4.",
+   "nota": "La scansione ordinaria verificava il controllo ma poteva premere nella vecchia finestra. Dopo il primo gesto richiede che la finestra iniziale resti la sola visibile. La visita guidata può rinnovare il riferimento. Resta la distinzione tra consegna ed effetto della PR 133. Doppioni e azionabilità aspettano M2 e M4 in D12.4.",
    "criteri": [
     {
      "testo": "Sulle fixture di D12.1 la seconda azione riesce o si ferma con la causa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Tk, Qt 6 e GTK 4. In due serie da 15 visite, nessuna pressione residua su una finestra cambiata o ambigua. Le tre visite sulla stessa finestra e le tre guidate conservano la seconda azione."
     },
     {
      "testo": "Nessuna finestra soltanto aperta conta come esplorata",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "La finestra PyQt5 senza controlli rimane window_not_explored. Sul dialogo Tk si conservano le tre pressioni precedenti, poi una lacuna. Nessun altro intervallo se la sonda fallisce."
     },
     {
      "testo": "I test sono nel repository",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "34 test su Modal, compresa la suite dei gesti Node, e tre prove Kiri per serie con stato dell’applicazione letto separatamente dal rapporto del driver."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/gui-atspi/README.md#remaining-actions-from-a-previous-window",
+    "benchmarks/gui-atspi/test_window_sequence.py",
+    "tests/ui_gestures.test.cjs",
+    "tests/test_codebase_map_dynamic_app.py",
+    "docs/adr/2026-12-21-stop-native-actions-when-the-window-changes.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-9sRvnGApyzNQ0PWesv8cUH",
+    "https://modal.com/apps/alfio-caprino/main/ap-lOjQZdlmviNFkIn3AUPRrg",
+    "https://modal.com/apps/alfio-caprino/main/ap-NgPdQDEJ19rP4WF1xFbqPY",
+    "https://modal.com/apps/alfio-caprino/main/ap-2kybnE6z1BVL1PXUTyvMNx",
+    "https://modal.com/apps/alfio-caprino/main/ap-wjNUueUgp7m8MkhQEvO0VG"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 30,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "La scansione ordinaria verificava il controllo ma poteva premere nella vecchia finestra. Dopo il primo gesto richiede che la finestra iniziale resti la sola visibile. La visita guidata può rinnovare il riferimento. Resta la distinzione tra consegna ed effetto della PR 133. Doppioni e azionabilità aspettano M2 e M4 in D12.4."
+    }
+   ]
   },
   {
    "codice": "D07.4",
@@ -5473,6 +5492,17 @@
    "testa": "bb2704cf44fd45c42f1b77e3d37d0beb25eef50d",
    "eseguite": [
     "D12.1"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 30,
+   "data": "2026-12-21",
+   "testa": "cef91ac8e6285f55fe4de0631a4028d3275c7332",
+   "eseguite": [
+    "D12.2"
    ],
    "chiuse": [],
    "riparazione": false,

@@ -26,7 +26,7 @@ def measure(home, toolkit):
     install = system_packages.install(["xvfb", *display.WINDOW, *EXTRA[toolkit]])
     setup = ["set -e", "export DEBIAN_FRONTEND=noninteractive", system_packages.UPDATE,
              install, f"mkdir -p {preparation.T}", preparation.node.UNPACK]
-    modes = ["batch", "guided"]
+    modes = ["batch", "guided", "remaining", "pair", "same"]
     runs = [shlex.join([*shlex.split(display.PRIVATE_SCREEN), "node", "sequence.cjs", toolkit, mode]) for mode in modes]
     out = home / "execution"
     with egress.analysis(str(project), allow_all_hosts=True):
@@ -52,7 +52,7 @@ def evidence(folder):
     report = app._exploration(folder, 0)
     assert report, reading
     [page] = report["pages"]
-    actions = [{"button": c["name"], "state": c["state"],
+    actions = [{"button": c["name"], "state": c["state"], "reason": c.get("reason"),
                 "calls": sorted({site["name"] for site in c.get("server_sites", []) if site["file"] == "sequence.py"})}
                for c in page["controls"]]
     state = read("state")
@@ -77,3 +77,13 @@ def test_real_kiri_a_changed_window_has_fresh_native_controls(tmp_path, toolkit)
     opened, confirmed = guided["actions"]
     assert opened["state"] == confirmed["state"] == "pressed"
     assert "show_details" in opened["calls"] and "rename" in confirmed["calls"]
+    visits = {mode: evidence(out / mode) for mode in ("remaining", "pair", "same")}
+    print("REMAINING", toolkit, json.dumps(visits), flush=True)
+    assert visits["same"]["events"] == ["Open", "Discard"]
+    for mode, reason in (("remaining", "window_changed"), ("pair", "multiple_windows")):
+        visit = visits[mode]
+        assert visit["events"] == ["Open"]
+        first, old = visit["actions"]
+        assert first["button"] == "Open" and first["state"] == "pressed"
+        assert old["button"] == "Discard" and old["state"] == "skipped" and old["reason"] == reason
+        assert "window_not_explored" in visit["gaps"]
