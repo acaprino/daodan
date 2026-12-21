@@ -140,7 +140,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 10 | D04.1 Moduli attesi e rilevati | W1 | misura | Nessuna |  | Fatta |
 | 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna |  | Fatta |
 | 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna |  | Fatta |
-| 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna |  | Pronta |
+| 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna |  | Fatta |
 | 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna |  | Pronta |
 | 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna |  | Pronta |
 | 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna |  | Pronta |
@@ -336,7 +336,7 @@ Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna | Pronta |
+| 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna | Fatta |
 | 30 | D07.2 Gira solo ciò che è approvato | W3 | correzione | D28.2, DR-D3, DR-D14 | Da fare |
 | 31 | D07.5 Un solo ambiente per modulo (nuova) | W3 | correzione | D28.2, DR-D21 | Da fare |
 | 32 | D07.6 Pacchetti di sistema verificati (nuova) | W3 | correzione | D04.6, DR-D1 | Da fare |
@@ -1270,11 +1270,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Wave | W1 · Metro e misura di base |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-esecuzione-kiri`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-esecuzione-kiri`, `w1`, `misura`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D07.3 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. Fissati gli obiettivi e i limiti del profilo base per i cinque progetti. Nessuna corsa Modal. [Prove](../../../benchmarks/module-runtime/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** Scrivere, prima di ogni prova, che cosa deve riuscire nel pilota dei cinque progetti.
@@ -1309,7 +1309,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Obiettivi e regola sono nel README di benchmarks/module-runtime, con il comando della corsa di base
+- [x] Obiettivi e regola sono nel README di benchmarks/module-runtime, con il comando della corsa di base
 
 **Scheda originale del foglio Jira.** Titolo: Fissare gli obiettivi del pilota di avvio. Bloccata da: Nessuno. Sblocca: D07.3.
 

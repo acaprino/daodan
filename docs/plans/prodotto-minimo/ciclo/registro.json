@@ -474,17 +474,19 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. Fissati gli obiettivi e i limiti del profilo base per i cinque progetti. Nessuna corsa Modal.",
    "criteri": [
     {
      "testo": "Obiettivi e regola sono nel README di benchmarks/module-runtime, con il comando della corsa di base",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/module-runtime/README.md, pilot-targets.tsv e pilot_targets.py. Dichiarazioni da commands.json, revisioni di D28.1."
     }
    ],
-   "prove": [],
+   "prove": [
+    "b41d99013"
+   ],
    "madre": null
   },
   {
