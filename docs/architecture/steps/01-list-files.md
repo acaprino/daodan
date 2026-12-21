@@ -81,6 +81,10 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    [ADR](../../adr/2026-11-27-use-github-linguist-only-as-pinned-static-data.md)). `binary` is what `git grep -I`
    tells. A dependency folder the walk pruned and Git does not ignore is named by the same rules. A folder whose
    files all share one reason collapses into one `folder/` entry (`grouped`).
+   The path-based documentation label exempts Python dependency inputs directly under a top-level
+   `doc/`, `docs/` or `documentation/` folder. This covers `pyproject.toml`, `uv.lock` and pip requirements
+   files. Explicit attributes and binary detection still apply. Prose and examples below the folder
+   keep their labels. See the [three documentation projects](../../../benchmarks/stack-coverage/ownership.md).
 7. **`unread`.** The header counts, by Linguist name and type, the walked files no language reader reads: files of a
    kind the snapshot does not record, and inventoried files with `language: null`. A suffix that several languages
    list stays under the suffix with its `candidates`.

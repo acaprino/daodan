@@ -821,12 +821,22 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": "21 dicembre 2026. Prima verifica completata nella PR #139. Restano le altre sotto-attività, inclusi i controlli di attribuzione di D03.2b.",
+   "nota": "21 dicembre 2026. Completate D03.2a, D03.2b e D03.2c. La prossima verifica è D03.2d su pip, Xcode, Nix, SwiftPM e MSBuild.",
    "criteri": [],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/145"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 6,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. Completate D03.2a, D03.2b e D03.2c. La prossima verifica è D03.2d su pip, Xcode, Nix, SwiftPM e MSBuild."
+    }
+   ]
   },
   {
    "codice": "D03.2a",
@@ -884,14 +894,50 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. Confrontare l’attribuzione del lock del backend alla radice virtuale di GeoLibre con il modello completo. Verificare il filtro documentation di Atuin. Le indicazioni e la matrice sono in benchmarks/stack-coverage/modules.md.",
-   "criteri": [],
-   "prove": [
-    "3c2b98879"
+   "nota": "21 dicembre 2026. PR #145. Una misura Kiri su ciascuno dei quattro progetti conferma 11 attribuzioni su 14 prima delle correzioni. Per Atuin le tre verifiche usano i moduli salvati. Scansione rapida dopo le correzioni con 43 segnali su 43 e 12 su 12 aggiuntivi. La selezione delle fonti resta a D04.4.",
+   "criteri": [
+    {
+     "testo": "Confrontare radice, backend e desktop di GeoLibre e cercare una seconda riproduzione.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/module-comparison.json, GeoLibre e Kuvasz. Il backend possiede il lock in Kiri. La radice virtuale smette di riceverlo in entrambi i progetti."
+    },
+    {
+     "testo": "Isolare il filtro di Atuin e verificare dichiarazioni e controlli indipendenti.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/ownership.md. Atuin, Bottom e Kuvasz, controllo Material alla radice ed esclusioni esplicite. Riproduzione di Atuin sui moduli salvati in https://github.com/acaprino/daodan/actions/runs/50801962101."
+    },
+    {
+     "testo": "Dare un esito alle 14 righe, separare i quattro controlli senza modulo e consegnare a D04.4 le variazioni di strumenti e fonti.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/module-comparison.json e ownership.md. Scansioni rapide prima e dopo, quattro modelli Kiri allo stesso commit di ciascun progetto. Le righe native conservano lo stato osservato prima della correzione."
+    }
    ],
-   "madre": "D03.2"
+   "prove": [
+    "3c2b98879",
+    "https://github.com/acaprino/daodan/pull/145",
+    "https://modal.com/apps/alfio-caprino/main/ap-GK4cB2EBKgzT8rofe5aiTJ",
+    "https://github.com/acaprino/daodan/actions/runs/50801962101",
+    "https://github.com/acaprino/daodan/actions/runs/50801962116",
+    "benchmarks/stack-coverage/module-comparison.json",
+    "benchmarks/stack-coverage/ownership.md"
+   ],
+   "madre": "D03.2",
+   "storia": [
+    {
+     "giro": 6,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. PR #145. Una misura Kiri su ciascuno dei quattro progetti conferma 11 attribuzioni su 14 prima delle correzioni. Per Atuin le tre verifiche usano i moduli salvati. Scansione rapida dopo le correzioni con 43 segnali su 43 e 12 su 12 aggiuntivi. La selezione delle fonti resta a D04.4."
+    },
+    {
+     "giro": 6,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Risposta del proprietario: Sì, misura i quattro progetti una volta (proprietario, 21 dicembre 2026, solo GeoLibre, Atuin, CTFd e Linkding)"
+    }
+   ]
   },
   {
    "codice": "D03.2c",
@@ -904,12 +950,43 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": "Non è un rilevatore: è una decisione. Vedi sotto",
-   "criteri": [],
-   "prove": [],
-   "madre": "D03.2"
+   "nota": "21 dicembre 2026. Il proprietario sceglie di indicare il registro delle immagini tra i servizi. Si parte da un ambiente pulito. PR #145 con sette controlli confermati su sette in cinque progetti. I contatti osservati restano a D24.1.",
+   "criteri": [
+    {
+     "testo": "Mostrare tra i servizi di preparazione il registro esplicito o predefinito con la prova della configurazione.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/image-registries.json. Docker Hub in Linkding e CTFd, GHCR in Kuvasz e Paperless, origine esplicita Docker Hub in Paperless. GeoLibre distingue l’immagine costruita da quella da scaricare."
+    },
+    {
+     "testo": "Tenere separate l’origine prevista, l’autorizzazione di rete e la connessione dell’applicazione.",
+     "stato": "provato",
+     "prova": "tests/test_image_registries.py su https://github.com/acaprino/daodan/actions/runs/50802961548. La mappa preliminare mostra i registri nei Servizi e non crea una chiamata dell’applicazione."
+    }
+   ],
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/145",
+    "benchmarks/stack-coverage/registries.md",
+    "benchmarks/stack-coverage/image-registries.json",
+    "https://github.com/acaprino/daodan/actions/runs/50802961548",
+    "https://github.com/acaprino/daodan/actions/runs/50802961520"
+   ],
+   "madre": "D03.2",
+   "storia": [
+    {
+     "giro": 6,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. Il proprietario sceglie di indicare il registro delle immagini tra i servizi. Si parte da un ambiente pulito. PR #145 con sette controlli confermati su sette in cinque progetti. I contatti osservati restano a D24.1."
+    },
+    {
+     "giro": 6,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Risposta del proprietario: Si parte da un ambiente pulito, senza immagini Docker già disponibili. Daodan deve identificare il registro delle immagini e inserirlo tra i servizi usati dal progetto. (proprietario, 21 dicembre 2026)"
+    }
+   ]
   },
   {
    "codice": "D03.2d",
@@ -4600,6 +4677,19 @@
     "D01.2",
     "D02.2",
     "D04.7"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 6,
+   "data": "2026-12-21",
+   "testa": "6ad540aa3bf3eb7854ff23aada3b08481a48ca82",
+   "eseguite": [
+    "D03.2b",
+    "D03.2c",
+    "D03.2"
    ],
    "chiuse": [],
    "riparazione": false,

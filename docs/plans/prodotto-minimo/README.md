@@ -7,8 +7,10 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**21 dicembre 2026 · base `develop` a `1f43562d3`.** [D03.2a](../../../benchmarks/stack-coverage/modules.md) è completa nella [PR #139](https://github.com/acaprino/daodan/pull/139).
-D03.2b riparte da GeoLibre e Atuin in W2.
+**21 dicembre 2026 · base `develop` a `8d5826e2d`.** Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
+[D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).
+[D03.2c](../../../benchmarks/stack-coverage/registries.md) include i registri delle immagini nei servizi di preparazione. Sette controlli su sette in cinque progetti.
+La prossima verifica dello stack è D03.2d su pip, Xcode, Nix, SwiftPM e MSBuild.
 D04.2 ([#137](https://github.com/acaprino/daodan/pull/137)) e D17.1 ([#138](https://github.com/acaprino/daodan/pull/138))
 sono in revisione. Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.3 e D17.4.
 

@@ -19,9 +19,9 @@ import hashlib
 import os
 import stat
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
-from daodan.core import confinement
+from daodan.core import confinement, python_manifests
 from daodan.core.languages import detect_language
 from daodan.core.snapshot_store import SnapshotWriter, _plain
 from daodan.formats import detection, linguist_name, linguist_type
@@ -43,7 +43,16 @@ def _holds(why: str, rel: str, value: str | None) -> bool:
         return True
     if value in ("unset", "false"):
         return False
-    return why in EXPRESSIONS and detection.linguist_expressions()[EXPRESSIONS[why]].search(rel) is not None
+    if why not in EXPRESSIONS or not detection.linguist_expressions()[EXPRESSIONS[why]].search(rel):
+        return False
+    if why == "documentation":
+        # Linguist groups documentation projects, examples and prose together. A Python dependency
+        # manifest directly in the documentation root describes its build. Keep examples below it out.
+        path = PurePosixPath(rel)
+        if (str(path.parent).casefold() in {"doc", "docs", "documentation"}
+                and (path.name in {"pyproject.toml", "uv.lock"} or python_manifests.is_requirements(rel))):
+            return False
+    return True
 
 
 def grouped(reasons: dict[str, str | None]) -> list[dict]:

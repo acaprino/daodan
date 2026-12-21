@@ -1,0 +1,5334 @@
+{
+  "inputs": {
+    "module-cases.json": {
+      "before": {
+        "daodan": "b59dfe4b8bef79e24439012c762e56ae742bcbf1",
+        "version": "1.27.6-daodan.21",
+        "archive": "25d419ab994e5923747f579926c03124be04709e82c05653f5a09dadd271a4a5",
+        "cases": "004f027f3ac54f9a7c4662125808f17d9a16f9c734b3f3fe4202e8254befeb3a"
+      },
+      "after": {
+        "daodan": "efcc06ae4c1648b99db4b974d2ff3fcbb2743f5f",
+        "version": "1.27.6-daodan.22",
+        "archive": "e4f5de8d71fca5d23045dff4ccb3cb9c2b7f8135ff58f0d550531332e1ac70d5",
+        "cases": "004f027f3ac54f9a7c4662125808f17d9a16f9c734b3f3fe4202e8254befeb3a"
+      },
+      "base": {
+        "daodan": "8d5826e2d5051deb20540ca9687193445a2a5a94",
+        "version": "1.27.6-daodan.22",
+        "archive": "e4f5de8d71fca5d23045dff4ccb3cb9c2b7f8135ff58f0d550531332e1ac70d5",
+        "cases": "004f027f3ac54f9a7c4662125808f17d9a16f9c734b3f3fe4202e8254befeb3a"
+      },
+      "fixed": {
+        "daodan": "67aeaa7a09157e9118b148556f7a6017f307bb8e",
+        "version": "1.27.6-daodan.22",
+        "archive": "e4f5de8d71fca5d23045dff4ccb3cb9c2b7f8135ff58f0d550531332e1ac70d5",
+        "cases": "004f027f3ac54f9a7c4662125808f17d9a16f9c734b3f3fe4202e8254befeb3a"
+      }
+    },
+    "module-boundaries.json": {
+      "base": {
+        "daodan": "4836ad1ae273594b971b1df3dbaa7643213e48a1",
+        "version": "1.27.6-daodan.22",
+        "archive": "e4f5de8d71fca5d23045dff4ccb3cb9c2b7f8135ff58f0d550531332e1ac70d5",
+        "cases": "09bd8786f8af5ed472975188ddeefa4f5842b411f9768421f6095fa44079a428"
+      },
+      "fixed": {
+        "daodan": "67aeaa7a09157e9118b148556f7a6017f307bb8e",
+        "version": "1.27.6-daodan.22",
+        "archive": "e4f5de8d71fca5d23045dff4ccb3cb9c2b7f8135ff58f0d550531332e1ac70d5",
+        "cases": "09bd8786f8af5ed472975188ddeefa4f5842b411f9768421f6095fa44079a428"
+      }
+    }
+  },
+  "projects": {
+    "normcap": {
+      "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
+      "repo": "https://github.com/dynobo/normcap",
+      "base": {
+        "inventory": {
+          "mkdocs.yml": true,
+          "pyproject.toml": true,
+          "uv.lock": true
+        },
+        "excluded": {},
+        "tools": [
+          "hatchling",
+          "pytest",
+          "python",
+          "ruff",
+          "uv"
+        ],
+        "sources": {
+          "uv": {
+            "source": "uv@0.11.28",
+            "state": "not_run",
+            "commands": 2
+          },
+          "compose": {
+            "source": "compose@5.6.1",
+            "state": "not_needed"
+          },
+          "modules.py": {
+            "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.34.image.3.sdk.1",
+            "state": "ran"
+          },
+          "python-build": {
+            "source": "python-build@daodan/premap/v16",
+            "state": "ran"
+          },
+          "requirements": {
+            "source": "requirements@daodan/premap/v8",
+            "state": "not_needed"
+          }
+        },
+        "gaps": {
+          "evidence_outside_snapshot": 1
+        },
+        "modules": [
+          {
+            "id": "normcap-acaccb76",
+            "paths": [
+              "."
+            ],
+            "provenance": "virtual",
+            "evidence": {
+              "uv": {
+                "path": "uv.lock"
+              },
+              "zensical": {
+                "line": 67,
+                "path": "pyproject.toml"
+              }
+            }
+          }
+        ],
+        "counts": {
+          "configured_services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "starts": {
+            "total": 1,
+            "distinct": 1
+          },
+          "builds": {
+            "total": 0,
+            "distinct": 0
+          },
+          "compose": {
+            "total": 0,
+            "distinct": 0
+          }
+        }
+      },
+      "fixed_changes": {},
+      "rows": [
+        {
+          "root": ".",
+          "technology": "uv",
+          "expected": true,
+          "sites": [
+            "uv.lock:1",
+            "pyproject.toml:6"
+          ],
+          "before": {
+            "scanner": "contradicted",
+            "assignment": "contradicted"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "uv.lock",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "uv.lock"
+              }
+            ],
+            "recipients": [
+              "normcap-acaccb76"
+            ]
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "uv.lock",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "uv.lock"
+              }
+            ],
+            "recipients": [
+              "normcap-acaccb76"
+            ]
+          }
+        },
+        {
+          "root": ".",
+          "technology": "zensical",
+          "expected": true,
+          "sites": [
+            "mkdocs.yml:1",
+            "pyproject.toml:67",
+            "pyproject.toml:106"
+          ],
+          "before": {
+            "scanner": "contradicted",
+            "assignment": "contradicted"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "pyproject.toml",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "zensical"
+              }
+            ],
+            "recipients": [
+              "normcap-acaccb76"
+            ]
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "pyproject.toml",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "zensical"
+              }
+            ],
+            "recipients": [
+              "normcap-acaccb76"
+            ]
+          }
+        },
+        {
+          "root": ".",
+          "technology": "mkdocs",
+          "expected": false,
+          "sites": [
+            "mkdocs.yml:1",
+            "pyproject.toml:67",
+            "pyproject.toml:106"
+          ],
+          "before": {
+            "scanner": "contradicted",
+            "assignment": "contradicted"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          }
+        }
+      ]
+    },
+    "geolibre": {
+      "commit": "70348afb6b27bf8a1fb7f5d634d7ff1d6d389b7b",
+      "repo": "https://github.com/opengeos/GeoLibre",
+      "base": {
+        "inventory": {
+          ".github/workflows/pages.yml": true,
+          "apps/geolibre-desktop/package.json": true,
+          "backend/geolibre_server/pyproject.toml": true,
+          "backend/geolibre_server/uv.lock": true,
+          "docker-compose.yml": true,
+          "mkdocs.yml": true,
+          "package.json": true,
+          "requirements-docs.txt": true
+        },
+        "excluded": {},
+        "tools": [
+          "alembic",
+          "bash",
+          "cargo",
+          "css",
+          "docker",
+          "docker-compose",
+          "esbuild",
+          "eslint",
+          "gradle",
+          "hatchling",
+          "javascript",
+          "jsx",
+          "junit",
+          "kotlin",
+          "nodejs",
+          "npm",
+          "oxlint",
+          "pip",
+          "playwright",
+          "pytest",
+          "python",
+          "rust",
+          "swift",
+          "typescript",
+          "uv",
+          "vite"
+        ],
+        "sources": {
+          "uv": {
+            "source": "uv@0.11.28",
+            "state": "not_run",
+            "commands": 2
+          },
+          "compose": {
+            "source": "compose@5.6.1",
+            "state": "not_run",
+            "commands": 2
+          },
+          "modules.py": {
+            "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.34.image.3.sdk.1",
+            "state": "ran"
+          },
+          "python-build": {
+            "source": "python-build@daodan/premap/v16",
+            "state": "ran"
+          },
+          "requirements": {
+            "source": "requirements@daodan/premap/v8",
+            "state": "ran"
+          },
+          "npm": {
+            "source": "npm@bundled with Node",
+            "state": "not_run",
+            "commands": 2
+          },
+          "cargo": {
+            "source": "cargo@1.99.1",
+            "state": "not_run",
+            "commands": 12
+          }
+        },
+        "gaps": {
+          "host_values_unreadable": 1,
+          "evidence_outside_snapshot": 1
+        },
+        "modules": [
+          {
+            "id": "geolibre-70348afb",
+            "paths": [
+              "."
+            ],
+            "provenance": "virtual",
+            "evidence": {
+              "docker": {
+                "path": ".github/workflows/publish-container.yml"
+              },
+              "docker-compose": {
+                "path": "docker-compose.yml"
+              },
+              "uv": {
+                "path": "backend/geolibre_server/uv.lock"
+              },
+              "zensical": {
+                "line": 1,
+                "path": "requirements-docs.txt"
+              }
+            }
+          },
+          {
+            "id": "geolibre-server-api",
+            "paths": [
+              "backend/geolibre_server_api"
+            ],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": "backend/geolibre_server_api/Dockerfile"
+              }
+            }
+          }
+        ],
+        "counts": {
+          "configured_services": {
+            "total": 4,
+            "distinct": 4
+          },
+          "services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "starts": {
+            "total": 9,
+            "distinct": 9
+          },
+          "builds": {
+            "total": 8,
+            "distinct": 8
+          },
+          "compose": {
+            "total": 0,
+            "distinct": 0
+          }
+        }
+      },
+      "fixed_changes": {
+        "modules": [
+          {
+            "id": "geolibre-70348afb",
+            "paths": [
+              "."
+            ],
+            "provenance": "virtual",
+            "evidence": {
+              "docker": {
+                "path": ".github/workflows/publish-container.yml"
+              },
+              "docker-compose": {
+                "path": "docker-compose.yml"
+              },
+              "zensical": {
+                "line": 1,
+                "path": "requirements-docs.txt"
+              }
+            }
+          },
+          {
+            "id": "geolibre-server-api",
+            "paths": [
+              "backend/geolibre_server_api"
+            ],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": "backend/geolibre_server_api/Dockerfile"
+              }
+            }
+          }
+        ]
+      },
+      "native": {
+        "case": "geolibre",
+        "daodan": "b71c08538c6967bf8f0a68e5f4156f356b27516c",
+        "commit": "70348afb6b27bf8a1fb7f5d634d7ff1d6d389b7b",
+        "repo": "https://github.com/opengeos/GeoLibre",
+        "state": "ran",
+        "seconds": {
+          "snapshot": 153.8,
+          "total": 386.7
+        },
+        "network": [
+          {
+            "host": "github.com",
+            "port": "443",
+            "tool": "cargo",
+            "answer": "once",
+            "by": "flag"
+          },
+          {
+            "host": "codeload.github.com",
+            "port": "443",
+            "tool": "cargo",
+            "answer": "once",
+            "by": "flag"
+          },
+          {
+            "host": "objects.githubusercontent.com",
+            "port": "443",
+            "tool": "cargo",
+            "answer": "once",
+            "by": "flag"
+          },
+          {
+            "host": "release-assets.githubusercontent.com",
+            "port": "443",
+            "tool": "cargo",
+            "answer": "once",
+            "by": "flag"
+          }
+        ],
+        "checkers": [
+          {
+            "checker": "stack-analyser",
+            "state": "ran"
+          }
+        ],
+        "inventory": {
+          ".github/workflows/pages.yml": true,
+          "apps/geolibre-desktop/package.json": true,
+          "backend/geolibre_server/pyproject.toml": true,
+          "backend/geolibre_server/uv.lock": true,
+          "docker-compose.yml": true,
+          "mkdocs.yml": true,
+          "package.json": true,
+          "requirements-docs.txt": true
+        },
+        "excluded": {},
+        "tools": [
+          "alembic",
+          "bash",
+          "cargo",
+          "css",
+          "docker",
+          "docker-compose",
+          "esbuild",
+          "eslint",
+          "gradle",
+          "hatchling",
+          "javascript",
+          "jsx",
+          "junit",
+          "kotlin",
+          "nodejs",
+          "npm",
+          "oxlint",
+          "pip",
+          "playwright",
+          "pytest",
+          "python",
+          "rust",
+          "swift",
+          "typescript",
+          "uv",
+          "vite"
+        ],
+        "gaps": {
+          "host_values_unreadable": 1,
+          "evidence_outside_snapshot": 1
+        },
+        "sources": {
+          "uv": {
+            "source": "uv@0.11.28",
+            "state": "ran"
+          },
+          "compose": {
+            "source": "compose@5.6.1",
+            "state": "ran"
+          },
+          "modules.py": {
+            "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.34.image.3.sdk.1",
+            "state": "ran"
+          },
+          "python-build": {
+            "source": "python-build@daodan/premap/v16",
+            "state": "ran"
+          },
+          "requirements": {
+            "source": "requirements@daodan/premap/v8",
+            "state": "ran"
+          },
+          "npm": {
+            "source": "npm@10.9.9",
+            "state": "ran"
+          },
+          "cargo": {
+            "source": "cargo@1.99.1",
+            "state": "ran"
+          }
+        },
+        "services": [
+          [
+            "docker-compose.yml#L4",
+            "geolibre-web"
+          ],
+          [
+            "docker-compose.yml#L29",
+            "geolibre-server"
+          ],
+          [
+            "docker-compose.yml#L88",
+            "geolibre-collab"
+          ],
+          [
+            "docker-compose.yml#L118",
+            "postgres"
+          ]
+        ],
+        "counts": {
+          "configured_services": {
+            "total": 4,
+            "distinct": 4
+          },
+          "services": {
+            "total": 2,
+            "distinct": 2
+          },
+          "starts": {
+            "total": 12,
+            "distinct": 12
+          },
+          "builds": {
+            "total": 9,
+            "distinct": 9
+          },
+          "compose": {
+            "total": 0,
+            "distinct": 0
+          }
+        },
+        "modules": [
+          {
+            "id": "geolibre-collab-node",
+            "paths": [
+              "workers/collab-node"
+            ],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": "workers/collab-node/Dockerfile"
+              }
+            }
+          },
+          {
+            "id": "geolibre-desktop",
+            "paths": [
+              "apps/geolibre-desktop"
+            ],
+            "provenance": "build",
+            "evidence": {}
+          },
+          {
+            "id": "geolibre-server",
+            "paths": [
+              "backend/geolibre_server"
+            ],
+            "provenance": "build",
+            "evidence": {
+              "uv": {
+                "path": "backend/geolibre_server/uv.lock"
+              }
+            }
+          },
+          {
+            "id": "geolibre-server-api",
+            "paths": [
+              "backend/geolibre_server_api"
+            ],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": "backend/geolibre_server_api/Dockerfile"
+              }
+            }
+          },
+          {
+            "id": "geolibre@.",
+            "paths": [
+              "."
+            ],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": ".github/workflows/publish-container.yml"
+              },
+              "docker-compose": {
+                "path": "docker-compose.yml"
+              },
+              "zensical": {
+                "line": 1,
+                "path": "requirements-docs.txt"
+              }
+            }
+          }
+        ],
+        "rows": [
+          {
+            "root": "backend/geolibre_server",
+            "technology": "uv",
+            "sites": [
+              "backend/geolibre_server/uv.lock:1",
+              "backend/geolibre_server/pyproject.toml:2"
+            ],
+            "expected": true,
+            "signs": [
+              {
+                "line": null,
+                "path": "backend/geolibre_server/uv.lock",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "uv.lock"
+              }
+            ],
+            "scanner": "confirmed",
+            "recipients": [
+              "geolibre-server"
+            ],
+            "assignment": "confirmed"
+          },
+          {
+            "root": ".",
+            "technology": "uv",
+            "sites": [
+              "package.json:2"
+            ],
+            "expected": false,
+            "signs": [],
+            "scanner": "confirmed",
+            "recipients": [],
+            "assignment": "confirmed"
+          },
+          {
+            "root": "apps/geolibre-desktop",
+            "technology": "uv",
+            "sites": [
+              "apps/geolibre-desktop/package.json:2"
+            ],
+            "expected": false,
+            "signs": [],
+            "scanner": "confirmed",
+            "recipients": [],
+            "assignment": "confirmed"
+          },
+          {
+            "root": "apps/geolibre-desktop",
+            "technology": "docker-compose",
+            "sites": [
+              "apps/geolibre-desktop/package.json:2"
+            ],
+            "expected": false,
+            "signs": [],
+            "scanner": "confirmed",
+            "recipients": [],
+            "assignment": "confirmed"
+          },
+          {
+            "root": "apps/geolibre-desktop",
+            "technology": "zensical",
+            "sites": [
+              "apps/geolibre-desktop/package.json:2"
+            ],
+            "expected": false,
+            "signs": [],
+            "scanner": "confirmed",
+            "recipients": [],
+            "assignment": "confirmed"
+          },
+          {
+            "root": "apps/geolibre-desktop",
+            "technology": "mkdocs",
+            "sites": [
+              "apps/geolibre-desktop/package.json:2"
+            ],
+            "expected": false,
+            "signs": [],
+            "scanner": "confirmed",
+            "recipients": [],
+            "assignment": "confirmed"
+          },
+          {
+            "root": ".",
+            "technology": "docker",
+            "sites": [
+              "docker-compose.yml:5"
+            ],
+            "expected": true,
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "scanner": "confirmed",
+            "recipients": [
+              "geolibre@."
+            ],
+            "assignment": "confirmed"
+          },
+          {
+            "root": ".",
+            "technology": "docker-compose",
+            "sites": [
+              "docker-compose.yml:5"
+            ],
+            "expected": true,
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "scanner": "confirmed",
+            "recipients": [
+              "geolibre@."
+            ],
+            "assignment": "confirmed"
+          },
+          {
+            "root": ".",
+            "technology": "zensical",
+            "sites": [
+              "mkdocs.yml:1",
+              "requirements-docs.txt:1",
+              ".github/workflows/pages.yml:146"
+            ],
+            "expected": true,
+            "signs": [
+              {
+                "line": null,
+                "path": "requirements-docs.txt",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "zensical"
+              }
+            ],
+            "scanner": "confirmed",
+            "recipients": [
+              "geolibre@."
+            ],
+            "assignment": "confirmed"
+          },
+          {
+            "root": ".",
+            "technology": "mkdocs",
+            "sites": [
+              "mkdocs.yml:1",
+              "requirements-docs.txt:1",
+              ".github/workflows/pages.yml:146"
+            ],
+            "expected": false,
+            "signs": [],
+            "scanner": "confirmed",
+            "recipients": [],
+            "assignment": "confirmed"
+          }
+        ],
+        "owners": [
+          {
+            "id": "geolibre-desktop",
+            "kind": "npm-package",
+            "provenance": "build",
+            "paths": [
+              "apps/geolibre-desktop"
+            ],
+            "files": [
+              "apps/geolibre-desktop/package.json"
+            ],
+            "ecosystems": [
+              "npm"
+            ]
+          },
+          {
+            "id": "geolibre-server",
+            "kind": "python-project",
+            "provenance": "build",
+            "paths": [
+              "backend/geolibre_server"
+            ],
+            "files": [
+              "backend/geolibre_server/pyproject.toml",
+              "backend/geolibre_server/uv.lock"
+            ],
+            "ecosystems": [
+              "python"
+            ]
+          },
+          {
+            "id": "geolibre@.",
+            "kind": "npm-package",
+            "provenance": "build",
+            "paths": [
+              "."
+            ],
+            "files": [
+              ".github/workflows/pages.yml",
+              "docker-compose.yml",
+              "mkdocs.yml",
+              "package.json",
+              "requirements-docs.txt"
+            ],
+            "ecosystems": [
+              "npm"
+            ]
+          }
+        ],
+        "source_gaps": {
+          "dependency_unresolved": 2,
+          "not_executed": 5,
+          "toolchain_undeclared": 3,
+          "model_partial": 30,
+          "model_failed": 2,
+          "dependency_check_unavailable": 2,
+          "restore_failed": 2,
+          "code_outside_units": 1,
+          "no_analyzer": 6
+        },
+        "units": [
+          {
+            "root": ".",
+            "kind": "npm-package",
+            "manifest": "package.json"
+          },
+          {
+            "root": ".",
+            "kind": "python-project",
+            "manifest": "requirements-docs.txt"
+          },
+          {
+            "root": "apps/geolibre-desktop",
+            "kind": "npm-package",
+            "manifest": "apps/geolibre-desktop/package.json"
+          },
+          {
+            "root": "backend/geolibre_server",
+            "kind": "python-project",
+            "manifest": "backend/geolibre_server/pyproject.toml"
+          }
+        ],
+        "vm_seconds": 463
+      },
+      "rows": [
+        {
+          "root": "backend/geolibre_server",
+          "technology": "uv",
+          "expected": true,
+          "sites": [
+            "backend/geolibre_server/uv.lock:1",
+            "backend/geolibre_server/pyproject.toml:2"
+          ],
+          "before": {
+            "scanner": "contradicted",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "backend/geolibre_server/uv.lock",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "uv.lock"
+              }
+            ],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "backend/geolibre_server/uv.lock",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "uv.lock"
+              }
+            ],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "geolibre-server"
+            ],
+            "recipients": {
+              "geolibre-server": {
+                "path": "backend/geolibre_server/uv.lock"
+              }
+            },
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": ".",
+          "technology": "uv",
+          "expected": false,
+          "sites": [
+            "package.json:2"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "contradicted"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "contradicted",
+            "signs": [],
+            "recipients": [
+              "geolibre-70348afb"
+            ]
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "geolibre@."
+            ],
+            "recipients": {},
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": "apps/geolibre-desktop",
+          "technology": "uv",
+          "expected": false,
+          "sites": [
+            "apps/geolibre-desktop/package.json:2"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "geolibre-desktop"
+            ],
+            "recipients": {},
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": "apps/geolibre-desktop",
+          "technology": "docker-compose",
+          "expected": false,
+          "sites": [
+            "apps/geolibre-desktop/package.json:2"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "geolibre-desktop"
+            ],
+            "recipients": {},
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": "apps/geolibre-desktop",
+          "technology": "zensical",
+          "expected": false,
+          "sites": [
+            "apps/geolibre-desktop/package.json:2"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "geolibre-desktop"
+            ],
+            "recipients": {},
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": "apps/geolibre-desktop",
+          "technology": "mkdocs",
+          "expected": false,
+          "sites": [
+            "apps/geolibre-desktop/package.json:2"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "geolibre-desktop"
+            ],
+            "recipients": {},
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": ".",
+          "technology": "docker",
+          "expected": true,
+          "sites": [
+            "docker-compose.yml:5"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "recipients": [
+              "geolibre-70348afb"
+            ]
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "recipients": [
+              "geolibre-70348afb"
+            ]
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "geolibre@."
+            ],
+            "recipients": {
+              "geolibre@.": {
+                "path": ".github/workflows/publish-container.yml"
+              }
+            },
+            "assignment": "pending",
+            "reason": "different evidence site"
+          }
+        },
+        {
+          "root": ".",
+          "technology": "docker-compose",
+          "expected": true,
+          "sites": [
+            "docker-compose.yml:5"
+          ],
+          "before": {
+            "scanner": "contradicted",
+            "assignment": "contradicted"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "recipients": [
+              "geolibre-70348afb"
+            ]
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "recipients": [
+              "geolibre-70348afb"
+            ]
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "geolibre@."
+            ],
+            "recipients": {
+              "geolibre@.": {
+                "path": "docker-compose.yml"
+              }
+            },
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": ".",
+          "technology": "zensical",
+          "expected": true,
+          "sites": [
+            "mkdocs.yml:1",
+            "requirements-docs.txt:1",
+            ".github/workflows/pages.yml:146"
+          ],
+          "before": {
+            "scanner": "contradicted",
+            "assignment": "contradicted"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "requirements-docs.txt",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "zensical"
+              }
+            ],
+            "recipients": [
+              "geolibre-70348afb"
+            ]
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "requirements-docs.txt",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "zensical"
+              }
+            ],
+            "recipients": [
+              "geolibre-70348afb"
+            ]
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "geolibre@."
+            ],
+            "recipients": {
+              "geolibre@.": {
+                "line": 1,
+                "path": "requirements-docs.txt"
+              }
+            },
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": ".",
+          "technology": "mkdocs",
+          "expected": false,
+          "sites": [
+            "mkdocs.yml:1",
+            "requirements-docs.txt:1",
+            ".github/workflows/pages.yml:146"
+          ],
+          "before": {
+            "scanner": "contradicted",
+            "assignment": "contradicted"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "geolibre@."
+            ],
+            "recipients": {},
+            "assignment": "confirmed"
+          }
+        }
+      ]
+    },
+    "ctfd": {
+      "commit": "485d59e7bff790424f093be80ea9f6031b631f2d",
+      "repo": "https://github.com/CTFd/CTFd",
+      "base": {
+        "inventory": {
+          "CTFd/themes/core/package.json": true,
+          "docker-compose.yml": true,
+          "pyproject.toml": true,
+          "uv.lock": true
+        },
+        "excluded": {},
+        "tools": [
+          "alembic",
+          "bash",
+          "css",
+          "docker",
+          "docker-compose",
+          "eslint",
+          "gunicorn",
+          "javascript",
+          "make",
+          "nodejs",
+          "prettier",
+          "pytest",
+          "python",
+          "ruff",
+          "scss",
+          "setuptools",
+          "uv",
+          "vite",
+          "vue-sfc-compiler",
+          "vuejs",
+          "yarn"
+        ],
+        "sources": {
+          "uv": {
+            "source": "uv@0.11.28",
+            "state": "not_run",
+            "commands": 2
+          },
+          "compose": {
+            "source": "compose@5.6.1",
+            "state": "not_run",
+            "commands": 2
+          },
+          "modules.py": {
+            "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.34.image.3.sdk.1",
+            "state": "ran"
+          },
+          "python-build": {
+            "source": "python-build@daodan/premap/v16",
+            "state": "ran"
+          },
+          "requirements": {
+            "source": "requirements@daodan/premap/v8",
+            "state": "ran"
+          },
+          "npm": {
+            "source": "npm@bundled with Node",
+            "state": "not_run",
+            "commands": 2
+          }
+        },
+        "gaps": {
+          "host_values_unreadable": 1,
+          "evidence_outside_snapshot": 1
+        },
+        "modules": [
+          {
+            "id": "ctfd-485d59e7",
+            "paths": [
+              "."
+            ],
+            "provenance": "virtual",
+            "evidence": {
+              "docker": {
+                "path": ".github/workflows/docker-build.yml"
+              },
+              "docker-compose": {
+                "path": "docker-compose.yml"
+              },
+              "uv": {
+                "path": "uv.lock"
+              }
+            }
+          }
+        ],
+        "counts": {
+          "configured_services": {
+            "total": 5,
+            "distinct": 5
+          },
+          "services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "starts": {
+            "total": 2,
+            "distinct": 2
+          },
+          "builds": {
+            "total": 2,
+            "distinct": 2
+          },
+          "compose": {
+            "total": 0,
+            "distinct": 0
+          }
+        }
+      },
+      "fixed_changes": {},
+      "native": {
+        "case": "ctfd",
+        "daodan": "b71c08538c6967bf8f0a68e5f4156f356b27516c",
+        "commit": "485d59e7bff790424f093be80ea9f6031b631f2d",
+        "repo": "https://github.com/CTFd/CTFd",
+        "state": "ran",
+        "seconds": {
+          "snapshot": 69.9,
+          "total": 168.5
+        },
+        "network": [
+          {
+            "host": "github.com",
+            "port": "443",
+            "tool": "npm",
+            "answer": "once",
+            "by": "flag"
+          },
+          {
+            "host": "codeload.github.com",
+            "port": "443",
+            "tool": "npm",
+            "answer": "once",
+            "by": "flag"
+          },
+          {
+            "host": "objects.githubusercontent.com",
+            "port": "443",
+            "tool": "npm",
+            "answer": "once",
+            "by": "flag"
+          },
+          {
+            "host": "release-assets.githubusercontent.com",
+            "port": "443",
+            "tool": "npm",
+            "answer": "once",
+            "by": "flag"
+          }
+        ],
+        "checkers": [
+          {
+            "checker": "stack-analyser",
+            "state": "ran"
+          }
+        ],
+        "inventory": {
+          "CTFd/themes/core/package.json": true,
+          "docker-compose.yml": true,
+          "pyproject.toml": true,
+          "uv.lock": true
+        },
+        "excluded": {},
+        "tools": [
+          "alembic",
+          "bash",
+          "css",
+          "docker",
+          "docker-compose",
+          "eslint",
+          "gunicorn",
+          "javascript",
+          "make",
+          "nodejs",
+          "prettier",
+          "pytest",
+          "python",
+          "ruff",
+          "scss",
+          "setuptools",
+          "uv",
+          "vite",
+          "vue-sfc-compiler",
+          "vuejs",
+          "yarn"
+        ],
+        "gaps": {
+          "host_values_unreadable": 1,
+          "evidence_outside_snapshot": 1
+        },
+        "sources": {
+          "uv": {
+            "source": "uv@0.11.28",
+            "state": "ran"
+          },
+          "compose": {
+            "source": "compose@5.6.1",
+            "state": "ran"
+          },
+          "modules.py": {
+            "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.34.image.3.sdk.1",
+            "state": "ran"
+          },
+          "python-build": {
+            "source": "python-build@daodan/premap/v16",
+            "state": "ran"
+          },
+          "requirements": {
+            "source": "requirements@daodan/premap/v8",
+            "state": "ran"
+          },
+          "npm": {
+            "source": "npm@10.8.2",
+            "state": "ran"
+          }
+        },
+        "services": [
+          [
+            "docker-compose.yml#L2",
+            "ctfd"
+          ],
+          [
+            "docker-compose.yml#L32",
+            "permissions"
+          ],
+          [
+            "docker-compose.yml#L40",
+            "nginx"
+          ],
+          [
+            "docker-compose.yml#L50",
+            "db"
+          ],
+          [
+            "docker-compose.yml#L66",
+            "cache"
+          ]
+        ],
+        "counts": {
+          "configured_services": {
+            "total": 5,
+            "distinct": 5
+          },
+          "services": {
+            "total": 8,
+            "distinct": 8
+          },
+          "starts": {
+            "total": 4,
+            "distinct": 4
+          },
+          "builds": {
+            "total": 2,
+            "distinct": 2
+          },
+          "compose": {
+            "total": 0,
+            "distinct": 0
+          }
+        },
+        "modules": [
+          {
+            "id": "cache",
+            "paths": [],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": "docker-compose.yml"
+              },
+              "docker-compose": {
+                "path": "docker-compose.yml"
+              }
+            }
+          },
+          {
+            "id": "core-beta",
+            "paths": [
+              "CTFd/themes/core"
+            ],
+            "provenance": "build",
+            "evidence": {}
+          },
+          {
+            "id": "ctfd",
+            "paths": [],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": "docker-compose.yml"
+              },
+              "docker-compose": {
+                "path": "docker-compose.yml"
+              }
+            }
+          },
+          {
+            "id": "ctfd@.",
+            "paths": [
+              "."
+            ],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": ".github/workflows/docker-build.yml"
+              },
+              "docker-compose": {
+                "path": "docker-compose.yml"
+              },
+              "uv": {
+                "path": "uv.lock"
+              }
+            }
+          },
+          {
+            "id": "db",
+            "paths": [],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": "docker-compose.yml"
+              },
+              "docker-compose": {
+                "path": "docker-compose.yml"
+              }
+            }
+          },
+          {
+            "id": "nginx",
+            "paths": [],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": "docker-compose.yml"
+              },
+              "docker-compose": {
+                "path": "docker-compose.yml"
+              }
+            }
+          },
+          {
+            "id": "permissions",
+            "paths": [],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": "docker-compose.yml"
+              },
+              "docker-compose": {
+                "path": "docker-compose.yml"
+              }
+            }
+          }
+        ],
+        "rows": [
+          {
+            "root": ".",
+            "technology": "uv",
+            "sites": [
+              "uv.lock:1",
+              "pyproject.toml:2"
+            ],
+            "expected": true,
+            "signs": [
+              {
+                "line": null,
+                "path": "uv.lock",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "uv.lock"
+              }
+            ],
+            "scanner": "confirmed",
+            "recipients": [
+              "ctfd@."
+            ],
+            "assignment": "confirmed"
+          },
+          {
+            "root": ".",
+            "technology": "docker",
+            "sites": [
+              "docker-compose.yml:3"
+            ],
+            "expected": true,
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "scanner": "confirmed",
+            "recipients": [
+              "ctfd@."
+            ],
+            "assignment": "confirmed"
+          },
+          {
+            "root": ".",
+            "technology": "docker-compose",
+            "sites": [
+              "docker-compose.yml:3"
+            ],
+            "expected": true,
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "scanner": "confirmed",
+            "recipients": [
+              "ctfd@."
+            ],
+            "assignment": "confirmed"
+          },
+          {
+            "root": "CTFd/themes/core",
+            "technology": "uv",
+            "sites": [
+              "CTFd/themes/core/package.json:2"
+            ],
+            "expected": false,
+            "signs": [],
+            "scanner": "confirmed",
+            "recipients": [],
+            "assignment": "confirmed"
+          },
+          {
+            "root": "CTFd/themes/core",
+            "technology": "docker-compose",
+            "sites": [
+              "CTFd/themes/core/package.json:2"
+            ],
+            "expected": false,
+            "signs": [],
+            "scanner": "confirmed",
+            "recipients": [],
+            "assignment": "confirmed"
+          }
+        ],
+        "owners": [
+          {
+            "id": "cache",
+            "kind": "compose-service",
+            "provenance": "build",
+            "paths": [],
+            "files": [
+              "docker-compose.yml"
+            ],
+            "ecosystems": [
+              "docker-compose"
+            ]
+          },
+          {
+            "id": "core-beta",
+            "kind": "npm-package",
+            "provenance": "build",
+            "paths": [
+              "CTFd/themes/core"
+            ],
+            "files": [
+              "CTFd/themes/core/package.json"
+            ],
+            "ecosystems": [
+              "npm"
+            ]
+          },
+          {
+            "id": "ctfd",
+            "kind": "compose-service",
+            "provenance": "build",
+            "paths": [],
+            "files": [
+              "docker-compose.yml"
+            ],
+            "ecosystems": [
+              "docker-compose"
+            ]
+          },
+          {
+            "id": "ctfd@.",
+            "kind": "python-project",
+            "provenance": "build",
+            "paths": [
+              "."
+            ],
+            "files": [
+              "docker-compose.yml",
+              "pyproject.toml",
+              "uv.lock"
+            ],
+            "ecosystems": [
+              "python"
+            ]
+          },
+          {
+            "id": "db",
+            "kind": "compose-service",
+            "provenance": "build",
+            "paths": [],
+            "files": [
+              "docker-compose.yml"
+            ],
+            "ecosystems": [
+              "docker-compose"
+            ]
+          },
+          {
+            "id": "nginx",
+            "kind": "compose-service",
+            "provenance": "build",
+            "paths": [],
+            "files": [
+              "docker-compose.yml"
+            ],
+            "ecosystems": [
+              "docker-compose"
+            ]
+          },
+          {
+            "id": "permissions",
+            "kind": "compose-service",
+            "provenance": "build",
+            "paths": [],
+            "files": [
+              "docker-compose.yml"
+            ],
+            "ecosystems": [
+              "docker-compose"
+            ]
+          }
+        ],
+        "source_gaps": {
+          "model_partial": 1,
+          "code_outside_units": 1,
+          "no_analyzer": 6
+        },
+        "units": [
+          {
+            "root": ".",
+            "kind": "compose-service",
+            "manifest": "docker-compose.yml"
+          },
+          {
+            "root": ".",
+            "kind": "compose-service",
+            "manifest": "docker-compose.yml"
+          },
+          {
+            "root": ".",
+            "kind": "compose-service",
+            "manifest": "docker-compose.yml"
+          },
+          {
+            "root": ".",
+            "kind": "compose-service",
+            "manifest": "docker-compose.yml"
+          },
+          {
+            "root": ".",
+            "kind": "compose-service",
+            "manifest": "docker-compose.yml"
+          },
+          {
+            "root": ".",
+            "kind": "python-project",
+            "manifest": "pyproject.toml"
+          },
+          {
+            "root": "CTFd/themes/core",
+            "kind": "npm-package",
+            "manifest": "CTFd/themes/core/package.json"
+          }
+        ],
+        "vm_seconds": 241
+      },
+      "rows": [
+        {
+          "root": ".",
+          "technology": "uv",
+          "expected": true,
+          "sites": [
+            "uv.lock:1",
+            "pyproject.toml:2"
+          ],
+          "before": {
+            "scanner": "contradicted",
+            "assignment": "contradicted"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "uv.lock",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "uv.lock"
+              }
+            ],
+            "recipients": [
+              "ctfd-485d59e7"
+            ]
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "uv.lock",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "uv.lock"
+              }
+            ],
+            "recipients": [
+              "ctfd-485d59e7"
+            ]
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "ctfd@."
+            ],
+            "recipients": {
+              "ctfd@.": {
+                "path": "uv.lock"
+              }
+            },
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": ".",
+          "technology": "docker",
+          "expected": true,
+          "sites": [
+            "docker-compose.yml:3"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "recipients": [
+              "ctfd-485d59e7"
+            ]
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "recipients": [
+              "ctfd-485d59e7"
+            ]
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "cache",
+              "ctfd",
+              "ctfd@.",
+              "db",
+              "nginx",
+              "permissions"
+            ],
+            "recipients": {
+              "cache": {
+                "path": "docker-compose.yml"
+              },
+              "ctfd": {
+                "path": "docker-compose.yml"
+              },
+              "ctfd@.": {
+                "path": ".github/workflows/docker-build.yml"
+              },
+              "db": {
+                "path": "docker-compose.yml"
+              },
+              "nginx": {
+                "path": "docker-compose.yml"
+              },
+              "permissions": {
+                "path": "docker-compose.yml"
+              }
+            },
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": ".",
+          "technology": "docker-compose",
+          "expected": true,
+          "sites": [
+            "docker-compose.yml:3"
+          ],
+          "before": {
+            "scanner": "contradicted",
+            "assignment": "contradicted"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "recipients": [
+              "ctfd-485d59e7"
+            ]
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "recipients": [
+              "ctfd-485d59e7"
+            ]
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "cache",
+              "ctfd",
+              "ctfd@.",
+              "db",
+              "nginx",
+              "permissions"
+            ],
+            "recipients": {
+              "cache": {
+                "path": "docker-compose.yml"
+              },
+              "ctfd": {
+                "path": "docker-compose.yml"
+              },
+              "ctfd@.": {
+                "path": "docker-compose.yml"
+              },
+              "db": {
+                "path": "docker-compose.yml"
+              },
+              "nginx": {
+                "path": "docker-compose.yml"
+              },
+              "permissions": {
+                "path": "docker-compose.yml"
+              }
+            },
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": "CTFd/themes/core",
+          "technology": "uv",
+          "expected": false,
+          "sites": [
+            "CTFd/themes/core/package.json:2"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "core-beta"
+            ],
+            "recipients": {},
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": "CTFd/themes/core",
+          "technology": "docker-compose",
+          "expected": false,
+          "sites": [
+            "CTFd/themes/core/package.json:2"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "core-beta"
+            ],
+            "recipients": {},
+            "assignment": "confirmed"
+          }
+        }
+      ]
+    },
+    "linkding": {
+      "commit": "27b7303baf41bb28babc610ac8eaa486e1ddfab5",
+      "repo": "https://github.com/sissbruecker/linkding",
+      "base": {
+        "inventory": {
+          "docker-compose.yml": true,
+          "scripts/test-environments/authelia-oidc/compose.yml": true,
+          "scripts/test-environments/postgres/compose.yml": true
+        },
+        "excluded": {},
+        "tools": [
+          "bash",
+          "css",
+          "docker",
+          "docker-compose",
+          "esbuild",
+          "javascript",
+          "make",
+          "nodejs",
+          "npm",
+          "playwright",
+          "prettier",
+          "pytest",
+          "python",
+          "ruff",
+          "uv"
+        ],
+        "sources": {
+          "uv": {
+            "source": "uv@0.11.28",
+            "state": "not_run",
+            "commands": 2
+          },
+          "compose": {
+            "source": "compose@5.6.1",
+            "state": "not_run",
+            "commands": 7
+          },
+          "modules.py": {
+            "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.34.image.3.sdk.1",
+            "state": "ran"
+          },
+          "python-build": {
+            "source": "python-build@daodan/premap/v16",
+            "state": "ran"
+          },
+          "requirements": {
+            "source": "requirements@daodan/premap/v8",
+            "state": "not_needed"
+          },
+          "npm": {
+            "source": "npm@bundled with Node",
+            "state": "not_run",
+            "commands": 2
+          }
+        },
+        "gaps": {
+          "evidence_outside_snapshot": 1
+        },
+        "modules": [
+          {
+            "id": "linkding-27b7303b",
+            "paths": [
+              "."
+            ],
+            "provenance": "virtual",
+            "evidence": {
+              "docker": {
+                "path": ".github/workflows/build-test.yaml"
+              },
+              "docker-compose": {
+                "path": "docker-compose.yml"
+              }
+            }
+          }
+        ],
+        "counts": {
+          "configured_services": {
+            "total": 6,
+            "distinct": 6
+          },
+          "services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "starts": {
+            "total": 3,
+            "distinct": 3
+          },
+          "builds": {
+            "total": 2,
+            "distinct": 2
+          },
+          "compose": {
+            "total": 0,
+            "distinct": 0
+          }
+        }
+      },
+      "fixed_changes": {},
+      "native": {
+        "case": "linkding",
+        "daodan": "b71c08538c6967bf8f0a68e5f4156f356b27516c",
+        "commit": "27b7303baf41bb28babc610ac8eaa486e1ddfab5",
+        "repo": "https://github.com/sissbruecker/linkding",
+        "state": "ran",
+        "seconds": {
+          "snapshot": 12.9,
+          "total": 113.4
+        },
+        "network": [
+          {
+            "host": "github.com",
+            "port": "443",
+            "tool": "npm",
+            "answer": "once",
+            "by": "flag"
+          },
+          {
+            "host": "codeload.github.com",
+            "port": "443",
+            "tool": "npm",
+            "answer": "once",
+            "by": "flag"
+          },
+          {
+            "host": "objects.githubusercontent.com",
+            "port": "443",
+            "tool": "npm",
+            "answer": "once",
+            "by": "flag"
+          },
+          {
+            "host": "release-assets.githubusercontent.com",
+            "port": "443",
+            "tool": "npm",
+            "answer": "once",
+            "by": "flag"
+          }
+        ],
+        "checkers": [
+          {
+            "checker": "stack-analyser",
+            "state": "ran"
+          }
+        ],
+        "inventory": {
+          "docker-compose.yml": true,
+          "scripts/test-environments/authelia-oidc/compose.yml": true,
+          "scripts/test-environments/postgres/compose.yml": true
+        },
+        "excluded": {},
+        "tools": [
+          "bash",
+          "css",
+          "docker",
+          "docker-compose",
+          "esbuild",
+          "javascript",
+          "make",
+          "nodejs",
+          "npm",
+          "playwright",
+          "prettier",
+          "pytest",
+          "python",
+          "ruff",
+          "uv"
+        ],
+        "gaps": {
+          "evidence_outside_snapshot": 1
+        },
+        "sources": {
+          "uv": {
+            "source": "uv@0.11.28",
+            "state": "ran"
+          },
+          "compose": {
+            "source": "compose@5.6.1",
+            "state": "ran"
+          },
+          "modules.py": {
+            "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.34.image.3.sdk.1",
+            "state": "ran"
+          },
+          "python-build": {
+            "source": "python-build@daodan/premap/v16",
+            "state": "ran"
+          },
+          "requirements": {
+            "source": "requirements@daodan/premap/v8",
+            "state": "not_needed"
+          },
+          "npm": {
+            "source": "npm@10.9.9",
+            "state": "ran"
+          }
+        },
+        "services": [
+          [
+            "docker-compose.yml#L2",
+            "linkding"
+          ],
+          [
+            "scripts/test-environments/authelia-oidc/compose.yml#L10",
+            "linkding"
+          ],
+          [
+            "scripts/test-environments/authelia-oidc/compose.yml#L30",
+            "authelia"
+          ],
+          [
+            "scripts/test-environments/authelia-oidc/compose.yml#L42",
+            "traefik"
+          ],
+          [
+            "scripts/test-environments/postgres/compose.yml#L6",
+            "postgres"
+          ],
+          [
+            "scripts/test-environments/postgres/compose.yml#L18",
+            "linkding"
+          ]
+        ],
+        "counts": {
+          "configured_services": {
+            "total": 6,
+            "distinct": 6
+          },
+          "services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "starts": {
+            "total": 3,
+            "distinct": 3
+          },
+          "builds": {
+            "total": 2,
+            "distinct": 2
+          },
+          "compose": {
+            "total": 0,
+            "distinct": 0
+          }
+        },
+        "modules": [
+          {
+            "id": "authelia",
+            "paths": [],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": "scripts/test-environments/authelia-oidc/compose.yml"
+              },
+              "docker-compose": {
+                "path": "scripts/test-environments/authelia-oidc/compose.yml"
+              }
+            }
+          },
+          {
+            "id": "linkding",
+            "paths": [],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": "docker-compose.yml"
+              },
+              "docker-compose": {
+                "path": "docker-compose.yml"
+              }
+            }
+          },
+          {
+            "id": "linkding@.",
+            "paths": [
+              "."
+            ],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": ".github/workflows/build-test.yaml"
+              },
+              "docker-compose": {
+                "path": "docker-compose.yml"
+              }
+            }
+          },
+          {
+            "id": "linkding@.+",
+            "paths": [
+              "."
+            ],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": ".github/workflows/build-test.yaml"
+              },
+              "docker-compose": {
+                "path": "docker-compose.yml"
+              }
+            }
+          },
+          {
+            "id": "linkding@scripts/test-environments/authelia-oidc",
+            "paths": [],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": "scripts/test-environments/authelia-oidc/compose.yml"
+              },
+              "docker-compose": {
+                "path": "scripts/test-environments/authelia-oidc/compose.yml"
+              }
+            }
+          },
+          {
+            "id": "linkding@scripts/test-environments/postgres",
+            "paths": [],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": "scripts/test-environments/postgres/compose.yml"
+              },
+              "docker-compose": {
+                "path": "scripts/test-environments/postgres/compose.yml"
+              }
+            }
+          },
+          {
+            "id": "postgres",
+            "paths": [],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": "scripts/test-environments/postgres/compose.yml"
+              },
+              "docker-compose": {
+                "path": "scripts/test-environments/postgres/compose.yml"
+              }
+            }
+          },
+          {
+            "id": "traefik",
+            "paths": [],
+            "provenance": "build",
+            "evidence": {
+              "docker": {
+                "path": "scripts/test-environments/authelia-oidc/compose.yml"
+              },
+              "docker-compose": {
+                "path": "scripts/test-environments/authelia-oidc/compose.yml"
+              }
+            }
+          }
+        ],
+        "rows": [
+          {
+            "root": ".",
+            "technology": "docker",
+            "sites": [
+              "docker-compose.yml:4"
+            ],
+            "expected": true,
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "scanner": "confirmed",
+            "recipients": [
+              "linkding@.",
+              "linkding@.+"
+            ],
+            "assignment": "confirmed"
+          },
+          {
+            "root": ".",
+            "technology": "docker-compose",
+            "sites": [
+              "docker-compose.yml:4"
+            ],
+            "expected": true,
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "scanner": "confirmed",
+            "recipients": [
+              "linkding@.",
+              "linkding@.+"
+            ],
+            "assignment": "confirmed"
+          },
+          {
+            "root": "scripts/test-environments/authelia-oidc",
+            "technology": "docker",
+            "sites": [
+              "scripts/test-environments/authelia-oidc/compose.yml:11"
+            ],
+            "expected": true,
+            "signs": [
+              {
+                "line": null,
+                "path": "scripts/test-environments/authelia-oidc/compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "compose.yml"
+              }
+            ],
+            "scanner": "confirmed",
+            "recipients": [],
+            "assignment": "pending"
+          },
+          {
+            "root": "scripts/test-environments/authelia-oidc",
+            "technology": "docker-compose",
+            "sites": [
+              "scripts/test-environments/authelia-oidc/compose.yml:11"
+            ],
+            "expected": true,
+            "signs": [
+              {
+                "line": null,
+                "path": "scripts/test-environments/authelia-oidc/compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "compose.yml"
+              }
+            ],
+            "scanner": "confirmed",
+            "recipients": [],
+            "assignment": "pending"
+          },
+          {
+            "root": "scripts/test-environments/postgres",
+            "technology": "docker",
+            "sites": [
+              "scripts/test-environments/postgres/compose.yml:7"
+            ],
+            "expected": true,
+            "signs": [
+              {
+                "line": null,
+                "path": "scripts/test-environments/postgres/compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "compose.yml"
+              }
+            ],
+            "scanner": "confirmed",
+            "recipients": [],
+            "assignment": "pending"
+          },
+          {
+            "root": "scripts/test-environments/postgres",
+            "technology": "docker-compose",
+            "sites": [
+              "scripts/test-environments/postgres/compose.yml:7"
+            ],
+            "expected": true,
+            "signs": [
+              {
+                "line": null,
+                "path": "scripts/test-environments/postgres/compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "compose.yml"
+              }
+            ],
+            "scanner": "confirmed",
+            "recipients": [],
+            "assignment": "pending"
+          }
+        ],
+        "owners": [
+          {
+            "id": "authelia",
+            "kind": "compose-service",
+            "provenance": "build",
+            "paths": [],
+            "files": [
+              "scripts/test-environments/authelia-oidc/compose.yml"
+            ],
+            "ecosystems": [
+              "docker-compose"
+            ]
+          },
+          {
+            "id": "linkding",
+            "kind": "compose-service",
+            "provenance": "build",
+            "paths": [],
+            "files": [
+              "docker-compose.yml"
+            ],
+            "ecosystems": [
+              "docker-compose"
+            ]
+          },
+          {
+            "id": "linkding@.",
+            "kind": "npm-package",
+            "provenance": "build",
+            "paths": [
+              "."
+            ],
+            "files": [
+              "docker-compose.yml",
+              "scripts/test-environments/authelia-oidc/compose.yml",
+              "scripts/test-environments/postgres/compose.yml"
+            ],
+            "ecosystems": [
+              "npm"
+            ]
+          },
+          {
+            "id": "linkding@.+",
+            "kind": "python-project",
+            "provenance": "build",
+            "paths": [
+              "."
+            ],
+            "files": [
+              "docker-compose.yml",
+              "scripts/test-environments/authelia-oidc/compose.yml",
+              "scripts/test-environments/postgres/compose.yml"
+            ],
+            "ecosystems": [
+              "python"
+            ]
+          },
+          {
+            "id": "linkding@scripts/test-environments/authelia-oidc",
+            "kind": "compose-service",
+            "provenance": "build",
+            "paths": [],
+            "files": [
+              "scripts/test-environments/authelia-oidc/compose.yml"
+            ],
+            "ecosystems": [
+              "docker-compose"
+            ]
+          },
+          {
+            "id": "linkding@scripts/test-environments/postgres",
+            "kind": "compose-service",
+            "provenance": "build",
+            "paths": [],
+            "files": [
+              "scripts/test-environments/postgres/compose.yml"
+            ],
+            "ecosystems": [
+              "docker-compose"
+            ]
+          },
+          {
+            "id": "postgres",
+            "kind": "compose-service",
+            "provenance": "build",
+            "paths": [],
+            "files": [
+              "scripts/test-environments/postgres/compose.yml"
+            ],
+            "ecosystems": [
+              "docker-compose"
+            ]
+          },
+          {
+            "id": "traefik",
+            "kind": "compose-service",
+            "provenance": "build",
+            "paths": [],
+            "files": [
+              "scripts/test-environments/authelia-oidc/compose.yml"
+            ],
+            "ecosystems": [
+              "docker-compose"
+            ]
+          }
+        ],
+        "source_gaps": {
+          "not_executed": 2,
+          "model_partial": 1,
+          "toolchain_unavailable": 2,
+          "dependency_check_unavailable": 2,
+          "no_analyzer": 3
+        },
+        "units": [
+          {
+            "root": ".",
+            "kind": "compose-service",
+            "manifest": "docker-compose.yml"
+          },
+          {
+            "root": ".",
+            "kind": "npm-package",
+            "manifest": "package.json"
+          },
+          {
+            "root": ".",
+            "kind": "python-project",
+            "manifest": "pyproject.toml"
+          },
+          {
+            "root": "scripts/test-environments/authelia-oidc",
+            "kind": "compose-service",
+            "manifest": "scripts/test-environments/authelia-oidc/compose.yml"
+          },
+          {
+            "root": "scripts/test-environments/authelia-oidc",
+            "kind": "compose-service",
+            "manifest": "scripts/test-environments/authelia-oidc/compose.yml"
+          },
+          {
+            "root": "scripts/test-environments/authelia-oidc",
+            "kind": "compose-service",
+            "manifest": "scripts/test-environments/authelia-oidc/compose.yml"
+          },
+          {
+            "root": "scripts/test-environments/postgres",
+            "kind": "compose-service",
+            "manifest": "scripts/test-environments/postgres/compose.yml"
+          },
+          {
+            "root": "scripts/test-environments/postgres",
+            "kind": "compose-service",
+            "manifest": "scripts/test-environments/postgres/compose.yml"
+          }
+        ],
+        "vm_seconds": 185
+      },
+      "rows": [
+        {
+          "root": ".",
+          "technology": "docker",
+          "expected": true,
+          "sites": [
+            "docker-compose.yml:4"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "recipients": [
+              "linkding-27b7303b"
+            ]
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "recipients": [
+              "linkding-27b7303b"
+            ]
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "linkding",
+              "linkding@.",
+              "linkding@.+"
+            ],
+            "recipients": {
+              "linkding": {
+                "path": "docker-compose.yml"
+              },
+              "linkding@.": {
+                "path": ".github/workflows/build-test.yaml"
+              },
+              "linkding@.+": {
+                "path": ".github/workflows/build-test.yaml"
+              }
+            },
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": ".",
+          "technology": "docker-compose",
+          "expected": true,
+          "sites": [
+            "docker-compose.yml:4"
+          ],
+          "before": {
+            "scanner": "contradicted",
+            "assignment": "contradicted"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "recipients": [
+              "linkding-27b7303b"
+            ]
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "docker-compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "docker-compose.yml"
+              }
+            ],
+            "recipients": [
+              "linkding-27b7303b"
+            ]
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "linkding",
+              "linkding@.",
+              "linkding@.+"
+            ],
+            "recipients": {
+              "linkding": {
+                "path": "docker-compose.yml"
+              },
+              "linkding@.": {
+                "path": "docker-compose.yml"
+              },
+              "linkding@.+": {
+                "path": "docker-compose.yml"
+              }
+            },
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": "scripts/test-environments/authelia-oidc",
+          "technology": "docker",
+          "expected": true,
+          "sites": [
+            "scripts/test-environments/authelia-oidc/compose.yml:11"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "scripts/test-environments/authelia-oidc/compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "compose.yml"
+              }
+            ],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "scripts/test-environments/authelia-oidc/compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "compose.yml"
+              }
+            ],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "authelia",
+              "linkding@scripts/test-environments/authelia-oidc",
+              "traefik"
+            ],
+            "recipients": {
+              "authelia": {
+                "path": "scripts/test-environments/authelia-oidc/compose.yml"
+              },
+              "linkding@scripts/test-environments/authelia-oidc": {
+                "path": "scripts/test-environments/authelia-oidc/compose.yml"
+              },
+              "traefik": {
+                "path": "scripts/test-environments/authelia-oidc/compose.yml"
+              }
+            },
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": "scripts/test-environments/authelia-oidc",
+          "technology": "docker-compose",
+          "expected": true,
+          "sites": [
+            "scripts/test-environments/authelia-oidc/compose.yml:11"
+          ],
+          "before": {
+            "scanner": "contradicted",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "scripts/test-environments/authelia-oidc/compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "compose.yml"
+              }
+            ],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "scripts/test-environments/authelia-oidc/compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "compose.yml"
+              }
+            ],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "authelia",
+              "linkding@scripts/test-environments/authelia-oidc",
+              "traefik"
+            ],
+            "recipients": {
+              "authelia": {
+                "path": "scripts/test-environments/authelia-oidc/compose.yml"
+              },
+              "linkding@scripts/test-environments/authelia-oidc": {
+                "path": "scripts/test-environments/authelia-oidc/compose.yml"
+              },
+              "traefik": {
+                "path": "scripts/test-environments/authelia-oidc/compose.yml"
+              }
+            },
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": "scripts/test-environments/postgres",
+          "technology": "docker",
+          "expected": true,
+          "sites": [
+            "scripts/test-environments/postgres/compose.yml:7"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "scripts/test-environments/postgres/compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "compose.yml"
+              }
+            ],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "scripts/test-environments/postgres/compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "compose.yml"
+              }
+            ],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "linkding@scripts/test-environments/postgres",
+              "postgres"
+            ],
+            "recipients": {
+              "linkding@scripts/test-environments/postgres": {
+                "path": "scripts/test-environments/postgres/compose.yml"
+              },
+              "postgres": {
+                "path": "scripts/test-environments/postgres/compose.yml"
+              }
+            },
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": "scripts/test-environments/postgres",
+          "technology": "docker-compose",
+          "expected": true,
+          "sites": [
+            "scripts/test-environments/postgres/compose.yml:7"
+          ],
+          "before": {
+            "scanner": "contradicted",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "scripts/test-environments/postgres/compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "compose.yml"
+              }
+            ],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "scripts/test-environments/postgres/compose.yml",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "compose.yml"
+              }
+            ],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "linkding@scripts/test-environments/postgres",
+              "postgres"
+            ],
+            "recipients": {
+              "linkding@scripts/test-environments/postgres": {
+                "path": "scripts/test-environments/postgres/compose.yml"
+              },
+              "postgres": {
+                "path": "scripts/test-environments/postgres/compose.yml"
+              }
+            },
+            "assignment": "confirmed"
+          }
+        }
+      ]
+    },
+    "paperless-ngx": {
+      "commit": "c3fa454ffad47388277823f90ea48e1abd17b7a0",
+      "repo": "https://github.com/paperless-ngx/paperless-ngx",
+      "base": {
+        "inventory": {
+          ".github/workflows/ci-docs.yml": true,
+          "pyproject.toml": true,
+          "src-ui/package.json": true,
+          "zensical.toml": true
+        },
+        "excluded": {},
+        "tools": [
+          "bash",
+          "css",
+          "docker",
+          "docker-compose",
+          "eslint",
+          "javascript",
+          "jest",
+          "mypy",
+          "nodejs",
+          "npm",
+          "playwright",
+          "pnpm",
+          "prettier",
+          "pytest",
+          "python",
+          "ruff",
+          "scss",
+          "tsnode",
+          "typescript",
+          "uv"
+        ],
+        "sources": {
+          "uv": {
+            "source": "uv@0.11.28",
+            "state": "not_run",
+            "commands": 2
+          },
+          "compose": {
+            "source": "compose@5.6.1",
+            "state": "not_needed"
+          },
+          "modules.py": {
+            "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.34.image.3.sdk.1",
+            "state": "ran"
+          },
+          "python-build": {
+            "source": "python-build@daodan/premap/v16",
+            "state": "ran"
+          },
+          "requirements": {
+            "source": "requirements@daodan/premap/v8",
+            "state": "not_needed"
+          },
+          "npm": {
+            "source": "npm@bundled with Node",
+            "state": "not_run",
+            "commands": 2
+          }
+        },
+        "gaps": {
+          "host_values_unreadable": 3,
+          "evidence_outside_snapshot": 1
+        },
+        "modules": [
+          {
+            "id": "paperless-ngx-c3fa454f",
+            "paths": [
+              "."
+            ],
+            "provenance": "virtual",
+            "evidence": {
+              "zensical": {
+                "line": 105,
+                "path": "pyproject.toml"
+              }
+            }
+          },
+          {
+            "id": "src-ui",
+            "paths": [
+              "src-ui"
+            ],
+            "provenance": "build",
+            "evidence": {}
+          }
+        ],
+        "counts": {
+          "configured_services": {
+            "total": 29,
+            "distinct": 29
+          },
+          "services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "starts": {
+            "total": 1,
+            "distinct": 1
+          },
+          "builds": {
+            "total": 1,
+            "distinct": 1
+          },
+          "compose": {
+            "total": 0,
+            "distinct": 0
+          }
+        }
+      },
+      "fixed_changes": {},
+      "rows": [
+        {
+          "root": ".",
+          "technology": "zensical",
+          "expected": true,
+          "sites": [
+            "zensical.toml:3",
+            "pyproject.toml:105",
+            ".github/workflows/ci-docs.yml:96"
+          ],
+          "before": {
+            "scanner": "contradicted",
+            "assignment": "contradicted"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "pyproject.toml",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "zensical"
+              }
+            ],
+            "recipients": [
+              "paperless-ngx-c3fa454f"
+            ]
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "pyproject.toml",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "zensical"
+              }
+            ],
+            "recipients": [
+              "paperless-ngx-c3fa454f"
+            ]
+          }
+        },
+        {
+          "root": ".",
+          "technology": "mkdocs",
+          "expected": false,
+          "sites": [
+            "zensical.toml:3",
+            "pyproject.toml:105",
+            ".github/workflows/ci-docs.yml:96"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          }
+        },
+        {
+          "root": "src-ui",
+          "technology": "zensical",
+          "expected": false,
+          "sites": [
+            "src-ui/package.json:2"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          }
+        },
+        {
+          "root": "src-ui",
+          "technology": "mkdocs",
+          "expected": false,
+          "sites": [
+            "src-ui/package.json:2"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          }
+        }
+      ]
+    },
+    "atuin": {
+      "commit": "fd95859eb5caf78850914493641c56f1f7481312",
+      "repo": "https://github.com/atuinsh/atuin",
+      "base": {
+        "inventory": {
+          ".github/actions/docs-deploy-main/action.yml": true,
+          "Cargo.toml": true,
+          "docs/mkdocs.yml": true,
+          "docs/pyproject.toml": true,
+          "docs/uv.lock": true
+        },
+        "excluded": {
+          "docs/mkdocs.yml": "documentation",
+          "docs/pyproject.toml": "documentation",
+          "docs/uv.lock": "documentation"
+        },
+        "tools": [
+          "bash",
+          "cargo",
+          "css",
+          "docker",
+          "python",
+          "rust",
+          "typescript",
+          "vale"
+        ],
+        "sources": {
+          "uv": {
+            "source": "uv@0.11.28",
+            "state": "not_run",
+            "commands": 2
+          },
+          "compose": {
+            "source": "compose@5.6.1",
+            "state": "not_needed"
+          },
+          "modules.py": {
+            "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.34.image.3.sdk.1",
+            "state": "ran"
+          },
+          "python-build": {
+            "source": "python-build@daodan/premap/v16",
+            "state": "ran"
+          },
+          "requirements": {
+            "source": "requirements@daodan/premap/v8",
+            "state": "not_needed"
+          },
+          "cargo": {
+            "source": "cargo@1.99.1",
+            "state": "not_run",
+            "commands": 30
+          }
+        },
+        "gaps": {
+          "evidence_outside_snapshot": 1
+        },
+        "modules": [
+          {
+            "id": "atuin-fd95859e",
+            "paths": [
+              "."
+            ],
+            "provenance": "virtual",
+            "evidence": {}
+          }
+        ],
+        "counts": {
+          "configured_services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "starts": {
+            "total": 0,
+            "distinct": 0
+          },
+          "builds": {
+            "total": 0,
+            "distinct": 0
+          },
+          "compose": {
+            "total": 0,
+            "distinct": 0
+          }
+        }
+      },
+      "fixed_changes": {
+        "excluded": {
+          "docs/mkdocs.yml": "documentation"
+        },
+        "tools": [
+          "bash",
+          "cargo",
+          "css",
+          "docker",
+          "mkdocs-material",
+          "python",
+          "rust",
+          "typescript",
+          "uv",
+          "vale"
+        ]
+      },
+      "native": {
+        "case": "atuin",
+        "daodan": "b71c08538c6967bf8f0a68e5f4156f356b27516c",
+        "commit": "fd95859eb5caf78850914493641c56f1f7481312",
+        "repo": "https://github.com/atuinsh/atuin",
+        "state": "ran",
+        "seconds": {
+          "snapshot": 40.5,
+          "total": 135.9
+        },
+        "network": [
+          {
+            "host": "github.com",
+            "port": "443",
+            "tool": "cargo",
+            "answer": "once",
+            "by": "flag"
+          },
+          {
+            "host": "codeload.github.com",
+            "port": "443",
+            "tool": "cargo",
+            "answer": "once",
+            "by": "flag"
+          },
+          {
+            "host": "objects.githubusercontent.com",
+            "port": "443",
+            "tool": "cargo",
+            "answer": "once",
+            "by": "flag"
+          },
+          {
+            "host": "release-assets.githubusercontent.com",
+            "port": "443",
+            "tool": "cargo",
+            "answer": "once",
+            "by": "flag"
+          }
+        ],
+        "checkers": [
+          {
+            "checker": "stack-analyser",
+            "state": "ran"
+          }
+        ],
+        "inventory": {
+          ".github/actions/docs-deploy-main/action.yml": true,
+          "Cargo.toml": true,
+          "docs/mkdocs.yml": true,
+          "docs/pyproject.toml": true,
+          "docs/uv.lock": true
+        },
+        "excluded": {
+          "docs/mkdocs.yml": "documentation",
+          "docs/pyproject.toml": "documentation",
+          "docs/uv.lock": "documentation"
+        },
+        "tools": [
+          "bash",
+          "cargo",
+          "css",
+          "docker",
+          "python",
+          "rust",
+          "typescript",
+          "vale"
+        ],
+        "gaps": {
+          "evidence_outside_snapshot": 1
+        },
+        "sources": {
+          "uv": {
+            "source": "uv@0.11.28",
+            "state": "ran"
+          },
+          "compose": {
+            "source": "compose@5.6.1",
+            "state": "not_needed"
+          },
+          "modules.py": {
+            "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.34.image.3.sdk.1",
+            "state": "ran"
+          },
+          "python-build": {
+            "source": "python-build@daodan/premap/v16",
+            "state": "ran"
+          },
+          "requirements": {
+            "source": "requirements@daodan/premap/v8",
+            "state": "not_needed"
+          },
+          "cargo": {
+            "source": "cargo@1.99.1",
+            "state": "ran"
+          }
+        },
+        "services": [],
+        "counts": {
+          "configured_services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "starts": {
+            "total": 3,
+            "distinct": 3
+          },
+          "builds": {
+            "total": 2,
+            "distinct": 2
+          },
+          "compose": {
+            "total": 0,
+            "distinct": 0
+          }
+        },
+        "modules": [
+          {
+            "id": "atuin-cli-docs",
+            "paths": [
+              "docs"
+            ],
+            "provenance": "build",
+            "evidence": {}
+          },
+          {
+            "id": "atuin-fd95859e",
+            "paths": [
+              "."
+            ],
+            "provenance": "build",
+            "evidence": {}
+          }
+        ],
+        "rows": [
+          {
+            "root": "docs",
+            "technology": "mkdocs",
+            "sites": [
+              "docs/mkdocs.yml:9",
+              "docs/pyproject.toml:7",
+              "docs/uv.lock:434",
+              ".github/actions/docs-deploy-main/action.yml:10"
+            ],
+            "expected": true,
+            "signs": [],
+            "scanner": "contradicted",
+            "recipients": [],
+            "assignment": "contradicted"
+          },
+          {
+            "root": "docs",
+            "technology": "mkdocs-material",
+            "sites": [
+              "docs/mkdocs.yml:9",
+              "docs/pyproject.toml:7",
+              "docs/uv.lock:434",
+              ".github/actions/docs-deploy-main/action.yml:10"
+            ],
+            "expected": true,
+            "signs": [],
+            "scanner": "contradicted",
+            "recipients": [],
+            "assignment": "contradicted"
+          },
+          {
+            "root": "docs",
+            "technology": "zensical",
+            "sites": [
+              "docs/mkdocs.yml:9",
+              "docs/pyproject.toml:7",
+              "docs/uv.lock:434",
+              ".github/actions/docs-deploy-main/action.yml:10"
+            ],
+            "expected": false,
+            "signs": [],
+            "scanner": "confirmed",
+            "recipients": [],
+            "assignment": "confirmed"
+          },
+          {
+            "root": ".",
+            "technology": "mkdocs",
+            "sites": [
+              "Cargo.toml:1"
+            ],
+            "expected": false,
+            "signs": [],
+            "scanner": "confirmed",
+            "recipients": [],
+            "assignment": "confirmed"
+          },
+          {
+            "root": ".",
+            "technology": "mkdocs-material",
+            "sites": [
+              "Cargo.toml:1"
+            ],
+            "expected": false,
+            "signs": [],
+            "scanner": "confirmed",
+            "recipients": [],
+            "assignment": "confirmed"
+          },
+          {
+            "root": ".",
+            "technology": "zensical",
+            "sites": [
+              "Cargo.toml:1"
+            ],
+            "expected": false,
+            "signs": [],
+            "scanner": "confirmed",
+            "recipients": [],
+            "assignment": "confirmed"
+          }
+        ],
+        "owners": [
+          {
+            "id": "atuin-cli-docs",
+            "kind": "python-project",
+            "provenance": "build",
+            "paths": [
+              "docs"
+            ],
+            "files": [
+              "docs/mkdocs.yml",
+              "docs/pyproject.toml",
+              "docs/uv.lock"
+            ],
+            "ecosystems": [
+              "python"
+            ]
+          },
+          {
+            "id": "atuin-fd95859e",
+            "kind": "cargo-workspace",
+            "provenance": "build",
+            "paths": [
+              "."
+            ],
+            "files": [
+              ".github/actions/docs-deploy-main/action.yml",
+              "Cargo.toml"
+            ],
+            "ecosystems": [
+              "cargo"
+            ]
+          }
+        ],
+        "source_gaps": {
+          "toolchain_unavailable": 1,
+          "model_failed": 1,
+          "not_executed": 6,
+          "code_outside_units": 4,
+          "no_analyzer": 11
+        },
+        "units": [
+          {
+            "root": "docs",
+            "kind": "python-project",
+            "manifest": "docs/pyproject.toml"
+          }
+        ],
+        "vm_seconds": 208
+      },
+      "rows": [
+        {
+          "root": "docs",
+          "technology": "mkdocs",
+          "expected": true,
+          "sites": [
+            "docs/mkdocs.yml:9",
+            "docs/pyproject.toml:7",
+            "docs/uv.lock:434",
+            ".github/actions/docs-deploy-main/action.yml:10"
+          ],
+          "before": {
+            "scanner": "contradicted",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "contradicted",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "contradicted",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "docs/pyproject.toml",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "mkdocs-material"
+              }
+            ],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "contradicted",
+            "checked": [
+              "atuin-cli-docs"
+            ],
+            "recipients": {},
+            "assignment": "pending",
+            "reason": "excluded inputs"
+          }
+        },
+        {
+          "root": "docs",
+          "technology": "mkdocs-material",
+          "expected": true,
+          "sites": [
+            "docs/mkdocs.yml:9",
+            "docs/pyproject.toml:7",
+            "docs/uv.lock:434",
+            ".github/actions/docs-deploy-main/action.yml:10"
+          ],
+          "before": {
+            "scanner": "contradicted",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "contradicted",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "contradicted",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "docs/pyproject.toml",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "mkdocs-material"
+              }
+            ],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "contradicted",
+            "checked": [
+              "atuin-cli-docs"
+            ],
+            "recipients": {},
+            "assignment": "pending",
+            "reason": "excluded inputs"
+          }
+        },
+        {
+          "root": "docs",
+          "technology": "zensical",
+          "expected": false,
+          "sites": [
+            "docs/mkdocs.yml:9",
+            "docs/pyproject.toml:7",
+            "docs/uv.lock:434",
+            ".github/actions/docs-deploy-main/action.yml:10"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "atuin-cli-docs"
+            ],
+            "recipients": {},
+            "assignment": "pending",
+            "reason": "excluded inputs"
+          }
+        },
+        {
+          "root": ".",
+          "technology": "mkdocs",
+          "expected": false,
+          "sites": [
+            "Cargo.toml:1"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "atuin-fd95859e"
+            ],
+            "recipients": {},
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": ".",
+          "technology": "mkdocs-material",
+          "expected": false,
+          "sites": [
+            "Cargo.toml:1"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "atuin-fd95859e"
+            ],
+            "recipients": {},
+            "assignment": "confirmed"
+          }
+        },
+        {
+          "root": ".",
+          "technology": "zensical",
+          "expected": false,
+          "sites": [
+            "Cargo.toml:1"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "kiri": {
+            "scanner": "confirmed",
+            "checked": [
+              "atuin-fd95859e"
+            ],
+            "recipients": {},
+            "assignment": "confirmed"
+          }
+        }
+      ]
+    },
+    "material-only": {
+      "fixture": {
+        "mkdocs.yml": "bc6e11306536ffb21540bf80e8f138b0fe95cdb15f9cf5773ca5d7e762966f88",
+        "requirements.txt": "ccf4372328f52a3288115588a4f88cf0a36cdfd407fa398c863bbd38826440e0"
+      },
+      "base": {
+        "inventory": {
+          "mkdocs.yml": true,
+          "requirements.txt": true
+        },
+        "excluded": {},
+        "tools": [
+          "mkdocs-material",
+          "python"
+        ],
+        "sources": {
+          "uv": {
+            "source": "uv@0.11.28",
+            "state": "not_needed"
+          },
+          "compose": {
+            "source": "compose@5.6.1",
+            "state": "not_needed"
+          },
+          "modules.py": {
+            "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.34.image.3.sdk.1",
+            "state": "ran"
+          },
+          "python-build": {
+            "source": "python-build@daodan/premap/v16",
+            "state": "not_needed"
+          },
+          "requirements": {
+            "source": "requirements@daodan/premap/v8",
+            "state": "ran"
+          }
+        },
+        "gaps": {},
+        "modules": [
+          {
+            "id": "material-only",
+            "paths": [
+              "."
+            ],
+            "provenance": "virtual",
+            "evidence": {
+              "mkdocs": {
+                "line": 1,
+                "path": "requirements.txt"
+              },
+              "mkdocs-material": {
+                "line": 1,
+                "path": "requirements.txt"
+              }
+            }
+          }
+        ],
+        "counts": {
+          "configured_services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "starts": {
+            "total": 0,
+            "distinct": 0
+          },
+          "builds": {
+            "total": 0,
+            "distinct": 0
+          },
+          "compose": {
+            "total": 0,
+            "distinct": 0
+          }
+        }
+      },
+      "fixed_changes": {},
+      "rows": [
+        {
+          "root": ".",
+          "technology": "mkdocs",
+          "expected": true,
+          "sites": [
+            "requirements.txt:1",
+            "mkdocs.yml:1"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "requirements.txt",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "mkdocs-material"
+              }
+            ],
+            "recipients": [
+              "material-only"
+            ]
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "requirements.txt",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "mkdocs-material"
+              }
+            ],
+            "recipients": [
+              "material-only"
+            ]
+          }
+        },
+        {
+          "root": ".",
+          "technology": "mkdocs-material",
+          "expected": true,
+          "sites": [
+            "requirements.txt:1",
+            "mkdocs.yml:1"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "requirements.txt",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "mkdocs-material"
+              }
+            ],
+            "recipients": [
+              "material-only"
+            ]
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "requirements.txt",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "mkdocs-material"
+              }
+            ],
+            "recipients": [
+              "material-only"
+            ]
+          }
+        },
+        {
+          "root": ".",
+          "technology": "zensical",
+          "expected": false,
+          "sites": [
+            "requirements.txt:1",
+            "mkdocs.yml:1"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          }
+        }
+      ]
+    },
+    "config-only": {
+      "fixture": {
+        "mkdocs.yml": "bc6e11306536ffb21540bf80e8f138b0fe95cdb15f9cf5773ca5d7e762966f88"
+      },
+      "base": {
+        "inventory": {
+          "mkdocs.yml": true
+        },
+        "excluded": {},
+        "tools": [],
+        "sources": {
+          "compose": {
+            "source": "compose@5.6.1",
+            "state": "not_needed"
+          },
+          "modules.py": {
+            "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.34.image.3.sdk.1",
+            "state": "ran"
+          },
+          "python-build": {
+            "source": "python-build@daodan/premap/v16",
+            "state": "not_needed"
+          }
+        },
+        "gaps": {},
+        "modules": [],
+        "counts": {
+          "configured_services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "starts": {
+            "total": 0,
+            "distinct": 0
+          },
+          "builds": {
+            "total": 0,
+            "distinct": 0
+          },
+          "compose": {
+            "total": 0,
+            "distinct": 0
+          }
+        }
+      },
+      "fixed_changes": {},
+      "rows": [
+        {
+          "root": ".",
+          "technology": "mkdocs",
+          "expected": false,
+          "sites": [
+            "mkdocs.yml:1"
+          ],
+          "before": {
+            "scanner": "contradicted",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          }
+        },
+        {
+          "root": ".",
+          "technology": "mkdocs-material",
+          "expected": false,
+          "sites": [
+            "mkdocs.yml:1"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          }
+        },
+        {
+          "root": ".",
+          "technology": "zensical",
+          "expected": false,
+          "sites": [
+            "mkdocs.yml:1"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          }
+        }
+      ]
+    },
+    "pylock-only": {
+      "fixture": {
+        "pylock.toml": "b1847feae05e6a2ccca966572dfb884253d814e32a31a7bfcbbf48de2a53ef1c"
+      },
+      "base": {
+        "inventory": {
+          "pylock.toml": true
+        },
+        "excluded": {},
+        "tools": [],
+        "sources": {
+          "compose": {
+            "source": "compose@5.6.1",
+            "state": "not_needed"
+          },
+          "modules.py": {
+            "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.34.image.3.sdk.1",
+            "state": "ran"
+          },
+          "python-build": {
+            "source": "python-build@daodan/premap/v16",
+            "state": "not_needed"
+          }
+        },
+        "gaps": {},
+        "modules": [],
+        "counts": {
+          "configured_services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "starts": {
+            "total": 0,
+            "distinct": 0
+          },
+          "builds": {
+            "total": 0,
+            "distinct": 0
+          },
+          "compose": {
+            "total": 0,
+            "distinct": 0
+          }
+        }
+      },
+      "fixed_changes": {},
+      "rows": [
+        {
+          "root": ".",
+          "technology": "uv",
+          "expected": false,
+          "sites": [
+            "pylock.toml:1"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "pending"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          }
+        }
+      ]
+    },
+    "dockerfile-only": {
+      "fixture": {
+        "Dockerfile": "bb57c7da220a8753d7bdabac0d3afdb6efa742e4c736c5bc93ab40dfd5e23b9b"
+      },
+      "base": {
+        "inventory": {
+          "Dockerfile": true
+        },
+        "excluded": {},
+        "tools": [
+          "docker"
+        ],
+        "sources": {
+          "compose": {
+            "source": "compose@5.6.1",
+            "state": "not_needed"
+          },
+          "modules.py": {
+            "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.34.image.3.sdk.1",
+            "state": "ran"
+          },
+          "python-build": {
+            "source": "python-build@daodan/premap/v16",
+            "state": "not_needed"
+          }
+        },
+        "gaps": {},
+        "modules": [
+          {
+            "id": "dockerfile-only",
+            "paths": [
+              "."
+            ],
+            "provenance": "virtual",
+            "evidence": {
+              "docker": {
+                "path": "Dockerfile"
+              }
+            }
+          }
+        ],
+        "counts": {
+          "configured_services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "starts": {
+            "total": 0,
+            "distinct": 0
+          },
+          "builds": {
+            "total": 0,
+            "distinct": 0
+          },
+          "compose": {
+            "total": 0,
+            "distinct": 0
+          }
+        }
+      },
+      "fixed_changes": {},
+      "rows": [
+        {
+          "root": ".",
+          "technology": "docker",
+          "expected": true,
+          "sites": [
+            "Dockerfile:1"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "Dockerfile",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "Dockerfile"
+              }
+            ],
+            "recipients": [
+              "dockerfile-only"
+            ]
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [
+              {
+                "line": null,
+                "path": "Dockerfile",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "Dockerfile"
+              }
+            ],
+            "recipients": [
+              "dockerfile-only"
+            ]
+          }
+        },
+        {
+          "root": ".",
+          "technology": "docker-compose",
+          "expected": false,
+          "sites": [
+            "Dockerfile:1"
+          ],
+          "before": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "after": {
+            "scanner": "confirmed",
+            "assignment": "confirmed"
+          },
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          }
+        }
+      ]
+    },
+    "bottom": {
+      "commit": "7f0faeb32da8b77de15c0e26680fb7ab20bc9485",
+      "repo": "https://github.com/ClementTsang/bottom",
+      "base": {
+        "inventory": {
+          "Cargo.toml": true,
+          "docs/requirements.txt": true
+        },
+        "excluded": {
+          "docs/requirements.txt": "documentation"
+        },
+        "tools": [
+          "bash",
+          "cargo",
+          "python",
+          "rust"
+        ],
+        "sources": {
+          "uv": {
+            "source": "uv@0.11.28",
+            "state": "not_needed"
+          },
+          "compose": {
+            "source": "compose@5.6.1",
+            "state": "not_needed"
+          },
+          "modules.py": {
+            "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.34.image.3.sdk.1",
+            "state": "ran"
+          },
+          "python-build": {
+            "source": "python-build@daodan/premap/v16",
+            "state": "not_needed"
+          },
+          "requirements": {
+            "source": "requirements@daodan/premap/v8",
+            "state": "ran"
+          },
+          "cargo": {
+            "source": "cargo@1.99.1",
+            "state": "not_run",
+            "commands": 4
+          }
+        },
+        "gaps": {
+          "evidence_outside_snapshot": 1
+        },
+        "modules": [
+          {
+            "id": "bottom-7f0faeb3",
+            "paths": [
+              "."
+            ],
+            "provenance": "virtual",
+            "evidence": {}
+          }
+        ],
+        "counts": {
+          "configured_services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "starts": {
+            "total": 0,
+            "distinct": 0
+          },
+          "builds": {
+            "total": 0,
+            "distinct": 0
+          },
+          "compose": {
+            "total": 0,
+            "distinct": 0
+          }
+        }
+      },
+      "fixed_changes": {
+        "excluded": {},
+        "tools": [
+          "bash",
+          "cargo",
+          "mkdocs-material",
+          "python",
+          "rust"
+        ]
+      },
+      "rows": [
+        {
+          "root": "docs",
+          "technology": "mkdocs",
+          "expected": true,
+          "sites": [
+            "docs/requirements.txt:3",
+            "docs/requirements.txt:4"
+          ],
+          "base": {
+            "scanner": "contradicted",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "docs/requirements.txt",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "mkdocs"
+              },
+              {
+                "line": null,
+                "path": "docs/requirements.txt",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "mkdocs-material"
+              }
+            ],
+            "recipients": []
+          }
+        },
+        {
+          "root": "docs",
+          "technology": "mkdocs-material",
+          "expected": true,
+          "sites": [
+            "docs/requirements.txt:3",
+            "docs/requirements.txt:4"
+          ],
+          "base": {
+            "scanner": "contradicted",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "docs/requirements.txt",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "mkdocs-material"
+              }
+            ],
+            "recipients": []
+          }
+        },
+        {
+          "root": "docs",
+          "technology": "zensical",
+          "expected": false,
+          "sites": [
+            "docs/requirements.txt:3",
+            "docs/requirements.txt:4"
+          ],
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          }
+        },
+        {
+          "root": ".",
+          "technology": "mkdocs",
+          "expected": false,
+          "sites": [
+            "Cargo.toml:1"
+          ],
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          }
+        },
+        {
+          "root": ".",
+          "technology": "mkdocs-material",
+          "expected": false,
+          "sites": [
+            "Cargo.toml:1"
+          ],
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          }
+        }
+      ]
+    },
+    "kuvasz": {
+      "commit": "16c87cb4467bbdb0259ee8f14db3ae0445ca24c0",
+      "repo": "https://github.com/kuvasz-uptime/kuvasz",
+      "base": {
+        "inventory": {
+          "benchmark/pyproject.toml": true,
+          "benchmark/uv.lock": true,
+          "docs/requirements.txt": true,
+          "settings.gradle.kts": true
+        },
+        "excluded": {
+          "docs/requirements.txt": "documentation"
+        },
+        "tools": [
+          "bash",
+          "css",
+          "docker",
+          "docker-compose",
+          "gradle",
+          "helm",
+          "java",
+          "javascript",
+          "kotest",
+          "kotlin",
+          "mockk",
+          "mockserver",
+          "nodejs",
+          "pytest",
+          "python",
+          "testcontainers",
+          "uv"
+        ],
+        "sources": {
+          "uv": {
+            "source": "uv@0.11.28",
+            "state": "not_run",
+            "commands": 2
+          },
+          "compose": {
+            "source": "compose@5.6.1",
+            "state": "not_run",
+            "commands": 6
+          },
+          "modules.py": {
+            "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.34.image.3.sdk.1",
+            "state": "ran"
+          },
+          "python-build": {
+            "source": "python-build@daodan/premap/v16",
+            "state": "ran"
+          },
+          "requirements": {
+            "source": "requirements@daodan/premap/v8",
+            "state": "ran"
+          },
+          "npm": {
+            "source": "npm@bundled with Node",
+            "state": "not_needed"
+          }
+        },
+        "gaps": {
+          "host_values_unreadable": 11,
+          "evidence_outside_snapshot": 1
+        },
+        "modules": [
+          {
+            "id": "kuvasz-16c87cb4",
+            "paths": [
+              "."
+            ],
+            "provenance": "virtual",
+            "evidence": {
+              "uv": {
+                "path": "benchmark/uv.lock"
+              }
+            }
+          }
+        ],
+        "counts": {
+          "configured_services": {
+            "total": 23,
+            "distinct": 23
+          },
+          "services": {
+            "total": 0,
+            "distinct": 0
+          },
+          "starts": {
+            "total": 0,
+            "distinct": 0
+          },
+          "builds": {
+            "total": 0,
+            "distinct": 0
+          },
+          "compose": {
+            "total": 0,
+            "distinct": 0
+          }
+        }
+      },
+      "fixed_changes": {
+        "excluded": {},
+        "tools": [
+          "bash",
+          "css",
+          "docker",
+          "docker-compose",
+          "gradle",
+          "helm",
+          "java",
+          "javascript",
+          "kotest",
+          "kotlin",
+          "mkdocs-material",
+          "mockk",
+          "mockserver",
+          "nodejs",
+          "pytest",
+          "python",
+          "testcontainers",
+          "uv"
+        ],
+        "modules": [
+          {
+            "id": "kuvasz-16c87cb4",
+            "paths": [
+              "."
+            ],
+            "provenance": "virtual",
+            "evidence": {}
+          }
+        ]
+      },
+      "rows": [
+        {
+          "root": "docs",
+          "technology": "mkdocs",
+          "expected": true,
+          "sites": [
+            "docs/requirements.txt:18",
+            "docs/requirements.txt:20"
+          ],
+          "base": {
+            "scanner": "contradicted",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "docs/requirements.txt",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "mkdocs"
+              },
+              {
+                "line": null,
+                "path": "docs/requirements.txt",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "mkdocs-material"
+              }
+            ],
+            "recipients": []
+          }
+        },
+        {
+          "root": "docs",
+          "technology": "mkdocs-material",
+          "expected": true,
+          "sites": [
+            "docs/requirements.txt:18",
+            "docs/requirements.txt:20"
+          ],
+          "base": {
+            "scanner": "contradicted",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "docs/requirements.txt",
+                "sign": "package",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "mkdocs-material"
+              }
+            ],
+            "recipients": []
+          }
+        },
+        {
+          "root": "docs",
+          "technology": "zensical",
+          "expected": false,
+          "sites": [
+            "docs/requirements.txt:18",
+            "docs/requirements.txt:20"
+          ],
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [],
+            "recipients": []
+          }
+        },
+        {
+          "root": "benchmark",
+          "technology": "uv",
+          "expected": true,
+          "sites": [
+            "benchmark/pyproject.toml:2",
+            "benchmark/uv.lock:1"
+          ],
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "benchmark/uv.lock",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "uv.lock"
+              }
+            ],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "pending",
+            "signs": [
+              {
+                "line": null,
+                "path": "benchmark/uv.lock",
+                "sign": "file",
+                "source": "stack-analyser",
+                "strength": "declared",
+                "value": "uv.lock"
+              }
+            ],
+            "recipients": []
+          }
+        },
+        {
+          "root": ".",
+          "technology": "uv",
+          "expected": false,
+          "sites": [
+            "settings.gradle.kts:1"
+          ],
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "contradicted",
+            "signs": [],
+            "recipients": [
+              "kuvasz-16c87cb4"
+            ]
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          }
+        },
+        {
+          "root": ".",
+          "technology": "mkdocs",
+          "expected": false,
+          "sites": [
+            "settings.gradle.kts:1"
+          ],
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          }
+        },
+        {
+          "root": ".",
+          "technology": "mkdocs-material",
+          "expected": false,
+          "sites": [
+            "settings.gradle.kts:1"
+          ],
+          "base": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          },
+          "fixed": {
+            "scanner": "confirmed",
+            "assignment": "confirmed",
+            "signs": [],
+            "recipients": []
+          }
+        }
+      ]
+    }
+  }
+}
