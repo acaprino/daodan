@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 from daodan.core import build_units
-from daodan.core.premap import maven, uv
+from daodan.core.premap import maven, python_tests, uv
 
 
 def test_ordinary_python_module_named_setup_does_not_claim_its_directory():
@@ -22,6 +22,15 @@ def test_setup_call_without_a_static_name_still_declares_a_unit(source):
     assert unit["directory"] == "pkg"
     assert unit["name"] is None
     assert any(g["kind"] == "not_executed" for g in unit["gaps"])
+
+
+def test_python_tests_use_the_enclosing_package_for_an_ordinary_setup_module():
+    files = {"pkg/setup.py": 'setuptools.setup(name="pkg")', "pkg/pages/setup.py": "def setup(): pass",
+             "pkg/pages/tests/conftest.py": ""}
+    inventory = SimpleNamespace(files=files, text=files.__getitem__)
+    result = python_tests.run(SimpleNamespace(inventory=inventory))
+    [entry] = result["facts"]["tests"]
+    assert (entry["root"], entry["args"]) == ("pkg", ["pages/tests"])
 
 
 def test_uv_keeps_unversioned_roots_and_children_and_their_own_edges():

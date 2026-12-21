@@ -197,7 +197,9 @@ A dependency taken from a repository or a URL (an npm Git URL or hosted shorthan
 The graph skips local name matching for remote PEP 508 references in `pyproject.toml`, `setup.cfg` and `setup.py`,
 Poetry `git` and `url` tables, uv repository sources, pub `git` and `hosted` sources, SwiftPM `.package(url:)`,
 Bundler and Mix git sources and Zig URLs.
-The Python reader takes literal `install_requires` and `extras_require` from the syntax tree of `setup.py`.
+The Python reader requires a `setup()` call in the syntax tree before `setup.py` can declare a unit or
+set the working directory for a nested `conftest.py`. A call with no static name still declares a unit
+with a gap. The reader takes literal `install_requires` and `extras_require` from the same tree.
 For strings and items in lists or tuples, pip's line reader handles multiline declarations, continuations
 and comments. Each requirement is validated separately, preserving URL fragments such as `#subdirectory=pkg`.
 Computed requirements leave a gap with a remedy. Conditional Python sources can give both a local edge

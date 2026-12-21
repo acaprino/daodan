@@ -47,7 +47,7 @@ for declarations outside those models. The following manifests identify the proj
 | Ecosystem | Manifests |
 |---|---|
 | JavaScript, TypeScript | `package.json`, `pnpm-workspace.yaml`, `lerna.json`, `deno.json`, `deno.jsonc`, `project.json` (Nx), `angular.json` |
-| Python | `pyproject.toml`, `setup.cfg`, `setup.py` |
+| Python | `pyproject.toml`, `setup.cfg`, `setup.py` with a `setup()` call |
 | Rust, Go, Zig | `Cargo.toml`, `go.mod`, `go.work`, `build.zig.zon` |
 | JVM | `pom.xml`, `build.gradle`, `build.gradle.kts`, `settings.gradle`, `settings.gradle.kts`, `build.sbt`, `deps.edn` |
 | .NET, C, C++ | `*.sln`, `*.slnx`, `*.csproj`, `*.fsproj`, `*.vbproj`, `*.vcxproj`, `*.vcproj`, `CMakeLists.txt` |
