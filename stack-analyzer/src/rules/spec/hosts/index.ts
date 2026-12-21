@@ -34,10 +34,7 @@ interface Configuration {
   declare?: ((signal: Signal) => void) | undefined;
 }
 
-function configuration(
-  content: string,
-  { name, emit, relative, declare }: Configuration
-): boolean {
+function configuration(content: string, { name, emit, relative, declare }: Configuration): boolean {
   if (name.endsWith('.json')) {
     // YAML supplies source positions but accepts documents that JSON rejects.
     const data: unknown = JSON.parse(content);
@@ -132,9 +129,9 @@ function candidate(
   if (matches.length === 1) return { ...matches[0], basis };
 }
 
-type ReaderOptions = AnalyserOptions & {
+interface ReaderOptions extends AnalyserOptions {
   onDeclaration?: (file: string, signal: Signal) => void;
-};
+}
 
 export async function findHostMentions(
   files: ProviderFile[],
