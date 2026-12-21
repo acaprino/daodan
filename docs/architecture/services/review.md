@@ -275,8 +275,8 @@ arguments and exit codes of each command are in the [CLI reference](../../refere
 ### Guard (`review_guard.py`)
 
 `review_guard write` walks the target under Daodan's perimeter, scans its text files with the secret check
-(`scan_target`) and writes the guard file: `active`, the root, the writable roots, the flagged files and the PKCS#12
-key stores as `forbidden_paths`, optional `forbidden_globs`, the scan summary and the size and modification time of
+(`scan_target`) and writes the guard file: `active`, the root, the writable roots, the flagged files as
+`forbidden_paths`, optional `forbidden_globs`, the scan summary and the size and modification time of
 every scanned file. `close` sets `active` to false.
 
 The hook (`--hook`) reads the tool event from standard input and calls `evaluate`. It exits 2 with the reason on

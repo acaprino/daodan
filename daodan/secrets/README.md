@@ -32,7 +32,7 @@ units with asterisks and keeps line breaks. A corrupt or empty catalog stops dis
 so each later text is the same `Gap` without compiling it again. Any other failure of the engine is a `Gap` too, and a
 check that raises (Python's `json` refuses a nesting that JavaScript's `JSON.parse` reads) keeps its match masked.
 The rules read text. A PKCS#12 key store encrypts its key, so `secret_mask.key_store` tells it by its first bytes and
-the review withholds it whole. Betterleaks's `pkcs12-file`, a rule on file paths, stays refused.
+a review withholds it whole. Betterleaks's `pkcs12-file`, a rule on file paths, stays refused.
 
 The hand-maintained [register](data/secret-rules.json) uses schema `daodan/secret-rules/v3`. Its
 `identities` map each credential type to the origins that recognize it. For example, `github.pat`

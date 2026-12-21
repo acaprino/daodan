@@ -183,19 +183,23 @@ def _event(root, tool, **given):
 
 
 @pytest.mark.parametrize("name", ["certs/store.p12", "certs/release.pfx", "certs/debug.keystore", "certs/data"])
-def test_a_review_neither_reads_nor_searches_a_key_store_whatever_its_name(tmp_path, name):
+def test_a_review_does_not_read_a_key_store_whatever_its_name_and_searches_around_it(tmp_path, name):
     root = tmp_path / "shop"
     (root / name).parent.mkdir(parents=True)
     (root / name).write_bytes(store())
     (root / "certs/README.md").write_text("The store is made by the tests.\n", encoding="utf-8")
     guard = tmp_path / "review/.team-review/guard.json"
     policy = review_guard.write_policy(guard, root, [guard.parent])
-    assert policy["forbidden_paths"] == [name] and name not in policy["scanned_files"]
+    assert policy["forbidden_paths"] == [] and name not in policy["scanned_files"]
     assert policy["secretlint"]["findings"] == [{"path": name, "kinds": [secret_mask.KEY_STORE]}]
     env = {"DAODAN_REVIEW_GUARD": str(guard)}
-    for event in (_event(root, "Read", file_path=str(root / name)), _event(root, "Grep", path=str(root / name), pattern="x")):
-        assert "forbidden path" in review_guard.evaluate(event, env=env)
+    assert "is withheld whole" in review_guard.evaluate(_event(root, "Read", file_path=str(root / name)), env=env)
     assert review_guard.evaluate(_event(root, "Read", file_path=str(root / "certs/README.md")), env=env) is None
+    # ripgrep prints no line of a binary, so a search of the whole project goes on. A store with no NUL among its first
+    # bytes is searched as text, and refused.
+    assert review_guard.evaluate(_event(root, "Grep", path=str(root), pattern="x"), env=env) is None
+    with mock.patch.object(review_guard, "_searchable", lambda _path: True):
+        assert name in review_guard.evaluate(_event(root, "Grep", path=str(root), pattern="x"), env=env)
 
     # A store the review's start did not see, a link to it, and a worker with no scan of the start.
     (root / "later").write_bytes(store())
@@ -266,7 +270,8 @@ def test_other_files_are_no_key_store():
            for form in (serialization.PrivateFormat.PKCS8, serialization.PrivateFormat.TraditionalOpenSSL)]
     public = key.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
     signed = _der(0x30, SIGNED, _der(0xa0, _der(0x30, VERSION)))  # a CMS message: its version is inside its content
-    for data in (b"", b"0", b"text\n", b"\x89PNG\r\n\x1a\n\0\0", b"PK\x03\x04\0\0", *der, public, signed, store()[:12],
+    other_version = _der(0x30, b"\x02\x01\x02", _der(0x30, DATA, b"\0" * 9))
+    for data in (b"", b"0", b"\x30", b"\x30\x85" + bytes(20), other_version, b"text\n", b"\x89PNG\r\n\x1a\n\0\0", b"PK\x03\x04\0\0", *der, public, signed, store()[:12],
                  b"\n" + store(), base64.b64encode(store())):
         assert not secret_mask.key_store(data)
 
@@ -284,3 +289,11 @@ def test_stores_in_base64_and_of_another_format_are_a_known_gap(tmp_path):
     java = b"\xfe\xed\xfe\xed\0\0\0\x02\0\0\0\x01"  # how a Java KeyStore (JKS) opens
     (tmp_path / "debug.jks").write_bytes(java + bytes(range(256)))
     assert review_guard._scan_read_live("debug.jks", tmp_path / "debug.jks") is None
+
+
+def test_a_pem_key_in_base64_wrapped_over_lines_is_a_known_gap():
+    """The benchmark's README lists it with its cause: the engine decodes each line of base64 alone, so the header and
+    the body of the key never meet. `base64` wraps at 76 columns, and a YAML block scalar keeps the lines."""
+    _path, before, value, _after = TEXTS["kubernetes-pem"]
+    lines = "".join(f"    {value[at:at + 76]}\n" for at in range(0, len(value), 76))
+    assert secret_mask.masked(f"{before}|\n{lines}", "k8s/jwt-secret.yaml")["found"] == 0

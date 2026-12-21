@@ -2182,13 +2182,14 @@ ones that rule 9 keeps out. Each stays a gap (rule 11), recorded among the
 **Method.** [`tests/test_secrets_channels.py`](../../tests/test_secrets_channels.py) makes one synthetic value of each
 format and follows it through the function that guards each channel. The project file, its copy and the export come from
 one analysis of a project that holds the three files, with no engine pass and no command run. The first two formats were
-already masked, by the engine's decoding with Titus's `np.pem.2` and by the rules of `gcp.api-key`. For the third the
-pinned catalogues have only a rule on the path, so Daodan tells a key store by its first bytes
+already masked, by the engine's decoding with Titus's `np.pem.2` and by the rules of `gcp.api-key`. For the third no
+pinned tool gives an answer Daodan can use: Betterleaks has a rule on the path alone, and Secretlint's `gcp` check tells
+only Google's own stores. So Daodan tells a key store by its first bytes
 ([ADR](../../docs/adr/2026-12-21-withhold-a-pkcs12-key-store-whole-and-name-what-stays-unread.md)).
 
-| Channel | PEM key in base64, Kubernetes Secret | Google API key, property list | PKCS#12 key store |
+| Channel | PEM key in base64 on one line, Kubernetes Secret | Google API key, XML property list | PKCS#12 key store |
 | --- | --- | --- | --- |
-| Prompt to the model | masked | masked | Read and Grep refused in a review |
+| Prompt to the model | masked | masked | Read refused in a review; a Grep prints no line of a binary |
 | Source through MCP | masked | masked | no source: the snapshot does not record the file |
 | Log of a run | masked | masked | not masked; the store no longer opens from a log |
 | Review page | masked | masked | no line shown |
@@ -2203,6 +2204,9 @@ still to be made.
 
 | Format | Why |
 | --- | --- |
+| A PEM key in base64 wrapped over lines (`base64` wraps at 76 columns, and a YAML block scalar keeps the lines) | The engine decodes each line alone, so the header and the body of the key never meet: the key leaves in clear through every channel above. bank-of-anthos writes it on one line |
+| A Google API key in a binary property list | The byte after the key is the marker of the next string, often a letter, so the right edge of the rule fails |
+| A strong-name key of .NET (`.snk`) | No rule reads the blob, which holds a private key with no encryption. One project (`ilspy`, two files) |
 | A PKCS#12 store in base64 inside a text (a Secret's `data`, a CI variable) | The engine decodes only the base64 of a text, and no rule Daodan runs reads the encoded store. No project of the measures is known to hold one |
 | A key store of another format (Java's JKS, a KeePass file), a private key in binary DER | The check reads only the text a binary holds in clear. The corpus results name no such file, and gitleaks's rule on key files reads the names `.p12` and `.pfx` alone |
 | Compressed or encrypted content of any other binary (an archive, a database) | The check opens no archive |

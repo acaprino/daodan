@@ -11,11 +11,14 @@ secret detection corpus track one. During a review, Read could open it and the r
 
 ## Decision
 
-- A file that is a PKCS#12 key store is withheld whole wherever Daodan hands over a file's content. The review guard
-  refuses to read or search it, at the review's start and live (`review_guard.scan_target`, `_scan_read_live`), and
-  the review page shows none of its lines (`review_html.render`).
-- `secret_mask.key_store` tells it by its first bytes, as RFC 7292 writes a `PFX`. Its name decides nothing, and the
-  file stays in the walk and in the container copy like any other.
+- A review withholds a PKCS#12 key store whole. The guard refuses to `Read` it (`review_guard._scan_read_live`) and
+  names it among the findings of the review's start (`scan_target`), and the review page shows none of its lines
+  (`review_html.render`).
+- It is not among the forbidden files. A `Grep` prints no line of a binary, and a forbidden file would refuse every
+  search of the folders above it. A store that ripgrep would read as text is refused to `Grep` by the live check.
+- `secret_mask.key_store` tells it by its first bytes, as RFC 7292 writes a `PFX`. In a review its name decides nothing,
+  and the file stays in the walk and in the container copy like any other. MCP has no source of a store because the
+  snapshot does not record its usual extensions. Under the name of a text (`.txt`, `.json`) it would give its bytes.
 - Of any other binary the check reads the text it holds in clear. Its compressed or encrypted parts are a limit,
   written among the known secret holes. Another format gets the same treatment once two projects of a measure hold one.
 
@@ -23,6 +26,8 @@ secret detection corpus track one. During a review, Read could open it and the r
 
 - Betterleaks's `pkcs12-file`, in the pinned catalogue: it reads the path alone. A text file can carry the name, and
   Java writes PKCS#12 stores under any name.
+- Secretlint's `gcp` check of a `.p12`, which reads the bytes and bounds the iterations: it tries one password,
+  `notasecret`, so it tells only the stores Google writes.
 - `load_pkcs12` of cryptography, the official reader: it derives a key with the iteration count the file gives before
   it says that a password is wrong. Ten million iterations took 1.4 s and the field has no bound, so a file could hold
   the guard for minutes.
@@ -33,7 +38,6 @@ secret detection corpus track one. During a review, Read could open it and the r
 ## Consequences
 
 - A store that holds only certificates is withheld too: without its password nothing tells it apart.
-- A Grep of a folder that holds a store must exclude it, as for any forbidden file.
 - A store in base64 inside a text goes as written, and so does a store of another format.
 - A command that prints a store leaves its bytes in the log decoded as text. What UTF-8 refuses is lost, so the store no
   longer opens from there.

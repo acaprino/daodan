@@ -462,8 +462,9 @@ def evaluate(event: dict, *, env: dict | None = None) -> str | None:
 
 def scan_target(root: Path, *, skip_rels: set[str] | None = None) -> tuple[list[str], dict[str, list[int]], dict]:
     """Walk `root` under Daodan's Perimeter and check its files for secrets: the files it flags are forbidden, and so
-    are the PKCS#12 key stores (`secret_mask.key_store`) and those too large for the check (`Read` refuses them; `Grep`
-    would open them unchecked).
+    are those too large for the check (`Read` refuses them; `Grep` would open them unchecked). A PKCS#12 key store
+    (`secret_mask.key_store`) is a finding and no known clean file, so the live check refuses it to `Read`. It is not
+    forbidden: a `Grep` prints no line of a binary, and a forbidden file would stop every one of the folders above it.
 
     Returns `(forbidden_rel_paths, scanned_files_stat_map, secretlint_summary)`.
     Never opens explicitly forbidden files (`skip_rels`) and never includes secret contents in any returned structure.
@@ -516,7 +517,7 @@ def scan_target(root: Path, *, skip_rels: set[str] | None = None) -> tuple[list[
         "unchecked_files": len(unchecked),
         "findings": [{"path": rel, "kinds": kinds} for rel, kinds in sorted(hits.items())],
     }
-    return [*hits, *unchecked], stat_map, summary
+    return [*(rel for rel in hits if rel not in stores), *unchecked], stat_map, summary
 
 
 def write_policy(out: Path, root: Path, writable: list[Path],
