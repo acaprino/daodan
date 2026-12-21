@@ -350,6 +350,7 @@ exports[`npm > should match everything 1`] = `
   "joijs",
   "jquery",
   "jquery-ui",
+  "jsdom",
   "jsonschema",
   "k6",
   "keeper",
@@ -5615,6 +5616,11 @@ exports[`npm > should match everything 2`] = `
   [
     "npm",
     "jquery-ui",
+    "0.0.0",
+  ],
+  [
+    "npm",
+    "jsdom",
     "0.0.0",
   ],
   [

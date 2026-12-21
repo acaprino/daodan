@@ -11,11 +11,11 @@ import type { Node } from 'web-tree-sitter';
 const pageFile =
   /\.(?:html?|xhtml|cshtml|razor|jsp|erb|ejs|hbs|handlebars|mustache|njk|twig|jinja2?|j2|liquid|gohtml|tmpl)$|\.blade\.php$/i;
 const maxFileSize = 500_000;
-// The folders the endpoint reader leaves out too: a test page, a fixture or an example is not the project's page.
+// Keep included vendor pages. Documentation, examples and test fixtures have a separate scope.
 const notTheProject =
-  /(?:^|\/)(?:docs?|examples?|fixtures?|tests?|__tests__|__fixtures__|testdata|node_modules|vendor|generated)(?:\/|$)/i;
+  /(?:^|\/)(?:docs?|examples?|fixtures?|tests?|__tests__|__fixtures__|testdata|node_modules|generated)(?:\/|$)/i;
 const cdnHost =
-  /(?:cdn|fastly)\.jsdelivr\.net|unpkg\.com|code\.jquery\.com|ajax\.googleapis\.com|code\.ionicframework\.com/i;
+  /(?:cdn|fastly)\.jsdelivr\.net|unpkg\.com|code\.jquery\.com|(?:ajax|fonts)\.googleapis\.com|code\.ionicframework\.com/i;
 
 // npm names are lower case; a scope starts with `@`.
 const npmName = /^(?:@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*$/;
@@ -42,19 +42,23 @@ function named(segments: string[]): { name: string; version: string } | undefine
   return npmName.test(name) ? { name, version: at === -1 ? '' : spec.slice(at + 1) } : undefined;
 }
 
+function webUrl(address: string): URL | undefined {
+  try {
+    const url = new URL(address.startsWith('//') ? `https:${address}` : address);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * The npm package and version that a CDN address serves, when its scheme names one: jsDelivr
  * (`/npm/package@version/file`), unpkg (`/package@version/file`), and the CDN a project gives for its own files
  * (jQuery at code.jquery.com, Ionicons 2 at code.ionicframework.com, Google Hosted Libraries).
  */
 export function cdnPackage(address: string): { name: string; version: string } | undefined {
-  let url: URL;
-  try {
-    url = new URL(address.startsWith('//') ? `https:${address}` : address);
-  } catch {
-    return undefined;
-  }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') return undefined;
+  const url = webUrl(address);
+  if (!url) return undefined;
   const host = url.hostname.toLowerCase();
   const parts = url.pathname.split('/').filter(Boolean);
   if (host === 'cdn.jsdelivr.net' || host === 'fastly.jsdelivr.net') {
@@ -92,25 +96,35 @@ function attribute(tag: Node, key: string): Node | undefined {
     ?.descendantsOfType('attribute_value')[0];
 }
 
+interface Reference {
+  address: string;
+  line: number;
+  stylesheet?: boolean;
+}
+
 /** The bundled Vue grammar reads HTML start tags, including those in server templates. */
-export async function pageReferences(
-  content: string
-): Promise<{ address: string; line: number }[]> {
+export async function pageReferences(content: string): Promise<Reference[]> {
   const parser = await bundledParser('vue');
   const tree = parser.parse(content);
   if (!tree) return [];
-  const found: { address: string; line: number }[] = [];
+  const found: Reference[] = [];
   try {
     for (const tag of tree.rootNode.descendantsOfType(['start_tag', 'self_closing_tag'])) {
       const name = tag.firstNamedChild?.text.toLowerCase();
       if (name !== 'script' && name !== 'link') continue;
+      let stylesheet = false;
       if (name === 'link') {
         const rel = attribute(tag, 'rel')?.text.toLowerCase().split(/\s+/);
         if (!rel?.some((part) => loadsResource.has(part))) continue;
+        stylesheet = rel.includes('stylesheet');
       }
       const resource = attribute(tag, name === 'script' ? 'src' : 'href');
       if (resource?.text.trim()) {
-        found.push({ address: resource.text.trim(), line: resource.startPosition.row + 1 });
+        found.push({
+          address: resource.text.trim(),
+          line: resource.startPosition.row + 1,
+          ...(stylesheet && { stylesheet }),
+        });
       }
     }
     return found;
@@ -119,7 +133,20 @@ export async function pageReferences(
   }
 }
 
-/** The npm packages that the pages of a folder load from a CDN, as evidence of the technologies they are. */
+// The public CSS API names at least one family. Preconnect hints and local fonts are insufficient.
+function googleFonts(address: string): boolean {
+  const url = webUrl(address);
+  return Boolean(
+    url &&
+      url.host === 'fonts.googleapis.com' &&
+      !url.username &&
+      !url.password &&
+      (url.pathname === '/css' || url.pathname === '/css2') &&
+      url.searchParams.get('family')?.trim()
+  );
+}
+
+/** Packages and services declared by a page in the module. */
 export async function detectPageReferences(
   files: ProviderFile[],
   provider: BaseProvider
@@ -131,7 +158,16 @@ export async function detectPageReferences(
     if (notTheProject.test(path.posix.dirname(relative))) continue;
     const content = await provider.open(file.fp, maxFileSize);
     if (!content || content.includes('\0') || !cdnHost.test(content)) continue;
-    for (const { address, line } of await pageReferences(content)) {
+    for (const { address, line, stylesheet } of await pageReferences(content)) {
+      if (stylesheet && googleFonts(address)) {
+        payload ??= new Payload({ name: null, folderPath: file.fp });
+        payload.path.add(file.fp);
+        payload.addTech('googlefonts', {
+          reason: ['Google Fonts stylesheet'],
+          evidence: [{ kind: 'source', value: 'fonts.googleapis.com', path: file.fp, line }],
+        });
+        continue;
+      }
       const served = cdnPackage(address);
       if (!served) continue;
       // Only a page that gives a technology is a path of the module.

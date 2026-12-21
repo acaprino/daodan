@@ -378,6 +378,7 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "upstash",
   "upstash.redis",
   "uv",
+  "uvicorn",
   "valkey",
   "virustotal",
   "vonage",
@@ -2490,6 +2491,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   ],
   [
     "python",
+    "uvicorn",
+    "1.0.0",
+  ],
+  [
+    "python",
     "valkey",
     "1.0.0",
   ],
@@ -2970,6 +2976,7 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "upstash",
   "upstash.redis",
   "uv",
+  "uvicorn",
   "valkey",
   "virustotal",
   "vonage",
@@ -5073,6 +5080,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   [
     "python",
     "uv",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "uvicorn",
     "1.0.0",
   ],
   [

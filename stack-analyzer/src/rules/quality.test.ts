@@ -332,6 +332,7 @@ const sharedReaderIds = [
   'phpcomposer',
   'exunit',
   'ffmpeg',
+  'googlefonts',
   'mapkit',
   'msbuild',
   'pypi',
