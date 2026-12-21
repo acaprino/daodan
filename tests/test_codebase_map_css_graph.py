@@ -144,7 +144,7 @@ ACCENT = [f"{T}:6 --accent", f"{T}:11 --accent", f"{H}:11 --accent", f"{A}:12 --
 GAP = [f"{T}:7 --gap", f"{A}:10 --gap"]
 SIDEBAR, SHELL, SPIN = f"{T}:38 .sidebar", f"{H}:6 .shell", f"{T}:25 @keyframes spin"
 ANGLE, BRAND = f"{T}:14 @property --angle", f"{T}:20 @font-face Brand Sans"
-# Sheets outside the snapshot the markup loads: a vendored file, an npm package, a CDN link.
+# Sheets the markup loads that are not the project's: a vendored file, an npm package, a CDN link.
 ICONS, ANIMATE = "src/vendor/icons/icons.min.css", "animate.css/animate.css"
 CDN = "https://cdn.jsdelivr.net/npm/@acme/ui@1.2.3/dist/ui.css"
 EXTERNAL = (ICONS, ANIMATE, CDN, "tailwindcss", "sass:")

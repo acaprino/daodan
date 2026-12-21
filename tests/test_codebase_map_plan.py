@@ -493,7 +493,9 @@ def test_an_action_is_not_possible_with_the_cause_and_remedy_of_its_need_and_a_f
     go = actions["link_calls:scip-go"]
     assert go["state"] == "not_possible" and "none of the 1 go files" in go["cause"] and go["remedy"]
     assert actions["link_calls:scip-python"]["state"] == "done"
-    assert _states(planned)["link_calls"] == "done" and _states(planned)["recognize_stack"] == "pending"
+    # steps 3-4 ran first in the chain (the pre-map is step 4's); the step after the stop never ran
+    assert _states(planned)["link_calls"] == "done" and _states(planned)["recognize_stack"] == "done"
+    assert _states(planned)["assemble_graph"] == "pending"
     bus = events.Bus((tmp_path / "out" / "manifest.sqlite").with_name(events.JOURNAL))
     bus.emit("step.started", "link_calls", step="link_calls")
     bus.emit("analyzer.finished", "scip-python: already fresh", step="link_calls", analyzer="scip-python", fresh=True)

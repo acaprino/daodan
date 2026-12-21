@@ -206,8 +206,7 @@ class MappedTests(unittest.TestCase):
                 {"paths": ["web"], "technologies": ["stripe"]},
                 {"paths": ["lib/nested"], "technologies": ["tauri"]}]}
         # Only preparation and external index outputs are supplied. SQLite import edges are real.
-        self.enterContext(patch("daodan.core.premap.state", return_value={"state": "fresh"}))
-        self.enterContext(patch("daodan.core.premap.load_record", return_value={}))
+        self.enterContext(patch("daodan.core.premap.current", return_value={}))
         self.enterContext(patch("daodan.core.technologies.fresh", side_effect=lambda path, **kw: self.stacks[path]))
         self.index = self.enterContext(patch("daodan.core.engine_pass.indexed_dependencies",
                                              return_value=(None, [], False)))

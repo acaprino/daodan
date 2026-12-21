@@ -12,7 +12,7 @@ from unittest import mock
 from types import SimpleNamespace
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-from daodan.core import snapshot
+from daodan.core import premap, snapshot
 from read_manifest import read_manifest  # noqa: E402
 
 
@@ -205,6 +205,7 @@ class RunControlsTests(unittest.TestCase):
             self.write(name, "Previous mirror\n", run=self.root)
         foreign = self.write("runs/other/keep.md", "foreign\n", run=self.root)
         self.write("runs.json", json.dumps({"schema": 2, "active": [{"run_id": "current"}, {"run_id": "other"}], "latest_completed": "old"}), run=self.root)
+        premap.write(self.run / "snapshot/manifest.json")  # step 4 owns the pre-map the saved project reads
         code, result = self.invoke("publish")
         self.assertEqual(code, 0, result)
         saved = result["project"]

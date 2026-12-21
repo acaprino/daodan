@@ -174,6 +174,8 @@ EVIDENCE = {
     "technologies.json technologies": "UNIT",
     "technologies.json units": _NOT + "the technologies of each build unit; UNIT gives its module's",
     "technologies.json configured_services": _PART + "SERVICES names those Compose declares and the CI starts",
+    "technologies.json image_registries": _NOT + "the registry hosts of the images: the App shows them, and they add no "
+                                                 "command, call or network permission",
     "technologies.json mentioned": _NOT + "the technologies only prose mentions; the README files are given whole",
     "technologies.json gaps": _GAPS,
     **dict.fromkeys(("technologies.json schema", "technologies.json checkers", "technologies.json inputs_digest",
