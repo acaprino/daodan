@@ -75,12 +75,24 @@ def measure(root, cases, commit, second):
     store = root.parent / "inventory.sqlite"
     with patch.object(file_inventory.confinement, "read_source", selective_read):
         file_inventory.write(root, store)
+    yield from compare(store, cases, commit, second)
+
+
+def compare(store, cases, commit, second=None):
+    """With a saved project snapshot only unmodified rows are comparable."""
     with open_snapshot(store) as data:
+        if second is None:
+            revision = data.get("git") or {}
+            if revision.get("commit") != commit[:12] or revision.get("dirty") is not False:
+                raise ValueError(f"{store}: need the clean reference at {commit}")
         files = dict(data.iter_listed())
         excluded = data["excluded"]
         gaps = {gap["path"]: gap["kind"] for gap in data.get("gaps", [])}
     for row in cases:
-        if (row["change"] in {"rename", "removed", "attributed"}) != second:
+        if second is None:
+            if row["change"] != "original":
+                continue
+        elif (row["change"] in {"rename", "removed", "attributed"}) != second:
             continue
         path = row["path"]
         why = next((e["why"] for e in excluded if e["path"] == path or
@@ -94,14 +106,25 @@ def measure(root, cases, commit, second):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--checkouts", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--checkouts", type=Path, help="extract fixtures from pinned sources")
+    source.add_argument("--snapshots", type=Path, help="read only the original sites in existing fast snapshots")
     args = parser.parse_args()
-    args.checkouts.mkdir(exist_ok=True, parents=True)
+    if args.checkouts:
+        args.checkouts.mkdir(exist_ok=True, parents=True)
     cases = table("inventory.tsv")
     pins = {row["case"]: row["commit"] for row in table("cases.tsv") if row["languages"] != "-"}
     for case in sorted({row["case"] for row in cases}):
         rows = [row for row in cases if row["case"] == case]
         commit = pins[case]
+        if args.snapshots:
+            store = args.snapshots / case / "run-1" / "manifest.sqlite"
+            if not store.is_file():
+                print(json.dumps({"case": case, "commit": commit, "pending": "snapshot"}))
+                continue
+            for record in compare(store, rows, commit):
+                print(json.dumps(record))
+            continue
         checkout = args.checkouts / f"{case}-{commit[:8]}"
         if not checkout.exists():
             source = json.loads((REPO / "examples" / case / "source.json").read_bytes())

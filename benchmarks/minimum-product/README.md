@@ -102,8 +102,21 @@ python -I -B benchmarks/minimum-product/inventory.py --checkouts /work/checkouts
 
 Compare row presence, language, exclusion reason (including a grouped parent) and gap kind in this order.
 A dash means absent. Each of the 14 rows must have one result. Report mismatches by change and path.
-Results are pending. The expectations come from the source, Git metadata and the
+The expectations come from the source, Git metadata and the
 [Step 1 contract](../../docs/architecture/steps/01-list-files.md).
+
+The first D03.2a fast runs at [`c013256a7`](https://github.com/acaprino/daodan/commit/c013256a764627cf4f88c1d64734d32791317c76)
+supply independent observations for the four `original` rows. The three stored manifests report clean trees at
+the selected commits. All four agree with the source labels. The ten controlled variants still need a run.
+Read these four rows from an existing module-discovery snapshot directory with
+`python -I -B benchmarks/minimum-product/inventory.py --snapshots /work/snapshots`.
+
+| Project | Source | Observed inventory row | Observed exclusion | Read gap |
+| --- | --- | --- | --- | --- |
+| NormCap | `normcap/__init__.py` | Python | None | None |
+| Linkding | `bookmarks/static/vendor/Readability.js` | Absent | Parent `bookmarks/static/vendor/` is vendored | None |
+| GeoLibre | `useCommentTool.ts` | TypeScript | None | None |
+| GeoLibre | `connect.toml` | Listed without language | None | None |
 
 ## D02.1 · Whole and partial readings
 
