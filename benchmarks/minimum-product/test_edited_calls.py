@@ -51,8 +51,9 @@ def test_native_and_partial_views_are_bound_to_the_same_edit(tmp_path, monkeypat
     manifest.parent.mkdir()
     snapshot.read_project(project, manifest)
     store = edge_store.default_edge_store(manifest)
-    write_answers(manifest, store, {("app/use.ts", 5): [end("app/contracts.ts", "start", 2),
-                                                       end("app/web.ts", "start", 3, "implementation")]},
+    # Each call needs an answer. One uncovered sibling already makes the entire index partial.
+    endpoints = [end("app/contracts.ts", "start", 2), end("app/web.ts", "start", 3, "implementation")]
+    write_answers(manifest, store, {("app/use.ts", line): endpoints for line in (5, 6, 7)},
                   languages=("typescript",))
     labels = edited_calls.shifted(rows)
     with pytest.raises(ValueError):
