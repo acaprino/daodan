@@ -4,7 +4,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json), i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). La [verifica D03.2b](../../../benchmarks/stack-coverage/ownership.md) distingue i moduli osservati in Kiri dalle attribuzioni della scansione rapida. La sezione 3 riporta la sequenza delle attività principali.
 
-**Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. In W2 la chiusura di D04.2 porta a 3 su 12 le attività principali completate e sblocca D06.2. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 aspetta cinque risposte. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
+**Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 4 attività principali su 12. D03.2 sblocca D04.4 e D04.2 sblocca D06.2. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
 
 **Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue, di cui 18 ancora aperte.
 
@@ -141,7 +141,7 @@ Cinque domande in più nascono dalla misura del passo 4 e stanno nella scheda di
 
 Se porti avanti una sola sessione per volta, segui i numeri da 1 a 60. Ogni numero rispetta tutte le dipendenze: quando arrivi a una riga, ciò che le serve è già chiuso. Il prompt è nella scheda della wave, sotto il titolo con lo stesso codice.
 
-La sequenza si ferma in quattro punti dove serve una tua risposta. Il primo è prima del 26 (le cinque domande di contratto del passo 4), poi prima del 30 (le nove decisioni di W3), del 44 (DR-D10, DR-D15, DR-D16) e del 49 (DR-D17 e DR-D22). DR-D12 è già presa. Le righe 4 e 60 chiedono a te la pull request verso `main`. Le righe 36 e 41 sono le due corse a pagamento del pilota.
+La sequenza richiede le prossime decisioni prima del 30 (le nove decisioni di W3), del 44 (DR-D10, DR-D15, DR-D16) e del 49 (DR-D17 e DR-D22). DR-D12 è già presa. Le righe 4 e 60 chiedono a te la pull request verso `main`. Le righe 36 e 41 sono le due corse a pagamento del pilota.
 
 I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine delle wave da W6 a W11. L’ordine intero è controllato da uno script: nessuna attività viene prima di una da cui dipende.
 
@@ -165,7 +165,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna |  | Fatta |
 | 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 |  | Fatta · #143 |
 | 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 |  | Fatta · #143 |
-| 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 e sotto-attività |  | Da fare · D03.2a verificata nella PR #139 |
+| 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 e sotto-attività |  | Fatta · PR #139, #145, #148, #149, #152 e #153 |
 | 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 |  | Fatta · #137 |
 | 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 |  |  |
 | 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 |  |  |
@@ -314,7 +314,7 @@ Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minim
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 9 | D03.1 Tecnologie senza regola | W1 | misura | Nessuna | Fatta |
-| 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 e sotto-attività | Da fare · D03.2a verificata nella PR #139 |
+| 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 e sotto-attività | Fatta · PR #139, #145, #148, #149, #152 e #153 |
 
 ### 04 Moduli e dipendenze · `daodan-moduli`
 
@@ -1504,7 +1504,7 @@ W2 rende corretti i passi da 1 a 6: dodici attività, una o due settimane. È la
 
 **Cancello di uscita.** I passi 1–6 rispettano le soglie di D28.1. I test F3 e F7 e i nuovi test specifici per F12 e F13 passano senza `xfail`. Sul [campione comune](#confronto-delle-20-chiamate) D05.2 presenta 20 esiti statici e zero false certezze. Nessun caso prima corretto peggiora, incluse le nove chiamate dirette confermate e le cinque rotte distinte.
 
-**Decisioni di W2.** DR-D7, DR-D8 e DR-D18 sono decise. Restano aperte le cinque domande di D04.8.
+**Decisioni di W2.** DR-D7, DR-D8 e DR-D18 sono decise. Per D04.8 il criterio è l’autonomia tecnica. I moduli funzionali emergono con flussi di lavoro, card e analisi semantica.
 
 | Scelta | Conseguenza per chi usa Daodan | Decisione o proposta |
 | --- | --- | --- |
@@ -1675,7 +1675,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D03.1 Tecnologie senza regola (fatta): serve «tecnologie e casi prioritari» |
 | Sblocca | D04.4 |
 | Corsa a pagamento | No |
-| Stato | 21 dicembre 2026 · In corso. Completate D03.2a–d. Restano D03.2f e D03.3. |
+| Stato | 21 dicembre 2026 · Fatta. Esiti e limiti nelle schede delle sotto-attività. |
 | Nel foglio Jira | Sì: livello 2, priorità Low |
 
 **Contesto e note.**
@@ -1697,8 +1697,8 @@ Questa attività è riscritta il 20 dicembre sull’esito di D03.1 ed è il mode
 | D03.2c | Docker Hub e GitHub Container Registry | Decisione del 21 dicembre | [Registri nei servizi di preparazione](../../../benchmarks/stack-coverage/registries.md) |
 | D03.2d | pip, Xcode e strumenti di build | D03.2b | [13 dichiarazioni trovate e 10 controlli negativi superati](../../../benchmarks/stack-coverage/build-tools.md) |
 | D03.2e | Lacune dell’inventario | Passa a D01.2 | Nella matrice iniziale solo Lua toccava più progetti. Il secondo lotto di D03.2f ha fatto emergere anche i manifesti CocoaPods |
-| D03.2f | Tecnologie ricorrenti restanti | D03.2d | 10 voci esaminate su 36, 26 da verificare |
-| D03.3 | Dieci voci `full` senza regola | Nessuna | Priorità bassa: nove su dieci non compaiono in nessun progetto del corpus |
+| D03.2f | Tecnologie ricorrenti restanti | D03.2d | 36 esiti su 36 |
+| D03.3 | Dieci voci `full` senza regola | Nessuna | Dieci etichette corrette nella PR #153 |
 
 **Decisione del proprietario.** D03.2c espone il registro previsto tra i servizi del progetto. Un’immagine senza registro esplicito conserva l’indicazione dell’origine predefinita. La verifica di un contatto effettivo resta a D24.1.
 
@@ -1823,7 +1823,9 @@ Non ha ancora un prompt: vedi la nota qui sopra.
 
 La scansione rapida conferma cinque attribuzioni. Per le altre sette mostra la radice del progetto. Mancano `ui` in Bootzooka, `ios` in Jellyfin e Flutter Wonderous, `src-tauri` in Codex Monitor, `app` e `server` in LLDAP e `src/js/web` in Litestar. D04.8 resta responsabile dei criteri per distinguere i moduli. L’attribuzione con i modelli nativi resta da misurare.
 
-**Prossimo lotto.** Delle 26 voci rimaste, le prime cinque sono TanStack Query, Husky, crates.io, iOS e Zustand.
+**[Lotti 3–8](../../../benchmarks/stack-coverage/recurring-rest.md) · [PR #153](https://github.com/acaprino/daodan/pull/153).** Tutte le 36 voci hanno un esito. Sui 38 progetti degli ultimi lotti il passo 1 recupera cinque file rilevanti e porta da zero a una le dichiarazioni riconosciute. La .26 arriva a 42 su 48. Due siti citano Jina Reader. Su altri quattro manca una seconda prova indipendente per intervenire. Tutti i 26 controlli negativi restano corretti.
+
+La scansione rapida conferma il modulo atteso per 33 delle 42 dichiarazioni. In nove casi il modello mostra la radice e manca il sottomodulo atteso. Il rapporto conserva separatamente la posizione di riferimento e la riga fornita dal lettore, disponibile per 11 delle 42 dichiarazioni.
 
 ```text
 Daodan (acaprino/daodan), W2 D03.2f. Segui AGENTS.md, CLAUDE.md e il profilo stack-catalog. Niente build o test locali e nessuna corsa Modal.
@@ -1839,9 +1841,9 @@ Riporta per voce siti, esito prima e dopo, controlli negativi, prove mancanti e 
 
 #### 19g · D03.3 · Dieci voci dichiarate complete senza regola
 
-**Oggetto.** Dieci voci `full` senza regola · **Viene dopo** Nessuna · **Nota.** Priorità bassa: nove su dieci non compaiono in nessun progetto del corpus
+**Oggetto.** Dieci voci `full` senza regola · **Viene dopo** Nessuna · **Nota.** Dieci etichette corrette nella PR #153
 
-Dieci tecnologie hanno supporto `full` nel registro ma la sola regola `catalogueOnly`: `apple.maps`, `fabric`, `meilisearchcloud`, quattro `railway.*`, `replit.postgres`, `typesensecloud`, `vialink`. Nove non compaiono in nessun progetto del corpus. È una correzione di etichetta nel registro, da fare con il profilo `stack-catalog` in coda a D03.2f.
+La [PR #153](https://github.com/acaprino/daodan/pull/153) porta da `full` a `none` le dieci voci che lo scanner conserva per compatibilità. Gli identificativi sono `apple.maps`, `fabric`, `meilisearchcloud`, quattro `railway.*`, `replit.postgres`, `typesensecloud`, `vialink`. Nove non compaiono in nessun progetto del corpus. Il registro conserva i 2.698 identificativi precedenti. Su 1.373 nomi forniti dallo scanner, 1.363 hanno un rilevamento attivo.
 
 **Chiusura di D03.2.** Segui le dipendenze nel [registro](ciclo/registro.json). D03.2e è parcheggiata perché il lavoro sull’inventario è passato a D01.2.
 
@@ -2201,14 +2203,14 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D04.1 Moduli attesi e rilevati (fatta) |
 | Sblocca | Cancello W2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. Aspetta le tue risposte alle cinque domande. |
+| Stato al 20 dicembre | Criterio ricevuto il 21 dicembre. Restano l’applicazione e la misura condivisa. |
 | Nel foglio Jira | No: attività nuova, nata dalla misura del passo 4 (pull request 134) |
 
 **Obiettivo.** Su ogni domanda di contratto che la misura di D04.1 ha aperto, documenti, test, codice e corpus dicono la stessa cosa, secondo la risposta del proprietario.
 
 **Contesto e note.**
 
-**Nuova, nata dalla misura di D04.1. Le risposte sono tue.** Su cinque punti i documenti di Daodan, il codice e il corpus dicono cose diverse: finché non scegli, la misura conta come errore ciò che potrebbe essere voluto. L’attività è una mia proposta; le domande vengono da `benchmarks/module-discovery/results/causes.md`.
+**Decisione del proprietario del 21 dicembre.** Un [modulo tecnico](../../concepts/modules.md) può essere costruito, eseguito o utilizzato come unità, anche se è una libreria. Un modulo funzionale raggruppa moduli tecnici o parti di essi. I perimetri possono coincidere. Si identificano le funzionalità con i flussi anche di lavoro, le card e l’analisi semantica. La tabella riporta il punto di partenza di W1. Il proprietario ha autorizzato una sola misura finale condivisa in W2 sui 15 progetti, tre esecuzioni per progetto.
 
 | Domanda | Causa | Oggi | Casi | Effetto misurato |
 | --- | --- | --- | --- | --- |

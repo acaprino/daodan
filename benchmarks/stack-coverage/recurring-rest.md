@@ -66,3 +66,104 @@ For Sonatype the selected files declare the official
 [Central publishing plugin](https://central.sonatype.org/publish/publish-portal-maven/)
 with both coordinates, a publishing declaration equivalent for this purpose
 to the staging endpoint. Neither proves a successful upload.
+
+## Results on 21 December 2026
+
+The [79 observations](recurring-rest.json) cover 38 pinned projects. The table counts a
+declaration once per selected file. The report retains the original site, the literal
+comparison and the sign emitted by the reader. A host mention is counted separately.
+A correct negative means the named technology was absent at the control site.
+The same technology can occur elsewhere in the module.
+
+| Group | Positive sites | Original .25 | Wider inventory .25 | .26 declarations | .26 host mentions | Negative controls passed | Unscored |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | 10 | 0 | 0 | 10 | 0 | 5 | 0 |
+| 4 | 10 | 0 | 0 | 10 | 0 | 5 | 0 |
+| 5 | 11 | 0 | 0 | 11 | 0 | 5 | 0 |
+| 6 | 8 | 0 | 1 | 7 | 0 | 5 | 2 |
+| 7 | 8 | 0 | 0 | 4 | 2 | 5 | 2 |
+| 8 | 1 | 0 | 0 | 0 | 0 | 1 | 1 |
+| Total | 48 | 0 | 1 | 42 | 2 | 26 | 5 |
+
+The first run missed 43 declarations and could not see five files. Step 1 admitted 29
+more files (20,014 to 20,043), including two Maven wrapper properties files, two Buildkite
+pipelines and one Azure pipeline. The vendored label on wrapper files preserved their
+evidence. The scanner comparison kept those 20,043 files and the same multiset of
+5,394 package declarations. Neither change removed any prior technology ID.
+All 26 controls passed at every stage.
+
+### How to read the exceptions
+
+The literal comparison finds 35 matches. Seven more have evidence in the pinned file.
+The reference lines stay fixed. Preserve the difference when comparing another release.
+
+- Spring Boot Admin and PDFsam report the full Maven coordinates including the group.
+  Gotify reports the Docker Hub prefix on the image. These three have `missing value`
+  for the shorter expected string.
+- Bootzooka and Huginn locate the first rule one line below its key. Atuin locates
+  the YAML command value on line 87 after the key on 86. WinUI Gallery is recognized
+  from its filename in both wider scans, with no line for the task. These four have
+  `wrong line` in the literal report. The file rule alone cannot identify the task.
+- A null line records a file-level sign. The pinned line in the case list is a manual
+  reference. Of the 42 declarations, 11 have a scanner line and 31 have only the file.
+- Reflex LLM Examples and Tududi mention `r.jina.ai` on lines 16 and 339. These remain
+  misses for a declaration. Neither mention proves a request.
+
+**Four sites still lack a matching sign.** Only eShop's generic `ci.yml` needs a new
+Azure rule after the inventory change. Robot Shop has a Swarm deployment command,
+Glances an OpenStack metadata path and Lapce a Wasmtime dependency. Each has only one
+eligible example of its kind. The five boundary observations in the selection above
+supply no second project. This also leaves Quay without a qualified image site.
+
+**Module attribution.** The fast pass places 33 of the 42 declarations in the expected
+module. Nine remain at the root while the expected path is absent from the model.
+These are Bootzooka (`ui`), Atuin (two in `crates/atuin`), Codex Monitor
+(`src-tauri/gen/apple`), LLDAP (two in `server`, one in `app`), Yazi (`yazi-shim`)
+and Microblog (`app/templates`). The expected path alone supplies no evidence of an
+independent build. A native model is needed to assess the ownership. These measurements
+use no project commands.
+
+### Package and registry review
+
+The initial .26 archive at `92159f4e5` missed Codex Monitor because its OpenStep
+reader rejected an unquoted absolute shell path. The correction uses the
+[project parser](https://github.com/rorkai/rork-xcode) (Apache-2.0) with a fixture
+covering the shell path and both numeric and string deployment targets. The
+[properties reader](https://github.com/properties-file/properties-file) is MIT.
+Both are distributed in the scanner. Previous IDs, stored maps and the Daodan
+version are preserved.
+
+The repeat also detected iOS in Jellyfin's Xcode project. The fixed iOS cases were
+Codex Monitor and IceCubesApp, so the extra project contributes no additional point.
+
+Of 21 new scanner IDs, 14 add entries and seven join existing ones. D03.3 corrects
+ten names retained for old maps. See the [explicit list](../../stack-analyzer/src/catalogue.ts).
+The registry has 2,712 entries, of which 1,373 come from Stack Analyzer and 1,363
+have detection support. A sign can be as narrow as a host mention.
+The [credential review](../secret-detection/stack-review.json) adds 14 consumers and
+seven pending reviews. The same 543 probes give 416 passes and 127 known misses.
+These figures describe the probes, not the security of any project.
+
+### Repeat the comparison
+
+Use separate work directories and a clean Daodan checkout for each of the three
+commits in `stages`. Keep the same pinned case list and the same commits of the projects.
+The first two runs used the shipped .25. The final run uses the archive digest in the report.
+Only the order of independent project scans may change.
+
+```sh
+python -I -B benchmarks/stack-coverage/module_scan.py --work "$work" \
+  --cases benchmarks/stack-coverage/recurring-rest-cases.json --out "$work/report.json"
+```
+
+With the final checkout, pass the roots in stage order.
+
+```sh
+python -I -B benchmarks/stack-coverage/module_groups.py \
+  "$before/report.json" "$inventory/report.json" "$after/report.json" \
+  --snapshots "$before/snapshots" "$inventory/snapshots" "$after/snapshots"
+```
+
+Each `changes` pair gives the inventory delta followed by the scanner delta.
+Each `observations` triple uses the same stage order. Each sign gives kind, value
+and emitted line. Host lines, owner candidates and source files stay separate.
