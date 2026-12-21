@@ -6,6 +6,7 @@ on:
     paths:
       - benchmarks/minimum-product/*.py
       - benchmarks/minimum-product/*.tsv
+      - benchmarks/minimum-product/results/ci-*.jsonl
       - benchmarks/stack-coverage/module*.py
       - benchmarks/stack-coverage/module-comparison.json
       - benchmarks/stack-coverage/test_module_comparison.py

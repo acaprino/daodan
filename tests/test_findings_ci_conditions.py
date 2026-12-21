@@ -114,6 +114,30 @@ def test_matrix_support_respects_defaults_and_overwrites_yaml_annotations(evalua
     assert second["matrix"] == {"axis": "flag", "rows": [0], "empty": []}
 
 
+def test_pinned_matrix_labels_retain_the_previous_ci_declarations(evaluate, monkeypatch):
+    directory = Path(__file__).resolve().parents[1] / "benchmarks" / "minimum-product"
+    monkeypatch.syspath_prepend(str(directory))
+    from ci_matrix import cases, matches
+
+    def records(name):
+        return [json.loads(line) for line in (directory / "results" / name).read_bytes().splitlines()]
+
+    labels = {(case, sha): commands for case, sha, commands in cases()}
+    samples = records("ci-matrix.jsonl")
+    assert len(samples) == 19 and len({s["case"] for s in samples}) == 14
+    conditional = {(s["case"], index) for s in samples
+                   for index in matches(s, labels[s["case"], s["commit"]], evaluate, renovate)}
+    expected = {"dokploy": [0, 1, 4], "indicatif": [0, 1, 2], "mitmproxy": [3, 4, 5, 6],
+                "python-semver": [0], "ratatui-lib": [2, 3, 4, 5]}
+    assert conditional == {(case, index) for case, indices in expected.items() for index in indices}
+    old = {(r["case"], i) for r in records("ci-before.jsonl") for i in r.get("matched", [])}
+    strict = {(r["case"], i) for r in records("ci-after.jsonl") for i in r.get("matched", []) + r.get("sites", [])}
+    assert len(old) == 197 and len(strict) == 1303
+    assert old - strict == {("indicatif", 1)}
+    combined = strict | conditional
+    assert old <= combined and len(combined) == 1317
+
+
 # ------------------------------------------------------------------------------------------------ runners
 
 def test_the_evaluator_resolves_the_runner_and_condition_forms_it_knows(evaluate):
