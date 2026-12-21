@@ -73,6 +73,57 @@ def local(tmp_path, monkeypatch):
     return path
 
 
+class _PublicAdvisoryForPrivateSource(AssertionError):
+    """D09.2. The recorded registry was ignored when matching a resolved package."""
+
+
+# D09.1: one recorded selection, without a checkout, package manager or live feed.
+@pytest.mark.parametrize("eco,name,affected,fixed,advisory,kind,manifest", [
+    ("npm", "@scope/example", "2.1.0", "2.1.1", "MAL-a", "npm-package", "package.json"),
+    ("pypi", "our_lib", "1.9", "1.10", "CVE-2000-0001", "python-project", "pyproject.toml"),
+    ("crates", "widget", "1.9.9", "2.0.0", "RUSTSEC-test", "cargo-crate", "Cargo.toml"),
+], ids=["npm", "pypi", "crates"])
+@pytest.mark.parametrize("case", [
+    "affected", "fixed", "no-catalog",
+    pytest.param("private", marks=pytest.mark.xfail(
+        strict=True, raises=_PublicAdvisoryForPrivateSource,
+        reason="D09.2: a private registry is ignored when matching the public package of the same name and version")),
+])
+def test_minimum_product_recorded_selection(local, eco, name, affected, fixed, advisory, kind, manifest, case):
+    selected = {"ecosystem": eco, "name": name, "version": fixed if case == "fixed" else affected,
+                "path": manifest, "direct": True}
+    stack = {"modules": [{"id": "app", "paths": ["."], "resolved_libraries": [selected]}]}
+    unit = {"name": "app", "kind": kind, "root": ".", "manifest": manifest}
+    facts = {"units": [unit]}
+    if case == "private":
+        # The only declared source is private. A coincident public name and release prove no identity.
+        origins = ["https://packages.example.invalid"]
+        if eco == "npm":
+            facts["node_declarations"] = [{"root": ".", "registries": origins}]
+        else:
+            unit["registries"] = origins
+
+    report = scan.report(None if case == "no-catalog" else local, stack, facts)
+    component, = report["components"]
+    assert component["evidence"][0]["path"] == manifest
+    if case == "no-catalog":
+        assert report["state"] == "unavailable" and not report["findings"]
+        assert component["state"] == "missing_feed" and report["coverage"]["incomplete"] == 1
+    elif case == "private":
+        if report["findings"]:
+            finding, = report["findings"]
+            assert (finding["ecosystem"], finding["id"], finding["version"]) == (eco, advisory, affected)
+            assert finding["name"] == catalog.key(eco, name)
+            assert component["state"] == "checked" and report["checked"] == 1
+            raise _PublicAdvisoryForPrivateSource(f"{eco}: {advisory} for a private selection")
+        assert report["state"] != "ready" and report["checked"] == 0
+        assert report["coverage"]["uncertain"] + report["coverage"]["incomplete"] == 1
+    else:
+        assert component["state"] == "checked" and report["coverage"]["checked"] == 1
+        assert [row["id"] for row in report["findings"]] == ([advisory] if case == "affected" else [])
+        assert report["coverage"]["affected"] == int(case == "affected")
+
+
 def test_resolutions_and_installations_are_distinct_and_grouped_by_cve(local):
     stack = {"modules": [{"id": "backend", "libraries": [{"ecosystem": "pypi", "name": "other", "version": ">=1"}],
                           "resolved_libraries": [
