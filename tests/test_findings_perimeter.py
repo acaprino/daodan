@@ -66,6 +66,17 @@ def test_cocoapods_inputs_are_inventoried_without_evaluating_ruby(tmp_path):
         assert {path for path, _ in store.iter_listed()} == set(inputs)
 
 
+def test_hidden_build_configuration_is_inventoried_without_admitting_other_hidden_folders(tmp_path):
+    inputs = {
+        ".mvn/wrapper/maven-wrapper.properties": "distributionUrl=https://repo.maven.apache.org/maven2/example.zip",
+        "nested/.buildkite/pipeline.yml": "steps:\n  - command: echo ready",
+        ".pipelines/azure-pipelines.yml": "steps:\n  - task: UseDotNet@2",
+    }
+    manifest, _ = read(tmp_path, {**inputs, ".private/pipeline.yml": "steps: []"})
+    with open_snapshot(manifest) as store:
+        assert {path for path, _ in store.iter_listed()} == set(inputs)
+
+
 def test_the_index_of_a_project_without_a_large_file_is_fresh(tmp_path):
     """Control: the same project as below without the large file gives a fresh lexical index."""
     manifest, _ = read(tmp_path, APP)
