@@ -1,0 +1,486 @@
+{
+ "planner": 16,
+ "projects": [
+  {
+   "project": "normcap",
+   "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
+   "units": 1,
+   "native_starts": [
+    [
+     ".",
+     "pyproject.toml#project.scripts.normcap",
+     [
+      "normcap"
+     ]
+    ]
+   ],
+   "native": {
+    "starts": 1,
+    "tests": 1,
+    "builds": 0
+   },
+   "ids": {
+    "cited": 8,
+    "kept": 7,
+    "dropped": 1,
+    "causes": {
+     "the same as an earlier item": 1
+    },
+    "launch_files": 5,
+    "launch_files_kept": 5,
+    "each_kept_or_with_cause": true,
+    "native_kept": true,
+    "starts_against_native": 1
+   },
+   "by_path": {
+    "cited": 5,
+    "kept": 0,
+    "dropped": 5,
+    "causes": {
+     "'normcap/app.py' is no node of this module's text": 1,
+     "'bundle/build.py' is no node of this module's text": 1,
+     "'bundle/deps.py' is no node of this module's text": 1,
+     "'bundle/l10n.py' is no node of this module's text": 1,
+     "'normcap/__main__.py' is no node of this module's text": 1
+    },
+    "launch_files": 5,
+    "launch_files_kept": 0,
+    "each_kept_or_with_cause": true
+   },
+   "unusable": {
+    "empty plan": {
+     "state": "ran",
+     "fallback": "empty",
+     "gaps": [
+      "box_evidence_partial"
+     ],
+     "native_kept": true
+    },
+    "no text": {
+     "state": "failed",
+     "fallback": "failed",
+     "gaps": [
+      "box_answer_malformed"
+     ],
+     "native_kept": true
+    },
+    "wrong JSON root": {
+     "state": "failed",
+     "fallback": "failed",
+     "gaps": [
+      "box_answer_malformed"
+     ],
+     "native_kept": true
+    },
+    "output limit": {
+     "state": "failed",
+     "fallback": "failed",
+     "gaps": [
+      "box_engine_failed"
+     ],
+     "native_kept": true
+    },
+    "launch files by path": {
+     "state": "ran",
+     "fallback": "empty",
+     "gaps": [
+      "box_commands_dropped",
+      "box_evidence_partial"
+     ],
+     "native_kept": true
+    }
+   },
+   "no_room": {
+    "cited": 5,
+    "kept": 5,
+    "dropped": 0,
+    "causes": {},
+    "launch_files": 5,
+    "launch_files_kept": 5,
+    "each_kept_or_with_cause": true
+   },
+   "holds": true
+  },
+  {
+   "project": "healthchecks",
+   "commit": "6c05a7adf266efb70f9517727bef9ea8b2bbf52f",
+   "units": 1,
+   "native_starts": [],
+   "native": {
+    "starts": 0,
+    "tests": 0,
+    "builds": 0
+   },
+   "ids": {
+    "cited": 5,
+    "kept": 5,
+    "dropped": 0,
+    "causes": {},
+    "launch_files": 3,
+    "launch_files_kept": 3,
+    "each_kept_or_with_cause": true,
+    "native_kept": true,
+    "starts_against_native": 0
+   },
+   "by_path": {
+    "cited": 3,
+    "kept": 0,
+    "dropped": 3,
+    "causes": {
+     "'docker/run.sh' is no node of this module's text": 1,
+     "'manage.py' is no node of this module's text": 1,
+     "'stuff/bootstrap.sh' is no node of this module's text": 1
+    },
+    "launch_files": 3,
+    "launch_files_kept": 0,
+    "each_kept_or_with_cause": true
+   },
+   "unusable": {
+    "empty plan": {
+     "state": "ran",
+     "fallback": "empty",
+     "gaps": [
+      "box_evidence_partial"
+     ],
+     "native_kept": true
+    },
+    "no text": {
+     "state": "failed",
+     "fallback": "failed",
+     "gaps": [
+      "box_answer_malformed"
+     ],
+     "native_kept": true
+    },
+    "wrong JSON root": {
+     "state": "failed",
+     "fallback": "failed",
+     "gaps": [
+      "box_answer_malformed"
+     ],
+     "native_kept": true
+    },
+    "output limit": {
+     "state": "failed",
+     "fallback": "failed",
+     "gaps": [
+      "box_engine_failed"
+     ],
+     "native_kept": true
+    },
+    "launch files by path": {
+     "state": "ran",
+     "fallback": "empty",
+     "gaps": [
+      "box_commands_dropped",
+      "box_evidence_partial"
+     ],
+     "native_kept": true
+    }
+   },
+   "no_room": {
+    "cited": 3,
+    "kept": 3,
+    "dropped": 0,
+    "causes": {},
+    "launch_files": 3,
+    "launch_files_kept": 3,
+    "each_kept_or_with_cause": true
+   },
+   "holds": true
+  },
+  {
+   "project": "paperless-ngx",
+   "commit": "c3fa454ffad47388277823f90ea48e1abd17b7a0",
+   "units": 2,
+   "native_starts": [
+    [
+     "src-ui",
+     "src-ui/package.json#scripts.start",
+     [
+      "pnpm",
+      "run",
+      "start"
+     ]
+    ]
+   ],
+   "native": {
+    "starts": 1,
+    "tests": 3,
+    "builds": 1
+   },
+   "ids": {
+    "cited": 60,
+    "kept": 58,
+    "dropped": 2,
+    "causes": {
+     "the same as an earlier item": 2
+    },
+    "launch_files": 11,
+    "launch_files_kept": 11,
+    "each_kept_or_with_cause": true,
+    "native_kept": true,
+    "starts_against_native": 8
+   },
+   "by_path": {
+    "cited": 11,
+    "kept": 0,
+    "dropped": 11,
+    "causes": {
+     "'docker/rootfs/usr/local/bin/deduplicate.py' is no node of this module's text": 1,
+     "'docker/rootfs/usr/local/bin/wait-for-redis.py' is no node of this module's text": 1,
+     "'src/manage.py' is no node of this module's text": 1,
+     "'.github/actions/apt-install/install.sh' is no node of this module's text": 1,
+     "'docker/install_management_commands.sh' is no node of this module's text": 1,
+     "'docker/management_script.sh' is no node of this module's text": 1,
+     "'docker/rootfs/etc/profile.d/contenv.sh' is no node of this module's text": 1,
+     "'install-paperless-ngx.sh' is no node of this module's text": 1,
+     "'scripts/post-consumption-example.sh' is no node of this module's text": 1,
+     "'scripts/start_services.sh' is no node of this module's text": 1,
+     "'src-ui/e2e/backend.py' is no node of this module's text": 1
+    },
+    "launch_files": 11,
+    "launch_files_kept": 0,
+    "each_kept_or_with_cause": true
+   },
+   "unusable": {
+    "empty plan": {
+     "state": "ran",
+     "fallback": "empty",
+     "gaps": [
+      "box_evidence_partial"
+     ],
+     "native_kept": true
+    },
+    "no text": {
+     "state": "failed",
+     "fallback": "failed",
+     "gaps": [
+      "box_answer_malformed"
+     ],
+     "native_kept": true
+    },
+    "wrong JSON root": {
+     "state": "failed",
+     "fallback": "failed",
+     "gaps": [
+      "box_answer_malformed"
+     ],
+     "native_kept": true
+    },
+    "output limit": {
+     "state": "failed",
+     "fallback": "failed",
+     "gaps": [
+      "box_engine_failed"
+     ],
+     "native_kept": true
+    },
+    "launch files by path": {
+     "state": "ran",
+     "fallback": "empty",
+     "gaps": [
+      "box_commands_dropped",
+      "box_evidence_partial"
+     ],
+     "native_kept": true
+    }
+   },
+   "no_room": {
+    "cited": 11,
+    "kept": 11,
+    "dropped": 0,
+    "causes": {},
+    "launch_files": 11,
+    "launch_files_kept": 11,
+    "each_kept_or_with_cause": true
+   },
+   "holds": true
+  },
+  {
+   "project": "alacritty",
+   "commit": "791efff6d74c66bee390c259e322626ca93aadb6",
+   "units": 1,
+   "native_starts": [],
+   "native": {
+    "starts": 0,
+    "tests": 0,
+    "builds": 0
+   },
+   "ids": {
+    "cited": 16,
+    "kept": 16,
+    "dropped": 0,
+    "causes": {},
+    "launch_files": 6,
+    "launch_files_kept": 6,
+    "each_kept_or_with_cause": true,
+    "native_kept": true,
+    "starts_against_native": 0
+   },
+   "by_path": {
+    "cited": 6,
+    "kept": 0,
+    "dropped": 6,
+    "causes": {
+     "'.github/workflows/upload_asset.sh' is no node of this module's text": 1,
+     "'extra/completions/alacritty.bash' is no node of this module's text": 1,
+     "'scripts/24-bit-color.sh' is no node of this module's text": 1,
+     "'scripts/colors.sh' is no node of this module's text": 1,
+     "'scripts/create-flamegraph.sh' is no node of this module's text": 1,
+     "'scripts/fg-bg.sh' is no node of this module's text": 1
+    },
+    "launch_files": 6,
+    "launch_files_kept": 0,
+    "each_kept_or_with_cause": true
+   },
+   "unusable": {
+    "empty plan": {
+     "state": "ran",
+     "fallback": "empty",
+     "gaps": [
+      "box_evidence_partial"
+     ],
+     "native_kept": true
+    },
+    "no text": {
+     "state": "failed",
+     "fallback": "failed",
+     "gaps": [
+      "box_answer_malformed"
+     ],
+     "native_kept": true
+    },
+    "wrong JSON root": {
+     "state": "failed",
+     "fallback": "failed",
+     "gaps": [
+      "box_answer_malformed"
+     ],
+     "native_kept": true
+    },
+    "output limit": {
+     "state": "failed",
+     "fallback": "failed",
+     "gaps": [
+      "box_engine_failed"
+     ],
+     "native_kept": true
+    },
+    "launch files by path": {
+     "state": "ran",
+     "fallback": "empty",
+     "gaps": [
+      "box_commands_dropped",
+      "box_evidence_partial"
+     ],
+     "native_kept": true
+    }
+   },
+   "no_room": {
+    "cited": 6,
+    "kept": 6,
+    "dropped": 0,
+    "causes": {},
+    "launch_files": 6,
+    "launch_files_kept": 6,
+    "each_kept_or_with_cause": true
+   },
+   "holds": true
+  },
+  {
+   "project": "lldap",
+   "commit": "99c510a7a603df1cdaca00a9ffff95ec73b296eb",
+   "units": 1,
+   "native_starts": [],
+   "native": {
+    "starts": 0,
+    "tests": 0,
+    "builds": 0
+   },
+   "ids": {
+    "cited": 11,
+    "kept": 11,
+    "dropped": 0,
+    "causes": {},
+    "launch_files": 9,
+    "launch_files_kept": 9,
+    "each_kept_or_with_cause": true,
+    "native_kept": true,
+    "starts_against_native": 0
+   },
+   "by_path": {
+    "cited": 9,
+    "kept": 0,
+    "dropped": 9,
+    "causes": {
+     "'app/build.sh' is no node of this module's text": 1,
+     "'docker-entrypoint-rootless.sh' is no node of this module's text": 1,
+     "'docker-entrypoint.sh' is no node of this module's text": 1,
+     "'example_configs/lldap-ha-auth.sh' is no node of this module's text": 1,
+     "'export_schema.sh' is no node of this module's text": 1,
+     "'generate_secrets.sh' is no node of this module's text": 1,
+     "'prepare-release.sh' is no node of this module's text": 1,
+     "'scripts/bootstrap.sh' is no node of this module's text": 1,
+     "'scripts/sqlite_dump_commands.sh' is no node of this module's text": 1
+    },
+    "launch_files": 9,
+    "launch_files_kept": 0,
+    "each_kept_or_with_cause": true
+   },
+   "unusable": {
+    "empty plan": {
+     "state": "ran",
+     "fallback": "empty",
+     "gaps": [
+      "box_evidence_partial"
+     ],
+     "native_kept": true
+    },
+    "no text": {
+     "state": "failed",
+     "fallback": "failed",
+     "gaps": [
+      "box_answer_malformed"
+     ],
+     "native_kept": true
+    },
+    "wrong JSON root": {
+     "state": "failed",
+     "fallback": "failed",
+     "gaps": [
+      "box_answer_malformed"
+     ],
+     "native_kept": true
+    },
+    "output limit": {
+     "state": "failed",
+     "fallback": "failed",
+     "gaps": [
+      "box_engine_failed"
+     ],
+     "native_kept": true
+    },
+    "launch files by path": {
+     "state": "ran",
+     "fallback": "empty",
+     "gaps": [
+      "box_commands_dropped",
+      "box_evidence_partial"
+     ],
+     "native_kept": true
+    }
+   },
+   "no_room": {
+    "cited": 9,
+    "kept": 9,
+    "dropped": 0,
+    "causes": {},
+    "launch_files": 9,
+    "launch_files_kept": 9,
+    "each_kept_or_with_cause": true
+   },
+   "holds": true
+  }
+ ]
+}

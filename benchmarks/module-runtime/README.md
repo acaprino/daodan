@@ -16,6 +16,7 @@ On that run the folder also measures the parameters of the containers the module
 | System libraries | Does the scan of the shared objects after the restores install the system libraries a desktop start lacks? |
 | Command citations | Does version 6 of the `commands` task halve the commands discarded because the cited line does not hold `has`? |
 | Model-planned environment and start | Does the model's plan of each module's environment and start, corrected from Kiri's report, beat the base plan without the model? |
+| Planner answers without a machine | Does every id planner v16 offers resolve or drop with a cause, and do the native commands stay when the answer has nothing to use? |
 | Environment files | Can the app connect to its database when the URL comes from Kiri's copy of `.env`? |
 | Readiness | Does a start become ready more often when any HTTP answer but 502, 503 and 504 counts? |
 
@@ -84,6 +85,60 @@ launch file with no room was listed by its path under `== launch files`, while a
 (`app/build.sh:build.sh`), which no header there gave. Planner v15 lists the ids
 (`tests/test_planner_context.py`). The rule is therefore not measured on a text the model could cite, and what
 follows from it (the nodes leave the model's text, or the rule is measured again on v15) is the owner's decision.
+
+**Offline replay, planner v16 (21 December 2026). The checks hold on rebuilt answers. The pilot's own answers are not in
+the repository.** The question is whether a planner answer can lose a citation silently or take away the native start.
+
+What is saved. No answer to a v16 text exists here, and neither the checkout nor its git history (from 22 November
+2026) holds the pilot's shards. This README keeps the forms of the answers that failed and one exact citation, LLDAP's
+`app/build.sh`. The artifacts of the runs above are on GitHub until March 2027 and were not read for this measure. The
+21 cases of 19 December launched outside GitHub Actions have none. A shard has the plan after the check and the cause
+of each drop, not the model's answer (`tests/corpus_reader.py`): a new pilot has to save the answers to be replayed.
+
+Method. [`replay.py`](replay.py) reads the five projects at their pinned commits with the container engine off. It
+builds the v16 text of all six units and gives scripted answers to the product's own task (`delegated_tasks.run`, with
+its schema and check). The start is then chosen by the pilot's `_planned_run`. No model is asked and no project code
+runs. The answers are
+
+- every node and FOUND id of the text, cited once. A node with no FOUND fact is cited as a start, so that it competes
+  with the native start of its folder;
+- each launch file by its path, as the pilot's answer cited `app/build.sh`;
+- each launch file by the id listed under `== launch files`, with the text cut until none has room for its lines;
+- four answers with nothing to use: an empty plan, and the three failures the pilot recorded (no text, a wrong JSON
+  root, the output limit).
+
+The replay passes if each citation is in the plan or in a gap with its cause, every launch file's id resolves, and
+after an answer with nothing to use the record is identical and the same starts are chosen.
+
+| Project | Units | Ids kept / cited | Launch files | Kept by id | Kept by id, no room | Kept by path | Native starts, tests, builds | Proposed starts in a native start's folder |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| NormCap | 1 | 7 / 8 | 5 | 5 | 5 | 0 | 1, 1, 0 | 1 |
+| Healthchecks | 1 | 5 / 5 | 3 | 3 | 3 | 0 | 0, 0, 0 | 0 |
+| Paperless-ngx | 2 | 58 / 60 | 11 | 11 | 11 | 0 | 1, 3, 1 | 8 |
+| Alacritty | 1 | 16 / 16 | 6 | 6 | 6 | 0 | 0, 0, 0 | 0 |
+| LLDAP | 1 | 11 / 11 | 9 | 9 | 9 | 0 | 0, 0, 0 | 0 |
+
+- **Citations.** 97 of 100 ids are kept. The other three are dropped as `the same as an earlier item`: a node and the
+  FOUND fact with the same words. All 34 launch files resolve by id. All 34 are dropped by path, each with its cause.
+  For `app/build.sh` it is the cause the pilot recorded. Since v15 the list of the files with no room gives their ids.
+- **Answers with nothing to use.** In 25 cases of 25 (these four and the paths alone, on five projects) the record is
+  unchanged. `_plan_problem` calls them `empty` or `failed`, and the pilot then runs the base plan.
+- **Native starts.** NormCap's `normcap` and the `pnpm run start` of Paperless-ngx's `src-ui` stay chosen against the
+  nine proposed starts, which no answer justified in `set_aside`.
+
+Limits. Without a container Cargo and Compose are not read. Healthchecks, Alacritty and LLDAP therefore have no native
+command here, and for them the last two points show only that nothing is added or broken. No text has a `base:<i>` line,
+so those ids are not replayed, nor are quotes (`has`) and `rests_on`: their checks are in
+`tests/test_module_commands.py`. A Cargo crate is no unit here, so the texts are not those of the pilot. This says
+nothing of what a model answers on v16 nor of what starts.
+
+```sh
+uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/replay.py <work> \
+  --out benchmarks/module-runtime/results/planner-replay.json
+```
+
+`<work>` is a folder outside the repository. The `modal` package is only imported, for the pilot's selection. The
+[results](results/planner-replay.json) have every count and cause, and the command exits 1 if a check fails.
 
 **A start no longer waits for the tests. Rule met.** In the
 [pilot of 18 December](https://github.com/acaprino/daodan/actions/runs/50343247474) four of the five projects had a
@@ -500,9 +555,9 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
 ## Result
 
 The measures below are runs of the workflow `modal.yml`, removed on 18 December 2026; their artifacts are on GitHub
-Actions and no results file is kept in this folder. Each figure carries its run and the Daodan commit. Since that day
-the corpus and the pilot are launched by `corpus.py` and `pilot.py`, outside GitHub Actions, and write their results
-in the folder given to them.
+Actions and no results file of theirs is kept in this folder. Each figure carries its run and the Daodan commit. Since
+that day the corpus and the pilot are launched by `corpus.py` and `pilot.py`, outside GitHub Actions, and write their
+results in the folder given to them.
 
 - **Pilot P, planner v11 with Kiri feedback.** [Run 50270699220](https://github.com/acaprino/daodan/actions/runs/50270699220)
   at [`005c91094`](https://github.com/acaprino/daodan/commit/005c910945859d77b92065418b980070cc69bc7d)
@@ -641,7 +696,8 @@ in the folder given to them.
 
 ## Limits
 
-- No results file of these runs is in the repository: the figures rest on the run ids above.
+- No results file of these runs is in the repository: the figures rest on the run ids above. Only the offline replay of
+  planner v16 keeps its own (`results/planner-replay.json`).
 - «What each tool sees» does not cover the JVM, .NET, Go and Rust, which by their documentation count the affinity.
 - A container does not hide the machine's CPUs from `os.cpus()`, and Node has no parameter for it: a tool that counts
   the machine's CPUs needs a version rule of its own or stays a row of the register.
