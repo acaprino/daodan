@@ -52,6 +52,19 @@ Alcuni casi richiedono di distinguere lo strumento dai file che produce.
 - Per **Vue, Svelte e Astro** la lettura dei componenti e l'indice degli script o degli stili dipendono dal formato. Manca un osservatore specifico per ciascuno, anche quando il gestore Node ha installato le dipendenze.
 - **SQL e PL/SQL** sono leggibili al passo 2. Mancano indice semantico e osservatore delle chiamate. Per fogli di stile e markup esistono lettori e un indice degli stili con limiti per formato. Manca un osservatore dedicato.
 
+### Identità aggiunte nei [lotti 3–8 di W2](../../benchmarks/stack-coverage/recurring-rest.md)
+
+TanStack Query, Husky, Zustand, i18next, lint-staged e Handlebars seguono il percorso npm del progetto.
+Crossterm, rustls e tracing usano Cargo, pytest-cov usa PyPI. Per gli avvisi servono sempre
+il nome del pacchetto e la versione del singolo modulo. Il plugin di pubblicazione Sonatype ha
+coordinate Maven. Una sorgente crates.io, un download del wrapper Maven o una risorsa jsDelivr
+identificano il fornitore e da soli non risolvono una versione. `node:test` fa parte di Node.js.
+
+La configurazione iOS, le pipeline Buildkite e Mergify, il Gateway Istio e un riferimento a Jina
+Reader non aggiungono pacchetti installati. Per Authelia resta da verificare l'immagine risolta.
+Lo scanner include `@plist/openstep.parse` 1.1.1, `@plist/common` 1.1.0 e `properties-file` 5.0.8
+per leggere i file di configurazione. Sono dipendenze dello scanner, separate da quelle del progetto.
+
 ## Manifesti parziali o gestori senza percorso dedicato
 
 Queste integrazioni non coprono l'intero percorso dal ripristino all'osservazione. Per le famiglie di

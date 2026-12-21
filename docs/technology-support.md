@@ -15,6 +15,10 @@
 Compare percentages **within each table**. Each table defines its own criteria.
 The scores describe available features. For measured results on specific projects, see the [benchmarks](../benchmarks/README.md).
 
+The catalog lists ten compatibility names [without detection](reference/stack-catalog.md#without-detection).
+A detected technology can have narrower coverage than its name suggests. For example, an iPhone target
+in Xcode settings establishes an iOS project. Running it still requires a compatible Apple environment.
+
 ## Languages and runtimes
 
 Each filled column counts for **20%**. A dash marks a missing capability. A supported path may require

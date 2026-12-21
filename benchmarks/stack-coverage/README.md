@@ -4,8 +4,9 @@ For D03.2b, see the [four Kiri observations and attribution decisions](ownership
 [comparison by site](module-comparison.json). The additional 12 controls have a separate denominator.
 For D03.2c, see the [image registries in the services list](registries.md).
 For D03.2d, see the [build tool sites and negative controls](build-tools.md).
-For D03.2f, see the [first five recurring technologies](recurring-1.md) and
-the [second group and CocoaPods file inventory](recurring-2.md).
+For D03.2f, see the [first five recurring technologies](recurring-1.md),
+the [second group and CocoaPods file inventory](recurring-2.md) and the
+[last 26 technologies and ten catalog corrections](recurring-rest.md).
 
 Open [matrix.json](matrix.json) at `D03.2` for the ordered shortlist. Look up a key in
 `matrix` for projects, sites, reader, limits, official source and a positive and negative example.

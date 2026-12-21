@@ -99,11 +99,11 @@ CNCF_SKIPPED = {"CNCF Members", "Special"}  # companies and certified vendors, n
 # ---------------------------------------------------------------- support
 
 def support(entry: dict) -> str:
-    """How far Daodan supports an entry: `none` when Stack Analyzer has no rule for it (`from`), so no project shows it.
+    """Support is `none` without a detector, including compatibility names kept for reading older maps.
     A service or a tool asks only to be recognized, and is `full` with a rule: the graph has its node and the arrows
     to it. A framework or a library is `full` when a reader of `READERS` reads how the project uses it (its routes,
     its templates, its styles), `partial` when it is recognized and nothing more."""
-    if "stack-analyser" not in entry["from"]:
+    if "stack-analyser" not in entry["from"] or entry.get("catalogue_only"):
         return "none"
     return "partial" if entry.get("category") in ("framework", "library") and entry["id"] not in READERS else "full"
 
@@ -543,6 +543,8 @@ def _from_rule(rule: dict) -> dict:
     node_type = SERVICE_TYPES.get(rule["type"], default_type)
     entry = {"id": rule["tech"], "name": rule["name"], "kind": kind, "type": node_type, "site": None, "mark": None,
              "from": ["stack-analyser"], "category": CATEGORY_OF_TYPE[rule["type"]]}
+    if rule.get("catalogueOnly"):
+        entry["catalogue_only"] = True
     if rule.get("hosts"):
         entry["hosts"] = list(rule["hosts"])
     return entry

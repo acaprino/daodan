@@ -75,6 +75,14 @@ version identify the tool. This leaves the installed pods unresolved. An HTML st
 link to the Google Fonts CSS API with a family identifies a declared service. Evidence keeps
 the host, file and line and drops the query. A preconnect hint alone is insufficient.
 
+The [remaining groups](../../../benchmarks/stack-coverage/recurring-rest.md) reuse package
+identities and source parsers. Cargo lock sources and Maven wrapper downloads identify registries.
+The Sonatype publishing plugin identifies a configured publisher. HTML script and stylesheet
+resources can identify jsDelivr. A Jina Reader URL is a host mention. None proves a network request.
+The same source pass locates Node test imports and structured declarations in Buildkite,
+Mergify and Istio YAML. A pair of iPhone build settings in a single Xcode configuration
+identifies an iOS target. No Apple toolchain runs here.
+
 For `"pretty": "npm:@scope/real@^2"`, [npm-package-arg](../../../stack-analyzer/src/rules/spec/nodejs/component.ts)
 identifies the registry package and the request. Daodan records `name=pretty` for the import and lock location,
 `package_name=@scope/real` for technology and advisory lookup, and `version=^2`. A match requires both the

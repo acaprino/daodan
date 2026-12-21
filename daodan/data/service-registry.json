@@ -1,7 +1,7 @@
 {
  "schema": "daodan/service-registry/v1",
  "versions": {
-  "stack-analyser": "1.27.6-daodan.25",
+  "stack-analyser": "1.27.6-daodan.26",
   "simple-icons": "16.37.0",
   "rune-brands": "0.1.0",
   "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
@@ -1792,7 +1792,8 @@
     "stack-analyser"
    ],
    "category": "service",
-   "support": "full"
+   "catalogue_only": true,
+   "support": "none"
   },
   {
    "id": "apple.signin",
@@ -2571,17 +2572,18 @@
   {
    "id": "authelia",
    "name": "Authelia",
-   "kind": "project",
-   "type": "altro",
+   "kind": "service",
+   "type": "autenticazione",
    "site": "https://www.authelia.com",
    "mark": "marks/authelia.svg",
    "from": [
     "additions",
     "cncf-landscape",
-    "simple-icons"
+    "simple-icons",
+    "stack-analyser"
    ],
    "category": "service",
-   "support": "none"
+   "support": "full"
   },
   {
    "id": "authentik",
@@ -4767,17 +4769,18 @@
   {
    "id": "buildkite",
    "name": "Buildkite",
-   "kind": "project",
-   "type": "altro",
+   "kind": "service",
+   "type": "servizio o API",
    "site": "https://buildkite.com/",
    "mark": "marks/buildkite.svg",
    "from": [
     "additions",
     "cncf-landscape",
-    "simple-icons"
+    "simple-icons",
+    "stack-analyser"
    ],
    "category": "service",
-   "support": "none"
+   "support": "full"
   },
   {
    "id": "buildpacks",
@@ -7434,16 +7437,17 @@
   {
    "id": "crates-io",
    "name": "crates.io",
-   "kind": "project",
-   "type": "altro",
+   "kind": "service",
+   "type": "servizio o API",
    "site": "https://crates.io/",
    "mark": null,
    "from": [
     "additions",
-    "cncf-landscape"
+    "cncf-landscape",
+    "stack-analyser"
    ],
    "category": "service",
-   "support": "none"
+   "support": "full"
   },
   {
    "id": "crawl4ai",
@@ -7522,6 +7526,20 @@
     "rune-brands"
    ],
    "support": "none"
+  },
+  {
+   "id": "crossterm",
+   "name": "Crossterm",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/crossterm-rs/crossterm",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "crowdin",
@@ -10284,7 +10302,8 @@
     "stack-analyser"
    ],
    "category": "service",
-   "support": "full"
+   "catalogue_only": true,
+   "support": "none"
   },
   {
    "id": "fabric8-kubernetes-client",
@@ -13450,6 +13469,20 @@
    "support": "none"
   },
   {
+   "id": "handlebars",
+   "name": "Handlebars",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://handlebarsjs.com",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "hango",
    "name": "Hango",
    "kind": "project",
@@ -14318,6 +14351,20 @@
    "support": "none"
   },
   {
+   "id": "husky",
+   "name": "Husky",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://typicode.github.io/husky",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "hwameistor",
    "name": "HwameiStor",
    "kind": "project",
@@ -14419,6 +14466,21 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "i18next",
+   "name": "i18next",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://www.i18next.com",
+   "mark": "marks/i18next.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "ibm-cloud-code-engine",
@@ -15052,6 +15114,21 @@
    "support": "none"
   },
   {
+   "id": "ios",
+   "name": "iOS",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://developer.apple.com/ios",
+   "mark": "marks/ios.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "iota",
    "name": "IOTA",
    "kind": "service",
@@ -15143,10 +15220,11 @@
    "from": [
     "additions",
     "cncf-landscape",
-    "simple-icons"
+    "simple-icons",
+    "stack-analyser"
    ],
    "category": "service",
-   "support": "none"
+   "support": "full"
   },
   {
    "id": "istio-wasm",
@@ -15436,16 +15514,20 @@
   {
    "id": "jina-reader",
    "name": "Jina Reader",
-   "kind": "project",
-   "type": "altro",
+   "kind": "service",
+   "type": "servizio o API",
    "site": "https://jina.ai/reader/",
    "mark": null,
    "from": [
     "additions",
-    "cncf-landscape"
+    "cncf-landscape",
+    "stack-analyser"
    ],
    "category": "service",
-   "support": "none"
+   "hosts": [
+    "r.jina.ai"
+   ],
+   "support": "full"
   },
   {
    "id": "jinja",
@@ -15604,6 +15686,21 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "jsdelivr",
+   "name": "jsDelivr",
+   "kind": "service",
+   "type": "servizio o API",
+   "site": "https://www.jsdelivr.com",
+   "mark": "marks/jsdelivr.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "service",
+   "support": "full"
   },
   {
    "id": "jsdom",
@@ -18399,6 +18496,20 @@
    "support": "none"
   },
   {
+   "id": "lint-staged",
+   "name": "lint-staged",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/lint-staged/lint-staged",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "linuxkit",
    "name": "LinuxKit",
    "kind": "project",
@@ -19617,6 +19728,20 @@
    "card": "preparation/jvm.py"
   },
   {
+   "id": "maven-central",
+   "name": "Maven Central",
+   "kind": "service",
+   "type": "servizio o API",
+   "site": "https://central.sonatype.org",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "service",
+   "support": "full"
+  },
+  {
    "id": "maxmind",
    "name": "MaxMind",
    "kind": "service",
@@ -19695,7 +19820,8 @@
     "stack-analyser"
    ],
    "category": "service",
-   "support": "full"
+   "catalogue_only": true,
+   "support": "none"
   },
   {
    "id": "mem0",
@@ -19790,16 +19916,17 @@
   {
    "id": "mergify",
    "name": "Mergify",
-   "kind": "project",
-   "type": "altro",
+   "kind": "service",
+   "type": "servizio o API",
    "site": "https://mergify.com/",
    "mark": null,
    "from": [
     "additions",
-    "cncf-landscape"
+    "cncf-landscape",
+    "stack-analyser"
    ],
    "category": "service",
-   "support": "none"
+   "support": "full"
   },
   {
    "id": "mermin",
@@ -21720,6 +21847,20 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "node-test",
+   "name": "Node.js test runner",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://nodejs.org/api/test.html",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "nodejs",
@@ -25791,6 +25932,20 @@
    "card": "preparation/python.py"
   },
   {
+   "id": "pytest-cov",
+   "name": "pytest-cov",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/pytest-dev/pytest-cov",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "python",
    "name": "Python",
    "kind": "project",
@@ -26387,7 +26542,8 @@
     "stack-analyser"
    ],
    "category": "service",
-   "support": "full"
+   "catalogue_only": true,
+   "support": "none"
   },
   {
    "id": "railway.mysql",
@@ -26400,7 +26556,8 @@
     "stack-analyser"
    ],
    "category": "service",
-   "support": "full"
+   "catalogue_only": true,
+   "support": "none"
   },
   {
    "id": "railway.postgres",
@@ -26413,7 +26570,8 @@
     "stack-analyser"
    ],
    "category": "service",
-   "support": "full"
+   "catalogue_only": true,
+   "support": "none"
   },
   {
    "id": "railway.redis",
@@ -26426,7 +26584,8 @@
     "stack-analyser"
    ],
    "category": "service",
-   "support": "full"
+   "catalogue_only": true,
+   "support": "none"
   },
   {
    "id": "rancher-kubernetes",
@@ -27182,7 +27341,8 @@
     "stack-analyser"
    ],
    "category": "service",
-   "support": "full"
+   "catalogue_only": true,
+   "support": "none"
   },
   {
    "id": "reqnroll",
@@ -27735,6 +27895,20 @@
    ],
    "category": "tool",
    "support": "full"
+  },
+  {
+   "id": "rustls",
+   "name": "rustls",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/rustls/rustls",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "salad",
@@ -29743,17 +29917,18 @@
   {
    "id": "sonatype",
    "name": "Sonatype",
-   "kind": "project",
-   "type": "altro",
+   "kind": "service",
+   "type": "servizio o API",
    "site": "https://www.sonatype.com",
    "mark": "marks/sonatype.svg",
    "from": [
     "additions",
     "cncf-landscape",
-    "simple-icons"
+    "simple-icons",
+    "stack-analyser"
    ],
    "category": "service",
-   "support": "none"
+   "support": "full"
   },
   {
    "id": "sonobuoy",
@@ -31495,6 +31670,20 @@
    "support": "none"
   },
   {
+   "id": "tanstackquery",
+   "name": "TanStack Query",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://tanstack.com/query",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "tanstackrouter",
    "name": "TanStack Router",
    "kind": "project",
@@ -32644,6 +32833,20 @@
    "support": "none"
   },
   {
+   "id": "tracing",
+   "name": "tracing",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/tokio-rs/tracing",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "traefik",
    "name": "Traefik",
    "kind": "service",
@@ -33238,7 +33441,8 @@
     "stack-analyser"
    ],
    "category": "service",
-   "support": "full"
+   "catalogue_only": true,
+   "support": "none"
   },
   {
    "id": "typhoon",
@@ -33935,7 +34139,8 @@
     "stack-analyser"
    ],
    "category": "service",
-   "support": "full"
+   "catalogue_only": true,
+   "support": "none"
   },
   {
    "id": "victoriametrics",
@@ -36038,6 +36243,20 @@
    ],
    "category": "service",
    "support": "full"
+  },
+  {
+   "id": "zustand",
+   "name": "Zustand",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/pmndrs/zustand",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "zuul",

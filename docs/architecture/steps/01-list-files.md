@@ -50,8 +50,8 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    - a path Git ignores. Git is asked (`git ls-files --others --ignored --exclude-standard --directory`), never
      imitated, and only when a work tree holds the target and does not itself ignore it; otherwise
      `scope.git_ignore` is `unavailable` and no ignore rule applies;
-   - a dot directory, except the project's configuration folders `READ_DOT_DIRECTORIES` (`.config`, `.github`,
-     `.maestro`, `.mise`);
+   - a dot directory, except the project's configuration folders `READ_DOT_DIRECTORIES` (`.buildkite`, `.config`,
+     `.github`, `.maestro`, `.mise`, `.mvn`, `.pipelines`).
    - a dependency or build folder in `_PRUNABLE_DIRS` (`__pycache__`, `build`, `dist`, `node_modules`, `target`,
      `venv`), unless Git answered, tracks a file in it and Linguist does not call it vendored
      (`Perimeter._committed`). The walk includes a committed `src/build/` or `build/package/` in that case.
