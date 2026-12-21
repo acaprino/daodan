@@ -2433,6 +2433,11 @@
    "by": "catalog"
   },
   {
+   "id": "ffmpeg",
+   "category": "tool",
+   "by": "catalog"
+  },
+  {
    "id": "fiber",
    "by": "catalog",
    "name": "Fiber",
@@ -5519,6 +5524,11 @@
    "by": "model"
   },
   {
+   "id": "postcss",
+   "site": "https://postcss.org/",
+   "by": "catalog"
+  },
+  {
    "id": "postgresql",
    "site": "https://www.postgresql.org",
    "by": "model"
@@ -5656,6 +5666,11 @@
    "site": "https://pypi.org/project/pygubu/",
    "category": "framework",
    "surface": "desktop",
+   "by": "catalog"
+  },
+  {
+   "id": "pypi",
+   "site": "https://pypi.org/",
    "by": "catalog"
   },
   {
@@ -6345,6 +6360,11 @@
    "id": "sandpackeditor",
    "by": "model",
    "type": "schermata"
+  },
+  {
+   "id": "sass",
+   "site": "https://sass-lang.com/",
+   "by": "catalog"
   },
   {
    "id": "sass-parser",

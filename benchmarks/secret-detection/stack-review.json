@@ -74,7 +74,7 @@
     "automation": ["playwright", "puppeteer", "selenium"],
     "builder": [
       "ant", "astro-compiler", "autotools", "babel", "bazel", "cmake", "esbuild", "grunt", "gulp", "hatchling",
-      "just", "less", "make", "meson", "msbuild", "parceljs", "rolldown", "rollup", "rspack", "setuptools", "sqldelight",
+      "just", "less", "make", "meson", "msbuild", "parceljs", "postcss", "rolldown", "rollup", "rspack", "sass", "setuptools", "sqldelight",
       "stylus", "swc", "task", "unocss", "vite", "vite-plus", "vue-sfc-compiler", "webpack", "webpack-encore", "xcode"
     ],
     "ci": ["codesandboxci", "styleci", "trufflesecurity"],
@@ -139,7 +139,7 @@
     "tool": [
       "alembic", "apache-beam", "apache_thrift", "avro", "axios", "broadway", "casbin", "cats", "clap", "click",
       "cobra", "commitizen", "containerd", "dart-mappable", "dask", "docker-compose", "dompurify", "ecto", "effectjs",
-      "elkjs", "elysiajs", "express", "fastify", "flutter-rust-bridge", "goacmelego", "graphiql",
+      "elkjs", "elysiajs", "express", "fastify", "ffmpeg", "flutter-rust-bridge", "goacmelego", "graphiql",
       "graphql-client-rust", "grpc", "grpc-gateway", "gunicorn", "honojs", "horologist", "hyper-rust",
       "hyperscript", "imago", "jackson", "jinja", "jmeter", "jms-serializer", "json-net", "juniper",
       "keras", "keyring", "koa", "koin", "kotlinx-html", "kotlinx-serialization", "likec4", "lodash", "lombok",
