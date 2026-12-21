@@ -4,7 +4,7 @@ import { l } from '../../../common/log.js';
 import { imageReference, imageRepository } from '../../../common/packageIdentity.js';
 import { Payload } from '../../../payload/index.js';
 import { isRecord, projectPath } from '../packageManifest.js';
-import { pipInstalls } from '../python/pip.js';
+import { shellInstalls } from '../shellInstalls.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
 
@@ -75,7 +75,7 @@ export const detectGithubActionsComponent: ComponentMatcher = async (files, prov
         for (const [index, step] of job.steps.entries()) {
           if (!isRecord(step)) continue;
           addAction(pl, { uses: step.uses, file: file.fp });
-          if (typeof step.run !== 'string' || !step.run.includes('pip')) continue;
+          if (typeof step.run !== 'string') continue;
           const shell = step.shell ?? defaultShell(job) ?? defaultShell(parsed);
           if (shell !== undefined && shell !== 'bash' && shell !== 'sh') continue;
           const run = document.getIn(['jobs', id, 'steps', index, 'run'], true);
@@ -84,7 +84,7 @@ export const detectGithubActionsComponent: ComponentMatcher = async (files, prov
           const literal = run.type === 'BLOCK_LITERAL';
           if (!literal && (run.type === 'BLOCK_FOLDED' || step.run.includes('\n'))) continue;
           const line = lineCounter.linePos(run.range[0]).line + (literal ? 1 : 0);
-          await pipInstalls(pl, { script: step.run, file: file.fp, line });
+          await shellInstalls(pl, { script: step.run, file: file.fp, line });
         }
       }
       addImage(pl, { value: job.container, file: file.fp });

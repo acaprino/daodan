@@ -125,6 +125,7 @@ import './powersync.js';
 import './prismacloud.js';
 import './prismic.js';
 import './pusher.js';
+import './pypi.js';
 import './qase.js';
 import './qlik.js';
 import './rarible.js';

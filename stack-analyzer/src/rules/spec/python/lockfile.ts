@@ -6,7 +6,7 @@ import { parse as parseToml } from 'smol-toml';
 import { l } from '../../../common/log.js';
 import { Payload } from '../../../payload/index.js';
 import { detectLicense } from '../licenses/index.js';
-import { closing, tokens } from '../manifestTokens.js';
+import { closing, sourceText, tokens } from '../manifestTokens.js';
 import { isRecord } from '../packageManifest.js';
 
 import type { ProviderFile } from '../../../provider/base.js';
@@ -54,6 +54,24 @@ function uvLocalSources(tool: unknown): Set<string> {
   return local;
 }
 
+// uv tree runs in the native model. For the static scan the v1 lock already
+// records the selected index. Never copy a URL or count an artifact as an index.
+function usesPyPI(text: string): boolean {
+  let lock: Record<string, unknown>;
+  try {
+    lock = parseToml(text);
+  } catch {
+    return false;
+  }
+  if (lock.version !== 1 || !Array.isArray(lock.package)) return false;
+  return lock.package.some((pkg: unknown) => {
+    if (!isRecord(pkg) || typeof pkg.name !== 'string' || !pkg.name || !isRecord(pkg.source))
+      return false;
+    const index = pkg.source.registry;
+    return index === 'https://pypi.org/simple' || index === 'https://pypi.org/simple/';
+  });
+}
+
 export const detectPythonLockfile: ComponentMatcher = async (files, provider) => {
   const manifests: Payload[] = [];
   // uv's project layout pairs these siblings. A PEP 751 pylock file has no such owner.
@@ -72,6 +90,13 @@ export const detectPythonLockfile: ComponentMatcher = async (files, provider) =>
           reason: ['uv.lock beside pyproject.toml'],
           evidence: [{ kind: 'file', value: uvLock.name, path: uvLock.fp }],
         });
+        const lock = await sourceText(provider, uvLock.fp);
+        if (lock && usesPyPI(lock)) {
+          pl.addTech('pypi', {
+            reason: ['PyPI registry in uv.lock'],
+            evidence: [{ kind: 'file', value: 'pypi.org', path: uvLock.fp }],
+          });
+        }
       }
       manifests.push(pl);
     } else if (
