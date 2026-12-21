@@ -136,9 +136,13 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
-   "attende": null,
-   "nota": null,
+   "stato": "attende",
+   "attende": {
+    "che": "risposta",
+    "testo": "Il proprietario ha sospeso la pre-release. Attendere una sua nuova indicazione prima di avviarla.",
+    "comando": "gh workflow run release.yml --ref develop"
+   },
+   "nota": "21 dicembre 2026. Pre-release in attesa su indicazione del proprietario. Manca una corsa su develop con la correzione di /orders. D13.3 resta dipendente da D18.1.",
    "criteri": [
     {
      "testo": "Una corsa di release.yml su develop è verde in tutti i job",

@@ -128,7 +128,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 
 | N. | Attività | Wave | Funzione | Viene dopo | Corsa a pagamento | Stato |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | D18.1 Verificare la correzione di `/orders` | W0 | verifica | Nessuna |  | Pronta |
+| 1 | D18.1 Verificare la correzione di `/orders` | W0 | verifica | Nessuna |  | In attesa della pre-release |
 | 2 | D13.3 Riapertura del progetto nella finestra Windows | W0 | verifica | D18.1 |  |  |
 | 3 | D18.2 Collaudare i due pacchetti | W0 | verifica | D13.3 |  |  |
 | 4 | D18.3 Controllare la pubblicazione | W0 | rilascio | D18.2 |  |  |
@@ -456,7 +456,7 @@ Stato dell'area nel foglio: Bloccato. Attività: 3, di cui 3 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 1 | D18.1 Verificare la correzione di `/orders` | W0 | verifica | Nessuna | Pronta |
+| 1 | D18.1 Verificare la correzione di `/orders` | W0 | verifica | Nessuna | In attesa della pre-release |
 | 3 | D18.2 Collaudare i due pacchetti | W0 | verifica | D13.3 | Da fare |
 | 4 | D18.3 Controllare la pubblicazione | W0 | rilascio | D18.2 | Da fare |
 
@@ -620,11 +620,11 @@ Le schede seguono l'ordine della sequenza unica.
 | Wave | W0 · Si pubblica |
 | Area | 18 Pubblicazione |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
-| Etichette | `daodan-release`, `w0`, `verifica`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-release`, `w0`, `verifica`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D13.3 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Il proprietario ha chiesto di lasciare in attesa la pre-release. Manca la verifica di `/orders` su `develop`. |
 | Nel foglio Jira | Sì: livello 1, priorità Highest |
 
 **Obiettivo.** Dimostrare che il test di release del viewer passa su develop, oppure correggerlo.
