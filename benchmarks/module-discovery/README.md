@@ -24,6 +24,20 @@ benchmark changes none of it: it calls `snapshot.read_project` and `pipeline.run
 
 ## Method
 
+### W2 decision rule for independent Node packages
+
+Score the 15 pinned projects and all three repetitions with the original matcher. Keep every live
+result, including failures. Separately replay saved membership evidence on the same pins when the
+reader changes. The replay counts only recovered declarations and links. It cannot certify another
+tool run. For pnpm, also inspect all root locks labelled by the minimum-product sample and report
+the number of single and multi-document files read.
+
+An unlisted package needs its own dependencies and JavaScript or TypeScript source within its own
+package boundary. If the manager failed, require an independent lock and a declared script or export
+as well. Never upgrade these declarations to membership or resolved links. Exclude workspace roots
+and explicit workspace requests from this fallback. Check at least two projects and the negative
+controls of an empty package, a nested child supplying all code and a failed workspace.
+
 ### Corpus
 
 The fifteen cases of [`cases.json`](cases.json), each at the commit of its `examples/<case>/source.json`:

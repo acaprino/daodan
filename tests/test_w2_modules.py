@@ -210,3 +210,32 @@ def test_stale_link_for_another_request_does_not_confirm_a_workspace_edge():
         members, gaps = node_workspaces.read(command, answer, docs, inv)
         assert members["client"] == (["package"] if key == "package" else [])
         assert bool(gaps) == (key != "package")
+
+
+def test_independent_code_outside_a_workspace_survives_without_inventing_links(tmp_path):
+    from daodan.core.premap import npm, npm_lock
+
+    doc = json.dumps({"devDependencies": {"timer": "^1"}})
+    files = {"package.json": '{"name":"hub","packageManager":"pnpm@10.0.0"}',
+             "pnpm-workspace.yaml": "packages: ['packages/*']",
+             "packages/a/package.json": '{"name":"a"}',
+             "extras/package.json": doc, "extras/tool/package.json": doc, "extras/tool/src/index.ts": "export {};",
+             "vendor/run/package.json": doc, "vendor/run/check.mjs": "export {};",
+             "empty/package.json": doc, "partial/package.json": '{"dependencies":{"x":"workspace:*"}}',
+             "partial/file.js": "export {};", "another/yarn.lock": "",
+             "another/package.json": '{"scripts":{"build":"vite build"},"dependencies":{"vite":"*"}}',
+             "another/source/index.js": "export {};"}
+    manifest = project(tmp_path, files)
+
+    def run(commands):
+        return [{"returncode": 0, "root": "/work", "stdout": '[{"path":"/work"},{"path":"/work/packages/a"}]',
+                 "stderr": ""} if cmd["cwd"] == "." else {"returncode": 1, "stdout": "", "stderr": ""}
+                for cmd in commands]
+
+    report = premap.write(manifest, sources=(npm_lock, npm), runner=run)
+    units = {u["root"]: u for u in report["units"]}
+    assert set(units) == {".", "packages/a", "vendor/run", "extras/tool", "another"}
+    assert report["workspace"][0]["members"] == ["packages/a"]
+    for folder in ("vendor/run", "extras/tool", "another"):
+        assert units[folder]["config"]["independent"] and not units[folder].get("depends_on")
+        assert any(g.get("path") == folder for g in report["gaps"])
