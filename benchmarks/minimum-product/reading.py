@@ -10,12 +10,21 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 
 from daodan.core import snapshot  # noqa: E402
-from daodan.core.snapshot_store import open_snapshot  # noqa: E402
+from daodan.core.snapshot_store import _unpack, open_snapshot  # noqa: E402
 from test_codebase_map_snapshot_partial import BROKEN  # noqa: E402
 
 PYTHON = """def ok():
     return 1
 answer = ok()
+"""
+MEMBER = """struct Reader {
+    int helper(int v) { return v; }
+    int read() {
+        int a = helper(1);
+        int b = (1 + 2);
+        return helper(a + b);
+    }
+};
 """
 SQL = """-- CREATE TABLE phantom (id INT);
 CREATE TABLE actual (id INT);
@@ -35,8 +44,13 @@ def fixtures():
         else:
             name = "Ok" if language == "csharp" else "ok"
             full = broken.replace("(1 + )", "(1 + 2)")
-        yield language, path, full, name, [before, after], None
-        yield language, path, broken, name, [before, after], error
+        # Free C++ functions have no lexical binding. A translation unit can add overloads
+        # (languages.semantic._CFamilyEvidence). Keep the call sites with their reason.
+        reason = "included-name-undeclared" if language == "cpp" else None
+        yield language, path, full, name, [before, after], None, reason
+        yield language, path, broken, name, [before, after], error, reason
+    yield "cpp", "member.cpp", MEMBER, "helper", [4, 6], None
+    yield "cpp", "member.cpp", MEMBER.replace("(1 + 2)", "(1 + )"), "helper", [4, 6], 5
     yield "python", "main.py", PYTHON, "ok", [3], None
     yield "python", "main.py", PYTHON + "def unfinished(\n", "ok", [], 4
     yield "sql", "schema.sql", SQL, "actual", [], None
@@ -50,7 +64,7 @@ def observe(manifest, path, name):
         sql = store.connection
         coverage = sql.execute("SELECT status FROM sem_coverage WHERE file=?", (path,)).fetchone()
         calls = sql.execute("""
-            SELECT r.l0, d.name, d.file, r.resolution
+            SELECT r.l0, d.name, d.file, r.resolution, r.payload
             FROM sem_references r LEFT JOIN sem_declarations d ON d.id=r.target_id
             WHERE r.file=? AND r.kind='call' AND r.last_name=? ORDER BY r.l0
         """, (path, name))
@@ -58,11 +72,12 @@ def observe(manifest, path, name):
                 "coverage": coverage[0] if coverage else None, "symbols": sorted(entry["symbols"]),
                 "declarations": [r[0] for r in sql.execute(
                     "SELECT name FROM sem_declarations WHERE file=? ORDER BY l0,c0", (path,))],
-                "calls": [list(r) for r in calls], "unread": (entry.get("semantic") or {}).get("unread", []),
+                "calls": [[*r[:4], _unpack(r[4]).get("reason")] for r in calls],
+                "unread": (entry.get("semantic") or {}).get("unread", []),
                 "notes": entry.get("parser_notes", [])}
 
 
-def compare(language, path, source, name, sites, error):
+def compare(language, path, source, name, sites, error, unresolved=None):
     with tempfile.TemporaryDirectory() as work:
         root = Path(work) / "project"
         root.mkdir()
@@ -91,9 +106,14 @@ def compare(language, path, source, name, sites, error):
             failures.append("unread range")
         if coverage == "lexical" and (observed.get("calls") or observed.get("declarations")):
             failures.append("semantic facts after Python syntax error")
+        if unresolved:
+            expected["unresolved_reason"] = unresolved
         for line in sites:
             matches = [call for call in observed.get("calls", []) if call[0] == line]
-            if matches != [[line, name, path, "resolved"]]:
+            if unresolved:
+                if matches != [[line, None, None, "unresolved", unresolved]]:
+                    failures.append(f"unresolved call at line {line}")
+            elif [call[:4] for call in matches] != [[line, name, path, "resolved"]]:
                 failures.append(f"binding at line {line}")
     return {"file": path, "source": source, "expected": expected, "observed": observed, "failures": failures}
 

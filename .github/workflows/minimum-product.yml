@@ -33,7 +33,7 @@ jobs:
       - name: Read whole and partial parser fixtures
         run: |
           python -I -B benchmarks/minimum-product/reading.py > "$RUNNER_TEMP/reading.jsonl"
-          jq -se 'length == 21 and all(.failures | type == "array")' "$RUNNER_TEMP/reading.jsonl"
+          jq -se 'length == 23 and all(.failures | type == "array")' "$RUNNER_TEMP/reading.jsonl"
           jq -c '{file, expected, failures}' "$RUNNER_TEMP/reading.jsonl"
       - name: Inventory pinned source extracts in disposable trees
         run: |

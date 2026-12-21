@@ -121,9 +121,9 @@ Read these four rows from an existing module-discovery snapshot directory with
 ## D02.1 · Whole and partial readings
 
 [The driver](reading.py) reuses the [nine existing pairs of call sites](../../tests/test_codebase_map_snapshot_partial.py)
-at the W1 revision and adds Python and SQL. Each source goes alone into an empty tree. The full variant repairs
+at the W1 revision and adds a C++ member pair, Python and SQL. Each source goes alone into an empty tree. The full variant repairs
 one expression, or removes the conditional print in C and C++ while preserving line positions. Require a parsed
-file, AST facts and a single same-file declaration for each labelled call. For an incomplete tree require the
+file, AST facts and a single same-file declaration for each eligible call. For an incomplete tree require the
 same surviving bindings, a parse error, partial coverage and the reported unread range. Compare the declaration,
 calls and cause separately. The [Step 2 contract](../../docs/architecture/steps/02-read-code.md) gives Python
 a different recovery rule.
@@ -135,7 +135,9 @@ a different recovery rule.
 | Go | `ok` at 6, 8 | Missing operand at 7 | Runtime values |
 | Rust, Kotlin | `ok` at 3, 5 | Missing operand at 4 | Compiler type inference |
 | Java, C# | `ok`, `Ok` respectively at 4, 6 | Missing operand at 5 | Dynamic dispatch |
-| C, C++ | `helper` at 4, 11 | Preprocessor directive inside the print call from 5 | Macro configuration and external `printf` |
+| C | `helper` at 4, 11 | Preprocessor directive inside the print call from 5 | Macro configuration and external `printf` |
+| C++ member | `Reader::helper` at 4, 6 | Missing operand at 5 | Overload resolution |
+| C++ free function | Preserve `helper` calls at 4, 11 with reason `included-name-undeclared` | Preprocessor directive inside the print call from 5 | Binding without translation unit evidence |
 | SQL | Table `actual` at 2. Reject `phantom` in a comment and `ghost` in a string | Complete control only | Database execution and query plan |
 
 Run with Daodan's reader dependencies and pytest available. No source under analysis is imported or executed.
@@ -144,7 +146,13 @@ Run with Daodan's reader dependencies and pytest available. No source under anal
 python -I -B benchmarks/minimum-product/reading.py > /work/reading.jsonl
 ```
 
-All 21 records must be present. Count a row as correct only when its failures list is empty. Measurement pending.
+The [first run](https://github.com/acaprino/daodan/actions/runs/50759039708) on `5c2295145`
+matched 19 of 21 initial expectations. Both C++ files retained the calls. The initial expectation
+incorrectly required lexical resolution of a free function. The [C++ reader](../../daodan/core/languages/semantic.py)
+leaves that lookup open because another declaration in the translation unit can add an overload.
+Keep both sites as explicit unresolved controls and require a resolved member call on both sides
+of the error in a separate pair. Score all 23 records under this revised rule. Count a row as correct
+only when its failures list is empty.
 
 ## D05.1 · Call sites
 
