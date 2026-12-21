@@ -716,6 +716,11 @@
      "testo": "Nessun test prima verde è rosso",
      "stato": "provato",
      "prova": "15 test mirati verdi in 50791331324. Verify Linux e Windows verde su daa12d984 nella corsa 50791331307."
+    },
+    {
+     "testo": "Conservare nel grafo degli stili i collegamenti in ingresso e in uscita anche quando Linguist etichetta la sorgente come vendored.",
+     "stato": "provato",
+     "prova": "PR #147. benchmarks/minimum-product/bundled.py su otto progetti, da 4.544 a 4.597 file su 4.597. tests/test_codebase_map_css_stage.py confronta i collegamenti della stessa sorgente prima e dopo il cambio di attributi e controlla la dipendenza esterna Icons Kit 2.1.0. Verify 50831132303."
     }
    ],
    "prove": [
@@ -727,7 +732,12 @@
     "daa12d984",
     "https://github.com/acaprino/daodan/actions/runs/50791331324",
     "https://github.com/acaprino/daodan/actions/runs/50791331307",
-    "https://github.com/acaprino/daodan/commit/8f5a2d037f47d2314f062f4b3f78f57d7c0b19e6"
+    "https://github.com/acaprino/daodan/commit/8f5a2d037f47d2314f062f4b3f78f57d7c0b19e6",
+    "https://github.com/acaprino/daodan/pull/147",
+    "benchmarks/minimum-product/bundled.py",
+    "tests/test_codebase_map_css_stage.py",
+    "https://github.com/acaprino/daodan/actions/runs/50830555492",
+    "https://github.com/acaprino/daodan/actions/runs/50831132303"
    ],
    "madre": null,
    "storia": [
@@ -742,6 +752,12 @@
      "data": "2026-12-21",
      "stato": "fatta",
      "riga": "21 dicembre 2026. DR-D8 applicata. Il solo contrassegno vendored lascia disponibili i file per stack e sicurezza. Due estratti JavaScript reali e controlli sintetici per CSS e manifesti. Nessuna deduzione sull’esecuzione. PR #143 integrata in develop con 8f5a2d037."
+    },
+    {
+     "giro": 7,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "DR-D8, seguito al passo 5 nella PR #147. Il filtro introdotto dalla #146 toglieva 42 script e 11 fogli di stile su sei progetti. Il lettore ora riceve tutti i 4.597 file compatibili degli otto progetti. La prova dei collegamenti usa risposte dei parser registrate."
     }
    ]
   },
@@ -4461,7 +4477,7 @@
     "D01.2"
    ],
    "stato": "decisa",
-   "risposta": "Conservare il codice rilevante anche in vendor/ e cache/, incluse librerie, CSS e JavaScript. Il solo nome della cartella non giustifica l’esclusione. (Risposta del proprietario del 21 dicembre 2026)"
+   "risposta": "Conservare e analizzare il codice disponibile delle dipendenze, incluse librerie, CSS e JavaScript in vendor/ e cache/, indipendentemente da chi lo ha scritto. Mantenere i collegamenti verso le dipendenze e quelli che partono dal loro codice, anche tra moduli o progetti. Una dipendenza esterna resta analizzabile. Il solo nome della cartella non giustifica l’esclusione. (proprietario, 21 dicembre 2026)"
   },
   {
    "sigla": "DR-D9",
@@ -4690,6 +4706,17 @@
     "D03.2b",
     "D03.2c",
     "D03.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 7,
+   "data": "2026-12-21",
+   "testa": "5f5310ca34322d86af3aa20041455a02c5d2d679",
+   "eseguite": [
+    "D01.2"
    ],
    "chiuse": [],
    "riparazione": false,
