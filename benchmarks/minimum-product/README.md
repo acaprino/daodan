@@ -47,7 +47,7 @@ A failed control keeps its promise open. W5 requires all five promises on the sa
 | Understands structure | Per-module precision and recall for stack IDs, units, build edges, call targets and entry sites. Record wrong file owners separately | `graph.json`, `expected.json` and independently reviewed positive and negative sites | [Stack coverage](../stack-coverage/README.md), [module discovery](../module-discovery/README.md), D05.1, D06.1 | [W2 thresholds](#w2-thresholds) for each family |
 | States uncertainty | Sites with unsupported claims and sites with evidence, reported separately | [Same 20 calls across W2–W4](#same-20-calls-across-w2-w4) | D05.2, D07.3–4, D08.2–3 | 20/20 sites assessed in each wave, zero false certainties |
 | Runs safely | Required builds, suites and starts completed / requested by kind, failed starts with a cause / failed starts, isolation breaches and unsanctioned network approvals | Pilot references in `commands.json`, stated network policy and isolated controls of D10.1 | [Pilot](../module-runtime/pilot.py) base profile on normcap, healthchecks, paperless-ngx, alacritty, lldap. D07.1 and D10.1 | 5/5 projects meet the applicable [pilot objectives](../module-runtime/README.md#d071--base-pilot-targets-before-execution). Every failed start explained, zero isolation breaches or unauthorized approvals |
-| Shows a real flow | Complete same-run gesture → handler → data effect chains / labelled chains, spurious effects in negative controls | [Robot Shop](../../examples/robot-shop/graph.json) and [Linkding](../../examples/linkding/graph.json), paired fixture states | D08.1–3 and D11.3 in [W4](../../docs/plans/prodotto-minimo/piano.md), [flow extraction](../../daodan/core/flows.py) | 2/2 complete flows, zero spurious effects in paired controls |
+| Shows a real flow | Complete same-run gesture → handler → data effect chains / labelled chains, spurious effects in negative controls | [Labelled steps](flows.tsv) of [Robot Shop and Linkding](#d081--two-flows-from-the-gesture-to-the-effect), with a negative control for each | D08.1–3 and D11.3 in [W4](../../docs/plans/prodotto-minimo/piano.md), [flow extraction](../../daodan/core/flows.py) | 2/2 complete flows, zero spurious effects in paired controls |
 | States uncertainty | Correct advisory verdicts / labelled component versions by ecosystem, missed and leaked canaries, false masks | D09.1 frozen catalog examples, [secret labels](../secret-detection/labels.json) | D09.1 and D16.1, [secret detection](../secret-detection/README.md) | 12/12 verdicts, 5/5 masking and refusal controls including 3/3 binary refusals. Zero exposed canaries or false masks on labelled negatives |
 | States uncertainty | Gaps with a cause / gaps, same verdict across App, CLI and MCP / shared requests, open in-scope review findings | [Pipeline contract](../../docs/specs/pipeline-contract.md), saved project histories and [review inventory](findings.md) | D28.2, [project history](../project-history/README.md), D15.2 and D28.5 | 100% of gaps explained, 100% agreement on shared requests, zero open in-scope findings |
 
@@ -475,6 +475,79 @@ and observed dispatch.
 
 The [five project targets](../module-runtime/README.md) separate commands reported by the project,
 proposed commands and unlabelled goals. D07.3 needs a separate authorized run.
+
+## D08.1 · Two flows from the gesture to the effect
+
+[The steps](flows.tsv) follow one write per project from the gesture to the stored data. They were read from
+the source at the [pinned commits](cases.tsv) before any run. The `flow` column holds the flow's name in
+`examples/<case>/system.json`.
+
+| Project | Gesture | Call | Handler | Confirmation | Effect |
+| --- | --- | --- | --- | --- | --- |
+| Robot Shop | **Add to cart** on Stan, twice | `GET /api/cart/add/{cart}/STAN-1/1` | `cart/server.js:139` | Added to cart | Cart in Redis and total in the menu, €67.00 and then €134.00 |
+| Linkding | **Save and close** in the new bookmark form | `POST /bookmarks/new` | `bookmarks/views/bookmarks.py:222` | You can now close this window. | One row in `bookmarks_bookmark`, shown in the list |
+
+Every row cites a line (`site`), the text on it (`has`) and the `condition` for success. The other columns
+are what a later run compares.
+
+| Column | Meaning |
+| --- | --- |
+| `turn` | `0` prepares the run, `1` and `2` are the gestures, `-` holds for every gesture |
+| `proof` | `source` when the line settles the step for any run that reaches it. `browser`, `service` or `store` when a run has to observe it there |
+| `observe`, `expected` | What the run reads and the value it must find. Page readings use a CSS selector, trimmed. Requests give the address and then the fields of the answer |
+| `control` | The same reading in the negative control. `=` means as expected and `-` means nothing to read. A `fault` row serves the control alone. It holds the command to send, or the reading that shows the fault took hold |
+
+Read `{cart}` at step 3. Pick a new `{run}` for each run, then use `https://bookmark.invalid/{run}` as `{url}` and
+`Flow {run}` as `{title}`. Sign in to Linkding with a test account. Never record its password, cookie or form token.
+
+**Where the total comes from.** The catalogue's seed gives Stan a price of 67 (`mongo/catalogue.js:15`). The cart
+service copies that price (`cart/server.js:187`), multiplies it by the quantity on the article's one row (line 338)
+and sums the rows (line 349). Two additions make 134, so the amounts in the original card agree with the source.
+The 20% tax is already inside the total, 11.17 and then 22.33. Shipping is added at a later step. The page adds
+the euro sign and the decimals.
+
+### Decision rule for the flows
+
+- A flow is verified when a run on the pinned commit observes every value of `expected`, in step order. Values
+  from two runs never add up.
+- A missing observation leaves the flow open at that step. A confirmation never stands in for an effect.
+- A control counts only when its `setup` and `fault` rows hold and the confirmation appears. Its effects must then
+  read as in `control`, and Daodan must keep the gap and not call the flow verified.
+- Require 2/2 flows and 2/2 controls.
+
+### Negative controls
+
+Each control repeats the gestures in a separate run with new data. The project's code stays unchanged.
+
+- **Robot Shop loses an update.** On the product page turn the browser's cache off, send Redis `CLIENT PAUSE 5000`
+  and press the button twice without waiting. Redis [answers the queued reads](https://redis.io/docs/latest/commands/client-pause/)
+  when the pause ends, so both additions start from the same empty cart and each writes 67. Both gestures are
+  confirmed. The menu and Redis hold one article instead of two. With its cache on, Chromium
+  [keeps the second request waiting](https://www.chromium.org/developers/design-documents/network-stack/http-cache/)
+  for the first, and the total would reach 134.
+- **Linkding loses the row.** After the migrations add the trigger of step 4 to the test database. SQLite
+  [returns the new id](https://www.sqlite.org/lang_returning.html) whatever the trigger does next. The second save
+  finds no row and [inserts again](https://github.com/django/django/blob/6.0.7/django/db/models/base.py#L1127),
+  with the same end. The view still redirects to the closing page. The list and the table never show the bookmark.
+
+### Before a run
+
+Robot Shop loads AngularJS from `ajax.googleapis.com` (`web/static/index.html:66`), so allow that host once. Start
+from `/`, because nginx answers a direct visit to `/product/STAN-1` with 404 and a reload starts another cart.
+On Linkding keep the default SQLite database and avoid the `linkding-plus` image, which turns snapshots on.
+The form looks up the address when it opens. The reserved `.invalid` domain never resolves, and the title is
+already filled in.
+
+No flow or control has run yet. D11.3 records the observations. D08.3 runs both flows and both controls, a paid
+run that waits for the owner's request.
+
+[Static controls](static_controls.py) require every cited line to hold its text. The
+[test](test_flows.py) checks that each control keeps the confirmation and loses the effect, and tries the trigger
+on an empty table.
+
+```sh
+python -m pytest --noconftest benchmarks/minimum-product/test_flows.py -q
+```
 
 ## D09.1 · Recorded component versions
 
