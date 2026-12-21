@@ -31,10 +31,10 @@ from daodan.core.build_units import normalize_pypi_name, parse_error
 from daodan.core.premap import command_nodes, make, requirements, shell
 from daodan.core.paths import inside, outermost
 
-# v5: a make variable `!=` or `define` also sets is no recipe literal
-NAME, VERSION, RANK = "python-tests", "daodan/premap/v5", "reader"
+# v6: a setup.py without a setup() call cannot own a conftest.py
+NAME, VERSION, RANK = "python-tests", "daodan/premap/v6", "reader"
 CONFIGS = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml")
-MANIFESTS = ("pyproject.toml", "setup.py", "setup.cfg")
+MANIFESTS = ("pyproject.toml", "setup.cfg")
 LISTS = (("dependency-groups.", "groups"), ("project.optional-dependencies.", "extras"))  # installed by their name
 
 
@@ -163,12 +163,16 @@ def run(context: FactContext) -> FactResult | None:
         if name == "conftest.py":
             conftests.append(_folder(rel))
             continue
-        wanted = name in CONFIGS or name in ("pyproject.toml", "tox.ini", "setup.cfg") or name in make.MAKEFILES \
+        wanted = name in CONFIGS or name in MANIFESTS or name in ("tox.ini", "setup.py") or name in make.MAKEFILES \
             or requirements.is_requirements(rel)
         if not wanted:
             continue
         try:
             text = inventory.text(rel)
+            if name == "setup.py":
+                if python_manifests.document(inventory, rel, text) is not None:
+                    manifests.add(_folder(rel))
+                continue
             if name == "pyproject.toml":
                 declared, named = _pyproject(inventory, rel, text)
             else:

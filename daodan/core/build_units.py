@@ -356,6 +356,8 @@ def _setup_py(inv, rel, text):
     if _join(_dirname(rel), "pyproject.toml") in python_manifests.uv_manifests(inv):
         return []
     values = python_manifests.document(inv, rel, text)
+    if values is None:
+        return []
     unit = _python_unit(rel, values.get("name"), _python_requirements(python_manifests.setup_groups(values), inv, rel))
     if not unit["name"]:
         unit["gaps"].append({"kind": "not_executed", "cause": "no static name",

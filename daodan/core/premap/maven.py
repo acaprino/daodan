@@ -9,8 +9,9 @@ directory's parent, with its pom.xml as manifest, the reactor projects it depend
 folders (the build's own and the ones a plugin's configuration names, `PLUGIN_SOURCES`), and as registries the
 origins of the repositories and plugin repositories it resolves from (Central from the super POM, those the pom or a
 parent declares), and what maven-compiler-plugin leaves out of each source folder it compiles (`compile_excludes`,
-its `excludes` and `testExcludes`, each pattern relative to that folder); the reactor is a `maven` workspace with the folders of the projects its root's modules list, profiles
-included, as members. The dependencies it lists that the reactor does not build are its packages, without a version:
+its `excludes` and `testExcludes`, each pattern relative to that folder). Each aggregator is a `maven` workspace
+with its direct effective modules as members, including those from active profiles.
+The dependencies it lists that the reactor does not build are its packages, without a version:
 the effective pom's is the one after inheritance and interpolation (a parent's or a BOM's `dependencyManagement`, a
 property), not the text the pom writes, which `jvm_files` states. A dependency whose version another pom of the
 reactor writes (a parent's `dependencyManagement`), as the help plugin's `verbose` comments locate it, is one package
@@ -42,6 +43,7 @@ CACHE_KEYS = (
     "maven-model-description-v2",
     "maven-managed-versions-v1",
     "maven-starts-v1",
+    "maven-direct-modules-v1",
 )
 MODEL_FACETS = ("units", "workspace", "packages", "starts")
 DOWNLOAD = (("https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip",
@@ -121,8 +123,24 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             folder = rel(posixpath.dirname(_text(project, f"{NS}build/{NS}directory") or ""))
             if folder is not None:
                 found[key] = (project, folder)
+        folders = {folder for _, folder in found.values()}
         for key, (project, folder) in found.items():
             manifest = posixpath.join(folder, FILE).removeprefix("./")
+            # Maven has already folded active profiles into the direct <modules> of each effective POM.
+            members = set()
+            for module in project.iterfind(f"{NS}modules/{NS}module"):
+                path = (module.text or "").strip().replace("\\", "/")
+                member = posixpath.normpath(posixpath.join(folder, path))
+                if posixpath.basename(member) == FILE:
+                    member = _folder(member)
+                if member in folders and member != folder:
+                    members.add(member)
+                else:
+                    gaps.append({"kind": "model_partial", "path": manifest,
+                                 "detail": "An effective Maven module has no distinct project in the reactor.",
+                                 "remedy": "Check the module path and the effective build directory."})
+            if members:
+                workspaces.append({"tool": "maven", "root": folder, "members": sorted(members)})
             sources = [rel(_text(project, f"{NS}build/{NS}{tag}"))
                        for tag in ("sourceDirectory", "testSourceDirectory")]
             for plugin in project.findall(f"{NS}build/{NS}plugins/{NS}plugin"):  # the folders a plugin compiles
@@ -181,11 +199,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                           **({"registries": sorted(registries)} if registries else {}),
                           **({"compile_excludes": {compiled: sorted(patterns) for compiled, patterns in sorted(
                               excludes.items())}} if excludes else {})})
-        top = projects[0] if projects else None
-        if top is not None and len(found) > 1:
-            first = rel(posixpath.dirname(_text(top, f"{NS}build/{NS}directory") or "")) or command["cwd"]
-            workspaces.append({"tool": "maven", "root": first,
-                               "members": sorted(f for _, f in found.values() if f != first)})
+    workspaces.sort(key=lambda workspace: workspace["root"])
     packages += [{**fact, "used_in": sorted(fact["used_in"])} for fact in central.values()]
     facts = {key: value for key, value in (("units", units), ("workspace", workspaces),
                                            ("packages", packages), ("starts", starts)) if value}
