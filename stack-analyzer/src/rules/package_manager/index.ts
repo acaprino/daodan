@@ -1,6 +1,7 @@
 import './asdf.js';
 import './bundler.js';
 import './cargo.js';
+import './cocoapods.js';
 import './goenv.js';
 import './gradle.js';
 import './maven.js';

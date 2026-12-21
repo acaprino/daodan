@@ -109,7 +109,7 @@
       "sonarlint", "stylelint", "ultracite", "vale", "xo"
     ],
     "monitoring": ["jaeger", "otel-ebpf-profiler", "zipkin"],
-    "network": ["httpx", "requests"],
+    "network": ["httpx", "requests", "reqwest"],
     "notification": ["maildev", "mailpit", "papercut-smtp"],
     "orm": [
       "dieselrs", "doctrinephp", "drizzleorm", "entity-framework-core", "exposed", "goent", "gorm",
@@ -119,7 +119,7 @@
     "package_manager": ["asdf", "goenv", "mise", "nvm", "phpenv", "rubyenv"],
     "runtime": ["bunsh", "electron", "nodejs", "tsnode"],
     "saas": [
-      "diagrams-net", "duckduckgo-icons", "eideasy", "firepit", "flagd", "gotenberg",
+      "diagrams-net", "duckduckgo-icons", "eideasy", "firepit", "flagd", "googlefonts", "gotenberg",
       "greenmail", "inbucket", "jhipster-control-center", "logrocket", "musicbrainz",
       "netbox-census", "netbox-copilot", "open-food-facts", "openzeppelin", "placekit", "where-the-iss-at"
     ],
@@ -130,7 +130,7 @@
     ],
     "test": [
       "archunit", "ava", "capybara", "chai", "dart-test", "detox", "exunit", "faker",
-      "flutter-test", "fscheck", "jest", "junit", "junit-jupiter", "kotest", "kotlin-test", "lighthouse",
+      "flutter-test", "fscheck", "jest", "jsdom", "junit", "junit-jupiter", "kotest", "kotlin-test", "lighthouse",
       "locust", "mochajs", "mockall", "mockito", "mockk", "mockserver", "mstest", "nunit", "phppest",
       "phpunit", "proptest", "protractor", "pytest", "reqnroll", "rest-assured", "robolectric", "rspec",
       "rstest", "scalatest", "sharpfuzz", "storybook", "testify", "testinglibrary", "testng",
@@ -150,7 +150,7 @@
       "redux", "refena", "resilience4j", "rich", "routerino", "ruff", "sass-parser", "scikitlearn", "scipy",
       "seaborn", "serde", "serde-json", "smallrye-reactive-messaging", "socketio", "solid-queue", "spacy",
       "sqlc", "sqlglot", "tempfile-rust", "tensorflow", "thymeleaf", "tokio", "tree-sitter",
-      "tree-sitter-language-pack", "trpc", "ts-rest", "twigphp", "typer", "urfave-cli", "urql", "viper",
+      "tree-sitter-language-pack", "trpc", "ts-rest", "twigphp", "typer", "urfave-cli", "urql", "uvicorn", "viper",
       "watermelondb", "webview2-com", "windows-rs", "xgboost", "xstate", "yarp"
     ],
     "ui": [
@@ -366,7 +366,9 @@
   "outside_probes": {
     "android": "build.gradle signingConfigs: the passwords Android Studio writes into the build script are a chosen password in code, outside the owner's pact. The matrix's gradle.properties is not on the page, which moves them to keystore.properties (probed).",
     "capacitorjs": "capacitor.config.ts: a chosen password in code, outside the owner's pact. The same options in capacitor.config.json are probed.",
+    "cocoapods": "Trunk reads COCOAPODS_TRUNK_TOKEN or the password for trunk.cocoapods.org in .netrc. The client does not specify a token shape. https://github.com/CocoaPods/cocoapods-trunk/blob/master/lib/pod/command/trunk.rb#L132-L133",
     "ecto": "config/dev.exs: Ecto.Repo (v3.15.0) shows the password, and the `ecto://` URL that carries it, only in config code: a chosen password in code, outside the owner's pact.",
+    "googlefonts": "The CSS endpoint needs no key. The separate Google Fonts Developer API accepts a key in a query parameter. https://developers.google.com/fonts/docs/developer_api",
     "gravatar": "`.env GRAVATAR_API_KEY`: a conventional name, not on Gravatar's page, which sends the key only in an `Authorization: Bearer` header (the Bearer group).",
     "knex": "knexfile.js: a chosen password in code, outside the owner's pact. A connection string the guide takes from the environment (`process.env.PG_CONNECTION_STRING`) is the database's own URL, probed under that database.",
     "maestro": "`.env MAESTRO_CLOUD_API_KEY`: on no Maestro page. The CLI reads the key only from `--api-key` (probed).",
@@ -382,7 +384,7 @@
   },
   "pending": {
     "cms": ["fabric"],
-    "package_manager": ["nix", "swiftpm"],
+    "package_manager": ["cocoapods", "nix", "swiftpm"],
     "saas": ["vialink"]
   },
   "protocol": {

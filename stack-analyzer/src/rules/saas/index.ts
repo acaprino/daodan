@@ -55,6 +55,7 @@ import './giphy.js';
 import './github.js';
 import './googleAds.js';
 import './googleEarthEngine.js';
+import './googleFonts.js';
 import './gotenberg.js';
 import './gravatar.js';
 import './greenmail.js';

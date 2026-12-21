@@ -134,6 +134,7 @@ exports[`rust (component) > should match everything 1`] = `
   "rabbitmq",
   "ratatui",
   "redis",
+  "reqwest",
   "resend",
   "rocket",
   "rolldown",
@@ -880,6 +881,11 @@ exports[`rust (component) > should match everything 2`] = `
   [
     "rust",
     "redis-async",
+    "1.0.0",
+  ],
+  [
+    "rust",
+    "reqwest",
     "1.0.0",
   ],
   [

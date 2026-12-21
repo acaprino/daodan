@@ -1,0 +1,457 @@
+{
+  "cases": "b65269cf51f6864a4df4030bd6aeabb9403a692b5444a90d70677ef02d13824a",
+  "projects": {
+    "bootzooka": {
+      "commit": "b6028a0864f1b87bd30f68b8b6450803f35a340d",
+      "checks": [
+        {
+          "site": "ui/package.json:72",
+          "tool": "jsdom",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "value": "jsdom",
+          "lines": []
+        }
+      ],
+      "fast_module_evidence": {
+        "bootzooka-b6028a08": {
+          "jsdom": {
+            "line": 72,
+            "path": "ui/package.json"
+          }
+        }
+      },
+      "files": {
+        "before": 129,
+        "after": 129,
+        "removed": 0
+      },
+      "packages": {
+        "before": 105,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "jsdom"
+      ],
+      "lost_ids": []
+    },
+    "memos": {
+      "commit": "509e41bd1a1b2882404ad804ce2f2954cfad236a",
+      "checks": [
+        {
+          "site": "web/package.json:72",
+          "tool": "jsdom",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "value": "jsdom",
+          "lines": []
+        }
+      ],
+      "fast_module_evidence": {
+        "web": {
+          "jsdom": {
+            "line": 72,
+            "path": "web/package.json"
+          }
+        }
+      },
+      "files": {
+        "before": 1342,
+        "after": 1342,
+        "removed": 0
+      },
+      "packages": {
+        "before": 125,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "jsdom"
+      ],
+      "lost_ids": []
+    },
+    "jellyfin-ios": {
+      "commit": "38cf41817f46cda9d3c24b81e8b4538894b2e363",
+      "checks": [
+        {
+          "site": "package.json:117",
+          "tool": "jsdom",
+          "expected": false,
+          "before": "correct absence",
+          "after": "correct absence",
+          "lines": []
+        },
+        {
+          "site": "ios/Podfile.lock:649",
+          "tool": "cocoapods",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "value": "Podfile.lock",
+          "lines": []
+        }
+      ],
+      "fast_module_evidence": {
+        "jellyfin-ios-38cf4181": {
+          "cocoapods": {
+            "path": "ios/Podfile.lock"
+          }
+        }
+      },
+      "files": {
+        "before": 242,
+        "after": 242,
+        "removed": 0
+      },
+      "packages": {
+        "before": 97,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "cocoapods"
+      ],
+      "lost_ids": []
+    },
+    "flutter-wonderous": {
+      "commit": "30ccc36a276223ebbb85dbb290d6ff2facf001ed",
+      "checks": [
+        {
+          "site": "ios/Podfile.lock:38",
+          "tool": "cocoapods",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "value": "Podfile.lock",
+          "lines": []
+        },
+        {
+          "site": "ios/Runner/Info.plist:1",
+          "tool": "cocoapods",
+          "expected": false,
+          "before": "correct absence",
+          "after": "correct absence",
+          "lines": []
+        }
+      ],
+      "fast_module_evidence": {
+        "wonders": {
+          "cocoapods": {
+            "path": "ios/Podfile.lock"
+          }
+        }
+      },
+      "files": {
+        "before": 276,
+        "after": 276,
+        "removed": 0
+      },
+      "packages": {
+        "before": 48,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "cocoapods"
+      ],
+      "lost_ids": []
+    },
+    "glances": {
+      "commit": "9c8548e8f14c91d928784b2c1897e11c6ff47cf5",
+      "checks": [
+        {
+          "site": "pyproject.toml:115",
+          "tool": "uvicorn",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "value": "uvicorn",
+          "lines": []
+        }
+      ],
+      "fast_module_evidence": {
+        "glances-9c8548e8": {
+          "uvicorn": {
+            "line": 2759,
+            "path": "all-requirements.txt"
+          }
+        }
+      },
+      "files": {
+        "before": 760,
+        "after": 760,
+        "removed": 0
+      },
+      "packages": {
+        "before": 396,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "uvicorn"
+      ],
+      "lost_ids": []
+    },
+    "nicegui-fastapi-template": {
+      "commit": "2fad9e80bd714dd44acbde2641f32e0ad6eb4612",
+      "checks": [
+        {
+          "site": "requirements.txt:2",
+          "tool": "uvicorn",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "value": "uvicorn",
+          "lines": []
+        },
+        {
+          "site": "app.py:2",
+          "tool": "uvicorn",
+          "expected": false,
+          "before": "correct absence",
+          "after": "correct absence",
+          "lines": []
+        }
+      ],
+      "fast_module_evidence": {
+        "nicegui-fastapi-template-2fad9e80": {
+          "uvicorn": {
+            "line": 2,
+            "path": "requirements.txt"
+          }
+        }
+      },
+      "files": {
+        "before": 29,
+        "after": 29,
+        "removed": 0
+      },
+      "packages": {
+        "before": 12,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "uvicorn"
+      ],
+      "lost_ids": []
+    },
+    "codex-monitor": {
+      "commit": "dd61b9abd37de5ded86e82b9fe8a83fd49d46fa5",
+      "checks": [
+        {
+          "site": "package.json:71",
+          "tool": "jsdom",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "value": "jsdom",
+          "lines": []
+        },
+        {
+          "site": "docs/index.html:29",
+          "tool": "googlefonts",
+          "expected": true,
+          "before": "excluded",
+          "after": "excluded",
+          "value": "fonts.googleapis.com",
+          "lines": []
+        },
+        {
+          "site": "src-tauri/Cargo.toml:41",
+          "tool": "reqwest",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "value": "reqwest",
+          "lines": []
+        }
+      ],
+      "fast_module_evidence": {
+        "codex-monitor-dd61b9ab": {
+          "jsdom": {
+            "line": 71,
+            "path": "package.json"
+          },
+          "reqwest": {
+            "line": 41,
+            "path": "src-tauri/Cargo.toml"
+          }
+        }
+      },
+      "files": {
+        "before": 748,
+        "after": 748,
+        "removed": 0
+      },
+      "packages": {
+        "before": 78,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "jsdom",
+        "reqwest"
+      ],
+      "lost_ids": []
+    },
+    "lldap": {
+      "commit": "99c510a7a603df1cdaca00a9ffff95ec73b296eb",
+      "checks": [
+        {
+          "site": "app/index.html:34",
+          "tool": "googlefonts",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "value": "fonts.googleapis.com",
+          "lines": [
+            34
+          ]
+        },
+        {
+          "site": "app/index_local.html:31",
+          "tool": "googlefonts",
+          "expected": false,
+          "before": "correct absence",
+          "after": "correct absence",
+          "lines": []
+        },
+        {
+          "site": "server/Cargo.toml:131",
+          "tool": "reqwest",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "value": "reqwest",
+          "lines": []
+        },
+        {
+          "site": "app/Cargo.toml:19",
+          "tool": "reqwest",
+          "expected": false,
+          "before": "correct absence",
+          "after": "correct absence",
+          "lines": []
+        }
+      ],
+      "fast_module_evidence": {
+        "lldap-99c510a7": {
+          "googlefonts": {
+            "line": 34,
+            "path": "app/index.html"
+          },
+          "reqwest": {
+            "line": 30,
+            "path": "migration-tool/Cargo.toml"
+          }
+        }
+      },
+      "files": {
+        "before": 336,
+        "after": 336,
+        "removed": 0
+      },
+      "packages": {
+        "before": 268,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "googlefonts",
+        "reqwest"
+      ],
+      "lost_ids": []
+    },
+    "litestar-fullstack": {
+      "commit": "1e88da3c6709c2290831f8a4657b9cb012bd72c3",
+      "checks": [
+        {
+          "site": "src/js/web/index.html:9",
+          "tool": "googlefonts",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "value": "fonts.googleapis.com",
+          "lines": [
+            9
+          ]
+        }
+      ],
+      "fast_module_evidence": {
+        "litestar-fullstack-1e88da3c": {
+          "googlefonts": {
+            "line": 9,
+            "path": "src/js/web/index.html"
+          }
+        }
+      },
+      "files": {
+        "before": 469,
+        "after": 469,
+        "removed": 0
+      },
+      "packages": {
+        "before": 118,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "googlefonts",
+        "jsdom"
+      ],
+      "lost_ids": []
+    },
+    "sveltekit-realworld": {
+      "commit": "df796708040f5200ec572b28ab7f88ecee5794dd",
+      "checks": [
+        {
+          "site": "src/app.html:15",
+          "tool": "googlefonts",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "value": "fonts.googleapis.com",
+          "lines": [
+            15
+          ]
+        }
+      ],
+      "fast_module_evidence": {
+        "sveltekit-realworld-df796708": {
+          "googlefonts": {
+            "line": 15,
+            "path": "src/app.html"
+          }
+        }
+      },
+      "files": {
+        "before": 52,
+        "after": 52,
+        "removed": 0
+      },
+      "packages": {
+        "before": 10,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "googlefonts"
+      ],
+      "lost_ids": []
+    }
+  },
+  "before": {
+    "daodan": "d5d55cbe7275c6a43b503c272e30ead3a0a28c93",
+    "version": "1.27.6-daodan.24",
+    "archive": "f1ee822218b2d2d3409c3f4e9ec20b42fdbca542d48aa90be314510dd1b63ea1"
+  },
+  "after": {
+    "daodan": "ba416a2d3ca0a9dc42bc47c726528c74b8dcf3c9",
+    "version": "1.27.6-daodan.25",
+    "archive": "c79a68093f544dd1bce3a0385510bd858c524a77ad490444e30776239ae04159"
+  }
+}

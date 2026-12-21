@@ -11,6 +11,7 @@ import './flutterTest.js';
 import './fscheck.js';
 import './gatling.js';
 import './jest.js';
+import './jsdom.js';
 import './junit.js';
 import './junitJupiter.js';
 import './k6.js';

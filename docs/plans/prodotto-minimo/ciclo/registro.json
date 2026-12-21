@@ -839,12 +839,13 @@
    "corsa": "no",
    "stato": "in-corso",
    "attende": null,
-   "nota": "21 dicembre 2026. Primo lotto D03.2f nella PR #149. Delle 43 voci iniziali con prove in almeno due progetti, 12 sono state esaminate e 31 restano da verificare. D03.3 resta in coda.",
+   "nota": "21 dicembre 2026. Secondo lotto D03.2f nella PR #152. Esaminate 17 delle 43 voci iniziali con prove in almeno due progetti. Ne restano 26. D03.3 resta in coda. Restano da verificare le attribuzioni ai sottomoduli assenti nella scansione rapida.",
    "criteri": [],
    "prove": [
     "https://github.com/acaprino/daodan/pull/145",
     "https://github.com/acaprino/daodan/pull/148",
-    "https://github.com/acaprino/daodan/pull/149"
+    "https://github.com/acaprino/daodan/pull/149",
+    "https://github.com/acaprino/daodan/pull/152"
    ],
    "madre": null,
    "storia": [
@@ -865,6 +866,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. Primo lotto D03.2f nella PR #149. Delle 43 voci iniziali con prove in almeno due progetti, 12 sono state esaminate e 31 restano da verificare. D03.3 resta in coda."
+    },
+    {
+     "giro": 11,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. Secondo lotto D03.2f nella PR #152. Esaminate 17 delle 43 voci iniziali con prove in almeno due progetti. Ne restano 26. D03.3 resta in coda. Restano da verificare le attribuzioni ai sottomoduli assenti nella scansione rapida."
     }
    ]
   },
@@ -1103,18 +1110,27 @@
    "corsa": "no",
    "stato": "in-corso",
    "attende": null,
-   "nota": "21 dicembre 2026. PR #149. Primo lotto verificato su nove progetti. Sass, PostCSS, Radix UI, PyPI e FFmpeg passano da 2 dichiarazioni su 16 a 16 su 16. Dieci controlli negativi corretti su dieci. Restano 31 voci. Seguono jsdom, CocoaPods, Uvicorn, Google Fonts e reqwest.",
+   "nota": "21 dicembre 2026. PR #152. Secondo lotto su dieci progetti. Per jsdom, CocoaPods, Uvicorn, Google Fonts e reqwest si passa da 0 dichiarazioni riconosciute su 12 a 12 su 12. Cinque controlli negativi corretti. Su 36 voci ne restano 26. Seguono TanStack Query, Husky, crates.io, iOS e Zustand.",
    "criteri": [
     {
      "testo": "Verificare il primo lotto di cinque voci su progetti indipendenti, prima e dopo, con i controlli negativi e i moduli della scansione rapida.",
      "stato": "provato",
      "prova": "benchmarks/stack-coverage/recurring-1.json. Confronto delle versioni .23 e .24 agli stessi commit dei nove progetti. Restano invariate 816 dichiarazioni di pacchetti. L’attribuzione tramite modelli nativi non è stata misurata."
+    },
+    {
+     "testo": "Misurare separatamente il recupero dei file, il riconoscimento e i moduli del secondo lotto sugli stessi progetti con i controlli negativi.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/recurring-2-inventory.json e recurring-2.json. Il passo 1 recupera sette file CocoaPods. Confronto tra .24 e .25 su 4.383 file e 1.257 dichiarazioni di pacchetti invariati. Una pagina di documentazione esclusa. Cinque attribuzioni confermate, sette da verificare perché la scansione rapida raggruppa alla radice. Nessun modello nativo eseguito."
     }
    ],
    "prove": [
     "https://github.com/acaprino/daodan/pull/149",
     "benchmarks/stack-coverage/recurring-1.md",
-    "benchmarks/stack-coverage/recurring-1.json"
+    "benchmarks/stack-coverage/recurring-1.json",
+    "https://github.com/acaprino/daodan/pull/152",
+    "benchmarks/stack-coverage/recurring-2.md",
+    "benchmarks/stack-coverage/recurring-2-inventory.json",
+    "benchmarks/stack-coverage/recurring-2.json"
    ],
    "madre": "D03.2",
    "storia": [
@@ -1129,6 +1145,18 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "Risposta del proprietario: Sì, aggiorna a .24 e rigenera in Cloud (proprietario, 21 dicembre 2026, solo Stack Analyzer e dati generati del primo lotto nella PR #149)"
+    },
+    {
+     "giro": 11,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. PR #152. Secondo lotto su dieci progetti. Per jsdom, CocoaPods, Uvicorn, Google Fonts e reqwest si passa da 0 dichiarazioni riconosciute su 12 a 12 su 12. Cinque controlli negativi corretti. Su 36 voci ne restano 26. Seguono TanStack Query, Husky, crates.io, iOS e Zustand."
+    },
+    {
+     "giro": 11,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "Risposta del proprietario: Sì, aggiorna a .25 e rigenera in Cloud (proprietario, 21 dicembre 2026, solo Stack Analyzer e dati generati del secondo lotto nella PR #152)"
     }
    ]
   },
@@ -1163,13 +1191,9 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "attende",
-   "attende": {
-    "che": "risposta",
-    "testo": "D04.2 in revisione. Attende l’esito della revisione della PR #137 sulla scrittura di premap.json e sulla ripresa dal passo 8.",
-    "comando": ""
-   },
-   "nota": "20 dicembre 2026. PR #137 integrata in develop. Il passo 4 scrive premap.json e il passo 8 ricontrolla il modello alla ripresa. La misura fast di D04.1 è invariata. La misura full resta quella originale.",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. Chiusa dopo la revisione della PR #137. Solo FindModules scrive premap.json. I controlli di ripresa sono verdi anche su 08c7b4978. La misura rapida di D04.1 conserva 135 firme su 135. Nessuna nuova corsa completa.",
    "criteri": [
     {
      "testo": "Un test dimostra che con modello valido, assente e scaduto nessun passo oltre il 4 scrive il file, anche in una ripresa parziale della pipeline",
@@ -1192,7 +1216,15 @@
     "6eefc390",
     "955da3278"
    ],
-   "madre": null
+   "madre": null,
+   "storia": [
+    {
+     "giro": 10,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Rivisti il punto di scrittura, il recupero del modello, la documentazione e i risultati del confronto su 15 progetti. Verify su develop comprende tests/test_premap_ownership.py. https://github.com/acaprino/daodan/actions/runs/50865311471/job/156997800792. D06.2 può partire."
+    }
+   ]
   },
   {
    "codice": "D04.3",
@@ -4808,6 +4840,29 @@
    "n": 9,
    "data": "2026-12-21",
    "testa": "a1aa2824efec42714961b75d1538c2403ce51667",
+   "eseguite": [
+    "D03.2f",
+    "D03.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 10,
+   "data": "2026-12-21",
+   "testa": "08c7b4978b5eeb2c0593e3ff5015a7f34ad956db",
+   "eseguite": [],
+   "chiuse": [
+    "D04.2"
+   ],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 11,
+   "data": "2026-12-21",
+   "testa": "ba416a2d3ca0a9dc42bc47c726528c74b8dcf3c9",
    "eseguite": [
     "D03.2f",
     "D03.2"

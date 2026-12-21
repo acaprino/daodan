@@ -1592,6 +1592,11 @@
    "by": "model"
   },
   {
+   "id": "cocoapods",
+   "site": "https://cocoapods.org/",
+   "by": "catalog"
+  },
+  {
    "id": "codemirror",
    "category": "library",
    "by": "catalog"
@@ -3095,6 +3100,11 @@
    "by": "catalog"
   },
   {
+   "id": "googlefonts",
+   "site": "https://fonts.google.com/",
+   "by": "catalog"
+  },
+  {
    "id": "gorm",
    "category": "library",
    "by": "catalog"
@@ -3817,6 +3827,12 @@
    "id": "jooq",
    "by": "model",
    "type": "database"
+  },
+  {
+   "id": "jsdom",
+   "category": "library",
+   "site": "https://github.com/jsdom/jsdom",
+   "by": "catalog"
   },
   {
    "id": "json-net",
@@ -6195,6 +6211,14 @@
    "by": "model"
   },
   {
+   "id": "reqwest",
+   "kind": "project",
+   "category": "library",
+   "type": "altro",
+   "site": "https://docs.rs/reqwest/",
+   "by": "catalog"
+  },
+  {
    "id": "resilience4j",
    "name": "Resilience4j",
    "kind": "project",
@@ -7736,6 +7760,13 @@
    "type": "altro",
    "site": "https://docs.astral.sh/uv",
    "by": "model"
+  },
+  {
+   "id": "uvicorn",
+   "category": "tool",
+   "type": "servizio o API",
+   "site": "https://uvicorn.org/",
+   "by": "catalog"
   },
   {
    "id": "vale",

@@ -51,6 +51,21 @@ def test_build_tool_files_reach_the_scanner_even_inside_vendor(tmp_path):
         assert {path for path, _ in store.iter_listed()} == set(inputs)
 
 
+def test_cocoapods_inputs_are_inventoried_without_evaluating_ruby(tmp_path):
+    marker = tmp_path / "evaluated"
+    inputs = {
+        "ios/Podfile": f"File.write({json.dumps(str(marker))}, 'ran')\n",
+        "ios/Podfile.lock": "COCOAPODS: 1.16.2\n",
+        "vendor/lib/ios/Podfile": "target 'Demo' do\nend\n",
+        "vendor/lib/ios/Podfile.lock": "COCOAPODS: 1.15.2\n",
+    }
+    manifest, gaps = read(tmp_path, {**inputs, "ios/unrelated.lock": "other\n"})
+    assert not marker.exists()
+    assert not gaps
+    with open_snapshot(manifest) as store:
+        assert {path for path, _ in store.iter_listed()} == set(inputs)
+
+
 def test_the_index_of_a_project_without_a_large_file_is_fresh(tmp_path):
     """Control: the same project as below without the large file gives a fresh lexical index."""
     manifest, _ = read(tmp_path, APP)

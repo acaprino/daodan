@@ -7,16 +7,27 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**21 dicembre 2026 · base `develop` a `426870159`.** Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
+**21 dicembre 2026 · base `develop` a `08c7b4978`.** Delle 60 attività principali del prodotto minimo, 15 sono chiuse.
+Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, 9 in W2, 13 in W3, 7 in W4 e 12 in W5.
+
+Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
 [D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).
 [D03.2c](../../../benchmarks/stack-coverage/registries.md) include i registri delle immagini nei servizi di preparazione. Sette controlli su sette in cinque progetti.
 [D03.2d](../../../benchmarks/stack-coverage/build-tools.md) nella [PR #148](https://github.com/acaprino/daodan/pull/148)
 riconosce 13 dichiarazioni su 13 e supera i 10 controlli negativi su 12 progetti.
 Il [primo lotto di D03.2f](../../../benchmarks/stack-coverage/recurring-1.md) nella [PR #149](https://github.com/acaprino/daodan/pull/149)
 porta da 2 a 16 su 16 le dichiarazioni riconosciute in nove progetti. Tutti e dieci i controlli negativi restano corretti.
-Restano da verificare 31 tecnologie su 36.
-D04.2 ([#137](https://github.com/acaprino/daodan/pull/137)) e D17.1 ([#138](https://github.com/acaprino/daodan/pull/138))
-sono in revisione. Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.3 e D17.4.
+Il [secondo lotto](../../../benchmarks/stack-coverage/recurring-2.md) nella [PR #152](https://github.com/acaprino/daodan/pull/152)
+recupera sette file CocoaPods su dieci progetti. Sugli stessi file, Stack Analyzer passa da 0 a 12 dichiarazioni
+riconosciute su 12, con cinque controlli negativi corretti. Cinque attribuzioni coincidono con il modulo atteso.
+Per le altre sette la scansione rapida mostra la radice e manca il sottomodulo previsto.
+Restano da esaminare 26 tecnologie su 36. Seguono TanStack Query, Husky, crates.io, iOS e Zustand.
+
+D04.2 ([#137](https://github.com/acaprino/daodan/pull/137)) è chiusa. Solo il passo 4 scrive il modello preliminare.
+La [verifica della ripresa](https://github.com/acaprino/daodan/actions/runs/50865311471/job/156997800792) è verde.
+D06.2 può riunire rotte, eventi e funzioni d’ingresso nel passo 6.
+In W6 restano da rivedere le prove indipendenti di D17.1 ([#138](https://github.com/acaprino/daodan/pull/138)).
+Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.3 e D17.4.
 
 **W0 e W1 · 21 dicembre 2026.** La pre-release resta in attesa su indicazione del proprietario.
 [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12. La scheda fissa le
@@ -61,7 +72,7 @@ Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo s
 
 ## Limiti
 
-- Restano al proprietario l'ordine delle wave, le 19 decisioni aperte e le cinque risposte di D04.8.
+- Restano al proprietario l'ordine delle wave, le 18 decisioni aperte e le cinque risposte di D04.8.
 - Le 23 attività aggiunte il 20 dicembre (sicurezza, esploratori UI e intake degli strumenti, metagrafo e mappa del
   flusso, guida finale, analisi white-hat) hanno lavoro e criteri proposti, senza una specifica. D04.7 e D04.8 sono proposte nate dalla misura del
   passo 4 in `benchmarks/module-discovery/`.

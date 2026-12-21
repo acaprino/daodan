@@ -131,6 +131,7 @@ import './typer.js';
 import './urfaveCli.js';
 import './urql.js';
 import './uv.js';
+import './uvicorn.js';
 import './viper.js';
 import './watermelondb.js';
 import './webview2Com.js';

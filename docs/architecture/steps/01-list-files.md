@@ -67,6 +67,9 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    document, a presentation file, a stack source, a build file or manifest, a file without extension in a build
    folder, and an environment file by its name (`secrets.ENV_PATTERNS`: `.env`, `.env.*`, `.env-*`, `.env_*`, `.flaskenv`,
    `.flaskenv.*`, and Linguist's `*.env`). A name that suggests a secret does not exclude a file.
+   The manifest list includes the exact names `Podfile` and `Podfile.lock` for CocoaPods.
+   Both remain file-level inputs. Inventory reads the files without evaluating Ruby, declaring a
+   build unit or resolving any pod versions. Other lockfiles still need their own format entry.
    The [content checks](../services/secrets-and-masking.md#environment-files-by-name) apply when the
    source reader, command discovery or Kiri uses it.
 4. **Row.** The file is read once through `confinement.read_source` (a regular file only, up to `MAX_FILE_BYTES`),
