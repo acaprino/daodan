@@ -1644,7 +1644,15 @@
     "https://github.com/acaprino/daodan/actions/runs/50889143825",
     "https://github.com/acaprino/daodan/actions/runs/50889143890",
     "benchmarks/module-discovery/w2/README.md",
-    "benchmarks/module-discovery/w2/comparison.jsonl"
+    "benchmarks/module-discovery/w2/comparison.jsonl",
+    "benchmarks/module-discovery/w2/README.md#local-python-targets",
+    "benchmarks/module-discovery/w2/uv-transfer.jsonl",
+    "benchmarks/module-discovery/w2/uv-before.jsonl",
+    "benchmarks/module-discovery/w2/uv-after.jsonl",
+    "tests/test_uv_local_paths.py",
+    "tests/test_module_discovery_readers.py",
+    "tests/test_w2_modules.py",
+    "docs/adr/2026-12-21-keep-the-resolved-directory-on-local-dependencies.md"
    ],
    "madre": null,
    "storia": [
@@ -1671,6 +1679,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. PR #155. C04 elimina due unità spurie. C08 recupera 13 appartenenze. C16 recupera due legami su tre. In Polar l'omonimia del pacchetto SDK lascia un legame irrisolto. Su 75 revisioni manca un secondo caso."
+    },
+    {
+     "giro": 24,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. C04 elimina due unità spurie. C08 recupera 13 appartenenze. C16 recupera due link su tre nella prima misura. Tra 58 revisioni aggiuntive, Dagster presenta la stessa omonimia di Polar. Nei due confronti isolati in Kiri i lettori combinati passano da 0 a 2 collegamenti esatti conservando il percorso risolto da uv. Rieseguire la misura comune delle mappe complete."
     }
    ]
   },
@@ -5312,6 +5326,17 @@
    "testa": "c470ac805965fee59ddda9a5a7869b667af4824f",
    "eseguite": [
     "D04.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 24,
+   "data": "2026-12-21",
+   "testa": "27f97a3db66dc129dce5b9b8eefb7f5d31d5bcf9",
+   "eseguite": [
+    "D04.7"
    ],
    "chiuse": [],
    "riparazione": false,

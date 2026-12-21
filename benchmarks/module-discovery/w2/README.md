@@ -184,6 +184,47 @@ The [audit](uv.jsonl) is reproducible with
 `python benchmarks/module-discovery/uv_paths.py <directory-of-checkouts>` at the listed
 commits. This reads tracked TOML blobs. It cannot certify installation or runtime resolution.
 
+### Local Python targets
+
+The [additional sample](uv-transfer.jsonl) extends the same rule to the 38 remaining
+Python-labelled pins from the minimum-product inventory and to 20 public projects
+outside that sample. The external revisions were fixed before reading their TOML.
+Count all 58, including projects with no uv path. Of 705 parsed manifests, five
+projects contributed 1,147 paths. Two template files were unparseable, one each in
+FastAPI Forge and AutoGen. The only additional collision was in Dagster.
+
+Use the [audit function](../uv_paths.py) on a Git repository at each recorded
+commit. For each of the two collisions, check the frozen tree and export in Kiri
+using [the caller's lock and the three original manifests](../../../tests/test_uv_local_paths.py).
+Combine the answers with the module and Python build readers, which also know
+about the package outside this lock. The test requires both candidates to be
+present and checks the exact endpoint. A wrong link fails even when the expected
+link is present.
+
+| Project | Caller | Required endpoint | Other package of the same name |
+| --- | --- | --- | --- |
+| Polar | `sdk/e2e` | `sdk/python` | `sdk/generator/python/template` |
+| Dagster | `ty/airflow` | `python_modules/libraries/dagster-airlift/kitchen-sink` | `examples/experimental/dagster-airlift/examples/kitchen-sink` |
+
+Both [original observations](uv-before.jsonl) have the dependency in the uv tree.
+Neither has the expected link in the combined graph
+([Modal](https://modal.com/apps/alfio-caprino/main/ap-s6s3YOWBBQnYno2r17wVQH)).
+The [corrected observations](uv-after.jsonl) have both links, keep Dagster's
+unrelated link and select neither namesake
+([Modal](https://modal.com/apps/alfio-caprino/main/ap-oWEG5tQXSmvnhfIYtz04aH)).
+There were no network decisions in these Kiri runs. These are isolated comparisons.
+The 15-project map remains a separate measurement.
+
+Run from the cloud environment with Modal configured.
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke UV_PATHS --args 'tests/test_uv_local_paths.py -q'
+```
+
+[Reader controls](../../../tests/test_module_discovery_readers.py) also cover a missing
+tree and multiple exported directories in one lock. A [mismatched name and path](../../../tests/test_w2_modules.py)
+must leave the edge open. See the [decision](../../../docs/adr/2026-12-21-keep-the-resolved-directory-on-local-dependencies.md).
+
 ## Technical parents
 
 The [membership comparison](parents.jsonl) uses the [same 45 observations](comparison.jsonl)

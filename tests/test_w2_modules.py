@@ -148,6 +148,19 @@ def test_terraform_units_with_no_local_calls_and_shared_folder(tmp_path):
     assert not [e for e in graph["edges"] if e["kind"] == "declares"]
 
 
+def test_an_exact_reference_cannot_fall_back_to_another_local_package(tmp_path):
+    packages = {"app": "caller", "lib": "unrelated", "old": "lib"}
+    manifest = project(tmp_path, {f"{p}/pyproject.toml": f'[project]\nname = "{name}"\nversion = "1"\n'
+                                 for p, name in packages.items()})
+    units = [{"kind": "python-project", "root": p, "name": name, "manifest": f"{p}/pyproject.toml",
+              "sources": ["uv@fixture"]} for p, name in packages.items()]
+    # The folder named lib is not the package named lib. Neither matches both facts.
+    units[0].update(depends_on=["lib"], dependency_roots={"lib": "lib"})
+    graph = modules.sync_with_premap(manifest, {"units": units})
+    assert not [e for e in graph["edges"] if e["kind"] == "declares"]
+    assert any(g["kind"] == "dependency_unresolved" for g in graph["gaps"])
+
+
 def test_bun_membership_and_links_are_scoped_to_the_selected_root():
     from daodan.core.premap import node_workspaces
 

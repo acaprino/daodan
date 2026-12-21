@@ -2141,7 +2141,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D04.1 Moduli attesi e rilevati (fatta) |
 | Sblocca | Cancello W2 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | [PR #142](https://github.com/acaprino/daodan/pull/142) integrata in `develop` con `3c49e55cb`. [Tre test falliti](https://github.com/acaprino/daodan/actions/runs/50787131185) prima delle correzioni. [Verify verde](https://github.com/acaprino/daodan/actions/runs/50787730261) dopo le correzioni. [Moduli](../../../benchmarks/module-discovery/w2/README.md) · PR #155. C04 elimina due unità spurie. C08 recupera 13 appartenenze. C16 recupera due legami su tre. In Polar l'omonimia del pacchetto SDK lascia un legame irrisolto. Su 75 revisioni manca un secondo caso. |
+| Stato al 21 dicembre | [PR #142](https://github.com/acaprino/daodan/pull/142) integrata in `develop` con `3c49e55cb`. [Tre test falliti](https://github.com/acaprino/daodan/actions/runs/50787131185) prima delle correzioni. [Verify verde](https://github.com/acaprino/daodan/actions/runs/50787730261) dopo le correzioni. [Moduli](../../../benchmarks/module-discovery/w2/README.md) · PR #155. C04 elimina due unità spurie. C08 recupera 13 appartenenze. C16 recupera due legami su tre nella misura iniziale. Il [confronto in Kiri su Polar e Dagster](../../../benchmarks/module-discovery/w2/README.md#local-python-targets) riproduce e corregge la perdita della cartella risolta da uv. Il risultato sulle mappe complete resta da verificare. |
 | Nel foglio Jira | No: attività nuova, nata dalla misura del passo 4 (pull request 134) |
 
 **Obiettivo.** Correggere i tre difetti del passo 4 che la misura di D04.1 trova in due casi ciascuno, una modifica per difetto.

@@ -267,7 +267,12 @@ In both scans the manifest path establishes a unit. The folder supplies a displa
 For [Python](../../reference/build-tools/families/python.md#the-model-step-4), a project with a sibling
 `uv.lock` and its selected workspace projects wait for uv to supply their units and local edges. The host can
 still report declared requirements and scripts. Build settings augment the units uv reports. Projects
-outside the scope of a frozen uv model keep their declared units. Test dependencies that require tox
+outside the scope of a frozen uv model keep their declared units. For direct local
+dependencies, `uv tree` supplies the name and the matching `uv export` supplies a
+[resolved directory](../../adr/2026-12-21-keep-the-resolved-directory-on-local-dependencies.md) when unique. The graph matches
+the name in `depends_on` and the optional path in `dependency_roots` together.
+
+Test dependencies that require tox
 evaluation wait for `tox config`.
 
 ### Canonical module taxonomy (`module_taxonomy.py`)

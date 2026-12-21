@@ -46,6 +46,36 @@ def test_uv_keeps_unversioned_roots_and_children_and_their_own_edges():
         "app": ["lib"], "lib": ["core"], "core": []}
 
 
+def test_uv_directory_qualifies_only_a_direct_dependency():
+    lock = ''.join(f'[[packages]]\nname = "{name}"\ndirectory = {{ path = "{path}" }}\n'
+                   for name, path in (("app", "."), ("lib", "../lib"), ("lib", ".././lib"), ("unused", "../other")))
+    commands = [{"argv": argv, "cwd": "apps/run"} for argv in (uv.EXPORT, uv.TREE)]
+    results = [{"returncode": 0, "stdout": text, "stderr": ""} for text in (lock, "app\n└── lib\n")]
+    record = uv.read(None, commands, results)
+    app = next(u for u in record["facts"]["units"] if u["name"] == "app")
+    assert app["depends_on"] == ["lib"]
+    assert app["dependency_roots"] == {"lib": "apps/lib"}
+    assert not record["gaps"]
+
+    # Two distinct directories in the same export are ambiguous even with this tree.
+    results[0]["stdout"] += '[[packages]]\nname = "lib"\ndirectory = { path = "../copy" }\n'
+    record = uv.read(None, commands, results)
+    units = record["facts"]["units"]
+    assert sorted(u["root"] for u in units if u["name"] == "lib") == ["apps/copy", "apps/lib"]
+    assert not any(u.get("depends_on") or u.get("dependency_roots") for u in units)
+    assert [g["kind"] for g in record["gaps"]] == ["model_partial"]
+
+
+def test_uv_export_alone_establishes_no_dependency():
+    lock = '[[packages]]\nname = "library"\ndirectory = { path = "lib" }\n'
+    commands = [{"argv": a, "cwd": "."} for a in (uv.EXPORT, uv.TREE)]
+    answers = [{"returncode": 0, "stdout": lock}, {"returncode": 1, "stderr": "tree failed"}]
+    result = uv.read(None, commands, answers)
+    [unit] = result["facts"]["units"]
+    assert not unit.get("depends_on") and not unit.get("dependency_roots")
+    assert [g["kind"] for g in result["gaps"]] == ["model_failed"]
+
+
 def test_uv_group_roots_and_diagnostics_do_not_create_packages():
     tree = "lint (group: dev)\napp v1\n└── lib v2\nResolved 3 packages in 1ms\n(*) Package tree already displayed\n"
     assert uv._tree(tree) == {uv.VIRTUAL: ["lint"], "app": ["lib"]}

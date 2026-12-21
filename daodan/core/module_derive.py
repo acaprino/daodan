@@ -921,7 +921,7 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
         if src in by_id and dst in by_id:
             key = f'{edge["kind"]}:{src}->{dst}'
             edges.edges[key] = {**edge, "id": key, "source": src, "target": dst}
-    targets: dict[tuple[str, str], set[str]] = {}
+    targets: dict[tuple[str, ...], set[str]] = {}
     owners: dict[str, set[str]] = {}
     roots: dict[tuple[str, str], set[str]] = {}
     resolved_units = [(u, renamed.get(i, i)) for u, i in resolved_units]
@@ -937,6 +937,8 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
         for reference in references:
             if reference:
                 targets.setdefault((family, reference), set()).add(ident)
+        if unit.get("name"):
+            targets.setdefault((family, unit["name"], unit.get("root") or "."), set()).add(ident)
         if unit.get("manifest"):
             owners.setdefault(unit["manifest"], set()).add(ident)
     for ws in workspaces:
@@ -968,10 +970,13 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
     for unit, src_id in resolved_units:
         src = by_id[src_id]
         family = unit["manifest"] if unit["kind"] == "compose-service" else _family(src["ecosystems"][0])
+        qualified = unit.get("dependency_roots") or {}
         for ref in unit.get("depends_on") or ():
-            candidates = targets.get((family, ref), set()) - {src_id}
+            # A resolved directory narrows a name. Never fall back to a namesake elsewhere.
+            key = (family, ref, qualified[ref]) if ref in qualified else (family, ref)
+            candidates = targets.get(key, set()) - {src_id}
             if len(candidates) != 1:
-                if not candidates and src_id in targets.get((family, ref), ()):
+                if not candidates and src_id in targets.get(key, ()):
                     continue
                 gaps.append({"kind": "dependency_unresolved", "path": unit.get("manifest") or unit["root"],
                              "detail": f"{src_id} -> {ref}: {len(candidates)} matching {family} units",
