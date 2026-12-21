@@ -71,6 +71,34 @@ def test_lock_gaps_withhold_private_values_and_report_missing_versions():
     assert "declared_in" not in transitive
 
 
+def test_technical_parent_keeps_its_own_code_and_only_direct_members(tmp_path):
+    """Supply the model separately so the same path layout can be tested without membership."""
+    roots = {"suite": ".", "library": "lib", "plugin": "lib/plugins/one", "other": "lib/other"}
+    files, units = {}, []
+    for name, root in roots.items():
+        prefix = "" if root == "." else root + "/"
+        files[prefix + "package.json"] = json.dumps({"name": name, "exports": "./index.js"})
+        files[prefix + "index.js"] = "export default 1;"
+        units.append({"kind": "npm-package", "root": root, "name": name,
+                      "manifest": prefix + "package.json", "sources": ["npm@fixture"]})
+    manifest = project(tmp_path, files)
+    facts = premap.write(manifest, (premap.npm_lock,))
+    facts.update(units=units, workspace=[
+        {"tool": "npm", "root": ".", "manifest": "package.json", "members": ["lib"]},
+        {"tool": "npm", "root": "lib", "manifest": "lib/package.json", "members": ["lib/plugins/one"]},
+    ])
+    graph = modules.sync_with_premap(manifest, facts)
+    links = [(e["source"], e["target"]) for e in graph["edges"] if e["kind"] == "contains"]
+    assert sorted(links) == [("library", "plugin"), ("suite", "library")]
+    assert modules.owners_of(graph, "lib/index.js") == ["library"]
+    assert modules.owners_of(graph, "lib/plugins/one/index.js") == ["plugin"]
+    assert modules.owners_of(graph, "lib/other/index.js") == ["other"]
+    assert not any(e["kind"] == "declares" for e in graph["edges"])
+    standalone = modules.sync_with_premap(manifest, {**facts, "workspace": []})
+    assert not any(e["kind"] == "contains" for e in standalone["edges"])
+    assert modules.owners_of(standalone, "lib/plugins/one/index.js") == ["plugin"]
+
+
 def test_python_sources_can_establish_a_unit_with_requirements(tmp_path):
     manifest = project(tmp_path, {
         "package.json": '{"name":"web"}', "main.js": "export default 1",

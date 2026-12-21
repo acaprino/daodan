@@ -6,6 +6,17 @@ A **technical module** is a unit that can be built, run or used independently. A
 an API, a reusable library and a Terraform configuration can each be a technical module.
 A library needs no start command. Technical identity follows evidence from the project.
 
+A technical module can itself contain technical modules. A build may include a library
+that in turn registers plugins. Each keeps its own identity and owns its own files.
+Record each direct membership with its evidence. A child of the library becomes a direct
+member of the outer build only if that build also registers it. Folder nesting determines
+file ownership. It cannot establish membership, a dependency or a functional grouping by itself.
+
+An independently usable development environment or orchestrator can be a technical parent.
+Check what the tools actually configure and which members they identify. A package manager
+version or an empty lockfile importer alone leaves both questions open. If a probe fails,
+preserve the declarations and report the gap.
+
 A Node package outside a workspace can still own a module. When a workspace omits it,
 Step 4 looks for its own dependencies and script source within its nearest package boundary.
 After a failed probe, the package also needs its own lock, a script or public entry, and
@@ -276,7 +287,7 @@ that judgement is not applied yet
 | `kind` | From → to | Source |
 |---|---|---|
 | `declares` | a build unit → the build unit it depends on | a dependency in the manifest that resolves to one unit of the project, by path or by name within the family; a dependency between two units of the pre-map |
-| `contains` | a workspace → its member | the workspace's member pattern |
+| `contains` | a technical parent → its direct member | a membership declaration or the build model, including nested workspaces |
 | `imports` | a module → the module that owns the imported file or symbol | resolved imports of the snapshot |
 | `calls` | a module → the module that owns the called symbol | resolved and observed calls between physical units or between responsibility modules, deduplicated by reference and target |
 | `uses` | a module → an external module | the evidence lines of the external module |
