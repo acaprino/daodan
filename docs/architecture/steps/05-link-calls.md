@@ -131,10 +131,13 @@ What each adapter adds:
   ([Install Python environments with pinned uv, and never run pip](../../adr/2026-11-28-install-python-environments-with-pinned-uv-and-never-run-pip.md)).
 - **Stylesheets**: the pinned Node parsers of `css_engines/` run in one container session (`SandboxSession`), which
   the project's Tailwind shares. An unresolved local plugin produces a hole. The adapter writes store rows directly.
-  A sheet Linguist calls vendored (`vendor/`, `*.min.css`, `normalize.css`, or `linguist-vendored` in
-  `.gitattributes`) stays in the snapshot, but it is a library copied into the project: the stage does not hand it
-  to the adapter (`VENDORED_AS_DEPENDENCY`), which reads it as an external sheet with the package and version of
-  its banner or folder (`sheet_package`). A project that calls such a file its own unsets `linguist-vendored`.
+  The adapter receives every supported snapshot file, including bundled scripts, markup, components and sheets.
+  `StylesheetStrategy` passes the `vendored` label separately. A reference to a bundled declaration keeps its
+  source location and records an external checkout dependency. The banner or folder may supply a package and
+  version (`sheet_package`). Unknown fields stay unknown. References inside the dependency are resolved by the
+  same parsers. Changing only the label preserves the links and changes the cached origin information.
+  The label alone establishes neither ownership nor runtime use. Step 9 continues to consume recorded package
+  facts. A checkout label alone cannot establish a package ecosystem, installation or advisory match.
 - **TypeScript, JavaScript, Vue, Svelte**: `.vue` files are translated with `@vue/language-core` before the indexer;
   Vue source maps preserve the original UTF-16 offsets across CRLF line breaks.
   `scip-typescript` reads `.svelte` through `svelte2tsx`. `typescript_unbound.js` names the cause of `any` holes

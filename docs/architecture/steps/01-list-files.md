@@ -91,10 +91,10 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 8. **`git`.** `source_files.git_info` records commit, branch and `dirty`. Where a tracked file declares a Git filter,
    or Git does not say, `git status` is not run and `dirty` is `null` with `dirty_unknown`.
 
-Step 2 reads every inventoried file. A `vendored` label affects language statistics and, in Step 5, makes a
-stylesheet an external sheet with its package and version, not the project's code
-([Stylesheets](05-link-calls.md)). Steps 3 and 9 retain evidence from these files, including JavaScript and CSS
-in `vendor/` and manifests under `cache/`. The usual ignore, link, format, size and readability checks still apply.
+Step 2 reads every inventoried file. A `vendored` label affects language statistics and records a dependency's
+origin in [the stylesheet graph](05-link-calls.md). The file still supplies declarations and references.
+Steps 3 and 9 retain evidence from these files, including JavaScript and CSS in `vendor/` and manifests under
+`cache/`. The usual ignore, link, format, size and readability checks still apply.
 
 Every reader that holds the inventory against the tree (`snapshot.compare_files`, the lexical index, scope selection,
 the semantic map, the scope confirmation) asks `file_inventory.inventoried_paths`: the walk less what this step leaves
