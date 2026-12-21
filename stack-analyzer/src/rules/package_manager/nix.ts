@@ -11,7 +11,8 @@ const detectFlake: ComponentMatcher = async (files, provider) => {
   if (!file) return false;
   const content = await sourceText(provider, file.fp);
   if (!content) return false;
-  const tree = (await bundledParser('nix')).parse(content);
+  const parser = await bundledParser('nix');
+  const tree = parser.parse(content);
   if (!tree) return false;
   try {
     const root = tree.rootNode.childForFieldName('expression');

@@ -130,7 +130,8 @@ function pins(content: string): Map<string, { version: string; repo?: string }> 
 // swift package dump-package evaluates project code. Only inspect the directive
 // and the top-level import with the Swift grammar already shipped for source sites.
 async function manifestLine(text: string): Promise<number | undefined> {
-  const tree = (await bundledParser('swift')).parse(text);
+  const parser = await bundledParser('swift');
+  const tree = parser.parse(text);
   if (!tree) return;
   try {
     const first = tree.rootNode.firstNamedChild;

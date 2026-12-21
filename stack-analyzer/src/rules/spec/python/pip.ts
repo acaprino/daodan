@@ -7,11 +7,11 @@ import type { Payload } from '../../../payload/index.js';
 // and its argument nodes. Never put argument values (including index URLs) in the result.
 export async function pipInstalls(
   payload: Payload,
-  script: string,
-  { file, line }: { file: string; line: number }
+  { script, file, line }: { script: string; file: string; line: number }
 ): Promise<void> {
   if (!script.includes('pip') || script.length > MAX_SOURCE_BYTES) return;
-  const tree = (await bundledParser('bash')).parse(script);
+  const parser = await bundledParser('bash');
+  const tree = parser.parse(script);
   if (!tree) return;
   try {
     if (tree.rootNode.hasError) return;
@@ -24,7 +24,7 @@ export async function pipInstalls(
       } else if (name.text !== 'pip' && name.text !== 'pip3') continue;
       if (args.shift() !== 'install') continue;
       const end = args.indexOf('--');
-      if (end >= 0) args.length = end;
+      if (end !== -1) args.length = end;
       if (!args.some((arg, i) => (arg === '-r' || arg === '--requirement') && i + 1 < args.length))
         continue;
       payload.addTech('pip', {

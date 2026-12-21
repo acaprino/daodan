@@ -26,7 +26,11 @@ export function parseProjectXml(
     namespaces = [],
     preserveOrder = false,
     onRoot,
-  }: { namespaces?: readonly string[]; preserveOrder?: boolean; onRoot?: (line: number) => void } = {}
+  }: {
+    namespaces?: readonly string[];
+    preserveOrder?: boolean;
+    onRoot?: (line: number) => void;
+  } = {}
 ): null | Record<string, unknown> {
   const root = emptyRecord();
   const stack: Frame[] = [];

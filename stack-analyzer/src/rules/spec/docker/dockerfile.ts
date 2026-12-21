@@ -44,7 +44,7 @@ export const detectDockerfile: ComponentMatcher = async (files, provider) => {
       const range = step.getArgumentsRange();
       const script = step.getRawArgumentsContent();
       if (range && script)
-        await pipInstalls(component, script, { file: file.fp, line: range.start.line + 1 });
+        await pipInstalls(component, { script, file: file.fp, line: range.start.line + 1 });
     }
     // The evidence names an image as the file writes it; the dependency, as the rules compare it.
     const declared: string[] = [];

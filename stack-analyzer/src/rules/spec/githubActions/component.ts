@@ -1,4 +1,4 @@
-import { isScalar, LineCounter, parseDocument } from 'yaml';
+import { LineCounter, isScalar, parseDocument } from 'yaml';
 
 import { l } from '../../../common/log.js';
 import { imageReference, imageRepository } from '../../../common/packageIdentity.js';
@@ -62,7 +62,7 @@ export const detectGithubActionsComponent: ComponentMatcher = async (files, prov
       continue;
     }
     if (!isRecord(parsed) || !Object.hasOwn(parsed, 'on') || !isRecord(parsed.jobs)) continue;
-    if (!Object.values(parsed.jobs).some(isRecord)) continue;
+    if (!Object.values(parsed.jobs).some((job) => isRecord(job))) continue;
     const pl = new Payload({ name: null, folderPath: file.fp });
     pl.addTech('github.actions', {
       reason: [`GitHub Actions workflow: ${relative}`],
@@ -84,7 +84,7 @@ export const detectGithubActionsComponent: ComponentMatcher = async (files, prov
           const literal = run.type === 'BLOCK_LITERAL';
           if (!literal && (run.type === 'BLOCK_FOLDED' || step.run.includes('\n'))) continue;
           const line = lineCounter.linePos(run.range[0]).line + (literal ? 1 : 0);
-          await pipInstalls(pl, step.run, { file: file.fp, line });
+          await pipInstalls(pl, { script: step.run, file: file.fp, line });
         }
       }
       addImage(pl, { value: job.container, file: file.fp });
