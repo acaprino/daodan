@@ -2281,23 +2281,37 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "Chromium, Electron e Tauri hanno eseguito il gesto e mostrato il risultato in Kiri. Prove circoscritte alla pagina predisposta. Per Tauri resta la sola prima finestra senza frame e shadow root.",
    "criteri": [
     {
      "testo": "Tre prove ripetibili, una per driver, sono nel repository come test `real_kiri`",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Tre prove real_kiri. La pressione di Show receipt rende visibile Receipt ready. Hidden action resta escluso."
     },
     {
      "testo": "I limiti di Tauri sono scritti nella pagina del passo 7",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "La pagina del passo 7 descrive il perimetro di WebKitGTK e rimanda al benchmark di W3."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/w3.md#web-and-webviews",
+    "tests/test_w3_controls.py",
+    "docs/architecture/steps/07-run-and-observe.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-r2cTfqAzFPfPjKR9S47o5d",
+    "https://modal.com/apps/alfio-caprino/main/ap-hd1ZDHmQJYryORH4gkUcXw"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 28,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Chromium, Electron e Tauri hanno eseguito il gesto e mostrato il risultato in Kiri. Prove circoscritte alla pagina predisposta. Per Tauri resta la sola prima finestra senza frame e shadow root."
+    }
+   ]
   },
   {
    "codice": "D12.1",
@@ -5422,6 +5436,17 @@
    "eseguite": [
     "D20.1",
     "D20.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 28,
+   "data": "2026-12-21",
+   "testa": "c0c1dd0f0be8e4441634a1cdd035a49b0c375a48",
+   "eseguite": [
+    "D11.2"
    ],
    "chiuse": [],
    "riparazione": false,

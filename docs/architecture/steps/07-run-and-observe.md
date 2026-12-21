@@ -195,6 +195,10 @@ ones in `ACTIVE` and records a gap for the others.
   says its files use it, not that the start opens a window.
 - **No interface:** when `ui.json` ran, a folder with no UI target and no stated surface is not explored, and
   Chromium is not installed when no planned start needs it.
+- **Webview coverage.** The [Kiri controls](../../../benchmarks/minimum-product/w3.md#web-and-webviews)
+  verify the appearance of a new button after a click in Chromium, Electron and Tauri.
+  The WebKitGTK driver observes only the first Tauri window and its main document.
+  Other windows, frames and shadow roots remain outside this measurement.
 - **Verified HTTP starts.** `app.cjs` matches listening sockets in procfs to descriptors
   of the processes it started (the members of the start's session). It checks declared and printed ports as well as ports
   discovered at runtime. An unverified listener gets no HTTP probe. The runner reports
