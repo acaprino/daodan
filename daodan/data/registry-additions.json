@@ -4767,6 +4767,11 @@
    "category": "library"
   },
   {
+   "id": "msbuild",
+   "site": "https://learn.microsoft.com/en-us/visualstudio/msbuild/msbuild",
+   "by": "catalog"
+  },
+  {
    "id": "mstest",
    "name": "MSTest",
    "kind": "project",
@@ -4861,6 +4866,11 @@
   {
    "id": "nicegui",
    "site": "https://nicegui.io",
+   "by": "catalog"
+  },
+  {
+   "id": "nix",
+   "site": "https://nixos.org/nix/",
    "by": "catalog"
   },
   {
@@ -7156,6 +7166,11 @@
    "by": "catalog"
   },
   {
+   "id": "swiftpm",
+   "site": "https://www.swift.org/package-manager/",
+   "by": "catalog"
+  },
+  {
    "id": "swiftui",
    "name": "SwiftUI",
    "kind": "project",
@@ -8018,6 +8033,11 @@
    "id": "wxpython",
    "surface": "desktop",
    "site": "https://wxpython.org",
+   "by": "catalog"
+  },
+  {
+   "id": "xcode",
+   "site": "https://developer.apple.com/xcode/",
    "by": "catalog"
   },
   {
