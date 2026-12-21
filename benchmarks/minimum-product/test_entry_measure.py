@@ -27,3 +27,15 @@ def test_deferred_native_source_is_pending_even_in_a_fresh_record():
     assert pending_source("page", record) == "next: not_run"
     assert pending_source("route", record) is None
     assert pending_source("route", {"sources": []}) == "noir: absent"
+
+
+def test_native_selection_leaves_the_static_controls_out():
+    from native import plan
+
+    cases = list(plan())
+    assert len(cases) == len({row["commit"] for row in cases}) == 12
+    calls = [r for case in cases for r in case["calls"]]
+    entries = [r for case in cases for r in case["entries"]]
+    assert len(calls) == 20 and {r["scenario"] for r in calls} == {"direct", "dispatch"}
+    assert len(entries) == 8 and {r["kind"] for r in entries} == {"route", "page"}
+    assert [r["case"] for r in plan("linkding")] == ["linkding"]
