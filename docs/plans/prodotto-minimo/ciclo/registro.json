@@ -1920,33 +1920,50 @@
    ],
    "decisioni": [],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. Su Linux provati rifiuto, ripristino e percorsi di avvio. Il generatore delle tabelle di sistema cerca Docker solo nei percorsi assoluti. Restano da verificare su Windows il ciclo WSL e le giunzioni.",
    "criteri": [
     {
      "testo": "Nessun file sentinella viene eseguito sull'host",
-     "stato": "aperto",
-     "prova": null
+     "stato": "da-corsa",
+     "prova": "Marcatori assenti su Linux. Per Windows è provata la selezione del programma, resta da provare il ciclo reale con WSL."
     },
     {
      "testo": "Senza Kiri il passo registra la causa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Senza Kiri la causa e il rimedio raggiungono il passo, il grafo prosegue senza archi osservati. Prova eseguita con motore disabilitato."
     },
     {
      "testo": "Dopo un arresto non restano processi del progetto né permessi aggiunti",
-     "stato": "aperto",
-     "prova": null
+     "stato": "da-corsa",
+     "prova": "In Kiri su Linux scadono i permessi temporanei, scompaiono il processo attivo e il figlio, il progetto non cambia e il secondo avvio riesce. Da verificare il ciclo WSL."
     },
     {
      "testo": "Ogni esito ha il comando e il log",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Matrice e comandi di riproduzione con i log Modal in benchmarks/minimum-product/isolation.md."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/isolation.md#d102-results-on-linux",
+    "tests/test_codebase_map_host_programs.py",
+    "tests/test_codebase_map_container.py",
+    "tests/test_codebase_map_dynamic.py",
+    "tests/test_codebase_map_app.py",
+    "tests/test_ui_pipeline_and_runner.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-oBnXLyxSSiLAYgkUuMdhjh",
+    "https://modal.com/apps/alfio-caprino/main/ap-1XhXXb8CCncdMcmvKbV16p"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 26,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. Su Linux provati rifiuto, ripristino e percorsi di avvio. Il generatore delle tabelle di sistema cerca Docker solo nei percorsi assoluti. Restano da verificare su Windows il ciclo WSL e le giunzioni."
+    }
+   ]
   },
   {
    "codice": "D07.2",
@@ -5359,6 +5376,17 @@
    "testa": "78f02dc7c15b9b905c32173e3fe3fd9e2d0cab62",
    "eseguite": [
     "D04.5"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 26,
+   "data": "2026-12-21",
+   "testa": "a6e1af6b8b0b0ed499a5430758dca896b56ba630",
+   "eseguite": [
+    "D10.2"
    ],
    "chiuse": [],
    "riparazione": false,

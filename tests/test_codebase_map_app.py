@@ -487,7 +487,7 @@ def test_engine_harnesses_and_models_http_routes_enforce_auth_and_validation(tmp
         server.server_close()
 
 
-def test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in(tmp_path):
+def test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in(tmp_path, monkeypatch):
     """A harness starts the command in the analysed project's folder: a file there named as a module of Daodan or
     of the standard library is no code of the host's, and running it would leave its mark."""
     import importlib.util
@@ -501,12 +501,16 @@ def test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in(tmp_pa
     app = object.__new__(launcher.App)
     app._lock, app.context = threading.Lock(), {"path": str(tmp_path / "checkout" / "tree")}
     assert app.mcp() == launch and launcher._mcp_launch(None) is None
+    # This fixture runs from source. Both children need the same package root as an installed app.
+    monkeypatch.setenv("PYTHONPATH", str(HERE.parent))
     done = subprocess.run([launch["command"], *launch["args"][:-2], "--help"], cwd=project, capture_output=True,
-                          text=True, timeout=300, stdin=subprocess.DEVNULL,
-                          env={**os.environ, "PYTHONPATH": str(HERE.parent)})
+                          text=True, timeout=300, stdin=subprocess.DEVNULL)
     assert not mark.exists(), done.stderr
     if importlib.util.find_spec("mcp") is not None:  # with the SDK the server itself answers, the checkout's
         assert done.returncode == 0 and "--project" in done.stdout, done.stderr
+        monkeypatch.chdir(project)
+        app._warm()
+        assert app.mcp_ready == "ready" and not mark.exists()
 
 
 @pytest.mark.parametrize(("harness", "policy"), [

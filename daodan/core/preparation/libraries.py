@@ -143,7 +143,12 @@ def build(image: str, said: str | None = None) -> dict[Path, list[str]]:
     """The two tables' files for `image` (`TABLE`, `PKGCONFIG`): each a header that says its sources, then its rows.
     `said` is what `FACTS` writes in the image, read with Docker when not given."""
     if said is None:
-        said = subprocess.run(["docker", "run", "--rm", image, "sh", "-c", FACTS],
+        from daodan.core.tree_scope import program
+
+        docker = program("docker")
+        if not docker:
+            raise FileNotFoundError("docker executable not found on an absolute PATH entry")
+        said = subprocess.run([docker, "run", "--rm", image, "sh", "-c", FACTS],
                               capture_output=True, text=True, check=True, timeout=600).stdout
     arch, release, pc_path, loader = said.split("\n", 3)
     folders = search_path(loader)

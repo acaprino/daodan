@@ -506,6 +506,8 @@ failures. This closes the D09.1 measurement at 9/12. D09.2 must pass all 12 with
 
 The [host program inventory and runtime matrix](isolation.md) identify existing tests and the missing
 witnesses to obtain in D10.2. No network setting changes as part of this inventory.
+The [Linux replay and Kiri interruption](isolation.md#d102-results-on-linux) cover
+the host launch paths and active preparation. Windows lifecycle checks remain open.
 
 ## D16.1 · Five historical masking groups
 

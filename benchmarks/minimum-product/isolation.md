@@ -50,3 +50,39 @@ phase and outcome. Keep project contents and credentials out of evidence.
 | Stop during preparation | No running child or host marker | Stop preparation, release the lease, no test or start marker | Close proxy and expire session decisions | Preserve last phase, stop reason and cleanup. `test_codebase_map_container.py` 1399 covers failure only. D10.2 must interrupt an active preparation and verify cleanup |
 
 This is a test inventory. None of the marker, container or network cases was run for D10.1.
+
+## D10.2 results on Linux
+
+On 21 December 2026 the following checks ran from the changes on top of
+`a6e1af6b8`. The [host policy](../../docs/adr/2026-12-11-keep-git-and-host-programs-from-running-code-the-checkout-names.md)
+and [Kiri boundary](../../docs/adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)
+still apply. No host joined an allow list.
+
+| Test group | Positive control | Result |
+| --- | --- | --- |
+| Git, inventory, copy and history | A real local clone and the selected Git program's recorded commands | Clone, saved runs and review use the absolute executable with hooks and fsmonitor disabled. No project marker. |
+| Parser, stack, search and helper programs | Real Stack Analyzer, parser workers, search and controlled stand-ins | No project marker. The model CLI tests use stand-ins. They send no data to an LLM. |
+| npm, uv and Compose | A pinned local npm package, a uv invocation, generated Compose configuration and staged data | npm ignores the checkout's configuration, uv runs from its cache with configuration disabled and Compose reads only staged inputs. |
+| App, MCP and Python children | Server help, a snapshot inventory, two stage reports and the embedding worker's missing model error | The selected children answer without importing the project's Python files. The managed UI server starts outside the checkout. |
+| Library table maintenance | Refuse an unqualified Docker command before launch. Then select a known program or report absence | [Failed before the fix](https://modal.com/apps/alfio-caprino/main/ap-vxdC6XP4OFpo7cqxa2VfVz). The weekly rebuild now uses the shared program resolver. Ordinary scans read the shipped tables. |
+| Missing Kiri | Disable the engine before making the fixture | The dynamic step records the exact cause and remedy. Graph assembly continues without observed edges. |
+| Network policy | Deny, allow once and persist an owner decision, then change analysis, project or owner | The host policy tests preserve scope and precedence. The real container also reports a refused destination and a successful permitted request. |
+| Stop during active preparation | See the marker in the log and observe both a shell and its background job in the VM before the five-second deadline | The run reports a preparation timeout. No execution phase, project processes, additional receipts or host marker remain. The next analysis on the same lease asks again and starts with a clean copy. |
+
+### Replay
+
+[Host suite](https://modal.com/apps/alfio-caprino/main/ap-oBnXLyxSSiLAYgkUuMdhjh)
+with 251 passes, 50 passing subtests, two diagnostic warnings from the Stack Analyzer
+test and one Windows junction check skipped. [Linux VM](https://modal.com/apps/alfio-caprino/main/ap-1XhXXb8CCncdMcmvKbV16p)
+with seven passes and two Windows-only checks skipped.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_host_programs.py tests/test_codebase_map_host_tools.py tests/test_codebase_map_egress.py tests/test_codebase_map_kiri_linux.py tests/test_codebase_map_python_newer.py tests/test_codebase_map_dynamic.py::test_without_a_container_engine_the_step_states_the_gap_and_the_pipeline_goes_on tests/test_codebase_map_premap_react_router.py::test_no_engine_carries_the_reason_and_nothing_of_the_project_runs_on_this_machine tests/test_xray_snapshot.py tests/test_senior_review_guard.py tests/test_codebase_map_docker_build.py tests/test_codebase_map_indexers_install.py tests/test_codebase_map_app.py::test_a_checkout_runs_nothing_the_user_s_configuration_or_the_repository_names tests/test_codebase_map_app.py::test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in tests/test_ui_pipeline_and_runner.py::test_ui_runtime_downloads_verified_binary_and_gguf_and_runs_managed_server tests/test_ui_pipeline_and_runner.py::test_ui_runtime_pins_official_llama_assets_and_never_runs_project_trap -q --tb=short -rs"
+modal run tests/modal_engine_pytest.py --smoke CONTAINER --args "tests/test_codebase_map_container.py -k RealEngineSmokeTest -q --tb=short -rs"
+```
+
+The [host tests](../../tests/test_codebase_map_host_programs.py) include controlled
+executables. The [real lifecycle test](../../tests/test_codebase_map_container.py)
+observes the marked processes on Linux. A preparation deadline exercises a live
+stop, without simulating a host crash. Windows program selection is covered by
+stand-ins. The Windows junction and real WSL lifecycle still need Windows evidence.
