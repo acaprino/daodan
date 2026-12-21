@@ -27,7 +27,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -q pytest -r daodan/core/requirements.txt
-      - name: Check entry comparison on synthetic records
+      - name: Check the native sample selection and synthetic entry comparisons
         run: python -m pytest --noconftest -q benchmarks/minimum-product/test_entry_measure.py
       # W1 measures the baseline. Require complete observations and report every difference.
       - name: Read whole and partial parser fixtures

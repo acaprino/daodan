@@ -32,6 +32,28 @@ def omission(manifest, row):
         return {"result": "match" if ok else "mismatch", "absent": first["hole"], "empty": second["hole"]}
 
 
+def paired_events():
+    """Same handler, with and without binding its receiver. These probes are outside the real sample."""
+    labels = [{"module": ".", "kind": "event", "site": "view.js:4", "value": "click",
+               "method": "-", "handler": "open"}]
+    for name, setup in (("direct", ""), ("bound", "this.open = this.open.bind(this);")):
+        source = f"""class View {{
+  init(button) {{
+    {setup}
+    button.addEventListener("click", this.open);
+  }}
+  open() {{}}
+}}
+"""
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work) / "source"
+            put(root, "view.js", source.encode())
+            manifest = root.parent / "manifest.sqlite"
+            snapshot.read_project(root, manifest)
+            events = [row for row in entries._stored_rows(manifest) if row.get("event")]
+            yield {"kind": "probe", "case": name, **compare(labels, events, events)}
+
+
 def measure(directory):
     pins = {row["case"]: row["commit"] for row in table("cases.tsv") if row["languages"] != "-"}
     for row in table("calls.tsv"):
@@ -66,5 +88,7 @@ if __name__ == "__main__":
     parser.add_argument("--checkouts", type=Path, required=True)
     args = parser.parse_args()
     args.checkouts.mkdir(exist_ok=True, parents=True)
+    for record in paired_events():
+        print(json.dumps(record))
     for record in measure(args.checkouts):
         print(json.dumps(record))
