@@ -275,9 +275,9 @@ arguments and exit codes of each command are in the [CLI reference](../../refere
 ### Guard (`review_guard.py`)
 
 `review_guard write` walks the target under Daodan's perimeter, scans its text files with the secret check
-(`scan_target`) and writes the guard file: `active`, the root, the writable roots, the flagged files as
-`forbidden_paths`, optional `forbidden_globs`, the scan summary and the size and modification time of every scanned
-file. `close` sets `active` to false.
+(`scan_target`) and writes the guard file: `active`, the root, the writable roots, the flagged files and the PKCS#12
+key stores as `forbidden_paths`, optional `forbidden_globs`, the scan summary and the size and modification time of
+every scanned file. `close` sets `active` to false.
 
 The hook (`--hook`) reads the tool event from standard input and calls `evaluate`. It exits 2 with the reason on
 standard error to refuse, 0 to allow. It acts when a guard file is found and active (`DAODAN_REVIEW_GUARD`, or
@@ -288,7 +288,7 @@ standard error to refuse, 0 to allow. It acts when a guard file is found and act
 |---|---|
 | Read, Write, Edit, NotebookEdit | the path is a forbidden path or matches a forbidden glob |
 | Write, Edit, NotebookEdit | the target is the guard file; or it lies outside the writable roots (unless the policy says `allow_writes`) |
-| Read | the file is not known clean and a live secret check finds a secret, cannot run, or the file exceeds the scan limit |
+| Read | the file is not known clean and a live secret check finds a secret, cannot run, or the file is a PKCS#12 key store or exceeds the scan limit |
 | Grep, Glob | the search path is forbidden |
 | Grep | the path is outside the reviewed root and the writable roots; the scan at the review's start did not complete; or the folder holds a forbidden file the `glob` or `type` does not exclude |
 
@@ -296,7 +296,9 @@ The writable roots are the policy's `writable_roots`; for an isolated worker wit
 `.team-review/` and `.daodan/` under its working folder. A file is known clean when it lies in a writable root,
 when it is one of Daodan's own packaged review files, or when its size and modification time equal those recorded
 by the scan (`_is_verified_clean`). No file is refused for its name
-([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)).
+([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)):
+a key store is told by its first bytes
+([ADR](../../adr/2026-12-21-withhold-a-pkcs12-key-store-whole-and-name-what-stays-unread.md)).
 A link is never known clean: the live check reads it under its own name and the name of the file it leads to, so the
 rules a name brings (an environment file's named settings) apply to a `.env` that leads to `settings.conf`.
 
@@ -331,7 +333,8 @@ masked by the secret check under the file's own name and the name it is cited by
 or the reverse); an environment file is shown like any other, so a short chosen value goes as the project wrote it
 (the owner's rule of 10 December 2026). A secret the check finds in a cited file, a named setting among them, is
 masked too wherever a record quotes it, since the records' check reads them under one name. A text the check
-cannot read is `Not shown`. A page built from reviewer results says that it precedes verification.
+cannot read is `Not shown`, and so is a line of a PKCS#12 key store. A page built from reviewer results says that it
+precedes verification.
 The page and command count declared gaps and degraded dimensions. A member gap repeated in the
 parent report counts once. Coverage, incomplete member names and the count of filtered findings
 are displayed separately and pass through the same masking and escaping as the gaps.

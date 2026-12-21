@@ -82,6 +82,7 @@ reasons live here.
 | 2026-12-15 | [Join Secretlint's rules, the rule catalogues and Daodan's own in one Secretlint configuration](2026-12-15-join-secretlints-rules-the-rule-catalogues-and-daodans-own-in-one-secretlint-configuration.md) | Accepted, configuration superseded |
 | 2026-12-16 | [Run the rule catalogues in Daodan's own engine](2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md) | Accepted |
 | 2026-12-18 | [Try a module's start whatever its tests say, and call it not verified](2026-12-18-try-a-modules-start-whatever-its-tests-say.md) | Accepted |
+| 2026-12-21 | [Withhold a PKCS#12 key store whole, and name what stays unread](2026-12-21-withhold-a-pkcs12-key-store-whole-and-name-what-stays-unread.md) | Accepted |
 
 ### Pipeline and tools
 

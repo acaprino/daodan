@@ -1,4 +1,5 @@
-"""D16.1. Five historical groups, with fresh synthetic inputs for each protected channel."""
+"""D16.1. The five historical groups, each with a fresh synthetic input. `test_secrets_channels.py` holds every format at
+every channel."""
 import hashlib
 
 import pytest
@@ -6,17 +7,11 @@ import pytest
 from daodan.core import secret_mask
 
 
-class _UnblockedKeyStore(AssertionError):
-    pass
-
-
 @pytest.mark.parametrize("filename", [
     pytest.param("apps/remix/example/cert.p12", id="documenso-p12-review-prompt"),
     pytest.param("EarTrumpet.Package/EarTrumpet.Package_StoreKey.pfx", id="eartrumpet-pfx-review-prompt"),
     pytest.param("src/main/resources/config/tls/keystore.p12", id="jhipster-p12-review-prompt"),
 ])
-@pytest.mark.xfail(strict=True, raises=_UnblockedKeyStore,
-                   reason="D16.2: the live review guard checks decoded text and has no binary PKCS#12 verdict")
 def test_binary_pkcs12_is_withheld_before_a_review_prompt(tmp_path, filename):
     """A synthetic key-only archive has no account, certificate or reusable credential."""
     from cryptography.hazmat.primitives import serialization
@@ -33,9 +28,7 @@ def test_binary_pkcs12_is_withheld_before_a_review_prompt(tmp_path, filename):
     control.write_text("a reference to a file name only", encoding="utf-8")
     assert review_guard._scan_read_live(str(control), control) is None
     reason = review_guard._scan_read_live(str(target), target)
-    if reason is None:
-        raise _UnblockedKeyStore("the binary archive was available to Read")
-    assert reason.startswith("Blocked Read") and "fixture-only" not in reason
+    assert reason is not None and reason.startswith("Blocked Read") and "fixture-only" not in reason
 
 
 def test_kubernetes_yaml_base64_key_in_a_prompt_is_masked_in_full():

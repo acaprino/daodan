@@ -15,6 +15,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from daodan.core.container import Gap
@@ -159,6 +160,27 @@ def _read_alike(name: str, other: str) -> bool:
     read alike."""
     return name == other or (name.rsplit("/", 1)[-1] == other.rsplit("/", 1)[-1]
                              and not read_by_name(name) and not read_by_name(other))
+
+
+KEY_STORE = "private-key.pkcs12"  # the kind of a file `key_store` tells, beside the IDs of the engine's rules
+
+# How a PKCS#12 store opens (RFC 7292, section 4, `PFX`): a SEQUENCE that holds version 3 and a ContentInfo of PKCS#7
+# `data` or `signedData`, each length in DER or BER. A file signature is bytes with no text to parse. Evaluated:
+# Betterleaks's `pkcs12-file`, in the pinned catalogue, reads the path alone (no file is judged by its name, and Java
+# writes PKCS#12 under any); cryptography's `load_pkcs12` runs the key derivation with the iteration count the file
+# itself gives before it says that a password is wrong, so a file could hold the review guard for minutes; its `asn1`
+# module reads DER alone and is newer than the cryptography 43 that `pyproject.toml` takes.
+_LENGTH = rb"(?:[\x00-\x80]|\x81.|\x82.{2}|\x83.{3}|\x84.{4})"
+_PFX = re.compile(rb"\x30" + _LENGTH + rb"\x02\x01\x03\x30" + _LENGTH + rb"\x06\x09\x2a\x86\x48\x86\xf7\x0d\x01\x07[\x01\x02]",
+                  re.DOTALL)
+
+
+def key_store(data: bytes) -> bool:
+    """Whether `data`, the bytes of a file, is a PKCS#12 key store (`.p12`, `.pfx`), told by how it opens and never by
+    its name. Its private key is encrypted, often under a password the project states, so no rule reads it: whoever
+    hands over a file's content withholds the whole of such a file. The compressed or encrypted parts of any other
+    binary stay unread too, and nothing says so: `secrets-and-masking.md`, «Known secret holes»."""
+    return _PFX.match(data) is not None
 
 
 UNAVAILABLE = "Project content withheld: the secret check could not verify the response."

@@ -600,12 +600,19 @@ baseline from current behavior. No stored value originates in a checkout.
 | KotlinConf | XML property list | Mask the value adjacent to the closing tag while preserving MCP line numbers |
 
 The text cases exercise the existing fixes. A key-only binary fixture is created afresh for each test.
-Only the specific missing binary refusal is an expected failure. This tests a proposed boundary for D16.2.
-File-type labels do not establish that an archive was sent. Logs, reports and exports remain unmeasured
-by these five cases. No rule, catalog pin or upstream adapter changed.
-
+In D16.1 the missing binary refusal was an expected failure. File-type labels do not establish that an archive
+was sent. Logs, reports and exports were unmeasured by these five cases. No rule, catalog pin or upstream
+adapter changed.
 
 [Secret catalog](https://github.com/acaprino/daodan/actions/runs/50758576046) on `f3a56e103` exercised all five cases.
 Both text controls passed. The three PKCS#12 archives still reached the read boundary without a refusal.
 The synthetic cases measure that decision only. The intake report recorded no added, removed or changed
 rules. Both generated files matched the repository.
+
+### D16.2 · The same formats at every channel
+
+The guard now refuses the three archives, and the review page shows no line of one. The
+[channel tests](../../tests/test_secrets_channels.py) follow each format through prompts, MCP source, logs, the
+review page, the project file and its exports. The
+[results and the formats still uncovered](../secret-detection/README.md#each-format-at-each-channel-21-december-2026)
+are in the secret detection benchmark.

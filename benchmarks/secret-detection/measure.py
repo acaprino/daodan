@@ -111,10 +111,14 @@ def readable(project: Path, name: str) -> str | None:
 
 
 def daodan(project: Path, files: list[str]) -> list[dict]:
-    """Daodan's engine on `files`, each read as `readable` reads it, under its path."""
+    """Daodan's engine on `files`, each read as `readable` reads it, under its path, and the key stores it withholds
+    whole (`secret_mask.key_store`), as gitleaks writes a finding on a file: line 0 and no value."""
     from daodan.core import secret_mask
     out: list[dict] = []
     for name in files:
+        if secret_mask.key_store((project / name).read_bytes()):
+            out.append(_finding(project, name, 0, secret_mask.KEY_STORE, ""))
+            continue
         text = readable(project, name)
         if text is None:
             continue
