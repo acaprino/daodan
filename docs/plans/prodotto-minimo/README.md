@@ -17,7 +17,12 @@ Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
 riconosce 13 dichiarazioni su 13 e supera i 10 controlli negativi su 12 progetti.
 Il [primo lotto di D03.2f](../../../benchmarks/stack-coverage/recurring-1.md) nella [PR #149](https://github.com/acaprino/daodan/pull/149)
 porta da 2 a 16 su 16 le dichiarazioni riconosciute in nove progetti. Tutti e dieci i controlli negativi restano corretti.
-Restano da verificare 31 tecnologie su 36.
+Il [secondo lotto](../../../benchmarks/stack-coverage/recurring-2.md) nella [PR #152](https://github.com/acaprino/daodan/pull/152)
+recupera sette file CocoaPods su dieci progetti. Sugli stessi file, Stack Analyzer passa da 0 a 12 dichiarazioni
+riconosciute su 12, con cinque controlli negativi corretti. Cinque attribuzioni coincidono con il modulo atteso.
+Per le altre sette la scansione rapida mostra la radice e manca il sottomodulo previsto.
+Restano da esaminare 26 tecnologie su 36. Seguono TanStack Query, Husky, crates.io, iOS e Zustand.
+
 D04.2 ([#137](https://github.com/acaprino/daodan/pull/137)) è chiusa. Solo il passo 4 scrive il modello preliminare.
 La [verifica della ripresa](https://github.com/acaprino/daodan/actions/runs/50865311471/job/156997800792) è verde.
 D06.2 può riunire rotte, eventi e funzioni d’ingresso nel passo 6.

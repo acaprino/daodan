@@ -839,12 +839,13 @@
    "corsa": "no",
    "stato": "in-corso",
    "attende": null,
-   "nota": "21 dicembre 2026. Primo lotto D03.2f nella PR #149. Delle 43 voci iniziali con prove in almeno due progetti, 12 sono state esaminate e 31 restano da verificare. D03.3 resta in coda.",
+   "nota": "21 dicembre 2026. Secondo lotto D03.2f nella PR #152. Esaminate 17 delle 43 voci iniziali con prove in almeno due progetti. Ne restano 26. D03.3 resta in coda. Restano da verificare le attribuzioni ai sottomoduli assenti nella scansione rapida.",
    "criteri": [],
    "prove": [
     "https://github.com/acaprino/daodan/pull/145",
     "https://github.com/acaprino/daodan/pull/148",
-    "https://github.com/acaprino/daodan/pull/149"
+    "https://github.com/acaprino/daodan/pull/149",
+    "https://github.com/acaprino/daodan/pull/152"
    ],
    "madre": null,
    "storia": [
@@ -865,6 +866,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. Primo lotto D03.2f nella PR #149. Delle 43 voci iniziali con prove in almeno due progetti, 12 sono state esaminate e 31 restano da verificare. D03.3 resta in coda."
+    },
+    {
+     "giro": 11,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. Secondo lotto D03.2f nella PR #152. Esaminate 17 delle 43 voci iniziali con prove in almeno due progetti. Ne restano 26. D03.3 resta in coda. Restano da verificare le attribuzioni ai sottomoduli assenti nella scansione rapida."
     }
    ]
   },
@@ -1103,18 +1110,27 @@
    "corsa": "no",
    "stato": "in-corso",
    "attende": null,
-   "nota": "21 dicembre 2026. PR #149. Primo lotto verificato su nove progetti. Sass, PostCSS, Radix UI, PyPI e FFmpeg passano da 2 dichiarazioni su 16 a 16 su 16. Dieci controlli negativi corretti su dieci. Restano 31 voci. Seguono jsdom, CocoaPods, Uvicorn, Google Fonts e reqwest.",
+   "nota": "21 dicembre 2026. PR #152. Secondo lotto su dieci progetti. Per jsdom, CocoaPods, Uvicorn, Google Fonts e reqwest si passa da 0 dichiarazioni riconosciute su 12 a 12 su 12. Cinque controlli negativi corretti. Su 36 voci ne restano 26. Seguono TanStack Query, Husky, crates.io, iOS e Zustand.",
    "criteri": [
     {
      "testo": "Verificare il primo lotto di cinque voci su progetti indipendenti, prima e dopo, con i controlli negativi e i moduli della scansione rapida.",
      "stato": "provato",
      "prova": "benchmarks/stack-coverage/recurring-1.json. Confronto delle versioni .23 e .24 agli stessi commit dei nove progetti. Restano invariate 816 dichiarazioni di pacchetti. L’attribuzione tramite modelli nativi non è stata misurata."
+    },
+    {
+     "testo": "Misurare separatamente il recupero dei file, il riconoscimento e i moduli del secondo lotto sugli stessi progetti con i controlli negativi.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/recurring-2-inventory.json e recurring-2.json. Il passo 1 recupera sette file CocoaPods. Confronto tra .24 e .25 su 4.383 file e 1.257 dichiarazioni di pacchetti invariati. Una pagina di documentazione esclusa. Cinque attribuzioni confermate, sette da verificare perché la scansione rapida raggruppa alla radice. Nessun modello nativo eseguito."
     }
    ],
    "prove": [
     "https://github.com/acaprino/daodan/pull/149",
     "benchmarks/stack-coverage/recurring-1.md",
-    "benchmarks/stack-coverage/recurring-1.json"
+    "benchmarks/stack-coverage/recurring-1.json",
+    "https://github.com/acaprino/daodan/pull/152",
+    "benchmarks/stack-coverage/recurring-2.md",
+    "benchmarks/stack-coverage/recurring-2-inventory.json",
+    "benchmarks/stack-coverage/recurring-2.json"
    ],
    "madre": "D03.2",
    "storia": [
@@ -1129,6 +1145,18 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "Risposta del proprietario: Sì, aggiorna a .24 e rigenera in Cloud (proprietario, 21 dicembre 2026, solo Stack Analyzer e dati generati del primo lotto nella PR #149)"
+    },
+    {
+     "giro": 11,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. PR #152. Secondo lotto su dieci progetti. Per jsdom, CocoaPods, Uvicorn, Google Fonts e reqwest si passa da 0 dichiarazioni riconosciute su 12 a 12 su 12. Cinque controlli negativi corretti. Su 36 voci ne restano 26. Seguono TanStack Query, Husky, crates.io, iOS e Zustand."
+    },
+    {
+     "giro": 11,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "Risposta del proprietario: Sì, aggiorna a .25 e rigenera in Cloud (proprietario, 21 dicembre 2026, solo Stack Analyzer e dati generati del secondo lotto nella PR #152)"
     }
    ]
   },
@@ -4828,6 +4856,18 @@
    "chiuse": [
     "D04.2"
    ],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 11,
+   "data": "2026-12-21",
+   "testa": "ba416a2d3ca0a9dc42bc47c726528c74b8dcf3c9",
+   "eseguite": [
+    "D03.2f",
+    "D03.2"
+   ],
+   "chiuse": [],
    "riparazione": false,
    "nota": ""
   }

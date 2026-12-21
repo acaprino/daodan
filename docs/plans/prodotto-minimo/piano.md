@@ -1696,8 +1696,8 @@ Questa attività è riscritta il 20 dicembre sull’esito di D03.1 ed è il mode
 | D03.2b | Correzioni che la verifica lascia aperte | D03.2a | [Quattro modelli completi e due controlli indipendenti](../../../benchmarks/stack-coverage/ownership.md) |
 | D03.2c | Docker Hub e GitHub Container Registry | Decisione del 21 dicembre | [Registri nei servizi di preparazione](../../../benchmarks/stack-coverage/registries.md) |
 | D03.2d | pip, Xcode e strumenti di build | D03.2b | [13 dichiarazioni trovate e 10 controlli negativi superati](../../../benchmarks/stack-coverage/build-tools.md) |
-| D03.2e | Lacune dell’inventario | Passa a D01.2 | È ammissione dei file, cioè passo 1. Solo Lua tocca più progetti (sei) |
-| D03.2f | Tecnologie ricorrenti restanti | D03.2d | 5 voci verificate su 36, ne restano 31 in ordine di matrice, a lotti di cinque |
+| D03.2e | Lacune dell’inventario | Passa a D01.2 | Nella matrice iniziale solo Lua toccava più progetti. Il secondo lotto di D03.2f ha fatto emergere anche i manifesti CocoaPods |
+| D03.2f | Tecnologie ricorrenti restanti | D03.2d | 10 voci esaminate su 36, 26 da verificare |
 | D03.3 | Dieci voci `full` senza regola | Nessuna | Priorità bassa: nove su dieci non compaiono in nessun progetto del corpus |
 
 **Decisione del proprietario.** D03.2c espone il registro previsto tra i servizi del progetto. Un’immagine senza registro esplicito conserva l’indicazione dell’origine predefinita. La verifica di un contatto effettivo resta a D24.1.
@@ -1819,7 +1819,11 @@ Non ha ancora un prompt: vedi la nota qui sopra.
 
 **[Primo lotto](../../../benchmarks/stack-coverage/recurring-1.md) · [PR #149](https://github.com/acaprino/daodan/pull/149).** Sass, PostCSS, Radix UI, PyPI e FFmpeg. Sugli stessi nove progetti lo scanner passa da 2 a 16 dichiarazioni riconosciute su 16. Tutti e dieci i controlli negativi restano corretti. Invariati i 4.200 file e le 816 dichiarazioni di pacchetti. La scansione rapida mostra PyPI come servizio e FFmpeg come strumento richiesto. Non misura connessioni, esecuzioni o attribuzione con i modelli nativi.
 
-**Prossimo lotto.** Delle 31 voci rimaste, le prime cinque sono jsdom, CocoaPods, Uvicorn, Google Fonts e reqwest.
+**[Secondo lotto](../../../benchmarks/stack-coverage/recurring-2.md) · [PR #152](https://github.com/acaprino/daodan/pull/152).** Il passo 1 recupera sette file di CocoaPods in tre progetti. A inventario uguale, su dieci progetti lo scanner passa da 0 a 12 dichiarazioni riconosciute su 12 per jsdom, CocoaPods, Uvicorn, Google Fonts e reqwest. Cinque controlli negativi corretti. Una pagina di documentazione resta esclusa. Le 1.257 dichiarazioni di pacchetti restano invariate.
+
+La scansione rapida conferma cinque attribuzioni. Per le altre sette mostra la radice del progetto. Mancano `ui` in Bootzooka, `ios` in Jellyfin e Flutter Wonderous, `src-tauri` in Codex Monitor, `app` e `server` in LLDAP e `src/js/web` in Litestar. D04.8 resta responsabile dei criteri per distinguere i moduli. L’attribuzione con i modelli nativi resta da misurare.
+
+**Prossimo lotto.** Delle 26 voci rimaste, le prime cinque sono TanStack Query, Husky, crates.io, iOS e Zustand.
 
 ```text
 Daodan (acaprino/daodan), W2 D03.2f. Segui AGENTS.md, CLAUDE.md e il profilo stack-catalog. Niente build o test locali e nessuna corsa Modal.

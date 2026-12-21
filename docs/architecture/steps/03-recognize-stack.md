@@ -69,6 +69,12 @@ distinct pieces of evidence for the same UI library. The Python reader can ident
 the registry of a package in a paired uv lock. A shell instruction to install FFmpeg identifies a
 tool requirement. Network contacts and executed versions require their own evidence.
 
+The [second group](../../../benchmarks/stack-coverage/recurring-2.md) uses existing package
+readers for jsdom, Uvicorn and reqwest. A Podfile and its sibling lockfile with a CocoaPods
+version identify the tool. This leaves the installed pods unresolved. An HTML stylesheet
+link to the Google Fonts CSS API with a family identifies a declared service. Evidence keeps
+the host, file and line and drops the query. A preconnect hint alone is insufficient.
+
 For `"pretty": "npm:@scope/real@^2"`, [npm-package-arg](../../../stack-analyzer/src/rules/spec/nodejs/component.ts)
 identifies the registry package and the request. Daodan records `name=pretty` for the import and lock location,
 `package_name=@scope/real` for technology and advisory lookup, and `version=^2`. A match requires both the

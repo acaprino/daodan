@@ -87,6 +87,10 @@ are new. Existing IDs and the Specfy MIT attribution are preserved.
 The [first D03.2f group](../benchmarks/stack-coverage/recurring-1.md) uses the same upstream
 commit on 21 December 2026. Recheck the public exports of the npm package `radix-ui` when
 updating the dependency list. Keep the existing identity for FFmpeg from the CNCF Landscape.
+For the [second group](../benchmarks/stack-coverage/recurring-2.md) at the same revision,
+check the npm, PyPI and crates.io identities, CocoaPods Core's lockfile version field and
+both Google Fonts CSS endpoints on each update. Retain the controls for adjacent manifests,
+unrelated HTTP clients and preconnect hints when replacing local rules with upstream support.
 
 1. **Compare Specfy releases and `main`** on each [new release](https://github.com/specfy/stack-analyser/releases) and
    at least monthly. In [Compare](https://github.com/specfy/stack-analyser/compare) choose the last reviewed
