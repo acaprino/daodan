@@ -59,7 +59,11 @@ jobs:
       - run: python -m pip install -q pytest -r daodan/core/requirements.txt
       - name: Check module boundaries, source selection and version evidence
         run: |
+          python -m pytest -q tests/test_findings_premap.py -k 'pnpm_workspace or yarn_workspace or root_s_answer'
           python -m pytest -q tests/test_w2_modules.py tests/test_codebase_map_manifest_syntax.py \
+            tests/test_codebase_map_premap.py::test_npm_reader_gives_workspace_members_and_entry_files \
+            tests/test_codebase_map_premap.py::test_npm_is_asked_once_for_a_workspace_in_its_root \
+            tests/test_codebase_map_premap.py::test_npm_reader_links_a_package_to_the_local_folder_a_file_dependency_names \
             tests/test_codebase_map_modules.py::test_compose_modules_show_both_sides_of_each_declared_dependency_within_their_stack \
             tests/test_build_unit_evidence.py::test_npm_lock_cannot_settle_two_requests_by_name
       - name: Check shipped tool identities, registry metadata and marks

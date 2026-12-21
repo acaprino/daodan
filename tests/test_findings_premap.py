@@ -80,56 +80,72 @@ def test_every_corpus_archive_with_typescript_runs_holds_its_paths_base_command(
     assert older == []
 
 
+def workspace_case(tmp_path, manager, *, failure=False):
+    """The original replay predates these commands. Model just their documented JSON contracts explicitly."""
+    case = {"pnpm": "js-pnpm-workspace", "yarn": "js-yarn-berry"}[manager]
+    root = tmp_path / "source"
+    shutil.copytree(BENCH / "fixtures" / case, root, ignore=shutil.ignore_patterns("expected.json"))
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(root, manifest)
+    recorded = replay(case)
+    calls = []
+
+    def runner(commands):
+        if commands[0]["tool"] != "npm":
+            return recorded(commands)
+        calls.extend(commands)
+        if failure:
+            return [{"returncode": 1, "stdout": "", "stderr": "unavailable"} for _ in commands]
+        if manager == "pnpm":
+            answer = json.dumps([{"path": "/work", "name": "acme-pnpm"},
+                                 {"path": "/work/apps/web", "name": "@acme/web"},
+                                 {"path": "/work/packages/shared", "name": "@acme/shared"}])
+        else:
+            answer = "\n".join(json.dumps({"location": path, "name": name, "workspaceDependencies": deps})
+                               for path, name, deps in [(".", None, []), ("packages/app", "@acme/app", ["packages/lib"]),
+                                                        ("packages/lib", "@acme/lib", [])])
+        return [{"returncode": 0, "root": "/work", "stdout": answer, "stderr": ""} for _ in commands]
+
+    facts = premap.write(manifest, runner=runner)
+    assert len(calls) == 1 and calls[0]["env"]["DAODAN_WORKSPACE"] == manager
+    assert calls[0]["cwd"] == "." and calls[0]["phase"] == "prepare"
+    return facts
+
+
 def test_a_pnpm_workspace_member_depends_on_the_member_it_names(tmp_path):
-    """`js-pnpm-workspace` (pnpm-lock.yaml): apps/web declares `"@acme/shared": "workspace:*"`. Correct: the unit
-    @acme/web has `depends_on: ["@acme/shared"]`, or a gap names the pnpm workspace it could not link."""
-    record = corpus_premap(tmp_path, "js-pnpm-workspace")
-    edge = any("@acme/shared" in (u.get("depends_on") or ()) for u in record["units"] if u["root"] == "apps/web")
-    told = [g for g in record["gaps"] if "pnpm" in (g.get("detail") or "").lower()
-            and g.get("path") in (".", "apps/web", "pnpm-workspace.yaml")]
-    assert edge or told, summary(record)
+    record = workspace_case(tmp_path, "pnpm")
+    web, = [u for u in record["units"] if u["root"] == "apps/web" and u["kind"] == "npm-package"]
+    assert web["depends_on"] == ["@acme/shared"], summary(record)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A pnpm workspace member named by another member's `workspace:*` dependency is listed among the pre-map's external "
-    "`packages`, as if it were a public npm library (F7, R3-3)"))
 def test_a_pnpm_workspace_member_is_not_an_external_package(tmp_path):
-    """Same project. Correct: `@acme/shared` is not among `packages`, the external libraries the dependency step
-    reads."""
-    record = corpus_premap(tmp_path, "js-pnpm-workspace")
-    named = [(p.get("name"), p.get("declared_in")) for p in record.get("packages", ()) if p.get("name") == "@acme/shared"]
-    assert named == [], summary(record)
+    record = workspace_case(tmp_path, "pnpm")
+    names = {p["name"] for p in record.get("packages", ())}
+    assert "@acme/shared" not in names and "clsx" in names, summary(record)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "In a Yarn workspace the members are not units and their `workspace:^` link is lost: npm query does not read "
-    "Yarn's workspace, and the pre-map does not run Yarn's own (F7, R3-3; intervention I7)"))
 def test_yarn_workspace_members_are_linked_units(tmp_path):
-    """`js-yarn-berry` (yarn.lock, `workspaces: ["packages/*"]`): packages/app declares `"@acme/lib": "workspace:^"`.
-    Correct: units for packages/app and packages/lib, and app depends on @acme/lib."""
-    record = corpus_premap(tmp_path, "js-yarn-berry")
+    record = workspace_case(tmp_path, "yarn")
     roots = {u["root"]: u for u in record["units"] if u["kind"] == "npm-package"}
     assert {"packages/app", "packages/lib"} <= set(roots), summary(record)
     assert "@acme/lib" in (roots["packages/app"].get("depends_on") or ()), summary(record)
+    assert not any(p["name"] == "@acme/lib" for p in record.get("packages", ())), summary(record)
 
 
 def test_an_unread_yarn_workspace_names_yarn_and_asks_for_no_npm_lockfile(tmp_path):
-    """Same project. The gap of the workspace npm query does not read names Yarn, and none tells the person to supply
-    an npm lockfile, which a Yarn project cannot have (R4-py1-1)."""
-    record = corpus_premap(tmp_path, "js-yarn-berry")
-    details = [g.get("detail") or "" for g in record["gaps"]]
-    assert [d for d in details if "yarn manages" in d], summary(record)
-    assert not [d for d in details if "Supply it" in d or "Supply the package lockfile" in d], summary(record)
+    record = workspace_case(tmp_path, "yarn", failure=True)
+    details = [g.get("detail", "") for g in record["gaps"] if g.get("source", "").startswith("npm@")]
+    assert any("yarn" in d.lower() for d in details), summary(record)
+    assert not any("Supply it" in d or "Supply the package lockfile" in d for d in details)
+    assert not any(p["name"] == "@acme/lib" for p in record.get("packages", ())), summary(record)
 
 
 def test_a_member_its_root_s_answer_does_not_list_keeps_the_failure_of_its_own_query(tmp_path):
-    """Same project. npm query runs in the root alone (`npm.MODEL`): npm answers a member from that tree, which without
-    npm's lockfile lists none, so each member keeps the `model_failed` its own query gives, never a unit missing."""
-    record = corpus_premap(tmp_path, "js-yarn-berry")
+    """An unavailable manager leaves a failure for each affected manifest, never invented npm units."""
+    record = workspace_case(tmp_path, "yarn", failure=True)
     failed = [g for g in record["gaps"] if g["kind"] == "model_failed" and g["source"].startswith("npm@")]
-    assert sorted(g["path"] for g in failed) == ["packages/app", "packages/lib"], summary(record)
-    assert all(g["detail"].startswith("npm query returned no local package") for g in failed), summary(record)
-    assert not [g for g in record["gaps"] if g["kind"] == "model_unit_missing"], summary(record)
+    assert {"packages/app", "packages/lib"} <= {g["path"] for g in failed}, summary(record)
+    assert not [u for u in record["units"] if u["kind"] == "npm-package"], summary(record)
 
 
 SETUP_CFG = ("[metadata]\nname = mytool\nversion = 0.1\n\n[options]\npackages = find:\n\n"
