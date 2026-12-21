@@ -945,7 +945,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Viene dopo | Nessuna |
 | Sblocca | D01.2, D02.2 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | Fatta. 14 casi da NormCap, GeoLibre e Linkding con varianti controllate. Il confronto è pronto, la misura è da eseguire. [Prove](../../../benchmarks/minimum-product/README.md). |
+| Stato al 21 dicembre | Fatta. I quattro percorsi originali di NormCap, GeoLibre e Linkding corrispondono alle attese negli inventari di `c013256a7`. Restano da misurare le dieci varianti controllate. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità Low |
 
 **Obiettivo.** Un insieme di casi con esito atteso per il passo 1 (docs/architecture/steps/01-list-files.md, daodan/core/file_inventory.py).
@@ -1220,7 +1220,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Viene dopo | Nessuna |
 | Sblocca | D06.2 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | Fatta. 11 ingressi con modulo, sito e metodo ove dichiarato. Confronto e test pronti, esecuzione da fare. [Prove](../../../benchmarks/minimum-product/README.md). |
+| Stato al 21 dicembre | Fatta. 11 ingressi con modulo, sito e metodo ove dichiarato. Le fonti non eseguite restano in attesa. Confronto e test pronti, esecuzione da fare. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** La misura di base del passo 6 (docs/architecture/steps/06-find-entry-points.md, daodan/core/entry_points/).

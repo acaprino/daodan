@@ -269,7 +269,8 @@
    ],
    "prove": [
     "2508be1f5",
-    "254e77598"
+    "254e77598",
+    "cb3d17449"
    ],
    "madre": null
   },
@@ -322,7 +323,7 @@
    "corsa": "no",
    "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. 14 casi da NormCap, GeoLibre e Linkding con varianti controllate. Il confronto è pronto, la misura è da eseguire.",
+   "nota": "21 dicembre 2026. I quattro percorsi originali di NormCap, GeoLibre e Linkding corrispondono alle attese negli inventari di `c013256a7`. Restano da misurare le dieci varianti controllate.",
    "criteri": [
     {
      "testo": "I casi stanno accanto alla scheda di D28.1, senza valori privati veri, e un confronto con l'inventario prodotto è pronto come test o driver",
@@ -331,7 +332,8 @@
     }
    ],
    "prove": [
-    "1ee5e27da"
+    "1ee5e27da",
+    "c7ab84ac0"
    ],
    "madre": null
   },
@@ -453,7 +455,7 @@
    "corsa": "no",
    "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. 11 ingressi con modulo, sito e metodo ove dichiarato. Confronto e test pronti, esecuzione da fare.",
+   "nota": "21 dicembre 2026. 11 ingressi con modulo, sito e metodo ove dichiarato. Le fonti non eseguite restano in attesa. Confronto e test pronti, esecuzione da fare.",
    "criteri": [
     {
      "testo": "Il confronto è nel repository con un test su un caso piccolo, e ogni ingresso atteso riporta modulo, posizione e metodo se noto",
@@ -462,7 +464,8 @@
     }
    ],
    "prove": [
-    "6d78f9f71"
+    "6d78f9f71",
+    "fbc285f86"
    ],
    "madre": null
   },
