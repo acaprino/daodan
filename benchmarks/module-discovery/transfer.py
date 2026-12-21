@@ -15,7 +15,10 @@ PINS = {
     "vuejs/core": "ea9e52cae8bf2cff3ea2c0163df772100d487ecd",
     "vitejs/vite": "52ae00d49dfed4435783c44792503f85e5b84f6a",
     "vitest-dev/vitest": "75932fb5f4aa915720852f1fda5272961ddefc70",
-    "withastro/astro": "d4236dfaa5378df5fa37b51df188ce3292aa9dc2"
+    "withastro/astro": "d4236dfaa5378df5fa37b51df188ce3292aa9dc2",
+    "sveltejs/kit": "c44eb6ca8af5e80f4681bd7f8cd417e5600a8c92",
+    "unocss/unocss": "230861ff5cc68789097257095f0da567629df2e3",
+    "TanStack/query": "40991b1632e48d50b43c0016fdf4253bd78bc62e",
 }
 FIELDS = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 

@@ -56,6 +56,10 @@ on synthetic data. Preserve each distinct listed path, make ambiguous names inel
 name-based links, retain unrelated links and keep the gaps. A second measurement on the
 same four repositories is a regression check only.
 
+Freeze the collision repair before measuring a second, independent cohort. Use the same
+protocol for SvelteKit, UnoCSS and TanStack Query. Report requests without support even if
+the cause is a missing file or an unaudited alias. Leave the reader frozen for this cohort.
+
 ### Corpus
 
 The fifteen cases of [`cases.json`](cases.json), each at the commit of its `examples/<case>/source.json`:

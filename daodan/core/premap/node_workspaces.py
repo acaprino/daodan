@@ -144,24 +144,30 @@ def read(command, answer, manifests, inventory):
         paths[relative] = path
         name = manifests[path].get("name")
         if name:
-            if not isinstance(name, str) or name in names:
-                raise ValueError("ambiguous workspace name")
-            names[name] = path
+            if not isinstance(name, str):
+                raise ValueError("invalid workspace name")
+            # The manager identifies members by path. The graph resolves dependencies by
+            # name, so only that name becomes ineligible when two paths share it.
+            names[name] = None if name in names else path
     members, gaps = {}, []
     bun_links = set(lock["links"]) if manager == "bun" else set()
     for relative, edges in raw.items():
         path = paths[relative]
+        own = manifests[path].get("name")
+        if own and names[own] is None:
+            gaps.append({"kind": "model_partial", "path": path,
+                         "detail": f"{manager} listed multiple packages with this name. Name-based links are ambiguous."})
         targets = {manifests[paths[dep]].get("name") for dep in edges if dep in paths}
         declared = list(npm_lock.dependencies(manifests[path]))
         explicit = {name for _, name, spec in declared if spec.startswith("workspace:")}
         targets.update(explicit & bun_links)
-        links = {name for _, name, spec in declared if name in targets and name in names
-                 and names[name] != path and not npm_lock.is_alias(spec)}
+        links = {name for _, name, spec in declared if name in targets and names.get(name) not in (None, path)
+                 and not npm_lock.is_alias(spec)}
         if len(links) < len(set(edges)) or explicit - links:
             gaps.append({"kind": "model_partial", "path": path,
                          "detail": f"{manager} did not confirm every local dependency. Check the workspace and lock."})
         members[path] = sorted(links)
-    for folder in manifests.keys() - members.keys():
+    for folder in sorted(manifests.keys() - members.keys()):
         gaps.append({"kind": "model_partial", "path": folder,
                      "detail": f"{manager} did not list this package. Check workspace scope and exclusions."})
     return members, gaps
