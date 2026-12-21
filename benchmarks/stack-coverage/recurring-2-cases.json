@@ -30,5 +30,11 @@
     {"root": "app", "sites": ["app/index_local.html:31"], "absent": ["googlefonts"]},
     {"root": "server", "sites": ["server/Cargo.toml:131"], "present": ["reqwest"], "value": "reqwest"},
     {"root": "app", "sites": ["app/Cargo.toml:19"], "absent": ["reqwest"]}
+  ],
+  "litestar-fullstack": [
+    {"root": "src/js/web", "sites": ["src/js/web/index.html:9"], "present": ["googlefonts"], "value": "fonts.googleapis.com"}
+  ],
+  "sveltekit-realworld": [
+    {"root": ".", "sites": ["src/app.html:15"], "present": ["googlefonts"], "value": "fonts.googleapis.com"}
   ]
 }

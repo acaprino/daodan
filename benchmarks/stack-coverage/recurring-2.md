@@ -21,3 +21,13 @@ resolver directly in the lockfile. Do not execute a Podfile. Check the
 HTML stylesheet independently from the preconnect links in Codex Monitor.
 The source is a declaration. Runtime requests, installed versions and
 native module assignments require separate observations.
+
+## Extension before testing two more pages
+
+The eight-project run at `03b460dee` classified Codex Monitor's page as
+documentation. Keep it in the report. LLDAP was the only eligible page
+in that sample. Apply the same rule to the application pages in Litestar
+Fullstack and SvelteKit RealWorld, which link to the current and previous
+versions of the [CSS API](https://developers.google.com/fonts/docs/getting_started).
+The latter uses a scheme-relative URL. Score the original and additional
+projects separately.
