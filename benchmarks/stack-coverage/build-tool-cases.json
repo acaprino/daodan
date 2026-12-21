@@ -1,0 +1,46 @@
+{
+  "microblog": [
+    {"root": ".", "sites": ["Dockerfile:4"], "present": ["pip"]},
+    {"root": ".", "sites": ["requirements.txt:1"], "absent": ["pip"]}
+  ],
+  "voting-app": [
+    {"root": "vote", "sites": ["vote/Dockerfile:14"], "present": ["pip"]}
+  ],
+  "bakerydemo": [
+    {"root": ".", "sites": ["Dockerfile:48"], "absent": ["pip"]},
+    {"root": ".", "sites": [".github/workflows/ci.yml:18"], "absent": ["pip"]}
+  ],
+  "healthchecks": [
+    {"root": ".", "sites": [".github/workflows/tests.yml:52"], "present": ["pip"]}
+  ],
+  "bottom": [
+    {"root": ".", "sites": [".github/workflows/docs.yml:50"], "present": ["pip"]}
+  ],
+  "jjui": [
+    {"root": ".", "sites": ["flake.nix:9"], "present": ["nix"]},
+    {"root": "nix", "sites": ["nix/package.nix:1"], "absent": ["nix"]}
+  ],
+  "yazi": [
+    {"root": ".", "sites": ["flake.nix:11"], "present": ["nix"]}
+  ],
+  "eartrumpet": [
+    {"root": "EarTrumpet", "sites": ["EarTrumpet/EarTrumpet.csproj:2"], "present": ["msbuild"]},
+    {"root": "EarTrumpet", "sites": ["EarTrumpet/App.xaml.cs:1"], "absent": ["msbuild"]}
+  ],
+  "zlib": [
+    {"root": "contrib/vstudio/vc17", "sites": ["contrib/vstudio/vc17/zlibvc.vcxproj:2"], "present": ["msbuild"]},
+    {"root": "contrib/vstudio/vc17", "sites": ["contrib/vstudio/vc17/zlibvc.sln:1"], "absent": ["msbuild"]}
+  ],
+  "ionic-conference": [
+    {"root": "ios/App", "sites": ["ios/App/App.xcodeproj/project.pbxproj:1"], "present": ["xcode"]},
+    {"root": "ios/App/CapApp-SPM", "sites": ["ios/App/CapApp-SPM/Package.swift:2"], "present": ["swiftpm"], "absent": ["xcode"]}
+  ],
+  "geolibre": [
+    {"root": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/ios", "sites": ["apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/ios/Package.swift:5"], "present": ["swiftpm"], "absent": ["xcode"]}
+  ],
+  "icecubesapp": [
+    {"root": ".", "sites": ["IceCubesApp.xcodeproj/project.pbxproj:1"], "present": ["xcode"]},
+    {"root": "Packages/Account", "sites": ["Packages/Account/Package.swift:4"], "present": ["swiftpm"]},
+    {"root": "Packages/Account", "sites": ["Packages/Account/Sources/Account/AccountsList/AccountsListView.swift:5"], "absent": ["swiftpm", "xcode"]}
+  ]
+}
