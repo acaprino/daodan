@@ -83,3 +83,31 @@ Compare row presence, language, exclusion reason (including a grouped parent) an
 A dash means absent. Each of the 14 rows must have one result. Report mismatches by change and path.
 Results are pending. The expectations come from the source, Git metadata and the
 [Step 1 contract](../../docs/architecture/steps/01-list-files.md).
+
+## D02.1 · Whole and partial readings
+
+[The driver](reading.py) reuses the [nine existing pairs of call sites](../../tests/test_codebase_map_snapshot_partial.py)
+at the W1 revision and adds Python and SQL. Each source goes alone into an empty tree. The full variant repairs
+one expression, or removes the conditional print in C and C++ while preserving line positions. Require a parsed
+file, AST facts and a single same-file declaration for each labelled call. For an incomplete tree require the
+same surviving bindings, a parse error, partial coverage and the reported unread range. Compare the declaration,
+calls and cause separately. The [Step 2 contract](../../docs/architecture/steps/02-read-code.md) gives Python
+a different recovery rule.
+
+| Source | Declaration and call lines in the complete case | Incomplete case | Outside the claim |
+| --- | --- | --- | --- |
+| Python | `ok` at 3 | Unclosed definition at 4. Keep the completed symbol and lexical coverage only | No binding for the incomplete file |
+| JS, TS | `ok` at 2, 4 | Missing operand at 3 | Types or inferred value of the expression |
+| Go | `ok` at 6, 8 | Missing operand at 7 | Runtime values |
+| Rust, Kotlin | `ok` at 3, 5 | Missing operand at 4 | Compiler type inference |
+| Java, C# | `ok`, `Ok` respectively at 4, 6 | Missing operand at 5 | Dynamic dispatch |
+| C, C++ | `helper` at 4, 11 | Preprocessor directive inside the print call from 5 | Macro configuration and external `printf` |
+| SQL | Table `actual` at 2. Reject `phantom` in a comment and `ghost` in a string | Complete control only | Database execution and query plan |
+
+Run with Daodan's reader dependencies and pytest available. No source under analysis is imported or executed.
+
+```sh
+python -I -B benchmarks/minimum-product/reading.py > /work/reading.jsonl
+```
+
+All 21 records must be present. Count a row as correct only when its failures list is empty. Measurement pending.
