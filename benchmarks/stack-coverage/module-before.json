@@ -1,8 +1,8 @@
 {
-  "daodan": "d20468f7f6c6816c628f7c6aabd575473f48caed",
+  "daodan": "b59dfe4b8bef79e24439012c762e56ae742bcbf1",
   "version": "1.27.6-daodan.21",
   "archive": "25d419ab994e5923747f579926c03124be04709e82c05653f5a09dadd271a4a5",
-  "cases": "c13eb6da29281a847a7d67a89c5a9f232bb75c087e3c3e99eb2ea85d07cac3b7",
+  "cases": "004f027f3ac54f9a7c4662125808f17d9a16f9c734b3f3fe4202e8254befeb3a",
   "projects": {
     "normcap": {
       "repo": "https://github.com/dynobo/normcap",
@@ -18,6 +18,7 @@
         "pyproject.toml": true,
         "uv.lock": true
       },
+      "excluded": {},
       "tools": [
         "hatchling",
         "pytest",
@@ -161,6 +162,7 @@
         "package.json": true,
         "requirements-docs.txt": true
       },
+      "excluded": {},
       "tools": [
         "alembic",
         "bash",
@@ -458,6 +460,7 @@
         "pyproject.toml": true,
         "uv.lock": true
       },
+      "excluded": {},
       "tools": [
         "alembic",
         "bash",
@@ -659,6 +662,7 @@
         "scripts/test-environments/authelia-oidc/compose.yml": true,
         "scripts/test-environments/postgres/compose.yml": true
       },
+      "excluded": {},
       "tools": [
         "bash",
         "css",
@@ -887,6 +891,7 @@
         "src-ui/package.json": true,
         "zensical.toml": true
       },
+      "excluded": {},
       "tools": [
         "bash",
         "css",
@@ -1051,6 +1056,11 @@
         "docs/pyproject.toml": true,
         "docs/uv.lock": true
       },
+      "excluded": {
+        "docs/mkdocs.yml": "documentation",
+        "docs/pyproject.toml": "documentation",
+        "docs/uv.lock": "documentation"
+      },
       "tools": [
         "bash",
         "cargo",
@@ -1208,6 +1218,256 @@
         }
       ]
     },
+    "material-only": {
+      "fixture": {
+        "mkdocs.yml": "bc6e11306536ffb21540bf80e8f138b0fe95cdb15f9cf5773ca5d7e762966f88",
+        "requirements.txt": "ccf4372328f52a3288115588a4f88cf0a36cdfd407fa398c863bbd38826440e0"
+      },
+      "checkers": [
+        {
+          "checker": "stack-analyser",
+          "state": "ran"
+        }
+      ],
+      "inventory": {
+        "mkdocs.yml": true,
+        "requirements.txt": true
+      },
+      "excluded": {},
+      "tools": [
+        "mkdocs-material",
+        "python"
+      ],
+      "gaps": {},
+      "sources": {
+        "uv": {
+          "source": "uv@0.11.28",
+          "state": "not_needed"
+        },
+        "compose": {
+          "source": "compose@5.6.1",
+          "state": "not_needed"
+        },
+        "modules.py": {
+          "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.34.image.3.sdk.1",
+          "state": "ran"
+        },
+        "python-build": {
+          "source": "python-build@daodan/premap/v16",
+          "state": "not_needed"
+        },
+        "requirements": {
+          "source": "requirements@daodan/premap/v8",
+          "state": "ran"
+        }
+      },
+      "services": [],
+      "counts": {
+        "configured_services": {
+          "total": 0,
+          "distinct": 0
+        },
+        "services": {
+          "total": 0,
+          "distinct": 0
+        },
+        "starts": {
+          "total": 0,
+          "distinct": 0
+        },
+        "builds": {
+          "total": 0,
+          "distinct": 0
+        },
+        "compose": {
+          "total": 0,
+          "distinct": 0
+        }
+      },
+      "modules": [
+        {
+          "id": "material-only",
+          "paths": [
+            "."
+          ],
+          "provenance": "virtual",
+          "evidence": {
+            "mkdocs": {
+              "path": "mkdocs.yml"
+            },
+            "mkdocs-material": {
+              "line": 1,
+              "path": "requirements.txt"
+            }
+          }
+        }
+      ],
+      "rows": [
+        {
+          "root": ".",
+          "technology": "mkdocs",
+          "sites": [
+            "requirements.txt:1",
+            "mkdocs.yml:1"
+          ],
+          "expected": true,
+          "signs": [
+            {
+              "line": null,
+              "path": "mkdocs.yml",
+              "sign": "file",
+              "source": "stack-analyser",
+              "strength": "declared",
+              "value": "mkdocs.yml"
+            }
+          ],
+          "scanner": "confirmed",
+          "recipients": [
+            "material-only"
+          ],
+          "assignment": "confirmed"
+        },
+        {
+          "root": ".",
+          "technology": "mkdocs-material",
+          "sites": [
+            "requirements.txt:1",
+            "mkdocs.yml:1"
+          ],
+          "expected": true,
+          "signs": [
+            {
+              "line": null,
+              "path": "requirements.txt",
+              "sign": "package",
+              "source": "stack-analyser",
+              "strength": "declared",
+              "value": "mkdocs-material"
+            }
+          ],
+          "scanner": "confirmed",
+          "recipients": [
+            "material-only"
+          ],
+          "assignment": "confirmed"
+        },
+        {
+          "root": ".",
+          "technology": "zensical",
+          "sites": [
+            "requirements.txt:1",
+            "mkdocs.yml:1"
+          ],
+          "expected": false,
+          "signs": [],
+          "scanner": "confirmed",
+          "recipients": [],
+          "assignment": "confirmed"
+        }
+      ]
+    },
+    "config-only": {
+      "fixture": {
+        "mkdocs.yml": "bc6e11306536ffb21540bf80e8f138b0fe95cdb15f9cf5773ca5d7e762966f88"
+      },
+      "checkers": [
+        {
+          "checker": "stack-analyser",
+          "state": "ran"
+        }
+      ],
+      "inventory": {
+        "mkdocs.yml": true
+      },
+      "excluded": {},
+      "tools": [],
+      "gaps": {},
+      "sources": {
+        "compose": {
+          "source": "compose@5.6.1",
+          "state": "not_needed"
+        },
+        "modules.py": {
+          "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.34.image.3.sdk.1",
+          "state": "ran"
+        },
+        "python-build": {
+          "source": "python-build@daodan/premap/v16",
+          "state": "not_needed"
+        }
+      },
+      "services": [],
+      "counts": {
+        "configured_services": {
+          "total": 0,
+          "distinct": 0
+        },
+        "services": {
+          "total": 0,
+          "distinct": 0
+        },
+        "starts": {
+          "total": 0,
+          "distinct": 0
+        },
+        "builds": {
+          "total": 0,
+          "distinct": 0
+        },
+        "compose": {
+          "total": 0,
+          "distinct": 0
+        }
+      },
+      "modules": [],
+      "rows": [
+        {
+          "root": ".",
+          "technology": "mkdocs",
+          "sites": [
+            "mkdocs.yml:1"
+          ],
+          "expected": false,
+          "signs": [
+            {
+              "line": null,
+              "path": "mkdocs.yml",
+              "sign": "file",
+              "source": "stack-analyser",
+              "strength": "declared",
+              "value": "mkdocs.yml"
+            }
+          ],
+          "scanner": "contradicted",
+          "recipients": [],
+          "assignment": "pending"
+        },
+        {
+          "root": ".",
+          "technology": "mkdocs-material",
+          "sites": [
+            "mkdocs.yml:1"
+          ],
+          "expected": false,
+          "signs": [],
+          "scanner": "confirmed",
+          "recipients": [],
+          "assignment": "pending"
+        },
+        {
+          "root": ".",
+          "technology": "zensical",
+          "sites": [
+            "mkdocs.yml:1"
+          ],
+          "expected": false,
+          "signs": [],
+          "scanner": "confirmed",
+          "recipients": [],
+          "assignment": "pending"
+        }
+      ]
+    },
     "pylock-only": {
       "fixture": {
         "pylock.toml": "b1847feae05e6a2ccca966572dfb884253d814e32a31a7bfcbbf48de2a53ef1c"
@@ -1221,6 +1481,7 @@
       "inventory": {
         "pylock.toml": true
       },
+      "excluded": {},
       "tools": [],
       "gaps": {},
       "sources": {
@@ -1289,6 +1550,7 @@
       "inventory": {
         "Dockerfile": true
       },
+      "excluded": {},
       "tools": [
         "docker"
       ],
