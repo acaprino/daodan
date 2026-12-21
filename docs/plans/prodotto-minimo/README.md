@@ -7,8 +7,8 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**21 dicembre 2026 · base `develop` a `791769c78`.** Delle 60 attività principali del prodotto minimo, 16 sono chiuse.
-Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, 8 in W2, 13 in W3, 7 in W4 e 12 in W5.
+**21 dicembre 2026 · base `develop` a `ff7c9d9df`.** Delle 60 attività principali del prodotto minimo, 18 sono chiuse.
+Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, 6 in W2, 13 in W3, 7 in W4 e 12 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
 [D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).
@@ -25,7 +25,7 @@ Per le altre sette la scansione rapida mostra la radice e manca il sottomodulo p
 
 D04.2 ([#137](https://github.com/acaprino/daodan/pull/137)) è chiusa. Solo il passo 4 scrive il modello preliminare.
 La [verifica della ripresa](https://github.com/acaprino/daodan/actions/runs/50865311471/job/156997800792) è verde.
-D06.2 può riunire rotte, eventi e funzioni d’ingresso nel passo 6.
+D06.2 conserva nel passo 6 anche gli avvii dichiarati. Le cinque rotte del campione restano distinte.
 In W6 restano da rivedere le prove indipendenti di D17.1 ([#138](https://github.com/acaprino/daodan/pull/138)).
 Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.3 e D17.4.
 
@@ -54,7 +54,16 @@ Il [confronto su otto progetti](../../../benchmarks/minimum-product/README.md#dr
 **W2–W4 · decisione del 21 dicembre.** Sulle [stesse 20 chiamate](piano.md#confronto-delle-20-chiamate)
 misuriamo separatamente copertura e attendibilità. Ogni fase richiede zero false certezze.
 L’[elenco operativo di W2](piano.md#difetti-e-verifiche-di-w2) distingue le tre correzioni già motivate
-dalle verifiche su CI, moduli, chiamate e ingressi. I test minimi di D04.7 passano. Il confronto sui quattro progetti resta aperto.
+dalle verifiche su CI, moduli, chiamate e ingressi.
+
+**W2 · [PR #155](https://github.com/acaprino/daodan/pull/155).** D04.8 e D06.2 completate.
+La [misura dei moduli](../../../benchmarks/module-discovery/w2/README.md) trova 304 unità attese su 321 e 542 legami su 763.
+Il miglioramento complessivo lascia aperta la verifica di sette perdite su Hono e Polar.
+Le modifiche successive recuperano quattro dichiarazioni e 44 legami sui dati salvati del gestore.
+Restano da verificare tre unità, una dipendenza uv ambigua e i risultati sul grafo completo.
+Per il router mancano i conteggi storici. Nei [risultati CI e chiamate](../../../benchmarks/minimum-product/w2.md)
+restano aperti un comando con matrice e il confronto con nuovi indici nativi.
+La misura a pagamento autorizzata per i moduli è esaurita.
 
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate
 (W0–W5), le altre 50 vengono dopo (W6–W11).
