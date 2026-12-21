@@ -69,6 +69,7 @@ producono e il catalogo locale; evolve insieme a ciò che Daodan sa riconoscere.
 - Gestisci esplicitamente errori, timeout e ciclo di vita di processi e risorse; verifica i percorsi di errore rilevanti con test mirati.
 - Mantieni prompt, brief e documenti essenziali: esempi solo quando chiariscono un comportamento, elenchi brevi, niente riepiloghi ridondanti.
 - Fai interventi circoscritti e verificabili. Distingui sempre comportamento attuale, proposta e gap senza trasformare la completezza formale in lavoro non necessario.
+- Nella review di ogni giro verifica anche le decisioni architetturali interessate. Se una decisione nasce o cambia, aggiorna nello stesso lavoro gli [ADR](docs/adr/README.md), il loro indice e i rimandi secondo le regole del progetto.
 - Prima di modificare, riassumi in una frase cosa chiede la richiesta e perché; se non riesci, chiedi.
 - Stile e formato sono del linter o formatter configurato, non delle review.
 - Ogni regola di questo file è verificabile e vale per ogni compito; il resto vive nel metodo che lo usa.

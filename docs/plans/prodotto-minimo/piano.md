@@ -107,9 +107,9 @@ Delle 23 decisioni della deep review, 18 aspettano ancora una tua risposta. Le s
 
 | Sigla | Domanda | Rilievi | Wave | Attività che aspettano | Stato |
 | --- | --- | --- | --- | --- | --- |
-| DR-D7 | pnpm, Yarn e Bun: sorgente modello del gestore del lockfile, o un buco nel registro? | F7 | W2 | D04.5 | Decisa il 21 dicembre. Usare in Kiri il gestore ufficiale del progetto per ricostruire il workspace. |
-| DR-D8 | L'inventario registra ogni file visitato? Linguist toglie evidenze di stack e sicurezza o solo statistiche? Disattivare `IGNORED_DIVE_PATHS` del fork è voluto? | F1, F12 | W2 | D01.2 | Decisa il 21 dicembre. Conservare le fonti rilevanti, incluse librerie, CSS e JavaScript, anche in `vendor/` e `cache/`. |
-| DR-D18 | Interprete GitLab: misura su più progetti o riduzione a gap? | F3, F14 | W2 | D04.6 | Decisa il 21 dicembre. Misurare su più progetti e segnalare le parti senza prova. |
+| DR-D7 | Come ricostruire i workspace pnpm, Yarn e Bun? | F7 | W2 | D04.5 | [ADR del 21 dicembre](../../adr/2026-12-21-read-node-workspaces-with-the-projects-package-manager.md). Usare in Kiri il gestore ufficiale del progetto. |
+| DR-D8 | L'inventario registra ogni file visitato? Linguist toglie evidenze di stack e sicurezza o solo statistiche? Disattivare `IGNORED_DIVE_PATHS` del fork è voluto? | F1, F12 | W2 | D01.2 | [ADR del 21 dicembre](../../adr/2026-12-21-keep-bundled-sources-and-their-links-in-the-analysis.md). Conservare i collegamenti e le fonti rilevanti, incluse librerie, CSS e JavaScript in `vendor/` e `cache/`. |
+| DR-D18 | Come verificare l’interprete GitLab? | F3, F14 | W2 | D04.6 | [ADR del 21 dicembre](../../adr/2026-12-21-preserve-ci-alternatives-and-report-unread-configuration.md). Misurare su più progetti e segnalare le parti senza prova. |
 | DR-D1 | APT: basta verificare i pacchetti dopo l'installazione, o la release del job deve anche scegliere l'immagine? | F2 | W3 | D07.6 | Aperta |
 | DR-D2 | «Pronto» deve voler dire «il processo serve» o «l'app è sana»? Le ricevute distinguono `partial`? | F5 | W3 | D07.7 | Aperta |
 | DR-D3 | La verifica dei moduli resta un'esecuzione separata con un cancello sui test, o riusa l'esito degli osservatori? Il test rosso blocca lo start? | F4, F6 | W3 | D07.2 | [Il test rosso non blocca il tentativo di avvio](../../adr/2026-12-18-try-a-modules-start-whatever-its-tests-say.md). Resta aperto il riuso degli esiti. |
@@ -2214,7 +2214,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Contesto e note.**
 
-**Decisione del proprietario del 21 dicembre.** Un [modulo tecnico](../../concepts/modules.md) può essere costruito, eseguito o utilizzato come unità, anche se è una libreria. Un modulo funzionale raggruppa moduli tecnici o parti di essi. I perimetri possono coincidere. Si identificano le funzionalità con i flussi anche di lavoro, le card e l’analisi semantica. Un modulo tecnico può a sua volta contenerne altri. Il [confronto delle appartenenze dirette](../../../benchmarks/module-discovery/w2/README.md#technical-parents) verifica i legami tra padre e figli separatamente dalle dipendenze e dalla proprietà dei file. La tabella riporta il punto di partenza di W1. Il proprietario ha autorizzato una sola misura finale condivisa in W2 sui 15 progetti, tre esecuzioni per progetto.
+**Decisione del proprietario del 21 dicembre.** Un [modulo tecnico](../../concepts/modules.md) può essere costruito, eseguito o utilizzato come unità, anche se è una libreria. Un modulo funzionale raggruppa moduli tecnici o parti di essi. I perimetri possono coincidere. Si identificano le funzionalità con i flussi anche di lavoro, le card e l’analisi semantica. L’[ADR sui moduli tecnici](../../adr/2026-12-21-preserve-technical-module-identity-across-nested-builds.md) descrive come un modulo può contenerne altri. Il [confronto delle appartenenze dirette](../../../benchmarks/module-discovery/w2/README.md#technical-parents) verifica i legami tra padre e figli separatamente dalle dipendenze e dalla proprietà dei file. La tabella riporta il punto di partenza di W1. Il proprietario ha autorizzato una sola misura finale condivisa in W2 sui 15 progetti, tre esecuzioni per progetto.
 
 | Domanda | Causa | In W1 | Casi | Effetto misurato |
 | --- | --- | --- | --- | --- |
