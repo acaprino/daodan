@@ -84,11 +84,12 @@ five on 2026-12-19, on one preparation, and one on 2026-12-21 on a preparation o
   file [`results/bank-of-anthos-qwen4-sessions6.json`](results/bank-of-anthos-qwen4-sessions6.json).
 
 **Run 6 says nothing about the model's map: the benchmark stopped it.** The link session worked for 704.3 seconds and
-wrote 51 rules, then the App closed it as `failed` and started no map: «premap.json is stale: snapshot or sources changed since the
-pre-map. restart the analysis at find_modules (step 4)». Nothing had changed. A record of the project's technologies
-counts only with its receipt, kept in the user's cache, and the handoff did not carry the receipts to the sessions'
-sandbox. Since `7a9f3dee` the pre-map's digest covers the decisions taken from that record, so there the pre-map read as
-stale. Runs 1 to 5 left the receipts behind too, before Daodan looked. Two changes followed:
+wrote 51 rules, then the App closed it as `failed` and started no map: «premap.json is stale: snapshot or sources
+changed since the pre-map. restart the analysis at find_modules (step 4)». Nothing had changed. A record of the
+project's technologies counts only with its receipt, kept in the user's cache, and the handoff did not carry the
+receipts to the sessions' sandbox. Since `7a9f3dee` the pre-map's digest covers the decisions taken from that record,
+so there the pre-map read as stale. Runs 1 to 5 left the receipts behind too, before Daodan looked. Two changes
+followed:
 
 - the handoff carries the receipts (`blind_driver.RECEIPTS`), and with them the kept preparation of run 6 reads `fresh`
   on another machine;
