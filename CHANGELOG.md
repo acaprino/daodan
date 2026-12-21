@@ -7,14 +7,16 @@ version the files hold is the release's notes on GitHub; the pull request into m
 
 - The graph reads at a glance. In the map and the App, each item and open group takes the colour of its nature,
   each relation the colour of its family, and a key under the graph names every colour.
-- The viewer uses Sigrid 0.0.63. The sidebar's collapse button sits on the account row, and headers, search fields
-  and trees share one navigation column. The viewer shows observed steps, incomplete sources and recovery advice.
+- The viewer uses Sigrid 0.0.64. Choosing a flow keeps all its steps in view, the sidebar's collapse button sits on
+  the account row, and headers, search fields and trees share one navigation column. The viewer shows observed steps,
+  incomplete sources and recovery advice. The Windows app bundles Mukade 0.1.19.
 - Senior Review has a Rust specialist. Reviewers cite calls that the map run actually executed, check unit and
   scale errors and twenty common web attacks, and an uncertain verdict names the fact that would decide it.
 - Before restoring npm dependencies, Daodan refuses a release that the local catalog marks as known malware.
   An ordinary vulnerability never blocks the restore.
 - Daodan finds more modules and declarations: Python `setup.py` and uv workspaces, Maven aggregators, Docker
-  Compose, pip in Dockerfiles and CI steps, Xcode, Nix, SwiftPM and MSBuild. Bundled libraries, stylesheets and
+  Compose, pip in Dockerfiles and CI steps, Xcode, Nix, SwiftPM, MSBuild and CocoaPods. Stack recognition also
+  finds Sass, PostCSS, Radix UI, FFmpeg, jsdom, Uvicorn, reqwest and Google Fonts. Bundled libraries, stylesheets and
   scripts stay visible to stack recognition and security, and an analysis no longer stops when a project starts
   from an image.
 - Exploring a Qt or GTK desktop app waits for the app to handle each press instead of a fixed pause, and says
