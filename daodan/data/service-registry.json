@@ -1,7 +1,7 @@
 {
  "schema": "daodan/service-registry/v1",
  "versions": {
-  "stack-analyser": "1.27.6-daodan.24",
+  "stack-analyser": "1.27.6-daodan.25",
   "simple-icons": "16.37.0",
   "rune-brands": "0.1.0",
   "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
@@ -6594,6 +6594,21 @@
    "support": "none"
   },
   {
+   "id": "cocoapods",
+   "name": "CocoaPods",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://cocoapods.org/",
+   "mark": "marks/cocoapods.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "codeclimate",
    "name": "Code Climate",
    "kind": "service",
@@ -12773,6 +12788,21 @@
    "support": "full"
   },
   {
+   "id": "googlefonts",
+   "name": "Google Fonts",
+   "kind": "service",
+   "type": "servizio o API",
+   "site": "https://fonts.google.com/",
+   "mark": "marks/googlefonts.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "service",
+   "support": "full"
+  },
+  {
    "id": "goose",
    "name": "Goose",
    "kind": "project",
@@ -15574,6 +15604,20 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "jsdom",
+   "name": "jsdom",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/jsdom/jsdom",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "json-net",
@@ -27169,6 +27213,20 @@
    "support": "partial"
   },
   {
+   "id": "reqwest",
+   "name": "reqwest",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://docs.rs/reqwest/",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "resend",
    "name": "Resend",
    "kind": "service",
@@ -33551,6 +33609,20 @@
    "category": "tool",
    "support": "full",
    "card": "preparation/python.py"
+  },
+  {
+   "id": "uvicorn",
+   "name": "Uvicorn",
+   "kind": "project",
+   "type": "servizio o API",
+   "site": "https://uvicorn.org/",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "uwp",

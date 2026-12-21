@@ -2,7 +2,7 @@
 
 [← Supported technologies](../technology-support.md) · [Interfaces](#interfaces) · [Frameworks](#frameworks) · [Libraries](#libraries) · [Tools](#tools) · [Services](#services) · [Without detection](#without-detection)
 
-Stack Analyzer `1.27.6-daodan.24` has [rules](../../stack-analyzer/src/rules/) for **1,347** of the **2,693** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
+Stack Analyzer `1.27.6-daodan.25` has [rules](../../stack-analyzer/src/rules/) for **1,352** of the **2,698** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
 
 ## Interfaces
 
@@ -246,7 +246,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Libraries
 
-217 entries. A dash means no dedicated entry in that column.
+219 entries. A dash means no dedicated entry in that column.
 
 | Technology | Registry ID | Coverage | Reader | UI tags | Planner |
 | --- | --- | ---: | --- | --- | --- |
@@ -324,6 +324,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 | jOOQ | `jooq` | 50% | — | — | — |
 | jQuery | `jquery` | 50% | — | — | — |
 | jQuery UI | `jquery-ui` | 50% | — | — | — |
+| jsdom | `jsdom` | 50% | — | — | — |
 | JSON Schema | `jsonschema` | 50% | — | — | — |
 | Json.NET | `json-net` | 50% | — | — | — |
 | Juniper | `juniper` | 50% | — | — | — |
@@ -406,6 +407,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 | Remix Router | `remixrouter` | 50% | — | — | — |
 | Remult | `remult` | 50% | — | — | — |
 | Requests | `requests` | 50% | — | — | — |
+| reqwest | `reqwest` | 50% | — | — | — |
 | Resilience4j | `resilience4j` | 50% | — | — | — |
 | Rich | `rich` | 50% | — | — | — |
 | Routerino | `routerino` | 50% | — | — | — |
@@ -470,7 +472,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Tools
 
-**193 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**195 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · .NET SDK
 
@@ -478,7 +480,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **B** · Babel, Bash, Bazel, Biome JS, Bun, Bundler, Bytebase
 
-**C** · C, C#, C++, Capistrano, Capybara, Cargo, Chai, Chef, Clojure, CMake, COBOL, CoffeeScript, Commitizen, commitlint, Composer, containerd, Create React App, CSS, Cypress
+**C** · C, C#, C++, Capistrano, Capybara, Cargo, Chai, Chef, Clojure, CMake, COBOL, CocoaPods, CoffeeScript, Commitizen, commitlint, Composer, containerd, Create React App, CSS, Cypress
 
 **D** · Dapr, Dart, dbt, Deno, Detox, Docker, Docker Compose
 
@@ -512,7 +514,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **T** · Task, Terraform, Terragrunt, Testcontainers, TestNG, tox, ts-node, Turborepo, Typescript
 
-**U** · Ultracite, UnoCSS, uv
+**U** · Ultracite, UnoCSS, uv, Uvicorn
 
 **V** · Vale, Visual Basic .NET, Vite, Vite+, Vitest, Vue, Vue SFC compiler
 
@@ -526,7 +528,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Services
 
-**724 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**725 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · 1Password
 
@@ -542,7 +544,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **F** · Fabric, Facebook, FastAPI Cloud, Fastly, Fathom, Figma, Firebase, Firebase Analytics, Firebase Cloud Messaging, Firebase Firestore, Firecrawl, Firepit, flagd, Fluentd, Flyio, Formbricks, FoundationDB, Freshdesk, Friendly Captcha, Frontegg, Fusionauth
 
-**G** · GCP, Gemini AI, Ghost, GIPHY, Gitbook, Gitea, GitGuardian, GitHub, Github Actions, GitHub CodeQL, GitHub OAuth, Github Pages, Gitlab, Gitlab CI, GitLab OAuth, Gmail, GoCardless Bank Account Data, Google, Google Ads, Google Analytics, Google App Engine, Google Calendar, Google Chat, Google Compute, Google DNS, Google Docs, Google Drive, Google Earth Engine, Google Forms, Google Keep, Google Kubernetes, Google Maps, Google Meet, Google OAuth, Google Pay, Google reCAPTCHA, Google Sheets, Google Slides, Google Tasks, Google Translate, Gotenberg, Grafana, Grafana LGTM, Gravatar, Graylog, GreenMail, Groq
+**G** · GCP, Gemini AI, Ghost, GIPHY, Gitbook, Gitea, GitGuardian, GitHub, Github Actions, GitHub CodeQL, GitHub OAuth, Github Pages, Gitlab, Gitlab CI, GitLab OAuth, Gmail, GoCardless Bank Account Data, Google, Google Ads, Google Analytics, Google App Engine, Google Calendar, Google Chat, Google Compute, Google DNS, Google Docs, Google Drive, Google Earth Engine, Google Fonts, Google Forms, Google Keep, Google Kubernetes, Google Maps, Google Meet, Google OAuth, Google Pay, Google reCAPTCHA, Google Sheets, Google Slides, Google Tasks, Google Translate, Gotenberg, Grafana, Grafana LGTM, Gravatar, Graylog, GreenMail, Groq
 
 **H** · H2, Hanko, HAProxy, hCaptcha, Healthchecks.io, Help Scout, HERE Maps, Heroku, Hetzner, Honeybadger, Honeycomb, Hostinger, Hotjar, HSQLDB, HTTPD, Huawei Cloud OBS, HubSpot, Hugging Face, HyperDX, Hypertune
 
