@@ -26,6 +26,16 @@ benchmark changes none of it: it calls `snapshot.read_project` and `pipeline.run
 
 ## Method
 
+### Technical modules as parents
+
+Use the existing W2 maps and matcher. For each of the 15 projects compare the direct
+workspace memberships with the pinned reference. A nested parent is a module that
+occurs as both a child and a parent in those memberships. Require both links to be
+present in the same map. Report any missing link, extra membership and disagreement
+between repetitions. Keep dependencies and path nesting out of this count. Include a
+test where an independently usable package is also a parent. Change the detector only
+for a defect reproduced on at least two projects. A failed model leaves membership open.
+
 ### W2 decision rule for independent Node packages
 
 Score the 15 pinned projects and all three repetitions with the original matcher. Keep every live

@@ -150,6 +150,31 @@ The [audit](uv.jsonl) is reproducible with
 `python benchmarks/module-discovery/uv_paths.py <directory-of-checkouts>` at the listed
 commits. This reads tracked TOML blobs. It cannot certify installation or runtime resolution.
 
+## Technical parents
+
+The [membership comparison](parents.jsonl) uses the [same 45 observations](comparison.jsonl)
+at `2c0c841a6`. Run `python -I -B benchmarks/module-discovery/parents.py <results>` on
+the original results directory. Each row keeps the shared observation once when all
+three repetitions agree. Matching uses the same units and relations as the full score.
+
+All 198 expected direct memberships were present across 15 projects, counting each
+project once. The result was stable over three repetitions. Only Spring Boot Admin
+has a reference member that is itself a parent. The root registers the samples
+aggregator, which registers nine children. The [controlled case](../../../tests/test_w2_modules.py)
+also checks that removing the registrations preserves each package's file ownership.
+
+There are **91 additional memberships**. The Polar reference labels 80 Terraform
+relationships and one uv path as dependencies. Ten further memberships involve
+unmatched units (one in Bank of Anthos, nine in Now in Android). These differences
+remain visible. See [C07](../results/causes.md#c07) for Terraform's dual treatment.
+
+In Polar the 21 expected memberships belong to `clients`. The top-level Nix shell
+and Solo configuration describe a development environment and process orchestration.
+The [pnpm lock](https://github.com/polarsource/polar/blob/ee8e1c01492eeeb6bd773d35a51a01ed53e613dc/pnpm-lock.yaml#L165-L167)
+has an empty project importer at `.` and the manager probe failed. That result cannot
+establish which packages belong directly to the repository root. Its technical role
+and its membership links require separate evidence.
+
 ## Guard against overfitting
 
 Follow the [predeclared method](../README.md#transfer-check-outside-the-w2-sample).
