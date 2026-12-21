@@ -991,3 +991,109 @@ test('locates pip in workflow run steps and ignores prose, uses and other shells
 
   expect(await toolSites('pip', files)).toStrictEqual(['/' + ci + ':8', '/' + ci + ':9']);
 });
+
+test('distinguishes Sass and PostCSS packages from styles, plugin names and local projects', async () => {
+  const files = {
+    'web/package.json': JSON.stringify({
+      devDependencies: { compiler: 'npm:sass@1', postcss: '^8' },
+    }),
+    'package.json': JSON.stringify({
+      dependencies: {
+        sass: 'workspace:*',
+        postcss: 'file:..',
+        'sass-parser': '1',
+        '@tailwindcss/postcss': '4',
+      },
+    }),
+    'web/main.scss': 'a { color: red }',
+    'web/main.css': 'a { color: red }',
+  };
+
+  expect(await toolSites('sass', files)).toStrictEqual(['/web/package.json']);
+  expect(await toolSites('postcss', files)).toStrictEqual(['/web/package.json']);
+});
+
+test('keeps individual Radix primitives next to a known package and excludes icons', async () => {
+  const files = {
+    'package.json': JSON.stringify({
+      dependencies: {
+        '@radix-ui/react-tooltip': '1',
+        '@radix-ui/react-label': '2',
+        '@radix-ui/react-dropdown-menu': '2',
+        '@radix-ui/react-icons': '1',
+        '@radix-ui/react-unknown': '1',
+      },
+    }),
+    'dialog/package.json': JSON.stringify({ dependencies: { '@radix-ui/react-dialog': '1' } }),
+  };
+  const result = await scan(files);
+  const evidence = result.toJson('').evidence;
+
+  expect(
+    evidence
+      .filter((item) => item.tech === 'radixui')
+      .map((item) => item.value)
+      .sort()
+  ).toStrictEqual([
+    '@radix-ui/react-dialog',
+    '@radix-ui/react-dropdown-menu',
+    '@radix-ui/react-label',
+    '@radix-ui/react-tooltip',
+  ]);
+  expect(await toolSites('radixicons', files)).toStrictEqual(['/package.json']);
+});
+
+function uvIndex(url: string): string {
+  return `version = 1\n[[package]]\nname = "demo"\nversion = "1"\nsource = { registry = "${url}" }`;
+}
+
+test('requires a locked PyPI registry and keeps credentials and private indexes out', async () => {
+  const project = '[project]\nname = "web"\nversion = "1"';
+  const files = {
+    'web/pyproject.toml': project,
+    'web/uv.lock': uvIndex('https://pypi.org/simple/'),
+    'mirror/pyproject.toml': project,
+    'mirror/uv.lock': uvIndex('https://pypi.org.example.org/simple'),
+    'local/pyproject.toml': project,
+    'local/uv.lock': uvIndex('https://pypi.org/simple').replace('registry =', 'url ='),
+    'unpaired/uv.lock': uvIndex('https://pypi.org/simple'),
+    'broken/pyproject.toml': project,
+    'broken/uv.lock': 'version = 1\n[[package',
+    'private/pyproject.toml': project,
+    'private/uv.lock': uvIndex('https://pypi.org@mirror.invalid/simple'),
+  };
+  const result = await scan(files);
+
+  expect(await toolSites('pypi', files)).toStrictEqual(['/web/uv.lock']);
+  expect(result.toJson('').evidence).toContainEqual(
+    expect.objectContaining({ tech: 'pypi', value: 'pypi.org' })
+  );
+});
+
+test('locates FFmpeg package operands in build instructions, including continued lines', async () => {
+  const files = {
+    Dockerfile: [
+      'FROM debian',
+      'RUN apt-get update && apt-get install -y \\',
+      '    ffmpeg --no-install-recommends',
+      'RUN echo apt-get install ffmpeg',
+      'RUN apt-get remove ffmpeg',
+      'RUN apt-get install -o ffmpeg',
+      'FROM alpine',
+      'RUN apk add --no-cache ffmpeg ffmpeg-libs',
+      'RUN apk add --virtual ffmpeg curl',
+      'RUN apk add ffprobe ffmpeg-libs',
+      'RUN pip install ffmpeg',
+    ].join('\n'),
+    'win/Dockerfile': 'FROM debian\r\nRUN apt-get install -y \\\r\n  curl \\\r\n  ffmpeg\r\n',
+    '.github/workflows/build.yml':
+      'on: push\njobs:\n  build:\n    steps:\n      - run: apk add --no-cache ffmpeg',
+  };
+
+  expect(await toolSites('ffmpeg', files)).toStrictEqual([
+    '/.github/workflows/build.yml:5',
+    '/Dockerfile:3',
+    '/Dockerfile:8',
+    '/win/Dockerfile:4',
+  ]);
+});

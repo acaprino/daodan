@@ -1,7 +1,7 @@
 {
   "name": "stack-analyzer-daodan",
   "private": true,
-  "version": "1.27.6-daodan.23",
+  "version": "1.27.6-daodan.24",
   "description": "Static detection of the technologies a repository uses, with evidence for each one. Derived from Specfy's stack-analyser (MIT).",
   "main": "./dist/index.js",
   "bin": {

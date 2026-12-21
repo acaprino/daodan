@@ -1,7 +1,7 @@
 {
  "schema": "daodan/service-registry/v1",
  "versions": {
-  "stack-analyser": "1.27.6-daodan.23",
+  "stack-analyser": "1.27.6-daodan.24",
   "simple-icons": "16.37.0",
   "rune-brands": "0.1.0",
   "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
@@ -10574,10 +10574,13 @@
    "site": "https://ffmpeg.org/",
    "mark": "marks/ffmpeg.svg",
    "from": [
+    "additions",
     "cncf-landscape",
-    "simple-icons"
+    "simple-icons",
+    "stack-analyser"
    ],
-   "support": "none"
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "fiber",
@@ -25003,6 +25006,21 @@
    "support": "none"
   },
   {
+   "id": "postcss",
+   "name": "PostCSS",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://postcss.org/",
+   "mark": "marks/postcss.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "postgresql",
    "name": "Postgres",
    "kind": "service",
@@ -25634,6 +25652,21 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "pypi",
+   "name": "PyPI",
+   "kind": "service",
+   "type": "servizio o API",
+   "site": "https://pypi.org/",
+   "mark": "marks/pypi.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "service",
+   "support": "full"
   },
   {
    "id": "pyqt",
@@ -27823,6 +27856,21 @@
     "stack-analyser"
    ],
    "category": "service",
+   "support": "full"
+  },
+  {
+   "id": "sass",
+   "name": "Sass",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://sass-lang.com/",
+   "mark": "marks/sass.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
    "support": "full"
   },
   {

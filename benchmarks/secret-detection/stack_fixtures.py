@@ -5,6 +5,8 @@ import hashlib
 import json
 import uuid
 
+from secret_formats import BY_NAME
+
 
 def probes():
     """Synthetic shapes only. The expected interval is the entire substituted value, including any delimiters
@@ -42,6 +44,10 @@ def probes():
     for tech in ("postgresql", "mongodb", "mysql"):
         yield tech, "database.connection-string", ".env", "URL=", tech + "://alice:" + hexes[:12] + "@db.internal/shop"
     yield "npm", "npm.token", "app/.npmrc", "//registry.npmjs.org/:_authToken=", hexes[:26]
+    # https://pypi.org/help/#apitoken and https://packaging.python.org/en/latest/specifications/pypirc/
+    upload = BY_NAME["pypi-api-token"]
+    yield "pypi", "pypi.upload-token", ".env", "TWINE_PASSWORD=", upload.value("twine")
+    yield "pypi", "pypi.upload-token", ".pypirc", "[pypi]\nusername = __token__\npassword = ", upload.value("pypirc")
     yield "livekit", "livekit.api-secret", ".livekit/cli-config.yaml", "api_secret: ", hexes[:32]
     yield "terraform", "terraform.password", "infra/main.tf", "administrator_login_password = ", '"' + hexes[:14] + '"'
     # Shapes are test inputs, independent of the scanner and any downloaded rule set.

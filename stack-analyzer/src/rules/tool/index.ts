@@ -28,6 +28,7 @@ import './elkjs.js';
 import './elysiajs.js';
 import './express.js';
 import './fastify.js';
+import './ffmpeg.js';
 import './flutterRustBridge.js';
 import './flyway.js';
 import './gitea.js';

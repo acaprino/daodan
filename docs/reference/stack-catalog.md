@@ -2,7 +2,7 @@
 
 [← Supported technologies](../technology-support.md) · [Interfaces](#interfaces) · [Frameworks](#frameworks) · [Libraries](#libraries) · [Tools](#tools) · [Services](#services) · [Without detection](#without-detection)
 
-Stack Analyzer `1.27.6-daodan.23` has [rules](../../stack-analyzer/src/rules/) for **1,343** of the **2,690** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
+Stack Analyzer `1.27.6-daodan.24` has [rules](../../stack-analyzer/src/rules/) for **1,347** of the **2,693** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
 
 ## Interfaces
 
@@ -470,7 +470,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Tools
 
-**190 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**193 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · .NET SDK
 
@@ -484,7 +484,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **E** · Elixir, Esbuild, Eslint
 
-**F** · Faker, fastlane, Fern, Flyway, FsCheck
+**F** · Faker, fastlane, Fern, FFmpeg, Flyway, FsCheck
 
 **G** · Gatling, GLSL, GNU Autotools, GNU Make, goenv, Golang, GolangCI Lint, Gradle, Grafana K6, GraphiQL, Grunt, gulp, Gunicorn
 
@@ -502,13 +502,13 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **O** · oapi-codegen, Objective-C, OxLint
 
-**P** · Pact, Parcel, Perl, PHP, PHP Pest, phpenv, PHPStan, PHPUnit, pip, pipenv, Playwright, pnpm, Podman, Poetry, pre-commit, Prettier, Protractor, Pulumi, pytest, Python
+**P** · Pact, Parcel, Perl, PHP, PHP Pest, phpenv, PHPStan, PHPUnit, pip, pipenv, Playwright, pnpm, Podman, Poetry, PostCSS, pre-commit, Prettier, Protractor, Pulumi, pytest, Python
 
 **Q** · Quinoa
 
 **R** · R, Renovate, Reqnroll, REST Assured, Robolectric, Rolldown, Rollup, Rspack, RSpec, Rubocop, Ruby, rubyenv, Ruff, Rust
 
-**S** · sbt, Scala, ScalaTest, SCSS, setuptools, SharpFuzz, SonarLint, sqlc, SQLDelight, Storybook, Stylelint, Stylus, SWC, Swift, Swift Package Manager
+**S** · Sass, sbt, Scala, ScalaTest, SCSS, setuptools, SharpFuzz, SonarLint, sqlc, SQLDelight, Storybook, Stylelint, Stylus, SWC, Swift, Swift Package Manager
 
 **T** · Task, Terraform, Terragrunt, Testcontainers, TestNG, tox, ts-node, Turborepo, Typescript
 
@@ -526,7 +526,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Services
 
-**723 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**724 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · 1Password
 
@@ -560,7 +560,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **O** · Oceanbase, Okta, Okta OAuth, Ollama, OMDb, OneDrive, OnlineOrNot, Open Food Facts, Openai, OpenCage, OpenLDAP, OpenRouter, OpenSea, OpenSearch, OpenStack Swift, OpenTelemetry Collector, OpenTelemetry eBPF Profiler, OpenZeppelin, Opsgenie, Optimizely, Oracle Cloud, Oracle Database, Orb, Ory, OVH, OVH Database, OVH Dedicated Server, OVH Kubernetes, OVH Storage, OVH VPS
 
-**P** · Paddle, Pagerduty, PagerTree, Papercut SMTP, Papertrail, Paragon, Patreon, Payload, Paypal, Paystack, Percona, Percy, Perplexity, Perplexity AI, Pexels, Pinecone, Pingdom, Pirsch Analytics, PlaceKit, Plain, PlanetScale, Platform.sh, Plausible, Pluggy, PocketBase, Poe, Polar, Polkadot, Postgres, Postgrest, PostHog, Postman, Postmark, PowerSync, Prestashop, Prisma Cloud, Prismic, Prometheus, PropelAuth, PubSub, Puppeteer, Pushbullet, Pusher, Pushover
+**P** · Paddle, Pagerduty, PagerTree, Papercut SMTP, Papertrail, Paragon, Patreon, Payload, Paypal, Paystack, Percona, Percy, Perplexity, Perplexity AI, Pexels, Pinecone, Pingdom, Pirsch Analytics, PlaceKit, Plain, PlanetScale, Platform.sh, Plausible, Pluggy, PocketBase, Poe, Polar, Polkadot, Postgres, Postgrest, PostHog, Postman, Postmark, PowerSync, Prestashop, Prisma Cloud, Prismic, Prometheus, PropelAuth, PubSub, Puppeteer, Pushbullet, Pusher, Pushover, PyPI
 
 **Q** · Qase, Qdrant, Qlik, Qovery, Qovery Cluster, Qovery Database, QuestDB
 
@@ -584,7 +584,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Without detection
 
-**1,347 entries.** These entries have no Stack Analyzer rule. See [open work](../technology-support.md#open-work) for proposed integrations.
+**1,346 entries.** These entries have no Stack Analyzer rule. See [open work](../technology-support.md#open-work) for proposed integrations.
 
 **0–9 / symbols** · .NET, 3Scale
 
@@ -598,7 +598,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **E** · e2b, EaseAgent, Easegress, EaseMesh, Easy-Ngo, EasyStack Kubernetes Service (EKS), Eclipse Che, EDB, Edge Delta, EJBCA Community, eKuiper, Elastic, Elastic APM, ElastiFlow, Elastisys Welkin® based on Cluster API, Elastisys Welkin® based on Kubespray, Elastx Private Kubernetes, elfconv, Embrace, Emissary-Ingress, EMQX, emscripten, Encore, Endee, EnRoute OneStep Ingress, Envoy (Wasm), Envoy Gateway, Envoy-ai-gateway, EOS, Epsagon, Epsilla, Eraser, Ericsson Cloud Container Distribution, eunomia-bpf, EventMesh, Exoscale Scalable Kubernetes Service, ExponTech, external-secrets, Extism
 
-**F** · F5, FabEdge, Fabric8 Kubernetes Client, Fairwinds Insights, Falco, Falcon, FalkorDB, Fastly Compute@Edge, FD.io, FEAST, FeatureHub, Fermyon Cloud, FerrisKey, FFmpeg, Filecoin, Firecracker, Fission, Flagger, Flagsmith, Flannel, Flatcar Container Linux, Flink, Flipt, Flogo, Flomesh Service Mesh (FSM), Flowmill, flows.network, Fluid, Fluvio, Flux, Fonio, Foreman, Foresight, Fortio, FOSSA, FOSSID, Fugue
+**F** · F5, FabEdge, Fabric8 Kubernetes Client, Fairwinds Insights, Falco, Falcon, FalkorDB, Fastly Compute@Edge, FD.io, FEAST, FeatureHub, Fermyon Cloud, FerrisKey, Filecoin, Firecracker, Fission, Flagger, Flagsmith, Flannel, Flatcar Container Linux, Flink, Flipt, Flogo, Flomesh Service Mesh (FSM), Flowmill, flows.network, Fluid, Fluvio, Flux, Fonio, Foreman, Foresight, Fortio, FOSSA, FOSSID, Fugue
 
 **G** · Gardener, Gcore Managed Kubernetes, GEAR, Gefyra, Genode, Giant Swarm Managed Kubernetes, Gigapipe, Gitness, Gitpod, Glasnostic, GlassFlow, Gloo, Gloo Mesh, Gluster, GO Feature Flag, go-zero, GoCD, gocrane, Godel-Scheduler, GoFr, Goldilocks, Golem Cloud (Wasm), Gonzo, Google Cloud Build, Google Cloud Dataflow, Google Cloud Run, Google Container Registry, Google Kubernetes Engine (GKE), Google Persistent Disk, Google Stackdriver, Goose, Gradle Build Tool, Grafana Loki, Grafana Mimir, Grafana Pyroscope, Grafana Tempo, Grafeas, Grain, Granulate, Graphite, GraphScope, Gravitee.io, Gremlin, GreptimeDB, greymatter.io, groundcover, Grype, Gthulhu, Guance Cloud, Guardicore Centra, Guardrails AI, Guidance, gVisor
 
