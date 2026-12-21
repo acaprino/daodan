@@ -25,11 +25,16 @@ export function parseProjectXml(
   {
     namespaces = [],
     preserveOrder = false,
-  }: { namespaces?: readonly string[]; preserveOrder?: boolean } = {}
+    onRoot,
+  }: { namespaces?: readonly string[]; preserveOrder?: boolean; onRoot?: (line: number) => void } = {}
 ): null | Record<string, unknown> {
   const root = emptyRecord();
   const stack: Frame[] = [];
   const parser = new SaxesParser({ xmlns: true });
+  if (onRoot)
+    parser.on('opentagstart', () => {
+      if (stack.length === 0) onRoot(parser.line);
+    });
   let namespace = '';
   parser.on('doctype', () => {
     throw new Error('DTD in build manifest');

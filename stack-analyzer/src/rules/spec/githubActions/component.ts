@@ -1,9 +1,10 @@
-import { parse } from 'yaml';
+import { isScalar, LineCounter, parseDocument } from 'yaml';
 
 import { l } from '../../../common/log.js';
 import { imageReference, imageRepository } from '../../../common/packageIdentity.js';
 import { Payload } from '../../../payload/index.js';
 import { isRecord, projectPath } from '../packageManifest.js';
+import { pipInstalls } from '../python/pip.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
 
@@ -50,26 +51,41 @@ export const detectGithubActionsComponent: ComponentMatcher = async (files, prov
     if (file.type !== 'file' || !workflowFile.test(relative)) continue;
     const content = await provider.open(file.fp);
     if (!content) continue;
+    const lineCounter = new LineCounter();
+    const document = parseDocument(content, { lineCounter, logLevel: 'silent' });
     let parsed: unknown;
     try {
-      parsed = parse(content, { logLevel: 'error' });
+      if (document.errors.length > 0) throw document.errors[0];
+      parsed = document.toJS();
     } catch {
       l.warn('Failed to parse workflow', file.fp);
       continue;
     }
     if (!isRecord(parsed) || !Object.hasOwn(parsed, 'on') || !isRecord(parsed.jobs)) continue;
-    const jobs = Object.values(parsed.jobs).filter((job) => isRecord(job));
-    if (jobs.length === 0) continue;
+    if (!Object.values(parsed.jobs).some(isRecord)) continue;
     const pl = new Payload({ name: null, folderPath: file.fp });
     pl.addTech('github.actions', {
       reason: [`GitHub Actions workflow: ${relative}`],
       evidence: [{ kind: 'file', value: file.name, path: file.fp }],
     });
-    for (const job of jobs) {
+    for (const [id, job] of Object.entries(parsed.jobs)) {
+      if (!isRecord(job)) continue;
       addAction(pl, { uses: job.uses, file: file.fp });
       if (Array.isArray(job.steps)) {
-        for (const step of job.steps)
-          if (isRecord(step)) addAction(pl, { uses: step.uses, file: file.fp });
+        for (const [index, step] of job.steps.entries()) {
+          if (!isRecord(step)) continue;
+          addAction(pl, { uses: step.uses, file: file.fp });
+          if (typeof step.run !== 'string' || !step.run.includes('pip')) continue;
+          const shell = step.shell ?? defaultShell(job) ?? defaultShell(parsed);
+          if (shell !== undefined && shell !== 'bash' && shell !== 'sh') continue;
+          const run = document.getIn(['jobs', id, 'steps', index, 'run'], true);
+          if (!isScalar(run) || !run.range) continue;
+          // A folded block or a quoted escape can move a command away from its source line.
+          const literal = run.type === 'BLOCK_LITERAL';
+          if (!literal && (run.type === 'BLOCK_FOLDED' || step.run.includes('\n'))) continue;
+          const line = lineCounter.linePos(run.range[0]).line + (literal ? 1 : 0);
+          await pipInstalls(pl, step.run, { file: file.fp, line });
+        }
       }
       addImage(pl, { value: job.container, file: file.fp });
       if (isRecord(job.services)) {
@@ -82,3 +98,8 @@ export const detectGithubActionsComponent: ComponentMatcher = async (files, prov
   }
   return workflows.length > 0 ? workflows : false;
 };
+
+function defaultShell(scope: Record<string, unknown>): unknown {
+  const defaults = scope.defaults;
+  return isRecord(defaults) && isRecord(defaults.run) ? defaults.run.shell : undefined;
+}
