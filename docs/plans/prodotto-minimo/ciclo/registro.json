@@ -1433,7 +1433,10 @@
     "https://github.com/acaprino/daodan/actions/runs/50889143825",
     "https://github.com/acaprino/daodan/actions/runs/50889143890",
     "benchmarks/module-discovery/w2/README.md",
-    "benchmarks/module-discovery/w2/comparison.jsonl"
+    "benchmarks/module-discovery/w2/comparison.jsonl",
+    "benchmarks/module-discovery/w2/README.md#fast-scans",
+    "benchmarks/module-discovery/w2/fast.jsonl",
+    "benchmarks/module-discovery/compare_waves.py"
    ],
    "madre": null,
    "storia": [
@@ -1442,6 +1445,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. PR #155. F12 verde. Su 690 combinazioni lettore e progetto il router ne salta 133. W1 non conserva i conteggi completi. Rimane il vincolo sulle perdite."
+    },
+    {
+     "giro": 23,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. F12 verde. Scansione rapida su 15 progetti con tre ripetizioni identiche per progetto. Da 106 a 123 moduli corretti, invariati i 130 collegamenti. Zero perdite. Modelli in attesa da 81 a 82, si aggiunge uv-pip in Bruno. Nella prima misura completa il router salta 133 lettori su 690. Verificare anche la selezione sul codice W1 e le perdite nelle mappe complete."
     }
    ]
   },
@@ -5292,6 +5301,17 @@
    "testa": "d6a800ec42505d7471e53c86ff2bd0cc5c9c5992",
    "eseguite": [
     "D05.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 23,
+   "data": "2026-12-21",
+   "testa": "c470ac805965fee59ddda9a5a7869b667af4824f",
+   "eseguite": [
+    "D04.4"
    ],
    "chiuse": [],
    "riparazione": false,

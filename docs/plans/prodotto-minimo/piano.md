@@ -1979,7 +1979,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D04.1 Moduli attesi e rilevati (fatta): serve «differenze iniziali sui moduli»; D03.2 Riconoscimento nei moduli corretti: serve «attribuzioni verificate per tecnologia» |
 | Sblocca | Cancello W2 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | [Moduli](../../../benchmarks/module-discovery/w2/README.md) · PR #155. F12 verde. Su 690 combinazioni lettore e progetto il router ne salta 133. W1 non conserva i conteggi completi. Rimane il vincolo sulle perdite. |
+| Stato al 21 dicembre | [Moduli](../../../benchmarks/module-discovery/w2/README.md) · PR #155. F12 verde. Su 690 combinazioni lettore e progetto il router ne salta 133. W1 non conserva i conteggi completi. Le [45 scansioni rapide](../../../benchmarks/module-discovery/w2/README.md#fast-scans) recuperano 17 moduli senza perdite. Le richieste di strumenti in attesa passano da 81 a 82. Rimane il vincolo sulle perdite nella scansione completa. |
 | Nel foglio Jira | Sì: livello 3, priorità Medium |
 
 **Obiettivo.** Il passo 4 sceglie i lettori dei moduli da ciò che il passo 3 ha riconosciuto, con un motivo per ogni scelta ed esclusione.

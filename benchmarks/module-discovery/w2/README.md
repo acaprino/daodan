@@ -50,6 +50,40 @@ Use [compare_waves.py](../compare_waves.py) on a results directory with the orig
 keeps counts, signatures, changed matches, reader selections and network decision totals.
 It omits raw diagnostics. A profile index is local to one project.
 
+## Fast scans
+
+These [45 fast scans](fast.jsonl) use the W1 project revisions and the W2 reader at
+`5ee420301`. They run without a container or a native project model. Reproduce the
+comparison with `python benchmarks/module-discovery/compare_waves.py --mode fast <directory>`.
+Each project has three results in `fast/`. Select the first for counts and compare all
+three for losses and repeatability. Two collection processes overlapped on Polar's last slot. The
+first completed observation is included once. The additional read agrees on units,
+ownership, links and reader states.
+
+| Fast measure, one vote per project | W1 | W2 |
+| --- | ---: | ---: |
+| Expected units found out of 321 | 106 | 123 |
+| Extra units | 6 | 4 |
+| Expected links found out of 763 | 130 | 130 |
+| Wrong file assignments | 16,869 / 21,798 | 16,754 / 21,802 |
+| Pending model sources | 81 | 82 |
+
+All three W2 signatures agree within every project. No expected unit or link
+previously found is lost. Terraform contributes one unit in Bank of Anthos
+and three in Polar. The Python examples in Reflex contribute 13. The ordinary
+`setup.py` files in Kotaemon and Polar no longer each create an extra unit.
+
+The file denominator also changes. Compared with the pinned W1 inventory, Actual
+adds the Xcode project, Podfile and Podfile.lock. Bank of Anthos and Spring Boot
+Admin each add Maven wrapper properties. Polar adds `flake.nix`. Reflex retains
+all 96 inventoried files. Its README and export workflow are outside the 13 apps
+and no longer counted as owned. The remaining 94 assignments agree. Four more
+wrong assignments in Actual and Spring Boot Admin concern newly inventoried files.
+
+The one additional pending source is `uv-pip` in Bruno. A pending source is a request
+for a future model. The successful full run appears separately in the router counts.
+Neither the fast totals nor a declaration replay can close the full comparison.
+
 ## Reader selection and dependencies (D04.3, D04.4)
 
 W1 stored only exceptional source states. Historical counts of executed and skipped readers

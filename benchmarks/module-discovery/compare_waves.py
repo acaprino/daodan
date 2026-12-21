@@ -43,10 +43,10 @@ def selection(observation):
             "declarations": facts.get("packages")}
 
 
-def summarize(directory):
-    before = json.loads((HERE / "results/report.json").read_bytes())["modes"]["full"]["cases"]
-    after = compare.report(directory)["modes"]["full"]["cases"]
-    raw = compare._rows(directory)["full"]
+def summarize(directory, mode="full"):
+    before = json.loads((HERE / "results/report.json").read_bytes())["modes"][mode]["cases"]
+    after = compare.report(directory)["modes"][mode]["cases"]
+    raw = compare._rows(directory)[mode]
     if set(before) != set(after):
         raise ValueError("the two waves must cover the same projects")
     for name, old in sorted(before.items()):
@@ -74,12 +74,27 @@ def summarize(directory):
                          "vm_seconds": scored.get("vm_seconds"), "recovered": bool(raw_row.get("recovered")),
                          "network": dict(Counter(n["answer"] for n in raw_row.get("network", []))),
                          "counts": counts(scored) if scored["state"] == "ran" else None})
+        if mode == "fast":
+            # W1 retained every pending native reader, but combined successful and unnecessary
+            # readers. Compare pending sets by reader identity, retaining versions in the inputs.
+            summary["mode"] = mode
+            baseline = {r["run"]: r for r in old["runs"]}
+            for run in runs:
+                previous = baseline[run["run"]]
+                if previous["state"] != "ran" or run["state"] != "ran":
+                    continue
+                former = {name.split("@", 1)[0] for name in previous["sources_not_ran"] if name.endswith(": not_run")}
+                pending = {name.split("@", 1)[0] for name, state in profiles[run["profile"]]["unavailable"].items()
+                           if state == "not_run"}
+                run["pending"] = {"before": len(former), "after": len(pending),
+                                  "added": sorted(pending - former), "removed": sorted(former - pending)}
         yield {**summary, "profiles": profiles, "runs": runs}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory", type=Path, help="directory with the original full/ results")
+    parser.add_argument("directory", type=Path, help="parent of the fast/ or full/ results")
+    parser.add_argument("--mode", choices=("fast", "full"), default="full")
     args = parser.parse_args()
-    for item in summarize(args.directory):
+    for item in summarize(args.directory, args.mode):
         print(json.dumps(item, sort_keys=True))

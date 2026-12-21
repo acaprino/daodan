@@ -61,7 +61,7 @@ La [misura dei moduli](../../../benchmarks/module-discovery/w2/README.md) trova 
 Il miglioramento complessivo lascia aperta la verifica di sette perdite su Hono e Polar.
 Le modifiche successive recuperano quattro dichiarazioni e 44 legami sui dati salvati del gestore.
 Restano da verificare tre unità, una dipendenza uv ambigua e i risultati sul grafo completo.
-Per il router mancano i conteggi storici.
+La [scansione rapida](../../../benchmarks/module-discovery/w2/README.md#fast-scans) sale da 106 a 123 moduli attesi. Conserva i 130 legami. Su 15 progetti ci sono 82 richieste di strumenti in attesa, una in più. I conteggi della scansione completa restano separati.
 La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. Le [matrici CI](../../../benchmarks/minimum-product/w2.md#matrix-comparison) spiegano altre 14 dichiarazioni e conservano tutte le 197 iniziali, due delle quali sono condizionali.
 La [PR #159](https://github.com/acaprino/daodan/pull/159) completa D05.2. I [nuovi indici](../../../benchmarks/minimum-product/w2.md#native-indexes-after-the-edit) conservano tutte le nove destinazioni dirette dimostrate. La scelta tra implementazioni richiede ancora prove di esecuzione.
 
