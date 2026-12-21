@@ -135,7 +135,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 5 | D28.1 Scheda del prodotto minimo | W1 | misura | Nessuna |  | Fatta |
 | 6 | D28.2 Inventario dei rilievi aperti | W1 | misura | Nessuna |  | Fatta |
 | 7 | D01.1 Casi limite dell’inventario | W1 | misura | Nessuna |  | Fatta |
-| 8 | D02.1 Casi di lettura completa e parziale | W1 | misura | Nessuna |  | Pronta |
+| 8 | D02.1 Casi di lettura completa e parziale | W1 | misura | Nessuna |  | Fatta |
 | 9 | D03.1 Tecnologie senza regola | W1 | misura | Nessuna |  | Fatta |
 | 10 | D04.1 Moduli attesi e rilevati | W1 | misura | Nessuna |  | Fatta |
 | 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna |  | Pronta |
@@ -285,7 +285,7 @@ Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minim
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 8 | D02.1 Casi di lettura completa e parziale | W1 | misura | Nessuna | Pronta |
+| 8 | D02.1 Casi di lettura completa e parziale | W1 | misura | Nessuna | Fatta |
 | 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 | Da fare |
 
 ### 03 Riconoscimento dello stack · `daodan-stack`
@@ -993,11 +993,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Wave | W1 · Metro e misura di base |
 | Area | 02 Lettura del codice |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-lettura-codice`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-lettura-codice`, `w1`, `misura`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D02.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. 21 casi con confronto sullo snapshot pronto. Esiti da misurare. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità Low |
 
 **Obiettivo.** Casi con simboli attesi per il passo 2 (docs/architecture/steps/02-read-code.md, daodan/core/languages/).
@@ -1028,7 +1028,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Ogni caso distingue atteso, fuori perimetro e parziale, e il confronto con lo snapshot è pronto come test o driver
+- [x] Ogni caso distingue atteso, fuori perimetro e parziale, e il confronto con lo snapshot è pronto come test o driver
 
 **Scheda originale del foglio Jira.** Titolo: Definire i casi di lettura completa e parziale. Bloccata da: Nessuno. Sblocca: D02.2.
 

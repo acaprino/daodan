@@ -346,17 +346,19 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. 21 casi con confronto sullo snapshot pronto. Esiti da misurare.",
    "criteri": [
     {
      "testo": "Ogni caso distingue atteso, fuori perimetro e parziale, e il confronto con lo snapshot è pronto come test o driver",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/reading.py e README.md. Chiamate, simboli, limiti e cause dai sorgenti per dieci linguaggi e SQL."
     }
    ],
-   "prove": [],
+   "prove": [
+    "9d0699513"
+   ],
    "madre": null
   },
   {
