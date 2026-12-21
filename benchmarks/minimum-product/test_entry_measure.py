@@ -1,0 +1,22 @@
+"""The same route in two files is two entries. Missing and wrongly merged are different."""
+from entry_measure import compare
+
+
+def test_separate_sites_and_a_false_fusion():
+    labels = [{"module": module, "kind": "route", "site": f"{module}/server.js:5",
+               "value": "/health", "method": "GET", "handler": "-"} for module in ("a", "b", "c")]
+    raw = [{"site": label["site"], "path": "/health", "method": "GET"} for label in labels[:2]]
+    assert compare(labels, raw, raw)["counts"] == {"found": 2, "missing": 1, "nonexistent": 0, "fused": 0}
+    final = [raw[0], {**raw[0], "method": "POST"}]
+    assert compare(labels, raw, final)["counts"] == {"found": 1, "missing": 1, "nonexistent": 1, "fused": 1}
+
+
+def test_pages_have_no_http_method_and_listeners_have_distinct_lines():
+    labels = [{"module": ".", "kind": "page", "site": "page.tsx:9", "value": "/", "method": "-",
+               "handler": "Home"}]
+    raw = [{"site": "page.tsx", "page": True, "path": "/", "symbol": "page.tsx::Home"}]
+    assert compare(labels, raw, raw)["details"][0]["bound"]
+    labels = [{"module": ".", "kind": "event", "site": f"app.js:{line}", "value": "click",
+               "method": "-", "handler": "open"} for line in (9, 10)]
+    raw = [{"site": "app.js:9", "event": "click"}]
+    assert compare(labels, raw, raw)["counts"]["missing"] == 1

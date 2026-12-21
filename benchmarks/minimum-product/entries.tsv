@@ -1,0 +1,12 @@
+case	module	site	kind	value	method	handler
+robot-shop	cart	cart/server.js:68	route	/health	GET	-
+robot-shop	catalogue	catalogue/server.js:58	route	/health	GET	-
+robot-shop	user	user/server.js:61	route	/health	GET	-
+robot-shop	payment	payment/payment.py:40	route	/health	GET	health
+robot-shop	com.instana:shipping	shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:57	route	/health	GET	health
+next-subscriptions	.	app/page.tsx:9	page	/	-	PricingPage
+next-subscriptions	.	app/account/page.tsx:12	page	/account	-	Account
+next-subscriptions	.	app/signin/page.tsx:5	page	/signin	-	SignIn
+linkding	linkding-frontend	bookmarks/frontend/components/bookmark-page.js:53	event	click	-	onToggleNotes
+linkding	linkding-frontend	bookmarks/frontend/components/bookmark-page.js:88	event	click	-	onToggleBulkEdit
+linkding	linkding-frontend	bookmarks/frontend/components/bookmark-page.js:89	event	change	-	onBulkActionChange

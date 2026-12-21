@@ -131,3 +131,26 @@ the named callee disambiguates a line. Each language contributes three independe
 directories for ordinary and withheld-document material. Score the corresponding rows from each.
 Report unsupported analyzers, missing stores, unexercised omissions and other candidates separately.
 All ten languages have registered analyzers at the base. No Step 5 run is claimed.
+
+## D06.1 · Routes, pages and event handlers
+
+[The sample](entries.tsv) uses the revisions in [cases.tsv](cases.tsv). The five Robot Shop health routes
+have the same method and path in five different modules. Each registration file names one owner here.
+Next Subscriptions has page components. The GET in the navigation reference describes the browser request.
+The page declaration itself has no method. The Linkding frontend owns the listeners in
+`bookmarks/frontend/components/bookmark-page.js` through the root npm package. Propose the three event
+rows for [reference intake](../../docs/reference/reference-corpus.md) with their handler definitions at
+lines 58, 110 and 114. Their source labels are local to this benchmark.
+
+Run `python -I -B benchmarks/minimum-product/entry_measure.py /work/stores` against each case's existing
+snapshot and fresh [Step 6](../../docs/architecture/steps/06-find-entry-points.md) records. For events
+use the separately cached syntax candidates. A missing cache is pending. Run the
+[small comparison test](test_entry_measure.py) with
+`python -m pytest benchmarks/minimum-product/test_entry_measure.py -q` on a test runner.
+
+Score route identity by file, path and method, a page by file and path, and an event by file, registration
+line and event name. Report handler binding independently. Count an unexpected method on a labelled route,
+an unexpected page in a labelled file or an unexpected event at a labelled site as nonexistent. Repeated
+evidence for one identity counts once. A missing site counts as a false fusion only when it was present
+before reconciliation and a peer from a different module survived at that method and path.
+Unlabelled files are outside this comparison. All 11 expected entries and the small test await measurement.
