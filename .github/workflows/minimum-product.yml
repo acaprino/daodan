@@ -11,6 +11,8 @@ on:
       - daodan/core/tree_scope.py
       - daodan/core/file_inventory.py
       - daodan/core/stack_recognition.py
+      - daodan/core/snapshot.py
+      - daodan/core/snapshot_store.py
 
 permissions:
   contents: read
@@ -58,6 +60,10 @@ jobs:
         run: |
           python -m pytest -q tests/test_findings_perimeter.py tests/test_codebase_map_file_formats.py::test_list_files_leaves_out_what_linguist_and_gitattributes_say_and_runs_nothing_of_the_checkout
           jq -se 'length == 15 and all(.match)' "$RUNNER_TEMP/inventory.jsonl"
+      - name: Check clean and incremental readings after edits, renames, deletions and interruptions
+        run: |
+          jq -se 'length == 23 and all(.failures == [])' "$RUNNER_TEMP/reading.jsonl"
+          python -m pytest --noconftest -q benchmarks/minimum-product/test_incremental.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
