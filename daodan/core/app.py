@@ -81,6 +81,7 @@ UNLINKED = 500  # how many calls joined to nothing the page is given, beside how
 LINKED = {"routes": "routes", "stores": "store_count", "gaps": "gap_count"}  # what the state says of the links
 DRAWN = {"nodes": "nodes", "flows": "flows", "left": "coverage"}  # what the state says of the system map
 WRITING = "the engine is writing the link rules or the system map: wait for it"  # `link` and `map`: one at a time
+STALE_MAP = "the recorded map still has stale or incomplete records"  # `viewer/app/notices.ts` words this one
 FINAL = ("fresh", "unavailable", "failed", "off")  # the pass's states that change no more by themselves
 LEVELS = view_cache.LEVELS
 TURN, RECHECK = 0.5, 1.5  # seconds between two reads of the stream, and between two reads of a running pass's state
@@ -1329,11 +1330,13 @@ class App:
         Rules recorded before are the service's already: no engine is asked again."""
         service, run = self._active()
         refused = []
+        unfinished = self.linked["cause"] if self.linked["state"] == "done" else None
 
         def start():
             needs = service.flows(run)
             if needs.get("status") != "needs_rules":
-                return self._counted(needs)
+                recorded = self._counted(needs)  # the rules an unfinished session left keep its cause
+                return {**recorded, "cause": recorded["cause"] or unfinished}
             technologies = needs.get("technologies") or needs.get("technologies_unavailable")
             if "technologies_remaining" in needs:
                 technologies = {"units": needs["technologies"], "remaining": needs["technologies_remaining"],
@@ -1416,6 +1419,7 @@ class App:
         def finish(outcome, recorded=None):
             if recorded is None:
                 recorded = service.system_map(run)
+            review.recount()
             result = self._counted(recorded, _why(outcome, refused, "map"), DRAWN)
             if outcome["state"] != "done" and result["state"] == "done":
                 result.update(state="incomplete", cause=outcome.get("cause") or "mapping interrupted")
@@ -1431,30 +1435,38 @@ class App:
                                   f"{orphans} writes without an evidenced entry")
                 left, reviewed = counts["remaining"], counts["reviewed"]
                 if left or reviewed.get("unresolved"):
+                    forms = "entry forms still pending; " if counts.get("remaining_shapes") else ""
                     result.update(state="incomplete", cause=outcome.get("cause") or (
-                        f'{left} entries pending; {reviewed["unresolved"]} unresolved'
-                        if left or reviewed.get("accepted") or orphans else
+                        f'{forms}{left} entries pending; {reviewed["unresolved"]} unresolved'
+                        if left or forms or orphans or proved(recorded) else
                         f'every entry is answered and no flow is proved: {reviewed["unresolved"]} unresolved, '
                         f'{reviewed["excluded"]} excluded'))
             if pending := recorded.get("needs_review"):
                 result.update(state="incomplete", needs_review=pending,
-                              cause=outcome.get("cause") or "the recorded map still has stale or incomplete records")
+                              cause=outcome.get("cause") or STALE_MAP)
             if needs_structure(recorded):
                 result.update(state="incomplete", needs_structure=True,
                               cause=outcome.get("cause") or "the product node still needs to be recorded")
-            return explained(result)
+            return explained(result, recorded)
 
-        def explained(result):
-            """What a partial map says beside its cause: the questions left open, and links that cannot prove a flow."""
+        def proved(recorded):
+            """A flow proved from an entry, or recorded with the whole map."""
+            return review.counts["reviewed"].get("accepted") or recorded.get("reachability", {}).get("verified")
+
+        def explained(result, recorded):
+            """What the map says beside its cause: the questions left open, and links that lead no entry to a store.
+            The page words the cause of stale records itself and knows it by its whole text: nothing joins that one."""
             causes, counts = [result["cause"]], review.counts
             if unanswered := counts.get("unanswered"):
                 many = unanswered["count"]
                 causes.append(f"{many} question{'s' if many > 1 else ''} left without an answer that could be taken")
-            if counts.get("effect_coverage", {}).get("writes") == 0 and not counts["reviewed"].get("accepted"):
+            if counts.get("count") and counts.get("effect_coverage", {}).get("writes") == 0 and not proved(recorded):
                 why = self.linked["cause"]
-                causes.append("no flow can be proved: the link rules find no write to a store"
+                causes.append("no entry can be followed to a store: the links prove no write to one"
                               + (f" (the link session did not finish: {why})" if why else ""))
-            return {**result, "cause": "; ".join(filter(None, causes))} if result["state"] == "incomplete" else result
+            if result["state"] not in ("done", "incomplete") or result["cause"] == STALE_MAP:
+                return result
+            return {**result, "cause": "; ".join(filter(None, causes)) or None}
 
         def reserve():
             if review.current is not None:

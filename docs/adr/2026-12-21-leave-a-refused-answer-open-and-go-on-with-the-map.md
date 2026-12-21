@@ -17,9 +17,11 @@ it records nothing for that question, leaves it open and asks the next one. Deci
 
 - Three questions in a row without an answer that can be taken (`IN_A_ROW`) end the review.
 - The state names the open questions, their sites and causes (`discovery.unanswered`, at most `SHOWN`, beside their
-  count). The next map asks them again.
-- `App.map` tells a partial map from one whose entries are all answered and prove no flow. When the link rules find no
-  write to a store it says so, with the link session's cause if its engine failed.
+  count). The next map asks them again. The counts are read from the service once more at the end, because a later turn
+  can answer an open question with the tool.
+- `App.map` tells a partial map from one whose entries are all answered and prove no flow, entry by entry or with the
+  whole map. When the links prove no write that an entry can reach it says so, also beside a finished map, with the link
+  session's cause if its engine failed.
 
 ## Alternatives considered
 
