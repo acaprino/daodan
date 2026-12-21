@@ -11,7 +11,7 @@ sys.path.insert(0, str(HERE))
 from inventory import git, pinned_checkout, put, table  # noqa: E402
 from calls import labelled_site  # noqa: E402
 from entry_measure import compare  # noqa: E402
-from daodan.core import code_graph, entries, snapshot  # noqa: E402
+from daodan.core import code_graph, edge_view, entries, snapshot  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 
@@ -60,8 +60,27 @@ def paired_events():
             yield {"kind": "probe", "case": name, **compare(labels, events, events)}
 
 
+def interface_controls(directory, pins):
+    """Classify a declaration and a concrete body separately at the pinned locations."""
+    for row in table("interfaces.tsv"):
+        case, path = row["case"], row["file"]
+        checkout = pinned_checkout(directory, case, pins[case])
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work) / "source"
+            put(root, path, git(checkout, "show", f"{pins[case]}:{path}"))
+            manifest = root.parent / "manifest.sqlite"
+            snapshot.read_project(root, manifest)
+            with open_snapshot(manifest) as store:
+                [(identity,)] = store.connection.execute(
+                    "SELECT id FROM sem_declarations WHERE file=? AND name=? AND l0=?",
+                    (path, row["method"], int(row["line"])))
+                result = edge_view.classify_target_kind(store, identity)
+            yield {"kind": "interface", **row, "commit": pins[case], "result": result}
+
+
 def measure(directory):
     pins = {row["case"]: row["commit"] for row in table("cases.tsv") if row["languages"] != "-"}
+    yield from interface_controls(directory, pins)
     for row in table("calls.tsv"):
         kind = "omission" if row["scenario"] == "no-document" else "site"
         case, path = row["case"], row["file"]

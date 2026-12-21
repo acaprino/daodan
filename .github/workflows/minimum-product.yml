@@ -16,6 +16,7 @@ on:
       - tests/test_codebase_map_edge_view.py
       - tests/test_codebase_map_entry_sources.py
       - daodan/core/edge_view.py
+      - daodan/core/languages/semantic.py
       - daodan/core/entries.py
       - daodan/core/entry_points/*.py
       - tests/test_findings_premap.py
@@ -79,7 +80,7 @@ jobs:
           python -m pytest -q -rs tests/test_findings_ci.py tests/test_findings_ci_conditions.py -k 'not real_kiri'
       - name: Check declarations, dispatch and declared starts
         run: |
-          python -m pytest -q tests/test_codebase_map_edge_view.py::ImplementationTests tests/test_codebase_map_entry_sources.py \
+          python -m pytest -q tests/test_codebase_map_entry_sources.py \
             tests/test_codebase_map_flows_declared_routes.py tests/test_codebase_map_premap_nextjs.py -k 'not real_kiri'
       - name: Check shipped tool identities, registry metadata and marks
         run: python -m daodan.core.registry_build check daodan/data/service-registry.json
@@ -109,8 +110,9 @@ jobs:
             ([.[] | select(.kind=="events") | .details[] | select(.state!="nonexistent")] | length) == 3 and
             ([.[] | select(.kind=="probe") | .case] | sort) == ["bound","direct"]
           ' "$RUNNER_TEMP/controls.jsonl"
-          jq -c '{kind, case, result, counts, scenario, empty_index, edited, bound: [.details[]? | .bound]}' "$RUNNER_TEMP/controls.jsonl"
+          jq -c '{kind, case, result, expected, counts, scenario, empty_index, edited, bound: [.details[]? | .bound]}' "$RUNNER_TEMP/controls.jsonl"
           jq -se '
+            ([.[] | select(.kind=="interface")] | length == 4 and all(.result == .expected)) and
             ([.[] | select(.kind=="site")] | length == 20 and all(
               .result=="located" and .edited.result=="located" and .lexical==.edited.lexical and
               .edited.span[2]==(.span[2]+1) and .empty_index.targets==0 and
@@ -118,6 +120,8 @@ jobs:
             all(.[] | select(.kind=="omission"); .result=="match") and
             all(.[] | select(.kind=="events" or .kind=="probe"); all(.details[]; .bound))
           ' "$RUNNER_TEMP/controls.jsonl"
+      - name: Check interface and implementation evidence
+        run: python -m pytest -q tests/test_codebase_map_edge_view.py::ImplementationTests
       - name: Check W2 inventory admission, repeatability and dependency evidence
         run: |
           python -m pytest -q tests/test_findings_perimeter.py \

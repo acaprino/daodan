@@ -455,6 +455,14 @@ hour including the two-minute shutdown margin. Each project reserves a marker be
 creation under `<out>/<Daodan revision>/edited`. Keep that directory for the entire comparison.
 An interrupted or failed observation keeps its slot. Never repeat a paid slot automatically.
 
+### Declaration controls
+
+On the same pins as the call comparison, check the [four declarations](interfaces.tsv)
+at their source locations. Require the bodyless interface method and a method with a body
+to have distinct target kinds in each of two projects. Check the original parser before
+changing the shared semantic reader. Keep this source-only comparison separate from native
+index generation and observed dispatch.
+
 ## D07.1 · Pilot
 
 The [five project targets](../module-runtime/README.md) separate commands reported by the project,
