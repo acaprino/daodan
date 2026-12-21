@@ -1669,7 +1669,11 @@
     "https://github.com/acaprino/daodan/actions/runs/50889143825",
     "https://github.com/acaprino/daodan/actions/runs/50889143890",
     "benchmarks/module-discovery/w2/README.md",
-    "benchmarks/module-discovery/w2/comparison.jsonl"
+    "benchmarks/module-discovery/w2/comparison.jsonl",
+    "docs/concepts/modules.md",
+    "benchmarks/module-discovery/w2/parents.jsonl",
+    "benchmarks/module-discovery/w2/README.md#technical-parents",
+    "tests/test_w2_modules.py"
    ],
    "madre": null,
    "storia": [
@@ -1684,6 +1688,18 @@
      "data": "2026-12-21",
      "stato": "fatta",
      "riga": "21 dicembre 2026. PR #155. Applicata la definizione del proprietario. La misura riguarda i moduli tecnici. Le funzionalità potranno coincidere con essi o attraversarli. Elenco per la revisione indipendente dei riferimenti pubblicato senza modificare examples/."
+    },
+    {
+     "giro": 19,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Le 45 mappe salvate confermano tutte le 198 appartenenze dirette attese, contando una volta ogni progetto. Spring Boot Admin contiene un aggregatore che registra nove moduli. Restano 91 appartenenze aggiuntive, di cui 81 in Polar classificate come dipendenze nel riferimento. La posizione dei file da sola non stabilisce un legame di appartenenza."
+    },
+    {
+     "giro": 19,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Risposta del proprietario: Un modulo tecnico può contenere a sua volta altri moduli tecnici. (Proprietario, 21 dicembre 2026)"
     }
    ]
   },
@@ -5174,6 +5190,17 @@
     "D04.8",
     "D05.2",
     "D06.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 19,
+   "data": "2026-12-21",
+   "testa": "720400f4709c6e1664f3543e23c2516643250038",
+   "eseguite": [
+    "D04.8"
    ],
    "chiuse": [],
    "riparazione": false,
