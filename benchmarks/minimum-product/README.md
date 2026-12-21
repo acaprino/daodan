@@ -220,6 +220,16 @@ Keep both sites as explicit unresolved controls and require a resolved member ca
 of the error in a separate pair. Score all 23 records under this revised rule. Count a row as correct
 only when its failures list is empty.
 
+## D02.2 · Incremental readings
+
+[The incremental comparison](test_incremental.py) places each of the 23 D02.1 texts and a stylesheet
+under `vendor/`. An unchanged Python file with an import and a call in `internal/cache/` must produce a
+cache hit. Edit the bundled file, rename it and delete it. Compare each published snapshot with a clean
+read of the same tree. Require identical entries, inventory, exclusions, gaps and available call bindings
+at all 72 checkpoints. Separately interrupt reading, parsing and validation. In all three cases the last
+published database must remain byte-identical and readable. The [workflow](../../.github/workflows/minimum-product.yml)
+reports one test per sequence and one per interruption.
+
 ## D05.1 · Call sites
 
 The [30 source labels](calls.tsv) join to [cases.tsv](cases.tsv) by case. Use the one-based line of

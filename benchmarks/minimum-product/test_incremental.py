@@ -6,7 +6,7 @@ from daodan.core import snapshot, snapshot_store
 
 
 CASES = [pytest.param(path, text, name, id=f"{path}-{'partial' if error else 'full'}")
-         for _, path, text, name, _, error, _ in fixtures()]
+         for _, path, text, name, _, error, *_ in fixtures()]
 CASES.append(pytest.param("theme.css", ".badge { color: red }\n", None, id="stylesheet"))
 
 
