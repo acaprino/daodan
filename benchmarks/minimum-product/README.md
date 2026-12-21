@@ -154,3 +154,8 @@ an unexpected page in a labelled file or an unexpected event at a labelled site 
 evidence for one identity counts once. A missing site counts as a false fusion only when it was present
 before reconciliation and a peer from a different module survived at that method and path.
 Unlabelled files are outside this comparison. All 11 expected entries and the small test await measurement.
+
+## D10.1 · Isolation
+
+The [host program inventory and runtime matrix](isolation.md) identify existing tests and the missing
+witnesses to obtain in D10.2. No network setting changes as part of this inventory.
