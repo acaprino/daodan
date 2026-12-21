@@ -148,14 +148,14 @@ F18 needs current measurements in W1 and W3. I0 is the evidence intake. I11 owns
 
 ## Owner decisions
 
-The [register](../../docs/plans/prodotto-minimo/ciclo/registro.json) has four complete answers and 19 open decisions.
+The [register](../../docs/plans/prodotto-minimo/ciclo/registro.json) has five recorded decisions and 18 open decisions.
 The [full questions](../../docs/plans/prodotto-minimo/piano.md#2-decisioni-tue) remain with the plan. The table groups
 the decisions by the first wave that needs them.
 
 | Wave | Decision | Unresolved scope or recorded answer |
 | --- | --- | --- |
 | W2 | D7 | **Decided on 21 December.** Query the project's own package manager in Kiri for workspace membership and local links. Report missing evidence explicitly. |
-| W2 | D8 | File admissions, Linguist exclusions and the scanner perimeter beyond the common Git rule |
+| W2 | D8 | **Decided on 21 December.** Preserve eligible files under `vendor/` and `cache/`, including CSS and JavaScript. Keep the `vendored` label for statistics. Apply the inventory perimeter to the scanner. [D01.2](https://github.com/acaprino/daodan/pull/143) tests this part of F12. D04.4 still covers module attribution and tool selection. |
 | W2 | D18 | **Decided on 21 December.** Measure the GitLab interpreter on multiple projects and flag every part lacking evidence. |
 | W3 | D1 | APT verification and choice of Ubuntu image |
 | W3 | D2 | Readiness versus health and partial receipts |

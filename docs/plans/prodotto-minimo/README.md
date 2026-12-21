@@ -25,7 +25,9 @@ I progressi di D03.2a sono nel ramo della [PR #139](https://github.com/acaprino/
 **W2 · 21 dicembre.** La [PR #142](https://github.com/acaprino/daodan/pull/142) affronta i tre difetti di D04.7.
 Per D04.5 il proprietario ha scelto il gestore ufficiale di ogni progetto per ricostruire i workspace in Kiri.
 Per D04.6 il proprietario ha scelto di misurare GitLab CI su più progetti e segnalare le parti senza prova.
-Le [scelte ancora aperte](piano.md#8-w2--struttura-corretta) riguardano i file esclusi e il contratto di D04.8.
+Per D01.2 la [PR #143](https://github.com/acaprino/daodan/pull/143) conserva i file utili in `vendor/` e `cache/`,
+inclusi JavaScript e CSS. Nella stessa PR, D02.2 dà [72 confronti concordi su 72 e tre interruzioni sicure](https://github.com/acaprino/daodan/actions/runs/50791953549).
+L’integrazione delle due attività in `develop` resta aperta, come le [cinque domande sul contratto di D04.8](piano.md#8-w2--struttura-corretta).
 
 **W2–W4 · decisione del 21 dicembre.** Sulle [stesse 20 chiamate](piano.md#confronto-delle-20-chiamate)
 misuriamo separatamente copertura e attendibilità. Ogni fase richiede zero false certezze.

@@ -40,7 +40,7 @@ A failed control keeps its promise open. W5 requires all five promises on the sa
 | Promise | Measure | Expected evidence | Producer | Required result |
 | --- | --- | --- | --- | --- |
 | Installs | Package versions equal the release version, both downloads open, smoke steps passed / attempted | [Release plan](../../.github/release.json), [Windows smoke](../../tests/test_daodan_desktop.py) | [Release workflow](../../.github/workflows/release.yml), D18.1–3 and D13.3 | 2/2 downloads usable at the release version, all required smoke steps pass |
-| Understands structure | Included and excluded paths correct / labelled, full and partial parses with correct causes / labelled | `expected.json` in each selected case plus W1 boundary cases | D01.1, D02.1 | 14/14 inventory checks and 23/23 readings. Zero unexplained differences on repeat and incremental scans |
+| Understands structure | Included and excluded paths correct / labelled, full and partial parses with correct causes / labelled | `expected.json` in each selected case plus W1 boundary cases and [DR-D8](https://github.com/acaprino/daodan/pull/143) | D01.1–2, D02.1–2 | 15/15 inventory checks under DR-D8 and 23/23 readings. Zero unexplained differences on repeat and incremental scans |
 | Understands structure | Per-module precision and recall for stack IDs, units, build edges, call targets and entry sites. Record wrong file owners separately | `graph.json`, `expected.json` and independently reviewed positive and negative sites | [Stack coverage](../stack-coverage/README.md), [module discovery](../module-discovery/README.md), D05.1, D06.1 | [W2 thresholds](#w2-thresholds) for each family |
 | States uncertainty | Sites with unsupported claims and sites with evidence, reported separately | [Same 20 calls across W2–W4](#same-20-calls-across-w2-w4) | D05.2, D07.3–4, D08.2–3 | 20/20 sites assessed in each wave, zero false certainties |
 | Runs safely | Required builds, suites and starts completed / requested by kind, failed starts with a cause / failed starts, isolation breaches and unsanctioned network approvals | Pilot references in `commands.json`, stated network policy and isolated controls of D10.1 | [Pilot](../module-runtime/pilot.py) base profile on normcap, healthchecks, paperless-ngx, alacritty, lldap. D07.1 and D10.1 | 5/5 projects meet the applicable [pilot objectives](../module-runtime/README.md#d071--base-pilot-targets-before-execution). Every failed start explained, zero isolation breaches or unauthorized approvals |
@@ -60,6 +60,7 @@ A missing rerun keeps the comparison open. No gain in another family can offset 
 
 | Family | Required comparison |
 | --- | --- |
+| Inventory | Keep the 13 unchanged W1 cases. DR-D8 requires bundled JavaScript to stay visible. Preserve the `vendored` label on Linkding's revised case and on Chalk's added case. Compare both revisions against these same [15 controls](https://github.com/acaprino/daodan/blob/aba7f165a/benchmarks/minimum-product/inventory.tsv). |
 | Stack | Keep all 234 pinned projects in scope. Preserve 100% of reviewed correct matches. For each new rule require a positive and a negative control. Report precision and recall on reviewed module labels separately from the 1,469 historical repository matches. |
 | Modules | Compare [fast and full](#d031-and-d041--existing-structural-evidence) separately on paired completed runs. For each mode require zero decrease in unit and edge precision and recall, file ownership accuracy and repeatability. Keep at least 45/45 fast and 43/45 full runs on the full panel. Track the two Polar timeouts separately. |
 | D04.7 | On kotaemon and polar remove the 2 spurious Python units, correct the owners of the 27 affected files and recover 3 uv edges. On bank-of-anthos and spring-boot-admin recover 13 Maven edges and remove 13 spurious edges. Use the [per-case counts](../module-discovery/results/causes.md) once per project. |
@@ -68,6 +69,12 @@ A missing rerun keeps the comparison open. No gain in another family can offset 
 
 W2 also requires F3, F7 and dedicated F12 and F13 tests passing without expected failures.
 [The review inventory](findings.md) assigns the remaining findings to their waves.
+
+On the [D01.2 and D02.2 branch](https://github.com/acaprino/daodan/pull/143), the
+[run at `6141eb2c5`](https://github.com/acaprino/daodan/actions/runs/50791953549) matched 15/15 inventory
+expectations and 23/23 reader expectations. Each of 24 incremental sequences matched a clean read after an
+edit, a rename and a deletion (72/72 comparisons). All three interruptions preserved the published snapshot.
+The [Linux and Windows checks](https://github.com/acaprino/daodan/actions/runs/50791953415) passed on that revision.
 
 ### Same 20 calls across W2–W4
 
