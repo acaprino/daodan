@@ -243,10 +243,10 @@ A command of the person has the grade `confermato` (confirmed); one of the assis
 the confirmation are fixed by [How commands are known](../specs/pipeline-contract.md#how-commands-are-known). Every
 command runs in the container ([safety model](../overview/safety-model.md)).
 
-`commands` is asked for every module. `runnable` judges each module, and selecting among the commands gathered
-by that judgement is what the
-[ADR](../adr/2026-12-12-gather-the-commands-of-every-module-then-let-the-model-select.md) decides; the
-pipeline does not apply that selection yet.
+`commands` is asked for every module, unless its setting selects the per-module planner, which plans only the
+modules `runnable` keeps. `runnable` judges each module; selecting among the commands the per-unit task gathered by
+that judgement is not applied yet
+([ADR](../adr/2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)).
 
 ## Edges between modules
 

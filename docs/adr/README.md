@@ -154,18 +154,14 @@ reasons live here.
 | 2026-10-27 | [Search lexically by default; keep embeddings opt-in and the static context packet out of the default](2026-10-27-search-lexically-by-default-and-keep-embeddings-and-the-static-packet-optional.md) | Accepted |
 | 2026-12-04 | [Let the commands model choose from an index of files what it reads](2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md) | Accepted |
 | 2026-12-04 | [Split a graph too large for one call by communities over Daodan's cycles, with neighbours by personalised PageRank](2026-12-04-split-a-large-graph-by-communities-over-daodans-cycles-with-neighbours-by-personalised-pagerank.md) | Accepted |
-| 2026-12-05 | [Describe a module to the commands model by its subgraph, in three levels](2026-12-05-describe-a-module-to-the-commands-model-by-its-subgraph-in-three-levels.md) | Accepted |
 | 2026-12-05 | [Design the static start-discovery prototype after Netlify Build Info and Railpack](2026-12-05-design-static-start-discovery-after-netlify-build-info-and-railpack.md) | Accepted |
 | 2026-12-05 | [Do not use Alizer to choose the modules to start and observe](2026-12-05-do-not-use-alizer-to-choose-modules.md) | Accepted |
 | 2026-12-05 | [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md) | Accepted |
-| 2026-12-06 | [Keep `module_commands` v6 out of the pipeline until it passes its promotion gate](2026-12-06-keep-module-commands-v6-out-of-the-pipeline-until-it-passes-its-gate.md) | Accepted |
 | 2026-12-09 | [Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md) | Accepted |
 | 2026-12-09 | [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md) | Accepted |
 | 2026-12-11 | [Leave UI detection a stub with a declared gap until a person configures an engine](2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md) | Accepted |
-| 2026-12-12 | [Prepare each module from its CI and project declarations](2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md) | Accepted |
-| 2026-12-12 | [Gather the commands of every module, then let the model select](2026-12-12-gather-the-commands-of-every-module-then-let-the-model-select.md) | Accepted |
-| 2026-12-13 | [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-13-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md) | Proposed |
 | 2026-12-14 | [Run a selected Codex in a read-only sandbox](2026-12-14-run-a-selected-codex-in-a-read-only-sandbox.md) | Accepted |
+| 2026-12-18 | [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md) | Accepted |
 
 ### Map, project file and UI
 

@@ -51,5 +51,5 @@ build and a start. The prototype had to take what they prove and leave out what 
 ## Related
 
 - [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
-- [Prepare each module from its CI and project declarations](2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md)
+- [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)
 - [Take command nodes from the build tool first, and read a file statically only as a fallback](2026-12-05-take-command-nodes-from-the-build-tool-first-and-read-files-statically-as-a-fallback.md)

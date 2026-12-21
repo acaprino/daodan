@@ -20,7 +20,8 @@ classifies each unit as the corpus' references do, with a large model and with a
   ([ADR](../../docs/adr/2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md);
   [step 4](../../docs/architecture/steps/04-find-modules.md)).
 
-In `daodan/` only the command line asks this task (`daodan delegate runnable`); no pipeline step does.
+In `daodan/` the command line asks this task (`daodan delegate runnable`), and so does the pipeline's per-module
+planner when the `commands` setting selects it (`module_commands.ensure`).
 
 ## Method
 

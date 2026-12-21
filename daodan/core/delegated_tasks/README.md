@@ -141,7 +141,7 @@ setting) it writes a stub and calls nothing; with no question it makes no call. 
 ## The `commands` task
 
 For each module, how the dynamic step prepares, starts and tests it
-([ADR](../../../docs/adr/2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md)). The
+([ADR](../../../docs/adr/2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)). The
 pre-map reports commands and prerequisites from build tools and CI. The model validates or corrects them and
 can construct a missing installation from project evidence. `VERSION` is 10 and the record is `commands-box.json`.
 
@@ -224,9 +224,10 @@ input alone. `VERSION` is 10 and the record is `runnable-box.json`.
   names take).
 - **Where there is no judgement the module stays in** (`runnable.units`): every module when the record did not run,
   and each module without an answer. `runnable.registry` joins each row with the model's words by id.
-- **Who runs it**: only a request does, `daodan delegate runnable`; no pipeline step asks it. When the record exists
-  and its state is `ran`, the envelope builder (`daodan/core/visual.py`) reads its classifications; an unreadable
-  record there is a gap.
+- **Who runs it**: a request, `daodan delegate runnable`, and `run_and_observe` through `module_commands.ensure` when
+  the `commands` setting selects the per-module planner, which plans only the units `runnable.units` keeps. When the
+  record exists and its state is `ran`, the envelope builder (`daodan/core/visual.py`) reads its classifications; an
+  unreadable record there is a gap.
 
 ## Commands
 
