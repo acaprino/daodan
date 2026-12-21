@@ -500,17 +500,23 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
-   "attende": null,
-   "nota": null,
+   "stato": "attende",
+   "attende": {
+    "che": "risposta",
+    "testo": "Pubblicazione di W1 da autorizzare. Per chiudere serve Verify su develop con i dodici casi.",
+    "comando": ""
+   },
+   "nota": "21 dicembre 2026. Dodici casi su npm, PyPI e crates.io nel ramo W1. Esiti da misurare su GitHub, compresi i tre controlli sulle fonti private.",
    "criteri": [
     {
      "testo": "I casi distinguono corrispondenza, nessun avviso e copertura assente, e Verify su develop li esegue",
-     "stato": "aperto",
-     "prova": null
+     "stato": "da-ci",
+     "prova": "tests/test_security.py::test_minimum_product_recorded_selection è compreso in .github/verify.json. Manca la corsa su develop."
     }
    ],
-   "prove": [],
+   "prove": [
+    "401e9f2d6"
+   ],
    "madre": null
   },
   {
@@ -557,11 +563,12 @@
     {
      "testo": "I cinque test sono nel repository e ciascuno nomina formato e canale",
      "stato": "provato",
-     "prova": "tests/test_codebase_map_secret_mask.py e benchmarks/minimum-product/README.md. Cinque gruppi storici distinti per formato e canale."
+     "prova": "tests/test_secrets_minimum_product.py e benchmarks/minimum-product/README.md. Cinque gruppi storici distinti per formato e canale."
     }
    ],
    "prove": [
-    "8d8ffdf0f"
+    "8d8ffdf0f",
+    "b995792e4"
    ],
    "madre": null
   },

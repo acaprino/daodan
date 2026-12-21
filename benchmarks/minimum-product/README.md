@@ -155,6 +155,28 @@ evidence for one identity counts once. A missing site counts as a false fusion o
 before reconciliation and a peer from a different module survived at that method and path.
 Unlabelled files are outside this comparison. All 11 expected entries and the small test await measurement.
 
+## D07.1 · Pilot
+
+The [five project targets](../module-runtime/README.md) separate commands reported by the project,
+proposed commands and unlabelled goals. D07.3 needs a separate authorized run.
+
+## D09.1 · Recorded component versions
+
+[The twelve cases](../../tests/test_security.py) use the existing synthetic catalog and recorded selections.
+Each ecosystem has an affected version with one expected advisory, a fixed version with no match, the same
+name and version with only a private registry declared, and an unavailable catalog. The last two controls
+require an explicit gap in coverage. An absent catalog cannot establish that a component is safe.
+A private registry alone cannot establish the identity of a public package.
+
+| Ecosystem | Affected | Fixed | Advisory |
+| --- | --- | --- | --- |
+| npm | 2.1.0 | 2.1.1 | MAL-a |
+| PyPI | 1.9 | 1.10 | CVE-2000-0001 |
+| crates.io | 1.9.9 | 2.0.0 | RUSTSEC-test |
+
+[Verify on Linux](../../.github/verify.json) includes `test_minimum_product_recorded_selection`.
+Record the results for each outcome and the run on `develop` before closing D09.1. Execution pending.
+
 ## D10.1 · Isolation
 
 The [host program inventory and runtime matrix](isolation.md) identify existing tests and the missing
