@@ -18,3 +18,7 @@ for a scanner defect reproduced in at least two independent projects. Preserve t
   both accept `mkdocs.yml`. NormCap and GeoLibre declare and invoke Zensical. Paperless uses its TOML configuration.
   Atuin declares [Material](https://squidfunk.github.io/mkdocs-material/getting-started/), locks MkDocs and runs
   `mike deploy` in `docs`. Its Cargo root must not inherit the documentation stack.
+
+The first scan found Atuin's three documentation files in the inventory, marked as documentation and withheld
+from the recognizer. Before editing its rules, add two isolated controls with identical configuration. Only one
+declares `mkdocs-material`. Require both MkDocs and Material there, neither on the configuration alone.

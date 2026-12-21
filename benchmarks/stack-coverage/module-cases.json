@@ -28,6 +28,12 @@
     {"root": "docs", "sites": ["docs/mkdocs.yml:9", "docs/pyproject.toml:7", "docs/uv.lock:434", ".github/actions/docs-deploy-main/action.yml:10"], "present": ["mkdocs", "mkdocs-material"], "absent": ["zensical"]},
     {"root": ".", "sites": ["Cargo.toml:1"], "absent": ["mkdocs", "mkdocs-material", "zensical"]}
   ],
+  "material-only": [
+    {"root": ".", "sites": ["requirements.txt:1", "mkdocs.yml:1"], "present": ["mkdocs", "mkdocs-material"], "absent": ["zensical"]}
+  ],
+  "config-only": [
+    {"root": ".", "sites": ["mkdocs.yml:1"], "absent": ["mkdocs", "mkdocs-material", "zensical"]}
+  ],
   "pylock-only": [
     {"root": ".", "sites": ["pylock.toml:1"], "absent": ["uv"]}
   ],

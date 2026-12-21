@@ -55,6 +55,7 @@ def record(manifest, cases):
     stack, facts, tech = [read(folder / f"{name}.json") for name in ("stack", "premap", "technologies")]
     with open_snapshot(manifest) as store:
         inventory = {path for path, _ in store.iter_listed()}
+        excluded = store["excluded"]
     tools = stack["tools"]
     sources = {s["source"].split("@")[0]: s for s in facts["sources"]}
     selected = {name: {k: sources[name][k] for k in ("source", "state", "commands") if k in sources[name]}
@@ -90,7 +91,10 @@ def record(manifest, cases):
         keys = premap.IDENTITY[facet][0]
         counts[facet] = {"total": len(items), "distinct": len({tuple(row.get(k) for k in keys) for row in items})}
     files = sorted({site.rsplit(":", 1)[0] for case in cases for site in case["sites"]})
-    return {"checkers": stack["checkers"], "inventory": {p: p in inventory for p in files}, "tools": tools,
+    omitted = {p: e["why"] for p in files for e in excluded
+               if p == e["path"].rstrip("/") or p.startswith(e["path"].rstrip("/") + "/")}
+    return {"checkers": stack["checkers"], "inventory": {p: p in inventory for p in files},
+            "excluded": omitted, "tools": tools,
             "gaps": dict(Counter(gap["kind"] for gap in stack["gaps"])), "sources": selected,
             "services": [[s["declared_in"], s["name"]] for s in facts.get("configured_services", [])
                          if s["declared_in"].split("#")[0] in files],
