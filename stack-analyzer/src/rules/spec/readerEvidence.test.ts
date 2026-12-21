@@ -12,7 +12,7 @@ import { FakeProvider } from '../../provider/fake.js';
 
 import type { Payload } from '../../payload/index.js';
 
-async function scan(files: Record<string, string>): Promise<Payload> {
+async function scan(files: Record<string, string>, skipDirs?: string[]): Promise<Payload> {
   const dirs = new Map<string, Set<string>>();
   for (const file of Object.keys(files)) {
     let folder = '/';
@@ -25,6 +25,7 @@ async function scan(files: Record<string, string>): Promise<Payload> {
     }
   }
   const provider = new FakeProvider({
+    skipDirs,
     paths: Object.fromEntries([...dirs].map(([dir, entries]) => [dir, [...entries]])),
     files: Object.fromEntries(Object.entries(files).map(([name, text]) => ['/' + name, text])),
   });
@@ -887,11 +888,12 @@ const second = 'https:\/\/api.openai.com/v2';`,
 });
 
 async function toolSites(tech: string, files: Record<string, string>): Promise<string[]> {
-  const result = await scan(files);
+  // Daodan supplies the inventory explicitly, including files under vendor.
+  const result = await scan(files, []);
   const all = [result, ...result.childs].flatMap((c) => c.toJson('').evidence);
   return all
     .filter((entry) => entry.tech === tech)
-    .map((entry) => entry.path + (entry.line !== undefined ? ':' + entry.line : ''))
+    .map((entry) => entry.path + (entry.line === undefined ? '' : ':' + entry.line))
     .sort();
 }
 
@@ -967,9 +969,9 @@ test('records literal pip installs in Docker build commands without mistaking uv
 });
 
 test('locates pip in workflow run steps and ignores prose, uses and other shells', async () => {
-  const workflow = '.github/workflows/test.yml';
+  const ci = '.github/workflows/test.yml';
   const files = {
-    [workflow]: [
+    [ci]: [
       'on: push',
       'jobs:',
       '  test:',
@@ -986,5 +988,5 @@ test('locates pip in workflow run steps and ignores prose, uses and other shells
     ].join('\n'),
   };
 
-  expect(await toolSites('pip', files)).toStrictEqual(['/' + workflow + ':8', '/' + workflow + ':9']);
+  expect(await toolSites('pip', files)).toStrictEqual(['/' + ci + ':8', '/' + ci + ':9']);
 });
