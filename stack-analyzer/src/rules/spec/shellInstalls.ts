@@ -26,7 +26,7 @@ function ffmpegOperand(program: string, args: Node[]): Node | undefined {
             'assume-yes': { type: 'boolean', short: 'y' },
           },
     });
-    const hit = parsed.tokens.find((item) => item.kind === 'positional' && item.value === 'ffmpeg');
+    const hit = parsed.tokens?.find((arg) => arg.kind === 'positional' && arg.value === 'ffmpeg');
     if (hit) return operands[hit.index];
   } catch {
     return;
