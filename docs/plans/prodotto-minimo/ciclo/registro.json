@@ -1163,13 +1163,9 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "attende",
-   "attende": {
-    "che": "risposta",
-    "testo": "D04.2 in revisione. Attende l’esito della revisione della PR #137 sulla scrittura di premap.json e sulla ripresa dal passo 8.",
-    "comando": ""
-   },
-   "nota": "20 dicembre 2026. PR #137 integrata in develop. Il passo 4 scrive premap.json e il passo 8 ricontrolla il modello alla ripresa. La misura fast di D04.1 è invariata. La misura full resta quella originale.",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. Chiusa dopo la revisione della PR #137. Solo FindModules scrive premap.json. I controlli di ripresa sono verdi anche su 08c7b4978. La misura rapida di D04.1 conserva 135 firme su 135. Nessuna nuova corsa completa.",
    "criteri": [
     {
      "testo": "Un test dimostra che con modello valido, assente e scaduto nessun passo oltre il 4 scrive il file, anche in una ripresa parziale della pipeline",
@@ -1192,7 +1188,15 @@
     "6eefc390",
     "955da3278"
    ],
-   "madre": null
+   "madre": null,
+   "storia": [
+    {
+     "giro": 10,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Rivisti il punto di scrittura, il recupero del modello, la documentazione e i risultati del confronto su 15 progetti. Verify su develop comprende tests/test_premap_ownership.py. https://github.com/acaprino/daodan/actions/runs/50865311471/job/156997800792. D06.2 può partire."
+    }
+   ]
   },
   {
    "codice": "D04.3",
@@ -4813,6 +4817,17 @@
     "D03.2"
    ],
    "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 10,
+   "data": "2026-12-21",
+   "testa": "08c7b4978b5eeb2c0593e3ff5015a7f34ad956db",
+   "eseguite": [],
+   "chiuse": [
+    "D04.2"
+   ],
    "riparazione": false,
    "nota": ""
   }

@@ -4,7 +4,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json), i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). La [verifica D03.2b](../../../benchmarks/stack-coverage/ownership.md) distingue i moduli osservati in Kiri dalle attribuzioni della scansione rapida. La sezione 3 riporta la sequenza delle attività principali.
 
-**Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. D04.2 e D17.1 sono in revisione dopo l’integrazione delle PR #137 e #138 in `develop`. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 aspetta cinque risposte. In W6, dopo D17.1, D17.2 deve produrre e verificare i rapporti dei due nuovi casi prima che partano D17.3 e D17.4.
+**Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. In W2 la chiusura di D04.2 porta a 3 su 12 le attività principali completate e sblocca D06.2. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 aspetta cinque risposte. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
 
 **Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue, di cui 18 ancora aperte.
 
@@ -166,7 +166,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 |  | Fatta · #143 |
 | 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 |  | Fatta · #143 |
 | 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 e sotto-attività |  | Da fare · D03.2a verificata nella PR #139 |
-| 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 |  | In revisione · #137 |
+| 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 |  | Fatta · #137 |
 | 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 |  |  |
 | 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 |  |  |
 | 23 | D04.5 Monorepo pnpm, Yarn e Bun | W2 | correzione | D04.1, D28.2, DR-D7 |  | Pronta |
@@ -323,7 +323,7 @@ Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 10 | D04.1 Moduli attesi e rilevati | W1 | misura | Nessuna | Fatta |
-| 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 | In revisione · #137 |
+| 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 | Fatta · #137 |
 | 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 | Da fare |
 | 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 | Da fare |
 | 23 | D04.5 Monorepo pnpm, Yarn e Bun (nuova) | W2 | correzione | D04.1, D28.2, DR-D7 | Pronta |
@@ -1858,7 +1858,7 @@ Dieci tecnologie hanno supporto `full` nel registro ma la sola regola `catalogue
 | Viene dopo | D04.1 Moduli attesi e rilevati (fatta): serve «casi di controllo sulle radici e sul modello» |
 | Sblocca | D06.2 |
 | Corsa a pagamento | No |
-| Stato | 20 dicembre 2026 · In revisione. [PR #137](https://github.com/acaprino/daodan/pull/137) integrata in `develop` con `955da3278`. |
+| Stato | 21 dicembre 2026 · Fatta. [PR #137](https://github.com/acaprino/daodan/pull/137) integrata in `develop` con `955da3278`. [Verify su `08c7b4978`](https://github.com/acaprino/daodan/actions/runs/50865311471/job/156997800792) conferma i test di ripresa. |
 | Nel foglio Jira | Sì: livello 2, priorità Medium |
 
 **Obiettivo.** Solo il passo 4 scrive premap.json; gli altri passi lo leggono senza effetti.
