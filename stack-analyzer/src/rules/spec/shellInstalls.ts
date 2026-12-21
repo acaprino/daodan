@@ -41,7 +41,8 @@ export async function shellInstalls(
   if (script.length > MAX_SOURCE_BYTES || !(script.includes('pip') || script.includes('ffmpeg')))
     return;
   const parser = await bundledParser('bash');
-  const tree = parser.parse(script);
+  // Docker normalizes CRLF before passing a continued RUN instruction to the shell.
+  const tree = parser.parse(script.replaceAll('\r\n', '\n'));
   if (!tree) return;
   try {
     if (tree.rootNode.hasError) return;

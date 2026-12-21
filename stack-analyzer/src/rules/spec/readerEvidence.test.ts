@@ -1085,7 +1085,15 @@ test('locates FFmpeg package operands in build instructions, including continued
       'RUN apk add ffprobe ffmpeg-libs',
       'RUN pip install ffmpeg',
     ].join('\n'),
+    'win/Dockerfile': 'FROM debian\r\nRUN apt-get install -y \\\r\n  curl \\\r\n  ffmpeg\r\n',
+    '.github/workflows/build.yml':
+      'on: push\njobs:\n  build:\n    steps:\n      - run: apk add --no-cache ffmpeg',
   };
 
-  expect(await toolSites('ffmpeg', files)).toStrictEqual(['/Dockerfile:3', '/Dockerfile:8']);
+  expect(await toolSites('ffmpeg', files)).toStrictEqual([
+    '/.github/workflows/build.yml:5',
+    '/Dockerfile:3',
+    '/Dockerfile:8',
+    '/win/Dockerfile:4',
+  ]);
 });
