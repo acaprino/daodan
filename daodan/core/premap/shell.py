@@ -54,6 +54,12 @@ def written(script: str, *, strict: bool = False, single: bool = False) -> list[
     """Each simple command of `script` as `(assigned, words, line, whole)`: `line` the lines it is written on, its
     continuations joined (a `\\` and a newline are a space), as a gap names it; `whole` false where the tree has an
     error or a missing node in it. A single argument vector must occupy the entire input."""
+    sites = command_sites(script, strict=strict, single=single)
+    return None if sites is None else [row for _node, row in sites]
+
+
+def command_sites(script: str, *, strict: bool = False, single: bool = False):
+    """The same command vectors, retaining their AST nodes for statement scope and source locations."""
     loaded = _treesitter.get_parser("bash")
     if loaded is None:
         return None
@@ -77,7 +83,7 @@ def written(script: str, *, strict: bool = False, single: bool = False) -> list[
                     "" if value is None else _word(value, source))
         words = _words(node, source)
         line = "\n".join(rows[node.start_point[0]:node.end_point[0] + 1]).replace("\\\n", " ").strip()
-        found.append((assigned, words, line, not node.has_error))
+        found.append((node, (assigned, words, line, not node.has_error)))
     return found
 
 

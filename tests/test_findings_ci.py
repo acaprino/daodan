@@ -782,6 +782,18 @@ def test_gitlab_distinguishes_build_targets_and_never_resolves_external_includes
     assert any(g["kind"] == "include_not_read" for g in gaps)
 
 
+def test_ci_keeps_conditional_sites_without_turning_them_into_runs_or_exporting_shell_text():
+    gitlab = {"release": {"script": ["set -e\ncd app\nmake first\ncd lib\nmake second"]}}
+    facts, _ = workflows((renovate.GITLAB, gitlab))
+    sites = facts["ci_jobs"][0]["alternatives"]
+    assert [(s["line"], s["cwd"]) for s in sites] == [(1, "."), (3, "app"), (5, "app/lib")]
+    assert "make second" not in json.dumps(sites)
+    script = 'case "${{ matrix.job }}" in\n  a) go test ./store/... ;;\nesac'
+    facts, _ = workflows((CI, {"jobs": {"unit": ubuntu(script)}}))
+    assert any(s.get("nested") and s["line"] == 2 for s in facts["ci_jobs"][0]["alternatives"])
+    assert not facts.get("tests")
+
+
 def test_a_ci_gap_of_what_a_job_runs_leaves_the_security_coverage_whole():
     """A `model_partial` of a CI file (a job's services or tests, an installation) says what the job runs, and hides no
     dependency: the security report stays whole. The same kind on a manifest still makes it partial."""

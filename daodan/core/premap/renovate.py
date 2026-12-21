@@ -93,7 +93,7 @@ from daodan.core.premap.module_graph import declared_image
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
 CACHE_KEYS = (
     "npm-registry-aliases-v3",
-    "ci-prerequisites-v6",
+    "ci-prerequisites-v7",
     "workflow-triggers-v4",
     "yarn-origins-v1",
     "package-roles-v1",
@@ -518,18 +518,50 @@ def _runner(command: list[str], runners) -> str | None:
     return runner
 
 
+def _chdir(words, cwd):
+    if (cwd is None or len(words) != 2 or words[1].startswith(("/", "~", "-"))
+            or any(c in words[1] for c in "$`*?[")):
+        return None
+    target = posixpath.normpath(posixpath.join(cwd, words[1]))
+    return None if target == ".." or target.startswith("../") else target
+
+
 def _cd(script, cwd):
     """The leading literal directory changes in this shell. A computed target cannot bind a suite."""
     for group in shell.direct_commands(script):
         for _, words in group:
             if words[:1] != ["cd"]:
                 return cwd
-            if len(words) != 2 or words[1].startswith(("/", "~", "-")) or any(c in words[1] for c in "$`*?["):
-                return None
-            cwd = posixpath.normpath(posixpath.join(cwd, words[1]))
-            if cwd == ".." or cwd.startswith("../"):
-                return None
+            cwd = _chdir(words, cwd)
     return cwd
+
+
+def _alternatives(job, commands):
+    """Retain separate, non-executable sites even when a guard or argument prevents replay.
+
+    A site points into the original script, so no additional shell text or secrets go in the record.
+    GitLab shares a working directory between script items. Actions starts a new shell in every step.
+    """
+    sites, cwd = [], "."
+    for place, script, start in commands:
+        if start is not None:
+            cwd = posixpath.normpath(str(start))
+            if cwd.startswith(("/", "..")) or "$" in cwd:
+                cwd = None
+        for node, (_, words, line, whole) in shell.command_sites(script) or ():
+            top = node.parent.type == "program"
+            if words[:1] == ["cd"]:
+                cwd = _chdir(words, cwd) if top or node.parent.type == "list" else None
+                continue
+            site = {"declared_in": place, "line": node.start_point.row + 1,
+                    "bytes": [node.start_byte, node.end_byte], "cwd": cwd}
+            if not whole or "${{" in line or any("$" in w or "`" in w for w in words):
+                site["computed"] = True
+            if not top:
+                site["nested"] = True
+            sites.append(site)
+    if sites:
+        job["alternatives"] = sites
 
 
 def _gitlab_folders(lines):
@@ -1095,10 +1127,14 @@ def _gitlab_runs(doc: dict, job: dict) -> bool:
     return not _gitlab_guarded(job) and not tagged
 
 
+def _gitlab_job(rel, doc, job_id, job):
+    return {"declared_in": f"{rel}#{job_id}", "ubuntu": True if _gitlab_runs(doc, job) else None}
+
+
 def _gitlab_ci_jobs(rel: str, doc) -> list[dict]:
     """Each job of GitLab's pipeline `doc` with a script as the `ci_jobs` facet states it: true where Daodan runs its
     lines (`_gitlab_runs`), else null."""
-    return [{"declared_in": f"{rel}#{job_id}", "ubuntu": True if _gitlab_runs(doc, job) else None}
+    return [_gitlab_job(rel, doc, job_id, job)
             for job_id, job, _lines in _gitlab_jobs(rel, doc)] if isinstance(doc, dict) else []
 
 
@@ -1303,9 +1339,11 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
             found, said = _gitlab(rel, doc)
             services, gaps = services + found, gaps + said
             before += _gitlab_steps(rel, doc, [*tests, *declared], read, claimed)
-            jobs += _gitlab_ci_jobs(rel, doc)
             for job_id, job, lines in _gitlab_jobs(rel, build_units._table(doc)):
-                if not _gitlab_runs(doc, job):
+                summary = _gitlab_job(rel, doc, job_id, job)
+                _alternatives(summary, ((site, script, None) for site, script in lines))
+                jobs.append(summary)
+                if not summary["ubuntu"]:
                     gaps.append({"kind": "model_partial", "path": f"{rel}#{job_id}", "detail": GITLAB_UNRESOLVED})
                 for (site, script), cwd in zip(lines, _gitlab_folders(lines)):
                     if cwd is None:
@@ -1319,7 +1357,15 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
             services, steps, gaps = services + _services(rel, doc), steps + found, gaps + said
             before += _ci_steps(rel, doc, [*tests, *declared], read, claimed)
             builds += _ci_builds(rel, doc)
-            jobs += _ci_jobs(rel, doc)
+            for summary in _ci_jobs(rel, doc):
+                key = summary["declared_in"].removeprefix(f"{rel}#jobs.")
+                job = build_units._table(doc["jobs"].get(key))
+                folder = _directory(job) or _directory(doc) or "."
+                _alternatives(summary, ((f"{summary['declared_in']}.steps.{n}", step["run"],
+                                         step.get("working-directory") or folder)
+                                        for n, step in enumerate(job.get("steps") or [])
+                                        if isinstance(step, dict) and isinstance(step.get("run"), str)))
+                jobs.append(summary)
     # A setup step without a test binding has no observer to report it.
     gaps.extend({"kind": "model_partial", "path": item["declared_in"], "detail": item["cause"]}
                 for item in before if "cause" in item and not item.get("tests"))
