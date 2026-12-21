@@ -678,3 +678,41 @@ Use `--smoke NORMCAP` for the desktop suite and `--smoke NORMCAP_DBUS` to includ
   where Ubuntu already provides the executable.
 - Run `ap-5oODVwHg8U1QldI5hsCcDH` added both proposed D-Bus packages. The portal answered without the
   `org.freedesktop.portal.Screenshot` interface. The same three tests failed and the app stayed blocked.
+
+## D07.1 · Base pilot targets before execution
+
+Freeze the five [W1 revisions](../minimum-product/cases.tsv) and the [module targets](pilot-targets.tsv)
+before D07.3. Reproduce the table with `python -I -B benchmarks/module-runtime/pilot_targets.py`.
+The identifiers below are one-based positions in each pinned `examples/<case>/commands.json`.
+The table links every suite and launch to its declaration. It also names each graph module without its own
+test or start label. There are 100 declared commands, one proposal and 29 unlabelled module/kind pairs.
+Do not count alternate invocations, documentation recipes or CI wrappers as additional successful starts.
+
+| Project and revision prefix | Required suite evidence | Required launch evidence |
+| --- | --- | --- |
+| NormCap `acaccb7604d5` | Root quick suite 10 or the including CI suite 5 | 2 or 4 opens a responsive Qt window in the virtual display |
+| Healthchecks `6c05a7adf266` | Root Django suite 1 or 2 | 6–9, one Django server answers a local HTTP request |
+| Paperless-ngx `c3fa454ffad4` | Backend 3 or 4, frontend 16 or 28 with all shards, browser suite 17 or 29 | Backend 40 and frontend 21 or equivalent each answer locally. Report consumer 41 and workers separately |
+| Alacritty `791efff6d74c` | Workspace 1 or 2, terminal 4, Linux feature suites 5 and 6 | 7 or 33 opens a responsive terminal window. Darwin 3 is inapplicable on Linux |
+| LLDAP `99c510a7a603` | Workspace 3 or equivalent with member results for 4–11, server checks 12–16 | Server 17 or 18 accepts its health check and local LDAP query. Migration and password tools are separate administrative commands |
+
+One unit per named objective, with the original command, module, exit status, duration and evidence saved.
+For a suite require exit zero and at least one test executed. For a service require an application response,
+for a desktop launch a live window and a successful interaction. A process ID alone leaves the launch
+`not_verified`. A successful launch is `ready`. An error or timeout is failed with its cause. A refusal or
+unmet prerequisite is skipped with its cause. Both stay in the denominator. Only an explicit platform
+mismatch or absence of that capability is inapplicable. Keep missing references separate. Attempt the
+start even if tests fail and report the two outcomes independently. Record discovery of the remaining
+declared commands separately, without running administrative operations to improve the score.
+
+For one **authorized D07.3 run only**, from the repository root, use
+
+```sh
+uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --groups base-1 --out runs/d07-base
+```
+
+[The launcher](pilot.py) enables verification and automatic network approvals within this pilot, with the
+planner, skills and corrections off. [The runner](modal_corpus.py) limits the group to five project VMs,
+four CPUs and 16,384 MiB each, 1,800 seconds per invocation and 1,860 seconds per VM. Leave
+`KIRI_MEMORY_GB` unset for automatic sizing. Stop at these limits. Report suite and launch ratios separately,
+plus the count of distinct causes and missing references. No baseline is recorded here.
