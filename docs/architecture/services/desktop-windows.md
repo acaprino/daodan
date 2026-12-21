@@ -87,6 +87,9 @@ the one that presses it.
   that asks a value and a list's row are read and not pressed. Daodan accepts both `push button` and
   `button` and preserves the exact role for the second check. The [GTK 3 benchmark](../../../benchmarks/ui-vision/agent.md)
   observed `button` with libatspi 2.56.2.
+- **A window that changed.** After the first attempt the ordinary batch [checks the window](../../adr/2026-12-21-stop-native-actions-when-the-window-changes.md)
+  before every further attempt. The original X11 ID must be the only visible top-level input/output window.
+  The guided visit can renew the reading and verify its next target.
 - **A control that changed.** Before a press the reader finds the control again at its path, with its role and
   name; one that is no longer there is not pressed (`not_found_again`).
 - **What a reading left unread.** `complete` is false where the reader stopped at a limit (`cut`, a control past
@@ -133,15 +136,15 @@ is outside the wait, as it was outside the pause.
 | What happens | What the result says |
 |---|---|
 | No reader has the window's controls | `window_not_explored`, with the cause: no Tk application answered (or why Tk's reader gave no reading, `tk_failed`) and the bus holds no tree |
-| A press opens a modal dialog in a Tk app | the presses after it fail, each with the window that holds the grab |
+| The original window disappears, changes or has company | `window_not_explored` with the skipped count. The controls carry `window_unavailable`, `window_changed` or `multiple_windows` and `not_delivered` |
 | The start is not a Python app under the recorder | `window_not_explored`: the controls are read and counted, none is pressed |
 | A press ends the app (a «Quit», a «Close») | `window_not_explored`, naming the control: the ones after it are not pressed |
 | More than 40 presses, or 240 s of them | `explore_cap` |
 | The recorder does not answer a mark | `call_tree_not_recorded`, with how many presses |
 
-Known and not handled: what a press reveals (a dialog, a second window, another page of a tab) is not read again;
-a press that opens a modal dialog leaves it open for the presses after it; one start and one reading per app. Each
-is written when a measure on two cases asks for it ([the rules](../../../benchmarks/gui-python/README.md#decision-rule)).
+The ordinary batch uses one reading per start. It leaves controls revealed by a press for a later visit.
+The [native sequence](../../../benchmarks/gui-atspi/README.md#remaining-actions-from-a-previous-window) checks
+this against the events recorded by each application.
 
 ## The dependency check
 

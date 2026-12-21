@@ -203,3 +203,33 @@ writes only the state needed to check the [native visit](sequence.cjs).
 ```sh
 modal run tests/modal_engine_pytest.py --command "env DAODAN_SEQUENCE_SMOKE=1 python -B -m pytest -p no:cacheprovider -s benchmarks/gui-atspi/test_window_sequence.py -q --tb=short -rs"
 ```
+
+### Remaining actions from a previous window
+
+For D12.2 add a third visit per toolkit. Put a second enabled action on Home
+after Open. When Home disappears, Discard must never reach the app. Expect the
+batch to retain the first press and stop the old sequence with a reason before
+dispatching Discard. Keep both earlier visits, including the guided Save.
+Require at least two toolkits with the same missing check before changing the
+shared driver. Filtering by widget state and matching duplicates remain in D12.4.
+
+Check two more visits before choosing the guard. If Home stays visible alongside
+Details, an ambiguous window must stop the batch. If Open leaves Home as the
+only window, both actions must still run. Measure the application's own events
+independently of what the reader reports.
+
+| What Open leaves visible | Earlier batch | Batch with the X11 check |
+| --- | --- | --- |
+| Details alone | Qt 6 invoked the hidden Discard. Tk and GTK 4 tried and failed to locate it. | All three skipped Discard with `window_changed`. |
+| Both windows | All three invoked Discard. | All three skipped with `multiple_windows`. |
+| Home alone | Both actions on all three. | Both actions on all three. |
+
+Each stopped batch kept Open with its recorded calls and reported
+`window_not_explored` for the remaining control. No unexpected action reached the
+app in the six changed or ambiguous cases. The three guided visits still
+rejected the stale reference and reached Save. Reuse the command above for
+all 15 visits. [The Node test](../../tests/ui_gestures.test.cjs) checks that a
+failed probe leaves two targets untouched without opening a new interval.
+[The host test](../../tests/test_codebase_map_dynamic_app.py) covers the Tk
+dialog and the PyQt5 window with no usable controls. The latter remains
+`window_not_explored`.

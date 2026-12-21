@@ -1706,6 +1706,7 @@ const recorder = { mark: async () => { marks.push(marks.length); return app.ende
   : { ok: true, python: '3.13', sites: marks.length === 2 ? [{ file: 'main.py', line: 1 }] : [] }; } };
 const readers = [];
 const ask = async ([, asked], _limit, reader) => {
+  if (reader === 'window_probe.py') return { id: '0x1' };
   readers.push(reader);
   const { name, path } = JSON.parse(asked);
   if (name === 'Gone') return { pressed: false, reason: 'not_found_again' };
@@ -1718,7 +1719,7 @@ const answers = (tk, bus = []) => async (args, _limit, reader) => { asked.push([
   return reader === 'window_tk.py' ? tk : { apps: 1, nodes: 3, controls: bus }; };
 const save = control('push button', 'Save', ['tk', '.save']);
 (async () => {
-  const found = await pressWindow(reading, recorder, app, 'Shop', ask);
+  const found = await pressWindow(reading, recorder, app, 'Shop', ask, undefined, '0x1');
   const byTk = await readWindow(7, answers({ by: 'tk', apps: 1, nodes: 2, controls: [save] }));
   const bare = await readWindow(7, answers({ by: 'tk', apps: 1, nodes: 1, controls: [] }));
   const hybrid = await readWindow(7, answers({ by: 'tk', apps: 1, nodes: 1, controls: [] }, [save]));
@@ -1907,10 +1908,14 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
                    check=True, timeout=90)
     result, gaps = app._outcome(one, 0, None, "0", out, explore=True)
     by_tk, kinds = title == "Daodan Tk test", [gap["kind"] for gap in gaps]
-    # Tk answers for its own window and its controls are pressed under the recorder: nothing is left to say of it.
+    # Tk opens a dialog with one pending action from the original window.
     # PyQt5's wheel puts no control on the accessibility bus: its window stays unexplored
     if recorded:
-        assert kinds == ([] if by_tk else [app.WINDOW_GAP]), gaps
+        assert kinds == [app.WINDOW_GAP], gaps
+        if by_tk:
+            assert gaps[0]["controls"] == 1 and "more than one window" in gaps[0]["detail"]
+        else:
+            assert not result.get("explored", {}).get("pressed")
     else:
         assert app.UNRECORDED in kinds, gaps
     assert result["state"] == "ready" and result["port"] is None, result
@@ -1932,14 +1937,14 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     assert first in {one["name"] for one in app._startup(out, 0)}, result
     if by_tk:
         # each press ran the project's handler, which calls `note`: a button's `invoke`, a menu's, and one that
-        # opens a modal dialog and does not return. The dialog then holds the grab: the button after it is not pressed
+        # opens a modal dialog and does not return. The batch stops before dispatching the button after it.
         *pressed, after = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))["pages"][0]["controls"]
         assert [(one["name"], one["state"], one["action"]) for one in pressed] == [
             ("Save", "pressed", "invoke"), ("About", "pressed", "invoke"), ("Ask", "pressed", "invoke")], pressed
         assert all("note" in {site["name"] for site in one["server_sites"]} for one in pressed), pressed
-        assert after["state"] == "failed" and after["reason"].startswith("grabbed by "), after
-        assert {key: result["explored"][key] for key in ("pressed", "recorded", "failed")} == {
-            "pressed": 3, "recorded": 3, "failed": 1}, result
+        assert (after["state"], after["reason"], after["delivery"]) == ("skipped", "multiple_windows", "not_delivered")
+        assert {key: result["explored"][key] for key in ("pressed", "recorded", "failed", "skipped")} == {
+            "pressed": 3, "recorded": 3, "failed": 0, "skipped": 1}, result
 
 
 @pytest.mark.skipif(not os.environ.get("DAODAN_STACK_ANALYSER"), reason="requires the X11 tools in Modal")

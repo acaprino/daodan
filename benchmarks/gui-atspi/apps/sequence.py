@@ -5,6 +5,8 @@ from pathlib import Path
 import sys
 
 events = []
+mode = sys.argv[2]
+remaining = mode in {"remaining", "pair", "same"}
 
 
 def publish(title):
@@ -16,6 +18,9 @@ def publish(title):
 
 def opened(*_):
     events.append("Open")
+    if mode == "same":
+        publish("Home")
+        return
     show_details()
     publish("Details")
 
@@ -26,16 +31,24 @@ def saved(*_):
     publish("Saved")
 
 
+def discard(*_):
+    events.append("Discard")
+    publish("Unexpected")
+
+
 if sys.argv[1] == "tk":
     import tkinter as tk
 
     home = tk.Tk()
     home.title("Home")
     tk.Button(home, text="Open", command=opened).pack()
+    if remaining:
+        tk.Button(home, text="Discard", command=discard).pack()
 
     def show_details():
         global details, rename
-        home.withdraw()
+        if mode != "pair":
+            home.withdraw()
         details = tk.Toplevel(home)
         rename = details.title
         rename("Details")
@@ -43,12 +56,19 @@ if sys.argv[1] == "tk":
 
     run = home.mainloop
 elif sys.argv[1] == "qt":
-    from PyQt6.QtWidgets import QApplication, QPushButton
+    from PyQt6.QtWidgets import QApplication, QPushButton, QVBoxLayout, QWidget
 
     application = QApplication([])
     home = QPushButton("Open")
-    home.setWindowTitle("Home")
     home.clicked.connect(opened)
+    if remaining:
+        button, home = home, QWidget()
+        layout = QVBoxLayout(home)
+        layout.addWidget(button)
+        other = QPushButton("Discard")
+        other.clicked.connect(discard)
+        layout.addWidget(other)
+    home.setWindowTitle("Home")
     home.show()
 
     def show_details():
@@ -58,7 +78,8 @@ elif sys.argv[1] == "qt":
         rename = details.setWindowTitle
         rename("Details")
         details.show()
-        home.hide()
+        if mode != "pair":
+            home.hide()
 
     run = application.exec
 else:
@@ -71,7 +92,15 @@ else:
         frame = Gtk.Window(title=title)
         button = Gtk.Button(label=label)
         button.connect("clicked", action)
-        frame.set_child(button)
+        if remaining and action is opened:
+            box = Gtk.Box()
+            box.append(button)
+            other = Gtk.Button(label="Discard")
+            other.connect("clicked", discard)
+            box.append(other)
+            frame.set_child(box)
+        else:
+            frame.set_child(button)
         frame.present()
         return frame
 
@@ -81,7 +110,8 @@ else:
         global details, rename
         details = window("Details", "Save", saved)
         rename = details.set_title
-        home.hide()
+        if mode != "pair":
+            home.hide()
 
     run = GLib.MainLoop().run
 

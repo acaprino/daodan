@@ -120,11 +120,15 @@ async function interval(recorder, dispatch, entry, gaps) {
 // Presses the controls of a reading, in the tree's order, each between two marks of the recorder: the calls of the
 // interval are what the press ran (`server_sites`, as a page's press has them). The result is one page of an
 // exploration (`app.EXPLORATION`), `window:/`, so the host places it as it places a page's.
-// shortcut for the batch: one start and one reading. A press that ends the app leaves the controls after it unpressed, and what a
-// press reveals (a dialog, a second window) is not read again; restart and read again when a measure asks for it.
+// The batch has one reading. Stop using it as soon as the original window is no longer the sole visible target.
+const LOST_WINDOW = {
+  multiple_windows: 'more than one window is visible',
+  window_unavailable: 'the current window could not be verified',
+  window_changed: 'a different window is visible',
+};
 async function pressWindow(reading, recorder, app, title, ask = askReader, guide, windowId) {
   const controls = [], seen = new Map(), hit = new Set(), gaps = [], started = Date.now();
-  let presses = 0, closedBy = null, silent = 0;
+  let presses = 0, closedBy = null, silent = 0, lost = null;
   async function press(control, proof, dispatch) {
     if (!dispatch && !WINDOW_ROLES.has(control.role)) return false;
     const key = `${control.role}\0${control.name}`, occurrence = guide && !dispatch ? 0 : seen.get(key) || 0;
@@ -135,6 +139,16 @@ async function pressWindow(reading, recorder, app, title, ask = askReader, guide
     const spent = presses >= WINDOW_LIMITS.presses;
     if (spent || (Date.now() - started) / 1000 > WINDOW_LIMITS.seconds) {
       hit.add(spent ? 'presses' : 'seconds'); Object.assign(entry, { state: 'skipped', reason: 'cap' }); return false;
+    }
+    if (!guide && presses && !lost) {
+      const current = windowId && await ask(['--current'], 1, 'window_probe.py');
+      if (current?.multiple) lost = 'multiple_windows';
+      else if (!current?.id) lost = 'window_unavailable';
+      else if (current.id !== windowId) lost = 'window_changed';
+    }
+    if (lost) {
+      Object.assign(entry, { state: 'skipped', reason: lost, delivery: 'not_delivered' });
+      return false;
     }
     presses += 1;
     const reader = WINDOW_READERS[reading.by] || WINDOW_READERS.atspi;
@@ -182,6 +196,8 @@ async function pressWindow(reading, recorder, app, title, ask = askReader, guide
     for (const control of reading.controls) await press(control);
   }
   const count = state => controls.filter(c => c.state === state).length;
+  if (lost) gaps.push({ kind: 'window_not_explored', controls: controls.filter(c => c.reason === lost).length,
+    detail: `The batch stopped because ${LOST_WINDOW[lost]}. The remaining controls were not pressed.` });
   const unpressed = controls.filter(c => c.reason === 'app_closed').length;
   if (closedBy && unpressed) gaps.push({ kind: 'window_not_explored', controls: unpressed,
     detail: `the press of "${closedBy.name}" (${closedBy.role}) ended the app: the ${unpressed} controls after it were not pressed` });
