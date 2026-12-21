@@ -2,6 +2,8 @@
 
 **Status · measured, 2026-12-18: neither arm advances.** The labels, the frozen inputs' script, the arms and the scoring are published before any
 model run, as the [spec](../../docs/specs/proposed/stack-review.md#decision-rule) asks. Run on 2026-12-18, see [Result](#result).
+Of the 132 labelled errors the model received one, and could correct none: see
+[Which errors reach the model](#which-errors-reach-the-model).
 
 ## Question
 
@@ -117,8 +119,8 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    2026-12-18 had been scored: an exact 163 left 11 calls unproven, every one of them 161 tokens (the one shift seen)
    above or below a pair that is 163 apart, so no arm was measured though no count showed a system message unread. An arm is scored only with its three repetitions in
    every case, and a repetition logged twice (two logs of one case) is refused: pass one log per case.
-   `pytest benchmarks/stack-review/score.py benchmarks/stack-review/ask.py benchmarks/stack-review/discover.py` runs
-   their offline checks.
+   `pytest benchmarks/stack-review/score.py benchmarks/stack-review/ask.py benchmarks/stack-review/discover.py
+   benchmarks/stack-review/received.py` runs their offline checks.
 
 ## Decision rule
 
@@ -189,6 +191,74 @@ The controls are listed apart and never enter the counts of the errors: a correc
 technology and Step 4 assigns it) and a correct absence (neither). For a control, received means that a sent question
 answers its label, whatever its decisions. The labels whose module is not in the frozen record are a third list: Step 4
 gave them no assignment to compare, so they are neither errors nor controls and are not among the 132.
+
+**Method.** `received.py`, offline. It writes [`received.json`](received.json), one row per error (`errors`), control
+(`controls`) and label without a module (`no_module`), and prints the counts below. A label's `label` is its position in
+its case's list in `cases.json`. Its test classifies again and compares the file.
+
+```sh
+python benchmarks/stack-review/received.py
+```
+
+One field was added after the first counts, and changes no reason: `can_change`, whether the review's own checks
+(`stack_review._drop`) would keep an answer that changes the assignment and cites every site of its question.
+
+**Result, 2026-12-21.** The model received 1 error of 132.
+
+| Case | Errors | Received | Module missing | Context not enough | Question not generated |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| actual | 2 | 0 | 0 | 1 | 1 |
+| healthchecks | 31 | 0 | 0 | 14 | 17 |
+| paperless-ngx | 23 | 1 | 0 | 18 | 4 |
+| normcap | 18 | 0 | 0 | 15 | 3 |
+| atuin | 29 | 0 | 17 | 12 | 0 |
+| alacritty | 29 | 0 | 0 | 20 | 9 |
+| all | 132 | 1 | 17 | 80 | 34 |
+
+Whatever the module, 89 technologies are in one place, 42 are not in the record and one was sent.
+
+- **The budget is not the cause.** No error has a question that the budget left out. Of the 17 errors whose module is
+  missing, 9 are in one place and 8 are not in the record: more calls would add none of them. 16 are in modules the four
+  calls left out, one is in a module with no question.
+- **Context not enough is one structural case.** Of the 89 technologies in one place, one is an assignment that rests on
+  a file name (`mkdocs` in `normcap`). The other 88 are declared packages, and the record gives none of them a registry
+  id. The scanner's signs carry registry ids, so an import never becomes a site of such a package: it has only its
+  declarations (`stack_review._module_sites`), and a question needs two files. 82 of the 88 labels cite a second file of
+  the pinned source. The project shows it, the record does not.
+- **Question not generated.** The labels of the 42 technologies not in the record were read from configuration (13),
+  source (12), CI (10) and declarations (7). Of the declarations, three name a sibling crate, two are features of
+  `sqlx`, one is a Gradle project and one a Python package, none in the record of that module.
+- **The one error received could not be corrected.** `playwright` in `paperless-ngx` is a wrong assignment, asked with
+  one site. A `challenge` must cite two, so the checks would drop it. In its six runs (`results/`) the model answered
+  `support` twice and `unclear` once, and three times the call failed (`answer`).
+
+So no answer of any model could have corrected a labelled error with these inputs. The decision above stands for the
+review as built, but its zero corrections measure the questions, not how well a model answers them.
+
+The controls, apart:
+
+| Control | All | Received | Can change |
+| --- | ---: | ---: | ---: |
+| Correct presence | 65 | 40 | 14 |
+| Correct absence | 52 | 0 | 0 |
+
+No question names a correct absence, so the zero false additions of B and C test nothing. A false challenge that the
+checks would keep was possible on 14 of the 65 correct presences.
+
+60 labels have no module in the frozen record and are outside every count above: 55 of the 60 of `actual`, on 15 roots
+under `packages/`, and 5 of `atuin`, on `vendor/axoasset`. 50 say the technology is present, 10 absent. The record of
+`actual` has four modules (the root, a compose service and two of the Android project), and its frozen file gives no
+cause for the missing ones.
+
+**Limits.**
+
+- The frozen record keeps the assignments and the declared packages of a module, not the scanner's signs or the services.
+  `not_in_record` cannot tell no trace at all from a weak one. That a declared package is in one file is deduced from the
+  rule of `_questions`, which has not changed since the freeze.
+- A label's second file can be a lockfile, a document or another module's file. It does not prove that a question would
+  have passed the checks.
+- The order of the reasons decides 17 rows. Both states are in the file, so another order can be counted from it.
+- The inputs are those of 2026-12-18 (`b0399769`). Nothing was analysed again, so a later Daodan may record more.
 
 ## Limits
 
