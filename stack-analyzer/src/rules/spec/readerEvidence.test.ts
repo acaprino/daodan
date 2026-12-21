@@ -890,9 +890,10 @@ const second = 'https:\/\/api.openai.com/v2';`,
 async function toolSites(tech: string, files: Record<string, string>): Promise<string[]> {
   // Daodan supplies the inventory explicitly, including files under vendor.
   const result = await scan(files, []);
-  const all = [result, ...result.childs].flatMap((c) => c.toJson('').evidence);
-  return all
-    .filter((entry) => entry.tech === tech)
+  // scan flattens with merge, so each child's evidence is already at the root.
+  return result
+    .toJson('')
+    .evidence.filter((entry) => entry.tech === tech)
     .map((entry) => entry.path + (entry.line === undefined ? '' : ':' + entry.line))
     .sort();
 }
