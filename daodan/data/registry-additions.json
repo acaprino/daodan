@@ -1966,6 +1966,11 @@
    "by": "model"
   },
   {
+   "id": "docker-compose",
+   "category": "tool",
+   "by": "catalog"
+  },
+  {
    "id": "docker-hub",
    "by": "catalog",
    "category": "service"
@@ -8082,6 +8087,16 @@
    "id": "yii2",
    "by": "model",
    "type": "servizio o API"
+  },
+  {
+   "id": "zensical",
+   "site": "https://zensical.org/",
+   "by": "catalog"
+  },
+  {
+   "id": "zensical",
+   "by": "model",
+   "type": "schermata"
   },
   {
    "id": "zig",

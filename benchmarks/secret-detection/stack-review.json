@@ -126,7 +126,7 @@
     "ssg": [
       "assemble", "astro", "docsify", "docus", "docusaurus", "eleventy", "fumadocs", "gatsby", "gridsome",
       "hexojs", "hugo", "jekyll", "middleman", "mkdocs", "mkdocs-material", "roq", "slatedocs", "vitepress",
-      "vuepress"
+      "vuepress", "zensical"
     ],
     "test": [
       "archunit", "ava", "capybara", "chai", "dart-test", "detox", "exunit", "faker",
@@ -138,7 +138,7 @@
     ],
     "tool": [
       "alembic", "apache-beam", "apache_thrift", "avro", "axios", "broadway", "casbin", "cats", "clap", "click",
-      "cobra", "commitizen", "containerd", "dart-mappable", "dask", "dompurify", "ecto", "effectjs",
+      "cobra", "commitizen", "containerd", "dart-mappable", "dask", "docker-compose", "dompurify", "ecto", "effectjs",
       "elkjs", "elysiajs", "express", "fastify", "flutter-rust-bridge", "goacmelego", "graphiql",
       "graphql-client-rust", "grpc", "grpc-gateway", "gunicorn", "honojs", "horologist", "hyper-rust",
       "hyperscript", "imago", "jackson", "jinja", "jmeter", "jms-serializer", "json-net", "juniper",

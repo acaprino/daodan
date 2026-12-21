@@ -2,7 +2,7 @@
 
 [← Supported technologies](../technology-support.md) · [Interfaces](#interfaces) · [Frameworks](#frameworks) · [Libraries](#libraries) · [Tools](#tools) · [Services](#services) · [Without detection](#without-detection)
 
-Stack Analyzer `1.27.6-daodan.21` has [rules](../../stack-analyzer/src/rules/) for **1,337** of the **2,685** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
+Stack Analyzer `1.27.6-daodan.22` has [rules](../../stack-analyzer/src/rules/) for **1,339** of the **2,686** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
 
 ## Interfaces
 
@@ -26,7 +26,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Frameworks
 
-212 entries. A dash means no dedicated entry in that column.
+213 entries. A dash means no dedicated entry in that column.
 
 | Technology | Registry ID | Coverage | Reader | UI tags | Planner |
 | --- | --- | ---: | --- | --- | --- |
@@ -242,6 +242,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 | Yew | `yew` | 50% | — | — | — |
 | Yii2 | `yii2` | 50% | — | — | — |
 | Zend Framework | `zend-framework` | 50% | — | — | — |
+| Zensical | `zensical` | 50% | — | — | — |
 
 ## Libraries
 
@@ -469,7 +470,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Tools
 
-**185 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**186 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · .NET SDK
 
@@ -479,7 +480,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **C** · C, C#, C++, Capistrano, Capybara, Cargo, Chai, Chef, Clojure, CMake, COBOL, CoffeeScript, Commitizen, commitlint, Composer, containerd, Create React App, CSS, Cypress
 
-**D** · Dapr, Dart, dbt, Deno, Detox, Docker
+**D** · Dapr, Dart, dbt, Deno, Detox, Docker, Docker Compose
 
 **E** · Elixir, Esbuild, Eslint
 
@@ -583,7 +584,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Without detection
 
-**1,348 entries.** These entries have no Stack Analyzer rule. See [open work](../technology-support.md#open-work) for proposed integrations.
+**1,347 entries.** These entries have no Stack Analyzer rule. See [open work](../technology-support.md#open-work) for proposed integrations.
 
 **0–9 / symbols** · .NET, 3Scale
 
@@ -593,7 +594,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **C** · Cadence Workflow, CAEPE, CAIPE, CAMEL, CANN, Canonical Charmed Kubernetes, Canonical Kubernetes, Capsule, Capsule8, Carina, CARS TaiChu, Cartographer, Cartography, Carvel, Casdoor, Casper, Cassandra, cast.ai, Catalyst by Zoho, Catalyst Kubernetes Service, Catchpoint, Causely, CDEvents, CDK for Kubernetes (CDK8s), Cedar, Centreon, centron Managed Kubernetes, Ceph, Cerbos, cert-manager, CFEngine, Chaitin Tech, Chalice, Chaos Mesh, Chaos Toolkit, Chaosblade, chaoskube, ChaosMeta, Chaterm, Check Point, Checkmk, Chef Habitat, Chef Infra, Chef InSpec, Chelsio T6 Unified Wire 100GbE Adapters, China Mobile Cloud Cloud-native Application Security, China Mobile Cloud CNP, China Mobile KCS, China Mobile Panji PaaS Platform, Choreo, Chroma, Chronosphere, Cilium, Citrix ADC (formerly NetScaler ADC), Civo Kubernetes, Clair, Clever Cloud, Cloud 66 Skycap, Cloud Custodian, Cloud Foundry Application Runtime, Cloud Native Landscape, CloudARK KubePlus, CloudCasa by Catalogic Software, CloudEvents, Cloudflare Workers (Wasm), Cloudify, CloudLink-CMP, CloudMatos, CloudNativePG, CloudPilot AI, Cloudsmith, CloudTTY, CloudWeGo, Cloudwise Synthetic Monitoring, CloudZero, Clush EduPlace, Clusternet, Clusterpedia, CNI-Genie, Cocktail Cloud, Codefresh, Coder, CodeZero, CoHDI, Commvault, componentize-js, composefs, Concourse, Confidential Containers, Connect RPC, Conoa Proact Managed Container Platform, Container Network Interface (CNI), Container Storage Interface (CSI), container2wasm, containerd (Wasm), ContainerSSH, Contour, Control Plane Managed Kubernetes, ControlTheory, Copa, Cordum, Coredge Kubernetes Platform, CoreWeave Kubernetes Service (CKS), Coroot, Cortex, Cosmonic, Cosmonic (Wasm), CosmWasm, Couler, Cozystack, Crate.io, crates.io, Crew AI, CRI-O, cri-o (Wasm), Crossplane, crun, Crunchy Postgres Operator, CubeFS, CubeSandbox, Cubex, Cumulus, Curiefense, Curve, Curvine, CyberArk Conjur, Cybozu Kubernetes Engine, Cyclops, CYSO Managed Kubernetes
 
-**D** · Dalec, DaoCloud Enterprise, Dapr SDK, Dash0, Dashbird, Databend, DataBuff, DataCore Puls8, DataSet, DatenLord, Datera, Datica, Daytona, Deepchecks, DeepEval, DeepFlow, DeepSpeed, deepstream, Dell EMC, DeployHub, Depot, Desktop Kubernetes, DevCycle, Develocity, Devfile, DevSpace, DevStream, Devtron, Dex, Dfinity, DG-i Kubernetes Platform, Dgraph, Diamanti, Diamanti Kubernetes Engine, Dify, DigitalOcean Kubernetes, Direktiv, Distr, Distribution, Docker (Wasm), Docker Compose, Docker Hub, Docker Swarm, Docling, DolphinScheduler, Doris, Dosec, Dragonfly, DragonflyDB, Drasi, DriveScale, Druid, Dubbo, DX O2 by Broadcom
+**D** · Dalec, DaoCloud Enterprise, Dapr SDK, Dash0, Dashbird, Databend, DataBuff, DataCore Puls8, DataSet, DatenLord, Datera, Datica, Daytona, Deepchecks, DeepEval, DeepFlow, DeepSpeed, deepstream, Dell EMC, DeployHub, Depot, Desktop Kubernetes, DevCycle, Develocity, Devfile, DevSpace, DevStream, Devtron, Dex, Dfinity, DG-i Kubernetes Platform, Dgraph, Diamanti, Diamanti Kubernetes Engine, Dify, DigitalOcean Kubernetes, Direktiv, Distr, Distribution, Docker (Wasm), Docker Hub, Docker Swarm, Docling, DolphinScheduler, Doris, Dosec, Dragonfly, DragonflyDB, Drasi, DriveScale, Druid, Dubbo, DX O2 by Broadcom
 
 **E** · e2b, EaseAgent, Easegress, EaseMesh, Easy-Ngo, EasyStack Kubernetes Service (EKS), Eclipse Che, EDB, Edge Delta, EJBCA Community, eKuiper, Elastic, Elastic APM, ElastiFlow, Elastisys Welkin® based on Cluster API, Elastisys Welkin® based on Kubespray, Elastx Private Kubernetes, elfconv, Embrace, Emissary-Ingress, EMQX, emscripten, Encore, Endee, EnRoute OneStep Ingress, Envoy (Wasm), Envoy Gateway, Envoy-ai-gateway, EOS, Epsagon, Epsilla, Eraser, Ericsson Cloud Container Distribution, eunomia-bpf, EventMesh, Exoscale Scalable Kubernetes Service, ExponTech, external-secrets, Extism
 
