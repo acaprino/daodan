@@ -39,6 +39,9 @@ POM. Correct the XML and repeat the scan. Values that depend on an undeclared co
 
 The background run asks Maven for the effective reactor with active profiles. It supplies each module's coordinates,
 artifact name, description, source folders, workspace membership and edges to the other modules.
+Each aggregator owns only the reactor projects listed in its effective `<modules>`. Nested aggregators
+keep their own members regardless of the order Maven prints. A module path without a matching reactor
+project leaves a `model_partial` gap on the declaring POM.
 
 ## Commands Daodan runs
 

@@ -51,22 +51,34 @@ def test_uv_group_roots_and_diagnostics_do_not_create_packages():
     assert uv._tree(tree) == {uv.VIRTUAL: ["lint"], "app": ["lib"]}
 
 
-def test_maven_members_come_from_each_aggregator_even_if_a_leaf_is_first():
+@pytest.mark.parametrize("core", ["core", "core/pom.xml"])
+def test_maven_members_come_from_each_aggregator_even_if_a_leaf_is_first(core):
     def project(name, folder, *modules):
         entries = "".join(f"<module>{path}</module>" for path in modules)
         return (f"<project><groupId>g</groupId><artifactId>{name}</artifactId>"
                 f"<build><directory>/repo/{folder}/target</directory></build>"
                 f"<modules>{entries}</modules></project>")
 
-    pom = ('<projects xmlns="http://maven.apache.org/POM/4.0.0">'
-           + project("leaf", "app/samples/web")
-           + project("root", "app", "./samples", "core")
-           + project("core", "app/core")
-           + project("samples", "app/samples", "web")
-           + "</projects>")
+    projects = [project("leaf", "app/samples/web"), project("root", "app", "./samples", core),
+                project("core", "app/core"), project("samples", "app/samples", "web")]
     context = SimpleNamespace(inventory=SimpleNamespace(directories=set()))
-    result = maven.read(context, [{"cwd": "app"}], [{"root": "/repo", "stdout": pom, "returncode": 0}])
-    assert not result["gaps"]
-    assert result["facts"]["workspace"] == [
-        {"tool": "maven", "root": "app", "members": ["app/core", "app/samples"]},
-        {"tool": "maven", "root": "app/samples", "members": ["app/samples/web"]}]
+    for order in (projects, reversed(projects)):
+        pom = '<projects xmlns="http://maven.apache.org/POM/4.0.0">' + "".join(order) + "</projects>"
+        result = maven.read(context, [{"cwd": "app"}], [{"root": "/repo", "stdout": pom, "returncode": 0}])
+        assert not result["gaps"]
+        assert result["facts"]["workspace"] == [
+            {"tool": "maven", "root": "app", "members": ["app/core", "app/samples"]},
+            {"tool": "maven", "root": "app/samples", "members": ["app/samples/web"]}]
+
+
+def test_maven_missing_module_is_a_gap_without_a_fabricated_membership():
+    pom = """<project xmlns="http://maven.apache.org/POM/4.0.0">
+      <groupId>g</groupId><artifactId>app</artifactId>
+      <build><directory>/repo/target</directory></build>
+      <modules><module>missing</module></modules>
+    </project>"""
+    context = SimpleNamespace(inventory=SimpleNamespace(directories=set()))
+    result = maven.read(context, [{"cwd": "."}], [{"root": "/repo", "stdout": pom, "returncode": 0}])
+    assert "workspace" not in result["facts"]
+    [gap] = result["gaps"]
+    assert (gap["path"], gap["kind"]) == ("pom.xml", "model_partial")
