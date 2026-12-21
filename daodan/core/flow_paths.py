@@ -436,7 +436,7 @@ def _decision(manifest, rules, decision, update):
                 raise ValueError("an admitted flow already covers this entry")
             disposition = decision["disposition"]
             if disposition not in DISPOSITIONS:
-                raise ValueError(_REVIEW_REFUSED)
+                raise ValueError(f"the disposition {disposition!r:.80} is neither excluded nor unresolved")
             update["review"] = {"status": disposition, "card_id": card_id, "reason": review_reason(decision.get("reason"))}
             return update["review"]
         chain = _chain(links, card, decision, manifest, cacheable)
@@ -601,15 +601,17 @@ def orphan_effects(manifest, rules, offset=0, limit=20):
     return page
 
 
-def next_question(manifest: Path, rules: list[dict]):
-    """One fresh context per unreviewed classified control, resumed on the same evidence."""
+def next_question(manifest: Path, rules: list[dict], set_aside=()):
+    """One fresh context per unreviewed classified control, resumed on the same evidence. The cards `set_aside` are
+    not offered and still count as remaining."""
     links, cards, revision = _deck(manifest, rules)
     coverage = _effect_inventory(manifest, links, revision)
     reviewed = _reviews(manifest, links, cards, revision)
     counts = dict.fromkeys(("accepted", "excluded", "unresolved"), 0)
     for row in reviewed.values():
         counts[row["status"]] += 1
-    first = next((card for ident, card in cards.items() if ident not in reviewed), None)
-    return {"status": "pending" if first else "complete", "count": len(cards), "remaining": len(cards) - len(reviewed),
+    first = next((card for ident, card in cards.items() if ident not in reviewed and ident not in set_aside), None)
+    remaining = len(cards) - len(reviewed)
+    return {"status": "pending" if remaining else "complete", "count": len(cards), "remaining": remaining,
             "reviewed": counts, "effect_coverage": {k: coverage[k] for k in ("writes", "reached", "without_entry")},
             "question": _visible(first) if first else None}

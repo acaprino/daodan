@@ -7,8 +7,8 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**21 dicembre 2026 · base `develop` a `6259bf1bd`.** Delle 60 attività principali del prodotto minimo, 20 sono chiuse.
-Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, 4 in W2, 13 in W3, 7 in W4 e 12 in W5.
+**21 dicembre 2026 · base `develop` a `6259bf1bd`.** Delle 60 attività principali del prodotto minimo, 22 sono chiuse.
+Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, 4 in W2, 13 in W3, 5 in W4 e 12 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
 [D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).
@@ -64,6 +64,9 @@ Il [confronto su Polar e Dagster](../../../benchmarks/module-discovery/w2/README
 La [scansione rapida](../../../benchmarks/module-discovery/w2/README.md#fast-scans) sale da 106 a 123 moduli attesi. Conserva i 130 legami. Su 15 progetti ci sono 82 richieste di strumenti in attesa, una in più. I conteggi della scansione completa restano separati.
 La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. Le [matrici CI](../../../benchmarks/minimum-product/w2.md#matrix-comparison) spiegano altre 14 dichiarazioni e conservano tutte le 197 iniziali, due delle quali sono condizionali.
 La [PR #159](https://github.com/acaprino/daodan/pull/159) completa D05.2. I [nuovi indici](../../../benchmarks/minimum-product/w2.md#native-indexes-after-the-edit) conservano tutte le nove destinazioni dirette dimostrate. La scelta tra implementazioni richiede ancora prove di esecuzione.
+
+**W4 · [PR #160](https://github.com/acaprino/daodan/pull/160).** D20.1 e D20.2 completate in anticipo, perché non dipendono da W2 e W3.
+Una risposta non valida del modello lascia aperta la sua domanda e la [mappa prosegue](../../adr/2026-12-21-leave-a-refused-answer-open-and-go-on-with-the-map.md).
 
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate
 (W0–W5), le altre 50 vengono dopo (W6–W11).

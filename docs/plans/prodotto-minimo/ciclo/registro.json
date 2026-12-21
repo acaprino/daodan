@@ -2604,23 +2604,34 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. PR #160. I cinque arresti di Bank of Anthos si ripetono senza rete né modello. I casi 2–5 usano le risposte salvate. La risposta del primo caso non era conservata ed è ricostruita dalla causa registrata.",
    "criteri": [
     {
      "testo": "Ogni arresto è un test ripetibile senza rete",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Cinque casi parametrizzati, letti da benchmarks/blind-discovery/results. tests/test_map_refused_answers.py"
     },
     {
      "testo": "Il quinto caso identifica l'assenza di regole dei legami come causa separata",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "test_the_fifth_run_had_no_store_rule_and_the_map_says_so controlla 105 ingressi esaminati su 131, zero scritture e la sessione dei legami fallita dopo 24 giri di strumenti."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/160",
+    "tests/test_map_refused_answers.py"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 27,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. PR #160. I cinque arresti di Bank of Anthos si ripetono senza rete né modello. I casi 2–5 usano le risposte salvate. La risposta del primo caso non era conservata ed è ricostruita dalla causa registrata."
+    }
+   ]
   },
   {
    "codice": "D20.2",
@@ -2635,28 +2646,40 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. PR #160. Una risposta rifiutata torna una volta al modello con la violazione. Dopo il secondo rifiuto la domanda resta aperta e la mappa prosegue. Tre domande aperte di fila chiudono la revisione. La corsa a pagamento su Bank of Anthos resta a D20.3.",
    "criteri": [
     {
      "testo": "I test di D20.1 passano senza xfail",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "I test sono entrati insieme alla correzione, senza xfail. Prima della correzione 9 dei primi 14 fallivano."
     },
     {
      "testo": "Una risposta corretta successiva viene accettata",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "test_an_answer_that_ended_the_map_is_corrected_after_its_violation, sui cinque casi."
     },
     {
      "testo": "Nessun test prima verde è rosso",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "57 suite della mappa nella sessione cloud: 1.705 test verdi e 14 rossi, gli stessi 14 su develop. Un test che affermava l’arresto al secondo rifiuto ora afferma che la domanda resta aperta."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/160",
+    "tests/test_map_refused_answers.py",
+    "docs/adr/2026-12-21-leave-a-refused-answer-open-and-go-on-with-the-map.md"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 27,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. PR #160. Una risposta rifiutata torna una volta al modello con la violazione. Dopo il secondo rifiuto la domanda resta aperta e la mappa prosegue. Tre domande aperte di fila chiudono la revisione. La corsa a pagamento su Bank of Anthos resta a D20.3."
+    }
+   ]
   },
   {
    "codice": "D09.2",
@@ -5387,6 +5410,18 @@
    "testa": "a6e1af6b8b0b0ed499a5430758dca896b56ba630",
    "eseguite": [
     "D10.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 27,
+   "data": "2026-12-21",
+   "testa": "d54b177f4515f766f3d3d4530763a600547c632c",
+   "eseguite": [
+    "D20.1",
+    "D20.2"
    ],
    "chiuse": [],
    "riparazione": false,

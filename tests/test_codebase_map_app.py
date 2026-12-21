@@ -2411,8 +2411,9 @@ def test_review_asks_a_refused_question_once_more_with_the_cause(tmp_path):
     wrong = {"text": '{"kind":"nonsense"}'}
     again = unknown.advance(wrong)
     assert again.endswith(shape) and "the kind 'nonsense' is not one of the allowed answers" in again
-    with pytest.raises(ValueError, match="entry form still unanswered: the kind 'nonsense' is not one"):
-        unknown.advance(wrong)
+    assert unknown.advance(wrong) is None  # refused twice, it stays open and no other question is left
+    left = unknown.counts["unanswered"]
+    assert left["count"] == 1 and "the kind 'nonsense' is not one of the allowed answers" in left["questions"][0]["cause"]
 
     review = flow_questions.Review(service, "again")
     assert review.prompt() == shape  # a refused answer recorded nothing
@@ -2425,8 +2426,8 @@ def test_review_asks_a_refused_question_once_more_with_the_cause(tmp_path):
     again = review.advance(long)
     said = f"the reason is {flow_paths.REASON_LIMIT + 1} characters long; at most {flow_paths.REASON_LIMIT} are taken"
     assert again.endswith(trace) and said in again
-    with pytest.raises(ValueError, match="the current entry is still unanswered: the reason is"):
-        review.advance(long)
+    assert review.advance(long) is None and said in review.counts["unanswered"]["questions"][0]["cause"]
+    assert review.counts["remaining"] == 1
     with pytest.raises(ValueError, match="requires a short reason"):
         flow_paths.review_reason("  ")
     assert review.counts["reviewed"] == {"accepted": 0, "excluded": 0, "unresolved": 0}
