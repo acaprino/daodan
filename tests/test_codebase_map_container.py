@@ -2421,6 +2421,76 @@ def user_settings() -> dict:
 
 @unittest.skipUnless(SMOKE, "set DAODAN_CONTAINER_SMOKE=1 to run a real container")
 class RealEngineSmokeTest(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "linux", "the VM observes the running child through procfs")
+    def test_prepare_timeout_releases_the_project_and_its_one_time_permission(self):
+        """Stop an active preparation, then use the same lease for a fresh analysis."""
+        import contextlib
+
+        with tempfile.TemporaryDirectory() as scratch, contextlib.ExitStack() as stack:
+            project = Path(scratch) / "project"
+            project.mkdir()
+            ran = Path(scratch) / "host-marker"
+            for name in ("unshare", "nsenter", "kiri", "docker", "pasta"):
+                program = project / name
+                program.write_text(f'#!/bin/sh\n: > "{ran}"\nexit 1\n')
+                program.chmod(0o755)
+            stack.enter_context(contextlib.chdir(project))
+            stack.enter_context(mock.patch.dict(os.environ, {"PATH": ".:" + os.environ["PATH"]}))
+            engine = stack.enter_context(container.lease())
+            name, host = str(project.resolve()), "once.example.com"
+            marker = "preparing-" + project.parent.name
+            (project / "prepare.sh").write_text("set -e\ntouch preparing\nsleep 60 &\necho ready\nwait\n")
+            (project / "execute.sh").write_text("test ! -e preparing && touch started && echo started\n")
+            original = tree_digest(project)
+            receipts = set(container.volume_registry().glob("*.json"))
+            observed = set()
+            workers = set()
+
+            def children():
+                found = set()
+                for path in Path("/proc").glob("[0-9]*/cmdline"):
+                    try:
+                        if marker.encode() in path.read_bytes().split(b"\0"):
+                            found.add(path.parent.name)
+                    except (FileNotFoundError, ProcessLookupError, PermissionError):
+                        continue
+                return found
+
+            def progress(phase, chunk):
+                if phase == "prepare" and chunk:
+                    observed.update(children())
+                    for pid in observed:
+                        workers.update(Path(f"/proc/{pid}/task/{pid}/children").read_text().split())
+
+            options = dict(image=ALPINE, engine=engine, keep_engine=True, memory=256 * 2**20, timeout=30)
+            out = Path(scratch) / "first"
+            with egress.analysis(name), container.phase_reporting(progress):
+                egress.respond(host, name, "once")
+                self.assertEqual(egress.decide(host, name, egress.load(name), egress.session(name)), "allow")
+                result = container.run_in_container(project, ["sh", "execute.sh"], prepare=["sh", "prepare.sh", marker],
+                                                    out_dir=out, prepare_timeout=5, **options)
+            self.assertEqual(result["state"], "failed", result)
+            self.assertIn("preparation timeout", result["cause"])
+            self.assertEqual((out / "prepare.log").read_text().strip(), "ready")
+            rows = [json.loads(line) for line in (out / container.RECORD_NAME).read_text().splitlines()]
+            self.assertIn(("prepare", "timeout"), [(r["phase"], r["outcome"]) for r in rows])
+            self.assertFalse(any(row["phase"] == "execute" for row in rows))
+            self.assertTrue(observed, "preparation process never observed")
+            self.assertTrue(workers, "background job never observed")
+            self.assertFalse(any(Path("/proc", pid).exists() for pid in observed | workers))
+            self.assertEqual(set(container.volume_registry().glob("*.json")), receipts)
+            self.assertEqual(tree_digest(project), original)
+
+            with egress.analysis(name):
+                self.assertEqual(egress.decide(host, name, egress.load(name), egress.session(name)), "ask")
+                second = Path(scratch) / "second"
+                result = container.run_in_container(project, ["sh", "execute.sh"], out_dir=second, **options)
+            self.assertEqual(result["state"], "done", result)
+            self.assertEqual((second / "execute.log").read_text().strip(), "started")
+            self.assertEqual(tree_digest(project), original)
+            stack.close()
+            self.assertFalse(ran.exists())
+
     def test_kiri_named_outputs_on_interruption_and_substitution(self):
         with tempfile.TemporaryDirectory() as scratch, container.lease() as engine:
             project = Path(scratch) / "project"

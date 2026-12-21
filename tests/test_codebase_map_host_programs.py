@@ -93,6 +93,40 @@ def test_the_memory_probe_imports_nothing_from_the_folder_it_runs_in(tmp_path):
     assert not marker.exists() and run["returncode"] == 0 and run["peak_mb"] is not None
 
 
+def test_python_children_start_outside_the_analysed_folder(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from daodan.core import embedding_worker, mcp_service
+
+    project, marker = tmp_path / "checkout", tmp_path / "imported"
+    project.mkdir()
+    for module in ("argparse", "json", "pathlib"):
+        (project / f"{module}.py").write_text(f"open({str(marker)!r}, 'a').close()\nraise SystemExit(3)\n")
+    monkeypatch.chdir(project)
+    monkeypatch.setenv("PYTHONPATH", str(ROOT))
+    # MCP invokes the real snapshot CLI. The inventory includes all three inert files.
+    assert mcp_service.MapService(project)._command("scope", project)["files"] == 3
+    with pytest.raises(ValueError, match="local model"):
+        embedding_worker.ProcessProvider(sys.executable, tmp_path / "missing", tmp_path)
+
+    # Use a minimal stage report to exercise both launch paths without running an indexer.
+    def command(path):
+        return [sys.executable, "-B", "-c",
+                "import json, pathlib, sys\n"
+                "pathlib.Path(sys.argv[1]).write_text(json.dumps({'available': True, 'cwd': str(pathlib.Path.cwd())}))",
+                str(path)]
+
+    report = tmp_path / "detached.json"
+    with (tmp_path / "child.log").open("wb") as log:
+        child = engine_pass._spawn_detached(command(report), log)
+        assert child.wait(timeout=30) == 0
+    assert Path(json.loads(report.read_bytes())["cwd"]) == ROOT
+    monkeypatch.setattr(engine_pass, "stage_command", lambda spec, manifest, report: command(report))
+    spec = SimpleNamespace(name="probe", needs_container=False)
+    state, _, _, stage = engine_pass._launch(spec, ["python"], tmp_path / "manifest.sqlite")
+    assert state is None and Path(stage["cwd"]) == ROOT
+    assert not marker.exists()
+
+
 # ------------------------------------------------------------------ a program named without its folder
 
 # The stand-in programs are files that say they started: a file is a program by its mode only where modes count.
@@ -118,6 +152,95 @@ def searched(tmp_path, monkeypatch):
     monkeypatch.chdir(project)
     monkeypatch.setenv("PATH", os.pathsep.join([".", str(tools)]))
     return project, tools, tmp_path / "the-project-s-ran", tmp_path / "the-path-s-ran"
+
+
+@marked
+def test_clone_saved_runs_and_review_use_only_the_trusted_git(searched, tmp_path):
+    from daodan.core import repository, review_experience, run_store
+
+    project, tools, ran, own = searched
+    _marked(project, "git", ran)
+    _marked(tools, "git", own, code=1)
+    with pytest.raises(ValueError, match="checkout failed"):
+        repository._clone("https://github.com/example/sample", "main", tmp_path / "copy", tmp_path / "git-work")
+    assert run_store.tracked(project) is None
+    assert review_experience.checkout_home(project) == project
+    clone, saved, review = own.read_text().splitlines()
+    assert "clone " in clone and "--template=" in clone and "--no-recurse-submodules" in clone
+    assert "--git-path index" in saved
+    assert "--git-common-dir" in review
+    for line in (clone, saved, review):
+        assert "core.fsmonitor=false" in line and "core.hooksPath=/dev/null" in line
+    assert not ran.exists()
+
+
+@marked
+def test_compose_env_sees_only_generated_services_and_staged_files(searched, monkeypatch):
+    from daodan.core import compose_env
+
+    project, tools, ran, own = searched
+    _marked(project, "docker-compose", ran)
+    (project / "compose.yaml").write_text("services: {local: {image: unused}}")
+    monkeypatch.setenv("COMPOSE_FILE", str(project / "compose.yaml"))
+    binary = tools / "docker-compose"
+    binary.write_text(f"""#!{sys.executable} -I
+import json, os, sys
+from pathlib import Path
+config = json.load(sys.stdin)
+assert not os.getenv('COMPOSE_FILE') and Path.cwd() != Path({str(project)!r})
+assert config == {{'services': {{'reader-0': {{'image': 'scratch', 'env_file': ['vars-0.env']}}}}}}
+assert Path('vars-0.env').read_bytes() == b'PORT=5000'
+assert not Path('empty').read_bytes()
+Path({str(own)!r}).touch()
+print(json.dumps({{'services': {{'reader-0': {{'environment': {{'PORT': '5000'}}}}}}}}))
+""")
+    binary.chmod(0o755)
+    assert compose_env.read(binary, {"example.env": b"PORT=5000"}) == {"example.env": {"PORT": "5000"}}
+    assert own.exists() and not ran.exists()
+
+
+@marked
+def test_uv_setup_runs_outside_the_checkout_with_configuration_disabled(searched, tmp_path, monkeypatch):
+    import subprocess
+    from daodan.core import engine_tools
+
+    project, tools, ran, own = searched
+    (project / "uv.toml").write_text("offline = true")
+    _marked(project, "uv", ran)
+    uv = tools / "uv"
+    uv.write_text(f'#!/bin/sh\necho "$PWD $*" > "{own}"\nexit 1\n')
+    uv.chmod(0o755)
+    monkeypatch.setattr(engine_tools, "uv_binary", lambda: uv)
+    monkeypatch.setattr(engine_tools, "shared_cache_dir", lambda: tmp_path / "cache")
+    monkeypatch.setattr(engine_tools, "ENVIRONMENT_MIN_FREE", 0)
+    with pytest.raises(subprocess.SubprocessError, match="uv could not provide"):
+        engine_tools.python_environment(project, [], python="3.13")
+    command = own.read_text()
+    assert command.startswith(f"{tmp_path}/cache/python venv ") and "--no-config" in command
+    assert not ran.exists()
+
+
+@marked
+def test_library_table_uses_the_docker_of_an_absolute_path_only(searched, monkeypatch):
+    import subprocess
+    from daodan.core.preparation import libraries
+
+    project, tools, ran, own = searched
+    _marked(project, "docker", ran)
+    trusted = _marked(tools, "docker", own, code=1)
+    run = subprocess.run
+
+    def checked(argv, **kwargs):
+        assert Path(argv[0]) == trusted
+        return run(argv, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", checked)
+    with pytest.raises(subprocess.CalledProcessError):
+        libraries.build("fixture")
+    assert "run --rm fixture" in own.read_text() and not ran.exists()
+    trusted.unlink()
+    with pytest.raises(FileNotFoundError, match="docker"):
+        libraries.build("fixture")
 
 
 @marked

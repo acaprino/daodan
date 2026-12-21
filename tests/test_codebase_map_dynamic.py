@@ -403,10 +403,13 @@ def test_the_step_runs_the_declared_tests_in_the_container_and_saves_what_they_c
     assert [event["data"].get("fresh") for event in seen if event["kind"] == "analyzer.finished"] == [True]
 
 
-def test_without_a_container_engine_the_step_states_the_gap_and_the_pipeline_goes_on(case):
-    _played, manifest, _sites = case
+def test_without_a_container_engine_the_step_states_the_gap_and_the_pipeline_goes_on(tmp_path, monkeypatch):
+    # This path must be testable on a machine that has never started Kiri.
+    monkeypatch.setenv("DAODAN_CONTAINER", "off")
+    _, manifest = write_project(tmp_path)
     out = static_store(manifest)
-    refused = container.Gap("no container engine answers: neither docker nor podman", "start Docker or Podman")
+    refused = container.unavailable()
+    assert refused is not None
     result, seen, asked = step(manifest, engine=refused)
     assert asked.call_count == 1
     [event] = [event for event in seen if event["kind"] == "analyzer.unavailable"]

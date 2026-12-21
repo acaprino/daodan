@@ -936,7 +936,9 @@ def test_ui_runtime_downloads_verified_binary_and_gguf_and_runs_managed_server(t
     exe_name = engine_tools.executable_name("llama-server")
     fake_code = f"""#!{sys.executable}
 import json, sys
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
+Path({str(tmp_path / "server.cwd")!r}).write_text(str(Path.cwd()))
 args = sys.argv[1:]
 port = int(args[args.index("--port") + 1])
 host = args[args.index("--host") + 1]
@@ -1020,7 +1022,14 @@ HTTPServer((host, port), H).serve_forever()
         )
 
         if os.name != "nt":
+            monkeypatch.chdir(project)
+            marker = tmp_path / "project-server-ran"
+            planted = project / bin_file.name
+            planted.write_text(f'#!/bin/sh\ntouch "{marker}"\n')
+            planted.chmod(0o755)
             ran = ui_context.ensure(manifest)
+            assert not marker.exists()
+            assert not Path((tmp_path / "server.cwd").read_text()).is_relative_to(project)
             assert ran["state"] == "ran"
             assert ran["targets"][0]["name"] == "Runtime App"
             # Stop server and verify cached ensure hits disk without respawning.
