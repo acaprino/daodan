@@ -1008,6 +1008,7 @@ test('distinguishes Sass and PostCSS packages from styles, plugin names and loca
     'web/main.scss': 'a { color: red }',
     'web/main.css': 'a { color: red }',
   };
+
   expect(await toolSites('sass', files)).toStrictEqual(['/web/package.json']);
   expect(await toolSites('postcss', files)).toStrictEqual(['/web/package.json']);
 });
@@ -1025,7 +1026,9 @@ test('keeps individual Radix primitives next to a known package and excludes ico
     }),
     'dialog/package.json': JSON.stringify({ dependencies: { '@radix-ui/react-dialog': '1' } }),
   };
-  const evidence = (await scan(files)).toJson('').evidence;
+  const result = await scan(files);
+  const evidence = result.toJson('').evidence;
+
   expect(
     evidence
       .filter((item) => item.tech === 'radixui')
@@ -1040,25 +1043,29 @@ test('keeps individual Radix primitives next to a known package and excludes ico
   expect(await toolSites('radixicons', files)).toStrictEqual(['/package.json']);
 });
 
+function uvIndex(url: string): string {
+  return `version = 1\n[[package]]\nname = "demo"\nversion = "1"\nsource = { registry = "${url}" }`;
+}
+
 test('requires a locked PyPI registry and keeps credentials and private indexes out', async () => {
   const project = '[project]\nname = "web"\nversion = "1"';
-  const lock = (url: string) =>
-    `version = 1\n[[package]]\nname = "demo"\nversion = "1"\nsource = { registry = "${url}" }`;
   const files = {
     'web/pyproject.toml': project,
-    'web/uv.lock': lock('https://pypi.org/simple/'),
+    'web/uv.lock': uvIndex('https://pypi.org/simple/'),
     'mirror/pyproject.toml': project,
-    'mirror/uv.lock': lock('https://pypi.org.example.org/simple'),
+    'mirror/uv.lock': uvIndex('https://pypi.org.example.org/simple'),
     'local/pyproject.toml': project,
-    'local/uv.lock': lock('https://pypi.org/simple').replace('registry =', 'url ='),
-    'unpaired/uv.lock': lock('https://pypi.org/simple'),
+    'local/uv.lock': uvIndex('https://pypi.org/simple').replace('registry =', 'url ='),
+    'unpaired/uv.lock': uvIndex('https://pypi.org/simple'),
     'broken/pyproject.toml': project,
     'broken/uv.lock': 'version = 1\n[[package',
     'private/pyproject.toml': project,
-    'private/uv.lock': lock('https://pypi.org@mirror.invalid/simple'),
+    'private/uv.lock': uvIndex('https://pypi.org@mirror.invalid/simple'),
   };
+  const result = await scan(files);
+
   expect(await toolSites('pypi', files)).toStrictEqual(['/web/uv.lock']);
-  expect((await scan(files)).toJson('').evidence).toContainEqual(
+  expect(result.toJson('').evidence).toContainEqual(
     expect.objectContaining({ tech: 'pypi', value: 'pypi.org' })
   );
 });
@@ -1079,5 +1086,6 @@ test('locates FFmpeg package operands in build instructions, including continued
       'RUN pip install ffmpeg',
     ].join('\n'),
   };
+
   expect(await toolSites('ffmpeg', files)).toStrictEqual(['/Dockerfile:3', '/Dockerfile:8']);
 });
