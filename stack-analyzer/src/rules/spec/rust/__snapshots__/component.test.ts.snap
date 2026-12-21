@@ -70,6 +70,7 @@ exports[`rust (component) > should match everything 1`] = `
   "cloudflare.workers",
   "convexdb",
   "couchbase",
+  "crossterm",
   "datadog",
   "dieselrs",
   "dioxus",
@@ -140,6 +141,7 @@ exports[`rust (component) > should match everything 1`] = `
   "rolldown",
   "rstest",
   "rust",
+  "rustls",
   "sea-orm",
   "selenium",
   "sentry",
@@ -158,6 +160,7 @@ exports[`rust (component) > should match everything 1`] = `
   "tempfile-rust",
   "tensorflow",
   "tokio",
+  "tracing",
   "tui-rs",
   "typesense",
   "vercel",
@@ -511,6 +514,11 @@ exports[`rust (component) > should match everything 2`] = `
   [
     "rust",
     "couchbase",
+    "1.0.0",
+  ],
+  [
+    "rust",
+    "crossterm",
     "1.0.0",
   ],
   [
@@ -920,6 +928,11 @@ exports[`rust (component) > should match everything 2`] = `
   ],
   [
     "rust",
+    "rustls",
+    "1.0.0",
+  ],
+  [
+    "rust",
     "sea-orm",
     "1.0.0",
   ],
@@ -1031,6 +1044,11 @@ exports[`rust (component) > should match everything 2`] = `
   [
     "rust",
     "tonic",
+    "1.0.0",
+  ],
+  [
+    "rust",
+    "tracing",
     "1.0.0",
   ],
   [

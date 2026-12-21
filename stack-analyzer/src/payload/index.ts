@@ -163,9 +163,17 @@ export class Payload implements Analyser {
     ctx.addTechs(matched);
     if (modules.size === 1 || (modules.size === 0 && filePath === provider.basePath))
       findHosting(ctx, matched);
-    for (const mention of await findHostMentions(files, options)) {
-      ctx.mentions.push(mention);
-    }
+    // Reuse the source pass and the owning module, including in repositories without package.json.
+    const mentions = await findHostMentions(files, {
+      ...options,
+      onDeclaration: (file, { tech, value, line }) => {
+        ctx.addTech(tech, {
+          reason: [`declared ${tech}`],
+          evidence: [{ kind: 'source', value, path: file, line }],
+        });
+      },
+    });
+    for (const mention of mentions) ctx.mentions.push(mention);
 
     // Recursively dive in folders
     const skipDirs = provider.skipDirs ?? IGNORED_DIVE_PATHS;

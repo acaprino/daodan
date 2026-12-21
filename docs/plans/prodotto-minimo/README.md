@@ -7,8 +7,8 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**21 dicembre 2026 · base `develop` a `08c7b4978`.** Delle 60 attività principali del prodotto minimo, 15 sono chiuse.
-Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, 9 in W2, 13 in W3, 7 in W4 e 12 in W5.
+**21 dicembre 2026 · base `develop` a `791769c78`.** Delle 60 attività principali del prodotto minimo, 16 sono chiuse.
+Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, 8 in W2, 13 in W3, 7 in W4 e 12 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
 [D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).
@@ -21,7 +21,7 @@ Il [secondo lotto](../../../benchmarks/stack-coverage/recurring-2.md) nella [PR 
 recupera sette file CocoaPods su dieci progetti. Sugli stessi file, Stack Analyzer passa da 0 a 12 dichiarazioni
 riconosciute su 12, con cinque controlli negativi corretti. Cinque attribuzioni coincidono con il modulo atteso.
 Per le altre sette la scansione rapida mostra la radice e manca il sottomodulo previsto.
-Restano da esaminare 26 tecnologie su 36. Seguono TanStack Query, Husky, crates.io, iOS e Zustand.
+**[Lotti 3–8](../../../benchmarks/stack-coverage/recurring-rest.md) · [PR #153](https://github.com/acaprino/daodan/pull/153).** Tutte le 36 voci hanno un esito. Sui 38 progetti degli ultimi lotti il passo 1 recupera cinque file rilevanti e porta da zero a una le dichiarazioni riconosciute. La .26 arriva a 42 su 48. Due siti citano Jina Reader. Su altri quattro manca una seconda prova indipendente per intervenire. Tutti i 26 controlli negativi restano corretti. D03.3 corregge le dieci voci senza rilevamento. D03.2 è chiusa.
 
 D04.2 ([#137](https://github.com/acaprino/daodan/pull/137)) è chiusa. Solo il passo 4 scrive il modello preliminare.
 La [verifica della ripresa](https://github.com/acaprino/daodan/actions/runs/50865311471/job/156997800792) è verde.
@@ -44,7 +44,10 @@ Per D04.5 il proprietario ha scelto il gestore ufficiale di ogni progetto per ri
 Per D04.6 il proprietario ha scelto di misurare GitLab CI su più progetti e segnalare le parti senza prova.
 Per D01.2 la [PR #143](https://github.com/acaprino/daodan/pull/143) conserva i file utili in `vendor/` e `cache/`,
 inclusi JavaScript e CSS. Nella stessa PR, D02.2 dà [72 confronti concordi su 72 e tre interruzioni sicure](https://github.com/acaprino/daodan/actions/runs/50791953549).
-D01.2 e D02.2 sono chiuse dopo il merge in `develop` con `8f5a2d037`. Restano aperte le [cinque domande sul contratto di D04.8](piano.md#8-w2--struttura-corretta).
+D01.2 e D02.2 sono chiuse dopo il merge in `develop` con `8f5a2d037`.
+Per D04.8 il proprietario distingue [moduli tecnici e funzionali](../../concepts/modules.md).
+La misura di W2 conta le unità tecniche. Flussi di lavoro, card e analisi semantica servono
+a riconoscere le funzionalità, che possono anche coincidere con una singola unità tecnica.
 Per DR-D8 la [PR #147](https://github.com/acaprino/daodan/pull/147) conserva nel grafo degli stili i collegamenti in ingresso e in uscita dalle dipendenze incluse.
 Il [confronto su otto progetti](../../../benchmarks/minimum-product/README.md#dr-d8--links-through-bundled-files) misura 4.597 file consegnati al posto di 4.544.
 
@@ -72,7 +75,7 @@ Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo s
 
 ## Limiti
 
-- Restano al proprietario l'ordine delle wave, le 18 decisioni aperte e le cinque risposte di D04.8.
+- Restano al proprietario l'ordine delle wave e le 18 decisioni aperte.
 - Le 23 attività aggiunte il 20 dicembre (sicurezza, esploratori UI e intake degli strumenti, metagrafo e mappa del
   flusso, guida finale, analisi white-hat) hanno lavoro e criteri proposti, senza una specifica. D04.7 e D04.8 sono proposte nate dalla misura del
   passo 4 in `benchmarks/module-discovery/`.

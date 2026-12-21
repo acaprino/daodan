@@ -24,6 +24,7 @@ exports[`docker > should match everything 1`] = `
   "atlassian",
   "atlassian.confluence",
   "atlassian.jira",
+  "authelia",
   "aws",
   "aws.dynamodb",
   "aws.lambda",
@@ -296,6 +297,11 @@ exports[`docker > should match everything 2`] = `
   [
     "docker",
     "atlassian/jira-software",
+    "0.0.0",
+  ],
+  [
+    "docker",
+    "authelia/authelia",
     "0.0.0",
   ],
   [

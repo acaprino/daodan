@@ -120,7 +120,7 @@
     "runtime": ["bunsh", "electron", "nodejs", "tsnode"],
     "saas": [
       "diagrams-net", "duckduckgo-icons", "eideasy", "firepit", "flagd", "googlefonts", "gotenberg",
-      "greenmail", "inbucket", "jhipster-control-center", "logrocket", "musicbrainz",
+      "greenmail", "inbucket", "jhipster-control-center", "jsdelivr", "logrocket", "maven-central", "musicbrainz",
       "netbox-census", "netbox-copilot", "open-food-facts", "openzeppelin", "placekit", "where-the-iss-at"
     ],
     "ssg": [
@@ -131,27 +131,27 @@
     "test": [
       "archunit", "ava", "capybara", "chai", "dart-test", "detox", "exunit", "faker",
       "flutter-test", "fscheck", "jest", "jsdom", "junit", "junit-jupiter", "kotest", "kotlin-test", "lighthouse",
-      "locust", "mochajs", "mockall", "mockito", "mockk", "mockserver", "mstest", "nunit", "phppest",
-      "phpunit", "proptest", "protractor", "pytest", "reqnroll", "rest-assured", "robolectric", "rspec",
+      "locust", "mochajs", "mockall", "mockito", "mockk", "mockserver", "mstest", "node-test", "nunit", "phppest",
+      "phpunit", "proptest", "protractor", "pytest", "pytest-cov", "reqnroll", "rest-assured", "robolectric", "rspec",
       "rstest", "scalatest", "sharpfuzz", "storybook", "testify", "testinglibrary", "testng",
       "tox", "vitest", "wiremock-java", "wiremock-rs", "xunit"
     ],
     "tool": [
       "alembic", "apache-beam", "apache_thrift", "avro", "axios", "broadway", "casbin", "cats", "clap", "click",
-      "cobra", "commitizen", "containerd", "dart-mappable", "dask", "docker-compose", "dompurify", "ecto", "effectjs",
+      "cobra", "commitizen", "containerd", "crossterm", "dart-mappable", "dask", "docker-compose", "dompurify", "ecto", "effectjs",
       "elkjs", "elysiajs", "express", "fastify", "ffmpeg", "flutter-rust-bridge", "goacmelego", "graphiql",
-      "graphql-client-rust", "grpc", "grpc-gateway", "gunicorn", "honojs", "horologist", "hyper-rust",
-      "hyperscript", "imago", "jackson", "jinja", "jmeter", "jms-serializer", "json-net", "juniper",
-      "keras", "keyring", "koa", "koin", "kotlinx-html", "kotlinx-serialization", "likec4", "lodash", "lombok",
+      "graphql-client-rust", "grpc", "grpc-gateway", "gunicorn", "handlebars", "honojs", "horologist", "husky", "hyper-rust",
+      "hyperscript", "i18next", "imago", "ios", "jackson", "jinja", "jmeter", "jms-serializer", "json-net", "juniper",
+      "keras", "keyring", "koa", "koin", "kotlinx-html", "kotlinx-serialization", "likec4", "lint-staged", "lodash", "lombok",
       "mailhog", "mapstruct", "marked", "matplotlib", "mcp",
       "messagepack-dotnet", "minijinja", "momentjs", "mono-cecil", "networkx", "numpy", "oapi-codegen",
       "onnx", "openapi", "opencv", "pandas", "pebble", "picocli", "pillow", "pino", "plotly", "polars",
       "pre-commit", "protobuf", "pytorch", "pyyaml", "quinoa", "qute", "ray", "react-hook-form", "reactemail",
-      "redux", "refena", "resilience4j", "rich", "routerino", "ruff", "sass-parser", "scikitlearn", "scipy",
+      "redux", "refena", "resilience4j", "rich", "routerino", "ruff", "rustls", "sass-parser", "scikitlearn", "scipy",
       "seaborn", "serde", "serde-json", "smallrye-reactive-messaging", "socketio", "solid-queue", "spacy",
-      "sqlc", "sqlglot", "tempfile-rust", "tensorflow", "thymeleaf", "tokio", "tree-sitter",
+      "sqlc", "sqlglot", "tanstackquery", "tempfile-rust", "tensorflow", "thymeleaf", "tokio", "tracing", "tree-sitter",
       "tree-sitter-language-pack", "trpc", "ts-rest", "twigphp", "typer", "urfave-cli", "urql", "uvicorn", "viper",
-      "watermelondb", "webview2-com", "windows-rs", "xgboost", "xstate", "yarp"
+      "watermelondb", "webview2-com", "windows-rs", "xgboost", "xstate", "yarp", "zustand"
     ],
     "ui": [
       "antd", "ariakitui", "arkui", "basecoat", "baseui", "bootstrap", "bulma", "chakraui", "chartjs",
@@ -365,13 +365,19 @@
   },
   "outside_probes": {
     "android": "build.gradle signingConfigs: the passwords Android Studio writes into the build script are a chosen password in code, outside the owner's pact. The matrix's gradle.properties is not on the page, which moves them to keystore.properties (probed).",
+    "authelia": "A container image establishes the software identity only. Deployment-specific secrets need separate fixtures. https://www.authelia.com/integration/deployment/docker/",
+    "buildkite": "A command step does not specify the credential or its storage. Agent and API tokens need independent examples. https://buildkite.com/docs/pipelines/configure/defining-steps",
     "capacitorjs": "capacitor.config.ts: a chosen password in code, outside the owner's pact. The same options in capacitor.config.json are probed.",
     "cocoapods": "Trunk reads COCOAPODS_TRUNK_TOKEN or the password for trunk.cocoapods.org in .netrc. The client does not specify a token shape. https://github.com/CocoaPods/cocoapods-trunk/blob/master/lib/pod/command/trunk.rb#L132-L133",
+    "crates-io": "Cargo.lock records a package source. Authentication for publishing requires separate evidence. https://doc.rust-lang.org/cargo/reference/registry-authentication.html",
     "ecto": "config/dev.exs: Ecto.Repo (v3.15.0) shows the password, and the `ecto://` URL that carries it, only in config code: a chosen password in code, outside the owner's pact.",
     "googlefonts": "The CSS endpoint needs no key. The separate Google Fonts Developer API accepts a key in a query parameter. https://developers.google.com/fonts/docs/developer_api",
     "gravatar": "`.env GRAVATAR_API_KEY`: a conventional name, not on Gravatar's page, which sends the key only in an `Authorization: Bearer` header (the Bearer group).",
+    "istio": "A Gateway declaration alone supplies no credential fixture. TLS references need their own review. https://istio.io/latest/docs/reference/config/networking/gateway/",
+    "jina-reader": "A Reader host mention supplies no verified API key form. https://jina.ai/reader/",
     "knex": "knexfile.js: a chosen password in code, outside the owner's pact. A connection string the guide takes from the environment (`process.env.PG_CONNECTION_STRING`) is the database's own URL, probed under that database.",
     "maestro": "`.env MAESTRO_CLOUD_API_KEY`: on no Maestro page. The CLI reads the key only from `--api-key` (probed).",
+    "mergify": "A rules file alone gives no verified credential example for the integration. https://docs.mergify.com/configuration/file-format/",
     "mongodb": "`mongosh -p` (the review's matrix): a password typed in a command, code, outside the owner's pact.",
     "mssql": "`.env MSSQL_SA_PASSWORD` and `SA_PASSWORD` (the review's matrix): the SQL Server image's settings, probed under microsoft-sql-server with its MSSQL_PASSWORD. This ID is a client, found through the npm packages mssql and @opentelemetry/instrumentation-tedious and the gem jdbc-mssql.",
     "mysql": "PHP's PDO and mysqli (the review's matrix): a chosen password in code, outside the owner's pact.",
@@ -380,12 +386,16 @@
     "postgresql": "Rails' `config/database.yml` and Django's `DATABASES` (the review's matrix): Rails' template takes the password from `ENV[\"<APP>_DATABASE_PASSWORD\"]` or `DATABASE_URL` and calls a password in the file source code (railties `config/databases/postgresql.yml.tt`, main 769a5e1a), and Django's settings are Python: a chosen password in code, outside the owner's pact.",
     "redis": "`redis-cli -a` (the review's matrix): a password typed in a command, code, outside the owner's pact. The variable redis-cli reads instead, REDISCLI_AUTH, is probed.",
     "sbt": "Credentials(realm, host, user, password) in build.sbt: a chosen password in code, outside the owner's pact. The credentials file is probed.",
+    "sonatype": "Publishing plugin coordinates alone do not prove which credentials are in Maven settings. https://central.sonatype.org/publish/publish-portal-maven/",
     "typeorm": "ormconfig.json: TypeORM's current documentation (1.x) names no configuration file and defines the DataSource options, the password included, in code: a chosen password in code, outside the owner's pact."
   },
   "pending": {
+    "auth": ["authelia"],
+    "ci": ["buildkite", "mergify"],
     "cms": ["fabric"],
+    "iac": ["istio"],
     "package_manager": ["cocoapods", "nix", "swiftpm"],
-    "saas": ["vialink"]
+    "saas": ["crates-io", "jina-reader", "sonatype", "vialink"]
   },
   "protocol": {
     "mongodb/URL": ["railway.mongodb"],

@@ -837,15 +837,25 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. Secondo lotto D03.2f nella PR #152. Esaminate 17 delle 43 voci iniziali con prove in almeno due progetti. Ne restano 26. D03.3 resta in coda. Restano da verificare le attribuzioni ai sottomoduli assenti nella scansione rapida.",
-   "criteri": [],
+   "nota": "PR #139, #145, #148, #149, #152 e #153. Verificate le attribuzioni e documentati i limiti di copertura. D03.2e assorbita da D01.2. D04.4 può partire.",
+   "criteri": [
+    {
+     "testo": "Conservare i siti e i controlli e indicare la causa di ogni omissione.",
+     "stato": "provato",
+     "prova": "Le schede a–d e f riportano prove, riferimenti manuali e righe emesse quando disponibili. Negli ultimi sei lotti 26 controlli corretti e nessuna perdita. Quattro siti isolati, due menzioni, nove attribuzioni senza sottomodulo nella scansione rapida."
+    }
+   ],
    "prove": [
     "https://github.com/acaprino/daodan/pull/145",
     "https://github.com/acaprino/daodan/pull/148",
     "https://github.com/acaprino/daodan/pull/149",
-    "https://github.com/acaprino/daodan/pull/152"
+    "https://github.com/acaprino/daodan/pull/152",
+    "https://github.com/acaprino/daodan/pull/153",
+    "benchmarks/stack-coverage/recurring-rest.md",
+    "benchmarks/stack-coverage/recurring-rest.json",
+    "benchmarks/stack-coverage/README.md"
    ],
    "madre": null,
    "storia": [
@@ -872,6 +882,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. Secondo lotto D03.2f nella PR #152. Esaminate 17 delle 43 voci iniziali con prove in almeno due progetti. Ne restano 26. D03.3 resta in coda. Restano da verificare le attribuzioni ai sottomoduli assenti nella scansione rapida."
+    },
+    {
+     "giro": 17,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "PR #139, #145, #148, #149, #152 e #153. Verificate le attribuzioni e documentati i limiti di copertura. D03.2e assorbita da D01.2. D04.4 può partire."
     }
    ]
   },
@@ -1108,9 +1124,9 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. PR #152. Secondo lotto su dieci progetti. Per jsdom, CocoaPods, Uvicorn, Google Fonts e reqwest si passa da 0 dichiarazioni riconosciute su 12 a 12 su 12. Cinque controlli negativi corretti. Su 36 voci ne restano 26. Seguono TanStack Query, Husky, crates.io, iOS e Zustand.",
+   "nota": "21 dicembre 2026. PR #153. Lotto 8 di 8, wasmtime. 0 dichiarazioni su 1 siti positivi, 0 menzioni di host, 1 controlli negativi corretti. 0 attribuzioni confermate su 0 dichiarazioni. 1 casi di confine fuori punteggio. Una sola dipendenza diretta da Wasmtime. Tutte le 36 voci hanno un esito. Nei lotti 3–8 restano quattro siti senza segnale, due menzioni e nove attribuzioni da verificare.",
    "criteri": [
     {
      "testo": "Verificare il primo lotto di cinque voci su progetti indipendenti, prima e dopo, con i controlli negativi e i moduli della scansione rapida.",
@@ -1121,6 +1137,36 @@
      "testo": "Misurare separatamente il recupero dei file, il riconoscimento e i moduli del secondo lotto sugli stessi progetti con i controlli negativi.",
      "stato": "provato",
      "prova": "benchmarks/stack-coverage/recurring-2-inventory.json e recurring-2.json. Il passo 1 recupera sette file CocoaPods. Confronto tra .24 e .25 su 4.383 file e 1.257 dichiarazioni di pacchetti invariati. Una pagina di documentazione esclusa. Cinque attribuzioni confermate, sette da verificare perché la scansione rapida raggruppa alla radice. Nessun modello nativo eseguito."
+    },
+    {
+     "testo": "Verificare il lotto 3 con il protocollo fissato prima della misura.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/recurring-rest.json, group 3. 21 dicembre 2026. PR #153. Lotto 3 di 8, crates-io, husky, ios, tanstackquery, zustand. 10 dichiarazioni su 10 siti positivi, 0 menzioni di host, 5 controlli negativi corretti. 8 attribuzioni confermate su 10 dichiarazioni. 0 casi di confine fuori punteggio."
+    },
+    {
+     "testo": "Verificare il lotto 4 con il protocollo fissato prima della misura.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/recurring-rest.json, group 4. 21 dicembre 2026. PR #153. Lotto 4 di 8, crossterm, i18next, lint-staged, rustls, tracing. 10 dichiarazioni su 10 siti positivi, 0 menzioni di host, 5 controlli negativi corretti. 5 attribuzioni confermate su 10 dichiarazioni. 0 casi di confine fuori punteggio."
+    },
+    {
+     "testo": "Verificare il lotto 5 con il protocollo fissato prima della misura.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/recurring-rest.json, group 5. 21 dicembre 2026. PR #153. Lotto 5 di 8, handlebars, jsdelivr, maven-central, node-test, pytest-cov. 11 dichiarazioni su 11 siti positivi, 0 menzioni di host, 5 controlli negativi corretti. 9 attribuzioni confermate su 11 dichiarazioni. 0 casi di confine fuori punteggio."
+    },
+    {
+     "testo": "Verificare il lotto 6 con il protocollo fissato prima della misura.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/recurring-rest.json, group 6. 21 dicembre 2026. PR #153. Lotto 6 di 8, authelia, azure.ci, buildkite, quay, sonatype. 7 dichiarazioni su 8 siti positivi, 0 menzioni di host, 5 controlli negativi corretti. 7 attribuzioni confermate su 7 dichiarazioni. 2 casi di confine fuori punteggio."
+    },
+    {
+     "testo": "Verificare il lotto 7 con il protocollo fissato prima della misura.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/recurring-rest.json, group 7. 21 dicembre 2026. PR #153. Lotto 7 di 8, docker-swarm, istio, jina-reader, mergify, openstack. 4 dichiarazioni su 8 siti positivi, 2 menzioni di host, 5 controlli negativi corretti. 4 attribuzioni confermate su 4 dichiarazioni. 2 casi di confine fuori punteggio."
+    },
+    {
+     "testo": "Verificare il lotto 8 con il protocollo fissato prima della misura.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/recurring-rest.json, group 8. 21 dicembre 2026. PR #153. Lotto 8 di 8, wasmtime. 0 dichiarazioni su 1 siti positivi, 0 menzioni di host, 1 controlli negativi corretti. 0 attribuzioni confermate su 0 dichiarazioni. 1 casi di confine fuori punteggio."
     }
    ],
    "prove": [
@@ -1130,7 +1176,11 @@
     "https://github.com/acaprino/daodan/pull/152",
     "benchmarks/stack-coverage/recurring-2.md",
     "benchmarks/stack-coverage/recurring-2-inventory.json",
-    "benchmarks/stack-coverage/recurring-2.json"
+    "benchmarks/stack-coverage/recurring-2.json",
+    "https://github.com/acaprino/daodan/pull/153",
+    "benchmarks/stack-coverage/recurring-rest.md",
+    "benchmarks/stack-coverage/recurring-rest.json",
+    "benchmarks/stack-coverage/recurring-rest-cases.json"
    ],
    "madre": "D03.2",
    "storia": [
@@ -1157,6 +1207,48 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "Risposta del proprietario: Sì, aggiorna a .25 e rigenera in Cloud (proprietario, 21 dicembre 2026, solo Stack Analyzer e dati generati del secondo lotto nella PR #152)"
+    },
+    {
+     "giro": 12,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. PR #153. Lotto 3 di 8, crates-io, husky, ios, tanstackquery, zustand. 10 dichiarazioni su 10 siti positivi, 0 menzioni di host, 5 controlli negativi corretti. 8 attribuzioni confermate su 10 dichiarazioni. 0 casi di confine fuori punteggio. Entrambi i target iOS riconosciuti dopo la sostituzione del lettore Xcode."
+    },
+    {
+     "giro": 12,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "Risposta del proprietario: Sì, usa la .26 e rigenera in Cloud. Solo Stack Analyzer, lotti 3–8. (proprietario nella sessione W2, 21 dicembre 2026)"
+    },
+    {
+     "giro": 13,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. PR #153. Lotto 4 di 8, crossterm, i18next, lint-staged, rustls, tracing. 10 dichiarazioni su 10 siti positivi, 0 menzioni di host, 5 controlli negativi corretti. 5 attribuzioni confermate su 10 dichiarazioni. 0 casi di confine fuori punteggio. Le dipendenze Rust restano distinte dalle funzionalità selezionate."
+    },
+    {
+     "giro": 14,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. PR #153. Lotto 5 di 8, handlebars, jsdelivr, maven-central, node-test, pytest-cov. 11 dichiarazioni su 11 siti positivi, 0 menzioni di host, 5 controlli negativi corretti. 9 attribuzioni confermate su 11 dichiarazioni. 0 casi di confine fuori punteggio. Il file del wrapper Maven resta analizzato anche se classificato come vendored."
+    },
+    {
+     "giro": 15,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. PR #153. Lotto 6 di 8, authelia, azure.ci, buildkite, quay, sonatype. 7 dichiarazioni su 8 siti positivi, 0 menzioni di host, 5 controlli negativi corretti. 7 attribuzioni confermate su 7 dichiarazioni. 2 casi di confine fuori punteggio. Una pipeline Azure già riconosciuta per nome dopo il recupero del file. Una seconda ha solo ci.yml. Quay resta senza un riferimento immagine letterale."
+    },
+    {
+     "giro": 16,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. PR #153. Lotto 7 di 8, docker-swarm, istio, jina-reader, mergify, openstack. 4 dichiarazioni su 8 siti positivi, 2 menzioni di host, 5 controlli negativi corretti. 4 attribuzioni confermate su 4 dichiarazioni. 2 casi di confine fuori punteggio. Jina Reader resta una menzione in due progetti. Una sola prova valida ciascuno per Swarm e OpenStack."
+    },
+    {
+     "giro": 17,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. PR #153. Lotto 8 di 8, wasmtime. 0 dichiarazioni su 1 siti positivi, 0 menzioni di host, 1 controlli negativi corretti. 0 attribuzioni confermate su 0 dichiarazioni. 1 casi di confine fuori punteggio. Una sola dipendenza diretta da Wasmtime. Tutte le 36 voci hanno un esito. Nei lotti 3–8 restano quattro siti senza segnale, due menzioni e nove attribuzioni da verificare."
     }
    ]
   },
@@ -1171,12 +1263,31 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": "Priorità bassa: nove su dieci non compaiono in nessun progetto del corpus",
-   "criteri": [],
-   "prove": [],
-   "madre": "D03.2"
+   "nota": "PR #153. Dieci nomi conservati per le mappe precedenti dichiarano supporto assente. 1.363 identificativi con rilevamento su 1.373 di Stack Analyzer.",
+   "criteri": [
+    {
+     "testo": "Correggere le dieci etichette mantenendo le identità e i lettori condivisi.",
+     "stato": "provato",
+     "prova": "catalogue.test.ts e DistributedRegistryTests.test_names_kept_for_older_maps_have_no_detector. Nessuna voce persa su 2.698 precedenti."
+    }
+   ],
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/153",
+    "stack-analyzer/src/catalogue.ts",
+    "tests/test_codebase_map_service_registry.py",
+    "daodan/data/service-registry.json"
+   ],
+   "madre": "D03.2",
+   "storia": [
+    {
+     "giro": 17,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "PR #153. Dieci nomi conservati per le mappe precedenti dichiarano supporto assente. 1.363 identificativi con rilevamento su 1.373 di Stack Analyzer."
+    }
+   ]
   },
   {
    "codice": "D04.2",
@@ -1452,6 +1563,12 @@
      "data": "2026-12-21",
      "stato": "attende",
      "riga": "21 dicembre 2026. PR #142 integrata in develop con 3c49e55cb. C04, C16 e C08 riprodotti su 6545035b6 e corretti in tre commit. Verify verde su 2508350c7. Manca il confronto della scoperta dei moduli sui quattro progetti reali. Nessuna corsa a pagamento avviata."
+    },
+    {
+     "giro": 12,
+     "data": "2026-12-21",
+     "stato": "attende",
+     "riga": "Risposta del proprietario: Un solo confronto finale W2 condiviso per D04, su Modal con Kiri, 15 progetti per 3 esecuzioni. Limite 4 macchine contemporanee, 4 CPU e 16 GB per un’ora ciascuna, senza ripetizioni ulteriori. (proprietario nella sessione W2, 21 dicembre 2026)"
     }
    ]
   },
@@ -1489,7 +1606,15 @@
     }
    ],
    "prove": [],
-   "madre": null
+   "madre": null,
+   "storia": [
+    {
+     "giro": 12,
+     "data": "2026-12-21",
+     "stato": "da-fare",
+     "riga": "Risposta del proprietario: Un modulo tecnico è costruibile, eseguibile o utilizzabile come unità, per esempio una libreria. I moduli funzionali possono comprendere interi moduli tecnici o loro parti, anche coincidere con essi. Si riconoscono con flussi anche di lavoro, card e analisi semantica. (proprietario nella sessione W2, 21 dicembre 2026)"
+    }
+   ]
   },
   {
    "codice": "D05.2",
@@ -4865,6 +4990,74 @@
    "testa": "ba416a2d3ca0a9dc42bc47c726528c74b8dcf3c9",
    "eseguite": [
     "D03.2f",
+    "D03.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 12,
+   "data": "2026-12-21",
+   "testa": "76eacff9a9ae726d8fc7f1ba6418844345ab33ba",
+   "eseguite": [
+    "D03.2f"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 13,
+   "data": "2026-12-21",
+   "testa": "76eacff9a9ae726d8fc7f1ba6418844345ab33ba",
+   "eseguite": [
+    "D03.2f"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 14,
+   "data": "2026-12-21",
+   "testa": "76eacff9a9ae726d8fc7f1ba6418844345ab33ba",
+   "eseguite": [
+    "D03.2f"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 15,
+   "data": "2026-12-21",
+   "testa": "76eacff9a9ae726d8fc7f1ba6418844345ab33ba",
+   "eseguite": [
+    "D03.2f"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 16,
+   "data": "2026-12-21",
+   "testa": "76eacff9a9ae726d8fc7f1ba6418844345ab33ba",
+   "eseguite": [
+    "D03.2f"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 17,
+   "data": "2026-12-21",
+   "testa": "76eacff9a9ae726d8fc7f1ba6418844345ab33ba",
+   "eseguite": [
+    "D03.2f",
+    "D03.3",
     "D03.2"
    ],
    "chiuse": [],

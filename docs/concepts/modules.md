@@ -2,12 +2,18 @@
 
 [← Gaps](gaps.md) · [L2 · Concepts 4 of 5](../README.md#l2--concepts) · [Data model →](data-model.md)
 
-A **module** is a named part of a project. In the [example shop](../overview/what-is-daodan.md), the web app
-and the API are separate modules. Each has its own build configuration.
+A **technical module** is a unit that can be built, run or used independently. A web application,
+an API, a reusable library and a Terraform configuration can each be a technical module.
+A library needs no start command. Technical identity follows evidence from the project.
 
-**Is “Orders” a module too?** A folder of order handlers inside the API still belongs to the API's build.
-If the team wants to group the web form and its server handlers by responsibility, it can declare a logical
-module called “Orders”. The files keep their original owners.
+A **functional module** groups the parts that carry out a responsibility. In the
+[example shop](../overview/what-is-daodan.md), “Orders” can include the web form, its API
+handlers and part of a shared library. A payment function can also coincide exactly with
+one technical module. Either way, file ownership and the technical count stay unchanged.
+
+Workflows, work cards and semantic analysis supply evidence for functional boundaries.
+Step 4 preserves explicit declarations and proposals. Inferring functions belongs to flow
+analysis. A folder name alone cannot establish one.
 
 To follow a request between the two modules, see [Flows and links](flows-and-links.md). To see how Daodan
 finds the modules themselves, see [Module discovery](../architecture/steps/04-find-modules.md) and the
@@ -15,7 +21,9 @@ finds the modules themselves, see [Module discovery](../architecture/steps/04-fi
 
 ## What a module is
 
-`modules.json` holds four sorts of module, on two levels that never mix.
+`modules.json` records four kinds of node. Its existing wire names distinguish structural
+nodes from logical groupings. In particular, `nature: virtual` denotes a structural container
+such as a workspace or a fallback source tree. It establishes no functional boundary.
 
 | Module | Where it comes from | `provenance` | `nature` |
 |---|---|---|---|
@@ -30,7 +38,7 @@ symbols (`path::Symbol`).
 
 Three rules hold everywhere:
 
-1. **A physical module comes from a build manifest, never from a folder name.** A project with `src/auth/`,
+1. **A technical module needs evidence of independent use.** A project with `src/auth/`,
    `src/billing/` and `src/orders/` under one `pyproject.toml` has one build unit. A split by responsibility is a
    declared or proposed module. See the
    [ADR](../adr/2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md).

@@ -1187,3 +1187,162 @@ test('attributes Google Fonts to CSS API stylesheets and redacts their queries',
 
   expect(new Set(sites.map((site) => site.value))).toStrictEqual(new Set(['fonts.googleapis.com']));
 });
+
+test('keeps package identities distinct from features, siblings and local paths', async () => {
+  const files = {
+    'client/package.json': JSON.stringify({
+      dependencies: { cache: 'npm:@tanstack/react-query@5', i18next: '25', zustand: '5' },
+      devDependencies: { husky: '9', 'lint-staged': '16', handlebars: '4' },
+    }),
+    'other/package.json': JSON.stringify({
+      dependencies: { '@tanstack/react-router': '1', 'react-i18next': '1', mustache: '1' },
+    }),
+    'server/Cargo.toml':
+      '[dependencies]\ncrossterm="0.29"\ntls={package="rustls",version="0.23"}\ntracing="0.1"',
+    'other/Cargo.toml':
+      '[dependencies]\nreqwest={version="0.12",features=["rustls-tls"]}\ntracing={path="../lib"}',
+    'cli/requirements.txt': 'pytest-cov==7',
+    'other/requirements.txt': 'coverage',
+  };
+  const result = await scan(files, []);
+  const evidence = result.toJson('').evidence;
+  for (const [file, ids] of Object.entries({
+    '/client/package.json': [
+      'tanstackquery',
+      'i18next',
+      'zustand',
+      'husky',
+      'lint-staged',
+      'handlebars',
+    ],
+    '/server/Cargo.toml': ['crossterm', 'rustls', 'tracing'],
+    '/cli/requirements.txt': ['pytest-cov'],
+  })) {
+    for (const tech of ids) {
+      expect(
+        evidence.filter((e) => e.tech === tech).map((e) => e.path),
+        tech
+      ).toStrictEqual([file]);
+    }
+  }
+});
+
+test('accepts a paired Cargo source and a Maven wrapper URL, excluding other registries', async () => {
+  const lock = '[[package]]\nname="a"\nversion="1.0.0"\nsource="';
+  const central = 'distributionUrl=https://repo.maven.apache.org/maven2/example.zip';
+  const files = {
+    'a/Cargo.toml': '[workspace]',
+    'a/Cargo.lock': lock + 'registry+https://github.com/rust-lang/crates.io-index"',
+    'b/Cargo.toml': '[workspace]',
+    'b/Cargo.lock': lock + 'sparse+https://index.crates.io/"',
+    'other/Cargo.toml': '[workspace]',
+    'other/Cargo.lock': lock + 'sparse+https://index.crates.io.invalid/"',
+    'alone/Cargo.lock': lock + 'sparse+https://index.crates.io/"',
+    '.mvn/wrapper/maven-wrapper.properties': central,
+    'lib/.mvn/wrapper/maven-wrapper.properties': central.replace('.org', '.org.invalid'),
+    'other/maven-wrapper.properties': central,
+  };
+
+  expect(await toolSites('crates-io', files)).toStrictEqual(['/a/Cargo.lock', '/b/Cargo.lock']);
+  expect(await toolSites('maven-central', files)).toStrictEqual([
+    '/.mvn/wrapper/maven-wrapper.properties',
+  ]);
+});
+
+const xcodeProject = (settings: string): string =>
+  '// !$*UTF8*$!\n{ objects = { A = { isa = XCBuildConfiguration; buildSettings = { ' +
+  settings +
+  ' }; }; }; }';
+
+test('uses only iOS settings from the same Xcode configuration', async () => {
+  const ios = xcodeProject('SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 18.5;');
+  const files = {
+    'App.xcodeproj/project.pbxproj': ios,
+    'Shell.xcodeproj/project.pbxproj': ios
+      .replace('18.5', '14.0')
+      .replace(
+        'objects = {',
+        'objects = { B = { isa = PBXShellScriptBuildPhase; shellPath = /bin/sh; };'
+      ),
+    'Mac.xcodeproj/project.pbxproj': ios.replace('iphoneos', 'macosx'),
+    'Sample.xcodeproj/project.pbxproj': xcodeProject('SDKROOT = iphoneos;'),
+    'Bad.xcodeproj/project.pbxproj': '{',
+    'other/project.pbxproj': ios,
+  };
+
+  expect(await toolSites('ios', files)).toStrictEqual([
+    '/App.xcodeproj/project.pbxproj',
+    '/Shell.xcodeproj/project.pbxproj',
+  ]);
+});
+
+test('separates Node test imports from ordinary string values', async () => {
+  const files = {
+    'test/a.js': "import { test } from 'node:test';",
+    'test/b.cjs': "const { it } = require('node:test')",
+    'c.js': "const message = 'node:test'; log('node:test'); require('node:assert')",
+    'd.py': 'message = "node:test"',
+  };
+
+  expect(await toolSites('node-test', files)).toStrictEqual(['/test/a.js:1', '/test/b.cjs:1']);
+});
+
+test('preserves the CDN without inferring the package technology or leaking its URL', async () => {
+  const files = {
+    'index.html': [
+      '<script src="//cdn.jsdelivr.net/npm/unknown-site-package?mode=test"></script>',
+      '<script src="//unpkg.com/react"></script>',
+      '<script src="//cdn.jsdelivr.net/gh/other"></script>',
+      '<link rel="preload" href="//cdn.jsdelivr.net/npm/vue">',
+    ].join('\n'),
+  };
+
+  expect(await toolSites('jsdelivr', files)).toStrictEqual(['/index.html:1']);
+});
+
+test('uses structured configuration fields for CI and Istio, including later documents', async () => {
+  const gateway = 'apiVersion: networking.istio.io/v1\nkind: Gateway';
+  const files = {
+    '.buildkite/pipeline.yml': 'steps:\n  - command: echo ready',
+    'other/pipeline.yml': 'steps:\n  - command: echo no',
+    '.github/mergify.yml': 'queue_rules:\n  - name: active',
+    '.mergify.yml': 'pull_request_rules: []',
+    'gateway.yaml': 'kind: Service\n---\n' + gateway,
+    'other.yaml': gateway.replace('networking.istio.io', 'gateway.networking.k8s.io'),
+    'service.yaml': gateway.replace('Gateway', 'VirtualService'),
+  };
+
+  expect(await toolSites('buildkite', files)).toStrictEqual(['/.buildkite/pipeline.yml:2']);
+  expect(await toolSites('mergify', files)).toStrictEqual(['/.github/mergify.yml:2']);
+  expect(await toolSites('istio', files)).toStrictEqual(['/gateway.yaml:3']);
+});
+
+test('recognizes the publisher and the image only on the correct coordinates', async () => {
+  const plugin =
+    '<groupId>org.sonatype.central</groupId><artifactId>central-publishing-maven-plugin</artifactId>';
+  const files = {
+    'lib/pom.xml':
+      '<project><artifactId>app</artifactId><build><plugins><plugin>' +
+      plugin +
+      '</plugin></plugins></build></project>',
+    'other/pom.xml':
+      '<project><artifactId>app</artifactId><parent><groupId>org.sonatype.oss</groupId></parent></project>',
+    'auth/compose.yml': 'services:\n  oidc:\n    image: docker.io/authelia/authelia:latest',
+    'other/compose.yml': 'services:\n  oidc:\n    image: private.invalid/authelia/authelia:1',
+  };
+
+  expect(await toolSites('sonatype', files)).toStrictEqual(['/lib/pom.xml']);
+  expect(await toolSites('authelia', files)).toStrictEqual(['/auth/compose.yml']);
+});
+
+test('keeps Jina Reader URL references as mentions', async () => {
+  const result = await scan({
+    'app.js': 'const base = "https://r.jina.ai/";',
+    'other.js': 'const home = "https://jina.ai/";',
+  });
+
+  expect(result.mentions.filter((m) => m.tech === 'jina-reader').map((m) => m.path)).toStrictEqual([
+    'app.js',
+  ]);
+  expect(result.techs).not.toContain('jina-reader');
+});

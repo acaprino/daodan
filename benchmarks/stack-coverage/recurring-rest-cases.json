@@ -1,0 +1,157 @@
+{
+  "bootzooka": [
+    {"group": 3, "root": "ui", "sites": ["ui/package.json:34"], "present": ["tanstackquery"], "value": "@tanstack/react-query"},
+    {"group": 3, "root": "ui", "sites": ["ui/package.json:25"], "absent": ["zustand"]},
+    {"group": 4, "root": "ui", "sites": ["ui/package.json:25"], "absent": ["i18next"]},
+    {"group": 6, "root": ".", "sites": [".github/workflows/bootzooka-ci.yml:1"], "absent": ["azure.ci"]},
+    {"group": 7, "root": ".", "sites": [".mergify.yml:1"], "present": ["mergify"]},
+    {"group": 7, "root": ".", "sites": [".github/workflows/bootzooka-ci.yml:1"], "absent": ["mergify"]}
+  ],
+  "memos": [
+    {"group": 3, "root": "web", "sites": ["web/package.json:27"], "present": ["tanstackquery"], "value": "@tanstack/react-query"},
+    {"group": 3, "root": "web", "sites": ["web/package.json:27"], "absent": ["husky"]},
+    {"group": 4, "root": "web", "sites": ["web/package.json:39"], "present": ["i18next"], "value": "i18next"},
+    {"group": 5, "root": "web", "sites": ["web/package.json:27"], "absent": ["handlebars"]}
+  ],
+  "jellyfin-ios": [
+    {"group": 3, "root": ".", "sites": ["package.json:71"], "absent": ["tanstackquery"]},
+    {"group": 3, "root": ".", "sites": ["package.json:90"], "present": ["zustand"], "value": "zustand"},
+    {"group": 4, "root": ".", "sites": ["package.json:71"], "present": ["i18next"], "value": "i18next"}
+  ],
+  "blueprint": [
+    {"group": 3, "root": ".", "sites": ["package.json:94"], "present": ["husky"], "value": "husky"},
+    {"group": 4, "root": ".", "sites": ["package.json:95"], "present": ["lint-staged"], "value": "lint-staged"},
+    {"group": 5, "root": "packages/icons", "sites": ["packages/icons/package.json:71"], "present": ["handlebars"], "value": "handlebars"}
+  ],
+  "rn-template-obytes": [
+    {"group": 3, "root": ".", "sites": ["package.json:127"], "present": ["husky"], "value": "husky"},
+    {"group": 3, "root": ".", "sites": ["package.json:97"], "present": ["zustand"], "value": "zustand"},
+    {"group": 4, "root": ".", "sites": ["package.json:131"], "present": ["lint-staged"], "value": "lint-staged"}
+  ],
+  "atuin": [
+    {"group": 3, "root": ".", "sites": ["Cargo.lock:8"], "present": ["crates-io"], "value": "crates.io"},
+    {"group": 4, "root": "crates/atuin", "sites": ["crates/atuin/Cargo.toml:119"], "present": ["crossterm"], "value": "crossterm"},
+    {"group": 4, "root": "crates/atuin", "sites": ["crates/atuin/Cargo.toml:155"], "present": ["tracing"], "value": "tracing"},
+    {"group": 6, "root": ".", "sites": [".buildkite/pipeline.yml:86"], "present": ["buildkite"]}
+  ],
+  "bottom": [
+    {"group": 3, "root": ".", "sites": ["Cargo.lock:8"], "present": ["crates-io"], "value": "crates.io"},
+    {"group": 3, "root": ".", "sites": ["Cargo.toml:81"], "absent": ["crates-io"]},
+    {"group": 4, "root": ".", "sites": ["Cargo.toml:81"], "present": ["crossterm"], "value": "crossterm"},
+    {"group": 4, "root": ".", "sites": ["Cargo.toml:81"], "absent": ["tracing"]},
+    {"group": 8, "root": ".", "sites": ["Cargo.toml:81"], "absent": ["wasmtime"]}
+  ],
+  "icecubesapp": [
+    {"group": 3, "root": ".", "sites": ["IceCubesApp.xcodeproj/project.pbxproj:725"], "present": ["ios"], "value": "iphoneos"},
+    {"group": 3, "root": ".", "sites": ["IceCubesNotifications/NotificationService.swift:1"], "absent": ["ios"]}
+  ],
+  "codex-monitor": [
+    {"group": 3, "root": "src-tauri/gen/apple", "sites": ["src-tauri/gen/apple/codex-monitor.xcodeproj/project.pbxproj:579"], "present": ["ios"], "value": "iphoneos"},
+    {"group": 4, "root": "src-tauri", "sites": ["src-tauri/Cargo.toml:41"], "absent": ["rustls"]}
+  ],
+  "lldap": [
+    {"group": 4, "root": "app", "sites": ["app/Cargo.toml:1"], "absent": ["crossterm"]},
+    {"group": 4, "root": "server", "sites": ["server/Cargo.toml:67"], "present": ["rustls"], "value": "rustls"},
+    {"group": 4, "root": "server", "sites": ["server/Cargo.toml:54"], "present": ["tracing"], "value": "tracing"},
+    {"group": 5, "root": "app", "sites": ["app/index.html:10"], "present": ["jsdelivr"], "value": "cdn.jsdelivr.net"},
+    {"group": 5, "root": "app", "sites": ["app/index_local.html:11"], "absent": ["jsdelivr"]}
+  ],
+  "nestjs-boilerplate": [
+    {"group": 4, "root": ".", "sites": ["package.json:126"], "absent": ["lint-staged"]},
+    {"group": 5, "root": ".", "sites": ["package.json:78"], "present": ["handlebars"], "value": "handlebars"}
+  ],
+  "yazi": [
+    {"group": 4, "root": "yazi-shim", "sites": ["yazi-shim/Cargo.toml:38"], "present": ["rustls"], "value": "rustls"}
+  ],
+  "chalk": [
+    {"group": 5, "root": ".", "sites": ["test/chalk.js:2"], "present": ["node-test"], "value": "node:test"}
+  ],
+  "koa": [
+    {"group": 5, "root": ".", "sites": ["tests/unit/context/state.test.js:3"], "present": ["node-test"], "value": "node:test"},
+    {"group": 5, "root": ".", "sites": ["lib/response.js:7"], "absent": ["node-test"]},
+    {"group": 7, "root": ".", "sites": ["lib/response.js:7"], "absent": ["openstack"]}
+  ],
+  "normcap": [
+    {"group": 5, "root": ".", "sites": ["pyproject.toml:70"], "present": ["pytest-cov"], "value": "pytest-cov"}
+  ],
+  "python-semver": [
+    {"group": 5, "root": ".", "sites": ["pyproject.toml:78"], "present": ["pytest-cov"], "value": "pytest-cov"}
+  ],
+  "glances": [
+    {"group": 5, "root": ".", "sites": ["pyproject.toml:49"], "absent": ["pytest-cov"]},
+    {"group": 7, "root": ".", "sites": ["glances/plugins/cloud/model.py:72"], "absent": ["jina-reader"]},
+    {"group": 7, "root": ".", "sites": ["glances/plugins/cloud/model.py:72"], "present": ["openstack"]}
+  ],
+  "microblog": [
+    {"group": 5, "root": "app/templates", "sites": ["app/templates/base.html:12"], "present": ["jsdelivr"], "value": "cdn.jsdelivr.net"}
+  ],
+  "symfony-demo": [
+    {"group": 5, "root": ".", "sites": ["templates/base.html.twig:30"], "present": ["jsdelivr"], "value": "cdn.jsdelivr.net"}
+  ],
+  "bank-of-anthos": [
+    {"group": 5, "root": ".", "sites": [".mvn/wrapper/maven-wrapper.properties:15"], "present": ["maven-central"], "value": "repo.maven.apache.org"},
+    {"group": 7, "root": ".", "sites": ["extras/istio/frontend-ingress.yaml:15"], "present": ["istio"], "value": "networking.istio.io"},
+    {"group": 7, "root": ".", "sites": ["kubernetes-manifests/frontend.yaml:15"], "absent": ["istio"]}
+  ],
+  "spring-boot-admin": [
+    {"group": 5, "root": ".", "sites": [".mvn/wrapper/maven-wrapper.properties:2"], "present": ["maven-central"], "value": "repo.maven.apache.org"},
+    {"group": 6, "root": ".", "sites": ["pom.xml:532"], "present": ["sonatype"], "value": "central-publishing-maven-plugin"}
+  ],
+  "javapoet": [
+    {"group": 5, "root": ".", "sites": ["pom.xml:7"], "absent": ["maven-central"]},
+    {"group": 6, "root": ".", "sites": ["pom.xml:7"], "absent": ["sonatype"]}
+  ],
+  "pdfsam": [
+    {"group": 6, "root": ".", "sites": ["pom.xml:152"], "present": ["sonatype"], "value": "central-publishing-maven-plugin"}
+  ],
+  "flameshot": [
+    {"group": 6, "root": ".", "sites": [".github/workflows/Linux-pack.yml:27"], "present": ["quay"], "value": "quay.io", "boundary": true}
+  ],
+  "paperless-ngx": [
+    {"group": 6, "root": ".", "sites": [".github/workflows/ci-docker.yml:257"], "present": ["quay"], "value": "quay.io", "boundary": true}
+  ],
+  "voting-app": [
+    {"group": 6, "root": ".", "sites": ["docker-compose.yml:55"], "absent": ["quay"]},
+    {"group": 7, "root": ".", "sites": ["docker-stack.yml:7"], "present": ["docker-swarm"], "boundary": true},
+    {"group": 7, "root": ".", "sites": ["docker-compose.yml:5"], "absent": ["docker-swarm"]}
+  ],
+  "gotify": [
+    {"group": 6, "root": ".", "sites": ["test/oidc/authelia/docker-compose.yml:4"], "present": ["authelia"], "value": "authelia/authelia"}
+  ],
+  "linkding": [
+    {"group": 6, "root": ".", "sites": ["scripts/test-environments/authelia-oidc/compose.yml:31"], "present": ["authelia"], "value": "authelia/authelia"},
+    {"group": 6, "root": ".", "sites": ["docker-compose.yml:4"], "absent": ["authelia"]}
+  ],
+  "eshop": [
+    {"group": 6, "root": ".", "sites": ["ci.yml:41"], "present": ["azure.ci"]},
+    {"group": 6, "root": ".", "sites": ["ci.yml:41"], "absent": ["buildkite"]}
+  ],
+  "winui-gallery": [
+    {"group": 6, "root": ".", "sites": [".pipelines/azure-pipelines.yml:44"], "present": ["azure.ci"]}
+  ],
+  "simplenote-electron": [
+    {"group": 6, "root": ".", "sites": [".buildkite/pipeline.yml:14"], "present": ["buildkite"]}
+  ],
+  "robot-shop": [
+    {"group": 7, "root": ".", "sites": ["Swarm/deploy.sh:15"], "present": ["docker-swarm"]},
+    {"group": 7, "root": ".", "sites": ["K8s/Istio/gateway.yaml:2"], "present": ["istio"], "value": "networking.istio.io"}
+  ],
+  "reflex-llm-examples": [
+    {"group": 7, "root": ".", "sites": ["open_deep_researcher/researcher/researcher.py:16"], "present": ["jina-reader"], "value": "r.jina.ai"}
+  ],
+  "tududi": [
+    {"group": 7, "root": ".", "sites": ["backend/modules/url/service.js:339"], "present": ["jina-reader"], "value": "r.jina.ai"}
+  ],
+  "huginn": [
+    {"group": 7, "root": ".", "sites": [".github/mergify.yml:3"], "present": ["mergify"]}
+  ],
+  "dex": [
+    {"group": 7, "root": ".", "sites": ["connector/keystone/keystone.go:48"], "present": ["openstack"], "boundary": true}
+  ],
+  "lapce": [
+    {"group": 8, "root": "lapce-proxy", "sites": ["lapce-proxy/Cargo.toml:59"], "present": ["wasmtime"], "value": "wasmtime"}
+  ],
+  "zls": [
+    {"group": 8, "root": ".", "sites": [".github/workflows/main.yml:38"], "present": ["wasmtime"], "value": "wasmtime", "boundary": true}
+  ]
+}

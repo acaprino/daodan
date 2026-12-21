@@ -1,0 +1,3184 @@
+{
+  "cases": "5f05ca9fced6f21f68b079c3552cb7d3e5bb67e706e1a1057ed676cf47b796c0",
+  "stages": {
+    "before": {
+      "daodan": "e7d33c579f4b9e20c619f513f40388344599f466",
+      "version": "1.27.6-daodan.25",
+      "archive": "c79a68093f544dd1bce3a0385510bd858c524a77ad490444e30776239ae04159"
+    },
+    "inventory": {
+      "daodan": "5063a686dc00bcc993951c1491df8d0c2985d36a",
+      "version": "1.27.6-daodan.25",
+      "archive": "c79a68093f544dd1bce3a0385510bd858c524a77ad490444e30776239ae04159"
+    },
+    "after": {
+      "daodan": "76eacff9a9ae726d8fc7f1ba6418844345ab33ba",
+      "version": "1.27.6-daodan.26",
+      "archive": "8605f375d771270f397128ecd7d805ef7e3a952b3fd792b6b7d1df12339ae8a2"
+    }
+  },
+  "projects": {
+    "bootzooka": {
+      "commit": "b6028a0864f1b87bd30f68b8b6450803f35a340d",
+      "changes": [
+        {
+          "files": 129,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 105,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 129,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 105,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "mergify",
+            "tanstackquery"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 3,
+          "technology": "tanstackquery",
+          "site": "ui/package.json:34",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "@tanstack/react-query",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": "ui",
+          "assignment": "pending",
+          "recipients": []
+        },
+        {
+          "group": 3,
+          "technology": "zustand",
+          "site": "ui/package.json:25",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": "ui",
+          "assignment": "pending",
+          "recipients": []
+        },
+        {
+          "group": 4,
+          "technology": "i18next",
+          "site": "ui/package.json:25",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": "ui",
+          "assignment": "pending",
+          "recipients": []
+        },
+        {
+          "group": 6,
+          "technology": "azure.ci",
+          "site": ".github/workflows/bootzooka-ci.yml:1",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": []
+        },
+        {
+          "group": 7,
+          "technology": "mergify",
+          "site": ".mergify.yml:1",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "wrong line"
+          ],
+          "signs": [
+            [
+              "source",
+              "pull_request_rules",
+              2
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "bootzooka-b6028a08"
+          ]
+        },
+        {
+          "group": 7,
+          "technology": "mergify",
+          "site": ".github/workflows/bootzooka-ci.yml:1",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "contradicted",
+          "recipients": [
+            "bootzooka-b6028a08"
+          ]
+        }
+      ],
+      "owners": {
+        "bootzooka-b6028a08": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "mergify": {
+              "line": 2,
+              "path": ".mergify.yml"
+            },
+            "tanstackquery": {
+              "line": 34,
+              "path": "ui/package.json"
+            }
+          }
+        }
+      }
+    },
+    "memos": {
+      "commit": "509e41bd1a1b2882404ad804ce2f2954cfad236a",
+      "changes": [
+        {
+          "files": 1342,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 125,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 1342,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 125,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "i18next",
+            "tanstackquery"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 3,
+          "technology": "tanstackquery",
+          "site": "web/package.json:27",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "@tanstack/react-query",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": "web",
+          "assignment": "confirmed",
+          "recipients": [
+            "web"
+          ]
+        },
+        {
+          "group": 3,
+          "technology": "husky",
+          "site": "web/package.json:27",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": "web",
+          "assignment": "confirmed",
+          "recipients": []
+        },
+        {
+          "group": 4,
+          "technology": "i18next",
+          "site": "web/package.json:39",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "i18next",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": "web",
+          "assignment": "confirmed",
+          "recipients": [
+            "web"
+          ]
+        },
+        {
+          "group": 5,
+          "technology": "handlebars",
+          "site": "web/package.json:27",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": "web",
+          "assignment": "confirmed",
+          "recipients": []
+        }
+      ],
+      "owners": {
+        "web": {
+          "paths": [
+            "web"
+          ],
+          "evidence": {
+            "i18next": {
+              "line": 39,
+              "path": "web/package.json"
+            },
+            "tanstackquery": {
+              "line": 27,
+              "path": "web/package.json"
+            }
+          }
+        }
+      }
+    },
+    "jellyfin-ios": {
+      "commit": "38cf41817f46cda9d3c24b81e8b4538894b2e363",
+      "changes": [
+        {
+          "files": 242,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 97,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 242,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 97,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "i18next",
+            "ios",
+            "zustand"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 3,
+          "technology": "tanstackquery",
+          "site": "package.json:71",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": []
+        },
+        {
+          "group": 3,
+          "technology": "zustand",
+          "site": "package.json:90",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "zustand",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "jellyfin-ios-38cf4181"
+          ]
+        },
+        {
+          "group": 4,
+          "technology": "i18next",
+          "site": "package.json:71",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "i18next",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "jellyfin-ios-38cf4181"
+          ]
+        }
+      ],
+      "owners": {
+        "jellyfin-ios-38cf4181": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "i18next": {
+              "line": 71,
+              "path": "package.json"
+            },
+            "zustand": {
+              "line": 90,
+              "path": "package.json"
+            }
+          }
+        }
+      }
+    },
+    "blueprint": {
+      "commit": "1cb05f067987edbb730617f2400fa0f1b721a782",
+      "changes": [
+        {
+          "files": 1359,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 350,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 1359,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 350,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "handlebars",
+            "husky",
+            "lint-staged"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 3,
+          "technology": "husky",
+          "site": "package.json:94",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "husky",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "blueprint-1cb05f06"
+          ]
+        },
+        {
+          "group": 4,
+          "technology": "lint-staged",
+          "site": "package.json:95",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "lint-staged",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "blueprint-1cb05f06"
+          ]
+        },
+        {
+          "group": 5,
+          "technology": "handlebars",
+          "site": "packages/icons/package.json:71",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "handlebars",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": "packages/icons",
+          "assignment": "confirmed",
+          "recipients": [
+            "icons"
+          ]
+        }
+      ],
+      "owners": {
+        "blueprint-1cb05f06": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "husky": {
+              "line": 94,
+              "path": "package.json"
+            },
+            "lint-staged": {
+              "line": 95,
+              "path": "package.json"
+            }
+          }
+        },
+        "icons": {
+          "paths": [
+            "packages/icons"
+          ],
+          "evidence": {
+            "handlebars": {
+              "line": 71,
+              "path": "packages/icons/package.json"
+            }
+          }
+        }
+      }
+    },
+    "rn-template-obytes": {
+      "commit": "fd9b358ed11913d2a49fd9ffa6582fe03ba130e7",
+      "changes": [
+        {
+          "files": 169,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 119,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 169,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 119,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "husky",
+            "i18next",
+            "lint-staged",
+            "tanstackquery",
+            "zustand"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 3,
+          "technology": "husky",
+          "site": "package.json:127",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "husky",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "rn-template-obytes-fd9b358e"
+          ]
+        },
+        {
+          "group": 3,
+          "technology": "zustand",
+          "site": "package.json:97",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "zustand",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "rn-template-obytes-fd9b358e"
+          ]
+        },
+        {
+          "group": 4,
+          "technology": "lint-staged",
+          "site": "package.json:131",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "lint-staged",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "rn-template-obytes-fd9b358e"
+          ]
+        }
+      ],
+      "owners": {
+        "rn-template-obytes-fd9b358e": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "husky": {
+              "line": 127,
+              "path": "package.json"
+            },
+            "lint-staged": {
+              "line": 131,
+              "path": "package.json"
+            },
+            "zustand": {
+              "line": 97,
+              "path": "package.json"
+            }
+          }
+        }
+      }
+    },
+    "atuin": {
+      "commit": "fd95859eb5caf78850914493641c56f1f7481312",
+      "changes": [
+        {
+          "files": 1022,
+          "files_added": 20,
+          "files_lost": 0,
+          "packages": 690,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 1022,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 690,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "buildkite",
+            "crates-io",
+            "crossterm",
+            "tracing"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 3,
+          "technology": "crates-io",
+          "site": "Cargo.lock:8",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "file",
+              "crates.io",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "atuin-fd95859e"
+          ]
+        },
+        {
+          "group": 4,
+          "technology": "crossterm",
+          "site": "crates/atuin/Cargo.toml:119",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "crossterm",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": "crates/atuin",
+          "assignment": "pending",
+          "recipients": []
+        },
+        {
+          "group": 4,
+          "technology": "tracing",
+          "site": "crates/atuin/Cargo.toml:155",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "tracing",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": "crates/atuin",
+          "assignment": "pending",
+          "recipients": []
+        },
+        {
+          "group": 6,
+          "technology": "buildkite",
+          "site": ".buildkite/pipeline.yml:86",
+          "case": "positive",
+          "observations": [
+            "outside inventory",
+            "miss",
+            "wrong line"
+          ],
+          "signs": [
+            [
+              "source",
+              "command",
+              87
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "atuin-fd95859e"
+          ]
+        }
+      ],
+      "owners": {
+        "atuin-fd95859e": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "buildkite": {
+              "line": 87,
+              "path": ".buildkite/pipeline.yml"
+            },
+            "crates-io": {
+              "path": "Cargo.lock"
+            },
+            "crossterm": {
+              "line": 33,
+              "path": "crates/atuin-ai/Cargo.toml"
+            },
+            "tracing": {
+              "line": 66,
+              "path": "crates/atuin-ai/Cargo.toml"
+            }
+          }
+        }
+      }
+    },
+    "bottom": {
+      "commit": "7f0faeb32da8b77de15c0e26680fb7ab20bc9485",
+      "changes": [
+        {
+          "files": 344,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 103,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 344,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 103,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "crates-io",
+            "crossterm"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 3,
+          "technology": "crates-io",
+          "site": "Cargo.lock:8",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "file",
+              "crates.io",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "bottom-7f0faeb3"
+          ]
+        },
+        {
+          "group": 3,
+          "technology": "crates-io",
+          "site": "Cargo.toml:81",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "contradicted",
+          "recipients": [
+            "bottom-7f0faeb3"
+          ]
+        },
+        {
+          "group": 4,
+          "technology": "crossterm",
+          "site": "Cargo.toml:81",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "crossterm",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "bottom-7f0faeb3"
+          ]
+        },
+        {
+          "group": 4,
+          "technology": "tracing",
+          "site": "Cargo.toml:81",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": []
+        },
+        {
+          "group": 8,
+          "technology": "wasmtime",
+          "site": "Cargo.toml:81",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": []
+        }
+      ],
+      "owners": {
+        "bottom-7f0faeb3": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "crates-io": {
+              "path": "Cargo.lock"
+            },
+            "crossterm": {
+              "line": 81,
+              "path": "Cargo.toml"
+            }
+          }
+        }
+      }
+    },
+    "icecubesapp": {
+      "commit": "98098b9c4b5928f89f338203193c2bf40ab7f38c",
+      "changes": [
+        {
+          "files": 556,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 13,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 556,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 13,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "ios"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 3,
+          "technology": "ios",
+          "site": "IceCubesApp.xcodeproj/project.pbxproj:725",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "file",
+              "iphoneos",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "icecubesapp-98098b9c"
+          ]
+        },
+        {
+          "group": 3,
+          "technology": "ios",
+          "site": "IceCubesNotifications/NotificationService.swift:1",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "contradicted",
+          "recipients": [
+            "icecubesapp-98098b9c"
+          ]
+        }
+      ],
+      "owners": {
+        "icecubesapp-98098b9c": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "ios": {
+              "path": "IceCubesApp.xcodeproj/project.pbxproj"
+            }
+          }
+        }
+      }
+    },
+    "codex-monitor": {
+      "commit": "dd61b9abd37de5ded86e82b9fe8a83fd49d46fa5",
+      "changes": [
+        {
+          "files": 748,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 78,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 748,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 78,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "crates-io",
+            "ios"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 3,
+          "technology": "ios",
+          "site": "src-tauri/gen/apple/codex-monitor.xcodeproj/project.pbxproj:579",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "file",
+              "iphoneos",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": "src-tauri/gen/apple",
+          "assignment": "pending",
+          "recipients": []
+        },
+        {
+          "group": 4,
+          "technology": "rustls",
+          "site": "src-tauri/Cargo.toml:41",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": "src-tauri",
+          "assignment": "pending",
+          "recipients": []
+        }
+      ],
+      "owners": {
+        "codex-monitor-dd61b9ab": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "ios": {
+              "path": "src-tauri/gen/apple/codex-monitor.xcodeproj/project.pbxproj"
+            }
+          }
+        }
+      }
+    },
+    "lldap": {
+      "commit": "99c510a7a603df1cdaca00a9ffff95ec73b296eb",
+      "changes": [
+        {
+          "files": 336,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 268,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 336,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 268,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "crates-io",
+            "jsdelivr",
+            "rustls",
+            "tracing"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 4,
+          "technology": "crossterm",
+          "site": "app/Cargo.toml:1",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": "app",
+          "assignment": "pending",
+          "recipients": []
+        },
+        {
+          "group": 4,
+          "technology": "rustls",
+          "site": "server/Cargo.toml:67",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "rustls",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": "server",
+          "assignment": "pending",
+          "recipients": []
+        },
+        {
+          "group": 4,
+          "technology": "tracing",
+          "site": "server/Cargo.toml:54",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "tracing",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": "server",
+          "assignment": "pending",
+          "recipients": []
+        },
+        {
+          "group": 5,
+          "technology": "jsdelivr",
+          "site": "app/index.html:10",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "source",
+              "cdn.jsdelivr.net",
+              10
+            ],
+            [
+              "source",
+              "cdn.jsdelivr.net",
+              16
+            ],
+            [
+              "source",
+              "cdn.jsdelivr.net",
+              20
+            ],
+            [
+              "source",
+              "cdn.jsdelivr.net",
+              25
+            ]
+          ],
+          "host_lines": [],
+          "root": "app",
+          "assignment": "pending",
+          "recipients": []
+        },
+        {
+          "group": 5,
+          "technology": "jsdelivr",
+          "site": "app/index_local.html:11",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": "app",
+          "assignment": "pending",
+          "recipients": []
+        }
+      ],
+      "owners": {
+        "lldap-99c510a7": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "jsdelivr": {
+              "line": 10,
+              "path": "app/index.html"
+            },
+            "rustls": {
+              "line": 67,
+              "path": "server/Cargo.toml"
+            },
+            "tracing": {
+              "line": 13,
+              "path": "crates/access-control/Cargo.toml"
+            }
+          }
+        }
+      }
+    },
+    "nestjs-boilerplate": {
+      "commit": "9620f159eefe38f47747d02ab162852367c5472c",
+      "changes": [
+        {
+          "files": 258,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 99,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 258,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 99,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "handlebars",
+            "husky"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 4,
+          "technology": "lint-staged",
+          "site": "package.json:126",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": []
+        },
+        {
+          "group": 5,
+          "technology": "handlebars",
+          "site": "package.json:78",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "handlebars",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "nestjs-boilerplate-9620f159"
+          ]
+        }
+      ],
+      "owners": {
+        "nestjs-boilerplate-9620f159": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "handlebars": {
+              "line": 78,
+              "path": "package.json"
+            }
+          }
+        }
+      }
+    },
+    "yazi": {
+      "commit": "80a63dd5dda6cf69170129dc92aff8f5b2b6401a",
+      "changes": [
+        {
+          "files": 1538,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 450,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 1538,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 450,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "crates-io",
+            "rustls",
+            "tracing"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 4,
+          "technology": "rustls",
+          "site": "yazi-shim/Cargo.toml:38",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "rustls",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": "yazi-shim",
+          "assignment": "pending",
+          "recipients": []
+        }
+      ],
+      "owners": {
+        "yazi-80a63dd5": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "rustls": {
+              "line": 38,
+              "path": "yazi-shim/Cargo.toml"
+            }
+          }
+        }
+      }
+    },
+    "chalk": {
+      "commit": "72110019e147683f60e13fa0ff5c14a0c27cd9fe",
+      "changes": [
+        {
+          "files": 27,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 11,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 27,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 11,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "node-test"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 5,
+          "technology": "node-test",
+          "site": "test/chalk.js:2",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "source",
+              "node:test",
+              2
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "chalk-72110019"
+          ]
+        }
+      ],
+      "owners": {
+        "chalk-72110019": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "node-test": {
+              "line": 2,
+              "path": "test/chalk.js"
+            }
+          }
+        }
+      }
+    },
+    "koa": {
+      "commit": "22eb9fa6262c33a2083d64b5de0271aa6948bb92",
+      "changes": [
+        {
+          "files": 119,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 32,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 119,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 32,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "node-test"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 5,
+          "technology": "node-test",
+          "site": "tests/unit/context/state.test.js:3",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "source",
+              "node:test",
+              3
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "koa-22eb9fa6"
+          ]
+        },
+        {
+          "group": 5,
+          "technology": "node-test",
+          "site": "lib/response.js:7",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "contradicted",
+          "recipients": [
+            "koa-22eb9fa6"
+          ]
+        },
+        {
+          "group": 7,
+          "technology": "openstack",
+          "site": "lib/response.js:7",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": []
+        }
+      ],
+      "owners": {
+        "koa-22eb9fa6": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "node-test": {
+              "line": 7,
+              "path": "tests/bench/index.test.js"
+            }
+          }
+        }
+      }
+    },
+    "normcap": {
+      "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
+      "changes": [
+        {
+          "files": 198,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 45,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 198,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 45,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "pytest-cov"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 5,
+          "technology": "pytest-cov",
+          "site": "pyproject.toml:70",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "pytest-cov",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "normcap-acaccb76"
+          ]
+        }
+      ],
+      "owners": {
+        "normcap-acaccb76": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "pytest-cov": {
+              "line": 70,
+              "path": "pyproject.toml"
+            }
+          }
+        }
+      }
+    },
+    "python-semver": {
+      "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
+      "changes": [
+        {
+          "files": 104,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 25,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 104,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 25,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "pytest-cov"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 5,
+          "technology": "pytest-cov",
+          "site": "pyproject.toml:78",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "pytest-cov",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "python-semver-b6e83e3e"
+          ]
+        }
+      ],
+      "owners": {
+        "python-semver-b6e83e3e": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "pytest-cov": {
+              "line": 78,
+              "path": "pyproject.toml"
+            }
+          }
+        }
+      }
+    },
+    "glances": {
+      "commit": "9c8548e8f14c91d928784b2c1897e11c6ff47cf5",
+      "changes": [
+        {
+          "files": 760,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 396,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 760,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 396,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "node-test"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 5,
+          "technology": "pytest-cov",
+          "site": "pyproject.toml:49",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": []
+        },
+        {
+          "group": 7,
+          "technology": "jina-reader",
+          "site": "glances/plugins/cloud/model.py:72",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": []
+        },
+        {
+          "group": 7,
+          "technology": "openstack",
+          "site": "glances/plugins/cloud/model.py:72",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "miss"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "contradicted",
+          "recipients": []
+        }
+      ],
+      "owners": {}
+    },
+    "microblog": {
+      "commit": "a975ef64864354867c88e0ed3a17ba7d17dca752",
+      "changes": [
+        {
+          "files": 61,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 55,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 61,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 55,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "jsdelivr"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 5,
+          "technology": "jsdelivr",
+          "site": "app/templates/base.html:12",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "source",
+              "cdn.jsdelivr.net",
+              12
+            ],
+            [
+              "source",
+              "cdn.jsdelivr.net",
+              91
+            ]
+          ],
+          "host_lines": [],
+          "root": "app/templates",
+          "assignment": "pending",
+          "recipients": []
+        }
+      ],
+      "owners": {
+        "microblog-a975ef64": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "jsdelivr": {
+              "line": 12,
+              "path": "app/templates/base.html"
+            }
+          }
+        }
+      }
+    },
+    "symfony-demo": {
+      "commit": "f42980c690b4bf335fa41bbafdb075bb67b719c2",
+      "changes": [
+        {
+          "files": 140,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 54,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 140,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 54,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "jsdelivr"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 5,
+          "technology": "jsdelivr",
+          "site": "templates/base.html.twig:30",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "source",
+              "cdn.jsdelivr.net",
+              30
+            ],
+            [
+              "source",
+              "cdn.jsdelivr.net",
+              31
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "symfony-symfony-demo"
+          ]
+        }
+      ],
+      "owners": {
+        "symfony-symfony-demo": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "jsdelivr": {
+              "line": 30,
+              "path": "templates/base.html.twig"
+            }
+          }
+        }
+      }
+    },
+    "bank-of-anthos": {
+      "commit": "db35fea9fd090150e2398106aadb475576f80d94",
+      "changes": [
+        {
+          "files": 411,
+          "files_added": 1,
+          "files_lost": 0,
+          "packages": 217,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 411,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 217,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "istio",
+            "maven-central",
+            "pytest-cov"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 5,
+          "technology": "maven-central",
+          "site": ".mvn/wrapper/maven-wrapper.properties:15",
+          "case": "positive",
+          "observations": [
+            "outside inventory",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "file",
+              "repo.maven.apache.org",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "bank-of-anthos-db35fea9"
+          ]
+        },
+        {
+          "group": 7,
+          "technology": "istio",
+          "site": "extras/istio/frontend-ingress.yaml:15",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "source",
+              "networking.istio.io",
+              15
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "bank-of-anthos-db35fea9"
+          ]
+        },
+        {
+          "group": 7,
+          "technology": "istio",
+          "site": "kubernetes-manifests/frontend.yaml:15",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "contradicted",
+          "recipients": [
+            "bank-of-anthos-db35fea9"
+          ]
+        }
+      ],
+      "owners": {
+        "bank-of-anthos-db35fea9": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "istio": {
+              "line": 15,
+              "path": "extras/istio/frontend-ingress.yaml"
+            },
+            "maven-central": {
+              "path": ".mvn/wrapper/maven-wrapper.properties"
+            }
+          }
+        }
+      }
+    },
+    "spring-boot-admin": {
+      "commit": "af1e29efb90ca3fbbcfefc773add48f714d2cbab",
+      "changes": [
+        {
+          "files": 1389,
+          "files_added": 1,
+          "files_lost": 0,
+          "packages": 336,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 1389,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 336,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "maven-central",
+            "sonatype"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 5,
+          "technology": "maven-central",
+          "site": ".mvn/wrapper/maven-wrapper.properties:2",
+          "case": "positive",
+          "observations": [
+            "outside inventory",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "file",
+              "repo.maven.apache.org",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "spring-boot-admin-af1e29ef"
+          ]
+        },
+        {
+          "group": 6,
+          "technology": "sonatype",
+          "site": "pom.xml:532",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "missing value"
+          ],
+          "signs": [
+            [
+              "package",
+              "org.sonatype.central:central-publishing-maven-plugin",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "spring-boot-admin-af1e29ef"
+          ]
+        }
+      ],
+      "owners": {
+        "spring-boot-admin-af1e29ef": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "maven-central": {
+              "path": ".mvn/wrapper/maven-wrapper.properties"
+            },
+            "sonatype": {
+              "line": 447,
+              "path": "pom.xml"
+            }
+          }
+        }
+      }
+    },
+    "javapoet": {
+      "commit": "b9017a9503b76e11b4ad4c1a9f050e2d29112cb0",
+      "changes": [
+        {
+          "files": 49,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 12,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 49,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 12,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 5,
+          "technology": "maven-central",
+          "site": "pom.xml:7",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": []
+        },
+        {
+          "group": 6,
+          "technology": "sonatype",
+          "site": "pom.xml:7",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": []
+        }
+      ],
+      "owners": {}
+    },
+    "pdfsam": {
+      "commit": "a47cd53637eb8e7cfecd4b86a6e755b5fbad4a88",
+      "changes": [
+        {
+          "files": 779,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 274,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 779,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 274,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "sonatype"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 6,
+          "technology": "sonatype",
+          "site": "pom.xml:152",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "missing value"
+          ],
+          "signs": [
+            [
+              "package",
+              "org.sonatype.central:central-publishing-maven-plugin",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "pdfsam-a47cd536"
+          ]
+        }
+      ],
+      "owners": {
+        "pdfsam-a47cd536": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "sonatype": {
+              "path": "pom.xml"
+            }
+          }
+        }
+      }
+    },
+    "flameshot": {
+      "commit": "6a50b3a4e6f5fc53d1db57993f150608e2daf36c",
+      "changes": [
+        {
+          "files": 340,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 15,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 340,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 15,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 6,
+          "technology": "quay",
+          "site": ".github/workflows/Linux-pack.yml:27",
+          "case": "boundary",
+          "observations": [
+            "miss",
+            "miss",
+            "miss"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "contradicted",
+          "recipients": []
+        }
+      ],
+      "owners": {}
+    },
+    "paperless-ngx": {
+      "commit": "c3fa454ffad47388277823f90ea48e1abd17b7a0",
+      "changes": [
+        {
+          "files": 1205,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 259,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 1205,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 259,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "pytest-cov"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 6,
+          "technology": "quay",
+          "site": ".github/workflows/ci-docker.yml:257",
+          "case": "boundary",
+          "observations": [
+            "miss",
+            "miss",
+            "miss"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "contradicted",
+          "recipients": []
+        }
+      ],
+      "owners": {}
+    },
+    "voting-app": {
+      "commit": "63e9150ca17af4ed05880d4245e486481f73fcb4",
+      "changes": [
+        {
+          "files": 43,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 31,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 43,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 31,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 6,
+          "technology": "quay",
+          "site": "docker-compose.yml:55",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": []
+        },
+        {
+          "group": 7,
+          "technology": "docker-swarm",
+          "site": "docker-stack.yml:7",
+          "case": "boundary",
+          "observations": [
+            "miss",
+            "miss",
+            "miss"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "contradicted",
+          "recipients": []
+        },
+        {
+          "group": 7,
+          "technology": "docker-swarm",
+          "site": "docker-compose.yml:5",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": []
+        }
+      ],
+      "owners": {}
+    },
+    "gotify": {
+      "commit": "03dfc3d7cbb4c1f5a99f28ad560bf05a42445f3d",
+      "changes": [
+        {
+          "files": 248,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 84,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 248,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 84,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "authelia"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 6,
+          "technology": "authelia",
+          "site": "test/oidc/authelia/docker-compose.yml:4",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "missing value"
+          ],
+          "signs": [
+            [
+              "package",
+              "docker.io/authelia/authelia",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "gotify-03dfc3d7"
+          ]
+        }
+      ],
+      "owners": {
+        "gotify-03dfc3d7": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "authelia": {
+              "line": 4,
+              "path": "test/oidc/authelia/docker-compose.yml"
+            }
+          }
+        }
+      }
+    },
+    "linkding": {
+      "commit": "27b7303baf41bb28babc610ac8eaa486e1ddfab5",
+      "changes": [
+        {
+          "files": 398,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 52,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 398,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 52,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "authelia"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 6,
+          "technology": "authelia",
+          "site": "scripts/test-environments/authelia-oidc/compose.yml:31",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "package",
+              "authelia/authelia",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "linkding-27b7303b"
+          ]
+        },
+        {
+          "group": 6,
+          "technology": "authelia",
+          "site": "docker-compose.yml:4",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "contradicted",
+          "recipients": [
+            "linkding-27b7303b"
+          ]
+        }
+      ],
+      "owners": {
+        "linkding-27b7303b": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "authelia": {
+              "line": 31,
+              "path": "scripts/test-environments/authelia-oidc/compose.yml"
+            }
+          }
+        }
+      }
+    },
+    "eshop": {
+      "commit": "913acea66708a59595351174cee9b29f37179d29",
+      "changes": [
+        {
+          "files": 819,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 127,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 819,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 127,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 6,
+          "technology": "azure.ci",
+          "site": "ci.yml:41",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "miss"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "contradicted",
+          "recipients": []
+        },
+        {
+          "group": 6,
+          "technology": "buildkite",
+          "site": "ci.yml:41",
+          "case": "negative",
+          "observations": [
+            "correct absence",
+            "correct absence",
+            "correct absence"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": []
+        }
+      ],
+      "owners": {}
+    },
+    "winui-gallery": {
+      "commit": "6da9e3ab57e4bdfd00082d47b151ac96b5d7ce9a",
+      "changes": [
+        {
+          "files": 873,
+          "files_added": 4,
+          "files_lost": 0,
+          "packages": 29,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "azure.ci"
+          ],
+          "lost_ids": []
+        },
+        {
+          "files": 873,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 29,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 6,
+          "technology": "azure.ci",
+          "site": ".pipelines/azure-pipelines.yml:44",
+          "case": "positive",
+          "observations": [
+            "outside inventory",
+            "wrong line",
+            "wrong line"
+          ],
+          "signs": [
+            [
+              "file",
+              "azure-pipelines.yml",
+              null
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "winui-gallery-6da9e3ab"
+          ]
+        }
+      ],
+      "owners": {
+        "winui-gallery-6da9e3ab": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "azure.ci": {
+              "path": ".pipelines/azure-pipelines.yml"
+            }
+          }
+        }
+      }
+    },
+    "simplenote-electron": {
+      "commit": "a9cb2cc812488928adf09e442e49f5f6f0181961",
+      "changes": [
+        {
+          "files": 367,
+          "files_added": 3,
+          "files_lost": 0,
+          "packages": 141,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 367,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 141,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "buildkite"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 6,
+          "technology": "buildkite",
+          "site": ".buildkite/pipeline.yml:14",
+          "case": "positive",
+          "observations": [
+            "outside inventory",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "source",
+              "command",
+              14
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "simplenote-electron-a9cb2cc8"
+          ]
+        }
+      ],
+      "owners": {
+        "simplenote-electron-a9cb2cc8": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "buildkite": {
+              "line": 14,
+              "path": ".buildkite/pipeline.yml"
+            }
+          }
+        }
+      }
+    },
+    "robot-shop": {
+      "commit": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
+      "changes": [
+        {
+          "files": 145,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 75,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 145,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 75,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "istio"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 7,
+          "technology": "docker-swarm",
+          "site": "Swarm/deploy.sh:15",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "miss"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "contradicted",
+          "recipients": []
+        },
+        {
+          "group": 7,
+          "technology": "istio",
+          "site": "K8s/Istio/gateway.yaml:2",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "found"
+          ],
+          "signs": [
+            [
+              "source",
+              "networking.istio.io",
+              2
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "robot-shop-55292e21"
+          ]
+        }
+      ],
+      "owners": {
+        "robot-shop-55292e21": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "istio": {
+              "line": 2,
+              "path": "K8s/Istio/gateway.yaml"
+            }
+          }
+        }
+      }
+    },
+    "reflex-llm-examples": {
+      "commit": "0aa66e0026785cf26c5218c30b428df7681a5fe1",
+      "changes": [
+        {
+          "files": 96,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 63,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 96,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 63,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "jina-reader"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 7,
+          "technology": "jina-reader",
+          "site": "open_deep_researcher/researcher/researcher.py:16",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "miss"
+          ],
+          "signs": [],
+          "host_lines": [
+            16
+          ],
+          "root": ".",
+          "assignment": "contradicted",
+          "recipients": []
+        }
+      ],
+      "owners": {}
+    },
+    "tududi": {
+      "commit": "71da9d7b34dfd1600657e9c5ddf40420206fd263",
+      "changes": [
+        {
+          "files": 1905,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 135,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 1905,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 135,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "i18next",
+            "jina-reader",
+            "lint-staged",
+            "zustand"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 7,
+          "technology": "jina-reader",
+          "site": "backend/modules/url/service.js:339",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "miss"
+          ],
+          "signs": [],
+          "host_lines": [
+            339
+          ],
+          "root": ".",
+          "assignment": "contradicted",
+          "recipients": []
+        }
+      ],
+      "owners": {}
+    },
+    "huginn": {
+      "commit": "c769b539642887c6d7b4ac13e474a402d0a925f5",
+      "changes": [
+        {
+          "files": 774,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 140,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 774,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 140,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "mergify"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 7,
+          "technology": "mergify",
+          "site": ".github/mergify.yml:3",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "wrong line"
+          ],
+          "signs": [
+            [
+              "source",
+              "queue_rules",
+              4
+            ]
+          ],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "confirmed",
+          "recipients": [
+            "huginn-c769b539"
+          ]
+        }
+      ],
+      "owners": {
+        "huginn-c769b539": {
+          "paths": [
+            "."
+          ],
+          "evidence": {
+            "mergify": {
+              "line": 4,
+              "path": ".github/mergify.yml"
+            }
+          }
+        }
+      }
+    },
+    "dex": {
+      "commit": "5bd1b03ab2efb3ec20607df2b0541d7344ec86fe",
+      "changes": [
+        {
+          "files": 537,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 88,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 537,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 88,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 7,
+          "technology": "openstack",
+          "site": "connector/keystone/keystone.go:48",
+          "case": "boundary",
+          "observations": [
+            "miss",
+            "miss",
+            "miss"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "contradicted",
+          "recipients": []
+        }
+      ],
+      "owners": {}
+    },
+    "lapce": {
+      "commit": "fbd06b35ba353d19e09a211509d902a2eb3ca294",
+      "changes": [
+        {
+          "files": 195,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 194,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 195,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 194,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [
+            "crates-io",
+            "tracing"
+          ],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 8,
+          "technology": "wasmtime",
+          "site": "lapce-proxy/Cargo.toml:59",
+          "case": "positive",
+          "observations": [
+            "miss",
+            "miss",
+            "miss"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": "lapce-proxy",
+          "assignment": "pending",
+          "recipients": []
+        }
+      ],
+      "owners": {}
+    },
+    "zls": {
+      "commit": "37a0d59803419dda5f97133cbc8fe6c68098386d",
+      "changes": [
+        {
+          "files": 18,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 7,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        },
+        {
+          "files": 18,
+          "files_added": 0,
+          "files_lost": 0,
+          "packages": 7,
+          "packages_added": 0,
+          "packages_lost": 0,
+          "new_ids": [],
+          "lost_ids": []
+        }
+      ],
+      "checks": [
+        {
+          "group": 8,
+          "technology": "wasmtime",
+          "site": ".github/workflows/main.yml:38",
+          "case": "boundary",
+          "observations": [
+            "miss",
+            "miss",
+            "miss"
+          ],
+          "signs": [],
+          "host_lines": [],
+          "root": ".",
+          "assignment": "contradicted",
+          "recipients": []
+        }
+      ],
+      "owners": {}
+    }
+  }
+}
