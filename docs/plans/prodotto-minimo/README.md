@@ -30,6 +30,8 @@ Per D04.6 il proprietario ha scelto di misurare GitLab CI su più progetti e seg
 Per D01.2 la [PR #143](https://github.com/acaprino/daodan/pull/143) conserva i file utili in `vendor/` e `cache/`,
 inclusi JavaScript e CSS. Nella stessa PR, D02.2 dà [72 confronti concordi su 72 e tre interruzioni sicure](https://github.com/acaprino/daodan/actions/runs/50791953549).
 D01.2 e D02.2 sono chiuse dopo il merge in `develop` con `8f5a2d037`. Restano aperte le [cinque domande sul contratto di D04.8](piano.md#8-w2--struttura-corretta).
+Per DR-D8 la [PR #147](https://github.com/acaprino/daodan/pull/147) conserva nel grafo degli stili i collegamenti in ingresso e in uscita dalle dipendenze incluse.
+Il [confronto su otto progetti](../../../benchmarks/minimum-product/README.md#dr-d8--links-through-bundled-files) misura 4.597 file consegnati al posto di 4.544.
 
 **W2–W4 · decisione del 21 dicembre.** Sulle [stesse 20 chiamate](piano.md#confronto-delle-20-chiamate)
 misuriamo separatamente copertura e attendibilità. Ogni fase richiede zero false certezze.

@@ -207,6 +207,43 @@ verified copy sent to the scanner and check declared dependencies without assumi
 The JavaScript extracts are pinned. The stylesheet and cache manifest are synthetic. These checks
 establish what the readers can see. They do not measure runtime use or identify every bundled library.
 
+### DR-D8 · Links through bundled files
+
+Compare the stylesheet strategy's actual inputs with all eligible files in the eight saved Step 3
+checkouts from [the module comparison](../stack-coverage/module-comparison.json), excluding its
+four synthetic controls. Measure the same paths before and after the change, separately for scripts,
+markup and sheets. Require evidence in at least two projects that the label alone removes files.
+Count admission separately from resolving a reference. A path says nothing about authorship.
+
+Use the recorded CSS parsers to check both ends of a link. Require the same sites when the file using a
+class is labelled vendored. Keep package evidence on a copied sheet even if it is also a source of
+links. An unreferenced file must never manufacture a use. A local copy alone cannot prove installation,
+third-party ownership or execution. Leave the normal inventory exclusions in place.
+
+Run `python -I -B benchmarks/minimum-product/bundled.py <work>/snapshots` on the snapshots
+saved by [module_scan.py](../stack-coverage/module_scan.py) for the original and additional cases.
+Keep the pinned checkouts in place. The script opens the snapshot with the stage's source checks and
+calls the registered strategy. It launches neither a parser nor a build. Use the same script and inputs
+on both revisions.
+
+| Project | Offered at `8e6d6b3ca` | Scripts missing | Sheets missing | Offered at `0410a4dcb` | Eligible |
+|---|---:|---:|---:|---:|---:|
+| Atuin | 15 | 0 | 1 | 16 | 16 |
+| Bottom | 2 | 0 | 0 | 2 | 2 |
+| CTFd | 386 | 12 | 5 | 403 | 403 |
+| GeoLibre | 3329 | 21 | 0 | 3350 | 3350 |
+| Kuvasz | 7 | 7 | 4 | 18 | 18 |
+| Linkding | 112 | 1 | 0 | 113 | 113 |
+| NormCap | 1 | 0 | 0 | 1 | 1 |
+| Paperless-ngx | 692 | 1 | 1 | 694 | 694 |
+| Total | 4544 | 42 | 11 | 4597 | 4597 |
+
+No markup input was missing. The fixed strategy has no missing or extra paths. These counts measure
+the file list only. The [stage regressions](../../tests/test_codebase_map_css_stage.py) compare the
+links using recorded parser responses. The Icons Kit recording is reused in the initial batch after
+checking its source against the recorded text. Application execution and native link counts on the eight
+projects remain unmeasured.
+
 ## D02.1 · Whole and partial readings
 
 [The driver](reading.py) reuses the [nine existing pairs of call sites](../../tests/test_codebase_map_snapshot_partial.py)

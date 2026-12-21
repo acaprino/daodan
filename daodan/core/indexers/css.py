@@ -10,8 +10,8 @@ A stylesheet has no calls. Its references are names the cascade resolves at run 
   `container-name` declarations, `@layer` the layer's first appearance in its file (that fixes the order);
 - `@import`, `@use`, `@forward`, `<link rel=stylesheet>` and a script's `import './x.css'` name a file of the
   project; a URL path (`/assets/x.css`) the checkout files ending with its longest tail (`url-suffix`); a sheet the
-  markup loads from outside the files the stage hands (a package, a vendored file, which the snapshot keeps and the
-  stage does not hand: `VENDORED_AS_DEPENDENCY`, a CDN link) is read as an external sheet:
+  snapshot holds is parsed in full, including a bundled library's own references. A sheet loaded from
+  outside the snapshot (a package or CDN link) is read as an external sheet:
   the names it declares are external nodes, made when a reference reaches them, with the package and version its
   path, `package.json`, URL or leading comment states (`unknown` otherwise);
 - in a CSS Module `styles.foo` names the module's local `.foo` rules and, through `composes`, the rules of what
@@ -57,6 +57,7 @@ import urllib.parse
 from pathlib import Path
 
 from daodan.core.analysis_services import BatchParserRunner, IndexResult, ParserCall, ParserReply, ParserRunner
+from daodan.core.analyzer_strategy import ModuleIndexerAdapter
 from daodan.core import graph_algorithms
 from daodan.core.languages import stylesheet
 from daodan.core.tree_scope import DEPENDENCY_DIRS
@@ -154,9 +155,6 @@ CONFIG_FILES = ("tsconfig*.json", "jsconfig.json")
 ADAPTER_FILES = ("indexers/typescript.py", "indexers/components.py", "indexers/components.cjs",
                  "languages/stylesheet.py", "indexers/css_engines/*.json")
 READS = SUFFIXES  # the stage hands `index` the snapshot's files with these suffixes
-# A sheet Linguist calls vendored (`vendor/`, `*.min.css`, `linguist-vendored`) is a library copied into the project: the
-# stage hands it not (`analyzer_strategy`), and the graph reads it as an external sheet with its package (`sheet_package`).
-VENDORED_AS_DEPENDENCY = True
 # The snapshot's languages whose files bring this entry into the pass.
 SNAPSHOT_LANGUAGES = ("css", "markup", "vue", "svelte", "astro")
 PINS = Path(__file__).resolve().with_name("css_engines")  # package.json and lockfile of the engines
@@ -165,6 +163,28 @@ CSS_ENGINES_DIR = "/daodan/state/css-engines"
 HEAP_MB = 6144
 NODE_OPTIONS = f"--max-old-space-size={HEAP_MB}"
 TIMEOUT = 3600
+
+
+class StylesheetStrategy(ModuleIndexerAdapter):
+    def snapshot_options(self, snapshot) -> dict:
+        """A bundled file can both use and declare styles. Keep its origin separate from the parser inputs."""
+        from daodan.core.service_registry import _is_excluded
+        options = super().snapshot_options(snapshot)
+        copied = tuple(item["path"] for item in snapshot.store.get("excluded") or ()
+                       if isinstance(item, dict) and item.get("why") == "vendored" and item.get("path"))
+        if copied:
+            bundled = {}
+            for path in options["files"]:
+                rel = snapshot.rel[path]
+                if _is_excluded(rel, copied):
+                    with snapshot.paths[rel].open(encoding="utf-8", errors="replace") as source:
+                        bundled[path] = sheet_package(source.read(600), path)
+            if bundled:
+                options["bundled"] = bundled
+        return options
+
+
+STRATEGY = StylesheetStrategy
 
 
 def expected_version(indexer: dict) -> str | None:
@@ -194,9 +214,9 @@ def structure(record: dict) -> dict:
 
 
 def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str | None = None,
-          paths: dict | None = None, refused=(), declared: dict | None = None, engine=None) -> IndexResult:
-    """The analyzer's run: the graph over `files`, the snapshot's without its vendored files
-    (`VENDORED_AS_DEPENDENCY`), all Node parsers and project tools exclusively inside Daodan's container
+          paths: dict | None = None, refused=(), declared: dict | None = None, engine=None,
+          bundled: dict | None = None) -> IndexResult:
+    """The graph over the full input set, all Node parsers and project tools exclusively inside Daodan's container
     (`SandboxSession`, `egress.preflight`), never on the host."""
     from daodan.core import sandbox_factory
     from . import runtime
@@ -215,7 +235,7 @@ def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str 
             tailwind = tailwind_runner(project_dir, Path(work_dir), refused, declared=declared,
                                        engine=engine, session=session)
             runner = node_runner(project_dir, Path(work_dir), engine=engine, session=session, declared=declared)
-            built = run(project_dir, runner, files, tailwind=tailwind,
+            built = run(project_dir, runner, files, tailwind=tailwind, bundled=bundled,
                         program={"tsconfig": tsconfig, "paths": paths})
         except runtime.Unavailable as error:
             return runtime.refused(NAME, None, error)
@@ -469,8 +489,7 @@ def _batched_runner(runner: ParserRunner, calls: list[ParserCall]) -> ParserRunn
 
 def walk(project_dir: Path) -> list[str]:
     """The project's stylesheet, markup and script files, outside dot and dependency directories
-    (`tree_scope.DEPENDENCY_DIRS`); the ones no reader takes included, to be listed as missing. The fixtures' stand-in
-    for what the pass hands: the snapshot's files without the vendored ones (`VENDORED_AS_DEPENDENCY`)."""
+    (`tree_scope.DEPENDENCY_DIRS`) for standalone parser fixtures. The pipeline supplies the snapshot's files."""
     return sorted(path.relative_to(project_dir).as_posix() for path in Path(project_dir).rglob("*")
                   if path.is_file() and path.suffix.lower() in SUFFIXES
                   and not any(part in DEPENDENCY_DIRS or part.startswith(".")
@@ -496,7 +515,7 @@ def _embedded(styles) -> list[dict]:
 
 
 def run(project_dir: Path, runner: ParserRunner, files: list[str] | None = None, units: list | None = None,
-        remote: dict | None = None, tailwind=None, program: dict | None = None) -> dict:
+        remote: dict | None = None, tailwind=None, program: dict | None = None, bundled: dict | None = None) -> dict:
     """The adapters over a project, then the graph. `runner` runs an engine script in the project's root
     (`css_sass`), and raises `runtime.Unavailable` when an engine cannot run; `tailwind`, the runner of the project's
     Tailwind (`tailwind_runner`), which also runs the scripts' program, else `runner`; `program`, the scripts'
@@ -557,7 +576,8 @@ def run(project_dir: Path, runner: ParserRunner, files: list[str] | None = None,
             engines.append(found["indexer"])
         return found
     try:
-        return graph(project_dir, records, tailwind, files, engines, missing, units, remote, reader=reader)
+        return graph(project_dir, records, tailwind, files, engines, missing, units, remote, reader=reader,
+                     bundled=bundled)
     finally:
         _RESTORED.pop(project_dir, None)
         _CHECKOUT.pop(project_dir, None)
@@ -1967,7 +1987,7 @@ def remote_package(url: str) -> dict:
 
 
 def sheet_package(text: str, rel: str) -> dict:
-    """The package and version of a checkout file outside the files the stage hands: from its leading comment, else from the
+    """The package and version of a checkout file: from its leading comment, else from the
     folder after a dependency directory in its path (`vendor/bootstrap-5.3.0/`), else `unknown`."""
     banner = BANNER_RE.match(text[:600].lstrip("﻿"))
     if banner:
@@ -2249,7 +2269,8 @@ def load_units(refs: list, imports: dict, loads: dict, in_snapshot: set, read: s
 
 
 def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[str], engines: list[dict],
-          missing: dict, units: list | None = None, remote: dict | None = None, reader=None) -> dict:
+          missing: dict, units: list | None = None, remote: dict | None = None, reader=None,
+          bundled: dict | None = None) -> dict:
     """The common graph from the adapters' records: nodes, arcs (`uncertain` with every candidate when the cascade
     picks one at run time), holes; Tailwind's verdict on class tokens in `tailwind`.
 
@@ -2270,10 +2291,13 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
     in_snapshot, read, cssinjs = set(files), set(), {}
     pending, sheets = {}, set()  # external names, made into nodes when a reference reaches them; sheets read
     sheet_of = {}  # an external name: the sheet that declares it
+    # Keep the actual declaration ID and location, including for links from one bundled source to another.
+    # A checkout dependency says nothing about authorship or installation.
+    bundled = bundled or {}
 
     def node(identity, kind, rel, line, external=None):
         return nodes.setdefault(identity, {"id": identity, "kind": kind, "file": rel, "line": line,
-                                           "external": external})
+                                           "external": external or bundled.get(rel)})
 
     owned = collections.defaultdict(list)  # a node's names
 

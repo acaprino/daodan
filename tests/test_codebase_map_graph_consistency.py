@@ -12,12 +12,12 @@ from daodan.core.dynamic import python as observer
 from daodan.core.indexers import components, css, python, python_prep, python_unbound, typescript
 from test_codebase_map_code_graph import Snapshot, document, occurrence
 from test_codebase_map_container_runner import manifest_of
-from test_codebase_map_css_stage import project_copy, replayer, stage
+from test_codebase_map_css_stage import replayer, stage, stage_project
 from test_codebase_map_indexers_python_runs import APP, ends, run
 
 
 def test_stylesheet_warm_index_is_invalidated_by_a_tsx_edit(tmp_path):
-    root, recording = project_copy("css", tmp_path)
+    root, recording = stage_project(tmp_path)
     manifest = tmp_path / "manifest.sqlite"
     rel = "src/App.tsx"
     snapshot.read_project(root, manifest)

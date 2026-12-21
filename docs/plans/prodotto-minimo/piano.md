@@ -1509,7 +1509,7 @@ W2 rende corretti i passi da 1 a 6: dodici attività, una o due settimane. È la
 | Scelta | Conseguenza per chi usa Daodan | Decisione o proposta |
 | --- | --- | --- |
 | DR-D7 · Pacchetti interni | In [Actual](../../../benchmarks/module-discovery/results/causes.md#c02) la lettura con npm perde 14 moduli e 30 legami. Su quattro progetti si perdono 16 moduli e 79 legami. Una libreria interna può sembrare esterna. | **Decisa.** Nella scansione completa interrogare in Kiri il gestore ufficiale che ha scritto il lockfile. Se il modello è indisponibile o incompleto, indicare quali legami restano ignoti e perché. |
-| DR-D8 · File esclusi | La [prova iniziale](https://github.com/acaprino/daodan/actions/runs/50790535609) perde due sorgenti JavaScript in `vendor/`, Readability in Linkding e supports-color in Chalk. In `internal/cache/` una dichiarazione già registrata può sparire dalle verifiche. | **Decisa.** Conservare le fonti utili anche in queste cartelle. La [PR #143](https://github.com/acaprino/daodan/pull/143) usa `vendored` per le statistiche e passa al riconoscitore il perimetro dell’inventario. Restano i filtri per i formati, i file ignorati da Git, i collegamenti e i limiti di lettura. Il 21 dicembre, nella [PR #146](https://github.com/acaprino/daodan/pull/146): un foglio di stile `vendored` resta nell’inventario, ma al passo 5 è un pacchetto esterno con nome e versione, non codice del progetto. |
+| DR-D8 · Dipendenze incluse | La [prova iniziale](https://github.com/acaprino/daodan/actions/runs/50790535609) perde due sorgenti JavaScript in `vendor/`, Readability in Linkding e supports-color in Chalk. Anche una dichiarazione in `internal/cache/` può sparire dalle verifiche. | **Decisa.** Analizzare il codice disponibile delle dipendenze, indipendentemente da chi lo ha scritto. Conservare sia i collegamenti verso la libreria sia quelli che partono dal suo codice, anche verso altre dipendenze. Il solo contrassegno `vendored` non esclude un file. Restano i normali controlli su formati, file ignorati da Git, link simbolici e limiti di lettura. |
 
 Una libreria presente su disco può offrire un indizio. Per attribuirla a un modulo, dichiararla vulnerabile o provarne l’esecuzione servono prove distinte.
 
@@ -1602,6 +1602,9 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - [x] I file illeggibili conservano la causa
 - [x] I casi di D01.1 passano secondo DR-D8
 - [x] Nessun test prima verde è rosso nelle verifiche della PR
+- [x] I collegamenti in ingresso e in uscita nel grafo degli stili si conservano quando cambia solo l’etichetta `vendored` ([Verify](https://github.com/acaprino/daodan/actions/runs/50831132303)).
+
+**Esito di DR-D8 al passo 5.** Dopo la [#146](https://github.com/acaprino/daodan/pull/146) l’analizzatore degli stili riceveva 4.544 file su 4.597 compatibili. La [#147](https://github.com/acaprino/daodan/pull/147) ripristina i 53 ingressi mancanti su sei degli otto progetti e conserva l’origine della dipendenza sui collegamenti. La [misura](../../../benchmarks/minimum-product/README.md#dr-d8--links-through-bundled-files) conta i file consegnati. La verifica dei collegamenti usa risposte dei parser già registrate.
 
 **Scheda originale del foglio Jira.** Titolo: Verificare il perimetro e la ripetibilità della scansione. Bloccata da: D01.1. Sblocca: Nessuna.
 
