@@ -58,7 +58,10 @@ async function main(workdir) {
   await assertNoNodeModulesAbove(unpacked);
 
   // `npm pack` runs the prepack and prepare scripts if the package has any, so this is the real package.
-  const { stdout } = await shell(`npm pack --json --pack-destination "${workdir}"`, { cwd: repo, maxBuffer: MAX_BUFFER });
+  const packCmd = process.platform === 'win32'
+    ? 'npm pack --json --pack-destination "%PACK_DEST%"'
+    : 'npm pack --json --pack-destination "$PACK_DEST"';
+  const { stdout } = await shell(packCmd, { cwd: repo, env: { ...process.env, PACK_DEST: workdir }, maxBuffer: MAX_BUFFER });
   const [packed] = JSON.parse(stdout);
   const tarball = join(workdir, packed.filename);
 

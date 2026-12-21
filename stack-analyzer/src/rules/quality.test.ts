@@ -23,6 +23,8 @@ const integrations: Record<string, string[]> = {
   'npm:mongoose': ['mongodb', 'mongoose'],
   'npm:react-bootstrap': ['bootstrap', 'react-bootstrap'],
   'npm:reactstrap': ['bootstrap', 'reactstrap'],
+  // https://pypi.org/pypi/mkdocs-material/json lists MkDocs under requires_dist.
+  'python:mkdocs-material': ['mkdocs', 'mkdocs-material'],
   // Sign-in with Okta runs against an Okta organisation.
   'php:socialiteproviders/okta': ['okta', 'okta.oauth'],
   // Every artifact of the group io.quarkus is also quarkus.
@@ -329,7 +331,12 @@ const sharedReaderIds = [
   'cargo',
   'phpcomposer',
   'exunit',
+  'ffmpeg',
+  'googlefonts',
   'mapkit',
+  'msbuild',
+  'pypi',
+  'swiftpm',
   'swiftui',
   'uikit',
   'winforms',

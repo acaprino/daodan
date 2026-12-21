@@ -40,6 +40,24 @@ def test_an_unconfirmed_defect_is_reported_and_stays_out_of_recall():
     assert row["found"] == ["D3"] and row["recall"] == 0.0 and row["missed"] == ["D1", "D2"]
 
 
+def test_correct_controls_stay_out_of_recall_and_cannot_be_matched_as_defects():
+    case = {**CASE, "controls": [{"id": "C1", "for": "D1"}]}
+    report = run("map-docs", "f1", "f2")
+    row = score.score(case, report, {"f1": "D1", "f2": "false"})
+    assert row["recall"] == 0.5 and row["false_positives"] == 1
+    assert "C1" not in score.matrix(case, [row])["map-docs"]["defects"]
+    with pytest.raises(ValueError, match="defects the case does not have"):
+        score.score(case, report, {"f1": "D1", "f2": "C1"})
+
+
+def test_process_trial_without_annotations_has_no_recall_even_with_a_real_finding():
+    case = {**CASE, "defects": []}
+    row = score.score(case, run("source-only", "f1"), {"f1": "new"})
+    summary = score.matrix(case, [row])["source-only"]
+    assert row["recall"] is None and row["new"] == 1
+    assert summary["recall"] is None and summary["recall_range"] is None and summary["defects"] == {}
+
+
 def test_an_unjudged_finding_withholds_precision():
     row = score.score(CASE, run("map-docs", "f1", "f2"), {"f1": "D1"})
     assert row["unjudged"] == 1 and row["precision"] is None and row["recall"] == 0.5

@@ -138,6 +138,15 @@ def test_docker_build_pinned_rejects_non_https_or_private_realm(monkeypatch):
             docker_build.pinned("alpine:3.20")
 
 
+def test_safe_opener_blocks_dns_rebinding_to_nonpublic_ip_at_connect_time(monkeypatch):
+    for key in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setattr(network_guard, "connect_public", lambda *args, **kw: None)
+    opener = network_guard.safe_opener(allow_http=False, allow_local=False)
+    with pytest.raises(docker_build.urllib.error.URLError, match="public address"):
+        opener.open("https://rebind.example/v2/app/manifests/latest", timeout=2)
+
+
 def test_gitmodules_rejects_traversal_outside_project(tmp_path):
     project = tmp_path / "proj"
     project.mkdir()

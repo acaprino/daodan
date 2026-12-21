@@ -89,8 +89,13 @@ def main(argv: list[str]) -> int:
     os.makedirs(types, exist_ok=True)
     for package in wanted(work, major, roots):
         name = package if package.count("@") == 1 else package.rsplit("@", 1)[0]
-        done = subprocess.run(["npm", "install", "--prefix", types, "--ignore-scripts", "--no-audit", "--no-fund",
-                               "--loglevel=error", package], capture_output=True, text=True)
+        try:
+            done = subprocess.run(["npm", "install", "--prefix", types, "--ignore-scripts", "--no-audit", "--no-fund",
+                                   "--loglevel=error", package], capture_output=True, text=True, timeout=120)
+        except subprocess.TimeoutExpired:
+            print(f"DAODAN-MISSING {package if '@' in package[1:] else package + '@latest'}",
+                  file=sys.stderr, flush=True)
+            continue
         installed = _json(os.path.join(types, "node_modules", name, "package.json"))
         if done.returncode or not isinstance(installed, dict):
             said = done.stdout + done.stderr

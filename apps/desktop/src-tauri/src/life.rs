@@ -158,9 +158,11 @@ impl Daodan {
 
     /// The server answers: the window goes to its page, where the person was if it is started again.
     fn up(&self, app: &AppHandle, page: &Url) {
-        self.origins.allow(page.as_str());
         let page = {
             let mut life = self.life();
+            if life.closing {
+                return;
+            }
             let page = match life.place.take() {
                 Some(place) => again(&place, page),
                 None => page.clone(),
@@ -168,6 +170,7 @@ impl Daodan {
             life.phase = Phase::Up(page.clone());
             page
         };
+        self.origins.allow(page.as_str());
         show(app, page);
     }
 
@@ -177,25 +180,35 @@ impl Daodan {
         let at = app
             .get_webview_window("main")
             .and_then(|window| window.url().ok());
-        let server = {
+        let (was_up, server) = {
             let mut life = self.life();
             if life.closing {
                 return false;
             }
+            let was_up = matches!(life.phase, Phase::Up(_));
             if let (Phase::Up(page), Some(at)) = (&life.phase, &at) {
                 if at.origin() == page.origin() {
                     life.place = Some(at.clone());
                 }
             }
-            life.phase = phase;
-            life.server.take()
+            // Leave `Up` before stopping so neither `start_state` nor `start_again` acts on the
+            // dying server until `server.stop` finishes.
+            life.phase = Phase::Starting;
+            (was_up, life.server.take())
         };
         // One that is silent, or says too much, still runs.
         if let Some(server) = server {
             server.stop(GRACE);
         }
+        {
+            let mut life = self.life();
+            if life.closing {
+                return false;
+            }
+            life.phase = phase;
+        }
         if let Ok(start) = Url::parse(START) {
-            if at.is_some_and(|at| at.origin() != start.origin()) {
+            if should_show_start(was_up, at.as_ref(), &start) {
                 show(app, start);
             }
         }
@@ -220,6 +233,10 @@ fn show(app: &AppHandle, page: Url) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.navigate(page);
     }
+}
+
+fn should_show_start(was_up: bool, at: Option<&Url>, start: &Url) -> bool {
+    was_up || at.is_some_and(|at| at.origin() != start.origin())
 }
 
 /// Waits until the window is on screen: a quick server would take it away from the page inside the
@@ -295,7 +312,7 @@ pub fn start_again(app: AppHandle) {
     {
         let daodan = app.state::<Daodan>();
         let mut life = daodan.life();
-        if !matches!(life.phase, Phase::Failed(_) | Phase::Stopped(_)) {
+        if life.closing || !matches!(life.phase, Phase::Failed(_) | Phase::Stopped(_)) {
             return;
         }
         life.phase = Phase::Starting;
@@ -380,5 +397,16 @@ mod tests {
         assert_eq!(Phase::Up(page).told(), ("starting", String::new()));
         let stopped = Phase::Stopped("perché".into());
         assert_eq!(stopped.told(), ("stopped", "perché".into()));
+    }
+
+    #[test]
+    fn down_returns_to_start_when_server_was_up_even_if_url_is_still_start() {
+        let start = Url::parse(START).unwrap();
+        let server = Url::parse("http://127.0.0.1:50124/app/?token=secret").unwrap();
+        assert!(should_show_start(true, Some(&start), &start));
+        assert!(should_show_start(true, None, &start));
+        assert!(should_show_start(false, Some(&server), &start));
+        assert!(!should_show_start(false, Some(&start), &start));
+        assert!(!should_show_start(false, None, &start));
     }
 }

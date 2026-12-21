@@ -1,7 +1,8 @@
-import { DockerfileParser } from 'dockerfile-ast';
+import { DockerfileParser, Run } from 'dockerfile-ast';
 
 import { imageReference, imageRepository } from '../../../common/packageIdentity.js';
 import { Payload } from '../../../payload/index.js';
+import { shellInstalls } from '../shellInstalls.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
 
@@ -19,7 +20,8 @@ export const detectDockerfile: ComponentMatcher = async (files, provider) => {
       continue;
     const content = await provider.open(file.fp);
     if (!content) continue;
-    const instructions = DockerfileParser.parse(content).getFROMs();
+    const parsed = DockerfileParser.parse(content);
+    const instructions = parsed.getFROMs();
     if (instructions.length === 0) continue;
 
     const stages = new Set<string>();
@@ -36,6 +38,14 @@ export const detectDockerfile: ComponentMatcher = async (files, provider) => {
       reason: [`FROM in ${file.name}`],
       evidence: [{ kind: 'file', value: file.name, path: file.fp }],
     });
+    for (const step of parsed.getInstructions()) {
+      if (!(step instanceof Run) || step.getOpeningBracket() || step.getHeredocs().length > 0)
+        continue;
+      const range = step.getArgumentsRange();
+      const script = step.getRawArgumentsContent();
+      if (range && script)
+        await shellInstalls(component, { script, file: file.fp, line: range.start.line + 1 });
+    }
     // The evidence names an image as the file writes it; the dependency, as the rules compare it.
     const declared: string[] = [];
     for (const reference of images) {

@@ -129,13 +129,15 @@ class RigorTest(unittest.TestCase):
                 roster = compute(diff_of("web/" + name), rigor="deep")
                 self.assertIn("senior-review:typescript-auditor", roster["roster"])
 
-    def test_python_and_stripe_add_their_specialists(self):
+    def test_python_rust_and_stripe_add_their_specialists(self):
         python = compute(diff_of("app/orders/pricing.py"))
         self.assertEqual(python["roster"], review_roster.STANDARD_ROSTER + ["senior-review:python-auditor"])
         hook = compute(diff_of("api/hooks.go").replace("+x = 2", "+event = stripe.Webhook.construct_event(body, sig, key)"))
         self.assertIn("senior-review:stripe-auditor", hook["roster"])
         units = {**SNAPSHOT, "units": [{"paths": ["."], "technologies": ["stripe"]}]}
         self.assertIn("senior-review:stripe-auditor", compute(technologies=units, context=BOUND)["roster"])
+        rust = compute(diff_of("crates/core/src/parse.rs"))
+        self.assertEqual(rust["roster"], review_roster.STANDARD_ROSTER + ["senior-review:rust-auditor"])
         for text in ("+.row.stripe { background: #eee }", "+// zebra stripe rows", "+Add a Stripe section to the page"):
             plain = compute(diff_of("web/table.go").replace("+x = 2", text))
             self.assertNotIn("senior-review:stripe-auditor", plain["roster"], text)
@@ -205,6 +207,16 @@ class RigorTest(unittest.TestCase):
             self.assertNotIn(role, roster["roster"], non_ui)
             self.assertFalse(roster["signals"]["content"]["ui_coherence"], non_ui)
 
+    def test_trace_limits_and_outdated_sources_remain_visible_to_selection(self):
+        facts = {"complete": False, "source_gaps": [{"kind": "observations_stale", "remedy": "repeat"}],
+                 "source_gap_count": 3, "gap_count": 1, "gaps": [], "card": {"fresh": False}}
+        gaps = review_roster.evidence_gaps(facts, "trace")
+        self.assertIn("trace.source_gaps: 2 omitted of 3", gaps)
+        self.assertIn("trace.gaps: 1 omitted of 1", gaps)
+        self.assertIn("trace.card.fresh: false", gaps)
+        self.assertIn("trace.complete: false", gaps)
+        self.assertTrue(any("repeat" in gap for gap in gaps))
+
     def test_incomplete_neighbour_evidence_never_suppresses_stripe(self):
         imports = {"run.py": [], "helper.py": []}
         roster = mapped("run.py", imports, "helper.py", omitted=1)
@@ -263,7 +275,10 @@ class RigorTest(unittest.TestCase):
         for role, path in (("memory-safety", "src/api.cpp"), ("local-ipc", "lib/ipc.rs"),
                            ("build-release", ".github/workflows/test.yml"), ("deployment-boundary", "infra/main.tf"),
                            ("client-context", "web/post-message.ts"), ("message-authority", "jobs/kafka.py"),
-                           ("http-framing", "src/http/parser.go"), ("identity-transition", "auth/oidc.ts")):
+                           ("http-framing", "src/http/parser.go"), ("identity-transition", "auth/oidc.ts"),
+                           ("agent-harness", "cli/mcp/server.ts"), ("execution-containment", "runner/sandbox.py"),
+                           ("control-parity", "api/middleware/auth.ts"), ("secure-default", "config/defaults.py"),
+                           ("value-abuse", "shop/checkout.py")):
             with self.subTest(role=role):
                 identity = f"senior-review:{role}-auditor"
                 self.assertIn(identity, compute(diff_of(path))["roster"])

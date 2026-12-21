@@ -115,11 +115,15 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
         if (!wanted()) return;
         const cause = causeOf(reason);
         // Server refusal for an open id (`app_view._open`): drop that id and keep the rest of the map open.
-        const refused = openIds.length > 0 && /to open: (".*")$/.exec(cause);
+        const refused = openIds.length > 0 ? /to open: ("(?:\\.|[^"\\])*")$/.exec(cause) : null;
         if (refused) {
-          setViewLoading(false);
-          dispatch({ type: 'dropOpen', id: JSON.parse(refused[1]) as string, reason: cause });
-          return;
+          let dropped: unknown;
+          try { dropped = JSON.parse(refused[1]); } catch { dropped = null; }
+          if (typeof dropped === 'string') {
+            setViewLoading(false);
+            dispatch({ type: 'dropOpen', id: dropped, reason: cause });
+            return;
+          }
         }
         setViewLoading(false);
         setFailure(cause);

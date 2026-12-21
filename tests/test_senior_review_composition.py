@@ -52,7 +52,7 @@ class CatalogTest(unittest.TestCase):
     def test_catalog_matches_catalog_toml_and_feeds_review_roster(self):
         catalog = composition.load_catalog(PLUGIN_ROOT)
         entries = {row["id"]: row for row in catalog["entries"]}
-        self.assertEqual(len(entries), 78)
+        self.assertEqual(len(entries), 84)
         self.assertEqual(entries["senior-review:accessibility-auditor"]["members"],
                          ["senior-review:accessible-navigation-auditor", "senior-review:accessible-perception-auditor"])
         self.assertEqual(entries["senior-review:authorization-auditor"]["file"], "roles/authorization-auditor.md")
@@ -126,6 +126,33 @@ class BindTest(unittest.TestCase):
         prepared = composition.bind(roster(["senior-review:code-auditor"], shape="light", required=required), BINDINGS, PLUGIN_ROOT)
         self.assertEqual(len(prepared["jobs"]), 1)
         self.assertIn("senior-review:ui-race-auditor", prepared["jobs"][0]["specialist_ids"])
+
+    def test_security_case_owners_reach_the_bound_job(self):
+        # Replay the paths only. Recognition of the case facts requires a separate reviewer.
+        cases = json.loads((REPO_ROOT / "tests/fixtures/review-security.json").read_text(encoding="utf-8"))
+        self.assertTrue(cases)
+        context = {"candidate": CANDIDATE, "catalog": composition.load_catalog(PLUGIN_ROOT)}
+        code = "senior-review:code-auditor"
+        identity = "senior-review:identity-transition-auditor"
+        for shape, selection in (("branch", "automatic"), ("branch", [code]), ("light", "automatic")):
+            for case in cases:
+                path = case["path"]
+                owner = f"senior-review:{case['owner']}-auditor"
+                with self.subTest(path=path, shape=shape, selection=selection):
+                    diff = f"--- a/{path}\n+++ b/{path}\n@@ -1 +1 @@\n-old\n+new\n"
+                    computed = review_roster.compute(shape, diff, None, None, False, context=context)
+                    jobs = composition.bind(computed, {**BINDINGS, "selection": selection}, PLUGIN_ROOT)["jobs"]
+                    assigned = [job for job in jobs if owner in job["specialist_ids"]]
+                    self.assertEqual(len(assigned), 1)
+                    self.assertEqual(assigned[0]["status"], "bound")
+                    self.assertEqual(assigned[0]["scope_id"], "candidate")
+                    self.assertIn(owner, assigned[0]["source_bindings"])
+                    if owner != identity:
+                        self.assertFalse(any(identity in job["specialist_ids"] for job in jobs))
+                    if shape == "light":
+                        self.assertEqual([job["role"] for job in jobs], [code])
+                    elif owner == identity:
+                        self.assertEqual(assigned[0]["role"], identity)
 
     def test_light_with_two_roster_roles_is_an_error(self):
         with self.assertRaises(ValueError):
@@ -272,7 +299,7 @@ class CliTest(unittest.TestCase):
             cat = subprocess.run([sys.executable, "-m", "daodan.core.composition", "catalog", "--out", str(root / "catalog.json")],
                                  cwd=SCRIPTS.parents[1], capture_output=True, text=True)
             self.assertEqual(cat.returncode, 0, cat.stderr)
-            self.assertEqual(json.loads(cat.stdout)["entries"], 78)
+            self.assertEqual(json.loads(cat.stdout)["entries"], 84)
 
 
 CODE = "senior-review:code-auditor"
@@ -476,6 +503,14 @@ class CoverageBindTest(CoverageCase):
             self.assertEqual({path: cell["status"] for path, cell in cells.items()},
                              {"api/hooks.py": "open", "web/view.ts": "not-applicable"})
 
+    def test_rust_keeps_its_sources_and_cargo_files(self):
+        self.inventory([("core/src/lib.rs", "rust", 0), ("core/Cargo.toml", None, 0), ("core/build.py", "python", 0)],
+                       contents={"core/src/lib.rs": b"pub fn f() {}\n", "core/Cargo.toml": b"[package]\nname = \"core\"\n",
+                                 "core/build.py": b"print(1)\n"})
+        cells = self.cells(self.bind(["senior-review:rust-auditor"]), "senior-review:rust-auditor")
+        self.assertEqual({path: cell["status"] for path, cell in cells.items()},
+                         {"core/src/lib.rs": "open", "core/Cargo.toml": "open", "core/build.py": "not-applicable"})
+
     def test_reviewer_with_no_open_cell_has_no_job(self):
         self.inventory([("app/a.py", "python", 100), ("app/b.py", "python", 100)])
         prepared = self.bind([CODE, TYPESCRIPT])
@@ -504,7 +539,8 @@ class CoverageBindTest(CoverageCase):
                 "api/pyproject.toml": b'[project]\nname = "api"\n',
             },
         )
-        absent = [TYPESCRIPT, "senior-review:react-auditor", TAURI, "senior-review:stripe-auditor"]
+        absent = [TYPESCRIPT, "senior-review:react-auditor", TAURI, "senior-review:stripe-auditor",
+                  "senior-review:rust-auditor"]
         prepared = self.bind([*absent, "senior-review:python-auditor"])
         self.assertEqual({job["role"] for job in prepared["jobs"]}, {"senior-review:python-auditor"})
         for role in absent:
@@ -635,6 +671,43 @@ class CoverageAccountTest(CoverageCase):
         self.assertEqual(cells[("app/b.py", CODE)]["status"], "covered")
         self.assertEqual(cells[("docs/d.md", CODE)]["status"], "open")
         self.assertIn("checks after line 40 not done", cells[("docs/d.md", CODE)]["note"])
+
+    def test_a_dependency_across_groups_needs_a_current_read_at_the_other_end(self):
+        units = [{"files": ["web/c.ts"], "context": ["app/a.py"]}, {"files": ["app/a.py"]}]
+        prepared = self.bind([CODE], budget=60000, units=units)
+        first = prepared["jobs"][0]
+        self.assertEqual(first["context_paths"], ["app/a.py"])
+
+        def check(**kwargs):
+            cells, _ = self.account(prepared, {first["job_id"]: result(first, **kwargs)})
+            return cells["web/c.ts", CODE]
+
+        read = ["web/c.ts", "app/a.py"]
+        self.assertIn("context not read", check(read=read[:1])["note"])
+        self.assertIn("partial context", check(read=read, partial={"app/a.py": "missing declaration"})["note"])
+        self.assertEqual(check(read=read)["status"], "covered")
+        (self.root / "app/a.py").write_bytes(b"y" * 50000)
+        self.assertIn("context changed", check(read=read)["note"])
+
+    def test_only_the_files_depending_on_a_required_gap_stay_open(self):
+        prepared = self.bind([CODE], budget=60000)
+        job = prepared["jobs"][1]
+        one, two = job["paths"]
+        delivery = result(job, read=job["paths"])
+        delivery["gaps"] = [{"impact": "advisory", "reason": "optional browser check unavailable"}]
+        gap = {"path": one, "impact": "required", "reason": "unknown fallback", "remedy": "read the provider"}
+        delivery["member_results"][0]["gaps"] = [gap]
+        cells, report = self.account(prepared, {job["job_id"]: delivery})
+        self.assertEqual(cells[one, CODE]["status"], "open")
+        self.assertIn("read the provider", cells[one, CODE]["note"])
+        self.assertEqual(cells[two, CODE]["status"], "covered")
+        self.assertEqual(report["summary"][CODE]["covered"], 1)
+        del gap["path"]
+        cells, _ = self.account(prepared, {job["job_id"]: delivery})
+        self.assertIn("required check open", cells[two, CODE]["note"])
+        gap["impact"] = "typo"
+        cells, _ = self.account(prepared, {job["job_id"]: delivery})
+        self.assertIn("invalid result", cells[one, CODE]["note"])
 
     def test_missing_delivery_leaves_cells_open(self):
         prepared = self.bind([CODE], budget=60000)
@@ -940,6 +1013,19 @@ class MapBindTest(MapCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(json.loads(run.stdout), bound["token_estimate"])
 
+    def test_passive_coverage_without_a_report_reaches_review_without_inventing_alerts(self):
+        from unittest import mock
+        from daodan.core import flows, observed_entries
+
+        links = {"entries": [], "gaps": [{"site": "app", "reason": "passive_scan_not_started"}],
+                 "source_gaps": [{"source": observed_entries.FILE, "kind": "observations_stale",
+                                  "detail": "Old snapshot.", "remedy": "Repeat exploration."}]}
+        with mock.patch.object(flows, "read_cached_links", return_value=("key", links)):
+            prepared = self.bind([CODE], budget=60000)
+        self.assertIn("Old snapshot. Repeat exploration.", prepared["gaps"])
+        self.assertTrue(any("passive_scan_not_started" in gap for gap in prepared["gaps"]))
+        self.assertFalse(any("passive" in job for job in prepared["jobs"]))
+
     def test_only_the_job_that_reads_the_handler_carries_its_alerts(self):
         from unittest import mock
         from daodan.core import flows, observed_entries
@@ -990,7 +1076,8 @@ class MapAccountTest(MapCase):
         cases = [(self.paths, {}, f"map not read: {first}, {second}"),
                  ([*self.paths, first], {}, f"map not read: {second}"),
                  ([*self.paths, *(str(self.root / path) for path in self.documents)], {}, None),
-                 ([*self.paths, first], {second: "blocked by Secretlint"}, None)]
+                 ([*self.paths, first], {second: "blocked by Secretlint"},
+                  f"partial context: {second}: blocked by Secretlint")]
         for read, partial, note in cases:
             with self.subTest(read=read, partial=partial):
                 report = composition.account(prepared, {job["job_id"]: result(job, read=read, partial=partial)},

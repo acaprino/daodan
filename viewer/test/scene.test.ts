@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { COLORS } from '@acaprino/sigrid';
 import type { Layout } from '../src/layoutClient.ts';
 import { markAddress } from '../src/marks.ts';
 import type { FlowDetail, OpenGroup, ViewEdge, ViewNode } from '../src/projection.ts';
@@ -134,8 +135,9 @@ test('view edges and flow overlay edges keep distinct tones, styles, labels and 
 
   const withFlow = scene(drawing({ flow: PAY }));
   // Flow lines come first, carry path=true and always show their label.
-  assert.deepEqual(withFlow.edges.slice(0, 2).map(e => e.path), [true, true]);
-  assert.equal(withFlow.edges[2].path, false);
+  assert.deepEqual(withFlow.edges.slice(0, 2).map(e => [e.path, e.flow]), [[true, true], [true, true]]);
+  assert.deepEqual([withFlow.edges[2].path, withFlow.edges[2].flow], [false, undefined]);
+  assert.ok(atRest.edges.every(e => e.flow === undefined));
   const flowLine = line(withFlow, 'flow:component:web->component:server')!;
   assert.deepEqual([flowLine.tone, flowLine.style, flowLine.label, flowLine.labelShown], ['accent', 'solid', 'chiama · order payload', 'always']);
   assert.deepEqual(Object.fromEntries(withFlow.steps!), {
@@ -144,7 +146,19 @@ test('view edges and flow overlay edges keep distinct tones, styles, labels and 
     'external:stripe': [3],
   });
   assert.deepEqual(withFlow.legend.map(entry => [entry.label, entry.count]), [
-    ['Relazioni', 1], ['Linee del flusso', 2], ['Osservata in esecuzione', 1], ['Prova insufficiente', 1],
+    ['Relazioni', 1], ['Flusso seguito', 2], ['Osservata in esecuzione', 1], ['Prova insufficiente', 1],
+  ]);
+  // the key repeats the running mark of the followed flow's lines
+  assert.deepEqual(withFlow.legend.filter(entry => entry.flow).map(entry => entry.label), ['Flusso seguito']);
+});
+
+test('an uncertain flow overlay keeps the warning and the flow mark in the map key', () => {
+  const step = PAY.steps[1];
+  const flow = { ...PAY, steps: [{ ...step, n: 1, parent: null, relation: { ...step.relation, conflict: true } }] };
+  const drawn = scene(drawing({ flow, edges: [] }));
+  assert.deepEqual(drawn.edges.map(edge => [edge.style, edge.tone, edge.flow]), [['dashed', 'warning', true]]);
+  assert.deepEqual(drawn.legend, [
+    { label: 'Flusso con prova insufficiente', style: 'dashed', tone: 'warning', flow: true, count: 1 },
   ]);
 });
 
@@ -219,7 +233,7 @@ test('resolved flow step.edge lights only the matching parallel view edge withou
   assert.deepEqual([line(drawn, 'e:web->server')?.path, line(drawn, 'e:web->server observed')?.path], [false, true]);
   assert.equal(line(drawn, 'e:web->server observed')?.labelShown, 'always');
   assert.match(line(drawn, 'e:web->server observed')?.label ?? '', /^passi 1, 3 · 1 chiamata · osservata in esecuzione$/);
-  assert.deepEqual(drawn.legend.map(entry => [entry.label, entry.count]), [['Relazioni', 1], ['Linee del flusso', 1]]);
+  assert.deepEqual(drawn.legend.map(entry => [entry.label, entry.count]), [['Relazioni', 1], ['Flusso seguito', 1]]);
 });
 
 test('a flow with resolved step.edge highlights only that parallel view edge and prefixes repeated cycle steps', () => {
@@ -246,7 +260,31 @@ test('a flow with resolved step.edge highlights only that parallel view edge and
   const obsEdge = line(drawn, 'e:web->server#obs')!;
   assert.deepEqual([staticEdge.path, staticEdge.labelShown], [false, 'chosen']);
   assert.deepEqual([obsEdge.path, obsEdge.labelShown, obsEdge.label], [true, 'always', 'passi 1, 3 · 1 chiamata · osservata in esecuzione']);
-  assert.deepEqual(drawn.legend.map(entry => [entry.label, entry.count]), [['Relazioni', 1], ['Linee del flusso', 1]]);
+  assert.deepEqual(drawn.legend.map(entry => [entry.label, entry.count]), [['Relazioni', 1], ['Flusso seguito', 1]]);
+});
+
+test('a thing and an open area wear the colour of their nature, a relation that of its family, and the key says each', () => {
+  const natures: Record<string, string[]> = { modulo: ['codice'], database: ['fisico'], 'servizio o API': ['logico', 'fisico'], gateway: ['logico', 'fisico'] };
+  const at = drawing({
+    nodes: [...NODES.map(item => ({ ...item, natures: natures[item.species ?? ''] })),
+      { id: 'technology:react', name: 'react', kind: 'technology', species: 'tecnologia', files: [], location: 'external', group: 'group:technologies', natures: ['codice'] }],
+    open: [{ id: 'group:technologies', name: 'Tecnologie', kind: 'group', species: 'gruppo', parent: null, natures: ['codice'] }],
+    edges: EDGES.map(item => ({ ...item, families: item.counts.imports ? ['Dipendenza'] : ['Comunicazione'] })),
+  });
+  const drawn = scene(at);
+  assert.deepEqual(Object.fromEntries(drawn.nodes.map(item => [item.id, item.color])), {
+    'component:web': COLORS[11], 'component:server': COLORS[11], 'store:db/orders': COLORS[7], 'external:stripe': COLORS[13],
+    'external:gw': COLORS[13], 'group:technologies': COLORS[11], 'technology:react': COLORS[11],
+  });
+  assert.equal(node(drawn, 'group:technologies')?.open, true);
+  // only the plain relation wears its family: the line seen at run time and the doubtful one keep their tone
+  assert.deepEqual(drawn.edges.map(item => [item.id, item.tone, item.color]), [
+    ['e:web->server', 'default', COLORS[3]], ['e:server->stripe', 'accent', undefined], ['e:web->gw', 'warning', undefined],
+  ]);
+  assert.deepEqual(drawn.legend.map(entry => [entry.label, entry.count]), [
+    ['Logico', 2], ['Codice', 4], ['Fisico', 1], ['Dipendenza', 1], ['Osservata in esecuzione', 1], ['Prova insufficiente', 1],
+  ]);
+  assert.ok(drawn.legend.slice(0, 3).every(entry => entry.thing && entry.icon));
 });
 
 test('compact view omits node detail, shrinks ELK node boxes, keeps logo and species icon, and changes layoutKey', () => {

@@ -15,15 +15,14 @@ phases and the cards are in the [Codebase Map plugin](plugins/codebase-map.md).
 |---|---|
 | Server name | `codebase-map` |
 | Transport | stdio |
-| Tools | 28, each named `codebase_map_<name>`: 15 read-only, 13 writing |
+| Tools | 30 [registered tools](../../daodan/core/mcp_server.py) named `codebase_map_<name>` (17 read-only, 13 writing) |
 | Resource | `daodan://project/live` |
 | Start | `daodan mcp`; the flags `--project`, `--store`, `--allow-tools` and `--hook` are in the [CLI reference](cli.md#daodan-mcp) |
 
 - **Binding.** One server serves one project folder and one analysis store, fixed when it starts. Every path a tool
   takes is relative: to the project, or to the run or its snapshot folder where the parameter says so. A path outside
   it, or through a link, is refused.
-- **`--allow-tools`.** Only the named tools are registered with the client. An empty list, or a name that is not
-  one of the 28, stops the start.
+- **`--allow-tools`.** Only the named tools are registered with the client. An empty list or unknown name prevents startup.
 - **Read-only or writing.** Each tool carries the MCP annotation `readOnlyHint` (true or false) and
   `openWorldHint` false. "Writing" means that the tool can write to the analysis store or to Daodan's own records; no
   tool writes a source file of the project.
@@ -79,6 +78,9 @@ run whose state or snapshot does not match the project it is bound to.
 
 ## Runs and their life cycle
 
+When `create_run` or `index` starts a pass, omitting `run_commands` uses saved choices or preselection.
+Use [`run_commands="none"`](../overview/safety-model.md#what-runs-by-default) to skip tests and app launches.
+
 The status record, returned by several tools below, has these keys:
 
 | Key | Content |
@@ -103,8 +105,14 @@ The status record, returned by several tools below, has these keys:
 
 ## Navigate and read
 
+To save tokens, start with `codebase_map_search` for names and line ranges. Follow a connection with
+[`codebase_map_trace`](#flows-and-the-system-map), then use `codebase_map_read` for the relevant
+symbols or lines. For an edit, [request a context packet](#before-and-after-an-edit) and inspect its
+budget and gaps before asking for more code.
+
 | Tool | Kind | Parameters (type, default) | Returns | Errors of its own |
 |---|---|---|---|---|
+| `codebase_map_security` | read-only, gated | `run_id` (string, required) | `run_id` and the [dependency recheck](../architecture/services/security.md) against the current local catalog. Inspect feed age, package sources and coverage gaps. A version match alone does not establish execution. | |
 | `codebase_map_stack` | read-only, gated | `run_id` (string, required); `module` (string or null, null; at most 1000 characters) | Without `module`: `run_id`, `schema`, `technologies`, `modules`, `units`, `configured_services`. With it: `run_id`, `module`, `resolved_technologies` | `unknown module in run <id>: <module>` |
 | `codebase_map_outline` | read-only, gated | `run_id` (string, required); `path` (string or null, null); `pattern` (string or null, null; at most 1000 characters); `limit` (integer, 100; 1 to 1000) | `schema`, `root`, `target`, `scope`, `inventory`, `items` (each `path`, `symbol`, `kind`, `start`, `end`, `span_precision`, `language`, `status`, `lines`, `parser_notes`), `matched`, `truncated`, `run_id` | A path that is not in the inventory |
 | `codebase_map_graph` | read-only, gated | `run_id` (string, required); `paths` (list of strings or null, null); `hops` (integer, 2; 1 to 3); `limit` (integer, 100; 1 to 1000); `engine_store` (string or null, null: `snapshot/engine-edges.sqlite` of the run) | `schema` (`xray/source-graph/v1`), `root`, `target`, `scope`, `inventory`, `manifest_digest`, `query`, `totals`, `truncated`, `calls`, `declarations`, `imports`, `coverage`, `diagnostics`, `run_id`; for a SQLite snapshot also `edge_view`, `requests`, `notes` | A path that is not in the inventory; an `engine_store` that is not an engine SQLite file inside the run |
@@ -176,6 +184,12 @@ links the recorded rules give, and the snapshot's alone before any rule, so it n
 | `uncertain` | `status` `ok`, `run_id` and the investigation (`schema` `daodan/investigation/v1`): `nodes`, `edges` each with `uncertain_steps` and, where uncertain, its reason in `uncertain`, `gaps`, `files`, `outside_boundary`, `stopped`, and `cut` when the limit left links out. It has no `complete` |
 
 Errors of its own: an unknown `direction` or `level`; `uncertain` with `through` or with a level other than `codice`.
+
+The links overview and trace responses include `source_gaps` up to `limit` and the full
+`source_gap_count`. Read these separately from the gaps reached on the path. For both tools,
+ordinary `from` and `to` traces return [`evidence_summary`](../concepts/gaps.md#reading-a-trace-in-the-app-or-mcp)
+before grouping or paging. `complete` concerns the search. Check `observed_steps` separately
+and correlate effects before claiming that a request completed.
 
 ## Before and after an edit
 

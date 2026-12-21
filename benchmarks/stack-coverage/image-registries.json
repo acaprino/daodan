@@ -1,0 +1,153 @@
+[
+  {
+    "project": "linkding",
+    "commit": "27b7303baf41bb28babc610ac8eaa486e1ddfab5",
+    "daodan": "6fc441996acae3b2efb379297d8fdb262d74b8d4",
+    "path": "scripts/test-environments/postgres/compose.yml",
+    "line": 7,
+    "images": [
+      "postgres:16"
+    ],
+    "expected": [
+      {
+        "host": "docker.io",
+        "basis": "default"
+      }
+    ],
+    "observed": [
+      {
+        "host": "docker.io",
+        "basis": "default"
+      }
+    ],
+    "status": "confirmed"
+  },
+  {
+    "project": "ctfd",
+    "commit": "485d59e7bff790424f093be80ea9f6031b631f2d",
+    "daodan": "6fc441996acae3b2efb379297d8fdb262d74b8d4",
+    "path": "docker-compose.yml",
+    "line": 67,
+    "images": [
+      "redis:4"
+    ],
+    "expected": [
+      {
+        "host": "docker.io",
+        "basis": "default"
+      }
+    ],
+    "observed": [
+      {
+        "host": "docker.io",
+        "basis": "default"
+      }
+    ],
+    "status": "confirmed"
+  },
+  {
+    "project": "kuvasz",
+    "commit": "16c87cb4467bbdb0259ee8f14db3ae0445ca24c0",
+    "daodan": "727f6ea7e16e35d0ec0c4ddd79f86469d735018a",
+    "path": "localdev/docker-compose.yml",
+    "line": 84,
+    "images": [
+      "ghcr.io/tarampampam/3proxy:2.3.0"
+    ],
+    "expected": [
+      {
+        "host": "ghcr.io",
+        "basis": "explicit"
+      }
+    ],
+    "observed": [
+      {
+        "host": "ghcr.io",
+        "basis": "explicit"
+      }
+    ],
+    "status": "confirmed"
+  },
+  {
+    "project": "paperless-ngx",
+    "commit": "c3fa454ffad47388277823f90ea48e1abd17b7a0",
+    "daodan": "6fc441996acae3b2efb379297d8fdb262d74b8d4",
+    "path": "docker/compose/docker-compose.mariadb-tika.yml",
+    "line": 48,
+    "images": [
+      "ghcr.io/paperless-ngx/paperless-ngx:latest"
+    ],
+    "expected": [
+      {
+        "host": "ghcr.io",
+        "basis": "explicit"
+      }
+    ],
+    "observed": [
+      {
+        "host": "ghcr.io",
+        "basis": "explicit"
+      }
+    ],
+    "status": "confirmed"
+  },
+  {
+    "project": "paperless-ngx",
+    "commit": "c3fa454ffad47388277823f90ea48e1abd17b7a0",
+    "daodan": "6fc441996acae3b2efb379297d8fdb262d74b8d4",
+    "path": "docker/compose/docker-compose.mariadb-tika.yml",
+    "line": 33,
+    "images": [
+      "docker.io/valkey/valkey:9-alpine"
+    ],
+    "expected": [
+      {
+        "host": "docker.io",
+        "basis": "explicit"
+      }
+    ],
+    "observed": [
+      {
+        "host": "docker.io",
+        "basis": "explicit"
+      }
+    ],
+    "status": "confirmed"
+  },
+  {
+    "project": "geolibre",
+    "commit": "70348afb6b27bf8a1fb7f5d634d7ff1d6d389b7b",
+    "daodan": "6fc441996acae3b2efb379297d8fdb262d74b8d4",
+    "path": "docker-compose.yml",
+    "line": 8,
+    "images": [
+      "geolibre-web:local"
+    ],
+    "expected": [],
+    "observed": [],
+    "status": "confirmed"
+  },
+  {
+    "project": "geolibre",
+    "commit": "70348afb6b27bf8a1fb7f5d634d7ff1d6d389b7b",
+    "daodan": "6fc441996acae3b2efb379297d8fdb262d74b8d4",
+    "path": "docker-compose.yml",
+    "line": 119,
+    "images": [
+      "postgres:17-alpine"
+    ],
+    "expected": [
+      {
+        "host": "docker.io",
+        "basis": "default"
+      }
+    ],
+    "observed": [
+      {
+        "host": "docker.io",
+        "basis": "default"
+      }
+    ],
+    "status": "confirmed"
+  }
+]

@@ -3,8 +3,9 @@ import { frameworkMark } from '../src/marks.ts';
 import { natureParams, normalizeNatures, viaLabel } from '../src/natures.ts';
 import type { Nature } from '../src/natures.ts';
 import { edgeProfileLabel, normalizeProfile, profileParam } from '../src/profiles.ts';
-import { isMoreBlock, openWithout as openWithoutShared, toggledGroup as toggledGroupShared } from '../src/projection.ts';
-import type { NodeSources, ScreenFlow } from '../src/projection.ts';
+import { isMoreBlock } from '../src/projection.ts';
+export { openWithout, toggledGroup } from '../src/projection.ts';
+import type { NodeSources, ScreenFlow, ViewGap } from '../src/projection.ts';
 import { number, plural, proofLabel, relationCounts, relationKind, STATUS_LABEL, SURFACE_LABEL } from '../src/words.ts';
 import { analysisNameOf } from './project.ts';
 import type { Project } from './project.ts';
@@ -19,24 +20,24 @@ export type GraphNode = NodeSources & {
   node_type?: string | null; responsibility?: string; lines?: number[]; members?: string[]; mark?: string | null;
   evidence?: Evidence[]; projects?: Technology[]; other_dependencies?: number;
   surface?: string; ui_kind?: string; technology?: string; root?: string; flows?: ScreenFlow[];
-  lit?: number; dim?: boolean;
+  lit?: number; dim?: boolean; natures?: string[];
   manual?: boolean; conflict?: boolean; analysis_name?: string;  // manual edit, open conflict, and original analysis name when renamed
 };
 export type GraphEdge = {
   id?: string; source: string; target: string; counts: Record<string, number>; status?: string; conflict?: boolean; evidence: EdgeEvidence[];
-  relations?: string[]; through?: string[]; steps?: GraphEdge[];
+  relations?: string[]; through?: string[]; steps?: GraphEdge[]; generators?: string[]; families?: string[];
   profile?: string; condition?: string;
 };
 // A group open in place: `parent` is the open group that holds it, which comes before it.
 export type OpenGroup = NodeSources & {
-  id: string; name: string; kind?: string; species?: string; parent: string | null; projects?: Technology[]; other_dependencies?: number;
+  id: string; name: string; kind?: string; species?: string; parent: string | null; natures?: string[]; projects?: Technology[]; other_dependencies?: number;
   surface?: string; ui_kind?: string; technology?: string; root?: string; analysis_name?: string;
 };
 export type Graph = {
   grouping: string; nodes: GraphNode[]; open: OpenGroup[]; edges: GraphEdge[]; files: number; levels?: string[];
   natures?: string[]; mode?: string; absent?: string[];
   profile?: string; profiles?: string[];
-  gaps?: { reason: string }[]; meta?: { created_at?: string; snapshot_digest?: string }; unassigned: { count: number };
+  gaps?: ViewGap[]; meta?: { created_at?: string; snapshot_digest?: string }; unassigned: { count: number };
 };
 
 export const graphEdgeId = (edge: GraphEdge, index: number): string => edge.id ?? String(index);
@@ -65,18 +66,15 @@ export const thingById = (graph: Graph | null, id: string): Thing | undefined =>
   graph?.nodes.find(n => n.id === id) ?? graph?.open.find(group => group.id === id);
 export const nodeById = (graph: Graph, id: string): GraphNode | undefined => graph.nodes.find(n => n.id === id) ?? graph.nodes[0];
 
-// The groups left open when `id` closes: nested open groups and any `more:<group>#<k>` blocks belonging to them close too.
-export const openWithout = (graphOpen: string[], graph: Graph | null, id: string): string[] =>
-  openWithoutShared(graphOpen, graph, id);
-
-// The group opened or closed, or whose `more:` block just expanded, so the canvas brings it into view.
-export const toggledGroup = (before: Graph | null, after: Graph | null): string | null =>
-  toggledGroupShared(before, after);
-
 // The node the graph is read from when the one kept is not in it: the one with most relations, inside a group just opened first.
 export function rootOf(graph: Graph, kept: string): string {
   if (graph.nodes.some(n => n.id === kept)) return kept;
-  const related = (id: string) => graph.edges.filter(e => e.source === id || e.target === id).length;
+  const degree = new Map<string, number>();
+  for (const e of graph.edges) {
+    degree.set(e.source, (degree.get(e.source) ?? 0) + 1);
+    if (e.target !== e.source) degree.set(e.target, (degree.get(e.target) ?? 0) + 1);
+  }
+  const related = (id: string) => degree.get(id) ?? 0;
   const inside = graph.nodes.filter(n => n.group === kept);
   return [...(inside.length ? inside : graph.nodes)].sort((a, b) =>
     outside(a) - outside(b) || related(b.id) - related(a.id) || b.files.length - a.files.length)[0]?.id ?? '';
@@ -91,12 +89,12 @@ export function visibleGraph(graph: Graph, kept: Filters, project: Project | nul
   const start = nodeById(graph, kept.graphRoot);
   if (kept.graphDepth !== 'all' && start) {
     const found = new Set([start.id]);
-    let frontier = [start.id];
-    for (let d = 0; d < Number(kept.graphDepth); d++) {
-      const next: string[] = [];
-      for (const id of frontier) for (const e of edges) {
-        if (kept.graphDirection !== 'in' && e.source === id && !found.has(e.target)) { found.add(e.target); next.push(e.target); }
-        if (kept.graphDirection !== 'out' && e.target === id && !found.has(e.source)) { found.add(e.source); next.push(e.source); }
+    let frontier = new Set([start.id]);
+    for (let d = 0; d < Number(kept.graphDepth) && frontier.size > 0; d++) {
+      const next = new Set<string>();
+      for (const e of edges) {
+        if (kept.graphDirection !== 'in' && frontier.has(e.source) && !found.has(e.target)) { found.add(e.target); next.add(e.target); }
+        if (kept.graphDirection !== 'out' && frontier.has(e.target) && !found.has(e.source)) { found.add(e.source); next.add(e.source); }
       }
       frontier = next;
     }
@@ -150,11 +148,11 @@ const nodeCount = (graph: Graph) => levelLabel(graph) === 'Nodi' ? plural(graph.
 export const levelsName = (graph: Graph | null) => (graph?.levels ?? []).map(level => level[0].toUpperCase() + level.slice(1)).join(' · ');
 
 // What a relation counts, and what proves it: «attraverso 1 · profilo k8s · 2 chiamate, 1 import · osservata in esecuzione».
-export const relationWords = (edge: Pick<GraphEdge, 'counts' | 'status' | 'conflict' | 'through' | 'profile' | 'condition'>) =>
-  [viaLabel(edge.through), edgeProfileLabel(edge), relationCounts(edge.counts), proofLabel(edge.status, edge.conflict)].filter(Boolean).join(' · ');
+export const relationWords = (edge: Pick<GraphEdge, 'counts' | 'status' | 'conflict' | 'through' | 'profile' | 'condition' | 'generators'>) =>
+  [viaLabel(edge.through), edgeProfileLabel(edge), relationCounts(edge.counts), proofLabel(edge.status, edge.conflict, edge.generators)].filter(Boolean).join(' · ');
 export const isUncertain = (edge: Pick<GraphEdge, 'status' | 'conflict'>) => edge.status === 'uncertain' || Boolean(edge.conflict);
 // What proves a relation, in words: the code, where nothing else does.
-export const proofName = (edge: Pick<GraphEdge, 'status' | 'conflict'>) => proofLabel(edge.status, edge.conflict) || 'dal codice';
+export const proofName = (edge: Pick<GraphEdge, 'status' | 'conflict' | 'generators'>) => proofLabel(edge.status, edge.conflict, edge.generators) || 'dal codice';
 // What the graph holds, and what in it is not sure or is missing.
 export function graphVerdict(graph: Graph, missing: number): { sure: boolean; title: string } {
   const uncertain = graph.edges.filter(isUncertain).length;

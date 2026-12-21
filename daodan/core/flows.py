@@ -1341,7 +1341,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         routes_offered += declared_points + spec_points
         gaps += declared_gaps + spec_gaps
         from daodan.core import observed_entries, passive
-        apps = (observed_entries.apps(manifest, logical_digest(store))
+        apps = (observed_entries.apps(manifest, logical_digest(store), gaps=source_gaps)
                 if Path(manifest).with_name(observed_entries.FILE).is_file() else [])
         reports = passive.bind(apps, entries, gaps)
         observed_asked = _observed_route_calls(apps, store, facts, entries, asking)
@@ -1386,11 +1386,15 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                 route_edges.extend({**edge, **_by_rule(call, offers[edge["offered"]])} for edge in prof_edges)
                 continue
         if len(found) != 1:
-            gap = {"site": call["site"], "symbol": call["symbol"],
+            gap = {"site": call["site"], "symbol": call["symbol"], "key": list(call["key"]),
                    "reason": f"route {' '.join(part for part in call['key'] if part)}: "
-                             f"{'several handlers' if found else 'no handler'}"}
-            gaps.append({**gap, "key": list(call["key"]), "candidates": sorted(o["symbol"] for o in found),
-                         "offered": sorted(o["site"] for o in found), **_by_rule(call, *found)} if found else gap)
+                             f"{'several handlers' if found else 'no handler'}", **_by_rule(call, *found)}
+            if found:
+                gap.update(candidates=sorted(o["symbol"] for o in found), offered=sorted(o["site"] for o in found))
+            else:
+                gap.update(kind="unmatched_route",
+                           remedy="Compare the request method and path with the routes exposed by the service.")
+            gaps.append(gap)
             continue
         linked_calls += 1
         route_edges.append({"from": call["symbol"], "to": found[0]["symbol"], "type": "chiama", "origin": "dedotto",
@@ -1500,6 +1504,7 @@ def _links_reader_digest() -> str:
                  SCRIPT_DIR / "premap" / "python_build.py", SCRIPT_DIR / "languages" / "rust.py",
                  SCRIPT_DIR / "engine_pass.py", SCRIPT_DIR.parent / "data" / "entry-queries.json",
                  SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR / "profile_flows.py", SCRIPT_DIR / "passive.py",
+                 SCRIPT_DIR / "observed_entries.py",
                  SCRIPT_DIR.parent / "data" / "http-clients.json"):
         digest.update(path.name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()

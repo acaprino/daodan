@@ -498,7 +498,6 @@ def test_plan_shows_the_non_ui_start_alongside_the_explored_web_app(tmp_path: Pa
         project / ".daodan/map/runs/p1",
         json.loads((project / ".daodan/map/runs/p1/state.json").read_text(encoding="utf-8")),
     )
-    premap.ensure(manifest)
 
     def only_web(_stack, *, context=None, root=None):
         return (ui.UITarget(name="Web", technology="vite", kind="app", surface="web", root="web"),), ()
@@ -650,7 +649,6 @@ def test_ui_json_commands_bridge_into_plan_and_dynamic_as_unpreselected_proposto
         project / ".daodan/map/runs/u3",
         json.loads((project / ".daodan/map/runs/u3/state.json").read_text(encoding="utf-8")),
     )
-    premap.ensure(manifest)
 
     def model(_stack, *, context=None, root=None):
         return (
@@ -708,7 +706,7 @@ def test_ui_json_commands_bridge_into_plan_and_dynamic_as_unpreselected_proposto
     assert sb_alt["preselected"] is False
 
     # Preselection never includes `proposto`; explicit user pick selects exact argv in app.plan.
-    base_record = json.loads(premap.path(manifest).read_text(encoding="utf-8"))
+    base_record = premap.load_record(manifest)
     merged = ui_context.merge_proposed_starts(base_record, ui_rec)
     offered = dynamic.offered(None, merged)
     assert "dashboard" not in {one["root"] for one in dynamic.preselected(offered)}

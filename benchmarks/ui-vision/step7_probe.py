@@ -2,9 +2,11 @@
 import asyncio
 import json
 import os
+from contextlib import suppress
 from pathlib import Path
 import shlex
 import shutil
+import signal
 import sys
 import tempfile
 
@@ -109,6 +111,7 @@ async def local(args: list[str], home: Path, interact):
         stdin=-1,
         stdout=-1,
         limit=1024 * 1024,
+        **({"start_new_session": True} if os.name == "posix" else {}),
     )
     try:
         if interact:
@@ -118,7 +121,11 @@ async def local(args: list[str], home: Path, interact):
             raise RuntimeError("Driver failed")
     finally:
         if proc.returncode is None:
-            proc.kill()
+            if hasattr(os, "killpg") and isinstance(getattr(proc, "pid", None), int):
+                with suppress(ProcessLookupError):
+                    os.killpg(proc.pid, signal.SIGKILL)
+            else:
+                proc.kill()
             await proc.wait()
 
 

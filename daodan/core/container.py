@@ -82,8 +82,6 @@ from datetime import datetime, timezone
 from pathlib import Path, PureWindowsPath
 from typing import Awaitable, Callable, NamedTuple
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-
 from daodan import secrets  # noqa: E402
 from daodan.core import compose_env, confinement  # noqa: E402
 from daodan.core import egress  # noqa: E402
@@ -892,7 +890,7 @@ def dotenv_values(run: Callable, copy: Path, files: list[str], token: str,
         try:
             if run("rm", "-f", box).returncode == 0:
                 forget_container(box)
-        except (OSError, subprocess.TimeoutExpired):
+        except (OSError, RuntimeError, subprocess.TimeoutExpired):
             pass  # the run still holds this container for cleanup
     text = said.stdout.decode("utf-8", "replace")
     if file_env and said.returncode == 4:
@@ -1304,7 +1302,7 @@ def _removed(engine: Engine, kind: str, name: str) -> bool:
     force = ("-f",) if kind in ("container", "image") else ()
     try:
         done = cli(engine, *prefix, "rm", *force, name, timeout=30)
-    except (OSError, subprocess.TimeoutExpired):
+    except (OSError, RuntimeError, subprocess.TimeoutExpired):
         return False
     if done.returncode == 0:
         return True
@@ -1818,14 +1816,14 @@ class Asked:
         while not self.stop.wait(egress.POLL):
             try:
                 self.turn()
-            except (OSError, ValueError):  # a shared file that cannot be read now: the next turn reads it again
+            except (OSError, RuntimeError, ValueError):  # a shared file that cannot be read now: the next turn reads it again
                 pass
 
     def turn(self) -> None:
         """One read of the proxy's log and of the user's answers."""
         try:
             log = cli(self.engine, "logs", self.box, timeout=60).stdout.decode("utf-8", "replace")
-        except (OSError, subprocess.TimeoutExpired):
+        except (OSError, RuntimeError, subprocess.TimeoutExpired):
             return
         pending = [row for row in egress.refused(log, egress.ASKED)
                    if row["host"] not in self.rows and row["host"] not in self.said]
@@ -1852,7 +1850,7 @@ class Asked:
             handle.seek(0)
             try:
                 copied = cli(self.engine, "cp", "-", f"{self.box}:/", stdin=handle, timeout=60).returncode == 0
-            except (OSError, subprocess.TimeoutExpired):
+            except (OSError, RuntimeError, subprocess.TimeoutExpired):
                 copied = False
         if copied:
             with self.lock:
@@ -1871,7 +1869,7 @@ class Asked:
         self.thread.join()
         try:
             self.turn()
-        except (OSError, ValueError):
+        except (OSError, RuntimeError, ValueError):
             pass
 
     def settle(self) -> tuple[list[dict], bool]:
@@ -1970,6 +1968,10 @@ def steps_script(steps: list[dict], limit: float, token: str, workers: dict | No
     return "\n".join(lines) + f"\nrm -rf {files}\nexit 0\n"
 
 
+def _ascii_digits(text: str) -> bool:
+    return bool(text) and text.isascii() and text.isdigit()
+
+
 def stepped(text: str, steps: list[dict], token: str, limit: float) -> list[dict]:
     """The record rows of `steps` from a preparation's output `text` (`steps_script`): each `{phase, declared_in,
     name, outcome, exit_code, duration_seconds}`, `outcome` `exited`, `timeout` (it did not end in the `limit`
@@ -1979,12 +1981,13 @@ def stepped(text: str, steps: list[dict], token: str, limit: float) -> list[dict
     for line in text.splitlines():
         if line.startswith(mark):
             words = line[len(mark):].split()
-            if words[:1] == ["wrote"] and len(words) > 2 and words[1].isdigit():
+            if words[:1] == ["wrote"] and len(words) > 2 and _ascii_digits(words[1]):
                 wrote[int(words[1])] = [word for word in words[2:] if word.removeprefix("GITHUB_") in GITHUB_FILES]
-            elif words[:1] == ["begin"] and len(words) == 2 and words[1].isdigit():
+            elif words[:1] == ["begin"] and len(words) == 2 and _ascii_digits(words[1]):
                 current = int(words[1])
                 output[current] = []
-            elif words[:1] == ["end"] and len(words) == 4 and words[1].isdigit() and words[3].isdigit():
+            elif (words[:1] == ["end"] and len(words) == 4 and _ascii_digits(words[1])
+                  and (words[2] == "timeout" or _ascii_digits(words[2])) and _ascii_digits(words[3])):
                 ended[int(words[1])], current = (words[2], int(words[3])), None
         elif current is not None:
             output[current].append(line.strip())
@@ -2543,7 +2546,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             private = bool(file_env or merged_secrets or prepare_dotenv or any(s.get("dotenv") for s in services)
                            or any(not secrets.is_env_example(p) for _, p in dotenv_env))
             values, public = dotenv_values(engine_cli, copy, files, token, digest["published"], placeholders=named_texts,
-                                           blind=blind and not services and not dotenv_env, file_env=file_env,
+                                           blind=blind and not services and not dotenv_env and not prepare_dotenv,
+                                           file_env=file_env,
                                            selected=selected, scoped=not (blind or helper_values)) if files else ({}, set())
             copy = dotenv_copy(copy, files, named_texts, gaps=digest["gaps"], blind=blind, real_env=real_env,
                                helper_values=values if helper_values else None)
@@ -2741,10 +2745,12 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     start = 0  # APT's output for a step: what it printed after the line of the step before
                     for line in log.splitlines(keepends=True) if installs else ():
                         words = line.removeprefix(failed).split() if line.startswith(failed + " ") else []
-                        if len(words) == 2 and words[0].isdigit() and int(words[0]) < len(steps):
-                            at = log.index(line, start)
+                        if len(words) == 2 and _ascii_digits(words[0]) and int(words[0]) < len(steps):
                             item, status = steps[int(words[0])], said_steps[int(words[0])]
-                            status.update(outcome="exited", exit_code=int(words[1]) if words[1].isdigit() else None,
+                            if not item.get("packages"):
+                                continue
+                            at = log.index(line, start)
+                            status.update(outcome="exited", exit_code=int(words[1]) if _ascii_digits(words[1]) else None,
                                           cause=f"APT could not install {' '.join(item['packages'])}: "
                                                 f"{log[start:at].strip()[-500:]}")
                             refused += item["packages"]
@@ -2828,22 +2834,26 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
         interrupted = True
         raise
     finally:
-        try:  # a run stopped during its preparation still says what its proxy refused
-            if asking:
-                asking[0].end()
-            read_refusals()
-        except (OSError, subprocess.TimeoutExpired):
-            pass
+        try:
+            try:  # a run stopped during its preparation still says what its proxy refused
+                if asking:
+                    asking[0].end()
+                read_refusals()
+            except (OSError, RuntimeError, subprocess.TimeoutExpired):
+                pass
+            finally:
+                if output_mark is not None:
+                    RUN_OUTPUT.reset(output_mark)
         finally:
-            if output_mark is not None:
-                RUN_OUTPUT.reset(output_mark)
-        HELD.reset(mark)
-        clean_run(found, run)
-        for tag, entry in service_images:
-            with contextlib.suppress(OSError, RuntimeError, subprocess.TimeoutExpired):
-                remove_image(found, tag, entry)
-        if not keep_engine:
-            found.stop()
+            HELD.reset(mark)
+            try:
+                clean_run(found, run)
+                for tag, entry in service_images:
+                    with contextlib.suppress(OSError, RuntimeError, subprocess.TimeoutExpired):
+                        remove_image(found, tag, entry)
+            finally:
+                if not keep_engine:
+                    found.stop()
         if asking and not interrupted:  # the run stops here for the answers its tool did not wait for
             denied_late, result["again"] = asking[0].settle()
             if result["again"] and execution_started and not replay_execution:
@@ -2935,7 +2945,7 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
         read = {name: (folder / str(number) / name).read_text(encoding="utf-8", errors="replace")
                 if (folder / str(number) / name).is_file() else "" for name in ("code", *STREAMS)}
         code = read.pop("code").strip()
-        results.append({"returncode": int(code) if code.lstrip("-").isdigit() else None, **read})
+        results.append({"returncode": int(code) if _ascii_digits(code.removeprefix("-")) else None, **read})
     gaps = result.get("gaps") or []
     if result.get("asked") and any(item["returncode"] != 0 for item in results) and not any(
             gap["kind"] == "approval_required" for gap in gaps):  # a command failed where the run asked for a host
@@ -2967,7 +2977,7 @@ def _buildkit_step_num(text: str) -> tuple[str | None, str]:
     if not text.startswith("#"):
         return None, ""
     head, sep, rest = text[1:].partition(" ")
-    return (head, rest.lstrip()) if sep and head.isdigit() else (None, "")
+    return (head, rest.lstrip()) if sep and _ascii_digits(head) else (None, "")
 
 
 def _buildkit_failure(stderr_text: str, dockerfile: str, stages: list[dict] | None = None) -> tuple[int | None, str]:
@@ -2978,7 +2988,7 @@ def _buildkit_failure(stderr_text: str, dockerfile: str, stages: list[dict] | No
     name = posixpath.basename(dockerfile or "Dockerfile")
     for raw in raw_lines:
         left, sep, right = raw.partition("|")
-        if sep and left.strip().isdigit() and right.lstrip().startswith(">>>"):
+        if sep and _ascii_digits(left.strip()) and right.lstrip().startswith(">>>"):
             line = int(left.strip())
             break
     if line is None:
@@ -2987,7 +2997,7 @@ def _buildkit_failure(stderr_text: str, dockerfile: str, stages: list[dict] | No
             cur, nxt = raw_lines[i].strip(), raw_lines[i + 1].strip()
             if len(nxt) >= 4 and set(nxt) == {"-"}:
                 for pref in prefixes:
-                    if cur.startswith(pref) and cur[len(pref):].isdigit():
+                    if cur.startswith(pref) and _ascii_digits(cur[len(pref):]):
                         line = int(cur[len(pref):])
                         break
             if line is not None:
@@ -2999,7 +3009,7 @@ def _buildkit_failure(stderr_text: str, dockerfile: str, stages: list[dict] | No
         if at != -1:
             digits = ""
             for ch in lower[at + len(marker):]:
-                if ch.isdigit():
+                if ch.isascii() and ch.isdigit():
                     digits += ch
                 else:
                     break
@@ -3028,7 +3038,7 @@ def _buildkit_failure(stderr_text: str, dockerfile: str, stages: list[dict] | No
                 continue
             stage_key, instr = parts[0].lower(), " ".join(instr_raw.split())
             matched_stage = next((st for st in stages if str(st.get("name") or "").lower() == stage_key), None)
-            if matched_stage is None and stage_key.startswith("stage-") and stage_key[6:].isdigit():
+            if matched_stage is None and stage_key.startswith("stage-") and _ascii_digits(stage_key[6:]):
                 idx = int(stage_key[6:])
                 matched_stage = stages[idx] if 0 <= idx < len(stages) else None
             if matched_stage is None and len(stages) == 1:
@@ -3123,7 +3133,9 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             copy = dotenv_copy(copy, digest.get("dotenv") or [], named_texts, gaps=result["gaps"])
             hidden_values = secret(values, () if spec.get("dotenv") else public, digest.get("protected", ()))
             hide = masker(hidden_values)
-            output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld, bool(hide)))
+            output_mark = RUN_OUTPUT.set(
+                RunOutput(Path(scratch), hidden_values, hide, withheld, bool(spec.get("dotenv") or hide))
+            )
 
             dotenv_map = spec.get("dotenv") or {}
 
@@ -3271,7 +3283,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
 
             duration = round(time.monotonic() - started, 3)
             if not timed_out and build_code == 0 and load_code == 0:
-                ports = [int(p) for p in exposed(engine_cli, tag) if p.isdigit()]
+                ports = [int(p) for p in exposed(engine_cli, tag) if _ascii_digits(p)]
                 loaded_ok = True
                 append_record(record, {**build_row, "engine": found.name, "image": tag, "outcome": "built",
                                        "exposed_ports": ports, "duration_seconds": duration, "started_at": started_at,
@@ -3299,19 +3311,22 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
         raise
     finally:
         try:
-            if asking:
-                asking[0].end()
-            read_refusals()
-        except (OSError, subprocess.TimeoutExpired):
-            pass
+            try:
+                if asking:
+                    asking[0].end()
+                read_refusals()
+            except (OSError, RuntimeError, subprocess.TimeoutExpired):
+                pass
+            finally:
+                if output_mark is not None:
+                    RUN_OUTPUT.reset(output_mark)
         finally:
-            if output_mark is not None:
-                RUN_OUTPUT.reset(output_mark)
-            result["gaps"].extend(withheld)
-        HELD.reset(mark)
-        clean_run(found, run, keep_images=[tag] if loaded_ok else ())
-        if not keep_engine:
-            found.stop()
+            HELD.reset(mark)
+            try:
+                clean_run(found, run, keep_images=[tag] if loaded_ok else ())
+            finally:
+                if not keep_engine:
+                    found.stop()
         if asking and not interrupted:
             denied_late, result["again"] = asking[0].settle()
             said_refused = result.get("refused") or []
@@ -3321,8 +3336,11 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             result["asked"], denied = egress.collect(egress.name(project), result["refused"])
             result["gaps"] = [*result["gaps"], *denied,
                               *(egress.approval_gap(result["asked"]) if result["state"] != "built" else ())]
-        if result["state"] != "built":
-            mask_row(result, hide, result["gaps"])
+        mask_row(result, hide, withheld)
+        for gap in result.get("gaps") or ():
+            mask_row(gap, hide, withheld)
+        if withheld:
+            result["gaps"] = [*(result.get("gaps") or ()), *withheld]
 
 
 def build_image(project: Path, spec: dict, **options) -> dict:

@@ -56,7 +56,7 @@ function Files({ premap }: Shown) {
   const tight = useTight();
   const [chosen, choose] = useChosen('list_files', FILES);
   const all = useMemo(() => fileRows(premap), [premap]), states = useMemo(() => stateFacet(all), [all]), languages = useMemo(() => languageFacet(all), [all]);
-  const rows = filesIn(all, chosen);
+  const rows = useMemo(() => filesIn(all, chosen), [all, chosen.query, chosen.state, chosen.language]);
   const mapFiles = useMemo(() => fileMapFiles(rows), [rows]);
   const selected = detail?.id === 'premap.file' ? (detail.key ?? null) : null;
   const open = (row: FileRow) => show(fileDetail(row));
@@ -96,7 +96,7 @@ function Reading({ premap }: Shown) {
   const tight = useTight();
   const [chosen, choose] = useChosen('read_code', READING);
   const all = useMemo(() => readRows(premap), [premap]), states = useMemo(() => readFacet(all), [all]), modules = useMemo(() => moduleFacet(all), [all]);
-  const rows = readIn(all, chosen);
+  const rows = useMemo(() => readIn(all, chosen), [all, chosen.query, chosen.state, chosen.module]);
   return (
     <Board name="reading" startLabel="Filtri" endLabel="File letti" size={280} start={<>
       <Facet title="Esito" icon="filter" value={chosen.state} rows={states} onChange={state => choose({ state })} />
@@ -158,7 +158,8 @@ function Technologies({ premap }: Shown) {
   const all = useMemo(() => technologyRows(premap), [premap]);
   const categories = useMemo(() => categoryFacet(all), [all]), modules = useMemo(() => technologyModules(all), [all]);
   const columns = useColumns(TECHNOLOGY_COLUMNS, ['name', 'version']);
-  const rows = technologiesIn(all, chosen), layout = s.kept.technologyLayout, current = detail?.id === TECHNOLOGY ? detail.key : undefined;
+  const rows = useMemo(() => technologiesIn(all, chosen), [all, chosen.query, chosen.category, chosen.module]);
+  const layout = s.kept.technologyLayout, current = detail?.id === TECHNOLOGY ? detail.key : undefined;
   const treemap = useMemo(() => technologyTreemap(rows), [rows]);
   const empty = <Empty title={all.length ? 'Nessuna tecnologia trovata' : 'Nessuna tecnologia riconosciuta'} description={all.length ? NONE_FOUND : undefined} />;
   const open = (row: TechnologyRow) => show(technologyDetail(row));
@@ -241,7 +242,7 @@ function Modules({ premap }: Shown) {
   const nodes = useMemo(() => [{ id: ALL, name: 'Tutti i moduli', icon: 'layers' as const }, ...unitTree(premap.units)], [premap]);
   const expanded = useMemo(() => openBranches(nodes, treeOpen), [nodes, treeOpen]);
   const all = useMemo(() => dependencyRows(premap.units), [premap]), scopes = useMemo(() => scopeFacet(all), [all]);
-  const rows = dependenciesIn(all, chosen, unit);
+  const rows = useMemo(() => dependenciesIn(all, chosen, unit), [all, chosen.query, chosen.scope, unit]);
   const clear = () => { choose(DEPENDENCIES); model.keep({ treeSelected: '' }); field?.focus(); };
   // The module pressed filters the dependencies, and is in the details: closing them leaves the filter.
   const press = (id: string) => {

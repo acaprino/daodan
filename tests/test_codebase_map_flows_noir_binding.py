@@ -37,6 +37,7 @@ def without_handler(url, method, file, line):
 
 def snapshot_of(tmp_path, answer, files):
     _, manifest = manifest_of(tmp_path, files)
+    premap.write(manifest)
     entry_points.write(manifest, sources=(noir,), runner=lambda commands: [
         {"root": "/work", "returncode": 0, "stdout": json.dumps({"endpoints": answer}), "stderr": ""}])
     return manifest

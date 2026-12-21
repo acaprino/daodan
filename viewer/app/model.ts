@@ -30,6 +30,18 @@ import type { Kept, Place, Stage } from './storage.ts';
 
 const RECONNECT_MS = 4000;  // a stream that said nothing is opened again after this
 const ANSWER_MS = 700;
+const MAX_EVENTS = 1000;
+
+function parseJson<T>(raw: unknown): T | undefined {
+  if (typeof raw !== 'string') return undefined;
+  try { return JSON.parse(raw) as T; } catch { return undefined; }
+}
+function refusedGroupId(cause: string): string | null {
+  const match = /to open: ("(?:\\.|[^"\\])*")$/.exec(cause);
+  if (!match) return null;
+  const parsed = parseJson<unknown>(match[1]);
+  return typeof parsed === 'string' ? parsed : null;
+}
 
 type Answer = { events: { kind: string; name?: string; arguments?: unknown }[]; next: number; state: string; text: string; cause: string | null; elapsed_ms?: number };
 export type Model = ReturnType<typeof createModel>;
@@ -60,6 +72,9 @@ export function createModel(host: Host) {
   let flowsRun = '', flowsAsked = 0, flowsFailed = '', flowDetailKey = '', flowDetailAsked = 0;
   let generation = 0, choosing = false, modelsAsked = 0;
   let eventsRun = '', cursors: Cursors = { after: 0, pipeline_after: 0, pulse_after: 0 };
+  let activeSource: EventSource | null = null;
+  let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  let observing = false;
 
   function save() { try { host.storage().setItem(STORAGE, JSON.stringify(now.kept)); } catch { storageAvailable = false; } }
   function set(patch: Partial<Snapshot>) {
@@ -76,18 +91,54 @@ export function createModel(host: Host) {
 
   // -- the server --------------------------------------------------------------------------------------------------
 
+  function stopObserving() {
+    observing = false;
+    if (reconnectTimer !== null) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+    if (activeSource) {
+      activeSource.onerror = null;
+      activeSource.close();
+      activeSource = null;
+    }
+  }
+
   // The page observes `/api/stream`: the app's state (`app`) first and whenever it changes, the run's events (`snapshot`,
   // `update`) as they are written. A stream lasts a minute and opens again from the cursors; nothing asks on a timer.
   function observe() {
+    if (!observing) return;
     const source = stream(eventsRun, cursors);
+    activeSource = source;
     let heard = false;
-    source.addEventListener('app', message => { heard = true; applyState(JSON.parse(message.data)); });
-    for (const name of ['snapshot', 'update']) source.addEventListener(name, message => { heard = true; applyEvents(JSON.parse(message.data)); });
-    source.addEventListener('failure', message => { heard = false; set({ serverError: JSON.parse(message.data).error }); });
+    source.addEventListener('app', message => {
+      if (activeSource !== source) return;
+      const found = parseJson<AppState>(message.data);
+      if (!found || typeof found !== 'object' || Array.isArray(found)) { heard = false; set({ serverError: 'risposta dello stream non valida' }); return; }
+      heard = true;
+      applyState(found);
+    });
+    for (const name of ['snapshot', 'update']) {
+      source.addEventListener(name, message => {
+        if (activeSource !== source) return;
+        const found = parseJson<EventsFrame>(message.data);
+        if (!found || typeof found !== 'object' || !found.run_events?.pipeline || !found.pulse) { heard = false; set({ serverError: 'risposta dello stream non valida' }); return; }
+        heard = true;
+        applyEvents(found);
+      });
+    }
+    source.addEventListener('failure', message => {
+      if (activeSource !== source) return;
+      heard = false;
+      const parsed = parseJson<{ error?: string }>(message.data);
+      set({ serverError: parsed?.error || 'errore nello stream del server' });
+    });
     source.onerror = () => {  // the stream ended, or the server did not answer it: after a frame again at once
+      if (activeSource !== source) return;
+      activeSource = null;
       source.close();
       if (!heard) set({ serverError: now.serverError || 'lo stream del server non risponde' });
-      setTimeout(observe, heard ? 0 : RECONNECT_MS);
+      if (observing) reconnectTimer = setTimeout(() => { reconnectTimer = null; observe(); }, heard ? 0 : RECONNECT_MS);
     };
   }
 
@@ -145,11 +196,17 @@ export function createModel(host: Host) {
 
   function applyEvents(found: EventsFrame) {
     const run = found.run_events;
-    const past: readonly RunEvent[] = eventsRun === run.run_id ? now.events : [];
+    const sameRun = eventsRun === run.run_id;
+    const past: readonly RunEvent[] = sameRun ? now.events : [];
     eventsRun = run.run_id;
     cursors = { after: run.next_cursor, pipeline_after: run.pipeline.next_cursor, pulse_after: found.pulse.next_cursor };
+    const kept = run.pipeline.events.filter(e => e.kind !== 'progress' && e.level !== 'debug');
+    const added: RunEvent[] = [...run.events.map(e => ({ ...e, run: true })), ...kept];
+    if (sameRun && !added.length) return;
+    if (!sameRun && !now.events.length && !added.length) return;
     // The events are the run's chronicle: the views are read again when the plan says a step is done, not on an event.
-    set({ events: [...past, ...run.events.map(e => ({ ...e, run: true })), ...run.pipeline.events] });
+    const merged = [...past, ...added];
+    set({ events: merged.length > MAX_EVENTS ? merged.slice(-MAX_EVENTS) : merged });
     settle();
   }
 
@@ -258,12 +315,11 @@ export function createModel(host: Host) {
     } catch (error) {
       if (!wanted()) return;
       const cause = causeOf(error);
-      const refused = open.length > 0 && /to open: (".*")$/.exec(cause);  // a group the run no longer shows: dropped, the others stay
-      if (refused) {
-        const id: string = JSON.parse(refused[1]);
+      const refusedId = open.length > 0 ? refusedGroupId(cause) : null;  // a group the run no longer shows: dropped, the others stay
+      if (refusedId !== null) {
         graphRun = '';
-        keep({ graphOpen: openWithout(now.kept.graphOpen, now.graph, id) });
-        say(`Il gruppo «${now.graph ? endName(now.graph, id) : id}» non si può più aprire nel grafo di questo run.`, 'error');
+        keep({ graphOpen: openWithout(now.kept.graphOpen, now.graph, refusedId) });
+        say(`Il gruppo «${now.graph ? endName(now.graph, refusedId) : refusedId}» non si può più aprire nel grafo di questo run.`, 'error');
       } else { graphRun = key; set({ graphError: cause }); }
     } finally {
       if (wanted()) set({ graphLoading: false });
@@ -581,8 +637,13 @@ export function createModel(host: Host) {
     const query = new URLSearchParams({ offset: String(offset) });
     if (id === ORPHAN_WRITES) query.set('effects', '1');
     else if (typeof id === 'string') query.set('id', id);
+    const pathWanted = () => {
+      if (ctx(now)?.run_id !== run) return false;
+      for (let cur = now.pathPage; cur; cur = cur.previous) if (cur === page) return true;
+      return false;
+    };
     try {
-      const result = await whenFree(() => get<PathResult>(`/api/app/paths?${query}`), sayBusy, () => ctx(now)?.run_id === run);
+      const result = await whenFree(() => get<PathResult>(`/api/app/paths?${query}`), sayBusy, pathWanted);
       if (!result) return;
       if (result.run_id && result.run_id !== page.run) throw new Error('Il run attivo è cambiato.');
       const rows = id === ORPHAN_WRITES ? result.effects : id ? result.steps : result.cards;
@@ -824,17 +885,19 @@ export function createModel(host: Host) {
       if ((ctx(now)?.run_id ?? '') === run) set({ asked: now.asked.map((item, index) => (index === at ? asked : item)) });
     };
     set({ asked: [...now.asked, asked], ...(question.trim() === now.question.trim() ? { question: '' } : {}) });
+    const sameRun = () => (ctx(now)?.run_id ?? '') === run;
     try {
       await post('/api/app/ask', { question });
       for (let after = 0; ;) {
-        const found = (await whenFree(() => get<Answer>(`/api/app/answer?after=${after}`), sayBusy))!;
+        const found = await whenFree(() => get<Answer>(`/api/app/answer?after=${after}`), sayBusy, sameRun);
+        if (!found) break;
         after = found.next;
         const tools = found.events.filter(e => e.kind === 'tool').map(e => `${e.name} ${typeof e.arguments === 'string' ? e.arguments : JSON.stringify(e.arguments ?? '')}`);
         show({
           state: found.state, text: found.text, cause: found.cause, tools: [...asked.tools, ...tools],
           ...(found.elapsed_ms !== undefined ? { ms: found.elapsed_ms } : {}),
         });
-        if (found.state !== 'running' || (ctx(now)?.run_id ?? '') !== run) break;
+        if (found.state !== 'running' || !sameRun()) break;
         await new Promise(resolve => setTimeout(resolve, ANSWER_MS));
       }
     } catch (error) { show({ state: 'failed', cause: causeOf(error) }); }
@@ -1010,10 +1073,13 @@ export function createModel(host: Host) {
     // Once, when the page opens: what is kept is written (a storage that refuses it is said), and the server is observed. `shell`
     // says the notices.
     start(shell: Notify) {
+      stopObserving();
       notify = shell;
       save();
       if (!storageAvailable) say('Archiviazione del browser non disponibile: le scelte durano questa apertura.');
+      observing = true;
       observe();
+      return stopObserving;
     },
     keep: choose, navigate, chooseEngine, selectStage, setPlanGraph, togglePlanGraph,
     explorerUrl: () => `/?${new URLSearchParams({ token: host.token, run: ctx(now)?.run_id ?? '' })}`,

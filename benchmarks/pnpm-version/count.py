@@ -52,15 +52,20 @@ def asked(manifest: dict, lock: str | None) -> dict:
 
 def one(folder: Path) -> tuple[str, dict | None]:
     source = json.loads((folder / "source.json").read_text(encoding="utf-8"))
-    slug = source["repo"].removeprefix("https://github.com/").removesuffix(".git")
+    repo = source["repo"].rstrip("/")
+    if not repo.startswith("https://github.com/"):
+        raise ValueError(f"{folder.name}: unsupported non-GitHub repo {source['repo']!r}")
+    slug = repo.removeprefix("https://github.com/").removesuffix(".git")
     lock = fetched(slug, source["commit"], "pnpm-lock.yaml")
     if lock is None:
         return folder.name, None
-    manifest = fetched(slug, source["commit"], "package.json")
+    raw_manifest = fetched(slug, source["commit"], "package.json")
     try:
-        manifest = json.loads(manifest) if manifest else {}
+        manifest = json.loads(raw_manifest) if raw_manifest else {}
     except ValueError:
-        manifest = {}
+        version = preparation.pnpm_lock_version(lock) if lock else None
+        return folder.name, {"packageManager": None, "engines_pnpm": None, "devEngines_packageManager": None,
+                             "lockfileVersion": version, "case": "invalid_manifest"}
     return folder.name, asked(manifest if isinstance(manifest, dict) else {}, lock)
 
 

@@ -25,6 +25,10 @@ Searching for `create_order` finds its definition in Python. The web app is writ
 mentions `/orders`. To find both sides, you need to connect the request the web app sends to the route the
 server accepts. That connection matters when you change the route, debug a missing order or review a change.
 
+For an AI agent, the same connection can **save tokens**. It can ask for the lines that send `POST /orders`
+and the body of `create_order`, then use the [map](../reference/mcp-tools.md#before-and-after-an-edit)
+to find the next caller without reading both files again.
+
 ## What Daodan does
 
 Daodan reads the project and connects the parts it can match. Each connection is a **link**. Following links

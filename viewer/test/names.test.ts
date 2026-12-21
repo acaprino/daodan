@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { entryName, flowLine, headOf, levelsTitle, nodeMeta, projectName, stepMeta, thingName } from '../src/names.ts';
-import type { FlowStep, FlowSummary, View, ViewNode } from '../src/projection.ts';
+import { entryName, flowLine, headOf, levelsTitle, nodeMeta, projectName, thingName } from '../src/names.ts';
+import type { FlowSummary, View, ViewNode } from '../src/projection.ts';
 import { MORE, plural, relationCounts } from '../src/words.ts';
 
 const WEB: ViewNode = {
@@ -43,18 +43,6 @@ test('the inspector is named by the element, else by the flow, else by the proje
   assert.equal(thingName(VIEW, 'component:web'), 'web');
   assert.equal(thingName(VIEW, 'symbol:web/checkout.tsx::pay'), 'pay');
   assert.equal(nodeMeta({ kind: 'external', species: 'gateway', node_type: 'gateway', location: 'external', status: 'incomplete' }), 'gateway · esterno · incompleto');
-});
-
-test('a step says its route, its site, where its proof comes from and what weakens it', () => {
-  const step: FlowStep = {
-    n: 1, parent: null, source: 'a', target: 'b', proof: [],
-    relation: { source: 'a', target: 'b', type: 'chiama', origin: 'dedotto', site: 'web/api.ts:4' },
-  };
-  assert.equal(stepMeta(step), 'web/api.ts:4 · dedotto');
-  assert.equal(
-    stepMeta({ ...step, relation: { ...step.relation, route: ['http', 'POST', '/payments'], confidence: 'observed', conflict: true } }),
-    'POST /payments · web/api.ts:4 · dedotto · osservata in esecuzione · destinazioni in conflitto',
-  );
 });
 
 test('an entry the interface has no word for keeps its own', () => {

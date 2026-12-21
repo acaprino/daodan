@@ -1,0 +1,40 @@
+{
+  "bootzooka": [
+    {"root": "ui", "sites": ["ui/package.json:72"], "present": ["jsdom"], "value": "jsdom"}
+  ],
+  "memos": [
+    {"root": "web", "sites": ["web/package.json:72"], "present": ["jsdom"], "value": "jsdom"}
+  ],
+  "jellyfin-ios": [
+    {"root": ".", "sites": ["package.json:117"], "absent": ["jsdom"]},
+    {"root": "ios", "sites": ["ios/Podfile.lock:649"], "present": ["cocoapods"], "value": "Podfile.lock"}
+  ],
+  "flutter-wonderous": [
+    {"root": "ios", "sites": ["ios/Podfile.lock:38"], "present": ["cocoapods"], "value": "Podfile.lock"},
+    {"root": "ios", "sites": ["ios/Runner/Info.plist:1"], "absent": ["cocoapods"]}
+  ],
+  "glances": [
+    {"root": ".", "sites": ["pyproject.toml:115"], "present": ["uvicorn"], "value": "uvicorn"}
+  ],
+  "nicegui-fastapi-template": [
+    {"root": ".", "sites": ["requirements.txt:2"], "present": ["uvicorn"], "value": "uvicorn"},
+    {"root": ".", "sites": ["app.py:2"], "absent": ["uvicorn"]}
+  ],
+  "codex-monitor": [
+    {"root": ".", "sites": ["package.json:71"], "present": ["jsdom"], "value": "jsdom"},
+    {"root": ".", "sites": ["docs/index.html:29"], "present": ["googlefonts"], "value": "fonts.googleapis.com"},
+    {"root": "src-tauri", "sites": ["src-tauri/Cargo.toml:41"], "present": ["reqwest"], "value": "reqwest"}
+  ],
+  "lldap": [
+    {"root": "app", "sites": ["app/index.html:34"], "present": ["googlefonts"], "value": "fonts.googleapis.com"},
+    {"root": "app", "sites": ["app/index_local.html:31"], "absent": ["googlefonts"]},
+    {"root": "server", "sites": ["server/Cargo.toml:131"], "present": ["reqwest"], "value": "reqwest"},
+    {"root": "app", "sites": ["app/Cargo.toml:19"], "absent": ["reqwest"]}
+  ],
+  "litestar-fullstack": [
+    {"root": "src/js/web", "sites": ["src/js/web/index.html:9"], "present": ["googlefonts"], "value": "fonts.googleapis.com"}
+  ],
+  "sveltekit-realworld": [
+    {"root": ".", "sites": ["src/app.html:15"], "present": ["googlefonts"], "value": "fonts.googleapis.com"}
+  ]
+}

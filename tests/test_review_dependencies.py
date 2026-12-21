@@ -206,8 +206,7 @@ class MappedTests(unittest.TestCase):
                 {"paths": ["web"], "technologies": ["stripe"]},
                 {"paths": ["lib/nested"], "technologies": ["tauri"]}]}
         # Only preparation and external index outputs are supplied. SQLite import edges are real.
-        self.enterContext(patch("daodan.core.premap.state", return_value={"state": "fresh"}))
-        self.enterContext(patch("daodan.core.premap.load_record", return_value={}))
+        self.enterContext(patch("daodan.core.premap.current", return_value={}))
         self.enterContext(patch("daodan.core.technologies.fresh", side_effect=lambda path, **kw: self.stacks[path]))
         self.index = self.enterContext(patch("daodan.core.engine_pass.indexed_dependencies",
                                              return_value=(None, [], False)))
@@ -344,7 +343,7 @@ class DependencyCliTests(unittest.TestCase):
         })
 
     def check_cli(self, old, new, extra=None, sources=None):
-        from daodan.core import technologies
+        from daodan.core import pipeline
 
         # No external program. Use Daodan's npm reader, module graph and store receipts.
         npm = {"id": "npm", "category": "tool", "name": "npm", "kind": "project",
@@ -369,7 +368,7 @@ class DependencyCliTests(unittest.TestCase):
                 manifest = folder / side / "manifest.sqlite"
                 manifest.parent.mkdir()
                 snapshot.read_project(project, manifest)
-                technologies.ensure(manifest)
+                pipeline.run(manifest, stop="find_modules", fast_scan=True)
                 paths.append(str(manifest))
                 with snapshot.open_snapshot(manifest) as store:
                     context[side] = snapshot._snapshot_info(store)

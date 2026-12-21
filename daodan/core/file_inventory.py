@@ -3,10 +3,10 @@
 One row per file, `{size, mtime, raw_hash, language}`, in walk order, in a SQLite store with no file entries.
 `snapshot.write_reading` reads the files it lists, in this order and language. The header counts, by Linguist's name
 and type, the files of the perimeter no reader reads (`unread`), from their names alone, and names the files of the
-perimeter that are not the project's own code (`excluded`, `{path, why}`): vendored or documentation by Linguist's
+perimeter labelled for statistics (`excluded`, `{path, why}`): vendored or documentation by Linguist's
 expressions on the path (`vendor`, `documentation` of `linguist-catalog.json`), or as `.gitattributes` says
-(`linguist-vendored`, `linguist-generated`, `linguist-documentation`, read by `git check-attr`); else binary, as Git
-tells it (`source_files.git_binary`). A dependency folder the walk never enters (`vendor/`, `node_modules/`, a
+(`linguist-vendored`, `linguist-generated`, `linguist-documentation`, read by `git check-attr`). Git's binary verdict
+(`source_files.git_binary`) takes priority. A dependency folder the walk never enters (`node_modules/`, a
 committed `dist/`) is named by the same expressions and attributes. A generated file is known only from
 `.gitattributes`: Linguist's `generated.rb` is code, not data. No file is left out for its name (the owner's rule of
 10 December 2026, `daodan.secrets`); an environment file is recorded by its name. Where
@@ -19,9 +19,9 @@ import hashlib
 import os
 import stat
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
-from daodan.core import confinement
+from daodan.core import confinement, python_manifests
 from daodan.core.languages import detect_language
 from daodan.core.snapshot_store import SnapshotWriter, _plain
 from daodan.formats import detection, linguist_name, linguist_type
@@ -30,7 +30,7 @@ from daodan.core.source_files import (git_attributes, git_binary, git_info, is_i
 from daodan.core.tree_scope import Perimeter
 
 SCHEMA = 1  # the only header schema `SnapshotWriter.finish` accepts
-WHY = ("vendored", "generated", "documentation")  # the first that holds is the file's reason
+WHY = ("generated", "documentation", "vendored")  # vendored: statistics and origin, never a reason to drop links
 ATTRIBUTES = {"vendored": "linguist-vendored", "generated": "linguist-generated",
               "documentation": "linguist-documentation"}
 EXPRESSIONS = {"vendored": "vendor", "documentation": "documentation"}  # the catalogue's table of each reason
@@ -43,7 +43,16 @@ def _holds(why: str, rel: str, value: str | None) -> bool:
         return True
     if value in ("unset", "false"):
         return False
-    return why in EXPRESSIONS and detection.linguist_expressions()[EXPRESSIONS[why]].search(rel) is not None
+    if why not in EXPRESSIONS or not detection.linguist_expressions()[EXPRESSIONS[why]].search(rel):
+        return False
+    if why == "documentation":
+        # Linguist groups documentation projects, examples and prose together. A Python dependency
+        # manifest directly in the documentation root describes its build. Keep examples below it out.
+        path = PurePosixPath(rel)
+        if (str(path.parent).casefold() in {"doc", "docs", "documentation"}
+                and (path.name in {"pyproject.toml", "uv.lock"} or python_manifests.is_requirements(rel))):
+            return False
+    return True
 
 
 def grouped(reasons: dict[str, str | None]) -> list[dict]:
@@ -77,7 +86,7 @@ def excluded(root: Path, paths: list[str], folders: list[str] = ()) -> tuple[lis
     def reason(rel: str, key: str) -> str | None:
         return next((why for why in WHY if _holds(why, key, said.get(rel, {}).get(ATTRIBUTES[why]))), None)
 
-    reasons = {rel: reason(rel, rel) or ("binary" if rel in binary else None) for rel in paths}
+    reasons = {rel: "binary" if rel in binary else reason(rel, rel) for rel in paths}
     reasons.update({f"{rel}/": reason(rel, f"{rel}/") for rel in folders})  # Linguist's expressions end a folder in `/`
     return grouped(reasons), "; ".join(filter(None, (unknown, untold))) or None
 

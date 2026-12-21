@@ -2,9 +2,8 @@
 from __future__ import annotations
 
 from pathlib import Path
-import posixpath
 
-from .base import failure_marker, guarded, invocations
+from .base import failure_marker, guarded, roots_of
 
 # Guidance for the experimental planner, keyed by the program its commands start with.
 PLANNING = {
@@ -24,10 +23,7 @@ ENV = None
 
 
 def _roots(one: dict) -> list[str]:
-    found = [posixpath.normpath(run.get("root") or one.get("root") or ".") for run in invocations(one, "make")]
-    if not found and one.get("family") == "make":
-        found.append(posixpath.normpath(one.get("root") or "."))
-    return list(dict.fromkeys(found))
+    return roots_of(one, "make")
 
 
 def used(one: dict) -> bool:

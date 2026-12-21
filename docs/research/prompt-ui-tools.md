@@ -10,7 +10,7 @@ e la proposta per il [passo 7](../architecture/steps/07-run-and-observe.md). L�
 e chi se ne occuperebbe. «Verifica» indica come accettarla o scartarla. Le misure di Daodan sono in fondo.
 L’aggiornamento del **18 dicembre 2026** distingue gli estratti MIT di FlowState nel benchmark dai riferimenti di progetto.
 
-[Alumnium](#alumnium) · [Midscene](#midscene) · [Agent TARS](#agent-tars) · [Playwright](#playwright-e-playwright-mcp) · [FlowState](#flowstate) · [Cua Driver](#cua-driver) · [Mukade](#mukade) · [Misure](#misure-di-daodan) · [Confronto](#confronto-proposto)
+[Alumnium](#alumnium) · [Midscene](#midscene) · [Agent TARS](#agent-tars) · [Playwright](#playwright-e-playwright-mcp) · [FlowState](#flowstate) · [Cua Driver](#cua-driver) · [agent-desktop](#agent-desktop) · [Mukade](#mukade) · [Studi](#studi-sulla-verifica-dei-gesti) · [Misure](#misure-di-daodan) · [Confronto](#confronto-proposto)
 
 ## Alumnium
 
@@ -128,6 +128,39 @@ con modelli e licenze propri. Un eseguibile Windows richiede ancora un ambiente 
 esistenti. Spostare la finestra o aprire una modale fra cattura e gesto. Nessun input deve
 raggiungere la finestra sbagliata. Nessun accesso al desktop dell’utente.
 
+## agent-desktop
+
+**Fonte ·** [5cea3a7 · 1.4.1 · Apache-2.0](https://github.com/vercel-labs/agent-desktop/blob/5cea3a7d4a06193191602e34b11f61e2d70ddbd6/LICENSE), senza file `NOTICE`. È un eseguibile Rust senza modello:
+legge l’albero di accessibilità e agisce su riferimenti legati alla lettura. Su Linux usa AT-SPI, lo stesso bus di
+[`window_reader.py`](../../daodan/core/dynamic/window_reader.py). La [guida Linux](https://github.com/vercel-labs/agent-desktop/blob/5cea3a7d4a06193191602e34b11f61e2d70ddbd6/skills/agent-desktop-linux/SKILL.md)
+raccoglie i limiti misurati per toolkit. I [concetti](https://github.com/vercel-labs/agent-desktop/blob/5cea3a7d4a06193191602e34b11f61e2d70ddbd6/CONCEPTS.md#refs-and-identity) definiscono l’identità dei
+riferimenti e l’[esito di consegna](https://github.com/vercel-labs/agent-desktop/blob/5cea3a7d4a06193191602e34b11f61e2d70ddbd6/CONCEPTS.md#delivery-semantics) di un’azione. Aggiunta il **19 dicembre 2026**
+da lettura del sorgente, senza esecuzione.
+
+**Intake · fonte per regole, testo e codice dei lettori desktop.** Tre parti utili, nessuna ancora copiata:
+
+- **Regole AT-SPI da confrontare con il lettore di Daodan.** Il ponte `at-spi2-core` precedente alla correzione
+  `dc0dc33` può chiudere l’app su `Action.GetActions`. Un nodo che non risponde a `GetActions` entro 300 ms si legge
+  per indice. Qt chiede `QT_ACCESSIBILITY=1` e Chromium `--force-renderer-accessibility` all’avvio. Una chiamata
+  AT-SPI accettata non prova che il gestore sia stato eseguito. Ognuna entra solo con la sua misura in
+  [`benchmarks/gui-atspi`](../../benchmarks/gui-atspi/README.md) o [`gui-python`](../../benchmarks/gui-python/README.md).
+- **Risoluzione rigorosa dei riferimenti.** Un riferimento vale solo se la lettura ha visto tutta la finestra e un
+  solo elemento corrisponde a ruolo, nome stabile e identificatore. I valori modificabili non identificano. È il
+  confronto per `not_found_again` di `window_reader.py` e per i riferimenti di [`ui_window.cjs`](../../daodan/core/dynamic/ui_window.cjs).
+- **Testo del ciclo osserva, agisci, verifica** della [skill principale](https://github.com/vercel-labs/agent-desktop/blob/5cea3a7d4a06193191602e34b11f61e2d70ddbd6/skills/agent-desktop/SKILL.md#observe-act-verify):
+  verifica con una lettura indipendente e nuovo tentativo solo se l’azione non è stata consegnata. Candidato per il
+  [prompt dell’agente](../../benchmarks/ui-vision/ui_agent.py), che resta su Mukade.
+
+L’eseguibile intero è un driver candidato come [Cua Driver](#cua-driver), per scrittura nei campi, selezione e menu.
+Restano fuori il server MCP generale, l’input fisico (`--headed`), appunti, notifiche e gli adattatori macOS e
+Windows: Daodan espone solo i gesti della sessione e gira in Kiri su Linux. Tk, Kivy e Dear PyGui non pubblicano un
+albero, quindi [`window_tk.py`](../../daodan/core/dynamic/window_tk.py) resta.
+
+**Verifica.** Sulle app Qt e GTK del corpus, sullo schermo e sul bus privati di Daodan, contare i controlli letti e
+le pressioni con chiamate registrate rispetto a `window_reader.py`. Un estratto di codice o di testo conserva
+intestazione Apache-2.0, revisione, file d’origine e modifiche. Un eseguibile nell’immagine chiede anche la riga di
+copertura del passo 9.
+
 ## Mukade
 
 **Fonte ·** [0.1.8 · Apache-2.0](https://github.com/acaprino/mukade/blob/v0.1.8/LICENSE). [`ask remote` con MCP](https://github.com/acaprino/mukade/blob/v0.1.8/docs/usage/ask-and-models.md#L496-L513)
@@ -158,6 +191,22 @@ o segnalare la lacuna. Nessuna sostituzione automatica del motore.
 Le licenze indicate sono quelle delle fonti consultate. Per ogni futuro riuso di testo o codice,
 registrare revisione, file d’origine, destinazione, modifiche e avvisi richiesti dalla licenza.
 Per una nuova dipendenza valutare anche la [copertura del passo 9](../adr/2026-12-13-evolve-the-dependency-check-with-each-technology-daodan-recognizes.md).
+
+## Studi sulla verifica dei gesti
+
+Il [confronto D22.2](../plans/prodotto-minimo/piano.md#73--d222--confrontare-navigazione-scritta-e-assistita-su-app-reali)
+chiede di contare i passaggi che l’agente dichiara conclusi per errore. Le tre fonti raccolte il **20 dicembre 2026**
+suggeriscono come controllare l’esito indipendentemente dall’agente. Le ipotesi restano da misurare in Daodan.
+
+| Studio | Metodo degli autori | Ipotesi per Daodan |
+| --- | --- | --- |
+| Zhou et al., [WebArena](https://arxiv.org/abs/2307.13854) (2023, §3.2) | Per la navigazione e le modifiche verificano lo stato della pagina o i dati del sito. Più percorsi possono soddisfare lo stesso obiettivo. | Usare lo stesso controllo finale per la navigazione scritta e quella assistita, anche se cambiano i gesti. |
+| Rawles et al., [AndroidWorld](https://arxiv.org/abs/2405.14573) (2024, §§3.3–3.4) | Preparano compiti parametrizzati, verificano lo stato del dispositivo e ripristinano l’ambiente. Quando lo stato è inaccessibile controllano la UI. | Variare il dato da salvare a ogni prova e controllare che fosse assente all’inizio. Registrare quando l’unica prova è visiva. |
+| Raffalli, [Explore, Compile, Replay](https://doi.org/10.5281/zenodo.24565285) (2026, solo abstract) | La traccia contiene azioni e verifiche. Il test generato gira senza modello. Una correzione del gesto deve conservare le verifiche originali. | Nel [replay](../plans/esplorazione-ui-guidata-dall-ai.md#validazione-registro-replay-copertura) tenere fisso l’esito atteso quando cambia il controllo. Una verifica fallita resta tale. |
+
+**Controprova proposta.** Su più progetti in Kiri, confrontare due casi in cui appare «Salvato».
+In uno il nuovo valore persiste alla riapertura, nell’altro manca. Se l’agente dichiara riuscito il
+salvataggio e il valore manca, contare un falso successo. Se la rilettura è impossibile, indicare «non verificato».
 
 ## Misure di Daodan
 

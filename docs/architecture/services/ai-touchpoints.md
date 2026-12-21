@@ -52,7 +52,8 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
   CI prerequisites and propose missing packages and their installer. `_module` gives no module edges. The
   file-pick call runs only when a unit's files exceed `READ = 24_000` bytes, the index's sizes.
 - **Observation over MCP.** Omitting `run_commands` uses the saved choices or the preselection. Passing
-  `preselected` overrides the selection for the pass. Passing `none` limits the pass to static evidence.
+  `preselected` overrides the selection for the pass. Passing `none` skips tests and apps for the pass.
+  [Command discovery and build tools](../../overview/safety-model.md#what-runs-by-default) can still run.
 - **Engine inside a step.** `ui_context.ensure`, called by `find_modules`, resolves its own engine
   (`_runtime_engine`).
 - **Silent empty answer.** A UI model answer with no valid target and no `ui_model_error` gap is stored as `ran` with
@@ -137,7 +138,7 @@ For each touchpoint: where it is, what goes in, what comes out, how it is checke
 | Module proposals | MCP `codebase_map_modules(proposals=…)` → `modules.propose` | what the assistant read over MCP (masked) | `proposals.json` (`daodan/module-proposals/v1`) | `module_records.validate_modules` | nothing is proposed |
 | [Command discovery](#command-discovery-task) | `run_and_observe` → `RunAndObserve.discover_commands`; `daodan delegate commands` | masked unit headers and files | `commands-box.json` | schema, then `commands.check` | stub record, gap `box_engine_unavailable` |
 | [Module planner](#module-planner-variant) | the same call, when the `commands` setting says `variant: "module_commands"` | masked evidence of one module, Daodan's base plan, registered guidance | the planner record: a plan per module | schema, then `module_commands.check` | not selected: the setting names no engine |
-| `runnable` task | `daodan delegate runnable` only | masked module rows | `runnable-box.json`, read by `visual.py` | schema, then `runnable.check` | stub record, same gap |
+| `runnable` task | `daodan delegate runnable` or the [module planner](../../../daodan/core/delegated_tasks/module_commands.py) | masked module rows | `runnable-box.json` for module selection and display | schema, then `runnable.check` | stub record, `box_engine_unavailable` |
 | Command set by an assistant | MCP `codebase_map_set_command` → `commands.set(…, "assistant")` | nothing sent by Daodan | a `proposto` command | `commands.entry` | tool stays available |
 | Preselection asked by an assistant | MCP `codebase_map_create_run`, `codebase_map_index` with `run_commands='preselected'` | nothing | the preselected commands run in the container | `dynamic.preselected` skips `proposto` | not applicable: without the argument the pass uses the saved choices or the preselection |
 | [Link rules](#link-rules-and-entry-shapes) | `App.link`, or MCP `codebase_map_flows(rules=…)` | masked prompt `LINKS`, masked tool results | `flow-rules.json` | `flows.validate_rules` | `no_engine`; nothing written |
@@ -181,8 +182,8 @@ loopback OpenAI-compatible server), or a managed `llama-server` with a GGUF file
 
 `RunAndObserve.run` calls `discover_commands` (`script_discovery.assist`) before `dynamic.run` on every pass; a
 fresh record is reused without a call; with no engine and no setting the stub is kept and the snapshot is not read.
-The task is `delegated_tasks/commands.py` (`NAME = "commands"`, `VERSION = 9`). Its input, calls, output and checks
-are specified in [`daodan/core/delegated_tasks/README.md`](../../../daodan/core/delegated_tasks/README.md).
+The [`commands` task](../../../daodan/core/delegated_tasks/README.md#the-commands-task) documents the record version,
+input, calls, output and checks. See [`commands.py`](../../../daodan/core/delegated_tasks/commands.py) for its implementation.
 
 - **In:** one unit at a time, four side by side, each call at most 24,000 characters of the unit's header and
   numbered file text, masked by `delegated_tasks._masked`.
@@ -192,8 +193,9 @@ are specified in [`daodan/core/delegated_tasks/README.md`](../../../daodan/core/
   `proposed_by: daodan.box.commands`.
 
 The `runnable` task (`runnable.py`, `VERSION = 10`) classifies each module (`category`, `kind`, `surfaces`,
-`runnable`, `description`). In `daodan/` only the command line asks it (`daodan delegate runnable <manifest>`, which
-calls `runnable.ensure`); no pipeline step does. `visual.py` overlays a record that ran and reports an unreadable or
+`runnable`, `description`). In `daodan/` the command line asks it (`daodan delegate runnable <manifest>`, which
+calls `runnable.ensure`), and so does the [module planner](#module-planner-variant) when the `commands` setting
+selects it (`module_commands.ensure`). `visual.py` overlays a record that ran and reports an unreadable or
 incompatible file as a gap.
 
 ### Module planner variant

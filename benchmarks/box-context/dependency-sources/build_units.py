@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from contextlib import ExitStack
 import json
 from pathlib import Path
 from statistics import median
@@ -18,18 +19,19 @@ import audit
 from daodan.core import module_derive, modules, pipeline, premap, snapshot, stack_recognition, technologies
 
 
-PHASES = [(stack_recognition, "fresh"), (stack_recognition, "_inputs"), (premap, "ensure"), (premap, "derive"),
+PHASES = [(stack_recognition, "fresh"), (stack_recognition, "_inputs"), (pipeline.FindModules, "ensure_premap"), (premap, "derive"),
           (module_derive, "_read_units"), (modules, "ensure_structure"), (technologies, "ensure"),
           (technologies, "state"), (technologies, "derive"), (technologies, "_inputs")]
 
 
 def phases():
-    """Patches recording each phase's peak above its entry, in KiB; the measure's own peak is then left out."""
-    found, stack = {}, []
+    """Patches recording each phase's peak above its entry, in KiB; the measure's own peak is kept across resets."""
+    found, stack, highest = {}, [], [0]
 
     def wrap(name, function):
         def wrapper(*args, **kwargs):
             entered, peak = tracemalloc.get_traced_memory()
+            highest[0] = max(highest[0], peak)
             if stack:
                 stack[-1] = max(stack[-1], peak)
             stack.append(0)
@@ -38,6 +40,7 @@ def phases():
                 return function(*args, **kwargs)
             finally:
                 inner = max(stack.pop(), tracemalloc.get_traced_memory()[1])
+                highest[0] = max(highest[0], inner)
                 found[name] = max(found.get(name, 0), (inner - entered) // 1024)
                 if stack:
                     stack[-1] = max(stack[-1], inner)
@@ -46,7 +49,7 @@ def phases():
 
     patches = [patch.object(module, name, wrap(f"{module.__name__.rsplit('.', 1)[-1]}.{name}", getattr(module, name)))
                for module, name in PHASES]
-    return found, patches
+    return found, patches, highest
 
 
 def measure(root, dest, profile=False):
@@ -56,19 +59,20 @@ def measure(root, dest, profile=False):
     stack = stack_recognition.ensure(manifest)
     assert "stack-analyser" in stack["ran"], stack["gaps"]
     context = pipeline.Context(manifest, pipeline.events.Bus(), fast_scan=True)
-    found, patches = phases() if profile else ({}, [])
-    for patcher in patches:
-        patcher.start()
-    with patch.object(module_derive, "_read_units", wraps=module_derive._read_units) as reads:
+    found, patches, highest = phases() if profile else ({}, [], [0])
+    with ExitStack() as stack_ctx:
+        for patcher in patches:
+            stack_ctx.enter_context(patcher)
+        reads = stack_ctx.enter_context(patch.object(module_derive, "_read_units", wraps=module_derive._read_units))
         tracemalloc.start()
-        start = time.perf_counter()
-        pipeline.FindModules.run(context)
-        seconds = time.perf_counter() - start
-        peak = tracemalloc.get_traced_memory()[1]
-        tracemalloc.stop()
+        try:
+            start = time.perf_counter()
+            pipeline.FindModules.run(context)
+            seconds = time.perf_counter() - start
+            peak = max(highest[0], tracemalloc.get_traced_memory()[1])
+        finally:
+            tracemalloc.stop()
         passes = reads.call_count
-    for patcher in patches:
-        patcher.stop()
     graph = modules.load_graph(modules.graph_name(manifest))
     facts = premap.load_record(manifest)
     tech = technologies.recorded(manifest)

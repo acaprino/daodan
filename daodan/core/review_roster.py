@@ -157,6 +157,7 @@ LANGUAGE_ROLE = {
     "typescript": "senior-review:typescript-auditor",
     "react": "senior-review:react-auditor",
     "python": "senior-review:python-auditor",
+    "rust": "senior-review:rust-auditor",
 }
 # Registry ids the map recognizes in the build unit of a reviewed file (`snapshot.py technologies`).
 TECHNOLOGY_ROLE = {
@@ -179,6 +180,11 @@ BOUNDARIES = {
     "identity-transition": r"(^|/)(oauth2?|oidc|saml|webauthn|mfa|passkeys?|password[-_]?reset|account[-_]?linking)(/|\.)",
     "local-ipc": r"(^|/)(ipc|named[-_]?pipes?|unix[-_]?sockets?|dbus|local[-_]?ipc)(/|\.)",
     "message-authority": r"(^|/)(queues?|kafka|rabbitmq|pubsub|consumers?|message[-_]?handlers?|sqs)(/|\.)",
+    "agent-harness": r"(^|/)(agent[-_]?(harness|runner|loop|hooks?)|\.?mcp|mcp[-_]?servers?|tool[-_]?(approvals?|permissions?)|permission[-_]?rules?)(/|\.)",
+    "execution-containment": r"(^|/)(sandbox(es|ing)?|seccomp|jails?|wasm[-_]?host|plugin[-_]?host|code[-_]?(runner|exec(utor)?)|untrusted[-_]?code)(/|\.)",
+    "control-parity": r"(^|/)(middlewares?|guards?|interceptors?|policies|access[-_]?control)(/|\.)",
+    "secure-default": r"(^|/)(defaults?|fallbacks?|first[-_]?run|setup[-_]?wizard|security[-_]?(config|settings))(/|\.)",
+    "value-abuse": r"(^|/)(checkout|coupons?|promo[-_]?codes?|refunds?|entitlements?|payouts?|referrals?)(/|\.)",
 }
 SIGNAL_ROLE = {
     **{name: f"senior-review:{name}-auditor" for name in BOUNDARIES},
@@ -313,6 +319,10 @@ def evidence_gaps(value, label: str, diagnostics: list[str] | None = None) -> li
         total, listed = value.get("total"), value.get("listed", value.get("items"))
         if type(total) is int and isinstance(listed, list) and total > len(listed):
             gaps.append(f"{label}: {total - len(listed)} omitted of {total}")
+        for key in ("gaps", "source_gaps"):
+            count, rows = value.get(key[:-1] + "_count"), value.get(key, [])
+            if key in value and type(count) is int and isinstance(rows, list) and count > len(rows):
+                gaps.append(f"{label}.{key}: {count - len(rows)} omitted of {count}")
         for key, item in value.items():
             path = f"{label}.{key}"
             if diagnostics is not None and (
@@ -320,12 +330,14 @@ def evidence_gaps(value, label: str, diagnostics: list[str] | None = None) -> li
                     or (label == "stale-callers" and key in {"unavailable_edge_kinds", "engine_callee_drift", "edge_views"})):
                 diagnostics.extend(evidence_gaps({key: item}, label))
                 continue
-            if item and (key in {"error", "errors", "gaps", "unknown_targets", "incompatible",
+            if item and (key in {"error", "errors", "gaps", "source_gaps", "unknown_targets", "incompatible",
                                   "unavailable_edge_kinds", "blind_spots", "unbound_names"}
                          or key.startswith(("omitted", "truncated")) or key.endswith("_omitted")
                          or key == "exceeded"):
                 if key != "blind_spots" or item.get("total") or item.get("unbound_names"):
                     gaps.append(f"{path}: {json.dumps(item, sort_keys=True)}")
+            if key in {"fresh", "complete"} and item is False:
+                gaps.append(f"{path}: false")
             if key in {"status", "freshness"} and item not in {
                     "parsed", "file-level", "available", "fresh", "complete", "completed_empty",
                     "resolved", "ok", "ast", "RED", "GREEN", "untracked"}:

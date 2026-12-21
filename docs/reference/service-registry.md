@@ -2,11 +2,13 @@
 
 [← Build tools](build-tools/README.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [Recognize stack →](../architecture/steps/03-recognize-stack.md)
 
-The service registry (`daodan/data/service-registry.json`) is Daodan's own list of the frameworks, libraries, tools
-and services it can name on a map: for each, an id, a name, a kind, a type, a category, a site and a mark, and
-where Daodan has one, the link to its planner card. Daodan
-authors it and answers for it ([ADR](../adr/2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md)). This page lists where its content is taken from, so that the
-sources can be read again for updates.
+Browse the [Stack Analyzer and UI catalog](stack-catalog.md) for all technologies or check
+[supported workflows](../technology-support.md) for a specific language, build tool or device.
+
+Daodan maintains [`service-registry.json`](../../daodan/data/service-registry.json) to name frameworks,
+libraries, tools and services on the map. Each entry has an ID and a name. It can also carry a category,
+site, mark, UI target and planner card. The [design decision](../adr/2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md)
+explains why Daodan owns this data. The sources below supply the inputs for each update.
 
 ## Sources of supply
 
@@ -14,7 +16,7 @@ sources can be read again for updates.
 
 | Source | What it supplies | Pinned at | Where the pin is |
 |---|---|---|---|
-| Stack Analyzer, bundled | The base entries: id, name, type, hosts | `1.27.6-daodan.20` | `VERSION`, `ARCHIVE`, `SHA256` in `daodan/core/stack_analyser.py` |
+| Stack Analyzer, bundled | Base entries with id, name, type and hosts | [Bundled version](stack-catalog.md) | `VERSION`, `ARCHIVE`, `SHA256` in `daodan/core/stack_analyser.py` |
 | Simple Icons | Marks, joined by name | `16.37.0` | `SIMPLE_ICONS` in `daodan/core/registry_build.py` |
 | CNCF Landscape | Infrastructure entries: name, site, and a kind and type read from the subcategory | commit `75b47639d132` | `CNCF_COMMIT` in `registry_build.py` |
 | Rune Icons Brands | A site where an entry has none, and a mark where no other source gives one | `0.1.0` | `RUNE_BRANDS` in `registry_build.py` |
@@ -43,9 +45,25 @@ is missing, wrong, or set where the technology has no card.
 | `support` | How far Daodan supports the entry: `full`, `partial` or `none` | Stack Analyzer's rule, the category and `READERS` (`registry_build.support`) |
 | `card` | The technology's [planner card](planner-cards.md): the file of the expert that holds it, from `daodan/core/` | `PLANNING` of the experts in `preparation.TECHNOLOGIES` (`registry_build.cards`) |
 
+For a framework or library, `none` means no detection rule, `partial` means detection alone and
+`full` adds a dedicated reader. For tools and services, detection alone counts as `full`.
+A UI tag identifies a target. Check [launch support](../technology-support.md#interfaces-and-devices)
+and [tested controls](../architecture/services/ui-agent/lettori.md#copertura-per-interfaccia) separately.
+
 An entry without a planner card has no `card`. After a card is added or retired, run
 `python -m daodan.core.registry_build sync-additions FILE` with a `FILE` that holds an empty list (`[]`): it writes
 the links again. A card keyed by a program Stack Analyzer does not recognize has no entry to link it.
+
+## Publishing the catalog
+
+When `registry_build` writes `daodan/data/service-registry.json` in the checkout, it also writes
+[stack-catalog.md](stack-catalog.md). Commit both files together. Writing a registry elsewhere leaves
+the public catalog alone.
+
+If only the [active UI targets](../../daodan/core/dynamic/app.py) change, run
+`python -B -m daodan.core.registry_catalog` to refresh the Markdown from the shipped registry.
+Edit the [support guide](../technology-support.md) when language, build, control or device capabilities
+change. It describes what a user can do beyond identifying a technology.
 
 ## Refreshing the registry
 

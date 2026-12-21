@@ -18,6 +18,8 @@ once per assignment; reuse it if already supplied.
 
 Require the final merged manifest or entitlement set, registered schemes and intent filters, each local endpoint with its creation permissions, the content each webview loads, and the OS accounts, profiles and apps on the device model. Name the lower-trust local actor, the entry it reaches and the operation or data it obtains. A platform permission or sandbox policy outside the repository is a gap.
 
+Read only T5.1, T6.5 and T7.1 of `${CLAUDE_PLUGIN_ROOT}/skills/defect-taxonomy/references/trust-boundaries.md`; its patterns are leads under the common evidence rules.
+
 ## Causal checks
 
 - For deep links and custom schemes follow URI normalization and scheme/host/path matching to routes that mutate state, import data, select an account or complete authentication without a current-session, one-time binding. For OAuth, magic-link, pairing and payment callbacks check that only the initiating app can receive the return.

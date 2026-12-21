@@ -1,7 +1,7 @@
 {
  "schema": "daodan/service-registry/v1",
  "versions": {
-  "stack-analyser": "1.27.6-daodan.21",
+  "stack-analyser": "1.27.6-daodan.25",
   "simple-icons": "16.37.0",
   "rune-brands": "0.1.0",
   "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
@@ -6594,6 +6594,21 @@
    "support": "none"
   },
   {
+   "id": "cocoapods",
+   "name": "CocoaPods",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://cocoapods.org/",
+   "mark": "marks/cocoapods.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "codeclimate",
    "name": "Code Climate",
    "kind": "service",
@@ -8809,9 +8824,12 @@
    "site": "https://docs.docker.com/compose/",
    "mark": null,
    "from": [
-    "cncf-landscape"
+    "additions",
+    "cncf-landscape",
+    "stack-analyser"
    ],
-   "support": "none"
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "docker-hub",
@@ -10571,10 +10589,13 @@
    "site": "https://ffmpeg.org/",
    "mark": "marks/ffmpeg.svg",
    "from": [
+    "additions",
     "cncf-landscape",
-    "simple-icons"
+    "simple-icons",
+    "stack-analyser"
    ],
-   "support": "none"
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "fiber",
@@ -12760,6 +12781,21 @@
    "site": null,
    "mark": "marks/google.tasks.svg",
    "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "service",
+   "support": "full"
+  },
+  {
+   "id": "googlefonts",
+   "name": "Google Fonts",
+   "kind": "service",
+   "type": "servizio o API",
+   "site": "https://fonts.google.com/",
+   "mark": "marks/googlefonts.svg",
+   "from": [
+    "additions",
     "simple-icons",
     "stack-analyser"
    ],
@@ -15568,6 +15604,20 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "jsdom",
+   "name": "jsdom",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/jsdom/jsdom",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "json-net",
@@ -20838,6 +20888,20 @@
    "support": "none"
   },
   {
+   "id": "msbuild",
+   "name": "MSBuild",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://learn.microsoft.com/en-us/visualstudio/msbuild/msbuild",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "mssql",
    "name": "MS SQL",
    "kind": "service",
@@ -21582,6 +21646,20 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "nix",
+   "name": "Nix",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://nixos.org/nix/",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "nkd-nestos-kubernetes-deployer",
@@ -24972,6 +25050,21 @@
    "support": "none"
   },
   {
+   "id": "postcss",
+   "name": "PostCSS",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://postcss.org/",
+   "mark": "marks/postcss.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "postgresql",
    "name": "Postgres",
    "kind": "service",
@@ -25603,6 +25696,21 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "pypi",
+   "name": "PyPI",
+   "kind": "service",
+   "type": "servizio o API",
+   "site": "https://pypi.org/",
+   "mark": "marks/pypi.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "service",
+   "support": "full"
   },
   {
    "id": "pyqt",
@@ -27105,6 +27213,20 @@
    "support": "partial"
   },
   {
+   "id": "reqwest",
+   "name": "reqwest",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://docs.rs/reqwest/",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "resend",
    "name": "Resend",
    "kind": "service",
@@ -27792,6 +27914,21 @@
     "stack-analyser"
    ],
    "category": "service",
+   "support": "full"
+  },
+  {
+   "id": "sass",
+   "name": "Sass",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://sass-lang.com/",
+   "mark": "marks/sass.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
    "support": "full"
   },
   {
@@ -31111,6 +31248,20 @@
    "support": "full"
   },
   {
+   "id": "swiftpm",
+   "name": "Swift Package Manager",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://www.swift.org/package-manager/",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "swiftui",
    "name": "SwiftUI",
    "kind": "project",
@@ -33460,6 +33611,20 @@
    "card": "preparation/python.py"
   },
   {
+   "id": "uvicorn",
+   "name": "Uvicorn",
+   "kind": "project",
+   "type": "servizio o API",
+   "site": "https://uvicorn.org/",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "uwp",
    "name": "UWP",
    "kind": "project",
@@ -35250,6 +35415,21 @@
    "support": "full"
   },
   {
+   "id": "xcode",
+   "name": "Xcode",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://developer.apple.com/xcode/",
+   "mark": "marks/xcode.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "xendit",
    "name": "Xendit",
    "kind": "service",
@@ -35683,6 +35863,21 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "zensical",
+   "name": "Zensical",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://zensical.org/",
+   "mark": "marks/zensical.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "zesty",

@@ -130,7 +130,7 @@ def main() -> int:
     parser.add_argument("--intake", type=Path, help="provider-token gaps by detector and number of projects")
     arguments = parser.parse_args()
     labels_file = HERE / "labels.json"
-    labels = json.loads(labels_file.read_text()) if labels_file.is_file() else {}
+    labels = json.loads(labels_file.read_text(encoding="utf-8")) if labels_file.is_file() else {}
     queue, counts, unlabelled = [], collections.Counter(), 0
     by_case: dict[str, collections.Counter] = {}
     gaps = collections.defaultdict(set)
@@ -138,7 +138,7 @@ def main() -> int:
     for raw_file in sorted(arguments.work.glob("*/secrets.json")):
         case = raw_file.parent.name
         project = raw_file.parent / "project"
-        raw = json.loads(raw_file.read_text())
+        raw = json.loads(raw_file.read_text(encoding="utf-8"))
         values: dict = collections.defaultdict(set)
         for scanner in SCANNERS:
             for item in raw.get(scanner, []):

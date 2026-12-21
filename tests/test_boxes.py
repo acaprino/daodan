@@ -591,7 +591,7 @@ def test_the_box_s_proposals_reach_the_dynamic_step_as_proposto_and_never_replac
     assert box.merged(record, {"state": "stub", "output": None}) is record
 
 
-def test_install_feedback_checks_evidence_and_needs_a_choice_for_each_new_command(tmp_path):
+def test_install_feedback_checks_evidence_and_needs_a_choice_for_each_new_command(tmp_path, monkeypatch):
     from daodan.core import dynamic, premap
     from daodan.core.pipeline import plan
     from daodan.core.preparation import system_packages
@@ -626,7 +626,7 @@ def test_install_feedback_checks_evidence_and_needs_a_choice_for_each_new_comman
     assert proposed["grade"] == "proposto" and proposed["optional"] and "README.md:1" in proposed["name"]
     suite = {"runner": "pytest", "root": ".", "declared_in": "pyproject.toml"}
     manifest = tmp_path / "manifest.sqlite"
-    premap.path(manifest).write_text(json.dumps(record))
+    monkeypatch.setattr(premap, "load_record", lambda _: record)
     box.path(manifest).write_text(json.dumps(ran))
     ctx = plan._env_context(manifest, None)
     alternatives = [{**suite, "kind": "tests"}, {"root": ".", "kind": "starts"}]

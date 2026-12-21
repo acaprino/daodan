@@ -83,7 +83,7 @@ def _defining_value(node) -> tuple[str, object]:
 
 def _value(index, rel: str, value) -> list:
     while value is not None and value.type == "parenthesized_expression":
-        value = value.named_children[0] if value.named_children else None
+        value = next((c for c in value.named_children if not c.is_extra), None)
     if value is None:
         return []
     if value.type == "closure_expression":

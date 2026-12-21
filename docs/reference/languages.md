@@ -4,8 +4,9 @@
 
 > **Level:** L4 reference. **Read first:** [How Daodan works](../overview/how-daodan-works.md).
 
-This page lists the languages Daodan reads, what each pipeline step does with them, and the external tools it runs,
-each with its pinned version and the place of the pin. It is the owner of "which version is in use". The mechanics
+For [support percentages](../technology-support.md#languages-and-runtimes) or a
+[framework lookup](stack-catalog.md#frameworks), start with the support guide and catalog.
+This page lists source readers, analyzers, recorders and pinned tool versions. The mechanics
 are in the step pages ([02 read code](../architecture/steps/02-read-code.md),
 [05 link calls](../architecture/steps/05-link-calls.md),
 [07 run and observe](../architecture/steps/07-run-and-observe.md)); the defects of the tools are in the
@@ -46,7 +47,9 @@ Files outside the 17 languages:
 
 - `.pug`, `.jade`, `.styl`, `.stylus` (`presentation` in the register) are recorded as file-level entries, with no
   symbols. In step 5 the stylesheet graph reads `.styl` and `.stylus` with the Stylus engine.
-- Swift, Elixir and PHP sources (`stack_sources`: `.swift`, `.ex`, `.exs`, `.php`) are known by language only.
+- The [format register](../../daodan/formats/data/file-formats.json) also names Dart (`.dart`), Elixir (`.ex`, `.exs`),
+  PHP (`.php`), Ruby (`.rb`), Swift (`.swift`) and Python window scripts (`.pyw`) for stack detection.
+  An entry in `stack_sources` alone supplies no step 2 symbols.
 - The 47 `documents` extensions (configuration, build and text files) are recorded without symbols.
 
 ### What step 2 extracts
@@ -121,7 +124,7 @@ The secret check (Daodan's engine with the rules of Secretlint, Betterleaks, Kin
 
 | Tool | Version | Pin | Licence | Runs |
 |---|---|---|---|---|
-| Stack Analyzer, derived from Specfy's stack-analyser | `1.27.6-daodan.20` | `VERSION`, `ARCHIVE`, `SHA256` in `daodan/core/stack_analyser.py` | MIT (`daodan/data/REGISTRY-NOTICES.md`) | host, on Daodan's Node, in a folder of its own outside the project |
+| Stack Analyzer, derived from Specfy's stack-analyser | [Bundled version](stack-catalog.md) | `VERSION`, `ARCHIVE`, `SHA256` in [`stack_analyser.py`](../../daodan/core/stack_analyser.py) | MIT ([registry notices](../../daodan/data/REGISTRY-NOTICES.md)) | host, on Daodan's Node, in a folder of its own outside the project |
 | Node.js for the host | `v22.23.4` | `NODE_VERSION`, `NODE_SHA256` in `daodan/core/indexers/runtime.py` | — | host |
 
 Mechanics: [step 03](../architecture/steps/03-recognize-stack.md). The tools of step 4 (the pre-map and the build
@@ -171,9 +174,9 @@ Every observer runs in the container. The resolver of its rows is `NAME@VERSION`
 | `dynamic-callgrind-rust` | `3.22.0+1` | Valgrind Callgrind `3.22.0`; pyelftools `0.33` reads the line tables | `VALGRIND`, `PYELFTOOLS` in `dynamic/callgrind.py` | Valgrind: GPL-2.0-or-later; pyelftools: public domain |
 | `dynamic-callgrind-clang` | `3.22.0+2` | as above | as above | as above |
 
-The exploration of a started app uses Playwright `1.64.1` (`PLAYWRIGHT` in `dynamic/app.py`). Why Daodan writes its
-own recorders:
-[ADR](../adr/2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md).
+Web and Electron exploration uses Playwright `1.64.1` (`PLAYWRIGHT` in `dynamic/app.py`).
+See [drivers by interface](../architecture/steps/07-run-and-observe.md#active-surfaces)
+and [why Daodan writes its own recorders](../adr/2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md).
 
 ### Container engine and toolchains
 

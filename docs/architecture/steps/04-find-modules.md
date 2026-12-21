@@ -3,7 +3,7 @@
 [← Recognize stack](03-recognize-stack.md) · [L3 · Pipeline 4 of 9](../../README.md#l3--architecture) · [Link calls →](05-link-calls.md)
 
 > **Pipeline position:** Step 4 (`find_modules`, second step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-4-of-9--find_modules-build-the-module-and-command-model) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Build tool cards](../../reference/build-tools/README.md) · [`daodan.ui`](../../../daodan/ui/README.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-4-of-9--find_modules-build-the-module-and-command-model) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Build tool cards](../../reference/build-tools/README.md) · [`daodan.ui`](../../../daodan/ui/README.md) · [Measured against the corpus](../../../benchmarks/module-discovery/README.md)
 
 ## Responsibility
 
@@ -30,12 +30,35 @@ retried on the next analysis with a runner. Reading the existing map runs no bui
 |---|---|
 | **Step ID** | `find_modules` (`FindModules` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `inventory`, `stack` (`stack.json`); the project's `codebase-modules.json` and the proposals ledger `proposals.json` beside the snapshot, when present |
-| **Writes** | `premap.json` (`daodan/premap/v1`); `modules.json` (`daodan/module-graph/v1`, marked `structure_only`: no `imports` or `calls` edges) with its view `modules.md`; `technologies.json` (`daodan/technologies/v1`), `hosts-box.json` (`daodan/box/v1`) and `ui.json` (`daodan/ui/v1`). Each model run leaves its record in `premap-runs/<tool>/` |
+| **Writes** | `premap.json` (`daodan/premap/v1`), `modules.json` (`daodan/module-graph/v1`, initially `structure_only` without `imports` or `calls` edges) and its view `modules.md`, `technologies.json` (`daodan/technologies/v1`), `hosts-box.json`, `stack-review-box.json` and `ui.json` (`daodan/ui/v1`). Build tool runs leave records in `premap-runs/<tool>/`. |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`, through `container_runner`). Host readers execute nothing ([ADR](../../adr/2026-12-11-run-project-code-only-in-daodans-container.md)) |
 | **Failure policy** | Fatal (`WITHOUT = None`) when the module structure, the pre-map or their sync cannot be built. A failure of `technologies.ensure` is logged with its remedy and the run goes on; a failure of `ui.json` is a warning |
-| **Freshness** | `FindModules.fresh`: `modules.graph_state`, `premap.state` for the active runner, the graph's `premap_digest`, `technologies.state` and `ui_context.state` are all fresh |
+| **Freshness** | `FindModules.fresh` checks the module graph, the pre-map for the active runner, the matching pre-map digest, the technology record, both review records and the UI record. |
 
-The artifacts and their readers are in the [data model](../../concepts/data-model.md).
+After host review, [stack review](../../specs/proposed/stack-review.md) records suggested corrections
+in `stack-review-box.json` beside the technology record. The suggestions do not overwrite
+`technologies.json`. Without an engine the task records a stub. See the [data model](../../concepts/data-model.md)
+for the records and their readers.
+
+### Pre-map ownership and recovery
+
+Only `FindModules.ensure_premap` decides whether to reuse or rebuild `premap.json`. Step 4 resolves the
+optional stack input before choosing the sources. On a rebuild, `premap.write` checks that the snapshot
+stayed unchanged during discovery, validates the record and replaces the file atomically.
+
+`premap.load_record` checks the schema and rows, then compares the inventory digest, root, unread files
+and exclusions with the snapshot. It also accepts records built from a caller-selected subset of sources.
+Steps 5 to 9 use `premap.current(manifest)`, which also verifies the selected sources and their inputs.
+It returns the checked record or raises `premap.Unavailable`. Step 8 checks through `modules.ensure_graph`
+before using the graph, index or cached links. The read-only `premap.state(manifest)` reports
+`fresh`, `missing`, `corrupt` (unreadable or malformed) or `stale`
+(different snapshot or inputs). Only Step 4 retries deferred or failed model commands with a runner.
+
+To restore the record on a published snapshot, run
+`pipeline.run(manifest, start="find_modules", stop="find_modules", fast_scan=True)`.
+Check the `find_modules` result before resuming the interrupted step. Omit `fast_scan=True` to include
+native model commands, or omit `stop` to continue through the remaining steps.
+The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, partial runs and stepwise sessions.
 
 ### Contract departures
 
@@ -139,12 +162,24 @@ A `model_not_run` gap with the cause `deferred` explains the deferral and gives 
 action `pending`, and `premap.state` counts these sources in `pending_sources`.
 When an expected unit or workspace is absent, `model_unit_missing` identifies its manifest, the source state and a remedy.
 A manifest a reader cannot read, while its build tool has not run, has its `manifest_unreadable` instead.
-A syntax reader uses `manifest_syntax.tree` for strict parsing. Command readers can inspect individual subtrees. A pass with a
-runner (`resolve_edges.py --pass`) finds the pre-map stale while sources are `not_run` and derives it whole again
-(`premap.freshness`); it stays fresh only when the container is switched off (`DAODAN_CONTAINER=off`) and that is the
-recorded cause.
+A syntax reader uses `manifest_syntax.tree` for strict parsing. Command readers can inspect individual subtrees.
+In a full pass (`resolve_edges.py --pass`), Step 4 uses the runner to retry `not_run` sources unless the
+container remains switched off (`DAODAN_CONTAINER=off`) and that is the recorded cause. A run starting
+after Step 4 reads the available facts and keeps the pending work visible.
 
-A file outside every build unit can appear under a virtual source tree. The following table describes what a
+A file outside every build unit can appear under a virtual source tree. When assigning technologies,
+`technologies.owned_files` keeps a nested `pyproject.toml` and its sibling `uv.lock` together and respects
+the pre-map's groups of requirements files. The virtual root cannot claim another folder's Python
+declarations merely because its model is pending. The project keeps the signs and Step 9 can still
+read declarations without an owning module.
+
+The pre-map lists image registries as preparation services. `technologies.json` keeps their
+`image_registries` sites with the host and a basis of `explicit` or `default`. The latter uses Docker's
+short-name resolution for a clean environment. A possible local build without an explicit pull, a
+disabled pull or an unresolved registry leaves the origin open. These facts cannot add a runtime
+call or a network permission. See the [registry cases](../../../benchmarks/stack-coverage/registries.md).
+
+The following table describes what a
 person sees when opening a map before the container pass. The full scan replaces the pending view.
 
 | Family | Available when the map opens | Supplied by the tool in the container |
@@ -174,7 +209,9 @@ A dependency taken from a repository or a URL (an npm Git URL or hosted shorthan
 The graph skips local name matching for remote PEP 508 references in `pyproject.toml`, `setup.cfg` and `setup.py`,
 Poetry `git` and `url` tables, uv repository sources, pub `git` and `hosted` sources, SwiftPM `.package(url:)`,
 Bundler and Mix git sources and Zig URLs.
-The Python reader takes literal `install_requires` and `extras_require` from the syntax tree of `setup.py`.
+The Python reader requires a `setup()` call in the syntax tree before `setup.py` can declare a unit or
+set the working directory for a nested `conftest.py`. A call with no static name still declares a unit
+with a gap. The reader takes literal `install_requires` and `extras_require` from the same tree.
 For strings and items in lists or tuples, pip's line reader handles multiline declarations, continuations
 and comments. Each requirement is validated separately, preserving URL fragments such as `#subdirectory=pkg`.
 Computed requirements leave a gap with a remedy. Conditional Python sources can give both a local edge
@@ -274,7 +311,7 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | | `code_outside_units` | Files of a language that no unit able to index it holds, per outermost folder |
 | | `no_analyzer` | Unread files of a programming language that no analyzer lists |
 | | `attributes_unread` | The inventory's `excluded_unknown`, restated |
-| | `approval_required`, `host_denied` | A model command needs a network host nobody approved, or one the person refused ([Container & Egress](../services/container-and-egress.md#network-egress-with-approval)). `premap.egress_state` keeps the answers, so the pre-map is stale once an answer changes |
+| | `approval_required`, `host_denied` | A model command needs a network host nobody approved, or one the person refused ([Container & Egress](../services/container-and-egress.md#network-egress-with-approval)). Step 4 retries with a runner when an answer recorded by `premap.egress_state` changes |
 | | the inventory's kinds | The header gaps of [Step 1](01-list-files.md#gaps), restated with source `list_files` |
 | `modules.json` | `manifest_unreadable`, `directory_missing` | A manifest that cannot be parsed; a unit whose folder is absent from the snapshot |
 | | `member_missing`, `evidence_missing` | A member or an evidence line of a declared or proposed module does not resolve |

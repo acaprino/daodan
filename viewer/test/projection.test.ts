@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { flowDetailUrl, flowListUrl, viewUrl } from '../src/model.ts';
 import {
-  blockCount, blockGroupOf, collectTechnologies, filterView, findNodeForFile, flowOverlay, focusIdsFor, isMoreBlock, openWithout, parseFlowDetail, parseFlowList, parseView, toggledGroup,
+  blockCount, blockGroupOf, collectTechnologies, filterView, findNodeForFile, focusIdsFor, isMoreBlock, openWithout, parseFlowDetail, parseFlowList, parseView, toggledGroup,
 } from '../src/projection.ts';
-import type { FlowDetail, View } from '../src/projection.ts';
+import type { View } from '../src/projection.ts';
 
 const SAMPLE_VIEW: View = {
   grouping: 'modules',
@@ -129,37 +129,6 @@ test('findNodeForFile resolves visible files directly, closed groups by member f
   const sub: View = { ...SAMPLE_VIEW, meta: { target: 'packages/shop' } };
   assert.equal(findNodeForFile(sub, 'packages/shop/server/routes.ts'), 'component:server');
   assert.equal(findNodeForFile(sub, 'other/server/routes.ts'), null);
-});
-
-test('flowOverlay builds distinct proved and uncertain flow lines and numbers every visible node', () => {
-  const flow: FlowDetail = {
-    flow: 'flow:pay',
-    entry: 'file:web/checkout.tsx',
-    complete: true,
-    groups: [],
-    to_prove: [],
-    gaps: [],
-    steps: [
-      { n: 1, parent: null, source: 'file:web/checkout.tsx', target: 'file:web/api.ts', relation: { source: 's1', target: 's2', type: 'chiama', label: 'order' }, proof: [] },
-      { n: 2, parent: 1, source: 'file:web/api.ts', target: 'component:server', relation: { source: 's2', target: 's3', type: 'chiama' }, proof: [] },
-      { n: 3, parent: 2, source: 'component:server', target: 'component:server', relation: { source: 's3', target: 's4', type: 'chiama' }, proof: [] },
-      { n: 4, parent: 3, source: 'component:server', target: 'external:stripe', relation: { source: 's4', target: 'external:stripe', type: 'usa', conflict: true }, proof: [] },
-    ],
-  };
-  const ids = new Set(SAMPLE_VIEW.nodes.map(n => n.id));
-  const overlay = flowOverlay(flow, ids);
-  assert.equal(overlay.edges.length, 3);  // self-loop skipped
-  assert.deepEqual(overlay.edges[0].labels, ['order']);
-  assert.equal(overlay.edges[2].uncertain, true);
-  assert.deepEqual(Object.fromEntries(overlay.steps), {
-    'file:web/checkout.tsx': [1],
-    'file:web/api.ts': [1, 2],
-    'component:server': [2, 3, 4],
-    'external:stripe': [4],
-  });
-  // Empty steps still numbers the entry node as 1.
-  const empty = flowOverlay({ ...flow, steps: [] }, ids);
-  assert.deepEqual(Object.fromEntries(empty.steps), { 'file:web/checkout.tsx': [1] });
 });
 
 test('view and flow URL builders target /api/view and /api/flow with sorted open ids and never /data/visual.json', () => {

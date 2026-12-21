@@ -156,13 +156,15 @@ def secretlint(binary: Path, config: Path, project: Path, files: list[str], opti
 def leaks(binary: Path, project: Path, work: Path, options: tuple[str, ...] = ()) -> list[dict]:
     """`dir` of gitleaks (which validates nothing)."""
     report = work / "leaks.json"
-    run = subprocess.run([str(binary), "dir", str(project), "--no-banner", "--report-format", "json",
-                          "--report-path", str(report), "--exit-code", "0", "--log-level", "error", *options],
-                         capture_output=True, timeout=TIMEOUT)
-    if run.returncode:
-        raise RuntimeError(f"{binary.name} exit {run.returncode}: {run.stderr.decode(errors='replace')[-400:]}")
-    found = json.loads(report.read_text() or "[]")
-    report.unlink()
+    try:
+        run = subprocess.run([str(binary), "dir", str(project), "--no-banner", "--report-format", "json",
+                              "--report-path", str(report), "--exit-code", "0", "--log-level", "error", *options],
+                             capture_output=True, timeout=TIMEOUT)
+        if run.returncode:
+            raise RuntimeError(f"{binary.name} exit {run.returncode}: {run.stderr.decode(errors='replace')[-400:]}")
+        found = json.loads(report.read_text(encoding="utf-8") or "[]")
+    finally:
+        report.unlink(missing_ok=True)
     return [_finding(project, os.path.relpath(item["File"], project), item["StartLine"], item["RuleID"],
                      item["Secret"]) for item in found if not os.path.relpath(item["File"], project).startswith(".git/")]
 

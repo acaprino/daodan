@@ -100,6 +100,7 @@ def next_links(tmp_path, files, noir_report=None):
         return [{"root": "/work", "returncode": 0, "stderr": "", "stdout": "" if c["argv"][0] == "npx" else VALIDATOR}
                 for c in commands]
     _, manifest = manifest_of(tmp_path, files)
+    premap.write(manifest)
     entry_points.write(manifest, sources=(noir, nextjs) if noir_report else (nextjs,), runner=run)
     return flows.cached_links(manifest, [])
 

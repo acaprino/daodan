@@ -7,18 +7,21 @@ from daodan.core.graph_algorithms import strongly_connected_components
 from daodan.core.versions import in_interval, parse_version, release_key
 
 
+_EVENT_ORDER = {"fixed": 0, "limit": 0, "introduced": 1, "last_affected": 2}
+
+
 def _intervals(eco, interval):
     """OSV's zero sentinel, inclusive last_affected and exclusive fixed/limit boundaries."""
     events = []
     for event in interval["events"]:
         [(kind, text)] = event.items()
-        if kind not in ("introduced", "fixed", "limit", "last_affected"):
+        if kind not in _EVENT_ORDER:
             raise ValueError("unsupported event")
         value = None if kind == "introduced" and text == "0" else parse_version(eco, text)
         events.append((value, kind, text))
     active = False
     lower = None
-    for value, kind, text in sorted(events, key=lambda e: (e[0] is not None, e[0], e[1] == "introduced")):
+    for value, kind, text in sorted(events, key=lambda e: (e[0] is not None, e[0], _EVENT_ORDER[e[1]])):
         if kind == "introduced":
             if not active:
                 lower = value

@@ -266,15 +266,7 @@ def decide_host(
     deny: Iterable[str] = (),
 ) -> str:
     """Pure host decision (`'allow'`, `'deny'`, or `'ask'`) with no built-in whitelist (`canonical` defaults to `()`)."""
-    canonical_entries = frozenset(entry for item in canonical if (entry := _normalize_entry(item)))
-    approved_entries, approved_bares, blocked_bares = _compile_lists(always, block, allow, deny)
-    return _decide_compiled(
-        host,
-        canonical_entries=canonical_entries,
-        approved_entries=approved_entries,
-        approved_bares=approved_bares,
-        blocked_bares=blocked_bares,
-    )
+    return EgressPolicy(canonical).decide(host, always=always, block=block, allow=allow, deny=deny)
 
 
 def select_allowed_hosts(
@@ -287,27 +279,7 @@ def select_allowed_hosts(
     deny: Iterable[str] = (),
 ) -> tuple[str, ...]:
     """Deduplicated tuple of normalized hosts permitted to open on startup under `decide_host`."""
-    canonical_entries = frozenset(entry for item in canonical if (entry := _normalize_entry(item)))
-    always_list = list(always)
-    allow_list = list(allow)
-    approved_entries, approved_bares, blocked_bares = _compile_lists(always_list, block, allow_list, deny)
-    ordered = dict.fromkeys(
-        entry
-        for raw in (*candidates, *always_list, *allow_list)
-        if (entry := _normalize_entry(raw))
-    )
-    return tuple(
-        entry
-        for entry in ordered
-        if _decide_compiled(
-            entry,
-            canonical_entries=canonical_entries,
-            approved_entries=approved_entries,
-            approved_bares=approved_bares,
-            blocked_bares=blocked_bares,
-        )
-        == "allow"
-    )
+    return EgressPolicy(canonical).select_allowed(candidates, always=always, block=block, allow=allow, deny=deny)
 
 
 class EgressPolicy:
@@ -453,6 +425,8 @@ def _parse_connect_authority(target: str) -> tuple[str, str]:
 def relay(a: socket.socket, b: socket.socket, initial: bytes = b"") -> None:
     """Bidirectional byte relay between client `a` and upstream `b` using `selectors.DefaultSelector`."""
     try:
+        a.settimeout(300)
+        b.settimeout(300)
         if initial:
             b.sendall(initial)
         with selectors.DefaultSelector() as selector:
@@ -528,14 +502,6 @@ class EgressProxy:
         """Thread-safe snapshot when `out` is an `io.StringIO` buffer."""
         with self._emit_lock:
             return self._out.getvalue() if isinstance(self._out, io.StringIO) else ""
-
-    def bind_server(self) -> int:
-        """Bind the listening socket if not yet bound and return the bound TCP port."""
-        with self._state_lock:
-            if self._server is None:
-                self._server = socket.create_server((self.bind, self.port))
-                self.port = self._server.getsockname()[1]
-            return self.port
 
     def start(self) -> int:
         """Bind and serve in a background daemon thread; returns the listening TCP port."""

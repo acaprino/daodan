@@ -12,6 +12,9 @@ line that shows it, from the inventory alone and without executing project code.
 which build-tool sources and framework readers to run
 ([decision on Daodan's internal package](../../adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)).
 
+Look up a technology in the [Stack Analyzer catalog](../../reference/stack-catalog.md).
+The [support guide](../../technology-support.md) explains what Daodan can do once it recognizes that stack.
+
 ## Contract
 
 | Aspect | Value |
@@ -54,6 +57,24 @@ The scanner sends declarations with their file and optional line through `--evid
 resolver and installation evidence by ecosystem, package, conditions and owning manifest. A declaration
 such as `^3` alone never proves that a release is installed. A conflicting lock entry stays separate.
 
+The [build tool comparison](../../../benchmarks/stack-coverage/build-tools.md) separates four
+new tool identities from the package facts already read. An Xcode project bundle, an MSBuild XML
+root, a SwiftPM directive with its import, and Nix flake bindings identify build context.
+An explicit pip requirements install can also supply a sign in a Dockerfile or a GitHub Actions
+step. None of these signs is a request to execute the tool or to add a dependency version.
+
+The [first recurring group](../../../benchmarks/stack-coverage/recurring-1.md) uses exact
+npm targets for Sass, PostCSS and the public Radix primitives. One manifest can supply several
+distinct pieces of evidence for the same UI library. The Python reader can identify PyPI from
+the registry of a package in a paired uv lock. A shell instruction to install FFmpeg identifies a
+tool requirement. Network contacts and executed versions require their own evidence.
+
+The [second group](../../../benchmarks/stack-coverage/recurring-2.md) uses existing package
+readers for jsdom, Uvicorn and reqwest. A Podfile and its sibling lockfile with a CocoaPods
+version identify the tool. This leaves the installed pods unresolved. An HTML stylesheet
+link to the Google Fonts CSS API with a family identifies a declared service. Evidence keeps
+the host, file and line and drops the query. A preconnect hint alone is insufficient.
+
 For `"pretty": "npm:@scope/real@^2"`, [npm-package-arg](../../../stack-analyzer/src/rules/spec/nodejs/component.ts)
 identifies the registry package and the request. Daodan records `name=pretty` for the import and lock location,
 `package_name=@scope/real` for technology and advisory lookup, and `version=^2`. A match requires both the
@@ -73,7 +94,8 @@ evidence. The shared [version engine](../../../daodan/core/versions.py) compares
 2. **Perimeter.** `stack_recognition.perimeter` writes what the scanner must not enter, passed as `perimeter.json`
    with `--perimeter`. `skipDirs` names the folders that hold no inventoried file; the scanner skips them by name at
    every depth. A folder of that kind that shares its name with a folder holding inventoried files goes by path to
-   `ignore`, as do every link and every path the header's `excluded` names.
+   `ignore`, as do links and the paths selected by `stack_recognition._left_out`. A `vendored` label alone
+   leaves inventoried files available. Steps 3 and 9 use the same selection for dependency evidence.
 3. **Private copy.** `_scanner_input` copies the inventoried files into a temporary folder, each checked against its
    inventory hash, within `MAX_STACK_COPY_BYTES` (512 MiB). A file with no hash, with changed bytes, unreadable or
    over the budget stops the scanner run.

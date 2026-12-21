@@ -7,6 +7,7 @@ analyzer builds (`css.node_runner`), patched here.
 """
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 from unittest import mock
@@ -18,20 +19,36 @@ SCRIPTS = HERE.parent / "daodan/core"
 for path in (str(HERE),):
     if path not in sys.path:
         sys.path.insert(0, path)
-from daodan.core import resolve_edges  # noqa: E402
+from daodan.core import analyzer_strategy, code_graph, premap, resolve_edges  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.indexers import css, runtime  # noqa: E402
-from test_codebase_map_css_graph import project_copy, replayer  # noqa: E402
+from test_codebase_map_css_graph import ICONS, project_copy, replayer  # noqa: E402
 
 SPEC = next(spec for spec in resolve_edges.ENGINES if spec.name == "stylesheet")
+
+
+def stage_project(tmp_path):
+    """Replay the recorded Icons Kit tree in the input batch. The original parser read the same bytes on import."""
+    root, recording = project_copy("css", tmp_path)
+    batches = [call for call in recording["calls"] if call["script"] == "css_csstree"]
+    icons = next(call for call in batches if ICONS in call["data"]["sheets"])
+    assert icons["payload"]["items"] == [{"key": ICONS, "text": (root / ICONS).read_text(encoding="utf-8")}]
+    batch = batches[0]
+    items = batch["payload"]["items"]
+    first_inline = next(i for i, item in enumerate(items) if "text" in item)
+    items.insert(first_inline, {"key": ICONS, "path": ICONS, "words": False})
+    batch["data"]["sheets"][ICONS] = icons["data"]["sheets"][ICONS]
+    recording["calls"].remove(icons)
+    return root, recording
 
 
 @pytest.fixture()
 def project(tmp_path):
     """The fixture `css` with the package files its recording holds, its snapshot and its recorded runs."""
-    root, recording = project_copy("css", tmp_path)
+    root, recording = stage_project(tmp_path)
     manifest = tmp_path / "manifest.sqlite"
     snapshot.read_project(root, manifest)
+    premap.write(manifest)
     return root, manifest, replayer(recording)
 
 
@@ -66,6 +83,49 @@ def test_the_pass_serves_stylesheets_the_snapshot_reads_lexically(project):
         ("stylesheet", ["stylesheet"])]
 
 
+def test_bundled_scripts_markup_and_sheets_reach_the_stylesheet_reader(tmp_path):
+    root = tmp_path / "source"
+    library = root / "vendor" / "widget"
+    library.mkdir(parents=True)
+    files = {"index.html": '<script src="panel.js"></script>', "panel.js": 'import "./theme.css";',
+             "panel.ts": 'document.body.classList.add("panel");', "theme.css": ".panel { color: red }"}
+    for name, content in files.items():
+        (library / name).write_text(content, encoding="utf-8")
+    manifest = tmp_path / "manifest.sqlite"
+    snapshot.read_project(root, manifest)
+    with code_graph.Snapshot(manifest) as saved:
+        paths = analyzer_strategy.adapter_for("css").snapshot_options(saved)["files"]
+    assert set(paths) == {f"vendor/widget/{name}" for name in files}
+
+
+def test_vendored_sources_keep_the_same_incoming_and_outgoing_links(project):
+    root, manifest, runner = project
+
+    def links():
+        assert stage(root, manifest, runner)["available"]
+        with snapshot.open_snapshot(manifest) as store:
+            edges, _, reason = resolve_edges.read_edge_store(resolve_edges.default_edge_store(manifest), store)
+        assert reason is None
+        return {(e["file"], e["l0"], e["kind"], e["symbol"]): e["verdict"] for e in edges}
+
+    original = links()
+    usage = ("src/App.tsx", 9, "class", "src/styles/theme.css:10 .dark")
+    assert original[usage] == "project-value"
+    assert ("src/App.tsx", 3, "import", "src/styles/theme.css") in original
+    assert ("src/styles/theme.css", 1, "import", "src/styles/base.css") in original
+    assert ("src/index.html", 4, "import", "src/styles/theme.css") in original
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True, timeout=30)
+    (root / ".gitattributes").write_text(
+        "src/App.tsx linguist-vendored\nsrc/index.html linguist-vendored\nsrc/styles/theme.css linguist-vendored\n",
+        encoding="utf-8")
+    snapshot.read_project(root, manifest)
+    premap.write(manifest)
+    bundled = links()
+    assert bundled.keys() == original.keys()
+    assert bundled[usage] == "external"
+    assert bundled["src/styles/theme.css", 1, "import", "src/styles/base.css"] == "namespace"
+
+
 def test_the_stage_writes_one_stylesheet_entry_with_its_coverage(project):
     root, manifest, runner = project
     report = stage(root, manifest, runner)
@@ -84,6 +144,14 @@ def test_the_stage_writes_one_stylesheet_entry_with_its_coverage(project):
     assert reason is None and edges and {edge["language"] for edge in edges} == {"stylesheet"}
     assert holes and {hole["language"] for hole in holes} == {"stylesheet"}
     assert any(edge["symbol"] == "src/styles/base.css" and edge["kind"] == "import" for edge in edges)
+    # A library copied into `vendor/` (Linguist: vendored) stays in the snapshot (D01.2), and its names are a package's
+    with snapshot.open_snapshot(manifest) as store:
+        assert "src/vendor/icons/icons.min.css" in dict(store.iter_listed())
+    icons = [edge for edge in edges if edge["symbol"] == f"{ICONS}:1 .ic-star:before"]
+    assert icons and all(edge["verdict"] == "external" and edge["external"] == {
+        "manager": "checkout", "package": "Icons Kit", "version": "2.1.0"} for edge in icons)
+    assert {(e["file"], e["l0"], e["kind"]) for e in icons} == {("src/index.html", 15, "class")}
+    assert not any("ic-spin" in e["symbol"] for e in edges)  # declared, never used
 
 
 def test_an_engine_that_cannot_run_leaves_the_entry_unavailable(project):

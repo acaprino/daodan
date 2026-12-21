@@ -12,15 +12,16 @@ from daodan.core.dynamic import python as observer
 from daodan.core.indexers import components, css, python, python_prep, python_unbound, typescript
 from test_codebase_map_code_graph import Snapshot, document, occurrence
 from test_codebase_map_container_runner import manifest_of
-from test_codebase_map_css_stage import project_copy, replayer, stage
+from test_codebase_map_css_stage import replayer, stage, stage_project
 from test_codebase_map_indexers_python_runs import APP, ends, run
 
 
 def test_stylesheet_warm_index_is_invalidated_by_a_tsx_edit(tmp_path):
-    root, recording = project_copy("css", tmp_path)
+    root, recording = stage_project(tmp_path)
     manifest = tmp_path / "manifest.sqlite"
     rel = "src/App.tsx"
     snapshot.read_project(root, manifest)
+    premap.write(manifest)
     replay = Mock(spec_set=[], wraps=replayer(recording))
     assert stage(root, manifest, replay)["available"]
     with snapshot.open_snapshot(manifest) as store:
@@ -31,6 +32,7 @@ def test_stylesheet_warm_index_is_invalidated_by_a_tsx_edit(tmp_path):
     replay.assert_not_called()
     (root / rel).write_text("export const App = () => null;\n", encoding="utf-8")
     snapshot.read_project(root, manifest)
+    premap.write(manifest)
     # The recording predates the edit. Stop at the first new parser request.
     with pytest.raises(RuntimeError, match="new parser request"):
         stage(root, manifest, Mock(spec_set=[], side_effect=RuntimeError("new parser request")))
@@ -78,6 +80,7 @@ def test_bad_scip_is_never_reused(tmp_path, exit_code, corrupt, vue):
     if vue:
         files["app.vue"] = '<script lang="ts">export const f = 1;</script>\n'
     root, manifest = manifest_of(tmp_path, files)
+    premap.write(manifest)
 
     def fake(*args, out_dir, **kwargs):
         (out_dir / "out").mkdir(parents=True)
@@ -90,8 +93,7 @@ def test_bad_scip_is_never_reused(tmp_path, exit_code, corrupt, vue):
         (out_dir / container.RECORD_NAME).write_text(json.dumps(row) + "\n", encoding="utf-8")
         return {"state": "done", "exit_code": exit_code, "outputs": ["out/index.scip"]}
 
-    with (patch.object(premap, "ensure", return_value={}),
-          patch.object(sandbox_factory.ContainerRuntimeFactory, "acquire", return_value=nullcontext(None)),
+    with (patch.object(sandbox_factory.ContainerRuntimeFactory, "acquire", return_value=nullcontext(None)),
           patch.object(typescript, "_project_files", side_effect=AssertionError("rescanned the checkout")),
           patch.object(typescript, "_extending", wraps=typescript._extending) as extending,
           patch.object(container, "run_in_container", side_effect=fake) as runner):

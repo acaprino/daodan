@@ -305,7 +305,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
     from real_build_tools import checkout_source
     import window_handlers
     from daodan.core import commands as kept
-    from daodan.core import container_runner, dynamic, egress, node_preparation, premap, resolve_edges, snapshot
+    from daodan.core import container_runner, dynamic, egress, node_preparation, pipeline, premap, resolve_edges, snapshot
     from daodan.core import stack_recognition
     from daodan.core.dynamic import app, runner
     from daodan.core.script_discovery import launchers
@@ -343,7 +343,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                     enter("stack")  # the toolkit imports a launcher's reach reads (`script_discovery.launchers`)
                     stack_recognition.ensure(manifest)
                 enter("premap")
-                record = premap.load_record(manifest) if mode == "resume" else premap.write(
+                record = premap.current(manifest) if mode == "resume" else pipeline.FindModules.ensure_premap(
                     manifest, runner=container_runner.runner(manifest))
                 linked = None
                 if mode != "resume":  # the pipeline's step 5: Python's graph is what a launcher's reach reads
@@ -633,7 +633,9 @@ else:
     @app.local_entrypoint()
     def main(out: str, only: str = "", shard: int = 0, shards: int = 1, parallel: int = 3):
         if os.environ.get("KIRI_COMPARE_EFFORT") == "1":
-            Path(out).write_text(json.dumps(compare(only)))
+            target = Path(out)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(json.dumps(compare(only)), encoding="utf-8")
             return
         selected = cases(REPO, only, shard, shards)
         audits = {}

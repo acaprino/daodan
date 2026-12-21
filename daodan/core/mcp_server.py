@@ -127,7 +127,7 @@ def create_server(
         ctx: Context, run_id: str, paths: list[str] | None = None,
         hops: int = 2, limit: int = 100, engine_store: str | None = None,
     ) -> dict:
-        """Query verified static links and diagnostics for a run's source manifest."""
+        """Query verified static links and diagnostics for a run's source manifest. A call a recorded run executed lists the run's ends in `observations`, beside its proven target; edge_view.coverage names, per language, the files whose calls no run executed (`observed.files.not_executed`)."""
         return await _invoke(ctx, service.graph, run_id, paths=paths, hops=hops, limit=limit,
                              engine_store=engine_store)
 
@@ -166,6 +166,9 @@ def create_server(
                                  next_question: bool = False, effect_offset: int | None = None) -> dict:
         """Flows of the bound run, from the project's link rules. Without recorded rules it returns the rule format (status needs_rules) and the technologies the registry recognizes in each build unit: read the few files that decide how the project reads and writes its state, calls and declares its routes, reaches its stores and binds user actions, then pass rules to record them. Without start: entry points (routes, user actions, scheduled work), stores with their writers and readers, routes linked and declared gaps. With start, a node as file::symbol, store:name/key or module:name: direction from follows what it causes, to follows where its data comes from, through lists the entry points whose flow holds it. level is codice (symbols), moduli (the same code by module), dati (store accesses) or persone (user actions and who shows the data). Links are direct (in the code), deduced (a rule pairs both ends) or declared (an external module); a value a rule cannot read is a gap, never a guess. card {name, type (dati, ux, servizio, dispositivo, misto), text} records your card of the flow at start: read the steps, open the source only where the data is written, read or changed, and write what happens to the data at each step; every line cites a file:line that is a step of this flow, or the card is refused. A flow answer carries its card, with fresh false when its files or supporting flow evidence changed. The system map (named nodes, flows, areas): brief=true returns the system brief, the map format and the areas to go through; map={...} records a proposal and reports accepted and refused evidence and flags incomplete flows with the missing steps, and the coverage; about="name" answers for an area, a flow or a node by id or current name, and with levels, the natures of its nodes (persone, logico, dati, codice, fisico), shows that flow at those levels. level is for a flow from start, levels for the system map. entry_offset=0 pages through unclassified AST entry candidates, even before rules; continue at next_offset. shape_offset pages the unknown forms; classify their rows with shape_answers. trace_offset pages the path cards; trace_id reads one card by numbered steps. next_question returns the next unreviewed card. trace_decision records a named chain by step numbers or an unresolved/excluded reason. These queries reuse snapshot evidence, even before custom link rules.
 
+        Read source_gap_count separately for missing entry sources and expired observations. The trace's
+        evidence_summary counts original steps before grouping and paging. A complete search may have zero
+        observed_steps. Observed requests prove sending only. No count establishes an end-to-end execution.
         For a recorded passive result the summary includes passive coverage and risk counts per app.
         A uniquely matched entry and its trace card carry passive evidence with origin tool-reported,
         record_key, locator and the sanitised alert. Check gaps for incomplete coverage and unmatched
@@ -179,7 +182,20 @@ def create_server(
     @expose(annotations=read_only)
     async def codebase_map_trace(ctx: Context, run_id: str, start: str, direction: str = "from", level: str = "codice",
                                  limit: int = 100, uncertain: bool = False) -> dict:
-        """Follow the bound run's links from start, a node as file::symbol, store:name/key or module:name; it records nothing. direction from follows what start causes, to where its data comes from, through lists the entry points whose flow holds it. level is codice (symbols), moduli, dati (store accesses) or persone. complete false means the trace stopped: read gaps. uncertain=true (from or to, level codice) also follows the alternatives a trace stops at: each link carries uncertain_steps, an uncertain one its reason, and cut counts the links the limit left out. A link is a lead to check in the source, never a fact."""
+        """Follow the bound run's links from start without recording anything.
+
+        Use file::symbol, store:name/key or module:name for start. Direction from follows what start
+        causes, to follows where its data comes from, through lists entry points whose flow holds it.
+        Level is codice (symbols), moduli, dati (store accesses) or persone.
+        complete describes the search within known links. Read gaps, source_gap_count and stopped.
+        For from/to, evidence_summary counts original steps before grouping and paging. Check links
+        against the source. A link with origin osservato means a recorded run executed that call.
+        When the site and target match a proven link, the run executed the proven call. A captured
+        request only proves it was sent. Even observing every step cannot establish a single
+        end-to-end execution without correlating those steps.
+        uncertain=true (from or to, level codice) also follows alternatives where a trace stops.
+        Each link carries uncertain_steps. An uncertain link gives its reason. The cut count tells
+        you how many links the limit left out."""
         return await _invoke(ctx, service.trace, run_id, start, direction=direction, level=level, limit=limit,
                              uncertain=uncertain)
 
@@ -286,16 +302,19 @@ def create_server(
     async def codebase_map_ui(ctx: Context) -> dict:
         """Start once the explorer of this project on 127.0.0.1 and return its address, which carries the page's token: give it only to the person. The page lists the runs, follows a run's events, creates runs and records requests for the host."""
         if not explorer:
+            import atexit
             import secrets
             import threading
             from daodan.core import service_registry
             from daodan.core import visual
             token = secrets.token_urlsafe(24)
+            marks = service_registry.Marks()
+            atexit.register(marks.close)
             explorer.append((visual.make_server(None, visual.SCRIPT_DIR.parent / "assets" / "viewer",
                                                 routes=visual.live_routes(service),
                                                 actions=visual.live_actions(service), token=token,
                                                 stream=visual.live_stream(service),
-                                                files=visual.mark_files(service_registry.Marks())), token))
+                                                files=visual.mark_files(marks)), token))
             threading.Thread(target=explorer[0][0].serve_forever, daemon=True).start()
         server_, token = explorer[0]
         return {"url": f"http://127.0.0.1:{server_.server_address[1]}/?token={token}"}

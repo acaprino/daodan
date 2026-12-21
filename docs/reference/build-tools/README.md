@@ -45,13 +45,15 @@ preparation among them.
 
 Each card states one level from 1 to 5
 ([Rate each build tool's support on a 1–5 scale](../../adr/2026-12-11-rate-build-tool-support-on-a-one-to-five-scale-by-role.md)).
-No code holds the level: the card states it.
+The card owns the level. The [support guide](../../technology-support.md#build-tools) expresses it as a fraction of five.
+Level 5 covers the tool's role. For example, a Gradle build can support Android indexing while
+[native Android UI execution](../../technology-support.md#interfaces-and-devices) remains unavailable.
 
 | Level | Meaning |
 | --- | --- |
 | 5 | End to end: the model at step 4, the index at step 5, and at step 7 the restore, observed tests and a started app |
-| 4 | Up to step 7, with an outside limit on the step-6 index (Ant and sbt through scip-java; `.zig` and `.clj` with no SCIP indexer) |
-| 3 | The model, plus either the restore or the step-6 index |
+| 4 | Reaches step 7 with limits on the step 5 index, such as Ant and sbt with scip-java or the absence of a SCIP indexer for `.zig` and `.clj` |
+| 3 | The model plus either the restore or the step 5 index |
 | 2 | The tool's own model in the container at step 4, or dedicated scripts only |
 | 1 | Static reading on the host only; the tool's CLI never runs |
 

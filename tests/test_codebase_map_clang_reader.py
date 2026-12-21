@@ -763,7 +763,7 @@ def test_on_modal_the_reference_sites_of_zlib_s_files_no_build_compiles(tmp_path
                        "contrib/testzlib": 12}  # 4,443, the `no-document` holes of the run on f992db560
     # what a build compiles since the conferma: test/infcover.c (Makefile's `cover`), mztools.c (Autotools)
     assert (sites["test/infcover.c"], sites["contrib/minizip/mztools.c"]) == (785, 251)
-    pending = premap.ensure(manifest, sources=(premap.autotools, premap.autotools.MODEL))
+    pending = premap.write(manifest, sources=(premap.autotools, premap.autotools.MODEL))
     assert not pending.get("units")
     assert any(g["kind"] == "model_not_run" and g["source"] == premap.label(premap.autotools.MODEL)
                for g in pending["gaps"])

@@ -95,19 +95,21 @@ Perform all three steps in one pass (use parallel `Read` calls; no shell):
 
 1. **Premise & reachability:**
    - Locate the exact file:line. Confirm the citation and check whether the load-bearing premise holds across callers, guards and alternate paths (especially when provenance is shared-context/mixed or uses universal words like no/never/cannot/always/only). If the premise is a vague paraphrase rather than a falsifiable proposition, mark Premise_form: non-compliant, derive the real premise, and test it.
-   - Trace the control/data flow: is the buggy path reachable under the trigger?
+   - Trace the control/data flow: is the buggy path reachable under the trigger? A link the trigger cites as `observed` was executed in a recorded run of the Codebase Map: on ends the candidate did not change, source reading alone does not refute it. A link no run observed is no evidence of an unreachable path.
    - If a container reproduction grant is active, specify the minimal test case for the coordinator to run on base and candidate inside Daodan's container. Never run project code on the host.
    - If you find a concrete file:line counterexample that falsifies the load-bearing premise itself (or shared-context support), return `PREMISE_REFUTED` with that counterexample. (If only shared support of a mixed finding is refuted, judge the finding on its remaining independent evidence.)
 
 2. **False-positive refutation:**
    Try to explain the flagged code away using concrete file:line evidence as one of:
    a. Misread of the code or unreachable path
-   b. Framework convention (correct by design)
+   b. Framework convention, or behaviour that a specification requires of the code implementing it (correct by design). For a specification, cite the file:line that names it and the clause; when the clause is outside the read scope, return `UNCERTAIN` with that clause as the blocker. Judge code or documents that declare a posture stricter than the specification against that posture.
    c. Intentional, documented design choice consistent with surrounding code, docs, or declared dev/demo tier (check rates/costs against actual deduplication, caps, and phase transitions)
    d. For changeset basis only: preexisting code excluded by base policy because the diff neither introduces nor exposes the defect (content findings in scope remain eligible)
-   Return `FALSE_POSITIVE` ONLY if you cite concrete file:line evidence proving the refutation. Without a concrete file:line counterexample, return `UNCERTAIN` — never kill a finding on suspicion.
+   e. Redundant authority: every actor who can cause the trigger already holds, by an access rule at a cited file:line, the authority to produce the same consequence on the same resources. Judge an actor who causes it through another principal's session, token or process by that actor's own authority.
+   Return `FALSE_POSITIVE` ONLY if you cite concrete file:line evidence proving the refutation. Without a concrete file:line counterexample, return `UNCERTAIN` — never kill a finding on suspicion — and name its blocker: the one fact that would decide it and where it can be observed (a test in Daodan's container, a configuration or deployment value, a file outside the read scope).
 
 3. **Severity calibration (only when Verdict is REAL):**
+   Vote for the consequence the evidence shows, not the worst it suggests: a crash is not code execution, work spent for one caller is not unavailability for the others, an action the principal may already take is not a gain of privilege.
    - Critical: data loss, security breach, complete failure; certain or very likely (a derived number alone cannot justify Critical without measurement)
    - High: significant functionality impact or degradation; likely
    - Medium: partial impact, workaround exists; possible
@@ -116,11 +118,12 @@ Perform all three steps in one pass (use parallel `Read` calls; no shell):
 Respond with EXACTLY:
 - Verdict: REAL or FALSE_POSITIVE or PREMISE_REFUTED or UNCERTAIN
 - Counterexample: file:line (required when FALSE_POSITIVE or PREMISE_REFUTED, else none)
+- Blocker: the deciding fact and where to observe it (required when UNCERTAIN, else none)
 - Premise_form: compliant or non-compliant
 - Severity_vote: Critical or High or Medium or Low (when REAL, else original severity)
 - Confidence: 0-100
 - Evidence_class: reproduced or tool-reported or measured or derived
-- Reason: 1-2 sentences citing file:line (if FALSE_POSITIVE, name the refutation category a/b/c/d)
+- Reason: 1-2 sentences citing file:line (if FALSE_POSITIVE, name the refutation category a/b/c/d/e)
 ```
 
 ---
@@ -158,6 +161,8 @@ Produce a "## Coverage Gaps" list across these categories, each item actionable 
    user see when this happens?" -- if the answer is missing or is "nothing, silently",
    re-open it as a gap; also flag any quantitative closure whose number is derived
    from reading the code rather than measured
+6. Siblings of a verified finding: other in-scope places that share its mechanism (the same
+   helper, the same missing check, the same assumption) and that no report examined
 
 Then, if and ONLY if one gap is a high-risk uncovered area, name the single most valuable
 follow-up: which dimension/agent should review which files. Output it under

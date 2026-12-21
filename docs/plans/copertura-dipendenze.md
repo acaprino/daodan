@@ -63,8 +63,8 @@ segue la riga npm. Un'immagine del progetto può comunque avviare un'applicazion
 | Ruby · Bundler, RubyGems | `Gemfile`, `*.gemspec`, dichiarazioni | Confrontare `Gemfile.lock` con le gem effettive per gruppo e piattaforma |
 | PHP · Composer | `composer.json`, dichiarazioni | Confrontare lock e installato distinguendo estensioni, runtime e pacchetti |
 | Dart/Flutter · Pub, Melos | `pubspec.yaml`, `melos.yaml`, workspace e SDK dichiarati | Distinguere Pub, SDK, path e Git in un workspace |
-| Swift · SwiftPM | `Package.swift` parziale | Correlare `Package.resolved`, repository, revisione e prodotto |
-| Apple · CocoaPods, Carthage | Nessun percorso dedicato | Verificare lock e framework effettivamente inclusi per piattaforma |
+| Swift · SwiftPM e Xcode | `Package.swift` parziale. Il file `project.pbxproj` identifica il progetto Xcode | Correlare `Package.resolved`, repository, revisione e prodotto. Un progetto Xcode da solo non identifica un pacchetto |
+| Apple · CocoaPods, Carthage | [Il passo 1 conserva Podfile e Podfile.lock](../../benchmarks/stack-coverage/recurring-2.md) senza eseguire Ruby. L’inventario dei file non assegna ai singoli pod identità o versioni. Carthage resta senza percorso dedicato | Verificare lock e framework per piattaforma. Prima del confronto degli avvisi per i pod servono identità e PURL, versioni risolte, regole di confronto, fonte con licenza verificata e relativo adattatore |
 | Elixir/Erlang · Mix, Hex | `mix.exs` parziale | Risolvere `mix.lock` e un progetto umbrella. Valutare Rebar3 a parte |
 | Deno | `deno.json` e `deno.jsonc`, richieste npm e preparazione del runtime | Risolvere lock, import map e provenienza JSR, npm o URL |
 | Haskell · Cabal, Stack, Hackage | Rilevamento `*.cabal` e workspace `stack.yaml` | Acquisire il piano effettivo con flag e componenti |
@@ -83,10 +83,10 @@ segue la riga npm. Un'immagine del progetto può comunque avviare un'applicazion
 | Debian · APT, dpkg | Alcune build di immagini possono usare APT | Manca un inventario Debian per distribuzione e versione, separato dall'Ubuntu di Kiri |
 | Alpine · APK | Uso interno e casi di build Dockerfile, con limiti sulle sorgenti HTTP | Manca un percorso generale per i pacchetti APK del progetto |
 | RPM, DNF, YUM, Zypper | Nessun gestore dedicato per il progetto | Distinguere distribuzioni, epoca, versione, release e architettura |
-| Nix e Nixpkgs | Nessun percorso dedicato | Correlare il lock con i pacchetti e le derivazioni effettive |
+| Nix e Nixpkgs | File `.nix` nell’inventario. I nomi degli input di un flake non identificano i pacchetti installati | Correlare il lock con le derivazioni effettive, definirne identità, versioni e fonte degli avvisi |
 | Homebrew · macOS e Linux | Nessun gestore dedicato | Formule, cask, revisioni e piattaforma |
 | WinGet, Chocolatey, Scoop · Windows | Nessun gestore dedicato | Identità del produttore e versione effettiva su Windows |
-| Eseguibili e runtime | Richieste degli strumenti e alcuni pacchetti dichiarati. Cicli di supporto limitati a identità note | Identificare l'eseguibile realmente usato e chi lo distribuisce, anche per FFmpeg e ImageMagick |
+| Eseguibili e runtime | Richieste degli strumenti e alcuni pacchetti dichiarati. Il passo 3 riconosce le richieste esplicite di FFmpeg con `apt-get install` e `apk add` | Identificare l'eseguibile realmente usato, la distribuzione, la versione e la fonte degli avvisi anche per FFmpeg e ImageMagick |
 | Librerie native | Alcuni grafi e librerie condivise nella preparazione desktop | Collegamento statico, copie incorporate, commit e patch per OpenSSL, zlib, Qt, OpenCV e simili |
 | Docker, Compose, BuildKit | Riferimenti a immagini e servizi, alcuni avvii e build | Collegare il digest effettivo ai componenti dell'immagine, distinguere build e runtime |
 | Helm, Kustomize, Skaffold | Profili e rendering secondo lo strumento | Separare immagini dichiarate e distribuite. Nessuna deduzione di versione da un nome di servizio |

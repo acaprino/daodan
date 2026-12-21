@@ -79,8 +79,7 @@ _CONSTANT_RE = re.compile(
 )
 
 
-def _line_no(content: str, idx: int) -> int:
-    return content[:idx].count("\n") + 1
+_line_no = _sql._line_no
 
 
 def _parse_params(raw: str) -> list[ParameterInfo]:
@@ -124,11 +123,11 @@ def _parse(content: str) -> ParseResult:
     # Inner procedures and functions (top-level scan; we don't track exact
     # owning package boundaries - that would require a real parser).
     for m in _INNER_PROCEDURE_RE.finditer(masked):
-        # Skip if this line is part of a CREATE OR REPLACE PROCEDURE - those
+        # Skip if preceded by CREATE / DECLARE on an earlier non-blank line — those
         # are already captured by the SQL adapter.
-        line_start = masked.rfind("\n", 0, m.start()) + 1
-        prefix = masked[line_start : m.start()].lstrip()
-        if prefix.upper().startswith(("CREATE", "DECLARE")):
+        prev = masked[:m.start()].rstrip()
+        prev_line = prev[prev.rfind("\n") + 1:].lstrip() if prev else ""
+        if prev_line.upper().startswith(("CREATE", "DECLARE")):
             continue
         fn = FunctionInfo(
             name=m.group("name"),
@@ -150,7 +149,7 @@ def _parse(content: str) -> ParseResult:
 
     # Cursor and exception declarations - attach as class_variables to the
     # last package seen (best-effort grouping).
-    last_package = next(iter(seen_packages.values())) if seen_packages else None
+    last_package = next(reversed(seen_packages.values())) if seen_packages else None
     if last_package is not None:
         for m in _CURSOR_RE.finditer(masked):
             last_package.class_variables.append(f"CURSOR {m.group('name')}")

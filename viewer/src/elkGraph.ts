@@ -19,7 +19,11 @@ export function elkGraphOf(graph: LayoutGraph, direction: 'RIGHT' | 'DOWN', befo
     'elk.layered.crossingMinimization.semiInteractive': 'true',
   };
   const held = new Map<string | undefined, LayoutGraph['nodes']>();
-  for (const node of graph.nodes) held.set(node.parent, [...(held.get(node.parent) ?? []), node]);
+  for (const node of graph.nodes) {
+    let bucket = held.get(node.parent);
+    if (!bucket) held.set(node.parent, bucket = []);
+    bucket.push(node);
+  }
   const hasPrior = (nodes: LayoutGraph['nodes']) => before !== undefined && nodes.some(node => node.id in before.nodes);
   const rootNodes = held.get(undefined) ?? [];
   const rootInteractive = hasPrior(rootNodes);

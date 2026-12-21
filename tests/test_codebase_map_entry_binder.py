@@ -49,7 +49,7 @@ ROWS = [
 def _links(tmp_path, monkeypatch, rows=ROWS, rules=(), sources=SOURCES):
     from daodan.core import flows
     _, manifest = manifest_of(tmp_path, sources)
-    premap.write(manifest, sources=())
+    premap.write(manifest)
     entry_points.write(manifest, sources=())
     fake_file = tmp_path / "fake.py"
     fake_file.write_text("# a source of another framework\n", encoding="utf-8")
@@ -279,6 +279,7 @@ def test_a_step_that_ran_before_the_reading_binds_nothing_and_the_links_bind_the
     manifest = tmp_path / "out" / "manifest.sqlite"
     file_inventory.write(root, manifest)  # the inventory alone, as `scan` finds it before `parse`
     answer = {"root": "/work", "returncode": 0, "stdout": json.dumps({"endpoints": WORLD_ANSWER}), "stderr": ""}
+    premap.write(manifest)
     assert "bound" not in entry_points.write(manifest, sources=(noir,), runner=lambda commands: [answer])
     snapshot.read_project(root, manifest)
     record = entry_points.read_record(manifest)  # the same inventory: the record still holds

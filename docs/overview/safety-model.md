@@ -6,9 +6,10 @@
 can run project code, including a build script, runs on a copy in a disposable container. If the container is
 unavailable, Daodan skips that work and records a [gap](../concepts/gaps.md).
 
-For example, the build tool may need to download packages to analyse the project. Network access goes through
-a proxy. Some hosts are already allowed. The App asks you about others. Tests and the project's app run only
-when requested. Models are off by default.
+**Before starting an analysis**, decide whether to run tests and apps. Daodan runs selected commands
+by default when Kiri is available. [Turn off observation](#what-runs-by-default) to skip those commands.
+Build tools can still run in Kiri and download packages through its [proxy](#network).
+Daodan's own model engines are off by default.
 
 The sections below explain the guarantees and their limits. For implementation details see
 [Container & Egress](../architecture/services/container-and-egress.md),
@@ -129,16 +130,27 @@ project's `.daodan` file, beside the App's own checkout and never inside the ana
 recorded author is the person running Daodan apply
 ([ADR](../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md)).
 
+## What runs by default
+
+Opening a saved map starts no analysis. During a new analysis, [step 7](../architecture/steps/07-run-and-observe.md)
+uses your saved local selection. Where there is no selection it uses eligible commands from the project.
+An explicitly empty selection stays empty. The [amended decision](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md#amendment-of-16-december)
+explains the default.
+
+| Interface | Skip tests and app launches |
+| --- | --- |
+| App or Windows desktop | Turn off **Esegui i test e le app del progetto** on the repository screen before starting. The App remembers the switch. |
+| CLI | Pass `--run-commands none` to `daodan snapshot write`. |
+| MCP | Set `run_commands="none"` on `codebase_map_create_run` or `codebase_map_index` when starting a pass. |
+
+This skips observation. [Command discovery](../architecture/steps/07-run-and-observe.md#contract-departures)
+can still use a configured model. Other steps can still run builds, restores, route scanners and indexers in Kiri.
+On the CLI and over MCP, `preselected` overrides saved choices for that pass.
+
 ## What runs only when asked
 
-An analysis itself runs the project's build tools, restores and indexers, always in the container.
-
-- **Tests and apps.** The project's tests and app run only when the caller asks. The default, `run_commands="none"`,
-  plans those commands and runs none of them
-  ([ADR](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)). A command a model or
-  an assistant proposed keeps the grade `proposto` (proposed) and is never preselected. It runs only after a person
-  ticks or confirms it in the App
-  ([ADR](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)).
+- **Unconfirmed commands.** An assistant's proposal (`proposto`) stays out of preselection.
+  A person must [select or confirm it](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md) in the App.
 - **Models.** With no engine configured, Daodan's own code calls no language model. An `OPENAI_API_KEY` in the
   environment alone selects nothing
   ([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).

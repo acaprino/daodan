@@ -102,7 +102,8 @@ def file_services(path: str, text: str) -> tuple[list[dict], list[dict]]:
         if not isinstance(service, yaml.MappingNode) or service.tag == "!reset":
             continue
         item = {"name": name.value, "declared_in": f"{path}#L{name.start_mark.line + 1}"}
-        for key, value in mapping(service).values():
+        options = mapping(service)
+        for key, value in options.values():
             if (key.value == "image" and isinstance(value, yaml.ScalarNode)
                     and value.tag in ("tag:yaml.org,2002:str", "!override") and value.value):
                 item["image"] = value.value
@@ -111,6 +112,13 @@ def file_services(path: str, text: str) -> tuple[list[dict], list[dict]]:
                 item["profiles"] = [profile.value for profile in value.value if isinstance(profile, yaml.ScalarNode)]
             if key.value == "env_file" and value.tag != "!reset":
                 item["env_files"] = _env_files(yaml, value)
+        if "image" in item:
+            if "build" in options and options["build"][1].tag != "!reset":
+                item["has_build"] = True
+            if "pull_policy" in options:
+                policy = options["pull_policy"][1]
+                if isinstance(policy, yaml.ScalarNode) and policy.tag != "!reset":
+                    item["pull_policy"] = policy.value
         found.append(item)
     return found, []
 
@@ -192,7 +200,7 @@ def _prepared(commands: list[dict], results: list[dict]) -> tuple[list[dict], li
 
 
 NAME, VERSION, RANK = "compose", "5.6.1", "model"
-CACHE_KEYS = ("compose-command-files-v7",)
+CACHE_KEYS = ("compose-command-files-v7", "image-pull-policy-v1")
 COMPOSE_FILES = ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")  # Compose's order
 COMMAND_NODES = True
 SERVICE_NAMES = ("--services", "--no-interpolate", "--no-normalize", "--no-consistency", "--no-env-resolution")
@@ -700,7 +708,7 @@ def _service(compose_rel: str | None, name: str, service: dict, root: str, job_e
     optional = [other for other, how in dependencies.items() if (how or {}).get("required") is False]
     return {"name": name, "image": service.get("image") or "", "declared_in": f"{path}.services.{name}",
             "host": "localhost", **({"env": env} if env else {}), **({"ports": ports} if ports else {}),
-            **{key: service[key] for key in ("healthcheck", "command", "entrypoint") if service.get(key)},
+            **{key: service[key] for key in ("healthcheck", "command", "entrypoint", "pull_policy") if service.get(key)},
             **({"binds": binds} if binds else {}), **({"after": after} if after else {}),
             **({"optional_after": optional} if optional else {}),
             **({"build": _build_spec(compose_rel, folder, name, build, root, files)} if isinstance(build, dict) else {}),

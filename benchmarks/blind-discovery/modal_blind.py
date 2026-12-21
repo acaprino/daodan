@@ -148,7 +148,8 @@ def main(
         unpacked = brain.exec("tar", "-C", "/work", "-xzf", str(HANDOFF), timeout=1200)
         if unpacked.wait():
             raise SystemExit(f"the prepared run was not unpacked: {unpacked.stderr.read()[-1000:]}")
-        _driven(brain, "sessions", {"endpoints": chosen, "session_timeout": session_timeout}, sessions_seconds)
+        if _driven(brain, "sessions", {"endpoints": chosen, "session_timeout": session_timeout}, sessions_seconds):
+            raise SystemExit("the sessions failed: its output is above")
         reader = brain.exec("cat", "/work/blind-output.json", timeout=60)
         raw_text = reader.stdout.read()
         if reader.wait() == 0 and raw_text.strip():
@@ -161,6 +162,9 @@ def main(
     wanted = json.loads(source_file.read_text(encoding="utf-8"))
     if raw_output["source"].get("repo") != wanted.get("repo"):  # a handoff of another case scores nothing
         raise SystemExit(f"{kept} prepared {raw_output['source'].get('repo')}, not {wanted.get('repo')}")
+    expected_commit = commit or wanted.get("commit")
+    if expected_commit and raw_output["source"].get("commit") != expected_commit:
+        raise SystemExit(f"{kept} prepared commit {raw_output['source'].get('commit')}, not {expected_commit}")
 
     daodan = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout
     scores = _score_locally(case_dir, raw_output)

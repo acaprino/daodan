@@ -322,77 +322,87 @@ def inside(candidate: str, controls: bool = False, har: bool = False) -> dict:
     out["script"] = script
     if not script:
         return {**out, "state": "zap_not_found"}
-    log = open("/tmp/zap.log", "w")
-    began = time.monotonic()
-    zap = subprocess.Popen([*prefix, script, "-daemon", "-silent", "-host", "127.0.0.1", "-port", str(ZAP_PORT),
-                            "-config", f"api.key={KEY}"], stdout=log, stderr=subprocess.STDOUT)
-    version = {}
-    while time.monotonic() - began < READY and zap.poll() is None:
-        version = api("core/view/version")
-        if version.get("status") == 200:
-            break
-        time.sleep(1)
-    out["start_seconds"] = round(time.monotonic() - began, 1)
-    out["version"] = version
-    if version.get("status") != 200:
-        zap.kill()
-        return {**out, "state": "not_started", "log": Path("/tmp/zap.log").read_text()[-3000:]}
-    if har:
+    def stop_zap(proc: subprocess.Popen) -> None:
+        if proc.poll() is not None:
+            return
+        proc.terminate()
         try:
-            row = {**out, **import_fixture(path, capture)}
-            return {**row, **har_verdict(row)}
-        finally:
-            zap.terminate()
-    out["api_without_key"] = {view: api(view, key=False) for view in
-                              ("core/view/version", "pscan/view/recordsToScan", "alert/view/alerts")}
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
 
-    out["rules"] = {}
-    variants = rules(controls)
-    for name, options in variants.items():
-        before, hits, received = messages(), len(seen), len(Pages.received)
-        errors = visit(options, ("/seed",), other=True)
-        after = messages()
-        if min(before, after) < 0:
-            raise RuntimeError("ZAP message counter unavailable")
-        out["rules"][name] = {"through_zap": after - before, "to_other_proxy": seen[hits:],
-                              "received": Pages.received[received:], "errors": errors}
-    passing = [name for name, row in out["rules"].items()
-               if row["through_zap"] > 0 and any("other.test" in line for line in row["to_other_proxy"])]
-    crossing = passing or [name for name, row in out["rules"].items() if row["through_zap"] > 0]
-    out["rules_passing"] = passing
-    if crossing:
-        received = len(Pages.received)
-        paths = ("/seed", DECOY, "/error") + (("/generic",) if controls else ())
-        out["visit_errors"] = visit(variants[crossing[0]], paths, other=False)
-        out["received"] = Pages.received[received:]
-    waited = time.monotonic()
-    left = None
-    while time.monotonic() - waited < SCAN:
-        left = (api("pscan/view/recordsToScan").get("json") or {}).get("recordsToScan")
-        if str(left) == "0":
-            break
-        time.sleep(1)
-    out["queue_left"], out["scan_seconds"] = left, round(time.monotonic() - waited, 1)
-    alerts = api("alert/view/alerts", baseurl=APP)["json"]["alerts"]
-    out["alert_keys"] = sorted(alerts[0]) if alerts else []
-    by_path: dict[str, list] = {}
-    for alert in alerts:
-        path = urllib.parse.urlsplit(alert.get("url", "")).path
-        row = {key: alert.get(key) for key in ("alertRef", "pluginId", "alert", "name", "risk", "confidence", "param",
-                                               "evidence", "cweid")}
-        if row not in by_path.setdefault(path, []):
-            by_path[path].append(row)
-    out["alerts"] = by_path
-    plugins = {path: {str(row.get("pluginId")) for row in rows} for path, rows in by_path.items()}
-    out["seeds_found"] = {path: sorted(set(wanted) & plugins.get(path, set())) for path, wanted in SEED.items()}
-    out["decoy_alerts_of_seeds"] = sorted({rule for wanted in SEED.values() for rule in wanted} & plugins.get(DECOY, set()))
-    out["peak_kb"] = peak_kb(zap.pid)
-    out["reports"] = reports(alerts)
-    out["log_mentions"] = [line[:200] for line in Path("/tmp/zap.log").read_text().splitlines()
-                           if any(word in line.lower() for word in ("update", "unknownhost", "connect"))][:20]
-    zap.terminate()
-    out["state"] = "ran"
-    return out
+    began = time.monotonic()
+    with open("/tmp/zap.log", "w") as log:
+        zap = subprocess.Popen([*prefix, script, "-daemon", "-silent", "-host", "127.0.0.1", "-port", str(ZAP_PORT),
+                                "-config", f"api.key={KEY}"], stdout=log, stderr=subprocess.STDOUT)
+        try:
+            version = {}
+            while time.monotonic() - began < READY and zap.poll() is None:
+                version = api("core/view/version")
+                if version.get("status") == 200:
+                    break
+                time.sleep(1)
+            out["start_seconds"] = round(time.monotonic() - began, 1)
+            out["version"] = version
+            if version.get("status") != 200:
+                zap.kill()
+                zap.wait()
+                return {**out, "state": "not_started", "log": Path("/tmp/zap.log").read_text()[-3000:]}
+            if har:
+                row = {**out, **import_fixture(path, capture)}
+                return {**row, **har_verdict(row)}
+            out["api_without_key"] = {view: api(view, key=False) for view in
+                                      ("core/view/version", "pscan/view/recordsToScan", "alert/view/alerts")}
+
+            out["rules"] = {}
+            variants = rules(controls)
+            for name, options in variants.items():
+                before, hits, received = messages(), len(seen), len(Pages.received)
+                errors = visit(options, ("/seed",), other=True)
+                after = messages()
+                if min(before, after) < 0:
+                    raise RuntimeError("ZAP message counter unavailable")
+                out["rules"][name] = {"through_zap": after - before, "to_other_proxy": seen[hits:],
+                                      "received": Pages.received[received:], "errors": errors}
+            passing = [name for name, row in out["rules"].items()
+                       if row["through_zap"] > 0 and any("other.test" in line for line in row["to_other_proxy"])]
+            crossing = passing or [name for name, row in out["rules"].items() if row["through_zap"] > 0]
+            out["rules_passing"] = passing
+            if crossing:
+                received = len(Pages.received)
+                paths = ("/seed", DECOY, "/error") + (("/generic",) if controls else ())
+                out["visit_errors"] = visit(variants[crossing[0]], paths, other=False)
+                out["received"] = Pages.received[received:]
+            waited = time.monotonic()
+            left = None
+            while time.monotonic() - waited < SCAN:
+                left = (api("pscan/view/recordsToScan").get("json") or {}).get("recordsToScan")
+                if str(left) == "0":
+                    break
+                time.sleep(1)
+            out["queue_left"], out["scan_seconds"] = left, round(time.monotonic() - waited, 1)
+            alerts = api("alert/view/alerts", baseurl=APP)["json"]["alerts"]
+            out["alert_keys"] = sorted(alerts[0]) if alerts else []
+            by_path: dict[str, list] = {}
+            for alert in alerts:
+                path = urllib.parse.urlsplit(alert.get("url", "")).path
+                row = {key: alert.get(key) for key in ("alertRef", "pluginId", "alert", "name", "risk", "confidence", "param",
+                                                       "evidence", "cweid")}
+                if row not in by_path.setdefault(path, []):
+                    by_path[path].append(row)
+            out["alerts"] = by_path
+            plugins = {path: {str(row.get("pluginId")) for row in rows} for path, rows in by_path.items()}
+            out["seeds_found"] = {path: sorted(set(wanted) & plugins.get(path, set())) for path, wanted in SEED.items()}
+            out["decoy_alerts_of_seeds"] = sorted({rule for wanted in SEED.values() for rule in wanted} & plugins.get(DECOY, set()))
+            out["peak_kb"] = peak_kb(zap.pid)
+            out["reports"] = reports(alerts)
+            out["log_mentions"] = [line[:200] for line in Path("/tmp/zap.log").read_text().splitlines()
+                                   if any(word in line.lower() for word in ("update", "unknownhost", "connect"))][:20]
+            out["state"] = "ran"
+            return out
+        finally:
+            stop_zap(zap)
 
 
 def image(candidate: str, *, har: bool = False):

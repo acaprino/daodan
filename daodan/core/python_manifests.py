@@ -10,15 +10,25 @@ import tomllib
 from packaging.requirements import InvalidRequirement, Requirement
 
 
+def is_requirements(rel: str) -> bool:
+    path = PurePosixPath(rel)
+    return path.suffix in (".txt", ".in") and ("requirements" in path.name or path.parent.name == "requirements")
+
+
+def uv_projects(files, headers) -> list[str]:
+    """Return manifest folders with a sibling lock, also usable on the files of an individual module."""
+    return [str(PurePosixPath(rel).parent) for rel in files
+            if rel.rsplit("/", 1)[-1] == "pyproject.toml" and str(PurePosixPath(rel).with_name("uv.lock")) in headers]
+
+
 def uv_roots(inventory) -> list[str]:
     """The directories in which the pre-map can ask uv for a frozen model."""
-    return [str(PurePosixPath(rel).parent) for rel in inventory.files
-            if PurePosixPath(rel).name == "pyproject.toml" and str(PurePosixPath(rel).with_name("uv.lock")) in inventory.headers]
+    return uv_projects(inventory.files, inventory.headers)
 
 
 def document(inventory, rel: str, text: str):
     """Share one read-only parse of a verified Python manifest among readers of this inventory."""
-    parse = {"pyproject.toml": tomllib.loads, "setup.cfg": setup_cfg, "setup.py": setup_keywords}[PurePosixPath(rel).name]
+    parse = {"pyproject.toml": tomllib.loads, "setup.cfg": setup_cfg, "setup.py": _setup_call}[PurePosixPath(rel).name]
     if inventory is None:
         return parse(text)
     if not hasattr(inventory, "_python_documents"):
@@ -146,8 +156,14 @@ def setup_cfg(text: str):
 
 
 def setup_keywords(text: str) -> dict:
+    """Requirement readers need only the keywords, including when there is no declaration."""
+    return _setup_call(text) or {}
+
+
+def _setup_call(text: str) -> dict | None:
     """Literal setup() arguments, including references to module-level literal constants.
 
+    None means there is no call. An empty mapping still identifies a declaration.
     Select calls and assignments by Python syntax. Decode each value with Python's literal parser.
     A present keyword with a computed value maps to None. Several calls cannot identify one distribution.
     A constant is a name bound once in the module, at its top level and before the call. A list, a dict
@@ -221,6 +237,8 @@ def setup_keywords(text: str) -> dict:
                "delete_statement", "global_statement", "nonlocal_statement"]
     nodes = picked(root, binders + ["call", "identifier", "wildcard_import"])
     setups = [node for node in nodes if node.type == "call" and is_setup(node)]
+    if not setups:
+        return None
     passed = [(given.start_byte, given.end_byte) for node in setups if (given := node.child_by_field_name("arguments"))]
     bound = [name for node in nodes if node.type in binders for name in bindings(node)]
     targets = {name.start_byte for name in bound}

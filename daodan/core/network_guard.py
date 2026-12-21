@@ -7,6 +7,7 @@ Zero regular expressions (`tests/test_codebase_map_patterns.py`).
 """
 from __future__ import annotations
 
+import http.client
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -14,6 +15,7 @@ import urllib.request
 from daodan.core.egress_proxy import (
     IPAddress,
     NAT64_WELL_KNOWN,
+    connect_public,
     effective_ip,
     is_non_public_ip,
     is_public_ip,
@@ -23,7 +25,10 @@ from daodan.core.egress_proxy import (
 __all__ = [
     "IPAddress",
     "NAT64_WELL_KNOWN",
+    "PublicHTTPHandler",
+    "PublicHTTPSHandler",
     "SafeRedirectHandler",
+    "dial_public",
     "effective_ip",
     "is_non_public_ip",
     "is_public_ip",
@@ -100,6 +105,62 @@ class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
         return redirected
 
 
+def dial_public(address: tuple[str, int], timeout: float | None = None, source_address: object = None):
+    """Connect only to a publicly routable IP resolved at connect time (blocks DNS rebinding)."""
+    sock = connect_public(*address, timeout=30.0 if timeout is None else float(timeout))
+    if sock is None:
+        raise OSError(f"{address[0]!r} has no public address")
+    return sock
+
+
+class PublicHTTPHandler(urllib.request.HTTPHandler):
+    """HTTP handler that pins direct connections to publicly routable IPs while leaving proxy tunnels intact."""
+
+    def __init__(self, dialer=dial_public):
+        super().__init__()
+        self._dialer = dialer
+
+    def http_open(self, req):
+        if req.has_proxy() or getattr(req, "_tunnel_host", None):
+            return super().http_open(req)
+
+        def connection(*args, **kwargs):
+            client = http.client.HTTPConnection(*args, **kwargs)
+            client._create_connection = self._dialer
+            return client
+
+        return self.do_open(connection, req)
+
+
+class PublicHTTPSHandler(urllib.request.HTTPSHandler):
+    """HTTPS handler that pins direct connections to publicly routable IPs while leaving proxy tunnels intact."""
+
+    def __init__(self, dialer=dial_public):
+        super().__init__()
+        self._dialer = dialer
+
+    def https_open(self, req):
+        # A configured HTTPS proxy owns DNS for its tunnel. Never replace its transport or trust store.
+        if req.has_proxy() or getattr(req, "_tunnel_host", None):
+            return super().https_open(req)
+
+        def connection(*args, **kwargs):
+            client = http.client.HTTPSConnection(*args, **kwargs)
+            # HTTPSConnection has no public dialer argument. This is its stdlib socket factory seam.
+            # Keep the original host for TLS certificate checks, SNI and the Host header.
+            client._create_connection = self._dialer
+            return client
+
+        return self.do_open(connection, req)
+
+
 def safe_opener(*, allow_http: bool = False, allow_local: bool = False) -> urllib.request.OpenerDirector:
-    """Build a `urllib.request.OpenerDirector` enforcing `SafeRedirectHandler`."""
-    return urllib.request.build_opener(SafeRedirectHandler(allow_http=allow_http, allow_local=allow_local))
+    """Build a `urllib.request.OpenerDirector` enforcing `SafeRedirectHandler` and public-IP connect pinning."""
+    handlers: list[urllib.request.BaseHandler] = [
+        SafeRedirectHandler(allow_http=allow_http, allow_local=allow_local),
+    ]
+    if not allow_local:
+        handlers.append(PublicHTTPSHandler())
+        if allow_http:
+            handlers.append(PublicHTTPHandler())
+    return urllib.request.build_opener(*handlers)

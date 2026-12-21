@@ -135,7 +135,18 @@ def main(node: str, langserver: str, folder: str, python: str) -> None:
     settings = {"python": {"pythonPath": python} if python != "-" else {}, "python.analysis": {}}
     server = Server([node, langserver, "--stdio"], root, settings)
     try:
+        seen_dirs: set[tuple[int, int]] = set()
         for directory, names, files in os.walk(root, followlinks=True):  # the run's mirror links its folders
+            try:
+                stat_info = os.stat(directory)
+            except OSError:
+                names[:] = []
+                continue
+            dir_key = (stat_info.st_dev, stat_info.st_ino)
+            if dir_key in seen_dirs:
+                names[:] = []
+                continue
+            seen_dirs.add(dir_key)
             names[:] = sorted(name for name in names if name not in SKIP and not name.startswith("."))
             for name in sorted(files):
                 if not name.endswith(".py"):

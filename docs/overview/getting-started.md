@@ -3,7 +3,9 @@
 [← Safety model](safety-model.md) · [First map 3 of 3](../README.md#make-your-own-map) · [The map model →](../concepts/map-model.md)
 
 For a first map, choose one project and one question, such as “Which function handles this request?”
-You can start with the code alone. Running tests, starting the project's app and turning on a model are optional.
+To explore without starting anything, [open a saved map](../../README.md#quick-start).
+A new analysis can run tests and apps by default. Review the [execution settings](safety-model.md#what-runs-by-default)
+before starting. Daodan's own model engines are optional.
 
 1. Check the [requirements](#requirements) and [what runs on your platform](#platforms).
 2. For a public GitHub repository, use the [Windows window](#windows-window) or the
@@ -103,15 +105,15 @@ the same server as a stdio command: `daodan mcp --project <folder>`.
    browser. The interface is in Italian.
 2. Enter the address of a public GitHub repository, `https://github.com/<owner>/<name>`, and choose a branch. The App
    offers `main` first, then `master`, then the repository's default. It takes no login.
-3. The App clones that branch (one commit, no submodules) and runs the nine steps. One repository and branch is
-   active at a time.
+3. Check **Esegui i test e le app del progetto** before starting. Leave it on to run the selected tests and
+   apps in Kiri or turn it off to skip observation. Build tools can still run in Kiri. The App remembers
+   the switch and clones one commit without submodules.
 4. When a container step asks for a host that is not a package registry or a toolchain download host, the App holds
    the connection and asks you. `once` and `no` apply to this analysis. `always` and `block` are kept for the project
    ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
-5. When the analysis ends, explore the graph, the code, the entry points and the flows. Step 7 lists the tests and
-   starts it could run. Choose **Sì, esegui tutto** to run all eligible commands in the container or
-   **No, salta** to leave observation off. Open the project history to see each revision's steps and results
-   ([ADR](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
+5. Explore the graph and follow a flow to its source. Open the [project history](surfaces.md#read-a-projects-history)
+   to see which steps ran for that revision. Check the [observed steps and gaps](../concepts/gaps.md#reading-a-trace-in-the-app-or-mcp)
+   before concluding that a request completed.
 
 If a command needs a private setting, check whether it reads the file or the process environment.
 The App's selector sets process variables. For a program that opens `.env` directly, see
@@ -150,8 +152,9 @@ daodan snapshot plan OUT/manifest.sqlite
 ```
 
 - `scope` counts the files a run would read, by language, with the same perimeter the analysis uses.
-- `write` runs steps 1–4 and 6 and returns. Steps 5, 7 and 8 go on in a background process. `--no-engine` skips them.
-  Use `--run-commands none` for static analysis or `--run-commands preselected` to use the preselection instead of saved choices.
+- `write` runs steps 1–4, 6 and 9 during discovery. The background pass adds call resolution, observation
+  and graph assembly, then rechecks dependencies. `--no-engine` skips the background pass.
+  Use `--run-commands none` to skip observation or `--run-commands preselected` to override saved choices.
 - For dependency alerts, run `daodan security update --watch` under the account running Daodan. Step 9 uses
   the resulting local catalog even on a static analysis. See [Dependency security](../architecture/services/security.md)
   for rechecking an existing snapshot.
@@ -175,9 +178,9 @@ terms in the [glossary](../concepts/glossary.md).
 
 ## Turn on a model
 
-Models are off by default. With no engine configured, Daodan sends no text to any model. UI detection in step 4 writes a
-stub `ui.json` with the gap `ui_model_unavailable`, and the `commands` task in step 7 writes a stub
-`commands-box.json`. The rest of the analysis is the same
+Daodan's own model engines are off by default. Without an engine, UI detection in step 4 writes a
+stub `ui.json` with the gap `ui_model_unavailable`. Delegated tasks such as stack review and command
+discovery also record stubs. The analysis can continue using evidence from source and tools
 ([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
 
 Every model call goes through the Mukade command-line tool. Vago finds the coding-agent harnesses installed on the
@@ -193,13 +196,15 @@ An engine is one of these:
   servers such as Ollama, vLLM and `llama-server`.
 - a local harness: `claude_code`, `codex`, `opencode`, `pi`, `hermes`, `deepseek_harness` or `antigravity`.
 
-Three settings turn models on, each for its own work:
+Choose the setting for the work you want the model to do. A task-specific setting takes precedence
+over the shared `DAODAN_TASK` setting.
 
 | Work | Setting | Kept |
 |---|---|---|
 | The App: questions, and the link rules and system map it writes after each fresh analysis | In the App, the screen «Motore e domande» (engine and questions), section «Motore» (engine). For work that reads the map through Daodan's tools, only `remote`, `claude_code` and `codex` qualify. `DAODAN_ENGINE` and the `DAODAN_API_*` variables, where set, take precedence over the saved setting. | `settings.sqlite` in the work folder. The key goes to the system's credential store (`keyring`), never to a file. |
-| The `commands` task of step 7, which checks and proposes test and start commands | `DAODAN_TASK_COMMANDS`, or `DAODAN_TASK` for every delegated task | The environment of the process that starts the analysis |
-| UI detection in step 4 (`ui.json`) | `DAODAN_UI_ENGINE` | The same |
+| Step 4 review of hosts and module technologies | `DAODAN_TASK_HOSTS` and `DAODAN_TASK_STACK_REVIEW` | Process environment |
+| Step 4 UI detection (`ui.json`) | `DAODAN_UI_ENGINE` or the [UI model settings](../architecture/services/ai-touchpoints.md) | Process environment |
+| Step 7 command discovery | `DAODAN_TASK_COMMANDS` | Process environment |
 
 Each of these variables holds a JSON object. The key is never in it: `api_key_env` names the variable that holds
 the key.
@@ -209,9 +214,10 @@ DAODAN_TASK_COMMANDS='{"engine": "remote", "base_url": "https://api.openai.com/v
 DAODAN_UI_ENGINE='{"engine": "claude_code"}'
 ```
 
-A command a model proposes is stored as `proposto` (proposed). It runs only after you confirm it in the App. Turning a
-model on sends project text to it, with secrets masked by the secret check
-([Safety model](safety-model.md)). Every place a model enters, and the other settings of UI detection, are in
+A command a model proposes is stored as `proposto` (proposed). Daodan leaves it out of the preselection.
+[Selecting it in the App](../architecture/steps/07-run-and-observe.md#contract-departures) is enough to let it run.
+Turning a model on can send project text to it. Check the [limits of secret masking](safety-model.md#remaining-risks)
+before enabling one. The available tasks and UI detection settings are in
 [AI touchpoints](../architecture/services/ai-touchpoints.md). The delegated tasks are described in
 [`daodan/core/delegated_tasks/README.md`](../../daodan/core/delegated_tasks/README.md).
 

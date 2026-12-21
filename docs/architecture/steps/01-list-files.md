@@ -13,6 +13,10 @@ which files are not the project's own code. Every later step reads this inventor
 detecting a language again. What the inventory is and who reads it is in the
 [data model](../../concepts/data-model.md).
 
+The inventory includes `.nix` and `.pbxproj` as file-level documents.
+Step 3 reads [build tool evidence](../../../benchmarks/stack-coverage/build-tools.md)
+from these files. Step 2 does not extract code symbols from them.
+
 ## Contract
 
 | Aspect | Value |
@@ -48,13 +52,13 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
      `scope.git_ignore` is `unavailable` and no ignore rule applies;
    - a dot directory, except the project's configuration folders `READ_DOT_DIRECTORIES` (`.config`, `.github`,
      `.maestro`, `.mise`);
-   - a dependency or build folder, `DEPENDENCY_DIRS` (`__pycache__`, `build`, `dist`, `node_modules`, `target`,
-     `vendor`, `venv`), unless Git answered, tracks a file in it and Linguist does not call it vendored
-     (`Perimeter._committed`): a `src/build/` or `build/package/` the project commits is walked, a committed
-     `node_modules/`, `vendor/` or `dist/` is not. Vendored is what the project's `.gitattributes` says with
-     `linguist-vendored`, else Linguist's expressions over the path from the work tree's top, as the inventory reads a
-     file. Without Git the name prunes. Both lists are data of
-     `daodan/formats/data/file-formats.json`;
+   - a dependency or build folder in `_PRUNABLE_DIRS` (`__pycache__`, `build`, `dist`, `node_modules`, `target`,
+     `venv`), unless Git answered, tracks a file in it and Linguist does not call it vendored
+     (`Perimeter._committed`). The walk includes a committed `src/build/` or `build/package/` in that case.
+     The project's `.gitattributes` can set or unset the label with
+     `linguist-vendored`. Otherwise Linguist's expressions apply from the work tree's top. Without Git the
+     name prunes. The walk allows `vendor/` even without Git so bundled sources can supply evidence.
+     The format register still identifies it as a dependency location for attribution.
    - a symbolic link or a Windows junction, whether or not its target exists.
 
    `source_files.scope_record` writes what was pruned into the header's `scope`: the dot directories, the dependency
@@ -63,6 +67,9 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    document, a presentation file, a stack source, a build file or manifest, a file without extension in a build
    folder, and an environment file by its name (`secrets.ENV_PATTERNS`: `.env`, `.env.*`, `.env-*`, `.env_*`, `.flaskenv`,
    `.flaskenv.*`, and Linguist's `*.env`). A name that suggests a secret does not exclude a file.
+   The manifest list includes the exact names `Podfile` and `Podfile.lock` for CocoaPods.
+   Both remain file-level inputs. Inventory reads the files without evaluating Ruby, declaring a
+   build unit or resolving any pod versions. Other lockfiles still need their own format entry.
    The [content checks](../services/secrets-and-masking.md#environment-files-by-name) apply when the
    source reader, command discovery or Kiri uses it.
 4. **Row.** The file is read once through `confinement.read_source` (a regular file only, up to `MAX_FILE_BYTES`),
@@ -72,8 +79,8 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    structured rules of `formats/rules/` (`sql_rowtype.py` for `%TYPE` and `%ROWTYPE`; `header.py`, which reads a `.h`
    file with the C and C++ tree-sitter grammars and Objective-C directives), then the extension's own language:
    63 extensions over 17 languages (`SOURCES`). A row with `language: null` is hashed and never parsed.
-6. **`excluded`.** `file_inventory.excluded` gives each walked path the first reason that holds of `vendored`,
-   `generated`, `documentation`, else `binary`. A reason holds when `.gitattributes` sets `linguist-vendored`,
+6. **`excluded`.** `file_inventory.excluded` gives each walked path the first applicable reason in the order
+   `binary`, `generated`, `documentation`, `vendored`. A reason holds when `.gitattributes` sets `linguist-vendored`,
    `linguist-generated` or `linguist-documentation` (`git check-attr`), or when Linguist's static path expressions
    match; an attribute can also unset a reason. Expressions that match a folder of `READ_DOT_DIRECTORIES` are left
    out, so CI files under `.github/` stay the project's own. A generated file is known only from `.gitattributes`
@@ -81,13 +88,20 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    [ADR](../../adr/2026-11-27-use-github-linguist-only-as-pinned-static-data.md)). `binary` is what `git grep -I`
    tells. A dependency folder the walk pruned and Git does not ignore is named by the same rules. A folder whose
    files all share one reason collapses into one `folder/` entry (`grouped`).
+   The path-based documentation label exempts Python dependency inputs directly under a top-level
+   `doc/`, `docs/` or `documentation/` folder. This covers `pyproject.toml`, `uv.lock` and pip requirements
+   files. Explicit attributes and binary detection still apply. Prose and examples below the folder
+   keep their labels. See the [three documentation projects](../../../benchmarks/stack-coverage/ownership.md).
 7. **`unread`.** The header counts, by Linguist name and type, the walked files no language reader reads: files of a
    kind the snapshot does not record, and inventoried files with `language: null`. A suffix that several languages
    list stays under the suffix with its `candidates`.
 8. **`git`.** `source_files.git_info` records commit, branch and `dirty`. Where a tracked file declares a Git filter,
    or Git does not say, `git status` is not run and `dirty` is `null` with `dirty_unknown`.
 
-`excluded` is metadata for later steps and the map: Step 2 reads every inventoried file, excluded or not.
+Step 2 reads every inventoried file. A `vendored` label affects language statistics and records a dependency's
+origin in [the stylesheet graph](05-link-calls.md). The file still supplies declarations and references.
+Steps 3 and 9 retain evidence from these files, including JavaScript and CSS in `vendor/` and manifests under
+`cache/`. The usual ignore, link, format, size and readability checks still apply.
 
 Every reader that holds the inventory against the tree (`snapshot.compare_files`, the lexical index, scope selection,
 the semantic map, the scope confirmation) asks `file_inventory.inventoried_paths`: the walk less what this step leaves

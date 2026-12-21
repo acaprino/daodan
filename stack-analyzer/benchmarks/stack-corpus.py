@@ -29,15 +29,16 @@ from pathlib import Path, PurePosixPath
 def fetch(corpus, trees):
     failed = []
     for source in sorted((corpus / "fixtures").glob("*/source.json")):
-        pin = json.loads(source.read_text())
+        pin = json.loads(source.read_text(encoding="utf-8"))
         dest = trees / source.parent.name
         if (dest / ".fetched").exists():
             continue
         dest.mkdir(parents=True, exist_ok=True)
-        env = {**os.environ, "GIT_LFS_SKIP_SMUDGE": "1"}
+        env = {**os.environ, "GIT_LFS_SKIP_SMUDGE": "1", "GIT_TERMINAL_PROMPT": "0"}
         git = ["git", "-c", "core.hooksPath=/dev/null", "-c", "advice.detachedHead=false", "-C", str(dest)]
         subprocess.run(["git", "init", "-q", str(dest)], check=True)
-        subprocess.run(git + ["remote", "add", "origin", pin["repo"]], check=False, capture_output=True)
+        if subprocess.run(git + ["remote", "set-url", "origin", pin["repo"]], check=False, capture_output=True).returncode != 0:
+            subprocess.run(git + ["remote", "add", "origin", pin["repo"]], check=True, capture_output=True)
         # A busy remote or proxy fails one fetch now and then: try again, then leave the fixture out and go on.
         for attempt in range(1, 4):
             fetched = subprocess.run(git + ["fetch", "-q", "--depth", "1", "origin", pin["commit"]], env=env).returncode == 0
@@ -62,9 +63,9 @@ def inventory(root, local):
     files = []
     for folder, dirs, names in os.walk(root):
         dirs[:] = sorted(d for d in dirs if d != ".git" and not os.path.islink(os.path.join(folder, d)))
-        rel_folder = os.path.relpath(folder, root)
+        rel_folder = Path(folder).relative_to(root)
         for name in names:
-            rel = name if rel_folder == "." else PurePosixPath(rel_folder, name).as_posix()
+            rel = (rel_folder / name).as_posix()
             if os.path.islink(os.path.join(folder, name)) or (local and rel in ("expected.json", "source.json")):
                 continue
             files.append(rel)
@@ -100,12 +101,12 @@ def perimeter(root, files, excluded):
 def run(package, root, skip, ignore):
     with tempfile.TemporaryDirectory() as tmp:
         perim, out = Path(tmp, "perimeter.json"), Path(tmp, "out.json")
-        perim.write_text(json.dumps({"skipDirs": skip, "ignore": ignore}))
+        perim.write_text(json.dumps({"skipDirs": skip, "ignore": ignore}), encoding="utf-8")
         done = subprocess.run(["node", str(Path(package, "dist/cli.mjs")), str(root), "--output", str(out),
                                "--perimeter", str(perim)], cwd=tmp, capture_output=True, text=True, timeout=900)
         if done.returncode != 0 or not out.exists():
             raise RuntimeError(f"{package} on {root}: exit {done.returncode}: {done.stderr[-500:]}")
-        return json.loads(out.read_text())
+        return json.loads(out.read_text(encoding="utf-8"))
 
 
 def technologies(payload, snapshot):
@@ -127,10 +128,10 @@ def compare(corpus, trees, packages, output):
     sys.path.insert(0, str(corpus))
     import score  # Daodan's scorer, from the corpus
 
-    catalog = json.loads((daodan / "daodan/data/linguist-catalog.json").read_text())
+    catalog = json.loads((daodan / "daodan/data/linguist-catalog.json").read_text(encoding="utf-8"))
     excluded_by = [re.compile(p) for p in catalog["vendor"] + catalog["documentation"]]
-    registry = {e["id"]: e for e in json.loads((daodan / "daodan/data/service-registry.json").read_text())["entries"]}
-    record = json.loads((corpus / "results/daodan_stack.json").read_text())["fixtures"]
+    registry = {e["id"]: e for e in json.loads((daodan / "daodan/data/service-registry.json").read_text(encoding="utf-8"))["entries"]}
+    record = json.loads((corpus / "results/daodan_stack.json").read_text(encoding="utf-8"))["fixtures"]
 
     def evaluate(fixture):
         local = not (corpus / "fixtures" / fixture / "source.json").exists()
@@ -141,7 +142,7 @@ def compare(corpus, trees, packages, output):
         skip, ignore = perimeter(root, kept, excluded)
         if local:
             ignore = sorted(set(ignore) | ({"expected.json", "source.json"} & set(os.listdir(root))))
-        expected = json.loads((corpus / "fixtures" / fixture / "expected.json").read_text())
+        expected = json.loads((corpus / "fixtures" / fixture / "expected.json").read_text(encoding="utf-8"))
         result = {}
         for package in packages:
             kinds = technologies(run(package, root, skip, ignore), set(kept))
@@ -162,15 +163,16 @@ def compare(corpus, trees, packages, output):
             report[fixture] = result
     totals = {package: {"expected": sum(r[package]["expected"] for r in report.values()),
                         "found": sum(r[package]["found"] for r in report.values())} for package in packages}
-    output.write_text(json.dumps({"packages": packages, "totals": totals, "fixtures": report}, indent=1) + "\n")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps({"packages": packages, "totals": totals, "fixtures": report}, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(totals, indent=1))
 
 
 if __name__ == "__main__":
-    command, args = sys.argv[1], sys.argv[2:]
-    if command == "fetch":
+    command, args = (sys.argv[1], sys.argv[2:]) if len(sys.argv) > 1 else ("", [])
+    if command == "fetch" and len(args) == 2:
         fetch(Path(args[0]), Path(args[1]))
-    elif command == "compare":
+    elif command == "compare" and len(args) == 4:
         compare(Path(args[0]), Path(args[1]), args[2].split(","), Path(args[3]))
     else:
         raise SystemExit("Expected fetch CORPUS TREES or compare CORPUS TREES PACKAGE_DIR[,PACKAGE_DIR...] REPORT.json")

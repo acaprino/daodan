@@ -19,7 +19,6 @@ from daodan.core import (
     project_rows,
     visual,
 )
-from daodan.core.premap import profiles as premap_profiles
 
 
 def _git_commit(project: Path) -> None:
@@ -153,9 +152,6 @@ def _build_bank_of_anthos_style_run(tmp_path: Path, *, extra_client: str = "") -
     run_dir = service.root / "runs" / "r1"
     manifest = run_dir / "snapshot" / "manifest.sqlite"
 
-    # Run premap reader for multi-directory ConfigMap profiles (no container needed for reader-rank source).
-    premap.write(manifest, sources=[premap_profiles.FILES_READER])
-
     rules = {
         "schema": flows.RULES_SCHEMA,
         "rules": [
@@ -184,7 +180,9 @@ def test_multiple_profile_edges_never_mask_a_missing_route(tmp_path):
     links = flows.cached_links(manifest, flows.load_rules(manifest.with_name("flow-rules.json")))
     assert len([e for e in links["edges"] if e.get("route")]) == 4
     assert (links["routes"]["called"], links["routes"]["linked"]) == (3, 2)
-    assert any("/no-handler" in gap["reason"] for gap in links["gaps"])
+    missing, = [gap for gap in links["gaps"] if "/no-handler" in gap["reason"]]
+    assert missing["kind"] == "unmatched_route" and missing["remedy"]
+    assert missing["key"][-1] == "/no-handler"
 
 
 @pytest.mark.usefixtures("secretlint_token")
@@ -194,7 +192,7 @@ def test_payment_to_contact_diverges_between_standard_and_monolith_profiles(tmp_
     project, run_dir, manifest, lines = _build_bank_of_anthos_style_run(tmp_path)
 
     # 1. Premap recorded both profiles with exact ConfigMap line numbers.
-    recorded = json.loads(premap.path(manifest).read_text(encoding="utf-8"))
+    recorded = premap.current(manifest)
     by_prof = {row["profile"]: row for row in recorded["profiles"]}
     assert set(by_prof) == {"kubernetes-manifests", "ledgermonolith"}
     assert by_prof["kubernetes-manifests"]["config"]["config_lines"]["service-api-config.TRANSACTIONS_API_ADDR"] == (

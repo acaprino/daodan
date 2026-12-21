@@ -1,6 +1,6 @@
 // Pure flow step projection and bidirectional step <-> edge selection shared by the map and the App.
 import type { Evidence, FlowDetail, FlowEdge, FlowStep } from './projection.ts';
-import { LINK_LABEL, proofLabel } from './words.ts';
+import { LINK_LABEL, stepProofLabel } from './words.ts';
 
 export type StepRow = {
   n: number;
@@ -73,7 +73,7 @@ export function stepRowOf(step: FlowStep): StepRow {
     proofs: stepProofSites(step),
     origin: relation.origin ?? null,
     route: relation.route?.length ? relation.route.slice(1).join(' ') || relation.route.join(' ') : null,
-    proofNote: proofLabel(relation.confidence, relation.conflict) || null,
+    proofNote: stepProofLabel(relation) || null,
     condition: condition || null,
     profile: profile || null,
     relationSource: relation.source,
@@ -142,21 +142,6 @@ export function flowEdgeIds(flow: FlowDetail | null): Set<string> {
   return ids;
 }
 
-// All step numbers that traverse each view edge id (a cycle revisiting the same edge yields e.g. `[1, 3]`).
-export function flowStepNumbersByEdge(flow: FlowDetail | null): Map<string, number[]> {
-  const byEdge = new Map<string, number[]>();
-  for (const step of flow?.steps ?? []) {
-    if (!step.edge) continue;
-    const nums = byEdge.get(step.edge);
-    if (nums) {
-      if (!nums.includes(step.n)) nums.push(step.n);
-    } else {
-      byEdge.set(step.edge, [step.n]);
-    }
-  }
-  return byEdge;
-}
-
 // Edge selected on canvas -> step numbers highlighted in the flow's step list.
 export function stepsForEdge(flow: FlowDetail | null, edgeId: string | null): Set<number> {
   if (!flow || !edgeId) return new Set();
@@ -165,11 +150,6 @@ export function stepsForEdge(flow: FlowDetail | null, edgeId: string | null): Se
     if (step.edge === edgeId) matched.add(step.n);
   }
   return matched;
-}
-
-// Step chosen in the list -> exact view edge id to highlight on the canvas (`null` if internal/unmatched).
-export function edgeForStep(flow: FlowDetail | null, stepNumber: number): string | null {
-  return flow?.steps.find(step => step.n === stepNumber)?.edge ?? null;
 }
 
 export function cycleStepsPrefix(numbers: readonly number[] | undefined): string | null {
@@ -223,7 +203,8 @@ export function flowPathProjection(
     if (step.edge === null && step.edge_reason) continue;
     const pairKey = `${step.source}->${step.target}`;
     const existing = fallbackByPair.get(pairKey);
-    const uncertain = Boolean(step.relation.conflict) || step.relation.confidence === 'uncertain';
+    const uncertain = Boolean(step.relation.conflict) || step.relation.confidence === 'uncertain'
+      || step.relation.handler_confidence === 'uncertain';
     if (existing) {
       if (!existing.kinds.includes(step.relation.type)) existing.kinds.push(step.relation.type);
       if (step.relation.label && !existing.labels?.includes(step.relation.label)) {

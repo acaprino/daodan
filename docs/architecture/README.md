@@ -9,8 +9,9 @@ The [shop example](../overview/what-is-daodan.md) crosses three parts of the ana
 
 To study the whole analysis, start at [step 1](steps/01-list-files.md).
 For a particular component, jump to the [steps](#steps), [shared services](#services) or
-[graph algorithms](#graph-algorithms). The [pipeline catalog](../pipeline/index.html) lists the tools used for
-each language and framework.
+[graph algorithms](#graph-algorithms). Use the [pipeline catalog](../pipeline/index.html) for the tools
+in each step. For a specific project, check [technology support](../technology-support.md),
+[stack detection](../reference/stack-catalog.md) and [tested UI controls](services/ui-agent/lettori.md#copertura-per-interfaccia).
 
 ## The pipeline
 
@@ -73,7 +74,7 @@ The last column is the step's `EXECUTES` (`no` or `container`). No step runs any
 | How filtered views preserve connections and their evidence | [Arrows through hidden nodes](services/hidden-node-projection.md) | `daodan/core/app_view.py`, `system_levels.py`, `graph_algorithms.py` |
 | Desktop windows: from a Python start to the calls a click runs, with the reader of each toolkit | [Desktop windows](services/desktop-windows.md) | `daodan/core/script_discovery/launchers.py`, `preparation/display.py`, `dynamic/app.cjs`, `window_probe.py`, `window_reader.py`, `window_tk.py`, `python_record.py` |
 | UI agent benchmark on Chromium, Tkinter and GTK | [UI agent](services/ui-agent/README.md) · [Private MCP tools](services/ui-agent/contratto-mcp.md) · [Adapters](services/ui-agent/adattatore.md) | [Session](../../benchmarks/ui-vision/ui_agent.py), [shared driver](../../benchmarks/ui-vision/agent_driver.cjs), [web](../../benchmarks/ui-vision/agent.cjs), [desktop](../../benchmarks/ui-vision/agent_desktop.cjs), [verdict](../../benchmarks/ui-vision/agent_probe.py) |
-| Review | [Review](services/review.md) | `daodan/review/`, `daodan/core/review_roster.py`, `review_guard.py`, `review_html.py`, `plugins/senior-review/` |
+| Review | [Review](services/review.md) · [Maintainer playbook](review-playbook.md) | `daodan/review/`, `daodan/core/review_roster.py`, `review_guard.py`, `review_html.py`, `plugins/senior-review/` |
 
 Standalone packages, each with its own README:
 
@@ -96,7 +97,6 @@ The linked section gives the details.
 | `find_entry_points` | The step writes the routes and pages in `entry-points.json` | The tree-sitter entry readers of `entries.py` and the union of the sources (`entry_points.one_entry`) run with the links, in `flows.link_facts`; their rows are kept in `entry-candidates.json` | [05](steps/06-find-entry-points.md#contract-departures) |
 | `assemble_graph` | The step writes the static links | The links are `flow-links.json`, a cache that any reader of `flows.cached_links` writes first. Its key includes the link readers and strategies (`flows._links_reader_digest`) | [08](steps/08-assemble-graph.md#contract-departures) |
 | `assemble_graph` | Registries are data: a new entry is a row, not a branch in the code | Tauri is named in the link code: `link_strategies.IpcCommandAdapter`, and the `tauri_event` branch of `flows.link_facts` | [08](steps/08-assemble-graph.md#contract-departures) |
-| `link_calls`, `find_entry_points` | A step writes only its own records | `entry_points.write` and `engine_pass.index_stage` fall back to `premap.ensure`, which can write Step 4's `premap.json` | [05](steps/06-find-entry-points.md#contract-departures) · [06](steps/05-link-calls.md#contract-departures) |
 | `run_and_observe` | A step knows no model engine; a `proposto` command runs only once confirmed | The step resolves the engine of the `commands` task itself, reads `ui.json` outside its declared inputs, and runs a ticked `proposto` command under `chosen` | [07](steps/07-run-and-observe.md#contract-departures) |
 | `assemble_graph` | The step declares its inputs | The step also reads `premap.json`, which `INPUTS` does not name | [08](steps/08-assemble-graph.md#contract-departures) |
 | `assemble_graph` | The step joins the facts of the other steps | `AssembleGraph.routes` also applies the link rules a model wrote, when `flow-rules.json` exists | [08](steps/08-assemble-graph.md#contract-departures) · [AI touchpoints](services/ai-touchpoints.md#contract-departures) |

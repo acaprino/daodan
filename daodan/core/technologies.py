@@ -35,13 +35,14 @@ from daodan.core import graph_algorithms  # noqa: E402
 from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM, package_scopes  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import premap  # noqa: E402
+from daodan.core import python_manifests  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import stack_recognition  # noqa: E402
 from daodan.core import versions  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
-MATCHER_VERSION = 14  # Cache identity for recognition and attribution changes within the v1 output format.
+MATCHER_VERSION = 17  # Cache identity for recognition and attribution changes within the v1 output format.
 
 
 def _versions_only(rel: str | None) -> bool:
@@ -157,6 +158,16 @@ def owned_files(unit: dict, physical: list[dict], requirements: dict[str, tuple]
     """The files whose declarations are a module's: its own, the requirements of its Python folders and a compose
     service's sites."""
     owned = _module_files(unit, physical)
+    if unit["provenance"] == "virtual":
+        # The fallback tree contains files of projects whose model has not produced a build module.
+        # Keep their declarations at project level until the model supplies an owner. Requirements
+        # already have a home from pip includes. The same manifest pair selects the frozen uv model.
+        for folder, files in requirements.items():
+            if folder not in unit["paths"]:
+                owned.difference_update(files)
+        for folder in python_manifests.uv_projects(owned, owned):
+            if folder not in unit["paths"]:
+                owned.difference_update((f"{folder}/pyproject.toml", f"{folder}/uv.lock"))
     for folder in python_roots(unit):
         owned.update(requirements.get(folder, ()))
     if unit["kind"] == "compose-service":
@@ -441,7 +452,8 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
             **({"host_hints": hints} if hints else {}),
             "inputs_digest": digest, "stack_digest": recognized["inputs_digest"],
             "technologies": entries, "mentioned": mentioned, "units": units,
-            "configured_services": configured, "modules": all_modules,
+            "configured_services": configured, "image_registries": service_registry.image_registries(facts, left_out),
+            "modules": all_modules,
             "checkers": recognized["checkers"], "gaps": [*recognized["gaps"], *kept]}
 
 
@@ -493,9 +505,10 @@ def fresh(manifest: Path, *, facts: dict | None = None) -> dict | None:
     if stack is None:
         return None
     if facts is None:
-        if premap.state(manifest)["state"] != "fresh":
+        try:
+            facts = premap.current(manifest)
+        except premap.Unavailable:
             return None
-        facts = premap.ensure(manifest)
     digest = _inputs(manifest, facts, stack, readonly=True)[0]
     return _read(manifest, digest) if digest else None
 
@@ -506,13 +519,13 @@ def state(manifest: Path, *, facts: dict | None = None) -> str:
     return "stale" if path(manifest).is_file() else "missing"
 
 
-def ensure(manifest: Path, *, facts: dict | None = None) -> dict:
-    """The record of `manifest`, derived and written again when it is not fresh: the stack step's record first, whose build
-    tools choose the pre-map's sources, then the pre-map."""
+def ensure(manifest: Path, *, facts: dict | None = None, recognized: dict | None = None) -> dict:
+    """Refresh the technology projection using supplied facts or an existing, current pre-map."""
     manifest = Path(manifest).resolve()
+    if facts is None:
+        facts = premap.current(manifest)
     registry = service_registry.load()
-    stack = stack_recognition.ensure(manifest, registry)
-    facts = premap.ensure(manifest) if facts is None else facts
+    stack = recognized if recognized is not None else stack_recognition.ensure(manifest, registry)
     inputs = _inputs(manifest, facts, stack)
     record = _read(manifest, inputs[0])
     if record is None:

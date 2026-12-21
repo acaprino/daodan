@@ -1,5 +1,5 @@
 // What the page draws from: one object, a new one at each change. `repository.ts`, `plan.ts`, `path.ts`, `notices.ts` and `graph.ts` read it.
-import type { FlowDetail, FlowSummary } from '../src/projection.ts';
+import type { FlowDetail, FlowSummary, ViewGap } from '../src/projection.ts';
 import type { CommandDraft, EnvDrafts, Picks } from './commands.ts';
 import type { Reply } from './egress.ts';
 import type { Graph } from './graph.ts';
@@ -26,7 +26,9 @@ export type Premap = PremapFound & { dependencies: (Dependency & { unit: string 
 // An entry point: what starts it, where, and the function that answers.
 export type Entry = { kind: string; name: string; method: string; site: string; handler: string };
 // The calls the link rules join to nothing, the first of them, and how many they are.
-export type Unlinked = { gaps: { site: string; symbol: string; reason: string }[]; count: number };
+export type Unlinked = {
+  gaps: (ViewGap & { site: string; symbol: string })[]; count: number; available?: boolean; source_gap_count?: number;
+};
 
 export const ORPHAN_WRITES = Symbol('orphan writes');  // a view of its own, never sent to the server as a card's id
 export type PathCard = {

@@ -48,6 +48,14 @@ these conventions in the brief. Reuse existing contracts and native report forma
   file relies on. An answer is a lead and never evidence: read the source it
   names, at its `site`, and cite that. A link marked `uncertain` is an
   alternative nobody proved, and an empty or incomplete answer proves nothing.
+  An end whose `confidence` is `observed` was executed by a test or an app
+  visit of that run. The graph lists it in a call's `observations`, beside the
+  proven target where there is one; a trace gives it as a second link, origin
+  `osservato`, at the same site. It shows the call reaches that callee, never
+  that it reaches only that one, and it holds for the code the run saw. Where
+  the candidate changed neither end, name it in `trigger` with its `resolver`.
+  A call with no observed end says nothing about execution: it may be
+  unexecuted, mocked or not joined.
   Such a premise is `shared-context` or `mixed`.
 - Establish a reachable trigger, violated requirement and observable consequence.
   A pattern or missing preferred technique alone proves nothing. Where the
@@ -69,7 +77,17 @@ use `[]` when unassigned. Shared worker identity does not merge assignments/scop
 Finish assigned checks or name unchecked scope and cause. Read counts, budget
 exhaustion and absence of findings never prove completion. Preserve evidence in
 one report; the coordinator routes concise cross-reviewer notes after independent
-delivery. Static inspection and runtime exercise are distinct coverage facts.
+delivery. Static inspection and runtime exercise are distinct coverage facts. A
+`complete` trace can have zero observed steps. Check `source_gap_count`, profile
+and revision before relying on its scope. A captured request only establishes
+sending. Treat a passive ZAP alert as a lead and verify its premise independently.
+
+For each missing check give a `reason` explaining which conclusion remains open,
+its `path` when file-specific, and a `remedy` when known. Set `impact` to `required`
+when it prevents a mandatory check, or `advisory` for an additional limitation.
+Omit `path` for a job-wide gap. Repeat required limitations in the relevant
+member's `gaps` and keep the affected files in `partial`. A shared prerequisite
+can keep the entire job open. Never report a missing check as a product defect.
 
 ## Deliver once
 
@@ -84,8 +102,9 @@ the job's `job_id`, `reviewer` (its role), `specialist_ids`, `scope_id`,
 `candidate` and `body_sha256`, `member_results` (one row for each of
 `specialist_ids`, with exactly the keys `specialist_id`, `status` `delivered` or
 `failed`, `coverage` `complete` or `incomplete`, `findings` (its finding IDs) and
-`gaps`), `read` (assigned files and `map` documents read in full) and `partial`
-(file → why its reading or checks are incomplete, even after a full reading). A
+`gaps`), `read` and `partial`. In `read` list assigned files and `map` documents
+read in full plus the `context_paths` where you checked the required symbols.
+Record a missing or incomplete read or check in `partial` with its path and cause. A
 file in `partial` neither fails the result nor makes a member incomplete; `failed`
 and `incomplete` mean the job or member could not conclude its other assigned
 files. Write no second report.

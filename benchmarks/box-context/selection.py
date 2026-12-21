@@ -126,20 +126,25 @@ if __name__ == "__main__":
     if said.step == "given":
         result = given(said.paths[0].resolve())
     elif said.step == "ask":
-        scratch = Path(tempfile.mkdtemp(prefix="selection-"))  # the engine's empty folder, as `ask.py` keeps it
-        tempfile.tempdir = str(scratch)
         chosen_model = said.model or ("" if said.engine == "remote" else "sonnet")
-        result = ask(
-            json.loads(said.paths[0].read_text(encoding="utf-8")),
-            chosen_model,
-            said.runs,
-            engine_name=said.engine,
-            endpoint=said.endpoint,
-        )
+        with tempfile.TemporaryDirectory(prefix="selection-") as scratch:  # the engine's empty folder, as `ask.py` keeps it
+            previous_tempdir = tempfile.tempdir
+            tempfile.tempdir = scratch
+            try:
+                result = ask(
+                    json.loads(said.paths[0].read_text(encoding="utf-8")),
+                    chosen_model,
+                    said.runs,
+                    engine_name=said.engine,
+                    endpoint=said.endpoint,
+                )
+            finally:
+                tempfile.tempdir = previous_tempdir
     else:
         result = gate(*(json.loads(path.read_text(encoding="utf-8")) for path in said.paths))
     text = json.dumps(result, ensure_ascii=False, indent=1) + "\n"
     if said.out:
+        said.out.parent.mkdir(parents=True, exist_ok=True)
         said.out.write_text(text, encoding="utf-8")
     else:
         print(text)

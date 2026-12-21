@@ -15,6 +15,13 @@ Prima di creare o modificare qualsiasi componente della pipeline, **leggi e segu
 linguaggi, servizi, adapter e agenti AI. Per ogni passo usa le interfacce e i meccanismi di registrazione
 previsti e rispetta i contratti di input e output sia nelle chiamate programmatiche sia negli scambi con l’AI.
 
+## Senior Review
+
+Prima di creare o modificare un componente di Senior Review, **leggi e segui il
+[playbook di Senior Review](docs/architecture/review-playbook.md)**. Vale per ruoli, skill, catalogo,
+selezione, assegnazione degli incarichi, copertura, verifica e rendicontazione. Se manca un dato della
+mappa, segui anche il playbook dei servizi di analisi nel passo che produce quel dato.
+
 ## Regole per versione degli esperti (la regola del proprietario, 2026-12-11)
 
 «Gli esperti devono saper gestire anche le singole minor e major version con regole apposite», con «un protocollo di manutenzione e aggiornamento man mano che le tecnologie si aggiornano». L'esperto di una tecnologia (il suo specialista in `daodan/core/preparation/`) conosce le versioni del suo strumento: dove un intervallo di versioni si comporta in modo diverso, la regola sta nella tabella dell'esperto (`VERSION_RULES`), una riga per intervallo. È l'eccezione dichiarata alla regola d'oro e al divieto di overfitting: la regola è dello strumento e delle sue versioni, mai del progetto su cui è stata vista.
@@ -174,6 +181,15 @@ Actions che avvia Modal e ne aspetta la fine è pagato al minuto per non fare nu
 - I rami sono due, e solo due: `main` (ciò che si rilascia) e `develop` (dove si integra). Si lavora sempre su
   `develop`, o su un ramo breve che parte da `develop`, torna in `develop` e poi si cancella. Nessun altro ramo, né
   locale né su GitHub.
+- Per le pull request che gestisce, la sessione principale esegue sempre il merge in `develop` in autonomia,
+  senza chiedere conferma al proprietario. Verifica che la destinazione sia `develop`, risolve eventuali
+  conflitti o errori e procede appena i controlli sull’ultimo commit sono verdi. Dopo il merge verifica
+  l’esito dei controlli su `develop`.
+- Dopo ogni merge la sessione principale elimina in autonomia tutti i rami locali e remoti su GitHub
+  tranne `develop` e `main`. Prima aggiorna i riferimenti e salva in un bundle Git locale, fuori dal
+  repository, eventuali commit assenti da entrambi i rami permanenti. Verifica il bundle prima di
+  eliminare i rami interessati. Preserva le modifiche nei worktree e controlla alla fine l’elenco
+  dei rami sia in locale sia su GitHub.
 - `main` cambia solo con la pull request `develop` → `main`, aperta e unita dal proprietario con un merge commit:
   niente push, squash o rebase (il ruleset su `main`).
 - Un push in `develop` non costruisce nessun pacchetto. Avviato a mano su `develop` (`gh workflow run release.yml
@@ -219,6 +235,9 @@ Nei test automatici di preparazione e avvio dei progetti, inclusi i benchmark, p
   che richiede un modello reale, usa il gateway OpenAI-compatible interno configurato nella cartella Mukade portabile
   [`.mukade/endpoints.json`](.mukade/endpoints.json) (`https://llm.janura.com/v1/`): `janura-fast` per test live e
   prove rapide, `janura-bench` per le black box e i benchmark, `janura` come profilo generale.
+- Il gateway Janura è attivo dal lunedì al venerdì, dalle 8:30 alle 19:00 (ora italiana). Fuori da quella fascia non
+  accetta connessioni, da Modal come dal PC: lancia lì test live, prove, black box e benchmark, e prima di chiamare
+  guasto di rete o di setup una corsa fallita guarda a che ora è partita.
 - Usa `tests/llm_gateway.py` (download on-demand del binario `mukade` in `.mukade/bin/`, ignorato da git, e staging
   esterno di `MUKADE_DATA_DIR` fuori dal repository) e imposta le box con
   `{"engine": "remote", "endpoint": "janura-bench"}` (o `janura-fast` per `DAODAN_UI_ENGINE`).

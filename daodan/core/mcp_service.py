@@ -24,6 +24,7 @@ import sys
 from daodan.core import card_store
 from daodan.core import confinement
 from daodan.core import engine_tools
+from daodan.core import flow_evidence
 from daodan.core import modules as module_graph
 from daodan.core.pipeline import events as pipeline_events
 from daodan.core import resolve_edges
@@ -977,9 +978,10 @@ class MapService:
                         "entry_count": len(links["entries"]), "routes": links["routes"],
                         "stores": {name: {key: len(value) for key, value in store.items()}
                                    for name, store in list(links["stores"].items())[:limit]},
-                        "store_count": len(links["stores"]), "gaps": links["gaps"][:limit],
+                        "store_count": len(links["stores"]),
+                        "gaps": [{**item, **flow_evidence.gap(item, "link")} for item in links["gaps"][:limit]],
                         "gap_count": len(links["gaps"]), "external": links["external"],
-                        "source_gaps": links.get("source_gaps", [])[:limit]}
+                        **self._sources(links, limit)}
             flow = flow_model.trace(links, start, direction)
             if direction != "through":
                 cards_path = manifest.path.with_name("flow-cards.json")
@@ -988,8 +990,7 @@ class MapService:
                 if card is not None or key in cards["cards"]:
                     # The same files can give different proofs after rules or analyzer results change.
                     evidence = hashlib.sha256(json.dumps(flow, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-                    with snapshot.open_snapshot(manifest.path) as store:
-                        hashes = {rel: entry.get("hash") for rel, entry in snapshot.file_headers(store).items()}
+                    hashes = {rel: entry.get("hash") for rel, entry in snapshot.file_headers(manifest).items()}
                 if card is not None:
                     flow_model.check_card(card, flow)
                     cards["cards"][key] = {**card, "evidence": evidence,
@@ -1002,7 +1003,13 @@ class MapService:
                     flow["card"] = {**{name: kept[name] for name in ("name", "type", "text")},
                                     "fresh": not changed and not changed_evidence, "changed_files": changed[:limit],
                                     "evidence_changed": changed_evidence}
-            return {"status": "ok", "run_id": run_id, **self._flow_page(flow, direction, level, limit, manifest.path)}
+            return {"status": "ok", "run_id": run_id, **self._sources(links, limit),
+                    **self._flow_page(flow, direction, level, limit, manifest.path)}
+
+    @staticmethod
+    def _sources(links, limit):
+        sources = links.get("source_gaps", [])
+        return {"source_gap_count": len(sources), "source_gaps": sources[:limit]}
 
     @staticmethod
     def _flow_page(flow, direction, level, limit, manifest):
@@ -1013,6 +1020,8 @@ class MapService:
                 flow[records + "_count"] = len(flow[records])
                 flow[records] = flow[records][:limit]
             return flow
+        gaps = flow_evidence.trace_gaps(flow, keep_edges=True)
+        flow = {**flow, "evidence_summary": flow_evidence.summary(flow["edges"], gaps), "gaps": gaps}
         flow = flow_model.at_level(flow, level, flow_model.file_modules(manifest) if level == "moduli" else {})
         flow["edge_count"] = len(flow["edges"])
         flow["edges"] = flow["edges"][:limit]
@@ -1044,7 +1053,7 @@ class MapService:
             links = flow_model.cached_links(manifest.path, rules)
             flow = (flow_model.investigate(links, start, direction, max_edges=limit) if uncertain
                     else self._flow_page(flow_model.trace(links, start, direction), direction, level, limit, manifest.path))
-            return {"status": "ok", "run_id": run_id, **flow}
+            return {"status": "ok", "run_id": run_id, **self._sources(links, limit), **flow}
 
     def reserve_question(self, run_id, card_id, budget=None):
         """Count model requests before dispatch, including interrupted attempts. The limit is cumulative per run."""

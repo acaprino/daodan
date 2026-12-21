@@ -1,0 +1,11 @@
+{
+  "bottom": [
+    {"root": "docs", "sites": ["docs/requirements.txt:3", "docs/requirements.txt:4"], "present": ["mkdocs", "mkdocs-material"], "absent": ["zensical"]},
+    {"root": ".", "sites": ["Cargo.toml:1"], "absent": ["mkdocs", "mkdocs-material"]}
+  ],
+  "kuvasz": [
+    {"root": "docs", "sites": ["docs/requirements.txt:18", "docs/requirements.txt:20"], "present": ["mkdocs", "mkdocs-material"], "absent": ["zensical"]},
+    {"root": "benchmark", "sites": ["benchmark/pyproject.toml:2", "benchmark/uv.lock:1"], "present": ["uv"]},
+    {"root": ".", "sites": ["settings.gradle.kts:1"], "absent": ["uv", "mkdocs", "mkdocs-material"]}
+  ]
+}

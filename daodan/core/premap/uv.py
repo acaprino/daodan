@@ -24,13 +24,15 @@ from daodan.core.paths import inside
 from daodan.core.premap.origins import origin
 
 NAME, VERSION, RANK = "uv", "0.11.28", "model"  # pinned by the pre-map; the container brings this release
-CACHE_KEYS = ("locked-uv-and-tox-models-v4",)
+CACHE_KEYS = ("locked-uv-and-tox-models-v5",)
 ENV = {"UV_OFFLINE": "1", "UV_PYTHON_DOWNLOADS": "never", "UV_NO_PROGRESS": "1"}
 EXPORT = ["uv", "export", "--frozen", "--all-packages", "--no-hashes", "--format", "pylock.toml"]
 TREE = ["uv", "tree", "--frozen", "--depth", "1", "--universal"]
-# Human-readable terminal output from uv tree. This release has no machine-readable tree output.
-LINE = re.compile(r"^(?P<prefix>[\s│├└─]*)(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^\]]*\])? v(?P<version>\S+)"
-                  r"(?P<rest>.*)$")
+# uv 0.11.28 has no structured tree output (uv-cli/src/lib.rs, DisplayTreeArgs). In uv-resolver/src/lock/export/
+# pylock_toml.rs leaves dependencies empty and cyclonedx_json.rs merges optional and group edges. Read the
+# terminal lines from lock/tree.rs instead. A package without a locked version has no " v..." suffix.
+LINE = re.compile(r"(?P<prefix>[├└]── )?(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^\]]+\])?(?: v\S+)?"
+                  r"(?: \((?P<kind>group|extra): [^)]+\))?(?: \(\*\))?")
 
 
 VIRTUAL = ""  # in `_tree`, the root of a workspace that is no package: its dependency groups (`zizmor v1 (group: dev)`)
@@ -41,11 +43,12 @@ def _tree(text: str) -> dict[str, list[str]]:
     group of a root with no `[project]`, not a package: it and what hangs from it go under `VIRTUAL`."""
     out, current = {}, None
     for line in text.splitlines():
-        match = LINE.match(line)
+        match = LINE.fullmatch(line)
         if not match:
+            current = None
             continue
         if not match.group("prefix"):
-            current = VIRTUAL if "(group:" in match.group("rest") else match.group("name")
+            current = VIRTUAL if match.group("kind") == "group" else match.group("name")
             out.setdefault(current, [])
             if current == VIRTUAL:
                 out[VIRTUAL].append(match.group("name"))

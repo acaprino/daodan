@@ -1,9 +1,10 @@
 # Piano: ambiente e avvio dei moduli pianificati dal modello, corretti dal rapporto di Kiri
 
-**Stato al 13 dicembre 2026** · Il proprietario ha approvato F0, M e F1. Il resto è approvato alle tre invarianti
+**Stato al 20 dicembre 2026** · Il proprietario ha approvato F0, M e F1. Il resto è approvato alle tre invarianti
 qui sotto, ora scritte anche nell'ADR.
-L'[ADR](../adr/2026-12-13-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)
-motiva la scelta. I percorsi sono relativi a `daodan/core/`.
+L'[ADR](../adr/2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)
+motiva la scelta ed è accettato (17 dicembre 2026, decisione del proprietario). I percorsi sono relativi a
+`daodan/core/`.
 
 **La direzione.** Il codice statico raccoglie le evidenze senza scartare. Il modello costruisce il piano di ambiente e
 avvio di ogni modulo. La persona approva il testo esatto. Kiri esegue e riporta gli errori, voce per voce. Il modello
@@ -155,9 +156,10 @@ ripresa di un'analisi interrotta pesano su F0, F3 e F4.
 
 ### F2 · Il modello pianifica
 
-- [x] `module_commands` diventa il compito `commands` della pipeline e sostituisce quello per unità; i file di nessun
-      modulo vanno all'unità di sistema `""`. `runnable` resta l'unico giudice di che cosa parte: il pianificatore
-      pianifica i moduli che `runnable.units` tiene.
+- [x] `module_commands` diventa una variante del compito `commands` della pipeline, scelta dalla sua impostazione, e
+      sostituirà quello per unità quando F5 lo promuove; i file di nessun modulo vanno all'unità di sistema `""`.
+      `runnable` resta l'unico giudice di che cosa parte: il pianificatore pianifica i moduli che `runnable.units`
+      tiene.
 - [x] Per ogni modulo il modello risponde un piano ordinato in uno schema chiuso: toolchain (mise), pacchetti di
       sistema per nome, restore per specialista, passo CI per identità di contenuto, comando con cartella e argv, nomi di
       variabili, servizi, test e avvii.
@@ -328,8 +330,10 @@ usa gli stessi obiettivi e le soglie già fissate in M.
 - [ ] Se la regola passa: con un motore configurato l'App offre per default il piano del modello; le regole di legame
       di `premap/renovate.py` si riducono a ciò che serve al piano di base. Se non passa: il compito resta spento e la
       parte che non paga si toglie.
-- [ ] L'ADR diventa `Accepted` e assorbe, cancellandoli, gli ADR che nomina nelle sue conseguenze; la riga «Command
-      discovery» di `docs/architecture/services/ai-touchpoints.md` si aggiorna.
+- [x] L'ADR diventa `Accepted` (il proprietario, 17 dicembre, prima della misura) e assorbe, cancellandoli, gli ADR
+      che il codice in vigore tocca.
+- [ ] La riga «Command discovery» di `docs/architecture/services/ai-touchpoints.md` si aggiorna, e le clausole che F3,
+      F4 e la promozione sostituiscono escono dagli ADR che le portano, nominati nelle conseguenze dell'ADR.
 
 ## 4. Decisioni del proprietario
 
@@ -338,6 +342,8 @@ usa gli stessi obiettivi e le soglie già fissate in M.
 - **Revisione del piano (13 dicembre).** Approvate F0, M e F1. Il perimetro e gli obiettivi si approvano all'inizio con
   il piano. La regola M ha metriche separate, un bilancio assoluto per il modello e tre ripetizioni. La prova pilota P
   viene prima di F3. Il piano di base resta completo anche in futuro. Il resto è approvato alle tre invarianti.
+- **ADR accettato (17 dicembre).** L'ADR è `Accepted` prima della misura e sostituisce quello del 6 dicembre, che
+  teneva `module_commands` fuori dalla pipeline. La promozione resta al cancello di F5.
 
 Ancora aperta:
 

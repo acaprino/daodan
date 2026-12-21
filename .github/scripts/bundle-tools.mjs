@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const MUKADE_TAG = 'v0.1.16'; // `MUKADE_VERSION` of `daodan/core/engines.py`
+const MUKADE_TAG = 'v0.1.19'; // `MUKADE_VERSION` of `daodan/core/engines.py`
 
 function scratchEnv(scratch) {
   return {

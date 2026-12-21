@@ -52,6 +52,7 @@ def test_only_a_python_newer_than_daodan_s_reads_again_what_daodan_s_rejects():
     than it, keeps Daodan's reading."""
     own, later = f"3.{sys.version_info.minor}", f"3.{sys.version_info.minor + 1}"
     assert python_newer.newer(later) and python_newer.newer(f">={later}") and python_newer.newer(f"~={later}.1")
+    assert python_newer.newer(f"{later}.2") and python_newer.newer(f">={later}.1,<{later}.5")
     assert not python_newer.newer(own) and not python_newer.newer(">=3.10") and not python_newer.newer("3.11")
     assert not python_newer.newer("pypy@3.10")
 

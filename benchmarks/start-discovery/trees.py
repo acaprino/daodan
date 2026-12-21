@@ -60,8 +60,8 @@ _DYNAMIC = frozenset({"expansion", "simple_expansion", "command_substitution", "
                       "arithmetic_expansion", "brace_expression", "ansi_c_string", "translated_string"})
 
 
-def word(node: Node, source: bytes) -> str | None:
-    if any(child.type in _DYNAMIC for child in _treesitter.descendants(node, named=True)):
+def word(node: Node | None, source: bytes) -> str | None:
+    if node is None or any(child.type in _DYNAMIC for child in _treesitter.descendants(node, named=True)):
         return None
     # The existing reader decodes shell words from nodes without evaluating them.
     return shell_reader()._word(node, source)
@@ -91,7 +91,10 @@ def shell_calls(body: str, cwd: str) -> tuple[list[Call], list[int]]:
             if node.type in shallow or (node.type == "list" and not visit(node)):
                 unresolved.append(line(node))
             continue
-        name = word(node.child_by_field_name("name"), source)
+        name_node = node.child_by_field_name("name")
+        if name_node is None:
+            continue
+        name = word(name_node, source)
         argv = tuple(word(arg, source) for arg in node.children_by_field_name("argument"))
         if name == "cd":
             cwd = relative(cwd, argv[0]) if cwd is not None and len(argv) == 1 and argv[0] else None
@@ -99,7 +102,8 @@ def shell_calls(body: str, cwd: str) -> tuple[list[Call], list[int]]:
             assignments = []
             for child in node.named_children:
                 if child.type == "variable_assignment":
-                    value = word(child.child_by_field_name("value"), source)
+                    raw_value = child.child_by_field_name("value")
+                    value = "" if raw_value is None else word(raw_value, source)
                     if value is not None:
                         assignments.append((text(child.child_by_field_name("name")), value))
             calls.append(Call(cwd, (name, *argv), tuple(assignments), line(node)))

@@ -116,5 +116,7 @@ def main(out: str = "") -> None:
         for key, rev in REVISIONS.items()}
     rendered = json.dumps(run.remote(archives), indent=2)
     if out:
-        Path(out).write_text(rendered + "\n", encoding="utf-8")
+        target = Path(out)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(rendered + "\n", encoding="utf-8")
     print(rendered)

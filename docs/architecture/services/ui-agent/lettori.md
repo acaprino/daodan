@@ -2,16 +2,17 @@
 
 [← Agente UI](README.md) · [Passo 7](../../steps/07-run-and-observe.md#active-surfaces) · [Come si verifica un clic →](adattatore.md)
 
+Il [catalogo di Stack Analyzer](../../../reference/stack-catalog.md#interfaces) elenca le tecnologie
+associate a ciascuna interfaccia. La [tabella di supporto](../../../technology-support.md#interfaces-and-devices)
+indica quali interfacce si possono avviare e pilotare. Qui trovi le prove sui singoli controlli.
+
 ## In breve
 
-**Se il lettore nativo non trova il comando desiderato, il percorso alternativo è visivo.**
-Vale anche quando trova altri comandi. Per esempio, se «Annulla» è un pulsante e «Salva» è
-disegnato, l’agente può chiedere un ritaglio di «Salva» e tornare ai riferimenti nativi
-alla lettura successiva.
+**Nell'analisi ordinaria** il passo 7 usa i lettori dei controlli. La guida tramite immagini è disattivata.
 
-Nel **passo 7 ordinario** la guida visiva è disattivata. Nel **benchmark** l’adattatore
-deve poter identificare il bersaglio e offrire un ritaglio autorizzato. Il modello scelto
-in Daodan interpreta l’immagine tramite Mukade. Il permesso di premere un punto è separato.
+**Nel benchmark** l'agente può chiedere un ritaglio autorizzato quando il lettore non trova un controllo.
+Per esempio, può vedere «Annulla» attraverso il lettore e cercare «Salva» nell'immagine.
+Il modello interpreta il ritaglio tramite Mukade. Serve un'autorizzazione separata per premere un punto.
 
 ## Copertura per interfaccia
 
@@ -44,7 +45,7 @@ Le due colonne si leggono separatamente. **Provato** vale per il caso collegato.
 | [Playwright](../../../../daodan/core/dynamic/explore.cjs) · prodotto | Scheda, albero accessibile e azioni. [playwright-core 1.64.1](../../../../daodan/core/dynamic/passive_run.py) e Chromium. | Il [lettore dei pulsanti](../../../../daodan/core/dynamic/ui_buttons.cjs) riusa la scheda aperta. Nel benchmark il [driver web](../../../../benchmarks/ui-vision/agent.cjs) aggiunge ritaglio e clic su canvas. |
 | [WebKitGTK](../../../../daodan/core/dynamic/webkit.cjs) · prodotto | Web Inspector HTTP da WebKitGTK 2.38. Il clic emulato ha `isTrusted=false`. | Pilota Tauri, sulla prima finestra disponibile. |
 | [Tk](../../../../daodan/core/dynamic/window_tk.py) · prodotto | Tk di sistema 8.6, `python3-tk`, X11 e `xauth`. Interroga con `send` e attiva con `invoke`. | Primo tentativo desktop. Se fornisce controlli, resta il lettore dell’avvio. |
-| [AT-SPI](../../../../daodan/core/dynamic/window_reader.py) · prodotto | D-Bus privato, libatspi e PyGObject. Legge ruolo, nome e azioni, esegue l’azione predefinita. | Secondo tentativo se Tk non dà controlli. [Versioni e risultati](../../../../benchmarks/gui-atspi/README.md#result) per Qt e GTK. |
+| [AT-SPI](../../../../daodan/core/dynamic/window_reader.py) · prodotto | D-Bus privato, libatspi e PyGObject. Legge ruolo, nome, azioni e stati (abilitato, mostrato), dice se la lettura è completa, esegue l’azione predefinita e [aspetta l’app](../desktop-windows.md#after-a-press). | Secondo tentativo se Tk non dà controlli. [Versioni e risultati](../../../../benchmarks/gui-atspi/README.md#result) per Qt e GTK. |
 | [Midscene ComputerDevice](../../../../benchmarks/ui-vision/agent_desktop.cjs) · benchmark sintetico | [Midscene 1.20.1](../../../../benchmarks/ui-vision/midscene.md), Xvfb e `sharp`. Cattura e preme un punto. | La finestra di prova permette di verificare il widget e l’evento. Può alternare riferimenti e pixel. |
 | [X11](../../../../benchmarks/ui-vision/window_pixels.py) · benchmark su app reali | Xvfb, python-xlib e Pillow. XTEST muove il puntatore e invia il clic, X RECORD verifica la consegna. | Il [driver in Kiri](../../../../benchmarks/ui-vision/generalize.cjs) usa ritagli fissi se mancano i controlli. Con [`--automatic`](../../../../benchmarks/ui-vision/automatic-vision.md) cerca anche accanto ai controlli nativi. Per mostrare il ritaglio serve una sola corrispondenza autorizzata. |
 

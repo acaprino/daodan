@@ -24,12 +24,12 @@ with its class. Deterministic for the same snapshot, source versions and command
 from __future__ import annotations
 
 from collections import Counter
+from functools import lru_cache
 import hashlib
 import inspect
 import json
 import os
 from pathlib import Path, PurePosixPath
-import sys
 import tempfile
 import time
 
@@ -116,6 +116,16 @@ ALSO = {"typescript": ("TSX",)}  # Linguist's other programming languages inside
 
 def path(manifest: Path) -> Path:
     return Path(manifest).with_name(FILE)
+
+
+def check_output(manifest: Path, output: Path | None) -> None:
+    """Keep caller-selected graph and report destinations separate from the model."""
+    if output is None:
+        return
+    target = path(Path(manifest).resolve())
+    output = Path(output).resolve()
+    if output == target.resolve() or (output.exists() and target.exists() and output.samefile(target)):
+        raise ValueError(f"{FILE} is reserved for find_modules")
 
 
 def label(source) -> str:
@@ -538,21 +548,24 @@ def _snapshot_stamp(manifest: Path) -> list:
     return [list(source_stamp(manifest)), wal_stamp]
 
 
+@lru_cache(maxsize=4)
+def _snapshot_binding(manifest: Path, stamp: tuple | None) -> tuple:
+    """Cache only facts read from the snapshot. A stamp supplied by a JSON record cannot certify its own digest."""
+    with open_snapshot(manifest) as store:
+        return inventory_digest(store), store["root"], store.get("unread") or {}, store.get("excluded") or []
+
+
 def binding_matches(manifest: Path, binding: dict) -> bool:
-    """A persisted digest need not be recomputed when the manifest and its WAL have the same change clocks. A store
-    that came with the project is refused first, as opening its snapshot refuses it (`open_snapshot`): the pre-map
-    carries the commands the container runs."""
+    """Refuse a project-supplied store even on a cache hit. The pre-map carries commands the container runs."""
+    from daodan.core.database_identity import database_stamp
     from daodan.core.run_store import own_store, store_of
     held = store_of(manifest)
     if held is not None:
         own_store(held)
-    stamp = _snapshot_stamp(manifest)
-    if stamp == binding.get("snapshot_stamp") and all(s is None or s[-1] for s in stamp):
-        return True
-    with open_snapshot(manifest) as store:
-        return inventory_digest(store) == binding.get("inventory_digest") and store["root"] == binding["root"] \
-            and (store.get("unread") or {}) == binding.get("unread") \
-            and (store.get("excluded") or []) == binding.get("excluded")
+    stamp = database_stamp(manifest)
+    read = _snapshot_binding if stamp else _snapshot_binding.__wrapped__
+    return read(manifest, stamp) == (binding.get("inventory_digest"), binding.get("root"),
+                                     binding.get("unread"), binding.get("excluded"))
 
 
 def _inputs(digest, root, sources, stack=None) -> str:
@@ -831,7 +844,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
 
 
 def write(manifest: Path, sources=None, runner=None, report=None, *, inventory=None) -> dict:
-    """Derive and publish `premap.json` beside the manifest."""
+    """Atomic publisher for FindModules. Readers use load_record or current."""
     manifest = Path(manifest).resolve()
     target = path(manifest)
     confinement.reject_link_chain(target)
@@ -846,50 +859,105 @@ def write(manifest: Path, sources=None, runner=None, report=None, *, inventory=N
             raise ValueError("snapshot changed during the pre-map; retry")
         record["binding"]["snapshot_stamp"] = stamp
     record["egress"] = egress_state(record)  # stale for a request only when its answer changes (`_asked`)
+    data = json.dumps(record, indent=1, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    record = json.loads(data)
+    _validate(record)
     descriptor, name = tempfile.mkstemp(prefix=".premap-", dir=target.parent)
     try:
         with os.fdopen(descriptor, "wb") as stream:
-            stream.write(json.dumps(record, indent=1, ensure_ascii=False, sort_keys=True).encode("utf-8"))
+            stream.write(data)
         os.replace(name, target)
     except BaseException:
         Path(name).unlink(missing_ok=True)
         raise
-    return json.loads(target.read_text(encoding="utf-8"))
+    return record
 
 
-def state(manifest: Path, sources=None, runner=None) -> dict:
-    """Freshness without executing a source. An official runner reuses an explicitly disabled container's
-    recorded gaps while it stays disabled. A different cause or runner can still make progress."""
-    manifest = Path(manifest).resolve()
-    target = path(manifest)
-    report = {"premap": str(target), "manifest": str(manifest)}
-    if not target.is_file():
-        return {**report, "state": "missing", "reason": "no pre-map beside the manifest"}
-    try:
-        record = load_record(manifest)
-    except (OSError, ValueError) as error:
-        return {**report, "state": "corrupt", "reason": str(error)}
-    binding = record.get("binding") or {}
-    digest = binding.get("inventory_digest")
-    stack = _stack(manifest, digest)
-    sources = _chosen(sources, stack.get("tools"))
-    inputs = _inputs(digest, binding.get("root"), sources, stack)
-    if record.get("inputs_digest") != inputs or not binding_matches(manifest, binding):
-        return {**report, "state": "stale", "reason": "snapshot or sources changed since the pre-map"}
-    return {**report, **freshness(record, runner)}
+class Unavailable(ValueError):
+    remedy = "restart the analysis at find_modules (step 4)"
+
+    def __init__(self, state: str, reason: str):
+        self.state = state
+        super().__init__(f"{FILE} is {state}: {reason}. {self.remedy}")
+
+
+def _validate(record: dict) -> None:
+    if not isinstance(record, dict) or record.get("schema") != SCHEMA or not isinstance(record.get("binding"), dict):
+        raise ValueError("invalid pre-map record")
+    binding = record["binding"]
+    if not (isinstance(binding.get("root"), str) and isinstance(binding.get("inventory_digest"), str)
+            and isinstance(binding.get("unread"), dict) and isinstance(binding.get("excluded"), list)
+            and isinstance(record.get("inputs_digest"), str)):
+        raise ValueError("invalid pre-map binding or input digest")
+    for key in {"sources", "gaps", "units"} | (IDENTITY.keys() & record.keys()):
+        if not isinstance(items := record.get(key), list) or not all(isinstance(item, dict) for item in items):
+            raise ValueError(f"invalid pre-map {key}")
+    _check_rows(record)
+    if any(p.get("root") and not p.get("declared_in") for p in record.get("packages", ())):
+        raise ValueError("invalid pre-map package declaration")
+    for key in ("starts", "tests", "builds", "prepares"):
+        for item in record.get(key, ()):
+            argv = item.get("argv")  # None: a start that is an image (`dockerfile`, `compose`) has no command
+            if argv is not None and (not isinstance(argv, list) or not all(isinstance(arg, str) for arg in argv)):
+                raise ValueError(f"invalid pre-map {key} command")
+    if any(not isinstance(s.get("source"), str) or not isinstance(s.get("state"), str) for s in record["sources"]):
+        raise ValueError("invalid pre-map source status")
+    if any(not isinstance(g.get("kind"), str) for g in record["gaps"]):
+        raise ValueError("invalid pre-map gap")
+    if any(not isinstance(unit.get("observed_at"), (int, float)) for unit in record.get("node_installations", ())):
+        raise ValueError("invalid pre-map Node installation")
 
 
 def load_record(manifest: Path) -> dict:
-    """Read the pre-map's shape before any caller interprets it."""
+    """Read one snapshot-bound record, including records from a caller-selected set of sources."""
+    manifest = Path(manifest).absolute()
     target = path(manifest)
     confinement.reject_link_chain(target)
-    record = json.loads(target.read_text(encoding="utf-8"))
-    if not isinstance(record, dict) or record.get("schema") != SCHEMA or not isinstance(record.get("binding"), dict):
-        raise ValueError("invalid pre-map record")
-    for key in ("sources", "gaps", "units"):
-        if not isinstance(items := record.get(key), list) or not all(isinstance(item, dict) for item in items):
-            raise ValueError(f"invalid pre-map {key}")
+    try:
+        record = json.loads(target.read_text(encoding="utf-8"))
+        _validate(record)
+    except FileNotFoundError as error:
+        raise Unavailable("missing", "no pre-map beside the manifest") from error
+    except (OSError, ValueError, TypeError, KeyError, RecursionError) as error:
+        raise Unavailable("corrupt", str(error)) from error
+    if not binding_matches(manifest, record["binding"]):
+        raise Unavailable("stale", "the pre-map belongs to a different snapshot")
     return record
+
+
+def _current(manifest: Path, sources, runner) -> tuple[dict, dict]:
+    """Also check the selected sources and their inputs. Only the producer supplies a runner for retry decisions."""
+    manifest = Path(manifest).absolute()
+    record = load_record(manifest)
+    binding = record["binding"]
+    digest = binding["inventory_digest"]
+    stack = _stack(manifest, digest)
+    inputs = _inputs(digest, binding["root"], _chosen(sources, stack.get("tools")), stack)
+    if record["inputs_digest"] != inputs:
+        raise Unavailable("stale", "snapshot or sources changed since the pre-map")
+    try:
+        status = freshness(record, runner)
+    except (KeyError, TypeError, ValueError) as error:
+        raise Unavailable("corrupt", str(error)) from error
+    if status["state"] != "fresh":
+        raise Unavailable(status["state"], status["reason"])
+    return record, status
+
+
+def current(manifest: Path, sources=None, runner=None) -> dict:
+    """Read the record that passed the input and freshness checks, without reopening it."""
+    return _current(manifest, sources, runner)[0]
+
+
+def state(manifest: Path, sources=None, runner=None) -> dict:
+    """Describe reuse without running sources, publishing records or collecting network requests."""
+    manifest = Path(manifest).absolute()
+    report = {"premap": str(path(manifest)), "manifest": str(manifest)}
+    try:
+        _, status = _current(manifest, sources, runner)
+    except Unavailable as error:
+        return {**report, "state": error.state, "reason": str(error)}
+    return {**report, **status}
 
 
 def _told(record: dict) -> list[dict]:
@@ -983,13 +1051,3 @@ def freshness(record: dict, runner) -> dict:
     return {"state": "fresh", **({"pending_sources": pending} if pending else {})}
 
 
-def ensure(manifest: Path, sources=None, runner=None, report=None, *, inventory=None) -> dict:
-    """The pre-map of `manifest`, derived again when it is not fresh; with a runner, also when model commands were
-    left `not_run` (the whole pre-map again: the join needs every source's part). One kept with a runner asks again what
-    still waits for an answer (`ask_again`)."""
-    if state(manifest, sources, runner)["state"] == "fresh":
-        record = load_record(manifest)
-        if runner is not None:
-            ask_again(record)
-        return record
-    return write(manifest, sources, runner, report, inventory=inventory)

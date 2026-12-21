@@ -19,7 +19,12 @@ Validate `member_results`, including failures, timeouts and incomplete coverage.
 Share canonical finding IDs without duplicating findings; preserve source role,
 native severity, premise and evidence provenance in one ledger. Failed or missing
 required coverage prevents completion; never merge failure into success.
-A single final writer emits the report.
+Carry unresolved job and member `gaps` into the final report once per affected
+check and scope. Preserve the reason, remedy and impact. A `required` gap leaves
+the affected file open, or the job when shared. Reconcile it against `partial`,
+the current candidate and actual reads before allowing `PASS` in any variant.
+An `advisory` gap remains visible. Report coverage totals and filtered counts
+separately. A single final writer emits the report.
 
 Account separately for the critic and eligible verification lenses
 under the host isolation/run-record mechanism; discovery cannot satisfy a check
@@ -27,10 +32,10 @@ through its job ID, file or context.
 
 Validate knowledge usage against the prepared `knowledge_selection` and worker
 `knowledge_usage` using the skill inventory actually available in the host. Verify assigned
-scope/worker, selection/body fingerprints and used references. Failed/stale/missing
-selected knowledge fails delivery coverage and leaves required candidate gates
-unsatisfied. If no host inventory is available, record knowledge validation as a
-declared gap.
+scope/worker, selection/body fingerprints, used references, loaded/failed status
+and application. Failed/stale/missing selected knowledge fails delivery coverage
+and leaves required candidate gates unsatisfied. If no host inventory is
+available, record knowledge validation as a declared gap.
 Preserve inventory/classification/match gaps in `knowledge_coverage` and report
 coverage. Knowledge neither proves execution nor establishes a finding's premise.
 Generic patterns require source evidence and falsifiable premises. Independent

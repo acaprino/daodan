@@ -91,13 +91,13 @@ export function relationRow(graph: Graph, id: string, edge: GraphEdge): Row {
 }
 const ends = (graph: Graph, edge: GraphEdge) => `${endName(graph, edge.source)} → ${endName(graph, edge.target)}`;
 export const proofRow = (graph: Graph, edge: GraphEdge): Row =>
-  ({ name: [ends(graph, edge), proofLabel(edge.status, edge.conflict)].join(' · '), about: '' });
+  ({ name: [ends(graph, edge), proofLabel(edge.status, edge.conflict, edge.generators)].join(' · '), about: '' });
 
 // The relations between groups whose evidence is in a file, or names it.
 export function recordedIn(graph: Graph, path: string): Row[] {
   return graph.edges.flatMap(edge => edge.evidence.filter(at => at.path === path || at.target === path).map(at => ({
     name: ends(graph, edge),
-    about: [at.kind && (LINK_LABEL[at.kind] ?? at.kind), at.key, proofLabel(edge.status, edge.conflict), at.line ? `riga ${at.line}` : '', at.path === path ? at.target : '']
+    about: [at.kind && (LINK_LABEL[at.kind] ?? at.kind), at.key, proofLabel(edge.status, edge.conflict, edge.generators), at.line ? `riga ${at.line}` : '', at.path === path ? at.target : '']
       .filter(Boolean).join(' · '),
   })));
 }
@@ -108,7 +108,9 @@ export const symbolRows = ({ symbols = [] }: Symbols): Row[] => symbols.map(symb
     .filter(Boolean).join(' · '),
 }));
 export function callRows({ symbols = [], calls = [] }: Symbols): Row[] {
-  const name = (ref: string) => symbols.find(symbol => symbol.id === ref)?.name ?? ref.replace(/^file:/, '');
+  const names = new Map<string, string>();
+  for (const symbol of symbols) if (!names.has(symbol.id)) names.set(symbol.id, symbol.name);
+  const name = (ref: string) => names.get(ref) ?? ref.replace(/^file:/, '');
   const sites = (evidence: Evidence[]) => evidence.map(at => siteOf({ ...at, path: at.path.split('/').pop() ?? at.path })).join(', ');
   return calls.map(call => ({
     name: `${name(call.source)} → ${name(call.target)}`,

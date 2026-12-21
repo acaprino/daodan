@@ -88,11 +88,14 @@ def compare_graph(case, documents, db, builder):
                if row["kind"] == "node" and (fmt.key_of(row) or "").startswith("directory:")}
     expected = builder.rows_of(*(documents[k] for k in ("source", "system", "graph", "commands")), folders)
     # ce48c03ff removed these four prefixes from case names, retaining existing object IDs.
-    sample = next(row for row in live.values() if row["kind"] == "node" and fmt.key_of(row))
-    sample_key = fmt.key_of(sample)
-    names = [case, *(prefix + case for prefix in ("app-", "stack-", "svc-", "tauri-"))]
-    namespace = next((name for name in names if str(uuid.uuid5(builder.NAMESPACE,
-                      f"{name}:{sample_key}")) == sample["id"]), case)
+    sample = next((row for row in live.values() if row["kind"] == "node" and fmt.key_of(row)), None)
+    if sample is None:
+        namespace = case
+    else:
+        sample_key = fmt.key_of(sample)
+        names = [case, *(prefix + case for prefix in ("app-", "stack-", "svc-", "tauri-"))]
+        namespace = next((name for name in names if str(uuid.uuid5(builder.NAMESPACE,
+                          f"{name}:{sample_key}")) == sample["id"]), case)
     ids = {row["key"]: str(uuid.uuid5(builder.NAMESPACE, f"{namespace}:{row['key']}")) for row in expected}
     assigned = builder.project_rows.assign(expected, ids)
     want = {row["id"]: comparable(row, fmt) for row in assigned}
@@ -209,9 +212,11 @@ def main():
         packages = [p for p in packages if p.parent.name in args.cases]
     if not packages or len({p.parent.name for p in packages}) != len(packages):
         raise ValueError("empty inventory or duplicate case name")
+    out_parent = args.output.resolve().parent
+    out_parent.mkdir(parents=True, exist_ok=True)
     rows = []
     for package in packages:
-        with tempfile.TemporaryDirectory(prefix="daodan-security-scan-", dir=args.output.resolve().parent) as directory:
+        with tempfile.TemporaryDirectory(prefix="daodan-security-scan-", dir=out_parent) as directory:
             folder = Path(directory)
             target = folder / package.parent.name
             target.mkdir()

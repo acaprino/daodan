@@ -88,6 +88,16 @@ def _validate_download_url(url: str, *, allow_http_loopback: bool) -> str:
     )
 
 
+class _ValidatedRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def __init__(self, *, allow_http_loopback: bool) -> None:
+        self._allow_http_loopback = allow_http_loopback
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        resolved = urllib.parse.urljoin(req.full_url, newurl)
+        _validate_download_url(resolved, allow_http_loopback=self._allow_http_loopback)
+        return super().redirect_request(req, fp, code, msg, headers, resolved)
+
+
 def download_verified(
     url: str,
     dest: Path,
@@ -111,8 +121,16 @@ def download_verified(
     partial = Path(tmp_name)
     try:
         digest = hashlib.sha256()
+        parsed_initial = urllib.parse.urlparse(clean_url)
+        initial_loopback = (parsed_initial.hostname or "").lower() in _LOOPBACK_HOSTS
+        handlers: list[urllib.request.BaseHandler] = [
+            _ValidatedRedirectHandler(allow_http_loopback=allow_http_loopback and initial_loopback),
+        ]
+        if initial_loopback:
+            handlers.append(urllib.request.ProxyHandler({}))
+        opener = urllib.request.build_opener(*handlers)
         request = urllib.request.Request(clean_url, headers={"User-Agent": USER_AGENT})
-        with urllib.request.urlopen(request, timeout=timeout) as response, partial.open("wb") as handle:
+        with opener.open(request, timeout=timeout) as response, partial.open("wb") as handle:
             for chunk in iter(lambda: response.read(_CHUNK_BYTES), b""):
                 digest.update(chunk)
                 handle.write(chunk)
@@ -219,7 +237,7 @@ class ManagedLlamaServer:
         start_timeout: float = 60.0,
         request_timeout: float = DEFAULT_TIMEOUT,
         poll_interval: float = 0.15,
-        mask: Callable[[str], str] | None = None,
+        mask: Callable[..., str] | None = None,
     ) -> None:
         self.binary = Path(binary).resolve()
         self.model_path = Path(model_path).resolve()
@@ -376,10 +394,7 @@ class ManagedLlamaServer:
             self._client = None
             self._log_thread = None
             if self._atexit_registered:
-                try:
-                    atexit.unregister(self.stop)
-                except Exception:
-                    pass
+                atexit.unregister(self.stop)
                 self._atexit_registered = False
         if proc is None:
             return
@@ -390,7 +405,10 @@ class ManagedLlamaServer:
                     proc.wait(timeout=timeout)
                 except subprocess.TimeoutExpired:
                     proc.kill()
-                    proc.wait(timeout=timeout)
+                    try:
+                        proc.wait(timeout=timeout)
+                    except subprocess.TimeoutExpired:
+                        pass
         except OSError:
             pass
         if log_thread is not None:

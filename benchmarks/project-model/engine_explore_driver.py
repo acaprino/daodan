@@ -39,29 +39,6 @@ from daodan.core.dynamic import APP, RUNS, app  # noqa: E402
 from daodan.core.premap import cargo, compose, dockerfile, dotnet, go, gradle, maven, renovate  # noqa: E402
 from daodan.core.snapshot_store import STORAGE_VERSION  # noqa: E402
 
-# Hosts that belong to package/toolchain installation rather than the project's own external runtime APIs.
-TOOLCHAIN_HOSTS = (
-    "github.com",
-    "api.github.com",
-    "objects.githubusercontent.com",
-    "release-assets.githubusercontent.com",
-    "codeload.github.com",
-    "raw.githubusercontent.com",
-    "nodejs.org",
-    "mise.jdx.dev",
-    "mise-versions.jdx.dev",
-    "registry.npmjs.org",
-    "registry.yarnpkg.com",
-    "cdn.playwright.dev",
-    "storage.googleapis.com",
-)
-
-
-def _is_toolchain_host(host: str) -> bool:
-    h = host.lower().strip(".")
-    return any(h == allowed or h.endswith("." + allowed) for allowed in TOOLCHAIN_HOSTS)
-
-
 def _prepare_project(project: Path, commit_override: str = "") -> dict | None:
     real = Path("/work/real/source.json")
     source = None
@@ -93,7 +70,9 @@ def _run_case(project: Path, source: dict | None, started: float) -> dict:
     run_dir.mkdir(parents=True, exist_ok=True)
 
     engine = container.find_engine()
-    print("ENGINE", engine.name, engine.argv, flush=True)
+    engine_name = engine.name
+    print("ENGINE", engine_name, engine.argv, flush=True)
+    engine.stop()
 
     snapshot.read_project(project, manifest)
     (run_dir / "state.json").write_text(json.dumps({
@@ -118,7 +97,7 @@ def _run_case(project: Path, source: dict | None, started: float) -> dict:
                     for row in rows:
                         host = row["host"]
                         tool = row.get("tool") or ""
-                        decision = "once" if (tool != APP or _is_toolchain_host(host)) else "no"
+                        decision = "once" if tool != APP else "no"
                         (allow if decision == "once" else deny).append(host)
                         entry = {"host": host, "port": row.get("port"), "tool": tool, "decision": decision}
                         egress_log.append(entry)
@@ -140,12 +119,18 @@ def _run_case(project: Path, source: dict | None, started: float) -> dict:
         stop_responder.set()
         thread.join(timeout=2)
 
-    premap_file = premap.path(manifest)
-    premap_record = json.loads(premap_file.read_text(encoding="utf-8")) if premap_file.is_file() else {}
+    try:
+        premap_record = premap.current(manifest)
+    except premap.Unavailable:
+        premap_record = {}
+    ep_read_error = None
     try:
         ep_record = entry_points.read_record(manifest) or {}
-    except (OSError, ValueError, KeyError, TypeError):
+    except FileNotFoundError:
         ep_record = {}
+    except (OSError, ValueError, KeyError, TypeError) as err:
+        ep_record = {}
+        ep_read_error = f"{type(err).__name__}: {err}"
     ep_rows, ep_gaps = entry_points.rows(ep_record) if ep_record else ([], [])
 
     links = flows.cached_links(manifest, [])
@@ -205,6 +190,8 @@ def _run_case(project: Path, source: dict | None, started: float) -> dict:
          "cause": (ev.get("data") or {}).get("cause")}
         for ev in events if ev.get("level") == "error" or ev.get("kind") == "step.failed"
     ]
+    if ep_read_error:
+        pipeline_errors.append({"step": "entry_points", "kind": "corrupt_record", "message": ep_read_error, "cause": ep_read_error})
 
     logs = {}
     for folder in (app_out, app_out / "out"):
@@ -214,7 +201,7 @@ def _run_case(project: Path, source: dict | None, started: float) -> dict:
 
     return {
         "mode": "case",
-        "engine": engine.name,
+        "engine": engine_name,
         "source_commit": (source or {}).get("commit"),
         "source_repo": (source or {}).get("repo"),
         "pipeline": pipe_results,
@@ -258,11 +245,20 @@ def _run_fixture(project: Path, asks: dict, started: float) -> dict:
     ROUNDS = 4
     manifest, out = Path("/runs/m/manifest.sqlite"), Path("/runs/out")
     engine = container.find_engine()
-    print("ENGINE", engine.name, engine.argv, flush=True)
+    engine_name = engine.name
+    print("ENGINE", engine_name, engine.argv, flush=True)
+    try:
+        return _run_fixture_with_engine(project, asks, started, ROUNDS, manifest, out, engine, engine_name)
+    finally:
+        engine.stop()
+
+
+def _run_fixture_with_engine(project: Path, asks: dict, started: float, ROUNDS: int,
+                             manifest: Path, out: Path, engine, engine_name: str) -> dict:
     snapshot.read_project(project, manifest)
 
     def mapped() -> dict:
-        return premap.write(
+        return pipeline.FindModules.ensure_premap(
             manifest,
             sources=[item for item in premap.SOURCES
                      if not hasattr(item, "commands") or item in (
@@ -327,7 +323,7 @@ def _run_fixture(project: Path, asks: dict, started: float) -> dict:
     entries = observed_entries.candidates(joined_apps, [], files)
     return {
         "mode": "fixture",
-        "engine": engine.name,
+        "engine": engine_name,
         "state": seen["state"],
         "apps": seen["apps"],
         "gaps": seen["gaps"],

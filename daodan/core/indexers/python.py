@@ -172,7 +172,9 @@ def static(index) -> set:
             if not head.endswith("."):
                 continue
             receiver = ends.get((o.line, o.start - 1), "")
-            if head[:-1].rstrip().endswith("super()") or (receiver.endswith("#") and "#local " not in receiver):
+            before = head[:-1].rstrip()
+            is_super = before.endswith("super()") and (len(before) == 7 or not (before[-8].isalnum() or before[-8] in "_."))
+            if is_super or (receiver.endswith("#") and "#local " not in receiver):
                 out.add((rel, o.line, begin))
     return out
 

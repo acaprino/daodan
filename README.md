@@ -13,8 +13,9 @@
   </picture>
 </p>
 
-Daodan builds a local map of your app from source code, test runs and UI interactions.
-You and your AI agent can follow a feature across services, inspect the code behind each step and see what still needs testing.
+Daodan maps your code locally and connects it to calls recorded during tests and UI interactions.
+Follow a feature across services, see what still needs testing and help your AI agent **save tokens**
+by reusing the map.
 
 ## What you get
 
@@ -22,26 +23,28 @@ You and your AI agent can follow a feature across services, inspect the code beh
 | --- | --- |
 | **Code map** | Explore files, functions, modules and dependencies in [one graph](docs/concepts/map-model.md). |
 | **User flows** | Follow a [button click](docs/concepts/flows-and-links.md) to an API route, its handler and the data it touches. |
+| **AI token savings** | Set a [context budget](docs/reference/mcp-tools.md#before-and-after-an-edit) and fetch the symbols, callers and lines relevant to the task through MCP. |
 | **Documentation** | Read [project reports](docs/reference/plugins/codebase-map.md#phases) and save notes on cards that flag stale content. |
 | **Project history** | Reopen a `.daodan` file to see [what changed and why](docs/overview/surfaces.md#read-a-projects-history). |
-| **AI context** | Give your agent selected source and callers via [MCP](docs/reference/mcp-tools.md), within a token budget. |
 | **Change impact** | [Compare snapshots](docs/reference/mcp-tools.md#before-and-after-an-edit) to find callers to update and paths to retest. |
 | **Static analysis** | Trace calls and match HTTP requests to routes [before launching the app](docs/overview/how-daodan-works.md). |
 | **Runtime analysis** | Run tests and apps in a [Kiri container](#install) and see which functions ran. |
-| **UI exploration** | Trace controls to code in [web, Electron, Tauri and supported Linux desktop apps](docs/architecture/steps/07-run-and-observe.md#active-surfaces). |
-| **Evidence and gaps** | See what the source shows, what ran and [what remains unknown](docs/concepts/gaps.md). |
+| **UI exploration** | Trace controls to code in [web, Electron, Tauri and supported Linux desktop apps](docs/technology-support.md#interfaces-and-devices). |
+| **Mobile web testing** | Run Playwright tests with [phone and tablet emulation](docs/architecture/steps/07-run-and-observe.md#mobile-web-testing). Native Android and iOS apps still need separate tests. |
+| **Evidence and gaps** | Distinguish source matches from observed steps and [see what to verify next](docs/concepts/gaps.md#what-can-i-conclude). |
 | **Secret masking** | Keep recognized keys, passwords and [private `.env` values](#safety) out of MCP source reads. |
-| **Dependency security** | Check versions for [known vulnerabilities](docs/architecture/services/security.md). Rescan saved inventories offline. |
+| **Dependency security** | Check npm, PyPI and crates.io versions against [local advisories](docs/architecture/services/security.md). Rescan saved inventories offline. |
 | **Code review** | Investigate performance issues, race conditions and security flaws [by file and line](plugins/senior-review/README.md). |
 | **Pre-release checks** | Turn gaps in critical flows into tests [before shipping a vibe-coded app](#before-you-ship-a-vibe-coded-app). |
 
-A change can break a caller your tests never reach. [How Daodan compares with seven other tools →](docs/comparison.md)
+A change can break a caller your tests never reach. [How Daodan compares with other tools →](docs/comparison.md)
 
 <p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> ·
+  <a href="docs/technology-support.md">Supported technologies</a> ·
   <a href="#before-you-ship-a-vibe-coded-app">Before you ship</a> ·
   <a href="#example-for-a-coding-agent">Try an agent prompt</a> ·
-  <a href="docs/README.md">Docs</a> ·
+  <a href="docs/README.md">Docs index</a> ·
   <a href="https://github.com/acaprino/daodan/releases">Releases</a>
 </p>
 
@@ -84,10 +87,9 @@ You can explore all seven steps without a model or a running shop. This [referen
 comes from reading the source. To verify the totals, run the test against the shop.
 
 > [!IMPORTANT]
-> When you [analyze a public GitHub repository](docs/overview/getting-started.md#in-the-app), Daodan runs selected tests
-> and starts selected apps by default where its [container](#install) is available. To skip both, turn off
-> **Esegui i test e le app del progetto** before analysis or use `--run-commands none` in the CLI.
-> Build tools may still run inside the container.
+> A new analysis can run selected tests and apps in [Kiri](#install) by default. To skip both, turn off
+> **Esegui i test e le app del progetto** before analysis. See the [CLI and MCP settings](docs/overview/safety-model.md#what-runs-by-default)
+> for the same choice. Build tools may still run in Kiri.
 
 ## Before you ship a vibe-coded app
 
@@ -153,7 +155,7 @@ pinned tools. Daodan verifies their SHA-256 digests.
 
 | Platform | Running project code in Kiri, Daodan's disposable container |
 | --- | --- |
-| Windows x64 | Enable WSL 2 as administrator with `wsl --install --no-distribution`, then restart Windows. |
+| Windows x64 | Enable WSL 2 as administrator with `wsl --install --no-distribution`, then restart Windows. Kiri runs Linux workloads. [Native Windows GUI automation](docs/technology-support.md#interfaces-and-devices) is pending. |
 | Linux | Requires Daodan to run as root on a [compatible system](docs/architecture/services/container-and-egress.md#platforms-without-a-container). |
 | macOS or unprivileged Linux | File analysis and saved maps work. Steps that require Kiri report gaps. |
 
@@ -171,7 +173,7 @@ Read the [masking limits](docs/architecture/services/secrets-and-masking.md#know
 ## Documentation
 
 [Guided tour](docs/overview/what-is-daodan.md) · [How it works](docs/overview/how-daodan-works.md) ·
-[Safety model](docs/overview/safety-model.md) · [Glossary](docs/concepts/glossary.md) · [All docs](docs/README.md)
+[Safety model](docs/overview/safety-model.md) · [Glossary](docs/concepts/glossary.md) · [Find a topic](docs/README.md#find-a-topic) · [Search the docs](docs/README.md#search-the-docs)
 
 [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) · [Development](docs/development.md) · [Repository rules](AGENTS.md)
 

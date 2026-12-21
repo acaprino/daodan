@@ -9,6 +9,7 @@ import { buildCounts } from './graph.ts';
 import type { Graph } from './graph.ts';
 import { groupDetail, groupOf } from './group-details.tsx';
 import { buildStatus } from './notices.ts';
+import { KEY } from '../src/lines.ts';
 import { sceneOf } from './scene.ts';
 import { complete } from './snapshot.ts';
 import { GraphFailed, NoGroups } from './states.tsx';
@@ -20,9 +21,9 @@ const Canvas = memo(function Canvas({ graph, selected, onSelect }: { graph: Grap
   const direction = useMedia('(width < 850px)') ? 'down' : 'right';
   const scene = useMemo(() => sceneOf(graph, model.markUrl), [graph]), narrow = useNarrow();  // a phone has no foot for the key
   return <>
-    <GraphCanvas aria-label="Costruzione del grafo" model="graph" fill animated nodes={scene.nodes} edges={scene.edges} direction={direction}
+    <GraphCanvas aria-label="Costruzione del grafo" model="graph" fill colored animated nodes={scene.nodes} edges={scene.edges} direction={direction}
       layoutKey={`${direction}|${scene.key}`} selected={selected} onSelect={onSelect} />
-    {narrow && <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />}
+    {narrow && <GraphLegend aria-label={KEY} entries={scene.legend} />}
   </>;
 });
 

@@ -138,4 +138,23 @@ describe('flatten', () => {
     expect(flat.childs[1].inComponent!.id).toBe('4');
     expect(flat.childs[2].inComponent!.id).toBe('4');
   });
+
+  it('should preserve edge flags and hosting link when deduplicating services', () => {
+    const main = new Payload({ id: '1', name: 'main', folderPath: '/' });
+    const host = new Payload({ id: '2', name: 'AWS', folderPath: '/', tech: 'aws' });
+    const target = new Payload({ id: '3', name: 'Redis', folderPath: '/', tech: 'redis' });
+    const db1 = new Payload({ id: '4', name: 'PG 1', folderPath: '/a', tech: 'postgresql' });
+    const db2 = new Payload({ id: '5', name: 'PG 2', folderPath: '/b', tech: 'postgresql' });
+    db2.inComponent = host;
+    db2.edges.push({ target, read: true, write: false });
+    main.childs.push(host, target, db1, db2);
+
+    const flat = flatten(main, { merge: false });
+    const merged = flat.childs.find((child) => child.tech === 'postgresql');
+
+    expect(merged?.inComponent?.id).toBe('2');
+    expect(merged?.edges).toHaveLength(1);
+    expect(merged?.edges[0].read).toBe(true);
+    expect(merged?.edges[0].write).toBe(false);
+  });
 });

@@ -77,6 +77,21 @@ def test_the_controls_of_another_snapshot_start_no_flow(tmp_path):
                                        "pages": [{"url": "http://localhost:5173/", "controls": [control]}]}])
     links = flows.cached_links(manifest, [])
     assert links["entries"] == [] and not (links.get("routes") or {}).get("observed")
+    stale, = [g for g in links["source_gaps"] if g["kind"] == "observations_stale"]
+    assert stale["count"] == 1 and stale["remedy"]
+    keep(manifest, control)
+    assert not any(g["kind"] == "observations_stale" for g in flows.cached_links(manifest, [])["source_gaps"])
+
+
+def test_current_and_stale_controls_are_counted_separately(tmp_path):
+    path = tmp_path / "manifest.sqlite"
+    gaps = []
+    observed_entries.write(path, [{"digest": "old"}, {"digest": "current"}])
+    assert observed_entries.apps(path, "current", gaps=gaps) == [{"digest": "current"}]
+    assert gaps[0]["kind"] == "observations_stale" and gaps[0]["count"] == 1
+    path.with_name(observed_entries.FILE).write_text("{")
+    assert not observed_entries.apps(path, "current", gaps=gaps)
+    assert gaps[-1]["kind"] == "observations_unreadable"
 
 
 def test_a_handler_no_function_of_the_snapshot_holds_is_no_entry_and_a_gap(tmp_path):
@@ -376,6 +391,7 @@ def test_a_page_control_posting_to_a_methodless_server_route_links_page_to_serve
     from daodan.core import entry_points
     import test_codebase_map_premap_sveltekit as sk
     _, manifest = sk.manifest_of(tmp_path, sk.project())
+    sk.premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.sveltekit,), runner=sk.runner_for(sk.answers())[1])
     post_blog = {
         "role": "button", "name": "Comment", "url": None, "occurrence": 0, "state": "pressed",

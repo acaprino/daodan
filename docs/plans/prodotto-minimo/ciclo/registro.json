@@ -1,0 +1,4875 @@
+{
+ "versione": 1,
+ "nota": "Questo registro tiene traccia dell’avanzamento del piano. Il 20 dicembre 2026 le 117 attività e le 23 decisioni sono state confrontate con develop (86f28abe0) e con le schede di Ethel prima della loro rimozione. Il ruolo aggiornatore registra ogni giro secondo README.md.",
+ "base": {
+  "ramo": "develop",
+  "commit": "4bb14d02",
+  "data": "2026-12-20"
+ },
+ "wave": [
+  {
+   "sigla": "W0",
+   "nome": "Si pubblica",
+   "mvp": true,
+   "dopo": [],
+   "cancello": "Release su GitHub con wheel e zip della stessa versione; test di release verde",
+   "stato": "aperto"
+  },
+  {
+   "sigla": "W1",
+   "nome": "Metro e misura di base",
+   "mvp": true,
+   "dopo": [],
+   "cancello": "Scheda del prodotto minimo con regole di decisione; misura di base dei passi 1–6, del passo 9 e dei segreti; rilievi aperti assegnati a una wave. Nessuna modifica al prodotto",
+   "stato": "passato",
+   "giudizio": {
+    "giro": 1,
+    "data": "2026-12-21",
+    "passato": true,
+    "parti": [
+     {
+      "testo": "Scheda con regole di decisione",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/README.md#decision-rule con 234 progetti, soglie per famiglia e 20 chiamate comuni a W2–W4."
+     },
+     {
+      "testo": "Misure dei passi 1–6",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/README.md, risultati CI 50783935498, matrice 4b2384202, rapporto 5c46b2bf e benchmarks/minimum-product/results/native.jsonl sui 12 progetti con Kiri."
+     },
+     {
+      "testo": "Misure del passo 9 e dei segreti",
+      "stato": "provata",
+      "prova": "https://github.com/acaprino/daodan/actions/runs/50785960942 con 9/12 verdetti corretti. Secret catalog 50758576046 con 2/2 controlli testuali riusciti e 0/3 rifiuti binari."
+     },
+     {
+      "testo": "Rilievi assegnati",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/findings.md assegna i rilievi a una wave e distingue 39 associazioni esplicite da 53 proposte."
+     },
+     {
+      "testo": "Nessuna modifica al prodotto",
+      "stato": "provata",
+      "prova": "Nessuna differenza in daodan/ tra bc142f78b e 82dcf0e05 dopo la PR #140."
+     }
+    ],
+    "comando_corsa": "",
+    "domande": [],
+    "risposte": []
+   }
+  },
+  {
+   "sigla": "W2",
+   "nome": "Struttura corretta",
+   "mvp": true,
+   "dopo": [
+    "W1"
+   ],
+   "cancello": "Soglie dei passi 1–6 superate; test dei rilievi F3 e F7 verdi senza xfail; F12 e F13 ricevono un test verde; nessun caso prima corretto ora sbagliato. D05.2 documenta le 20 chiamate di D05.1 con zero false certezze statiche e copertura separata per gruppo.",
+   "stato": "aperto"
+  },
+  {
+   "sigla": "W3",
+   "nome": "Esecuzione affidabile",
+   "mvp": true,
+   "dopo": [
+    "W2"
+   ],
+   "cancello": "Il pilota dei cinque progetti raggiunge gli obiettivi di D07.1; ogni avvio mancato ha una causa; test dei rilievi F2, F4, F5, F6 e F11 verdi senza xfail; F15 riceve un test verde. D07.3 e D07.4 documentano la copertura dinamica delle stesse 20 chiamate e i recuperi rispetto a W2, con zero false certezze e una traccia per ogni osservazione.",
+   "stato": "aperto"
+  },
+  {
+   "sigla": "W4",
+   "nome": "Dal gesto all'effetto",
+   "mvp": true,
+   "dopo": [
+    "W3"
+   ],
+   "cancello": "Robot Shop e Linkding provati dal gesto all’effetto, con un controllo negativo; la mappa a fine analisi accetta le risposte valide; test F8 e F9 verdi. D08.2 e D08.3 confrontano le stesse 20 chiamate in W2, W3 e W4 con fonti, copertura e zero false certezze nel grafo.",
+   "stato": "aperto"
+  },
+  {
+   "sigla": "W5",
+   "nome": "Sicuro da consegnare",
+   "mvp": true,
+   "dopo": [
+    "W4"
+   ],
+   "cancello": "Scheda tutta verde; App, CLI e MCP concordi; nessun segreto di prova in chiaro; release del prodotto minimo",
+   "stato": "aperto"
+  },
+  {
+   "sigla": "W6",
+   "nome": "Senior Review misurata",
+   "mvp": false,
+   "dopo": [
+    "W5"
+   ],
+   "cancello": null,
+   "stato": "aperto"
+  },
+  {
+   "sigla": "W7",
+   "nome": "Funzioni con il modello",
+   "mvp": false,
+   "dopo": [
+    "W5"
+   ],
+   "cancello": null,
+   "stato": "aperto"
+  },
+  {
+   "sigla": "W8",
+   "nome": "Sicurezza: vulnerabilità, ZAP e analisi white-hat",
+   "mvp": false,
+   "dopo": [
+    "W5"
+   ],
+   "cancello": null,
+   "stato": "aperto"
+  },
+  {
+   "sigla": "W9",
+   "nome": "Esploratori UI completi e intake degli strumenti",
+   "mvp": false,
+   "dopo": [
+    "W5"
+   ],
+   "cancello": null,
+   "stato": "aperto"
+  },
+  {
+   "sigla": "W10",
+   "nome": "Metagrafo e mappa del flusso",
+   "mvp": false,
+   "dopo": [
+    "W5"
+   ],
+   "cancello": null,
+   "stato": "aperto"
+  },
+  {
+   "sigla": "W11",
+   "nome": "Guida finale e spiegazione dei rilievi",
+   "mvp": false,
+   "dopo": [
+    "W5"
+   ],
+   "cancello": null,
+   "stato": "aperto"
+  }
+ ],
+ "attivita": [
+  {
+   "codice": "D18.1",
+   "n": "1",
+   "wave": "W0",
+   "area": "daodan-release",
+   "funzione": "verifica",
+   "titolo": "Verificare la correzione di /orders nel flusso di release",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "attende",
+   "attende": {
+    "che": "risposta",
+    "testo": "Il proprietario ha sospeso la pre-release. Attendere una sua nuova indicazione prima di avviarla.",
+    "comando": "gh workflow run release.yml --ref develop"
+   },
+   "nota": "21 dicembre 2026. Pre-release in attesa su indicazione del proprietario. Manca una corsa su develop con la correzione di /orders. D13.3 resta dipendente da D18.1.",
+   "criteri": [
+    {
+     "testo": "Una corsa di release.yml su develop è verde in tutti i job",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Riporta il link",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/140"
+   ],
+   "madre": null
+  },
+  {
+   "codice": "D13.3",
+   "n": "2",
+   "wave": "W0",
+   "area": "daodan-app-viewer",
+   "funzione": "verifica",
+   "titolo": "Controllare la riapertura del progetto nella finestra Windows",
+   "mvp": true,
+   "dopo": [
+    "D18.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Il test copre riapertura del progetto giusto e assenza di un secondo server, la corsa è verde, e la prova manuale è scritta",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D18.2",
+   "n": "3",
+   "wave": "W0",
+   "area": "daodan-release",
+   "funzione": "verifica",
+   "titolo": "Collaudare i due pacchetti della stessa revisione",
+   "mvp": true,
+   "dopo": [
+    "D13.3"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "I due pacchetti riportano la stessa versione, la CLI apre la mappa, e ogni controllo ha il comando e l'esito scritti",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D18.3",
+   "n": "4",
+   "wave": "W0",
+   "area": "daodan-release",
+   "funzione": "rilascio",
+   "titolo": "Controllare la pubblicazione dopo il passaggio a main",
+   "mvp": true,
+   "dopo": [
+    "D18.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "La pagina Releases mostra tag, note, wheel e zip della stessa versione, scaricabili, con il link alla corsa",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D28.1",
+   "n": "5",
+   "wave": "W1",
+   "area": "daodan-mvp",
+   "funzione": "misura",
+   "titolo": "Scrivere la scheda del prodotto minimo",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. Selezionati 234 progetti su 238. Fissate le soglie di confronto per le cinque promesse. Decisione del proprietario sulle stesse 20 chiamate in W2, W3 e W4 con zero false certezze in ciascuna fase e copertura separata.",
+   "criteri": [
+    {
+     "testo": "Il README elenca casi, misure e regole",
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/README.md e cases.tsv. La selezione è ripetibile con select_cases.py sulla base 1f43562d3."
+    },
+    {
+     "testo": "Ogni misura rimanda a un file esistente o a un'attività di W1 che lo crea",
+     "stato": "provato",
+     "prova": "La tabella in benchmarks/minimum-product/README.md collega le cinque promesse alle fonti e alle misure."
+    },
+    {
+     "testo": "Benchmarks/README.md ha la nuova riga",
+     "stato": "provato",
+     "prova": "benchmarks/README.md, voce Minimum product."
+    },
+    {
+     "testo": "La scheda distingue copertura e false certezze sulle stesse 20 chiamate in W2, W3 e W4",
+     "stato": "provato",
+     "prova": "La sezione Same 20 calls across W2–W4 di benchmarks/minimum-product/README.md fissa campione, prove, conteggi e soglia. Restano da eseguire le verifiche di W2–W4."
+    },
+    {
+     "testo": "Le cinque promesse hanno soglie misurabili per i confronti successivi a W1",
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/README.md#decision-rule"
+    }
+   ],
+   "prove": [
+    "2508be1f5",
+    "254e77598",
+    "cb3d17449",
+    "https://github.com/acaprino/daodan/pull/140",
+    "benchmarks/minimum-product/README.md#same-20-calls-across-w2-w4",
+    "docs/plans/prodotto-minimo/piano.md#confronto-delle-20-chiamate",
+    "benchmarks/minimum-product/README.md#decision-rule"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 1,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. Selezionati 234 progetti su 238. Fissate le soglie di confronto per le cinque promesse. Decisione del proprietario sulle stesse 20 chiamate in W2, W3 e W4 con zero false certezze in ciascuna fase e copertura separata."
+    }
+   ]
+  },
+  {
+   "codice": "D28.2",
+   "n": "6",
+   "wave": "W1",
+   "area": "daodan-mvp",
+   "funzione": "misura",
+   "titolo": "Inventariare i rilievi aperti della deep review",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. 92 xfail in 12 file, di cui 21 richiedono Kiri. 39 associazioni esplicite e 53 proposte. DR-D12 e DR-D20 decise, DR-D3 parziale, 21 decisioni aperte.",
+   "criteri": [
+    {
+     "testo": "Ogni xfail ha una riga",
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/findings.md riporta per ogni xfail il file, la funzione e la destinazione."
+    },
+    {
+     "testo": "I conteggi per rilievo tornano con una ricerca nel repository che riporti",
+     "stato": "provato",
+     "prova": "In findings.md la ricerca git grep su 1f43562d3 e i conteggi distinguono le attribuzioni proposte."
+    },
+    {
+     "testo": "Le decisioni senza risposta sono elencate per wave",
+     "stato": "provato",
+     "prova": "La tabella finale di findings.md esamina le 23 decisioni per wave e rimanda alle ADR."
+    }
+   ],
+   "prove": [
+    "13487dfe3",
+    "https://github.com/acaprino/daodan/pull/140"
+   ],
+   "madre": null
+  },
+  {
+   "codice": "D01.1",
+   "n": "7",
+   "wave": "W1",
+   "area": "daodan-inventario",
+   "funzione": "misura",
+   "titolo": "Fissare i casi limite dell’inventario",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. I 14 casi di inventario corrispondono alle attese, comprese le dieci varianti controllate.",
+   "criteri": [
+    {
+     "testo": "I casi stanno accanto alla scheda di D28.1, senza valori privati veri, e un confronto con l'inventario prodotto è pronto come test o driver",
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/inventory.tsv, cases.tsv e inventory.py. Esito, motivo e revisione per ogni caso, dati privati fittizi."
+    }
+   ],
+   "prove": [
+    "1ee5e27da",
+    "c7ab84ac0",
+    "https://github.com/acaprino/daodan/pull/140",
+    "5c2295145",
+    "https://github.com/acaprino/daodan/actions/runs/50759480082"
+   ],
+   "madre": null
+  },
+  {
+   "codice": "D02.1",
+   "n": "8",
+   "wave": "W1",
+   "area": "daodan-lettura-codice",
+   "funzione": "misura",
+   "titolo": "Definire i casi di lettura completa e parziale",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. Prima misura 19/21. Corretta l’attesa per le funzioni libere C++ e aggiunti i metodi di classe, 23 letture su 23 corrispondono al contratto.",
+   "criteri": [
+    {
+     "testo": "Ogni caso distingue atteso, fuori perimetro e parziale, e il confronto con lo snapshot è pronto come test o driver",
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/reading.py. 23 casi, compresi due controlli di mancata risoluzione e due sui metodi C++. Corsa 50759480082."
+    }
+   ],
+   "prove": [
+    "9d0699513",
+    "https://github.com/acaprino/daodan/pull/140",
+    "https://github.com/acaprino/daodan/actions/runs/50759039708",
+    "99661ead0",
+    "https://github.com/acaprino/daodan/actions/runs/50759480082"
+   ],
+   "madre": null
+  },
+  {
+   "codice": "D03.1",
+   "n": "9",
+   "wave": "W1",
+   "area": "daodan-stack",
+   "funzione": "misura",
+   "titolo": "Classificare le tecnologie senza regola",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "20 dicembre 2026. Audit statico su 238 progetti e 1.880 moduli. D03.2 parte da 126 tecnologie, 72 presenti in più progetti.",
+   "criteri": [
+    {
+     "testo": "La tabella è un file CSV o JSON accanto alla scheda, rigenerabile con un comando che riporti",
+     "stato": "prima-del-ciclo",
+     "prova": "benchmarks/stack-coverage/ contiene matrix.json, audit.py e il comando di rigenerazione nel README.md."
+    }
+   ],
+   "prove": [
+    "d9a5dfe68"
+   ],
+   "madre": null
+  },
+  {
+   "codice": "D04.1",
+   "n": "10",
+   "wave": "W1",
+   "area": "daodan-moduli",
+   "funzione": "misura",
+   "titolo": "Misurare moduli attesi e rilevati",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "Chiusa dalla pull request 134: il benchmark `benchmarks/module-discovery/` è su `develop` dal commit `9024a516` e la corsa è stata eseguita. Resta aperta la ripetibilità su polar, dove due corse su tre si sono fermate al limite di tempo. Il 21 dicembre 2026 le 15 revisioni del rapporto coincidono con quelle scelte per W1.",
+   "criteri": [
+    {
+     "testo": "Il driver e il suo README sono nel repository, un test prova il confronto su un caso piccolo senza Kiri, e il comando della corsa è scritto",
+     "stato": "provato",
+     "prova": "benchmarks/module-discovery/README.md, discovery.py e compare.py, tests/test_module_discovery_benchmark.py. Misura in benchmarks/module-discovery/results/report.json."
+    }
+   ],
+   "prove": [
+    "9024a516a",
+    "https://github.com/acaprino/daodan/pull/134"
+   ],
+   "madre": null
+  },
+  {
+   "codice": "D05.1",
+   "n": "11",
+   "wave": "W1",
+   "area": "daodan-chiamate",
+   "funzione": "misura",
+   "titolo": "Preparare chiamate con destinazione nota",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. Documento assente e documento vuoto distinti nei dieci linguaggi. Daodan conferma 9 chiamate dirette su 10. Ripetuto solo Ardalis dopo la correzione del confronto sulle chiamate su più righe. Due candidati omonimi per AddLoggerConfigs. D05.2 deve esaminare anche 8 chiamate prive di alternative e 2 con candidati aggiuntivi.",
+   "criteri": [
+    {
+     "testo": "Il campione è un file accanto alla scheda e il confronto con il risultato del passo 5 è pronto come test o driver",
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/calls.tsv e calls.py con siti e destinazioni letti su 10 revisioni di cases.tsv."
+    }
+   ],
+   "prove": [
+    "2557a429a",
+    "https://github.com/acaprino/daodan/pull/140",
+    "2e3005453",
+    "https://github.com/acaprino/daodan/actions/runs/50759480082",
+    "ec3f02d9b",
+    "534f7f00d",
+    "1a56a1828",
+    "https://github.com/acaprino/daodan/actions/runs/50768329243",
+    "https://modal.com/apps/alfio-caprino/main/ap-thIfQthStDkdeLwpotTiQQ",
+    "https://modal.com/apps/alfio-caprino/main/ap-IsoZLYpY92lRbPxd0mCFT0",
+    "https://modal.com/apps/alfio-caprino/main/ap-uANuc3T8URhIYx0HajCRi4",
+    "benchmarks/minimum-product/results/native.jsonl"
+   ],
+   "madre": null
+  },
+  {
+   "codice": "D06.1",
+   "n": "12",
+   "wave": "W1",
+   "area": "daodan-ingressi",
+   "funzione": "misura",
+   "titolo": "Annotare rotte, eventi e funzioni di ingresso",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. Robot Shop conserva 5/5 rotte GET /health in moduli diversi con i rispettivi gestori. Mancano 3 pagine su 3 in Next Subscriptions e 3 eventi su 3 in Linkding. Nessun ingresso in più o fuso per errore nei punti annotati. Per D06.2 restano da verificare la compatibilità con Next.js 14.2.3 e il trattamento dei gestori dopo bind.",
+   "criteri": [
+    {
+     "testo": "Il confronto è nel repository con un test su un caso piccolo, e ogni ingresso atteso riporta modulo, posizione e metodo se noto",
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/entries.tsv, entry_measure.py e test_entry_measure.py. Tre eventi di Linkding proposti per la raccolta dei riferimenti."
+    }
+   ],
+   "prove": [
+    "6d78f9f71",
+    "fbc285f86",
+    "https://github.com/acaprino/daodan/pull/140",
+    "2e3005453",
+    "https://github.com/acaprino/daodan/actions/runs/50759480082",
+    "ec3f02d9b",
+    "fd194966e",
+    "534f7f00d",
+    "https://github.com/acaprino/daodan/actions/runs/50759992311",
+    "https://modal.com/apps/alfio-caprino/main/ap-IsoZLYpY92lRbPxd0mCFT0",
+    "benchmarks/minimum-product/results/native.jsonl"
+   ],
+   "madre": null
+  },
+  {
+   "codice": "D07.1",
+   "n": "13",
+   "wave": "W1",
+   "area": "daodan-esecuzione-kiri",
+   "funzione": "misura",
+   "titolo": "Fissare gli obiettivi del pilota di avvio",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. Fissati gli obiettivi e i limiti del profilo base per i cinque progetti. Nessuna corsa Modal.",
+   "criteri": [
+    {
+     "testo": "Obiettivi e regola sono nel README di benchmarks/module-runtime, con il comando della corsa di base",
+     "stato": "provato",
+     "prova": "benchmarks/module-runtime/README.md, pilot-targets.tsv e pilot_targets.py. Dichiarazioni da commands.json, revisioni di D28.1."
+    }
+   ],
+   "prove": [
+    "b41d99013",
+    "https://github.com/acaprino/daodan/pull/140"
+   ],
+   "madre": null
+  },
+  {
+   "codice": "D09.1",
+   "n": "14",
+   "wave": "W1",
+   "area": "daodan-sicurezza-dipendenze",
+   "funzione": "misura",
+   "titolo": "Verificare il confronto dei tre ecosistemi attivi",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. Verify su develop a 82dcf0e05 dopo la PR #140 ha eseguito i dodici casi. Nove verdetti corretti. I tre falsi avvisi su fonti private restano errori attesi fino a D09.2.",
+   "criteri": [
+    {
+     "testo": "I casi distinguono corrispondenza, nessun avviso e copertura assente, e Verify su develop li esegue",
+     "stato": "provato",
+     "prova": "tests/test_security.py::test_minimum_product_recorded_selection, https://github.com/acaprino/daodan/actions/runs/50785960942 su develop. Su npm, PyPI e crates.io passano versione colpita, versione corretta e catalogo mancante. Per le tre fonti private resta un falso avviso ciascuna."
+    }
+   ],
+   "prove": [
+    "401e9f2d6",
+    "c440ee82c",
+    "https://github.com/acaprino/daodan/actions/runs/50758576221",
+    "https://github.com/acaprino/daodan/pull/140",
+    "https://github.com/acaprino/daodan/actions/runs/50759039583",
+    "https://github.com/acaprino/daodan/actions/runs/50785960942"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 1,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Verify 50785960942 verde su develop. Confermati i tre errori attesi sulle fonti private."
+    }
+   ]
+  },
+  {
+   "codice": "D10.1",
+   "n": "15",
+   "wave": "W1",
+   "area": "daodan-isolamento-rete",
+   "funzione": "misura",
+   "titolo": "Definire le prove di isolamento e autorizzazione",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. Matrice dei programmi host e sei scenari di isolamento e autorizzazione. Prove non eseguite.",
+   "criteri": [
+    {
+     "testo": "La matrice è nel repository e ogni riga rimanda a un test esistente o a uno da scrivere in D10.2",
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/isolation.md elenca i programmi e le prove, con rinvii a D10.2 dove manca una verifica."
+    }
+   ],
+   "prove": [
+    "ebbd6e8ac",
+    "https://github.com/acaprino/daodan/pull/140"
+   ],
+   "madre": null
+  },
+  {
+   "codice": "D16.1",
+   "n": "16",
+   "wave": "W1",
+   "area": "daodan-segreti",
+   "funzione": "misura",
+   "titolo": "Riprodurre le cinque omissioni note dei segreti",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. Secret catalog della PR #140 conferma i due controlli testuali. I tre archivi binari restano fallimenti attesi fino a D16.2. Il catalogo è invariato.",
+   "criteri": [
+    {
+     "testo": "I cinque test sono nel repository e ciascuno nomina formato e canale",
+     "stato": "provato",
+     "prova": "tests/test_secrets_minimum_product.py e benchmarks/minimum-product/README.md. Cinque gruppi storici distinti per formato e canale."
+    }
+   ],
+   "prove": [
+    "8d8ffdf0f",
+    "b995792e4",
+    "https://github.com/acaprino/daodan/actions/runs/50758576046",
+    "https://github.com/acaprino/daodan/pull/140"
+   ],
+   "madre": null
+  },
+  {
+   "codice": "D01.2",
+   "n": "17",
+   "wave": "W2",
+   "area": "daodan-inventario",
+   "funzione": "correzione",
+   "titolo": "Verificare perimetro e ripetibilità della scansione",
+   "mvp": true,
+   "dopo": [
+    "D01.1"
+   ],
+   "decisioni": [
+    "DR-D8"
+   ],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. DR-D8 applicata. Il solo contrassegno vendored lascia disponibili i file per stack e sicurezza. Due estratti JavaScript reali e controlli sintetici per CSS e manifesti. Nessuna deduzione sull’esecuzione. PR #143 integrata in develop con 8f5a2d037.",
+   "criteri": [
+    {
+     "testo": "A parità di contenuto coincidono impronte, classificazioni ed esclusioni",
+     "stato": "provato",
+     "prova": "tests/test_findings_perimeter.py in 50791331324. Due letture identiche e una rinomina con la stessa impronta. Controllate anche le due liste passate allo scanner e la copia dei file."
+    },
+    {
+     "testo": "I file illeggibili conservano la causa",
+     "stato": "provato",
+     "prova": "NormCap, normcap/app.py, 50791331324. Il rifiuto di lettura conserva file_unreadable."
+    },
+    {
+     "testo": "I casi di D01.1 passano",
+     "stato": "provato",
+     "prova": "W1 resta 14/14 con la regola precedente. Con DR-D8, 13 casi invariati, Linkding aggiornato e Chalk aggiunto. PR #143 da 13/15 a 15/15 sulle stesse revisioni, corse 50790535609 e 50790876741."
+    },
+    {
+     "testo": "Nessun test prima verde è rosso",
+     "stato": "provato",
+     "prova": "15 test mirati verdi in 50791331324. Verify Linux e Windows verde su daa12d984 nella corsa 50791331307."
+    },
+    {
+     "testo": "Conservare nel grafo degli stili i collegamenti in ingresso e in uscita anche quando Linguist etichetta la sorgente come vendored.",
+     "stato": "provato",
+     "prova": "PR #147. benchmarks/minimum-product/bundled.py su otto progetti, da 4.544 a 4.597 file su 4.597. tests/test_codebase_map_css_stage.py confronta i collegamenti della stessa sorgente prima e dopo il cambio di attributi e controlla la dipendenza esterna Icons Kit 2.1.0. Verify 50831132303."
+    }
+   ],
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/143",
+    "aba7f165a",
+    "https://github.com/acaprino/daodan/actions/runs/50790535609",
+    "05fad9a4d",
+    "https://github.com/acaprino/daodan/actions/runs/50790876741",
+    "daa12d984",
+    "https://github.com/acaprino/daodan/actions/runs/50791331324",
+    "https://github.com/acaprino/daodan/actions/runs/50791331307",
+    "https://github.com/acaprino/daodan/commit/8f5a2d037f47d2314f062f4b3f78f57d7c0b19e6",
+    "https://github.com/acaprino/daodan/pull/147",
+    "benchmarks/minimum-product/bundled.py",
+    "tests/test_codebase_map_css_stage.py",
+    "https://github.com/acaprino/daodan/actions/runs/50830555492",
+    "https://github.com/acaprino/daodan/actions/runs/50831132303"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 4,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. DR-D8 applicata. Il solo contrassegno vendored lascia disponibili i file per stack e sicurezza. Due estratti JavaScript reali e controlli sintetici per CSS e manifesti. Nessuna deduzione sull’esecuzione. PR #143. Manca l’integrazione in develop."
+    },
+    {
+     "giro": 5,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. DR-D8 applicata. Il solo contrassegno vendored lascia disponibili i file per stack e sicurezza. Due estratti JavaScript reali e controlli sintetici per CSS e manifesti. Nessuna deduzione sull’esecuzione. PR #143 integrata in develop con 8f5a2d037."
+    },
+    {
+     "giro": 7,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "DR-D8, seguito al passo 5 nella PR #147. Il filtro introdotto dalla #146 toglieva 42 script e 11 fogli di stile su sei progetti. Il lettore ora riceve tutti i 4.597 file compatibili degli otto progetti. La prova dei collegamenti usa risposte dei parser registrate."
+    }
+   ]
+  },
+  {
+   "codice": "D02.2",
+   "n": "18",
+   "wave": "W2",
+   "area": "daodan-lettura-codice",
+   "funzione": "correzione",
+   "titolo": "Confrontare lo snapshot incrementale con quello completo",
+   "mvp": true,
+   "dopo": [
+    "D02.1",
+    "D01.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. Confrontate 23 letture D02.1 e un foglio CSS in vendor/ con una fonte invariata in internal/cache/. Controllato il riuso reale. Nessuna differenza riscontrata nei casi misurati. PR #143 integrata in develop con 8f5a2d037.",
+   "criteri": [
+    {
+     "testo": "Un test afferma l'uguaglianza delle due letture, al netto dei metadati variabili, sui tre cambi",
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/test_incremental.py nella corsa 50791953549. 24 casi per 3 cambi. Voci, import, simboli, siti di chiamata disponibili, classificazione e lacune confrontati a ogni passaggio."
+    },
+    {
+     "testo": "Un test copre la lettura interrotta",
+     "stato": "provato",
+     "prova": "Nella stessa corsa, interruzione in lettura, analisi e validazione. Lo snapshot precedente rimane identico byte per byte e leggibile."
+    },
+    {
+     "testo": "Verify è verde",
+     "stato": "provato",
+     "prova": "Verify Linux e Windows verde su 6141eb2c5 nella corsa 50791953415."
+    }
+   ],
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/143",
+    "6141eb2c55bace853b5bd5c9086bdb153fc61140",
+    "https://github.com/acaprino/daodan/actions/runs/50791953549",
+    "https://github.com/acaprino/daodan/actions/runs/50791953415",
+    "https://github.com/acaprino/daodan/commit/8f5a2d037f47d2314f062f4b3f78f57d7c0b19e6"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 4,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. Confrontate 23 letture D02.1 e un foglio CSS in vendor/ con una fonte invariata in internal/cache/. Controllato il riuso reale. Nessuna differenza riscontrata nei casi misurati. PR #143. Manca l’integrazione in develop."
+    },
+    {
+     "giro": 5,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. Confrontate 23 letture D02.1 e un foglio CSS in vendor/ con una fonte invariata in internal/cache/. Controllato il riuso reale. Nessuna differenza riscontrata nei casi misurati. PR #143 integrata in develop con 8f5a2d037."
+    }
+   ]
+  },
+  {
+   "codice": "D03.2",
+   "n": "19",
+   "wave": "W2",
+   "area": "daodan-stack",
+   "funzione": "correzione",
+   "titolo": "Provare il riconoscimento nei moduli corretti",
+   "mvp": true,
+   "dopo": [
+    "D03.1",
+    "D03.2a",
+    "D03.2b",
+    "D03.2c",
+    "D03.2d",
+    "D03.2f",
+    "D03.3"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "in-corso",
+   "attende": null,
+   "nota": "21 dicembre 2026. Secondo lotto D03.2f nella PR #152. Esaminate 17 delle 43 voci iniziali con prove in almeno due progetti. Ne restano 26. D03.3 resta in coda. Restano da verificare le attribuzioni ai sottomoduli assenti nella scansione rapida.",
+   "criteri": [],
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/145",
+    "https://github.com/acaprino/daodan/pull/148",
+    "https://github.com/acaprino/daodan/pull/149",
+    "https://github.com/acaprino/daodan/pull/152"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 6,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. Completate D03.2a, D03.2b e D03.2c. La prossima verifica è D03.2d su pip, Xcode, Nix, SwiftPM e MSBuild."
+    },
+    {
+     "giro": 8,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. Completate D03.2a, D03.2b, D03.2c e D03.2d. Restano D03.2f con 36 voci da verificare a lotti di cinque e D03.3 sulle dieci etichette full."
+    },
+    {
+     "giro": 9,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. Primo lotto D03.2f nella PR #149. Delle 43 voci iniziali con prove in almeno due progetti, 12 sono state esaminate e 31 restano da verificare. D03.3 resta in coda."
+    },
+    {
+     "giro": 11,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. Secondo lotto D03.2f nella PR #152. Esaminate 17 delle 43 voci iniziali con prove in almeno due progetti. Ne restano 26. D03.3 resta in coda. Restano da verificare le attribuzioni ai sottomoduli assenti nella scansione rapida."
+    }
+   ]
+  },
+  {
+   "codice": "D03.2a",
+   "n": "19a",
+   "wave": "W2",
+   "area": "daodan-stack",
+   "funzione": "correzione",
+   "titolo": "Prima verifica dei quattro casi",
+   "mvp": true,
+   "dopo": [
+    "D03.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. Prima verifica completa nella PR #139 su sei progetti e quattro controlli. Segnali confermati da 27 a 41 su 43. Attribuzioni dopo la modifica, 24 confermate, 18 da verificare e una smentita. GeoLibre e Atuin passano a D03.2b. Nessuna corsa Modal.",
+   "criteri": [
+    {
+     "testo": "Ogni riga dei quattro casi ha atteso, osservato e stato.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/module-cases.json, module-before.json e module-after.json. 43 righe per scansione, con esiti distinti per segnale e attribuzione."
+    },
+    {
+     "testo": "Ogni difetto ha il componente responsabile e le misure mancanti indicano la prova richiesta.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/modules.md localizza i difetti e le esclusioni e indica le prove mancanti per D03.2b e D04.4."
+    },
+    {
+     "testo": "Ogni correzione ha prove positive e negative.",
+     "stato": "provato",
+     "prova": "stack-analyzer/src/rules/spec/readerEvidence.test.ts e controlli permanenti. Vitest nella corsa 50752218658 con 3391 test superati prima del riallineamento dell’archivio."
+    }
+   ],
+   "prove": [
+    "c013256a7",
+    "10b2604cb",
+    "efcc06ae4",
+    "3c2b98879",
+    "https://github.com/acaprino/daodan/pull/139",
+    "https://github.com/acaprino/daodan/actions/runs/50752218658"
+   ],
+   "madre": "D03.2"
+  },
+  {
+   "codice": "D03.2b",
+   "n": "19b",
+   "wave": "W2",
+   "area": "daodan-stack",
+   "funzione": "correzione",
+   "titolo": "Correzioni che la verifica lascia aperte",
+   "mvp": true,
+   "dopo": [
+    "D03.2a"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. PR #145. Una misura Kiri su ciascuno dei quattro progetti conferma 11 attribuzioni su 14 prima delle correzioni. Per Atuin le tre verifiche usano i moduli salvati. Scansione rapida dopo le correzioni con 43 segnali su 43 e 12 su 12 aggiuntivi. La selezione delle fonti resta a D04.4.",
+   "criteri": [
+    {
+     "testo": "Confrontare radice, backend e desktop di GeoLibre e cercare una seconda riproduzione.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/module-comparison.json, GeoLibre e Kuvasz. Il backend possiede il lock in Kiri. La radice virtuale smette di riceverlo in entrambi i progetti."
+    },
+    {
+     "testo": "Isolare il filtro di Atuin e verificare dichiarazioni e controlli indipendenti.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/ownership.md. Atuin, Bottom e Kuvasz, controllo Material alla radice ed esclusioni esplicite. Riproduzione di Atuin sui moduli salvati in https://github.com/acaprino/daodan/actions/runs/50801962101."
+    },
+    {
+     "testo": "Dare un esito alle 14 righe, separare i quattro controlli senza modulo e consegnare a D04.4 le variazioni di strumenti e fonti.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/module-comparison.json e ownership.md. Scansioni rapide prima e dopo, quattro modelli Kiri allo stesso commit di ciascun progetto. Le righe native conservano lo stato osservato prima della correzione."
+    }
+   ],
+   "prove": [
+    "3c2b98879",
+    "https://github.com/acaprino/daodan/pull/145",
+    "https://modal.com/apps/alfio-caprino/main/ap-GK4cB2EBKgzT8rofe5aiTJ",
+    "https://github.com/acaprino/daodan/actions/runs/50801962101",
+    "https://github.com/acaprino/daodan/actions/runs/50801962116",
+    "benchmarks/stack-coverage/module-comparison.json",
+    "benchmarks/stack-coverage/ownership.md"
+   ],
+   "madre": "D03.2",
+   "storia": [
+    {
+     "giro": 6,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. PR #145. Una misura Kiri su ciascuno dei quattro progetti conferma 11 attribuzioni su 14 prima delle correzioni. Per Atuin le tre verifiche usano i moduli salvati. Scansione rapida dopo le correzioni con 43 segnali su 43 e 12 su 12 aggiuntivi. La selezione delle fonti resta a D04.4."
+    },
+    {
+     "giro": 6,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Risposta del proprietario: Sì, misura i quattro progetti una volta (proprietario, 21 dicembre 2026, solo GeoLibre, Atuin, CTFd e Linkding)"
+    }
+   ]
+  },
+  {
+   "codice": "D03.2c",
+   "n": "19c",
+   "wave": "W2",
+   "area": "daodan-stack",
+   "funzione": "decisione",
+   "titolo": "Docker Hub e GitHub Container Registry",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. Il proprietario sceglie di indicare il registro delle immagini tra i servizi. Si parte da un ambiente pulito. PR #145 con sette controlli confermati su sette in cinque progetti. I contatti osservati restano a D24.1.",
+   "criteri": [
+    {
+     "testo": "Mostrare tra i servizi di preparazione il registro esplicito o predefinito con la prova della configurazione.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/image-registries.json. Docker Hub in Linkding e CTFd, GHCR in Kuvasz e Paperless, origine esplicita Docker Hub in Paperless. GeoLibre distingue l’immagine costruita da quella da scaricare."
+    },
+    {
+     "testo": "Tenere separate l’origine prevista, l’autorizzazione di rete e la connessione dell’applicazione.",
+     "stato": "provato",
+     "prova": "tests/test_image_registries.py su https://github.com/acaprino/daodan/actions/runs/50802961548. La mappa preliminare mostra i registri nei Servizi e non crea una chiamata dell’applicazione."
+    }
+   ],
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/145",
+    "benchmarks/stack-coverage/registries.md",
+    "benchmarks/stack-coverage/image-registries.json",
+    "https://github.com/acaprino/daodan/actions/runs/50802961548",
+    "https://github.com/acaprino/daodan/actions/runs/50802961520"
+   ],
+   "madre": "D03.2",
+   "storia": [
+    {
+     "giro": 6,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. Il proprietario sceglie di indicare il registro delle immagini tra i servizi. Si parte da un ambiente pulito. PR #145 con sette controlli confermati su sette in cinque progetti. I contatti osservati restano a D24.1."
+    },
+    {
+     "giro": 6,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Risposta del proprietario: Si parte da un ambiente pulito, senza immagini Docker già disponibili. Daodan deve identificare il registro delle immagini e inserirlo tra i servizi usati dal progetto. (proprietario, 21 dicembre 2026)"
+    }
+   ]
+  },
+  {
+   "codice": "D03.2d",
+   "n": "19d",
+   "wave": "W2",
+   "area": "daodan-stack",
+   "funzione": "correzione",
+   "titolo": "pip, Xcode e strumenti di build",
+   "mvp": true,
+   "dopo": [
+    "D03.2b"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. PR #148. Sui 12 progetti la scansione rapida con Stack Analyzer .23 riconosce 13 dichiarazioni su 13 e supera i 10 controlli negativi. Nove segnali si perdevano nel lettore, quattro nell’inventario. I modelli nativi restano fuori dalla misura.",
+   "criteri": [
+    {
+     "testo": "Provare ogni strumento su due progetti indipendenti e un controllo negativo prima di estendere il riconoscimento.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/build-tools.md e build-tools.json. Estensione di pip e nuove regole per Nix, Xcode, SwiftPM e MSBuild. I 23 controlli confrontano gli stessi file alle stesse revisioni con .22 e .23."
+    },
+    {
+     "testo": "Verificare il perimetro dei file, i dati dei pacchetti e la copertura di sicurezza.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/build-tools.json. Entrano 15 file Nix e due progetti Xcode, nessun file perso. Restano 1.468 dichiarazioni di pacchetti identiche. SwiftPM compare anche nei plugin in vendor di GeoLibre. In benchmarks/secret-detection/stack-review.json restano da provare le credenziali di Nix e SwiftPM."
+    }
+   ],
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/148",
+    "benchmarks/stack-coverage/build-tools.md",
+    "benchmarks/stack-coverage/build-tools.json",
+    "benchmarks/stack-coverage/build-tool-cases.json",
+    "stack-analyzer/src/rules/spec/readerEvidence.test.ts",
+    "tests/test_findings_perimeter.py"
+   ],
+   "madre": "D03.2",
+   "storia": [
+    {
+     "giro": 8,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. PR #148. Sui 12 progetti la scansione rapida con Stack Analyzer .23 riconosce 13 dichiarazioni su 13 e supera i 10 controlli negativi. Nove segnali si perdevano nel lettore, quattro nell’inventario. I modelli nativi restano fuori dalla misura."
+    },
+    {
+     "giro": 8,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Risposta del proprietario: Ok (proprietario, 21 dicembre 2026, conferma al solo aggiornamento interno di Stack Analyzer da .22 a .23 e alla rigenerazione dei dati del catalogo e della pipeline in Cloud)"
+    }
+   ]
+  },
+  {
+   "codice": "D03.2e",
+   "n": "19e",
+   "wave": "W2",
+   "area": "daodan-stack",
+   "funzione": "correzione",
+   "titolo": "Lacune dell’inventario",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "parcheggiata",
+   "attende": null,
+   "nota": "Passa a D01.2. È ammissione dei file, cioè passo 1. Solo Lua tocca più progetti (sei)",
+   "criteri": [],
+   "prove": [],
+   "madre": "D03.2"
+  },
+  {
+   "codice": "D03.2f",
+   "n": "19f",
+   "wave": "W2",
+   "area": "daodan-stack",
+   "funzione": "correzione",
+   "titolo": "Tecnologie ricorrenti restanti",
+   "mvp": true,
+   "dopo": [
+    "D03.2d"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "in-corso",
+   "attende": null,
+   "nota": "21 dicembre 2026. PR #152. Secondo lotto su dieci progetti. Per jsdom, CocoaPods, Uvicorn, Google Fonts e reqwest si passa da 0 dichiarazioni riconosciute su 12 a 12 su 12. Cinque controlli negativi corretti. Su 36 voci ne restano 26. Seguono TanStack Query, Husky, crates.io, iOS e Zustand.",
+   "criteri": [
+    {
+     "testo": "Verificare il primo lotto di cinque voci su progetti indipendenti, prima e dopo, con i controlli negativi e i moduli della scansione rapida.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/recurring-1.json. Confronto delle versioni .23 e .24 agli stessi commit dei nove progetti. Restano invariate 816 dichiarazioni di pacchetti. L’attribuzione tramite modelli nativi non è stata misurata."
+    },
+    {
+     "testo": "Misurare separatamente il recupero dei file, il riconoscimento e i moduli del secondo lotto sugli stessi progetti con i controlli negativi.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/recurring-2-inventory.json e recurring-2.json. Il passo 1 recupera sette file CocoaPods. Confronto tra .24 e .25 su 4.383 file e 1.257 dichiarazioni di pacchetti invariati. Una pagina di documentazione esclusa. Cinque attribuzioni confermate, sette da verificare perché la scansione rapida raggruppa alla radice. Nessun modello nativo eseguito."
+    }
+   ],
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/149",
+    "benchmarks/stack-coverage/recurring-1.md",
+    "benchmarks/stack-coverage/recurring-1.json",
+    "https://github.com/acaprino/daodan/pull/152",
+    "benchmarks/stack-coverage/recurring-2.md",
+    "benchmarks/stack-coverage/recurring-2-inventory.json",
+    "benchmarks/stack-coverage/recurring-2.json"
+   ],
+   "madre": "D03.2",
+   "storia": [
+    {
+     "giro": 9,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. PR #149. Primo lotto verificato su nove progetti. Sass, PostCSS, Radix UI, PyPI e FFmpeg passano da 2 dichiarazioni su 16 a 16 su 16. Dieci controlli negativi corretti su dieci. Restano 31 voci. Seguono jsdom, CocoaPods, Uvicorn, Google Fonts e reqwest."
+    },
+    {
+     "giro": 9,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "Risposta del proprietario: Sì, aggiorna a .24 e rigenera in Cloud (proprietario, 21 dicembre 2026, solo Stack Analyzer e dati generati del primo lotto nella PR #149)"
+    },
+    {
+     "giro": 11,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. PR #152. Secondo lotto su dieci progetti. Per jsdom, CocoaPods, Uvicorn, Google Fonts e reqwest si passa da 0 dichiarazioni riconosciute su 12 a 12 su 12. Cinque controlli negativi corretti. Su 36 voci ne restano 26. Seguono TanStack Query, Husky, crates.io, iOS e Zustand."
+    },
+    {
+     "giro": 11,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "Risposta del proprietario: Sì, aggiorna a .25 e rigenera in Cloud (proprietario, 21 dicembre 2026, solo Stack Analyzer e dati generati del secondo lotto nella PR #152)"
+    }
+   ]
+  },
+  {
+   "codice": "D03.3",
+   "n": "19g",
+   "wave": "W2",
+   "area": "daodan-stack",
+   "funzione": "correzione",
+   "titolo": "Dieci voci dichiarate complete senza regola",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "Priorità bassa: nove su dieci non compaiono in nessun progetto del corpus",
+   "criteri": [],
+   "prove": [],
+   "madre": "D03.2"
+  },
+  {
+   "codice": "D04.2",
+   "n": "20",
+   "wave": "W2",
+   "area": "daodan-moduli",
+   "funzione": "correzione",
+   "titolo": "Fare del passo 4 l’unico autore di premap.json",
+   "mvp": true,
+   "dopo": [
+    "D04.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "21 dicembre 2026. Chiusa dopo la revisione della PR #137. Solo FindModules scrive premap.json. I controlli di ripresa sono verdi anche su 08c7b4978. La misura rapida di D04.1 conserva 135 firme su 135. Nessuna nuova corsa completa.",
+   "criteri": [
+    {
+     "testo": "Un test dimostra che con modello valido, assente e scaduto nessun passo oltre il 4 scrive il file, anche in una ripresa parziale della pipeline",
+     "stato": "provato",
+     "prova": "tests/test_premap_ownership.py copre lettura, ripresa parziale e riuso del grafo. Verify su 955da3278 superato su Linux, https://github.com/acaprino/daodan/actions/runs/50678173211/job/156377531324."
+    },
+    {
+     "testo": "La misura di D04.1 non peggiora",
+     "stato": "provato",
+     "prova": "benchmarks/module-discovery/README.md, D04.2. Confronto fast di d9a5dfe68 con 5c46b2bf su 15 progetti, 45 esecuzioni e 135 firme identiche."
+    },
+    {
+     "testo": "La documentazione del passo dice chi scrive",
+     "stato": "provato",
+     "prova": "docs/architecture/steps/04-find-modules.md e docs/architecture/steps/08-assemble-graph.md assegnano la scrittura al passo 4."
+    }
+   ],
+   "prove": [
+    "7ac9e4e2",
+    "6eefc390",
+    "955da3278"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 10,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Rivisti il punto di scrittura, il recupero del modello, la documentazione e i risultati del confronto su 15 progetti. Verify su develop comprende tests/test_premap_ownership.py. https://github.com/acaprino/daodan/actions/runs/50865311471/job/156997800792. D06.2 può partire."
+    }
+   ]
+  },
+  {
+   "codice": "D04.3",
+   "n": "21",
+   "wave": "W2",
+   "area": "daodan-moduli",
+   "funzione": "correzione",
+   "titolo": "Conservare origine e versione delle dipendenze per modulo",
+   "mvp": true,
+   "dopo": [
+    "D04.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Un test mostra che una dipendenza condivisa da due moduli conserva le due risoluzioni",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Una fonte privata o una versione mancante resta incerta con la causa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "La misura di D04.1 non peggiora",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D04.4",
+   "n": "22",
+   "wave": "W2",
+   "area": "daodan-moduli",
+   "funzione": "correzione",
+   "titolo": "Scegliere gli strumenti del passo 4 dallo stack",
+   "mvp": true,
+   "dopo": [
+    "D03.2",
+    "D04.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Il test di F12 è verde",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "La misura di D04.1 prima e dopo riporta strumenti eseguiti, scansioni evitate, moduli e dipendenze recuperati o persi",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun caso prima corretto è perso",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D04.5",
+   "n": "23",
+   "wave": "W2",
+   "area": "daodan-moduli",
+   "funzione": "correzione",
+   "titolo": "Riconoscere i monorepo pnpm, Yarn e Bun",
+   "mvp": true,
+   "dopo": [
+    "D04.1",
+    "D28.2"
+   ],
+   "decisioni": [
+    "DR-D7"
+   ],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "I test F7 passano senza xfail",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "La misura di D04.1 sui monorepo migliora o resta uguale",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun progetto npm cambia risultato",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D04.6",
+   "n": "24",
+   "wave": "W2",
+   "area": "daodan-moduli",
+   "funzione": "correzione",
+   "titolo": "Completare il lettore della CI",
+   "mvp": true,
+   "dopo": [
+    "D28.2"
+   ],
+   "decisioni": [
+    "DR-D18"
+   ],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "21 dicembre 2026. DR-D18 decisa. Confrontare i comandi GitLab dichiarati da OpenGym e il riferimento esterno di Apache Answer. Misura da eseguire.",
+   "criteri": [
+    {
+     "testo": "I test F3 passano senza xfail",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun test prima verde è rosso",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I comandi attesi in commands.json dei casi di D28.1 non peggiorano",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il confronto GitLab distingue i due comandi di OpenGym e segnala il modello esterno di Apache Answer senza inventarne i comandi",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [
+    "examples/opengym/commands.json",
+    "examples/apache-answer/commands.json"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 2,
+     "data": "2026-12-21",
+     "stato": "da-fare",
+     "riga": "21 dicembre 2026. DR-D18 decisa. Confrontare i comandi GitLab dichiarati da OpenGym e il riferimento esterno di Apache Answer. Misura da eseguire."
+    }
+   ]
+  },
+  {
+   "codice": "D04.7",
+   "n": "25",
+   "wave": "W2",
+   "area": "daodan-moduli",
+   "funzione": "correzione",
+   "titolo": "Correggere i tre difetti ricorrenti del passo 4",
+   "mvp": true,
+   "dopo": [
+    "D04.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "attende",
+   "attende": {
+    "che": "corsa",
+    "testo": "Confronto D04.1 sui quattro casi della PR #142 integrata in develop. La parte completa richiede Kiri e parte solo su richiesta del proprietario.",
+    "comando": "uv run --with 'modal[api-proxy-support]' modal run benchmarks/module-discovery/modal_discovery.py --out /workspace/scratch/w2/d04-7 --only kotaemon,polar,bank-of-anthos,spring-boot-admin --repeat 3 --parallel 4"
+   },
+   "nota": "21 dicembre 2026. PR #142 integrata in develop con 3c49e55cb. C04, C16 e C08 riprodotti su 6545035b6 e corretti in tre commit. Verify verde su 2508350c7. Manca il confronto della scoperta dei moduli sui quattro progetti reali. Nessuna corsa a pagamento avviata.",
+   "criteri": [
+    {
+     "testo": "Ogni difetto ha un test che prima falliva e ora passa",
+     "stato": "provato",
+     "prova": "tests/test_module_discovery_readers.py in Verify Linux. I tre difetti falliscono su 6545035b6 e passano su 2508350c7. Corse 50787131185 e 50787730261."
+    },
+    {
+     "testo": "La misura di D04.1 rifatta sui casi toccati (kotaemon, polar, bank-of-anthos, spring-boot-admin) migliora su quelle cause e non peggiora altrove",
+     "stato": "da-corsa",
+     "prova": "Rifare D04.1 sulle stesse revisioni nelle due modalità e confrontare con benchmarks/module-discovery/results/report.json. Il test minimo non misura i progetti."
+    },
+    {
+     "testo": "La documentazione degli strumenti toccati dice il comportamento nuovo",
+     "stato": "provato",
+     "prova": "PR #142, docs/concepts/modules.md, docs/architecture/steps/04-find-modules.md, docs/reference/build-tools/uv.md e docs/reference/build-tools/maven.md."
+    }
+   ],
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/142",
+    "6545035b6",
+    "https://github.com/acaprino/daodan/actions/runs/50787131185",
+    "33517e8ea",
+    "b3f763117",
+    "2508350c7",
+    "https://github.com/acaprino/daodan/actions/runs/50787730261",
+    "https://github.com/acaprino/daodan/commit/3c49e55cb4a2bac4395f49072a010b708c4775e2"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 2,
+     "data": "2026-12-21",
+     "stato": "attende",
+     "riga": "21 dicembre 2026. PR #142 in bozza. C04, C16 e C08 riprodotti su 6545035b6 e corretti in tre commit. Verify verde su 2508350c7. Manca il confronto della scoperta dei moduli sui quattro progetti reali. Nessuna corsa a pagamento avviata."
+    },
+    {
+     "giro": 5,
+     "data": "2026-12-21",
+     "stato": "attende",
+     "riga": "21 dicembre 2026. PR #142 integrata in develop con 3c49e55cb. C04, C16 e C08 riprodotti su 6545035b6 e corretti in tre commit. Verify verde su 2508350c7. Manca il confronto della scoperta dei moduli sui quattro progetti reali. Nessuna corsa a pagamento avviata."
+    }
+   ]
+  },
+  {
+   "codice": "D04.8",
+   "n": "26",
+   "wave": "W2",
+   "area": "daodan-moduli",
+   "funzione": "decisione",
+   "titolo": "Decidere il contratto del passo 4 sulle domande della misura",
+   "mvp": true,
+   "dopo": [
+    "D04.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "Aspetta le tue risposte alle cinque domande.",
+   "criteri": [
+    {
+     "testo": "Per ogni domanda la regola è scritta in un solo punto e nessun documento o test la contraddice",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "La misura di D04.1 rifatta riporta il prima e il dopo per causa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I casi del corpus da rivedere sono elencati con il motivo",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D05.2",
+   "n": "27",
+   "wave": "W2",
+   "area": "daodan-chiamate",
+   "funzione": "correzione",
+   "titolo": "Misurare e correggere la risoluzione delle chiamate",
+   "mvp": true,
+   "dopo": [
+    "D05.1",
+    "D02.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "21 dicembre 2026. Verificare i due omonimi C# di Ardalis. Distinguere le 8 chiamate senza alternative dai 2 insiemi più ampi del riferimento. Conservare le 9 chiamate dirette confermate.",
+   "criteri": [
+    {
+     "testo": "Il rapporto per linguaggio è nel benchmark",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Un test afferma che un indice parziale lascia «candidata» una destinazione ambigua",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun collegamento prima corretto è perso",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Le 20 chiamate di D05.1 hanno un esito statico motivato, con zero false certezze e copertura separata per gruppo",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D06.2",
+   "n": "28",
+   "wave": "W2",
+   "area": "daodan-ingressi",
+   "funzione": "correzione",
+   "titolo": "Riunire gli ingressi nel risultato del passo 6",
+   "mvp": true,
+   "dopo": [
+    "D06.1",
+    "D04.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "21 dicembre 2026. Riprodurre il caso di Linkding con e senza bind e verificare la disponibilità e la diagnostica di next typegen per Next Subscriptions.",
+   "criteri": [
+    {
+     "testo": "La lettura diretta e il grafo restituiscono gli stessi ingressi",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Percorsi omonimi in moduli diversi restano distinti",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Un metodo sconosciuto resta esplicito",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "La misura di D06.1 non peggiora",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Restano distinte le cinque rotte di Robot Shop. Per ciascuna delle tre pagine e dei tre eventi è documentato il recupero oppure la lacuna con la prova disponibile",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D10.2",
+   "n": "29",
+   "wave": "W3",
+   "area": "daodan-isolamento-rete",
+   "funzione": "verifica",
+   "titolo": "Verificare il rifiuto sicuro e il ripristino del container",
+   "mvp": true,
+   "dopo": [
+    "D10.1"
+   ],
+   "decisioni": [],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Nessun file sentinella viene eseguito sull'host",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Senza Kiri il passo registra la causa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Dopo un arresto non restano processi del progetto né permessi aggiunti",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Ogni esito ha il comando e il log",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D07.2",
+   "n": "30",
+   "wave": "W3",
+   "area": "daodan-esecuzione-kiri",
+   "funzione": "correzione",
+   "titolo": "Far girare solo ciò che la persona ha approvato",
+   "mvp": true,
+   "dopo": [
+    "D28.2"
+   ],
+   "decisioni": [
+    "DR-D3",
+    "DR-D14"
+   ],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "I test F6 passano senza xfail",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Ogni scelta ha una decisione tracciata",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun test prima verde è rosso",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D07.5",
+   "n": "31",
+   "wave": "W3",
+   "area": "daodan-esecuzione-kiri",
+   "funzione": "correzione",
+   "titolo": "Dare a ogni modulo un solo ambiente",
+   "mvp": true,
+   "dopo": [
+    "D28.2"
+   ],
+   "decisioni": [
+    "DR-D21"
+   ],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "I test F4 passano senza xfail",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Lo stesso calcolo serve i tre usi",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun test prima verde è rosso",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D07.6",
+   "n": "32",
+   "wave": "W3",
+   "area": "daodan-esecuzione-kiri",
+   "funzione": "correzione",
+   "titolo": "Verificare i pacchetti di sistema e confinarli al loro step",
+   "mvp": true,
+   "dopo": [
+    "D04.6"
+   ],
+   "decisioni": [
+    "DR-D1"
+   ],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "I test F2 passano senza xfail",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Un pacchetto non installato arriva alla persona come causa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun test prima verde è rosso",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D07.7",
+   "n": "33",
+   "wave": "W3",
+   "area": "daodan-esecuzione-kiri",
+   "funzione": "correzione",
+   "titolo": "Distinguere «il processo serve», «l’app è sana» e «osservato»",
+   "mvp": true,
+   "dopo": [
+    "D28.2"
+   ],
+   "decisioni": [
+    "DR-D2",
+    "DR-D5",
+    "DR-D6"
+   ],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "I test F5 passano senza xfail",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Un avvio partito con i test falliti resta «non verificato»",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun test prima verde è rosso",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D07.8",
+   "n": "34",
+   "wave": "W3",
+   "area": "daodan-esecuzione-kiri",
+   "funzione": "correzione",
+   "titolo": "Riunire i requisiti di esecuzione in un solo modello",
+   "mvp": true,
+   "dopo": [
+    "D28.2"
+   ],
+   "decisioni": [
+    "DR-D9"
+   ],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "I test F11 che non dipendono dal modello passano senza xfail",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Gli altri restano xfail con la causa aggiornata",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun test prima verde è rosso",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D10.3",
+   "n": "35",
+   "wave": "W3",
+   "area": "daodan-isolamento-rete",
+   "funzione": "correzione",
+   "titolo": "Kiri: memoria, container condiviso e ciclo di vita",
+   "mvp": true,
+   "dopo": [
+    "D10.2"
+   ],
+   "decisioni": [
+    "DR-D4"
+   ],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Un processo chiuso per memoria arriva alla persona come causa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Due analisi insieme non si scambiano permessi di rete",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I test nuovi sono verdi",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D07.3",
+   "n": "36",
+   "wave": "W3",
+   "area": "daodan-esecuzione-kiri",
+   "funzione": "misura",
+   "titolo": "Eseguire la corsa di base del pilota",
+   "mvp": true,
+   "dopo": [
+    "D07.1",
+    "D10.2",
+    "D04.5"
+   ],
+   "decisioni": [],
+   "corsa": "si",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "21 dicembre 2026. Preparare scenari e prerequisiti sulle revisioni di D05.1. Il pilota di avvio resta su cinque progetti. Le corse partono solo su richiesta del proprietario.",
+   "criteri": [
+    {
+     "testo": "Ogni obiettivo di D07.1 ha un esito o una causa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Un processo partito con i test falliti non conta come verificato",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I risultati sono nel repository con il commit di Daodan usato",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il piano delle 20 chiamate indica per ciascuna scenario, osservatore e prova attesa o impedimento, separatamente dal pilota di avvio",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D11.1",
+   "n": "37",
+   "wave": "W3",
+   "area": "daodan-web-webview",
+   "funzione": "correzione",
+   "titolo": "Spiegare gli arresti prima della prima schermata",
+   "mvp": true,
+   "dopo": [
+    "D07.7"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Ogni caso ha una causa o una pagina iniziale raggiunta",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Robot Shop e Linkding hanno un avvio ripetibile o una causa scritta",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D11.2",
+   "n": "38",
+   "wave": "W3",
+   "area": "daodan-web-webview",
+   "funzione": "verifica",
+   "titolo": "Verificare i controlli di Chromium, Electron e Tauri",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Tre prove ripetibili, una per driver, sono nel repository come test `real_kiri`",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I limiti di Tauri sono scritti nella pagina del passo 7",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D12.1",
+   "n": "39",
+   "wave": "W3",
+   "area": "daodan-desktop-linux",
+   "funzione": "verifica",
+   "titolo": "Provare i lettori Tk e AT-SPI dopo il primo gesto",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "Parte da una base nuova: la pull request 133, su `develop` dal 20 dicembre, dà ai due lettori `complete` e `unread`, gli stati `enabled` e `showing` e un banco di prova (`benchmarks/gui-atspi/turn.py`). Non è provata sul corpus né in Kiri.",
+   "criteri": [
+    {
+     "testo": "Le tre prove sono fixture ripetibili in Kiri con il risultato scritto nel benchmark",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D12.2",
+   "n": "40",
+   "wave": "W3",
+   "area": "daodan-desktop-linux",
+   "funzione": "correzione",
+   "titolo": "Gestire finestre cambiate e controlli non disponibili",
+   "mvp": true,
+   "dopo": [
+    "D12.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "La pull request 133 ha già portato nei lettori il passo 1 del turno «osserva, agisci, verifica»: attesa per eventi dopo la pressione ed esito di consegna e di effetto. Qui resta l'arresto con una causa quando il bersaglio è cambiato. La risoluzione dei doppioni e il filtro di azionabilità aspettano le misure M2 e M4, in D12.4.",
+   "criteri": [
+    {
+     "testo": "Sulle fixture di D12.1 la seconda azione riesce o si ferma con la causa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessuna finestra soltanto aperta conta come esplorata",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I test sono nel repository",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D07.4",
+   "n": "41",
+   "wave": "W3",
+   "area": "daodan-esecuzione-kiri",
+   "funzione": "verifica",
+   "titolo": "Ripetere il pilota e chiudere i blocchi ricorrenti",
+   "mvp": true,
+   "dopo": [
+    "D07.3",
+    "D07.2",
+    "D07.5",
+    "D07.6",
+    "D07.7",
+    "D07.8",
+    "D10.3"
+   ],
+   "decisioni": [],
+   "corsa": "si",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "21 dicembre 2026. Confrontare con D05.2 solo tracce riferite al progetto, alla revisione e al sito corretti. Separare i siti non raggiunti, le prove non eseguite e gli osservatori indisponibili.",
+   "criteri": [
+    {
+     "testo": "Il confronto con la base mostra avvii recuperati e nessuna suite o modulo pronto perso",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Ogni obiettivo di D07.1 ha esito o causa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I risultati sono committati",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Per le 20 chiamate sono pubblicati copertura, recuperi rispetto a W2 e cause delle mancate osservazioni. Zero false certezze nelle tracce",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D08.1",
+   "n": "42",
+   "wave": "W4",
+   "area": "daodan-grafo-flussi",
+   "funzione": "misura",
+   "titolo": "Definire gli effetti attesi di due flussi reali",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "I due flussi attesi e il controllo negativo sono accanto alla scheda di D28.1, ogni passaggio con riferimento e condizione",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D08.2",
+   "n": "43",
+   "wave": "W4",
+   "area": "daodan-grafo-flussi",
+   "funzione": "correzione",
+   "titolo": "Unire ingressi e chiamate senza perdere la provenienza",
+   "mvp": true,
+   "dopo": [
+    "D05.2",
+    "D06.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "21 dicembre 2026. Affiancare le dichiarazioni e i candidati di D05.2 alle tracce di D07.4. Una traccia prova un solo percorso nella propria esecuzione.",
+   "criteri": [
+    {
+     "testo": "Un test mostra fonte e stato per ogni arco di un caso piccolo",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Un collegamento ambiguo resta candidato",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il grafo di riferimento dei casi di D28.1 non peggiora",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il grafo conserva fonti, stati e divergenze sulle 20 chiamate, senza estendere una traccia a percorsi mai osservati",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D11.3",
+   "n": "44",
+   "wave": "W4",
+   "area": "daodan-web-webview",
+   "funzione": "correzione",
+   "titolo": "Registrare gesti e risposte nei due flussi web",
+   "mvp": true,
+   "dopo": [
+    "D11.1",
+    "D08.1"
+   ],
+   "decisioni": [
+    "DR-D16"
+   ],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Sui due casi il registro lega ogni gesto alla sua richiesta e al suo esito nella stessa esecuzione",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I test sono `real_kiri`",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun valore privato compare nei log",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D08.4",
+   "n": "45",
+   "wave": "W4",
+   "area": "daodan-grafo-flussi",
+   "funzione": "correzione",
+   "titolo": "Dare una regola a freschezza ed evidenze osservate",
+   "mvp": true,
+   "dopo": [
+    "D28.2"
+   ],
+   "decisioni": [
+    "DR-D10",
+    "DR-D15"
+   ],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "I test F8 e F9 passano senza xfail",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Una rilettura identica non fa ripartire passi",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun test prima verde è rosso",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D08.3",
+   "n": "46",
+   "wave": "W4",
+   "area": "daodan-grafo-flussi",
+   "funzione": "verifica",
+   "titolo": "Provare il percorso completo dal gesto al risultato",
+   "mvp": true,
+   "dopo": [
+    "D08.1",
+    "D08.2",
+    "D11.3"
+   ],
+   "decisioni": [],
+   "corsa": "si",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "21 dicembre 2026. Pubblicare le 20 righe del confronto, tenendo separati i due flussi reali e il controllo negativo.",
+   "criteri": [
+    {
+     "testo": "I due flussi risultano provati passaggio per passaggio",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il controllo negativo conserva la lacuna e non dichiara il flusso verificato",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I risultati sono nel repository con il commit di Daodan",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il confronto W2–W4 sulle 20 chiamate riporta la copertura finale e zero false certezze nel grafo",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D20.1",
+   "n": "47",
+   "wave": "W4",
+   "area": "daodan-mappa-ia",
+   "funzione": "misura",
+   "titolo": "Riprodurre le risposte rifiutate dalla mappa",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Ogni arresto è un test ripetibile senza rete",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il quinto caso identifica l'assenza di regole dei legami come causa separata",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D20.2",
+   "n": "48",
+   "wave": "W4",
+   "area": "daodan-mappa-ia",
+   "funzione": "correzione",
+   "titolo": "Recuperare una risposta di mappatura non valida",
+   "mvp": true,
+   "dopo": [
+    "D20.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "I test di D20.1 passano senza xfail",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Una risposta corretta successiva viene accettata",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun test prima verde è rosso",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D09.2",
+   "n": "49",
+   "wave": "W5",
+   "area": "daodan-sicurezza-dipendenze",
+   "funzione": "correzione",
+   "titolo": "Inventario allineato al confronto delle versioni",
+   "mvp": true,
+   "dopo": [
+    "D04.3",
+    "D09.1"
+   ],
+   "decisioni": [
+    "DR-D17"
+   ],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Sullo stesso inventario e catalogo App, CLI e MCP restituiscono lo stesso esito, provato da un test",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Ogni componente escluso conserva la causa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Un componente unsupported_ecosystem resta visibile",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Verify è verde",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D16.2",
+   "n": "50",
+   "wave": "W5",
+   "area": "daodan-segreti",
+   "funzione": "correzione",
+   "titolo": "Formati scoperti nei canali protetti",
+   "mvp": true,
+   "dopo": [
+    "D16.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Un test per formato e per canale mostra che l'esempio sintetico non esce in chiaro",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I formati ancora non coperti sono elencati nel README del benchmark con la causa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun test dei falsi positivi prima verde è rosso",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D16.3",
+   "n": "51",
+   "wave": "W5",
+   "area": "daodan-segreti",
+   "funzione": "verifica",
+   "titolo": "Confronto ripetuto sui progetti etichettati",
+   "mvp": true,
+   "dopo": [
+    "D16.2"
+   ],
+   "decisioni": [],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Il README riporta prima e dopo sui 40 gruppi e sui 159 innocui, il costo e le cause residue",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Ogni nuovo falso positivo ha una riga con la causa",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D14.1",
+   "n": "52",
+   "wave": "W5",
+   "area": "daodan-storico-progetto",
+   "funzione": "verifica",
+   "titolo": "Continuità delle identità su revisioni reali",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Le corrispondenze univoche mantengono l'identità",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Le ambigue restano separate e visibili",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Posizione precedente e corrente sono entrambe consultabili",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I numeri stanno nel README del benchmark",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D14.2",
+   "n": "53",
+   "wave": "W5",
+   "area": "daodan-storico-progetto",
+   "funzione": "correzione",
+   "titolo": "Conflitti, note e fonti dopo una nuova analisi",
+   "mvp": true,
+   "dopo": [
+    "D14.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Fonte, autore, motivazione e valore precedente restano distinguibili",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Un conflitto irrisolto è visibile",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Una rilettura identica non crea revisioni spurie",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun segreto entra nel file",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D15.1",
+   "n": "54",
+   "wave": "W5",
+   "area": "daodan-mcp-contesto",
+   "funzione": "misura",
+   "titolo": "Compiti comparabili con e senza mappa",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Ogni compito ha soluzione di riferimento e prova di riuscita verificabile senza giudizio umano",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Protocollo e regola di decisione sono nel README del benchmark",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D15.2",
+   "n": "55",
+   "wave": "W5",
+   "area": "daodan-mcp-contesto",
+   "funzione": "verifica",
+   "titolo": "CLI, MCP e Codebase Map a confronto",
+   "mvp": true,
+   "dopo": [
+    "D15.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Un test mostra risposte uguali sui dati comuni",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il contesto dichiara le informazioni omesse",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Una mappa scaduta è marcata come tale su tutte e tre le superfici",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D13.1",
+   "n": "56",
+   "wave": "W5",
+   "area": "daodan-app-viewer",
+   "funzione": "misura",
+   "titolo": "Limite di disposizione dei grafi densi",
+   "mvp": true,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "si",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Il README riporta nodi, archi, tempi, configurazione e stato mostrato dalla pagina",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Un caso riuscito e uno oltre il limite sono riproducibili con il comando scritto accanto",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D13.2",
+   "n": "57",
+   "wave": "W5",
+   "area": "daodan-app-viewer",
+   "funzione": "correzione",
+   "titolo": "Recupero quando il grafo supera il limite",
+   "mvp": true,
+   "dopo": [
+    "D13.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Sui casi critici di D13.1 si prosegue senza ricaricare",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Espandendo un gruppo le prove conservano i riferimenti originari",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Sigrid-check è pulito su src, app, start e pipeline",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Verify è verde",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D28.3",
+   "n": "58",
+   "wave": "W5",
+   "area": "daodan-mvp",
+   "funzione": "correzione",
+   "titolo": "Semplificazione",
+   "mvp": true,
+   "dopo": [
+    "D01.2",
+    "D02.2",
+    "D03.2",
+    "D04.2",
+    "D04.3",
+    "D04.4",
+    "D04.5",
+    "D04.6",
+    "D04.7",
+    "D04.8",
+    "D05.2",
+    "D06.2",
+    "D10.2",
+    "D07.2",
+    "D07.5",
+    "D07.6",
+    "D07.7",
+    "D07.8",
+    "D10.3",
+    "D07.3",
+    "D11.1",
+    "D11.2",
+    "D12.1",
+    "D12.2",
+    "D07.4"
+   ],
+   "decisioni": [
+    "DR-D17",
+    "DR-D22"
+   ],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Le righe certe sono rimosse o spostate con il conteggio nel messaggio finale",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun test prima verde è rosso",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Verify è verde",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Le rimozioni rimandate sono elencate con la decisione che le blocca",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D28.4",
+   "n": "59",
+   "wave": "W5",
+   "area": "daodan-mvp",
+   "funzione": "correzione",
+   "titolo": "Governo e orchestrazione",
+   "mvp": true,
+   "dopo": [
+    "D10.3"
+   ],
+   "decisioni": [
+    "DR-D12",
+    "DR-D22"
+   ],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "I test di F16 passano senza xfail",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Un test di concorrenza mostra due analisi dello stesso progetto con sessioni di egress distinte",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Gli ADR non si contraddicono",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il registro è aggiornato con la data",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D28.5",
+   "n": "60",
+   "wave": "W5",
+   "area": "daodan-mvp",
+   "funzione": "rilascio",
+   "titolo": "Release del prodotto minimo",
+   "mvp": true,
+   "dopo": [
+    "D18.1",
+    "D13.3",
+    "D18.2",
+    "D18.3",
+    "D28.1",
+    "D28.2",
+    "D01.1",
+    "D02.1",
+    "D03.1",
+    "D04.1",
+    "D05.1",
+    "D06.1",
+    "D07.1",
+    "D09.1",
+    "D10.1",
+    "D16.1",
+    "D01.2",
+    "D02.2",
+    "D03.2",
+    "D04.2",
+    "D04.3",
+    "D04.4",
+    "D04.5",
+    "D04.6",
+    "D04.7",
+    "D04.8",
+    "D05.2",
+    "D06.2",
+    "D10.2",
+    "D07.2",
+    "D07.5",
+    "D07.6",
+    "D07.7",
+    "D07.8",
+    "D10.3",
+    "D07.3",
+    "D11.1",
+    "D11.2",
+    "D12.1",
+    "D12.2",
+    "D07.4",
+    "D08.1",
+    "D08.2",
+    "D11.3",
+    "D08.4",
+    "D08.3",
+    "D20.1",
+    "D20.2",
+    "D09.2",
+    "D16.2",
+    "D16.3",
+    "D14.1",
+    "D14.2",
+    "D15.1",
+    "D15.2",
+    "D13.1",
+    "D13.2",
+    "D28.3",
+    "D28.4"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "La scheda è tutta verde con una prova per riga",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "La pre-release dev-<commit> contiene wheel e zip della stessa versione",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il testo della pull request è pronto",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il controllo «version and changelog» passerebbe",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D17.1",
+   "n": "61",
+   "wave": "W6",
+   "area": "daodan-senior-review",
+   "funzione": "misura",
+   "titolo": "Costruire due casi di review con difetti noti",
+   "mvp": false,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "attende",
+   "attende": {
+    "che": "risposta",
+    "testo": "D17.1 in revisione. Attende l’esito della revisione dei due casi e delle prove indipendenti della PR #138.",
+    "comando": ""
+   },
+   "nota": "20 dicembre 2026. PR #138 integrata in develop. ethel-app-core-d17 e rental-desk-py-d17 hanno ciascuno tre difetti confermati per ispezione e tre controlli corretti. I test privati di regressione non sono stati eseguiti. I rapporti dei nuovi casi spettano a D17.2.",
+   "criteri": [
+    {
+     "testo": "I difetti hanno posizione, comportamento atteso, rilevanza e prova indipendente",
+     "stato": "aperto",
+     "prova": "benchmarks/review-recall/README.md descrive il metodo. Gli archivi privati degli ingressi e del giudice sono distinti e identificati da benchmarks/review-recall/d17-1.sha256. Resta la revisione delle prove."
+    },
+    {
+     "testo": "Typer senza difetti annotati resta una prova del processo",
+     "stato": "provato",
+     "prova": "benchmarks/review-recall/README.md, D17.1. Typer è escluso dai due progetti usati per misurare il richiamo."
+    }
+   ],
+   "prove": [
+    "86f28abe0"
+   ],
+   "madre": null
+  },
+  {
+   "codice": "D17.2",
+   "n": "62",
+   "wave": "W6",
+   "area": "daodan-senior-review",
+   "funzione": "misura",
+   "titolo": "Verificare assegnazioni, copertura e costo della review",
+   "mvp": false,
+   "dopo": [
+    "D17.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "Dopo la chiusura di D17.1, produrre e verificare i rapporti di ethel-app-core-d17 e rental-desk-py-d17. Tenere le chiavi del giudice separate dai revisori. Restano da chiudere due difetti di flow-groups della PR #136, l’elenco light su un solo incarico e l’interpretazione di --no-map-tools come mappa negata. D17.3 e D17.4 si sbloccano insieme. Il ciclo le esegue in giri separati perché hanno la stessa area.",
+   "criteri": [
+    {
+     "testo": "I rapporti distinguono lavori incompleti, limiti di costo, prove mancanti e rilievi effettivamente verificati",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Ogni incarico ha un solo esito valido",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Per entrambi i casi di D17.1 sono indicati i riferimenti ai rapporti verificati con assegnazioni effettive, copertura e costi",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D17.3",
+   "n": "63",
+   "wave": "W6",
+   "area": "daodan-senior-review",
+   "funzione": "misura",
+   "titolo": "Misurare difetti rilevati con e senza mappa",
+   "mvp": false,
+   "dopo": [
+    "D17.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "20 dicembre 2026. Tornata da fare. Prima servono i rapporti verificati di D17.2 per ethel-app-core-d17 e rental-desk-py-d17. Le misure della PR #136 riguardano la precedente edizione di ethel-app-core (benchmarks/review-recall/README.md). Una corsa Sonnet per configurazione, richiamo 0 su 3 per entrambe, precisione 0,55 per map-docs e 0,79 per map-queries. Quattro mancati su sei per interpretation. Nessuna corsa valida per source-only e flow-groups. La regola richiede tre corse valide per configurazione.",
+   "criteri": [
+    {
+     "testo": "Per ciascun progetto sono riportati difetti noti trovati e mancati, falsi positivi, precisione, richiamo e costo per difetto verificato quando calcolabile",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D17.4",
+   "n": "64",
+   "wave": "W6",
+   "area": "daodan-senior-review",
+   "funzione": "misura",
+   "titolo": "Misurare ruoli e lenti di sicurezza della review",
+   "mvp": false,
+   "dopo": [
+    "D17.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Per ogni ruolo e ogni lente sono riportati difetti trovati, mancati, doppioni e costo",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Un ruolo senza valore misurato esce dal catalogo",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D15.3",
+   "n": "65",
+   "wave": "W6",
+   "area": "daodan-mcp-contesto",
+   "funzione": "misura",
+   "titolo": "Misurare il risparmio di token a parità di qualità",
+   "mvp": false,
+   "dopo": [
+    "D15.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Per ciascun compito sono disponibili successo, token totali, tempo e costo compreso l’indice",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il vantaggio è calcolato solo per esiti di qualità comparabile",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D19.1",
+   "n": "66",
+   "wave": "W7",
+   "area": "daodan-piano-ia",
+   "funzione": "misura",
+   "titolo": "Verificare il piano per modulo sui risultati salvati",
+   "mvp": false,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Ogni citazione è risolvibile oppure scartata con causa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Una risposta vuota non elimina l’avvio di base",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "La riproduzione non richiede una nuova macchina",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D19.2",
+   "n": "67",
+   "wave": "W7",
+   "area": "daodan-piano-ia",
+   "funzione": "misura",
+   "titolo": "Confrontare piano nativo, piano IA e correzioni",
+   "mvp": false,
+   "dopo": [
+    "D19.1",
+    "D07.3",
+    "D07.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Per ciascuna variante sono riportati moduli pronti, suite eseguite, obiettivi persi, minuti Kiri e caratteri inviati",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Le prove incomplete sono separate",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D19.3",
+   "n": "68",
+   "wave": "W7",
+   "area": "daodan-piano-ia",
+   "funzione": "decisione",
+   "titolo": "Decidere se estendere la prova del piano IA",
+   "mvp": false,
+   "dopo": [
+    "D19.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "La decisione cita le mediane delle ripetizioni e le regressioni per progetto",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Una perdita di obiettivi impedisce di promuovere la variante",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Le soglie della fase estesa sono riportate a parte",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D20.3",
+   "n": "69",
+   "wave": "W7",
+   "area": "daodan-mappa-ia",
+   "funzione": "misura",
+   "titolo": "Confrontare la mappa generata con due riferimenti indipendenti",
+   "mvp": false,
+   "dopo": [
+    "D20.2",
+    "D08.2"
+   ],
+   "decisioni": [],
+   "corsa": "si",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Per ogni prova registrare nodi e flussi trovati, precisione, effetti raggiunti, arresti e costo",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Confrontare Bank of Anthos con i precedenti 0 su 47 e 0 su 26",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D21.1",
+   "n": "70",
+   "wave": "W7",
+   "area": "daodan-verifica-stack-ia",
+   "funzione": "misura",
+   "titolo": "Misurare quali errori arrivano al modello",
+   "mvp": false,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Per ciascun errore è noto se il modello ha ricevuto il caso e il motivo dell’eventuale esclusione",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I controlli corretti sono tenuti separati",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D21.2",
+   "n": "71",
+   "wave": "W7",
+   "area": "daodan-verifica-stack-ia",
+   "funzione": "misura",
+   "titolo": "Valutare le varianti di revisione dello stack",
+   "mvp": false,
+   "dopo": [
+    "D21.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "La decisione per variante riporta errori corretti, nuove contestazioni infondate e mediana per progetto",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Un controllo alterato per errore impedisce la promozione",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D22.1",
+   "n": "72",
+   "wave": "W7",
+   "area": "daodan-guida-ui-ia",
+   "funzione": "misura",
+   "titolo": "Definire le condizioni di un gesto autorizzato",
+   "mvp": false,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Il protocollo include rifiuto del permesso, schermata cambiata, bersaglio ambiguo e arresto sicuro",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "La condivisione delle immagini resta disattivata di default",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D22.2",
+   "n": "73",
+   "wave": "W7",
+   "area": "daodan-guida-ui-ia",
+   "funzione": "misura",
+   "titolo": "Confrontare navigazione scritta e assistita su app reali",
+   "mvp": false,
+   "dopo": [
+    "D22.1",
+    "D11.2",
+    "D12.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Il confronto ripetibile indica gesti riusciti, passaggi falsamente considerati conclusi, tempi e costo",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Ogni azione su un bersaglio cambiato viene fermata",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D22.3",
+   "n": "74",
+   "wave": "W7",
+   "area": "daodan-guida-ui-ia",
+   "funzione": "decisione",
+   "titolo": "Decidere l’uso della guida IA nell’analisi ordinaria",
+   "mvp": false,
+   "dopo": [
+    "D22.2",
+    "D16.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Per ogni piattaforma esiste una decisione motivata con casi, limiti e modalità di disattivazione",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessuna attivazione automatica deriva dalla sola prova sintetica",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D09.4",
+   "n": "75",
+   "wave": "W8",
+   "area": "daodan-sicurezza-dipendenze",
+   "funzione": "correzione",
+   "titolo": "Chiudere i cancelli del motore prima di abilitare un nuovo feed di avvisi",
+   "mvp": false,
+   "dopo": [
+    "D09.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Un feed senza schema di versione non si abilita",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Ogni confronto di versione passa da `daodan/core/versions.py`",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "npm, PyPI e crates.io danno lo stesso esito di prima",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D09.3",
+   "n": "76",
+   "wave": "W8",
+   "area": "daodan-sicurezza-dipendenze",
+   "funzione": "estensione",
+   "titolo": "Valutare gli avvisi per Go, Maven e NuGet",
+   "mvp": false,
+   "dopo": [
+    "D09.2",
+    "D09.4"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Tre schede indicano dati mancanti, prerequisiti e decisione di attivazione",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessuna copertura viene dichiarata sulla sola lettura del manifesto",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D09.5",
+   "n": "77",
+   "wave": "W8",
+   "area": "daodan-sicurezza-dipendenze",
+   "funzione": "estensione",
+   "titolo": "Estendere gli avvisi a RubyGems, Composer e ai pacchetti Debian e Ubuntu dell'immagine",
+   "mvp": false,
+   "dopo": [
+    "D09.3"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Ogni ecosistema ha una scheda con la decisione di attivazione e un caso reale",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Dove manca una release confrontabile il componente resta visibile come `unsupported_ecosystem`",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D23.1",
+   "n": "78",
+   "wave": "W8",
+   "area": "daodan-accessi",
+   "funzione": "estensione",
+   "titolo": "Distinguere il blocco all’avvio dalla barriera di accesso",
+   "mvp": false,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Ogni arresto ha una fase e una prova",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Una pagina mai raggiunta non viene classificata come login fallito",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D23.2",
+   "n": "79",
+   "wave": "W8",
+   "area": "daodan-accessi",
+   "funzione": "estensione",
+   "titolo": "Provare il riuso della sessione di test del progetto",
+   "mvp": false,
+   "dopo": [
+    "D23.1",
+    "D16.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Una funzione dopo l’accesso è osservabile in almeno un caso compatibile",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Le prove negative si fermano con causa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun valore privato è esposto in log o mappa",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D24.1",
+   "n": "80",
+   "wave": "W8",
+   "area": "daodan-connessioni",
+   "funzione": "estensione",
+   "titolo": "Misurare la copertura degli indirizzi variabili",
+   "mvp": false,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Il rapporto distingue host menzionato, destinazione dedotta e connessione osservata",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Ogni indizio conserva origine e livello di certezza",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D24.2",
+   "n": "81",
+   "wave": "W8",
+   "area": "daodan-connessioni",
+   "funzione": "estensione",
+   "titolo": "Attribuire le connessioni al punto del codice",
+   "mvp": false,
+   "dopo": [
+    "D24.1",
+    "D10.2",
+    "D16.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Due casi con configurazione diversa distinguono la destinazione effettiva",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Una coincidenza di nome non prova una connessione",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I log non contengono valori privati",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D25.1",
+   "n": "82",
+   "wave": "W8",
+   "area": "daodan-zap-passivo",
+   "funzione": "estensione",
+   "titolo": "Definire il perimetro di acquisizione passiva",
+   "mvp": false,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "La matrice indica cosa può essere acquisito, cosa va escluso e quali esiti restano sconosciuti se il proxy non parte",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D25.2",
+   "n": "83",
+   "wave": "W8",
+   "area": "daodan-zap-passivo",
+   "funzione": "estensione",
+   "titolo": "Verificare isolamento e continuità in caso di guasto",
+   "mvp": false,
+   "dopo": [
+    "D25.1",
+    "D10.2",
+    "D16.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Restano invariati i permessi di rete e le chiamate osservate",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun guasto produce un falso esito pulito",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I campi sensibili restano esclusi dai rapporti",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D25.3",
+   "n": "84",
+   "wave": "W8",
+   "area": "daodan-zap-passivo",
+   "funzione": "estensione",
+   "titolo": "Definire il comando esplicito in App e MCP",
+   "mvp": false,
+   "dopo": [
+    "D25.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "La specifica distingue disattivata, non avviata, incompleta e conclusa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "App e MCP espongono lo stesso stato e nessuna nuova acquisizione parte senza consenso",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D25.4",
+   "n": "85",
+   "wave": "W8",
+   "area": "daodan-zap-passivo",
+   "funzione": "verifica",
+   "titolo": "Abilitare l'acquisizione ZAP su consenso e misurarla su app reali",
+   "mvp": false,
+   "dopo": [
+    "D25.3",
+    "D23.1"
+   ],
+   "decisioni": [],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Per ogni app sono riportati scambi acquisiti, avvisi per rischio, lacune e costo",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Senza consenso non parte nulla",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Un guasto di ZAP non ferma l'analisi",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D30.1",
+   "n": "86",
+   "wave": "W8",
+   "area": "daodan-whitehat",
+   "funzione": "decisione",
+   "titolo": "Definire perimetro e regole d'ingaggio dell'analisi white-hat",
+   "mvp": false,
+   "dopo": [
+    "D25.2",
+    "D23.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Una specifica dice bersagli ammessi, consenso, isolamento, arresti e forma della prova",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Dice se Decepticon si può usare dentro l'isolamento di Kiri, con che cosa è stato provato, oppure perché non si presta",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D30.2",
+   "n": "87",
+   "wave": "W8",
+   "area": "daodan-whitehat",
+   "funzione": "misura",
+   "titolo": "Provare l'analisi white-hat su app con vulnerabilità note",
+   "mvp": false,
+   "dopo": [
+    "D30.1",
+    "D10.2"
+   ],
+   "decisioni": [],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Sono riportate vulnerabilità trovate, mancate, falsi positivi e costo",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun tentativo esce dal container e nessun codice del progetto gira sull'host",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D30.3",
+   "n": "88",
+   "wave": "W8",
+   "area": "daodan-whitehat",
+   "funzione": "estensione",
+   "titolo": "Portare i rilievi white-hat nel rapporto, con la prova che si ripete",
+   "mvp": false,
+   "dopo": [
+    "D30.2",
+    "D17.3"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Ogni rilievo nel rapporto ha passi, risposta osservata e punto del codice",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Un rilievo senza prova non compare come confermato",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D12.3",
+   "n": "89",
+   "wave": "W9",
+   "area": "daodan-desktop-linux",
+   "funzione": "verifica",
+   "titolo": "Leggere i controlli di Kivy, Dear PyGui e PyQt5, o dichiarare la lacuna",
+   "mvp": false,
+   "dopo": [
+    "D12.2"
+   ],
+   "decisioni": [],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Ogni toolkit ha un esito su un caso reale: controlli letti, oppure lacuna con la causa",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D12.4",
+   "n": "90",
+   "wave": "W9",
+   "area": "daodan-desktop-linux",
+   "funzione": "misura",
+   "titolo": "Misurare attesa, azionabilità, completezza e identità nei lettori desktop",
+   "mvp": false,
+   "dopo": [
+    "D12.2"
+   ],
+   "decisioni": [],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Per ogni misura da M1 a M4 il README di `benchmarks/gui-atspi/` riporta regola, progetti, numeri ed esito",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Una parte che non supera la regola resta fuori, con il motivo",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessuna pressione raggiunge il bersaglio sbagliato nello scambio di due omonimi",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D12.5",
+   "n": "91",
+   "wave": "W9",
+   "area": "daodan-desktop-linux",
+   "funzione": "misura",
+   "titolo": "Scegliere il driver AT-SPI con la misura M5",
+   "mvp": false,
+   "dopo": [
+    "D12.4"
+   ],
+   "decisioni": [],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "La misura M5 riporta gestori raggiunti, app chiuse e avvio sull'immagine di Kiri per i due bracci",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "L'eseguibile entra solo se raggiunge almeno un gestore in più su due progetti e non chiude nessuna app",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Altrimenti resta il lettore esteso, con il motivo scritto",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D22.4",
+   "n": "92",
+   "wave": "W9",
+   "area": "daodan-guida-ui-ia",
+   "funzione": "correzione",
+   "titolo": "Portare nel passo 7 l'esplorazione guidata che D22.3 ha deciso",
+   "mvp": false,
+   "dopo": [
+    "D22.3"
+   ],
+   "decisioni": [],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Con la guida spenta l'analisi ordinaria dà lo stesso esito di prima",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Con la guida accesa ogni gesto ha bersaglio verificato, effetto osservato e prova",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D22.5",
+   "n": "93",
+   "wave": "W9",
+   "area": "daodan-guida-ui-ia",
+   "funzione": "misura",
+   "titolo": "Valutare Cua Driver e Playwright MCP sullo schermo privato di Daodan",
+   "mvp": false,
+   "dopo": [
+    "D22.2"
+   ],
+   "decisioni": [],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Ogni progetto ha un esito scritto nell'intake: adottato, tenuto in riserva o scartato, con la misura e la licenza",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun input raggiunge la finestra sbagliata",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Recorder e misure del traffico restano associati alla visita",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D27.1",
+   "n": "94",
+   "wave": "W9",
+   "area": "daodan-piattaforme-native",
+   "funzione": "decisione",
+   "titolo": "Scegliere la prima piattaforma per una prova isolata",
+   "mvp": false,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Una decisione motivata individua la piattaforma da provare o il motivo del rinvio",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "L’emulazione del browser mobile resta distinta dal supporto nativo",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D27.4",
+   "n": "95",
+   "wave": "W9",
+   "area": "daodan-piattaforme-native",
+   "funzione": "misura",
+   "titolo": "Valutare gli strumenti di prova su dispositivo per la piattaforma scelta",
+   "mvp": false,
+   "dopo": [
+    "D27.1"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Una tabella dice per ogni strumento licenza, controlli letti, requisiti e se gira nell'isolamento",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Uno è scelto per la prova minima di D27.2, oppure la lacuna è scritta con la causa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessuna esecuzione sull'host",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D27.2",
+   "n": "96",
+   "wave": "W9",
+   "area": "daodan-piattaforme-native",
+   "funzione": "estensione",
+   "titolo": "Definire la prova minima per la piattaforma scelta",
+   "mvp": false,
+   "dopo": [
+    "D27.1",
+    "D27.4"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Il piano specifica come provare avvio, azione, chiamata ed effetto",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Se manca l’isolamento il piano registra il blocco e non prevede esecuzione sull’host",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D27.3",
+   "n": "97",
+   "wave": "W9",
+   "area": "daodan-piattaforme-native",
+   "funzione": "estensione",
+   "titolo": "Eseguire la prova minima sulla piattaforma scelta",
+   "mvp": false,
+   "dopo": [
+    "D27.2"
+   ],
+   "decisioni": [],
+   "corsa": "si",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "La prova riporta avvio, azione, chiamata ed effetto, oppure la lacuna con la causa (per Android `kvm_unavailable`)",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessuna esecuzione sull'host",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D31.1",
+   "n": "98",
+   "wave": "W10",
+   "area": "daodan-metagrafo",
+   "funzione": "decisione",
+   "titolo": "Scrivere il modello del metagrafo a prospettive e livelli",
+   "mvp": false,
+   "dopo": [
+    "D08.3",
+    "D20.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Il documento dice, per ogni natura e ogni livello, quali nodi si vedono, in che cosa si aprono e quali frecce restano",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Dice come si incrociano un flusso funzionale e i nodi tecnici",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I due riferimenti disegnati a mano sono nel repository",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Ogni scelta aperta è scritta come domanda per te",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D29.1",
+   "n": "99",
+   "wave": "W10",
+   "area": "daodan-mappa-flusso",
+   "funzione": "decisione",
+   "titolo": "Definire il modello della mappa del flusso applicativo",
+   "mvp": false,
+   "dopo": [
+    "D31.1",
+    "D11.3",
+    "D12.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Una specifica dice che cosa è una schermata, quando due schermate sono la stessa, che cosa porta una freccia e dove sta il file",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I due riferimenti disegnati a mano sono nel repository",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D29.2",
+   "n": "100",
+   "wave": "W10",
+   "area": "daodan-mappa-flusso",
+   "funzione": "estensione",
+   "titolo": "Costruire la mappa del flusso dalle esplorazioni",
+   "mvp": false,
+   "dopo": [
+    "D29.1",
+    "D08.3"
+   ],
+   "decisioni": [],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Su Robot Shop e Linkding la mappa generata è confrontata con il riferimento di D29.1: schermate e frecce giuste, mancanti e in più sono contate",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Una schermata non raggiunta è una lacuna con la causa",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D31.2",
+   "n": "101",
+   "wave": "W10",
+   "area": "daodan-metagrafo",
+   "funzione": "estensione",
+   "titolo": "Portare i livelli logico e dati nel grafo dell'App",
+   "mvp": false,
+   "dopo": [
+    "D31.1",
+    "D20.3"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Su due progetti reali il grafo mostra le cinque nature, e un nodo logico si apre nei file e nei simboli che lo realizzano",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Con le sole nature di oggi la vista è identica a prima",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Un nodo senza prova resta dichiarato, oppure è una lacuna con la causa",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D31.3",
+   "n": "102",
+   "wave": "W10",
+   "area": "daodan-metagrafo",
+   "funzione": "estensione",
+   "titolo": "Filtrare il grafo per tipo di flusso e incrociare tecnico e funzionale",
+   "mvp": false,
+   "dopo": [
+    "D31.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Su due progetti reali, da un flusso funzionale si arriva ai simboli che lo realizzano e da un simbolo si risale ai flussi che lo attraversano, con la prova di ogni passo",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Un tratto senza prova è segnato come da provare",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il tempo di risposta della vista è misurato sul progetto più denso",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D31.4",
+   "n": "103",
+   "wave": "W10",
+   "area": "daodan-metagrafo",
+   "funzione": "estensione",
+   "titolo": "Mostrare le schede sui nodi a ogni livello di dettaglio",
+   "mvp": false,
+   "dopo": [
+    "D31.2",
+    "D14.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Ogni nodo con una scheda la mostra ai due livelli, e da lì si arriva alla sua cronologia",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Una scheda il cui simbolo è cambiato è segnata come da rivedere",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun segreto compare in una scheda",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D29.3",
+   "n": "104",
+   "wave": "W10",
+   "area": "daodan-mappa-flusso",
+   "funzione": "estensione",
+   "titolo": "Aprire la mappa del flusso in una tela nell'App",
+   "mvp": false,
+   "dopo": [
+    "D29.2",
+    "D31.2",
+    "D13.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "La tela si apre da un file `.daodan` senza i sorgenti",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Da ogni freccia si arriva alla prova e si torna alla stessa posizione",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Ciò che manca a Sigrid è aggiunto a Sigrid, generico",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D29.4",
+   "n": "105",
+   "wave": "W10",
+   "area": "daodan-mappa-flusso",
+   "funzione": "estensione",
+   "titolo": "Modificare e annotare la mappa del flusso",
+   "mvp": false,
+   "dopo": [
+    "D29.3",
+    "D14.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Dopo una nuova analisi le modifiche valide restano e quelle su schermate scomparse sono segnalate",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Ciò che è scritto a mano è distinto da ciò che è osservato",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D26.1",
+   "n": "106",
+   "wave": "W11",
+   "area": "daodan-guida-mxplain",
+   "funzione": "estensione",
+   "titolo": "Realizzare la lettura locale di un flusso salvato",
+   "mvp": false,
+   "dopo": [],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Da un file portabile si apre la prova di un passaggio e si torna alla stessa posizione della guida",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Le parti senza prova sono esplicite",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D26.2",
+   "n": "107",
+   "wave": "W11",
+   "area": "daodan-guida-mxplain",
+   "funzione": "estensione",
+   "titolo": "Consentire la ripresa della stesura della guida",
+   "mvp": false,
+   "dopo": [
+    "D26.1",
+    "D14.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Dopo interruzione e ripresa le sezioni valide rimangono identiche",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Le sezioni superate indicano la fonte cambiata",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D26.3",
+   "n": "108",
+   "wave": "W11",
+   "area": "daodan-guida-mxplain",
+   "funzione": "estensione",
+   "titolo": "Spiegare un singolo rilievo con Mxplain",
+   "mvp": false,
+   "dopo": [
+    "D26.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Il lettore distingue fatto, valutazione e dubbio",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "La spiegazione si riapre sulla stessa revisione e non rigenera l’intero rapporto",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D26.4",
+   "n": "109",
+   "wave": "W11",
+   "area": "daodan-guida-mxplain",
+   "funzione": "estensione",
+   "titolo": "Conservare e riesaminare le decisioni di review",
+   "mvp": false,
+   "dopo": [
+    "D26.3"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Riaprendo il progetto si vedono la decisione attuale e quelle precedenti",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Una modifica estranea non invalida la decisione",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
+   "codice": "D26.5",
+   "n": "110",
+   "wave": "W11",
+   "area": "daodan-guida-mxplain",
+   "funzione": "estensione",
+   "titolo": "Esportare la guida come documentazione finale del progetto",
+   "mvp": false,
+   "dopo": [
+    "D26.2"
+   ],
+   "decisioni": [],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": null,
+   "criteri": [
+    {
+     "testo": "Il documento si apre senza Daodan",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Ogni sezione cita la sua fonte, le parti senza prova sono esplicite e nessun segreto compare",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  }
+ ],
+ "decisioni": [
+  {
+   "sigla": "DR-D1",
+   "domanda": "APT: basta verificare i pacchetti dopo l'installazione, o la release del job deve anche scegliere l'immagine?",
+   "rilievi": "F2",
+   "wave": "W3",
+   "blocca": [
+    "D07.6"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D2",
+   "domanda": "«Pronto» deve voler dire «il processo serve» o «l'app è sana»? Le ricevute distinguono `partial`?",
+   "rilievi": "F5",
+   "wave": "W3",
+   "blocca": [
+    "D07.7"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D3",
+   "domanda": "La verifica dei moduli resta un'esecuzione separata con un cancello sui test, o riusa l'esito degli osservatori? Il test rosso blocca lo start?",
+   "rilievi": "F4, F6",
+   "wave": "W3",
+   "blocca": [
+    "D07.2"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D4",
+   "domanda": "Più moduli condividono un container (APT, variabili, servizi) con conflitti segnalati, o girano separati?",
+   "rilievi": "F6, F15",
+   "wave": "W3",
+   "blocca": [
+    "D10.3"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D5",
+   "domanda": "Gli start scelti di un progetto (backend e frontend) girano insieme?",
+   "rilievi": "F5",
+   "wave": "W3",
+   "blocca": [
+    "D07.7"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D6",
+   "domanda": "CLI e worker sono start con uno stato proprio (`completed`, `running`)?",
+   "rilievi": "F5",
+   "wave": "W3",
+   "blocca": [
+    "D07.7"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D7",
+   "domanda": "pnpm, Yarn e Bun: sorgente modello del gestore del lockfile, o un buco nel registro?",
+   "rilievi": "F7",
+   "wave": "W2",
+   "blocca": [
+    "D04.5"
+   ],
+   "stato": "decisa",
+   "risposta": "Usare il gestore ufficiale di ciascun progetto per ricostruire il workspace in Kiri. (Risposta del proprietario del 21 dicembre 2026)"
+  },
+  {
+   "sigla": "DR-D8",
+   "domanda": "L'inventario registra ogni file visitato? Linguist toglie evidenze di stack e sicurezza o solo statistiche? Disattivare `IGNORED_DIVE_PATHS` del fork è voluto?",
+   "rilievi": "F1, F12",
+   "wave": "W2",
+   "blocca": [
+    "D01.2"
+   ],
+   "stato": "decisa",
+   "risposta": "Conservare e analizzare il codice disponibile delle dipendenze, incluse librerie, CSS e JavaScript in vendor/ e cache/, indipendentemente da chi lo ha scritto. Mantenere i collegamenti verso le dipendenze e quelli che partono dal loro codice, anche tra moduli o progetti. Una dipendenza esterna resta analizzabile. Il solo nome della cartella non giustifica l’esclusione. (proprietario, 21 dicembre 2026)"
+  },
+  {
+   "sigla": "DR-D9",
+   "domanda": "`prepares` vuol dire «installare» o «preparare»? Dati, setup e servizi Compose dichiarati diventano passi opzionali?",
+   "rilievi": "F11",
+   "wave": "W3",
+   "blocca": [
+    "D07.8"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D10",
+   "domanda": "Gli esiti di preparazione ed esecuzione tornano al modello e al passo 9?",
+   "rilievi": "F18",
+   "wave": "W4",
+   "blocca": [
+    "D08.4"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D11",
+   "domanda": "Le regole di link del modello possono valere `confirmed`?",
+   "rilievi": "F17",
+   "wave": "W7",
+   "blocca": [],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D12",
+   "domanda": "Il fork è uno strumento proprio con ADR, o si torna a differenze puntuali con PR a monte?",
+   "rilievi": "F17",
+   "wave": "W5",
+   "blocca": [
+    "D28.4"
+   ],
+   "stato": "decisa",
+   "risposta": "Già presa: l'ADR del 14 dicembre, «Accepted», tiene il riconoscitore come pacchetto di Daodan in `stack-analyzer/`."
+  },
+  {
+   "sigla": "DR-D13",
+   "domanda": "Il task `hosts` resta nel passo 4 prima di una misura? `runnable` entra nella pipeline?",
+   "rilievi": "F10, F16",
+   "wave": "W7",
+   "blocca": [],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D14",
+   "domanda": "«Riprova» rigioca l'insieme approvato o quello mostrato?",
+   "rilievi": "F6",
+   "wave": "W3",
+   "blocca": [
+    "D07.2"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D15",
+   "domanda": "Le righe osservate di una corsa precedente restano nella mappa dopo un «No» o un fallimento, e con quale provenienza?",
+   "rilievi": "F9",
+   "wave": "W4",
+   "blocca": [
+    "D08.4"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D16",
+   "domanda": "`webview` resta «Active» senza un'esecuzione reale riuscita? Tuple DOM e ZAP hanno un consumatore pianificato?",
+   "rilievi": "F18, F14",
+   "wave": "W4",
+   "blocca": [
+    "D11.3"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D17",
+   "domanda": "Valutazione scritta di osv-scanner offline contro `daodan/security`.",
+   "rilievi": "F14",
+   "wave": "W5",
+   "blocca": [
+    "D09.2",
+    "D28.3"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D18",
+   "domanda": "Interprete GitLab: misura su più progetti o riduzione a gap?",
+   "rilievi": "F3, F14",
+   "wave": "W2",
+   "blocca": [
+    "D04.6"
+   ],
+   "stato": "decisa",
+   "risposta": "Misura l’interprete su più progetti e segnala le parti senza prova. (Risposta del proprietario del 21 dicembre 2026)"
+  },
+  {
+   "sigla": "DR-D19",
+   "domanda": "Rieseguire `module-runtime` completo su `develop` con `explore=True`, risultati committati e regola scritta prima.",
+   "rilievi": "F18",
+   "wave": "W3",
+   "blocca": [],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D20",
+   "domanda": "Rendere `llm.janura.com:443` raggiungibile da Modal (o dare un endpoint alternativo) per misurare L1-L3 e il costo in token.",
+   "rilievi": "F10",
+   "wave": "W7",
+   "blocca": [],
+   "stato": "decisa",
+   "risposta": "Modal raggiunge il gateway. Janura è attivo dal lunedì al venerdì, dalle 8:30 alle 19:00; il 21 dicembre alle 10:22 `tests/modal_live_llm.py` su Modal ha passato 8 test live su 8. I quattro tentativi falliti del rapporto non hanno un orario: probabilmente cadevano fuori fascia. Misurare L1-L3 e il costo in token resta lavoro di W7. (proprietario, 21 dicembre 2026; corsa Modal ap-2YzO4izftayTqHh0HQKa44)"
+  },
+  {
+   "sigla": "DR-D21",
+   "domanda": "Un solo ambiente Python per unità, condiviso da indice, moduli e osservatore? L'indice solo wheel è ancora voluto?",
+   "rilievi": "F4",
+   "wave": "W3",
+   "blocca": [
+    "D07.5"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D22",
+   "domanda": "`docker_build.pinned` resta (doppione di `container.pin`, contatto dall'host con il registry)?",
+   "rilievi": "F14, F17",
+   "wave": "W5",
+   "blocca": [
+    "D28.3",
+    "D28.4"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D23",
+   "domanda": "Chi possiede «qui c'è un'interfaccia»? Il modello può decidere `no_ui` senza conferma?",
+   "rilievi": "F10",
+   "wave": "W7",
+   "blocca": [],
+   "stato": "aperta",
+   "risposta": null
+  }
+ ],
+ "rilievi": [],
+ "giri": [
+  {
+   "n": 1,
+   "data": "2026-12-21",
+   "testa": "82dcf0e055bbdc77283b8990e2bb5a3f9110676b",
+   "eseguite": [
+    "D28.1"
+   ],
+   "chiuse": [
+    "D09.1"
+   ],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 2,
+   "data": "2026-12-21",
+   "testa": "2508350c7074a6d781297e61ef21877082565d3c",
+   "eseguite": [
+    "D04.7",
+    "D04.6"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 3,
+   "data": "2026-12-21",
+   "testa": "4d6ba817aea664cecfd6c639173df7752a00506e",
+   "eseguite": [],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 4,
+   "data": "2026-12-21",
+   "testa": "6141eb2c55bace853b5bd5c9086bdb153fc61140",
+   "eseguite": [
+    "D01.2",
+    "D02.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 5,
+   "data": "2026-12-21",
+   "testa": "425c54df7535f004c17a92235c539fef1cde38c3",
+   "eseguite": [
+    "D01.2",
+    "D02.2",
+    "D04.7"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 6,
+   "data": "2026-12-21",
+   "testa": "6ad540aa3bf3eb7854ff23aada3b08481a48ca82",
+   "eseguite": [
+    "D03.2b",
+    "D03.2c",
+    "D03.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 7,
+   "data": "2026-12-21",
+   "testa": "5f5310ca34322d86af3aa20041455a02c5d2d679",
+   "eseguite": [
+    "D01.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 8,
+   "data": "2026-12-21",
+   "testa": "95ac705168fdd7447f6567a64ffbd0fd2ba8ce09",
+   "eseguite": [
+    "D03.2d",
+    "D03.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 9,
+   "data": "2026-12-21",
+   "testa": "a1aa2824efec42714961b75d1538c2403ce51667",
+   "eseguite": [
+    "D03.2f",
+    "D03.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 10,
+   "data": "2026-12-21",
+   "testa": "08c7b4978b5eeb2c0593e3ff5015a7f34ad956db",
+   "eseguite": [],
+   "chiuse": [
+    "D04.2"
+   ],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 11,
+   "data": "2026-12-21",
+   "testa": "ba416a2d3ca0a9dc42bc47c726528c74b8dcf3c9",
+   "eseguite": [
+    "D03.2f",
+    "D03.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  }
+ ]
+}

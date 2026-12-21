@@ -40,7 +40,7 @@ def planned(tmp_path: Path, name: str) -> tuple[dict, list[str], object]:
             return (source / rel).read_text(encoding="utf-8", errors="replace")
         except OSError:
             return None
-    return premap.ensure(manifest), files, read
+    return premap.write(manifest), files, read
 
 
 ON_MODAL = pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"),

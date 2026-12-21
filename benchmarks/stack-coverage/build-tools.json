@@ -1,0 +1,807 @@
+{
+  "cases": "092039f78503b04d7350a6326cb81a33f8f97eecb0b770183df4ded636655894",
+  "projects": {
+    "microblog": {
+      "commit": "a975ef64864354867c88e0ed3a17ba7d17dca752",
+      "checks": [
+        {
+          "site": "Dockerfile:4",
+          "tool": "pip",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "lines": [
+            4
+          ]
+        },
+        {
+          "site": "requirements.txt:1",
+          "tool": "pip",
+          "expected": false,
+          "before": "correct absence",
+          "after": "correct absence",
+          "lines": []
+        }
+      ],
+      "fast_module_evidence": {
+        "microblog-a975ef64": {
+          "pip": {
+            "line": 4,
+            "path": "Dockerfile"
+          }
+        }
+      },
+      "files": {
+        "before": 61,
+        "after": 61,
+        "removed": 0
+      },
+      "packages": {
+        "before": 55,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "pip"
+      ],
+      "lost_ids": []
+    },
+    "voting-app": {
+      "commit": "63e9150ca17af4ed05880d4245e486481f73fcb4",
+      "checks": [
+        {
+          "site": "vote/Dockerfile:14",
+          "tool": "pip",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "lines": [
+            14
+          ]
+        }
+      ],
+      "fast_module_evidence": {
+        "voting-app-63e9150c": {
+          "pip": {
+            "line": 14,
+            "path": "vote/Dockerfile"
+          }
+        }
+      },
+      "files": {
+        "before": 43,
+        "after": 43,
+        "removed": 0
+      },
+      "packages": {
+        "before": 31,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "msbuild",
+        "pip"
+      ],
+      "lost_ids": []
+    },
+    "bakerydemo": {
+      "commit": "890285b95dcf980215ab9e9942d64ed2b47c48c3",
+      "checks": [
+        {
+          "site": "Dockerfile:48",
+          "tool": "pip",
+          "expected": false,
+          "before": "correct absence",
+          "after": "correct absence",
+          "lines": []
+        },
+        {
+          "site": ".github/workflows/ci.yml:18",
+          "tool": "pip",
+          "expected": false,
+          "before": "correct absence",
+          "after": "correct absence",
+          "lines": []
+        }
+      ],
+      "fast_module_evidence": {},
+      "files": {
+        "before": 190,
+        "after": 190,
+        "removed": 0
+      },
+      "packages": {
+        "before": 37,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [],
+      "lost_ids": []
+    },
+    "healthchecks": {
+      "commit": "6c05a7adf266efb70f9517727bef9ea8b2bbf52f",
+      "checks": [
+        {
+          "site": ".github/workflows/tests.yml:52",
+          "tool": "pip",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "lines": [
+            52
+          ]
+        }
+      ],
+      "fast_module_evidence": {
+        "healthchecks-6c05a7ad": {
+          "pip": {
+            "line": 25,
+            "path": ".github/workflows/coverage.yml"
+          }
+        }
+      },
+      "files": {
+        "before": 1084,
+        "after": 1084,
+        "removed": 0
+      },
+      "packages": {
+        "before": 40,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "pip"
+      ],
+      "lost_ids": []
+    },
+    "bottom": {
+      "commit": "7f0faeb32da8b77de15c0e26680fb7ab20bc9485",
+      "checks": [
+        {
+          "site": ".github/workflows/docs.yml:50",
+          "tool": "pip",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "lines": [
+            50
+          ]
+        }
+      ],
+      "fast_module_evidence": {
+        "bottom-7f0faeb3": {
+          "pip": {
+            "line": 50,
+            "path": ".github/workflows/docs.yml"
+          }
+        }
+      },
+      "files": {
+        "before": 344,
+        "after": 344,
+        "removed": 0
+      },
+      "packages": {
+        "before": 103,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "pip"
+      ],
+      "lost_ids": []
+    },
+    "jjui": {
+      "commit": "1c649b77f6dd2026951cdfaeeb09d43ce857cff5",
+      "checks": [
+        {
+          "site": "flake.nix:9",
+          "tool": "nix",
+          "expected": true,
+          "before": "outside inventory",
+          "after": "found",
+          "lines": [
+            9
+          ]
+        }
+      ],
+      "fast_module_evidence": {
+        "jjui-1c649b77": {
+          "nix": {
+            "line": 9,
+            "path": "flake.nix"
+          }
+        }
+      },
+      "files": {
+        "before": 355,
+        "after": 366,
+        "removed": 0
+      },
+      "packages": {
+        "before": 27,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "nix"
+      ],
+      "lost_ids": []
+    },
+    "yazi": {
+      "commit": "80a63dd5dda6cf69170129dc92aff8f5b2b6401a",
+      "checks": [
+        {
+          "site": "flake.nix:11",
+          "tool": "nix",
+          "expected": true,
+          "before": "outside inventory",
+          "after": "found",
+          "lines": [
+            11
+          ]
+        },
+        {
+          "site": "yazi-config/preset/theme-dark.toml:807",
+          "tool": "nix",
+          "expected": false,
+          "before": "correct absence",
+          "after": "correct absence",
+          "lines": []
+        }
+      ],
+      "fast_module_evidence": {
+        "yazi-80a63dd5": {
+          "nix": {
+            "line": 11,
+            "path": "flake.nix"
+          }
+        }
+      },
+      "files": {
+        "before": 1534,
+        "after": 1538,
+        "removed": 0
+      },
+      "packages": {
+        "before": 450,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "nix"
+      ],
+      "lost_ids": []
+    },
+    "eartrumpet": {
+      "commit": "e6d957f75bdba105cf580d379d5f5e2591af652d",
+      "checks": [
+        {
+          "site": "EarTrumpet/EarTrumpet.csproj:2",
+          "tool": "msbuild",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "lines": [
+            2
+          ]
+        },
+        {
+          "site": "EarTrumpet/App.xaml.cs:1",
+          "tool": "msbuild",
+          "expected": false,
+          "before": "correct absence",
+          "after": "correct absence",
+          "lines": []
+        }
+      ],
+      "fast_module_evidence": {
+        "eartrumpet-e6d957f7": {
+          "msbuild": {
+            "line": 2,
+            "path": "EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj"
+          }
+        }
+      },
+      "files": {
+        "before": 366,
+        "after": 366,
+        "removed": 0
+      },
+      "packages": {
+        "before": 16,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "msbuild"
+      ],
+      "lost_ids": []
+    },
+    "zlib": {
+      "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+      "checks": [
+        {
+          "site": "contrib/vstudio/vc17/zlibvc.vcxproj:2",
+          "tool": "msbuild",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "lines": [
+            2
+          ]
+        },
+        {
+          "site": "contrib/vstudio/vc17/zlibvc.sln:1",
+          "tool": "msbuild",
+          "expected": false,
+          "before": "correct absence",
+          "after": "correct absence",
+          "lines": []
+        }
+      ],
+      "fast_module_evidence": {
+        "miniunz@contrib/vstudio/vc10": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc10/miniunz.vcxproj"
+          }
+        },
+        "miniunz@contrib/vstudio/vc11": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc11/miniunz.vcxproj"
+          }
+        },
+        "miniunz@contrib/vstudio/vc12": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc12/miniunz.vcxproj"
+          }
+        },
+        "miniunz@contrib/vstudio/vc14": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc14/miniunz.vcxproj"
+          }
+        },
+        "miniunz@contrib/vstudio/vc17": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc17/miniunz.vcxproj"
+          }
+        },
+        "minizip@contrib/vstudio/vc10": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc10/miniunz.vcxproj"
+          }
+        },
+        "minizip@contrib/vstudio/vc11": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc11/miniunz.vcxproj"
+          }
+        },
+        "minizip@contrib/vstudio/vc12": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc12/miniunz.vcxproj"
+          }
+        },
+        "minizip@contrib/vstudio/vc14": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc14/miniunz.vcxproj"
+          }
+        },
+        "minizip@contrib/vstudio/vc17": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc17/miniunz.vcxproj"
+          }
+        },
+        "testzlib@contrib/vstudio/vc10": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc10/miniunz.vcxproj"
+          }
+        },
+        "testzlib@contrib/vstudio/vc11": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc11/miniunz.vcxproj"
+          }
+        },
+        "testzlib@contrib/vstudio/vc12": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc12/miniunz.vcxproj"
+          }
+        },
+        "testzlib@contrib/vstudio/vc14": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc14/miniunz.vcxproj"
+          }
+        },
+        "testzlib@contrib/vstudio/vc17": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc17/miniunz.vcxproj"
+          }
+        },
+        "testzlibdll@contrib/vstudio/vc10": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc10/miniunz.vcxproj"
+          }
+        },
+        "testzlibdll@contrib/vstudio/vc11": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc11/miniunz.vcxproj"
+          }
+        },
+        "testzlibdll@contrib/vstudio/vc12": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc12/miniunz.vcxproj"
+          }
+        },
+        "testzlibdll@contrib/vstudio/vc14": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc14/miniunz.vcxproj"
+          }
+        },
+        "testzlibdll@contrib/vstudio/vc17": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc17/miniunz.vcxproj"
+          }
+        },
+        "zlib-51b7f2ab": {
+          "msbuild": {
+            "line": 1,
+            "path": "contrib/nuget/nuget.csproj"
+          }
+        },
+        "zlibstat@contrib/vstudio/vc10": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc10/miniunz.vcxproj"
+          }
+        },
+        "zlibstat@contrib/vstudio/vc11": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc11/miniunz.vcxproj"
+          }
+        },
+        "zlibstat@contrib/vstudio/vc12": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc12/miniunz.vcxproj"
+          }
+        },
+        "zlibstat@contrib/vstudio/vc14": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc14/miniunz.vcxproj"
+          }
+        },
+        "zlibstat@contrib/vstudio/vc17": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc17/miniunz.vcxproj"
+          }
+        },
+        "zlibvc@contrib/vstudio/vc10": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc10/miniunz.vcxproj"
+          }
+        },
+        "zlibvc@contrib/vstudio/vc11": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc11/miniunz.vcxproj"
+          }
+        },
+        "zlibvc@contrib/vstudio/vc12": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc12/miniunz.vcxproj"
+          }
+        },
+        "zlibvc@contrib/vstudio/vc14": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc14/miniunz.vcxproj"
+          }
+        },
+        "zlibvc@contrib/vstudio/vc17": {
+          "msbuild": {
+            "line": 2,
+            "path": "contrib/vstudio/vc17/miniunz.vcxproj"
+          }
+        }
+      },
+      "files": {
+        "before": 182,
+        "after": 182,
+        "removed": 0
+      },
+      "packages": {
+        "before": 7,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "msbuild"
+      ],
+      "lost_ids": []
+    },
+    "ionic-conference": {
+      "commit": "189c41561fdcce7825cef5645797827a89d072d0",
+      "checks": [
+        {
+          "site": "ios/App/App.xcodeproj/project.pbxproj:1",
+          "tool": "xcode",
+          "expected": true,
+          "before": "outside inventory",
+          "after": "found",
+          "lines": []
+        },
+        {
+          "site": "ios/App/CapApp-SPM/Package.swift:2",
+          "tool": "swiftpm",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "lines": [
+            2
+          ]
+        },
+        {
+          "site": "ios/App/CapApp-SPM/Package.swift:2",
+          "tool": "xcode",
+          "expected": false,
+          "before": "correct absence",
+          "after": "correct absence",
+          "lines": []
+        }
+      ],
+      "fast_module_evidence": {
+        "capapp-spm": {
+          "swiftpm": {
+            "line": 2,
+            "path": "ios/App/CapApp-SPM/Package.swift"
+          }
+        },
+        "ionic-conference-189c4156": {
+          "xcode": {
+            "path": "ios/App/App.xcodeproj/project.pbxproj"
+          }
+        }
+      },
+      "files": {
+        "before": 143,
+        "after": 144,
+        "removed": 0
+      },
+      "packages": {
+        "before": 57,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "swiftpm",
+        "xcode"
+      ],
+      "lost_ids": []
+    },
+    "geolibre": {
+      "commit": "70348afb6b27bf8a1fb7f5d634d7ff1d6d389b7b",
+      "checks": [
+        {
+          "site": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/ios/Package.swift:6",
+          "tool": "swiftpm",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "lines": [
+            6
+          ]
+        },
+        {
+          "site": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/ios/Package.swift:6",
+          "tool": "xcode",
+          "expected": false,
+          "before": "correct absence",
+          "after": "correct absence",
+          "lines": []
+        }
+      ],
+      "fast_module_evidence": {
+        "tauri-plugin-dialog": {
+          "swiftpm": {
+            "line": 6,
+            "path": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/ios/Package.swift"
+          }
+        },
+        "tauri-plugin-geolocation": {
+          "swiftpm": {
+            "line": 6,
+            "path": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-geolocation/ios/Package.swift"
+          }
+        }
+      },
+      "files": {
+        "before": 4094,
+        "after": 4094,
+        "removed": 0
+      },
+      "packages": {
+        "before": 632,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "swiftpm"
+      ],
+      "lost_ids": []
+    },
+    "icecubesapp": {
+      "commit": "98098b9c4b5928f89f338203193c2bf40ab7f38c",
+      "checks": [
+        {
+          "site": "IceCubesApp.xcodeproj/project.pbxproj:1",
+          "tool": "xcode",
+          "expected": true,
+          "before": "outside inventory",
+          "after": "found",
+          "lines": []
+        },
+        {
+          "site": "Packages/Account/Package.swift:4",
+          "tool": "swiftpm",
+          "expected": true,
+          "before": "miss",
+          "after": "found",
+          "lines": [
+            4
+          ]
+        },
+        {
+          "site": "Packages/Account/Sources/Account/AccountsList/AccountsListView.swift:5",
+          "tool": "swiftpm",
+          "expected": false,
+          "before": "correct absence",
+          "after": "correct absence",
+          "lines": []
+        },
+        {
+          "site": "Packages/Account/Sources/Account/AccountsList/AccountsListView.swift:5",
+          "tool": "xcode",
+          "expected": false,
+          "before": "correct absence",
+          "after": "correct absence",
+          "lines": []
+        }
+      ],
+      "fast_module_evidence": {
+        "account": {
+          "swiftpm": {
+            "line": 4,
+            "path": "Packages/Account/Package.swift"
+          }
+        },
+        "appaccount": {
+          "swiftpm": {
+            "line": 4,
+            "path": "Packages/AppAccount/Package.swift"
+          }
+        },
+        "conversations": {
+          "swiftpm": {
+            "line": 4,
+            "path": "Packages/Conversations/Package.swift"
+          }
+        },
+        "designsystem": {
+          "swiftpm": {
+            "line": 4,
+            "path": "Packages/DesignSystem/Package.swift"
+          }
+        },
+        "env": {
+          "swiftpm": {
+            "line": 4,
+            "path": "Packages/Env/Package.swift"
+          }
+        },
+        "explore": {
+          "swiftpm": {
+            "line": 4,
+            "path": "Packages/Explore/Package.swift"
+          }
+        },
+        "icecubesapp-98098b9c": {
+          "xcode": {
+            "path": "IceCubesApp.xcodeproj/project.pbxproj"
+          }
+        },
+        "lists": {
+          "swiftpm": {
+            "line": 4,
+            "path": "Packages/Lists/Package.swift"
+          }
+        },
+        "mediaui": {
+          "swiftpm": {
+            "line": 4,
+            "path": "Packages/MediaUI/Package.swift"
+          }
+        },
+        "models": {
+          "swiftpm": {
+            "line": 4,
+            "path": "Packages/Models/Package.swift"
+          }
+        },
+        "networkclient": {
+          "swiftpm": {
+            "line": 4,
+            "path": "Packages/NetworkClient/Package.swift"
+          }
+        },
+        "notifications": {
+          "swiftpm": {
+            "line": 4,
+            "path": "Packages/Notifications/Package.swift"
+          }
+        },
+        "statuskit": {
+          "swiftpm": {
+            "line": 4,
+            "path": "Packages/StatusKit/Package.swift"
+          }
+        },
+        "timeline": {
+          "swiftpm": {
+            "line": 4,
+            "path": "Packages/Timeline/Package.swift"
+          }
+        }
+      },
+      "files": {
+        "before": 555,
+        "after": 556,
+        "removed": 0
+      },
+      "packages": {
+        "before": 13,
+        "added": 0,
+        "removed": 0
+      },
+      "new_ids": [
+        "swiftpm",
+        "xcode"
+      ],
+      "lost_ids": []
+    }
+  },
+  "before": {
+    "daodan": "0db0a6491a60c6be3a3aead5f1c76cf2edd15caf",
+    "version": "1.27.6-daodan.22",
+    "archive": "e4f5de8d71fca5d23045dff4ccb3cb9c2b7f8135ff58f0d550531332e1ac70d5"
+  },
+  "after": {
+    "daodan": "95ac705168fdd7447f6567a64ffbd0fd2ba8ce09",
+    "version": "1.27.6-daodan.23",
+    "archive": "5c75a1c2a359419688768fd1fea40783189a537bee6ff0a41224307dab3c8bc6"
+  }
+}

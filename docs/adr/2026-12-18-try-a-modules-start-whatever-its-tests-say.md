@@ -76,5 +76,5 @@ is not `not_run`). Whether they become ready is the measure, not the rule.
 ## Related
 
 - [Module preparation and start](../specs/module-preparation-and-start.md)
-- [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-13-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)
+- [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)
 - [Take programmatic commands from four sources, and give launch files to the model as command nodes](2026-12-18-take-programmatic-commands-from-four-sources.md)

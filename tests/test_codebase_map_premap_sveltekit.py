@@ -60,6 +60,7 @@ def runner_for(pair):
 def read(tmp_path, files, name="routes", pair=None):
     _, manifest = manifest_of(tmp_path, files)
     asked, run = runner_for(pair or answers(name))
+    premap.write(manifest)
     record = entry_points.write(manifest, sources=(entry_points.sveltekit,), runner=run)
     record["bound"] = bound(manifest, record)
     return record, [g for g in record["gaps"] if g.get("source") == SOURCE], asked
@@ -466,6 +467,7 @@ def test_no_engine_carries_the_reason_and_nothing_of_the_project_runs_on_this_ma
     marks, manifest = marked_project(tmp_path, monkeypatch)
     started = spied(monkeypatch)
     _, run = recorder(state="gap")
+    premap.write(manifest)
     with patch.object(container, "run_commands", run):
         record = entry_points.write(manifest, sources=(entry_points.sveltekit,), runner=container_runner.runner(manifest))
     [gap] = [g for g in record["gaps"] if g.get("source") == SOURCE]
@@ -496,6 +498,7 @@ def test_the_check_of_the_sign_catches_a_source_that_starts_the_command_on_the_h
         return real(context)
     monkeypatch.setattr(entry_points.sveltekit, "commands", mutated)
     _, run = recorder(state="gap")
+    premap.write(manifest)
     with patch.object(container, "run_commands", run):
         entry_points.write(manifest, sources=(entry_points.sveltekit,), runner=container_runner.runner(manifest))
     with pytest.raises(AssertionError):
@@ -504,6 +507,7 @@ def test_the_check_of_the_sign_catches_a_source_that_starts_the_command_on_the_h
 
 def test_a_snapshot_with_no_package_json_declaring_the_kit_runs_nothing(tmp_path):
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"svelte": "5.59.1"}}\n', "src/routes/+page.svelte": "<h1>x</h1>\n"})
+    premap.write(manifest)
     record = entry_points.write(manifest, sources=(entry_points.sveltekit,), runner=lambda commands: 1 / 0)
     assert record["sources"][0]["state"] == "not_needed" and "framework_entries" not in record
 
@@ -525,6 +529,7 @@ def test_the_source_is_one_name_of_the_registry_with_its_table_in_the_data_and_i
 def test_the_evidence_reads_the_rows_and_the_gaps_of_the_source_beside_the_others(tmp_path):
     from daodan.core.entry_points.flow_entries import evidence
     _, manifest = manifest_of(tmp_path, project())
+    premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.sveltekit,), runner=runner_for(answers())[1])
     rows, gaps = evidence(manifest)
     assert {r["reader"] for r in rows} == {"sveltekit"} and {r["path"] for r in rows} >= {"/api/pay", "/blog/[slug]"}
@@ -533,7 +538,7 @@ def test_the_evidence_reads_the_rows_and_the_gaps_of_the_source_beside_the_other
 
 def test_a_premap_made_before_the_source_is_stale(tmp_path):
     _, manifest = manifest_of(tmp_path, project())
-    premap.write(manifest, sources=())
+    premap.write(manifest)
     before = tuple(source for source in entry_points.SOURCES if source is not entry_points.sveltekit)
     entry_points.write(manifest, sources=before)
     assert entry_points.state(manifest, sources=before)["state"] == "fresh"
@@ -543,6 +548,7 @@ def test_a_premap_made_before_the_source_is_stale(tmp_path):
 def test_a_premap_where_the_source_was_not_needed_gives_the_evidence_no_row_and_no_gap(tmp_path):
     from daodan.core.entry_points.flow_entries import evidence
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"react": "19.3.1"}}\n'})
+    premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.sveltekit,), runner=lambda commands: 1 / 0)
     rows, gaps = evidence(manifest)
     assert [r for r in rows if r["reader"] == "sveltekit"] == [] and [g for g in gaps if g.get("source") == SOURCE] == []
@@ -553,6 +559,7 @@ def test_a_premap_where_the_source_was_not_needed_gives_the_evidence_no_row_and_
 @pytest.fixture(scope="module")
 def made(tmp_path_factory):
     _, manifest = manifest_of(tmp_path_factory.mktemp("sveltekit-links"), project())
+    premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.sveltekit,), runner=runner_for(answers())[1])
     return manifest
 
@@ -617,7 +624,7 @@ def test_a_source_that_a_fake_adds_to_the_tuple_is_read_with_no_other_line_than_
            "path": "/", "sources": ["svelte-like@v1"]}
     fake = types.SimpleNamespace(NAME="svelte-like", from_record=lambda report: ([row], []))
     _, manifest = manifest_of(tmp_path, {"package.json": "{}\n"})
-    premap.write(manifest, sources=())
+    premap.write(manifest)
     entry_points.write(manifest, sources=())
     monkeypatch.setattr(entry_points, "FRAMEWORK_SOURCES", (*entry_points.FRAMEWORK_SOURCES, fake))
     assert row in evidence(manifest)[0]
@@ -628,6 +635,7 @@ def test_the_premap_rows_are_the_modules_with_their_exports_and_the_links_bind_t
     puts each entry on the function the snapshot names."""
     from daodan.core import flows
     _, manifest = manifest_of(tmp_path, project())
+    premap.write(manifest)
     record = entry_points.write(manifest, sources=(entry_points.sveltekit,), runner=runner_for(answers())[1])
     [pay] = [r for r in record["framework_entries"] if r["path"] == "/api/pay"]
     assert pay["symbol"] == f"{pay['site']}::<module>" and pay["exports"] and "handler" not in pay and "handler_source" not in pay

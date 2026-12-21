@@ -15,10 +15,9 @@ if modal.is_local():
     repo = HERE.parents[1]
     image = (
         image.apt_install("git", "ca-certificates")
+        .pip_install_from_requirements(repo / "daodan/core/requirements.txt")
         .pip_install_from_requirements(HERE / "requirements.txt")
-        .pip_install("pytest==9.2.0", "sqlglot>=30", "pip-requirements-parser==32.0.1",
-                     "protobuf==7.36.2", "jsonpointer==3.0.0", "jsonschema>=4.20",
-                     "tree-sitter-language-pack==1.13.5")
+        .pip_install("pytest==9.2.0")
         .add_local_dir(repo / "daodan", f"{ROOT}/daodan", ignore=["**/__pycache__/**"])
         .add_local_dir(HERE, f"{ROOT}/{TARGET}", ignore=["**/__pycache__/**", "results/**"])
         .add_local_file(repo / "pyproject.toml", f"{ROOT}/pyproject.toml")

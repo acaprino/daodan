@@ -1,0 +1,31 @@
+case	language	scenario	file	line	call	admissible_or_examples	basis
+normcap	python	direct	normcap/clipboard/main.py	60	_copy	normcap/clipboard/main.py:36	Module helper in copy_with_handler
+normcap	python	dispatch	normcap/clipboard/main.py	41	copy	normcap/clipboard/handlers/pbcopy.py:10 normcap/clipboard/handlers/qtclipboard.py:20 normcap/clipboard/handlers/qtclipboard_wayland.py:82 normcap/clipboard/handlers/windll.py:43 normcap/clipboard/handlers/wlclipboard.py:16 normcap/clipboard/handlers/xclip.py:17 normcap/clipboard/handlers/xsel.py:17	Handler lookup at 26–37
+normcap	python	no-document	normcap/gui/application.py	383	copy	normcap/clipboard/main.py:63	Clipboard API without the GUI document
+linkding	javascript	direct	bookmarks/frontend/components/confirm-dropdown.js	24	removeAll	bookmarks/frontend/components/confirm-dropdown.js:11	Private function in listener
+linkding	javascript	dispatch	bookmarks/frontend/utils/element.js	23	init	bookmarks/frontend/components/bookmark-page.js:4 bookmarks/frontend/components/clear-button.js:4 bookmarks/frontend/components/dropdown.js:13 bookmarks/frontend/utils/element.js:27	HeadlessElement subclasses and default
+linkding	javascript	no-document	bookmarks/frontend/components/dropdown.js	47	open	bookmarks/frontend/components/dropdown.js:29	Dropdown method without its document
+geolibre	typescript	direct	packages/map/src/active-map-crs.ts	93	getActiveMapCrs	packages/map/src/active-map-crs.ts:73	Local export
+geolibre	typescript	dispatch	apps/geolibre-desktop/src/lib/search-actions.ts	57	fitBounds	packages/map/src/cesium-engine.ts:592 packages/map/src/mapbox-engine.ts:678 packages/map/src/arcgis-engine-camera.ts:269 packages/map/src/map-controller-style.ts:459	MapEngine parameter, interface at packages/map/src/map-engine.ts:100
+geolibre	typescript	no-document	packages/map/src/layer-sync-external-tiles.ts	334	getActiveMapCrs	packages/map/src/active-map-crs.ts:73	Imported helper without the caller document
+atuin	rust	direct	crates/atuin-client/src/database.rs	529	save_raw	crates/atuin-client/src/database.rs:499	Static Sqlite helper
+atuin	rust	dispatch	crates/atuin/src/command/client/import.rs	180	entries	crates/atuin-client/src/import/bash.rs:35 crates/atuin-client/src/import/fish.rs:57 crates/atuin-client/src/import/zsh.rs:101	Generic I bound to Importer, instantiated at 98–105
+atuin	rust	no-document	crates/atuin/src/command/client.rs	357	new	crates/atuin-client/src/database.rs:458	Sqlite constructor without the command document
+ardalis-cleanarchitecture	csharp	direct	src/Clean.Architecture.Web/Program.cs	6	AddLoggerConfigs	src/Clean.Architecture.Web/Configurations/LoggerConfigs.cs:7	Extension method of WebApplicationBuilder
+ardalis-cleanarchitecture	csharp	dispatch	src/Clean.Architecture.Core/ContributorAggregate/Handlers/ContributorDeletedHandler.cs	13	SendEmailAsync	src/Clean.Architecture.Infrastructure/Email/FakeEmailSender.cs:8 src/Clean.Architecture.Infrastructure/Email/MimeKitEmailSender.cs:11	Injected IEmailSender
+ardalis-cleanarchitecture	csharp	no-document	src/Clean.Architecture.UseCases/Contributors/List/ListContributorsHandler.cs	16	ListAsync	src/Clean.Architecture.UseCases/Contributors/List/IListContributorsQueryService.cs:9	Query contract without the handler document
+javapoet	java	direct	src/main/java/com/squareup/javapoet/TypeName.java	78	get	src/main/java/com/squareup/javapoet/ClassName.java:218	String overload of ClassName.get
+javapoet	java	dispatch	src/main/java/com/squareup/javapoet/TypeName.java	221	emit	src/main/java/com/squareup/javapoet/TypeName.java:231 src/main/java/com/squareup/javapoet/ClassName.java:254 src/main/java/com/squareup/javapoet/ArrayTypeName.java:50 src/main/java/com/squareup/javapoet/ParameterizedTypeName.java:67 src/main/java/com/squareup/javapoet/TypeVariableName.java:82 src/main/java/com/squareup/javapoet/WildcardTypeName.java:64	Virtual rendering of this
+javapoet	java	no-document	src/main/java/com/squareup/javapoet/MethodSpec.java	351	get	src/main/java/com/squareup/javapoet/ClassName.java:162	Class overload without MethodSpec document
+klaxon	kotlin	direct	klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt	305	convertToJsonObject	klaxon/src/main/kotlin/com/beust/klaxon/JsonValue.kt:178	Companion helper on JsonValue
+klaxon	kotlin	dispatch	klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt	268	canConvert	klaxon/src/main/kotlin/com/beust/klaxon/DefaultConverter.kt:16 klaxon/src/main/kotlin/com/beust/klaxon/EnumConverter.kt:21	Converters are tried in order
+klaxon	kotlin	no-document	klaxon/src/main/kotlin/com/beust/klaxon/DefaultConverter.kt	58	toJsonString	klaxon/src/main/kotlin/com/beust/klaxon/Klaxon.kt:271	Klaxon API without the converter document
+chi	go	direct	mux.go	374	Find	mux.go:382	Concrete mux receiver
+chi	go	dispatch	mux.go	491	ServeHTTP	mux.go:63 chain.go:30	Handler selected at routing time, external handlers also possible
+chi	go	no-document	mux_test.go	99	NewRouter	chi.go:62	Router factory without the test document
+cjson	c	direct	cJSON.c	1229	cJSON_ParseWithOpts	cJSON.c:1131	Wrapper delegates to the option parser
+cjson	c	dispatch	cJSON.c	199	allocate	cJSON.c:165 tests/cjson_add.c:31	Function pointer, internal_malloc on MSVC or caller-supplied hook at 223, libc elsewhere
+cjson	c	no-document	test.c	168	cJSON_CreateObject	cJSON.c:2609	Factory without the demo document
+tinyxml2	cpp	direct	tinyxml2.cpp	731	StringEqual	tinyxml2.h:595	Inline static XMLUtil helper
+tinyxml2	cpp	dispatch	tinyxml2.cpp	787	Accept	tinyxml2.cpp:1279 tinyxml2.cpp:1327 tinyxml2.cpp:1377 tinyxml2.cpp:1424 tinyxml2.cpp:2143	Virtual visitor dispatch on a child node
+tinyxml2	cpp	no-document	xmltest.cpp	137	Parse	tinyxml2.cpp:2447	XMLDocument parser without the test document

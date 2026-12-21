@@ -297,6 +297,7 @@ if modal is not None and __name__ != "__main__":
         if unknown := sorted(set(names) - set(CASES)):
             raise SystemExit(f"not in the benchmark's projects: {', '.join(unknown)}")
         path = Path(out)
+        path.parent.mkdir(parents=True, exist_ok=True)
         held = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
         rows = held.get("projects") or {}
         daodan = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()

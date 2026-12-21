@@ -13,6 +13,7 @@ import { levelsTitle } from './names.ts';
 import { CompactToggle, NatureMenu, NatureModeToggle, ProfileSelect } from './nature-controls.tsx';
 import { absentLabel } from './natures.ts';
 import { focusIdsFor, toggledGroup } from './projection.ts';
+import { KEY } from './lines.ts';
 import { graphOf, layoutKeyOf, sceneOf } from './scene.ts';
 import type { Drawing, Scene } from './scene.ts';
 import { imageOf } from './server.ts';
@@ -47,7 +48,8 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
     [visible, direction, activeFlow, view?.natures, state.natures, state.compact],
   );
   const hasItems = drawing.nodes.length > 0 || drawing.open.length > 0;
-  const graph = useLayout(drawing, layoutKeyOf(drawing), direction === 'down' ? 'DOWN' : 'RIGHT', ready, hasItems, graphOf);
+  const layoutKey = useMemo(() => layoutKeyOf(drawing), [drawing]);
+  const graph = useLayout(drawing, layoutKey, direction === 'down' ? 'DOWN' : 'RIGHT', ready, hasItems, graphOf);
   const scene = useMemo(() => graph.layout && sceneOf(graph.drawing, graph.layout, imageOf), [graph.drawing, graph.layout]);
   const selected = state.selected && scene?.ids.has(state.selected) ? state.selected : null;
   const selectedEdge = state.selectedEdge && scene?.edges.some(edge => edge.id === state.selectedEdge) ? state.selectedEdge : null;
@@ -150,12 +152,12 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
           : !scene
           ? <Progress aria-label="Dispongo il grafo…" valueText="Dispongo il grafo…" value={null} />
           : <>
-              <GraphCanvas ref={canvas} aria-label={CANVAS} model="graph" fill nodes={scene.nodes} edges={scene.edges} direction={scene.direction}
+              <GraphCanvas ref={canvas} aria-label={CANVAS} model="graph" fill colored nodes={scene.nodes} edges={scene.edges} direction={scene.direction}
                 layoutKey={scene.layoutKey} selected={selected} selectedEdge={selectedEdge} steps={scene.steps} compact={Boolean(graph.drawing.compact)} minimap={minimap && !tight} minFitZoom={touch ? 0.92 : undefined} movable animated
                 onSelect={id => dispatch({ type: 'select', id })}
                 onSelectEdge={id => dispatch({ type: 'selectEdge', id, keepFlow: id !== null && state.flow !== null && activeFlowEdges.has(id) })}
                 onToggle={id => dispatch({ type: 'toggleGroup', id, view })} />
-              <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />
+              <GraphLegend aria-label={KEY} entries={scene.legend} />
             </>}
       </Column>}
     </Column>

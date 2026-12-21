@@ -468,3 +468,19 @@ def test_the_components_and_the_lines_that_turn_them_into_typescript(tmp_path):
     assert f"--ignore-scripts --no-audit --no-fund --loglevel=error {components.PIN}" in line
     assert f"DAODAN-MISSING {components.PIN}" in line
     assert components.install(found[1:]) == components.install([]) == [] and components.include([]) == []
+
+
+def test_rewrite_rejects_out_of_project_component_path(tmp_path):
+    from daodan.core import confinement
+
+    project = tmp_path / "project"
+    project.mkdir()
+    outside = tmp_path / "secret.vue"
+    outside.write_text("<template>secret</template>\n", encoding="utf-8")
+    report = tmp_path / "components.json"
+    report.write_text(json.dumps({
+        "tools": [],
+        "components": {"../secret.vue": {"generated": "gen.ts", "map": []}},
+    }), encoding="utf-8")
+    with pytest.raises(confinement.ConfinementError):
+        components.rewrite(tmp_path / "index.scip", report, project)

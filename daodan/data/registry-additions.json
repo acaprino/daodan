@@ -1592,6 +1592,11 @@
    "by": "model"
   },
   {
+   "id": "cocoapods",
+   "site": "https://cocoapods.org/",
+   "by": "catalog"
+  },
+  {
    "id": "codemirror",
    "category": "library",
    "by": "catalog"
@@ -1964,6 +1969,11 @@
    "id": "docker",
    "site": "https://www.docker.com",
    "by": "model"
+  },
+  {
+   "id": "docker-compose",
+   "category": "tool",
+   "by": "catalog"
   },
   {
    "id": "docker-hub",
@@ -2425,6 +2435,11 @@
   {
    "id": "feathericons",
    "category": "library",
+   "by": "catalog"
+  },
+  {
+   "id": "ffmpeg",
+   "category": "tool",
    "by": "catalog"
   },
   {
@@ -3082,6 +3097,11 @@
    "kind": "service",
    "type": "servizio o API",
    "category": "service",
+   "by": "catalog"
+  },
+  {
+   "id": "googlefonts",
+   "site": "https://fonts.google.com/",
    "by": "catalog"
   },
   {
@@ -3807,6 +3827,12 @@
    "id": "jooq",
    "by": "model",
    "type": "database"
+  },
+  {
+   "id": "jsdom",
+   "category": "library",
+   "site": "https://github.com/jsdom/jsdom",
+   "by": "catalog"
   },
   {
    "id": "json-net",
@@ -4762,6 +4788,11 @@
    "category": "library"
   },
   {
+   "id": "msbuild",
+   "site": "https://learn.microsoft.com/en-us/visualstudio/msbuild/msbuild",
+   "by": "catalog"
+  },
+  {
    "id": "mstest",
    "name": "MSTest",
    "kind": "project",
@@ -4856,6 +4887,11 @@
   {
    "id": "nicegui",
    "site": "https://nicegui.io",
+   "by": "catalog"
+  },
+  {
+   "id": "nix",
+   "site": "https://nixos.org/nix/",
    "by": "catalog"
   },
   {
@@ -5504,6 +5540,11 @@
    "by": "model"
   },
   {
+   "id": "postcss",
+   "site": "https://postcss.org/",
+   "by": "catalog"
+  },
+  {
    "id": "postgresql",
    "site": "https://www.postgresql.org",
    "by": "model"
@@ -5641,6 +5682,11 @@
    "site": "https://pypi.org/project/pygubu/",
    "category": "framework",
    "surface": "desktop",
+   "by": "catalog"
+  },
+  {
+   "id": "pypi",
+   "site": "https://pypi.org/",
    "by": "catalog"
   },
   {
@@ -6165,6 +6211,14 @@
    "by": "model"
   },
   {
+   "id": "reqwest",
+   "kind": "project",
+   "category": "library",
+   "type": "altro",
+   "site": "https://docs.rs/reqwest/",
+   "by": "catalog"
+  },
+  {
    "id": "resilience4j",
    "name": "Resilience4j",
    "kind": "project",
@@ -6330,6 +6384,11 @@
    "id": "sandpackeditor",
    "by": "model",
    "type": "schermata"
+  },
+  {
+   "id": "sass",
+   "site": "https://sass-lang.com/",
+   "by": "catalog"
   },
   {
    "id": "sass-parser",
@@ -7151,6 +7210,11 @@
    "by": "catalog"
   },
   {
+   "id": "swiftpm",
+   "site": "https://www.swift.org/package-manager/",
+   "by": "catalog"
+  },
+  {
    "id": "swiftui",
    "name": "SwiftUI",
    "kind": "project",
@@ -7698,6 +7762,13 @@
    "by": "model"
   },
   {
+   "id": "uvicorn",
+   "category": "tool",
+   "type": "servizio o API",
+   "site": "https://uvicorn.org/",
+   "by": "catalog"
+  },
+  {
    "id": "vale",
    "category": "tool",
    "by": "catalog"
@@ -8016,6 +8087,11 @@
    "by": "catalog"
   },
   {
+   "id": "xcode",
+   "site": "https://developer.apple.com/xcode/",
+   "by": "catalog"
+  },
+  {
    "id": "xendit",
    "name": "Xendit",
    "kind": "service",
@@ -8082,6 +8158,16 @@
    "id": "yii2",
    "by": "model",
    "type": "servizio o API"
+  },
+  {
+   "id": "zensical",
+   "site": "https://zensical.org/",
+   "by": "catalog"
+  },
+  {
+   "id": "zensical",
+   "by": "model",
+   "type": "schermata"
   },
   {
    "id": "zig",

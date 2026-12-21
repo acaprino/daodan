@@ -39,6 +39,10 @@ uv export --frozen --all-packages --no-hashes --format pylock.toml
 uv tree --frozen --depth 1 --universal
 ```
 
+Step 4 reads the direct edges printed by [uv 0.11.28](https://github.com/astral-sh/uv/blob/0.11.28/crates/uv-resolver/src/lock/tree.rs).
+Both a root and a dependency can appear without a version. The reader retains the local edge and
+leaves the version unknown. A dependency group on a virtual root supplies no package identity for that root.
+
 Step 5, in the container's preparation, on a copy of `pyproject.toml` and `uv.lock`:
 
 ```sh

@@ -305,7 +305,7 @@ const paired = reports.filter((r) => r.baseline?.status === 'ok' && r.candidate?
 function outcomes(side, kind, split) {
   const totals = { tp: 0, fn: 0, fp: 0, tn: 0, unscored: 0 };
   for (const row of paired) {
-    if (split && row.split !== split) continue;
+    if (split !== undefined && row.split !== split) continue;
     for (const item of row.cases) if (item.kind === kind) totals[item[side]]++;
   }
   return totals;
@@ -318,6 +318,7 @@ for (const side of ['baseline', 'candidate']) {
 }
 summary.bySplit = {};
 for (const split of new Set(paired.map((row) => row.split))) {
+  if (split === undefined) continue;
   summary.bySplit[split] = Object.fromEntries(['baseline', 'candidate'].map((side) => [side, outcomes(side, 'tech', split)]));
 }
 const report = { schemaVersion: 1, node: process.version, jobs, timeoutMs: timeout, manifest: basename(manifestPath),

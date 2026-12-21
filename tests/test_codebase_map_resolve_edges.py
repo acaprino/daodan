@@ -505,6 +505,7 @@ class PassLifecycleTests(unittest.TestCase):
         self.assertIn(resolve_edges.LOG_NAME, state["reason"])
 
     def test_interruption_after_analysis_is_repairable_despite_fresh_edges(self):
+        premap.write(self.manifest)
         self.run_pass()
         self.record(pid=0, exit_code=17)
         report = self.manifest.with_name(resolve_edges.REPORT_NAME)
@@ -847,6 +848,7 @@ class MultiLanguageTests(unittest.TestCase):
             path.write_text(text, encoding="utf-8")
         self.manifest = self.root.parent / "manifest.sqlite"
         snapshot.read_project(self.root, self.manifest)
+        premap.write(self.manifest)  # step 4 owns the pre-map that step 5 reads
 
     def declarations(self, rel):
         with open_snapshot(self.manifest) as store:
@@ -1554,6 +1556,7 @@ class IndexerStageTests(unittest.TestCase):
             (root / which / rel).write_text(text, encoding="utf-8")
         manifest = root / "manifest.sqlite"
         snapshot.read_project(root / which, manifest)
+        premap.write(manifest)
         return root / which, manifest
 
     def contract(self, which: str, indexer: dict | None = None, **outcome) -> dict:
@@ -1657,11 +1660,13 @@ class IndexerStageTests(unittest.TestCase):
         (project / "extra").mkdir()
         (project / "extra/more.go").write_text("package extra\n\nfunc More() int { return 1 }\n", encoding="utf-8")
         snapshot.read_project(project, manifest)
+        premap.write(manifest)
         self.assertEqual(stage(), 2)  # a unit changed: one run for the language, whole
         self.assertEqual(stage(), 2)
         with open(project / "go.mod", "a", encoding="utf-8") as handle:
             handle.write("\nrequire example.com/dep v1.0.0\n")
         snapshot.read_project(project, manifest)
+        premap.write(manifest)
         self.assertEqual(stage(), 3)  # a manifest changed, no Go file did: the language runs again, whole
 
     def test_a_contract_that_waits_on_the_users_answer_about_a_host_is_not_kept(self):

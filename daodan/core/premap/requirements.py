@@ -26,6 +26,7 @@ from daodan.core.analysis_services import FactContext, FactResult
 
 from daodan.core.build_units import normalize_pypi_name
 from daodan.core import graph_algorithms, preparation, python_manifests
+from daodan.core.python_manifests import is_requirements
 from daodan.core.premap.origins import disk_text, origin
 from daodan.core.paths import inside
 
@@ -165,11 +166,6 @@ def _parent(rel: str) -> str:
 def _join(folder: str, name: str) -> str:
     value = posixpath.normpath(name if folder == "." else f"{folder}/{name}")
     return "." if value in ("", ".") else value
-
-
-def is_requirements(rel: str) -> bool:
-    path = PurePosixPath(rel)
-    return path.suffix in (".txt", ".in") and ("requirements" in path.name or path.parent.name == "requirements")
 
 
 def _home(rel: str) -> str:

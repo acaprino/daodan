@@ -33,7 +33,7 @@ confidence filtering, deduplication and verification as the other dimensions.
 The coordinator's shared brief also supplies each canonical stack worker's assigned
 knowledge_ids, exact knowledge_selection and fingerprint. Append knowledge_usage
 records to its native result envelope without replacing its raw report or format.
-The usage records identify worker/scope, selection/body/reference hashes and how
-the knowledge was applied. Request missing records once; a selected input that
-remains missing, failed or stale is failed delivery coverage and cannot satisfy a
-required candidate gate. General domain lenses use the same envelope and ledger.
+The usage records are the ones `reviewer-common.md` defines. Request missing
+records once; a selected input that remains missing, failed or stale is failed
+delivery coverage and cannot satisfy a required candidate gate. General domain
+lenses use the same envelope and ledger.

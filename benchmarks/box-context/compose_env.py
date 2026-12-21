@@ -81,10 +81,15 @@ def asked(case: str, work: Path, binary: Path, home: str) -> dict:
         row = {"file": rel, "declared": {path: path in tracked for path in sorted(named)},
                "config": _config(binary, project, rel, home)}
         pairs = {}
+        root_real = project.resolve()
         for path in sorted(path for path, carried in row["declared"].items() if not carried):
             beside = [one for one in examples if posixpath.dirname(one) == posixpath.dirname(path)]
-            if len(beside) == 1 and not (project / path).exists():
-                pairs[path] = beside[0]
+            target = project / path
+            if len(beside) == 1 and not os.path.lexists(target):
+                src = project / beside[0]
+                if (not src.is_symlink() and target.parent.resolve().is_relative_to(root_real)
+                        and src.resolve().is_relative_to(root_real)):
+                    pairs[path] = beside[0]
         if row["config"]["exit"] and pairs:
             try:
                 for path, example in pairs.items():
@@ -98,6 +103,8 @@ def asked(case: str, work: Path, binary: Path, home: str) -> dict:
 
 
 if __name__ == "__main__":
+    if not (os.environ.get("MODAL_TASK_ID") or os.environ.get("MODAL_ENVIRONMENT")):
+        raise SystemExit("run compose_env.py on Modal only")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work", type=Path)
     parser.add_argument("names", nargs="+")
@@ -113,4 +120,5 @@ if __name__ == "__main__":
                   one["config"].get("error") or one["config"].get("services"),
                   one.get("with_example", ""), flush=True)
     if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

@@ -12,7 +12,7 @@ import json
 import uuid
 from pathlib import Path
 
-from daodan.core import node_model
+from daodan.core import edge_view, flow_evidence, node_model
 from daodan.core.module_taxonomy import from_legacy_type
 from daodan.core.project_file import PRODUCER_FIELDS, REFERENCES
 
@@ -26,13 +26,14 @@ STATUS_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incompleto": "
 POSITION = {None: "interno", "internal": "interno", "external": "esterno"}
 POSITION_BACK = {"interno": "internal", "esterno": "external", "non visto": "external"}
 GRADE_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incerto": "uncertain", "osservato": "observed", "dichiarato": "declared"}
-DESCRIPTIVE = ("languages", "technologies", "libraries", "resolved_libraries", "installed_libraries",
+DESCRIPTIVE = ("gaps", "languages", "technologies", "libraries", "resolved_libraries", "installed_libraries",
                "surface", "ui_kind", "technology", "root")
 SOURCES = ("generators",)  # kept with the attributes; `field_provenance` is the row's `sources` (`_field_sources`)
 MODULE_CLASSIFICATION = ("module_category", "module_kind", "surfaces", "runnable")
 FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete", *SOURCES)
-STEP_FIELDS = ("site", "route", "origin", "generators", "resolver", "conflict", "profile_site", "condition")
-RELATION_ATTRS = ("counts", "link_type", "key", "origin", *SOURCES, "conflict", "profile_site", "condition",
+PROOFS = ("grades", "observed", "handler_confidence")
+STEP_FIELDS = ("site", "route", "origin", "generators", "resolver", "conflict", "profile_site", "condition", *PROOFS)
+RELATION_ATTRS = (*PROOFS, "counts", "link_type", "key", "origin", *SOURCES, "conflict", "profile_site", "condition",
                   "control_name", "control_role", "event", "opened_by")  # the last four: a press's `attiva` (`visual._ui_nodes`)
 
 
@@ -82,6 +83,27 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
     hashes = hashes or {}
     entities = {item["ref"]: item for item in envelope["entities"]}
     rows: list[dict] = []
+    # Gap text remains editable in its own columns. Share typed context across the map, traces and profiles
+    # using the project's existing versioned artifact references, including on files with the original DDL.
+    contexts = set()
+
+    def add_gap(key, subject, gap):
+        reason = gap["reason"]
+        evidence = [_site(gap["site"])] if gap.get("site") else []
+        detail = flow_evidence.details(gap)
+        if len(gap.get("refs") or ()) > 1:
+            detail["subjects"] = gap["refs"]
+        if detail:
+            record = "gap_context:" + hashlib.sha256(json.dumps(detail, sort_keys=True).encode()).hexdigest()
+            if record not in contexts:
+                contexts.add(record)
+                rows.append({"key": record, "kind": "record", "provenance": "analysis",
+                             "fields": {"kind": "gap_context", "payload": {"identity": _identity(record), "gap": detail}}})
+            evidence.append({"kind": "artifact", "locator": "/gap", "record_key": record})
+        rows.append({"key": key, "kind": "gap", "provenance": "analysis", "evidence": evidence,
+                     "fields": {"subject_id": subject, "description": reason,
+                                "cause": gap.get("cause") or reason, "remedy": gap.get("remedy")}})
+
     # The parent is the physical membership: the folder that holds an entity, or the group «Tecnologie»; every other
     # membership (a logical module, a build unit) is a `member` edge from the member to its group.
     parents: dict[str, str] = {}
@@ -141,10 +163,13 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
     step_edges: set[str] = set()
     for flow in envelope["flows"]:
         ref = flow["ref"]
+        coverage = {v["profile"]: v["complete"] for v in flow.get("variants", ())
+                    if v.get("profile") and "complete" in v}
         rows.append({"key": ref, "kind": "flow", "provenance": flow.get("provenance") or "analysis",
                      "sources": _field_sources(flow),
                      "fields": {"name": flow.get("label") or entities[flow["entry"]]["name"], "feature_id": None,
                                 "attributes": {"identity": _identity(ref),
+                                               **({"profile_coverage": coverage} if coverage else {}),
                                                **{key: flow[key] for key in FLOW_FIELDS if key in flow}}}})
         variant_specs = flow.get("variants") or [
             {"name": "predefinita", "profile": None, "condition": None, "steps": flow["steps"]}
@@ -158,13 +183,15 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
                          "fields": {"flow_id": ref, "name": vspec.get("name") or (v_profile or "predefinita"),
                                     "profile": v_profile, "condition": vspec.get("condition")},
                          "endpoints": [{"role": "entry", "node_id": flow["entry"]}]})
+            for number, gap in enumerate(vspec.get("gaps", ())):
+                add_gap(f"{variant}#gap:{number}", variant, gap)
             for order, step in enumerate(v_steps):
                 if step["type"] == "stessa informazione":  # an arrow of the map, never the verb of a step
                     raise ValueError(f"{ref}: a step does not walk a stessa informazione arrow")
                 grade = node_model.step_status(step)
                 s_profile = step.get("profile")
                 edge = (f"step:{step['type']}:{grade}:{step['source']}->{step['target']}@{step.get('site')}"
-                        + (f"#{s_profile}" if s_profile else ""))
+                        + (f"#{s_profile}" if s_profile else "") + (" conflict" if step.get("conflict") else ""))
                 if edge not in step_edges:  # two steps may walk the same edge
                     step_edges.add(edge)
                     ev = []
@@ -185,18 +212,15 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
                              "fields": {"variant_id": variant, "display_order": order, "label": step["type"]},
                              "edges": [edge], "transitions": [{"to_step_id": f"{step_prefix}#step:{order + 1}"}] if following else []})
         for number, gap in enumerate(flow.get("gaps", ())):
-            reason = gap["reason"]
-            rows.append({"key": f"{ref}#gap:{number}", "kind": "gap", "provenance": "analysis",
-                         "evidence": [_site(gap["site"])] if gap.get("site") else [],
-                         "fields": {"subject_id": ref, "description": reason, "cause": reason, "remedy": None}})
+            add_gap(f"{ref}#gap:{number}", ref, gap)
     number = 0
     for gap in envelope["gaps"]:
-        for subject in gap.get("refs") or [None]:
-            known = subject in entities
-            description = gap["reason"] if known or subject is None else f"{gap['reason']} ({subject})"
-            rows.append({"key": f"gap:{number}", "kind": "gap", "provenance": "analysis",
-                         "fields": {"subject_id": subject if known else None, "description": description,
-                                    "cause": gap["reason"], "remedy": gap.get("remedy")}})
+        for subject in dict.fromkeys(gap.get("refs") or [None]):
+            if subject is not None and subject not in entities:
+                item = {**gap, "reason": f"{gap['reason']} ({subject})", "cause": gap.get("cause") or gap["reason"]}
+                add_gap(f"gap:{number}", None, item)
+            else:
+                add_gap(f"gap:{number}", subject, gap)
             number += 1
     if envelope.get("passive"):
         from daodan.core import project_records
@@ -534,6 +558,11 @@ def _sources(row: dict) -> dict:
     return result
 
 
+def _reached_ends(step: dict) -> tuple:
+    """A forward trace shows its barriers but never reaches their targets through them."""
+    return (step["source"],) if edge_view.uncertainty(step) else (step["source"], step["target"])
+
+
 def to_envelope(db) -> dict:
     """The `daodan/visual@1` envelope reconstructed from the head revision of a `.daodan` project file, so the app
     and explorer can view, search and edit a saved project file without a live checkout or analysis run."""
@@ -555,7 +584,7 @@ def to_envelope(db) -> dict:
         report = project_records.saved_zap(row["fields"]["payload"])
         if report is None:
             records[row["version_id"]] = None
-            gaps.append({"refs": [], "reason": "passive_scan_not_finished"})
+            gaps.append({"refs": [], **flow_evidence.gap({"reason": "passive_scan_not_finished"}, "link")})
         else:
             passive.append(report)
     opened_conflicts = {item["object_id"] for item in project_file.conflicts(db, head_rev) if item["open"]}
@@ -728,19 +757,43 @@ def to_envelope(db) -> dict:
     variants_by_flow: dict[str, list[dict]] = {}
     steps_by_variant: dict[str, list[dict]] = {}
     flow_gaps: dict[str, list[dict]] = {}
-    flow_ids = {oid for oid, row in rows.items() if row["kind"] == "flow"}
+    contexts = {row["version_id"]: row["fields"]["payload"] for row in rows.values()
+                if row["kind"] == "record" and row["fields"]["kind"] == "gap_context"}
+    grouped = {}
     for row in rows.values():
         if row["kind"] == "variant":
             variants_by_flow.setdefault(row["fields"]["flow_id"], []).append(row)
         elif row["kind"] == "step":
             steps_by_variant.setdefault(row["fields"]["variant_id"], []).append(row)
         elif row["kind"] == "gap":
-            subject = row["fields"].get("subject_id")
-            if subject in flow_ids:
-                flow_gaps.setdefault(subject, []).append(row)
-            else:
-                refs = [ref_of[subject]] if subject in ref_of and ref_of[subject] in known else []
-                gaps.append({"refs": refs, "reason": row["fields"]["description"]})
+            fields = row["fields"]
+            subject = fields.get("subject_id")
+            evidence = row.get("evidence", ())
+            version = next((ev.get("record_version") for ev in evidence
+                            if ev["kind"] == "artifact" and ev["locator"] == "/gap"), None)
+            payload = contexts.get(version)
+            context = payload.get("gap") if isinstance(payload, dict) else None
+            item = flow_evidence.details(context) if isinstance(context, dict) else {}
+            item["reason"] = fields["description"]
+            if fields.get("cause") and fields["cause"] != item["reason"]:
+                item["cause"] = fields["cause"]
+            if fields.get("remedy"):
+                item["remedy"] = fields["remedy"]
+            site = _site_back(evidence)
+            if rows.get(subject, {}).get("kind") in ("flow", "variant"):
+                flow_gaps.setdefault(subject, []).append({"site": site, **item})
+                continue
+            if site:
+                item["site"] = site
+            refs = [ref_of[subject]] if subject in ref_of and ref_of[subject] in known else []
+            # Reassemble multi-subject diagnostics only from live references with matching editable text.
+            if refs and isinstance(context, dict) and context.get("subjects"):
+                key = version, site, item["reason"], item.get("cause"), item.get("remedy")
+                if key in grouped and refs[0] not in grouped[key]:
+                    grouped[key].extend(refs)
+                    continue
+                grouped[key] = refs
+            gaps.append({"refs": refs, **item})
 
     def _variant_steps(variant_row: dict) -> list[dict]:
         out_steps: list[dict] = []
@@ -766,7 +819,7 @@ def to_envelope(db) -> dict:
                 **({"label": step_label} if step_label and step_label != ef["kind"] else {}),
                 **({"profile": ef["profile"]} if ef.get("profile") is not None else {}),
             }
-            for extra in ("route", "generators", "resolver", "conflict", "profile_site", "condition"):
+            for extra in ("route", "generators", "resolver", "conflict", "profile_site", "condition", *PROOFS):
                 if extra in eattrs:
                     item[extra] = eattrs[extra]
             out_steps.append(item)
@@ -801,14 +854,19 @@ def to_envelope(db) -> dict:
                 v_steps = _variant_steps(vrow)
                 v_nodes: list[str] = [entry_ref] if entry_ref else []
                 for st in v_steps:
-                    for end in (st["source"], st["target"]):
+                    for end in _reached_ends(st):
                         if end not in v_nodes:
                             v_nodes.append(end)
                     skey = (st["source"], st["target"], st["type"], st["site"], st.get("profile"))
                     if skey not in seen_step_keys:
                         seen_step_keys.add(skey)
                         flow_steps.append(st)
+                coverage = attrs.get("profile_coverage")
+                state = coverage.get(vf["profile"]) if isinstance(coverage, dict) else None
+                local_gaps = flow_gaps.get(vrow["id"], [])
                 rebuilt_variants.append({
+                    **({"complete": state is True and not local_gaps, "gaps": local_gaps}
+                       if isinstance(state, bool) or local_gaps else {}),
                     "name": vf["name"],
                     "profile": vf["profile"],
                     "condition": vf.get("condition"),
@@ -823,7 +881,7 @@ def to_envelope(db) -> dict:
             continue
         nodes_seen: list[str] = [entry_ref]
         for st in flow_steps:
-            for end in (st["source"], st["target"]):
+            for end in _reached_ends(st):
                 if end not in nodes_seen:
                     nodes_seen.append(end)
         divs = profile_flows.divergences(flow_steps) if rebuilt_variants else []
@@ -832,14 +890,13 @@ def to_envelope(db) -> dict:
             "provenance": row["provenance"],
             "entry": entry_ref,
             "entry_kind": attrs.get("entry_kind") or "azione",
-            "complete": bool(attrs.get("complete", True)),
+            "complete": attrs.get("complete") is True and not flow_gaps.get(oid),
             "label": f["name"],
             "nodes": nodes_seen,
             "steps": flow_steps,
             **({"variants": rebuilt_variants} if rebuilt_variants else {}),
             **({"divergences": divs} if divs else {}),
-            "gaps": [{"site": _site_back(g.get("evidence", ())), "reason": g["fields"]["description"]}
-                     for g in flow_gaps.get(oid, ())],
+            "gaps": flow_gaps.get(oid, []),
         }
         for extra in ("site", "column", "event", "shape"):
             if extra in attrs:

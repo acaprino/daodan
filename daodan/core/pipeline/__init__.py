@@ -61,11 +61,8 @@ See docs/specs/pipeline-contract.md, «The nine steps».
 from __future__ import annotations
 
 import contextlib
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-
-SCRIPTS = Path(__file__).resolve().parents[1]
 
 from daodan.core import edge_store  # noqa: E402
 from daodan.core.pipeline import events  # noqa: E402
@@ -148,6 +145,18 @@ class FindModules(Step[Context]):
         return describe_sources(premap.SOURCES)
 
     @staticmethod
+    def ensure_premap(manifest: Path, sources=None, runner=None, report=None, *, inventory=None) -> dict:
+        """Only step 4 retries deferred models and replaces an unusable record."""
+        from daodan.core import premap
+        try:
+            record = premap.current(manifest, sources, runner)
+        except premap.Unavailable:
+            return premap.write(manifest, sources, runner, report, inventory=inventory)
+        if runner is not None:
+            premap.ask_again(record)
+        return record
+
+    @staticmethod
     def prepare(context: Context) -> None:
         if not context.fast_scan:
             from daodan.core import container, dynamic, egress
@@ -161,7 +170,7 @@ class FindModules(Step[Context]):
     @staticmethod
     def run(context: Context) -> dict:
         from daodan.core import modules
-        from daodan.core import premap
+        from daodan.core import stack_recognition
         from daodan.core import technologies
         from daodan.core import ui_context
         from daodan.core.delegated_tasks import hosts, stack_review
@@ -173,9 +182,17 @@ class FindModules(Step[Context]):
             bus.progress(FindModules.NAME, done, total, phase=status["source"],
                          message=f"{status['source']}: {status['state']}")
 
+        # A partial run can lack the stack. Resolve the optional input before it selects the model sources.
+        stack = None
+        stack_error = context.results.get(RecognizeStack.NAME, {}).get("failed")
+        if not stack_error:
+            try:
+                stack = stack_recognition.ensure(manifest)
+            except Exception as error:  # As in RecognizeStack, continue with all sources.
+                stack_error = f"{type(error).__name__}: {error}"
         with open_snapshot(manifest) as store:
             inventory = modules._Inventory(store)
-            record = premap.ensure(manifest, report=source, runner=context.runner, inventory=inventory)
+            record = FindModules.ensure_premap(manifest, report=source, runner=context.runner, inventory=inventory)
             graph = modules.ensure_structure(manifest, record=record, inventory=inventory)
         if graph["state"] != "fresh":
             raise StepFailed(f"the module graph is {graph['state']}: {graph.get('reason', '')}",
@@ -184,11 +201,12 @@ class FindModules(Step[Context]):
         bus.emit("log", f"module graph: {len(synced['modules'])} modules", step=FindModules.NAME, level="debug")
         for gap in record.get("gaps", []):
             bus.emit("gap", gap.get("detail") or gap["kind"], step=FindModules.NAME, gap=gap)
-        try:  # the technologies of each module, with the file that declares them: the analysis needs none
-            found = technologies.ensure(manifest, facts=record)
+        try:
+            found = stack_error or technologies.ensure(manifest, facts=record, recognized=stack)
         except Exception as error:  # noqa: BLE001 - said, as a failed stack step is, and the run goes on
             found = f"{type(error).__name__}: {error}"
-            bus.emit("log", f"the technologies of the modules: {error}", step=FindModules.NAME, level="error", cause=found,
+        if isinstance(found, str):
+            bus.emit("log", f"the technologies of the modules: {found}", step=FindModules.NAME, level="error", cause=found,
                      remedy=RecognizeStack.WITHOUT)
         hosts_ready = ui_ready = False
         if isinstance(found, dict):
@@ -230,10 +248,13 @@ class FindModules(Step[Context]):
         from daodan.core import ui_context
         from daodan.core.delegated_tasks import hosts, stack_review
         manifest = context.manifest
-        graph = modules.graph_state(manifest)
-        if graph["state"] != "fresh" or premap.state(manifest, runner=context.runner)["state"] != "fresh":
+        try:
+            record = premap.current(manifest, runner=context.runner)
+        except premap.Unavailable:
             return None
-        record = premap.load_record(manifest)
+        graph = modules.graph_state(manifest, record=record)
+        if graph["state"] != "fresh":
+            return None
         synced = modules.load_graph(Path(graph["graph"]))
         if not record.get("inputs_digest") or synced.get("premap_digest") != modules.premap_digest(record):
             return None
@@ -275,6 +296,7 @@ class FindEntryPoints(Step[Context]):
     def run(context: Context) -> dict:
         from daodan.core import entry_points
         _inventory_only(context.manifest)  # a store that cannot be read stops the run here
+        _require_premap(context.manifest)
         bus, manifest = context.bus, context.manifest
 
         def source(status: dict, done: int, total: int) -> None:
@@ -388,6 +410,7 @@ class LinkCalls(Step[Context]):
         # needs it: a store with only the inventory is a caller that skipped it, and the run stops here, read by no one.
         if _inventory_only(context.manifest):
             raise StepFailed("the snapshot holds only its inventory: its files are not read", "write the snapshot again")
+        _require_premap(context.manifest)
         report = resolve_edges.run_pass(context.manifest,
                                         context.report_path or context.manifest.with_name(resolve_edges.REPORT_NAME),
                                         bus=context.bus)
@@ -424,6 +447,7 @@ class RunAndObserve(Step[Context]):
     @staticmethod
     def run(context: Context) -> dict:
         from daodan.core import dynamic
+        _require_premap(context.manifest)
         commands_ready = RunAndObserve.discover_commands(context)
         mode = dynamic.DEFAULT if context.run_commands is None else context.run_commands
         result = dynamic.run(context.manifest, context.bus, mode)
@@ -471,11 +495,16 @@ class AssembleGraph(Step[Context]):
     @staticmethod
     def run(context: Context) -> dict:
         import collections
-        from daodan.core import modules
-        from daodan.core import resolve_edges
-        graph = modules.ensure_graph(context.manifest)  # `imports` and `calls`, which `find_modules` leaves out
-        state = resolve_edges.edge_state(context.manifest)
-        languages = state.get("languages") or {}
+        from daodan.core import modules, premap, resolve_edges
+        # Both the edge store and the route cache consult the model behind the module graph.
+        try:
+            graph = modules.ensure_graph(context.manifest, require_premap=True)
+        except premap.Unavailable as error:
+            graph = {"state": "failed", "reason": str(error), "remedy": error.remedy}
+            state = None
+        else:
+            state = resolve_edges.edge_state(context.manifest)
+        languages = (state or {}).get("languages") or {}
         gaps = []
 
         def say(message: str, gap: dict, language: str | None = None) -> None:
@@ -485,7 +514,7 @@ class AssembleGraph(Step[Context]):
         if graph["state"] != "fresh":
             detail = f"the module graph is {graph['state']}: {graph.get('reason', '')}"
             say(detail, {"kind": "module-graph-unavailable", "detail": detail,
-                         "remedy": "scan again to build the module graph"})
+                         "remedy": graph.get("remedy", "scan again to build the module graph")})
         linked = (context.results.get(LinkCalls.NAME) or {}).get("languages") or {}
         dynamic = context.results.get(RunAndObserve.NAME)
         outcomes = (dynamic or {}).get("languages") or {}
@@ -546,7 +575,7 @@ class AssembleGraph(Step[Context]):
                 detail = f"{language}: its report could not be read: {error!r}"
                 say(detail, {"kind": "unreadable-language-report", "detail": detail,
                              "remedy": "analyze again to refresh the report"}, language)
-        unserved = state.get("no_analyzer") or {}
+        unserved = (state or {}).get("no_analyzer") or {}
         for language, files in unserved.items():
             detail = f"{files} {language} files are in the snapshot and no analyzer lists the language: no graph"
             say(detail, {"kind": "no-analyzer", "language": language, "files": files, "detail": detail}, language)
@@ -555,7 +584,7 @@ class AssembleGraph(Step[Context]):
             detail = (f"calls between {one} and {other} are not resolved: each analyzer reads its own index, so a "
                       "project symbol of the other language can read as external")
             say(detail, {"kind": "not-joined", "languages": [one, other], "detail": detail})
-        routes = AssembleGraph.routes(context, say)
+        routes = AssembleGraph.routes(context, say) if state is not None else None
         ui_controls = (dynamic or {}).get("ui_controls", [])
         ui_gaps = (dynamic or {}).get("ui_gaps", [])
         optional = {"not-observed"} if dynamic is None else set()
@@ -680,6 +709,15 @@ class StepFailed(Exception):
         self.cause, self.remedy = cause, remedy
 
 
+def _require_premap(manifest: Path) -> None:
+    """Keep the caller's start/stop bounds. Recovery must select the producer explicitly."""
+    from daodan.core import premap
+    try:
+        premap.current(manifest)
+    except premap.Unavailable as error:
+        raise StepFailed(str(error), error.remedy) from error
+
+
 @contextlib.contextmanager
 def analysis_scope(manifest: Path, *, allow_all_hosts: bool = False):
     """Keep preparation volumes and network approvals scoped to one analysis, even for stepwise callers."""
@@ -776,6 +814,8 @@ def execution_context(manifest: Path, listeners=(), *, report_path=None, fast_sc
 
 def execute(context: Context, chosen: tuple[type[Step], ...]) -> dict:
     """Run selected services and publish the final pass verdict only at assembly."""
+    from daodan.core import premap
+    premap.check_output(context.manifest, context.report_path)
     _run_steps(context, chosen)
     results = context.results
     report, assembled = results.get(LinkCalls.NAME, {}), results.get(AssembleGraph.NAME)
@@ -819,8 +859,10 @@ def _run_steps(context: Context, chosen: tuple) -> None:
         except Exception as error:  # noqa: BLE001 - every step's failure is said, whatever it is
             cause = f"{type(error).__name__}: {error}"
             if step.WITHOUT is None:
-                bus.emit("step.failed", cause, step=step.NAME, level="error", cause=cause,
-                         remedy="an error the step does not foresee: report it with its cause")
+                remedy = "an error the step does not foresee: report it with its cause"
+                bus.emit("step.failed", cause, step=step.NAME, level="error", cause=cause, remedy=remedy)
+                results[step.NAME] = {"failed": cause, "remedy": remedy}
+                context.stopped = True
                 _continue_after_failure(step, context, chosen)
                 raise
             bus.emit("log", f"the {step.NAME} step failed: {error}", step=step.NAME, level="error", cause=cause,

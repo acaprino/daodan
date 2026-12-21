@@ -1,0 +1,81 @@
+# Piano verso il prodotto minimo
+
+[Roadmap](../../roadmap.md) · [Piano di refactoring](../refactoring.md) · [Backlog differito](../../backlog.md)
+
+**Riprendi da [ciclo/registro.json](ciclo/registro.json).** Il registro tiene traccia dell’avanzamento delle
+110 attività, delle 7 sotto-attività e delle 23 decisioni. Per ogni avanzamento, anche fuori dal ciclo, aggiorna
+la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
+Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
+
+**21 dicembre 2026 · base `develop` a `08c7b4978`.** Delle 60 attività principali del prodotto minimo, 15 sono chiuse.
+Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, 9 in W2, 13 in W3, 7 in W4 e 12 in W5.
+
+Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
+[D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).
+[D03.2c](../../../benchmarks/stack-coverage/registries.md) include i registri delle immagini nei servizi di preparazione. Sette controlli su sette in cinque progetti.
+[D03.2d](../../../benchmarks/stack-coverage/build-tools.md) nella [PR #148](https://github.com/acaprino/daodan/pull/148)
+riconosce 13 dichiarazioni su 13 e supera i 10 controlli negativi su 12 progetti.
+Il [primo lotto di D03.2f](../../../benchmarks/stack-coverage/recurring-1.md) nella [PR #149](https://github.com/acaprino/daodan/pull/149)
+porta da 2 a 16 su 16 le dichiarazioni riconosciute in nove progetti. Tutti e dieci i controlli negativi restano corretti.
+Il [secondo lotto](../../../benchmarks/stack-coverage/recurring-2.md) nella [PR #152](https://github.com/acaprino/daodan/pull/152)
+recupera sette file CocoaPods su dieci progetti. Sugli stessi file, Stack Analyzer passa da 0 a 12 dichiarazioni
+riconosciute su 12, con cinque controlli negativi corretti. Cinque attribuzioni coincidono con il modulo atteso.
+Per le altre sette la scansione rapida mostra la radice e manca il sottomodulo previsto.
+Restano da esaminare 26 tecnologie su 36. Seguono TanStack Query, Husky, crates.io, iOS e Zustand.
+
+D04.2 ([#137](https://github.com/acaprino/daodan/pull/137)) è chiusa. Solo il passo 4 scrive il modello preliminare.
+La [verifica della ripresa](https://github.com/acaprino/daodan/actions/runs/50865311471/job/156997800792) è verde.
+D06.2 può riunire rotte, eventi e funzioni d’ingresso nel passo 6.
+In W6 restano da rivedere le prove indipendenti di D17.1 ([#138](https://github.com/acaprino/daodan/pull/138)).
+Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.3 e D17.4.
+
+**W0 e W1 · 21 dicembre 2026.** La pre-release resta in attesa su indicazione del proprietario.
+[W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12. La scheda fissa le
+[soglie](../../../benchmarks/minimum-product/README.md#decision-rule) e assegna i [rilievi](../../../benchmarks/minimum-product/findings.md) alle fasi.
+[Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942) chiude D09.1 con 9 verdetti corretti su 12.
+I tre falsi positivi sulle fonti private restano aperti in D09.2.
+L’inventario e la lettura corrispondono alle attese. Mancano tre eventi di Linkding.
+La [scheda W1](../../../benchmarks/minimum-product/README.md) riporta le misure con Kiri su 12 progetti.
+Daodan conferma 9 chiamate dirette su 10. Per le chiamate con più destinazioni possibili, 8 non mostrano
+alternative e 2 richiedono revisione. Trova 5 rotte su 5 e nessuna delle 3 pagine attese.
+
+**W2 · 21 dicembre.** La [PR #142](https://github.com/acaprino/daodan/pull/142) ha portato in `develop` le tre correzioni di D04.7 con `3c49e55cb`.
+Per D04.5 il proprietario ha scelto il gestore ufficiale di ogni progetto per ricostruire i workspace in Kiri.
+Per D04.6 il proprietario ha scelto di misurare GitLab CI su più progetti e segnalare le parti senza prova.
+Per D01.2 la [PR #143](https://github.com/acaprino/daodan/pull/143) conserva i file utili in `vendor/` e `cache/`,
+inclusi JavaScript e CSS. Nella stessa PR, D02.2 dà [72 confronti concordi su 72 e tre interruzioni sicure](https://github.com/acaprino/daodan/actions/runs/50791953549).
+D01.2 e D02.2 sono chiuse dopo il merge in `develop` con `8f5a2d037`. Restano aperte le [cinque domande sul contratto di D04.8](piano.md#8-w2--struttura-corretta).
+Per DR-D8 la [PR #147](https://github.com/acaprino/daodan/pull/147) conserva nel grafo degli stili i collegamenti in ingresso e in uscita dalle dipendenze incluse.
+Il [confronto su otto progetti](../../../benchmarks/minimum-product/README.md#dr-d8--links-through-bundled-files) misura 4.597 file consegnati al posto di 4.544.
+
+**W2–W4 · decisione del 21 dicembre.** Sulle [stesse 20 chiamate](piano.md#confronto-delle-20-chiamate)
+misuriamo separatamente copertura e attendibilità. Ogni fase richiede zero false certezze.
+L’[elenco operativo di W2](piano.md#difetti-e-verifiche-di-w2) distingue le tre correzioni già motivate
+dalle verifiche su CI, moduli, chiamate e ingressi. I test minimi di D04.7 passano. Il confronto sui quattro progetti resta aperto.
+
+Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate
+(W0–W5), le altre 50 vengono dopo (W6–W11).
+
+| File | Che cosa contiene |
+| --- | --- |
+| [piano.md](piano.md) | Sequenza da 1 a 110, wave con il loro cancello, attività per area, una scheda per attività con contesto, dipendenze, prompt e criteri, le decisioni aperte del proprietario |
+| [stato-2026-12-20.md](stato-2026-12-20.md) | Stato per modulo e cifre controllate la mattina del 20 dicembre, prima del piano |
+| [ciclo/registro.json](ciclo/registro.json) | Stato corrente, dipendenze, criteri, prove, decisioni e storia dei giri |
+| [ethel/](ethel/) | Archivio del carico iniziale delle 140 voci. Il ciclo ordinario lascia Ethel disattivato |
+| [fonti/rapporto-deep-review-daodan.md](fonti/rapporto-deep-review-daodan.md) | Rapporto della deep review del 13 dicembre: rilievi F1–F18, interventi I0–I12 e decisioni D1–D23, che il piano cita come DR-D |
+| [ciclo/README.md](ciclo/README.md) | Il ciclo di lavoro a più agenti che esegue il piano: registro delle attività, script del giro, un contratto per ruolo, come si lancia |
+
+## Che cosa non è qui
+
+- L’audit statico di D03.1, la matrice e lo script per rigenerarla sono in [benchmarks/stack-coverage](../../../benchmarks/stack-coverage/).
+- Il foglio `Daodan-Jira.xlsx`. Ogni scheda del piano riporta in fondo la sua scheda originale.
+
+## Limiti
+
+- Restano al proprietario l'ordine delle wave, le 18 decisioni aperte e le cinque risposte di D04.8.
+- Le 23 attività aggiunte il 20 dicembre (sicurezza, esploratori UI e intake degli strumenti, metagrafo e mappa del
+  flusso, guida finale, analisi white-hat) hanno lavoro e criteri proposti, senza una specifica. D04.7 e D04.8 sono proposte nate dalla misura del
+  passo 4 in `benchmarks/module-discovery/`.
+- Le durate delle wave sono stime.
+- La chiusura di W1 è registrata con `registro.py applica`. L’orchestrazione a più agenti è stata provata solo
+  con agenti finti e con un giro a secco.

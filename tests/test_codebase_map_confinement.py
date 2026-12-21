@@ -116,6 +116,21 @@ class ConfinementTests(unittest.TestCase):
                 process.kill()
                 process.communicate(timeout=10)
 
+    def test_safe_subpath_rejects_traversal_drive_nul_and_links(self):
+        nested = self.project / "src"
+        nested.mkdir()
+        (nested / "app.py").write_text("x = 1\n", encoding="utf-8")
+        self.assertEqual(CONFINEMENT.safe_subpath(self.project, "src/app.py"), nested / "app.py")
+        for bad in ("", "../outside", "src/../../outside", "/etc/passwd", "C:app.py", "a/C:b", "a\x00b"):
+            with self.assertRaises(CONFINEMENT.ConfinementError, msg=bad):
+                CONFINEMENT.safe_subpath(self.project, bad)
+        outside = self.project / "outside"
+        outside.mkdir()
+        link = nested / "linked"
+        self.make_link(outside, link)
+        with self.assertRaisesRegex(CONFINEMENT.ConfinementError, "link|reparse"):
+            CONFINEMENT.safe_subpath(self.project, "src/linked/file.py")
+
 
 if __name__ == "__main__":
     unittest.main()

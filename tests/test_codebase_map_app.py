@@ -767,12 +767,15 @@ def test_pre_map_files_carry_their_technology_or_language_mark():
 
 
 def test_the_calls_joined_to_nothing_say_where_and_why_and_none_before_the_rules():
-    assert app_view.unlinked({"status": "needs_rules"}) == {"gaps": [], "count": 0}
-    found = {"status": "ok", "gaps": [{"site": "a.py:3", "symbol": "a.py::f", "reason": "no module offers it", "key": ["GET"]},
-                                      {"site": "b.py:1", "reason": "several functions"}], "gap_count": 7}
-    assert app_view.unlinked(found) == {"count": 7, "gaps": [
-        {"site": "a.py:3", "symbol": "a.py::f", "reason": "no module offers it"},
-        {"site": "b.py:1", "symbol": "", "reason": "several functions"}]}
+    assert app_view.unlinked({"status": "needs_rules"})["available"] is False
+    found = {"status": "ok", "gaps": [{"site": "a.py:3", "symbol": "a.py::f", "reason": "no module offers it",
+                                       "key": ["GET"], "remedy": "compare the path"},
+                                      {"site": "b.py:1", "reason": "several functions"}], "gap_count": 7,
+             "source_gap_count": 3}
+    shown = app_view.unlinked(found)
+    assert shown["available"] and shown["count"] == 7 and shown["source_gap_count"] == 3
+    assert shown["gaps"][0]["remedy"] == "compare the path" and shown["gaps"][0]["key"] == ["GET"]
+    assert shown["gaps"][1]["symbol"] == ""
 
 
 def test_a_declared_library_passes_its_version_on_and_one_without_has_none():
@@ -823,13 +826,18 @@ def test_the_graph_groups_files_by_their_smallest_module_or_else_by_their_direct
     assert (tree["grouping"], tree["nodes"], tree["edges"]) == ("directories", alone["nodes"], alone["edges"])
 
 
+def _levels_npm():
+    from daodan.core import premap
+    from model_answers import answered, npm_package
+    return answered(premap.npm, [npm_package("web", "web"), npm_package("admin", "admin")])
+
+
 @pytest.fixture(scope="module")
-def levels(real_stack, tmp_path_factory):
+def levels_run(real_stack, tmp_path_factory):
     """A run with three build units, a service the stack recognises, declared and mentioned by a host in a URL, a
     framework two of them declare, a service only mentioned by a host, a library the registry knows, a tool and a library it does not know, a deduced link between two units and a module with a
     directory whose files call each other, one holding a class with two methods."""
-    from daodan.core import mcp_service, premap
-    from model_answers import answered, npm_package
+    from daodan.core import mcp_service
     pets = HERE.parent / "tests/fixtures/benchmarks/connection-points/fixtures/pets"
     project = tmp_path_factory.mktemp("levels") / "project"
     shutil.copytree(pets / "app", project)
@@ -859,10 +867,17 @@ def levels(real_stack, tmp_path_factory):
     git(project, "add", "-A")
     git(project, "commit", "-q", "-m", "levels")
     service = mcp_service.MapService(project)
-    with answered(premap.npm, [npm_package("web", "web"), npm_package("admin", "admin")]):  # npm names its packages
+    with _levels_npm():
         service.create_run(".", "levels", engine=False)
         service.flows("levels", rules=json.loads((pets / "rules.json").read_text(encoding="utf-8"))["rules"])
     return service
+
+
+@pytest.fixture
+def levels(levels_run):
+    # The source mode is part of the pre-map digest. Keep it stable only for tests that use this run.
+    with _levels_npm():
+        yield levels_run
 
 
 def leveled(service, folder: Path):
@@ -1378,7 +1393,7 @@ def test_the_app_goes_from_an_address_to_a_run_and_says_its_state(tmp_path, monk
         assert [(file["path"], file["language"], file["status"], file["symbols"], file.get("mark")) for file in premap["files"]] == [("a.py", "Python", "parsed", 1, "python")]
         assert premap["languages"] == [{"name": "Python", "files": 1}] and isinstance(premap["excluded"], list)
         assert isinstance(request(port, "/api/app/entries")[1]["entries"], list)
-        assert request(port, "/api/app/unlinked")[1] == {"gaps": [], "count": 0}  # no rule is recorded
+        assert request(port, "/api/app/unlinked") == (200, {"gaps": [], "count": 0, "available": False})  # no rule is recorded
         drawn = request(port, "/api/app/graph")[1]
         assert drawn["files"] == 1 and sum(len(node["files"]) for node in drawn["nodes"]) == 1
         assert drawn["open"] == []
@@ -2482,6 +2497,17 @@ def test_a_flow_through_a_closed_group_shows_its_two_dependencies_and_the_path_l
         app_view.flow(envelope, "flow:nothing")
 
 
+@pytest.mark.parametrize("barrier", [{"conflict": True}, {"confidence": "uncertain"}, {"handler_confidence": "uncertain"}])
+def test_an_uncertain_internal_step_cannot_prove_a_crossing_or_become_a_parent(barrier):
+    envelope = payments(linked=True)
+    envelope["flows"][0]["steps"][1].update(barrier)
+    detail = app_view.flow(envelope, "flow:submit")
+    assert not detail["complete"]
+    assert detail["steps"][2]["parent"] is None
+    assert detail["to_prove"][0]["group"] == "build:pay"
+    assert detail["evidence_summary"]["uncertain_steps"] == 1
+
+
 def test_with_the_arc_inside_the_group_the_flow_through_it_is_proved_step_by_step():
     found = app_view.flow(payments(linked=True), "flow:submit")
     assert [(item["n"], item["parent"], item["source"], item["target"]) for item in found["steps"]] == [
@@ -2710,6 +2736,27 @@ def test_highlighting_dims_the_others_and_lights_a_closed_group_with_how_many_it
     assert {ref: node.get("lit") for ref, node in code.items() if node.get("lit")} == {
         "build:api": 1, "build:web": 1, "group:technologies": 1}
     assert {ref for ref, node in code.items() if node.get("dim")} == {"external:gateway", "external:stripe"}
+
+
+def test_the_view_gives_each_node_and_open_group_its_natures_and_each_edge_the_families_it_counts():
+    envelope = natured()
+    envelope["relations"].append({"ref": "triggers:build:web->external:gateway", "kind": "triggers",
+                                  "source": "build:web", "target": "external:gateway", "status": "confirmed",
+                                  "evidence": []})
+    found = app_view.view(envelope, ("build:api", "group:technologies"))
+    assert {node["id"]: node["natures"] for node in found["nodes"]} == {
+        "build:web": ["codice"], "file:api/main.py": ["codice"], "technology:react": ["codice"],
+        "external:gateway": ["logico", "fisico"], "external:stripe": ["logico", "fisico"]}
+    assert {group["id"]: group["natures"] for group in found["open"]} == {
+        "build:api": ["codice"], "group:technologies": ["codice"]}
+    # a kind the table does not know adds no family
+    assert {edge["id"]: edge["families"] for edge in found["edges"]} == {
+        "external:gateway->build:api": ["Flusso"], "file:api/main.py->external:stripe": ["Comunicazione"],
+        "build:web->file:api/main.py": ["Dipendenza"], "build:web->technology:react": ["Comunicazione"],
+        "build:web->external:gateway": []}
+    # an arrow through hidden nodes has the families of every kind it counts, in the order of EDGE_FAMILIES
+    arrow, = app_view.view(natured(), natures=["logico"], mode="hide")["edges"]
+    assert arrow["counts"] == {"calls": 1, "uses": 1} and arrow["families"] == ["Comunicazione", "Flusso"]
 
 
 def test_a_large_group_opens_in_blocks_with_a_node_for_the_others_and_loses_no_child():

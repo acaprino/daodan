@@ -115,7 +115,7 @@ def _go_tests(source: bytes) -> tuple[list[tuple[str, list[str], str | None]], i
         stack.extend(node.children)
         if node.type == "call_expression" and node.child_by_field_name("function").text in TEST_BUILDERS:
             values = [_go_string(argument) for argument in node.child_by_field_name("arguments").named_children[1:]]
-            if None in values:
+            if not values or None in values:
                 built += 1
             else:
                 read.append((values[0], values[1:], None))
@@ -126,7 +126,8 @@ def _go_tests(source: bytes) -> tuple[list[tuple[str, list[str], str | None]], i
                 tests = [element.named_children[0] for element in tests[0].named_children
                          if element.type == "literal_element" and element.named_children
                          and element.named_children[0].type == "literal_value"]
-                built += sum(element.type == "literal_element" and element.named_children[0].type == "call_expression"
+                built += sum(element.type == "literal_element" and bool(element.named_children)
+                             and element.named_children[0].type == "call_expression"
                              and element.named_children[0].child_by_field_name("function").text not in TEST_BUILDERS
                              for element in node.child_by_field_name("body").named_children)
             for test in tests:

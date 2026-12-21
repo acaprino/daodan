@@ -1,6 +1,6 @@
 // What the screens share: the field Ctrl+F goes to, the details, where the focus goes, and the panel each screen is drawn in.
 import { createContext, useContext } from 'react';
-import type { ReactNode, RefCallback, RefObject } from 'react';
+import type { ReactNode, RefCallback } from 'react';
 import { Column } from '@acaprino/sigrid/primitives';
 import { Panel } from '@acaprino/sigrid/layout';
 import type { PanelProps } from '@acaprino/sigrid/layout';
@@ -20,7 +20,6 @@ export type Detail = {
 export type Frame = {
   search: RefCallback<HTMLInputElement>;       // a screen with a search gives it to its field, while it can be used
   field: HTMLInputElement | null;              // that field
-  reveal: RefObject<(() => void) | null>;      // shows what the search is in, while it is hidden
   detail: Detail | null; show: (detail: Detail) => void; close: () => void;
   asking: boolean; ask: () => void; hush: () => void;  // the drawer of the requests, in the details' place: `show` takes it back
   go: (act: () => void) => void;               // to another screen: the details close, and the content takes the focus

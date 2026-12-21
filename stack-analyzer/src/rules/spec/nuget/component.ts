@@ -1,6 +1,7 @@
 import path from 'node:path';
 
 import { parseProjectXml, xmlChildren } from '../../../common/xml.js';
+import { Payload } from '../../../payload/index.js';
 import {
   insideProject,
   isRecord,
@@ -216,14 +217,15 @@ async function centralVersions(
 }
 
 export const detectNugetComponent: ComponentMatcher = async (files, provider) => {
-  const manifests = files.filter(
-    (file) => file.type === 'file' && /\.(cs|fs|vb)proj$/i.test(file.name)
+  const projects = files.filter(
+    (file) => file.type === 'file' && /\.(cs|fs|vb|vcx)proj$/i.test(file.name)
   );
+  const managed = new Set(projects.filter((file) => !file.name.toLowerCase().endsWith('.vcxproj')));
   const namedFile = (name: string): ProviderFile | undefined =>
     files.find((file) => file.type === 'file' && file.name.toLowerCase() === name);
   const legacy = namedFile('packages.config');
   const lock = namedFile('packages.lock.json');
-  if (manifests.length === 0 && !legacy && !lock) return false;
+  if (projects.length === 0 && !legacy && !lock) return false;
 
   const pinned = lock
     ? lockedPackages((await provider.open(lock.fp)) || '')
@@ -238,16 +240,27 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
     }
   }
   const payloads = [];
-  for (const file of manifests) {
+  const builders = new Payload({ name: null, folderPath: new Set<string>() });
+  for (const file of projects) {
+    let line: number | undefined;
     const project = parseProjectXml((await provider.open(file.fp)) || '', {
       namespaces: msbuildNamespaces,
       preserveOrder: true,
+      onRoot: (at) => {
+        line = at;
+      },
     })?.Project;
-    if (!isRecord(project)) continue;
+    if (project === undefined) continue;
+    builders.path.add(file.fp);
+    builders.addTech('msbuild', {
+      reason: [`MSBuild project: ${projectPath(provider.basePath, file.fp)}`],
+      evidence: [{ kind: 'file', value: file.name, path: file.fp, line }],
+    });
+    if (!isRecord(project) || !managed.has(file)) continue;
     const groups = [...itemGroups(project)];
     const requirements = packageVersions(groups, 'PackageReference');
     const declared = new Map(requirements);
-    if (manifests.length === 1) {
+    if (managed.size === 1) {
       const byId = new Map([...pinned].map(([id, version]) => [id.toLowerCase(), version]));
       for (const [id, version] of requirements) {
         const resolved = byId.get(id.toLowerCase());
@@ -304,7 +317,7 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
   // packages.config is a manifest in its own right. Only an unambiguous
   // neighboring project owns its requirements. A lock alone contributes no declarations.
   if (legacy && installed.size > 0) {
-    const owner = manifests.length === 1 ? payloads[0] : undefined;
+    const owner = managed.size === 1 ? payloads[0] : undefined;
     if (owner) {
       owner.path.add(legacy.fp);
       for (const [name, version] of installed) {
@@ -323,13 +336,17 @@ export const detectNugetComponent: ComponentMatcher = async (files, provider) =>
       );
     }
   }
-  if (payloads.length > 0) return payloads;
-  if (!lock || pinned.size === 0) return false;
-  return packageComponent(null, {
-    folderPath: lock.fp,
-    ecosystem: 'nuget',
-    requirements: pinned,
-    declared: new Map(),
-    file: lock.fp,
-  });
+  if (payloads.length === 0 && lock && pinned.size > 0) {
+    payloads.push(
+      packageComponent(null, {
+        folderPath: lock.fp,
+        ecosystem: 'nuget',
+        requirements: pinned,
+        declared: new Map(),
+        file: lock.fp,
+      })
+    );
+  }
+  if (builders.path.size > 0) payloads.push(builders);
+  return payloads.length > 0 ? payloads : false;
 };

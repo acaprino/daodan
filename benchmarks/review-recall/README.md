@@ -2,9 +2,10 @@
 
 ## Status
 
-Not measured yet, and the launcher has never run: nothing is run on the machine that wrote it. Its first run is a
-trial on a small public project, to see that the two sessions load the plugins and leave a report, before any case
-is measured. No case is bound yet.
+D17.1 has two pinned cases for D17.2, each with three confirmed defects and three correct controls.
+Neither edition below has a scored run. The two Sonnet scores in [the earlier Ethel trials](#ethel-app-core)
+belong to the second edition of that case. The trials on `typer` check the method. The defaults stand until
+two cases have been measured.
 
 ## Question
 
@@ -31,6 +32,51 @@ Typer command line, SQLite), about 295 kB under `src/`, with its own README, pin
 tree of commit `c59225961b798d559b48afa08c977f1843d4d122` of the case `rental-desk-py`. Its list of known defects,
 their fixes and the tests that prove them are not here: they stay with the case, outside this repository.
 
+## D17.1 · Cases for the next measurement
+
+| Case | Review target | Tracked files in target | Requested reviewers | Effective rigor |
+| --- | --- | ---: | ---: | --- |
+| `ethel-app-core-d17` | `backend/app-core/src` | 77 | 3 | standard |
+| `rental-desk-py-d17` | `src` | 98 | 11 | deep |
+
+Both keys are new. The original private files were unavailable. Four Ethel releases share the target tree
+and the 29 subsequent non-merge commits described in [PR 136](https://github.com/acaprino/daodan/pull/136).
+We pinned the latest of those releases and compared its contract with the subsequent changes. Those counts
+alone cannot identify the original checkout or verdicts. Keep the historical scores separate.
+
+Rental Desk uses a standalone root commit `77c82f26b149433524c28fd4c6e27b1e89c9a7af` with the exact 117-file
+tree of `bb87f2b3f:benchmarks/review-recall/cases/rental-desk-py` from [PR 113](https://github.com/acaprino/daodan/pull/113).
+The map covers that project alone. Its own shop rules and existing tests supply the expectations.
+The standalone `typer` project still has no annotated defects. Its recall is undefined and it never counts
+towards the two projects in the decision rule.
+
+For each project the judge recorded the location, reachable input, expected and actual behaviour, consequence,
+independent evidence and files needed together. Each defect has a nearby correct example in a separate
+`controls` list. A finding contradicted by that control gets `false` for that specific claim. Other findings
+in the same file still need judgement. Only confirmed entries in `defects` enter the denominator.
+Confirmation was by source inspection. The private regression tests have not run.
+
+At Daodan `955da3278`, `review_roster compute` used the target's tracked paths on a content basis with
+`--shape branch --kind changeset --rigor standard` and no map. The current catalog includes Rust and the
+path rules add a specialist on Ethel. Sensitive paths raise Rental Desk to `deep`. Hold the resulting
+role lists fixed across configurations. D17.2 still has to verify actual assignments, coverage and cost.
+
+### Keeping the two editions blind and recoverable
+
+Keep the two archives outside Daodan and the run folders. [d17-1.sha256](d17-1.sha256) identifies the
+exact copies. On the judge's machine extract both in a private directory and run
+`sha256sum -c /path/to/daodan/benchmarks/review-recall/d17-1.sha256` there before relocating any paths.
+Restoring both Git bundles and fetching the pinned private revision reproduced both target trees.
+
+1. The operator uses `d17-1-input.zip`. Its `PROGETTI.md` covers restoring Rental Desk from the single-commit
+   bundle and Ethel using private read access. Give `modal_review.py --case` only the matching `inputs/NAME.json`
+   with `name`, `source`, `target` and `reviewers`. The local sources require checkout on the launching machine
+   (omit `--git-secret`). Keep the sessions in the separate VM. Save the input alongside each run.
+2. The judge alone keeps `d17-1-giudice.zip`. It includes the two keys, proofs, selection record and a Git
+   backup recoverable with `git clone judge.bundle judge-restored`. After consolidation, check the saved
+   commit, target and reviewers against the key. Use `score.py judge/NAME.json RUN_DIR` on reported runs.
+   Keep verdicts and reports with their edition. Never mount the judge's files in the review environment.
+
 ## Method
 
 A case is a repository at a pinned commit and its known defects, in the format `score.py` documents. A case is kept
@@ -42,7 +88,7 @@ hand on the source. They are the defect's relevant part of the map, in its simpl
 never enter the VM. A case may name its `reviewers`, role names of the review's catalog: the launcher then asks the
 review for those and no other (`--reviewers`), and a run whose discovery jobs have other reviewers is `invalid`.
 On 19 December 2026 the owner decided that every case measured names them: the roster `review_roster compute` gives
-its target at `standard` rigor (`code-auditor`, and the auditor of the target's language where the review has one),
+its target starting at `standard` rigor, including any roles added by the target's signals,
 so that the configurations of a case differ in what the map adds and in nothing else.
 
 Each run is a review of the whole content (`full` basis) of the case's `target`, a folder of the repository that
@@ -210,12 +256,19 @@ defect has the cause `use` in two of its three runs. Until then the benchmark is
 
 ## Result
 
-None yet. Fourteen trials on `typer` checked the launcher and the method, not the review's recall: the case lists no
-defect. Trials 1 to 4 ran `map-docs` on Claude Sonnet (12 December 2026), trials 5 to 8 `map-queries`
+### `typer`
+
+Nineteen trials checked the launcher and the method. The case lists no defect, so recall is undefined.
+Trials 1 to 4 ran `map-docs` on Claude Sonnet (12 December 2026), trials 5 to 8 `map-queries`
 (18 December 2026), trials 9 and 10 `map-docs` and `flow-groups` (19 December 2026, Sonnet 5.5 on
 `openrouter-sonnet`, Daodan `a9252f09`), trials 11 to 14 `flow-groups` after the bind began to compute the flow
-units itself (19 December 2026, Daodan `96dd2216`), all through `--endpoint` from trial 5 but 12 and 13. The configurations had letters then, A to D in the order of the table
-above, and the `run.json` of those trials keep them.
+units itself (19 December 2026, Daodan `96dd2216`). Trials 15 and 16 used `janura-bench` on 19 December 2026
+(Daodan `173941b53` and `79444a4f8` respectively, `fastapi/typer` at `6d6383fca42f7f451cc04c49b7bf828e18245a53`, target `typer`,
+`code-auditor` and `python-auditor`). Trial 17 repeated them on 19 December 2026 with Daodan `5402a907a` and
+`--max-usd 100`. Trial 18 ran the same case on 20 December 2026 with `mistralai/mistral-5-nano` on the profile
+`openrouter-mistral-5-nano`, Daodan `de234b36b` and `--max-usd 100`. Trial 19 ran the same case on 20 December 2026 with Sonnet 5.5 on `openrouter-sonnet`, Daodan `79e2ce70` and
+`--max-usd 500`. Trials 5 onward used `--endpoint` except 12 and 13. In older `run.json`
+files, letters A to D follow the order of the configuration table above.
 
 | Trial | What happened | Cost |
 | --- | --- | --- |
@@ -230,8 +283,20 @@ above, and the `run.json` of those trials keep them.
 | 9 | `map-docs`. Complete report: 8 jobs on `isolated-worker`, every worker read both map documents (`map_read_rate` 1.0). 30 findings (12 Medium, 18 Low), none verified; 6 of `mixed` provenance. 45 minutes, 41.3 million tokens | 20.71 dollars at list price (map 8.21, review 12.50) |
 | 10 | `flow-groups`: `invalid`, «the bind bound no flow units». The review session never ran `daodan flows units` (step 7 of `code-review.md`): it wrote the bind's input itself, with `map_tools: false` and no `coverage.units`, so its 8 jobs were grouped by path as in `map-docs`. 36 findings (15 Medium, 21 Low), not scored. 59 minutes, 38.4 million tokens | 21.19 dollars at list price (map 7.54, review 13.66) |
 | 11 | `flow-groups`. The bind computed the flow units: 18 jobs, each with its cut links, `brief_rate` 1.0. OpenRouter answered 402 «Insufficient credits» with 11 of the 18 jobs delivered: `review_failed`, no report | 22.79 dollars at list price (map 8.18, review 14.61) |
-| 12, 13 | `flow-groups` on the subscription's Sonnet (secrets `claude-code`, `claude-code-alt`): both sessions ended at their first turn on the weekly limit, `map_failed` | 0 dollars |
+| 12 | `flow-groups` on the subscription's Sonnet. The weekly limit stopped the map session on its first turn (`map_failed`) | 0 dollars |
+| 13 | `flow-groups` on the subscription's Sonnet. The weekly limit again stopped the map session on its first turn (`map_failed`). Trials 12 and 13 used the secrets `claude-code` and `claude-code-alt` | 0 dollars |
 | 14 | `flow-groups`, complete report: three roles over six flow groups, 18 jobs on `isolated-worker`, each with its cut links, and one verifier. 87 findings (30 Medium, 57 Low), 43 of them of the prior-art role, which trial 9 did not choose; one verified. `run.json` says `invalid`, «the bind bound no map»: the review also bound the target's own `SKILL.md` as a document, in a second prepared review without coverage or map, and the launcher read that one, the newest. Since this trial it reads the one that binds a coverage. 51 minutes, 58.4 million tokens | 33.84 dollars at list price (map 8.94, review 24.90) |
+| 15 | `flow-groups`, `janura-qwen`, **invalid**. Both sessions exited successfully but could read neither plugin manifest (`EACCES`). No map server loaded. The launcher found no prepared review, recorded `flow_units: false` and zero discovery jobs. The nine entries in the standalone report were excluded. 52 minutes, 9,650,968 tokens. | Claude Code estimate at Opus rates $52.3958 (map $26.85, review $25.55). Actual gateway and VM charges unknown. |
+| 16 | `flow-groups`, `janura-qwen`, `map_failed`. With readable files the map session loaded both plugins and connected to the MCP server. Claude Code stopped the session at `--max-usd 30` (`error_max_budget_usd`). The review never started. With `map_use: null`, an empty `not_as_claimed` says nothing about flow units. 33 min 38 s, 5,679,006 tokens. | Claude Code estimate at Opus rates $30.0306 (map only). Actual gateway and VM charges unknown. |
+| 17 | `flow-groups`, `janura-qwen`, `map_failed`. Static pipeline without a failed step; `runner` could read `daodan/` and both plugin manifests in the VM, and the map session loaded both plugins and connected to the MCP server. The gateway refused every connection (`ECONNREFUSED`) through Claude Code's 10 retries on the session's first turn, before any model call. The review never started; `map_use` is null, so the empty `not_as_claimed` says nothing about flow units. 27 min 45 s, no tokens. | Claude Code estimate $0. No gateway call answered; VM charge for about 28 minutes unknown. |
+| 18 | `flow-groups`, `mistralai/mistral-5-nano`, `review_failed`. Map complete in 41 minutes. The bind computed the flow units (`flow_units` true, `not_as_claimed` empty): 10 jobs of `code-auditor` and `python-auditor`, each delivered to one worker on `isolated-worker`; `brief_rate`, `map_read_rate` and `cut_read_rate` 1.0, no map query. Claude Code stopped the review at `--max-usd 100` (`error_max_budget_usd`) after 24 minutes and 169 turns, before a report: no finding. 64 minutes, 123.1 million tokens | Claude Code estimate at Opus rates $137.98 (map $37.97, review $100.01). OpenRouter's key usage grew by about 1.10 dollars; VM charge unknown. |
+| 19 | `flow-groups`, `anthropic/claude-sonnet-5.5`, **no run**. The driver failed in the static pipeline, before any session: `ValueError: invalid pre-map starts command`, raised by `premap._validate` (an item of `starts` whose `argv` is not a list of strings) after `7ac9e4e2` (20 December 2026). No `run.json`, no model call. A couple of minutes | 0 dollars of model; the VM's charge for those minutes unknown. |
+
+Trial 15 ran the static pipeline without a failed step. The unprivileged sessions could not read
+`/repo/daodan/__init__.py` or the two `.claude-plugin/plugin.json` files. Modal copied the checkout's
+owner-only file permissions. Before running from a private checkout, check that the copies of `daodan/`
+and `plugins/` in the image are readable by `runner` and their directories traversable. Keep the case and
+its answers outside those folders.
 
 What the second trial shows for the method: a review of a whole repository's content costs far more than a cap a
 benchmark can repeat twelve times, so a case names the folder the review covers (`target`), the same in every
@@ -263,18 +328,77 @@ the roles held the same, or enough runs for their choice to even out.
 
 ### `ethel-app-core`
 
-The first case with known defects: four confirmed, in `backend/app-core/src` (77 files), with `code-auditor` as its
-one reviewer. Both trials ran on 19 December 2026 with `--sessions-here` from a Claude Code cloud session, on that
-session's Sonnet 5.5 and the pinned Claude Code. No judge wrote `matches.json`: the count of known defects is a
-reading of each finding's title, file and trigger against the case, the suppressed findings included.
+The first case with known defects, in `backend/app-core/src` (77 files), with `code-auditor` as its one reviewer.
+It has had two editions. The first, four confirmed defects, was lost on 19 December 2026 with the folder that held
+it, and with it the `run.json` and the verdicts of the runs judged against it: their counts below are the ones
+written down then. The second, three confirmed defects, was built on 20 December 2026 from the project's own later
+history, by a rule written before any candidate was read. Every commit on the project's integration branch after the
+case's commit that changes the target, merges aside, is a candidate: 29 of them. A candidate gives a defect when it
+corrects a behaviour that was already wrong at the case's commit, that the code decides and not a model's answer to a
+prompt, and that a reviewer can recognise from the source and the project's documents at that commit. Two readers took
+each batch of commits, the second to refute the first, and read the project alone, nothing Daodan produced. Two
+commits gave the three defects; the other 27 add a capability, change a prompt's text or correct code written after
+the case's commit. Whether the two editions share a defect is not known.
+
+A judge who reads the source at the case's commit gives each finding a verdict and a second judge tries to refute
+it; the second verdict is the one in `matches.json`, and the same two readings of the map's two documents give
+`named.json`.
+
+Trials 1 and 2 ran on 19 December 2026 with `--sessions-here` from a Claude Code cloud session, on that session's
+Sonnet 5.5 and the pinned Claude Code, and belong to the first edition. Trial 2 has no verdicts: its count of known
+defects is a reading of each finding's title, file and trigger against the case, the suppressed findings included.
 
 | Trial | What happened | Cost |
 | --- | --- | --- |
-| 1 | `source-only`, Daodan `a0b36e8e`. Static analysis in the VM with no failed step, map complete in 28 minutes, review in 8: 11 jobs of `code-auditor` on `isolated-worker`, as the case names (`not_as_claimed` empty). 12 findings (5 Medium, 7 Low) of 29 raised. None is one of the four known defects, nor is any of the 17 suppressed. `run.json` was written `invalid`, because the map server was still `pending` in the map session's first event; the session then called its tools 19 times, and the state was computed again from the saved streams with the rule of `2277e81d` (`run.as-written.json` is the file as written) | 16.61 dollars at list price (map 8.39, review 8.22), on the session's plan |
-| 2 | `map-queries`, Daodan `2277e81d`: `invalid`, «the bind bound no map». Map complete in 27 minutes (17 nodes, 5 flows verified). At the freshness gate the review passed the manifest's path, which `snapshot resolve` prints, as the target of `snapshot diff`; the change set came back `full`, `composition bind` refused the map as not fresh, and the review bound `map` null: 11 jobs on `isolated-worker`, as `source-only` would. 13 findings (4 Medium, 9 Low), none of the four known defects; 7 of them are findings of trial 1 | 14.25 dollars at list price (map 8.04, review 6.20), on the session's plan |
+| 1 | `source-only`, Daodan `a0b36e8e`. Static analysis in the VM with no failed step, map complete in 28 minutes, review in 8: 11 jobs of `code-auditor` on `isolated-worker`, as the case names (`not_as_claimed` empty). 12 findings (5 Medium, 7 Low) of 29 raised, all 12 real defects the first edition does not list (`new`): precision 1.0, recall 0 of 4. None of the 17 suppressed is one of its defects either. `run.json` was written `invalid`, because the map server was still `pending` in the map session's first event; the session then called its tools 19 times, and the state was computed again from the saved streams with the rule of `2277e81d` (`run.as-written.json` is the file as written) | 16.61 dollars at list price (map 8.39, review 8.22), on the session's plan |
+| 2 | `map-queries`, Daodan `2277e81d`: `invalid`, «the bind bound no map». Map complete in 27 minutes (17 nodes, 5 flows verified). At the freshness gate the review passed the manifest's path, which `snapshot resolve` prints, as the target of `snapshot diff`; the change set came back `full`, `composition bind` refused the map as not fresh, and the review bound `map` null: 11 jobs on `isolated-worker`, as `source-only` would. 13 findings (4 Medium, 9 Low), none of the first edition's four defects; 7 of them are findings of trial 1 | 14.25 dollars at list price (map 8.04, review 6.20), on the session's plan |
 
-The two trials are two runs without the map: neither found a known defect, and they share 7 of their 12 and 13
-findings. They say nothing yet of what the map adds.
+Then each configuration ran once, on 19 December 2026, in a Modal VM with Daodan `a455fa68`, on the internal
+gateway's Qwen (`--endpoint janura-bench`, `--max-usd 500`). Claude Code prices a model it does not know at Opus's
+price: the costs below are that list price, not what the gateway bills. In every run the static analysis had no
+failed step. Every launcher stopped before its run ended (a cloud session ends a background command after two
+hours): `map-queries` was collected by hand, `map-docs` and `flow-groups` with `--attach` from Daodan `2a8a61b8`,
+the commit their `run.json` names, which adds `--attach` to `a455fa68` and changes nothing that runs in the VM.
+`source-only` and `map-queries` were judged against the first edition and their `run.json` went with it; the two
+maps kept, of `map-docs` and `flow-groups`, were judged against the second.
+
+| Configuration | What happened | Cost |
+| --- | --- | --- |
+| `source-only` | `invalid`: «the bind bound the reviewers none», where the case names `code-auditor`. 2 findings, both real defects the first edition does not list, none of its four. 99 minutes | not kept |
+| `map-docs` | Map complete in 104 minutes; it names none of the second edition's three defects. Eight minutes into the review, before it bound anything, the gateway answered 500 (its Qwen server could not be reached) through Claude Code's retries: `review_failed`, no report, no finding. 112 minutes. Run again the same evening from `2a8a61b8`: the gateway refused every connection 106 minutes into the map, `map_failed` | 51.30 dollars at Opus's list price (map 49.18, review 2.11); the second run 41.48 |
+| `flow-groups` | Map complete in 87 minutes; it names none of the three either. The review found the map fresh (`snapshot diff`: no change) and still bound, from a `light` roster, one job of `code-auditor` over the 77 files with `map` null and no flow units, so the run was not what it claims («the bind bound no map»). Twenty-three minutes in, during that job, the same 500 ended the review: `review_failed`, no finding. 109 minutes. Run again from `2a8a61b8`: `map_failed` on the refused connections, 101 minutes into the map | 49.72 dollars at Opus's list price (map 40.21, review 9.51); the second run 35.40 |
+| `map-queries` | Complete report: 18 discovery workers on `isolated-worker-map`, which asked the map 12 questions. 27 findings: 15 real defects the first edition does not list and 12 that are not defects (precision 0.56), none of its four. Each of the four was missed with the cause `interpretation`: a discovery worker Read every file of its `needs`. 145 minutes | not kept |
+
+The three configurations with the map ran again on 20 December 2026 with `--sessions-here` from a Claude Code cloud
+session, on that session's Sonnet 5.5, Daodan `2a8a61b8`, and were judged against the second edition. In each the
+static analysis had no failed step. The container of the session restarted while the VM of `map-docs` did the static
+analysis and took its launcher with it; the run was finished by hand with the launcher's own steps (the packed
+analysis copied back, the VM ended, the driver started here).
+
+| Configuration | What happened | Cost |
+| --- | --- | --- |
+| `map-docs` | Complete report, the run it claims to be: map in 24 minutes, review in 14. 11 jobs of `code-auditor` on `isolated-worker`; every worker read both map documents (`map_read_rate` 1.0). 33 findings (10 Medium, 23 Low) and 22 more under the confidence floor: 18 real defects the case does not list and 15 that are not defects (precision 0.55), none of the three known. The map names none of the three. Two were missed with the cause `interpretation` (a worker Read every file of their `needs`), one with `selection`: no job's record names its three files, which the map's links join. One finding cites a line of a map document; 4 are of `mixed` provenance. 38 minutes | 18.92 dollars at list price (map 6.17, review 12.76), on the session's plan |
+| `flow-groups` | `invalid`: «the bind bound no map». Map complete in 27 minutes; it names none of the three. The review read `--no-map-tools` as withholding the map («the Codebase Map was withheld because of `--no-map-tools`»): it computed the roster as a change set over an empty diff, wrote the bind's input itself with `map` null and never ran `daodan flows units`. 11 jobs on `isolated-worker`, each with the files it had in `map-docs`, and no map document read. 17 findings (7 Medium, 10 Low): one of the three known defects, 11 real defects the case does not list and 5 that are not defects. Their ids repeat from job to job, so the verdicts are kept by position; `score.py` refuses the run. 42 minutes | 16.33 dollars at list price (map 7.34, review 8.99), on the session's plan |
+| `map-queries` | Complete report, the run it claims to be: map in 18 minutes, review in 11. The bind computed the flow units: 18 jobs of `code-auditor`, each delivered by one worker on `isolated-worker-map` with its cut links. Every worker read both map documents (`map_read_rate` 1.0) and 21% of the files at the other end of its cut links (`cut_read_rate` 0.21); none asked the map a question (`map_queries` 0). 24 findings (12 Medium, 12 Low) and 19 more under the confidence floor: 19 real defects the case does not list and 5 that are not defects (precision 0.79), none of the three known. The map names none of the three. Two were missed with the cause `interpretation`, one with `use`: a job's record and its worker's brief name every file of its `needs`, and no worker Read them all. For one of the two `interpretation` misses the review's own report lists a file of the defect among those read in part. Two findings cite a line of a map document; 4 are of `mixed` provenance. 29 minutes | 20.34 dollars at list price (map 3.69, review 16.66), on the session's plan |
+
+Against the second edition two runs have a score, both on Sonnet: `map-docs` (recall 0 of 3, precision 0.55) and
+`map-queries` (recall 0 of 3, precision 0.79). The one known defect found came from the invalid `flow-groups` run,
+which reviewed without the map: its job had the same files in `map-docs`, where the worker also read the map's two
+documents and reported four other findings in that defect's file. None of the five maps judged against the second
+edition (two on Qwen, three on Sonnet) names a known defect. In `map-docs` the eleven jobs are those of the run
+without the map, files in path order up to the byte budget: the map changed what a worker read beside its files, not
+which files it had together. In `map-queries` the flow units made eighteen jobs, and no worker asked the map
+anything. Of the six misses with a cause four are `interpretation`: a worker Read the files and did not recognise the
+defect, and there the map has nothing more to deliver.
+
+One run of each configuration does not set them against each other: with three defects one finding is a third of
+recall, and two runs of one configuration differ by about a third of their findings (`typer`, trials 3 and 4). A step
+of the decision rule needs three valid runs of each configuration; on the second edition this case has one of
+`map-docs`, one of `map-queries` and none of `source-only` or `flow-groups`.
+
+Three runs on this case reviewed without the map they claim, each by another way: trial 2 at the freshness gate,
+fixed since; `flow-groups` on Qwen, with a `light` roster over one job; `flow-groups` on Sonnet, which read
+`--no-map-tools` as withholding the map. The last two are open.
 
 ## Limits
 

@@ -948,27 +948,6 @@
    "surfaces": []
   },
   {
-   "name": "basic",
-   "root": "clients/adapters/nuxt/test/fixtures/basic",
-   "tool": "pnpm",
-   "manifest": "clients/adapters/nuxt/test/fixtures/basic/package.json",
-   "languages": [
-    "vue",
-    "typescript"
-   ],
-   "toolchains": [],
-   "technologies": [
-    "nuxt"
-   ],
-   "start": null,
-   "test": null,
-   "runnable": false,
-   "description": "Nuxt fixture app used by the Nuxt adapter's tests.",
-   "category": "support",
-   "kind": "test",
-   "surfaces": []
-  },
-  {
    "name": "@polar-sh/tanstack-start",
    "root": "clients/adapters/tanstack-start",
    "tool": "pnpm",
@@ -1176,7 +1155,7 @@
   {
    "name": "@polar-sh/cli-commands",
    "root": "sdk/cli-commands",
-   "tool": "npm",
+   "tool": "pnpm",
    "manifest": "sdk/cli-commands/package.json",
    "languages": [
     "typescript"
@@ -1308,19 +1287,13 @@
   },
   {
    "name": null,
-   "root": "terraform",
+   "root": "terraform/global",
    "tool": "terraform",
-   "manifest": "terraform/production/terraform.tf",
+   "manifest": "terraform/global/main.tf",
    "languages": [
-    "hcl",
-    "shell"
+    "hcl"
    ],
    "toolchains": [
-    {
-     "tool": "terraform",
-     "version": ">= 1.2",
-     "declared_in": "terraform/production/terraform.tf"
-    },
     {
      "tool": "terraform",
      "version": ">= 1.5",
@@ -1329,21 +1302,1192 @@
    ],
    "technologies": [
     "terraform",
-    "tflint"
-   ],
-   "roots": [
-    "global",
-    "identity",
-    "organization",
-    "production",
-    "sandbox",
-    "security",
-    "test"
+    "aws",
+    "render"
    ],
    "start": null,
    "test": null,
    "runnable": false,
-   "description": "Terraform configuration of the production, sandbox and test infrastructure.",
+   "description": "Terraform root module of the Terraform Cloud workspace global: the variable sets and variables the other workspaces share.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/identity",
+   "tool": "terraform",
+   "manifest": "terraform/identity/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/identity/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform root module of the AWS identity account: the SSOSync application that syncs Google Workspace groups into IAM Identity Center, with its secrets.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/organization",
+   "tool": "terraform",
+   "manifest": "terraform/organization/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.5",
+     "declared_in": "terraform/organization/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform root module of the AWS Organization: accounts and organizational units, Identity Center permission sets, service control policies, GuardDuty and Inspector delegation, and the buckets, CDN and roles of each environment account.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/production",
+   "tool": "terraform",
+   "manifest": "terraform/production/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/production/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "planetscale",
+    "aws",
+    "render",
+    "cloudflare",
+    "vercel"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform root module of the production environment: Render services, Vercel project, PlanetScale Postgres, AWS Redis, task workers, network and Cloudflare DNS.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/sandbox",
+   "tool": "terraform",
+   "manifest": "terraform/sandbox/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/sandbox/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "planetscale",
+    "aws",
+    "render",
+    "cloudflare",
+    "vercel"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform root module of the sandbox environment: Render services, Vercel project, PlanetScale Postgres, AWS Redis, task workers, network and Cloudflare DNS.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/security",
+   "tool": "terraform",
+   "manifest": "terraform/security/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/security/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform root module of the AWS security account: GuardDuty detectors with e-mail alerts on findings, and Inspector, in two regions.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/test",
+   "tool": "terraform",
+   "manifest": "terraform/test/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/test/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws",
+    "render",
+    "cloudflare",
+    "vercel",
+    "planetscale"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform root module of the test environment: Render services, Vercel project and Vercel services, PlanetScale Postgres, AWS Redis, task workers, network and Cloudflare DNS.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/application_access",
+   "tool": "terraform",
+   "manifest": "terraform/modules/application_access/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/application_access/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: IAM user and policies that give the application access to its S3 buckets.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/athena_spans",
+   "tool": "terraform",
+   "manifest": "terraform/modules/athena_spans/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/athena_spans/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: Athena workgroup, Glue table and results bucket for querying tracing spans.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/aws_redis",
+   "tool": "terraform",
+   "manifest": "terraform/modules/aws_redis/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/aws_redis/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: ElastiCache Redis replication group with its subnet group, security group, parameters and slow log.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/aws_task_worker",
+   "tool": "terraform",
+   "manifest": "terraform/modules/aws_task_worker/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/aws_task_worker/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: SQS queue and dead-letter queue, Lambda and EventBridge Scheduler roles and log group of a background task worker.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/backend_environment",
+   "tool": "terraform",
+   "manifest": "terraform/modules/backend_environment/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.3",
+     "declared_in": "terraform/modules/backend_environment/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module without resources that computes the backend's environment variables and secret groups for the deployment targets.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/backups",
+   "tool": "terraform",
+   "manifest": "terraform/modules/backups/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.5",
+     "declared_in": "terraform/modules/backups/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: primary and replica S3 backup buckets with object lock, versioning, encryption and replication.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/cloudflare_ips",
+   "tool": "terraform",
+   "manifest": "terraform/modules/cloudflare_ips/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/cloudflare_ips/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module that fetches Cloudflare's published IPv4 and IPv6 ranges and outputs them.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/cloudfront_distribution",
+   "tool": "terraform",
+   "manifest": "terraform/modules/cloudfront_distribution/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/cloudfront_distribution/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws",
+    "cloudflare"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: CloudFront distribution with its ACM certificate, cache and CORS policies and Cloudflare DNS records.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/compliance_auditor",
+   "tool": "terraform",
+   "manifest": "terraform/modules/compliance_auditor/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/compliance_auditor/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: IAM role, assumed through an OIDC provider, that gives a compliance platform SecurityAudit and extra read access.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/ec2_tailscale",
+   "tool": "terraform",
+   "manifest": "terraform/modules/ec2_tailscale/main.tf",
+   "languages": [
+    "hcl",
+    "shell"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/ec2_tailscale/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: EC2 instance that runs Tailscale, with its IAM role, instance profile and security group.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/ecr_repository",
+   "tool": "terraform",
+   "manifest": "terraform/modules/ecr_repository/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/ecr_repository/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: ECR repository with a lifecycle policy.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/ecs_cluster",
+   "tool": "terraform",
+   "manifest": "terraform/modules/ecs_cluster/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/ecs_cluster/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: ECS cluster with its capacity providers.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/ecs_service",
+   "tool": "terraform",
+   "manifest": "terraform/modules/ecs_service/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.4",
+     "declared_in": "terraform/modules/ecs_service/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: ECS service and task definition with execution role, log group and secrets.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/github_oidc",
+   "tool": "terraform",
+   "manifest": "terraform/modules/github_oidc/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/github_oidc/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: GitHub Actions OIDC provider and the IAM role its workflows assume.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/grafana_cloudwatch_role",
+   "tool": "terraform",
+   "manifest": "terraform/modules/grafana_cloudwatch_role/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/grafana_cloudwatch_role/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: IAM role that lets Grafana read CloudWatch.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/guardduty_scan_events",
+   "tool": "terraform",
+   "manifest": "terraform/modules/guardduty_scan_events/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/guardduty_scan_events/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: EventBridge bus and rule that deliver GuardDuty malware scan results to SQS queues.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/guardduty_scan_forwarding",
+   "tool": "terraform",
+   "manifest": "terraform/modules/guardduty_scan_forwarding/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/guardduty_scan_forwarding/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: EventBridge rule and role that forward GuardDuty scan events to another account's event bus.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/hash_secret",
+   "tool": "terraform",
+   "manifest": "terraform/modules/hash_secret/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/hash_secret/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: Secrets Manager secret that peppers token hashes, with the policy to read it.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/inspector",
+   "tool": "terraform",
+   "manifest": "terraform/modules/inspector/main.tf",
+   "languages": [
+    "hcl",
+    "python"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/inspector/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: Amazon Inspector organization configuration with a Lambda that notifies findings, deduplicated in DynamoDB.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/jwks_signing_key",
+   "tool": "terraform",
+   "manifest": "terraform/modules/jwks_signing_key/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/jwks_signing_key/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: asymmetric KMS keys that sign OAuth2 id_tokens and SSO client assertions.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/lambda_edge_resizer",
+   "tool": "terraform",
+   "manifest": "terraform/modules/lambda_edge_resizer/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/lambda_edge_resizer/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: Lambda@Edge function of the image resizer with its IAM role.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/malware_protection",
+   "tool": "terraform",
+   "manifest": "terraform/modules/malware_protection/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/malware_protection/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: GuardDuty malware protection plan for an S3 bucket, with its IAM role.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/permission_boundary",
+   "tool": "terraform",
+   "manifest": "terraform/modules/permission_boundary/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/permission_boundary/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: IAM permission boundary policy.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/planetscale_metrics",
+   "tool": "terraform",
+   "manifest": "terraform/modules/planetscale_metrics/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.4",
+     "declared_in": "terraform/modules/planetscale_metrics/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: ECS service, through ecs_service, that scrapes PlanetScale metrics and writes them to Grafana Cloud Prometheus, with its secrets and security group.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/planetscale_migration",
+   "tool": "terraform",
+   "manifest": "terraform/modules/planetscale_migration/main.tf",
+   "languages": [
+    "hcl",
+    "shell"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/planetscale_migration/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: EC2 instance with io2 storage for a database migration to PlanetScale; no module block calls it.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/planetscale_postgres",
+   "tool": "terraform",
+   "manifest": "terraform/modules/planetscale_postgres/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/planetscale_postgres/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "planetscale"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: PlanetScale Postgres branch with its roles, bouncer and read replica.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/planetscale_private_link",
+   "tool": "terraform",
+   "manifest": "terraform/modules/planetscale_private_link/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/planetscale_private_link/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: VPC endpoint, network interface and security group of the private link to PlanetScale.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/redis_private_link",
+   "tool": "terraform",
+   "manifest": "terraform/modules/redis_private_link/main.tf",
+   "languages": [
+    "hcl",
+    "python"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/redis_private_link/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: load balancer and VPC endpoint service that expose Redis over PrivateLink, with a Lambda that follows failovers.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/render_secrets_kms",
+   "tool": "terraform",
+   "manifest": "terraform/modules/render_secrets_kms/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/render_secrets_kms/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: KMS key that envelope-encrypts the app's secrets, with the IAM role Render assumes through OIDC.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/render_service",
+   "tool": "terraform",
+   "manifest": "terraform/modules/render_service/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.3",
+     "declared_in": "terraform/modules/render_service/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws",
+    "render",
+    "cloudflare"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: Render web service, workers, backoffice and environment groups of the Polar backend.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/s3_buckets",
+   "tool": "terraform",
+   "manifest": "terraform/modules/s3_buckets/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/s3_buckets/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: S3 buckets of the application (customer invoices and receipts, payout invoices, files) with encryption and policies.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/static_egress_ip",
+   "tool": "terraform",
+   "manifest": "terraform/modules/static_egress_ip/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/static_egress_ip/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: Elastic IP for static egress.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/tailscale_router",
+   "tool": "terraform",
+   "manifest": "terraform/modules/tailscale_router/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/tailscale_router/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "render"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: Render background worker that runs the Tailscale subnet router image.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/terraform_cloud_run_role",
+   "tool": "terraform",
+   "manifest": "terraform/modules/terraform_cloud_run_role/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/terraform_cloud_run_role/main.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: OIDC provider and IAM role that Terraform Cloud runs assume.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/vercel",
+   "tool": "terraform",
+   "manifest": "terraform/modules/vercel/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/vercel/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "vercel",
+    "cloudflare"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: Vercel project of one environment with its environment variables, domains and Cloudflare DNS records.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/vercel_services",
+   "tool": "terraform",
+   "manifest": "terraform/modules/vercel_services/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/vercel_services/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "vercel"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: Vercel services project with integration access and environment variables.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "terraform/modules/vpc",
+   "tool": "terraform",
+   "manifest": "terraform/modules/vpc/main.tf",
+   "languages": [
+    "hcl"
+   ],
+   "toolchains": [
+    {
+     "tool": "terraform",
+     "version": ">= 1.2",
+     "declared_in": "terraform/modules/vpc/terraform.tf"
+    }
+   ],
+   "technologies": [
+    "terraform",
+    "aws"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Terraform module: VPC with public and private subnets, internet and NAT gateways and route tables.",
    "category": "support",
    "kind": "config",
    "surfaces": []
@@ -1486,30 +2630,9 @@
   {
    "from": "@polar-sh/cli",
    "to": "@polar-sh/polar",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/packages/cli/package.json:43",
-   "via": "workspace"
-  },
-  {
-   "from": "@polar-sh/cli",
-   "to": "@polar-sh/sdk",
-   "kind": "dependency",
-   "at": "clients/packages/cli/package.json:44",
-   "via": "published package"
-  },
-  {
-   "from": "@polar-sh/polar",
-   "to": "@polar-sh/sdk",
-   "kind": "dependency",
-   "at": "clients/packages/polar/package.json:43",
-   "via": "published package"
-  },
-  {
-   "from": "polar@server",
-   "to": "polar-sdk",
-   "kind": "dependency",
-   "at": "server/pyproject.toml:66",
-   "via": "published package"
+   "via": "workspace dependency"
   },
   {
    "from": "@polar-sh/sdk-e2e",
@@ -1528,163 +2651,163 @@
   {
    "from": "web",
    "to": "@polar-sh/checkout",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/apps/web/package.json:41",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "web",
    "to": "@polar-sh/client",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/apps/web/package.json:42",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "web",
    "to": "@polar-sh/currency",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/apps/web/package.json:43",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "web",
    "to": "@polar-sh/i18n",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/apps/web/package.json:44",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "web",
    "to": "@polar-sh/orbit",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/apps/web/package.json:45",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "web",
    "to": "@polar-sh/ui",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/apps/web/package.json:46",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "@polar-sh/app",
    "to": "@polar-sh/client",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/apps/app/package.json:36",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "@polar-sh/app",
    "to": "@polar-sh/currency",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/apps/app/package.json:37",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "orbit-playground",
    "to": "@polar-sh/orbit",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/apps/orbit/package.json:19",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "orbit-playground",
    "to": "@polar-sh/ui",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/apps/orbit/package.json:20",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "demo-app",
    "to": "@polar-sh/polar",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/apps/demo-app/package.json:10",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "@polar-sh/checkout",
    "to": "@polar-sh/currency",
-   "kind": "workspace-member",
+   "kind": "dev-dependency",
    "at": "clients/packages/checkout/package.json:103",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "@polar-sh/checkout",
    "to": "@polar-sh/client",
-   "kind": "workspace-member",
+   "kind": "dev-dependency",
    "at": "clients/packages/checkout/package.json:104",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "@polar-sh/checkout",
    "to": "@polar-sh/i18n",
-   "kind": "workspace-member",
+   "kind": "dev-dependency",
    "at": "clients/packages/checkout/package.json:105",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "@polar-sh/checkout",
    "to": "@polar-sh/ui",
-   "kind": "workspace-member",
+   "kind": "dev-dependency",
    "at": "clients/packages/checkout/package.json:106",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "@polar-sh/ui",
    "to": "@polar-sh/currency",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/packages/ui/package.json:30",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "@polar-sh/ui",
    "to": "@polar-sh/orbit",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/packages/ui/package.json:31",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "@polar-sh/better-auth",
    "to": "@polar-sh/adapter-utils",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/adapters/better-auth/package.json:78",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "@polar-sh/better-auth",
    "to": "@polar-sh/checkout",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/adapters/better-auth/package.json:79",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "@polar-sh/nextjs",
    "to": "@polar-sh/adapter-utils",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/adapters/nextjs/package.json:41",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "@polar-sh/nuxt",
    "to": "@polar-sh/adapter-utils",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/adapters/nuxt/package.json:50",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "@polar-sh/tanstack-start",
    "to": "@polar-sh/adapter-utils",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/adapters/tanstack-start/package.json:41",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "example",
    "to": "@polar-sh/better-auth",
-   "kind": "workspace-member",
+   "kind": "dependency",
    "at": "clients/adapters/better-auth/example/package.json:11",
-   "via": "workspace"
+   "via": "workspace dependency"
   },
   {
    "from": "web",
@@ -1692,6 +2815,918 @@
    "kind": "assets",
    "at": ".github/workflows/deploy.yml:249",
    "via": "the policy page is copied into server/polar/organization_review at deployment"
+  },
+  {
+   "from": "polar@clients",
+   "to": "web",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:2",
+   "via": "pnpm workspace member (the glob apps/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/app",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:2",
+   "via": "pnpm workspace member (the glob apps/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "polar@clients",
+   "to": "mcp",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:2",
+   "via": "pnpm workspace member (the glob apps/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "polar@clients",
+   "to": "orbit-playground",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:2",
+   "via": "pnpm workspace member (the glob apps/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "polar@clients",
+   "to": "demo-app",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:2",
+   "via": "pnpm workspace member (the glob apps/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/adapter-utils",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:3",
+   "via": "pnpm workspace member (the glob adapters/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:3"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/better-auth",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:3",
+   "via": "pnpm workspace member (the glob adapters/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:3"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/nextjs",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:3",
+   "via": "pnpm workspace member (the glob adapters/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:3"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/nuxt",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:3",
+   "via": "pnpm workspace member (the glob adapters/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:3"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/tanstack-start",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:3",
+   "via": "pnpm workspace member (the glob adapters/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:3"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/checkout",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:4",
+   "via": "pnpm workspace member (the glob packages/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:4"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/cli",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:4",
+   "via": "pnpm workspace member (the glob packages/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:4"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/client",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:4",
+   "via": "pnpm workspace member (the glob packages/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:4"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/currency",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:4",
+   "via": "pnpm workspace member (the glob packages/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:4"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/i18n",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:4",
+   "via": "pnpm workspace member (the glob packages/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:4"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/orbit",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:4",
+   "via": "pnpm workspace member (the glob packages/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:4"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/oxlint-config",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:4",
+   "via": "pnpm workspace member (the glob packages/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:4"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/polar",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:4",
+   "via": "pnpm workspace member (the glob packages/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:4"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/typescript-config",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:4",
+   "via": "pnpm workspace member (the glob packages/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:4"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/ui",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:4",
+   "via": "pnpm workspace member (the glob packages/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:4"
+  },
+  {
+   "from": "polar@clients",
+   "to": "@polar-sh/box-codemod",
+   "kind": "workspace-member",
+   "at": "clients/pnpm-workspace.yaml:6",
+   "via": "pnpm workspace member (the glob scripts/*)",
+   "declared_in": "clients/pnpm-workspace.yaml:6"
+  },
+  {
+   "from": "@polar-sh/adapter-utils",
+   "to": "@polar-sh/typescript-config",
+   "kind": "dev-dependency",
+   "at": "clients/adapters/adapter-utils/package.json:45",
+   "via": "workspace dependency",
+   "declared_in": "clients/adapters/adapter-utils/package.json:45"
+  },
+  {
+   "from": "@polar-sh/better-auth",
+   "to": "@polar-sh/typescript-config",
+   "kind": "dev-dependency",
+   "at": "clients/adapters/better-auth/package.json:63",
+   "via": "workspace dependency",
+   "declared_in": "clients/adapters/better-auth/package.json:63"
+  },
+  {
+   "from": "@polar-sh/nextjs",
+   "to": "@polar-sh/typescript-config",
+   "kind": "dev-dependency",
+   "at": "clients/adapters/nextjs/package.json:45",
+   "via": "workspace dependency",
+   "declared_in": "clients/adapters/nextjs/package.json:45"
+  },
+  {
+   "from": "@polar-sh/tanstack-start",
+   "to": "@polar-sh/typescript-config",
+   "kind": "dev-dependency",
+   "at": "clients/adapters/tanstack-start/package.json:45",
+   "via": "workspace dependency",
+   "declared_in": "clients/adapters/tanstack-start/package.json:45"
+  },
+  {
+   "from": "orbit-playground",
+   "to": "@polar-sh/typescript-config",
+   "kind": "dev-dependency",
+   "at": "clients/apps/orbit/package.json:29",
+   "via": "workspace dependency",
+   "declared_in": "clients/apps/orbit/package.json:29"
+  },
+  {
+   "from": "web",
+   "to": "@polar-sh/typescript-config",
+   "kind": "dev-dependency",
+   "at": "clients/apps/web/package.json:98",
+   "via": "workspace dependency",
+   "declared_in": "clients/apps/web/package.json:98"
+  },
+  {
+   "from": "@polar-sh/checkout",
+   "to": "@polar-sh/typescript-config",
+   "kind": "dev-dependency",
+   "at": "clients/packages/checkout/package.json:86",
+   "via": "workspace dependency",
+   "declared_in": "clients/packages/checkout/package.json:86"
+  },
+  {
+   "from": "@polar-sh/client",
+   "to": "@polar-sh/typescript-config",
+   "kind": "dev-dependency",
+   "at": "clients/packages/client/package.json:27",
+   "via": "workspace dependency",
+   "declared_in": "clients/packages/client/package.json:27"
+  },
+  {
+   "from": "@polar-sh/currency",
+   "to": "@polar-sh/typescript-config",
+   "kind": "dev-dependency",
+   "at": "clients/packages/currency/package.json:35",
+   "via": "workspace dependency",
+   "declared_in": "clients/packages/currency/package.json:35"
+  },
+  {
+   "from": "@polar-sh/i18n",
+   "to": "@polar-sh/typescript-config",
+   "kind": "dev-dependency",
+   "at": "clients/packages/i18n/package.json:42",
+   "via": "workspace dependency",
+   "declared_in": "clients/packages/i18n/package.json:42"
+  },
+  {
+   "from": "@polar-sh/orbit",
+   "to": "@polar-sh/typescript-config",
+   "kind": "dev-dependency",
+   "at": "clients/packages/orbit/package.json:64",
+   "via": "workspace dependency",
+   "declared_in": "clients/packages/orbit/package.json:64"
+  },
+  {
+   "from": "@polar-sh/polar",
+   "to": "@polar-sh/typescript-config",
+   "kind": "dev-dependency",
+   "at": "clients/packages/polar/package.json:48",
+   "via": "workspace dependency",
+   "declared_in": "clients/packages/polar/package.json:48"
+  },
+  {
+   "from": "@polar-sh/ui",
+   "to": "@polar-sh/typescript-config",
+   "kind": "dev-dependency",
+   "at": "clients/packages/ui/package.json:52",
+   "via": "workspace dependency",
+   "declared_in": "clients/packages/ui/package.json:52"
+  },
+  {
+   "from": "terraform/organization",
+   "to": "terraform/modules/backups",
+   "kind": "dependency",
+   "at": "terraform/organization/backups.tf:7",
+   "via": "local module source",
+   "declared_in": "terraform/organization/backups.tf:7"
+  },
+  {
+   "from": "terraform/organization",
+   "to": "terraform/modules/grafana_cloudwatch_role",
+   "kind": "dependency",
+   "at": "terraform/organization/billing.tf:2",
+   "via": "local module source",
+   "declared_in": "terraform/organization/billing.tf:2"
+  },
+  {
+   "from": "terraform/organization",
+   "to": "terraform/modules/compliance_auditor",
+   "kind": "dependency",
+   "at": "terraform/organization/compliance_auditor.tf:22",
+   "via": "local module source",
+   "declared_in": "terraform/organization/compliance_auditor.tf:22"
+  },
+  {
+   "from": "terraform/organization",
+   "to": "terraform/modules/guardduty_scan_forwarding",
+   "kind": "dependency",
+   "at": "terraform/organization/guardduty_scan_forwarding.tf:2",
+   "via": "local module source",
+   "declared_in": "terraform/organization/guardduty_scan_forwarding.tf:2"
+  },
+  {
+   "from": "terraform/organization",
+   "to": "terraform/modules/permission_boundary",
+   "kind": "dependency",
+   "at": "terraform/organization/permission_boundary.tf:2",
+   "via": "local module source",
+   "declared_in": "terraform/organization/permission_boundary.tf:2"
+  },
+  {
+   "from": "terraform/organization",
+   "to": "terraform/modules/s3_buckets",
+   "kind": "dependency",
+   "at": "terraform/organization/production.tf:168",
+   "via": "local module source",
+   "declared_in": "terraform/organization/production.tf:168"
+  },
+  {
+   "from": "terraform/organization",
+   "to": "terraform/modules/malware_protection",
+   "kind": "dependency",
+   "at": "terraform/organization/production.tf:181",
+   "via": "local module source",
+   "declared_in": "terraform/organization/production.tf:181"
+  },
+  {
+   "from": "terraform/organization",
+   "to": "terraform/modules/lambda_edge_resizer",
+   "kind": "dependency",
+   "at": "terraform/organization/production.tf:221",
+   "via": "local module source",
+   "declared_in": "terraform/organization/production.tf:221"
+  },
+  {
+   "from": "terraform/organization",
+   "to": "terraform/modules/cloudfront_distribution",
+   "kind": "dependency",
+   "at": "terraform/organization/production.tf:235",
+   "via": "local module source",
+   "declared_in": "terraform/organization/production.tf:235"
+  },
+  {
+   "from": "terraform/organization",
+   "to": "terraform/modules/github_oidc",
+   "kind": "dependency",
+   "at": "terraform/organization/production.tf:318",
+   "via": "local module source",
+   "declared_in": "terraform/organization/production.tf:318"
+  },
+  {
+   "from": "terraform/organization",
+   "to": "terraform/modules/athena_spans",
+   "kind": "dependency",
+   "at": "terraform/organization/production.tf:408",
+   "via": "local module source",
+   "declared_in": "terraform/organization/production.tf:408"
+  },
+  {
+   "from": "terraform/organization",
+   "to": "terraform/modules/terraform_cloud_run_role",
+   "kind": "dependency",
+   "at": "terraform/organization/terraform_cloud.tf:81",
+   "via": "local module source",
+   "declared_in": "terraform/organization/terraform_cloud.tf:81"
+  },
+  {
+   "from": "terraform/organization",
+   "to": "terraform/modules/application_access",
+   "kind": "dependency",
+   "at": "terraform/organization/test.tf:29",
+   "via": "local module source",
+   "declared_in": "terraform/organization/test.tf:29"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/render_secrets_kms",
+   "kind": "dependency",
+   "at": "terraform/production/aws.tf:6",
+   "via": "local module source",
+   "declared_in": "terraform/production/aws.tf:6"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/jwks_signing_key",
+   "kind": "dependency",
+   "at": "terraform/production/aws.tf:15",
+   "via": "local module source",
+   "declared_in": "terraform/production/aws.tf:15"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/hash_secret",
+   "kind": "dependency",
+   "at": "terraform/production/aws.tf:24",
+   "via": "local module source",
+   "declared_in": "terraform/production/aws.tf:24"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/ecr_repository",
+   "kind": "dependency",
+   "at": "terraform/production/aws.tf:31",
+   "via": "local module source",
+   "declared_in": "terraform/production/aws.tf:31"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/aws_redis",
+   "kind": "dependency",
+   "at": "terraform/production/aws.tf:37",
+   "via": "local module source",
+   "declared_in": "terraform/production/aws.tf:37"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/redis_private_link",
+   "kind": "dependency",
+   "at": "terraform/production/aws.tf:64",
+   "via": "local module source",
+   "declared_in": "terraform/production/aws.tf:64"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/aws_task_worker",
+   "kind": "dependency",
+   "at": "terraform/production/aws.tf:137",
+   "via": "local module source",
+   "declared_in": "terraform/production/aws.tf:137"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/github_oidc",
+   "kind": "dependency",
+   "at": "terraform/production/aws.tf:320",
+   "via": "local module source",
+   "declared_in": "terraform/production/aws.tf:320"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/guardduty_scan_events",
+   "kind": "dependency",
+   "at": "terraform/production/aws.tf:337",
+   "via": "local module source",
+   "declared_in": "terraform/production/aws.tf:337"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/grafana_cloudwatch_role",
+   "kind": "dependency",
+   "at": "terraform/production/aws.tf:349",
+   "via": "local module source",
+   "declared_in": "terraform/production/aws.tf:349"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/ecs_cluster",
+   "kind": "dependency",
+   "at": "terraform/production/ecs.tf:2",
+   "via": "local module source",
+   "declared_in": "terraform/production/ecs.tf:2"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/backend_environment",
+   "kind": "dependency",
+   "at": "terraform/production/environment.tf:179",
+   "via": "local module source",
+   "declared_in": "terraform/production/environment.tf:179"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/static_egress_ip",
+   "kind": "dependency",
+   "at": "terraform/production/network.tf:6",
+   "via": "local module source",
+   "declared_in": "terraform/production/network.tf:6"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/vpc",
+   "kind": "dependency",
+   "at": "terraform/production/network.tf:12",
+   "via": "local module source",
+   "declared_in": "terraform/production/network.tf:12"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/planetscale_postgres",
+   "kind": "dependency",
+   "at": "terraform/production/planetscale.tf:12",
+   "via": "local module source",
+   "declared_in": "terraform/production/planetscale.tf:12"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/planetscale_private_link",
+   "kind": "dependency",
+   "at": "terraform/production/planetscale.tf:66",
+   "via": "local module source",
+   "declared_in": "terraform/production/planetscale.tf:66"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/planetscale_metrics",
+   "kind": "dependency",
+   "at": "terraform/production/planetscale.tf:92",
+   "via": "local module source",
+   "declared_in": "terraform/production/planetscale.tf:92"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/cloudflare_ips",
+   "kind": "dependency",
+   "at": "terraform/production/render.tf:60",
+   "via": "local module source",
+   "declared_in": "terraform/production/render.tf:60"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/render_service",
+   "kind": "dependency",
+   "at": "terraform/production/render.tf:68",
+   "via": "local module source",
+   "declared_in": "terraform/production/render.tf:68"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/tailscale_router",
+   "kind": "dependency",
+   "at": "terraform/production/render.tf:161",
+   "via": "local module source",
+   "declared_in": "terraform/production/render.tf:161"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/ec2_tailscale",
+   "kind": "dependency",
+   "at": "terraform/production/tailscale.tf:21",
+   "via": "local module source",
+   "declared_in": "terraform/production/tailscale.tf:21"
+  },
+  {
+   "from": "terraform/production",
+   "to": "terraform/modules/vercel",
+   "kind": "dependency",
+   "at": "terraform/production/vercel.tf:10",
+   "via": "local module source",
+   "declared_in": "terraform/production/vercel.tf:10"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/render_secrets_kms",
+   "kind": "dependency",
+   "at": "terraform/sandbox/aws.tf:6",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/aws.tf:6"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/jwks_signing_key",
+   "kind": "dependency",
+   "at": "terraform/sandbox/aws.tf:15",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/aws.tf:15"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/hash_secret",
+   "kind": "dependency",
+   "at": "terraform/sandbox/aws.tf:24",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/aws.tf:24"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/ecr_repository",
+   "kind": "dependency",
+   "at": "terraform/sandbox/aws.tf:31",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/aws.tf:31"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/aws_redis",
+   "kind": "dependency",
+   "at": "terraform/sandbox/aws.tf:37",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/aws.tf:37"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/redis_private_link",
+   "kind": "dependency",
+   "at": "terraform/sandbox/aws.tf:64",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/aws.tf:64"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/aws_task_worker",
+   "kind": "dependency",
+   "at": "terraform/sandbox/aws.tf:158",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/aws.tf:158"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/github_oidc",
+   "kind": "dependency",
+   "at": "terraform/sandbox/aws.tf:341",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/aws.tf:341"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/guardduty_scan_events",
+   "kind": "dependency",
+   "at": "terraform/sandbox/aws.tf:358",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/aws.tf:358"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/grafana_cloudwatch_role",
+   "kind": "dependency",
+   "at": "terraform/sandbox/aws.tf:370",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/aws.tf:370"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/ecs_cluster",
+   "kind": "dependency",
+   "at": "terraform/sandbox/ecs.tf:2",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/ecs.tf:2"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/backend_environment",
+   "kind": "dependency",
+   "at": "terraform/sandbox/environment.tf:126",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/environment.tf:126"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/static_egress_ip",
+   "kind": "dependency",
+   "at": "terraform/sandbox/network.tf:6",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/network.tf:6"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/vpc",
+   "kind": "dependency",
+   "at": "terraform/sandbox/network.tf:12",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/network.tf:12"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/planetscale_postgres",
+   "kind": "dependency",
+   "at": "terraform/sandbox/planetscale.tf:2",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/planetscale.tf:2"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/planetscale_private_link",
+   "kind": "dependency",
+   "at": "terraform/sandbox/planetscale.tf:59",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/planetscale.tf:59"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/planetscale_metrics",
+   "kind": "dependency",
+   "at": "terraform/sandbox/planetscale.tf:85",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/planetscale.tf:85"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/cloudflare_ips",
+   "kind": "dependency",
+   "at": "terraform/sandbox/render.tf:42",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/render.tf:42"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/render_service",
+   "kind": "dependency",
+   "at": "terraform/sandbox/render.tf:50",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/render.tf:50"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/ec2_tailscale",
+   "kind": "dependency",
+   "at": "terraform/sandbox/tailscale.tf:21",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/tailscale.tf:21"
+  },
+  {
+   "from": "terraform/sandbox",
+   "to": "terraform/modules/vercel",
+   "kind": "dependency",
+   "at": "terraform/sandbox/vercel.tf:9",
+   "via": "local module source",
+   "declared_in": "terraform/sandbox/vercel.tf:9"
+  },
+  {
+   "from": "terraform/security",
+   "to": "terraform/modules/inspector",
+   "kind": "dependency",
+   "at": "terraform/security/inspector.tf:12",
+   "via": "local module source",
+   "declared_in": "terraform/security/inspector.tf:12"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/ecr_repository",
+   "kind": "dependency",
+   "at": "terraform/test/aws.tf:3",
+   "via": "local module source",
+   "declared_in": "terraform/test/aws.tf:3"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/render_secrets_kms",
+   "kind": "dependency",
+   "at": "terraform/test/aws.tf:14",
+   "via": "local module source",
+   "declared_in": "terraform/test/aws.tf:14"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/jwks_signing_key",
+   "kind": "dependency",
+   "at": "terraform/test/aws.tf:24",
+   "via": "local module source",
+   "declared_in": "terraform/test/aws.tf:24"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/hash_secret",
+   "kind": "dependency",
+   "at": "terraform/test/aws.tf:34",
+   "via": "local module source",
+   "declared_in": "terraform/test/aws.tf:34"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/aws_redis",
+   "kind": "dependency",
+   "at": "terraform/test/aws.tf:42",
+   "via": "local module source",
+   "declared_in": "terraform/test/aws.tf:42"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/redis_private_link",
+   "kind": "dependency",
+   "at": "terraform/test/aws.tf:71",
+   "via": "local module source",
+   "declared_in": "terraform/test/aws.tf:71"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/aws_task_worker",
+   "kind": "dependency",
+   "at": "terraform/test/aws.tf:150",
+   "via": "local module source",
+   "declared_in": "terraform/test/aws.tf:150"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/github_oidc",
+   "kind": "dependency",
+   "at": "terraform/test/aws.tf:328",
+   "via": "local module source",
+   "declared_in": "terraform/test/aws.tf:328"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/guardduty_scan_events",
+   "kind": "dependency",
+   "at": "terraform/test/aws.tf:345",
+   "via": "local module source",
+   "declared_in": "terraform/test/aws.tf:345"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/grafana_cloudwatch_role",
+   "kind": "dependency",
+   "at": "terraform/test/aws.tf:359",
+   "via": "local module source",
+   "declared_in": "terraform/test/aws.tf:359"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/ecs_cluster",
+   "kind": "dependency",
+   "at": "terraform/test/ecs.tf:3",
+   "via": "local module source",
+   "declared_in": "terraform/test/ecs.tf:3"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/backend_environment",
+   "kind": "dependency",
+   "at": "terraform/test/environment.tf:128",
+   "via": "local module source",
+   "declared_in": "terraform/test/environment.tf:128"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/static_egress_ip",
+   "kind": "dependency",
+   "at": "terraform/test/network.tf:7",
+   "via": "local module source",
+   "declared_in": "terraform/test/network.tf:7"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/vpc",
+   "kind": "dependency",
+   "at": "terraform/test/network.tf:14",
+   "via": "local module source",
+   "declared_in": "terraform/test/network.tf:14"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/planetscale_postgres",
+   "kind": "dependency",
+   "at": "terraform/test/planetscale.tf:2",
+   "via": "local module source",
+   "declared_in": "terraform/test/planetscale.tf:2"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/planetscale_private_link",
+   "kind": "dependency",
+   "at": "terraform/test/planetscale.tf:65",
+   "via": "local module source",
+   "declared_in": "terraform/test/planetscale.tf:65"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/planetscale_metrics",
+   "kind": "dependency",
+   "at": "terraform/test/planetscale.tf:92",
+   "via": "local module source",
+   "declared_in": "terraform/test/planetscale.tf:92"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/cloudflare_ips",
+   "kind": "dependency",
+   "at": "terraform/test/render.tf:33",
+   "via": "local module source",
+   "declared_in": "terraform/test/render.tf:33"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/render_service",
+   "kind": "dependency",
+   "at": "terraform/test/render.tf:51",
+   "via": "local module source",
+   "declared_in": "terraform/test/render.tf:51"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/ec2_tailscale",
+   "kind": "dependency",
+   "at": "terraform/test/tailscale.tf:28",
+   "via": "local module source",
+   "declared_in": "terraform/test/tailscale.tf:28"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/vercel_services",
+   "kind": "dependency",
+   "at": "terraform/test/vercel-services.tf:383",
+   "via": "local module source",
+   "declared_in": "terraform/test/vercel-services.tf:383"
+  },
+  {
+   "from": "terraform/test",
+   "to": "terraform/modules/vercel",
+   "kind": "dependency",
+   "at": "terraform/test/vercel.tf:6",
+   "via": "local module source",
+   "declared_in": "terraform/test/vercel.tf:6"
+  },
+  {
+   "from": "terraform/modules/planetscale_metrics",
+   "to": "terraform/modules/ecs_service",
+   "kind": "dependency",
+   "at": "terraform/modules/planetscale_metrics/main.tf:80",
+   "via": "local module source",
+   "declared_in": "terraform/modules/planetscale_metrics/main.tf:80"
   }
  ],
  "externals": [

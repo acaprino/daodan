@@ -2,5 +2,7 @@ schema = "daodan/record/v1"
 name = "final-report"
 required = ["retained_findings", "filtered_findings", "coverage", "degraded_dimensions", "output_path", "knowledge_coverage"]
 
+# Carry unresolved reviewer gaps into gaps with their impact, scope and remedy.
+# Keep filtered findings, coverage totals and open checks separate.
 [fields.knowledge_coverage]
 type = "object"

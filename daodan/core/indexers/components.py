@@ -301,8 +301,10 @@ def rewrite(index: Path, report: Path, project_dir: Path) -> dict:
     data = json.loads(Path(report).read_text(encoding="utf-8"))
     maps = {entry["generated"]: (rel, entry["map"]) for rel, entry in data.get("components", {}).items()
             if entry.get("generated")}
+    from daodan.core import confinement
+    root = Path(project_dir).resolve()
     # Volar counts both characters of CRLF in its UTF-16 offsets.
-    sources = {rel: (Path(project_dir) / rel).read_bytes().decode("utf-8", errors="replace")
+    sources = {rel: confinement.safe_subpath(root, rel).read_bytes().decode("utf-8", errors="replace")
                for rel, _entry in maps.values()}
     if maps and Path(index).is_file():
         from daodan.core import code_graph

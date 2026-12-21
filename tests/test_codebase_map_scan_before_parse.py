@@ -102,6 +102,7 @@ def _premap_on_both(tmp_path, files: dict, sources: tuple, runner) -> list[dict]
     for name, write in (("read", snapshot.read_project), ("listed", file_inventory.write)):
         manifest = tmp_path / name / "manifest.sqlite"
         write(root, manifest)
+        premap.write(manifest)
         record = entry_points.write(manifest, sources=sources, runner=runner)
         record["sources"] = [{k: v for k, v in s.items() if k != "seconds"} for s in record["sources"]]
         records.append(json.loads(json.dumps({k: v for k, v in record.items() if k not in ("binding", "bound")}).replace(str(manifest.parent), "<OUT>")))  # `bound`: the binder needs the read store

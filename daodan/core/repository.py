@@ -131,7 +131,8 @@ def _clone(source: str, branch: str, folder: Path, work: Path, transports=ALLOWE
     except subprocess.TimeoutExpired:
         raise ValueError(f"the checkout did not end in {CLONE_SECONDS} s") from None
     finally:
-        shutil.rmtree(incoming, ignore_errors=True)  # shortcut: read-only objects may stay on Windows, a few KB
+        shutil.rmtree(incoming, ignore_errors=True)  # shortcut: read-only objects may stay on Windows, a few KB;
+        # when `.incoming-*` folders are seen to pile up under `work`, clear the read-only bit in `rmtree(onexc=...)`
 
 
 def checkout(address: str, branch: str, work: Path) -> dict:

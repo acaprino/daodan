@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+import http.client
 import json
 import os
 from pathlib import Path
@@ -28,7 +29,7 @@ import urllib.parse
 import urllib.request
 
 from .context import ContextPacket
-from .packet import compact_prompt, masked_prompt
+from .packet import masked_prompt
 
 ENV_URL = "DAODAN_UI_MODEL_URL"
 ENV_MODEL = "DAODAN_UI_MODEL_NAME"
@@ -288,10 +289,10 @@ class RemoteModel:
     endpoint: str
     model_name: str = DEFAULT_MODEL_NAME
     timeout: float = DEFAULT_TIMEOUT
-    api_key: str | None = None
+    api_key: str | None = field(default=None, repr=False)
     allow_remote: bool = False
     max_tokens: int = 1024
-    mask: Callable[[str], str] | None = field(default=None, compare=False, repr=False)  # the secret check (module doc)
+    mask: Callable[..., str] | None = field(default=None, compare=False, repr=False)  # the secret check (module doc)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "endpoint", _validate_endpoint(self.endpoint, allow_remote=self.allow_remote))
@@ -310,7 +311,7 @@ class RemoteModel:
             raise ValueError("max_tokens must be an integer >= 64")
 
     @classmethod
-    def from_env(cls, *, mask: Callable[[str], str] | None = None) -> RemoteModel | None:
+    def from_env(cls, *, mask: Callable[..., str] | None = None) -> RemoteModel | None:
         """Build a `RemoteModel` from `DAODAN_UI_MODEL_URL`, or return None when unset."""
         raw_url = os.environ.get(ENV_URL, "").strip()
         if not raw_url:
@@ -335,11 +336,18 @@ class RemoteModel:
 
     def health(self, *, timeout: float = 2.0) -> bool:
         """Return True if `GET <endpoint>/health` answers HTTP 200."""
-        request = urllib.request.Request(f"{self.endpoint}/health", method="GET")
+        url = f"{self.endpoint}/health"
+        request = urllib.request.Request(url, method="GET")
+        host = (urllib.parse.urlparse(url).hostname or "").lower()
+        opener = (
+            urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            if host in _LOOPBACK_HOSTS
+            else urllib.request.build_opener()
+        )
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as resp:
+            with opener.open(request, timeout=timeout) as resp:
                 return int(getattr(resp, "status", 0)) == 200
-        except (urllib.error.URLError, TimeoutError, OSError):
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError):
             return False
 
     def build_payload(
@@ -369,24 +377,6 @@ class RemoteModel:
                 },
             },
         }
-
-    def parse_response(
-        self,
-        body: Mapping[str, object],
-        *,
-        target_cls: type[Any],
-        command_cls: type[Any],
-        gap_cls: type[Any],
-    ) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
-        """Parse an OpenAI-compatible chat completion JSON object into `(targets, gaps)`."""
-        choices = body.get("choices")
-        if not isinstance(choices, Sequence) or not choices or not isinstance(choices[0], Mapping):
-            return (), (gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail="remote model response missing choices[0]"),)
-        message = choices[0].get("message")
-        content = message.get("content") if isinstance(message, Mapping) else None
-        if not isinstance(content, str) or not content.strip():
-            return (), (gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail="remote model response missing message.content"),)
-        return parse_content(content, target_cls=target_cls, command_cls=command_cls, gap_cls=gap_cls)
 
     def __call__(
         self,

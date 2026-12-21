@@ -6,11 +6,8 @@
 const { chromium } = require('playwright-core');
 
 const VIEWPORT = { width: 1440, height: 900 };
-const MAP_STORAGE_KEY = 'daodan-map-v1';
 const PAINT_TIMEOUT_MS = 30000;
 const SELECTION_COUNT = 20;
-
-const parseItalianInt = text => Number(String(text || '').replace(/\D/g, ''));
 
 function summarizeSelections(times) {
   if (!times.length) return null;
@@ -98,11 +95,13 @@ function attachViewTracker(page) {
     started.delete(req);
     let body = Buffer.alloc(0);
     let parsed = null;
+    let parseError = null;
     try {
       body = await res.body();
       parsed = JSON.parse(body.toString('utf-8'));
-    } catch {
+    } catch (err) {
       parsed = null;
+      parseError = err instanceof Error ? err.message : String(err);
     }
     const ms = Date.now() - t0;
     const nodes = Array.isArray(parsed?.nodes) ? parsed.nodes : [];
@@ -111,6 +110,7 @@ function attachViewTracker(page) {
     responses.push({
       url: res.url(),
       status: res.status(),
+      parseError,
       ms,
       bytes: body.length,
       nodes: nodes.length,
@@ -129,7 +129,11 @@ function attachViewTracker(page) {
         if (Date.now() > deadline) throw new Error('timed out waiting for /api/view response');
         await new Promise(resolve => setTimeout(resolve, 20));
       }
-      return responses[responses.length - 1];
+      const entry = responses[responses.length - 1];
+      if (entry.status !== 200 || entry.parseError) {
+        throw new Error(`/api/view failed: HTTP ${entry.status}${entry.parseError ? ` (${entry.parseError})` : ''}`);
+      }
+      return entry;
     },
   };
 }
@@ -282,7 +286,14 @@ async function measureDirectCase(browser, url, keptState) {
     const viewRes = await tracker.waitForNext(0);
     const settled = await waitForSettled(page, viewRes.nodes, 0);
     const layouts = await page.evaluate(() => window.__layouts.slice());
-    const compactPressed = await page.getByRole('button', { name: 'Compatta', exact: true }).getAttribute('aria-pressed').catch(() => null);
+    const compactPressed = settled.status === 'painted'
+      ? await page.getByRole('button', { name: 'Compatta', exact: true })
+          .getAttribute('aria-pressed', { timeout: 2000 })
+          .catch(err => {
+            pageErrors.push(`Compatta toggle unavailable: ${err instanceof Error ? err.message : String(err)}`);
+            return null;
+          })
+      : null;
     const selectionMs = settled.status === 'painted' ? await measureSelections(page) : null;
     const memory = await collectHeapAndDom(page);
     return {

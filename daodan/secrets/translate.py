@@ -454,7 +454,7 @@ def _property(code: int, char: str) -> bool:
     return unicodedata.category(char).startswith(name) == (sign == "p")
 
 
-def _not_ahead(alternatives: list, fold: bool, js: bool) -> str:
+def _not_ahead(alternatives: list, js: bool) -> str:
     """What a negative lookahead of `alternatives`, each a run of single characters, lets follow: the end, a
     character none of them starts with, or such a first character and what the rest of those alternatives let
     follow. Each alternative longer than one character starts with a literal that no shorter one matches."""
@@ -477,7 +477,7 @@ def _not_ahead(alternatives: list, fold: bool, js: bool) -> str:
             raise Refused(f"`{str(op).lower()}` in a negative lookahead")
     members += [(sre.LITERAL, ord(char)) for char in longer]
     out = ["\\z", _class(members, js, invert=True)]
-    out += [_char(ord(char)) + _not_ahead(rests, fold, js) for char, rests in longer.items()]
+    out += [_char(ord(char)) + _not_ahead(rests, js) for char, rests in longer.items()]
     return "(?:" + "|".join(out) + ")"
 
 
@@ -502,7 +502,7 @@ def _edge(item, behind: bool, flags: tuple, groups: dict[int, str], js: bool) ->
         if any(op is sre.IN and len(value) == 1 and value[0][0] is sre.IN for op, value in run):
             raise Refused("a nested class in a lookahead")
         flat.append(list(run))
-    return _not_ahead(flat, flags[2], js), 0
+    return _not_ahead(flat, js), 0
 
 
 def javascript(expression: str) -> tuple[str, int]:

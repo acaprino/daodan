@@ -119,6 +119,7 @@ reasons live here.
 | 2026-12-13 | [Find addresses and connections in Daodan, not in the stack recognizer](2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md) | Proposed |
 | 2026-12-14 | [Recognize the stack from the inventory with Daodan's internal package](2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md) | Accepted |
 | 2026-12-15 | [Link calls before finding entry points](2026-12-15-link-calls-before-finding-entry-points.md) | Accepted |
+| 2026-12-19 | [Refuse known malicious releases through the producer, before dependency code runs](2026-12-19-refuse-known-malicious-releases-through-the-producer-before-dependency-code-runs.md) | Accepted |
 
 ### Build tools
 
@@ -153,18 +154,14 @@ reasons live here.
 | 2026-10-27 | [Search lexically by default; keep embeddings opt-in and the static context packet out of the default](2026-10-27-search-lexically-by-default-and-keep-embeddings-and-the-static-packet-optional.md) | Accepted |
 | 2026-12-04 | [Let the commands model choose from an index of files what it reads](2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md) | Accepted |
 | 2026-12-04 | [Split a graph too large for one call by communities over Daodan's cycles, with neighbours by personalised PageRank](2026-12-04-split-a-large-graph-by-communities-over-daodans-cycles-with-neighbours-by-personalised-pagerank.md) | Accepted |
-| 2026-12-05 | [Describe a module to the commands model by its subgraph, in three levels](2026-12-05-describe-a-module-to-the-commands-model-by-its-subgraph-in-three-levels.md) | Accepted |
 | 2026-12-05 | [Design the static start-discovery prototype after Netlify Build Info and Railpack](2026-12-05-design-static-start-discovery-after-netlify-build-info-and-railpack.md) | Accepted |
 | 2026-12-05 | [Do not use Alizer to choose the modules to start and observe](2026-12-05-do-not-use-alizer-to-choose-modules.md) | Accepted |
 | 2026-12-05 | [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md) | Accepted |
-| 2026-12-06 | [Keep `module_commands` v6 out of the pipeline until it passes its promotion gate](2026-12-06-keep-module-commands-v6-out-of-the-pipeline-until-it-passes-its-gate.md) | Accepted |
 | 2026-12-09 | [Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md) | Accepted |
 | 2026-12-09 | [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md) | Accepted |
 | 2026-12-11 | [Leave UI detection a stub with a declared gap until a person configures an engine](2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md) | Accepted |
-| 2026-12-12 | [Prepare each module from its CI and project declarations](2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md) | Accepted |
-| 2026-12-12 | [Gather the commands of every module, then let the model select](2026-12-12-gather-the-commands-of-every-module-then-let-the-model-select.md) | Accepted |
-| 2026-12-13 | [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-13-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md) | Proposed |
 | 2026-12-14 | [Run a selected Codex in a read-only sandbox](2026-12-14-run-a-selected-codex-in-a-read-only-sandbox.md) | Accepted |
+| 2026-12-18 | [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md) | Accepted |
 
 ### Map, project file and UI
 
@@ -202,5 +199,11 @@ reasons live here.
 | 2026-12-11 | [Anchor review findings to file and line and verify them in isolation](2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md) | Accepted |
 | 2026-12-11 | [Verify each review finding with one adversarial verifier under a dynamic budget](2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md) | Accepted |
 | 2026-12-18 | [Run review jobs in waves on an isolated worker without a shell, and give discovery jobs the gated map documents and two read-only map queries](2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-its-read-only-queries.md) | Accepted |
+| 2026-12-19 | [Bring security classes in by mechanism, with lens roles outside the rosters](2026-12-19-bring-security-classes-in-by-mechanism.md) | Accepted |
+| 2026-12-19 | [Cite observed links as evidence that a call happens](2026-12-19-cite-observed-links-as-evidence-that-a-call-happens.md) | Accepted |
+| 2026-12-19 | [An uncertain verdict names what would decide it, and severity follows the shown consequence](2026-12-19-an-uncertain-verdict-names-what-would-decide-it.md) | Accepted |
+| 2026-12-19 | [Refute a finding on redundant authority or required behaviour](2026-12-19-refute-a-finding-on-redundant-authority-or-required-behaviour.md) | Accepted |
+| 2026-12-19 | [Look for unit and scale errors where arithmetic is checked](2026-12-19-look-for-unit-and-scale-errors-where-arithmetic-is-checked.md) | Accepted |
+| 2026-12-19 | [Compare sibling handlers by the ends a run saw](2026-12-19-compare-sibling-handlers-by-the-ends-a-run-saw.md) | Accepted |
 | 2026-12-19 | [Compute a review's flow units in the bind and give each job its cut links, by default with a bound map](2026-12-19-compute-a-reviews-flow-units-in-the-bind-and-give-each-job-its-cut-links.md) | Accepted |
 | 2026-12-19 | [Select reviewers from dependency consumers](2026-12-19-select-reviewers-from-dependency-consumers.md) | Accepted |

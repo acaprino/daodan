@@ -28,6 +28,7 @@ import { edgeDetail, edgeOf, flowDetail, flowOf, graphDetail, groupOf } from './
 import { PROJECT_HISTORY, RECORDS } from './project-screen.tsx';
 import { PROVENANCE } from './provenance.tsx';
 import { RelationsTable } from './relations-table.tsx';
+import { KEY } from '../src/lines.ts';
 import { centralNode, graphOf, layoutKeyOf, sceneOf } from './scene.ts';
 import { ctx } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
@@ -190,7 +191,7 @@ const Canvas = memo(function Canvas({ graph, visible, flow, compact, minimap, se
   const touch = useMedia('(pointer: coarse)');
   const direction = useMedia('(width < 850px)') ? 'down' : 'right';
   const drawing = useMemo(() => ({ ...visible, open: graph.open, natures: graph.natures, flow, compact }), [visible, graph.open, graph.natures, flow, compact]);
-  const key = `${direction}|${layoutKeyOf(drawing)}`;
+  const key = useMemo(() => `${direction}|${layoutKeyOf(drawing)}`, [direction, drawing]);
   const laid = useLayout(drawing, key, direction === 'down' ? 'DOWN' : 'RIGHT', true, drawing.nodes.length > 0 || drawing.open.length > 0, graphOf);
   const scene = useMemo(() => laid.layout && sceneOf(laid.drawing, model.markUrl, laid.layout), [laid.drawing, laid.layout]);
   const canvas = useRef<GraphCanvasHandle>(null), before = useRef(graph), pending = useRef<string | null>(null);
@@ -231,10 +232,10 @@ const Canvas = memo(function Canvas({ graph, visible, flow, compact, minimap, se
   }
   const activeEdge = selectedEdge && scene.edges.some(edge => edge.id === selectedEdge) ? selectedEdge : null;
   return <Column fill aria-busy={laid.waiting || undefined}>
-    <GraphCanvas ref={canvas} aria-label={CANVAS} model="graph" fill movable animated nodes={scene.nodes} edges={scene.edges} direction={direction}
+    <GraphCanvas ref={canvas} aria-label={CANVAS} model="graph" fill colored movable animated nodes={scene.nodes} edges={scene.edges} direction={direction}
       layoutKey={`${direction}|${scene.key}`} selected={selected} selectedEdge={activeEdge} steps={scene.steps} compact={Boolean(laid.drawing.compact)} minimap={minimap && !narrow} minFitZoom={touch ? 0.92 : undefined}
       onSelect={onSelect} onSelectEdge={onSelectEdge} onToggle={model.toggleGroup} />
-    {narrow && <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />}
+    {narrow && <GraphLegend aria-label={KEY} entries={scene.legend} />}
   </Column>;
 });
 

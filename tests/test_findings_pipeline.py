@@ -28,7 +28,7 @@ def test_observed_rows_of_an_earlier_run_are_not_presented_as_this_run(tmp_path,
     """The store still holds the observed rows of an earlier run (coverage `observed` with its `at`), and this
     analysis's dynamic step was unavailable, failed or off. Correct: step 8 says the observed calls are not this
     analysis's: a gap for python, and a verdict other than `ready` (F9, R3-29)."""
-    monkeypatch.setattr(modules, "ensure_graph", lambda manifest: {"state": "fresh"})
+    monkeypatch.setattr(modules, "ensure_graph", lambda manifest, **kwargs: {"state": "fresh"})
     monkeypatch.setattr(resolve_edges, "edge_state", lambda manifest: {
         "state": "fresh", "languages": {"python": {"state": "fresh", "coverage": {"observed": OBSERVED}}}})
     monkeypatch.setattr(pipeline.AssembleGraph, "routes", staticmethod(lambda context, say: None))
@@ -57,6 +57,7 @@ def test_check_dependencies_runs_when_link_calls_fails(tmp_path, monkeypatch, fa
     (project / "requirements.txt").write_text("requests==2.0.0\n", encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(Path(project), manifest)
+    pipeline.run(manifest, stop="find_modules", fast_scan=True)
 
     def broken(*args, **kwargs):
         raise failure

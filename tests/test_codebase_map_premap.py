@@ -12,6 +12,7 @@ from jvm_answers import gradle_answer
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
+from daodan.core.pipeline import FindModules  # noqa: E402
 from daodan.core import premap  # noqa: E402
 from daodan.core.premap import cargo, go, module_graph, npm, renovate, tsc, uv  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
@@ -121,7 +122,7 @@ def test_fresh_until_the_snapshot_changes(tmp_path):
     (project / "web" / "index.js").write_text("export const b = 2;\n", encoding="utf-8")
     snapshot.read_project(project, manifest)
     assert premap.state(manifest)["state"] == "stale"
-    assert premap.ensure(manifest)["schema"] == premap.SCHEMA
+    assert FindModules.ensure_premap(manifest)["schema"] == premap.SCHEMA
     assert premap.state(manifest)["state"] == "fresh"
 
 
@@ -145,7 +146,7 @@ def test_a_failed_source_is_retried_with_a_runner(tmp_path):
     sources = [fake("reader", "reader", read)]
     _, manifest, before = build(tmp_path, "mixed", sources=sources)
     assert before["sources"][0]["state"] == "failed"
-    after = premap.ensure(manifest, sources=sources, runner=lambda _commands: [])
+    after = FindModules.ensure_premap(manifest, sources=sources, runner=lambda _commands: [])
     assert after["sources"][0]["state"] == "ran"
 
 
@@ -156,7 +157,7 @@ def test_an_added_file_no_reader_reads_makes_the_premap_stale(tmp_path):
     (project / "extra.rb").write_text("puts 1\n", encoding="utf-8")
     snapshot.read_project(project, manifest)
     assert premap.state(manifest)["state"] == "stale"
-    assert premap.ensure(manifest)["schema"] == premap.SCHEMA
+    assert FindModules.ensure_premap(manifest)["schema"] == premap.SCHEMA
     assert premap.state(manifest)["state"] == "fresh"
 
 
@@ -425,13 +426,13 @@ def test_ensure_with_a_runner_runs_the_model_commands_a_fresh_premap_left_not_ru
     """Without a runner the pre-map stays as it is; with one, the sources left `not_run` run (the whole pre-map is
     derived again: the join needs every source's part), and the next `ensure` with a runner keeps it."""
     _, manifest, record = build(tmp_path, "go_nested")
-    assert premap.ensure(manifest) == record
+    assert premap.load_record(manifest) == record
     asked = []
     runner = replay("go_nested")
-    again = premap.ensure(manifest, runner=lambda commands: asked.append(len(commands)) or runner(commands))
+    again = FindModules.ensure_premap(manifest, runner=lambda commands: asked.append(len(commands)) or runner(commands))
     states = {s["source"].split("@")[0]: s["state"] for s in again["sources"]}
     assert states["go"] == "ran" and asked and not gaps(again, "model_not_run")
-    assert premap.ensure(manifest, runner=lambda commands: pytest.fail("ran twice")) == again
+    assert FindModules.ensure_premap(manifest, runner=lambda commands: pytest.fail("ran twice")) == again
 
 
 def test_a_premap_whose_run_asked_the_user_about_a_host_is_stale_only_when_the_answer_changes(tmp_path, monkeypatch):
@@ -488,13 +489,13 @@ def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analy
     name = str(project.resolve())
     egress.begin(name)  # the next analysis
     assert egress.pending(name) == []
-    kept = premap.ensure(manifest, sources=sources, runner=lambda commands: pytest.fail("ran again"))
+    kept = FindModules.ensure_premap(manifest, sources=sources, runner=lambda commands: pytest.fail("ran again"))
     assert kept == record
     [pending] = egress.pending(name)
     assert (pending["host"], pending["port"]) == ("api.github.com", port or "443")
     if port:
         assert pending["tool"] == "model-tool"
-    assert premap.ensure(manifest, sources=sources) == record  # without a runner nothing is asked
+    assert FindModules.ensure_premap(manifest, sources=sources) == record  # without a runner nothing is asked
     assert len(egress.pending(name)) == 1
 
 
@@ -965,7 +966,7 @@ def test_tsc_reader_gives_the_tsconfigs_in_reference_order_and_their_aliases(tmp
 
 def test_the_files_to_leave_out_come_from_list_files_with_why(tmp_path):
     """The snapshot's header leaves out what Linguist's expressions say (`file_inventory.excluded`), and the pre-map
-    holds it with no command: `vendor/` is a dependency folder the walk never enters, named by Linguist's expression,
+    holds it with no command: the walk lists `vendor/` and Linguist labels its contents for statistics,
     `gen/` is generated only where `.gitattributes` says so, and a dot folder is outside the perimeter."""
     _, _, record = build(tmp_path, "enry_files")
     assert {(e["path"], e["why"]) for e in record["excluded"]} == {("docs/", "documentation"),
@@ -1080,7 +1081,7 @@ def test_writing_a_snapshot_derives_the_pre_map_before_anything_reads_the_projec
         if expected:
             assert premap.state(manifest)["state"] == "fresh"
             assert "premap:" in done.stdout
-            record = premap.ensure(manifest)
+            record = FindModules.ensure_premap(manifest)
             assert not premap.roots(record, {"go-module"}, {"go"})
             assert gaps(record, "model_unit_missing")
 
@@ -1757,7 +1758,7 @@ def test_the_pre_map_follows_the_build_tools_of_the_stack_record_of_its_inventor
 
     stack(["golang"])
     assert premap.state(manifest)["state"] == "stale"
-    record = premap.ensure(manifest)
+    record = FindModules.ensure_premap(manifest)
     stated = {s["source"].partition("@")[0] for s in record["sources"]}
     assert not {"npm", "npm-files", "npm-tests", "npm-start", "npm-installed"} & stated and {"go", "renovate"} <= stated
     assert premap.state(manifest)["state"] == "fresh"
@@ -1777,7 +1778,7 @@ def test_an_inventoried_pyproject_declares_its_cli_when_the_stack_only_finds_set
     file_inventory.write(project, manifest)
     assert stack_recognition.ensure(manifest)["tools"] == ["setuptools"]
 
-    [start] = premap.ensure(manifest)["starts"]
+    [start] = FindModules.ensure_premap(manifest)["starts"]
     assert start["argv"] == ["sample"]
     assert start["declared_in"] == "pyproject.toml#project.scripts.sample"
     assert start["sources"] == [premap.label(premap.python_build)]

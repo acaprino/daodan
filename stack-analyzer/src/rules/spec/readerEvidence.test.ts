@@ -12,7 +12,7 @@ import { FakeProvider } from '../../provider/fake.js';
 
 import type { Payload } from '../../payload/index.js';
 
-async function scan(files: Record<string, string>): Promise<Payload> {
+async function scan(files: Record<string, string>, skipDirs?: string[]): Promise<Payload> {
   const dirs = new Map<string, Set<string>>();
   for (const file of Object.keys(files)) {
     let folder = '/';
@@ -25,6 +25,7 @@ async function scan(files: Record<string, string>): Promise<Payload> {
     }
   }
   const provider = new FakeProvider({
+    skipDirs,
     paths: Object.fromEntries([...dirs].map(([dir, entries]) => [dir, [...entries]])),
     files: Object.fromEntries(Object.entries(files).map(([name, text]) => ['/' + name, text])),
   });
@@ -95,6 +96,54 @@ test('reads dependencies from an unnamed private npm project and tolerates non-o
   });
 
   expect([...result.techs]).toContain('react');
+});
+
+test('attributes uv to the lock beside the parsed project, including a nested project', async () => {
+  const result = await scan({
+    'api/pyproject.toml': '[project]\nname = "api"\n',
+    'api/uv.lock': 'version = 1\n',
+    'web/uv.lock': 'version = 1\n',
+  });
+
+  expect(result.toJson('').evidence.filter((e) => e.tech === 'uv')).toStrictEqual([
+    {
+      tech: 'uv',
+      kind: 'file',
+      value: 'uv.lock',
+      path: '/api/uv.lock',
+      source: 'stack-analyser',
+    },
+  ]);
+});
+
+test('rejects a generic lock, an orphan and a lock beside a broken project as uv signs', async () => {
+  const result = await scan({
+    'pyproject.toml': '[project]\nname = "demo"\n',
+    'pylock.toml': 'lock-version = "1.0"\n',
+    'nested/uv.lock': 'version = 1\n',
+    'other/uv.lock': 'version = 1\n',
+    'other/pyproject.toml': '[project',
+  });
+
+  expect(result.techs.has('uv')).toBe(false);
+});
+
+test.each([
+  ['', false, false, false],
+  ['zensical', true, false, false],
+  ['mkdocs', false, true, false],
+  ['mkdocs-material', false, true, true],
+  ['zensical\nmkdocs', true, true, false],
+] as const)('uses declared documentation packages with a shared config (%s)', async (...args) => {
+  const [packages, zensical, mkdocs, material] = args;
+  const result = await scan({
+    'mkdocs.yml': 'site_name: Test\n',
+    'requirements-docs.txt': packages,
+  });
+
+  expect(result.techs.has('zensical')).toBe(zensical);
+  expect(result.techs.has('mkdocs')).toBe(mkdocs);
+  expect(result.techs.has('mkdocs-material')).toBe(material);
 });
 
 test('reads Python dependency groups and Poetry tables, retaining extras and ignoring local Poetry projects', async () => {
@@ -381,6 +430,7 @@ test.each([
   const all = [result, ...result.childs].flatMap((c) => c.toJson('').evidence);
 
   expect(result.techs.has('docker')).toBe(true);
+  expect(result.techs.has('docker-compose')).toBe(name !== 'Dockerfile');
   expect(all).toContainEqual({
     tech: 'docker',
     kind: 'file',
@@ -408,6 +458,20 @@ test('reads docker from a Compose file that only includes other Compose files', 
   const included = await scan({ 'docker-compose.yml': 'include: []\n' });
 
   expect(included.techs.has('docker')).toBe(false);
+  expect(included.techs.has('docker-compose')).toBe(false);
+  expect(all).toContainEqual({
+    tech: 'docker-compose',
+    kind: 'file',
+    value: 'docker-compose.yml',
+    path: '/docker-compose.yml',
+    source: 'stack-analyser',
+  });
+});
+
+test('ignores a services address book without a Compose service', async () => {
+  const result = await scan({ 'compose.yml': 'services: { db: { address: localhost } }' });
+
+  expect(result.techs.has('docker-compose')).toBe(false);
 });
 
 test.each([
@@ -821,4 +885,305 @@ const second = 'https:\/\/api.openai.com/v2';`,
     ['source.js', 1],
     ['source.js', 2],
   ]);
+});
+
+async function toolSites(tech: string, files: Record<string, string>): Promise<string[]> {
+  // Daodan supplies the inventory explicitly, including files under vendor.
+  const result = await scan(files, []);
+  // scan flattens with merge, so each child's evidence is already at the root.
+  return result
+    .toJson('')
+    .evidence.filter((entry) => entry.tech === tech)
+    .map((entry) => entry.path + (entry.line === undefined ? '' : ':' + entry.line))
+    .sort();
+}
+
+test('identifies Xcode by the project bundle, even under vendor', async () => {
+  const files = {
+    'vendor/App.xcodeproj/project.pbxproj': '{}',
+    'other/project.pbxproj': '{}',
+    'App.xcodeproj/copy/project.pbxproj': '{}',
+    'View.swift': 'import SwiftUI',
+  };
+
+  expect(await toolSites('xcode', files)).toStrictEqual(['/vendor/App.xcodeproj/project.pbxproj']);
+});
+
+test('requires a Swift package directive and an actual PackageDescription import', async () => {
+  const directive = '// swift-tools-version: 5.9\n';
+  const files = {
+    'lib/Package.swift':
+      directive + '\nimport PackageDescription\nlet package = Package(name: "Store")',
+    'copy/Package.swift': directive + 'let text = "import PackageDescription"',
+    'Package.swift': 'import PackageDescription',
+    'View.swift': 'import SwiftUI',
+  };
+
+  expect(await toolSites('swiftpm', files)).toStrictEqual(['/lib/Package.swift:3']);
+});
+
+test('distinguishes MSBuild project roots from sources and foreign XML', async () => {
+  const files = {
+    'lib/View.csproj': '<Project Sdk="Microsoft.NET.Sdk"/>',
+    'native/App.vcxproj':
+      '<?xml version="1.0"?>\n<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><Import Project="a.props"/></Project>',
+    'wrong.csproj': '<Data><Project Sdk="Other"/></Data>',
+    'foreign.vcxproj': '<Project xmlns="urn:other" Name="App"/>',
+    'bad.csproj': '<Project>',
+    'View.cs': 'class View {}',
+  };
+
+  expect(await toolSites('msbuild', files)).toStrictEqual([
+    '/lib/View.csproj:1',
+    '/native/App.vcxproj:2',
+  ]);
+  expect(await toolSites('nuget', files)).not.toContain('/native/App.vcxproj');
+});
+
+test('requires flake inputs and outputs on the outer Nix attribute set', async () => {
+  const files = {
+    'cli/flake.nix': '{ inputs.pkgs.url = "path:./pkgs";\n outputs = inputs: {}; }',
+    'flake.nix': '{ inputs = {}; description = "outputs = inputs: {}"; }',
+    'other/flake.nix': '{ nested = { inputs = {}; outputs = x: x; }; }',
+    'broken/flake.nix': '{ inputs = {}; outputs = ; }',
+    'package.nix': '{ inputs = {}; outputs = x: x; }',
+  };
+
+  expect(await toolSites('nix', files)).toStrictEqual(['/cli/flake.nix:2']);
+});
+
+test('records literal pip installs in Docker build commands without mistaking uv for pip', async () => {
+  const files = {
+    Dockerfile: [
+      'FROM python',
+      'RUN uv pip install -r requirements.txt',
+      'RUN echo pip install -r requirements.txt',
+      'RUN python -m pip install -r requirements.txt',
+      'RUN pip install --no-cache-dir -r requirements.txt',
+      'RUN pip install --upgrade pip',
+      'RUN echo "pip install -r requirements.txt"',
+    ].join('\n'),
+    'requirements.txt': 'flask',
+  };
+
+  expect(await toolSites('pip', files)).toStrictEqual(['/Dockerfile:4', '/Dockerfile:5']);
+});
+
+test('locates pip in workflow run steps and ignores prose, uses and other shells', async () => {
+  const ci = '.github/workflows/test.yml';
+  const files = {
+    [ci]: [
+      'on: push',
+      'jobs:',
+      '  test:',
+      '    steps:',
+      '      - name: pip install -r requirements.txt',
+      '        run: |',
+      '          echo done',
+      '          pip install -r requirements.txt',
+      '      - run: python -m pip install --requirement deps.txt',
+      '      - run: uv pip install -r requirements.txt',
+      '      - run: pip install -r requirements.txt',
+      '        shell: python',
+      '      - uses: actions/setup-python@v5',
+    ].join('\n'),
+  };
+
+  expect(await toolSites('pip', files)).toStrictEqual(['/' + ci + ':8', '/' + ci + ':9']);
+});
+
+test('distinguishes Sass and PostCSS packages from styles, plugin names and local projects', async () => {
+  const files = {
+    'web/package.json': JSON.stringify({
+      devDependencies: { compiler: 'npm:sass@1', postcss: '^8' },
+    }),
+    'package.json': JSON.stringify({
+      dependencies: {
+        sass: 'workspace:*',
+        postcss: 'file:..',
+        'sass-parser': '1',
+        '@tailwindcss/postcss': '4',
+      },
+    }),
+    'web/main.scss': 'a { color: red }',
+    'web/main.css': 'a { color: red }',
+  };
+
+  expect(await toolSites('sass', files)).toStrictEqual(['/web/package.json']);
+  expect(await toolSites('postcss', files)).toStrictEqual(['/web/package.json']);
+});
+
+test('keeps individual Radix primitives next to a known package and excludes icons', async () => {
+  const files = {
+    'package.json': JSON.stringify({
+      dependencies: {
+        '@radix-ui/react-tooltip': '1',
+        '@radix-ui/react-label': '2',
+        '@radix-ui/react-dropdown-menu': '2',
+        '@radix-ui/react-icons': '1',
+        '@radix-ui/react-unknown': '1',
+      },
+    }),
+    'dialog/package.json': JSON.stringify({ dependencies: { '@radix-ui/react-dialog': '1' } }),
+  };
+  const result = await scan(files);
+  const evidence = result.toJson('').evidence;
+
+  expect(
+    evidence
+      .filter((item) => item.tech === 'radixui')
+      .map((item) => item.value)
+      .sort()
+  ).toStrictEqual([
+    '@radix-ui/react-dialog',
+    '@radix-ui/react-dropdown-menu',
+    '@radix-ui/react-label',
+    '@radix-ui/react-tooltip',
+  ]);
+  expect(await toolSites('radixicons', files)).toStrictEqual(['/package.json']);
+});
+
+function uvIndex(url: string): string {
+  return `version = 1\n[[package]]\nname = "demo"\nversion = "1"\nsource = { registry = "${url}" }`;
+}
+
+test('requires a locked PyPI registry and keeps credentials and private indexes out', async () => {
+  const project = '[project]\nname = "web"\nversion = "1"';
+  const files = {
+    'web/pyproject.toml': project,
+    'web/uv.lock': uvIndex('https://pypi.org/simple/'),
+    'mirror/pyproject.toml': project,
+    'mirror/uv.lock': uvIndex('https://pypi.org.example.org/simple'),
+    'local/pyproject.toml': project,
+    'local/uv.lock': uvIndex('https://pypi.org/simple').replace('registry =', 'url ='),
+    'unpaired/uv.lock': uvIndex('https://pypi.org/simple'),
+    'broken/pyproject.toml': project,
+    'broken/uv.lock': 'version = 1\n[[package',
+    'private/pyproject.toml': project,
+    'private/uv.lock': uvIndex('https://pypi.org@mirror.invalid/simple'),
+  };
+  const result = await scan(files);
+
+  expect(await toolSites('pypi', files)).toStrictEqual(['/web/uv.lock']);
+  expect(result.toJson('').evidence).toContainEqual(
+    expect.objectContaining({ tech: 'pypi', value: 'pypi.org' })
+  );
+});
+
+test('locates FFmpeg package operands in build instructions, including continued lines', async () => {
+  const files = {
+    Dockerfile: [
+      'FROM debian',
+      'RUN apt-get update && apt-get install -y \\',
+      '    ffmpeg --no-install-recommends',
+      'RUN echo apt-get install ffmpeg',
+      'RUN apt-get remove ffmpeg',
+      'RUN apt-get install -o ffmpeg',
+      'FROM alpine',
+      'RUN apk add --no-cache ffmpeg ffmpeg-libs',
+      'RUN apk add --virtual ffmpeg curl',
+      'RUN apk add ffprobe ffmpeg-libs',
+      'RUN pip install ffmpeg',
+    ].join('\n'),
+    'win/Dockerfile': 'FROM debian\r\nRUN apt-get install -y \\\r\n  curl \\\r\n  ffmpeg\r\n',
+    '.github/workflows/build.yml':
+      'on: push\njobs:\n  build:\n    steps:\n      - run: apk add --no-cache ffmpeg',
+  };
+
+  expect(await toolSites('ffmpeg', files)).toStrictEqual([
+    '/.github/workflows/build.yml:5',
+    '/Dockerfile:3',
+    '/Dockerfile:8',
+    '/win/Dockerfile:4',
+  ]);
+});
+
+test('finds a jsdom dependency independently of its Jest environment', async () => {
+  const files = {
+    'web/package.json': JSON.stringify({ devDependencies: { dom: 'npm:jsdom@27' } }),
+    'demo/package.json': JSON.stringify({
+      devDependencies: { '@types/jsdom': '1', 'jest-environment-jsdom': '1' },
+      jest: { testEnvironment: 'jsdom' },
+    }),
+  };
+
+  expect(await toolSites('jsdom', files)).toStrictEqual(['/web/package.json']);
+});
+
+test('finds Uvicorn in Python requirements and optional groups', async () => {
+  const files = {
+    'cli/requirements.txt': 'uvicorn[standard]==0.38.0',
+    'api/pyproject.toml': '[project]\nname="app"\n[project.optional-dependencies]\nweb=["uvicorn"]',
+    'other/requirements.txt': 'fastapi\nuvicorn-worker',
+  };
+
+  expect(await toolSites('uvicorn', files)).toStrictEqual([
+    '/api/pyproject.toml',
+    '/cli/requirements.txt',
+  ]);
+});
+
+test('finds reqwest on a Cargo member and a renamed crate, excluding local paths', async () => {
+  const files = {
+    'Cargo.toml': '[workspace]\nmembers=["api"]\n[workspace.dependencies.reqwest]\nversion="0.11"',
+    'api/Cargo.toml': '[package]\nname="api"\n[dependencies.reqwest]\nworkspace=true',
+    'app/Cargo.toml':
+      '[package]\nname="app"\n[dependencies]\nweb={package="reqwest",version="0.12"}',
+    'local/Cargo.toml': '[package]\nname="demo"\n[dependencies]\nreqwest={path="../lib"}',
+  };
+
+  expect(await toolSites('reqwest', files)).toStrictEqual(['/api/Cargo.toml', '/app/Cargo.toml']);
+});
+
+test('reads the CocoaPods version in a paired lock without evaluating Ruby', async () => {
+  const lock = 'PODS:\n  - Lib (1.0.0)\nCOCOAPODS: 1.16.2\n';
+  const files = {
+    'ios/Podfile': 'raise "do not run"',
+    'ios/Podfile.lock': lock,
+    'vendor/app/Podfile': 'target "Demo" do\nend',
+    'vendor/app/Podfile.lock': lock,
+    'alone/Podfile.lock': lock,
+    'nested/Podfile': 'target "Demo" do\nend',
+    'nested/Podfile.lock': 'other:\n  COCOAPODS: 1.16.2',
+    'invalid/Podfile': 'target "Demo" do\nend',
+    'invalid/Podfile.lock': 'COCOAPODS: [',
+    'fake/Podfile': 'target "Demo" do\nend',
+    'fake/Podfile.lock': 'COCOAPODS: unknown',
+  };
+
+  expect(await toolSites('cocoapods', files)).toStrictEqual([
+    '/ios/Podfile.lock',
+    '/vendor/app/Podfile.lock',
+  ]);
+});
+
+test('attributes Google Fonts to CSS API stylesheets and redacts their queries', async () => {
+  const files = {
+    'app/index.html': [
+      '<link rel="preconnect" href="https://fonts.googleapis.com">',
+      '<link rel="stylesheet"',
+      ' href="https://fonts.googleapis.com/css2?family=Inter&display=swap">',
+      '<link rel="stylesheet" href="//fonts.googleapis.com/css?family=Open+Sans">',
+      '<link rel="stylesheet" href="https://fonts.googleapis.com.invalid/css2?family=Other">',
+      '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap">',
+      '<link rel="stylesheet" href="https://fonts.googleapis.com/other?family=Other">',
+      '<link rel="stylesheet" href="https://user@fonts.googleapis.com/css?family=Other">',
+      '<link rel="preload" href="https://fonts.googleapis.com/css?family=Other">',
+      '<script src="https://fonts.googleapis.com/css?family=Other"></script>',
+    ].join('\n'),
+    'local/index.html': '<link rel="stylesheet" href="static/fonts.css">',
+    'vendor/lib/index.html':
+      '<link rel="stylesheet" href="//fonts.googleapis.com/css?family=Nunito">',
+  };
+
+  expect(await toolSites('googlefonts', files)).toStrictEqual([
+    '/app/index.html:3',
+    '/app/index.html:4',
+    '/vendor/lib/index.html:1',
+  ]);
+
+  const result = await scan(files, []);
+  const sites = result.toJson('').evidence.filter((entry) => entry.tech === 'googlefonts');
+
+  expect(new Set(sites.map((site) => site.value))).toStrictEqual(new Set(['fonts.googleapis.com']));
 });

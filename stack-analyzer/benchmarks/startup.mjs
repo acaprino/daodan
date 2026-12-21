@@ -21,8 +21,9 @@ const args = process.argv.slice(2);
 const maxIndex = args.indexOf('--max-ms');
 let maxMs;
 if (maxIndex !== -1) {
-  maxMs = Number(args[maxIndex + 1]);
-  if (args[maxIndex + 1] === undefined || !Number.isFinite(maxMs) || maxMs < 0) {
+  const rawMax = args[maxIndex + 1];
+  maxMs = Number(rawMax);
+  if (rawMax === undefined || rawMax.trim() === '' || !Number.isFinite(maxMs) || maxMs < 0) {
     usage('--max-ms needs a number of milliseconds');
   }
   args.splice(maxIndex, 2);

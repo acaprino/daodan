@@ -22,21 +22,24 @@ export type ViewNode = NodeSources & {
   lines?: number[]; members?: string[]; mark?: string | null; freshness?: string;
   evidence?: Evidence[]; projects?: Technology[]; other_dependencies?: number;
   surface?: string; ui_kind?: string; technology?: string; root?: string; flows?: ScreenFlow[];
-  lit?: number; dim?: boolean;
+  lit?: number; dim?: boolean; natures?: string[];
   manual?: boolean; conflict?: boolean; analysis_name?: string;
 };
 export type ViewEdge = {
   id?: string; source: string; target: string; counts: Record<string, number>; status?: string; conflict?: boolean;
-  evidence: EdgeEvidence[]; relations?: string[];
+  evidence: EdgeEvidence[]; relations?: string[]; generators?: string[]; families?: string[];
   through?: string[]; steps?: ViewEdge[];
   profile?: string; condition?: string;
 };
 export type OpenGroup = NodeSources & {
-  id: string; name: string; kind?: string; species?: string; parent: string | null;
+  id: string; name: string; kind?: string; species?: string; parent: string | null; natures?: string[];
   projects?: Technology[]; other_dependencies?: number;
   surface?: string; ui_kind?: string; technology?: string; root?: string; analysis_name?: string;
 };
-export type ViewGap = { refs?: string[]; reason: string; site?: string };
+export type ViewGap = {
+  refs?: string[]; reason: string; cause?: string; remedy?: string; site?: string; source?: string;
+  scope?: string; kind?: string; candidates?: string[]; offered?: string[];
+};
 export type View = {
   grouping: string; nodes: ViewNode[]; open: OpenGroup[]; edges: ViewEdge[]; files: number;
   levels?: string[]; natures?: string[]; mode?: string; absent?: string[];
@@ -74,7 +77,8 @@ export type FlowList = { flows: FlowSummary[]; profile?: string; profiles?: stri
 
 export type FlowRelation = {
   source: string; target: string; type: string; origin?: string; site?: string;
-  route?: string[]; confidence?: string; conflict?: boolean; label?: string;
+  route?: string[]; confidence?: string; handler_confidence?: string; conflict?: boolean; label?: string;
+  grades?: string[]; generators?: string[];
   profile?: string; condition?: string; profile_site?: string;
 };
 export type FlowStep = {
@@ -92,7 +96,7 @@ export type FlowGroup = {
 export type FlowToProve = {
   group: string; from: string; to: string; enters: string[]; leaves: string[]; reason: string;
 };
-export type FlowGap = { site?: string; reason: string };
+export type FlowGap = ViewGap;
 export type FlowDivergenceBranch = {
   profile: string;
   target: string;
@@ -110,6 +114,7 @@ export type FlowDivergence = {
 };
 export type FlowDetail = {
   flow: string; entry: string; complete: boolean; steps: FlowStep[];
+  evidence_summary?: { steps: number; observed_steps: number; observed_requests: number; uncertain_steps: number; gap_count: number };
   profile?: string;
   variants?: { name: string; profile?: string; condition?: string }[];
   divergences?: FlowDivergence[];
@@ -118,11 +123,6 @@ export type FlowDetail = {
 
 export type FilteredView = { nodes: ViewNode[]; open: OpenGroup[]; edges: ViewEdge[]; filtered: number };
 export type FlowEdge = { id: string; source: string; target: string; kinds: string[]; labels?: string[]; uncertain?: boolean };
-export type FlowOverlay = { edges: FlowEdge[]; steps: Map<string, number[]> };
-
-export const EMPTY_VIEW: View = {
-  grouping: 'modules', nodes: [], open: [], edges: [], files: 0, levels: [], gaps: [], meta: {}, unassigned: { count: 0 },
-};
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -296,33 +296,4 @@ export function filterView(view: View, text: string, selected: string | null = n
   const ids = new Set<string>([...keptNodes.map(n => n.id), ...keptOpen.map(g => g.id)]);
   const edges = view.edges.filter(edge => ids.has(edge.source) && ids.has(edge.target));
   return { nodes: keptNodes, open: keptOpen, edges, filtered: view.nodes.length - keptNodes.length };
-}
-
-// Lifts nothing (the server's `/api/flow` already projected steps to visible ends): builds canvas overlay edges and step badges.
-export function flowOverlay(flow: FlowDetail | null, visibleIds: ReadonlySet<string>): FlowOverlay {
-  const steps = new Map<string, number[]>();
-  if (!flow) return { edges: [], steps };
-  const addStep = (id: string, n: number) => {
-    if (!visibleIds.has(id)) return;
-    const list = steps.get(id);
-    if (!list) steps.set(id, [n]);
-    else if (!list.includes(n)) list.push(n);
-  };
-  const edges = new Map<string, FlowEdge>();
-  for (const step of flow.steps) {
-    addStep(step.source, step.n);
-    addStep(step.target, step.n);
-    if (step.source === step.target || !visibleIds.has(step.source) || !visibleIds.has(step.target)) continue;
-    const uncertain = Boolean(step.relation.conflict) || step.relation.confidence === 'uncertain';
-    const id = `flow:${step.source}->${step.target}${uncertain ? ' uncertain' : ''}`;
-    const edge = edges.get(id) ?? { id, source: step.source, target: step.target, kinds: [], uncertain };
-    if (!edge.kinds.includes(step.relation.type)) edge.kinds.push(step.relation.type);
-    if (step.relation.label) {
-      edge.labels ??= [];
-      if (!edge.labels.includes(step.relation.label)) edge.labels.push(step.relation.label);
-    }
-    edges.set(id, edge);
-  }
-  if (!steps.has(flow.entry) && visibleIds.has(flow.entry)) steps.set(flow.entry, [1]);
-  return { edges: [...edges.values()], steps };
 }

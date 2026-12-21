@@ -271,7 +271,8 @@ def _rows(context, folder: str, job: dict, component: dict, event: dict, types: 
     from daodan.core import entries
     file, cls = component["template"], component["class"]
     # shortcut: `(saved)`, an output of a child component, and `(click)`, an event of the DOM, are one reader's rows: the shape is
-    # classified once; the type-checker tells them apart (`getSymbolOfNode` of the event), which this source does not ask
+    # classified once; the type-checker tells them apart (`getSymbolOfNode` of the event), which this source does not ask; ask it
+    # when a project's entries are measured to take a child's output for a DOM event, or the reverse (`angular_templates.mjs`)
     shape = f"({event['name']})"
     line = context.inventory.text(file).split("\n")[event["line"] - 1]
     base = {"reader": entries.ATTRIBUTE, "shape": shape, "site": f"{file}:{event['line']}",
@@ -392,16 +393,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
 def from_record(report):
     """The rows this source persisted in the record of the entry points and its gaps there; a record made without the source, or where it was not
     needed, has none. The rows are the attribute reader's shape: `entries.compiled` merges them into the tree reader's."""
-    source = f"{NAME}@{VERSION}"
-    return ([row for row in report.get("framework_entries", ()) if source in row["sources"]],
-            [gap for gap in report["gaps"] if gap.get("source") == source])
+    return frameworks.from_record(report, NAME, VERSION)
 
 
 def recorded(manifest) -> list[dict]:
     """The rows persisted for a snapshot, none where there is no record of the entry points for it."""
-    from pathlib import Path
-    from daodan.core.entry_points import read_record
-    try:
-        return from_record(read_record(Path(manifest)))[0]
-    except (OSError, KeyError, TypeError, ValueError):
-        return []
+    return frameworks.recorded(manifest, NAME, VERSION)

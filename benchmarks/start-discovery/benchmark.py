@@ -71,7 +71,7 @@ def text_blob(root: Path, oid: str) -> str:
 
 def module_facts(manifest: Path) -> tuple[Module, ...]:
     graph = json.loads(graph_module.graph_name(manifest).read_text(encoding="utf-8"))
-    before = json.loads(premap.path(manifest).read_text(encoding="utf-8"))
+    before = premap.load_record(manifest)
     by_id = {unit["id"]: unit for unit in technologies.recorded(manifest).get("modules", ())}
     start_roots = {item["root"] for item in before.get("starts", ()) if item.get("root") is not None}
     manifests, techs, runnable = defaultdict(set), defaultdict(set), set()

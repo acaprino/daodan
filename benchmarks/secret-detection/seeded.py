@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -64,7 +65,7 @@ def values(repository: Path) -> list[dict]:
         if len(inputs) != 1:
             continue
         units = inputs[0].read_text(encoding="utf-8", errors="replace").encode("utf-16-le", "surrogatepass")
-        for message in json.loads(output.read_text())["messages"]:
+        for message in json.loads(output.read_text(encoding="utf-8"))["messages"]:
             start, end = message["range"]
             value = units[2 * start:2 * end].decode("utf-16-le", "replace")
             key = f"{message['ruleId']}/{message.get('messageId', '')}"
@@ -83,6 +84,7 @@ def main() -> int:
     measure = _measure()
     found = values(source(work))
     seeded = work / "seeded"
+    shutil.rmtree(seeded, ignore_errors=True)
     rows = {item["rule"]: {"sha256": hashlib.sha256(item["value"].encode()).hexdigest()[:16],
                            "length": len(item["value"]), "snapshot": item["snapshot"], "contexts": {}}
             for item in found}

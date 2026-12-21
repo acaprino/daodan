@@ -52,9 +52,8 @@ import sys
 import tempfile
 import threading
 import time
+from collections import Counter
 from pathlib import Path
-
-SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import egress_proxy  # noqa: E402
 from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
@@ -86,6 +85,8 @@ ASKER = contextvars.ContextVar("egress_asker", default="")  # the tool whose run
 PROJECT = contextvars.ContextVar("egress_project", default="")  # the analysed project's name (`within`); "" none
 FLAG = "flag"  # the author of the answers `--dangerously-allow-all-hosts` gives (`answered`)
 ALLOWS_ALL: set[str] = set()  # the projects this process analyses with the flag (`allowing_all`); its threads share it
+_ALLOWS_ALL_LOCK = threading.Lock()
+_ALLOWS_ALL_COUNTS: Counter[str] = Counter()
 
 
 def project_of(manifest: Path) -> str:
@@ -116,13 +117,17 @@ def allowing_all(project: str):
     """Within it this process answers the project's requests in the person's place (`collect`): "once" for a public
     host, "no" for the user's own network. `analysis` enters it for an analysis started with the flag, and a stage of
     that analysis in its own process enters it alone (`resolve_edges`): the answers are the analysis's, not the stage's."""
-    entered = project not in ALLOWS_ALL  # entered again within itself, the outer one ends it
-    ALLOWS_ALL.add(project)
+    with _ALLOWS_ALL_LOCK:
+        _ALLOWS_ALL_COUNTS[project] += 1
+        ALLOWS_ALL.add(project)
     try:
         yield
     finally:
-        if entered:
-            ALLOWS_ALL.discard(project)
+        with _ALLOWS_ALL_LOCK:
+            _ALLOWS_ALL_COUNTS[project] -= 1
+            if _ALLOWS_ALL_COUNTS[project] <= 0:
+                _ALLOWS_ALL_COUNTS.pop(project, None)
+                ALLOWS_ALL.discard(project)
 
 
 @contextlib.contextmanager

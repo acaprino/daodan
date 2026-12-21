@@ -38,7 +38,9 @@ function Open({ found }: { found: Unlinked }) {
   const { search, field, show, detail } = useFrame();
   const [{ query }, choose] = useChosen(STEP, FIRST);
   const rows = found.gaps.map((gap, index) => ({ ...gap, id: String(index) })).filter(row => has(`${row.site} ${row.symbol} ${row.reason}`, query));
-  if (!found.gaps.length) return <Empty title="Tutte le chiamate sono collegate" />;
+  if (found.available === false) return <Empty title="Collegamenti da verificare" description="I dati sulle chiamate non sono disponibili." />;
+  if (!found.gaps.length) return <Empty title="Nessuna chiamata irrisolta tra quelle analizzate"
+    description={found.source_gap_count ? 'Alcune fonti sono incomplete. Consulta le lacune della mappa.' : undefined} />;
   return <>
     <Search field={search} label="Cerca una chiamata" value={query} onChange={text => choose({ query: text })} said={plural(rows.length, 'chiamata', 'chiamate')}
       on={query !== ''} onClear={() => { choose(FIRST); field?.focus(); }} />
@@ -46,7 +48,9 @@ function Open({ found }: { found: Unlinked }) {
     {rows.length ? <ScrollArea bounded aria-label="Elenco delle chiamate non collegate"><ItemList aria-label="Chiamate non collegate">{rows.map(row =>
       <ItemRow key={row.id} title={<Text mono>{row.site}</Text>} wrapTitle description={row.reason} end={<Icon name="chevron" />} current={detail?.id === CALL && detail.key === row.id}
         onClick={() => show({ id: CALL, key: row.id, title: 'Chiamata non collegata', icon: 'link', name: row.site, content: <DescriptionList items={[
-          { name: 'Dove', value: row.site, code: true }, row.symbol ? { name: 'Funzione', value: row.symbol, code: true } : null, { name: 'Motivo', value: row.reason }]} /> })} />)}
+          { name: 'Dove', value: row.site, code: true }, row.symbol ? { name: 'Funzione', value: row.symbol, code: true } : null, { name: 'Motivo', value: row.reason },
+          row.candidates?.length ? { name: 'Destinazioni possibili', value: row.candidates.join(', '), code: true } : null,
+          row.remedy ? { name: 'Come verificare', value: row.remedy } : null]} /> })} />)}
     </ItemList></ScrollArea> : <Empty title="Nessuna chiamata trovata" description="Cambia la ricerca." />}
   </>;
 }

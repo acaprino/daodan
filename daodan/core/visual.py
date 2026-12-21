@@ -56,7 +56,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import card_store  # noqa: E402
 from daodan.core import confinement  # noqa: E402
-from daodan.core import edge_view  # noqa: E402
+from daodan.core import edge_view, flow_evidence  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import node_model  # noqa: E402
 from daodan.core.paths import inside  # noqa: E402
@@ -77,7 +77,14 @@ def sanitize_address(text: str) -> str:
     parts = urlsplit(text) if isinstance(text, str) else None
     if parts and parts.scheme and parts.netloc:
         host = parts.hostname or ""
-        netloc = f"{host}:{parts.port}" if parts.port else host
+        if ":" in host and not host.startswith("["):
+            host = f"[{host}]"
+        try:
+            port = parts.port
+        except ValueError:
+            netloc = parts.netloc.rsplit("@", 1)[-1]
+        else:
+            netloc = f"{host}:{port}" if port else host
         text = urlunsplit((parts.scheme, netloc, parts.path, "", ""))
     return secret_mask.tool_result({"address": text}).get("address", "")
 
@@ -240,7 +247,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     judged_by = {"origin": "model", "producer": runnable_task.NAME,
                  **({"version": str(runnable_rec["version"])} if type(runnable_rec.get("version")) in (int, str) else {}),
                  **({"model": runnable_rec["model"]} if isinstance(runnable_rec.get("model"), str) and runnable_rec["model"] else {})}
-    by_id = {}
+    by_id = {module["id"]: _module_ref(module) for module in graph.get("modules", [])}
     # Name the input that produced the module. Neither a toolchain it uses nor runnable's model wrote its name.
     module_sources = {
         "declared": {"producer": modules.DECLARED_FILE},
@@ -248,8 +255,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
         "build": {"producer": "module_derive"},
     }
     for module in graph.get("modules", []):
-        ref = _module_ref(module)
-        by_id[module["id"]] = ref
+        ref = by_id[module["id"]]
         external = module.get("location") == "external"
         kind = ref.split(":", 1)[0]
         verdict = classified.get(module["id"])
@@ -282,7 +288,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                              "reason": f"shared_member: {conflict.get('member')}"})
     for gap in graph.get("gaps", []):
         gaps.append({"refs": [by_id[item] for item in gap.get("modules", []) if item in by_id],
-                     "reason": gap.get("kind") or gap.get("reason") or json.dumps(gap, sort_keys=True)})
+                     **flow_evidence.gap(gap, "module")})
     for edge in graph.get("edges", []):
         if edge.get("source") in by_id and edge.get("target") in by_id:
             relation(edge["kind"], by_id[edge["source"]], by_id[edge["target"]], edge.get("status", "confirmed"),
@@ -311,9 +317,13 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
             parent, child = PurePosixPath(path).parent, file_ref
             while str(parent) not in ("", "."):
                 directory = f"directory:{parent.as_posix()}"
-                entity(directory, "directory", parent.name, path=parent.as_posix(), location="internal")
+                seen = directory in entities
+                if not seen:
+                    entity(directory, "directory", parent.name, path=parent.as_posix(), location="internal")
                 relation("contains", directory, child)
                 memberships.append({"member": child, "group": directory, "view": "physical"})
+                if seen:
+                    break
                 child, parent = directory, parent.parent
         if symbols:
             _symbols(store, paths, cards_path, entity, relation, gaps)
@@ -637,7 +647,7 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
     def step_row(edge: dict) -> dict:
         return {"source": ref(edge["from"]), "target": ref(edge["to"]), "type": edge["type"],
                 "origin": edge["origin"], "generators": edge_view.generators(edge), "site": edge["site"],
-                **{key: edge[key] for key in ("route", "confidence", "resolver", "conflict", "grades", "observed",
+                **{key: edge[key] for key in ("route", "confidence", "handler_confidence", "resolver", "conflict", "grades", "observed",
                                               "profile", "profile_site", "condition")
                    if key in edge}}
 
@@ -653,7 +663,8 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
         # A known handler can write on other paths even when the binding of this control is unproved.
         if reason := edge_view.uncertainty(entry):
             flow = {"nodes": [entry["symbol"]], "edges": [], "complete": False,
-                    "gaps": [{"site": entry["site"], "reason": reason}]}
+                    "gaps": [{**entry, "reason": reason, "kind": "unproved_entry",
+                              "remedy": "Verify which function handles the event at this site."}]}
             variants: list[dict] = []
         else:
             flow = flows.trace(links, entry["symbol"], "from")
@@ -672,7 +683,7 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
                     "complete": pflow["complete"],
                     "nodes": sorted({ref(node) for node in pflow["nodes"]}),
                     "steps": psteps,
-                    "gaps": [{k: gap[k] for k in ("site", "reason")} for gap in pflow["gaps"]],
+                    "gaps": flow_evidence.trace_gaps(pflow),
                 })
         if variants:
             # Keep only steps reachable along profile-compatible paths (`map-model.md`, «Following a flow across
@@ -701,10 +712,13 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
                     "complete": flow["complete"], "nodes": flow_nodes, "steps": steps,
                     **({"variants": variants} if variants else {}),
                     **({"divergences": divs} if divs else {}),
-                    "gaps": [{k: gap[k] for k in ("site", "reason")} for gap in flow["gaps"]]})
+                    "gaps": flow_evidence.trace_gaps(flow)})
     for gap in links["gaps"]:
         count = f" × {gap['count']}" if gap.get("reason") == "alert_without_entry" else ""
-        gaps.append({"refs": [ref(gap["symbol"])] if gap.get("symbol") else [], "reason": f"flow: {gap['reason']}{count} ({gap['site']})"})
+        gaps.append({**flow_evidence.gap(gap, "link"), "refs": [ref(gap["symbol"])] if gap.get("symbol") else [],
+                     "reason": f"flow: {gap['reason']}{count} ({gap['site']})", "cause": gap.get("cause") or gap["reason"]})
+    for gap in links.get("source_gaps", ()):
+        gaps.append({"refs": [], **flow_evidence.gap(gap, "entry_source")})
     return out, _link_relations(links)
 
 
@@ -1281,7 +1295,7 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
             if self.headers.get("Host") not in (origin[7:] for origin in origins):
                 return self._send(421, b"misdirected request", "text/plain; charset=utf-8")
             length = self.headers.get("Content-Length") or ""
-            length = int(length) if length.isdigit() else 0
+            length = int(length) if length.isascii() and length.isdigit() else 0
             if address.path in uploads:
                 if (self.headers.get("Origin") not in origins
                         or self.headers.get("Content-Type") != "application/octet-stream" or not self._authorized()):

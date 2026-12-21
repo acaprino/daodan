@@ -85,6 +85,12 @@ def test_a_quick_caller_then_the_whole_pipeline_gives_the_model_of_the_whole_pip
         deferred = json.loads(premap.path(quick).read_text(encoding="utf-8"))
         assert [source for source in deferred["sources"] if source.get("state") == "not_run"]  # the commands wait
         assert_pending_model(quick, name, deferred)
+        # A runner is available on resume, but only step 4 can retry deferred build models.
+        with mock.patch.object(premap, "write", side_effect=AssertionError("unexpected pre-map write")) as publish:
+            partial = pipeline.run(quick, start="find_entry_points", stop="find_entry_points")
+            assert "entry_points" in partial["find_entry_points"]
+            publish.assert_not_called()
+            assert premap.current(quick) == deferred
         pipeline.run(quick)
         _, alone = manifest_of(tmp_path / "alone", PROJECTS[name])
         pipeline.run(alone)

@@ -49,15 +49,14 @@ MAX_HELM_VALUES = 30
 MAX_YAML_NODES = 1_000_000  # what one text may expand to through its aliases and merge keys
 
 
-def _yaml_docs(text: str) -> list[dict[str, Any]]:
+def _yaml_docs_checked(text: str) -> tuple[list[dict[str, Any]], str | None]:
     """The mapping documents of `text` as plain data, read from PyYAML's nodes as `premap/compose.py` reads its
     own (the text is the project's): nothing tagged is constructed, a scalar is its text (None for a null), and
-    every node is counted each time an alias or a merge key repeats it, a text past `MAX_YAML_NODES` reading as
-    none."""
+    every node is counted each time an alias or a merge key repeats it, returning an error string on parse failure."""
     try:
         import yaml
     except ImportError:
-        return []
+        return [], None
     left = [MAX_YAML_NODES]
 
     def plain(node):
@@ -82,9 +81,13 @@ def _yaml_docs(text: str) -> list[dict[str, Any]]:
 
     try:
         nodes = yaml.compose_all(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
-        return [plain(node) for node in nodes if isinstance(node, yaml.MappingNode)]
-    except (yaml.YAMLError, RecursionError, ValueError):
-        return []
+        return [plain(node) for node in nodes if isinstance(node, yaml.MappingNode)], None
+    except (yaml.YAMLError, RecursionError, ValueError) as error:
+        return [], f"{type(error).__name__}: {error}"[:200]
+
+
+def _yaml_docs(text: str) -> list[dict[str, Any]]:
+    return _yaml_docs_checked(text)[0]
 
 
 def _text(value) -> str:
@@ -92,7 +95,16 @@ def _text(value) -> str:
     return value if isinstance(value, str) else ""
 
 
-def _parse_k8s_manifests(text: str) -> dict[str, Any]:
+def _mapping(value) -> dict[str, Any]:
+    return value if isinstance(value, dict) else {}
+
+
+def _ascii_int(value) -> int | None:
+    text = _text(value)
+    return int(text) if text.isascii() and text.isdigit() else None
+
+
+def _parse_k8s_manifests(text: str, docs: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """Extract workloads (`units`), services, images, env refs and ConfigMaps from rendered Kubernetes YAML."""
     units: set[str] = set()
     services: set[str] = set()
@@ -105,29 +117,29 @@ def _parse_k8s_manifests(text: str) -> dict[str, Any]:
     selectors: dict[str, dict] = {}
     service_ports: dict[str, list[dict[str, Any]]] = {}
 
-    for doc in _yaml_docs(text):
+    for doc in (_yaml_docs(text) if docs is None else docs):
         kind = _text(doc.get("kind"))
-        name = _text((doc.get("metadata") or {}).get("name"))
+        name = _text(_mapping(doc.get("metadata")).get("name"))
         if not name:
             continue
         if kind in WORKLOAD_KINDS:
             units.add(name)
-            spec = doc.get("spec") or {}
+            spec = _mapping(doc.get("spec"))
             template = doc if kind == "Pod" else (  # a Pod is its own template
-                spec.get("template") or ((spec.get("jobTemplate") or {}).get("spec") or {}).get("template") or {})
-            pod_spec = template.get("spec") or {} if isinstance(template, dict) else {}
-            held = ((template.get("metadata") or {}).get("labels") if isinstance(template, dict) else None) or {}
-            labels[name] = held if isinstance(held, dict) else {}
+                _mapping(spec.get("template")) or _mapping(_mapping(_mapping(spec.get("jobTemplate")).get("spec")).get("template")))
+            pod_spec = _mapping(template.get("spec"))
+            held = _mapping(_mapping(template.get("metadata")).get("labels"))
+            labels[name] = held
             containers = [c for c in (pod_spec.get("containers") or ()) if isinstance(c, dict)]
             imgs = [c["image"] for c in containers if _text(c.get("image"))]
             if imgs:
                 images[name] = imgs
-            opened = sorted({int(port["containerPort"]) for c in containers for port in (c.get("ports") or ())
-                             if isinstance(port, dict) and _text(port.get("containerPort")).isdigit()})
+            opened = sorted({parsed for c in containers for port in (c.get("ports") or ())
+                             if isinstance(port, dict) and (parsed := _ascii_int(port.get("containerPort"))) is not None})
             if opened:
                 ports[name] = opened
             refs = sorted({
-                _text((ef.get("configMapRef") or {}).get("name") or (ef.get("secretRef") or {}).get("name"))
+                _text(_mapping(ef.get("configMapRef")).get("name") or _mapping(ef.get("secretRef")).get("name"))
                 for c in containers
                 for ef in (c.get("envFrom") or ())
                 if isinstance(ef, dict)
@@ -144,14 +156,14 @@ def _parse_k8s_manifests(text: str) -> dict[str, Any]:
                 env_keys[name] = keys
         elif kind == "Service":
             services.add(name)
-            spec = doc.get("spec") or {}
+            spec = _mapping(doc.get("spec"))
             chosen = spec.get("selector")
             selectors[name] = chosen if isinstance(chosen, dict) and chosen else {}
-            listed = [{"port": int(item["port"]),
+            listed = [{"port": parsed,
                        **({"target": _text(item.get("targetPort"))} if _text(item.get("targetPort")) else {}),
                        **({"name": _text(item.get("name"))} if _text(item.get("name")) else {})}
                       for item in (spec.get("ports") or ()) if isinstance(item, dict)
-                      and _text(item.get("port")).isdigit()]
+                      and (parsed := _ascii_int(item.get("port"))) is not None]
             if listed:
                 service_ports[name] = listed
         elif kind == "ConfigMap":
@@ -197,13 +209,13 @@ def _skaffold_commands(files: list[str], read_text) -> list[dict[str, Any]]:
         return []
 
     root_files: list[str] = []
+    valid_files: list[str] = []
     all_profiles: set[str] = set()
-    found = False
     for rel in skaffold_files:
         docs = _yaml_docs(read_text(rel))
         if not any(_text(d.get("apiVersion")).startswith("skaffold/") for d in docs):
             continue
-        found = True
+        valid_files.append(rel)
         if "/" not in rel:
             root_files.append(rel)
         for doc in docs:
@@ -211,10 +223,10 @@ def _skaffold_commands(files: list[str], read_text) -> list[dict[str, Any]]:
                 if isinstance(item, dict) and _text(item.get("name")):
                     all_profiles.add(item["name"])
 
-    if not found:
+    if not valid_files:
         return []
     entry_file = "skaffold.yaml" if "skaffold.yaml" in root_files else (
-        root_files[0] if root_files else skaffold_files[0]
+        root_files[0] if root_files else valid_files[0]
     )
     cwd = posixpath.dirname(entry_file) or "."
     fname = posixpath.basename(entry_file)
@@ -323,7 +335,10 @@ def _local_dependencies(chart: str, files: set[str], read_text) -> list[str] | N
     places = [_text(item.get("repository")) for item in wanted]
     if not wanted or not all(place.startswith("file://") for place in places):
         return None
-    return [posixpath.normpath(posixpath.join(folder, place[len("file://"):])) for place in places]
+    resolved = [posixpath.normpath(posixpath.join(folder, place[len("file://"):])) for place in places]
+    if any(posixpath.isabs(path) or path == ".." or path.startswith("../") for path in resolved):
+        return None
+    return resolved
 
 
 def _helm_template(chart_dir: str, local: list[str] | None, extra: list[str]) -> list[str]:
@@ -430,8 +445,23 @@ def read(context: FactContext, described: list[NativeCommand], results: list[Com
                 "detail": f"{declared_in} ({tool} profile {prof}): {detail}",
             })
             continue
+        if res.get("truncated"):
+            gaps.append({
+                "kind": "model_failed",
+                "path": declared_in,
+                "detail": f"{declared_in} ({tool} profile {prof}): rendered output truncated",
+            })
+            continue
         rendered, _, described = (res.get("stdout") or "").partition(DIAGNOSED + "\n")
-        parsed = _parse_k8s_manifests(rendered)
+        docs, yaml_error = _yaml_docs_checked(rendered)
+        if yaml_error:
+            gaps.append({
+                "kind": "model_failed",
+                "path": declared_in,
+                "detail": f"{declared_in} ({tool} profile {prof}): {yaml_error}",
+            })
+            continue
+        parsed = _parse_k8s_manifests(rendered, docs=docs)
         artifacts = _artifacts(described) if tool == "skaffold" else []
         if artifacts:
             parsed["config"]["artifacts"] = artifacts

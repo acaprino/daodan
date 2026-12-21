@@ -274,6 +274,9 @@ def test_vago_and_mukade_resolve_safely_and_never_start_project_planted_binaries
     assert engines.MukadeRemote("https://api.example/v1", "m", seconds=10).run({"prompt": "p"})["state"] == "failed"
     bundled_vago = _planted(tools, "vago")
     bundled_mukade = _planted(tools, "mukade")
+    assert engines.vago_executable({"PATH": os.pathsep.join([".", str(tools)])}) == str(bundled_vago)
+    monkeypatch.setenv("PATH", str(tools))
+    assert engines.mukade_executable({}) is None
     env = {"DAODAN_TOOLS_DIR": str(tools), "PATH": "."}
     assert engines.vago_executable(env) == str(bundled_vago)
     assert engines.mukade_executable(env) == str(bundled_mukade)

@@ -81,6 +81,7 @@ def links(tmp_path_factory):
         return [{"root": "/work", "returncode": 0, "stderr": "", "stdout": "" if c["argv"][0] == "npx" else TYPEGEN}
                 for c in commands]
     _, manifest = manifest_of(tmp_path_factory.mktemp("declared-routes"), FILES)
+    premap.write(manifest)
     entry_points.write(manifest, sources=(noir, nextjs), runner=run)
     return flows.link_facts(manifest, flows.validate_rules(RULES))
 
@@ -201,6 +202,7 @@ def joined(tmp_path, source, files, run_source, endpoints):
             return [{"root": "/work", "returncode": 0, "stdout": json.dumps({"endpoints": endpoints}), "stderr": ""}]
         return run_source(commands)
     _, manifest = manifest_of(tmp_path, files)
+    premap.write(manifest)
     entry_points.write(manifest, sources=(noir, source), runner=run)
     return flows.cached_links(manifest, [])
 

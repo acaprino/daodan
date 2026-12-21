@@ -6,7 +6,7 @@ import { parse as parseToml } from 'smol-toml';
 import { l } from '../../../common/log.js';
 import { Payload } from '../../../payload/index.js';
 import { detectLicense } from '../licenses/index.js';
-import { closing, tokens } from '../manifestTokens.js';
+import { closing, sourceText, tokens } from '../manifestTokens.js';
 import { isRecord } from '../packageManifest.js';
 
 import type { ProviderFile } from '../../../provider/base.js';
@@ -54,17 +54,51 @@ function uvLocalSources(tool: unknown): Set<string> {
   return local;
 }
 
+// uv tree runs in the native model. For the static scan the v1 lock already
+// records the selected index. Never copy a URL or count an artifact as an index.
+function usesPyPI(text: string): boolean {
+  let lock: Record<string, unknown>;
+  try {
+    lock = parseToml(text);
+  } catch {
+    return false;
+  }
+  if (lock.version !== 1 || !Array.isArray(lock.package)) return false;
+  return lock.package.some((pkg: unknown) => {
+    if (!isRecord(pkg) || typeof pkg.name !== 'string' || !pkg.name || !isRecord(pkg.source))
+      return false;
+    const index = pkg.source.registry;
+    return index === 'https://pypi.org/simple' || index === 'https://pypi.org/simple/';
+  });
+}
+
 export const detectPythonLockfile: ComponentMatcher = async (files, provider) => {
   const manifests: Payload[] = [];
+  // uv's project layout pairs these siblings. A PEP 751 pylock file has no such owner.
+  const uvLock = files.find((item) => item.type === 'file' && item.name === 'uv.lock');
   for (const file of files) {
-    if (file.name === PROJECT) {
+    if (file.type === 'file' && file.name === PROJECT) {
       const content = await provider.open(file.fp);
       if (!content) {
         continue;
       }
 
       const pl = parsePyproject(content, file);
-      if (pl !== false) manifests.push(pl);
+      if (pl === false) continue;
+      if (uvLock) {
+        pl.addTech('uv', {
+          reason: ['uv.lock beside pyproject.toml'],
+          evidence: [{ kind: 'file', value: uvLock.name, path: uvLock.fp }],
+        });
+        const lock = await sourceText(provider, uvLock.fp);
+        if (lock && usesPyPI(lock)) {
+          pl.addTech('pypi', {
+            reason: ['PyPI registry in uv.lock'],
+            evidence: [{ kind: 'file', value: 'pypi.org', path: uvLock.fp }],
+          });
+        }
+      }
+      manifests.push(pl);
     } else if (
       file.type === 'file' &&
       (requirementsName.test(file.name) ||
@@ -245,6 +279,9 @@ function stringList(items: Token[], start: number): string[] | undefined {
  * Python and is never run; a computed value is not read.
  */
 function setupPy(content: string, site: { pl: Payload; file: string }): Dependency[] {
+  // Every accepted callee below ends in the literal name setup. Avoid parsing
+  // unrelated modules with this filename. Only the syntax tree can confirm a call.
+  if (!content.includes('setup')) return [];
   const lines: string[] = [];
   // Lezer identifies the actual keyword arguments and excludes assignments and
   // computed expressions. Reuse the literal reader without importing setup.py.

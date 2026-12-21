@@ -328,7 +328,7 @@ def test_an_image_plan_is_an_entry_of_the_module_that_builds_it(monkeypatch, tmp
 def test_recorded_rejects_v8_or_corrupt_runnable_box_and_build_envelope_emits_gap(tmp_path):
     """`delegated_tasks.recorded()` rejects v8 or corrupt `runnable-box.json`, and `visual.build_envelope()` skips partial
     v8 verdicts while recording an explicit gap."""
-    from daodan.core import snapshot, visual
+    from daodan.core import premap, snapshot, visual
     from daodan.core.snapshot_store import STORAGE_VERSION
 
     project = tmp_path / "proj"
@@ -339,6 +339,7 @@ def test_recorded_rejects_v8_or_corrupt_runnable_box_and_build_envelope_emits_ga
     manifest = run_dir / "snapshot" / "manifest.sqlite"
     manifest.parent.mkdir(parents=True)
     snapshot.read_project(project, manifest)
+    premap.write(manifest)  # step 4 owns the pre-map the envelope's stack reads
     (run_dir / "state.json").write_text(json.dumps({
         "snapshot": {"format": "sqlite", "storage_version": STORAGE_VERSION, "path": "snapshot/manifest.sqlite"},
     }), encoding="utf-8")

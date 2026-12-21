@@ -37,8 +37,6 @@ NEW, FALSE = "new", "false"
 # Evidence is free prose: a cited line of a map document (`05-risks.md:42`, in any folder) has no grammar to parse.
 # The map's own names, so the review's notes (`.team-review/01-context.md:3`) are not counted.
 MAP_LINE = re.compile(r"\b(?:" + "|".join(map(re.escape, PHASE_FILES)) + r"):\d+")
-# Where the map's evidence of a missed defect stopped on its way to a reviewer, in the order of the way.
-CAUSES = ("extraction", "selection", "delivery", "use", "interpretation")
 
 
 def cause(needs: list[str], run: dict) -> str | None:
@@ -150,9 +148,9 @@ def score(case: dict, run: dict, matches: dict[str, str], named: list[str] | Non
         "unjudged": unjudged,
         "tokens": run.get("tokens"),
         "seconds": run.get("seconds"),
-        "tokens_per_real_defect": run["tokens"] / real if real and run.get("tokens") else None,
+        "tokens_per_real_defect": run["tokens"] / real if real and run.get("tokens") is not None else None,
         "cost_usd": run.get("cost_usd"),
-        "cost_per_real_defect": run["cost_usd"] / real if real and run.get("cost_usd") else None,
+        "cost_per_real_defect": run["cost_usd"] / real if real and run.get("cost_usd") is not None else None,
         "provenance": dict(Counter(str(finding.get("premise_provenance") or "none") for finding in run["findings"])),
         "map_cited": sum(bool(MAP_LINE.search(str(finding.get("evidence") or ""))) for finding in run["findings"]),
         "map_read_rate": (run.get("map_use") or {}).get("map_read_rate"),

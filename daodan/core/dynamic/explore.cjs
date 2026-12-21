@@ -147,7 +147,8 @@ function align(a, b) {
 // refuses (`checkValidity()`: a `pattern`, a `max`) is said in `invalid`, and the form is not forced.
 // shortcut: a table by the type the HTML standard names, not a value derived from `pattern` or `step`; when a form is refused for a
 // constraint of its own, the entry says which and the form stays unsubmitted. Credentials are not guessed: the value is the same for
-// every field of a type, and a login answers with its own refusal.
+// every field of a type, and a login answers with its own refusal. Derive a value from the field's own constraint when `invalid`
+// names the same constraint on forms of more than one project of the corpus; credentials stay unguessed until the person gives them.
 const VALUES = { email: 'test@example.com', password: 'Test-password-1', url: 'https://example.com/', tel: '0123456789', search: 'test',
   date: '2000-01-01', time: '12:00', 'datetime-local': '2000-01-01T12:00', month: '2000-01', week: '2000-W01' };
 
@@ -419,7 +420,8 @@ async function exchangesOf(context, cdp, origin) {
 // the host after the copy and knows the values of `.env` files only. Error text and logs have no grammar to parse.
 // Each query is replaced as written, longest first so a shorter one never cuts a longer one, and before any text is
 // shortened: a cut query no longer equals the one sent.
-// shortcut: the query as the browser sent it; one the app prints decoded, without its `?` or cut stays as written.
+// shortcut: the query as the browser sent it; one the app prints decoded, without its `?` or cut stays as written. When a report
+// is found carrying a sent query in one of those forms, add that form of each query to `QUERIES`, with a test that fails today.
 const QUERIES = new Set();
 const sent = address => { try { const { search } = new URL(address); if (search.length > 1) QUERIES.add(search); } catch { /* not a URL */ } };
 const hide = text => [...QUERIES].sort((a, b) => b.length - a.length).reduce((said, query) => said.split(query).join('?[query]'), String(text));
@@ -713,7 +715,8 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
             // shortcut: structure is the role sequence; "as it was" is 90 % of it in common with a quarter of the common controls
             // renamed. A page redrawn into another structure, or with fewer names changed, reads as controls revealed; so does one
             // that is renamed and also shows new controls (a language toggle that draws a section): its renamed controls read as
-            // new too, are pressed twice and take places of the per-press cap, which `explore_cap` says when it cuts.
+            // new too, are pressed twice and take places of the per-press cap, which `explore_cap` says when it cuts. Retune the
+            // two thresholds from `entry.structure` when toggles or dialogs of more than one project read on the wrong side.
             const roles = list => list.map(c => c.role);
             const pairs = align(roles(before), roles(now));
             const renamed = pairs.filter(([i, j]) => before[i].name !== now[j].name).length;

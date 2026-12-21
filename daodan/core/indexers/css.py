@@ -10,7 +10,8 @@ A stylesheet has no calls. Its references are names the cascade resolves at run 
   `container-name` declarations, `@layer` the layer's first appearance in its file (that fixes the order);
 - `@import`, `@use`, `@forward`, `<link rel=stylesheet>` and a script's `import './x.css'` name a file of the
   project; a URL path (`/assets/x.css`) the checkout files ending with its longest tail (`url-suffix`); a sheet the
-  markup loads from outside the snapshot (a package, a vendored file, a CDN link) is read as an external sheet:
+  snapshot holds is parsed in full, including a bundled library's own references. A sheet loaded from
+  outside the snapshot (a package or CDN link) is read as an external sheet:
   the names it declares are external nodes, made when a reference reaches them, with the package and version its
   path, `package.json`, URL or leading comment states (`unknown` otherwise);
 - in a CSS Module `styles.foo` names the module's local `.foo` rules and, through `composes`, the rules of what
@@ -56,6 +57,7 @@ import urllib.parse
 from pathlib import Path
 
 from daodan.core.analysis_services import BatchParserRunner, IndexResult, ParserCall, ParserReply, ParserRunner
+from daodan.core.analyzer_strategy import ModuleIndexerAdapter
 from daodan.core import graph_algorithms
 from daodan.core.languages import stylesheet
 from daodan.core.tree_scope import DEPENDENCY_DIRS
@@ -163,6 +165,28 @@ NODE_OPTIONS = f"--max-old-space-size={HEAP_MB}"
 TIMEOUT = 3600
 
 
+class StylesheetStrategy(ModuleIndexerAdapter):
+    def snapshot_options(self, snapshot) -> dict:
+        """A bundled file can both use and declare styles. Keep its origin separate from the parser inputs."""
+        from daodan.core.service_registry import _is_excluded
+        options = super().snapshot_options(snapshot)
+        copied = tuple(item["path"] for item in snapshot.store.get("excluded") or ()
+                       if isinstance(item, dict) and item.get("why") == "vendored" and item.get("path"))
+        if copied:
+            bundled = {}
+            for path in options["files"]:
+                rel = snapshot.rel[path]
+                if _is_excluded(rel, copied):
+                    with snapshot.paths[rel].open(encoding="utf-8", errors="replace") as source:
+                        bundled[path] = sheet_package(source.read(600), path)
+            if bundled:
+                options["bundled"] = bundled
+        return options
+
+
+STRATEGY = StylesheetStrategy
+
+
 def expected_version(indexer: dict) -> str | None:
     versions = indexer.get("versions")
     return hashlib.sha256(versions.encode()).hexdigest()[:12] if isinstance(versions, str) and versions else None
@@ -190,10 +214,10 @@ def structure(record: dict) -> dict:
 
 
 def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str | None = None,
-          paths: dict | None = None, refused=(), declared: dict | None = None, engine=None) -> IndexResult:
-    """The analyzer's run: the graph over `files`, the snapshot's (its perimeter already left dependency directories
-    out), all Node parsers and project tools exclusively inside Daodan's container (`SandboxSession`,
-    `egress.preflight`), never on the host."""
+          paths: dict | None = None, refused=(), declared: dict | None = None, engine=None,
+          bundled: dict | None = None) -> IndexResult:
+    """The graph over the full input set, all Node parsers and project tools exclusively inside Daodan's container
+    (`SandboxSession`, `egress.preflight`), never on the host."""
     from daodan.core import sandbox_factory
     from . import runtime
     project_dir = Path(project_dir).resolve()
@@ -211,7 +235,7 @@ def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str 
             tailwind = tailwind_runner(project_dir, Path(work_dir), refused, declared=declared,
                                        engine=engine, session=session)
             runner = node_runner(project_dir, Path(work_dir), engine=engine, session=session, declared=declared)
-            built = run(project_dir, runner, files, tailwind=tailwind,
+            built = run(project_dir, runner, files, tailwind=tailwind, bundled=bundled,
                         program={"tsconfig": tsconfig, "paths": paths})
         except runtime.Unavailable as error:
             return runtime.refused(NAME, None, error)
@@ -464,8 +488,8 @@ def _batched_runner(runner: ParserRunner, calls: list[ParserCall]) -> ParserRunn
 
 
 def walk(project_dir: Path) -> list[str]:
-    """The project's stylesheet, markup and script files, outside dot and dependency directories (the snapshot's
-    perimeter, `tree_scope.DEPENDENCY_DIRS`); the ones no reader takes included, to be listed as missing."""
+    """The project's stylesheet, markup and script files, outside dot and dependency directories
+    (`tree_scope.DEPENDENCY_DIRS`) for standalone parser fixtures. The pipeline supplies the snapshot's files."""
     return sorted(path.relative_to(project_dir).as_posix() for path in Path(project_dir).rglob("*")
                   if path.is_file() and path.suffix.lower() in SUFFIXES
                   and not any(part in DEPENDENCY_DIRS or part.startswith(".")
@@ -491,7 +515,7 @@ def _embedded(styles) -> list[dict]:
 
 
 def run(project_dir: Path, runner: ParserRunner, files: list[str] | None = None, units: list | None = None,
-        remote: dict | None = None, tailwind=None, program: dict | None = None) -> dict:
+        remote: dict | None = None, tailwind=None, program: dict | None = None, bundled: dict | None = None) -> dict:
     """The adapters over a project, then the graph. `runner` runs an engine script in the project's root
     (`css_sass`), and raises `runtime.Unavailable` when an engine cannot run; `tailwind`, the runner of the project's
     Tailwind (`tailwind_runner`), which also runs the scripts' program, else `runner`; `program`, the scripts'
@@ -552,9 +576,12 @@ def run(project_dir: Path, runner: ParserRunner, files: list[str] | None = None,
             engines.append(found["indexer"])
         return found
     try:
-        return graph(project_dir, records, tailwind, files, engines, missing, units, remote, reader=reader)
+        return graph(project_dir, records, tailwind, files, engines, missing, units, remote, reader=reader,
+                     bundled=bundled)
     finally:
         _RESTORED.pop(project_dir, None)
+        _CHECKOUT.pop(project_dir, None)
+        _ALIASES.pop(project_dir, None)
         if restored["folder"]:
             shutil.rmtree(restored["folder"], ignore_errors=True)
 
@@ -590,13 +617,18 @@ def restored_sheets(answer: tuple) -> dict:
                "peak_mb": None, **({"error": (data or {}).get("error") or run.get("reason")}
                                    if not data or data.get("error") else {})}
     folder = Path(tempfile.mkdtemp(prefix="daodan-sheets-")).resolve() if data and data.get("files") else None
-    for rel, text in ((data or {}).get("files") or {}).items():
-        target = (folder / rel).resolve()
-        # Only a package's file, below the folder: a name is the package's, never a path out of it on this host.
-        if "\\" in rel or ":" in rel or "node_modules" not in rel.split("/") or not target.is_relative_to(folder):
-            continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding="utf-8")
+    try:
+        for rel, text in ((data or {}).get("files") or {}).items():
+            target = (folder / rel).resolve()
+            # Only a package's file, below the folder: a name is the package's, never a path out of it on this host.
+            if "\\" in rel or ":" in rel or "node_modules" not in rel.split("/") or not target.is_relative_to(folder):
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+    except BaseException:
+        if folder is not None:
+            shutil.rmtree(folder, ignore_errors=True)
+        raise
     return {"folder": folder, "indexer": indexer}
 
 
@@ -724,11 +756,6 @@ def component_files(runner: ParserRunner, project_dir: Path, files: list[str], *
     return {"records": records, "missing": missing, "indexers": indexers}
 
 
-def less_sheets(runner: ParserRunner, project_dir: Path, files: list[str]) -> dict:
-    """The Less files through Less's own parser (`css_less`), as records."""
-    return engine_sheets(runner, css_less, "less", project_dir, files)
-
-
 def engine_sheets(runner: ParserRunner, engine: ItemParser, dialect: str, project_dir: Path, files: list[str], words: bool = False,
                   styles: list[dict] = ()) -> dict:
     """The files of one dialect through its own parser, as records. `words`: each item says whether it is a CSS Module
@@ -757,11 +784,6 @@ def engine_sheets(runner: ParserRunner, engine: ItemParser, dialect: str, projec
         except RecursionError:
             missing[style["rel"]] = "partly read: a style text is nested too deep to walk"
     return {"indexer": parsed["indexer"], "records": records, "missing": missing}
-
-
-def sass_sheets(runner: ParserRunner, project_dir: Path, files: list[str]) -> dict:
-    """The SCSS and indented Sass files through the official Sass parser (`css_sass`), as records."""
-    return engine_sheets(runner, css_sass, "scss", project_dir, files)
 
 
 # Reading: stylesheets and markup into records.
@@ -1595,7 +1617,7 @@ def var_refs(text: str, rel: str, line: int, source: str, chain=(), strings: boo
     """Every `var(--x)` of a CSS text, outside its strings unless `strings` is False (a script's literal, quotes
     and all); the line of each counted inside the text."""
     plain = stylesheet.blank_strings(text, preserve_newlines=True) if strings else text
-    return [_ref("custom-property", m.group(1), m.group(1), rel, line + text[:m.start()].count("\n"), source, chain,
+    return [_ref("custom-property", m.group(1), m.group(1), rel, line + text.count("\n", 0, m.start()), source, chain,
                  fallback=(m.group(2) or "").strip() or None) for m in VAR_RE.finditer(plain)]
 
 
@@ -1695,12 +1717,12 @@ class _Markup(html.parser.HTMLParser):
 
         def at(name: str) -> int:
             found = re.search(r"(?<![\w-])" + re.escape(name) + r"\s*=", raw, re.I)
-            return line + raw[:found.start()].count("\n") if found else line
+            return line + raw.count("\n", 0, found.start()) if found else line
         values = {}
         # Angular bindings keep their case only in the raw tag: `[class.isActive]`, `[ngClass]`, `[class]`.
         for match in re.finditer(r"\[(ngClass|class(?:\.([\w-]+))?)\]\s*=\s*(\"([^\"]*)\"|'([^']*)')", raw):
             expr = match.group(4) if match.group(4) is not None else match.group(5)
-            where = line + raw[:match.start()].count("\n")
+            where = line + raw.count("\n", 0, match.start())
             if match.group(2):
                 alts, chain = [[{"s": match.group(2)}]], ["[class.x]"]
             else:
@@ -1714,8 +1736,8 @@ class _Markup(html.parser.HTMLParser):
             if name in ("class", "id"):
                 parts, last = [], 0
                 for match in TAG_RE.finditer(value):
-                    tag = "ejs" if match.group().startswith("<%") else "template-tag"
-                    parts += [{"s": value[last:match.start()]}, {"h": tag, "x": match.group(), "ctx": tag}]
+                    hole_kind = "ejs" if match.group().startswith("<%") else "template-tag"
+                    parts += [{"s": value[last:match.start()]}, {"h": hole_kind, "x": match.group(), "ctx": hole_kind}]
                     last = match.end()
                 parts.append({"s": value[last:]})
                 self.out.append({"t": "classes", "kind": name, "file": self.rel, "line": at(name), "from": self.rel,
@@ -1737,12 +1759,39 @@ class _Markup(html.parser.HTMLParser):
             self._style(data, self.getpos()[0] - 1)
 
 
+_MAX_NG_ALTS = 64
+
+
+def _unwrap_outer_parens(expr: str) -> str:
+    while expr.startswith("(") and expr.endswith(")"):
+        depth, quote, escaped, matched = 0, "", False, True
+        for idx, ch in enumerate(expr):
+            if quote:
+                if escaped:
+                    escaped = False
+                elif ch == "\\":
+                    escaped = True
+                elif ch == quote:
+                    quote = ""
+            elif ch in "'\"":
+                quote = ch
+            elif ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0 and idx < len(expr) - 1:
+                    matched = False
+                    break
+        if not matched or depth != 0:
+            break
+        expr = expr[1:-1].strip()
+    return expr
+
+
 def ng_class(expr: str) -> list:
     """An Angular class binding's alternatives, read as `css_typescript.js` reads a class expression: a string, an
     array (side by side), an object (each key), a condition, `+`; any other value is a hole of its kind."""
-    expr = expr.strip()
-    while expr.startswith("(") and expr.endswith(")"):
-        expr = expr[1:-1].strip()
+    expr = _unwrap_outer_parens(expr.strip())
     quoted = re.fullmatch(r"'([^']*)'|\"([^\"]*)\"", expr)
     if quoted:
         return [[{"s": quoted.group(1) if quoted.group(1) is not None else quoted.group(2)}]]
@@ -1766,7 +1815,10 @@ def ng_class(expr: str) -> list:
     if len(terms) > 1:
         alts = [[]]
         for term in terms:
-            alts = [a + [p if "s" in p else {**p, "ctx": "concatenation"} for p in b] for a in alts for b in ng_class(term)]
+            rhs = ng_class(term)
+            if len(alts) * len(rhs) > _MAX_NG_ALTS:
+                return [[{"h": "expression", "x": expr[:120]}]]
+            alts = [a + [p if "s" in p else {**p, "ctx": "concatenation"} for p in b] for a in alts for b in rhs]
         return alts
     kind = "variable" if re.fullmatch(r"[A-Za-z_$][\w$]*", expr) else \
         "property" if re.fullmatch(r"[\w$.]+", expr) else "expression"
@@ -1935,7 +1987,7 @@ def remote_package(url: str) -> dict:
 
 
 def sheet_package(text: str, rel: str) -> dict:
-    """The package and version of a checkout file outside the snapshot: from its leading comment, else from the
+    """The package and version of a checkout file: from its leading comment, else from the
     folder after a dependency directory in its path (`vendor/bootstrap-5.3.0/`), else `unknown`."""
     banner = BANNER_RE.match(text[:600].lstrip("﻿"))
     if banner:
@@ -2048,13 +2100,17 @@ def aliases(project_dir: Path) -> list[tuple[str, list[Path]]]:
         options = data.get("compilerOptions") or {}
         base = (path.parent / options.get("baseUrl", ".")).resolve()
         for pattern, targets in (options.get("paths") or {}).items():
-            if isinstance(targets, list) and pattern not in found:
-                found[pattern.rstrip("*")] = [(base / target.rstrip("*")).resolve() for target in targets
-                                              if isinstance(target, str)]
+            prefix = pattern.rstrip("*")
+            if isinstance(targets, list) and prefix not in found:
+                found[prefix] = [(base / target.rstrip("*")).resolve() for target in targets
+                                 if isinstance(target, str)]
         extends = data.get("extends")
         for parent in ([extends] if isinstance(extends, str) else extends or []):
             if isinstance(parent, str) and parent.startswith("."):
-                read((path.parent / parent).resolve(), depth + 1)
+                resolved = (path.parent / parent).resolve()
+                if not resolved.is_file() and not parent.endswith(".json"):
+                    resolved = (path.parent / f"{parent}.json").resolve()
+                read(resolved, depth + 1)
         for reference in data.get("references") or []:
             if isinstance(reference, dict) and isinstance(reference.get("path"), str):
                 target = (path.parent / reference["path"]).resolve()
@@ -2103,12 +2159,26 @@ def _component_file(project_dir: Path, importer: str, spec: str, name: str, in_s
     if target is None or target.endswith(tuple(COMPONENTS)):
         return target
     try:
-        text = (project_dir / target).read_text(encoding="utf-8")
-    except (OSError, UnicodeError):
+        raw = (project_dir / target).read_bytes()
+    except OSError:
         return None
-    for match in re.finditer(r"export\s*\{([^}]*)\}\s*from\s*['\"]([^'\"]+)['\"]", text):
-        if re.search(r"\bdefault\s+as\s+" + re.escape(name) + r"\b", match.group(1)):
-            return _module_file(project_dir, target, match.group(2), None, in_snapshot)
+    from daodan.core.languages._treesitter import get_parser, nodes_of_types
+    loaded = get_parser("tsx" if target.endswith((".tsx", ".jsx")) else "typescript")
+    if loaded is None:
+        return None
+    root = loaded[0].parse(raw).root_node
+    for stmt in nodes_of_types(root, ("export_statement",)):
+        source_node = stmt.child_by_field_name("source")
+        if source_node is None:
+            continue
+        for spec_node in nodes_of_types(stmt, ("export_specifier",)):
+            exported_name = spec_node.child_by_field_name("name")
+            alias_node = spec_node.child_by_field_name("alias")
+            if (exported_name is not None and alias_node is not None
+                    and exported_name.text == b"default"
+                    and alias_node.text.decode("utf-8", errors="replace") == name):
+                reexport_spec = source_node.text.decode("utf-8", errors="replace").strip("'\"")
+                return _module_file(project_dir, target, reexport_spec, None, in_snapshot)
     return None
 
 
@@ -2199,7 +2269,8 @@ def load_units(refs: list, imports: dict, loads: dict, in_snapshot: set, read: s
 
 
 def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[str], engines: list[dict],
-          missing: dict, units: list | None = None, remote: dict | None = None, reader=None) -> dict:
+          missing: dict, units: list | None = None, remote: dict | None = None, reader=None,
+          bundled: dict | None = None) -> dict:
     """The common graph from the adapters' records: nodes, arcs (`uncertain` with every candidate when the cascade
     picks one at run time), holes; Tailwind's verdict on class tokens in `tailwind`.
 
@@ -2220,10 +2291,13 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
     in_snapshot, read, cssinjs = set(files), set(), {}
     pending, sheets = {}, set()  # external names, made into nodes when a reference reaches them; sheets read
     sheet_of = {}  # an external name: the sheet that declares it
+    # Keep the actual declaration ID and location, including for links from one bundled source to another.
+    # A checkout dependency says nothing about authorship or installation.
+    bundled = bundled or {}
 
     def node(identity, kind, rel, line, external=None):
         return nodes.setdefault(identity, {"id": identity, "kind": kind, "file": rel, "line": line,
-                                           "external": external})
+                                           "external": external or bundled.get(rel)})
 
     owned = collections.defaultdict(list)  # a node's names
 
@@ -2386,7 +2460,7 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
                     names[key].append(target)
 
     def load(found, ref):
-        """Read the sheet an import reaches when it is outside the snapshot: a checkout file, a package, a URL."""
+        """Read the sheet an import reaches when it is outside the files handed: a checkout file, a package, a URL."""
         rels = [found[1]] if found[0] == "project" else found[1] if found[0] == "ambiguous" else []
         for rel in rels:
             if rel not in in_snapshot and rel.lower().endswith(STYLESHEETS):

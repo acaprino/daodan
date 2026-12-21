@@ -208,25 +208,17 @@ def _tokens(index, rel: str) -> list[tuple[int, int, str, bytes]]:
     no name), so a name in them is no token here."""
     key = (rel, "tokens")
     if key not in index._trees:
-        from daodan.core.languages._treesitter import get_parser
+        from daodan.core.languages._treesitter import descendants, get_parser
         loaded = get_parser(_language(index, rel))
         try:
             source = (index.root / rel).read_bytes()
         except OSError:
             source = None
-        out = []
-        cursor = loaded[0].parse(source).walk() if loaded and source is not None else None
-        while cursor is not None:
-            node = cursor.node
-            if node.child_count == 0 and not node.is_missing:
-                out.append((node.start_point[0] + 1, node.start_point[1], node.type, node.text))
-            if cursor.goto_first_child() or cursor.goto_next_sibling():
-                continue
-            while cursor.goto_parent():
-                if cursor.goto_next_sibling():
-                    break
-            else:
-                cursor = None
+        out = [
+            (node.start_point[0] + 1, node.start_point[1], node.type, node.text)
+            for node in (descendants(loaded[0].parse(source).root_node) if loaded and source is not None else ())
+            if node.child_count == 0 and not node.is_missing
+        ]
         index._trees[key] = out
     return index._trees[key]
 

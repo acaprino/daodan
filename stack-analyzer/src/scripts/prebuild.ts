@@ -19,8 +19,13 @@ async function ensureIndexFiles(rulesFolder: string): Promise<void> {
     let imports = '';
 
     for (const file of files) {
-      if (file !== 'index.ts' && file.endsWith('.ts')) {
-        imports += `import './${file.replace('.ts', '.js')}';\n`;
+      if (
+        file !== 'index.ts' &&
+        file.endsWith('.ts') &&
+        !file.endsWith('.test.ts') &&
+        !file.endsWith('.d.ts')
+      ) {
+        imports += `import './${file.slice(0, -3)}.js';\n`;
       }
     }
 
@@ -34,14 +39,14 @@ await ensureIndexFiles(path.join(import.meta.dirname, '../rules'));
 await import('../rules/index.js');
 
 await (async (): Promise<void> => {
-  const list: string[] = registeredRules
-    .sort((a, b) => (a.tech > b.tech ? 1 : -1))
+  const list: string[] = [...registeredRules]
+    .sort((a, b) => (a.tech < b.tech ? -1 : a.tech > b.tech ? 1 : 0))
     .map(({ tech, name, type }) => {
       return `listTech.push({ key: ${JSON.stringify(tech)}, name: ${JSON.stringify(name)}, type: ${JSON.stringify(type)} });`;
     });
 
   await fs.writeFile(
-    './src/common/techs.generated.ts',
+    path.join(import.meta.dirname, '../common/techs.generated.ts'),
     `import type { AllowedKeys, TechItem } from '../types/techs.js';
 
 export const listTech: TechItem[] = [];

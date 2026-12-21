@@ -132,6 +132,13 @@ def main(argv: list[str] | None = None) -> int:
     if not manifest.is_file():
         print(json.dumps({"error": f"no such manifest: {manifest}"}), file=sys.stderr)
         return 2
+    from daodan.core import premap
+    try:
+        premap.check_output(manifest, args.report_out)
+        premap.check_output(manifest, args.out)
+    except ValueError as error:
+        print(json.dumps({"error": str(error)}), file=sys.stderr)
+        return 2
     if args.whole_pass:
         # The detached pass runs every step: `recognize_stack`, `find_modules` and `find_entry_points` keep their records
         # while they are fresh, and run the model commands still unrun.
@@ -149,7 +156,11 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"available": report.get("available", False), "languages": report.get("languages", {}),
                           "assembly": assembly}, indent=2, sort_keys=True))
         return 0 if assembly["state"] != "failed" and (report.get("available") or not report.get("languages")) else 1
-    report = _stage(args, manifest)
+    try:
+        report = _stage(args, manifest)
+    except premap.Unavailable as error:
+        print(json.dumps({"error": str(error), "remedy": error.remedy}), file=sys.stderr)
+        return 1
     report_out = None
     if args.report_out is not None:
         report_out = args.report_out.resolve()

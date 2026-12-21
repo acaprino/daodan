@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 
+from daodan.core.pipeline import FindModules
 from daodan.core import premap
 from daodan.core.premap import compose
 from daodan.core import snapshot
@@ -146,5 +147,5 @@ def test_installing_yaml_refreshes_a_cached_scan_with_an_unavailable_reader(tmp_
     finally:
         importlib.reload(reader)
     assert premap.state(manifest, sources=(reader,))["state"] == "stale"
-    warm = premap.ensure(manifest, sources=(reader,))
+    warm = FindModules.ensure_premap(manifest, sources=(reader,))
     assert [s["name"] for s in warm["configured_services"]] == ["mailpit"]

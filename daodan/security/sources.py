@@ -28,24 +28,36 @@ ADVISORIES = {"GHSA", "MAL", "PYSEC", "RUSTSEC"}
 HOURLY = {"epss", "cycles"}
 
 
+_MAX_ARCHIVE_BYTES = 4 << 30
+_MAX_ADVISORY_BYTES = 16 << 20
+
+
 def _advisories(stream, eco):
     with zipfile.ZipFile(stream) as archive:
-        if sum(info.file_size for info in archive.infolist()) > 4 << 30:
+        if sum(info.file_size for info in archive.infolist()) > _MAX_ARCHIVE_BYTES:
             raise ValueError("archive too large")
+        total = 0
         for member in archive.infolist():
             ident = member.filename.removesuffix(".json")
             source = ident.partition("-")[0]
             if source not in ADVISORIES:
                 continue
-            if member.file_size > 16 << 20:
+            if member.file_size > _MAX_ADVISORY_BYTES:
                 raise ValueError("advisory too large")
-            record = json.loads(archive.read(member))
+            with archive.open(member) as raw:
+                payload = raw.read(_MAX_ADVISORY_BYTES + 1)
+            if len(payload) > _MAX_ADVISORY_BYTES:
+                raise ValueError("advisory too large")
+            total += len(payload)
+            if total > _MAX_ARCHIVE_BYTES:
+                raise ValueError("archive too large")
+            record = json.loads(payload)
             if record["id"] != ident:
                 raise ValueError("wrong advisory identifier")
             if record.get("withdrawn"):
                 continue
-            for affected in record["affected"]:
-                package = affected.get("package", {})
+            for affected in record.get("affected") or ():
+                package = affected.get("package") or {}
                 if package.get("ecosystem") != ECOSYSTEMS[eco]:
                     continue
                 severity = (record.get("database_specific") or {}).get("severity")

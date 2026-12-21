@@ -161,7 +161,12 @@ def write_graph(manifest: Path, *, edges: bool = True, record=None, inventory=No
             previous = None
     stamp = _edges_stamp(manifest)
     if record is None:
-        record = _premap_record(manifest)
+        if previous and previous.get("premap_digest") and not previous.get("premap_in_memory"):
+            # A resumed assembly must not erase the build units when their model becomes unavailable.
+            from daodan.core import premap
+            record = premap.load_record(manifest)
+        else:
+            record = _premap_record(manifest)
     with open_snapshot(manifest) as store:
         digest = inventory_digest(store)
         before = _inputs_digest(manifest, store, digest)
@@ -199,8 +204,7 @@ def _premap_record(manifest: Path) -> dict | None:
     """The pre-map beside the manifest when it is this snapshot's; None without one, so the graph is `derive`'s alone."""
     from daodan.core import premap  # imports this module
     try:
-        record = premap.load_record(manifest)
-        return record if premap.binding_matches(manifest, record["binding"]) else None
+        return premap.load_record(manifest)
     except (OSError, ValueError, KeyError):
         return None
 
@@ -260,14 +264,21 @@ def _complete(manifest: Path, before: dict) -> dict:
     return {**graph_state(manifest), "action": "completed"}
 
 
-def ensure_graph(manifest: Path, *, check: bool = False) -> dict:
-    """The whole graph, as every reader and the `union` step need it: a structure-only graph gets its edges here."""
-    before = graph_state(manifest)
+def ensure_graph(manifest: Path, *, check: bool = False, require_premap: bool = False) -> dict:
+    """Complete the graph. Pipeline assembly needs Step 4's current model even on a cache hit.
+
+    Standalone readers can also work with an in-memory model or a caller-selected subset of sources.
+    """
+    record = None
+    if require_premap:
+        from daodan.core import premap
+        record = premap.current(manifest)
+    before = graph_state(manifest, record=record)
     if before["state"] == "fresh" and before.get("structure_only") and not check:
         return _complete(manifest, before)
     if before["state"] == "fresh" or check:
         return {**before, "action": "none" if before["state"] == "fresh" else "reported"}
-    return _ensured(manifest, before, edges=True)
+    return _ensured(manifest, before, edges=True, record=record)
 
 
 def sync_with_premap(manifest: Path, premap_record: dict) -> dict:

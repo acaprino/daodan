@@ -77,6 +77,7 @@ def test_one_endpoint_outside_the_project_survives_as_a_gap_beside_the_valid_rou
                 "handler": {"path": file, "name": "save", "line": 1}}
     run = Mock(return_value=[{"root": "/work", "returncode": 0, "stderr": "", "stdout": json.dumps({"endpoints": [
         route("/bad", "/other/api.py"), route("/save", "/work/api.py")]})}])
+    premap.write(manifest)
     entry_points.write(manifest, sources=(noir,), runner=run)
     for _ in range(2):
         rows, gaps = evidence(manifest)
@@ -123,6 +124,7 @@ def test_the_entry_points_follow_the_frameworks_of_the_stack_record_of_its_inven
                        "signs": [{"source": "stack-analyser", "strength": strength}]} for ident in ids]})
 
     stack(["nodejs"])
+    premap.write(manifest)
     record = entry_points.ensure(manifest, sources=(noir, nextjs), runner=run)
     assert [s["source"].partition("@")[0] for s in record["sources"]] == ["noir"] and nextjs.NAME not in asked
     assert entry_points.state(manifest, sources=(noir, nextjs), runner=run)["state"] == "fresh"

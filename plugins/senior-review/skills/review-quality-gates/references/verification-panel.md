@@ -27,17 +27,21 @@ Each verifier opens the relevant source once and runs three checks in order:
    load-bearing premise across callers and alternate paths (especially when
    `premise_provenance` is `shared-context`/`mixed` or carries universal/negative
    quantifiers like `no`, `never`, `cannot`, `always`, `only`), and confirm the
-   buggy path is reachable. When a container reproduction grant is active, the
+   buggy path is reachable. A link the trigger cites as `observed` was executed
+   in a recorded run of the map; a link no run observed proves nothing about
+   execution. When a container reproduction grant is active, the
    coordinator runs the reproduction test inside Daodan's container and records
    `reproduced`.
 2. **False-positive refutation:** actively try to refute the finding as a false
-   premise, a code misread, a framework convention, an intentional/documented
-   design choice (including declared dev/demo defaults), or preexisting code
-   excluded by a changeset base policy. Check rates/costs against actual
-   deduplication, caps and phase transitions.
+   premise, a code misread, a framework convention or behaviour a named
+   specification requires, an intentional/documented design choice (including
+   declared dev/demo defaults), preexisting code excluded by a changeset base
+   policy, or a trigger only an actor who already holds the authority for the
+   same consequence can cause. Check rates/costs against actual deduplication,
+   caps and phase transitions.
 3. **Severity calibration (only if `REAL`):** calibrate `Critical`, `High`,
-   `Medium`, or `Low` against actual impact (`derived` numbers alone cannot
-   justify `Critical`).
+   `Medium`, or `Low` against the consequence the evidence shows, not the worst
+   it suggests (`derived` numbers alone cannot justify `Critical`).
 
 ### Evidence and survival rule
 
@@ -47,7 +51,8 @@ Each verifier opens the relevant source once and runs three checks in order:
   shared `SUPPORT` refuted, restate from independent evidence and judge the
   finding on that basis.
 - **`FALSE_POSITIVE`** (requires concrete `file:line` evidence showing the code
-  misread, unreachable path, convention, or intentional design): discard and
+  misread, unreachable path, convention or required behaviour, intentional design,
+  or redundant authority): discard and
   record `filtered`.
 - **`REAL`:** survives as `verified`, using the verifier's calibrated
   `severity_vote`.
@@ -55,7 +60,9 @@ Each verifier opens the relevant source once and runs three checks in order:
   **without a `file:line` counterexample**: survives as `contested` (fail-open),
   retaining the reviewer's original severity. Record `premise_form: non-compliant`
   whenever the declared premise was a paraphrase rather than a falsifiable
-  proposition.
+  proposition. An `UNCERTAIN` verdict names its `blocker`, the one fact that
+  would decide the finding and where it can be observed; the report shows it
+  beside the contested finding.
 
 Universal absence claims over shared/multi-instance state follow the same
 counterexample rule: a located counterexample becomes a contested coverage gap,
@@ -118,6 +125,7 @@ Emit `## Coverage Gaps` for:
 3. Hypotheses of `01-context.md` left unverified.
 4. Unexamined high-risk scoped files; zero findings alone is not a gap.
 5. Findings accepted on derived metrics alone or without user-visible consequences.
+6. Siblings of a verified finding left unexamined: other in-scope places with the same helper, missing check or assumption.
 
 For high-risk uncovered scope, allow one targeted follow-up round with an
 already-permitted reviewer; deduplicate and verify its findings. Cost guard/`--fast`

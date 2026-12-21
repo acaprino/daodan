@@ -180,7 +180,8 @@ def alerts(found: list[dict], rules: list[dict], rows: list[list], origin: set[s
                 or not isinstance(titles.get(rule), str) or ref.split("-")[0] != rule
                 or not all(n.isascii() and n.isdecimal() for n in ref.split("-"))
                 or alert.get("risk") not in RISKS or alert.get("confidence") not in CONFIDENCES
-                or not (method.isascii() and method.isalpha()) or not cwe.lstrip("-").isdecimal()):
+                or not (method.isascii() and method.isalpha())
+                or not ((cwe_num := cwe.removeprefix("-")).isascii() and cwe_num.isdecimal())):
             withheld += 1
             continue
         items.append({"rule": ref, "name": titles[rule], "risk": alert["risk"], "confidence": alert["confidence"],

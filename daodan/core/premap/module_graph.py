@@ -28,11 +28,14 @@ except metadata.PackageNotFoundError:
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
 DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.{modules.UNIT_RESOLUTION}.image.3.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
-CACHE_KEYS = ("package-ecosystems-v2",)
+CACHE_KEYS = ("package-ecosystems-v2", "python-setup-call-v1", "image-pull-policy-v1")
 PACKAGE_ECOSYSTEM = {name: ecosystems.canonical(name) for name in (
     "npm", "maven", "gradle", "sbt", "python", "cargo", "go", "dotnet", "composer", "bundler", "rubygems",
     "pub", "melos", "swiftpm", "mix", "terraform", "julia",
 )}
+
+
+DOCKER_HUB_HOSTS = {"docker.io", "index.docker.io", "registry-1.docker.io"}
 
 
 def normalize_image(reference: str) -> str:
@@ -44,7 +47,7 @@ def normalize_image(reference: str) -> str:
     if ":" in name.rsplit("/", 1)[-1]:
         name = name.rsplit(":", 1)[0]
     host, slash, path = name.partition("/")
-    if slash and host in {"docker.io", "index.docker.io", "registry-1.docker.io"}:
+    if slash and host in DOCKER_HUB_HOSTS:
         name = path
     return name.removeprefix("library/") if name.count("/") == 1 else name
 

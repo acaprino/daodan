@@ -1,0 +1,42 @@
+{
+  "owncast": [
+    {"root": "web", "sites": ["web/package.json:128"], "present": ["sass"], "value": "sass"},
+    {"root": "web", "sites": ["web/package.json:125"], "present": ["postcss"], "value": "postcss"},
+    {"root": ".", "sites": ["Dockerfile:26"], "present": ["ffmpeg"]}
+  ],
+  "gin-vue-admin": [
+    {"root": "web", "sites": ["web/package.json:78"], "present": ["sass"], "value": "sass"},
+    {"root": "web", "sites": ["web/src/style/reset.scss:1"], "absent": ["sass", "postcss"]}
+  ],
+  "convertx": [
+    {"root": ".", "sites": ["package.json:56"], "present": ["postcss"], "value": "postcss"},
+    {"root": ".", "sites": ["package.json:48"], "absent": ["sass", "radixui", "ffmpeg"]},
+    {"root": ".", "sites": ["src/main.css:1"], "absent": ["postcss"]},
+    {"root": ".", "sites": ["Dockerfile:26"], "present": ["ffmpeg"]}
+  ],
+  "beszel": [
+    {"root": "internal/site", "sites": ["internal/site/package.json:26"], "present": ["radixui"], "value": "@radix-ui/react-dropdown-menu"},
+    {"root": "internal/site", "sites": ["internal/site/package.json:35"], "present": ["radixui"], "value": "@radix-ui/react-tooltip"},
+    {"root": "internal/site", "sites": ["internal/site/package.json:27"], "present": ["radixui"], "value": "@radix-ui/react-label"}
+  ],
+  "bootzooka": [
+    {"root": "ui", "sites": ["ui/package.json:26"], "present": ["radixui"], "value": "@radix-ui/react-dropdown-menu"},
+    {"root": "ui", "sites": ["ui/package.json:30"], "present": ["radixui"], "value": "@radix-ui/react-tooltip"},
+    {"root": "ui", "sites": ["ui/package.json:27"], "present": ["radixui"], "value": "@radix-ui/react-label"}
+  ],
+  "elia": [
+    {"root": ".", "sites": ["uv.lock:11"], "present": ["pypi"], "value": "pypi.org"},
+    {"root": ".", "sites": ["pyproject.toml:1"], "absent": ["pypi"]}
+  ],
+  "python-semver": [
+    {"root": ".", "sites": ["uv.lock:14"], "present": ["pypi"], "value": "pypi.org"}
+  ],
+  "mediamtx": [
+    {"root": "docker", "sites": ["docker/ffmpeg.Dockerfile:11"], "present": ["ffmpeg"]},
+    {"root": "docker", "sites": ["docker/standard.Dockerfile:1"], "absent": ["ffmpeg"]}
+  ],
+  "whisper-webui": [
+    {"root": ".", "sites": ["Dockerfile:20"], "present": ["ffmpeg"]},
+    {"root": ".", "sites": ["requirements.txt:1"], "absent": ["pypi", "ffmpeg"]}
+  ]
+}

@@ -147,6 +147,7 @@ def test_a_project_without_angular_or_without_components_runs_nothing(tmp_path):
     _, manifest = manifest_of(tmp_path, files)
     with open_snapshot(manifest) as store:
         assert entry_points.angular.commands(premap.Context(manifest, store)) is None
+    premap.write(manifest)
     record = entry_points.write(manifest, sources=(entry_points.angular,), runner=lambda commands: 1 / 0)
     assert record["sources"][0]["state"] == "not_needed" and "framework_entries" not in record
 
@@ -175,6 +176,7 @@ def recorded(name: str) -> list[dict]:
 
 def read(tmp_path, answers=None, files=None):
     _, manifest = manifest_of(tmp_path, files or project_files())
+    premap.write(manifest)
     record = entry_points.write(manifest, sources=(entry_points.angular,), runner=lambda commands: answers or recorded("fixture.json"))
     return record, [g for g in record["gaps"] if g.get("source") == SOURCE], manifest
 
@@ -346,6 +348,7 @@ def test_nothing_of_angular_starts_on_the_host_without_an_engine(tmp_path, monke
     monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: started.append(args) or run(*args, **kwargs))
     monkeypatch.setattr(subprocess, "Popen", lambda *args, **kwargs: started.append(args) or popen(*args, **kwargs))
     monkeypatch.setattr(container, "run_in_container", lambda *args, **kwargs: {"state": "gap", "cause": "no engine", "remedy": "start one"})
+    premap.write(manifest)
     record = entry_points.write(manifest, sources=(entry_points.angular,), runner=container_runner.runner(manifest))
     [gap] = [g for g in record["gaps"] if g.get("source") == SOURCE]
     assert gap["kind"] == "model_not_run" and "no engine" in gap["detail"] and gap["remedy"] == "start one"
@@ -362,7 +365,7 @@ def test_the_source_is_registered_with_a_facet_that_joins_nothing():
 
 def test_a_premap_made_before_the_source_is_stale(tmp_path):
     _, manifest = manifest_of(tmp_path, project_files())
-    premap.write(manifest, sources=())
+    premap.write(manifest)
     before = tuple(source for source in entry_points.SOURCES if source is not entry_points.angular)
     entry_points.write(manifest, sources=before)
     assert entry_points.state(manifest, sources=before)["state"] == "fresh"
@@ -406,6 +409,7 @@ def test_without_the_compilers_rows_the_tree_readers_stay_as_they_were(tmp_path)
     assert {r["site"] for r in entries._cached_rows(manifest)} >= {"src/app/app.component.html:2", "src/app/app.component.html:10"}
     before = flows.cached_links(manifest, [])
     assert (len(before["entries"]), len(before["gaps"])) == (0, 11)  # the tree reader alone: every handler "not resolved"
+    premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.angular,), runner=lambda commands: recorded("not-installed.json"))  # the compiler gave nothing
     rows = [r for r in entries._cached_rows(manifest) if r["site"] == "src/app/app.component.html:2"]
     assert [(r["symbol"], r["gap"]) for r in rows] == [("src/app/app.component.html::<module>", "handler save not resolved")]

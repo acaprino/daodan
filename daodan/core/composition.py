@@ -89,6 +89,7 @@ WAVE_SIZE = 20
 SCRIPT_LANGUAGES = {"javascript", "typescript", "vue", "svelte"}
 TS_SUFFIXES = {".ts", ".tsx", ".mts", ".cts"}
 PYTHON_SUFFIXES = {".py", ".pyi"}
+RUST_SUFFIXES = {".rs"}
 STACK_CONFIGS = {
     "typescript": ("tsconfig.json", "tsconfig.*.json", "jsconfig.json", "jsconfig.*.json", "package.json"),
     "react": ("package.json",),
@@ -96,6 +97,8 @@ STACK_CONFIGS = {
         "pyproject.toml", "setup.py", "setup.cfg", "requirements*.txt", "pipfile",
         "poetry.lock", "uv.lock", "tox.ini", "mypy.ini", "pytest.ini", "ruff.toml",
     ),
+    # Edition, rust-version and the release profile's overflow-checks and panic live here.
+    "rust": ("cargo.toml", "cargo.lock", "rust-toolchain", "rust-toolchain.toml", "clippy.toml", ".clippy.toml"),
 }
 
 
@@ -403,6 +406,9 @@ def stack_skip(cover: dict, path: str, row: dict, stacks: set[str], keep: list[s
             return None
     if "python" in stacks:
         if language == "python" or suffix in PYTHON_SUFFIXES or _is_stack_config(path, "python"):
+            return None
+    if "rust" in stacks:
+        if language == "rust" or suffix in RUST_SUFFIXES or _is_stack_config(path, "rust"):
             return None
     for stack in stacks & review_roster.SIGNAL_PATTERNS.keys():  # a technology: its paths, or its API in the file
         if stack in review_roster.SIGNAL_PATHS and review_roster.SIGNAL_PATHS[stack].search(path):
@@ -865,7 +871,21 @@ def delivery_problem(job: dict, result) -> str | None:
         return "invalid result: read must list paths and partial map paths to reasons"
     if result.get("status") != "delivered":
         return "failed result"
-    rows = [row for row in result.get("member_results") or [] if isinstance(row, dict)]
+    rows = result.get("member_results")
+    if (not isinstance(rows, list) or len(rows) != len(job["specialist_ids"])
+            or any(not isinstance(row, dict) for row in rows)):
+        return "invalid result: expected one row per specialist"
+    for record in (result, *rows):
+        if not isinstance(record.get("gaps"), list):
+            return "invalid result: expected a gaps list"
+        for gap in record["gaps"]:
+            if isinstance(gap, str) or isinstance(gap, dict) and "impact" not in gap:
+                continue  # historical reports tie incomplete checks to partial or member coverage
+            if (not isinstance(gap, dict) or gap.get("impact") not in ("required", "advisory")
+                    or not isinstance(gap.get("reason"), str) or not gap["reason"].strip()
+                    or ("path" in gap and not isinstance(gap["path"], str))
+                    or ("remedy" in gap and not isinstance(gap["remedy"], str))):
+                return "invalid result: malformed gap"
     for member in job["specialist_ids"]:
         own = [row for row in rows if row.get("specialist_id") == member]
         if len(own) != 1 or own[0].get("status") != "delivered" or own[0].get("coverage") != "complete":
@@ -884,6 +904,13 @@ def account(prepared: dict, deliveries: dict, root: Path) -> dict:
              for job in prepared.get("jobs", []) for document in job.get("map", ())}
     changed = {path for path, digest in bound.items()
                if not (Path(root) / path).is_file() or sha256(Path(root) / path) != digest}
+    current = {}
+    root = Path(root).resolve()
+    for cell in coverage["cells"]:
+        key = cell["path"], cell.get("sha256")
+        if key[1] and key not in current:
+            current[key] = source_matches(root, *key)
+    stale = {path for (path, _), matches in current.items() if not matches}
     verdicts = {}
     for job in prepared.get("jobs", []):
         if "paths" not in job:
@@ -892,6 +919,19 @@ def account(prepared: dict, deliveries: dict, root: Path) -> dict:
         problem = delivery_problem(job, result)
         read = set() if problem else {relative(path, base) for path in result["read"]}
         partial = {} if problem else {relative(path, base): reason for path, reason in result["partial"].items()}
+        # A required check on shared evidence applies to the whole job. A named assigned file
+        # only reopens that file, even when the member completed every other check.
+        if problem is None:
+            for record in (result, *result["member_results"]):
+                for gap in record["gaps"]:
+                    if not isinstance(gap, dict) or gap.get("impact") != "required":
+                        continue
+                    path = relative(gap.get("path", ""), base)
+                    reason = " · ".join(filter(None, (gap["reason"], gap.get("remedy"))))
+                    if path in job["paths"]:
+                        partial[path] = " · ".join(dict.fromkeys(filter(None, (partial.get(path), reason))))
+                    else:
+                        problem = "required check open: " + reason
         moved = [document["path"] for document in job.get("map", ()) if document["path"] in changed]
         unread = [document["path"] for document in job.get("map", ())
                   if document["path"] not in read and document["path"] not in partial]
@@ -899,14 +939,16 @@ def account(prepared: dict, deliveries: dict, root: Path) -> dict:
             problem = "map changed: " + ", ".join(moved)
         if unread and problem is None:
             problem = "map not read: " + ", ".join(unread)
+        context = job.get("context_paths", ())
+        if problem is None and (drift := stale.intersection(context)):
+            problem = "context changed or unavailable: refresh and rebind " + ", ".join(sorted(drift))
+        if problem is None and (missing := set(context) - read - partial.keys()):
+            problem = "context not read: " + ", ".join(sorted(missing))
+        shared = [document["path"] for document in job.get("map", ())] + list(context)
+        if problem is None and (parts := [f"{path}: {partial[path]}" for path in shared if path in partial]):
+            problem = "partial context: " + ", ".join(parts)
         verdicts[job["job_id"]] = problem, read, partial
     summary = {reviewer: {"covered": 0, "open": 0, "not-applicable": 0} for reviewer in coverage.get("reviewers", {})}
-    current = {}
-    root = Path(root).resolve()
-    for cell in coverage["cells"]:
-        key = cell["path"], cell.get("sha256")
-        if key[1] and key not in current:
-            current[key] = source_matches(root, *key)
     cells = []
     for cell in coverage["cells"]:
         cell = dict(cell)

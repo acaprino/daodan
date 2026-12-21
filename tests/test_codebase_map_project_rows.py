@@ -209,10 +209,73 @@ def test_a_relation_and_a_step_keep_their_origin_and_generators_in_the_file(tmp_
     assert (relation["status"], relation["origin"], relation["generators"]) == ("confirmed", "dedotto", ["model"])
     plain = next(item for item in rebuilt["relations"] if item["ref"] == "calls:file:src/a.py->file:src/b.py")
     assert "origin" not in plain and "generators" not in plain  # only what the envelope said
+    assert given["gaps"][-1] in rebuilt["gaps"]
     assert rebuilt["flows"][0]["field_provenance"] == given["flows"][0]["field_provenance"]
     first = rebuilt["flows"][0]["steps"][0]
     assert (first["origin"], first["generators"]) == ("statico", ["analysis", "run"])
     assert "generators" not in rebuilt["flows"][0]["steps"][1]
+
+
+def test_gap_scope_profile_and_mixed_proof_survive_reopen_and_reanalysis(tmp_path):
+    from daodan.core import app_view
+
+    given = envelope()
+    gap = {"scope": "link", "site": "src/a.py:2", "symbol": "src/a.py::run", "kind": "ambiguous_link",
+           "candidates": ["a", "b"], "offered": ["a:1", "b:2"], "key": ["svc", "GET", "/x"],
+           "reason": "unknown destination", "cause": "two handlers", "remedy": "check deployment"}
+    top = {"refs": ["module:core", "component:web"], **gap}
+    given["gaps"] = [top]
+    proof = {"grades": ["confirmed", "observed"], "observed": {"request": {"method": "GET", "path": "/x"}}}
+    relation = next(r for r in given["relations"] if r["kind"] == "calls")
+    relation.update(proof)
+    flow = given["flows"][0]
+    flow["steps"][0].update(proof, confidence="observed", route=gap["key"])
+    flow.update(complete=False, gaps=[gap], variants=[
+        {"profile": "dev", "complete": False, "steps": [], "gaps": [gap]},
+        {"profile": "prod", "complete": True, "steps": flow["steps"], "gaps": []}])
+    hashes = {"src/a.py": A, "src/b.py": B}
+    path = tmp_path / "scoped.daodan"
+    analysis = {"daodan_version": "test", "config": {}}
+    project_file.create(path, name="demo", source=_source(hashes), analysis=analysis,
+                        rows=project_rows.assign(project_rows.from_envelope(given, hashes), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        for index in range(2):
+            rebuilt = project_rows.to_envelope(db)
+            assert len(rebuilt["gaps"]) == 1
+            saved = rebuilt["gaps"][0]
+            assert set(saved["refs"]) == set(top["refs"])
+            assert saved == {**top, "refs": saved["refs"]}
+            edge = next(r for r in rebuilt["relations"] if r["ref"] == relation["ref"])
+            step = rebuilt["flows"][0]["steps"][0]
+            assert all(edge[key] == step[key] == value for key, value in proof.items())
+            assert rebuilt["flows"][0]["gaps"] == [gap]
+            for profile in ("prod", "dev"):
+                detail = app_view.flow(rebuilt, flow["ref"], profile=profile)
+                assert detail["complete"] == (profile == "prod")
+                assert detail["gaps"] == ([] if profile == "prod" else [gap])
+                assert detail["evidence_summary"]["observed_steps"] == int(profile == "prod")
+                assert detail["evidence_summary"]["observed_requests"] == int(profile == "prod")
+            if index == 0:
+                gap["remedy"] = top["remedy"] = "inspect route declarations"
+                project_file.analyse(db, rows=project_rows.from_envelope(given, hashes), hashes=hashes,
+                                     source=_source(hashes), analysis=analysis, author="daodan")
+
+
+def test_reopening_keeps_a_barrier_visible_without_reaching_its_destination(tmp_path):
+    given = envelope()
+    flow = given["flows"][0]
+    step = flow["steps"][0]
+    step.update(conflict=True, confidence="observed")
+    flow.update(complete=False, steps=[step], gaps=[{"site": step["site"], "reason": "conflict"}])
+    path = tmp_path / "conflict.daodan"
+    project_file.create(path, name="demo", source=_source({"src/a.py": A, "src/b.py": B}),
+                        analysis={"daodan_version": "test", "config": {}},
+                        rows=project_rows.assign(project_rows.from_envelope(given), {}))
+    with closing(project_file.open_project(path)) as db:
+        restored, = project_rows.to_envelope(db)["flows"]
+        assert restored["steps"][0]["conflict"]
+        assert restored["nodes"] == [flow["entry"]]
+        assert not restored["complete"]
 
 
 def test_the_tree_digest_is_the_rule_of_the_spec_and_ignores_the_order_of_the_inventory():

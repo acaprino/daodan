@@ -259,6 +259,7 @@ gap with the reason.
 | `site` | string | `path:line`, or a path alone |
 | `route` | list of string | Service, method and path, on a route link |
 | `confidence` | string | The grade of the evidence, when the link carries one, for example `observed` or `declared` |
+| `handler_confidence` | string | Evidence for the binding to an event handler when available |
 | `resolver` | string | The tool that resolved the call |
 | `conflict` | boolean | Conflicting destinations at the site |
 | `grades` | list of string | The grades the edge holds |
@@ -280,13 +281,15 @@ step's confidence, else `declared` for a declared step, else `confirmed`.
 
 ## Gaps
 
-`{refs, reason}`: `refs` is a list of entity refs, possibly empty, and `reason` is text. The envelope writes a gap
-for:
+`refs` lists affected entities and can be empty. `reason` explains the gap. A flow or variant
+uses `site` in place of `refs`. Optional fields include `kind`, `scope` (`module`, `entry_source`, `passive` or
+`link`), `source`, `cause`, `remedy`, `detail`, `symbol`, `key`, `candidates`, `offered` and `generators`.
+Entry source gaps apply to the inventory of starting points. The following cases produce gaps.
 
 - a file whose symbols were cut at the readers' limit of 1000;
 - an external module with no resolved evidence;
 - a member shared by several modules (`shared_member: <member>`);
-- every gap of the module graph;
+- every gap of the module graph and the entry sources, including stale or unreadable browser observations
 - an unreadable `runnable-box.json`;
 - static links that could not be computed;
 - every gap of the links, as `flow: <reason> (<site>)`;

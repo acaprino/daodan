@@ -69,6 +69,7 @@ describe('pages that load a package from a CDN', () => {
       {
         address: 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css',
         line: 5,
+        stylesheet: true,
       },
       { address: 'https://code.jquery.com/jquery-3.7.1.min.js', line: 6 },
       // A `>` inside a quoted value does not end the tag.
@@ -138,6 +139,6 @@ test('uses only loading attributes and cites their own lines', async () => {
 
   expect(await pageReferences(page)).toStrictEqual([
     { address: 'https://unpkg.com/react@18', line: 2 },
-    { address: '//unpkg.com/bootstrap', line: 5 },
+    { address: '//unpkg.com/bootstrap', line: 5, stylesheet: true },
   ]);
 });

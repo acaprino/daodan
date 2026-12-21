@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
-import sqlite3
 import tempfile
 
 from daodan.core.snapshot_store import open_snapshot, _pack, _unpack

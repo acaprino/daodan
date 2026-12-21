@@ -190,9 +190,9 @@ def test_a_new_resolution_of_the_same_requirements_invalidates_the_edges_and_the
             occurrence(3, 9, 12, "scip-python python requests 2.32.3 `requests.api`/get().")]))
         return {"indexes": [[str(path), ""]], "runs": [], "indexer": {"name": python.NAME, "version": python.VERSION}}
 
-    monkeypatch.setattr(premap, "ensure", premap.load_record)
     monkeypatch.setattr(sandbox_factory.ContainerRuntimeFactory, "acquire", lambda: nullcontext("fixture"))
     monkeypatch.setattr(python, "index", index)
+    monkeypatch.setattr(premap, "SOURCES", (requirements, uv_pip))
     for version in ("3.10", "3.10", "3.11"):
         facts = premap.write(manifest, sources=(requirements, uv_pip), runner=lambda commands, **_: [
             {"returncode": 0, "stdout": f"idna=={version}\n    # via -r requirements.txt\n", "stderr": "", "root": "/work"}

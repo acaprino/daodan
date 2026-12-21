@@ -1,0 +1,96 @@
+name: Minimum product measurements
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - benchmarks/minimum-product/*.py
+      - benchmarks/minimum-product/*.tsv
+      - benchmarks/stack-coverage/module*.py
+      - benchmarks/stack-coverage/module-comparison.json
+      - benchmarks/stack-coverage/test_module_comparison.py
+      - .github/workflows/minimum-product.yml
+      - tests/test_findings_perimeter.py
+      - daodan/formats/data/file-formats.json
+      - daodan/formats/data/linguist-catalog.json
+      - daodan/data/service-registry.json
+      - daodan/data/registry-additions.json
+      - tests/test_image_registries.py
+      - daodan/core/premap/compose.py
+      - daodan/core/premap/module_graph.py
+      - daodan/core/service_registry.py
+      - daodan/core/app_view.py
+      - daodan/core/tree_scope.py
+      - daodan/core/file_inventory.py
+      - daodan/core/python_manifests.py
+      - daodan/core/technologies.py
+      - daodan/core/stack_recognition.py
+      - daodan/core/snapshot.py
+      - daodan/core/snapshot_store.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: minimum-product-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  readers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q pytest -r daodan/core/requirements.txt
+      - name: Check shipped tool identities, registry metadata and marks
+        run: python -m daodan.core.registry_build check daodan/data/service-registry.json
+      - name: Check entry comparisons and replay saved module assignments
+        run: |
+          python -m pytest --noconftest -q benchmarks/minimum-product/test_entry_measure.py \
+            benchmarks/stack-coverage/test_module_comparison.py tests/test_image_registries.py
+      # W1 measures the baseline. Require complete observations and report every difference.
+      - name: Read whole and partial parser fixtures
+        run: |
+          python -I -B benchmarks/minimum-product/reading.py > "$RUNNER_TEMP/reading.jsonl"
+          jq -se 'length == 23 and all(.failures | type == "array")' "$RUNNER_TEMP/reading.jsonl"
+          jq -c '{file, expected, failures}' "$RUNNER_TEMP/reading.jsonl"
+      - name: Inventory pinned source extracts in disposable trees
+        run: |
+          python -I -B benchmarks/minimum-product/inventory.py --checkouts "$RUNNER_TEMP/checkouts" > "$RUNNER_TEMP/inventory.jsonl"
+          jq -se 'length == 15 and all(.match | type == "boolean")' "$RUNNER_TEMP/inventory.jsonl"
+          cat "$RUNNER_TEMP/inventory.jsonl"
+      - name: Locate call labels and compare absent documents, empty documents and event sites
+        run: |
+          python -I -B benchmarks/minimum-product/static_controls.py --checkouts "$RUNNER_TEMP/checkouts" > "$RUNNER_TEMP/controls.jsonl"
+          jq -se '
+            ([.[] | select(.kind=="site") | [.language,.scenario]] | unique | length) == 20 and
+            ([.[] | select(.kind=="omission") | .language] | unique | length) == 10 and
+            ([.[] | select(.kind=="events") | .details[] | select(.state!="nonexistent")] | length) == 3 and
+            ([.[] | select(.kind=="probe") | .case] | sort) == ["bound","direct"]
+          ' "$RUNNER_TEMP/controls.jsonl"
+          jq -c '{kind, case, result, counts}' "$RUNNER_TEMP/controls.jsonl"
+      - name: Check W2 inventory admission, repeatability and dependency evidence
+        run: |
+          python -m pytest -q tests/test_findings_perimeter.py \
+            tests/test_codebase_map_file_formats.py::test_register_and_catalogue_hold \
+            tests/test_codebase_map_file_formats.py::test_list_files_leaves_out_what_linguist_and_gitattributes_say_and_runs_nothing_of_the_checkout
+          jq -se 'length == 15 and all(.match)' "$RUNNER_TEMP/inventory.jsonl"
+      - name: Check clean and incremental readings after edits, renames, deletions and interruptions
+        run: |
+          jq -se 'length == 23 and all(.failures == [])' "$RUNNER_TEMP/reading.jsonl"
+          python -m pytest --noconftest -q benchmarks/minimum-product/test_incremental.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: w1-readers
+          path: |
+            ${{ runner.temp }}/reading.jsonl
+            ${{ runner.temp }}/inventory.jsonl
+            ${{ runner.temp }}/controls.jsonl
+          if-no-files-found: warn
+          retention-days: 7

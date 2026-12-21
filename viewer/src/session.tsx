@@ -103,11 +103,11 @@ function usePoll<T>(url: string, onBusy: () => void) {
     asking.current = true;
     try {
       const found = await whenFree(() => get<T>(url), onBusy, () => drawn.current);
-      if (found === undefined) return;
+      if (found === undefined || !drawn.current) return;
       setAnswered(found);
       setFailure(null);
     } catch (reason) {
-      setFailure(causeOf(reason));
+      if (drawn.current) setFailure(causeOf(reason));
     } finally {
       asking.current = false;
     }

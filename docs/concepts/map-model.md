@@ -91,6 +91,10 @@ Two rules add to the table of species (`node_model.natures`):
   something the system does and somewhere it runs.
 - A `gruppo` has the natures of the nodes it holds.
 
+The view (`app_view.view`) gives each node and each open group its `natures`, in this order. The map colours a node,
+and the area of an open group, by the first of them (one colour of Sigrid's palette for each nature, in
+`viewer/src/kinds.ts`); a group whose things have several natures stays plain. The key names each colour.
+
 ## Properties of a node
 
 | Property | Meaning |
@@ -123,8 +127,12 @@ flow links and of the system map. `stessa informazione` («same information») s
 places: it is a dependency, not an action.
 
 A kind the table does not know has no family (`node_model.edge_family` answers none). The envelope writes one such
-kind, `triggers`, from a screen to a handler its page runs. The family table is the definition of the model: the
-views of the map draw an edge by its kind and its status and do not read the family.
+kind, `triggers`, from a screen to a handler its page runs. The family table is the definition of the model. The
+view gives each edge the `families` of the kinds it counts, in the order above. If any kind is unknown, the list
+is empty and the relation stays neutral. A relation line with exactly one family wears its colour
+(`viewer/src/kinds.ts`). Uncertain lines and lines seen at run time keep their own appearance. The selected
+flow marks its lines with a still dot and, with continuous motion, moving beads (`flow`). The key shows
+the same mark, including on an uncertain line.
 
 An edge also carries a **status**, one of `uncertain`, `declared`, `observed`, `inferred`, `confirmed`
 (`node_model.STATUSES`, weakest first), and it is never more certain than the weaker of its two nodes: a `confirmed`

@@ -19,9 +19,10 @@ Load relevant references based on the code domain under review. Do NOT load all 
 |-----------|-------------|
 | `references/concurrency-state.md` | Concurrent/parallel code, shared state, async patterns, closures, variable scoping |
 | `references/logic-integrity.md` | Cross-component contracts, invariants, assumptions, domain rules, ordering, idempotency, state machines, serialization boundaries |
-| `references/logic-types.md` | Comparisons, boolean logic, type conversions, generics, serialization |
+| `references/logic-types.md` | Comparisons, boolean logic, type conversions, units and scale, generics, serialization |
 | `references/memory-resources.md` | Memory management (C/C++/Rust), resource lifecycle, error handling, performance bottlenecks |
-| `references/security.md` | Security review -- injection, auth, crypto, secrets, CORS, SSRF, input validation, credential churn |
+| `references/security.md` | Security review -- injection, auth, crypto, secrets, CORS, SSRF, input validation, credential churn, mass assignment, amplification, exposure through artifacts |
+| `references/trust-boundaries.md` | A control that exists and does not hold: parity between paths, defaults and failure direction, abuse of value, check and use that disagree, missing binding, authority that outlives its reason or comes from position, agent harnesses, containment of untrusted code. Load only the categories the role names |
 | `references/distributed-integration.md` | Microservices, APIs, distributed state, message queues, service mesh, migrations |
 | `references/data-design-ops.md` | Database/ORM, design patterns, build/deploy, testing, observability |
 | `references/ui-state-intent.md` | UI/frontend views, view models, status labels, tooltips, and user-facing actions/commands (`ui-coherence-auditor`) |

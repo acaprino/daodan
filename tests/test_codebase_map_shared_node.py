@@ -133,7 +133,7 @@ def test_partial_restore_is_reported_once_per_attempt_and_retried(tmp_path, monk
     project = tmp_path / "project"
     project.mkdir()
     (project / "package.json").write_text('{"name":"app"}')
-    (project / "package-lock.json").write_text('{"lockfileVersion":3}')
+    (project / "package-lock.json").write_text('{"lockfileVersion":3,"packages":{"":{"name":"app"}}}')
     manifest = tmp_path / "snapshot" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     tsc = [{"tool": "tsc", "argv": ["tsc", "--showConfig"], "cwd": ".", "phase": "execute"}]
@@ -180,7 +180,7 @@ def test_failed_node_seed_is_removed_before_the_consumer_can_start(tmp_path, mon
     project = tmp_path / "project"
     project.mkdir()
     (project / "package.json").write_text('{"name":"app"}')
-    (project / "package-lock.json").write_text('{"lockfileVersion":3}')
+    (project / "package-lock.json").write_text('{"lockfileVersion":3,"packages":{"":{"name":"app"}}}')
     manifest = tmp_path / "snapshot" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     original = container.phase
@@ -209,7 +209,7 @@ def _node_project(tmp_path):
     project = tmp_path / "project"
     project.mkdir()
     (project / "package.json").write_text('{"name":"app"}')
-    (project / "package-lock.json").write_text('{"lockfileVersion":3}')
+    (project / "package-lock.json").write_text('{"lockfileVersion":3,"packages":{"":{"name":"app"}}}')
     manifest = tmp_path / "snapshot" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     return project, manifest
@@ -254,7 +254,7 @@ def test_a_step_without_a_container_is_a_gap_with_its_cause_and_starts_nothing(t
     project = tmp_path / "project"
     project.mkdir()
     (project / "package.json").write_text('{"name":"app"}')
-    (project / "package-lock.json").write_text('{"lockfileVersion":3}')
+    (project / "package-lock.json").write_text('{"lockfileVersion":3,"packages":{"":{"name":"app"}}}')
     manifest = tmp_path / "snapshot" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
 

@@ -55,7 +55,7 @@ MUKADE_EPHEMERAL = frozenset({"claude_code", "codex", "opencode", "pi"})
 # (0.1.7), Vago's `vago` comes in the same release (0.1.7), and `--system-file` takes the system prompt to an endpoint's
 # system role or to a harness's own, where `mukade harnesses --json` (`system`) says it goes (0.1.14). The same tag is in
 # `.github/scripts/bundle-tools.mjs`, `tests/llm_gateway.py` and `tests/modal_live_llm.py`.
-MUKADE_VERSION = "0.1.16"
+MUKADE_VERSION = "0.1.19"
 MUKADE_PROTOCOLS = ("openai-chat", "openai-responses", "anthropic")
 API_KEY_ENV = "DAODAN_MUKADE_API_KEY"
 # Matches Mukade's `profile::valid_name` (`^[a-z0-9][a-z0-9_-]{0,31}$`, never `all`).
@@ -74,25 +74,13 @@ def _outcome(state: str, text: str = "", session: str | None = None, cause: str 
     return {"state": state, "text": text, "session": session, "cause": cause}
 
 
-def _program_on_path(command: str, path_value: str) -> str | None:
+def _program_on_path(command: str, path_value: str | None = None) -> str | None:
     if not isinstance(command, str) or not command or command in (".", ".."):
         return None
     if os.path.basename(command) != command or os.path.splitdrive(command)[0]:
         return None
-    names = (
-        [command + suffix for suffix in (".exe", ".cmd", ".bat")]
-        if os.name == "nt" and "." not in command
-        else [command]
-    )
-    for entry in path_value.split(os.pathsep):
-        entry = entry.strip('"')
-        if not entry or not Path(entry).is_absolute():
-            continue
-        for candidate_name in names:
-            candidate = os.path.join(entry, candidate_name)
-            if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
-                return candidate
-    return None
+    from daodan.core import tree_scope
+    return tree_scope.program(command, path=path_value)
 
 
 def _program(command: str) -> str | None:
@@ -106,10 +94,7 @@ def _program(command: str) -> str | None:
             else [command]
         )
         return next((path for path in candidates if os.path.isfile(path) and os.access(path, os.X_OK)), None)
-    if command in (".", "..") or os.path.basename(command) != command or os.path.splitdrive(command)[0]:
-        return None
-    from daodan.core import tree_scope
-    return tree_scope.program(command)
+    return _program_on_path(command)
 
 
 def tool_executable(name: str, env_var: str, environment=None) -> str | None:

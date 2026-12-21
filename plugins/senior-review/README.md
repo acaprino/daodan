@@ -9,6 +9,9 @@ The plugin holds seven skills, two agents (`isolated-worker` and `isolated-worke
 live in the Daodan application, with the helpers the skills call (`daodan review_roster`, `composition`,
 `review_guard`, `review_experience`, `review_html`).
 
+Before changing Senior Review, follow the [maintainer playbook](../../docs/architecture/review-playbook.md).
+It traces a missed defect from the first signal through reviewer selection, delivery and verification.
+
 The design choices are recorded in
 [Anchor review findings to file and line and verify them in isolation](../../docs/adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md),
 [Verify each review finding with one adversarial verifier under a dynamic budget](../../docs/adr/2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md)
@@ -104,8 +107,8 @@ pertinent to the object. `daodan composition bind` turns the choice into jobs, e
 - **No duplicate work:** a leaf role shared by two reviewers (such as `secret-exposure-auditor` or
   `algorithmic-cost-auditor`) is assigned to one job per scope.
 - **Whole content** (`coverage`, when the review judges files as they are instead of a change): each reviewer's files
-  are split into groups under a byte budget, one job per group. The stack reviewers (TypeScript, React, Python, Tauri,
-  Stripe) mark `not-applicable` each file that clearly lacks their stack, and a reviewer with no open file gets no
+  are split into groups under a byte budget, one job per group. The stack reviewers (TypeScript, React, Python, Rust,
+  Tauri, Stripe) mark `not-applicable` each file that clearly lacks their stack, and a reviewer with no open file gets no
   job. After delivery, `daodan composition account` counts the `(file, reviewer)` cells as `covered`, `open` or
   `not-applicable`.
 

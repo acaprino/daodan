@@ -36,12 +36,9 @@ import json
 import os
 import posixpath
 import sqlite3
-import sys
 import tempfile
 import threading
 from pathlib import Path, PureWindowsPath
-
-SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import egress  # noqa: E402
 from daodan.core import project_file  # noqa: E402

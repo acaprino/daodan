@@ -168,7 +168,7 @@ DECLARED = {("@types/react", "/React/useCallback()."): "argument",
 
 def _unwrap(node):
     while node is not None and node.type in WRAPPERS:
-        node = node.named_children[0] if node.named_children else None
+        node = next((c for c in node.named_children if not c.is_extra and c.type != "type_arguments"), None)
     return node
 
 

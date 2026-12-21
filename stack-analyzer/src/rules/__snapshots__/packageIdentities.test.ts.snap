@@ -17,6 +17,7 @@ exports[`package identities > should not let one package identify two technologi
   "maven:io.quarkus:quarkus-hibernate-orm-panache → hibernate, panache",
   "maven:io.quarkus:quarkus-hibernate-orm-panache-kotlin → hibernate, panache",
   "maven:io.quarkus:quarkus-hibernate-reactive-panache → hibernate-reactive, panache",
+  "python:mkdocs-material → mkdocs, mkdocs-material",
   "maven:org.jetbrains.kotlin:kotlin-test-junit → junit, kotlin-test",
   "maven:org.jetbrains.kotlin:kotlin-test-junit5 → junit-jupiter, kotlin-test",
   "maven:org.mockito:mockito-junit-jupiter → junit-jupiter, mockito",
