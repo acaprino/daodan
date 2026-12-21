@@ -119,6 +119,12 @@ runs in Daodan's container, never on the host.
 5. **Coverage** (`edge_store.language_coverage`). A language is `complete` when no file is missing or unread, no
    site is a hole and no call ends only in a value; otherwise it is `lower-bound`.
 
+The [implementation decision](../../adr/2026-12-21-separate-call-declarations-from-implementation-evidence.md)
+uses the coverage of the language that supplied the static edges. For a known contract,
+`declaration_id` keeps the definition. An unresolved choice preserves the supported
+`implementation_candidates` and the reason in `implementation_gap`. A single remaining
+implementation in a partial index cannot settle the choice.
+
 What each adapter adds:
 
 - **Python**: a wheel-only virtualenv built in the container with pinned `uv` (`--only-binary :all:`, `.pth` import

@@ -23,9 +23,17 @@ def shifted(rows):
         path, line = label.rsplit(":", 1)
         return f"{path}:{int(line) + 1}" if path in files else label
 
-    return [{**row, "line": str(int(row["line"]) + 1),
-             "admissible_or_examples": " ".join(map(location, row["admissible_or_examples"].split()))}
-            for row in rows]
+    shifted_rows = []
+    for row in rows:
+        updated = {**row, "line": str(int(row["line"]) + 1),
+                   "admissible_or_examples": " ".join(map(location, row["admissible_or_examples"].split()))}
+        # A previous observation also names targets outside the labelled examples.
+        if row.get("target"):
+            updated["target"] = location(row["target"])
+        if "candidates" in row:
+            updated["candidates"] = list(map(location, row["candidates"]))
+        shifted_rows.append(updated)
+    return shifted_rows
 
 
 def edit(project, commit, rows):

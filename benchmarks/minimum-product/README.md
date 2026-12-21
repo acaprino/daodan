@@ -455,6 +455,12 @@ hour including the two-minute shutdown margin. Each project reserves a marker be
 creation under `<out>/<Daodan revision>/edited`. Keep that directory for the entire comparison.
 An interrupted or failed observation keeps its slot. Never repeat a paid slot automatically.
 
+The [ten results](results/native-edited.jsonl) retain both views and the network decisions.
+The [interface check](results/native-interfaces.jsonl) uses a separate output directory
+and adds `--only klaxon,javapoet,ardalis-cleanarchitecture` after correcting the reader.
+[Compare the results](w2.md#native-indexes-after-the-edit) by pinned call, including
+the line shifts for declarations and candidate implementations.
+
 ### Declaration controls
 
 On the same pins as the call comparison, check the [four declarations](interfaces.tsv)
