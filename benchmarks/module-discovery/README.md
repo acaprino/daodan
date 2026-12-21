@@ -38,6 +38,24 @@ as well. Never upgrade these declarations to membership or resolved links. Exclu
 and explicit workspace requests from this fallback. Check at least two projects and the negative
 controls of an empty package, a nested child supplying all code and a failed workspace.
 
+### Transfer check outside the W2 sample
+
+Freeze the workspace reader at `0e0305522` first. Use the default-branch tips of Vue core, Vite,
+Vitest and Astro, in that order. Keep all four results including missing evidence. Read Git data
+only. This isolates the pnpm link reader by supplying the lock's importer paths as the possible
+members. It does not measure the CLI's ability to list members. Independently enumerate the
+manifests' direct `workspace:` requests by name. Count a supported link only when both the
+declaring manifest and the exact local target agree with the resolved path. Count unsupported
+links and missing requests separately. Remove the resolution evidence as a negative control.
+Do not tune the reader against this check.
+
+The first transfer check is final for that revision. Investigate duplicate names separately in
+the original corpus. Compare the package paths grouped by manager root, before consulting
+the expected link counts. If independent projects show collisions, require these properties
+on synthetic data. Preserve each distinct listed path, make ambiguous names ineligible for
+name-based links, retain unrelated links and keep the gaps. A second measurement on the
+same four repositories is a regression check only.
+
 ### Corpus
 
 The fifteen cases of [`cases.json`](cases.json), each at the commit of its `examples/<case>/source.json`:

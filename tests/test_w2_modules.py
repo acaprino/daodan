@@ -212,6 +212,19 @@ def test_stale_link_for_another_request_does_not_confirm_a_workspace_edge():
         assert bool(gaps) == (key != "package")
 
 
+def test_colliding_workspace_names_keep_members_and_unrelated_links():
+    from daodan.core.premap import node_workspaces
+
+    documents = {"client": {"dependencies": {"format": "workspace:*", "theme": "workspace:*"}},
+                 "lib": {"name": "format"}, "blue": {"name": "theme"}, "red": {"name": "theme"}}
+    lines = [{"location": path, "workspaceDependencies": ["lib", "red"] if path == "client" else []}
+             for path in documents]
+    answer = {"returncode": 0, "stdout": "\n".join(map(json.dumps, lines))}
+    result, gaps = node_workspaces.read(node_workspaces.command(".", "yarn"), answer, documents, None)
+    assert result == {"client": ["format"], "lib": [], "blue": [], "red": []}
+    assert {g["path"] for g in gaps} == {"client", "blue", "red"}
+
+
 def test_independent_code_outside_a_workspace_survives_without_inventing_links(tmp_path):
     from daodan.core.premap import npm, npm_lock
 
