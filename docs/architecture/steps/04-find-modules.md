@@ -167,7 +167,13 @@ In a full pass (`resolve_edges.py --pass`), Step 4 uses the runner to retry `not
 container remains switched off (`DAODAN_CONTAINER=off`) and that is the recorded cause. A run starting
 after Step 4 reads the available facts and keeps the pending work visible.
 
-A file outside every build unit can appear under a virtual source tree. The following table describes what a
+A file outside every build unit can appear under a virtual source tree. When assigning technologies,
+`technologies.owned_files` keeps a nested `pyproject.toml` and its sibling `uv.lock` together and respects
+the pre-map's groups of requirements files. The virtual root cannot claim another folder's Python
+declarations merely because its model is pending. The project keeps the signs and Step 9 can still
+read declarations without an owning module.
+
+The following table describes what a
 person sees when opening a map before the container pass. The full scan replaces the pending view.
 
 | Family | Available when the map opens | Supplied by the tool in the container |
