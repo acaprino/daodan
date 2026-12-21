@@ -142,7 +142,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna |  | Fatta |
 | 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna |  | Fatta |
 | 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna |  | Pronta |
-| 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna |  | Pronta |
+| 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna |  | Fatta |
 | 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna |  | Pronta |
 | 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 |  |  |
 | 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 |  |  |
@@ -374,7 +374,7 @@ Stato dell'area nel foglio: Operativo. Attività: 3, di cui 3 nel prodotto minim
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna | Pronta |
+| 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna | Fatta |
 | 29 | D10.2 Rifiuto sicuro e ripristino del container | W3 | verifica | D10.1 | Da fare |
 | 35 | D10.3 Kiri: memoria e ciclo di vita (nuova) | W3 | correzione | D10.2, DR-D4 | Da fare |
 
@@ -1379,11 +1379,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Wave | W1 · Metro e misura di base |
 | Area | 10 Isolamento e rete |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-isolamento-rete`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-isolamento-rete`, `w1`, `misura`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D10.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. Matrice dei programmi host e sei scenari di isolamento e autorizzazione. Prove non eseguite. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** La matrice delle prove che dimostrano la regola invalicabile: il codice del progetto analizzato gira solo in Kiri, mai sull'host.
@@ -1416,7 +1416,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] La matrice è nel repository e ogni riga rimanda a un test esistente o a uno da scrivere in D10.2
+- [x] La matrice è nel repository e ogni riga rimanda a un test esistente o a uno da scrivere in D10.2
 
 **Scheda originale del foglio Jira.** Titolo: Definire le prove di isolamento e autorizzazione. Bloccata da: Nessuno. Sblocca: D10.2.
 

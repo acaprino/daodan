@@ -524,17 +524,19 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. Matrice dei programmi host e sei scenari di isolamento e autorizzazione. Prove non eseguite.",
    "criteri": [
     {
      "testo": "La matrice è nel repository e ogni riga rimanda a un test esistente o a uno da scrivere in D10.2",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/isolation.md elenca i programmi e le prove, con rinvii a D10.2 dove manca una verifica."
     }
    ],
-   "prove": [],
+   "prove": [
+    "ebbd6e8ac"
+   ],
    "madre": null
   },
   {
