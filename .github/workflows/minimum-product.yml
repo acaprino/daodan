@@ -86,6 +86,7 @@ jobs:
       - name: Check entry comparisons and replay saved module assignments
         run: |
           python -m pytest --noconftest -q benchmarks/minimum-product/test_entry_measure.py \
+            benchmarks/minimum-product/test_edited_calls.py \
             benchmarks/stack-coverage/test_module_comparison.py tests/test_image_registries.py \
             tests/test_codebase_map_service_registry.py::DistributedRegistryTests::test_names_kept_for_older_maps_have_no_detector
       # W1 measures the baseline. Require complete observations and report every difference.
