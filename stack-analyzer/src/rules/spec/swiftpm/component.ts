@@ -1,4 +1,5 @@
 import { Payload } from '../../../payload/index.js';
+import { bundledParser } from '../hosts/source.js';
 import { closing, sourceText, tokens } from '../manifestTokens.js';
 import { isRecord, packageComponent, projectPath } from '../packageManifest.js';
 
@@ -126,16 +127,38 @@ function pins(content: string): Map<string, { version: string; repo?: string }> 
   return packages;
 }
 
+// swift package dump-package evaluates project code. Only inspect the directive
+// and the top-level import with the Swift grammar already shipped for source sites.
+async function manifestLine(text: string): Promise<number | undefined> {
+  const parser = await bundledParser('swift');
+  const tree = parser.parse(text);
+  if (!tree) return;
+  try {
+    const first = tree.rootNode.firstNamedChild;
+    if (first?.type !== 'comment' || !first.text.startsWith('//')) return;
+    const directive = first.text.slice(2).trim();
+    const prefix = 'swift-tools-version:';
+    if (!directive.startsWith(prefix) || directive.length === prefix.length) return;
+    const declaration = tree.rootNode.namedChildren.find(
+      (node) =>
+        node.type === 'import_declaration' &&
+        !node.hasError &&
+        node.lastNamedChild?.text === 'PackageDescription'
+    );
+    if (declaration) return declaration.startPosition.row + 1;
+  } finally {
+    tree.delete();
+  }
+}
+
 export const detectSwiftComponent: ComponentMatcher = async (files, provider) => {
   const manifest = files.find((file) => file.type === 'file' && file.name === 'Package.swift');
   const resolved = files.find((file) => file.type === 'file' && file.name === 'Package.resolved');
   const payloads: Payload[] = [];
   if (manifest || resolved) {
     const remotes = new Map<string, string>();
-    const { name, packages } = requirements(
-      tokens(manifest ? (await provider.open(manifest.fp)) || '' : '', 'swift'),
-      remotes
-    );
+    const text = manifest ? (await provider.open(manifest.fp)) || '' : '';
+    const { name, packages } = requirements(tokens(text, 'swift'), remotes);
     const declared = new Map(packages);
     if (resolved) {
       for (const [id, pin] of pins((await provider.open(resolved.fp)) || '')) {
@@ -155,6 +178,13 @@ export const detectSwiftComponent: ComponentMatcher = async (files, provider) =>
         file: file.fp,
       });
       pl.addDependencyTechs([...remotes.values()], { type: 'swiftpm', file: file.fp });
+      const line = text ? await manifestLine(text) : undefined;
+      if (line !== undefined) {
+        pl.addTech('swiftpm', {
+          reason: ['Swift tools directive and PackageDescription import'],
+          evidence: [{ kind: 'source', value: 'PackageDescription', path: file.fp, line }],
+        });
+      }
       pl.addTech('swift', {
         reason: ['Swift package: ' + projectPath(provider.basePath, file.fp)],
         evidence: [{ kind: 'file', value: file.name, path: file.fp }],

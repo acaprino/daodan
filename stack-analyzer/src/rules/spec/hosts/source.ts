@@ -143,7 +143,7 @@ function literal(node: Node, { grammar, emit, offset = 0 }: Source): void {
   }
 }
 
-/** The bundled grammar's parser, loaded once. `grammar` is one of the static names above, or `toml`. */
+/** The bundled parser, loaded once. Callers use static grammar names, never project input. */
 export function bundledParser(grammar: string): Promise<Parser> {
   let ready = parsers.get(grammar);
   if (!ready) {

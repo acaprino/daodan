@@ -12,7 +12,7 @@ import { FakeProvider } from '../../provider/fake.js';
 
 import type { Payload } from '../../payload/index.js';
 
-async function scan(files: Record<string, string>): Promise<Payload> {
+async function scan(files: Record<string, string>, skipDirs?: string[]): Promise<Payload> {
   const dirs = new Map<string, Set<string>>();
   for (const file of Object.keys(files)) {
     let folder = '/';
@@ -25,6 +25,7 @@ async function scan(files: Record<string, string>): Promise<Payload> {
     }
   }
   const provider = new FakeProvider({
+    skipDirs,
     paths: Object.fromEntries([...dirs].map(([dir, entries]) => [dir, [...entries]])),
     files: Object.fromEntries(Object.entries(files).map(([name, text]) => ['/' + name, text])),
   });
@@ -884,4 +885,109 @@ const second = 'https:\/\/api.openai.com/v2';`,
     ['source.js', 1],
     ['source.js', 2],
   ]);
+});
+
+async function toolSites(tech: string, files: Record<string, string>): Promise<string[]> {
+  // Daodan supplies the inventory explicitly, including files under vendor.
+  const result = await scan(files, []);
+  // scan flattens with merge, so each child's evidence is already at the root.
+  return result
+    .toJson('')
+    .evidence.filter((entry) => entry.tech === tech)
+    .map((entry) => entry.path + (entry.line === undefined ? '' : ':' + entry.line))
+    .sort();
+}
+
+test('identifies Xcode by the project bundle, even under vendor', async () => {
+  const files = {
+    'vendor/App.xcodeproj/project.pbxproj': '{}',
+    'other/project.pbxproj': '{}',
+    'App.xcodeproj/copy/project.pbxproj': '{}',
+    'View.swift': 'import SwiftUI',
+  };
+
+  expect(await toolSites('xcode', files)).toStrictEqual(['/vendor/App.xcodeproj/project.pbxproj']);
+});
+
+test('requires a Swift package directive and an actual PackageDescription import', async () => {
+  const directive = '// swift-tools-version: 5.9\n';
+  const files = {
+    'lib/Package.swift':
+      directive + '\nimport PackageDescription\nlet package = Package(name: "Store")',
+    'copy/Package.swift': directive + 'let text = "import PackageDescription"',
+    'Package.swift': 'import PackageDescription',
+    'View.swift': 'import SwiftUI',
+  };
+
+  expect(await toolSites('swiftpm', files)).toStrictEqual(['/lib/Package.swift:3']);
+});
+
+test('distinguishes MSBuild project roots from sources and foreign XML', async () => {
+  const files = {
+    'lib/View.csproj': '<Project Sdk="Microsoft.NET.Sdk"/>',
+    'native/App.vcxproj':
+      '<?xml version="1.0"?>\n<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><Import Project="a.props"/></Project>',
+    'wrong.csproj': '<Data><Project Sdk="Other"/></Data>',
+    'foreign.vcxproj': '<Project xmlns="urn:other" Name="App"/>',
+    'bad.csproj': '<Project>',
+    'View.cs': 'class View {}',
+  };
+
+  expect(await toolSites('msbuild', files)).toStrictEqual([
+    '/lib/View.csproj:1',
+    '/native/App.vcxproj:2',
+  ]);
+  expect(await toolSites('nuget', files)).not.toContain('/native/App.vcxproj');
+});
+
+test('requires flake inputs and outputs on the outer Nix attribute set', async () => {
+  const files = {
+    'cli/flake.nix': '{ inputs.pkgs.url = "path:./pkgs";\n outputs = inputs: {}; }',
+    'flake.nix': '{ inputs = {}; description = "outputs = inputs: {}"; }',
+    'other/flake.nix': '{ nested = { inputs = {}; outputs = x: x; }; }',
+    'broken/flake.nix': '{ inputs = {}; outputs = ; }',
+    'package.nix': '{ inputs = {}; outputs = x: x; }',
+  };
+
+  expect(await toolSites('nix', files)).toStrictEqual(['/cli/flake.nix:2']);
+});
+
+test('records literal pip installs in Docker build commands without mistaking uv for pip', async () => {
+  const files = {
+    Dockerfile: [
+      'FROM python',
+      'RUN uv pip install -r requirements.txt',
+      'RUN echo pip install -r requirements.txt',
+      'RUN python -m pip install -r requirements.txt',
+      'RUN pip install --no-cache-dir -r requirements.txt',
+      'RUN pip install --upgrade pip',
+      'RUN echo "pip install -r requirements.txt"',
+    ].join('\n'),
+    'requirements.txt': 'flask',
+  };
+
+  expect(await toolSites('pip', files)).toStrictEqual(['/Dockerfile:4', '/Dockerfile:5']);
+});
+
+test('locates pip in workflow run steps and ignores prose, uses and other shells', async () => {
+  const ci = '.github/workflows/test.yml';
+  const files = {
+    [ci]: [
+      'on: push',
+      'jobs:',
+      '  test:',
+      '    steps:',
+      '      - name: pip install -r requirements.txt',
+      '        run: |',
+      '          echo done',
+      '          pip install -r requirements.txt',
+      '      - run: python -m pip install --requirement deps.txt',
+      '      - run: uv pip install -r requirements.txt',
+      '      - run: pip install -r requirements.txt',
+      '        shell: python',
+      '      - uses: actions/setup-python@v5',
+    ].join('\n'),
+  };
+
+  expect(await toolSites('pip', files)).toStrictEqual(['/' + ci + ':8', '/' + ci + ':9']);
 });

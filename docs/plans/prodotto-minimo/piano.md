@@ -1675,7 +1675,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D03.1 Tecnologie senza regola (fatta): serve «tecnologie e casi prioritari» |
 | Sblocca | D04.4 |
 | Corsa a pagamento | No |
-| Stato | 21 dicembre 2026 · Da fare. Prima verifica D03.2a completa nella PR #139. Restano le altre sotto-attività. |
+| Stato | 21 dicembre 2026 · In corso. Completate D03.2a–d. Restano D03.2f e D03.3. |
 | Nel foglio Jira | Sì: livello 2, priorità Low |
 
 **Contesto e note.**
@@ -1695,9 +1695,9 @@ Questa attività è riscritta il 20 dicembre sull’esito di D03.1 ed è il mode
 | D03.2a | Prima verifica: uv, Docker Compose, MkDocs, Zensical | D03.1 | È il tuo prompt, con cinque aggiunte |
 | D03.2b | Correzioni che la verifica lascia aperte | D03.2a | [Quattro modelli completi e due controlli indipendenti](../../../benchmarks/stack-coverage/ownership.md) |
 | D03.2c | Docker Hub e GitHub Container Registry | Decisione del 21 dicembre | [Registri nei servizi di preparazione](../../../benchmarks/stack-coverage/registries.md) |
-| D03.2d | pip, Xcode e strumenti di build | D03.2b | Prima la verifica: pip, Nix, SwiftPM e MSBuild hanno zero prove ancorate |
+| D03.2d | pip, Xcode e strumenti di build | D03.2b | [13 dichiarazioni trovate e 10 controlli negativi superati](../../../benchmarks/stack-coverage/build-tools.md) |
 | D03.2e | Lacune dell’inventario | Passa a D01.2 | È ammissione dei file, cioè passo 1. Solo Lua tocca più progetti (sei) |
-| D03.2f | Tecnologie ricorrenti restanti | D03.2d | Solo quelle fra le 43. A lotti di cinque, prompt scritto quando a e b sono chiuse |
+| D03.2f | Tecnologie ricorrenti restanti | D03.2d | 36 voci da verificare in ordine di matrice, a lotti di cinque |
 | D03.3 | Dieci voci `full` senza regola | Nessuna | Priorità bassa: nove su dieci non compaiono in nessun progetto del corpus |
 
 **Decisione del proprietario.** D03.2c espone il registro previsto tra i servizi del progetto. Un’immagine senza registro esplicito conserva l’indicazione dell’origine predefinita. La verifica di un contatto effettivo resta a D24.1.
@@ -1783,9 +1783,9 @@ Leggi AGENTS.md e le specifiche dei passi 1, 3 e 4. Confronta module-before.json
 
 #### 19d · D03.2d · pip, Xcode e strumenti di build
 
-**Oggetto.** pip, Xcode e strumenti di build · **Viene dopo** D03.2b · **Nota.** Prima la verifica: pip, Nix, SwiftPM e MSBuild hanno zero prove ancorate
+**Esito · 21 dicembre 2026.** Completata nella [PR #148](https://github.com/acaprino/daodan/pull/148). Nei [12 progetti](../../../benchmarks/stack-coverage/build-tools.md) la versione interna `.22` perdeva nove dichiarazioni nello scanner e quattro nell’inventario. La `.23` rileva tutte e 13 e supera i dieci controlli negativi. La regola di pip è stata estesa. Xcode, Nix, SwiftPM e MSBuild hanno regole proprie. Entrano 17 file e restano invariate le 1.468 dichiarazioni di pacchetti. La misura riguarda la scansione statica rapida. L’esecuzione degli strumenti e l’attribuzione tramite modelli nativi restano fuori perimetro.
 
-**Contesto.** pip tocca 27 progetti ma ha zero prove ancorate: `requirements.txt` da solo è ambiguo, perché lo legge anche uv. Xcode tocca 22 progetti con 10 ancorati. Nix, SwiftPM e MSBuild hanno zero prove ancorate.
+**Contesto iniziale.** Nell’audit D03.1 pip toccava 27 progetti senza prove ancorate. Anche uv legge `requirements.txt`. Xcode toccava 22 progetti con 10 ancorati. Nix, SwiftPM e MSBuild partivano da zero prove ancorate.
 
 **Allegati.** Le righe `pip`, `candidate:xcode`, `candidate:nix`, `candidate:swiftpm`, `candidate:msbuild` di `matrix.json`.
 
@@ -1815,9 +1815,21 @@ Non ha ancora un prompt: vedi la nota qui sopra.
 
 #### 19f · D03.2f · Tecnologie ricorrenti restanti
 
-**Oggetto.** Tecnologie ricorrenti restanti · **Viene dopo** D03.2d · **Nota.** Solo quelle fra le 43. A lotti di cinque, prompt scritto quando a e b sono chiuse
+**Viene dopo D03.2d.** Delle 43 voci con prove in almeno due progetti nella [matrice iniziale](../../../benchmarks/stack-coverage/matrix.json), sette sono già passate per D03.2a, c e d. Sono uv, Docker Compose, MkDocs, Zensical, Docker Hub, GitHub Container Registry e Xcode. Restano 36 voci da verificare. Le altre quattro tecnologie di D03.2d hanno acquisito le prove solo dopo l’audit iniziale.
 
-Non ha ancora un prompt: vedi la nota qui sopra.
+**Primo lotto in ordine di matrice.** Sass, PostCSS, Radix UI, PyPI e FFmpeg.
+
+```text
+Daodan (acaprino/daodan), W2 D03.2f. Segui AGENTS.md, CLAUDE.md e il profilo stack-catalog. Niente build o test locali e nessuna corsa Modal.
+
+Segui l’ordine D03.2 di benchmarks/stack-coverage/matrix.json. Tieni le righe con anchored_projects >= 2 e salta le sette già trattate e i lotti conclusi. Prendi al massimo cinque voci per lotto.
+
+Per ciascuna scegli due progetti indipendenti e un controllo negativo vicino. Prima di misurare, scrivi quale dichiarazione ufficiale cerchi e quale caso sarebbe ambiguo. Verifica file, prova dello scanner distribuito e modulo destinatario separatamente. Distingui un registro previsto da una connessione osservata.
+
+Correggi solo difetti riprodotti su almeno due progetti. Per ogni modifica ripeti gli stessi casi agli stessi commit, verifica i pacchetti e la copertura di sicurezza. Se manca la prova, registra il limite e la causa.
+
+Riporta per voce siti, esito prima e dopo, controlli negativi, prove mancanti e corse. Aggiorna il registro dopo ogni lotto. Chiudi D03.2f quando tutte le 36 voci hanno un esito.
+```
 
 #### 19g · D03.3 · Dieci voci dichiarate complete senza regola
 

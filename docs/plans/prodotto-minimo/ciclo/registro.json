@@ -839,10 +839,11 @@
    "corsa": "no",
    "stato": "in-corso",
    "attende": null,
-   "nota": "21 dicembre 2026. Completate D03.2a, D03.2b e D03.2c. La prossima verifica è D03.2d su pip, Xcode, Nix, SwiftPM e MSBuild.",
+   "nota": "21 dicembre 2026. Completate D03.2a, D03.2b, D03.2c e D03.2d. Restano D03.2f con 36 voci da verificare a lotti di cinque e D03.3 sulle dieci etichette full.",
    "criteri": [],
    "prove": [
-    "https://github.com/acaprino/daodan/pull/145"
+    "https://github.com/acaprino/daodan/pull/145",
+    "https://github.com/acaprino/daodan/pull/148"
    ],
    "madre": null,
    "storia": [
@@ -851,6 +852,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. Completate D03.2a, D03.2b e D03.2c. La prossima verifica è D03.2d su pip, Xcode, Nix, SwiftPM e MSBuild."
+    },
+    {
+     "giro": 8,
+     "data": "2026-12-21",
+     "stato": "in-corso",
+     "riga": "21 dicembre 2026. Completate D03.2a, D03.2b, D03.2c e D03.2d. Restano D03.2f con 36 voci da verificare a lotti di cinque e D03.3 sulle dieci etichette full."
     }
    ]
   },
@@ -1017,12 +1024,44 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": "Prima la verifica: pip, Nix, SwiftPM e MSBuild hanno zero prove ancorate",
-   "criteri": [],
-   "prove": [],
-   "madre": "D03.2"
+   "nota": "21 dicembre 2026. PR #148. Sui 12 progetti la scansione rapida con Stack Analyzer .23 riconosce 13 dichiarazioni su 13 e supera i 10 controlli negativi. Nove segnali si perdevano nel lettore, quattro nell’inventario. I modelli nativi restano fuori dalla misura.",
+   "criteri": [
+    {
+     "testo": "Provare ogni strumento su due progetti indipendenti e un controllo negativo prima di estendere il riconoscimento.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/build-tools.md e build-tools.json. Estensione di pip e nuove regole per Nix, Xcode, SwiftPM e MSBuild. I 23 controlli confrontano gli stessi file alle stesse revisioni con .22 e .23."
+    },
+    {
+     "testo": "Verificare il perimetro dei file, i dati dei pacchetti e la copertura di sicurezza.",
+     "stato": "provato",
+     "prova": "benchmarks/stack-coverage/build-tools.json. Entrano 15 file Nix e due progetti Xcode, nessun file perso. Restano 1.468 dichiarazioni di pacchetti identiche. SwiftPM compare anche nei plugin in vendor di GeoLibre. In benchmarks/secret-detection/stack-review.json restano da provare le credenziali di Nix e SwiftPM."
+    }
+   ],
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/148",
+    "benchmarks/stack-coverage/build-tools.md",
+    "benchmarks/stack-coverage/build-tools.json",
+    "benchmarks/stack-coverage/build-tool-cases.json",
+    "stack-analyzer/src/rules/spec/readerEvidence.test.ts",
+    "tests/test_findings_perimeter.py"
+   ],
+   "madre": "D03.2",
+   "storia": [
+    {
+     "giro": 8,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "21 dicembre 2026. PR #148. Sui 12 progetti la scansione rapida con Stack Analyzer .23 riconosce 13 dichiarazioni su 13 e supera i 10 controlli negativi. Nove segnali si perdevano nel lettore, quattro nell’inventario. I modelli nativi restano fuori dalla misura."
+    },
+    {
+     "giro": 8,
+     "data": "2026-12-21",
+     "stato": "fatta",
+     "riga": "Risposta del proprietario: Ok (proprietario, 21 dicembre 2026, conferma al solo aggiornamento interno di Stack Analyzer da .22 a .23 e alla rigenerazione dei dati del catalogo e della pipeline in Cloud)"
+    }
+   ]
   },
   {
    "codice": "D03.2e",
@@ -4717,6 +4756,18 @@
    "testa": "5f5310ca34322d86af3aa20041455a02c5d2d679",
    "eseguite": [
     "D01.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 8,
+   "data": "2026-12-21",
+   "testa": "95ac705168fdd7447f6567a64ffbd0fd2ba8ce09",
+   "eseguite": [
+    "D03.2d",
+    "D03.2"
    ],
    "chiuse": [],
    "riparazione": false,

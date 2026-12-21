@@ -74,8 +74,8 @@
     "automation": ["playwright", "puppeteer", "selenium"],
     "builder": [
       "ant", "astro-compiler", "autotools", "babel", "bazel", "cmake", "esbuild", "grunt", "gulp", "hatchling",
-      "just", "less", "make", "meson", "parceljs", "rolldown", "rollup", "rspack", "setuptools", "sqldelight",
-      "stylus", "swc", "task", "unocss", "vite", "vite-plus", "vue-sfc-compiler", "webpack", "webpack-encore"
+      "just", "less", "make", "meson", "msbuild", "parceljs", "rolldown", "rollup", "rspack", "setuptools", "sqldelight",
+      "stylus", "swc", "task", "unocss", "vite", "vite-plus", "vue-sfc-compiler", "webpack", "webpack-encore", "xcode"
     ],
     "ci": ["codesandboxci", "styleci", "trufflesecurity"],
     "db": ["apache_iceberg", "duckdb", "h2", "hsqldb", "libsql", "litefs", "sqlite"],
@@ -382,6 +382,7 @@
   },
   "pending": {
     "cms": ["fabric"],
+    "package_manager": ["nix", "swiftpm"],
     "saas": ["vialink"]
   },
   "protocol": {

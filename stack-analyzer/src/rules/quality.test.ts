@@ -332,6 +332,8 @@ const sharedReaderIds = [
   'phpcomposer',
   'exunit',
   'mapkit',
+  'msbuild',
+  'swiftpm',
   'swiftui',
   'uikit',
   'winforms',

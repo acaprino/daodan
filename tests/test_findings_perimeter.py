@@ -37,6 +37,20 @@ def read(tmp_path: Path, contents: dict, big: bool = False) -> tuple[Path, list]
         return manifest, store.get("gaps")
 
 
+def test_build_tool_files_reach_the_scanner_even_inside_vendor(tmp_path):
+    inputs = {
+        "flake.nix": "{ inputs = {}; outputs = x: x; }",
+        "nix/package.nix": "{ pkgs }: pkgs.hello",
+        "vendor/lib/ios/App.xcodeproj/project.pbxproj": "{}",
+        "vendor/lib/ios/Package.swift": "// swift-tools-version: 5.9\nimport PackageDescription\n",
+        "src/App.vcxproj": "<Project/>",
+    }
+    manifest, gaps = read(tmp_path, {**inputs, "node_modules/other/flake.nix": "{}"})
+    assert not gaps
+    with open_snapshot(manifest) as store:
+        assert {path for path, _ in store.iter_listed()} == set(inputs)
+
+
 def test_the_index_of_a_project_without_a_large_file_is_fresh(tmp_path):
     """Control: the same project as below without the large file gives a fresh lexical index."""
     manifest, _ = read(tmp_path, APP)

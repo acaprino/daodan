@@ -1,12 +1,27 @@
-"""D03.2b measures attribution separately from inventory admission and scanner success."""
+"""D03.2b and D03.2d separate attribution, inventory admission and scanner success."""
 import pytest
 
 from module_comparison import HERE, compare, native_assignment, read
+from module_tools import observe
 
 
 SITE = "tests/compose.yml"
 ROW = {"root": "tests", "technology": "docker", "sites": [f"{SITE}:4"], "expected": True,
        "scanner": "confirmed", "signs": [{"path": SITE}]}
+
+
+def test_tool_evidence_requires_the_scanner_and_an_admitted_site():
+    project = {"inventory": {SITE: False}, "excluded": {}, "checkers": []}
+    negative = {**ROW, "expected": False, "signs": []}
+    assert observe(project, negative) == "outside inventory"
+    project["inventory"][SITE] = True
+    assert observe(project, negative) == "scanner unavailable"
+    project["checkers"].append({"checker": "stack-analyser", "state": "ran"})
+    assert observe(project, negative) == "correct absence"
+    project["excluded"][SITE] = "vendored"
+    assert observe(project, {**ROW, "signs": [{"line": 2}]}) == "wrong line"
+    assert observe(project, {**ROW, "signs": [{"line": 4}]}) == "found"
+    assert observe(project, {**ROW, "technology": "xcode", "signs": [{"line": None}]}) == "found"
 
 
 def test_service_needs_its_own_manifest_and_evidence():

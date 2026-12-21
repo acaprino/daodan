@@ -1,7 +1,7 @@
 {
  "schema": "daodan/service-registry/v1",
  "versions": {
-  "stack-analyser": "1.27.6-daodan.22",
+  "stack-analyser": "1.27.6-daodan.23",
   "simple-icons": "16.37.0",
   "rune-brands": "0.1.0",
   "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
@@ -20841,6 +20841,20 @@
    "support": "none"
   },
   {
+   "id": "msbuild",
+   "name": "MSBuild",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://learn.microsoft.com/en-us/visualstudio/msbuild/msbuild",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "mssql",
    "name": "MS SQL",
    "kind": "service",
@@ -21585,6 +21599,20 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "nix",
+   "name": "Nix",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://nixos.org/nix/",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "nkd-nestos-kubernetes-deployer",
@@ -31114,6 +31142,20 @@
    "support": "full"
   },
   {
+   "id": "swiftpm",
+   "name": "Swift Package Manager",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://www.swift.org/package-manager/",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "swiftui",
    "name": "SwiftUI",
    "kind": "project",
@@ -35250,6 +35292,21 @@
     "stack-analyser"
    ],
    "category": "service",
+   "support": "full"
+  },
+  {
+   "id": "xcode",
+   "name": "Xcode",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://developer.apple.com/xcode/",
+   "mark": "marks/xcode.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
    "support": "full"
   },
   {

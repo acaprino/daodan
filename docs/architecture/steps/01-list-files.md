@@ -13,6 +13,10 @@ which files are not the project's own code. Every later step reads this inventor
 detecting a language again. What the inventory is and who reads it is in the
 [data model](../../concepts/data-model.md).
 
+The inventory includes `.nix` and `.pbxproj` as file-level documents.
+Step 3 reads [build tool evidence](../../../benchmarks/stack-coverage/build-tools.md)
+from these files. Step 2 does not extract code symbols from them.
+
 ## Contract
 
 | Aspect | Value |

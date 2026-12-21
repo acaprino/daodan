@@ -2,7 +2,7 @@
 
 [← Supported technologies](../technology-support.md) · [Interfaces](#interfaces) · [Frameworks](#frameworks) · [Libraries](#libraries) · [Tools](#tools) · [Services](#services) · [Without detection](#without-detection)
 
-Stack Analyzer `1.27.6-daodan.22` has [rules](../../stack-analyzer/src/rules/) for **1,339** of the **2,686** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
+Stack Analyzer `1.27.6-daodan.23` has [rules](../../stack-analyzer/src/rules/) for **1,343** of the **2,690** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
 
 ## Interfaces
 
@@ -470,7 +470,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Tools
 
-**186 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**190 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · .NET SDK
 
@@ -496,9 +496,9 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **L** · Lego, Less, Lighthouse, Liquibase, Locust, Lua
 
-**M** · Maestro, Material for MkDocs, MATLAB, Maven, Meson, mise, Mix, Mocha, Mockito, MockK, MockServer, MSTest, mypy
+**M** · Maestro, Material for MkDocs, MATLAB, Maven, Meson, mise, Mix, Mocha, Mockito, MockK, MockServer, MSBuild, MSTest, mypy
 
-**N** · NodeJS, npm, NUnit, nvm, NX
+**N** · Nix, NodeJS, npm, NUnit, nvm, NX
 
 **O** · oapi-codegen, Objective-C, OxLint
 
@@ -508,7 +508,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **R** · R, Renovate, Reqnroll, REST Assured, Robolectric, Rolldown, Rollup, Rspack, RSpec, Rubocop, Ruby, rubyenv, Ruff, Rust
 
-**S** · sbt, Scala, ScalaTest, SCSS, setuptools, SharpFuzz, SonarLint, sqlc, SQLDelight, Storybook, Stylelint, Stylus, SWC, Swift
+**S** · sbt, Scala, ScalaTest, SCSS, setuptools, SharpFuzz, SonarLint, sqlc, SQLDelight, Storybook, Stylelint, Stylus, SWC, Swift, Swift Package Manager
 
 **T** · Task, Terraform, Terragrunt, Testcontainers, TestNG, tox, ts-node, Turborepo, Typescript
 
@@ -518,7 +518,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **W** · Webpack, Webpack Encore, WireMock (`wiremock-java`)
 
-**X** · XO, xUnit
+**X** · Xcode, XO, xUnit
 
 **Y** · Yarn
 
