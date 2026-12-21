@@ -94,9 +94,9 @@ monitorcontrol, wikipedia-ios and zls. Repositories can count in several languag
 
 ### W1 measurements on 21 December
 
-The [reader workflow](../../.github/workflows/minimum-product.yml) runs only on pull requests changing
-these drivers, their data or the workflow. A successful job means that the comparisons ran and the expected
-records were produced. Product misses remain in the measurements. The `w1-readers` artifact contains
+The [reader workflow](../../.github/workflows/minimum-product.yml) runs on pull requests changing
+the measurement code, reference data, workflow or selected inventory and stack files. W1 recorded
+differences. W2 requires all inventory expectations to match. The `w1-readers` artifact contains
 `inventory.jsonl`, `reading.jsonl` and `controls.jsonl`.
 
 | Sample | Result | Remaining work |
@@ -135,7 +135,8 @@ and [run instructions](../module-discovery/README.md) accompany the report.
 
 ## D01.1 · Inventory boundaries
 
-[Fourteen expectations](inventory.tsv) join to [the pins](cases.tsv) by case. The [driver](inventory.py)
+[W1's fourteen expectations](https://github.com/acaprino/daodan/blob/82dcf0e05/benchmarks/minimum-product/inventory.tsv)
+join to [the pins](cases.tsv) by case. The [driver](inventory.py)
 reads the named blobs from Git into disposable repositories. It takes only the relevant ignore line from
 NormCap so the build controls can vary the tracked flag independently. It preserves the vendor path in
 Linkding and compares a generated GeoLibre file with and without a Git attribute. The changed paths,
@@ -149,14 +150,14 @@ python -I -B benchmarks/minimum-product/inventory.py --checkouts /work/checkouts
 ```
 
 Compare row presence, language, exclusion reason (including a grouped parent) and gap kind in this order.
-A dash means absent. Each of the 14 rows must have one result. Report mismatches by change and path.
+A dash means absent. Each reference row must have one result. Report mismatches by change and path.
 The expectations come from the source, Git metadata and the
 [Step 1 contract](../../docs/architecture/steps/01-list-files.md).
 
 The first D03.2a fast runs at [`c013256a7`](https://github.com/acaprino/daodan/commit/c013256a764627cf4f88c1d64734d32791317c76)
 supply independent observations for the four `original` rows. The three stored manifests report clean trees at
 the selected commits. All four agree with the source labels. The later W1 run also confirmed all ten controlled variants.
-Read these four rows from an existing module-discovery snapshot directory with
+The following command reads the original sites for the checked-out revision. The W2 reference adds Chalk.
 `python -I -B benchmarks/minimum-product/inventory.py --snapshots /work/snapshots`.
 
 | Project | Source | Observed inventory row | Observed exclusion | Read gap |
@@ -165,6 +166,23 @@ Read these four rows from an existing module-discovery snapshot directory with
 | Linkding | `bookmarks/static/vendor/Readability.js` | Absent | Parent `bookmarks/static/vendor/` is vendored | None |
 | GeoLibre | `useCommentTool.ts` | TypeScript | None | None |
 | GeoLibre | `connect.toml` | Listed without language | None | None |
+
+## D01.2 · Bundled sources and repeatability
+
+On 21 December DR-D8 required keeping relevant libraries, JavaScript and CSS under `vendor/` and
+`cache/`. The [W2 reference](inventory.tsv) preserves 13 controls, changes the expected outcome for
+Linkding's `Readability.js` to listed JavaScript and adds Chalk's `supports-color/index.js`.
+Both keep the `vendored` label. The original W1 score above used the earlier rule.
+
+| Same 15 source extracts and controls | Unchanged | Linkding | Chalk | Total |
+| --- | --- | --- | --- | --- |
+| [Before, aba7f165a](https://github.com/acaprino/daodan/actions/runs/50790535609) | 13/13 | 0/1 | 0/1 | 13/15 |
+| [After, 05fad9a4d](https://github.com/acaprino/daodan/actions/runs/50790876741) | 13/13 | 1/1 | 1/1 | 15/15 |
+
+[Separate tests](../../tests/test_findings_perimeter.py) compare two walks and a rename, examine the
+verified copy sent to the scanner and check declared dependencies without assuming installation.
+The JavaScript extracts are pinned. The stylesheet and cache manifest are synthetic. These checks
+establish what the readers can see. They do not measure runtime use or identify every bundled library.
 
 ## D02.1 · Whole and partial readings
 

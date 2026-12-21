@@ -172,9 +172,9 @@ def test_a_dependency_folder_outside_the_target_keeps_its_reason(tmp_path):
         "inside a dependency or build directory, outside the map perimeter")
 
 
-def test_vendored_sources_survive_repeated_walks_and_a_rename(tmp_path):
+def test_vendored_sources_survive_repeated_walks_and_a_rename(tmp_path, monkeypatch):
     """Labels describe provenance. Git ignores and links still limit the files that can enter the scanner."""
-    from daodan.core import file_inventory, stack_recognition
+    from daodan.core import file_inventory, stack_analyser, stack_recognition
 
     project = git(files(tmp_path / "source", {
         "vendor/ui/theme.css": ".badge { color: red }\n",
@@ -200,12 +200,26 @@ def test_vendored_sources_survive_repeated_walks_and_a_rename(tmp_path):
     assert {"internal/cache/package.json", "vendor/ui/app.js", "vendor/ui/theme.css"} <= rows.keys()
     assert not {"vendor/link.js", "vendor/ignored/debug.js"} & rows.keys()
     assert {"vendor/", "internal/cache/"} <= {e["path"] for e in labels if e["why"] == "vendored"}
-    copy = tmp_path / "staging"
-    copy.mkdir()
-    stack_recognition._scanner_input(project, copy, {p: row["raw_hash"] for p, row in rows.items()},
-                                     stack_recognition._left_out({"excluded": labels}))
+    # Inspect the actual copy and both lists at the external scanner boundary.
+    staged = {}
+
+    def scan(copy, *, skip_dirs, ignore):
+        staged.update(files={p.relative_to(copy).as_posix(): p.read_bytes() for p in copy.rglob("*") if p.is_file()},
+                      skip=skip_dirs, ignore=ignore)
+        return {"childs": [], "evidence": [], "hostGaps": [], "mentions": [],
+                "declarations": [{"type": "npm", "name": "sample", "version": "1.0.0",
+                                  "path": "internal/cache/package.json", "source": "stack-analyser"}]}
+
+    monkeypatch.setattr(stack_analyser, "run", scan)
+    record = stack_recognition.run(manifest, {"entries": []})
+    assert not record["gaps"]
+    assert record["packages"] == [{"ecosystem": "npm", "name": "sample", "version": "1.0.0",
+                                   "declared_in": "internal/cache/package.json"}]
+    assert not {"vendor", "cache", "ui", "internal"} & set(staged["skip"])
+    assert not {"vendor", "vendor/ui", "internal", "internal/cache"} & set(staged["ignore"])
+    assert not {"vendor/link.js", "vendor/ignored/debug.js"} & staged["files"].keys()
     for path in ("vendor/ui/app.js", "vendor/ui/theme.css", "internal/cache/package.json"):
-        assert (copy / path).read_bytes() == (project / path).read_bytes()
+        assert staged["files"][path] == (project / path).read_bytes()
     old, new = "vendor/ui/app.js", "vendor/ui/main.js"
     (project / old).rename(project / new)
     renamed, after, _ = read_inventory()
@@ -240,3 +254,16 @@ def test_vendored_binary_and_node_modules_stay_out_of_scanner_input(tmp_path):
     assert _is_excluded("vendor/lib.js", hidden)
     assert not _is_excluded("vendor/ui/theme.css", hidden)
     assert header["scope"]["skipped"]["dependency_directories"] == ["node_modules"]
+
+
+def test_explicit_generated_and_documentation_flags_still_apply_to_bundled_files(tmp_path):
+    from daodan.core import file_inventory, stack_recognition
+
+    project = git(files(tmp_path / "source", {
+        ".gitattributes": "vendor/generated.js linguist-generated\nvendor/manual.css linguist-documentation\n",
+        "vendor/main.js": "run()",
+        "vendor/generated.js": "generated()",
+        "vendor/manual.css": "a { color: red }",
+    }))
+    header = file_inventory.write(project, tmp_path / "inventory.sqlite")
+    assert set(stack_recognition._left_out(header)) == {"vendor/generated.js", "vendor/manual.css"}
