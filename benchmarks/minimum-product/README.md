@@ -1,5 +1,7 @@
 # Minimum product · W1 scorecard
 
+[W2 follow-up on commands, calls and entries](w2.md) · [W2 module comparison](../module-discovery/w2/README.md)
+
 ## Question
 
 Can someone install Daodan, understand a project's structure, run it safely, trace a real action to its effect and
