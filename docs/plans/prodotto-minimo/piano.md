@@ -4,7 +4,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json). D03.2a (19a, W2) è in corso. Per riprenderla subito nel [ciclo di lavoro](ciclo/README.md) usa `solo: ["D03.2a"]`. La sezione 3 riporta la sequenza delle attività principali.
 
-**Avanzamento al 20 dicembre 2026.** D03.1 e D04.1 sono chiuse. D04.2 e D17.1 sono in revisione dopo l’integrazione delle PR #137 e #138 in `develop`. D04.7 è pronta e D04.8 aspetta cinque risposte. In W6, dopo D17.1, D17.2 deve produrre e verificare i rapporti dei due nuovi casi prima che partano D17.3 e D17.4.
+**Avanzamento al 21 dicembre 2026.** D28.1, D28.2, D03.1 e D04.1 sono chiuse. D04.2 e D17.1 sono in revisione dopo l’integrazione delle PR #137 e #138 in `develop`. D04.7 è pronta e D04.8 aspetta cinque risposte. In W6, dopo D17.1, D17.2 deve produrre e verificare i rapporti dei due nuovi casi prima che partano D17.3 e D17.4.
 
 **Che cosa contiene.** 110 attività in dodici wave: 60 portano al prodotto minimo (W0–W5), 50 vengono dopo (W6–W11). 61 prompt pronti da incollare. 23 decisioni tue, di cui 22 ancora aperte.
 
@@ -29,7 +29,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 ## 1. Il piano in breve
 
-Il prodotto minimo si raggiunge in sei wave, da W0 a W5, con 60 attività: ogni wave si chiude con un cancello misurabile e lascia un prodotto pubblicabile. Il piano unisce il backlog Jira del 20 dicembre e gli interventi ancora aperti della deep review del 13 dicembre, i cui difetti aperti sono ancora marcati `xfail` nei 13 file `tests/test_findings_*.py`.
+Il prodotto minimo si raggiunge in sei wave, da W0 a W5, con 60 attività: ogni wave si chiude con un cancello misurabile e lascia un prodotto pubblicabile. Il piano unisce il backlog Jira del 20 dicembre e gli interventi ancora aperti della deep review del 13 dicembre, con 92 marcatori `xfail` in 12 dei 13 file `tests/test_findings_*.py`.
 
 ### 1.1 Perimetro del prodotto minimo
 
@@ -93,7 +93,7 @@ Le decisioni aperte della deep review sono 23; 22 aspettano ancora una tua rispo
 | DR-D18 | Interprete GitLab: misura su più progetti o riduzione a gap? | F3, F14 | W2 | D04.6 | Aperta |
 | DR-D1 | APT: basta verificare i pacchetti dopo l'installazione, o la release del job deve anche scegliere l'immagine? | F2 | W3 | D07.6 | Aperta |
 | DR-D2 | «Pronto» deve voler dire «il processo serve» o «l'app è sana»? Le ricevute distinguono `partial`? | F5 | W3 | D07.7 | Aperta |
-| DR-D3 | La verifica dei moduli resta un'esecuzione separata con un cancello sui test, o riusa l'esito degli osservatori? Il test rosso blocca lo start? | F4, F6 | W3 | D07.2 | Aperta |
+| DR-D3 | La verifica dei moduli resta un'esecuzione separata con un cancello sui test, o riusa l'esito degli osservatori? Il test rosso blocca lo start? | F4, F6 | W3 | D07.2 | [Il test rosso non blocca il tentativo di avvio](../../adr/2026-12-18-try-a-modules-start-whatever-its-tests-say.md). Resta aperto il riuso degli esiti. |
 | DR-D4 | Più moduli condividono un container (APT, variabili, servizi) con conflitti segnalati, o girano separati? | F6, F15 | W3 | D10.3 | Aperta |
 | DR-D5 | Gli start scelti di un progetto (backend e frontend) girano insieme? | F5 | W3 | D07.7 | Aperta |
 | DR-D6 | CLI e worker sono start con uno stato proprio (`completed`, `running`)? | F5 | W3 | D07.7 | Aperta |
@@ -116,7 +116,7 @@ Una decisione in più nasce da D03.2 e non dalla deep review: se approvare l'ADR
 
 Cinque domande in più nascono dalla misura del passo 4 e stanno nella scheda di D04.8, in W2: i servizi Compose come unità, le cartelle con solo `requirements*.txt`, le cartelle Terraform, fixture e template con un manifesto, e le famiglie fuori perimetro (CocoaPods, Helm, servizi con solo Dockerfile). La domanda su pnpm, Yarn e Bun della stessa misura è DR-D7.
 
-D28.2, in W1, controlla quali di queste hanno già una risposta nel repository e aggiorna la tabella.
+[D28.2](../../../benchmarks/minimum-product/findings.md) riporta le fonti per le decisioni già prese e quelle parziali.
 
 ## 3. Sequenza unica, da 1 a 110
 
@@ -132,8 +132,8 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 2 | D13.3 Riapertura del progetto nella finestra Windows | W0 | verifica | D18.1 |  |  |
 | 3 | D18.2 Collaudare i due pacchetti | W0 | verifica | D13.3 |  |  |
 | 4 | D18.3 Controllare la pubblicazione | W0 | rilascio | D18.2 |  |  |
-| 5 | D28.1 Scheda del prodotto minimo | W1 | misura | Nessuna |  | Pronta |
-| 6 | D28.2 Inventario dei rilievi aperti | W1 | misura | Nessuna |  | Pronta |
+| 5 | D28.1 Scheda del prodotto minimo | W1 | misura | Nessuna |  | Fatta |
+| 6 | D28.2 Inventario dei rilievi aperti | W1 | misura | Nessuna |  | Fatta |
 | 7 | D01.1 Casi limite dell’inventario | W1 | misura | Nessuna |  | Pronta |
 | 8 | D02.1 Casi di lettura completa e parziale | W1 | misura | Nessuna |  | Pronta |
 | 9 | D03.1 Tecnologie senza regola | W1 | misura | Nessuna |  | Fatta |
@@ -559,8 +559,8 @@ Stato dell'area nel foglio: Nuova. Attività: 5, di cui 5 nel prodotto minimo.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 5 | D28.1 Scheda del prodotto minimo (nuova) | W1 | misura | Nessuna | Pronta |
-| 6 | D28.2 Inventario dei rilievi aperti (nuova) | W1 | misura | Nessuna | Pronta |
+| 5 | D28.1 Scheda del prodotto minimo (nuova) | W1 | misura | Nessuna | Fatta |
+| 6 | D28.2 Inventario dei rilievi aperti (nuova) | W1 | misura | Nessuna | Fatta |
 | 58 | D28.3 Semplificazione (nuova) | W5 | correzione | Cancelli W2 e W3, DR-D17, DR-D22 | Da fare |
 | 59 | D28.4 Governo e orchestrazione (nuova) | W5 | correzione | D10.3, DR-D12, DR-D22 | Da fare |
 | 60 | D28.5 Release del prodotto minimo (nuova) | W5 | rilascio | Tutte le attività W0–W5 | Da fare |
@@ -845,11 +845,11 @@ Le schede seguono l'ordine della sequenza unica.
 | Wave | W1 · Metro e misura di base |
 | Area | 28 Prodotto minimo |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-mvp`, `w1`, `misura`, `perimetro-mvp`, `nuova`, `pronta` |
+| Etichette | `daodan-mvp`, `w1`, `misura`, `perimetro-mvp`, `nuova` |
 | Viene dopo | Nessuna |
 | Sblocca | Tutte le misure, D28.5 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. [Scheda e selezione](../../../benchmarks/minimum-product/README.md) su 234 dei 238 progetti. Soglie da fissare a fine W1. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Una scheda che dice, con misure ripetibili, quando Daodan è un prodotto minimo.
@@ -883,9 +883,9 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Il README elenca casi, misure e regole
-- [ ] Ogni misura rimanda a un file esistente o a un'attività di W1 che lo crea
-- [ ] Benchmarks/README.md ha la nuova riga
+- [x] Il README elenca casi, misure e regole
+- [x] Ogni misura rimanda a un file esistente o a un'attività di W1 che lo crea
+- [x] Benchmarks/README.md ha la nuova riga
 
 ### 6 · D28.2 · Inventariare i rilievi aperti della deep review
 
@@ -895,11 +895,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Wave | W1 · Metro e misura di base |
 | Area | 28 Prodotto minimo |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-mvp`, `w1`, `misura`, `perimetro-mvp`, `nuova`, `deep-review`, `pronta` |
+| Etichette | `daodan-mvp`, `w1`, `misura`, `perimetro-mvp`, `nuova`, `deep-review` |
 | Viene dopo | Nessuna |
 | Sblocca | D04.5, D04.6, D07.5–D07.8, D08.4, D10.3 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. [Inventario](../../../benchmarks/minimum-product/findings.md) di 92 xfail, 21 con Kiri, e delle 23 decisioni. Gli asterischi distinguono le 53 assegnazioni proposte. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Sapere quali rilievi della deep review del 13 dicembre 2026 sono ancora aperti e in quale wave si chiudono.
@@ -929,9 +929,9 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Ogni xfail ha una riga
-- [ ] I conteggi per rilievo tornano con una ricerca nel repository che riporti
-- [ ] Le decisioni senza risposta sono elencate per wave
+- [x] Ogni xfail ha una riga
+- [x] I conteggi per rilievo tornano con una ricerca nel repository che riporti
+- [x] Le decisioni senza risposta sono elencate per wave
 
 ### 7 · D01.1 · Fissare i casi limite dell’inventario
 

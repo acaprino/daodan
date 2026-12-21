@@ -11,6 +11,8 @@ Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 D04.2 ([#137](https://github.com/acaprino/daodan/pull/137)) e D17.1 ([#138](https://github.com/acaprino/daodan/pull/138))
 sono in revisione. Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.3 e D17.4.
 
+Il 21 dicembre W1 ha completato [D28.1](../../../benchmarks/minimum-product/README.md) e [D28.2](../../../benchmarks/minimum-product/findings.md). La prossima misura è D01.1.
+
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate
 (W0–W5), le altre 50 vengono dopo (W6–W11).
 

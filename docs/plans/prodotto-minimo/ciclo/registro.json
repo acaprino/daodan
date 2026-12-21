@@ -243,27 +243,30 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. Selezionati 234 progetti su 238 per la misura statica. Le soglie restano da fissare a fine W1.",
    "criteri": [
     {
      "testo": "Il README elenca casi, misure e regole",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/README.md e cases.tsv. La selezione è ripetibile con select_cases.py sulla base 1f43562d3."
     },
     {
      "testo": "Ogni misura rimanda a un file esistente o a un'attività di W1 che lo crea",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "La tabella in benchmarks/minimum-product/README.md collega le cinque promesse alle fonti e alle misure."
     },
     {
      "testo": "Benchmarks/README.md ha la nuova riga",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/README.md, voce Minimum product."
     }
    ],
-   "prove": [],
+   "prove": [
+    "2508be1f5",
+    "254e77598"
+   ],
    "madre": null
   },
   {
@@ -277,27 +280,29 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. 92 xfail in 12 file, di cui 21 richiedono Kiri. 39 associazioni esplicite e 53 proposte. DR-D12 decisa, DR-D3 parziale, 22 decisioni aperte.",
    "criteri": [
     {
      "testo": "Ogni xfail ha una riga",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/findings.md riporta per ogni xfail il file, la funzione e la destinazione."
     },
     {
      "testo": "I conteggi per rilievo tornano con una ricerca nel repository che riporti",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "In findings.md la ricerca git grep su 1f43562d3 e i conteggi distinguono le attribuzioni proposte."
     },
     {
      "testo": "Le decisioni senza risposta sono elencate per wave",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "La tabella finale di findings.md esamina le 23 decisioni per wave e rimanda alle ADR."
     }
    ],
-   "prove": [],
+   "prove": [
+    "13487dfe3"
+   ],
    "madre": null
   },
   {
