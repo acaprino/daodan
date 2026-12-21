@@ -44,21 +44,21 @@ def _selected(only: str) -> list[dict]:
             for name in names]
 
 
-def _run(boxes, source: dict, *, vm_image=image, driver=DRIVER) -> dict:
+def _run(boxes, source: dict, *, vm_image=image, driver=DRIVER, limit=LIMIT) -> dict:
     """One run of a benchmark driver in a fresh VM; a VM that fails is the run's `blocked` state with its cause."""
     started, box = time.monotonic(), None
     try:
-        box = modal.Sandbox.create(app=boxes, image=vm_image, runtime="vm", cpu=4, memory=16384, timeout=LIMIT + 120)
+        box = modal.Sandbox.create(app=boxes, image=vm_image, runtime="vm", cpu=4, memory=16384, timeout=limit + 120)
         repo = {"repo": source["repo"], "commit": source["commit"]}
         process = box.exec("env", "PYTHONPATH=/repo", "python", "-B", driver, json.dumps(repo), "full",
-                           workdir="/repo", timeout=LIMIT)
+                           workdir="/repo", timeout=limit)
         output = process.stdout.read()
         code = process.wait()
         for line in reversed(output.splitlines()):
             if line.startswith("RESULT "):
                 return {**json.loads(line.removeprefix("RESULT ")), "vm_seconds": round(time.monotonic() - started)}
         seconds = round(time.monotonic() - started)
-        stopped = f"stopped at the {LIMIT} s limit, " if seconds >= LIMIT else ""  # Modal's timeout leaves no output
+        stopped = f"stopped at the {limit} s limit, " if seconds >= limit else ""  # Modal's timeout leaves no output
         return {"state": "blocked", "cause": f"{stopped}exit {code}: {process.stderr.read()[-1500:]}",
                 "vm_seconds": seconds}
     except Exception as error:
