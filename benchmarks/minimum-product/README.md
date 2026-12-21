@@ -165,7 +165,7 @@ witnesses to obtain in D10.2. No network setting changes as part of this invento
 The [corpus report](../secret-detection/README.md) records 35 of 40 provider groups in its original
 comparison. The 17 December replay later found 36 distinct text credentials, including the two corrected
 text cases below. One apparent duplicate arose from grouping two presentations of the Kubernetes value.
-Use the [five synthetic cases](../../tests/test_codebase_map_secret_mask.py) to distinguish the historical
+Use the [five synthetic cases](../../tests/test_secrets_minimum_product.py) to distinguish the historical
 baseline from current behavior. No stored value originates in a checkout.
 
 | Source group | Format | Channel and expected behavior |
