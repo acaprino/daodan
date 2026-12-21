@@ -102,7 +102,7 @@ not attest to command execution or successful starts.
 - The cases do not justify a general change to exclusion, ownership or tool selection. A second independent
   reproduction is required for a product change. Keep D03.2 open. For an authorized Kiri run use the
   [full discovery procedure](../module-discovery/README.md) on the same pins. For the dedicated install
-  and integration proof use [the Stack Analyzer procedure](../../docs/upstream-gaps.md#updating-the-stack-recognizer).
+  and integration proof use [the Stack Analyzer procedure](../../docs/upstream-gaps.md#updating-the-stack-recognizer-from-specfy).
   Neither ran in this comparison.
 
 ## Catalog review

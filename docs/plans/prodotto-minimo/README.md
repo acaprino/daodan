@@ -7,7 +7,8 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**20 dicembre 2026 · `develop` a `86f28abe0`.** D03.2a è in corso. Per riprenderla subito usa `solo: ["D03.2a"]`.
+**21 dicembre 2026 · base `develop` a `1f43562d3`.** [D03.2a](../../../benchmarks/stack-coverage/modules.md) è completa nella [PR #139](https://github.com/acaprino/daodan/pull/139).
+D03.2b riparte da GeoLibre e Atuin quando W2 può procedere.
 D04.2 ([#137](https://github.com/acaprino/daodan/pull/137)) e D17.1 ([#138](https://github.com/acaprino/daodan/pull/138))
 sono in revisione. Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.3 e D17.4.
 

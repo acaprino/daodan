@@ -2,7 +2,7 @@
 
 Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al commit `4bb14d02`.
 
-**Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json). D03.2a (19a, W2) è in corso. Per riprenderla subito nel [ciclo di lavoro](ciclo/README.md) usa `solo: ["D03.2a"]`. La sezione 3 riporta la sequenza delle attività principali.
+**Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json). La [prima verifica D03.2a](../../../benchmarks/stack-coverage/modules.md) è completa nella [PR #139](https://github.com/acaprino/daodan/pull/139). D03.2b riparte dai casi di GeoLibre e Atuin secondo i vincoli di W2. La sezione 3 riporta la sequenza delle attività principali.
 
 **Avanzamento al 20 dicembre 2026.** D03.1 e D04.1 sono chiuse. D04.2 e D17.1 sono in revisione dopo l’integrazione delle PR #137 e #138 in `develop`. D04.7 è pronta e D04.8 aspetta cinque risposte. In W6, dopo D17.1, D17.2 deve produrre e verificare i rapporti dei due nuovi casi prima che partano D17.3 e D17.4.
 
@@ -146,7 +146,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna |  | Pronta |
 | 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 |  |  |
 | 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 |  |  |
-| 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 e sotto-attività |  | Da fare · D03.2a in corso |
+| 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 e sotto-attività |  | Da fare · D03.2a verificata nella PR #139 |
 | 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 |  | In revisione · #137 |
 | 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 |  |  |
 | 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 |  |  |
@@ -295,7 +295,7 @@ Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minim
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 9 | D03.1 Tecnologie senza regola | W1 | misura | Nessuna | Fatta |
-| 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 e sotto-attività | Da fare · D03.2a in corso |
+| 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 e sotto-attività | Da fare · D03.2a verificata nella PR #139 |
 
 ### 04 Moduli e dipendenze · `daodan-moduli`
 
@@ -1620,7 +1620,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D03.1 Tecnologie senza regola (fatta): serve «tecnologie e casi prioritari» |
 | Sblocca | D04.4 |
 | Corsa a pagamento | No |
-| Stato | 20 dicembre 2026 · Da fare. È in corso la prima verifica D03.2a. |
+| Stato | 21 dicembre 2026 · Da fare. Prima verifica D03.2a completa nella PR #139. Restano le altre sotto-attività. |
 | Nel foglio Jira | Sì: livello 2, priorità Low |
 
 **Contesto e note.**
@@ -1653,7 +1653,7 @@ DR-D12 sul fork non serve più: l’ADR del 14 dicembre, «Accepted», tiene il 
 
 #### 19a · D03.2a · Prima verifica dei quattro casi
 
-**Stato · 20 dicembre 2026.** In corso dopo D03.1. Resta da misurare il riconoscimento per modulo di uv, Docker Compose, MkDocs e Zensical e consegnare la matrice prima/dopo a D04.4.
+**Stato · 21 dicembre 2026.** Prima verifica completa nella [PR #139](https://github.com/acaprino/daodan/pull/139). La [matrice per D04.4](../../../benchmarks/stack-coverage/modules.md) confronta sei progetti e quattro controlli. I segnali confermati passano da 27 a 41 su 43. Delle 43 attribuzioni, 24 sono confermate, 18 restano da verificare e una è smentita. La scansione rapida non ha eseguito comandi dei progetti. La verifica del modello completo resta aperta.
 
 **Contesto.** L’audit D03.1 è statico: dice dove un segnale dovrebbe esserci, non dove si perde. Questa sotto-attività lo dimostra su quattro tecnologie e corregge solo ciò che si riproduce su più progetti. I casi del prompt sono tutti nella matrice: NormCap, GeoLibre e CTFd per uv; CTFd, GeoLibre e Linkding per Compose; NormCap, Paperless-ngx e Atuin per la documentazione.
 
@@ -1698,11 +1698,20 @@ La prima verifica è fatta quando ogni riga dei quattro casi ha atteso, osservat
 
 #### 19b · D03.2b · Correzioni che la verifica lascia aperte
 
-**Oggetto.** Correzioni che la verifica lascia aperte · **Viene dopo** D03.2a · **Nota.** Il prompt nasce dalla matrice prima e dopo di D03.2a
+**Viene dopo** D03.2a. Riparti dai [risultati per modulo](../../../benchmarks/stack-coverage/modules.md) e usa le stesse revisioni. D03.2 resta aperta.
 
-D03.2a può chiudere con difetti localizzati ma non corretti: una regola che aspetta la ricostruzione dell’archivio, un difetto in un componente diverso dallo scanner, un caso singolo. D03.2b li prende uno per uno. Il prompt si scrive dalla matrice prima e dopo di D03.2a, con una riga per difetto: componente, prova, progetti che lo mostrano. Per Zensical serve un identificativo nuovo: nome e sito vanno presi dalla fonte ufficiale.
+**Prompt**
 
-**Viene dopo** D03.2a e la corsa del workflow Stack Analyzer che ne misura il «dopo».
+```text
+Daodan · D03.2b · Verificare attribuzione ed esclusioni
+Etichetta daodan-stack
+
+Leggi AGENTS.md e le specifiche dei passi 1, 3 e 4. Confronta module-before.json e module-after.json con i modelli completi disponibili alle stesse revisioni. Una nuova corsa su Modal richiede l’autorizzazione del proprietario.
+
+1. GeoLibre. Il passo 3 cita backend/geolibre_server/uv.lock, ma technologies.owned_files lo attribuisce alla radice virtuale. Confronta le unità fisiche del backend e del desktop con la radice. Cerca un secondo caso indipendente prima di cambiare l’attribuzione.
+2. Atuin. L’inventario ammette i tre file in docs/ e li classifica come documentazione. Verifica il perimetro di stack_recognition prima di cambiare una regola. Confronta Material fuori da docs/ e cerca una seconda riproduzione.
+3. Controlla le 14 attribuzioni rimaste senza unità nei quattro progetti, compresi il tema CTFd e le configurazioni di test di Linkding. Tieni distinti i quattro controlli senza modulo. Per ogni riga aggiorna prove e stato. Consegna a D04.4 le variazioni di strumenti e fonti senza cambiare la selezione.
+```
 
 #### 19c · D03.2c · Docker Hub e GitHub Container Registry
 
