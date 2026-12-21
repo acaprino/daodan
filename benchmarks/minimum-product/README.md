@@ -60,9 +60,30 @@ monitorcontrol, wikipedia-ios and zls. Repositories can count in several languag
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 130 | 92 | 66 | 43 | 40 | 26 | 22 | 17 | 12 | 11 |
 
-Only selection is measured here. D03.1 covers all 238 references statically. D04.1 reports its own 15-project
-subset. Neither supplies a score for all 234. W0 still needs an authorized pre-release. No threshold or
-release verdict has been set.
+The following measurements predate W1. Join by case and exact project commit in [cases.tsv](cases.tsv).
+Keep both the original run count and the number of unique projects. W0 still needs an authorized pre-release.
+No numeric threshold or release verdict has been set.
+
+### D03.1 and D04.1 · Existing structural evidence
+
+The [D03.1 matrix](../stack-coverage/matrix.json) at `4b2384202` contains all 234 selected pins.
+Restricting each row's `evidence` to those pins leaves 857 registry IDs with a reference.
+All 64 projects with `fixture_08` are in scope. Their `hit_08` lists contain 1,469 project and technology
+pairs across 479 distinct IDs. These are historical matches at repository level. Neither per-module accuracy
+nor the number of misses can be inferred from this count.
+
+All 15 projects in the [D04.1 report](../module-discovery/results/report.json) at `5c46b2bf` have matching
+pins. The table uses `modes.<mode>.totals`, pooling completed runs. For units and edges divide correct by
+detected for precision and by expected for recall. File ownership uses correct over listed files.
+
+| Scan | Runs finished | Units correct / detected / expected | Files correct / listed | Edges correct / detected / expected | Identical on all three runs |
+| --- | --- | --- | --- | --- | --- |
+| Fast | 45 / 45 | 318 / 336 / 963 | 14,787 / 65,394 | 390 / 636 / 2,289 | 15 / 15 |
+| Full | 43 / 45 | 627 / 863 / 797 | 43,731 / 53,912 | 1,154 / 1,365 / 2,007 | 14 / 15 |
+
+Polar reached the time limit twice in full mode. Its repeatability is unknown. The two modes therefore
+weight Polar differently. No duplicate units were reported. The [comparison tests](../../tests/test_module_discovery_benchmark.py)
+and [run instructions](../module-discovery/README.md) accompany the report.
 
 ## D01.1 · Inventory boundaries
 

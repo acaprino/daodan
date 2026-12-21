@@ -400,15 +400,18 @@
    "corsa": "no",
    "stato": "fatta",
    "attende": null,
-   "nota": "Chiusa dalla pull request 134: il benchmark `benchmarks/module-discovery/` è su `develop` dal commit `9024a516` e la corsa è stata eseguita. Resta aperta la ripetibilità su polar, dove due corse su tre si sono fermate al limite di tempo.",
+   "nota": "Chiusa dalla pull request 134: il benchmark `benchmarks/module-discovery/` è su `develop` dal commit `9024a516` e la corsa è stata eseguita. Resta aperta la ripetibilità su polar, dove due corse su tre si sono fermate al limite di tempo. Il 21 dicembre 2026 le 15 revisioni del rapporto coincidono con quelle scelte per W1.",
    "criteri": [
     {
      "testo": "Il driver e il suo README sono nel repository, un test prova il confronto su un caso piccolo senza Kiri, e il comando della corsa è scritto",
-     "stato": "prima-del-ciclo",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/module-discovery/README.md, discovery.py e compare.py, tests/test_module_discovery_benchmark.py. Misura in benchmarks/module-discovery/results/report.json."
     }
    ],
-   "prove": [],
+   "prove": [
+    "9024a516a",
+    "https://github.com/acaprino/daodan/pull/134"
+   ],
    "madre": null
   },
   {

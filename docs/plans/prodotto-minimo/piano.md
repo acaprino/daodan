@@ -1150,7 +1150,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Il driver e il suo README sono nel repository, un test prova il confronto su un caso piccolo senza Kiri, e il comando della corsa è scritto
+- [x] Il driver e il suo README sono nel repository, un test prova il confronto su un caso piccolo senza Kiri, e il comando della corsa è scritto
 
 **Scheda originale del foglio Jira.** Titolo: Misurare le differenze fra moduli attesi e rilevati. Bloccata da: Nessuno. Sblocca: D04.2, D04.3, D04.4.
 
