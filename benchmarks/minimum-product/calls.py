@@ -19,6 +19,11 @@ def table(name):
         return list(csv.DictReader(file, delimiter="\t"))
 
 
+def labelled_site(row, path, span, parts):
+    # Snapshot.callee locates the last name. A chained receiver can start several lines earlier.
+    return path == row["file"] and span[2] == int(row["line"]) and parts[-1:] == [row["call"]]
+
+
 def compare(case, commit, rows, directory):
     manifest = directory / case / "manifest.sqlite"
     if not manifest.is_file():
@@ -41,8 +46,7 @@ def compare(case, commit, rows, directory):
         if language not in view["coverage"]["languages"]:
             yield {**result, "result": "pending-index", "coverage": view["coverage"]["status"]}
             continue
-        sites = [ref for ref in view["references"] if ref["file"] == row["file"]
-                 and ref["span"][0] == int(row["line"]) and ref["parts"][-1:] == [row["call"]]]
+        sites = [ref for ref in view["references"] if labelled_site(row, ref["file"], ref["span"], ref["parts"])]
         if len(sites) != 1:
             yield {**result, "result": "absent-site" if not sites else "ambiguous-site"}
             continue

@@ -41,6 +41,16 @@ def test_native_selection_leaves_the_static_controls_out():
     assert [r["case"] for r in plan("linkding")] == ["linkding"]
 
 
+def test_call_label_names_the_last_member_of_a_multiline_expression():
+    from calls import labelled_site
+
+    label = {"file": "example.cs", "line": "6", "call": "Configure"}
+    assert labelled_site(label, "example.cs", [5, 0, 6, 14], ["(expr)", "Configure"])
+    assert not labelled_site(label, "example.cs", [6, 0, 7, 14], ["(expr)", "Configure"])
+    assert not labelled_site(label, "example.cs", [5, 0, 6, 14], ["(expr)", "Other"])
+    assert not labelled_site(label, "other.cs", [5, 0, 6, 14], ["(expr)", "Configure"])
+
+
 def test_missing_stores_leave_the_sample_pending(tmp_path):
     import calls
     from entry_measure import measure

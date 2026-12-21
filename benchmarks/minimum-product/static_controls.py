@@ -9,24 +9,28 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from inventory import git, pinned_checkout, put, table  # noqa: E402
+from calls import labelled_site  # noqa: E402
 from entry_measure import compare  # noqa: E402
 from daodan.core import code_graph, entries, snapshot  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 
-def omission(manifest, row):
-    """Feed the same one-file snapshot to the product with the document absent and present but empty."""
+def call_control(manifest, row):
+    """Locate named calls in the one-file snapshot before any indexer runs. Simulate omissions separately."""
     path, language = row["file"], row["language"]
     with code_graph.Snapshot(manifest) as snap:
-        keys = [identity for identity, rel, kind, _, _, span, parts, _ in snap.references(language)
-                if kind == "call" and rel == path and span[0] == int(row["line"]) and parts[-1:] == [row["call"]]]
-        if len(keys) != 1:
-            return {"result": "ambiguous-site" if keys else "missing-site"}
+        sites = [(identity, span) for identity, rel, kind, _, _, span, parts, _ in snap.references(language)
+                 if kind == "call" and labelled_site(row, rel, span, parts)]
+        if len(sites) != 1:
+            return {"result": "ambiguous-site" if sites else "missing-site"}
+        identity, span = sites[0]
+        if row["scenario"] != "no-document":
+            return {"result": "located", "span": span}
         index = code_graph.Index(snap.root)
         _, absent = code_graph.build(index, snap, language, {}, {})
         index.documents[path] = []
         _, empty = code_graph.build(index, snap, language, {}, {})
-        first, second = absent[keys[0]], empty[keys[0]]
+        first, second = absent[identity], empty[identity]
         ok = (first["hole"] == "no-document" and second["hole"] == "no-occurrence"
               and not first["ends"] and not second["ends"])
         return {"result": "match" if ok else "mismatch", "absent": first["hole"], "empty": second["hole"]}
@@ -57,8 +61,7 @@ def paired_events():
 def measure(directory):
     pins = {row["case"]: row["commit"] for row in table("cases.tsv") if row["languages"] != "-"}
     for row in table("calls.tsv"):
-        if row["scenario"] != "no-document":
-            continue
+        kind = "omission" if row["scenario"] == "no-document" else "site"
         case, path = row["case"], row["file"]
         checkout = pinned_checkout(directory, case, pins[case])
         with tempfile.TemporaryDirectory() as work:
@@ -66,7 +69,7 @@ def measure(directory):
             put(root, path, git(checkout, "show", f"{pins[case]}:{path}"))
             manifest = root.parent / "manifest.sqlite"
             snapshot.read_project(root, manifest)
-            yield {"kind": "omission", **row, "commit": pins[case], **omission(manifest, row)}
+            yield {"kind": kind, **row, "commit": pins[case], **call_control(manifest, row)}
 
     labels = [r for r in table("entries.tsv") if r["kind"] == "event"]
     for case in sorted({row["case"] for row in labels}):

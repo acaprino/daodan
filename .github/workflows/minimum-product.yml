@@ -40,10 +40,11 @@ jobs:
           python -I -B benchmarks/minimum-product/inventory.py --checkouts "$RUNNER_TEMP/checkouts" > "$RUNNER_TEMP/inventory.jsonl"
           jq -se 'length == 14 and all(.match | type == "boolean")' "$RUNNER_TEMP/inventory.jsonl"
           cat "$RUNNER_TEMP/inventory.jsonl"
-      - name: Compare absent documents, empty documents and event sites
+      - name: Locate call labels and compare absent documents, empty documents and event sites
         run: |
           python -I -B benchmarks/minimum-product/static_controls.py --checkouts "$RUNNER_TEMP/checkouts" > "$RUNNER_TEMP/controls.jsonl"
           jq -se '
+            ([.[] | select(.kind=="site") | [.language,.scenario]] | unique | length) == 20 and
             ([.[] | select(.kind=="omission") | .language] | unique | length) == 10 and
             ([.[] | select(.kind=="events") | .details[] | select(.state!="nonexistent")] | length) == 3 and
             ([.[] | select(.kind=="probe") | .case] | sort) == ["bound","direct"]
