@@ -20,3 +20,46 @@ unavailable runs visible outside the success count.
 
 The static scope includes Android code. For execution limit UI observations to Chromium web, Electron, Tauri Linux,
 Tk/ttk, Qt 6 and GTK 3/4 on Linux. Only npm, PyPI and crates.io enter advisory comparisons.
+
+[The case list](cases.tsv) gives one row per reference, its source commit and its eligible languages. A dash
+means excluded. Resolve the repository URL from `examples/<case>/source.json` at the pinned Daodan revision.
+[The selector](select_cases.py) reads Git objects, without opening a project or running its code.
+
+```sh
+python -I -B benchmarks/minimum-product/select_cases.py > benchmarks/minimum-product/cases.tsv
+```
+
+## Decision rule
+
+Record numerator, denominator, missing cases with cause, project commit, Daodan commit and run reference for
+each measure. Compare revisions on identical cases and settings. Report fast and full scans separately. Use the
+fixed subsets below for the expensive paths. A missing run, empty denominator or missing reference stays open.
+Freeze numeric thresholds at the end of W1 before correcting each measured baseline. A failed control keeps
+its promise open. W5 requires all five promises on the same release candidate.
+
+| Promise | Measure | Expected evidence | Producer | W1 threshold |
+| --- | --- | --- | --- | --- |
+| Installs | Package versions equal the release version, both downloads open, smoke steps passed / attempted | [Release plan](../../.github/release.json), [Windows smoke](../../tests/test_daodan_desktop.py) | [Release workflow](../../.github/workflows/release.yml), D18.1–3 and D13.3 | |
+| Understands structure | Included and excluded paths correct / labelled, full and partial parses with correct causes / labelled | `expected.json` in each selected case plus W1 boundary cases | D01.1, D02.1 | |
+| Understands structure | Per-module precision and recall for stack IDs, units, build edges, call targets and entry sites. Record wrong file owners separately | `graph.json`, `expected.json` and independently reviewed positive and negative sites | [Stack coverage](../stack-coverage/README.md), [module discovery](../module-discovery/README.md), D05.1, D06.1 | |
+| Runs safely | Required builds, suites and starts completed / requested by kind, failed starts with a cause / failed starts, isolation breaches and unsanctioned network approvals | Pilot references in `commands.json`, stated network policy and isolated controls of D10.1 | [Pilot](../module-runtime/pilot.py) base profile on normcap, healthchecks, paperless-ngx, alacritty, lldap. D07.1 and D10.1 | |
+| Shows a real flow | Complete same-run gesture → handler → data effect chains / labelled chains, spurious effects in negative controls | [Robot Shop](../../examples/robot-shop/graph.json) and [Linkding](../../examples/linkding/graph.json), paired fixture states | D08.1–3 and D11.3 in [W4](../../docs/plans/prodotto-minimo/piano.md), [flow extraction](../../daodan/core/flows.py) | |
+| States uncertainty | Correct advisory verdicts / labelled component versions by ecosystem, missed and leaked canaries, false masks | D09.1 frozen catalog examples, [secret labels](../secret-detection/labels.json) | D09.1 and D16.1, [secret detection](../secret-detection/README.md) | |
+| States uncertainty | Gaps with a cause / gaps, same verdict across App, CLI and MCP / shared requests, open in-scope review findings | [Pipeline contract](../../docs/specs/pipeline-contract.md), saved project histories and [review inventory](findings.md) | D28.2, [project history](../project-history/README.md), D15.2 and D28.5 | |
+
+For precision divide correct predictions by all predictions on adjudicated sites. For recall divide correct
+predictions by expected positives at those sites. Report unlabelled predictions separately. A configured
+service is a declaration. A process, gesture or data change requires an observation from that same run.
+
+## Result
+
+At `1f43562d3`, **234 of 238** cases qualify. The four without a listed language are ice-macos,
+monitorcontrol, wikipedia-ios and zls. Repositories can count in several language columns.
+
+| JavaScript | TypeScript | Python | Go | Rust | C# | Java | Kotlin | C | C++ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 130 | 92 | 66 | 43 | 40 | 26 | 22 | 17 | 12 | 11 |
+
+Only selection is measured here. D03.1 covers all 238 references statically. D04.1 reports its own 15-project
+subset. Neither supplies a score for all 234. W0 still needs an authorized pre-release. No threshold or
+release verdict has been set.
