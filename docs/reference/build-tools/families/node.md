@@ -51,6 +51,10 @@ origins by folder. When a model supplies the package, its unit receives the fold
 A `workspace:` request stays local even if no target is proven. Missing or ambiguous evidence
 leaves a gap. Preparation still needs candidate restore roots before any model can run.
 A glob in a restore plan cannot establish membership.
+An [independent package](../../../concepts/modules.md) outside the returned membership can still
+be a technical module. Its unit records `config.independent` and the model gap remains visible.
+For pnpm only the project's lock document supplies links. The optional environment document
+installs the manager and its configuration.
 
 **Runner of a script.** `npm_start.runner` gives each package the manager that runs its scripts: the one of the
 nearest lockfile in the folder or above it (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `bun.lockb`,

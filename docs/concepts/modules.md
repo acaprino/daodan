@@ -6,6 +6,13 @@ A **technical module** is a unit that can be built, run or used independently. A
 an API, a reusable library and a Terraform configuration can each be a technical module.
 A library needs no start command. Technical identity follows evidence from the project.
 
+A Node package outside a workspace can still own a module. When a workspace omits it,
+Step 4 looks for its own dependencies and script source within its nearest package boundary.
+After a failed probe, the package also needs its own lock, a script or public entry, and
+no other package in that manager scope. A workspace definition or a `workspace:` request
+leaves this decision to the manager. A declaration-only unit keeps the gap and supplies
+neither a workspace membership nor a resolved dependency.
+
 A **functional module** groups the parts that carry out a responsibility. In the
 [example shop](../overview/what-is-daodan.md), “Orders” can include the web form, its API
 handlers and part of a shared library. A payment function can also coincide exactly with

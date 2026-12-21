@@ -51,6 +51,40 @@ def command(root, manager):
     return {"tool": "npm", "cwd": root, "phase": "prepare", "env": env, "argv": PROBES[manager]}
 
 
+def independent(inventory, documents, unlisted, failed):
+    """Workspace lists cannot identify independent packages outside their scope.
+
+    Require a dependency declaration and source owned by the nearest package. After a
+    failed probe, accept only an independently locked root with a script or public entry.
+    No membership, effective manager or links follow from this structural evidence.
+    """
+    candidates = set()
+    for path in unlisted | failed:
+        doc = documents[path]
+        if "workspaces" in doc or _join(path, "pnpm-workspace.yaml") in inventory.headers:
+            continue
+        if path in failed and not (any(isinstance(s, str) and s.strip() for s in _table(doc.get("scripts")).values())
+                                   or doc.get("exports") or doc.get("bin")):
+            continue
+        specs = [spec for _, _, spec in npm_lock.dependencies(doc)]
+        if specs and not any(spec.startswith("workspace:") for spec in specs):
+            candidates.add(path)
+    if not candidates:
+        return []
+    owned = set()
+    for file, header in inventory.headers.items():
+        if header.get("language") not in {"javascript", "typescript", "jsx", "tsx"}:
+            continue
+        folder = posixpath.dirname(file) or "."
+        while folder not in documents and folder != ".":
+            folder = posixpath.dirname(folder) or "."
+        if folder in candidates:
+            owned.add(folder)
+            if owned == candidates:
+                break
+    return sorted(owned)
+
+
 def _yarn(text):
     try:
         document = json.loads(text)

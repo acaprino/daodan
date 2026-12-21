@@ -96,7 +96,8 @@ def _pnpm_lock(text: str) -> dict:
         if (set(importers) == {"."} and "configDependencies" in tools
                 and tools.keys() <= {"configDependencies", "packageManagerDependencies"}):
             first = next(documents, {})
-        if any(True for _ in documents) or not isinstance(first, dict):
+        extra = object()
+        if not isinstance(first, dict) or next(documents, extra) is not extra:
             raise ValueError("ambiguous pnpm lock")
         return first
     except yaml.YAMLError:

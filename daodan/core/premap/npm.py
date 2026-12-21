@@ -160,6 +160,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     units, workspaces, command_files, covered = [], [], [], set()
     _, native = node_workspaces.scopes(context.inventory, manifests)
     other_roots = {path for paths in native.values() for path in paths}
+    unlisted, failed = set(), set()
     for command, result in zip(commands, results):
         if command["argv"] == ["npm", "--version"]:
             version = result["stdout"].strip() if result["returncode"] == 0 else None
@@ -171,11 +172,14 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             try:
                 members, missing = node_workspaces.read(command, result, group, context.inventory)
             except (KeyError, TypeError, ValueError, RecursionError, AttributeError):
+                if len(group) == 1 and root in group and npm_start.locked_manager(root, context.inventory) == manager:
+                    failed.add(root)
                 gaps.extend({"kind": "model_failed", "path": folder,
                              "detail": f"{manager} workspace model unavailable. Check the manager and lockfile."}
                             for folder in group)
                 continue
             gaps.extend(missing)
+            unlisted.update(group.keys() - members.keys())
             for path, links in members.items():
                 unit = _unit(manifests[path], path)
                 unit.update(manager=manager, depends_on=links)
@@ -279,6 +283,10 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         elif not any(w["root"] == top for w in workspaces):
             workspaces.append({"tool": "npm", "root": top,
                                "members": sorted(place(n) for n in local if n.get("location") and place(n) not in other_roots)})
+    for folder in node_workspaces.independent(context.inventory, manifests, unlisted, failed):
+        unit = _unit(manifests[folder], folder)
+        unit.setdefault("config", {})["independent"] = True
+        units.append(unit)
     facts = {"units": units, "workspace": workspaces, "command_files": command_files}
     if declarations:
         facts["node_declarations"] = declarations

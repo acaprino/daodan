@@ -150,16 +150,23 @@ def _port(commands) -> int | None:
     return None
 
 
+def locked_manager(folder: str, inventory) -> str | None:
+    """Some locks, notably yarn.lock and bun.lockb, may be absent from the source snapshot."""
+    for lockfile, name in LOCKFILES:
+        rel = _join(folder, lockfile)
+        if rel in inventory.headers or (folder in inventory.directories and (Path(inventory.root) / rel).is_file()):
+            return name
+    return None
+
+
 def scope(root: str, inventory, named: dict[str, str]) -> tuple[str, str]:
     """The lockfile's executor, else the manager `named` (folder -> the one its `packageManager` names) gives, in the
     folder or the nearest above it; the snapshot holds no `yarn.lock` or `bun.lockb`, so each is looked for on disk, in
     a folder the snapshot holds."""
     folder = root
     while True:
-        for lockfile, name in LOCKFILES:
-            rel = lockfile if folder == "." else f"{folder}/{lockfile}"
-            if rel in inventory.headers or (folder in inventory.directories and (Path(inventory.root) / rel).is_file()):
-                return folder, name
+        if manager := locked_manager(folder, inventory):
+            return folder, manager
         if _join(folder, "pnpm-workspace.yaml") in inventory.headers:
             return folder, "pnpm"
         if folder in named:
