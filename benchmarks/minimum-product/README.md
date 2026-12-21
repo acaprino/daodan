@@ -111,3 +111,23 @@ python -I -B benchmarks/minimum-product/reading.py > /work/reading.jsonl
 ```
 
 All 21 records must be present. Count a row as correct only when its failures list is empty. Measurement pending.
+
+## D05.1 · Call sites
+
+The [30 source labels](calls.tsv) join to [cases.tsv](cases.tsv) by case. Coordinates are one-based and
+the named callee disambiguates a line. Each language contributes three independent sites.
+
+- **Direct** requires a confirmed Step 5 target at the named declaration. Lexical resolution alone is insufficient.
+- **Dispatch** expects candidates. The listed implementations are source witnesses. Additional plausible
+  implementations need review. A resolved interface does not by itself establish the runtime implementation.
+- **No document** is a controlled missing-index scenario, distinct from a missing analyzer. The target column
+  still gives the source declaration for review. Require a `no-document` hole even if a lexical link survives.
+  The source alone cannot establish that an actual SCIP run omitted a file. When the original index covers
+  it, reserve that site for a replay with that document withheld from the index before building the graph.
+
+[Compare](calls.py) the [Step 5 view](../../docs/architecture/steps/05-link-calls.md) with
+`python -I -B benchmarks/minimum-product/calls.py /work/stores`. Each case directory contains
+`manifest.sqlite`, the pre-map and `engine-edges.sqlite` for the pinned clean checkout. Use separate
+directories for ordinary and withheld-document material. Score the corresponding rows from each.
+Report unsupported analyzers, missing stores, unexercised omissions and other candidates separately.
+All ten languages have registered analyzers at the base. No Step 5 run is claimed.
