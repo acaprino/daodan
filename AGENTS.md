@@ -185,6 +185,11 @@ Actions che avvia Modal e ne aspetta la fine è pagato al minuto per non fare nu
   senza chiedere conferma al proprietario. Verifica che la destinazione sia `develop`, risolve eventuali
   conflitti o errori e procede appena i controlli sull’ultimo commit sono verdi. Dopo il merge verifica
   l’esito dei controlli su `develop`.
+- Dopo ogni merge la sessione principale elimina in autonomia tutti i rami locali e remoti su GitHub
+  tranne `develop` e `main`. Prima aggiorna i riferimenti e salva in un bundle Git locale, fuori dal
+  repository, eventuali commit assenti da entrambi i rami permanenti. Verifica il bundle prima di
+  eliminare i rami interessati. Preserva le modifiche nei worktree e controlla alla fine l’elenco
+  dei rami sia in locale sia su GitHub.
 - `main` cambia solo con la pull request `develop` → `main`, aperta e unita dal proprietario con un merge commit:
   niente push, squash o rebase (il ruleset su `main`).
 - Un push in `develop` non costruisce nessun pacchetto. Avviato a mano su `develop` (`gh workflow run release.yml
