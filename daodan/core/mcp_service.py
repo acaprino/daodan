@@ -846,7 +846,8 @@ class MapService:
 
     def flows(self, run_id, rules=None, start=None, direction="from", level="codice", limit=100, card=None,
               brief=False, map=None, about=None, levels=None, entry_offset=None, shape_offset=None, shape_answers=None,
-              trace_offset=None, trace_id=None, trace_decision=None, next_question=False, effect_offset=None):
+              trace_offset=None, trace_id=None, trace_decision=None, next_question=False, effect_offset=None,
+              set_aside=()):
         """Flows of the bound run from its link rules: the summary, or one flow at a level.
 
         `rules` records the project's link rules beside the snapshot. Without recorded
@@ -932,7 +933,7 @@ class MapService:
                 if effect_offset is not None:
                     return {"run_id": run_id, **flow_paths.orphan_effects(manifest.path, saved_rules, effect_offset, limit)}
                 if next_question:
-                    return {"run_id": run_id, **flow_paths.next_question(manifest.path, saved_rules)}
+                    return {"run_id": run_id, **flow_paths.next_question(manifest.path, saved_rules, set_aside)}
                 result = (flow_paths.record(manifest.path, saved_rules, trace_decision, rule_update=rule_update)
                           if trace_decision is not None
                           else flow_paths.page(manifest.path, saved_rules, trace_offset or 0, limit, card_id=trace_id))

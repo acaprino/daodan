@@ -48,11 +48,14 @@ def answered(manifest, rules, decision):
 
 
 NOT_JSON = "the answer is not one JSON object with nothing around it"
+IN_A_ROW = 3  # questions left unanswered one after the other: the model does not follow the form, and each turn is paid
+SHOWN = 20  # unanswered questions the state names, beside how many they are
 
 
 class Review:
     """One closed question per independent engine turn. Decisions and evidence belong to the run store.
-    A question whose answer the App cannot take is asked once more with the cause; a second refusal ends the review."""
+    A question whose answer the App cannot take is asked once more with the cause; a second refusal records nothing,
+    leaves it open for the next review and goes on to the following one. `IN_A_ROW` of them end the review."""
 
     def __init__(self, service, run):
         self.service, self.run = service, run
@@ -62,78 +65,121 @@ class Review:
         self.counts = {}
         self.refused = None  # why the last answer to the current question was not taken
         self.asked_again = None  # the question already asked a second time
+        self.about = {}  # what the current question is about, as the state names it
+        self.open_shapes, self.open_cards = set(), []  # the questions refused twice in this review
+        self.unanswered = []
+        self.in_a_row = 0
 
-    def _again(self, question, unanswered, refused):
-        if self.asked_again == self.current:
-            raise ValueError(f"{unanswered}: {refused}" if refused else unanswered)
-        self.asked_again = self.current
-        return (f"Your last answer was not taken: {refused or unanswered}. "
-                f"Answer again as the question says.\n{question}")
+    def _forms(self):
+        """The first code shape this review has not left open, by its row, which is stable for the snapshot."""
+        forms = self.service.flows(self.run, shape_offset=0, limit=1)
+        while forms.get("questions") and str(forms["questions"][0]["row"]) in self.open_shapes:
+            if forms.get("next_offset") is None:
+                return {**forms, "questions": []}
+            forms = self.service.flows(self.run, shape_offset=forms["next_offset"], limit=1)
+        return forms
+
+    def _queue(self):
+        aside = {"set_aside": self.open_cards} if self.open_cards else {}
+        return self.service.flows(self.run, next_question=True, **aside)
+
+    def _leave_open(self, cause):
+        if self.shape:
+            self.open_shapes.add(self.shape[1])
+        else:
+            self.open_cards.append(self.current)
+        self.unanswered.append({**self.about, "cause": cause})
+        self.in_a_row += 1
+        self._note_unanswered()
+        if self.in_a_row == IN_A_ROW:
+            raise ValueError(f"{IN_A_ROW} questions in a row had no answer that could be taken, the last because {cause}")
+
+    def _note_unanswered(self):
+        """The counts with the questions left open: a new dict, because the page may be reading the last one."""
+        if not self.unanswered:
+            return
+        left = {"count": len(self.unanswered), "questions": self.unanswered[:SHOWN]}
+        shapes = max(self.counts.get("remaining_shapes", 0), len(self.open_shapes))
+        self.counts = {**self.counts, "unanswered": left, **({"remaining_shapes": shapes} if shapes else {})}
 
     def prompt(self, *, forms=None, queue=None):
         previous, refused, self.refused = self.current, self.refused, None
+        question = self._question(forms, queue)
+        if self.current is None or self.current != previous:
+            self.in_a_row = 0
+            return question
+        cause = refused or "the question is still unanswered"
+        if self.asked_again != self.current:
+            self.asked_again = self.current
+            return f"Your last answer was not taken: {cause}. Answer again as the question says.\n{question}"
+        self._leave_open(cause)
+        return self._question()
+
+    def _question(self, forms=None, queue=None):
+        """The first open question, which becomes the current one, or None."""
         if not self.shapes_done:
             if forms is None:
-                forms = self.service.flows(self.run, shape_offset=0, limit=1)
+                forms = self._forms()
             if "questions" not in forms:
                 raise ValueError(forms.get("reason", "entry forms unavailable"))
             if forms["questions"]:
                 row = forms["questions"][0]
                 self.shape = (forms["id"], str(row["row"]))
                 self.current = f"shape:{forms['id']}:{row['row']}"
+                self.about = {"question": f"{row['reader']} {row['shape']}"[:200], "site": row["example"].get("site")}
                 self.counts = {"remaining_shapes": forms["count"]}
-                question = (f"Run {self.run}. Classify this code shape. Its example is evidence from the snapshot.\n"
-                            f"{json.dumps(row, ensure_ascii=False)}\nAllowed answers: {', '.join(forms['allowed'])}. "
-                            'Which kind of entry does this shape declare? Answer only with {"kind":"..."}, '
-                            "with no code fence and no text around it.")
-                if previous == self.current:
-                    return self._again(question, "entry form still unanswered", refused)
-                return question
+                self._note_unanswered()
+                return (f"Run {self.run}. Classify this code shape. Its example is evidence from the snapshot.\n"
+                        f"{json.dumps(row, ensure_ascii=False)}\nAllowed answers: {', '.join(forms['allowed'])}. "
+                        'Which kind of entry does this shape declare? Answer only with {"kind":"..."}, '
+                        "with no code fence and no text around it.")
 
             self.shape = None
             self.shapes_done = True
         if queue is None:
-            queue = self.service.flows(self.run, next_question=True)
+            queue = self._queue()
         if queue.get("status") not in ("pending", "complete"):
             raise ValueError(queue.get("reason", "entry evidence unavailable"))
         self.counts = {k: queue[k] for k in ("count", "remaining", "reviewed")}
         if "effect_coverage" in queue:
             self.counts["effect_coverage"] = queue["effect_coverage"]
-        self.current = queue["question"]["card_id"] if queue.get("question") else None
+        self._note_unanswered()
+        card = queue.get("question")
+        self.current = card["card_id"] if card else None
         if self.current is None:
             return None
+        self.about = {"question": card.get("handler"), "site": card.get("site")}
         from daodan.core import system_map
         evidence = self.service.flows(self.run, trace_id=self.current, limit=12)
-        question = (f"Run {self.run}. Each numbered step belongs to this event's snapshot. "
-                    "A lacuna is where the proof stops. Follow the direction from the handler to an effect. "
-                    f"Use trace_id={self.current} and trace_offset=next_offset for more steps if needed. "
-                    f"Areas: {', '.join(system_map.AREAS)}. Types: {', '.join(system_map.FLOW_TYPES)}.\n"
-                    f"{json.dumps(evidence, ensure_ascii=False)}\n"
-                    "What behavior is proved? Answer only with one JSON object, "
-                    "with no code fence and no text around it: name, area, types, steps (numbers) "
-                    "and data (a list of one short label per step). If proof stops, "
-                    'answer {"disposition":"unresolved","reason":"..."}; for a non-entry, '
-                    '{"disposition":"excluded","reason":"..."}; '
-                    f"a reason is 1 to {flow_paths.REASON_LIMIT} characters.")
-        if self.current == previous:
-            return self._again(question, "the current entry is still unanswered", refused)
-        return question
+        return (f"Run {self.run}. Each numbered step belongs to this event's snapshot. "
+                "A lacuna is where the proof stops. Follow the direction from the handler to an effect. "
+                f"Use trace_id={self.current} and trace_offset=next_offset for more steps if needed. "
+                f"Areas: {', '.join(system_map.AREAS)}. Types: {', '.join(system_map.FLOW_TYPES)}.\n"
+                f"{json.dumps(evidence, ensure_ascii=False)}\n"
+                "What behavior is proved? Answer only with one JSON object, "
+                "with no code fence and no text around it: name, area, types, steps (numbers) "
+                "and data (a list of one short label per step). If proof stops, "
+                'answer {"disposition":"unresolved","reason":"..."}; for a non-entry, '
+                '{"disposition":"excluded","reason":"..."}; '
+                f"a reason is 1 to {flow_paths.REASON_LIMIT} characters.")
 
     def advance(self, outcome):
         if self.current is None:
             return None
         try:
             decision = json.loads(outcome.get("text") or "")
-        except ValueError:
-            decision = None
+        except ValueError as error:
+            decision, why = None, f" ({error})"
+        else:
+            why = ""
         if not isinstance(decision, dict):
-            self.refused = NOT_JSON
+            self.refused = NOT_JSON + why
         else:
             if self.shape:
                 question_id, row = self.shape
                 # The tool-capable engine can write its answer before it returns
                 # the same JSON. Only apply the text to the still-open question.
-                forms = self.service.flows(self.run, shape_offset=0, limit=1)
+                forms = self._forms()
                 if forms.get("id") != question_id:
                     return self.prompt(forms=forms)
                 kind = decision.get("kind")
@@ -141,9 +187,9 @@ class Review:
                     self.service.flows(self.run, shape_offset=0, limit=1,
                                        shape_answers={"id": question_id, "answers": {row: kind}})
                 else:
-                    self.refused = f"the kind {kind!r} is not one of the allowed answers"
+                    self.refused = f"the kind {kind!r:.80} is not one of the allowed answers"
             else:
-                queue = self.service.flows(self.run, next_question=True)
+                queue = self._queue()
                 if (queue.get("question") or {}).get("card_id") != self.current:
                     return self.prompt(queue=queue)
                 result = self.service.flows(self.run, trace_decision={**decision, "card_id": self.current})

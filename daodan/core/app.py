@@ -1341,8 +1341,14 @@ class App:
             task = {"prompt": LINKS.format(run=run, rounds=ROUNDS, format=needs["format"],
                                            technologies=json.dumps(technologies, ensure_ascii=False),
                                            shapes=json.dumps(needs.get("shapes", {}), ensure_ascii=False))}
-            return task, _refusals(refused), lambda outcome: self._counted(
-                service.flows(run), _why(outcome, refused, "rules"))
+            return task, _refusals(refused), ended
+
+        def ended(outcome):
+            why = _why(outcome, refused, "rules")
+            result = self._counted(service.flows(run), why)
+            # rules recorded before the engine failed still link: the cause says the session did not finish
+            return result if outcome["state"] == "done" or result["state"] != "done" else {
+                **result, "cause": outcome["cause"] or why}
 
         self._engage("linked", WRITING, {"state": "running", "cause": None}, start, beside=("mapped",))
         return self.state({})
@@ -1423,16 +1429,32 @@ class App:
                 if orphans:
                     result.update(state="incomplete", cause=outcome.get("cause") or
                                   f"{orphans} writes without an evidenced entry")
-                if counts["remaining"] or counts["reviewed"].get("unresolved"):
-                    result.update(state="incomplete", cause=outcome.get("cause") or
-                                  f'{counts["remaining"]} entries pending; {counts["reviewed"]["unresolved"]} unresolved')
+                left, reviewed = counts["remaining"], counts["reviewed"]
+                if left or reviewed.get("unresolved"):
+                    result.update(state="incomplete", cause=outcome.get("cause") or (
+                        f'{left} entries pending; {reviewed["unresolved"]} unresolved'
+                        if left or reviewed.get("accepted") or orphans else
+                        f'every entry is answered and no flow is proved: {reviewed["unresolved"]} unresolved, '
+                        f'{reviewed["excluded"]} excluded'))
             if pending := recorded.get("needs_review"):
                 result.update(state="incomplete", needs_review=pending,
                               cause=outcome.get("cause") or "the recorded map still has stale or incomplete records")
             if needs_structure(recorded):
                 result.update(state="incomplete", needs_structure=True,
                               cause=outcome.get("cause") or "the product node still needs to be recorded")
-            return result
+            return explained(result)
+
+        def explained(result):
+            """What a partial map says beside its cause: the questions left open, and links that cannot prove a flow."""
+            causes, counts = [result["cause"]], review.counts
+            if unanswered := counts.get("unanswered"):
+                many = unanswered["count"]
+                causes.append(f"{many} question{'s' if many > 1 else ''} left without an answer that could be taken")
+            if counts.get("effect_coverage", {}).get("writes") == 0 and not counts["reviewed"].get("accepted"):
+                why = self.linked["cause"]
+                causes.append("no flow can be proved: the link rules find no write to a store"
+                              + (f" (the link session did not finish: {why})" if why else ""))
+            return {**result, "cause": "; ".join(filter(None, causes))} if result["state"] == "incomplete" else result
 
         def reserve():
             if review.current is not None:
