@@ -53,3 +53,16 @@ check its path and structured steps. Avoid inferring any command ran.
 Compare the shipped scanner at .25 with its successor on identical files.
 Record package changes, lost technology IDs, negative controls and unresolved
 assignments. Retain the original .25 results even when a rule is deferred.
+
+## Selection before the first run
+
+[38 projects](recurring-rest-cases.json) include one negative control per
+technology. The group number is for reporting only. Rows marked `boundary`
+are unscored. They retain Quay publishing variables, a Swarm file without a
+deployment command, Keystone without metadata discovery and a Wasmtime
+download without a Rust dependency. Azure Pipelines already has a filename
+rule (`azure.ci`). Review its actual `task` declarations under that ID.
+For Sonatype the selected files declare the official
+[Central publishing plugin](https://central.sonatype.org/publish/publish-portal-maven/)
+with both coordinates, a publishing declaration equivalent for this purpose
+to the staging endpoint. Neither proves a successful upload.
