@@ -1,0 +1,120 @@
+"""Small step 4 regressions. Use real readers on data and supply model answers explicitly."""
+from collections import Counter
+import json
+
+from daodan.core import modules, premap, snapshot, technologies, versions
+from daodan.security.inventory import inventory
+
+
+def project(tmp_path, files):
+    root = tmp_path / "source"
+    for path, content in files.items():
+        file = root / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(content, encoding="utf-8")
+    manifest = tmp_path / "map/manifest.sqlite"
+    snapshot.read_project(root, manifest)
+    return manifest
+
+
+def test_workspace_lock_selections_keep_the_requesting_modules(tmp_path):
+    files = {"package.json": '{"name":"top","workspaces":["apps/*"]}'}
+    packages = {"": {"name": "top"}}
+    units, installations = [], []
+    for folder, major in (("apps/a", 1), ("apps/b", 2)):
+        name = folder.rsplit("/", 1)[1]
+        packages[folder] = {"name": name, "dependencies": {"demo": f"^{major}"}}
+        files[f"{folder}/package.json"] = json.dumps(packages[folder])
+        files[f"{folder}/main.js"] = "export default 1;"
+        location = f"{folder}/node_modules/demo"
+        packages[location] = {"version": f"{major}.1.0", "resolved": "https://registry.npmjs.org/demo/-/demo.tgz"}
+        units.append({"kind": "npm-package", "root": folder, "name": name,
+                      "manifest": f"{folder}/package.json", "sources": ["npm@fixture"]})
+        installations.append({"root": folder, "observed_at": 123, "installed": [
+            {"name": "demo", "version": f"{major}.2.0", "direct": True, "location": location}]})
+    files["package-lock.json"] = json.dumps({"lockfileVersion": 3, "packages": packages})
+    manifest = project(tmp_path, files)
+    facts = premap.write(manifest, (premap.npm_lock,))
+    facts.update(units=units, node_installations=installations)
+    modules.sync_with_premap(manifest, facts)
+    result = technologies.ensure(manifest, facts=facts)
+    seen = set()
+    for module in result["modules"]:
+        if module["name"] not in ("a", "b"):
+            continue
+        [request] = module["libraries"]
+        [pin] = module["resolved_libraries"]
+        [installed] = module["installed_libraries"]
+        assert pin["declared_in"] == request["path"] == installed["path"]
+        assert versions.library_match(request, pin) is True
+        assert versions.library_match(request, installed) is True
+        assert pin["path"] == "package-lock.json" and installed["observed_at"] == 123
+        seen.add((module["name"], request["version"], pin["version"], installed["version"]))
+    assert seen == {("a", "^1", "1.1.0", "1.2.0"), ("b", "^2", "2.1.0", "2.2.0")}
+    observations = list(inventory(result, facts, {}, Counter()))
+    assert sorted((version, site["declared_in"]) for eco, name, version, site in observations
+                  if eco == "npm" and name == "demo" and site["kind"] == "locked") == [
+        ("1.1.0", "apps/a/package.json"), ("2.1.0", "apps/b/package.json")]
+
+
+def test_lock_gaps_withhold_private_values_and_report_missing_versions():
+    result = premap.npm_lock.locked({
+        "node_modules/private": {"version": "2.0.0", "resolved": "https://name:secret@corp.invalid/x.tgz"},
+        "node_modules/incomplete": {},
+        "node_modules/internal": {"link": True, "resolved": "apps/a"},
+        "node_modules/outer/node_modules/nested": {"version": "1.0.0"},
+    }, "package-lock.json")
+    assert result["ignored_lock_entries"] == 2
+    assert result["lock_gaps"] == {"non_public_source": 1, "missing_identity_or_version": 1}
+    assert "secret" not in str(result) and "corp.invalid" not in str(result)
+    [transitive] = result["locked"]
+    assert "declared_in" not in transitive
+
+
+def test_python_sources_can_establish_a_unit_with_requirements(tmp_path):
+    manifest = project(tmp_path, {
+        "package.json": '{"name":"web"}', "main.js": "export default 1",
+        "api/requirements.txt": "fastapi==0.115.2", "api/main.py": "from fastapi import FastAPI",
+        "support/requirements.txt": "pytest", "support/readme.txt": "pip list",
+    })
+    facts = premap.write(manifest, (premap.requirements,))
+    facts["units"].append({"kind": "npm-package", "root": ".", "name": "web",
+                           "manifest": "package.json", "sources": ["npm@fixture"]})
+    graph = modules.sync_with_premap(manifest, facts)
+    python = [m for m in graph["modules"] if m["kind"] == "python-project"]
+    assert [m["members"][0]["path"] for m in python] == ["api"]
+    result = technologies.ensure(manifest, facts=facts)
+    owner, = [m["id"] for m in result["modules"] if any(lib["name"] == "fastapi" for lib in m["libraries"])]
+    assert owner == python[0]["id"]
+
+
+def test_mixed_stack_routes_include_manifest_signals_and_explain_omissions():
+    from daodan.core import stack_analyser
+
+    stack = {"ran": ["stack-analyser"], "tools": ["golang"], "package_source": stack_analyser.VERSION,
+             "packages": [{"name": "alpha", "ecosystem": "npm", "declared_in": "web/package.json#L4"},
+                          {"name": "demo", "ecosystem": "pypi", "declared_in": "api/requirements.txt#L1"}]}
+    selected, reasons = premap.routes(None, stack["tools"], stack)
+    assert {"go", "npm-files", "requirements"} <= {source.NAME for source in selected}
+    assert reasons["npm-files"]["via"] == "declaration"
+    assert reasons["go"]["via"] == "tool"
+    assert reasons["cargo"]["via"] == "skipped"
+    assert reasons["renovate"]["via"] == "universal"
+    assert set(reasons) == {s.NAME for s in premap.SOURCES}
+    assert premap.routes(None, None, {})[0] == premap.SOURCES
+    assert premap.routes(None, [], {})[0] == premap.SOURCES
+    assert "npm-files" not in {s.NAME for s in premap.routes(
+        None, ["golang"], {**stack, "package_source": "old"})[0]}
+
+
+def test_terraform_units_with_no_local_calls_and_shared_folder(tmp_path):
+    manifest = project(tmp_path, {
+        "infra/main.tf": 'resource "example" "service" {}',
+        "infra/outputs.tf": 'output "id" { value = "example" }',
+        "storage/main.tf.json": '{"module":{"bucket":{"source":"example/storage/aws"}}}',
+        "empty/comments.tf": '# resource "example" "ignored" {}',
+    })
+    graph = modules.sync_with_premap(manifest, premap.write(manifest, (premap.module_graph,)))
+    units = [m for m in graph["modules"] if m["provenance"] == "build"]
+    assert sorted(m["members"][0]["path"] for m in units) == ["infra", "storage"]
+    assert not [e for e in graph["edges"] if e["kind"] == "declares"]

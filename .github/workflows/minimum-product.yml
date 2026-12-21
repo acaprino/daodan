@@ -11,6 +11,14 @@ on:
       - benchmarks/stack-coverage/test_module_comparison.py
       - .github/workflows/minimum-product.yml
       - tests/test_findings_perimeter.py
+      - tests/test_w2_modules.py
+      - tests/test_findings_premap.py
+      - tests/test_codebase_map_manifest_syntax.py
+      - daodan/core/premap/*.py
+      - daodan/core/module_derive.py
+      - daodan/core/build_units.py
+      - daodan/core/router.py
+      - daodan/data/build-tools.json
       - daodan/formats/data/file-formats.json
       - daodan/formats/data/linguist-catalog.json
       - daodan/data/service-registry.json
@@ -49,6 +57,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -q pytest -r daodan/core/requirements.txt
+      - name: Check module boundaries, source selection and version evidence
+        run: |
+          python -m pytest -q tests/test_w2_modules.py tests/test_codebase_map_manifest_syntax.py \
+            tests/test_codebase_map_modules.py::test_compose_modules_show_both_sides_of_each_declared_dependency_within_their_stack \
+            tests/test_build_unit_evidence.py::test_npm_lock_cannot_settle_two_requests_by_name
       - name: Check shipped tool identities, registry metadata and marks
         run: python -m daodan.core.registry_build check daodan/data/service-registry.json
       - name: Check entry comparisons and replay saved module assignments
