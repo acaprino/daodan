@@ -68,12 +68,13 @@ Reference for defect taxonomy category 6.
 - **CWE**: 327 (broken algo), 330 (weak PRNG), 321 (hardcoded key) | **OWASP**: A02:2021
 - **Weak algorithms**: MD5, SHA1 (for security), DES, 3DES, RC4, ECB mode, PKCS1v1.5
 - **Weak PRNGs**: `Math.random()`, `random.random()`, `rand()`, `java.util.Random`
-- **Construction**: no associated data binding a ciphertext or MAC to its record, tenant or purpose; one key for several purposes; algorithm or parameters read from the message; decryption failures that differ by cause; a password hash that reads only a prefix of its input (bcrypt: 72 bytes) over a long value or a concatenation, whose tail is then never verified
-- **Detection**: Flag calls to weak algorithm constructors, hardcoded key patterns
+- **Construction**: no associated data binding a ciphertext or MAC to its record, tenant or purpose; one key for several purposes; algorithm or parameters read from the message; decryption failures that differ by cause
+- **Truncation**: A password verifier or authentication cache key may ignore a suffix even when both paths transform the input identically. Some bcrypt APIs silently truncate after 72 bytes. Others reject longer inputs.
+- **Detection**: Inspect weak constructors and hardcoded keys. For credentials compare encoded byte lengths after concatenation with the installed API's behavior on set, verify and cache lookup. Show which required input a successful decision ignores. Rejection before acceptance rules out silent truncation.
 - **Fix**:
   - Encryption: AES-256-GCM, ChaCha20-Poly1305
   - Hashing: SHA-256+, BLAKE3
-  - Passwords: bcrypt, Argon2id, scrypt
+  - Passwords: Prefer Argon2id or scrypt. With legacy bcrypt enforce the byte limit consistently and plan migration for existing users. For authentication caches bind every required field unambiguously or revalidate on a hit.
   - PRNG: `SecureRandom`, `crypto.getRandomValues()`, `secrets` module
 - **Difficulty**: Low
 - **Signature**: `MessageDigest.getInstance("MD5")`, `new Random()` for tokens, `key = "hardcoded123"`
@@ -217,7 +218,7 @@ Reference for defect taxonomy category 6.
   - Spend -- each request buys a paid call, message or storage
   - Control skipped under load -- a limiter or verification bypassed when its store or dependency is slow
   - Multiplied recovery -- retries at several layers, fallbacks and restart loops that multiply one failure
-- **Detection**: Compare the cost the server pays with the cost the caller pays, per request and per connection; look for limits on expanded size and depth, not on received bytes
+- **Detection**: Compare server and caller cost per request and connection. Check limits on expanded size and depth. For GraphQL aliases and batches verify that the account's quota counts each authentication attempt, even under concurrency.
 - **Fix**: Bound the expanded work; authenticate and admit before expensive work; budget per actor; one owner of retries
 - **Difficulty**: Medium
 - **Signature**: unbounded query depth or aliases, a compressed-size limit only, a verification message endpoint with no limit per recipient
