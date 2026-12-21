@@ -294,6 +294,8 @@ def run(context: FactContext) -> FactResult | None:
                     setup_files.setdefault(root, []).append((rel, groups))
             else:
                 values = python_manifests.document(inventory, rel, text)
+                if values is None:
+                    continue
                 groups = list(python_manifests.setup_groups(values))
                 if "entry_points" in values:
                     if values["entry_points"]:  # setup()'s, any group, in place of setup.cfg's: even unreadable

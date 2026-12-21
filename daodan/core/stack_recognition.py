@@ -40,9 +40,14 @@ _temporary: dict[Path, bytes] = {}  # process-only receipts when the user's cach
 
 
 def _left_out(facts) -> tuple[str, ...]:
-    """The paths `excluded` names, of the snapshot's header (`file_inventory.excluded`) or of the pre-map."""
+    """Apply the same exclusions to stack and security. Vendored files still provide evidence.
+
+    The inventory alone supplies candidate files. A vendored label affects language statistics
+    and cannot add an ignored path or a pruned directory to that inventory.
+    """
     return tuple(item["path"] for item in facts.get("excluded") or ()
-                 if isinstance(item, dict) and isinstance(item.get("path"), str) and item["path"])
+                 if isinstance(item, dict) and item.get("why") != "vendored"
+                 and isinstance(item.get("path"), str) and item["path"])
 
 
 def _refused(option: str, entry: str) -> bool:
@@ -419,7 +424,7 @@ def _inputs(manifest: Path, registry: dict) -> tuple[str, str]:
     with open_snapshot(manifest) as store:
         digest = inventory_digest(store)
         value = [digest, store["root"], store.get("excluded") or [], SCHEMA, stack_analyser.VERSION,
-                 stack_analyser.SHA256, "verified-inputs-v4"]
+                 stack_analyser.SHA256, "verified-inputs-v5"]
     hasher = hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8"))
     # 64 entries at a time, each a complete JSON value: one string of the whole registry (0.7 MB) was step 4's peak
     # memory, and one `json.dumps` per entry doubled the time.

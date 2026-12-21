@@ -44,13 +44,13 @@ def _selected(only: str) -> list[dict]:
             for name in names]
 
 
-def _run(boxes, source: dict) -> dict:
-    """One run of `discovery.py` in a fresh VM; a VM that fails is the run's `blocked` state with its cause."""
+def _run(boxes, source: dict, *, vm_image=image, driver=DRIVER) -> dict:
+    """One run of a benchmark driver in a fresh VM; a VM that fails is the run's `blocked` state with its cause."""
     started, box = time.monotonic(), None
     try:
-        box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=LIMIT + 120)
+        box = modal.Sandbox.create(app=boxes, image=vm_image, runtime="vm", cpu=4, memory=16384, timeout=LIMIT + 120)
         repo = {"repo": source["repo"], "commit": source["commit"]}
-        process = box.exec("env", "PYTHONPATH=/repo", "python", "-B", DRIVER, json.dumps(repo), "full",
+        process = box.exec("env", "PYTHONPATH=/repo", "python", "-B", driver, json.dumps(repo), "full",
                            workdir="/repo", timeout=LIMIT)
         output = process.stdout.read()
         code = process.wait()

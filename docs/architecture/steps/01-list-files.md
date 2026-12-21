@@ -48,13 +48,13 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
      `scope.git_ignore` is `unavailable` and no ignore rule applies;
    - a dot directory, except the project's configuration folders `READ_DOT_DIRECTORIES` (`.config`, `.github`,
      `.maestro`, `.mise`);
-   - a dependency or build folder, `DEPENDENCY_DIRS` (`__pycache__`, `build`, `dist`, `node_modules`, `target`,
-     `vendor`, `venv`), unless Git answered, tracks a file in it and Linguist does not call it vendored
-     (`Perimeter._committed`): a `src/build/` or `build/package/` the project commits is walked, a committed
-     `node_modules/`, `vendor/` or `dist/` is not. Vendored is what the project's `.gitattributes` says with
-     `linguist-vendored`, else Linguist's expressions over the path from the work tree's top, as the inventory reads a
-     file. Without Git the name prunes. Both lists are data of
-     `daodan/formats/data/file-formats.json`;
+   - a dependency or build folder in `_PRUNABLE_DIRS` (`__pycache__`, `build`, `dist`, `node_modules`, `target`,
+     `venv`), unless Git answered, tracks a file in it and Linguist does not call it vendored
+     (`Perimeter._committed`). The walk includes a committed `src/build/` or `build/package/` in that case.
+     The project's `.gitattributes` can set or unset the label with
+     `linguist-vendored`. Otherwise Linguist's expressions apply from the work tree's top. Without Git the
+     name prunes. The walk allows `vendor/` even without Git so bundled sources can supply evidence.
+     The format register still identifies it as a dependency location for attribution.
    - a symbolic link or a Windows junction, whether or not its target exists.
 
    `source_files.scope_record` writes what was pruned into the header's `scope`: the dot directories, the dependency
@@ -72,8 +72,8 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    structured rules of `formats/rules/` (`sql_rowtype.py` for `%TYPE` and `%ROWTYPE`; `header.py`, which reads a `.h`
    file with the C and C++ tree-sitter grammars and Objective-C directives), then the extension's own language:
    63 extensions over 17 languages (`SOURCES`). A row with `language: null` is hashed and never parsed.
-6. **`excluded`.** `file_inventory.excluded` gives each walked path the first reason that holds of `vendored`,
-   `generated`, `documentation`, else `binary`. A reason holds when `.gitattributes` sets `linguist-vendored`,
+6. **`excluded`.** `file_inventory.excluded` gives each walked path the first applicable reason in the order
+   `binary`, `generated`, `documentation`, `vendored`. A reason holds when `.gitattributes` sets `linguist-vendored`,
    `linguist-generated` or `linguist-documentation` (`git check-attr`), or when Linguist's static path expressions
    match; an attribute can also unset a reason. Expressions that match a folder of `READ_DOT_DIRECTORIES` are left
    out, so CI files under `.github/` stay the project's own. A generated file is known only from `.gitattributes`
@@ -87,7 +87,9 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 8. **`git`.** `source_files.git_info` records commit, branch and `dirty`. Where a tracked file declares a Git filter,
    or Git does not say, `git status` is not run and `dirty` is `null` with `dirty_unknown`.
 
-`excluded` is metadata for later steps and the map: Step 2 reads every inventoried file, excluded or not.
+Step 2 reads every inventoried file. A `vendored` label alone affects language statistics.
+Steps 3 and 9 retain evidence from these files, including JavaScript and CSS in `vendor/` and manifests
+under `cache/`. The usual ignore, link, format, size and readability checks still apply.
 
 Every reader that holds the inventory against the tree (`snapshot.compare_files`, the lexical index, scope selection,
 the semantic map, the scope confirmation) asks `file_inventory.inventoried_paths`: the walk less what this step leaves

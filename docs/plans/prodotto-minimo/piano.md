@@ -2,11 +2,11 @@
 
 Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al commit `4bb14d02`.
 
-**Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json). La [prima verifica D03.2a](../../../benchmarks/stack-coverage/modules.md) è completa nella [PR #139](https://github.com/acaprino/daodan/pull/139). D03.2b riparte dai casi di GeoLibre e Atuin secondo i vincoli di W2. La sezione 3 riporta la sequenza delle attività principali.
+**Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json), i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). Dopo la [prima verifica D03.2a](../../../benchmarks/stack-coverage/modules.md) della [PR #139](https://github.com/acaprino/daodan/pull/139), D03.2b riparte dai casi di GeoLibre e Atuin. La sezione 3 riporta la sequenza delle attività principali.
 
-**Avanzamento al 20 dicembre 2026.** D03.1 e D04.1 sono chiuse. D04.2 e D17.1 sono in revisione dopo l’integrazione delle PR #137 e #138 in `develop`. D04.7 è pronta e D04.8 aspetta cinque risposte. In W6, dopo D17.1, D17.2 deve produrre e verificare i rapporti dei due nuovi casi prima che partano D17.3 e D17.4.
+**Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. D04.2 e D17.1 sono in revisione dopo l’integrazione delle PR #137 e #138 in `develop`. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 aspetta cinque risposte. In W6, dopo D17.1, D17.2 deve produrre e verificare i rapporti dei due nuovi casi prima che partano D17.3 e D17.4.
 
-**Che cosa contiene.** 110 attività in dodici wave: 60 portano al prodotto minimo (W0–W5), 50 vengono dopo (W6–W11). 61 prompt pronti da incollare. 23 decisioni tue, di cui 22 ancora aperte.
+**Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue, di cui 18 ancora aperte.
 
 **Fonti.** Il foglio `Daodan-Jira.xlsx` (72 attività, 27 etichette, 65 legami), il rapporto della deep review del 13 dicembre, la [matrice di D03.1](../../../benchmarks/stack-coverage/matrix.json), il repository e il [piano a wave originale](https://claude.ai/artifact/F69TmSJyEkSNrt53bAcnk1). I riferimenti ai passi in Ethel descrivono il [carico iniziale](ethel/LEGGIMI.md). Oggi i criteri e le prove si aggiornano nel registro.
 
@@ -29,7 +29,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 ## 1. Il piano in breve
 
-Il prodotto minimo si raggiunge in sei wave, da W0 a W5, con 60 attività: ogni wave si chiude con un cancello misurabile e lascia un prodotto pubblicabile. Il piano unisce il backlog Jira del 20 dicembre e gli interventi ancora aperti della deep review del 13 dicembre, i cui difetti aperti sono ancora marcati `xfail` nei 13 file `tests/test_findings_*.py`.
+Il prodotto minimo si raggiunge in sei wave, da W0 a W5, con 60 attività: ogni wave si chiude con un cancello misurabile e lascia un prodotto pubblicabile. Il piano unisce il backlog Jira del 20 dicembre e gli interventi ancora aperti della deep review del 13 dicembre, con 92 marcatori `xfail` in 12 dei 13 file `tests/test_findings_*.py`.
 
 ### 1.1 Perimetro del prodotto minimo
 
@@ -65,10 +65,29 @@ Ogni wave parte solo quando il cancello della precedente è passato, tranne W0 e
 | --- | --- | --- | --- |
 | W0 | Pubblicazione, App | Release su GitHub con wheel e zip della stessa versione; test di release verde | Nessuna |
 | W1 | Tutte, sola misura | Scheda del prodotto minimo con regole di decisione; misura di base dei passi 1–6, del passo 9 e dei segreti; rilievi aperti assegnati a una wave. Nessuna modifica al prodotto | Una, per i passi che chiedono Kiri |
-| W2 | Inventario, lettura, stack, moduli, chiamate, ingressi | Soglie dei passi 1–6 superate; test dei rilievi F3 e F7 verdi senza `xfail`; F12 e F13, che oggi non hanno un test, ne ricevono uno verde; nessun caso prima corretto ora sbagliato | Una |
-| W3 | Kiri, isolamento, web, desktop Linux | Il pilota dei cinque progetti raggiunge gli obiettivi di D07.1; ogni avvio mancato ha una causa; test dei rilievi F2, F4, F5, F6 e F11 verdi senza `xfail`; F15, che oggi non ha un test, ne riceve uno verde | Due: base e ripetizione |
-| W4 | Grafo e flussi, web, mappa finale | Robot Shop e Linkding provati dal gesto all’effetto, con un controllo negativo; la mappa a fine analisi accetta le risposte valide; test F8 e F9 verdi | Una |
+| W2 | Inventario, lettura, stack, moduli, chiamate, ingressi | Soglie dei passi 1–6 rispettate, nessuna regressione, test F3 e F7 e nuovi test F12 e F13 verdi senza `xfail`. Sulle 20 chiamate, zero false certezze statiche | Una |
+| W3 | Kiri, isolamento, web, desktop Linux | Pilota dei cinque progetti conforme a D07.1, cause degli avvii mancati, test F2, F4, F5, F6, F11 e nuovo test F15 verdi senza `xfail`. Sulle stesse 20 chiamate, zero osservazioni dichiarate senza traccia | Due, base e ripetizione |
+| W4 | Grafo e flussi, web, mappa finale | Due flussi provati con controllo negativo, mappa finale conforme e test F8 e F9 verdi. Sulle stesse 20 chiamate, zero false certezze nel grafo finale | Una |
 | W5 | Avvisi, segreti, cronologia, CLI e MCP, App, qualità | Scheda tutta verde; App, CLI e MCP concordi; nessun segreto di prova in chiaro; release del prodotto minimo | Una |
+
+#### Confronto delle 20 chiamate
+
+**Decisione del 21 dicembre 2026.** In W2, W3 e W4 la soglia è **zero false certezze per fase**.
+Misuriamo separatamente quanto sappiamo e quanto è attendibile quello che dichiariamo. Le [20 chiamate](../../../benchmarks/minimum-product/calls.tsv)
+sono le dieci dirette e le dieci con più destinazioni possibili di D05.1, alle [revisioni fissate](../../../benchmarks/minimum-product/cases.tsv).
+I dieci controlli con documento assente e gli undici ingressi di D06.1 hanno conteggi propri.
+
+| Fase | Domanda per ciascuna chiamata | Prova da conservare |
+| --- | --- | --- |
+| W2 · D05.2 | A quale dichiarazione arriva la chiamata e quali implementazioni sono possibili? | Destinazione dimostrata, candidati o lacuna motivata. Distinguere la dichiarazione di un’interfaccia dall’implementazione eseguita |
+| W3 · D07.3 e D07.4 | Quale implementazione è stata effettivamente chiamata in questa prova? | Scenario, identificativo della corsa e traccia del passaggio. Distinguere sito non raggiunto, osservatore indisponibile e prova non eseguita |
+| W4 · D08.2 e D08.3 | Che cosa conserva il grafo delle due prove precedenti? | Fonte e stato di ogni collegamento, alternative ancora aperte ed eventuali divergenze. Un’esecuzione prova una possibilità e lascia aperte le altre |
+
+Conta una falsa certezza per ogni sito in cui almeno un collegamento dichiarato certo è errato o privo della prova richiesta. Per esempio, un metodo dell’interfaccia può essere la dichiarazione corretta. Indicarlo come l’unica implementazione eseguita senza una traccia è una falsa certezza.
+
+Pubblica **20 righe per fase** e il numero di siti coperti su 20, separando i due gruppi da 10. Conta una sola volta un sito con più tracce. Riporta anche le lacune e quanti siti rimasti aperti in W2 hanno ricevuto una prova in W3. Una prova mancante resta aperta. Un rapporto vuoto o senza evidenze verificabili non supera il cancello. Restano validi gli obiettivi di copertura, i controlli negativi e il divieto di regressioni. La [scheda di misura](../../../benchmarks/minimum-product/README.md#same-20-calls-across-w2-w4) definisce i conteggi.
+
+Il pilota di avvio W3 conserva i suoi cinque progetti. I due flussi W4 restano Robot Shop e Linkding. Per il confronto usa le tracce pertinenti e pianifica esplicitamente le prove mancanti sul campione. Ogni esecuzione a pagamento parte solo su richiesta del proprietario.
 
 ### 1.4 Come si usano i prompt
 
@@ -84,16 +103,16 @@ Ogni prompt ha la stessa forma: una prima riga con repository, attività, wave e
 
 ## 2. Decisioni tue
 
-Le decisioni aperte della deep review sono 23; 22 aspettano ancora una tua risposta. Le sigle DR-D sono le decisioni D1–D23 del rapporto, rinominate per non confonderle con i codici delle attività. Le domande sono copiate dal rapporto, parola per parola. Conviene rispondere a tutte quelle di una wave insieme, prima che la wave parta.
+Delle 23 decisioni della deep review, 18 aspettano ancora una tua risposta. Le sigle DR-D sono le decisioni D1–D23 del rapporto, rinominate per non confonderle con i codici delle attività. Le domande sono copiate dal rapporto, parola per parola. Conviene rispondere a tutte quelle di una wave insieme, prima che la wave parta.
 
 | Sigla | Domanda | Rilievi | Wave | Attività che aspettano | Stato |
 | --- | --- | --- | --- | --- | --- |
-| DR-D7 | pnpm, Yarn e Bun: sorgente modello del gestore del lockfile, o un buco nel registro? | F7 | W2 | D04.5 | Aperta |
-| DR-D8 | L'inventario registra ogni file visitato? Linguist toglie evidenze di stack e sicurezza o solo statistiche? Disattivare `IGNORED_DIVE_PATHS` del fork è voluto? | F1, F12 | W2 | D01.2 | Aperta |
-| DR-D18 | Interprete GitLab: misura su più progetti o riduzione a gap? | F3, F14 | W2 | D04.6 | Aperta |
+| DR-D7 | pnpm, Yarn e Bun: sorgente modello del gestore del lockfile, o un buco nel registro? | F7 | W2 | D04.5 | Decisa il 21 dicembre. Usare in Kiri il gestore ufficiale del progetto per ricostruire il workspace. |
+| DR-D8 | L'inventario registra ogni file visitato? Linguist toglie evidenze di stack e sicurezza o solo statistiche? Disattivare `IGNORED_DIVE_PATHS` del fork è voluto? | F1, F12 | W2 | D01.2 | Decisa il 21 dicembre. Conservare le fonti rilevanti, incluse librerie, CSS e JavaScript, anche in `vendor/` e `cache/`. |
+| DR-D18 | Interprete GitLab: misura su più progetti o riduzione a gap? | F3, F14 | W2 | D04.6 | Decisa il 21 dicembre. Misurare su più progetti e segnalare le parti senza prova. |
 | DR-D1 | APT: basta verificare i pacchetti dopo l'installazione, o la release del job deve anche scegliere l'immagine? | F2 | W3 | D07.6 | Aperta |
 | DR-D2 | «Pronto» deve voler dire «il processo serve» o «l'app è sana»? Le ricevute distinguono `partial`? | F5 | W3 | D07.7 | Aperta |
-| DR-D3 | La verifica dei moduli resta un'esecuzione separata con un cancello sui test, o riusa l'esito degli osservatori? Il test rosso blocca lo start? | F4, F6 | W3 | D07.2 | Aperta |
+| DR-D3 | La verifica dei moduli resta un'esecuzione separata con un cancello sui test, o riusa l'esito degli osservatori? Il test rosso blocca lo start? | F4, F6 | W3 | D07.2 | [Il test rosso non blocca il tentativo di avvio](../../adr/2026-12-18-try-a-modules-start-whatever-its-tests-say.md). Resta aperto il riuso degli esiti. |
 | DR-D4 | Più moduli condividono un container (APT, variabili, servizi) con conflitti segnalati, o girano separati? | F6, F15 | W3 | D10.3 | Aperta |
 | DR-D5 | Gli start scelti di un progetto (backend e frontend) girano insieme? | F5 | W3 | D07.7 | Aperta |
 | DR-D6 | CLI e worker sono start con uno stato proprio (`completed`, `running`)? | F5 | W3 | D07.7 | Aperta |
@@ -109,50 +128,50 @@ Le decisioni aperte della deep review sono 23; 22 aspettano ancora una tua rispo
 | DR-D22 | `docker_build.pinned` resta (doppione di `container.pin`, contatto dall'host con il registry)? | F14, F17 | W5 | D28.3, D28.4 | Aperta |
 | DR-D11 | Le regole di link del modello possono valere `confirmed`? | F17 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
 | DR-D13 | Il task `hosts` resta nel passo 4 prima di una misura? `runnable` entra nella pipeline? | F10, F16 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
-| DR-D20 | Rendere `llm.janura.com:443` raggiungibile da Modal (o dare un endpoint alternativo) per misurare L1-L3 e il costo in token. | F10 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
+| DR-D20 | Rendere `llm.janura.com:443` raggiungibile da Modal (o dare un endpoint alternativo) per misurare L1-L3 e il costo in token. | F10 | W7 | Nessuna attività del prodotto minimo | Decisa il 21 dicembre. Modal raggiunge il gateway. Janura è attivo dal lunedì al venerdì, dalle 8:30 alle 19:00; il 21 dicembre alle 10:22 `tests/modal_live_llm.py` su Modal ha passato 8 test live su 8. I quattro tentativi falliti del rapporto non hanno un orario: probabilmente cadevano fuori fascia. Misurare L1-L3 e il costo in token resta lavoro di W7. |
 | DR-D23 | Chi possiede «qui c'è un'interfaccia»? Il modello può decidere `no_ui` senza conferma? | F10 | W7 | Nessuna attività del prodotto minimo | Aperta. Serve prima di W7 |
 
 Una decisione in più nasce da D03.2 e non dalla deep review: se approvare l'ADR del 13 dicembre, ancora «Proposed», che sposta indirizzi e connessioni fuori dal riconoscitore. Se lo approvi, D03.2c diventa parte di D24.1.
 
 Cinque domande in più nascono dalla misura del passo 4 e stanno nella scheda di D04.8, in W2: i servizi Compose come unità, le cartelle con solo `requirements*.txt`, le cartelle Terraform, fixture e template con un manifesto, e le famiglie fuori perimetro (CocoaPods, Helm, servizi con solo Dockerfile). La domanda su pnpm, Yarn e Bun della stessa misura è DR-D7.
 
-D28.2, in W1, controlla quali di queste hanno già una risposta nel repository e aggiorna la tabella.
+[D28.2](../../../benchmarks/minimum-product/findings.md) riporta le fonti per le decisioni già prese e quelle parziali.
 
 ## 3. Sequenza unica, da 1 a 110
 
 Se porti avanti una sola sessione per volta, segui i numeri da 1 a 60. Ogni numero rispetta tutte le dipendenze: quando arrivi a una riga, ciò che le serve è già chiuso. Il prompt è nella scheda della wave, sotto il titolo con lo stesso codice.
 
-La sequenza si ferma in cinque punti, dove serve una tua risposta prima di proseguire: prima del 17 (decisioni DR-D7, DR-D8, DR-D18), prima del 26 (le cinque domande di contratto del passo 4), prima del 30 (le nove decisioni di W3), prima del 44 (DR-D10, DR-D15, DR-D16) e prima del 49 (DR-D17 e DR-D22; DR-D12 è già presa). Le righe 4 e 60 chiedono a te la pull request verso `main`. Le righe 36 e 41 sono le due corse a pagamento del pilota.
+La sequenza si ferma in quattro punti dove serve una tua risposta. Il primo è prima del 26 (le cinque domande di contratto del passo 4), poi prima del 30 (le nove decisioni di W3), del 44 (DR-D10, DR-D15, DR-D16) e del 49 (DR-D17 e DR-D22). DR-D12 è già presa. Le righe 4 e 60 chiedono a te la pull request verso `main`. Le righe 36 e 41 sono le due corse a pagamento del pilota.
 
 I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine delle wave da W6 a W11. L’ordine intero è controllato da uno script: nessuna attività viene prima di una da cui dipende.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Corsa a pagamento | Stato |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | D18.1 Verificare la correzione di `/orders` | W0 | verifica | Nessuna |  | Pronta |
+| 1 | D18.1 Verificare la correzione di `/orders` | W0 | verifica | Nessuna |  | In attesa della pre-release |
 | 2 | D13.3 Riapertura del progetto nella finestra Windows | W0 | verifica | D18.1 |  |  |
 | 3 | D18.2 Collaudare i due pacchetti | W0 | verifica | D13.3 |  |  |
 | 4 | D18.3 Controllare la pubblicazione | W0 | rilascio | D18.2 |  |  |
-| 5 | D28.1 Scheda del prodotto minimo | W1 | misura | Nessuna |  | Pronta |
-| 6 | D28.2 Inventario dei rilievi aperti | W1 | misura | Nessuna |  | Pronta |
-| 7 | D01.1 Casi limite dell’inventario | W1 | misura | Nessuna |  | Pronta |
-| 8 | D02.1 Casi di lettura completa e parziale | W1 | misura | Nessuna |  | Pronta |
+| 5 | D28.1 Scheda del prodotto minimo | W1 | misura | Nessuna |  | Fatta |
+| 6 | D28.2 Inventario dei rilievi aperti | W1 | misura | Nessuna |  | Fatta |
+| 7 | D01.1 Casi limite dell’inventario | W1 | misura | Nessuna |  | Fatta |
+| 8 | D02.1 Casi di lettura completa e parziale | W1 | misura | Nessuna |  | Fatta |
 | 9 | D03.1 Tecnologie senza regola | W1 | misura | Nessuna |  | Fatta |
 | 10 | D04.1 Moduli attesi e rilevati | W1 | misura | Nessuna |  | Fatta |
-| 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna |  | Pronta |
-| 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna |  | Pronta |
-| 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna |  | Pronta |
-| 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna |  | Pronta |
-| 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna |  | Pronta |
-| 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna |  | Pronta |
-| 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 |  |  |
-| 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 |  |  |
+| 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna |  | Fatta |
+| 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna |  | Fatta |
+| 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna |  | Fatta |
+| 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna |  | Fatta |
+| 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna |  | Fatta |
+| 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna |  | Fatta |
+| 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 |  | Fatta · #143 |
+| 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 |  | Fatta · #143 |
 | 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 e sotto-attività |  | Da fare · D03.2a verificata nella PR #139 |
 | 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 |  | In revisione · #137 |
 | 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 |  |  |
 | 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 |  |  |
-| 23 | D04.5 Monorepo pnpm, Yarn e Bun | W2 | correzione | D04.1, D28.2, DR-D7 |  |  |
-| 24 | D04.6 Lettore CI completo | W2 | correzione | D28.2, DR-D18 |  |  |
-| 25 | D04.7 Tre difetti ricorrenti del passo 4 | W2 | correzione | D04.1 |  | Pronta |
+| 23 | D04.5 Monorepo pnpm, Yarn e Bun | W2 | correzione | D04.1, D28.2, DR-D7 |  | Pronta |
+| 24 | D04.6 Lettore CI completo | W2 | correzione | D28.2, DR-D18 |  | Pronta |
+| 25 | D04.7 Tre difetti ricorrenti del passo 4 | W2 | correzione | D04.1 |  | In attesa della misura |
 | 26 | D04.8 Contratto del passo 4: cinque domande | W2 | decisione | D04.1 |  |  |
 | 27 | D05.2 Risoluzione delle chiamate e indici parziali | W2 | correzione | D05.1, D02.2 |  |  |
 | 28 | D06.2 Ingressi riuniti nel passo 6 | W2 | correzione | D06.1, D04.2 |  |  |
@@ -276,8 +295,8 @@ Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minim
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 7 | D01.1 Casi limite dell’inventario | W1 | misura | Nessuna | Pronta |
-| 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 | Da fare |
+| 7 | D01.1 Casi limite dell’inventario | W1 | misura | Nessuna | Fatta |
+| 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 | Fatta · #143 |
 
 ### 02 Lettura del codice · `daodan-lettura-codice`
 
@@ -285,8 +304,8 @@ Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minim
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 8 | D02.1 Casi di lettura completa e parziale | W1 | misura | Nessuna | Pronta |
-| 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 | Da fare |
+| 8 | D02.1 Casi di lettura completa e parziale | W1 | misura | Nessuna | Fatta |
+| 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 | Fatta · #143 |
 
 ### 03 Riconoscimento dello stack · `daodan-stack`
 
@@ -307,9 +326,9 @@ Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo
 | 20 | D04.2 Il passo 4 unico autore di `premap.json` | W2 | correzione | D04.1 | In revisione · #137 |
 | 21 | D04.3 Origine e versione delle dipendenze | W2 | correzione | D04.1 | Da fare |
 | 22 | D04.4 Selezione degli strumenti dallo stack | W2 | correzione | D03.2, D04.1 | Da fare |
-| 23 | D04.5 Monorepo pnpm, Yarn e Bun (nuova) | W2 | correzione | D04.1, D28.2, DR-D7 | Da fare |
-| 24 | D04.6 Lettore CI completo (nuova) | W2 | correzione | D28.2, DR-D18 | Da fare |
-| 25 | D04.7 Tre difetti ricorrenti del passo 4 (nuova) | W2 | correzione | D04.1 | Pronta |
+| 23 | D04.5 Monorepo pnpm, Yarn e Bun (nuova) | W2 | correzione | D04.1, D28.2, DR-D7 | Pronta |
+| 24 | D04.6 Lettore CI completo (nuova) | W2 | correzione | D28.2, DR-D18 | Pronta |
+| 25 | D04.7 Tre difetti ricorrenti del passo 4 (nuova) | W2 | correzione | D04.1 | In attesa della misura |
 | 26 | D04.8 Contratto del passo 4: cinque domande (nuova) | W2 | decisione | D04.1 | Da fare |
 
 ### 05 Collegamento delle chiamate · `daodan-chiamate`
@@ -318,7 +337,7 @@ Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minim
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna | Pronta |
+| 11 | D05.1 Chiamate con destinazione nota | W1 | misura | Nessuna | Fatta |
 | 27 | D05.2 Risoluzione delle chiamate e indici parziali | W2 | correzione | D05.1, D02.2 | Da fare |
 
 ### 06 Punti di ingresso · `daodan-ingressi`
@@ -327,7 +346,7 @@ Stato dell'area nel foglio: Parziale. Attività: 2, di cui 2 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna | Pronta |
+| 12 | D06.1 Rotte, eventi e funzioni di ingresso | W1 | misura | Nessuna | Fatta |
 | 28 | D06.2 Ingressi riuniti nel passo 6 | W2 | correzione | D06.1, D04.2 | Da fare |
 
 ### 07 Test e avvio in Kiri · `daodan-esecuzione-kiri`
@@ -336,7 +355,7 @@ Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna | Pronta |
+| 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna | Fatta |
 | 30 | D07.2 Gira solo ciò che è approvato | W3 | correzione | D28.2, DR-D3, DR-D14 | Da fare |
 | 31 | D07.5 Un solo ambiente per modulo (nuova) | W3 | correzione | D28.2, DR-D21 | Da fare |
 | 32 | D07.6 Pacchetti di sistema verificati (nuova) | W3 | correzione | D04.6, DR-D1 | Da fare |
@@ -362,7 +381,7 @@ Stato dell'area nel foglio: Parziale. Attività: 5, di cui 2 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna | Pronta |
+| 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna | Fatta |
 | 49 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 | Da fare |
 | 75 | D09.4 Cancelli del motore prima di un nuovo feed (nuova) | W8 | correzione | D09.2 | Da fare |
 | 76 | D09.3 Avvisi per Go, Maven e NuGet | W8 | estensione | D09.2, D09.4 | Da fare |
@@ -374,7 +393,7 @@ Stato dell'area nel foglio: Operativo. Attività: 3, di cui 3 nel prodotto minim
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna | Pronta |
+| 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna | Fatta |
 | 29 | D10.2 Rifiuto sicuro e ripristino del container | W3 | verifica | D10.1 | Da fare |
 | 35 | D10.3 Kiri: memoria e ciclo di vita (nuova) | W3 | correzione | D10.2, DR-D4 | Da fare |
 
@@ -435,7 +454,7 @@ Stato dell'area nel foglio: Parziale. Attività: 3, di cui 3 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna | Pronta |
+| 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna | Fatta |
 | 50 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 | Da fare |
 | 51 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Da fare |
 
@@ -456,7 +475,7 @@ Stato dell'area nel foglio: Bloccato. Attività: 3, di cui 3 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 1 | D18.1 Verificare la correzione di `/orders` | W0 | verifica | Nessuna | Pronta |
+| 1 | D18.1 Verificare la correzione di `/orders` | W0 | verifica | Nessuna | In attesa della pre-release |
 | 3 | D18.2 Collaudare i due pacchetti | W0 | verifica | D13.3 | Da fare |
 | 4 | D18.3 Controllare la pubblicazione | W0 | rilascio | D18.2 | Da fare |
 
@@ -559,8 +578,8 @@ Stato dell'area nel foglio: Nuova. Attività: 5, di cui 5 nel prodotto minimo.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 5 | D28.1 Scheda del prodotto minimo (nuova) | W1 | misura | Nessuna | Pronta |
-| 6 | D28.2 Inventario dei rilievi aperti (nuova) | W1 | misura | Nessuna | Pronta |
+| 5 | D28.1 Scheda del prodotto minimo (nuova) | W1 | misura | Nessuna | Fatta |
+| 6 | D28.2 Inventario dei rilievi aperti (nuova) | W1 | misura | Nessuna | Fatta |
 | 58 | D28.3 Semplificazione (nuova) | W5 | correzione | Cancelli W2 e W3, DR-D17, DR-D22 | Da fare |
 | 59 | D28.4 Governo e orchestrazione (nuova) | W5 | correzione | D10.3, DR-D12, DR-D22 | Da fare |
 | 60 | D28.5 Release del prodotto minimo (nuova) | W5 | rilascio | Tutte le attività W0–W5 | Da fare |
@@ -620,11 +639,11 @@ Le schede seguono l'ordine della sequenza unica.
 | Wave | W0 · Si pubblica |
 | Area | 18 Pubblicazione |
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
-| Etichette | `daodan-release`, `w0`, `verifica`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-release`, `w0`, `verifica`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D13.3 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Il proprietario ha chiesto di lasciare in attesa la pre-release. Manca la verifica di `/orders` su `develop`. |
 | Nel foglio Jira | Sì: livello 1, priorità Highest |
 
 **Obiettivo.** Dimostrare che il test di release del viewer passa su develop, oppure correggerlo.
@@ -814,7 +833,7 @@ Chiudi con: corse ed esiti, ciò che non hai verificato, stato (completo, incomp
 
 ## 7. W1 · Metro e misura di base
 
-W1 costruisce il metro: dodici attività senza dipendenze reciproche, tutte in parallelo, tre o quattro giorni. Nessuna tocca il codice del prodotto. D28.1 va chiusa per prima, perché le altre scrivono i loro risultati nella sua scheda.
+**Chiusa il 21 dicembre 2026.** La [PR #140](https://github.com/acaprino/daodan/pull/140) ha portato in `develop` le misure e i controlli senza modifiche a `daodan/`. Le [soglie](../../../benchmarks/minimum-product/README.md#decision-rule) valgono per i confronti successivi. Le tre fonti private di D09.1 e i tre archivi binari di D16.1 restano da correggere in W5.
 
 **Cancello di uscita.** La scheda del prodotto minimo è nel repository con le regole di decisione; la misura di base dei passi 1–6, del passo 9 e dei segreti è pubblicata; ogni rilievo aperto della deep review ha una wave.
 
@@ -845,11 +864,11 @@ Le schede seguono l'ordine della sequenza unica.
 | Wave | W1 · Metro e misura di base |
 | Area | 28 Prodotto minimo |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-mvp`, `w1`, `misura`, `perimetro-mvp`, `nuova`, `pronta` |
+| Etichette | `daodan-mvp`, `w1`, `misura`, `perimetro-mvp`, `nuova` |
 | Viene dopo | Nessuna |
 | Sblocca | Tutte le misure, D28.5 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. [Scheda e selezione](../../../benchmarks/minimum-product/README.md) su 234 dei 238 progetti. Fissata la soglia di zero false certezze sulle 20 chiamate per ciascuna fase da W2 a W4. Le [soglie per famiglia](../../../benchmarks/minimum-product/README.md#w2-thresholds) conservano i risultati corretti e indicano i difetti da eliminare. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Una scheda che dice, con misure ripetibili, quando Daodan è un prodotto minimo.
@@ -872,7 +891,7 @@ Obiettivo: una scheda che dice, con misure ripetibili, quando Daodan è un prodo
 
 Perimetro del prodotto: Python, JavaScript, TypeScript, Rust, C#, Java, Kotlin, Go, C, C++; interfacce web, Electron, Tauri su Linux, desktop Linux con Tk, Qt 6, GTK; avvisi npm, PyPI, crates.io (docs/technology-support.md).
 
-Lavoro: crea benchmarks/minimum-product/ con un README nella forma di benchmarks/README.md (domanda, componente, regola di decisione, risultato). Scegli fra i 238 casi di examples/ l'insieme fisso che sta nel perimetro, con il criterio scritto prima della scelta. Per ciascuna delle cinque promesse (si installa; capisce la struttura; esegue in sicurezza; mostra un flusso vero; non afferma ciò che non sa) indica la misura, la fonte del valore atteso e il benchmark che la produce. Lascia le soglie vuote: si scrivono a fine W1, sulla misura di base, prima di ogni correzione.
+Prepara la scheda in benchmarks/minimum-product/ secondo benchmarks/README.md. Scegli fra i 238 casi di examples/ l'insieme fisso nel perimetro con il criterio scritto prima della scelta. Per ciascuna delle cinque promesse indica la misura, la fonte del valore atteso e il benchmark che la produce. Mantieni la soglia di zero false certezze sul campione di D05.1. Fissa le altre soglie a fine W1 sulla misura di base, prima di ogni correzione.
 
 Fuori perimetro: nuove misure eseguite, modifiche a examples/ (solo con l'agente reference-intake).
 
@@ -883,9 +902,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Il README elenca casi, misure e regole
-- [ ] Ogni misura rimanda a un file esistente o a un'attività di W1 che lo crea
-- [ ] Benchmarks/README.md ha la nuova riga
+- [x] Il README elenca casi, misure e regole
+- [x] Ogni misura rimanda a un file esistente o a un'attività di W1 che lo crea
+- [x] Benchmarks/README.md ha la nuova riga
+- [x] La scheda distingue copertura e false certezze sulle stesse 20 chiamate in W2, W3 e W4
+- [x] Le cinque promesse hanno soglie misurabili per i confronti successivi a W1
 
 ### 6 · D28.2 · Inventariare i rilievi aperti della deep review
 
@@ -895,11 +916,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Wave | W1 · Metro e misura di base |
 | Area | 28 Prodotto minimo |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-mvp`, `w1`, `misura`, `perimetro-mvp`, `nuova`, `deep-review`, `pronta` |
+| Etichette | `daodan-mvp`, `w1`, `misura`, `perimetro-mvp`, `nuova`, `deep-review` |
 | Viene dopo | Nessuna |
 | Sblocca | D04.5, D04.6, D07.5–D07.8, D08.4, D10.3 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. [Inventario](../../../benchmarks/minimum-product/findings.md) di 92 xfail, 21 con Kiri, e delle 23 decisioni. Gli asterischi distinguono le 53 assegnazioni proposte. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Sapere quali rilievi della deep review del 13 dicembre 2026 sono ancora aperti e in quale wave si chiudono.
@@ -929,9 +950,9 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Ogni xfail ha una riga
-- [ ] I conteggi per rilievo tornano con una ricerca nel repository che riporti
-- [ ] Le decisioni senza risposta sono elencate per wave
+- [x] Ogni xfail ha una riga
+- [x] I conteggi per rilievo tornano con una ricerca nel repository che riporti
+- [x] Le decisioni senza risposta sono elencate per wave
 
 ### 7 · D01.1 · Fissare i casi limite dell’inventario
 
@@ -941,11 +962,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Wave | W1 · Metro e misura di base |
 | Area | 01 Inventario e formati |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-inventario`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-inventario`, `w1`, `misura`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D01.2, D02.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. I 14 casi di inventario corrispondono alle attese, comprese le dieci varianti controllate. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità Low |
 
 **Obiettivo.** Un insieme di casi con esito atteso per il passo 1 (docs/architecture/steps/01-list-files.md, daodan/core/file_inventory.py).
@@ -978,7 +999,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] I casi stanno accanto alla scheda di D28.1, senza valori privati veri, e un confronto con l'inventario prodotto è pronto come test o driver
+- [x] I casi stanno accanto alla scheda di D28.1, senza valori privati veri, e un confronto con l'inventario prodotto è pronto come test o driver
 
 **Scheda originale del foglio Jira.** Titolo: Fissare i casi limite dell’inventario. Bloccata da: Nessuno. Sblocca: D01.2, D02.2.
 
@@ -993,11 +1014,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Wave | W1 · Metro e misura di base |
 | Area | 02 Lettura del codice |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-lettura-codice`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-lettura-codice`, `w1`, `misura`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D02.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. Prima misura 19/21. Corretta l’attesa per le funzioni libere C++ e aggiunti i metodi di classe, 23 letture su 23 corrispondono al contratto. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità Low |
 
 **Obiettivo.** Casi con simboli attesi per il passo 2 (docs/architecture/steps/02-read-code.md, daodan/core/languages/).
@@ -1028,7 +1049,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Ogni caso distingue atteso, fuori perimetro e parziale, e il confronto con lo snapshot è pronto come test o driver
+- [x] Ogni caso distingue atteso, fuori perimetro e parziale, e il confronto con lo snapshot è pronto come test o driver
 
 **Scheda originale del foglio Jira.** Titolo: Definire i casi di lettura completa e parziale. Bloccata da: Nessuno. Sblocca: D02.2.
 
@@ -1150,7 +1171,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Il driver e il suo README sono nel repository, un test prova il confronto su un caso piccolo senza Kiri, e il comando della corsa è scritto
+- [x] Il driver e il suo README sono nel repository, un test prova il confronto su un caso piccolo senza Kiri, e il comando della corsa è scritto
 
 **Scheda originale del foglio Jira.** Titolo: Misurare le differenze fra moduli attesi e rilevati. Bloccata da: Nessuno. Sblocca: D04.2, D04.3, D04.4.
 
@@ -1165,11 +1186,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Wave | W1 · Metro e misura di base |
 | Area | 05 Collegamento delle chiamate |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-chiamate`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-chiamate`, `w1`, `misura`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D05.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. Nei dieci linguaggi Daodan distingue un documento assente da uno vuoto. Conferma 9 chiamate dirette su 10. Per le altre 10 chiamate mancano le alternative in 8 casi e serve una revisione in 2. Recuperata la misura C# dopo aver corretto il confronto sulle chiamate su più righe. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** Un campione di chiamate con destinazione attesa per il passo 5 (docs/architecture/steps/05-link-calls.md, daodan/core/indexers/, daodan/core/resolve_edges.py).
@@ -1201,7 +1222,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Il campione è un file accanto alla scheda e il confronto con il risultato del passo 5 è pronto come test o driver
+- [x] Il campione è un file accanto alla scheda e il confronto con il risultato del passo 5 è pronto come test o driver
 
 **Scheda originale del foglio Jira.** Titolo: Preparare un campione di chiamate con destinazione nota. Bloccata da: Nessuno. Sblocca: D05.2.
 
@@ -1216,11 +1237,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Wave | W1 · Metro e misura di base |
 | Area | 06 Punti di ingresso |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-ingressi`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-ingressi`, `w1`, `misura`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D06.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. Robot Shop conserva 5/5 rotte con il rispettivo gestore. Mancano 3/3 pagine di Next Subscriptions e 3/3 eventi di Linkding. Nessun ingresso in più o fuso per errore nei punti annotati. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** La misura di base del passo 6 (docs/architecture/steps/06-find-entry-points.md, daodan/core/entry_points/).
@@ -1255,7 +1276,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Il confronto è nel repository con un test su un caso piccolo, e ogni ingresso atteso riporta modulo, posizione e metodo se noto
+- [x] Il confronto è nel repository con un test su un caso piccolo, e ogni ingresso atteso riporta modulo, posizione e metodo se noto
 
 **Scheda originale del foglio Jira.** Titolo: Annotare rotte, eventi e funzioni di ingresso. Bloccata da: Nessuno. Sblocca: D06.2.
 
@@ -1270,11 +1291,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Wave | W1 · Metro e misura di base |
 | Area | 07 Test e avvio in Kiri |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-esecuzione-kiri`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-esecuzione-kiri`, `w1`, `misura`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D07.3 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. Fissati gli obiettivi e i limiti del profilo base per i cinque progetti. Nessuna corsa Modal. [Prove](../../../benchmarks/module-runtime/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** Scrivere, prima di ogni prova, che cosa deve riuscire nel pilota dei cinque progetti.
@@ -1309,7 +1330,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Obiettivi e regola sono nel README di benchmarks/module-runtime, con il comando della corsa di base
+- [x] Obiettivi e regola sono nel README di benchmarks/module-runtime, con il comando della corsa di base
 
 **Scheda originale del foglio Jira.** Titolo: Fissare gli obiettivi del pilota di avvio. Bloccata da: Nessuno. Sblocca: D07.3.
 
@@ -1324,11 +1345,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Wave | W1 · Metro e misura di base |
 | Area | 09 Sicurezza delle dipendenze |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-sicurezza-dipendenze`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-sicurezza-dipendenze`, `w1`, `misura`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D09.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942) a `82dcf0e05` ha eseguito i [dodici casi](../../../benchmarks/minimum-product/README.md#d091--recorded-component-versions). Nove verdetti corretti. Le tre fonti private producono ancora un falso avviso ciascuna, registrato come errore atteso fino a D09.2. |
 | Nel foglio Jira | Sì: livello 1, priorità Medium |
 
 **Obiettivo.** Casi di accettazione per il passo 9 su npm, PyPI e crates.io (docs/architecture/steps/09-check-dependencies.md, daodan/security/).
@@ -1364,7 +1385,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] I casi distinguono corrispondenza, nessun avviso e copertura assente, e Verify su develop li esegue
+- [x] I casi distinguono corrispondenza, nessun avviso e copertura assente, e Verify su develop li esegue
 
 **Scheda originale del foglio Jira.** Titolo: Verificare il confronto dei tre ecosistemi attivi. Bloccata da: Nessuno. Sblocca: D09.2.
 
@@ -1379,11 +1400,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Wave | W1 · Metro e misura di base |
 | Area | 10 Isolamento e rete |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-isolamento-rete`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-isolamento-rete`, `w1`, `misura`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D10.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. Matrice dei programmi host e sei scenari di isolamento e autorizzazione. Prove non eseguite. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** La matrice delle prove che dimostrano la regola invalicabile: il codice del progetto analizzato gira solo in Kiri, mai sull'host.
@@ -1416,7 +1437,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] La matrice è nel repository e ogni riga rimanda a un test esistente o a uno da scrivere in D10.2
+- [x] La matrice è nel repository e ogni riga rimanda a un test esistente o a uno da scrivere in D10.2
 
 **Scheda originale del foglio Jira.** Titolo: Definire le prove di isolamento e autorizzazione. Bloccata da: Nessuno. Sblocca: D10.2.
 
@@ -1431,11 +1452,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Wave | W1 · Metro e misura di base |
 | Area | 16 Protezione dei segreti |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-segreti`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-segreti`, `w1`, `misura`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D16.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. [Secret catalog sulla PR #140](https://github.com/acaprino/daodan/actions/runs/50758576046) ha confermato i due controlli testuali e i tre fallimenti attesi sugli archivi binari. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** Cinque casi sintetici che riproducono le omissioni note del mascheramento.
@@ -1470,7 +1491,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] I cinque test sono nel repository e ciascuno nomina formato e canale
+- [x] I cinque test sono nel repository e ciascuno nomina formato e canale
 
 **Scheda originale del foglio Jira.** Titolo: Riprodurre le cinque omissioni note con dati fittizi. Bloccata da: Nessuno. Sblocca: D16.2.
 
@@ -1481,9 +1502,40 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 W2 rende corretti i passi da 1 a 6: dodici attività, una o due settimane. È la wave da cui dipende tutto il resto, perché un modulo sbagliato si propaga a chiamate, avvii, flussi e avvisi.
 
-**Cancello di uscita.** Sulla scheda di D28.1 i passi 1–6 superano le soglie scritte in W1. I test dei rilievi F3 e F7 sono verdi e i rilievi F12 e F13, che oggi non hanno un test, ne ricevono uno verde, senza `xfail`. Nessun caso prima corretto è ora sbagliato.
+**Cancello di uscita.** I passi 1–6 rispettano le soglie di D28.1. I test F3 e F7 e i nuovi test specifici per F12 e F13 passano senza `xfail`. Sul [campione comune](#confronto-delle-20-chiamate) D05.2 presenta 20 esiti statici e zero false certezze. Nessun caso prima corretto peggiora, incluse le nove chiamate dirette confermate e le cinque rotte distinte.
 
-**Prima di partire.** Servono le tue risposte a DR-D7, DR-D8 e DR-D18, e alle cinque domande di D04.8.
+**Decisioni di W2.** DR-D7, DR-D8 e DR-D18 sono decise. Restano aperte le cinque domande di D04.8.
+
+| Scelta | Conseguenza per chi usa Daodan | Decisione o proposta |
+| --- | --- | --- |
+| DR-D7 · Pacchetti interni | In [Actual](../../../benchmarks/module-discovery/results/causes.md#c02) la lettura con npm perde 14 moduli e 30 legami. Su quattro progetti si perdono 16 moduli e 79 legami. Una libreria interna può sembrare esterna. | **Decisa.** Nella scansione completa interrogare in Kiri il gestore ufficiale che ha scritto il lockfile. Se il modello è indisponibile o incompleto, indicare quali legami restano ignoti e perché. |
+| DR-D8 · File esclusi | La [prova iniziale](https://github.com/acaprino/daodan/actions/runs/50790535609) perde due sorgenti JavaScript in `vendor/`, Readability in Linkding e supports-color in Chalk. In `internal/cache/` una dichiarazione già registrata può sparire dalle verifiche. | **Decisa.** Conservare le fonti utili anche in queste cartelle. La [PR #143](https://github.com/acaprino/daodan/pull/143) usa `vendored` per le statistiche e passa al riconoscitore il perimetro dell’inventario. Restano i filtri per i formati, i file ignorati da Git, i collegamenti e i limiti di lettura. |
+
+Una libreria presente su disco può offrire un indizio. Per attribuirla a un modulo, dichiararla vulnerabile o provarne l’esecuzione servono prove distinte.
+
+### Difetti e verifiche di W2
+
+**Tre correzioni già motivate su più progetti.** Seguire l’ordine di D04.7, un test e una modifica per causa. I numeri vengono dalla [misura dei moduli](../../../benchmarks/module-discovery/results/causes.md).
+
+| Ordine | Difetto dimostrato | Come riconoscere la correzione |
+| --- | --- | --- |
+| 1 · C04 | Il solo nome `setup.py` crea un’unità Python anche senza chiamata a `setup()` | Su kotaemon e polar eliminare le 2 unità spurie e verificare la riassegnazione dei 27 file |
+| 2 · C16 | Il lettore di `uv tree` salta in silenzio i pacchetti stampati senza versione | Su kotaemon e polar recuperare i 3 legami persi e mantenere esplicita l’eventuale versione ignota |
+| 3 · C08 | Maven usa il primo progetto come radice e appiattisce gli aggregatori annidati | Su bank-of-anthos e spring-boot-admin recuperare i 13 legami persi e rimuovere i 13 spuri |
+
+**Altri casi da trattare secondo la prova disponibile.** Un esito mancante segnala dove indagare. Prima di introdurre una regola generale servono la causa e le prove previste da `AGENTS.md`.
+
+| Attività | Evidenza | Intervento |
+| --- | --- | --- |
+| D03.2b e D04.4 | Nella [scansione rapida della PR #139](https://github.com/acaprino/daodan/blob/f8cab50c0/benchmarks/stack-coverage/modules.md) la radice virtuale di GeoLibre riceve il lockfile uv del backend | Verificare chi possiede il file nel modello completo. Ad Atuin verificare separatamente i due segnali di documentazione esclusi |
+| D04.5 e D04.6 | I [test F7 e F3](../../../benchmarks/minimum-product/findings.md) documentano membri pnpm e Yarn trattati come esterni o scollegati, suite CI attribuite al job sbagliato e comandi di build scambiati per test | Applicare DR-D7 e DR-D18. Riprodurre i casi e togliere gli `xfail` soltanto dopo la correzione |
+| D04.4 e D06.2 | F12 segnala criteri discordanti fra riconoscimento e moduli. F13 segnala avvii dichiarati assenti dagli ingressi e fonti saltate | Scrivere prima i test specifici mancanti. Verificare ogni segnalazione sul codice corrente |
+| D05.2 | In [Ardalis](../../../benchmarks/minimum-product/results/native.jsonl) l’indice C# parziale lascia due candidati per `AddLoggerConfigs`. Delle 10 chiamate con più destinazioni possibili, 7 indicano un solo metodo, 1 nessuno e 2 includono candidati ulteriori | Verificare i confini dei moduli e distinguere dichiarazioni, candidati e destinazioni provate. Riesaminare gli insiemi di `chi` e Ardalis. Le otto risposte senza alternative richiedono una valutazione individuale |
+| D06.2 | [Linkding e Next Subscriptions](../../../benchmarks/minimum-product/README.md#d061--routes-pages-and-event-handlers) perdono rispettivamente 3 registrazioni e 3 pagine | Riprodurre l’effetto di `.bind(this)` su altri progetti. Acquisire l’esito di `next typegen`, assente nella CLI 14.2.3. Il dato salvato in W1 non basta per attribuire la causa esatta |
+
+Le 14 verifiche di inventario, le 23 letture e i 10 controlli sull’assenza di documenti sono riusciti in W1. Il riferimento di W1 considerava corretta l’assenza di Readability. Con DR-D8, D01.2 richiede la presenza della libreria e aggiunge Chalk. Sugli stessi 15 casi, la [misura iniziale](https://github.com/acaprino/daodan/actions/runs/50790535609) dà 13/15 e la [correzione](https://github.com/acaprino/daodan/actions/runs/50791331324) 15/15. D02.2 confronta gli aggiornamenti con una lettura da zero. Le cinque domande di D04.8 restano decisioni di contratto.
+
+### Dipendenze di W2
 
 | Attività | Etichetta | Dipende da | Sblocca |
 | --- | --- | --- | --- |
@@ -1513,10 +1565,10 @@ Le schede seguono l'ordine della sequenza unica.
 | Area | 01 Inventario e formati |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
 | Etichette | `daodan-inventario`, `w2`, `correzione`, `perimetro-mvp`, `decisione-tua`, `deep-review` |
-| Viene dopo | D01.1 Casi limite dell’inventario: serve «elenco dei file e degli esiti attesi»; DR-D8 cosa registra l'inventario (decisione tua, aperta) |
+| Viene dopo | D01.1 Casi limite dell’inventario e DR-D8, decisa il 21 dicembre |
 | Sblocca | Cancello W2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D8. |
+| Stato al 21 dicembre | Fatta. [PR #143](https://github.com/acaprino/daodan/pull/143) integrata in `develop` con `8f5a2d037`. [15 controlli di inventario su 15](https://github.com/acaprino/daodan/actions/runs/50791953549). |
 | Nel foglio Jira | Sì: livello 2, priorità Low |
 
 **Obiettivo.** Due inventari della stessa revisione coincidono, e una rinomina cambia solo le voci coinvolte.
@@ -1535,7 +1587,7 @@ Daodan (acaprino/daodan), attività D01.2, wave W2. AGENTS.md e CLAUDE.md preval
 
 Obiettivo: due inventari della stessa revisione coincidono, e una rinomina cambia solo le voci coinvolte.
 
-Contesto: passo 1, daodan/core/file_inventory.py. I casi sono quelli di D01.1. Il perimetro unico (rilievo F1 della deep review) è già in develop. Decisione del proprietario DR-D8: se l'inventario registra ogni file visitato e che cosa toglie Linguist; se manca, fermati e chiedila.
+Il passo 1 usa daodan/core/file_inventory.py. Parti dai casi D01.1 e dal perimetro unico di F1. DR-D8 richiede di conservare librerie e codice rilevante anche in vendor/ e cache/. Verifica che il solo contrassegno vendored non nasconda JavaScript, CSS e dichiarazioni di dipendenze allo stack o al controllo di sicurezza.
 
 Lavoro: confronta due inventari della stessa revisione e un terzo con un file rinominato. Correggi nel passo 1 le differenze riproducibili su più di un caso; una differenza vista su un solo progetto resta una lacuna con la causa.
 
@@ -1546,10 +1598,10 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] A parità di contenuto coincidono impronte, classificazioni ed esclusioni
-- [ ] I file illeggibili conservano la causa
-- [ ] I casi di D01.1 passano
-- [ ] Nessun test prima verde è rosso
+- [x] A parità di contenuto coincidono impronte, classificazioni ed esclusioni
+- [x] I file illeggibili conservano la causa
+- [x] I casi di D01.1 passano secondo DR-D8
+- [x] Nessun test prima verde è rosso nelle verifiche della PR
 
 **Scheda originale del foglio Jira.** Titolo: Verificare il perimetro e la ripetibilità della scansione. Bloccata da: D01.1. Sblocca: Nessuna.
 
@@ -1568,7 +1620,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D01.1 Casi limite dell’inventario: serve «casi di rinomina e file esclusi»; D02.1 Casi di lettura completa e parziale: serve «simboli e lacune attesi» |
 | Sblocca | D05.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. |
+| Stato al 21 dicembre | Fatta. [PR #143](https://github.com/acaprino/daodan/pull/143) integrata in `develop` con `8f5a2d037`. [72 confronti su 72 e tre interruzioni su tre](https://github.com/acaprino/daodan/actions/runs/50791953549) superati sul ramo. [Verify](https://github.com/acaprino/daodan/actions/runs/50791953415) verde. |
 | Nel foglio Jira | Sì: livello 2, priorità Low |
 
 **Obiettivo.** La lettura incrementale e quella completa danno gli stessi fatti.
@@ -1599,9 +1651,9 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Un test afferma l'uguaglianza delle due letture, al netto dei metadati variabili, sui tre cambi
-- [ ] Un test copre la lettura interrotta
-- [ ] Verify è verde
+- [x] Un test afferma l'uguaglianza delle due letture, al netto dei metadati variabili, sui tre cambi
+- [x] Un test copre la lettura interrotta
+- [x] Verify è verde
 
 **Scheda originale del foglio Jira.** Titolo: Confrontare lo snapshot incrementale con quello completo. Bloccata da: D02.1, D01.1. Sblocca: D05.2.
 
@@ -1944,15 +1996,17 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
 | Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp`, `decisione-tua`, `nuova`, `deep-review` |
-| Viene dopo | D28.2 Inventario dei rilievi aperti; D04.1 Moduli attesi e rilevati (fatta); DR-D7 pnpm, Yarn e Bun (decisione tua, aperta) |
+| Viene dopo | D28.2 Inventario dei rilievi aperti; D04.1 Moduli attesi e rilevati (fatta); DR-D7 pnpm, Yarn e Bun (decisa il 21 dicembre) |
 | Sblocca | D07.3 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D7. |
+| Stato al 21 dicembre | Pronta. DR-D7 conferma il gestore ufficiale per ciascun progetto. Restano da implementare e misurare i tre modelli. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Chiudere il rilievo F7 della deep review: un monorepo JavaScript non npm ha i suoi moduli e i legami interni.
 
 **Contesto e note.**
+
+**Origine del problema.** Il [lettore del 15 novembre](https://github.com/acaprino/daodan/commit/22524b57b) interroga npm nelle cartelle con `package.json`. Anche pnpm, Yarn e Bun usano quel file. I rispettivi lockfile descrivono i legami che npm non può confermare. Dal [14 dicembre](https://github.com/acaprino/daodan/commit/13904cab8) il lettore segnala il gestore mancante. DR-D7 richiede di interrogarlo direttamente in Kiri.
 
 **Dalla misura di D04.1.** È la causa C02 di `benchmarks/module-discovery/results/causes.md`, quella con più perdite: in quattro casi (actual, full-stack-fastapi, hono, polar) si perdono 16 unità, 79 legami e 2.807 file. In nx-examples è una seconda causa, dietro C15.
 
@@ -1973,9 +2027,9 @@ Daodan (acaprino/daodan), attività D04.5, wave W2. AGENTS.md e CLAUDE.md preval
 
 Obiettivo: chiudere il rilievo F7 della deep review: un monorepo JavaScript non npm ha i suoi moduli e i legami interni.
 
-Contesto: è l'intervento I7 del rapporto. I test aperti sono in tests/test_findings_premap.py, con F7 nel motivo dell'xfail. Il codice scritto a mano da togliere è in daodan/core/preparation/node.py (`_workspaces`, `_lerna`). Nella misura di D04.1 è la causa C02 (benchmarks/module-discovery/results/causes.md): i casi actual, full-stack-fastapi, hono e polar danno il prima e il dopo. Decisione del proprietario DR-D7: modello dal gestore del lockfile nel container, oppure una lacuna nel registro. Se manca, fermati e chiedila.
+Contesto: è l'intervento I7 del rapporto. I test aperti sono in tests/test_findings_premap.py, con F7 nel motivo dell'xfail. Il codice scritto a mano da togliere è in daodan/core/preparation/node.py (`_workspaces`, `_lerna`). Nella misura di D04.1 è la causa C02 (benchmarks/module-discovery/results/causes.md): i casi actual, full-stack-fastapi, hono e polar danno il prima e il dopo. DR-D7 è decisa. Ricava il modello dal gestore ufficiale del progetto in Kiri. Un package.json da solo non identifica il gestore. Se mancano le prove, segnala la lacuna senza attribuire a npm il workspace di un altro gestore.
 
-Lavoro: secondo DR-D7, prendi i workspace dal comando ufficiale del gestore che ha scritto il lockfile, eseguito nel container; non creare pacchetti per i riferimenti `workspace:`. Togli poi il codice a mano che diventa inutile e unifica la scelta del gestore Node. Aggiorna docs/upstream-gaps.md se resta un limite dello strumento.
+Usa il comando ufficiale del gestore che ha scritto il lockfile per ottenere membri e legami interni. Evita di classificare i riferimenti `workspace:` come dipendenze esterne. Togli poi il codice a mano che diventa inutile e unifica la scelta del gestore Node. Aggiorna docs/upstream-gaps.md se resta un limite dello strumento.
 
 Fatto quando: i test F7 passano senza xfail; la misura di D04.1 sui monorepo migliora o resta uguale; nessun progetto npm cambia risultato.
 
@@ -1997,10 +2051,10 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Area | 04 Moduli e dipendenze |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
 | Etichette | `daodan-moduli`, `w2`, `correzione`, `perimetro-mvp`, `decisione-tua`, `nuova`, `deep-review` |
-| Viene dopo | D28.2 Inventario dei rilievi aperti; DR-D18 interprete GitLab (decisione tua, aperta) |
+| Viene dopo | D28.2 Inventario dei rilievi aperti; DR-D18 interprete GitLab (decisa il 21 dicembre) |
 | Sblocca | D07.6 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D18. |
+| Stato al 21 dicembre | Pronta. DR-D18 richiede una misura su più progetti e una segnalazione per ogni parte senza prova. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Chiudere il rilievo F3 della deep review: il lettore della CI non scarta in silenzio ciò che non sa valutare.
@@ -2021,7 +2075,9 @@ Daodan (acaprino/daodan), attività D04.6, wave W2. AGENTS.md e CLAUDE.md preval
 
 Obiettivo: chiudere il rilievo F3 della deep review: il lettore della CI non scarta in silenzio ciò che non sa valutare.
 
-Contesto: è l'intervento I6 del rapporto. I test aperti sono in tests/test_findings_ci.py e tests/test_findings_ci_conditions.py, con F3 nel motivo dell'xfail. Il lettore sta in daodan/core/premap/ (workflow_linux.mjs, renovate.py). La lacuna `ci_not_read` va costruita sui gestori CI di Renovate e sui loro pattern di file, mai su un elenco scritto a mano. Decisione DR-D18 sull'interprete GitLab: misura su più progetti o riduzione a lacuna.
+Contesto: è l'intervento I6 del rapporto. I test aperti sono in tests/test_findings_ci.py e tests/test_findings_ci_conditions.py, con F3 nel motivo dell'xfail. Il lettore sta in daodan/core/premap/ (workflow_linux.mjs, renovate.py). La lacuna `ci_not_read` va costruita sui gestori CI di Renovate e sui loro pattern di file, mai su un elenco scritto a mano. DR-D18 è decisa. Misura l'interprete GitLab su più progetti e segnala le parti senza prova.
+
+Prima della misura usa le revisioni di benchmarks/minimum-product/cases.tsv. In examples/opengym/commands.json cerca i due comandi di build alle righe 395 e 396 di .gitlab-ci.yml. Devono restare due alternative distinte. In examples/apache-answer/commands.json il riferimento a .deploy-helm.yml è esterno al repository. Segnala il limite senza attribuire comandi non letti. Riporta per ciascun progetto comandi corretti, mancanti, spuri e parti non verificabili.
 
 Lavoro: servizi indipendenti dalla piattaforma; `cd` di primo livello; ogni comando CI distinto come alternativa, senza precedenza per la build; `uses` con `with` come toolchain con la sua working-directory; una sola funzione che avvia il runner. Ciò che non si sa valutare diventa una lacuna con la causa.
 
@@ -2033,6 +2089,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
 - [ ] I test F3 passano senza xfail
+- [ ] Il confronto GitLab distingue i due comandi di OpenGym e segnala il modello esterno di Apache Answer senza inventarne i comandi
 - [ ] Nessun test prima verde è rosso
 - [ ] I comandi attesi in commands.json dei casi di D28.1 non peggiorano
 
@@ -2048,12 +2105,14 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D04.1 Moduli attesi e rilevati (fatta) |
 | Sblocca | Cancello W2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta. Non aspetta decisioni. |
+| Stato al 21 dicembre | [PR #142](https://github.com/acaprino/daodan/pull/142) integrata in `develop` con `3c49e55cb`. [Tre test falliti](https://github.com/acaprino/daodan/actions/runs/50787131185) prima delle correzioni. [Verify verde](https://github.com/acaprino/daodan/actions/runs/50787730261) dopo le correzioni. Manca il confronto sulle stesse revisioni dei quattro progetti. |
 | Nel foglio Jira | No: attività nuova, nata dalla misura del passo 4 (pull request 134) |
 
 **Obiettivo.** Correggere i tre difetti del passo 4 che la misura di D04.1 trova in due casi ciascuno, una modifica per difetto.
 
 **Contesto e note.**
+
+**Prove del 21 dicembre.** I tre test di regressione in `tests/test_module_discovery_readers.py` fallivano su `6545035b6`. Le correzioni sono `33517e8ea` per C04, `b3f763117` per C16 e `2508350c7` per C08. Sul terzo commit il gruppo Linux che li esegue ha superato 83 test. I conteggi nella tabella sono quelli iniziali. Per misurare il recupero, ripetere la [misura di D04.1](../../../benchmarks/module-discovery/README.md) in modalità rapida e completa su `develop` con le correzioni. Il [registro](ciclo/registro.json) conserva il comando Kiri per i soli quattro casi, da usare su richiesta del proprietario.
 
 **Nuova, nata dalla misura di D04.1.** La regola 2 del benchmark ammette lavoro sul rilevatore solo per una causa che ricorre in almeno due casi, e in una modifica a sé. Tre difetti la superano. L’attività è una mia proposta: difetti e numeri vengono da `benchmarks/module-discovery/results/causes.md`.
 
@@ -2096,9 +2155,9 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Ogni difetto ha un test che prima falliva e ora passa
+- [x] Ogni difetto ha un test che prima falliva e ora passa
 - [ ] La misura di D04.1 rifatta sui casi toccati (kotaemon, polar, bank-of-anthos, spring-boot-admin) migliora su quelle cause e non peggiora altrove
-- [ ] La documentazione degli strumenti toccati dice il comportamento nuovo
+- [x] La documentazione degli strumenti toccati dice il comportamento nuovo
 
 ### 26 · D04.8 · Decidere il contratto del passo 4 sulle domande della misura
 
@@ -2199,9 +2258,9 @@ Obiettivo: sul campione di D05.1 ogni chiamata ha lo stato giusto, e un indice p
 
 Contesto: passo 5, daodan/core/indexers/ (gli indicizzatori SCIP girano nel container), daodan/core/resolve_edges.py, edge_grading.py. Serve la lettura corretta di D02.2.
 
-Lavoro: confronta il risultato del passo 5 con il campione dopo una modifica e dopo un ripristino incompleto delle dipendenze. Riporta per linguaggio collegamenti provati, candidati, mancanti ed errati. Correggi gli errori che ricorrono in più casi; chi crea o tocca un indicizzatore scrive nel suo file come conta CPU e memoria nel container.
+Confronta il passo 5 sulle venti chiamate di D05.1, anche dopo una modifica e dopo un ripristino incompleto delle dipendenze. Segui la sezione «Confronto delle 20 chiamate» del piano. Per linguaggio distingui la dichiarazione trovata dall’implementazione e registra prove, candidati, lacune ed errori. Verifica gli omonimi di Ardalis e i candidati aggiuntivi di chi. Tratta separatamente i dieci controlli con documento assente. Correggi gli errori ricorrenti. Chi crea o tocca un indicizzatore documenta come conta CPU e memoria nel container.
 
-Fatto quando: il rapporto per linguaggio è nel benchmark; un test afferma che un indice parziale lascia «candidata» una destinazione ambigua; nessun collegamento prima corretto è perso.
+Per chiudere, pubblica il rapporto con 20 esiti, zero false certezze e copertura separata. Prova con un test che un indice parziale conserva l’incertezza. Mantieni ogni collegamento prima corretto.
 
 Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (completo, incompleto, bloccato).
 ```
@@ -2211,6 +2270,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - [ ] Il rapporto per linguaggio è nel benchmark
 - [ ] Un test afferma che un indice parziale lascia «candidata» una destinazione ambigua
 - [ ] Nessun collegamento prima corretto è perso
+- [ ] Le 20 chiamate di D05.1 hanno un esito statico motivato, con zero false certezze e copertura separata per gruppo
 
 **Scheda originale del foglio Jira.** Titolo: Misurare la risoluzione e la gestione degli indici parziali. Bloccata da: D05.1, D02.2. Sblocca: D08.2.
 
@@ -2250,7 +2310,7 @@ Obiettivo: il risultato del passo 6 contiene tutti gli ingressi, compresi gli av
 
 Contesto: passo 6, daodan/core/entry_points/, entries.py, observed_entries.py. Oggi una parte degli ingressi si ricostruisce durante l'unione dei flussi. Il rilievo F13 della deep review dice che gli avvii dichiarati non diventano ingressi e che alcune fonti vengono saltate per identificativo; non ha ancora un test nel repository. Serve D04.2: premap.json scritto solo dal passo 4.
 
-Lavoro: scrivi prima il test che afferma il comportamento corretto di F13. Porta nel risultato del passo le informazioni ricostruite altrove, con fonte e incertezza, senza duplicare. Una sola lista degli ingressi; gli avvii come righe d'ingresso.
+Scrivi prima il test specifico di F13. Riunisci ingressi e avvii dichiarati con fonte e incertezza. Per Linkding confronta i gestori prima e dopo il collegamento del ricevitore. Per Next Subscriptions conserva versione, disponibilità del comando, esito e diagnostica mascherata. Distingui fonte indisponibile, pagina assente e gestore irrisolto. Mantieni separate le cinque rotte di Robot Shop.
 
 Fatto quando: la lettura diretta e il grafo restituiscono gli stessi ingressi; percorsi omonimi in moduli diversi restano distinti; un metodo sconosciuto resta esplicito; la misura di D06.1 non peggiora.
 
@@ -2263,6 +2323,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - [ ] Percorsi omonimi in moduli diversi restano distinti
 - [ ] Un metodo sconosciuto resta esplicito
 - [ ] La misura di D06.1 non peggiora
+- [ ] Restano distinte le cinque rotte di Robot Shop. Per ciascuna delle tre pagine e dei tre eventi è documentato il recupero oppure la lacuna con la prova disponibile
 
 **Scheda originale del foglio Jira.** Titolo: Riunire i candidati nel risultato del passo 6. Bloccata da: D06.1, D04.2. Sblocca: D08.2.
 
@@ -2273,7 +2334,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 W3 rende affidabili build, test e avvio in Kiri e l’esplorazione di web e desktop Linux: tredici attività, circa due settimane. È la wave con più rilievi aperti della deep review e con più decisioni tue.
 
-**Cancello di uscita.** Il pilota dei cinque progetti raggiunge gli obiettivi scritti in D07.1. Ogni avvio mancato ha una causa. I test dei rilievi F2, F4, F5, F6 e F11 sono verdi senza `xfail` e F15 riceve un test verde. Nessun file sentinella è stato eseguito sull’host.
+**Cancello di uscita.** Il pilota dei cinque progetti raggiunge gli obiettivi scritti in D07.1. Ogni avvio mancato ha una causa. I test dei rilievi F2, F4, F5, F6 e F11 sono verdi senza `xfail` e F15 riceve un test verde. Nessun file sentinella è stato eseguito sull’host. Il [confronto delle 20 chiamate](#confronto-delle-20-chiamate) documenta la copertura dinamica, con zero false certezze. Ogni osservazione rimanda alla traccia della sua corsa.
 
 **Prima di partire.** Servono le tue risposte a DR-D1, DR-D2, DR-D3, DR-D4, DR-D5, DR-D6, DR-D9, DR-D14 e DR-D21.
 
@@ -2678,7 +2739,9 @@ Obiettivo: la misura di base dei cinque progetti del pilota sul codice corrente,
 
 Contesto: obiettivi e regola di decisione sono nel README di benchmarks/module-runtime (D07.1). Comando: `uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --out <cartella>`. Politica di rete ordinaria: a ogni richiesta di Kiri per un host pubblico rispondi «consenti una volta» e registra la decisione.
 
-Lavoro: lancia il pilota senza piano dal modello. Registra per modulo preparazione, build, suite e avvii, con log mascherati, minuti e costo. Un caso perso si rifà da solo con `--only`, mai con l'intera corsa. Committa i risultati nel benchmark.
+Lancia il pilota senza piano dal modello. Registra per modulo preparazione, build, suite e avvii, con log mascherati, minuti e costo. Un caso perso si rifà da solo con `--only`. Committa i risultati nel benchmark.
+
+Prepara separatamente gli scenari per le 20 chiamate di D05.1 con le revisioni di W2. Per ciascuna indica come raggiungerla, l’osservatore disponibile e la traccia attesa. Se manca un prerequisito, registra quale. Riusa le prove del pilota solo quando coincidono revisione, sito e scenario. Esplicita nella richiesta della corsa quali altri progetti servono. Avvia solo gli scenari autorizzati in Kiri.
 
 Fatto quando: ogni obiettivo di D07.1 ha un esito o una causa; un processo partito con i test falliti non conta come verificato; i risultati sono nel repository con il commit di Daodan usato.
 
@@ -2690,6 +2753,7 @@ Chiudi con: corse ed esiti, costo, ciò che non hai verificato, stato (completo,
 - [ ] Ogni obiettivo di D07.1 ha un esito o una causa
 - [ ] Un processo partito con i test falliti non conta come verificato
 - [ ] I risultati sono nel repository con il commit di Daodan usato
+- [ ] Il piano delle 20 chiamate indica per ciascuna scenario, osservatore e prova attesa o impedimento, separatamente dal pilota di avvio
 
 **Scheda originale del foglio Jira.** Titolo: Eseguire il confronto di base sui cinque progetti. Bloccata da: D07.1, D10.2. Sblocca: D07.4, D19.2.
 
@@ -2934,7 +2998,9 @@ Contesto: base in benchmarks/module-runtime (D07.3). Correzioni: D07.2, D07.5, D
 
 Lavoro: ripeti il pilota sugli stessi cinque progetti alle stesse revisioni. Raggruppa gli arresti rimasti per fase. Intervieni solo sui difetti comuni a più progetti, con lo strumento ufficiale; una regola per versione entra in `VERSION_RULES` solo con le quattro prove chieste da AGENTS.md e la sua riga in docs/upstream-gaps.md. I problemi di un solo progetto restano classificati con la causa.
 
-Fatto quando: il confronto con la base mostra avvii recuperati e nessuna suite o modulo pronto perso; ogni obiettivo di D07.1 ha esito o causa; i risultati sono committati.
+Per il confronto delle 20 chiamate usa gli scenari di D07.3 e il risultato statico di D05.2. Registra il sito eseguito e la destinazione osservata con la traccia della stessa corsa. Conta i recuperi tra i siti rimasti aperti in W2. Se manca la traccia, indica se il sito è rimasto fuori dal percorso, manca lo strumento o la prova non è partita.
+
+Per chiudere dimostra gli avvii recuperati e conserva tutte le suite e i moduli già pronti. Riporta ogni esito o causa di D07.1, la copertura dinamica delle 20 chiamate e zero false certezze. Committa le prove.
 
 Chiudi con: modifiche, corse ed esiti, costo, ciò che non hai verificato, stato (completo, incompleto, bloccato).
 ```
@@ -2944,6 +3010,7 @@ Chiudi con: modifiche, corse ed esiti, costo, ciò che non hai verificato, stato
 - [ ] Il confronto con la base mostra avvii recuperati e nessuna suite o modulo pronto perso
 - [ ] Ogni obiettivo di D07.1 ha esito o causa
 - [ ] I risultati sono committati
+- [ ] Per le 20 chiamate sono pubblicati copertura, recuperi rispetto a W2 e cause delle mancate osservazioni. Zero false certezze nelle tracce
 
 **Scheda originale del foglio Jira.** Titolo: Risolvere i blocchi di avvio ricorrenti. Bloccata da: D07.3. Sblocca: Nessuna.
 
@@ -2954,7 +3021,7 @@ Chiudi con: modifiche, corse ed esiti, costo, ciò che non hai verificato, stato
 
 W4 dimostra la promessa centrale di Daodan: seguire un’azione dell’utente fino all’effetto sui dati. Sette attività, circa una settimana.
 
-**Cancello di uscita.** Robot Shop e Linkding sono provati dal gesto all’effetto nella stessa esecuzione, con un controllo negativo che resta una lacuna. La mappa a fine analisi accetta le risposte valide del modello. I test dei rilievi F8 e F9 sono verdi senza `xfail`.
+**Cancello di uscita.** Robot Shop e Linkding sono provati dal gesto all’effetto nella stessa esecuzione, con un controllo negativo che resta una lacuna. La mappa a fine analisi accetta le risposte valide del modello. I test dei rilievi F8 e F9 sono verdi senza `xfail`. Il grafo conserva fonte e stato dei collegamenti sulle [stesse 20 chiamate](#confronto-delle-20-chiamate), con zero false certezze e copertura finale misurata.
 
 **Prima di partire.** Servono le tue risposte a DR-D10, DR-D15 e DR-D16.
 
@@ -3056,7 +3123,7 @@ Obiettivo: nel grafo ogni arco mostra fonte e stato, e un collegamento ambiguo n
 
 Contesto: passo 8, daodan/core/flows.py, flow_evidence.py, flow_paths.py, code_graph.py, edge_grading.py. Gli ingressi vengono dal passo 6 (D06.2) e le chiamate dal passo 5 (D05.2). Gli algoritmi sui grafi si prendono da daodan/core/graph_algorithms.py: nessuna visita riscritta.
 
-Lavoro: componi le destinazioni delle chiamate con gli ingressi. Tieni separati dati statici, regole proposte e passaggi osservati. Ingressi omonimi in moduli diversi non si fondono.
+Componi le destinazioni delle chiamate con gli ingressi. Tieni separati dati statici, regole proposte e passaggi osservati. Mantieni distinti gli ingressi omonimi di moduli diversi. Sulle 20 chiamate di D05.1 affianca le prove statiche di D05.2, le osservazioni di D07.4 e gli archi del grafo. Verifica che una traccia su una destinazione lasci visibili le alternative e che una divergenza conservi entrambe le fonti.
 
 Fatto quando: un test mostra fonte e stato per ogni arco di un caso piccolo; un collegamento ambiguo resta candidato; il grafo di riferimento dei casi di D28.1 non peggiora.
 
@@ -3068,6 +3135,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - [ ] Un test mostra fonte e stato per ogni arco di un caso piccolo
 - [ ] Un collegamento ambiguo resta candidato
 - [ ] Il grafo di riferimento dei casi di D28.1 non peggiora
+- [ ] Il grafo conserva fonti, stati e divergenze sulle 20 chiamate, senza estendere una traccia a percorsi mai osservati
 
 **Scheda originale del foglio Jira.** Titolo: Unire ingressi e chiamate senza perdere la provenienza. Bloccata da: D05.2, D06.2. Sblocca: D08.3, D20.3.
 
@@ -3204,7 +3272,7 @@ Obiettivo: su Robot Shop e Linkding, ogni effetto provato appartiene alla stessa
 
 Contesto: flussi attesi in D08.1, registro dei gesti in D11.3, grafo con provenienza in D08.2.
 
-Lavoro: riconcilia le tracce del browser e del servizio con il grafo. Esegui anche il controllo negativo di D08.1. Committa il risultato come benchmark ripetibile, con la regola di decisione scritta prima.
+Riconcilia le tracce del browser e del servizio con il grafo. Esegui anche il controllo negativo di D08.1. Pubblica separatamente il confronto di D08.2 con 20 righe, una per chiamata, e tre colonne di risultati per W2, W3 e W4. Verifica che ogni prova riguardi la stessa revisione del progetto e che ogni passaggio osservato rimandi alla sua corsa. Committa il risultato come benchmark ripetibile, con la regola di decisione scritta prima.
 
 Fatto quando: i due flussi risultano provati passaggio per passaggio; il controllo negativo conserva la lacuna e non dichiara il flusso verificato; i risultati sono nel repository con il commit di Daodan.
 
@@ -3216,6 +3284,7 @@ Chiudi con: corse ed esiti, costo, ciò che non hai verificato, stato (completo,
 - [ ] I due flussi risultano provati passaggio per passaggio
 - [ ] Il controllo negativo conserva la lacuna e non dichiara il flusso verificato
 - [ ] I risultati sono nel repository con il commit di Daodan
+- [ ] Il confronto W2–W4 sulle 20 chiamate riporta la copertura finale e zero false certezze nel grafo
 
 **Scheda originale del foglio Jira.** Titolo: Provare il percorso completo dal gesto al risultato. Bloccata da: D08.1, D08.2, D11.3. Sblocca: Nessuna.
 

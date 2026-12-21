@@ -3,7 +3,7 @@
     "janura": {
       "protocol": "openai-chat",
       "base_url": "https://llm.janura.com/v1/",
-      "model": "janura-qwen",
+      "model": "janura-chat",
       "key_env": "JANURA_LLM_API_KEY",
       "context_window": 131072,
       "max_output": 16384
@@ -11,7 +11,7 @@
     "janura-fast": {
       "protocol": "openai-chat",
       "base_url": "https://llm.janura.com/v1/",
-      "model": "janura-qwen",
+      "model": "janura-chat",
       "key_env": "JANURA_LLM_API_KEY",
       "context_window": 131072,
       "max_output": 4096
@@ -19,7 +19,7 @@
     "janura-bench": {
       "protocol": "openai-chat",
       "base_url": "https://llm.janura.com/v1/",
-      "model": "janura-qwen",
+      "model": "janura-chat",
       "key_env": "JANURA_LLM_API_KEY",
       "context_window": 131072,
       "max_output": 16384
