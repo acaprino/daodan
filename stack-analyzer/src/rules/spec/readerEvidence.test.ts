@@ -1106,6 +1106,7 @@ test('finds a jsdom dependency independently of its Jest environment', async () 
       jest: { testEnvironment: 'jsdom' },
     }),
   };
+
   expect(await toolSites('jsdom', files)).toStrictEqual(['/web/package.json']);
 });
 
@@ -1115,6 +1116,7 @@ test('finds Uvicorn in Python requirements and optional groups', async () => {
     'api/pyproject.toml': '[project]\nname="app"\n[project.optional-dependencies]\nweb=["uvicorn"]',
     'other/requirements.txt': 'fastapi\nuvicorn-worker',
   };
+
   expect(await toolSites('uvicorn', files)).toStrictEqual([
     '/api/pyproject.toml',
     '/cli/requirements.txt',
@@ -1129,6 +1131,7 @@ test('finds reqwest on a Cargo member and a renamed crate, excluding local paths
       '[package]\nname="app"\n[dependencies]\nweb={package="reqwest",version="0.12"}',
     'local/Cargo.toml': '[package]\nname="demo"\n[dependencies]\nreqwest={path="../lib"}',
   };
+
   expect(await toolSites('reqwest', files)).toStrictEqual(['/api/Cargo.toml', '/app/Cargo.toml']);
 });
 
@@ -1147,6 +1150,7 @@ test('reads the CocoaPods version in a paired lock without evaluating Ruby', asy
     'fake/Podfile': 'target "Demo" do\nend',
     'fake/Podfile.lock': 'COCOAPODS: unknown',
   };
+
   expect(await toolSites('cocoapods', files)).toStrictEqual([
     '/ios/Podfile.lock',
     '/vendor/app/Podfile.lock',
@@ -1171,12 +1175,15 @@ test('attributes Google Fonts to CSS API stylesheets and redacts their queries',
     'vendor/lib/index.html':
       '<link rel="stylesheet" href="//fonts.googleapis.com/css?family=Nunito">',
   };
+
   expect(await toolSites('googlefonts', files)).toStrictEqual([
     '/app/index.html:3',
     '/app/index.html:4',
     '/vendor/lib/index.html:1',
   ]);
+
   const result = await scan(files, []);
   const sites = result.toJson('').evidence.filter((entry) => entry.tech === 'googlefonts');
-  expect(sites.map((site) => site.value)).toStrictEqual(Array(3).fill('fonts.googleapis.com'));
+
+  expect(sites.map((site) => site.value)).toStrictEqual(new Array(3).fill('fonts.googleapis.com'));
 });
