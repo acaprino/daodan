@@ -159,3 +159,24 @@ Unlabelled files are outside this comparison. All 11 expected entries and the sm
 
 The [host program inventory and runtime matrix](isolation.md) identify existing tests and the missing
 witnesses to obtain in D10.2. No network setting changes as part of this inventory.
+
+## D16.1 · Five historical masking groups
+
+The [corpus report](../secret-detection/README.md) records 35 of 40 provider groups in its original
+comparison. The 17 December replay later found 36 distinct text credentials, including the two corrected
+text cases below. One apparent duplicate arose from grouping two presentations of the Kubernetes value.
+Use the [five synthetic cases](../../tests/test_codebase_map_secret_mask.py) to distinguish the historical
+baseline from current behavior. No stored value originates in a checkout.
+
+| Source group | Format | Channel and expected behavior |
+| --- | --- | --- |
+| Documenso | Binary PKCS#12, `.p12` | Block Read before the review prompt |
+| EarTrumpet | Binary PKCS#12, `.pfx` | Block Read before the review prompt |
+| JHipster | Binary PKCS#12, `.p12` | Block Read before the review prompt |
+| Bank of Anthos | Kubernetes Secret in YAML | Mask the entire encoded block in prompt text |
+| KotlinConf | XML property list | Mask the value adjacent to the closing tag while preserving MCP line numbers |
+
+The text cases exercise the existing fixes. A key-only binary fixture is created afresh for each test.
+Only the specific missing binary refusal is an expected failure. This tests a proposed boundary for D16.2.
+File-type labels do not establish that an archive was sent. Logs, reports and exports remain unmeasured
+by these five cases. No rule, catalog pin or upstream adapter changed.
