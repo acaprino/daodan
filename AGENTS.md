@@ -181,6 +181,10 @@ Actions che avvia Modal e ne aspetta la fine è pagato al minuto per non fare nu
 - I rami sono due, e solo due: `main` (ciò che si rilascia) e `develop` (dove si integra). Si lavora sempre su
   `develop`, o su un ramo breve che parte da `develop`, torna in `develop` e poi si cancella. Nessun altro ramo, né
   locale né su GitHub.
+- Per le pull request che gestisce, la sessione principale esegue sempre il merge in `develop` in autonomia,
+  senza chiedere conferma al proprietario. Verifica che la destinazione sia `develop`, risolve eventuali
+  conflitti o errori e procede appena i controlli sull’ultimo commit sono verdi. Dopo il merge verifica
+  l’esito dei controlli su `develop`.
 - `main` cambia solo con la pull request `develop` → `main`, aperta e unita dal proprietario con un merge commit:
   niente push, squash o rebase (il ruleset su `main`).
 - Un push in `develop` non costruisce nessun pacchetto. Avviato a mano su `develop` (`gh workflow run release.yml
