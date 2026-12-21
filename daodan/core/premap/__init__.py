@@ -63,7 +63,7 @@ SOURCES = fact_sources(module_graph, python_build, requirements, python_tests, n
            sbt, dotnet, stack_packages)
 # Each build tool the stack names (a registry id of `category` `tool`) -> the `NAME`s of the sources that model it
 # (`daodan/data/build-tools.json`); its coherence with the registry and `SOURCES` is a test of the pre-map. A source it
-# names runs only for a tool the stack found (`_chosen`); the others run on every project.
+# names can also receive a current package declaration through ecosystems.REGISTRY in routes().
 BUILD_TOOLS = json.loads((SCRIPT_DIR.parent / "data" / "build-tools.json").read_text(encoding="utf-8"))
 IDENTITY = {  # the fields that make two entries one fact, from the strictest to the loosest
     "excluded": (("path",),),
@@ -568,8 +568,8 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
                                      binding.get("unread"), binding.get("excluded"))
 
 
-def _inputs(digest, root, sources, stack=None) -> str:
-    value = [digest, root, source_inputs(sources, stack), SCHEMA, "package-used-in-v3", "model-gaps-v8",
+def _inputs(digest, root, sources, stack=None, decisions=None) -> str:
+    value = [digest, root, source_inputs(sources, stack), decisions, SCHEMA, "package-used-in-v3", "model-gaps-v8",
              "compose-dotenv-v3", "checked-rows-v1", "checked-gap-words-v1"]  # the last: `_said`
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
@@ -733,12 +733,23 @@ def _run(source: NativeSource | StaticSource, context: Context, runner: CommandR
             _said([{**gap, "source": name} for gap in result.get("gaps") or []], status))
 
 
-def _chosen(sources, tools) -> tuple:
-    """`sources` without those `BUILD_TOOLS` names for no tool of `tools` (the registry ids the stack found): they run no
-    command and state no gap. With `tools` None (no stack record of this inventory, or the tool did not run) all run."""
+def routes(sources, tools, stack):
+    """Use only the current inventory's scanner evidence. An absent or empty result cannot veto a model."""
+    from daodan.core import ecosystems
     from daodan.core.router import CatalogRouter
     sources = SOURCES if sources is None else fact_sources(*sources)
-    return CatalogRouter("premap.build_tools", BUILD_TOOLS, lambda source: source.NAME).select(sources, tools)
+    declared = {}
+    if tools:
+        for eco in {row["ecosystem"] for row in stack_packages.declarations(stack)
+                    if isinstance(row, dict) and isinstance(row.get("ecosystem"), str) and row.get("declared_in")}:
+            for reader in ecosystems.describe(eco).readers:
+                declared.setdefault(reader, set()).add(eco)
+    router = CatalogRouter("premap.build_tools", BUILD_TOOLS, lambda source: source.NAME)
+    return router.plan(sources, tools or None, declarations=declared)
+
+
+def _chosen(sources, tools) -> tuple:
+    return routes(sources, tools, {})[0]
 
 
 def _stack(manifest: Path, digest: str):
@@ -777,12 +788,11 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     """The pre-map of the snapshot in `store`; `runner(commands) -> results` runs the model commands, each
     `{tool, argv, cwd, env}` under the project's root, each result `{returncode, stdout, stderr, root, memory}` with
     `root` the project's absolute path where it ran and `memory` the limit of its run; `tools`, the build tools the
-    stack found, chooses the sources (`_chosen`)."""
-    sources = _chosen(sources, tools)
+    stack found, and current package declarations choose the sources (`routes`)."""
     context = Context(manifest, store, inventory)
     digest = context.inventory.digest
-    if any(callable(getattr(source, "stack_inputs", None)) for source in sources):
-        context.stack = _stack(manifest, digest) if stack is None else stack
+    context.stack = _stack(manifest, digest) if stack is None else stack
+    sources, decisions = routes(sources, tools, context.stack)
     ran: dict[int, tuple] = {}
     # Stable partition. Keep declaration order for equal-ranked facts during the join.
     ordered = sorted(enumerate(sources), key=lambda item: isinstance(item[1], NativeSource))
@@ -816,7 +826,8 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     record = {"schema": SCHEMA,
               "binding": {"manifest": str(Path(manifest).resolve()), "inventory_digest": digest,
                           "root": store["root"], "unread": store.get("unread") or {}, "excluded": listed},
-              "inputs_digest": _inputs(digest, store["root"], sources, context.stack), "sources": statuses, **join(parts)}
+              "inputs_digest": _inputs(digest, store["root"], sources, context.stack, decisions),
+              "routes": decisions, "sources": statuses, **join(parts)}
     # The build configuration and requirements files augment locked units. They can supply model inputs
     # without creating a project when uv has supplied none. A requirements-only unit has its own manifest.
     locked = python_manifests.uv_manifests(context.inventory)
@@ -932,7 +943,8 @@ def _current(manifest: Path, sources, runner) -> tuple[dict, dict]:
     binding = record["binding"]
     digest = binding["inventory_digest"]
     stack = _stack(manifest, digest)
-    inputs = _inputs(digest, binding["root"], _chosen(sources, stack.get("tools")), stack)
+    selected, decisions = routes(sources, stack.get("tools"), stack)
+    inputs = _inputs(digest, binding["root"], selected, stack, decisions)
     if record["inputs_digest"] != inputs:
         raise Unavailable("stale", "snapshot or sources changed since the pre-map")
     try:
