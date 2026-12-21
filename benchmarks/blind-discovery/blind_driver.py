@@ -36,10 +36,12 @@ from daodan.core import flows  # noqa: E402
 from daodan.core import mcp_service  # noqa: E402
 from daodan.core import pipeline  # noqa: E402
 from daodan.core import system_map  # noqa: E402
+from daodan.core.shared import shared_cache_dir  # noqa: E402
 import llm_gateway  # noqa: E402
 
 RUN_ID = "sysmap"
 WORK = Path("/work")
+RECEIPTS = "stack-records"  # `stack_recognition._receipt`: its folder in the user's cache, and in the handoff
 CLOSING = 120  # seconds a closed App's engine work gets to end before its state is read as it is
 
 
@@ -47,7 +49,8 @@ def _paths(work: Path) -> dict[str, Path]:
     """Where each step reads and writes: the analysis beside the checkout, as the App keeps it (`App._prepare`)."""
     return {"source": work / "real" / "source.json", "analysis": work / "analysis",
             "checkout": work / "analysis" / "source", "prepared": work / "prepared-run",
-            "prepared_file": work / "prepared.json", "output": work / "blind-output.json"}
+            "prepared_file": work / "prepared.json", "output": work / "blind-output.json",
+            "receipts": work / RECEIPTS}
 
 
 def _manifest(service: mcp_service.MapService) -> Path:
@@ -75,6 +78,9 @@ def prepare(work: Path, run_commands: str = "preselected", commit: str = "") -> 
     events: list[dict[str, Any]] = []
     steps = pipeline.run(manifest, listeners=[events.append], run_commands=run_commands, allow_all_hosts=True)
     shutil.copytree(manifest.parent.parent, at["prepared"])
+    # A stack or technologies record is read only beside its receipt, which Daodan keeps in the user's cache: without
+    # them the machine of the sessions finds the pre-map stale.
+    shutil.copytree(shared_cache_dir() / RECEIPTS, at["receipts"])
     data = [(ev, ev.get("data") or {}) for ev in events]
     prepared = {
         "source": source,
@@ -205,6 +211,7 @@ def sessions(work: Path, endpoints: list[str], seconds: float) -> dict[str, Any]
     started = time.monotonic()
     at = _paths(work)
     prepared = json.loads(at["prepared_file"].read_text(encoding="utf-8"))
+    shutil.copytree(at["receipts"], shared_cache_dir() / RECEIPTS, dirs_exist_ok=True)
     configured = engines.configured
     try:
         models = [_session(work, endpoint, seconds, configured) for endpoint in endpoints]
@@ -298,6 +305,7 @@ def test_the_engine_is_the_profile_s_and_a_missing_key_stops_before_any_session(
 
 
 def test_prepare_runs_the_pipeline_with_the_flag_s_answers_and_keeps_a_copy_of_the_run(tmp_path, monkeypatch):
+    from daodan.core import stack_recognition
     import real_build_tools
 
     (tmp_path / "real").mkdir()
@@ -318,6 +326,7 @@ def test_prepare_runs_the_pipeline_with_the_flag_s_answers_and_keeps_a_copy_of_t
 
     real = pipeline.run
     monkeypatch.setattr(pipeline, "run", run)
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "cache-of-the-vm"))
     stopped = []
     monkeypatch.setattr(container, "find_engine", lambda: container.Engine("kiri", ("k",), lambda: stopped.append(1)))
     prepared = prepare(tmp_path)
@@ -325,6 +334,14 @@ def test_prepare_runs_the_pipeline_with_the_flag_s_answers_and_keeps_a_copy_of_t
     assert stopped == [1] and prepared["engine"] == "kiri"  # released before the pipeline starts its own
     assert prepared["network"] == [{"host": "pypi.org", "answer": "once", "by": "flag"}]
     assert prepared["files"] == ["main.py"] and (tmp_path / "prepared-run" / "snapshot" / "manifest.sqlite").is_file()
+
+    # the machine of the sessions has a cache of its own: the stack record is read there too
+    read = lambda *_: stack_recognition.recorded(_manifest(mcp_service.MapService(tmp_path / "analysis")))  # noqa: E731
+    recorded = read()
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "cache-of-the-sessions"))
+    assert recorded and read() == {}
+    monkeypatch.setitem(globals(), "_session", read)
+    assert sessions(tmp_path, ["one"], 1)["models"] == [recorded]
 
     def no_kiri():
         raise container.Gap("cgroup v2 is not mounted", "run on a kernel with cgroup v2")

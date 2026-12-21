@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from daodan.core import app as launcher
-from daodan.core import engines, flow_questions, mcp_service, system_map
+from daodan.core import engines, flow_questions, mcp_service, premap, system_map
 
 RESULTS = Path(__file__).parents[1] / "benchmarks" / "blind-discovery" / "results"
 CONTROL = {"kind": "controllo dell'interfaccia"}
@@ -335,3 +335,20 @@ def test_an_answer_of_any_shape_is_refused_with_a_cause_and_never_ends_the_map(t
     assert cause.startswith(flow_questions.NOT_TEXT) if "ud83d" in text else cause
     assert state["discovery"]["reviewed"]["unresolved"] == 1
     assert json.dumps(state, ensure_ascii=False).encode()  # as the App sends it to the page
+
+
+@pytest.mark.parametrize("work", ["link", "map"])
+def test_no_engine_is_asked_on_a_stale_pre_map_as_nothing_it_writes_could_be_applied(tmp_path, monkeypatch, work):
+    """Run 6: 704 seconds of rules on a pre-map that had been stale since the first call."""
+    app, service = project(tmp_path, SHAPES)
+    run = service.root / "runs" / "map" / "snapshot"
+    (run / "flow-rules.json").unlink()
+    record = json.loads((run / "premap.json").read_text(encoding="utf-8"))
+    (run / "premap.json").write_text(json.dumps({**record, "inputs_digest": "0" * 64}), encoding="utf-8")
+    asked = []
+    monkeypatch.setattr(engines, "configured", lambda *_: asked.append(1))
+    getattr(app, work)({})
+    told = app._settled("linked" if work == "link" else "mapped")
+    assert told["state"] == "failed" and told["cause"] == premap.Unavailable(
+        "stale", "snapshot or sources changed since the pre-map").args[0]
+    assert not asked

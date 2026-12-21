@@ -153,7 +153,7 @@ budget and gaps before asking for more code.
 
 | Call | Returns |
 |---|---|
-| No recorded rules and none given | `status` `needs_rules`, `run_id`, `shapes`, `format`, and `technologies` (with `technologies_remaining` and `technologies_lookup` when cut, or `technologies_unavailable`) |
+| No recorded rules and none given | `status` `needs_rules`, `run_id`, `shapes`, `format`, and `technologies` (with `technologies_remaining` and `technologies_lookup` when cut, or `technologies_unavailable`). `blocked` when the pre-map is missing, stale or unreadable: its cause and remedy, as no rule could be applied |
 | Rules recorded, no `start` | `status` `ok`, `run_id`, `entries`, `entry_count`, `routes`, `stores`, `store_count`, `gaps`, `gap_count`, `external`, `source_gaps` |
 | `start` with `from` or `to` | `status` `ok`, `run_id`, the flow with `edges` and `edge_count`, and `card` (`name`, `type`, `text`, `fresh`, `changed_files`, `evidence_changed`) when one is kept |
 | `start` with `through` | `status` `ok`, `run_id`, `entries`, `entries_count`, `incomplete_entries`, `incomplete_entries_count` |

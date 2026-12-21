@@ -921,7 +921,9 @@ class MapService:
                         _write(recorded, proposed)
             if entry_offset is not None:
                 return system_brief.candidate_page(entries.cached_syntax(manifest.path), run_id, entry_offset, limit)
+            from daodan.core import premap
             if shape_offset is not None:
+                premap.current(manifest.path)  # as `next_question` below: without it no answer reaches a link
                 question, _ = flow_questions.page(manifest.path, saved_rules, shape_offset, limit)
                 return {"status": "ok", "run_id": run_id, **question}
             if (ready or about is not None or map is not None or ask_paths or trace_decision is not None
@@ -959,6 +961,8 @@ class MapService:
                     if len(preview) < len(units):
                         answer["technologies_remaining"] = len(units) - len(preview)
                         answer["technologies_lookup"] = "Read codebase_map_stack by module for the remaining evidence."
+                except premap.Unavailable as error:
+                    answer["blocked"] = str(error)  # rules would be recorded, and none could be applied
                 except Exception as error:  # noqa: BLE001 - the rule format is the answer; the technologies help
                     answer["technologies_unavailable"] = f"{type(error).__name__}: {error}"[:400]
                 if brief:
