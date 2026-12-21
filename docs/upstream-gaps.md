@@ -81,6 +81,9 @@ ancestors of the import (`14b97f27` is in this repository's history), so a later
 Specfy's `main` pointed at the same commit (`git ls-remote https://github.com/specfy/stack-analyser HEAD`).
 There were no newer changes to port. The [D03.2a comparison](../benchmarks/stack-coverage/modules.md)
 records the local changes to uv, Compose, MkDocs and Zensical, their evidence and the rollback set.
+The [D03.2d comparison](../benchmarks/stack-coverage/build-tools.md) at the same upstream revision
+extends pip evidence and adds Xcode, MSBuild, Nix and SwiftPM as distinct tools. The four IDs
+are new. Existing IDs and the Specfy MIT attribution are preserved.
 
 1. **Compare Specfy releases and `main`** on each [new release](https://github.com/specfy/stack-analyser/releases) and
    at least monthly. In [Compare](https://github.com/specfy/stack-analyser/compare) choose the last reviewed

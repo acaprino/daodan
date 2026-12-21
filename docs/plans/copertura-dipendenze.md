@@ -63,7 +63,7 @@ segue la riga npm. Un'immagine del progetto può comunque avviare un'applicazion
 | Ruby · Bundler, RubyGems | `Gemfile`, `*.gemspec`, dichiarazioni | Confrontare `Gemfile.lock` con le gem effettive per gruppo e piattaforma |
 | PHP · Composer | `composer.json`, dichiarazioni | Confrontare lock e installato distinguendo estensioni, runtime e pacchetti |
 | Dart/Flutter · Pub, Melos | `pubspec.yaml`, `melos.yaml`, workspace e SDK dichiarati | Distinguere Pub, SDK, path e Git in un workspace |
-| Swift · SwiftPM | `Package.swift` parziale | Correlare `Package.resolved`, repository, revisione e prodotto |
+| Swift · SwiftPM e Xcode | `Package.swift` parziale. Il file `project.pbxproj` identifica il progetto Xcode | Correlare `Package.resolved`, repository, revisione e prodotto. Un progetto Xcode da solo non identifica un pacchetto |
 | Apple · CocoaPods, Carthage | Nessun percorso dedicato | Verificare lock e framework effettivamente inclusi per piattaforma |
 | Elixir/Erlang · Mix, Hex | `mix.exs` parziale | Risolvere `mix.lock` e un progetto umbrella. Valutare Rebar3 a parte |
 | Deno | `deno.json` e `deno.jsonc`, richieste npm e preparazione del runtime | Risolvere lock, import map e provenienza JSR, npm o URL |
@@ -83,7 +83,7 @@ segue la riga npm. Un'immagine del progetto può comunque avviare un'applicazion
 | Debian · APT, dpkg | Alcune build di immagini possono usare APT | Manca un inventario Debian per distribuzione e versione, separato dall'Ubuntu di Kiri |
 | Alpine · APK | Uso interno e casi di build Dockerfile, con limiti sulle sorgenti HTTP | Manca un percorso generale per i pacchetti APK del progetto |
 | RPM, DNF, YUM, Zypper | Nessun gestore dedicato per il progetto | Distinguere distribuzioni, epoca, versione, release e architettura |
-| Nix e Nixpkgs | Nessun percorso dedicato | Correlare il lock con i pacchetti e le derivazioni effettive |
+| Nix e Nixpkgs | File `.nix` nell’inventario. I nomi degli input di un flake non identificano i pacchetti installati | Correlare il lock con le derivazioni effettive, definirne identità, versioni e fonte degli avvisi |
 | Homebrew · macOS e Linux | Nessun gestore dedicato | Formule, cask, revisioni e piattaforma |
 | WinGet, Chocolatey, Scoop · Windows | Nessun gestore dedicato | Identità del produttore e versione effettiva su Windows |
 | Eseguibili e runtime | Richieste degli strumenti e alcuni pacchetti dichiarati. Cicli di supporto limitati a identità note | Identificare l'eseguibile realmente usato e chi lo distribuisce, anche per FFmpeg e ImageMagick |

@@ -57,6 +57,12 @@ The scanner sends declarations with their file and optional line through `--evid
 resolver and installation evidence by ecosystem, package, conditions and owning manifest. A declaration
 such as `^3` alone never proves that a release is installed. A conflicting lock entry stays separate.
 
+The [build tool comparison](../../../benchmarks/stack-coverage/build-tools.md) separates four
+new tool identities from the package facts already read. An Xcode project bundle, an MSBuild XML
+root, a SwiftPM directive with its import, and Nix flake bindings identify build context.
+An explicit pip requirements install can also supply a sign in a Dockerfile or a GitHub Actions
+step. None of these signs is a request to execute the tool or to add a dependency version.
+
 For `"pretty": "npm:@scope/real@^2"`, [npm-package-arg](../../../stack-analyzer/src/rules/spec/nodejs/component.ts)
 identifies the registry package and the request. Daodan records `name=pretty` for the import and lock location,
 `package_name=@scope/real` for technology and advisory lookup, and `version=^2`. A match requires both the

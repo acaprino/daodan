@@ -13,6 +13,8 @@ on:
       - tests/test_findings_perimeter.py
       - daodan/formats/data/file-formats.json
       - daodan/formats/data/linguist-catalog.json
+      - daodan/data/service-registry.json
+      - daodan/data/registry-additions.json
       - tests/test_image_registries.py
       - daodan/core/premap/compose.py
       - daodan/core/premap/module_graph.py
@@ -45,6 +47,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -q pytest -r daodan/core/requirements.txt
+      - name: Check shipped tool identities, registry metadata and marks
+        run: python -m daodan.core.registry_build check daodan/data/service-registry.json
       - name: Check entry comparisons and replay saved module assignments
         run: |
           python -m pytest --noconftest -q benchmarks/minimum-product/test_entry_measure.py \
