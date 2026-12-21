@@ -42,6 +42,7 @@ its promise open. W5 requires all five promises on the same release candidate.
 | Installs | Package versions equal the release version, both downloads open, smoke steps passed / attempted | [Release plan](../../.github/release.json), [Windows smoke](../../tests/test_daodan_desktop.py) | [Release workflow](../../.github/workflows/release.yml), D18.1–3 and D13.3 | |
 | Understands structure | Included and excluded paths correct / labelled, full and partial parses with correct causes / labelled | `expected.json` in each selected case plus W1 boundary cases | D01.1, D02.1 | |
 | Understands structure | Per-module precision and recall for stack IDs, units, build edges, call targets and entry sites. Record wrong file owners separately | `graph.json`, `expected.json` and independently reviewed positive and negative sites | [Stack coverage](../stack-coverage/README.md), [module discovery](../module-discovery/README.md), D05.1, D06.1 | |
+| States uncertainty | Sites with unsupported claims and sites with evidence, reported separately | [Same 20 calls across W2–W4](#same-20-calls-across-w2-w4) | D05.2, D07.3–4, D08.2–3 | Zero false certainties in each wave |
 | Runs safely | Required builds, suites and starts completed / requested by kind, failed starts with a cause / failed starts, isolation breaches and unsanctioned network approvals | Pilot references in `commands.json`, stated network policy and isolated controls of D10.1 | [Pilot](../module-runtime/pilot.py) base profile on normcap, healthchecks, paperless-ngx, alacritty, lldap. D07.1 and D10.1 | |
 | Shows a real flow | Complete same-run gesture → handler → data effect chains / labelled chains, spurious effects in negative controls | [Robot Shop](../../examples/robot-shop/graph.json) and [Linkding](../../examples/linkding/graph.json), paired fixture states | D08.1–3 and D11.3 in [W4](../../docs/plans/prodotto-minimo/piano.md), [flow extraction](../../daodan/core/flows.py) | |
 | States uncertainty | Correct advisory verdicts / labelled component versions by ecosystem, missed and leaked canaries, false masks | D09.1 frozen catalog examples, [secret labels](../secret-detection/labels.json) | D09.1 and D16.1, [secret detection](../secret-detection/README.md) | |
@@ -50,6 +51,37 @@ its promise open. W5 requires all five promises on the same release candidate.
 For precision divide correct predictions by all predictions on adjudicated sites. For recall divide correct
 predictions by expected positives at those sites. Report unlabelled predictions separately. A configured
 service is a declaration. A process, gesture or data change requires an observation from that same run.
+
+### Same 20 calls across W2–W4
+
+Use the `direct` and `dispatch` rows of [calls.tsv](calls.tsv) at the [pinned revisions](cases.tsv).
+Keep the ten `no-document` simulations and the eleven [entry labels](entries.tsv) separate. Join stages by
+project, project commit, file, line of the called name, name and scenario. Preserve the Daodan revision
+and evidence reference for each stage. A retry replaces only the lost observation. Keep its original record.
+
+| Wave | Record for each site | Coverage numerator |
+| --- | --- | --- |
+| W2 · D05.2 | Declaration, confirmed target if any, candidates, analyzer state and reason for gaps | Sites with an independently supported concrete target. Report sites with candidates only separately |
+| W3 · D07.3–4 | Exercise, observer, run ID and trace to the implementation, or reason the observation is missing | Sites with at least one traced call to an identified target in that run |
+| W4 · D08.2–3 | Final edges with the source, status and evidence of each. Preserve conflicts and unobserved candidates | Sites where the graph retains at least one supported concrete target and its evidence |
+
+Use 20 as the denominator at every stage, split into two groups of 10. Count each site once per measure.
+Also report how many sites without a proven concrete target in W2 acquired a trace in W3, divided by the
+number of such sites in W2. If there are none, mark that ratio inapplicable. Show W3 results for the
+eligible scenarios separately from the five-project launch pilot. The two W4 end-to-end flows keep their
+own scores. Include a row for every site even if a run was blocked, instrumentation was unavailable or a
+valid trace never reached the site. Without a working observer, reachability stays unknown.
+
+**Zero false certainties per wave.** Count a site once if any claim of certainty at that stage is wrong
+or lacks supporting evidence. A valid interface declaration proves a static link to that declaration.
+It cannot establish which concrete implementation ran. A trace proves the observed target for that
+execution only. A missing candidate is a coverage gap. An extra candidate calls for review. Neither
+alone establishes a false certainty. An unevaluated claim, a missing comparison or an empty evidence
+set leaves the gate open. Keep the nine confirmed direct sites and five distinct Robot Shop routes as
+regression controls. Preserve the existing coverage requirements and negative controls.
+
+The [W1 observations](results/native.jsonl) establish the starting counts. They do not measure runtime
+coverage or establish that the new certainty threshold has been met.
 
 ## Result
 
@@ -77,7 +109,8 @@ records were produced. Product misses remain in the measurements. The `w1-reader
 
 The Step 3 and Step 4 measurements below predate W1. Join by case and exact project commit in
 [cases.tsv](cases.tsv). Keep both the original run count and the number of unique projects.
-W0 is on hold. No numeric threshold or release verdict has been set.
+W0 is on hold. The certainty threshold was set on 21 December. The remaining coverage thresholds
+and release verdict are open.
 
 ### D03.1 and D04.1 · Existing structural evidence
 

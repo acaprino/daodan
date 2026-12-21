@@ -30,7 +30,7 @@
    "dopo": [
     "W1"
    ],
-   "cancello": "Soglie dei passi 1–6 superate; test dei rilievi F3 e F7 verdi senza xfail; F12 e F13 ricevono un test verde; nessun caso prima corretto ora sbagliato",
+   "cancello": "Soglie dei passi 1–6 superate; test dei rilievi F3 e F7 verdi senza xfail; F12 e F13 ricevono un test verde; nessun caso prima corretto ora sbagliato. D05.2 documenta le 20 chiamate di D05.1 con zero false certezze statiche e copertura separata per gruppo.",
    "stato": "aperto"
   },
   {
@@ -40,7 +40,7 @@
    "dopo": [
     "W2"
    ],
-   "cancello": "Il pilota dei cinque progetti raggiunge gli obiettivi di D07.1; ogni avvio mancato ha una causa; test dei rilievi F2, F4, F5, F6 e F11 verdi senza xfail; F15 riceve un test verde",
+   "cancello": "Il pilota dei cinque progetti raggiunge gli obiettivi di D07.1; ogni avvio mancato ha una causa; test dei rilievi F2, F4, F5, F6 e F11 verdi senza xfail; F15 riceve un test verde. D07.3 e D07.4 documentano la copertura dinamica delle stesse 20 chiamate e i recuperi rispetto a W2, con zero false certezze e una traccia per ogni osservazione.",
    "stato": "aperto"
   },
   {
@@ -50,7 +50,7 @@
    "dopo": [
     "W3"
    ],
-   "cancello": "Robot Shop e Linkding provati dal gesto all’effetto, con un controllo negativo; la mappa a fine analisi accetta le risposte valide; test F8 e F9 verdi",
+   "cancello": "Robot Shop e Linkding provati dal gesto all’effetto, con un controllo negativo; la mappa a fine analisi accetta le risposte valide; test F8 e F9 verdi. D08.2 e D08.3 confrontano le stesse 20 chiamate in W2, W3 e W4 con fonti, copertura e zero false certezze nel grafo.",
    "stato": "aperto"
   },
   {
@@ -251,7 +251,7 @@
    "corsa": "no",
    "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. Selezionati 234 progetti su 238 per la misura statica. Le soglie restano da fissare a fine W1.",
+   "nota": "21 dicembre 2026. Selezionati 234 progetti su 238 per la misura statica. Decisione del proprietario sulle 20 chiamate di D05.1 in W2, W3 e W4. Zero false certezze in ciascuna fase e copertura separata. Le altre soglie restano da fissare a fine W1.",
    "criteri": [
     {
      "testo": "Il README elenca casi, misure e regole",
@@ -267,13 +267,20 @@
      "testo": "Benchmarks/README.md ha la nuova riga",
      "stato": "provato",
      "prova": "benchmarks/README.md, voce Minimum product."
+    },
+    {
+     "testo": "La scheda distingue copertura e false certezze sulle stesse 20 chiamate in W2, W3 e W4",
+     "stato": "provato",
+     "prova": "La sezione Same 20 calls across W2–W4 di benchmarks/minimum-product/README.md fissa campione, prove, conteggi e soglia. Restano da eseguire le verifiche di W2–W4."
     }
    ],
    "prove": [
     "2508be1f5",
     "254e77598",
     "cb3d17449",
-    "https://github.com/acaprino/daodan/pull/140"
+    "https://github.com/acaprino/daodan/pull/140",
+    "benchmarks/minimum-product/README.md#same-20-calls-across-w2-w4",
+    "docs/plans/prodotto-minimo/piano.md#confronto-delle-20-chiamate"
    ],
    "madre": null
   },
@@ -1139,7 +1146,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. Verificare i due omonimi C# di Ardalis. Distinguere le 8 chiamate senza alternative dai 2 insiemi più ampi del riferimento. Conservare le 9 chiamate dirette confermate.",
    "criteri": [
     {
      "testo": "Il rapporto per linguaggio è nel benchmark",
@@ -1153,6 +1160,11 @@
     },
     {
      "testo": "Nessun collegamento prima corretto è perso",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Le 20 chiamate di D05.1 hanno un esito statico motivato, con zero false certezze e copertura separata per gruppo",
      "stato": "aperto",
      "prova": null
     }
@@ -1176,7 +1188,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. Riprodurre il caso di Linkding con e senza bind e verificare la disponibilità e la diagnostica di next typegen per Next Subscriptions.",
    "criteri": [
     {
      "testo": "La lettura diretta e il grafo restituiscono gli stessi ingressi",
@@ -1195,6 +1207,11 @@
     },
     {
      "testo": "La misura di D06.1 non peggiora",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Restano distinte le cinque rotte di Robot Shop. Per ciascuna delle tre pagine e dei tre eventi è documentato il recupero oppure la lacuna con la prova disponibile",
      "stato": "aperto",
      "prova": null
     }
@@ -1491,7 +1508,7 @@
    "corsa": "si",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. Preparare scenari e prerequisiti sulle revisioni di D05.1. Il pilota di avvio resta su cinque progetti. Le corse partono solo su richiesta del proprietario.",
    "criteri": [
     {
      "testo": "Ogni obiettivo di D07.1 ha un esito o una causa",
@@ -1505,6 +1522,11 @@
     },
     {
      "testo": "I risultati sono nel repository con il commit di Daodan usato",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il piano delle 20 chiamate indica per ciascuna scenario, osservatore e prova attesa o impedimento, separatamente dal pilota di avvio",
      "stato": "aperto",
      "prova": null
     }
@@ -1653,7 +1675,7 @@
    "corsa": "si",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. Confrontare con D05.2 solo tracce riferite al progetto, alla revisione e al sito corretti. Separare i siti non raggiunti, le prove non eseguite e gli osservatori indisponibili.",
    "criteri": [
     {
      "testo": "Il confronto con la base mostra avvii recuperati e nessuna suite o modulo pronto perso",
@@ -1667,6 +1689,11 @@
     },
     {
      "testo": "I risultati sono committati",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Per le 20 chiamate sono pubblicati copertura, recuperi rispetto a W2 e cause delle mancate osservazioni. Zero false certezze nelle tracce",
      "stato": "aperto",
      "prova": null
     }
@@ -1714,7 +1741,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. Affiancare le dichiarazioni e i candidati di D05.2 alle tracce di D07.4. Una traccia prova un solo percorso nella propria esecuzione.",
    "criteri": [
     {
      "testo": "Un test mostra fonte e stato per ogni arco di un caso piccolo",
@@ -1728,6 +1755,11 @@
     },
     {
      "testo": "Il grafo di riferimento dei casi di D28.1 non peggiora",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il grafo conserva fonti, stati e divergenze sulle 20 chiamate, senza estendere una traccia a percorsi mai osservati",
      "stato": "aperto",
      "prova": null
     }
@@ -1830,7 +1862,7 @@
    "corsa": "si",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. Pubblicare le 20 righe del confronto, tenendo separati i due flussi reali e il controllo negativo.",
    "criteri": [
     {
      "testo": "I due flussi risultano provati passaggio per passaggio",
@@ -1844,6 +1876,11 @@
     },
     {
      "testo": "I risultati sono nel repository con il commit di Daodan",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il confronto W2–W4 sulle 20 chiamate riporta la copertura finale e zero false certezze nel grafo",
      "stato": "aperto",
      "prova": null
     }

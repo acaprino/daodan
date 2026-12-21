@@ -20,6 +20,11 @@ Daodan conferma 9 chiamate dirette su 10. Per le chiamate con più destinazioni 
 alternative e 2 richiedono revisione. Trova 5 rotte su 5 e nessuna delle 3 pagine attese.
 I progressi di D03.2a sono nel ramo della [PR #139](https://github.com/acaprino/daodan/pull/139).
 
+**W2–W4 · decisione del 21 dicembre.** Sulle [stesse 20 chiamate](piano.md#confronto-delle-20-chiamate)
+misuriamo separatamente copertura e attendibilità. Ogni fase richiede zero false certezze.
+L’[elenco operativo di W2](piano.md#difetti-e-verifiche-di-w2) distingue le tre correzioni già motivate
+dalle verifiche su CI, moduli, chiamate e ingressi. I criteri sono fissati e le prove restano da eseguire.
+
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate
 (W0–W5), le altre 50 vengono dopo (W6–W11).
 
