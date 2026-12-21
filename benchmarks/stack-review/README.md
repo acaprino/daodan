@@ -157,6 +157,39 @@ assigned, while the labelled errors are omissions no question names.
 A failed call is a malformed answer (`answer`), kept in its log; one run per arm in `normcap` failed whole. The step
 the decision rule names next, Step 4 integration, is not considered.
 
+## Which errors reach the model
+
+**Question.** For each of the 132 labelled errors of the [result](#result): did the model receive the case, and if not,
+why?
+
+**Rule.** Written on 2026-12-21 and committed before the classification was run. The published score was known: 132
+errors, one asked. Everything is read from the frozen files (`inputs/`, `cases.json`), with no model and no new
+analysis. One row is one label in one module of the frozen record, as `score.baseline` counts it.
+
+An error is **received** when a question that was sent (`given`) answers its label with a decision that can correct it:
+the same test as `asked_errors`. Otherwise it has one reason, the first that holds in the order the review works, from
+the module to its evidence to the question:
+
+1. `module_missing`: the model read nothing about the module, because no call was sent for it.
+2. `context_not_enough`: a call was sent for the module, and the record holds the technology there, but with too little
+   to ask or to send. Either the question exists with no budget (`open`) and did not fit (`over_budget`), or the record
+   names the technology and no question exists (`one_place`). `stack_review._questions` asks about a declared package
+   only when its sites are in two files, and about an assignment only when it rests on more than a file name. So a
+   declared package with no question has its evidence in one file, and an assignment with none rests on a file name.
+3. `question_not_generated`: a call was sent for the module and the record does not name the technology there: it is
+   neither assigned nor a declared package (`not_in_record`). The same reason covers a question that names the
+   technology but answers another label more closely, or cannot correct this error (`unfit`).
+
+`module_missing` can hide a second obstacle, since a call for the module would not add the question. So each row keeps
+both: the state of the module (`sent`; `over_budget`, it has questions and none was sent; `no_question`) and the state of
+the technology, the first that holds of `sent`, `over_budget`, `unfit`, `one_place` and `not_in_record`. Names are
+compared as the score compares them (`score._level`).
+
+The controls are listed apart and never enter the counts of the errors: a correct presence (the module uses the
+technology and Step 4 assigns it) and a correct absence (neither). For a control, received means that a sent question
+answers its label, whatever its decisions. The labels whose module is not in the frozen record are a third list: Step 4
+gave them no assignment to compare, so they are neither errors nor controls and are not among the 132.
+
 ## Limits
 
 - The labels are a sample of each project, not its whole stack: a technology no label names is not scored, and the
