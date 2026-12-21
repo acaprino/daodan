@@ -143,7 +143,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 13 | D07.1 Obiettivi del pilota di avvio | W1 | misura | Nessuna |  | Fatta |
 | 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna |  | Pronta |
 | 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna |  | Fatta |
-| 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna |  | Pronta |
+| 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna |  | Fatta |
 | 17 | D01.2 Perimetro e ripetibilità della scansione | W2 | correzione | D01.1, DR-D8 |  |  |
 | 18 | D02.2 Snapshot incrementale e completo | W2 | correzione | D02.1, D01.1 |  |  |
 | 19 | D03.2 Riconoscimento nei moduli corretti | W2 | correzione | D03.1 e sotto-attività |  | Da fare · D03.2a in corso |
@@ -435,7 +435,7 @@ Stato dell'area nel foglio: Parziale. Attività: 3, di cui 3 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna | Pronta |
+| 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna | Fatta |
 | 50 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 | Da fare |
 | 51 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Da fare |
 
@@ -1431,11 +1431,11 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Wave | W1 · Metro e misura di base |
 | Area | 16 Protezione dei segreti |
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
-| Etichette | `daodan-segreti`, `w1`, `misura`, `perimetro-mvp`, `pronta` |
+| Etichette | `daodan-segreti`, `w1`, `misura`, `perimetro-mvp` |
 | Viene dopo | Nessuna |
 | Sblocca | D16.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Pronta: non aspetta nulla. |
+| Stato al 21 dicembre | Fatta. Cinque casi sintetici, tre archivi binari con fallimento atteso specifico e due regressioni testuali. Esecuzione in CI da verificare. [Prove](../../../benchmarks/minimum-product/README.md). |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** Cinque casi sintetici che riproducono le omissioni note del mascheramento.
@@ -1470,7 +1470,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] I cinque test sono nel repository e ciascuno nomina formato e canale
+- [x] I cinque test sono nel repository e ciascuno nomina formato e canale
 
 **Scheda originale del foglio Jira.** Titolo: Riprodurre le cinque omissioni note con dati fittizi. Bloccata da: Nessuno. Sblocca: D16.2.
 

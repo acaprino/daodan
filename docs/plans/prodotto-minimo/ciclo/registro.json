@@ -550,17 +550,19 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "21 dicembre 2026. Cinque casi sintetici, tre archivi binari con fallimento atteso specifico e due regressioni testuali. Esecuzione in CI da verificare.",
    "criteri": [
     {
      "testo": "I cinque test sono nel repository e ciascuno nomina formato e canale",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "tests/test_codebase_map_secret_mask.py e benchmarks/minimum-product/README.md. Cinque gruppi storici distinti per formato e canale."
     }
    ],
-   "prove": [],
+   "prove": [
+    "8d8ffdf0f"
+   ],
    "madre": null
   },
   {
