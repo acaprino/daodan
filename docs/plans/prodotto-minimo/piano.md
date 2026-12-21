@@ -193,8 +193,8 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 44 | D11.3 Gesti e risposte nei due flussi web | W4 | correzione | D11.1, D08.1, DR-D16 |  |  |
 | 45 | D08.4 Freschezza ed evidenze osservate | W4 | correzione | D28.2, DR-D10, DR-D15 |  |  |
 | 46 | D08.3 Dal gesto al risultato | W4 | verifica | D08.1, D08.2, D11.3 | Sì |  |
-| 47 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna |  |  |
-| 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 |  |  |
+| 47 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna |  | Fatta · PR #160 |
+| 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 |  | Fatta · PR #160 |
 | 49 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 |  |  |
 | 50 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 |  |  |
 | 51 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Su richiesta |  |
@@ -495,8 +495,8 @@ Stato dell'area nel foglio: In prova. Attività: 3, di cui 2 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 47 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna | Da fare |
-| 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 | Da fare |
+| 47 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna | Fatta · PR #160 |
+| 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 | Fatta · PR #160 |
 | 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Da fare |
 
 ### 21 Revisione dello stack con IA · `daodan-verifica-stack-ia`
@@ -3340,6 +3340,7 @@ Chiudi con: corse ed esiti, costo, ciò che non hai verificato, stato (completo,
 | Sblocca | D20.2 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
+| Esito | Fatta il 21 dicembre 2026 · [PR #160](https://github.com/acaprino/daodan/pull/160). I [test](../../../tests/test_map_refused_answers.py) ripetono i cinque casi senza rete. La risposta del primo non era conservata ed è ricostruita dalla causa. |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** Riprodurre senza modello i cinque arresti della mappa su Bank of Anthos.
@@ -3369,8 +3370,8 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Ogni arresto è un test ripetibile senza rete
-- [ ] Il quinto caso identifica l'assenza di regole dei legami come causa separata
+- [x] Ogni arresto è un test ripetibile senza rete
+- [x] Il quinto caso identifica l'assenza di regole dei legami come causa separata
 
 **Scheda originale del foglio Jira.** Titolo: Riprodurre le risposte rifiutate su Bank of Anthos. Bloccata da: Nessuno. Sblocca: D20.2.
 
@@ -3390,6 +3391,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Sblocca | Cancello W4, D31.1 (dopo il prodotto minimo) |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
+| Esito | Fatta il 21 dicembre 2026 · [PR #160](https://github.com/acaprino/daodan/pull/160). Una domanda rifiutata due volte [resta aperta](../../adr/2026-12-21-leave-a-refused-answer-open-and-go-on-with-the-map.md) e la mappa prosegue. Nessuna nuova corsa su Bank of Anthos. |
 | Nel foglio Jira | Sì: livello 2, priorità High |
 
 **Obiettivo.** Una risposta non valida del modello non chiude più la mappa a fine analisi.
@@ -3422,9 +3424,9 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] I test di D20.1 passano senza xfail
-- [ ] Una risposta corretta successiva viene accettata
-- [ ] Nessun test prima verde è rosso
+- [x] I test di D20.1 passano senza xfail
+- [x] Una risposta corretta successiva viene accettata
+- [x] Nessun test prima verde è rosso
 
 **Scheda originale del foglio Jira.** Titolo: Rendere recuperabile una risposta di mappatura non valida. Bloccata da: D20.1. Sblocca: D20.3.
 
