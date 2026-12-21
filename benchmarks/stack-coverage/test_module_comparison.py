@@ -54,7 +54,8 @@ def test_atuin_signs_on_the_saved_native_owners(tmp_path, phase, expected):
     entries = [{"id": row["technology"], "signs": row[phase]["signs"]}
                for row in sample["rows"] if row["root"] == "docs" and row[phase]["signs"]]
     recognized = {"found": entries, "ran": ["stack-analyser"], "inputs_digest": "stack", "gaps": [], "checkers": []}
-    record = technologies.derive(tmp_path / "manifest.sqlite", {"entries": []}, {}, recognized=recognized,
-                                 inputs=("digest", "project", ".", {"modules": owners}))
+    # An omitted package list requests a fresh read of a checkout. Only saved signs and owners enter this replay.
+    record = technologies.derive(tmp_path / "manifest.sqlite", {"entries": []}, {"packages": []},
+                                 recognized=recognized, inputs=("digest", "project", ".", {"modules": owners}))
     by_root = {tuple(m["paths"]): set(m["technologies"]) for m in record["units"]}
     assert by_root == {("docs",): expected, (".",): set()}
