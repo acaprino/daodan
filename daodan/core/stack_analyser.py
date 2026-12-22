@@ -160,7 +160,8 @@ def _folder():
         raise Gap(f"stack-analyser's folder could not be made: {error}",
                   f"free space on the drive of {tempfile.gettempdir()}, then analyze again") from error
     try:
-        yield Path(made.name)
+        # The folder's own name: Windows may give TEMP as a short one (`RUNNER~1`), which `read_source` takes for a swap.
+        yield Path(made.name).resolve()
     finally:
         try:
             made.cleanup()
