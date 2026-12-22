@@ -19,8 +19,8 @@ which changes does it have to read?
 
 | Code under review | What it holds | What it tells |
 | --- | --- | --- |
-| Ten real defects | Defects that Sigrid had. Nine are drawn with a fixed seed from its confirmed repairs, three each of layers, placement and redraw. The tenth is the notice that started this work | Whether the reviewer sees what people ran into |
-| Twelve ordinary changes | Interface changes that are not among the confirmed repairs, six of Sigrid and six of Daodan, drawn with a fixed seed | How often it is wrong where nobody knows of a defect |
+| Ten real defects | Defects that Sigrid had. Nine come from its confirmed repairs, three each of layers, placement and redraw. The tenth is the notice that started this work | Whether the reviewer sees what people ran into |
+| Twelve ordinary changes | Interface changes that are not among the confirmed repairs, six of Sigrid and six of Daodan | How often it is wrong where nobody knows of a defect |
 | Nine planted defects | Three small applications, without a framework, in Preact and in Vue, with twelve correct cases that look like a defect. A browser showed each one | Whether another model finds them too |
 
 Every run is of 22 December 2026. Reviewers, judges and the reader who checked the repairs are agents of Claude Code,
@@ -29,13 +29,19 @@ all on one model. The planted defects also went to the Janura model.
 On the real defects it is compared with six others: `accessible-navigation-auditor`, `accessible-perception-auditor`,
 `ui-coherence-auditor`, `ui-race-auditor`, `react-auditor` and `local-correctness-auditor`.
 
-A drawn case has at most five production files and 150 KB of them. A drawn defect has its cause in Sigrid's own source,
-not in a library. The changes of Daodan were drawn again before any review, because the first draw held pages that a
-build had written.
+A case has at most five production files and 150 KB of them. A fixed seed drew them:
 
-A reviewer gets its instructions, the source at one commit and the files in scope. It has no history, no network and no
-other answer: the record of every call shows that none opened a file of another folder. A judge reads each finding
-without knowing who wrote it, with the history and the repair at hand. Two judges read those on the ordinary changes.
+- When the trial began, 16 repairs were confirmed, small enough and with their cause in Sigrid's own source: four of
+  layers, nine of placement and three of redraw. The three of redraw are all in.
+- The ordinary changes come from 151 commits of Sigrid and 12 of Daodan since 8 December. Of a Daodan commit only
+  `viewer/` and `site/` count and are shown. They were drawn again before any review, because the first draw held pages
+  that a build had written.
+
+A reviewer gets its instructions, the source at one commit and the files in scope, which on the nine drawn defects are
+the files the repair changes. The environment adds the `AGENTS.md` of that day of Sigrid, Daodan and Mukade, except for
+the Janura model. A reviewer has no history, no network and no other answer: the record of every call shows that none
+opened a file of another folder. A judge reads each finding without knowing who wrote it, with the history and the
+repair at hand. Two judges read those on the ordinary changes.
 
 To know which changes the reviewer has to read, other agents went through the history of Sigrid and Daodan and proposed
 95 repairs of such defects. A second reader tried to disprove each one, and 88 stayed: 25 of layers, 43 of placement and
@@ -85,6 +91,10 @@ everybody.
 The shared job lost one more that the reviewer finds alone. Of its eight, `ui-layering-auditor` wrote five and its two
 neighbours three. That job was not run without the reviewer on these ten.
 
+One of the ten holds two defects with one repair: a picture that vanishes while it flies back to its place, and a
+"Retry" button that loses the focus when it is pressed. The six and the shared job found only the second. Counting only
+the first, they find four and seven, and both rules still hold.
+
 ### Ordinary changes
 
 Six of the twelve reviews had nothing to report. The others hold 13 findings, five of them by `ui-layering-auditor`.
@@ -112,8 +122,9 @@ Nobody reported a correct case. All the runs together, the incomplete ones too, 
 | Redraw | 20 of 20 | 9 of 20 |
 
 The words are the pattern that chose the reviewer at first. The same script counts them on `caf3f3c9`, which still had
-it. In the 1,803 commits of Sigrid, Daodan and Mukade the pattern would add three to those the job reads: a layer
-written only in a plain script, which is the repair missed above, and the two commits that wrote the pattern.
+it. In 1,803 commits of Sigrid, of Mukade and of Daodan since 8 December, the pattern would add three to those the job
+reads: a layer written only in a plain script, which is the repair missed above, and the two commits that wrote the
+pattern.
 
 ### Cost
 
@@ -132,15 +143,20 @@ A job of its own on the same stylesheet would cost 16 to 19 % more.
 
 - All ten real defects and 87 of the 88 repairs come from Sigrid, and the interface of Daodan is built on it. Outside it
   the reviewer read the three small applications and one change to the plain pages of Daodan's site.
-- The instructions were written from the notice, which is one of the ten. On the nine drawn with a seed it finds eight
-  alone, the six others five and the shared job seven.
+- The instructions were written from the notice, which is one of the ten, and rewritten after their author had read the
+  repairs of two more. On the other seven the reviewer finds six alone, the six others four and the shared job five.
+  Both rules hold there too, the first by the least it asks.
+- On the real defects a reviewer had one to five files to read, nearly always those the repair changes. That is the same
+  for every group, but a review of a whole change has more to read and can find fewer.
 - Each case was reviewed once by each group of reviewers. The figures do not say how stable an answer is.
 - One model wrote the findings and judged them. A browser showed every planted defect and every finding on the
   ordinary changes. Most findings on the real defects were judged by reading the source and its repair.
 - On the planted defects the instructions had one sentence less, on scroll anchoring, and accessible perception kept
   every defect that blocks an action.
+- Ticket board also had a defect that nobody planted: an "Undo" strip moved up when another strip arrived. No reviewer
+  reported it. The archive holds the application as reviewed and with that corrected.
 - The catalogue explains the reviewer with cases like those of one planted application, photo desk. It is no longer
   blind.
 - The repairs were replayed, not the changes that introduced the defects.
-- The Janura model answered 14 of 18 reviews. The second runs of the first two rows are incomplete, so the table leaves
-  them out.
+- The Janura model answered 14 of 18 reviews, six of them at a second try with more room for the answer. The second runs
+  of the first two rows are incomplete, so the table leaves them out.
