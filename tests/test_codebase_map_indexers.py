@@ -466,6 +466,21 @@ def test_where_scip_python_cannot_start_it_runs_in_a_container_over_the_host_env
     assert built["python"]["edges"] == expected["python"]["edges"] and built["python"]["edges"]
 
 
+@pytest.mark.parametrize("free, heap", [(2, 2048), (12.5, 8192)])
+def test_the_heap_of_scip_python_follows_the_memory_of_its_container(sandbox, free, heap):
+    """paperless-ngx on a Windows PC with 16 GB: with a fixed heap of 1,536 MB scip-python aborted (exit 134) at
+    1.9 GB in a container of 10 GB, and Python had no graph."""
+    from daodan.core import container, preparation
+    project = _project(sandbox, "python")
+    box = _container_python(sandbox, Box(FIXTURES / "python/index.scip"))
+    sandbox["monkeypatch"].setattr(container, "free_memory", lambda: int(free * 2**30))
+    python.index(project, sandbox["root"] / "work", environment=_environment(sandbox["root"]))
+    asked = box.asked[0]
+    assert preparation.node.heap_mb(asked["memory"]) == heap
+    assert asked["env"]["NODE_OPTIONS"] == f"--max-old-space-size={heap}"
+    assert "NODE_OPTIONS" not in asked["command"][2]  # the script does not replace it
+
+
 def test_where_scip_python_cannot_start_and_no_container_engine_answers_it_is_unavailable(sandbox):
     from daodan.core import container
     project = _project(sandbox, "python")

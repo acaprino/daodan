@@ -12,6 +12,10 @@ inert wheel-only virtualenv inside the container (`python_prep.py`: `--only-bina
 first (`python`) when available. When a caller hands an explicit prebuilt `environment`, its site-packages are
 carried into the container directly without running uv.
 
+The container has the memory `preparation.resources` gives, and Node's heap four fifths of it (`node.heap_mb`,
+through `NODE_OPTIONS`), as for the TypeScript and stylesheet indexers; no CPU count is passed. Past its heap Node
+aborts (exit 134, in the run's cause); past the container's limit the kernel kills it (`memory_limit_reached`).
+
 The container gets a `pyrightconfig.json` with the source roots the unit states (`source_roots`), else `src` where
 it holds a package, unless the project declares a Pyright configuration. A file outside every project has no
 document (`missing` says so). What a run lacks is a gap of the contract (`gaps`): an unreadable manifest, a package
@@ -122,7 +126,6 @@ cd "/work/$3" || exit 70
 if [ -f {IN}/pyrightconfig.json ] && [ ! -e pyrightconfig.json ]; then
   cp {IN}/pyrightconfig.json . || exit 70
 fi
-export NODE_OPTIONS=--max-old-space-size=1536
 {T}/node/bin/node "$(readlink -f {T}/npm/bin/scip-python)" index . \
   --project-name "$1" --project-version "$2" --output {OUT}/index.scip --environment "$ENV_JSON"
 code=$?
@@ -753,6 +756,8 @@ def _boxed(
     shutil.rmtree(out, ignore_errors=True)
     command = ["bash", "-c", BOX, "scip-python", name, version, prefix]
     budget = preparation.resources(preparation.python, preparation.node, project=project_dir, least=CONTAINER_MEMORY)
+    # One Node process at a time holds the project's types: its heap follows the container, as scip-typescript's does.
+    budget["env"]["NODE_OPTIONS"] = f"--max-old-space-size={preparation.node.heap_mb(budget['memory'])}"
     config = sandbox_factory.SandboxConfig(
         image=IMAGE,
         memory=budget.pop("memory"),
