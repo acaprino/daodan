@@ -444,7 +444,7 @@ def test_bound_service_uses_active_project_and_offline_catalog(local, tmp_path):
         service.security("../another")
 
 
-def test_the_app_the_cli_and_the_mcp_server_give_one_report_with_every_excluded_component(local, tmp_path, capsys):
+def test_the_app_the_cli_and_the_mcp_server_give_one_report_with_every_excluded_component(local, tmp_path, capsys, monkeypatch):
     """D09.2: one inventory and one catalogue, asked from the three surfaces."""
     import importlib.util
     from daodan.core import app, mcp_service
@@ -464,6 +464,7 @@ def test_the_app_the_cli_and_the_mcp_server_give_one_report_with_every_excluded_
         (project / rel).write_text(text, encoding="utf-8")
     service = mcp_service.MapService(project)
     service.create_run("src", "one", engine=False)
+    monkeypatch.setattr(app.engines, "recalled", lambda *_: {})  # it reads the person's own deposit of secrets
     launcher = app.App(tmp_path / "app", environment={})
     launcher.service, launcher.context = service, {"run_id": "one"}
     report = json.loads(json.dumps(launcher.security({})))
