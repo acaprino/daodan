@@ -31,9 +31,9 @@ add to that unit. A `-r` include belongs to the unit of the file
 that includes it, a `-c` constraint to none. Includes are followed to the last, as pip reads them, each file read by
 pip's parser. A file that `pip-compile` or `uv pip compile` wrote has the indexes of the `.in` files its header names,
 and belongs to a unit even when another file takes it as a constraint. The output that the header names says where the
-command ran, and so which file each name is. An absolute path with no file there is looked for by its last folders. A
-`.in` that only a header names gives its indexes and nothing else. One that is not read is a gap: it is missing, or its
-folder holds only `.in` files.
+command ran, and so which file each name is, unless both are absolute paths under different top folders. A `.in` that
+only a header names gives its indexes and nothing else. One that is not read is a gap: it is missing, or its folder
+holds only `.in` files.
 
 A root file, for `uv-pip`, is a `.txt` that no other file of the unit includes and no other `.txt` constrains.
 

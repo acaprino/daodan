@@ -90,10 +90,6 @@ def uv_lock(origin, our_lib=None):
       "/app/shared/requirements.in -o /app/api/requirements.txt\nour-lib==1.9\n"}, "api", "api/main.py", CORP),
     ({"api/deps.in": INDEX, "api/requirements.txt": "#    uv pip compile /home/ci/app/api/deps.in -o /tmp/x/requirements.txt\n"
       "our-lib==1.9\n"}, "api", "api/main.py", CORP),
-    ({"api/deps.in": INDEX, "api/requirements.txt": "#    uv pip compile /home/runner/work/app/app/api/deps.in -o "
-      "/home/runner/work/_temp/requirements.txt\nour-lib==1.9\n"}, "api", "api/main.py", CORP),
-    ({"deps.in": INDEX, "api/requirements.txt": "#    uv pip compile /app/deps.in -o /app/requirements.txt\n"
-      "our-lib==1.9\n"}, "api", "api/main.py", None),
     # Two services share one of its files, and only the other one sets an index.
     ({"shared/requirements.in": "x\n", "shared/README.md": "x\n", "api/requirements.txt": "#    uv pip compile shared/requirements.in\n"
       "our-lib==1.9\n    # via x\n", "ml/requirements.in": f"{INDEX}torch\n", "ml/requirements.txt":
@@ -129,7 +125,7 @@ def uv_lock(origin, our_lib=None):
     ({"pyproject.toml": f'{PROJECT}[[tool.pdm.source]]\nname="corp"\nurl="{CORP}/simple"\n'}, ".", "main.py", CORP),
 ], ids=["shared file", "included file", "constraints", "constraint URL", "compiled file", "uv compiled file",
         "compiled from the root", "compiled on Windows", "compiled in a container",
-        "compiled in its folder", "compiled in its container", "compiled from a shared file", "compiled in /tmp", "compiled in a runner", "not the root's",
+        "compiled in its folder", "compiled in its container", "compiled from a shared file", "compiled in /tmp",
         "compiled with others",
         "poetry PyPI", "poetry supplemental", "poetry lock", "poetry private lock", "nested service", "development file",
         "docs", "tools", "group", "folder",
@@ -148,6 +144,7 @@ def test_a_python_package_comes_from_the_run_or_the_lock_that_selects_it(
 
 NAME = "@scope/example"
 PACKAGE = {"name": "app", "dependencies": {NAME: "^2.1.0"}}
+FROM_CATALOG = {"name": "app", "dependencies": {NAME: "catalog:"}}
 CONSUMER = {"name": "app", "dependencies": {"consumer": "^1.0.0"}}
 FORK = {"name": "other", "dependencies": {NAME: "git+https://git.example/example.git"}}
 PNPM = f"lockfileVersion: '9.0'\npackages:\n  '{NAME}@2.1.0':\n    resolution: {{integrity: sha512-x}}\n"
@@ -221,10 +218,24 @@ def deep_lock(depth=1200):
         "node_modules/x": {"version": "1.0.0", "resolved": f"{NPM}/x.tgz"}})}, {".": [["*", CORP]]}, None),
     ({"package.json": {"workspaces": ["web"]}, "web/package.json": PACKAGE}, {".": [["*", CORP]]}, CORP),
     ({"package.json": {"name": "root"}, "web/package.json": PACKAGE, "web/yarn.lock": YARN}, {".": [["*", CORP]]}, CORP),
+    # The entry of a catalog says where the package comes from, also without a lockfile that can be read.
+    ({"package.json": {}, "pnpm-workspace.yaml": f"packages: [web]\ncatalog:\n  '{NAME}': github:o/fork\n",
+      "web/package.json": FROM_CATALOG}, {}, "https://github.com"),
+    ({"package.json": {}, "pnpm-workspace.yaml": f"packages: [web]\ncatalogs:\n  old:\n    '{NAME}': '{CORP}/x.tgz'\n",
+      "web/package.json": {"dependencies": {NAME: "catalog:old"}}}, {}, CORP),
+    ({"package.json": {"workspaces": ["web"]}, "web/package.json": FROM_CATALOG, ".yarnrc.yml":
+      f"catalog:\n  '{NAME}': 'git@git.example:o/fork.git'\n"}, {}, "ssh://git.example"),
+    ({"package.json": {"workspaces": {"packages": ["web"], "catalog": {NAME: "git+https://git.example/fork.git"}}},
+      "web/package.json": FROM_CATALOG, "bun.lockb": "x"}, {}, "https://git.example"),
+    ({"package.json": {"workspaces": ["web"], "catalog": {NAME: "./vendor/x.tgz"}}, "web/package.json": FROM_CATALOG,
+      "bun.lockb": "x"}, {}, "file:"),
+    ({"package.json": {}, "pnpm-workspace.yaml": f"packages: [web]\ncatalog:\n  '{NAME}': ^2.1.0\n",
+      "web/package.json": FROM_CATALOG}, {}, None),
 ], ids=["member", "yarn beside npmrc", "yarn variable", "yarn private variable", "pnpm workspace", "pnpm default",
         "pnpm folder", "bun git", "bun github", "bun folder", "fork", "npm 6 github", "npm 6 no address",
         "npm 6 alias", "no address", "bundled", "npm 6 bundled", "yarn above", "pnpm root", "pnpm 7 address", "lock name", "deep lock",
-        "npmrc above pnpm", "npmrc above Bun", "npmrc above npm", "npmrc above a member", "npmrc above yarn"])
+        "npmrc above pnpm", "npmrc above Bun", "npmrc above npm", "npmrc above a member", "npmrc above yarn",
+        "pnpm catalog", "pnpm named catalog", "yarn catalog", "bun catalog", "bun top catalog", "public catalog"])
 def test_an_npm_package_comes_from_where_its_lock_or_its_settings_take_it(database, tmp_path, files, npmrc, origin):
     def replay(commands, **_):
         return [{"returncode": 0, "stderr": "", "stdout": json.dumps(npmrc[command["cwd"]])}
