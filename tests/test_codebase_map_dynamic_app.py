@@ -1677,6 +1677,7 @@ MARK = """const [driver, dir] = process.argv.slice(-2);
 const { makeRecorder } = require(driver);
 const { spawn } = require('child_process');
 const child = spawn('sleep', ['60'], { detached: true });
+if (process.env.STALE_RECORD) require('node:fs').writeFileSync(dir + '/ready-' + child.pid, '');
 const app = { child, text: '', ended: null };
 child.on('exit', (code, signal) => { app.ended = { code, signal }; });
 setTimeout(async () => {
@@ -1690,10 +1691,11 @@ setTimeout(async () => {
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
-def test_a_long_mark_gives_up_at_once_where_no_recorder_said_it_was_ready(tmp_path):
-    """Without a recorder, return immediately and leave the application alive."""
+@pytest.mark.parametrize("stale", ["", "1"], ids=["missing", "stale"])
+def test_a_long_mark_gives_up_at_once_where_no_recorder_said_it_was_ready(tmp_path, stale):
+    """A ready file can outlive the signal handler, for instance after exec."""
     done = subprocess.run(["node", "-e", MARK, "--", str(app.DRIVER), str(tmp_path)], capture_output=True, text=True,
-                          timeout=30, check=True)
+                          timeout=30, check=True, env={**os.environ, "STALE_RECORD": stale})
     said = json.loads(done.stdout.strip().splitlines()[-1])
     assert not said["ok"] and said["ms"] < 2000 and said["ended"] is None
 

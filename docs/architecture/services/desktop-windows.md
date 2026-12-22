@@ -46,7 +46,9 @@ pressed control. Sharing its recording interval does not establish which functio
    window is viewable on its screen (`window_probe.py`, python-xlib): any window, a splash screen too.
 4. **The calls of the start.** A Python start runs under the call recorder (`python_record.py`, `sys.monitoring`,
    Python 3.12 or later), loaded by a `sitecustomize.py` beside the project, which changes none of its files. The
-   driver signals it (`SIGUSR2`, a *mark*) and the recorder writes the calls made since the last mark. The first
+   driver signals it (`SIGUSR2`, a *mark*) only if the registered process still belongs to
+   the session and Linux reports a handler in `SigCgt`. A missing marker reply leaves
+   an evidence gap. The recorder writes the calls made since the last mark. The first
    mark holds the calls made until the window showed: observed edges of the run `app` (`edge_store.RUNS`).
 5. **The controls.** A reader says what the window shows: each control with its role, its name and how it is
    pressed. Which reader answers depends on the toolkit ([Readers](#readers)).

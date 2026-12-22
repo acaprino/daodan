@@ -2551,14 +2551,18 @@
     },
     {
      "testo": "Robot Shop e Linkding hanno un avvio ripetibile o una causa scritta",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Robot Shop non avvia il sito perché manca shipping. Il motore non trova la base openjdk:8-jdk. Per Linkding npm dev si ferma alla chiusura dello stdin del watcher, uv manca in due passi. Resta visibile solo il sito di documentazione."
     }
    ],
    "prove": [
     "benchmarks/minimum-product/web-starts.md",
     "benchmarks/minimum-product/results/web-starts.jsonl",
-    "https://modal.com/apps/alfio-caprino/main/ap-VratX0gz6LoSzW0xQ6HGRc"
+    "https://modal.com/apps/alfio-caprino/main/ap-VratX0gz6LoSzW0xQ6HGRc",
+    "benchmarks/minimum-product/results/web-confirm.jsonl",
+    "https://modal.com/apps/alfio-caprino/main/ap-lc6ygRSrlsOfRxU6r4PX61",
+    "https://modal.com/apps/alfio-caprino/main/ap-aMpT268JUzP5b1UDrxhXUL",
+    "https://modal.com/apps/alfio-caprino/main/ap-qBL7cjVh0ZwWmHRlPPBt6z"
    ],
    "madre": null,
    "storia": [
@@ -2567,6 +2571,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Otto revisioni originali. Due applicazioni raggiungono controlli, due servizi di riferimento non avviano l’interfaccia. Corretti i segnali ai processi senza registratore, il controllo delle porte silenziose, le pagine di errore e la causa del timeout. Segue la ripetizione per classificare gli esiti dopo la correzione."
+    },
+    {
+     "giro": 59,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "Ripetuti gli otto avvii alle revisioni originali. Raggiunti i controlli di due siti su sei. Riprodotto in isolamento l’arresto da registrazione scaduta e verificato il controllo del gestore con nove test. Seguono due avvii di riscontro."
     }
    ]
   },
@@ -6323,6 +6333,17 @@
    "testa": "af603aa175babce4e1b2aebcc6b7e4b802b9c4b6",
    "eseguite": [
     "D28.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 59,
+   "data": "2026-12-22",
+   "testa": "6cc22d5df2fbd4bdbd38611b22d6e2ccd994ae77",
+   "eseguite": [
+    "D11.1"
    ],
    "chiuse": [],
    "riparazione": false,

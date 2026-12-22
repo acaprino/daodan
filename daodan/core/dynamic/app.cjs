@@ -14,6 +14,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const https = require('node:https');
 const net = require('node:net');
+const { signals } = require('node:os').constants;
 const path = require('node:path');
 const { execFile, spawn } = require('node:child_process');
 
@@ -408,6 +409,16 @@ function failureDetail(text) {
   return error && !end.includes(error.trim()) ? `${error.trim()} | ${end}` : end;
 }
 
+// An exec can keep a PID and its ready file while dropping the handler. On Linux, SigCgt
+// reports caught signals, with signal 1 in the lowest bit. Never signal on missing evidence.
+function catchesMark(pid) {
+  const status = fs.readFileSync(`/proc/${pid}/status`, 'utf8');
+  const field = status.split('\n').find(line => line.startsWith('SigCgt:'));
+  if (!field) return false;
+  const caught = BigInt('0x' + field.slice('SigCgt:'.length).trim());
+  return (caught & (1n << BigInt(signals.SIGUSR2 - 1))) !== 0n;
+}
+
 // Signals the app's registered recorders (SIGUSR2) before and after each press so its recorder writes that interval's sites
 // to a numbered file (`interval-<seq>-<pid>*.json`). A recorder that fails to answer leaves `call_tree_not_recorded`;
 // a recorded process that does not answer while another does is counted (`unanswered`).
@@ -468,7 +479,11 @@ function makeRecorder(running, dir) {
       // SIGUSR2 terminates an uninstrumented server. Never broadcast to the process group.
       let sent = 0;
       for (const target of expected) {
-        try { process.kill(Number(target), 'SIGUSR2'); sent += 1; } catch (error) { /* ended */ }
+        try {
+          if (!catchesMark(target)) continue;
+          process.kill(Number(target), 'SIGUSR2');
+          sent += 1;
+        } catch (error) { /* gone or unverifiable */ }
       }
       if (!sent) { missed += 1; return { ok: false, sites: [] }; }
       const until = Date.now() + (wait || 2000);

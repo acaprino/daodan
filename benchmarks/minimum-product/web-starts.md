@@ -49,3 +49,40 @@ passed including the 500 response. After restricting signals to registered
 recorders and retaining the driver exit code, [709 tests](https://modal.com/apps/alfio-caprino/main/ap-mIWpwdjLiHgXTL3FFbqSzY)
 passed with 27 skips. The [six focused browser checks](https://modal.com/apps/alfio-caprino/main/ap-f9JlHnI3pf5IA7AxhvTYT6)
 also passed, including local and separated recorder channels.
+
+## Repeating the eight starts
+
+[Public results](results/web-confirm.jsonl) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-lc6ygRSrlsOfRxU6r4PX61)
+on `3035be9ec`, 5,691.3 VM seconds excluding builds. Same eight revisions,
+same counting rule and profile, including SvelteKit at `ce36ca4f4`.
+No credentials or model. **Two of the six original targets** reached
+controls again. Neither W4 action is proved.
+
+| Target | Result of the repeated attempt |
+| --- | --- |
+| Astro Paper | The server listened on 4321, then the page failed. The log again ends with `User defined signal 2`. Restricting signals to registered PIDs alone did not resolve the failure. |
+| ConvertX | The login boundary remained. Two pages, five controls and one press on 3000. |
+| Solid Hacker News | The driver exceeded its 1,050-second budget (exit 124) without a report. No cause inside the application can be inferred from that timeout. |
+| Spring Petclinic | The Gradle process was alive at the 90-second cutoff. No listener was confirmed. |
+| Streamlit examples | No start found. Preparation and the application were never attempted. |
+| SvelteKit RealWorld | Three pages, 21 controls, 16 presses on 5173. The environment still refused HTTP dependencies. |
+| Robot Shop | The engine could not resolve the shipping base `docker.io/library/openjdk:8-jdk`. Web reported shipping unavailable. Three sibling starts also failed binding 8080. No storefront. |
+| Linkding | At the root esbuild stopped on closed stdin. Two CI steps could not run `uv`. The 14 pages and 319 presses on 4321 belong to the documentation. The bookmark action was never reached. |
+
+### Recorder control
+
+A stale registration can survive replacement of a process image by
+`exec`. [Before the guard](https://modal.com/apps/alfio-caprino/main/ap-aMpT268JUzP5b1UDrxhXUL)
+a sleeping process with a leftover ready file was killed by the marker.
+Require a live session member, registration and a caught signal at the time of
+inspection. Skip an unverifiable process and keep the missing interval visible.
+There is still a race between inspecting the handler and delivering a signal.
+
+For the next comparison, repeat Astro Paper and SvelteKit with the same profile
+and revisions. Count success only with a loaded page and controls. Record a
+recurring signal even if a port is open. The control demonstrates the failure
+mode independently of the identity of the sender on either real project.
+
+[Nine focused checks](https://modal.com/apps/alfio-caprino/main/ap-qBL7cjVh0ZwWmHRlPPBt6z)
+passed with the guard. They cover absent, stale and unresponsive recorders,
+live Node and Python interval calls, and the separated marker channel.
