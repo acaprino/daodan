@@ -97,7 +97,9 @@ def _inputs(manifest: Path, facts: dict, stack: dict, *, readonly: bool = False)
         # The verified stack inputs already bind the complete registry, including local edits.
         value = [inventory_digest(store), graph_digest, root, SCHEMA, MATCHER_VERSION, stack,
                  facts.get("inputs_digest"), facts.get("packages"), facts.get("package_graphs"), facts.get("node_declarations"),
-                 facts.get("node_installations"),
+                 # The timestamp schedules the next restore. Only the resulting facts affect the stack.
+                 [{k: v for k, v in tree.items() if k != "observed_at"} for tree in facts.get("node_installations", ())]
+                 if "node_installations" in facts else None,
                  facts.get("services"), facts.get("configured_services"), facts.get("workspace"),
                  facts.get("docker_builds"), facts.get("excluded"), facts.get("toolchains"), facts.get("units")]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest(), root, target, graph
@@ -461,10 +463,18 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
             "checkers": recognized["checkers"], "gaps": [*recognized["gaps"], *kept]}
 
 
-def _read(manifest: Path, digest: str) -> dict | None:
+def _read(manifest: Path, digest: str, installations=()) -> dict | None:
     record = stack_recognition.verified_record(path(manifest), SCHEMA)
     if (record.get("inputs_digest") == digest
             and "checkers" in record and "configured_services" in record):
+        # Reuse the attribution but show the time of the latest identical installation in the current view.
+        if installations:
+            times = {tree["root"]: tree["observed_at"] for tree in installations}
+            for group in ("units", "modules"):
+                for unit in record.get(group, ()):
+                    for library in unit.get("installed_libraries", ()):
+                        if library.get("source") == "npm-installed" and library["root"] in times:
+                            library["observed_at"] = times[library["root"]]
         return record
     return None
 
@@ -514,7 +524,7 @@ def fresh(manifest: Path, *, facts: dict | None = None) -> dict | None:
         except premap.Unavailable:
             return None
     digest = _inputs(manifest, facts, stack, readonly=True)[0]
-    return _read(manifest, digest) if digest else None
+    return _read(manifest, digest, facts.get("node_installations")) if digest else None
 
 
 def state(manifest: Path, *, facts: dict | None = None) -> str:
@@ -531,7 +541,7 @@ def ensure(manifest: Path, *, facts: dict | None = None, recognized: dict | None
     registry = service_registry.load()
     stack = recognized if recognized is not None else stack_recognition.ensure(manifest, registry)
     inputs = _inputs(manifest, facts, stack)
-    record = _read(manifest, inputs[0])
+    record = _read(manifest, inputs[0], facts.get("node_installations"))
     if record is None:
         record = derive(manifest, registry, facts, recognized=stack, inputs=inputs)
         stack_recognition.publish_record(path(manifest), record)

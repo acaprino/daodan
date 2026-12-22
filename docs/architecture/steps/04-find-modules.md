@@ -151,10 +151,17 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
 9. **Host review.** The [delegated task](../../../daodan/core/delegated_tasks/README.md#the-hosts-task) can
    classify literal mentions and safe dynamic candidates from this scan. The model sees only the
    catalogue pair, basis, path, line and site number. It can abstain. A proposal remains separate
-   from declarations, configuration and observed use. A failed review leaves the facts intact.
+   from declarations, configuration and observed use. Missing or partial host reviews leave the build
+   model current. A cache hit returns only a review bound to the current technology inputs and settings.
+   An explicit `daodan delegate hosts` can retry the review independently.
 10. **UI detection.** `ui_context.ensure` caches `ui.json` (below).
 
 ### Fast scan
+
+The inventory includes the version files of nvm, nodenv, uv, asdf, mise, proto, rustup and Pipenv.
+Changing their contents invalidates the build model even when the byte count stays the same. A Node
+installation timestamp schedules a later restore. An identical installation updates the time shown
+on read while retaining the technology input digest. Changed packages still invalidate that digest.
 
 A caller that passes `fast_scan=True` (`MapService.create_run`, `snapshot._refresh_locked`) gets `runner=None`: the
 readers run, each model source with commands for the project records `not_run`, and the map opens.

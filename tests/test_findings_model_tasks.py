@@ -162,14 +162,9 @@ def test_a_complete_host_review_lets_find_modules_skip(real_stack, secretlint_to
     assert passes[-1] == "step.skipped" and len(engine.tasks) == 1, {"passes": passes, "calls": len(engine.tasks)}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A host review that answers only some of the sites makes step 4 (`find_modules`) run again, and ask the model "
-    "again, on every fast scan (F8, R2-1)"))
 def test_a_partial_host_review_does_not_rerun_find_modules_forever(real_stack, secretlint_token, tmp_path,
                                                                   monkeypatch):
-    """The model reviews 1 of the 2 sites (`box_hosts_unanswered`). Correct: at most one retry, then the third fast
-    scan skips `find_modules`: an optional review does not govern the freshness of the step that owns the build
-    model."""
+    """A review of just one of the two sites leaves a gap. Both subsequent scans reuse the build model."""
     manifest = host_project(tmp_path)
     engine = Said('{"reviews":[{"site":1,"context":"test"}]}')
     monkeypatch.setattr(delegated_tasks, "engine_of", lambda *_: engine)
@@ -180,7 +175,7 @@ def test_a_partial_host_review_does_not_rerun_find_modules_forever(real_stack, s
             and any(g["kind"] == "box_hosts_unanswered" for g in record.get("gaps") or ())):
         pytest.fail(f"setup: no partial host review: {record.get('state')} {record.get('gaps')}")
     passes += [find_modules_pass(manifest), find_modules_pass(manifest)]
-    assert passes[-1] == "step.skipped" and len(engine.tasks) <= 2, {"passes": passes, "calls": len(engine.tasks)}
+    assert passes[1:] == ["step.skipped", "step.skipped"] and len(engine.tasks) == 1, {"passes": passes, "calls": len(engine.tasks)}
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=(

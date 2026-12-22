@@ -259,15 +259,16 @@ class FindModules(Step[Context]):
         if not record.get("inputs_digest") or synced.get("premap_digest") != modules.premap_digest(record):
             return None
         tech = technologies.fresh(manifest, facts=record)
-        if (not tech or hosts.state(manifest, record=tech) != "fresh"
-                or stack_review.state(manifest, records=(tech, record, synced)) != "fresh"):
+        if not tech or stack_review.state(manifest, records=(tech, record, synced)) != "fresh":
             return None
         if ui_context.state(manifest, graph=synced, tech_record=tech) != "fresh":
             return None
         if context.runner is not None:
             premap.ask_again(record)
+        # The optional review can supply partial findings. It never determines whether the build model is fresh.
+        review = hosts.recorded(manifest, tech)
         return {**FindModules.summary(manifest, {**graph, "action": "none"}, synced, record, tech),
-                "hosts_ready": True, "ui_ready": True}
+                "hosts_ready": bool(review and review["state"] != "failed"), "ui_ready": True}
 
     @staticmethod
     def summary(manifest: Path, graph: dict, synced: dict, record: dict, found: dict | str) -> dict:

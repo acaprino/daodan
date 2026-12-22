@@ -496,8 +496,8 @@ with the gap `model_not_run`, until the engine pass runs them.
 - **Running again.** Given the previous snapshot (the hook's refresh, `snapshot write --reuse`), step 2 reuses the
   reading of files whose bytes did not change; a new MCP or App run reads every file. Steps 3, 4 and 6 are skipped when their
   records are fresh. Step 5 skips fresh analyzers and reuses cached indexes whose inputs did not change. Step 7 reuses
-  test runs that reached their end
-  ([ADR](../adr/2026-11-28-reuse-an-observation-run-that-reached-its-end.md)). Steps 8 and 9 run whenever selected.
+  test runs that reached their end without an environmental failure
+  ([ADR](../adr/2026-12-22-retry-observation-failures-caused-by-the-environment.md)). Steps 8 and 9 run whenever selected.
 
 ---
 

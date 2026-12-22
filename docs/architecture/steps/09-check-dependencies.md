@@ -26,6 +26,10 @@ rebuilding a graph or depending on HTTP routes.
 
 ## Evidence
 
+Use the [current inventory and run provenance](../../adr/2026-12-22-retry-observation-failures-caused-by-the-environment.md#what-survives-a-retry).
+A suggested package, a successful command or text printed by the application cannot establish
+an installed package version.
+
 1. Validate the pre-map binding and the module technology record against the snapshot.
    Keep declarations from bundled libraries even when the path carries a `vendored` label.
    A declaration establishes the request at that site. Installation and execution need independent evidence.

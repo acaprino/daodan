@@ -55,6 +55,15 @@ def test_workspace_lock_selections_keep_the_requesting_modules(tmp_path):
     assert sorted((version, site["declared_in"]) for eco, name, version, site in observations
                   if eco == "npm" and name == "demo" and site["kind"] == "locked") == [
         ("1.1.0", "apps/a/package.json"), ("2.1.0", "apps/b/package.json")]
+    # Identical restores refresh the observation time without invalidating all downstream inputs.
+    installations[0]["observed_at"] = 456
+    again = technologies.ensure(manifest, facts=facts)
+    assert again["inputs_digest"] == result["inputs_digest"]
+    for group in ("modules", "units"):
+        assert {lib["root"]: lib["observed_at"] for unit in again[group]
+                for lib in unit.get("installed_libraries", [])} == {"apps/a": 456, "apps/b": 123}
+    installations[0]["installed"][0]["version"] = "1.3.0"
+    assert technologies.ensure(manifest, facts=facts)["inputs_digest"] != result["inputs_digest"]
 
 
 def test_lock_gaps_withhold_private_values_and_report_missing_versions():

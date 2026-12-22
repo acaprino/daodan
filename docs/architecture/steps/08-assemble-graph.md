@@ -131,6 +131,7 @@ Every gap is a `gap` event of the step and a row of `assembly.gaps`.
 | `routes-not-joined` | HTTP calls are linked to no route: none or several of the offered routes answer each |
 | `tests-not-run` | A test run of Step 7 ended in a state other than `ran` |
 | `not-observed` | A language has no observed edge; the detail is Step 7's reason |
+| `observed-earlier` | A previous test or application run supplied observations that this pass did not refresh. Keep the time and reason with the historical evidence and mark the assembly incomplete. |
 | `files-not-executed` | Files with calls that no test executed (the gap lists the first 60) |
 | `observed-conflict` | An observed edge contradicts a proven edge at the same call; both are kept |
 

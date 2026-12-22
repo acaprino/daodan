@@ -2849,14 +2849,14 @@
     "DR-D15"
    ],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "Mentre proseguono le misure W3, corretti il riuso dei guasti ambientali, l’invalidazione dei file di versione e l’effetto di una revisione host incompleta. Una nuova osservazione degli stessi pacchetti cambia la data mostrata senza invalidare le tecnologie. Restano da verificare i tentativi dei task e della UI.",
    "criteri": [
     {
      "testo": "I test F8 e F9 passano senza xfail",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "F8 e F9 superati senza xfail. Modal 316 passati, 13 saltati, 7 xfail fuori da F8 e F9. I rifiuti e le indisponibilità restano distinti dalle nuove prove in tests/test_findings_pipeline.py."
     },
     {
      "testo": "Una rilettura identica non fa ripartire passi",
@@ -2869,8 +2869,22 @@
      "prova": null
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "docs/adr/2026-12-22-retry-observation-failures-caused-by-the-environment.md",
+    "tests/test_w2_modules.py",
+    "tests/test_findings_reuse.py",
+    "tests/test_findings_model_tasks.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-UEVByfI8Esb61xVpZ9TMAL"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 46,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "Mentre proseguono le misure W3, corretti il riuso dei guasti ambientali, l’invalidazione dei file di versione e l’effetto di una revisione host incompleta. Una nuova osservazione degli stessi pacchetti cambia la data mostrata senza invalidare le tecnologie. Restano da verificare i tentativi dei task e della UI."
+    }
+   ]
   },
   {
    "codice": "D08.3",
@@ -5361,8 +5375,8 @@
    "blocca": [
     "D08.4"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Per la correzione facoltativa valgono i resoconti di Kiri nel percorso già autorizzato. Al passo 9 arrivano solo pacchetti e versioni riconducibili all’inventario della scansione corrente. Log e suggerimenti non dimostrano un’installazione. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
   },
   {
    "sigla": "DR-D11",
@@ -5412,8 +5426,8 @@
    "blocca": [
     "D08.4"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Conservare le prove precedenti con origine e data disponibile, distinguendo test e avvio. Al rifiuto o al fallimento indicare observed-earlier e un esito incompleto. Nessuna conferma della nuova corsa basata sullo storico. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
   },
   {
    "sigla": "DR-D16",
@@ -6022,6 +6036,17 @@
     "D16.2",
     "D19.1",
     "D21.1"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 46,
+   "data": "2026-12-22",
+   "testa": "fe18ac4508337552992d5d989a454c87cb75a1bf",
+   "eseguite": [
+    "D08.4"
    ],
    "chiuse": [],
    "riparazione": false,

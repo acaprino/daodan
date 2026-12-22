@@ -71,9 +71,9 @@ def read(path: Path, expected: str, coverage: dict, runs: int) -> dict:
         return {}
 
 
-# The gaps of a run whose outcome comes from the environment, not the code: a service that did not start, a step of the
-# CI that failed or did not run, a host request nobody answered (the owner, 28 November 2026, plan step T3.B.36).
+# A later analysis can have different host decisions, resources, tools and companion services.
 RETRIED = ("service_unavailable", "ci_step_failed", "ci_step_not_run", "approval_required",
+           "host_unreachable", "host_denied", "toolchain_unavailable", "memory_limit_reached",
            "passive_scan_not_started", "passive_scan_not_finished")
 
 
