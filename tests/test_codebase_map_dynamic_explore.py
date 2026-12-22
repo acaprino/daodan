@@ -735,6 +735,54 @@ def test_private_addresses_still_drive_distinct_visits_and_requests(tmp_path, br
     assert all(r["path"] == "/saved" for r in requests)
 
 
+def test_each_press_limits_requests_and_counts_what_was_omitted(tmp_path, browser):
+    server = """const http = require('http');
+    http.createServer((req, res) => {
+      if (req.url !== '/') return res.writeHead(204).end();
+      res.setHeader('content-type', 'text/html');
+      res.end(`<!doctype html><button onclick="for(let i=0;i<13;i++)fetch('/item/'+i)">Burst</button>`);
+    }).listen(PORT, '127.0.0.1');"""
+    result = explore(tmp_path, browser, {"server.js": server})
+    press = controls(result, "/")[("button", "Burst")]
+    assert len(press["requests"]) == 10 and press["requests_omitted"] == 3
+    assert [r["path"] for r in press["requests"]] == [f"/item/{i}" for i in range(10)]
+
+
+def test_a_form_navigation_keeps_the_response_without_the_form_data(tmp_path, browser):
+    server = """const http = require('http');
+    http.createServer((req, res) => {
+      res.setHeader('content-type', 'text/html');
+      if (req.method === 'POST') return res.writeHead(422).end('<p>Rejected</p>');
+      res.end(`<!doctype html><form action="/save?token=PRIVATE-A" method="POST">
+        <input type="hidden" name="nonce" value="PRIVATE-B"><button>Submit</button></form>`);
+    }).listen(PORT, '127.0.0.1');"""
+    result = explore(tmp_path, browser, {"server.js": server})
+    press = controls(result, "/")[("button", "Submit")]
+    [sent] = press["requests"]
+    assert (sent["method"], sent["path"], sent["status"]) == ("POST", "/save", 422)
+    assert press["effect"] == "navigated" and "PRIVATE-" not in json.dumps(result)
+
+
+def test_response_order_does_not_change_which_request_was_answered(tmp_path, browser):
+    server = """const http = require('http');
+    http.createServer((req, res) => {
+      if (req.url === '/') {
+        res.setHeader('content-type', 'text/html');
+        return res.end(`<!doctype html><button onclick="fetch('/reply?PRIVATE-A');fetch('/reply?PRIVATE-B');
+          fetch('/closed').catch(() => {})">Send</button>`);
+      }
+      if (req.url === '/closed') return req.socket.destroy();
+      if (req.url.endsWith('PRIVATE-A')) return setTimeout(() => res.writeHead(409).end(), 120);
+      res.writeHead(201).end('PRIVATE-C');
+    }).listen(PORT, '127.0.0.1');"""
+    result = explore(tmp_path, browser, {"server.js": server})
+    press = controls(result, "/")[("button", "Send")]
+    assert press["effect"] == "same_page" and press["run_id"] and press["press_id"] > 0
+    assert [(r["path"], r["status"]) for r in press["requests"]] == [
+        ("/reply", 409), ("/reply", 201), ("/closed", "unanswered")]
+    assert press["requests"][-1]["failed"] and "PRIVATE-" not in json.dumps(result)
+
+
 def test_query_values_stay_out_of_errors_and_the_app_log(tmp_path, browser):
     """A failed navigation, a page error and the app's request log all print the address with its query."""
     server = """const http = require('http');

@@ -376,6 +376,8 @@ const reported = (address, base) => {
   } catch { return null; }
 };
 
+const web = address => { try { return ['http:', 'https:'].includes(new URL(address).protocol); } catch { return false; } };
+
 // What one visit's browser context exchanged with the app's origin, from the context's own events (its pages, popups
 // and the service workers Playwright reports) and Chromium's cache events for its page (`Network.requestServedFromCache`,
 // `fromDiskCache`): responses by source, failed requests by Chromium's error, requests to another origin. It adds no
@@ -383,7 +385,6 @@ const reported = (address, base) => {
 // A pilot whose context has no events (Tauri's WebKit window) says `counted: false` by leaving it out: no counts.
 async function exchangesOf(context, cdp, origin) {
   const counts = { network: 0, worker: 0, failed: {}, other_origin: 0 }, own = new Map(), cached = new Set(), rows = [];
-  const web = address => { try { return ['http:', 'https:'].includes(new URL(address).protocol); } catch { return false; } };
   context.on('request', request => { if (web(request.url()) && !ownScript(request.url(), origin)) counts.other_origin += 1; });
   context.on('response', response => {
     if (!ownScript(response.url(), origin)) return;
@@ -485,12 +486,14 @@ async function explore(ready, out, name, seeds, pilot, running) {
 }
 
 async function explorePages({ out, name, seeds, pilot, recorder, api, origin, started }) {
+  const run = crypto.randomUUID();
+  let pressNumber = 0;
   const hit = new Set(), cut = [], visits = { opened: 0, closed: 0 };
   const read = scriptReader(api, origin), unmapped = new Set();
   // A tab is one browser context of its own with its CDP session and what the page did: a press runs in one, from a first visit. The
   // presses of a page are independent, so `LIMITS.workers` tabs take them from the worklist at once.
   const makeTab = () => {
-    const tab = { state: { requests: [], dialogs: [], popups: [], errors: [], frame: null }, session: null, page: null, cdp: null, wall: null,
+    const tab = { state: { requests: null, dialogs: [], popups: [], errors: [], frame: null }, session: null, page: null, cdp: null, wall: null,
       exchanges: null };
     // what this visit exchanged so far (`exchangesOf`), on the record or the control it is the visit of
     tab.count = into => { if (tab.exchanges) into.exchanges = tab.exchanges(); };
@@ -516,12 +519,26 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       await cdp.send('Debugger.setBlackboxPatterns', { patterns: [LIBRARY.source] });
       // a context sees its popups' requests too; Tauri's window has no context events, and no popup
       (counted ? context : page).on('request', request => sent(request.url()));
+      // Browser request identity survives concurrent requests to the same URL. Only the active press owns a map.
       page.on('request', request => {
-        if (!['fetch', 'xhr'].includes(request.resourceType())) return;
+        if (!state.requests || tab.page !== page) return;
+        // Native form submissions are document navigations. Follow only the app's main document.
+        if (!['fetch', 'xhr'].includes(request.resourceType())
+            && !(tab.wall.mainDocument(request) && web(request.url()) && ownScript(request.url(), origin))) return;
         const url = reported(request.url());
         if (!url) return;
+        if (state.requests.size >= 10) { state.omitted += 1; return; }
         const parsed = new URL(url);
-        state.requests.push({ method: request.method(), url, path: ['http:', 'https:'].includes(parsed.protocol) ? parsed.pathname : url });
+        state.requests.set(request, { method: request.method(), url, status: 'unanswered',
+          path: ['http:', 'https:'].includes(parsed.protocol) ? parsed.pathname : url });
+      });
+      page.on('response', response => {
+        const row = state.requests?.get(response.request());
+        if (row) row.status = response.status();
+      });
+      page.on('requestfailed', request => {
+        const row = state.requests?.get(request);
+        if (row) row.failed = true;
       });
       page.on('dialog', dialog => { state.dialogs.push(dialog.type()); dialog.dismiss().catch(() => {}); });
       page.on('pageerror', error => state.errors.push(hide(error.message).slice(0, 200)));
@@ -628,11 +645,15 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           if (form.filled.length) Object.assign(entry, { filled: form.filled, invalid: form.invalid });
           // One tab and one observer for both the scripted press and each native gesture that follows.
           const measure = async (entry, from, dispatch, guided = false) => {
-            Object.assign(state, { requests: [], dialogs: [], popups: [], frame: null });
+            Object.assign(state, { omitted: 0, dialogs: [], popups: [], frame: null });
             tab.wall.forget();
             for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.setEventListenerBreakpoint', { eventName });
             await cdp.send('Profiler.takePreciseCoverage');
+            const requests = new Map();
             const { hit } = await app.interval(recorder, async () => {
+              state.requests = requests;
+              entry.run_id = run;
+              entry.press_id = ++pressNumber;
               let delivered;
               try { delivered = await dispatch(); }
               finally {
@@ -641,12 +662,14 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
               await page.waitForLoadState('networkidle', { timeout: 1500 }).catch(() => {});
               await sleep(LIMITS.settle);
               return delivered;
-            }, entry, guided && gaps);
+            }, entry, guided && gaps).finally(() => { state.requests = null; });
             if (!hit) return null;
             const after = await ran(cdp, read, origin, unmapped);
             const calls = [...after].filter(([key]) => !idle.has(key)).map(([, fn]) => fn);
             const landed = where(page.url(), origin), there = tab.wall.exit(); // a provider asked, even one that has not answered yet
-            Object.assign(entry, { state: 'pressed', ...(state.frame ? { handler: await handlerOf(read, state.frame.frame, state.frame.url) } : {}), calls, requests: state.requests.slice(0, 10),
+            Object.assign(entry, { state: 'pressed', ...(state.frame ? { handler: await handlerOf(read, state.frame.frame, state.frame.url) } : {}), calls,
+              requests: [...requests.values()], ...(state.omitted ? { requests_omitted: state.omitted } : {}),
+              effect: !landed ? 'left_app' : landed !== from ? 'navigated' : 'same_page',
               ...(landed && landed !== from ? { navigated: reported(landed) } : {}),
               ...(!landed ? { left_the_app: reported(page.url()) || true } : {}),
               ...(there && there.protocol ? { login: { kind: 'external', ...there } } : {}),

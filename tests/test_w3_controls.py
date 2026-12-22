@@ -14,11 +14,13 @@ from test_codebase_map_dynamic_javascript import write
 pytestmark = pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
 
 PAGE = """<!doctype html><meta charset="utf-8"><title>Control fixture</title>
-<button onclick="document.getElementById('result').hidden=false">Show receipt</button>
+<button onclick="document.getElementById('result').hidden=false;
+  if (location.protocol === 'http:') fetch('/receipt?ref=PRIVATE-QUERY')">Show receipt</button>
 <button id="result" hidden>Receipt ready</button>
 <button hidden>Hidden action</button>"""
 SERVER = """const page = require('node:fs').readFileSync('ui/index.html');
 require('node:http').createServer((req, res) => {
+  if (req.url.startsWith('/receipt?')) return res.writeHead(409).end('PRIVATE-BODY');
   res.writeHead(200, {'Content-Type':'text/html'}); res.end(page);
 }).listen(39170, '127.0.0.1');
 """
@@ -84,3 +86,9 @@ def test_real_kiri_a_visible_control_reveals_its_result(tmp_path, pilot):
     assert show["state"] == "pressed", show
     assert {c["name"] for c in revealed} == {"Receipt ready"}, show
     assert all(c["name"] != "Hidden action" for c in controls + revealed)
+    [receipt] = revealed
+    assert receipt["state"] == "pressed" and show["run_id"] == receipt["run_id"]
+    assert show["press_id"] != receipt["press_id"] and not receipt["requests"]
+    assert "PRIVATE-" not in json.dumps(report)
+    assert [(r["path"], r["status"]) for r in show["requests"]] == (
+        [] if pilot == "electron" else [("/receipt", 409)])

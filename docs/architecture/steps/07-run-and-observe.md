@@ -224,6 +224,15 @@ ones in `ACTIVE` and records a gap for the others.
   launch. The map retains `http_error` on its screen, the highest observed error
   code when visits share a route. Recording a server interval signals only processes
   in the launch session that report an installed handler. An unrecorded app keeps running.
+- **Browser presses.** In `observed-controls.json`, `run_id` identifies the browser
+  exploration and `press_id` identifies one dispatch in that run. Keep the first ten
+  fetch, XHR and same-origin main document HTTP requests in order, including form
+  submissions. `requests_omitted` counts any others. Each
+  `status` is the matching response code, `unanswered` at interval close or
+  `withheld` after masking. A failed transfer also carries `failed`. The final
+  `effect` distinguishes staying on the same page, navigation and leaving the app.
+  A matching route edge keeps one example. The complete bounded record stays
+  with its control. [Limits on attribution](../../adr/2026-12-22-bind-web-responses-to-browser-requests-within-one-press.md).
 - **Addresses in the exploration report.** `explore.cjs` uses the full URL for navigation,
   source lookup and login detection. The WHATWG URL parser removes credentials, queries and
   fragments from the HTTP addresses written for pages, links, requests, destinations,

@@ -65,15 +65,18 @@ function provider(address, origin, body) {
 function observe(page, origin) {
   const seen = { document: null, refused: new Set(), unanswered: new Set(), exit: null };
   const asked = request => request.url().split('?')[0]; // the address without its query: what is counted once
-  const top = request => { try { return request.frame() === page.mainFrame(); } catch (error) { return false; } };
+  const mainDocument = request => {
+    try { return request.isNavigationRequest() && request.frame() === page.mainFrame(); }
+    catch { return false; } // no frame yet
+  };
   page.on('request', request => {
-    if (!request.isNavigationRequest() || !top(request)) return;
+    if (!mainDocument(request)) return;
     const there = provider(request.url(), origin, request.postData());
     if (there) seen.exit = there;
   });
   page.on('response', response => {
     const request = response.request(), status = response.status();
-    if (request.isNavigationRequest() && top(request)) {
+    if (mainDocument(request)) {
       const challenge = response.headers()['www-authenticate'];
       seen.document = { status, ...(challenge ? { challenge: challenge.slice(0, 80) } : {}) };
     } else if (PAGE_REQUEST.has(request.resourceType()) && (status === 401 || status === 403)) seen.refused.add(asked(request));
@@ -89,6 +92,7 @@ function observe(page, origin) {
   const fieldsOf = async (frame, number) => (await shown(frame) ? await frame.locator(FIELDS).evaluateAll(fieldsIn) : [])
     .map(field => ({ ...field, form: `${number}.${field.form}` }));
   return {
+    mainDocument,
     exit: () => seen.exit,
     forget: () => { seen.exit = null; }, // before a press: the exit read after it is the press's own
     async read() {

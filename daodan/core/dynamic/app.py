@@ -756,6 +756,8 @@ EXPLORATION = {
         "control": {"type": "object", "required": ["role", "name"], "not": {"anyOf": [
             {"required": ["joined"]}, {"required": ["handler_id"]}]}, "properties": {
             "role": _TEXT, "name": _TEXT, "state": _TEXT, "occurrence": {"type": "integer"},
+            "run_id": _TEXT, "press_id": {"type": "integer", "minimum": 1},
+            "requests_omitted": {"type": "integer", "minimum": 1},
             # a window's press (`app.cjs`): whether it reached the app, and what its reader's wait heard of the GUI
             "delivery": _TEXT, "effect": _TEXT,
             "url": {"type": ["string", "null"]}, "navigated": _TEXT, "opened_by": _TEXTS,
@@ -783,9 +785,20 @@ EXPLORATION = {
 
 def _exploration(back: Path, number: int) -> dict | None:
     """A missing, partial or malformed browser result is no result: it must not erase a separate planning gap."""
+    from daodan.core import observed_entries
+
     explored = runner.checked_json(back / f"explore-{number}.json", EXPLORATION)
     if explored:
         for page in explored["pages"]:
+            for control in observed_entries._walk(page.get("controls", [])):
+                for request in control.get("requests", []):
+                    status = request.get("status")
+                    if "status" in request and status != "unanswered" and not (type(status) is int and 100 <= status <= 599):
+                        request["status"] = "withheld"
+                        explored.setdefault("gaps", []).append({
+                            "kind": "output_withheld", "detail": "A request response code is unavailable."})
+                    if type(request.get("failed")) is not bool:
+                        request.pop("failed", None)
             code = page.get("status")
             if "status" in page and not (isinstance(code, int) and 100 <= code <= 599):
                 del page["status"]

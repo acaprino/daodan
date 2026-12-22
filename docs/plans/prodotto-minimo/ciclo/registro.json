@@ -2540,14 +2540,14 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "Otto revisioni originali. Due applicazioni raggiungono controlli, due servizi di riferimento non avviano l’interfaccia. Corretti i segnali ai processi senza registratore, il controllo delle porte silenziose, le pagine di errore e la causa del timeout. Segue la ripetizione per classificare gli esiti dopo la correzione.",
+   "nota": "Causa o pagina documentata per tutti gli otto casi. Astro Paper si apre con HTTP 200 dopo il controllo del gestore. SvelteKit conserva i 16 gesti. Tre siti originari su sei mostrano controlli con l’ultimo tentativo disponibile. I due flussi W4 restano privi di avvio utile.",
    "criteri": [
     {
      "testo": "Ogni caso ha una causa o una pagina iniziale raggiunta",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Controlli su Astro Paper, ConvertX e SvelteKit. Solid Hacker News supera il tempo del driver. Petclinic termina l’attesa senza porta. Streamlit non produce un comando. Per i due casi W4 sono documentati gli impedimenti. Dati Astro recuperati dagli output della stessa VM."
     },
     {
      "testo": "Robot Shop e Linkding hanno un avvio ripetibile o una causa scritta",
@@ -2562,7 +2562,9 @@
     "benchmarks/minimum-product/results/web-confirm.jsonl",
     "https://modal.com/apps/alfio-caprino/main/ap-lc6ygRSrlsOfRxU6r4PX61",
     "https://modal.com/apps/alfio-caprino/main/ap-aMpT268JUzP5b1UDrxhXUL",
-    "https://modal.com/apps/alfio-caprino/main/ap-qBL7cjVh0ZwWmHRlPPBt6z"
+    "https://modal.com/apps/alfio-caprino/main/ap-qBL7cjVh0ZwWmHRlPPBt6z",
+    "benchmarks/minimum-product/results/web-signal.jsonl",
+    "https://modal.com/apps/alfio-caprino/main/ap-NuG9dmUt9I9kUQ31GqhxxX"
    ],
    "madre": null,
    "storia": [
@@ -2577,6 +2579,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Ripetuti gli otto avvii alle revisioni originali. Raggiunti i controlli di due siti su sei. Riprodotto in isolamento l’arresto da registrazione scaduta e verificato il controllo del gestore con nove test. Seguono due avvii di riscontro."
+    },
+    {
+     "giro": 63,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Causa o pagina documentata per tutti gli otto casi. Astro Paper si apre con HTTP 200 dopo il controllo del gestore. SvelteKit conserva i 16 gesti. Tre siti originari su sei mostrano controlli con l’ultimo tentativo disponibile. I due flussi W4 restano privi di avvio utile."
     }
    ]
   },
@@ -2933,9 +2941,9 @@
     "DR-D16"
    ],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "Ogni gesto ha identificatori di sessione e pressione. Le risposte seguono l’oggetto richiesta anche se arrivano fuori ordine. Testati form, risposta mancante, limiti e riservatezza. Restano da osservare l’aggiunta al carrello e il salvataggio del segnalibro nei due progetti effettivi.",
    "criteri": [
     {
      "testo": "Sui due casi il registro lega ogni gesto alla sua richiesta e al suo esito nella stessa esecuzione",
@@ -2944,17 +2952,32 @@
     },
     {
      "testo": "I test sono `real_kiri`",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Quattro prove real_kiri riuscite. Inclusi Chromium, Electron e Tauri. Altri 296 test superati, 11 saltati."
     },
     {
      "testo": "Nessun valore privato compare nei log",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Sentinelle private assenti nel rapporto e nei controlli di log. Provati query, contenuto del form, risposta, richieste omesse e reindirizzamento nelle applicazioni controllate. I due flussi reali non sono certificati."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/web-starts.md",
+    "tests/test_w3_controls.py",
+    "tests/test_codebase_map_dynamic_app.py",
+    "docs/adr/2026-12-22-bind-web-responses-to-browser-requests-within-one-press.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-tgbN5E8vSRZIlhV8MN2mgb",
+    "https://modal.com/apps/alfio-caprino/main/ap-yGFoLiuWd8KT95xcgqM3TV"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 63,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "Ogni gesto ha identificatori di sessione e pressione. Le risposte seguono l’oggetto richiesta anche se arrivano fuori ordine. Testati form, risposta mancante, limiti e riservatezza. Restano da osservare l’aggiunta al carrello e il salvataggio del segnalibro nei due progetti effettivi."
+    }
+   ]
   },
   {
    "codice": "D08.4",
@@ -5631,8 +5654,8 @@
    "blocca": [
     "D11.3"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Mantenere il supporto webview per i percorsi di Electron e Tauri provati in Kiri. Le tuple di copertura DOM non provano i gesti. Nessuna nuova raccolta senza consumatore. ZAP usa i propri dati per il resoconto passivo. Il legame tra gesto e risposta richiede la stessa richiesta del browser e lo stesso intervallo. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
   },
   {
    "sigla": "DR-D17",
@@ -6419,6 +6442,18 @@
    "testa": "87bd8c50cc37ecac84794e878f105d788800bd23",
    "eseguite": [
     "D14.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 63,
+   "data": "2026-12-22",
+   "testa": "a2fd216274e61d403076ea1563245abac7ed0a07",
+   "eseguite": [
+    "D11.1",
+    "D11.3"
    ],
    "chiuse": [],
    "riparazione": false,

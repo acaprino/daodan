@@ -86,3 +86,45 @@ mode independently of the identity of the sender on either real project.
 [Nine focused checks](https://modal.com/apps/alfio-caprino/main/ap-qBL7cjVh0ZwWmHRlPPBt6z)
 passed with the guard. They cover absent, stale and unresponsive recorders,
 live Node and Python interval calls, and the separated marker channel.
+
+### Paired control at `35da92dc2`
+
+[Two receipts](results/web-signal.jsonl) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-NuG9dmUt9I9kUQ31GqhxxX)
+
+Astro Paper returned HTTP 200 on the first page. The browser saw 230 controls
+across six pages, pressed 134, skipped 90 and failed six. The run reached its
+exploration budget, with three scripts lacking source maps. No SIGUSR2 exit
+appears in the application log. SvelteKit repeated three pages, 21 controls
+and 16 presses. Using the most recent attempt per site gives **three of
+six** original targets with controls, with an explanation at the last
+measurable boundary for each remaining target. This is a targeted
+follow-up on two sites.
+
+The Cloud client disconnected while the original VMs were running.
+SvelteKit had already been saved. For Astro Paper the VM reported
+exit 0 and the source revision matched. The projection uses the VM's
+`app-0.json`, `explore-0.json` and `premap.json` directly. Its 907 seconds
+are the app's duration. The aggregate report and full VM timing were
+unavailable, so no total was imputed. The first-page status and log
+check come from the same VM. The control cannot identify who sent
+the previous signal.
+
+## D11.3 · What a press can establish
+
+[Four real Kiri checks](https://modal.com/apps/alfio-caprino/main/ap-tgbN5E8vSRZIlhV8MN2mgb)
+exercised Chromium, Tauri and Electron. A request receiving 409 stays
+with the original press when it reveals a second control. A local Electron
+page needs no request. Separate presses can receive 200 and 404 from the
+same server. The report excludes the tested private values.
+
+[Browser and graph checks](https://modal.com/apps/alfio-caprino/main/ap-yGFoLiuWd8KT95xcgqM3TV)
+passed 296 tests with 11 skips. They include same-path requests answered
+out of order, a failed request, a native form POST returning 422 and a
+burst of 13 requests (10 retained, 3 omitted). The graph keeps one
+example for an observed route. The control record retains the bounded
+sequence. See the [attribution rule](../../docs/adr/2026-12-22-bind-web-responses-to-browser-requests-within-one-press.md).
+
+These exercises validate collection on controlled applications. Neither
+the storefront nor the bookmark service reached the target action during
+the eight-project run. No cart addition, saved bookmark or persistent change
+is established by these checks.

@@ -157,6 +157,7 @@ reasons live here.
 | 2026-12-22 | [Offer Dockerfile packages only by explicit selection](2026-12-22-offer-dockerfile-packages-only-by-explicit-selection.md) | Accepted |
 | 2026-12-22 | [Verify APT installs within their CI job](2026-12-22-verify-apt-installs-within-their-ci-job.md) | Accepted |
 | 2026-12-22 | [Separate process outcomes from observation coverage](2026-12-22-separate-process-outcomes-from-observation-coverage.md) | Accepted |
+| 2026-12-22 | [Bind web responses to browser requests within one press](2026-12-22-bind-web-responses-to-browser-requests-within-one-press.md) | Accepted |
 | 2026-12-22 | [Resolve desktop wheel libraries from Ubuntu dependencies](2026-12-22-resolve-desktop-wheel-libraries-from-ubuntu-dependencies.md) | Accepted |
 | 2026-12-22 | [Offer local setup scripts by citation and content](2026-12-22-offer-local-setup-scripts-by-citation-and-content.md) | Accepted |
 | 2026-12-22 | [Request a private display from Cargo and event loop evidence](2026-12-22-request-a-private-display-from-cargo-and-event-loop-evidence.md) | Accepted |

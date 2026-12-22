@@ -315,7 +315,9 @@ def test_an_observed_request_joins_a_declared_route_with_control_request_and_ser
         "handler": {"name": "buy", "url": "/assets/index.js", "source": "/web/client.ts", "line": 2},
         "handler_id": "api/orders.ts::createOrder",
         "calls": [{"url": "/web/client.ts", "source": "web/client.ts", "line": 1, "name": "buy", "count": 1}],
-        "requests": [{"method": "POST", "url": "http://localhost:5173/api/orders/7?token=secret", "path": "/api/orders/7"}],
+        "run_id": "one", "press_id": 2, "effect": "same_page",
+        "requests": [{"method": "POST", "url": "http://localhost:5173/api/orders/7?token=secret",
+                      "path": "/api/orders/7", "status": 409}],
         "joined": [{"caller": "api/orders.ts::createOrder", "callee": "api/db.ts::insertOrder",
                     "reference_id": 11, "file": "api/orders.ts", "line": 2}],
     }
@@ -329,9 +331,10 @@ def test_an_observed_request_joins_a_declared_route_with_control_request_and_ser
     assert "rule" not in edge and edge_view.generators(edge) == ["run"]  # only the run gives it
     assert edge["route"] == ["*", "POST", "/api/orders/{}"]
     assert edge["offered"] == "api/orders.ts:1"
-    assert edge["observed"]["control"] == {"name": "Buy now", "role": "button", "page": "/shop"}
+    assert edge["observed"]["control"] == {"name": "Buy now", "role": "button", "page": "/shop",
+                                           "run_id": "one", "press_id": 2, "effect": "same_page"}
     assert edge["observed"]["request"] == {
-        "method": "POST", "url": "http://localhost:5173/api/orders/7", "path": "/api/orders/7"}
+        "method": "POST", "url": "http://localhost:5173/api/orders/7", "path": "/api/orders/7", "status": 409}
     assert edge["observed"]["server_calls"] == [{
         "caller": "api/orders.ts::createOrder", "callee": "api/db.ts::insertOrder",
         "reference_id": 11, "file": "api/orders.ts", "line": 2,

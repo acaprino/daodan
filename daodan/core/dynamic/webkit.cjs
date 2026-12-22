@@ -144,7 +144,10 @@ async function windowOf(port, seconds) {
   on('Network.loadingFailed', ({ requestId, errorText, canceled }) => {
     ended(requestId);
     const made = requests.get(requestId);
-    if (made) emit('requestfailed', { ...made, failure: () => ({ errorText: canceled ? 'net::ERR_ABORTED' : errorText }) });
+    if (made) {
+      made.failure = () => ({ errorText: canceled ? 'net::ERR_ABORTED' : errorText });
+      emit('requestfailed', made);
+    }
   });
 
   const value = ({ result, wasThrown }) => {

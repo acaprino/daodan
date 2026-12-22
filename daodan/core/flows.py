@@ -1757,6 +1757,7 @@ def _observed_route_calls(apps: list[dict], store, facts, entries: list[dict], a
                 tree = observed_entries.call_tree(joined, (control["handler_id"],) if control.get("handler_id") else ())
                 ctrl_meta = {"name": control.get("name") or "", "role": control.get("role") or "",
                              "page": screen_path,
+                             **{key: control[key] for key in ("run_id", "press_id", "effect") if key in control},
                              **({"opened_by": control["opened_by"]} if control.get("opened_by") else {})}
                 for item in sent:
                     method = item.get("method")
@@ -1774,6 +1775,7 @@ def _observed_route_calls(apps: list[dict], store, facts, entries: list[dict], a
                             "method": str(method or "").upper(),
                             "url": clean_url(str(item.get("url") or target_url)),
                             "path": str(item.get("path") or observed_entries._path(str(item.get("url") or target_url))),
+                            **{key: item[key] for key in ("status", "failed") if key in item},
                         },
                         **({"server_calls": tree} if tree else {}),
                     })

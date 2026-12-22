@@ -399,6 +399,34 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
 # --- the plan --------------------------------------------------------------------------------------------------
 
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_kiri_web_presses_keep_separate_responses_without_query_or_body(tmp_path):
+    from daodan.core import egress, observed_entries
+    project = write(tmp_path / "site", {
+        ".python-version": "3.12", "requirements.txt": "",
+        "index.html": """<!doctype html>
+          <button onclick="fetch('/ok?value=PRIVATE-A')">Read</button>
+          <button onclick="fetch('/missing?value=PRIVATE-B')">Missing</button>""",
+        "ok": "PRIVATE-BODY",
+    })
+    entry = {**start(".", "start", runner="python"), "declared_in": "requirements.txt",
+             "surface": "web", "argv": ["python", "-m", "http.server", "0", "--bind", "127.0.0.1"]}
+    selected = {**entry, "kind": "starts", "source": "project"}
+    record = {"starts": [entry], "units": [{"root": ".", "kind": "python-project", "name": "site"}]}
+    manifest = tmp_path / "manifest.sqlite"
+    with egress.analysis(str(project), allow_all_hosts=True):
+        seen = app.explore(manifest, project, record, "site", tmp_path / "runs", picked=[selected], choices=[selected])
+        print("WEB_PRESS_ANSWERS", json.dumps(egress.answered(str(project))), flush=True)
+    assert seen["state"] == "ran" and seen["kept"] == 1, seen["state"]
+    saved, = observed_entries.apps(manifest, "site")
+    assert "PRIVATE-" not in json.dumps((saved, seen))
+    controls = saved["pages"][0]["controls"]
+    assert len({c["run_id"] for c in controls}) == 1 and len({c["press_id"] for c in controls}) == 2
+    assert all(c["state"] == "pressed" and c["effect"] == "same_page" for c in controls)
+    assert {(c["name"], r["path"], r["status"]) for c in controls for r in c["requests"]} == {
+        ("Read", "/ok", 200), ("Missing", "/missing", 404)}
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
 def test_real_kiri_visits_a_process_app_behind_zap_with_no_service_in_a_pod_of_its_own(tmp_path):
     from daodan.core import egress, observed_entries
     project = write(tmp_path / "toy", {
@@ -3410,3 +3438,14 @@ def test_an_image_whose_module_has_tests_starts_without_them_and_is_not_verified
     assert gap["path"] == "docker-compose.yml#services.web" and gap["detail"].endswith("it is started without them")
     assert [(voice["voice"], voice["state"]) for voice in one["voices"]] == [
         ("environment", "not_run"), ("test:0", "not_run"), ("start", "passed")]
+
+def test_a_masked_reply_stays_unavailable_in_the_revealed_control(tmp_path):
+    request = {"method": "GET", "url": "https://example.test/", "status": "[private: masked]"}
+    menu = {"role": "button", "name": "Menu"}
+    child = {"role": "button", "name": "Read", "requests": [request, {**request, "status": 200}]}
+    page = {"url": "/", "controls": [{**menu, "revealed": [child]}]}
+    (tmp_path / "explore-0.json").write_text(json.dumps({"pages": [page]}), encoding="utf-8")
+    saved = app._exploration(tmp_path, 0)
+    replies = saved["pages"][0]["controls"][0]["revealed"][0]["requests"]
+    assert [r["status"] for r in replies] == ["withheld", 200]
+    assert [gap["kind"] for gap in saved["gaps"]] == ["output_withheld"]
