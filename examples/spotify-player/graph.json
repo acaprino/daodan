@@ -473,7 +473,7 @@
   "external_calls": [
     {
       "caller": "spotify_player/src/client/mod.rs:1661",
-      "to": "spotify",
+      "to": "Spotify Web API",
       "what": "GET me/player through the Web API client",
       "used_by": [
         "spotify_player/src/client/mod.rs:1673"
@@ -481,7 +481,7 @@
     },
     {
       "caller": "spotify_player/src/client/mod.rs:948",
-      "to": "spotify",
+      "to": "Spotify Web API",
       "what": "paged GET me/playlists",
       "used_by": [
         "spotify_player/src/client/mod.rs:538"
@@ -489,7 +489,7 @@
     },
     {
       "caller": "spotify_player/src/client/mod.rs:1140",
-      "to": "spotify",
+      "to": "Spotify Web API",
       "what": "search across six item types",
       "used_by": [
         "spotify_player/src/client/mod.rs:643"
@@ -497,7 +497,7 @@
     },
     {
       "caller": "spotify_player/src/client/spotify.rs:305",
-      "to": "spotify",
+      "to": "Spotify Web API",
       "what": "Web API GET on the primary client, retried on the fallback identity after a client error",
       "used_by": [
         "spotify_player/src/client/mod.rs:1594"
@@ -505,7 +505,7 @@
     },
     {
       "caller": "spotify_player/src/client/mod.rs:291",
-      "to": "spotify",
+      "to": "Spotify Connect streaming service",
       "what": "librespot session connect",
       "used_by": [
         "spotify_player/src/client/mod.rs:257"
@@ -513,7 +513,7 @@
     },
     {
       "caller": "spotify_player/src/client/mod.rs:739",
-      "to": "spotify",
+      "to": "Spotify Connect streaming service",
       "what": "lyrics over the librespot session",
       "used_by": [
         "spotify_player/src/client/mod.rs:495"
@@ -521,7 +521,7 @@
     },
     {
       "caller": "spotify_player/src/client/mod.rs:1079",
-      "to": "spotify",
+      "to": "Spotify Connect streaming service",
       "what": "autoplay radio query over mercury",
       "used_by": [
         "spotify_player/src/client/mod.rs:627"
@@ -529,7 +529,7 @@
     },
     {
       "caller": "spotify_player/src/streaming.rs:311",
-      "to": "spotify",
+      "to": "Spotify Connect streaming service",
       "what": "Spirc Connect device for the integrated player",
       "used_by": [
         "spotify_player/src/client/mod.rs:331"
@@ -537,7 +537,7 @@
     },
     {
       "caller": "spotify_player/src/auth.rs:206",
-      "to": "spotify",
+      "to": "Spotify accounts service",
       "what": "Web API token request with the authorization code",
       "used_by": [
         "spotify_player/src/auth.rs:137"
@@ -545,7 +545,7 @@
     },
     {
       "caller": "spotify_player/src/auth.rs:374",
-      "to": "spotify",
+      "to": "Spotify accounts service",
       "what": "token endpoint exchange for the librespot login",
       "used_by": [
         "spotify_player/src/auth.rs:112"
@@ -553,7 +553,7 @@
     },
     {
       "caller": "spotify_player/src/token.rs:15",
-      "to": "spotify",
+      "to": "Spotify accounts service",
       "what": "login5 access token from the librespot session",
       "used_by": [
         "spotify_player/src/client/spotify.rs:96"
@@ -561,7 +561,7 @@
     },
     {
       "caller": "spotify_player/src/client/mod.rs:1992",
-      "to": "spotify",
+      "to": "Spotify image CDN",
       "what": "cover image download from the image URL",
       "used_by": [
         "spotify_player/src/client/mod.rs:1977"

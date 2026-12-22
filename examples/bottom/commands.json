@@ -800,6 +800,37 @@
       "what": "Builds and runs the btm terminal monitor from source.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "bottom",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "publish"
+      ],
+      "declared_in": ".github/workflows/post_release.yml:98",
+      "has": "cargo publish",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish the crate after release."
+    },
+    {
+      "unit": "docs",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128"
+      },
+      "declared_in": ".github/workflows/publish_github_pages.yml:44",
+      "has": "actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Deploy the documentation artifact to GitHub Pages."
     }
   ],
   "environment": [
@@ -1260,13 +1291,13 @@
       "class": "other_kind",
       "unit": "bottom",
       "what": "format, lint, security audit, release publication, and git hook commands",
-      "why": "cargo fmt --all -- --check (.github/workflows/ci.yml:105, scripts/hooks/pre-push:8) checks formatting; cargo clippy (.github/workflows/ci.yml:121, scripts/hooks/pre-push:11) lints; rustsec/audit-check (.github/workflows/audit.yml:44) and zizmor (.github/workflows/zizmor.yml:40) audit dependencies and workflows; gh release create/edit/delete (.github/workflows/deployment.yml:140, nightly.yml:141), curl choco-bottom dispatch (post_release.yml:77), and cargo publish (post_release.yml:98) perform release publication."
+      "why": "cargo fmt --all -- --check (.github/workflows/ci.yml:105, scripts/hooks/pre-push:8) checks formatting; cargo clippy (.github/workflows/ci.yml:121, scripts/hooks/pre-push:11) lints; rustsec/audit-check (.github/workflows/audit.yml:44) and zizmor (.github/workflows/zizmor.yml:40) audit dependencies and workflows; gh release create/edit/delete (.github/workflows/deployment.yml:140, nightly.yml:141), curl choco-bottom dispatch (post_release.yml:77) perform release publication."
     },
     {
       "class": "other_kind",
       "unit": "docs",
       "what": "versioned documentation deployment commands",
-      "why": "mike deploy --push (.github/workflows/docs.yml:59, :61, :63) and actions/deploy-pages (.github/workflows/publish_github_pages.yml:44) publish docs to GitHub Pages."
+      "why": "mike deploy --push (.github/workflows/docs.yml:59, :61, :63) maintains versioned documentation."
     },
     {
       "class": "not_established",

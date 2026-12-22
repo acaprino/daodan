@@ -184,6 +184,18 @@
       ],
       "used_by": [],
       "note": "tooling only: the base image of the dev container"
+    },
+    {
+      "name": "Mail transport selected by MAILER_DSN",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/EventSubscriber/CommentNotificationSubscriber.php:83",
+        "src/Command/ListUsersCommand.php:134"
+      ],
+      "used_by": [
+        "src/EventSubscriber/CommentNotificationSubscriber.php",
+        "src/Command/ListUsersCommand.php"
+      ]
     }
   ],
   "entry_points": {
@@ -2356,12 +2368,12 @@
   "external_calls": [
     {
       "caller": "src/EventSubscriber/CommentNotificationSubscriber.php:83",
-      "to": "the mail transport of MAILER_DSN",
+      "to": "Mail transport selected by MAILER_DSN",
       "what": "the e-mail about a new comment, to the author of the post; delivery is disabled in dev and test"
     },
     {
       "caller": "src/Command/ListUsersCommand.php:134",
-      "to": "the mail transport of MAILER_DSN",
+      "to": "Mail transport selected by MAILER_DSN",
       "what": "the table of users, to the address of --send-to; delivery is disabled in dev and test"
     },
     {

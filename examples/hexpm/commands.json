@@ -1353,6 +1353,22 @@
       "what": "Starts the worker part of the production release: queues, schedules and queue consumers.",
       "note": "It also needs every variable of the web start that config/runtime.exs reads between lines 63 and 155, and the database's and the node's.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:287",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "what": "Push the arm64 image outside pull requests when a service account is available.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3514,8 +3530,8 @@
     {
       "class": "other_kind",
       "unit": "hexpm",
-      "what": "mix format --check-formatted (.github/workflows/main.yml:78), the build and push of the image by an action (.github/workflows/main.yml:287), the release at Sentry with curl (.github/workflows/main.yml:311), the CodeQL, zizmor, dependency review and dependency submission workflows",
-      "why": "They format, scan or release. The image's build has no command words of its own: the action builds the Dockerfile, whose RUN lines are entries."
+      "what": "mix format --check-formatted (.github/workflows/main.yml:78), Sentry release metadata (line 311), CodeQL, zizmor, dependency review and dependency submission.",
+      "why": "Formatting, reporting and security checks."
     },
     {
       "class": "port_not_declared",

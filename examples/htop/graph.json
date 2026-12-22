@@ -691,28 +691,28 @@
       "operation": "dlopen libnl-3.so & libnl-genl-3.so",
       "caller": "linux/LibNl.c::load_libnl",
       "at": "linux/LibNl.c:81",
-      "to": "Host operating system (Netlink taskstats)"
+      "to": "Host operating system"
     },
     {
       "kind": "dlopen_sensors",
       "operation": "dlopen libsensors.so",
       "caller": "linux/LibSensors.c::LibSensors_init",
       "at": "linux/LibSensors.c:65",
-      "to": "Host operating system (lm-sensors)"
+      "to": "Host operating system"
     },
     {
       "kind": "syscall",
       "operation": "ptrace PTRACE_ATTACH / libunwind-ptrace",
       "caller": "generic/UnwindPtrace.c::ptraceAttach",
       "at": "generic/UnwindPtrace.c:34",
-      "to": "Host operating system (ptrace)"
+      "to": "Host operating system"
     },
     {
       "kind": "syscall",
       "operation": "kill / setpriority / sched_setaffinity / sched_setscheduler / ioprio_set",
       "caller": "Process.c::Process_sendSignal",
       "at": "Process.c:928",
-      "to": "Host operating system (POSIX signals/scheduling)"
+      "to": "Host operating system"
     },
     {
       "kind": "http",

@@ -1903,6 +1903,38 @@
       ],
       "what": "Runs the local codemod under the Node inspector.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "chakra-ui",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "release"
+      ],
+      "declared_in": "package.json:42",
+      "has": "\"release\": \"changeset publish",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish packages with Changesets."
+    },
+    {
+      "unit": "chakra-ui",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "release:dev"
+      ],
+      "declared_in": "package.json:44",
+      "has": "\"release:dev\": \"changeset publish",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish packages with Changesets with the dev tag."
     }
   ],
   "environment": [
@@ -2435,8 +2467,8 @@
     {
       "class": "other_kind",
       "unit": "chakra-ui",
-      "what": "lint (package.json:29, CI quality.yml:49), format:check (:30, CI quality.yml:75), format:write (:31), typecheck (:22, CI quality.yml:62), bench (:24), clean, clean:modules, clean:storybook, slack (:38), next:enter, next:exit, version (:41), release (:42, CI release.yml:48), version:dev, release:dev, and the forwarding scripts react, www, mcp, panda",
-      "why": "lint, format, type check, benchmark, cleanup, release and forwarding commands are none of the five kinds"
+      "what": "lint (package.json:29, CI quality.yml:49), format:check (:30, CI quality.yml:75), format:write (:31), typecheck (:22, CI quality.yml:62), bench (:24), clean, clean:modules, clean:storybook, slack (:38), next:enter, next:exit, version (:41), version:dev, and the forwarding scripts react, www, mcp, panda",
+      "why": "Static checks, benchmarking, cleanup, versioning and forwarding commands."
     },
     {
       "class": "other_kind",

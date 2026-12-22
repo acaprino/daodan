@@ -853,6 +853,53 @@
       "what": "Starts the terminal client from source.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:67",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Publish the target archives on the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker.yml:28",
+      "has": "docker/build-push-action@v5",
+      "what": "Build and push the player image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "spotify_player",
+      "root": "spotify_player",
+      "argv": [
+        "cargo",
+        "publish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/publish:11",
+      "has": "cargo publish",
+      "what": "Publish the crate selected by the release script from its own directory.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1312,8 +1359,8 @@
     {
       "class": "other_kind",
       "unit": "spotify_player",
-      "what": "Release steps: 7z, sha256sum, tar and shasum packaging (.github/workflows/cd.yml:57-62), softprops/action-gh-release (.github/workflows/cd.yml:67), docker/build-push-action push (.github/workflows/docker.yml:28) and cargo publish (scripts/publish:11)",
-      "why": "Packaging and publishing, not a build the project runs to use it."
+      "what": "7z, sha256sum, tar and shasum packaging (.github/workflows/cd.yml:57-62).",
+      "why": "Archive creation and checksum calculation precede publication."
     },
     {
       "class": "other_kind",

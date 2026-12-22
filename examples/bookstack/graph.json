@@ -499,6 +499,26 @@
     "docker-compose.yml:7"
    ],
    "used_by": []
+  },
+  {
+   "name": "Configured PDF command",
+   "type": "altro",
+   "declared_in": [
+    "app/Exports/PdfGenerator.php:157"
+   ],
+   "used_by": [
+    "app/Exports/PdfGenerator.php"
+   ]
+  },
+  {
+   "name": "wkhtmltopdf",
+   "type": "altro",
+   "declared_in": [
+    "app/Exports/PdfGenerator.php:184"
+   ],
+   "used_by": [
+    "app/Exports/PdfGenerator.php"
+   ]
   }
  ],
  "entry_points": {
@@ -6673,7 +6693,7 @@
   },
   {
    "caller": "app/Exports/PdfGenerator.php:157",
-   "to": "external PDF command",
+   "to": "Configured PDF command",
    "what": "the command of EXPORT_PDF_COMMAND, run in a shell on the server"
   },
   {

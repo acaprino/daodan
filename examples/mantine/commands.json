@@ -2413,6 +2413,86 @@
         ]
       },
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "help.mantine.dev",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "hc:deploy"
+      ],
+      "declared_in": "package.json:21",
+      "has": "\"hc:deploy\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish the documentation to Cloudflare Pages (help-mantine-dev)."
+    },
+    {
+      "unit": "docs",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "docs:deploy"
+      ],
+      "declared_in": "package.json:38",
+      "has": "\"docs:deploy\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish the documentation to GitHub Pages."
+    },
+    {
+      "unit": "docs",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "docs:deploy:alpha"
+      ],
+      "declared_in": "package.json:39",
+      "has": "\"docs:deploy:alpha\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish the documentation to Cloudflare Pages (alpha-mantine-dev)."
+    },
+    {
+      "unit": "docs",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "docs:deploy:v7"
+      ],
+      "declared_in": "package.json:40",
+      "has": "\"docs:deploy:v7\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish the documentation to Cloudflare Pages (v7-mantine-docs)."
+    },
+    {
+      "unit": "docs",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "docs:deploy:v8"
+      ],
+      "declared_in": "package.json:85",
+      "has": "\"docs:deploy:v8\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish the documentation to Cloudflare Pages (v8-mantine-docs)."
     }
   ],
   "environment": [
@@ -2556,8 +2636,8 @@
     {
       "class": "other_kind",
       "unit": "mantine-a91763c0e2",
-      "what": "Package release and deployment",
-      "why": "Publishing and static hosting use separate CI workflows and are outside the mapped local development commands."
+      "what": "Package release",
+      "why": "Package publication uses a separate workflow from documentation deployments."
     },
     {
       "class": "other_kind",

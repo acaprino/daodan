@@ -974,6 +974,40 @@
       "what": "Starts the FastAPI REST API backend under debugpy listening on port 5678.",
       "note": "debugpy is not listed in backend/requirements-backend.txt and must be installed separately.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-docker.yml:75",
+      "has": "docker/build-push-action@v5",
+      "what": "Publish each versioned image to Docker Hub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-ghcr.yml:77",
+      "has": "docker/build-push-action@v5",
+      "what": "Publish each versioned image to GitHub Container Registry.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1219,8 +1253,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Docker image release jobs in .github/workflows/publish-docker.yml and .github/workflows/publish-ghcr.yml, plus nginx -s stop in backend/README.md:52",
-      "why": "container image publication and proxy shutdown are outside the five command kinds"
+      "what": "nginx -s stop in backend/README.md:52.",
+      "why": "Proxy shutdown."
     },
     {
       "class": "external_account_required",

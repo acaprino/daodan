@@ -1714,6 +1714,23 @@
       },
       "what": "Builds a preview of the documentation site.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "shogo82148/actions-upload-release-asset@73f83b114970a3485e1423ecc1fb93d887c9b096"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/upload-release-package.yml:45",
+      "has": "shogo82148/actions-upload-release-asset@73f83b114970a3485e1423ecc1fb93d887c9b096",
+      "what": "Publish the release assets on GitHub.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

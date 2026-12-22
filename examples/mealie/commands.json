@@ -1841,6 +1841,22 @@
       "port_in": "docker/docker-compose.yml:13",
       "what": "Editor task that builds and starts the production image.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:57",
+      "has": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+      "what": "Publish the generated site to GitHub Pages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

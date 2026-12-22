@@ -855,6 +855,17 @@
       "used_by": [
         "renovate.json"
       ]
+    },
+    {
+      "name": "Microsoft website",
+      "type": "servizio o API",
+      "declared_in": [
+        "mRemoteNG/App/Checks/InternetConnection.cs:18"
+      ],
+      "used_by": [
+        "mRemoteNG/App/Checks/InternetConnection.cs"
+      ],
+      "url": "https://www.microsoft.com"
     }
   ],
   "entry_points": {
@@ -1361,7 +1372,7 @@
       "at": "mRemoteNG/App/Checks/InternetConnection.cs:18",
       "protocol": "HTTPS",
       "what": "probes internet connectivity before opening VC++ redistributable download link",
-      "to": "https://www.microsoft.com"
+      "to": "Microsoft website"
     },
     {
       "caller": "mRemoteNG/App/Logger.cs::Logger.BuildSyslogAppender",

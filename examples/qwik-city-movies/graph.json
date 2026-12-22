@@ -1259,6 +1259,11 @@
       "caller": "src/components/RouterHead/RouterHead.tsx:17",
       "to": "Google Fonts",
       "what": "browser preconnect hint to https://fonts.gstatic.com"
+    },
+    {
+      "to": "cloudflare.pages",
+      "caller": "package.json:15",
+      "what": "Deploy dist to Cloudflare Pages."
     }
   ],
   "stores": {

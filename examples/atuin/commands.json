@@ -2601,6 +2601,22 @@
       "has": "cargo build -p atuin",
       "what": "Builds the client named by the demo renderer when it cannot find the binary.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "atuin-server",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "depot/build-push-action@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker.yaml:69",
+      "has": "depot/build-push-action@v1",
+      "what": "Publish the amd64 and arm64 server image.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -6046,8 +6062,8 @@
     {
       "class": "other_kind",
       "unit": "atuin-server",
-      "what": "cargo check -p atuin-server (pipeline.yml:228), the image build by depot/build-push-action (docker.yaml:69), and atuin-server admin user set-password and delete.",
-      "why": "A check, a workflow action without command words, and administration are none of the five kinds."
+      "what": "cargo check -p atuin-server (pipeline.yml:228) and atuin-server admin user set-password and delete.",
+      "why": "Static checks and operator account management."
     },
     {
       "class": "other_kind",

@@ -1689,6 +1689,31 @@
       "used_by": [
         "scripts/docs/sponsors.ts:21"
       ]
+    },
+    {
+      "name": "GitHub Pages",
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "declared_in": [
+        "package.json:38"
+      ],
+      "used_by": [
+        "package.json"
+      ]
+    },
+    {
+      "name": "Cloudflare Pages",
+      "registry": "cloudflare.pages",
+      "type": "servizio o API",
+      "declared_in": [
+        "package.json:21",
+        "package.json:39",
+        "package.json:40",
+        "package.json:85"
+      ],
+      "used_by": [
+        "package.json"
+      ]
     }
   ],
   "entry_points": {
@@ -1800,6 +1825,31 @@
       "to": "Open Collective",
       "kind": "HTTPS GET",
       "operation": "Fetch public member records during docs setup"
+    },
+    {
+      "caller": "package.json:38",
+      "to": "github.pages",
+      "what": "Publish documentation with gh-pages."
+    },
+    {
+      "caller": "package.json:21",
+      "to": "cloudflare.pages",
+      "what": "Publish the help centre with Wrangler."
+    },
+    {
+      "caller": "package.json:39",
+      "to": "cloudflare.pages",
+      "what": "Publish documentation with Wrangler."
+    },
+    {
+      "caller": "package.json:40",
+      "to": "cloudflare.pages",
+      "what": "Publish documentation with Wrangler."
+    },
+    {
+      "caller": "package.json:85",
+      "to": "cloudflare.pages",
+      "what": "Publish documentation with Wrangler."
     }
   ],
   "stores": {

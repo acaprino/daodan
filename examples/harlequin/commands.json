@@ -974,6 +974,23 @@
       "what": "Starts a POSIX warm session server named dev listening on a user-private AF_UNIX socket.",
       "note": "POSIX only (AF_UNIX); listens on $XDG_RUNTIME_DIR/hsql/dev.sock or $TMPDIR/hsql-<uid>/dev.sock rather than a TCP port.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pypa/gh-action-pypi-publish@release/v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:60",
+      "has": "pypa/gh-action-pypi-publish@release/v1",
+      "what": "Upload the built Python distribution to PyPI.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

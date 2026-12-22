@@ -1303,6 +1303,38 @@
       "why": "No IDE debugger configuration is declared; debugpy is the standard Python DAP attachment convention wrapping `python -m radicale` with Radicale's declared `--debug` logging flag.",
       "what": "Starts Radicale under debugpy on DAP port 5678 with debug logging enabled, serving DAV and Web UI on port 5232.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-publish.yml:69",
+      "has": "docker/build-push-action@v6",
+      "what": "Publish multi-platform release images.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pypa/gh-action-pypi-publish@release/v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pypi-publish.yml:21",
+      "has": "pypa/gh-action-pypi-publish@release/v1",
+      "what": "Publish the sdist and wheel to PyPI.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1883,8 +1915,8 @@
     {
       "class": "other_kind",
       "unit": "Radicale",
-      "what": "Lint, static typing, validation, CLI verification, and release commands are declared outside the five command kinds: flake8 (pyproject.toml:256), isort --check --diff . (pyproject.toml:262), mypy (pyproject.toml:268), tox -e flake8,isort,mypy (.github/workflows/test.yml:333), npx -y -p typescript@7.0.2 tsc -p radicale/web/jsconfig.json (.github/workflows/test.yml:320, pyproject.toml:292), html5validator (pyproject.toml:298, .github/workflows/test.yml:344), coveralls (.github/workflows/test.yml:291, 307), radicale --verify-storage/--verify-item/--verify-sharing (radicale/__main__.py:67-72), docker/build-push-action (.github/workflows/docker-publish.yml:69), pypa/gh-action-pypi-publish (.github/workflows/pypi-publish.yml:21), and gh api nightly cleanup (.github/workflows/docker-nightly-cleanup.yml:20).",
-      "why": "Linters, type checkers, HTML/CSS validators, coverage uploaders, offline verification utilities, and release publishers are not start/prepare/build/test/debug commands."
+      "what": "Lint, static typing, validation, CLI verification, and maintenance commands: flake8 (pyproject.toml:256), isort --check --diff . (pyproject.toml:262), mypy (pyproject.toml:268), tox -e flake8,isort,mypy (.github/workflows/test.yml:333), npx -y -p typescript@7.0.2 tsc -p radicale/web/jsconfig.json (.github/workflows/test.yml:320, pyproject.toml:292), html5validator (pyproject.toml:298, .github/workflows/test.yml:344), coveralls (.github/workflows/test.yml:291, 307), radicale --verify-storage/--verify-item/--verify-sharing (radicale/__main__.py:67-72), and nightly cleanup (.github/workflows/docker-nightly-cleanup.yml:20).",
+      "why": "Validation, code quality, coverage and maintenance."
     },
     {
       "class": "secret_in_source",

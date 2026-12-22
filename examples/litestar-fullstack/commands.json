@@ -2357,6 +2357,22 @@
       "why": "No debug launch config is declared for the frontend; bun --inspect is Bun's documented inspector flag over the dev script.",
       "what": "Starts the Vite SPA dev server under Bun's inspector.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yaml:51",
+      "has": "JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445",
+      "what": "Publish the generated site to GitHub Pages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

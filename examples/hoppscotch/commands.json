@@ -5204,6 +5204,74 @@
       "what": "Compiles the plugin crate; it has no tests of its own.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-push-docker.yml:41",
+      "has": "docker/build-push-action@v4",
+      "what": "Publish the backend build target by digest before assembling the manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-push-docker.yml:56",
+      "has": "docker/build-push-action@v4",
+      "what": "Publish the app build target by digest before assembling the manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-push-docker.yml:71",
+      "has": "docker/build-push-action@v4",
+      "what": "Publish the sh_admin build target by digest before assembling the manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-push-docker.yml:86",
+      "has": "docker/build-push-action@v4",
+      "what": "Publish the aio build target by digest before assembling the manifest.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -7634,8 +7702,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "the release workflow builds and pushes the four targets of prod.Dockerfile with docker/build-push-action and assembles the tags with docker buildx imagetools (.github/workflows/release-push-docker.yml:41, :148)",
-      "why": "release; the builds are steps of an action, with no command words"
+      "what": "Assembly of published digests into tags (.github/workflows/release-push-docker.yml:148).",
+      "why": "Tag assembly needs the output of the separate platform jobs."
     },
     {
       "class": "not_established",

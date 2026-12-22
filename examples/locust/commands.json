@@ -1611,6 +1611,22 @@
       "what": "Starts a Locust master and four workers with Docker Compose.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "locust",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pypa/gh-action-pypi-publish@release/v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:519",
+      "has": "pypa/gh-action-pypi-publish@release/v1",
+      "what": "Upload the built Python distribution to PyPI.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

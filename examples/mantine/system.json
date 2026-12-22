@@ -302,6 +302,38 @@
       "family": "provider",
       "role": "Monorepo continuous integration",
       "mode": "Github Actions workflows"
+    },
+    {
+      "name": "GitHub Pages",
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "mode": "gh-pages",
+      "role": "Static hosting",
+      "what": "Host the main documentation.",
+      "proof": [
+        {
+          "at": "package.json:38",
+          "has": "gh-pages -d"
+        }
+      ]
+    },
+    {
+      "name": "Cloudflare Pages",
+      "registry": "cloudflare.pages",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "mode": "Wrangler",
+      "role": "Static hosting",
+      "what": "Host the help centre and versioned documentation.",
+      "proof": [
+        {
+          "at": "package.json:21",
+          "has": "wrangler pages deploy"
+        }
+      ]
     }
   ],
   "flows": [
@@ -800,6 +832,92 @@
         {
           "node": "Repository checks and Jest",
           "what": "The workflow checks generated package entry points, documentation data, lint, types and Jest assertions."
+        }
+      ]
+    },
+    {
+      "name": "Publish the main documentation",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "React developer",
+        "Mantine documentation",
+        "GitHub Pages"
+      ],
+      "entries": [
+        {
+          "node": "React developer",
+          "kind": "comando",
+          "what": "Run npm run docs:deploy at the repository root."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub Pages",
+          "what": "Serve the built static files."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "React developer",
+          "to": "Mantine documentation",
+          "kind": "attiva",
+          "data": "Build the static site",
+          "cite": "package.json:38",
+          "has": "docs:deploy"
+        },
+        {
+          "from": "Mantine documentation",
+          "to": "GitHub Pages",
+          "kind": "invia",
+          "data": "Upload the output with gh-pages",
+          "cite": "package.json:38",
+          "has": "gh-pages -d"
+        }
+      ]
+    },
+    {
+      "name": "Publish the help centre",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "React developer",
+        "Mantine help centre",
+        "Cloudflare Pages"
+      ],
+      "entries": [
+        {
+          "node": "React developer",
+          "kind": "comando",
+          "what": "Run npm run hc:deploy at the repository root."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Cloudflare Pages",
+          "what": "Serve the built static files."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "React developer",
+          "to": "Mantine help centre",
+          "kind": "attiva",
+          "data": "Build the static site",
+          "cite": "package.json:21",
+          "has": "hc:deploy"
+        },
+        {
+          "from": "Mantine help centre",
+          "to": "Cloudflare Pages",
+          "kind": "invia",
+          "data": "Upload the output with Wrangler",
+          "cite": "package.json:21",
+          "has": "wrangler pages deploy"
         }
       ]
     }

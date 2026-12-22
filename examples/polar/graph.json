@@ -4301,6 +4301,36 @@
     "terraform/modules/terraform_cloud_run_role"
    ],
    "used_by": []
+  },
+  {
+   "name": "Organization website",
+   "type": "servizio o API",
+   "declared_in": [
+    "server/polar/organization_review/collectors/website.py:403"
+   ],
+   "used_by": [
+    "server/polar/organization_review/collectors/website.py"
+   ]
+  },
+  {
+   "name": "DNS resolver",
+   "type": "servizio o API",
+   "declared_in": [
+    "server/polar/organization_domain/service.py:62"
+   ],
+   "used_by": [
+    "server/polar/organization_domain/service.py"
+   ]
+  },
+  {
+   "name": "Polar API",
+   "type": "servizio o API",
+   "declared_in": [
+    "server/polar/integrations/polar/client.py:157"
+   ],
+   "used_by": [
+    "server/polar/integrations/polar/client.py"
+   ]
   }
  ],
  "entry_points": {
@@ -13013,7 +13043,7 @@
   },
   {
    "caller": "server/polar/organization_review/collectors/website.py:403",
-   "to": "website of the organization",
+   "to": "Organization website",
    "method": "GET",
    "what": "pages read directly"
   },
@@ -13092,7 +13122,7 @@
   },
   {
    "caller": "server/polar/organization_domain/service.py:62",
-   "to": "DNS",
+   "to": "DNS resolver",
    "what": "TXT record of a domain to verify"
   },
   {

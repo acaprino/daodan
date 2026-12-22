@@ -121,6 +121,26 @@
       "used_by": [
         ".github/workflows/lint.yml"
       ]
+    },
+    {
+      "name": "macOS System Settings",
+      "type": "applicazione",
+      "declared_in": [
+        "Ice/Permissions/Permission.swift:83"
+      ],
+      "used_by": [
+        "Ice/Permissions/Permission.swift"
+      ]
+    },
+    {
+      "name": "macOS defaults CLI",
+      "type": "altro",
+      "declared_in": [
+        "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift:50"
+      ],
+      "used_by": [
+        "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift"
+      ]
     }
   ],
   "entry_points": {

@@ -233,6 +233,16 @@
         ".github/workflows/build.yml:59",
         "packages/deb/addRepo.sh:66"
       ]
+    },
+    {
+      "name": "Connectivity probes via is-online",
+      "type": "servizio o API",
+      "declared_in": [
+        "source/ensure-online.ts:23"
+      ],
+      "used_by": [
+        "source/ensure-online.ts"
+      ]
     }
   ],
   "entry_points": {
@@ -1786,7 +1796,7 @@
     },
     {
       "caller": "source/ensure-online.ts:23",
-      "to": "internet connectivity check (is-online)",
+      "to": "Connectivity probes via is-online",
       "what": "checks internet reachability at startup via is-online library"
     },
     {

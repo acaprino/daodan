@@ -781,6 +781,21 @@
       "why": "No debugger configuration is declared for web/; node --inspect is the standard Node.js debugger attach convention for Vite.",
       "what": "Start the Vite dev server with the Node.js inspector attached.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "./release/deploy.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:361",
+      "has": "./release/deploy.py",
+      "what": "Run the release deployment script in CI.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

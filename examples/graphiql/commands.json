@@ -3265,6 +3265,73 @@
       "why": "React Router Vite SSR dev server runs on Node.js and attaches the V8 inspector via NODE_OPTIONS=--inspect.",
       "what": "Starts the GraphiQL React Router SSR dev server with the Node.js V8 inspector attached.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "graphiql-monorepo",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "release"
+      ],
+      "declared_in": "package.json:45",
+      "has": "pnpm changeset publish",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Build packages and bundles and publish with Changesets."
+    },
+    {
+      "unit": "graphiql-monorepo",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dlx",
+        "pkg-pr-new",
+        "publish",
+        "--comment=off",
+        "./packages/*"
+      ],
+      "declared_in": ".github/workflows/pr.yml:221",
+      "has": "pnpm dlx pkg-pr-new publish",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish package previews for the pull request."
+    },
+    {
+      "unit": "graphiql-monorepo",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/release-vscode.mts",
+        "attach"
+      ],
+      "declared_in": ".github/workflows/release.yml:79",
+      "has": "node scripts/release-vscode.mts attach",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Attach the extension packages to GitHub Releases."
+    },
+    {
+      "unit": "graphiql-monorepo",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/release-vscode.mts",
+        "${{ matrix.command }}"
+      ],
+      "declared_in": ".github/workflows/release.yml:129",
+      "has": "node scripts/release-vscode.mts",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish on main to the VS Code Marketplace and Open VSX via the matrix defined on lines 99–102."
     }
   ],
   "environment": [
@@ -3758,8 +3825,8 @@
     {
       "class": "other_kind",
       "unit": "graphiql-monorepo",
-      "what": "check:lockfile, types:check, build-bundles-clean, build-clean, build:clean, prebuild-bundles, oxlint, fix, license-check, lint, lint-cspell, lint-fix, prepublishOnly, format, format-check, svgo, svgo-check, ci:version, release, repo:lint, repo:fix, gen-agenda; CI: pnpm dedupe --check, pnpm dlx pkg-pr-new publish, node scripts/release-vscode.mts attach/publish-vsce/publish-ovsx",
-      "why": "lint, format, type checking, lockfile/licence checks, cleanup, agenda generation, and release/publishing commands"
+      "what": "check:lockfile, types:check, build-bundles-clean, build-clean, build:clean, prebuild-bundles, oxlint, fix, license-check, lint, lint-cspell, lint-fix, prepublishOnly, format, format-check, svgo, svgo-check, ci:version, repo:lint, repo:fix, gen-agenda; CI: pnpm dedupe --check",
+      "why": "Static checks, cleanup, lifecycle hooks and agenda generation."
     },
     {
       "class": "other_kind",

@@ -913,6 +913,22 @@
       "what": "Compiles and launches net-agent under the Delve debugger.",
       "note": "Delve (dlv) is not declared by the repository and must be installed on the host.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "qbitwebui",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:45",
+      "has": "actions/deploy-pages@v4",
+      "what": "Publish the generated site to GitHub Pages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

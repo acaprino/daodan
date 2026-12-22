@@ -1203,6 +1203,22 @@
       },
       "what": "Starts the console with Redis on the same Docker network.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/hibiken/asynqmon",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:47",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Publish the release assets on GitHub.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1699,7 +1715,7 @@
     {
       "class": "other_kind",
       "unit": "github.com/hibiken/asynqmon",
-      "what": "Release and analysis steps: the tar archive and its upload to the GitHub release (.github/workflows/release.yml:42, :47), the Docker Hub login, build and push actions (.github/workflows/docker-image-publish.yml:31, :37), and the CodeQL init, autobuild and analyze actions (.github/workflows/codeql-analysis.yml:35, :46, :60).",
+      "what": "Release and analysis steps: the tar archive (.github/workflows/release.yml:42), the Docker Hub login, build and push actions (.github/workflows/docker-image-publish.yml:31, :37), and the CodeQL init, autobuild and analyze actions (.github/workflows/codeql-analysis.yml:35, :46, :60).",
       "why": "Publication and static analysis; the image build of the publish workflow runs inside docker/build-push-action with no command words."
     },
     {

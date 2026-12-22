@@ -1091,6 +1091,71 @@
       "why": "No single script starts all three runnable apps together; starting ProductsApi, Products on 4200, and Cart on 4201 runs the full local system.",
       "what": "Starts the ASP.NET Core Products API and both the Angular Products (4200) and React Cart (4201) web applications locally.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "nx-example",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "nx",
+        "affected",
+        "--base=$NX_BASE",
+        "--head=$NX_HEAD",
+        "-t",
+        "deploy",
+        "--no-agents"
+      ],
+      "declared_in": ".circleci/config.yml:54",
+      "has": "-t deploy --no-agents",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Deploy affected Nx targets on the main CircleCI executor."
+    },
+    {
+      "unit": "@nx-example/products",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npx",
+        "ts-node",
+        "--project",
+        "tools/tsconfig.tools.json",
+        "tools/scripts/deploy",
+        "--siteName",
+        "nrwl-nx-examples-products",
+        "--outputPath",
+        "dist/apps/products"
+      ],
+      "declared_in": "apps/products/project.json:110",
+      "has": "tools/scripts/deploy --siteName",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish products to Netlify through the Nx deploy target."
+    },
+    {
+      "unit": "@nx-example/cart",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npx",
+        "ts-node",
+        "--project",
+        "tools/tsconfig.tools.json",
+        "tools/scripts/deploy",
+        "--siteName",
+        "nrwl-nx-examples-cart",
+        "--outputPath",
+        "dist/apps/cart"
+      ],
+      "declared_in": "apps/cart/project.json:24",
+      "has": "tools/scripts/deploy --siteName",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish cart to Netlify through the Nx deploy target."
     }
   ],
   "environment": [
@@ -1304,19 +1369,19 @@
       "class": "other_kind",
       "unit": "nx-example",
       "what": "Root package.json and .circleci/config.yml declare lint, format, dependency graph, migration, and Nx Cloud orchestration commands",
-      "why": "Scripts lint, affected:apps, affected:libs, affected:lint, affected:dep-graph, affected, format, format:write, format:check, update, dep-graph, help, nx, workspace-generator (package.json:15-32) and CI steps nx-cloud start-ci-run, nx-cloud record format:check, and nx affected -t deploy (.circleci/config.yml:22,43,54) fall outside tests/starts/builds/prepares/debug."
+      "why": "Scripts lint, affected:apps, affected:libs, affected:lint, affected:dep-graph, affected, format, format:write, format:check, update, dep-graph, help, nx, workspace-generator (package.json:15-32) and CI steps nx-cloud start-ci-run, nx-cloud record format:check (.circleci/config.yml:22,43) are maintenance and CI orchestration."
     },
     {
       "class": "other_kind",
       "unit": "@nx-example/products",
-      "what": "apps/products/project.json declares extract-i18n and Netlify deploy targets (plus plugin-inferred lint and typecheck)",
-      "why": "extract-i18n (apps/products/project.json:99) and deploy (apps/products/project.json:105-114) are i18n and release tasks outside the five command kinds."
+      "what": "Internationalization, lint and type checking",
+      "why": "The extract-i18n target (apps/products/project.json:99) exports translations."
     },
     {
       "class": "other_kind",
       "unit": "@nx-example/cart",
-      "what": "apps/cart/project.json and nx.json declare deploy, preview, inspect, lint, and typecheck targets",
-      "why": "deploy (apps/cart/project.json:18-28) and @nx/rsbuild preview/inspect (nx.json:162-163) are release/inspection targets outside the five command kinds."
+      "what": "apps/cart/project.json and nx.json declare preview, inspect, lint, and typecheck targets",
+      "why": "The @nx/rsbuild preview and inspect targets are configured in nx.json:162-163."
     }
   ]
 }

@@ -1369,6 +1369,23 @@
       "configured_in": "docs/astro.config.mjs:8",
       "what": "Builds the static Astro Starlight documentation site and llms.txt output into docs/dist/.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ncipollo/release-action@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/new-github-release.yml:31",
+      "has": "ncipollo/release-action@v1",
+      "what": "Create the GitHub release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
