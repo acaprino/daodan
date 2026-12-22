@@ -163,7 +163,9 @@ Changing their contents invalidates the build model even when the byte count sta
 installation timestamp schedules a later restore. An identical installation updates the time shown
 on read while retaining the technology input digest. Changed packages still invalidate that digest.
 
-A caller that passes `fast_scan=True` (`MapService.create_run`, `snapshot._refresh_locked`) gets `runner=None`: the
+`pipeline.initial_map` uses `fast_scan=True` for the App, MCP, refresh and the default
+`snapshot write`. The CLI's standalone `--no-engine` keeps tool-backed discovery
+because it schedules no follow-up pass. With `fast_scan=True` the step gets `runner=None`. The
 readers run, each model source with commands for the project records `not_run`, and the map opens.
 A `model_not_run` gap with the cause `deferred` explains the deferral and gives its remedy; the plan keeps the source's
 action `pending`, and `premap.state` counts these sources in `pending_sources`.

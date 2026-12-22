@@ -98,6 +98,16 @@ class PrerequisitePackingTests(unittest.TestCase):
         self.assertIsNone(result['budget']['input_tokens'])
         self.assertFalse(result['budget']['dispatch_verified'])
 
+    def test_an_optional_block_over_budget_keeps_its_identity_and_reason(self):
+        core = variant("included", provides=["core"], text="call site")
+        extra = variant("omitted", text="x" * 4000)
+        packet = self.pack([core, extra], ["core"], max_chars=2000)
+        self.assertEqual(packet["status"], "ready")
+        self.assertEqual(packet["selected"], ["included"])
+        self.assertEqual(packet["deferred"], [
+            {"id": "omitted", "reason": "budget_or_representation_or_no_gain"}])
+        self.assertNotIn(extra["payload"]["text"], packet["input"])
+
     def test_work_limit_is_explicit_and_retains_residuals(self):
         result = self.pack([variant(str(i)) for i in range(20)], max_evaluations=2)
         self.assertLessEqual(result['evaluations'], 2)

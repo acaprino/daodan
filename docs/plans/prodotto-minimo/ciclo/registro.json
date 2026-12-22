@@ -3420,28 +3420,44 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "Confrontati i dati comuni tra superfici. Il confronto dei chiamanti ora chiede di aggiornare la mappa corrente dopo la modifica. La prima lettura della CLI rinvia i comandi al passaggio completo previsto. Con --no-engine conserva gli strumenti sincroni. Nessun nuovo pulsante nell’App o invio al modello.",
    "criteri": [
     {
      "testo": "Un test mostra risposte uguali sui dati comuni",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Stessa funzione modificata. Ricerca identica nell’App, in CLI e MCP. Differenze, simboli, chiamanti e impatto uguali in CLI e nel servizio comune usato da MCP e App."
     },
     {
      "testo": "Il contesto dichiara le informazioni omesse",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Con 2.000 caratteri di limite il test mantiene il blocco obbligatorio e indica identità e motivo del rinvio del blocco da 4.000, senza includerne il testo."
     },
     {
      "testo": "Una mappa scaduta è marcata come tale su tutte e tre le superfici",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Una modifica ulteriore senza refresh produce needs_refresh da tutte e tre le superfici. Sul confronto dei chiamanti il difetto è stato riprodotto prima della correzione. Verificati 277 test, 110 sottotest e cinque casi saltati."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/map-tasks/README.md",
+    "tests/test_codebase_map_working_run.py",
+    "tests/test_codebase_map_pipeline.py",
+    "tests/test_codebase_map_context_packet.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-KVTIod2YczVgXDDQ5rhMO4",
+    "https://modal.com/apps/alfio-caprino/main/ap-sONeq5leW2PwnZt3SfNEyf",
+    "https://modal.com/apps/alfio-caprino/main/ap-n5Lmc5WtdB95xAQIW9y1zq"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 61,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Confrontati i dati comuni tra superfici. Il confronto dei chiamanti ora chiede di aggiornare la mappa corrente dopo la modifica. La prima lettura della CLI rinvia i comandi al passaggio completo previsto. Con --no-engine conserva gli strumenti sincroni. Nessun nuovo pulsante nell’App o invio al modello."
+    }
+   ]
   },
   {
    "codice": "D13.1",
@@ -6365,6 +6381,17 @@
    "testa": "35da92dc2b135f142d40ffc2e44cffc2052876bf",
    "eseguite": [
     "D08.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 61,
+   "data": "2026-12-22",
+   "testa": "9de7419a73906b662049748602d2b03942c6606b",
+   "eseguite": [
+    "D15.2"
    ],
    "chiuse": [],
    "riparazione": false,

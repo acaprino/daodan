@@ -433,7 +433,8 @@ def test_writing_a_snapshot_runs_the_scan_through_the_pipeline_and_the_pass_runs
     """One way in: `snapshot.py write` and a run's refresh run the scan step, the detached pass the analysis
     and the union."""
     import inspect
-    assert "pipeline.run(" in inspect.getsource(snapshot.cmd_write)
+    assert "pipeline.initial_map(" in inspect.getsource(snapshot.cmd_write)
+    assert "pipeline.initial_map(" in inspect.getsource(snapshot._refresh_locked)
     assert "premap.ensure" not in inspect.getsource(snapshot.cmd_write)
     assert "pipeline.run(" in inspect.getsource(resolve_edges.main)
 
@@ -693,6 +694,23 @@ def test_a_snapshot_that_cannot_be_read_stops_the_run_with_its_remedy(tmp_path):
             assert list(result) == [first] and result[first]["remedy"] == "write the snapshot again"
             assert result[first]["failed"].startswith("the snapshot cannot be read")
             assert seen[-1]["kind"] == "step.failed" and seen[-1]["step"] == first
+
+
+@pytest.mark.parametrize("extra", [[], ["--no-engine"]])
+def test_snapshot_defers_build_tools_only_when_an_engine_pass_follows(tmp_path, extra):
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "one.py").write_text("x = 1\n", encoding="utf-8")
+    manifest = tmp_path / "manifest.sqlite"
+    scan = {"action": "built", "graph": "modules.json", "modules": 1, "units": 1, "gaps": 0, "premap": "premap.json"}
+    ready = {"state": "fresh", "edges_store": "edges"}
+    with mock.patch.object(pipeline, "run", return_value={pipeline.FindModules.NAME: scan}) as run, \
+            mock.patch.object(resolve_edges, "ensure_edges", return_value=ready) as engine:
+        assert snapshot.main(["write", str(source), "--out", str(manifest), "--no-index", *extra]) == 0
+    run.assert_called_once()
+    assert run.call_args.kwargs["fast_scan"] is (not extra)
+    assert run.call_args.kwargs["discovery_only"]
+    assert engine.call_count == (0 if extra else 1)
 
 
 def test_the_callers_say_a_failure_of_the_scan_step(tmp_path, capsys):

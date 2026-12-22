@@ -537,7 +537,7 @@ class MapService:
                     self._event(run, "index_failed", message=f"{index['state']}: {index['reason']}")
                 if format == "sqlite":
                     from daodan.core import pipeline
-                    piped = pipeline.run(run / state["snapshot"]["path"], discovery_only=True, fast_scan=True)
+                    piped = pipeline.initial_map(run / state["snapshot"]["path"])
                     scanned = piped[pipeline.FindModules.NAME]
                     if "failed" in scanned:
                         self._event(run, "modules_failed", message=str(scanned["failed"])[:MAX_MESSAGE])
@@ -1282,6 +1282,8 @@ class MapService:
             raise ValueError("stale-callers requires base_run_id")
         with self._operation():
             candidate_run, _, candidate, _ = self._bound_run(run_id)
+            if gate := snapshot.query_gate(candidate.path):
+                return gate
             base_run, _, base, _ = self._bound_run(base_run_id)
             return dict(semantic_store.build_stale_callers(base, candidate, limit=limit,
                         base_engine_store=self._engine_store(base_run, base_engine_store),

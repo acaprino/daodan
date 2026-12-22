@@ -158,3 +158,31 @@ the three references and refuses every empty or wrong answer tried.
 - OpenRouter serves Qwen 4 from endpoints of different precision ([stack-review](../stack-review/README.md)). The arms
   alternate for this reason, which spreads the effect and does not remove it.
 - `impact` follows the calls written in the source. A framework's own calls are outside it, and the request says so.
+
+## D15.2 · Common data across surfaces
+
+On a published Python snapshot, change one function signature, refresh
+and compare the shared fields on the resulting revision. Change it again
+without refreshing. A current query must then ask for a refresh and return
+no impact from the previous snapshot. The historical base remains usable
+in a comparison. For a constrained packet, require the included evidence
+and the identity and reason for each deferred item.
+
+[The initial check](https://modal.com/apps/alfio-caprino/main/ap-KVTIod2YczVgXDDQ5rhMO4)
+returned a caller comparison after an edit. Both adapters now use the same
+candidate freshness check. [Six focused checks](https://modal.com/apps/alfio-caprino/main/ap-sONeq5leW2PwnZt3SfNEyf)
+and [the broader suite](https://modal.com/apps/alfio-caprino/main/ap-n5Lmc5WtdB95xAQIW9y1zq)
+passed (277 tests and 110 subtests, 5 skipped).
+
+- [Search](../../tests/test_codebase_map_working_run.py) agrees in the CLI,
+  MCP service and the App's actual search tool. File and symbol differences,
+  symbols by range, callers and edit impact agree between CLI and MCP.
+  The App uses the same service. It exposes no separate button for each query.
+- [Packet limits](../../tests/test_codebase_map_context_packet.py) preserve
+  the deferred block and its reason without including its content.
+- [Discovery](../../tests/test_codebase_map_pipeline.py) defers the build
+  and route commands to the background pass for the default CLI write, as
+  on the other surfaces. A standalone CLI write retains its foreground tools.
+
+These checks require no model. The comparison of model quality and cost
+on Linkding remains a separate experiment.

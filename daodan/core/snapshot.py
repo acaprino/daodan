@@ -22,9 +22,9 @@ Subcommands:
         Write a structural snapshot; reuse parses only after checking file bytes.
         Also builds the lexical index, the module graph and the pre-map beside it
         (`--no-index` skips the first, `--no-modules` the other two; `modules.py` owns
-        the graph, `premap/` the pre-map built on it), then
-        starts the call-resolution engine pass in the background (`--no-engine`
-        skips it; `resolve_edges.py` owns it).
+        the graph, `premap/` the pre-map built on it). By default the background
+        engine pass runs the deferred build and route tools (`resolve_edges.py`).
+        With `--no-engine`, standalone discovery keeps those tools and skips the pass.
     diff <parent_run> <target> --out <run_dir>
         Diff a parent run's snapshot against the worktree; write changes.json/changes.md.
     carry <parent_run> <run_dir>
@@ -1561,7 +1561,7 @@ def _refresh_locked(root: Path, published: Path, working: Path) -> dict:
         index = retrieval.ensure_index(manifest)
         if index["state"] != "fresh":
             raise ValueError(f"index: {index['state']}: {index.get('reason', '')}")
-        piped = pipeline.run(manifest, discovery_only=True, fast_scan=True)
+        piped = pipeline.initial_map(manifest)
         scanned = piped[pipeline.FindModules.NAME]
         if "failed" in scanned:
             raise ValueError(f"modules: {scanned['failed']}")
@@ -1803,8 +1803,8 @@ def cmd_write(args: argparse.Namespace) -> int:
     if not getattr(args, "no_modules", False):
         # The steps to `find_entry_points`: the stack, structure and module stack, then the entry points.
         from daodan.core import pipeline
-        piped = pipeline.run(Path(args.out), discovery_only=True,
-                             allow_all_hosts=getattr(args, "allow_all_hosts", False))
+        piped = pipeline.initial_map(Path(args.out), standalone=getattr(args, "no_engine", False),
+                                     allow_all_hosts=getattr(args, "allow_all_hosts", False))
         scanned = piped[pipeline.FindModules.NAME]
         if "failed" in scanned:
             print(f"modules: {scanned['failed']}", file=sys.stderr)
@@ -1974,6 +1974,9 @@ def cmd_symbols_at(args: argparse.Namespace) -> int:
 def cmd_stale_callers(args: argparse.Namespace) -> int:
     try:
         from daodan.core.semantic_store import build_stale_callers
+        if gate := query_gate(Path(args.manifest)):
+            print(json.dumps(gate, indent=2, sort_keys=True))
+            return 1
         with ExitStack() as stack:
             candidate = stack.enter_context(open_snapshot(Path(args.manifest)))
             base = stack.enter_context(open_snapshot(Path(args.base)))

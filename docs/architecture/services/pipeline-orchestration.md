@@ -50,8 +50,10 @@ the code meets it.
 
 - **`fast_scan`.** `Context.fast_scan` is not in the contract. With it the run has no container runner
   (`Context.runner` is `None`): a source of step 4 or 6 that has commands ends `not_run` with the gap `model_not_run`.
-  The MCP run creation and the snapshot refresh use it for discovery. The engine pass can then run the
-  whole pipeline with a runner.
+  The App, MCP run creation, snapshot refresh and default CLI write share
+  `pipeline.initial_map`. The engine pass can then run the whole pipeline
+  with a runner. A standalone CLI write (`--no-engine`) keeps the build
+  and route commands in discovery.
 - **Other step names.** `events.read` also accepts the six names of `events.LEGACY` (`stack`, `scan`, `parse`,
   `analyze`, `dynamic`, `union`) in a journal and returns the step id for each.
 - **Closing open steps.** `events.close_open` closes every step and analyzer the journal shows started and not ended,

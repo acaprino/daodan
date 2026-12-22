@@ -737,6 +737,11 @@ def analysis_scope(manifest: Path, *, allow_all_hosts: bool = False):
         yield project if flagged else None
 
 
+def initial_map(manifest: Path, *, standalone: bool = False, allow_all_hosts: bool = False) -> dict:
+    """Defer build and route commands to the engine pass. A standalone CLI discovery has no later pass."""
+    return run(manifest, discovery_only=True, fast_scan=not standalone, allow_all_hosts=allow_all_hosts)
+
+
 def run(manifest: Path, listeners=(), *, start: str | None = None, stop: str | None = None,
         report_path: Path | None = None, fast_scan: bool = False, run_commands: str | None = None,
         allow_all_hosts: bool = False, discovery_only: bool = False, registry: Registry = REGISTRY) -> dict:

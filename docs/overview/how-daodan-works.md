@@ -482,7 +482,7 @@ language's edges as its stage ends.
 
 | Entry point | Project | Steps 1–4, 6 and 9, in the calling process | Steps 5 and 7–9 |
 |---|---|---|---|
-| `daodan snapshot write PROJECT --out OUT/manifest.sqlite` | A local folder | Discovery with the selected build and route tools | Engine pass unless `--no-engine` is set |
+| `daodan snapshot write PROJECT --out OUT/manifest.sqlite` | A local folder | Fast discovery by default. Standalone `--no-engine` keeps the selected build and route tools in discovery | Engine pass unless `--no-engine` is set, including deferred build and route tools |
 | MCP: `codebase_map_create_run` of `daodan mcp --project DIR` | A local folder | Fast discovery | Engine pass unless `engine=false`, including deferred build and route tools |
 | The App: `daodan app` | A public GitHub repository and branch, cloned shallowly into the App's work folder | As MCP | Engine pass; a pass the person starts again runs what they chose (`chosen`) |
 | After an edit: `daodan mcp --hook`, the Codebase Map plugin's PostToolUse hook | The project of the published MCP run | Fast discovery, reusing unchanged files | Engine pass |
