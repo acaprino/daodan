@@ -1,11 +1,11 @@
-name: Regenerate the reference examples
+name: Check the reference examples at their pinned commits
 on:
   push:
     branches: [codex/reference-corpus-d82ba3c8]
 permissions:
   contents: read
 jobs:
-  generate:
+  citations:
     if: github.repository == 'acaprino/daodan'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -17,55 +17,77 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m pip install -q pytest tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
-      - run: python -m pytest -q tests/references/
-      - name: Regenerate project files with the pinned tree for changed declarations
+      - name: Read only the cited paths from each public project
         env:
-          GH_TOKEN: ${{ github.token }}
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_LFS_SKIP_SMUDGE: '1'
         run: |
           PYTHONPATH=tests/references python -u - <<'PY'
-          import verify_corpus as v, real_references as r, project_files as p
-          import os
-          api = v.GitHubBlobFetcher(token=os.environ['GH_TOKEN'])
-          refresh = set(["bookstack","caprine","clap","glances","ice-macos","jellyfin","lapce","mantine","mattermost-mobile","mremoteng","owncast","plausible","polar","rich","symfony-demo","uptime-kuma","whisper-webui","yaak","yazi","zustand"])
-          failed = []
-          for case in r.cases():
+          import json, tempfile, subprocess, re, concurrent.futures
+          from pathlib import Path
+          import reference, real_references as r, verify_corpus as v
+          def check(case):
               folder, source, system, graph, commands, expected = v._case_files(case)
+              repo, rev = source['repo'], source['commit']
+              assert re.fullmatch(r"https://github.com/[\w.-]+/[\w.-]+/?",repo) and re.fullmatch(r"[a-f0-9]{40}",rev)
+              assert rev == system['commit']
+              with tempfile.TemporaryDirectory() as work:
+                  root = Path(work)
+                  def git(*args, data=None):
+                      return subprocess.run(['git','-c','core.hooksPath=/dev/null','-c','core.symlinks=false','-C',work,*args],input=data,check=True,capture_output=True,timeout=100).stdout
+                  git('init','-q')
+                  git('remote','add','origin',repo)
+                  git('config','remote.origin.promisor','true')
+                  git('config','remote.origin.partialclonefilter','blob:none')
+                  git('fetch','-q','--no-tags','--depth=1','--filter=blob:none','origin',rev)
+                  files, dirs = set(), set()
+                  for row in git('ls-tree','-r','-t','-z',rev).decode().split('\0'):
+                      if row:
+                          label, path = row.split('\t',1)
+                          if label.split()[1]=='blob': files.add(path)
+                          if label.split()[1]=='tree': dirs.add(path)
+                  # Sparse checkout of cited files only, plus the directories in the reference checks.
+                  places = [a[1] for a in v._collect_veracity_checks(system,graph,commands)[0]]
+                  places.extend(r._places(graph))
+                  places.extend(a['at'] for a in (r._secrets(case) or {}).get('secrets',[]))
+                  selected = set()
+                  for p in places:
+                      parsed = r.parse_place(p)
+                      if not parsed: continue
+                      path = parsed[0].rstrip('/')
+                      if path in files: selected.add(path)
+                      if path in dirs: (root/path).mkdir(exist_ok=True,parents=True)
+                  if selected:
+                      git('--literal-pathspecs','checkout','-q',rev,'--pathspec-from-file=-','--pathspec-file-nul',data='\0'.join(sorted(selected)).encode()+b'\0')
+                  class Source:
+                      def tree(self,repo,rev): return files, dirs, ''
+                      def raw_blob(self,repo,rev,path): return (root/path).read_text(encoding="utf-8",errors="replace")
+                      def blobs(self,repo,rev,paths): return {path:(self.raw_blob(repo,rev,path),None) for path in paths}
+                  groups = {
+                      'L3':v.check_l3_completeness(case,files,dirs),
+                      'L4':v.check_l4_veracity(case,Source()),
+                      'SYSTEM':reference.check(system,root)['problems'],
+                      'SHAPE':r.shape(case)+r.commands_shape(case)+r.secrets_shape(case),
+                      'GRAPH':r.cited(case,root), 'COMMAND':r.commands_cited(case,root), 'SECRET':r.secrets_cited(case,root)
+                  }
+                  print("CHECK",case,*[k+'='+str(len(vv)) for k,vv in groups.items()])
+                  for name, errors in groups.items():
+                      for e in errors[:5]:
+                          detail = str(e).split(' does not hold')[0].split(' has=')[0].split('does not contain')[0][:130]
+                          print("ISSUE",case,name,detail if name!='SECRET' else 'secret citation')
+                  return sum(map(len,groups.values()))
+          def safe(case):
               try:
-                  if case in refresh:
-                      files, dirs, when = api.tree(source["repo"],source["commit"],case=case)
-                  else:
-                      files, dirs, when = p.existing_tree(folder / f'{case}.daodan')
-                  p.write_from_tree(case, files, when, trees=dirs, strict=True)
-              except Exception as exc:
-                  failed.append(case)
-                  print('GEN', case, type(exc).__name__, str(exc)[:155])
-          print('Generated',len(r.cases()) - len(failed),'references')
-          if failed:
-              raise SystemExit(1)
+                  return check(case)
+              except Exception as e:
+                  print('UNREAD',case,type(e).__name__,e.cmd[7] if isinstance(e,subprocess.CalledProcessError) else '')
+                  return 1
+          first = ["zustand","javapoet","saaskit-deno","flutter-wonderous","fluent-m3u8","notepad-next","bottom","qwik-city-movies","epic-stack","full-stack-fastapi","nx-examples","graphiql","chakra-ui","uptime-kuma","linkwarden","beekeeper-studio","actual","mantine","bruno","ionic-react-conference","yaak","sharex","eshop-support","jasontaylor-cleanarchitecture","winui-gallery","files-winui","ardalis-cleanarchitecture","asynqmon","bandwhich","geolibre","glances","gotify","halloy","harlequin","htop","jjui","kotlinconf","litestar-fullstack","locust","mealie","netbox","opengym","paperless-ngx","pdfsam","qbitwebui","quarkus-super-heroes","rn-template-obytes","wallabag","kuvasz","posting","mitmproxy","eshop","express","hono","spring-boot-admin","simplenote-electron","bluesky-social-app","bookstack","caprine","clap","got","ice-macos","jellyfin","lapce","localsend","mattermost-mobile","mremoteng","owncast","plausible","polar","rich","spotify-player","symfony-demo","tiny-rdm","vaultwarden","whisper-webui","yazi"]
+          cases = first + [c for c in r.cases() if c not in first]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
+              count = sum(ex.map(safe,cases))
+          print('Checked', len(cases), 'projects with',count,'findings')
+          if count: raise SystemExit(1)
           PY
-      - run: python tests/references/verify_corpus.py --all --layers 1,2
-      - run: python tests/references/case_pages.py
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: daodan-examples
-          path: examples/*/*.daodan
-          if-no-files-found: error
-          retention-days: 7
-  save:
-    needs: generate
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: daodan-examples
-          path: examples
-      - name: Save only the regenerated project files on this working branch
-        run: |
-          git add -u -- 'examples/*/*.daodan'
-          test "$(git diff --cached --name-only | wc -l)" = "$(git ls-files 'examples/*/*.daodan' | wc -l)"
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Regenerate all reference projects with the Daodan writer'
-          git push origin HEAD:refs/heads/codex/reference-corpus-d82ba3c8
