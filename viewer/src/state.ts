@@ -3,14 +3,14 @@ import type { MapKept } from './kept.ts';
 import { normalizeNatureMode, normalizeNatures, toggleNature } from './natures.ts';
 import type { Nature, NatureMode } from './natures.ts';
 import { normalizeProfile, reconcileProfile } from './profiles.ts';
-import { blockGroupOf, closedSet, insideClosed, openWithout, thingById } from './projection.ts';
+import { aroundOf, closedSet, insideClosed, openWithout, thingById } from './projection.ts';
 import type { FlowSummary, View, ViewEdge } from './projection.ts';
 
 // What the inspector shows when no node or edge is chosen: the flow or the project, the one asked for last.
 export type Panel = 'flow' | 'project' | null;
 export type ExplorerState = {
   open: string[];
-  around: string | null;  // the thing the graph is drawn around where it is too large to lay out whole (`part.ts`); empty: none chosen; null: the whole graph
+  around: string[] | null;  // the things the graph is drawn around where it is too large to lay out whole (`part.ts`); empty: none chosen; null: the whole graph
   selected: string | null;
   selectedEdge: string | null;
   edgeInFlow: boolean;
@@ -30,7 +30,7 @@ export type Action =
   | { type: 'selectEdge'; id: string | null; keepFlow?: boolean }
   | { type: 'toggleGroup'; id: string; view?: View | null }
   | { type: 'closeGroups' }
-  | { type: 'part' }
+  | { type: 'part'; view?: View | null }
   | { type: 'filter'; text: string }
   | { type: 'toggleNature'; nature: Nature }
   | { type: 'natureMode'; mode: NatureMode }
@@ -75,7 +75,7 @@ export function shownDetails(state: ExplorerState): 'node' | 'edge' | Panel {
 const underChoice = (panel: Panel): Panel => (panel === 'project' ? null : panel);
 
 // Where a part of the graph is drawn, it follows what the person chooses, opens or closes.
-const follow = (around: string | null, id: string | null): string | null => (around === null || id === null ? around : blockGroupOf(id) ?? id);
+const follow = (around: string[] | null, id: string | null): string[] | null => (around === null || id === null ? around : aroundOf(id));
 
 export function reduce(state: ExplorerState, action: Action): ExplorerState {
   switch (action.type) {
@@ -119,8 +119,11 @@ export function reduce(state: ExplorerState, action: Action): ExplorerState {
     }
     case 'closeGroups':
       return { ...state, open: [], selectedEdge: null, edgeInFlow: false, warning: null };
-    case 'part':  // around what the person looks at: the thing chosen, else the group opened last
-      return { ...state, around: follow('', state.selected ?? state.open.at(-1) ?? null) };
+    case 'part': {  // around what the person looks at: the thing chosen, else the ends of the relation chosen and the group opened last
+      const edge = action.view?.edges.find((item, index) => viewEdgeId(item, index) === state.selectedEdge);
+      const opened = state.open.at(-1);
+      return { ...state, around: state.selected !== null ? aroundOf(state.selected) : [...(edge ? [edge.source, edge.target] : []), ...(opened === undefined ? [] : aroundOf(opened))] };
+    }
     case 'filter':
       return { ...state, filter: action.text };
     case 'toggleNature':

@@ -150,7 +150,7 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
         {!hasItems
           ? <Empty fill title="Nessun elemento visibile." action={filtersActive && <Button variant="outline" size="sm" onClick={reset}>Azzera filtri</Button>} />
           : graph.failure !== null
-          ? <NotLaidOut cause={graph.failure} retry={graph.retry} showPart={tooLarge(drawing) && (() => dispatch({ type: 'part' }))}
+          ? <NotLaidOut cause={graph.failure} retry={graph.retry} showPart={tooLarge(drawing) && (() => dispatch({ type: 'part', view }))}
               actions={open.length > 0 && <Button variant="ghost" onClick={() => dispatch({ type: 'closeGroups' })}>Chiudi i gruppi aperti</Button>} />
           : !scene
           ? <Progress aria-label="Dispongo il grafo…" valueText="Dispongo il grafo…" value={null} />

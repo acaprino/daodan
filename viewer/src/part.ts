@@ -6,6 +6,7 @@ import type { ViewNode } from './projection.ts';
 type Node = Pick<ViewNode, 'id' | 'group' | 'files' | 'location'>;
 type Group = { id: string; parent: string | null };
 type Line = { source: string; target: string };
+export type Direction = 'out' | 'in' | 'both';
 type Slice<N extends Node, G extends Group, E extends Line> = { nodes: N[]; open: G[]; edges: E[] };
 
 // About the size of `polar`, a real graph ELK places in a sixth of its time: benchmarks/codebase-explorer, «Real graphs on the page».
@@ -25,10 +26,10 @@ export function* byDistance(start: readonly string[], next: (level: readonly str
 }
 
 // It starts from the things `wanted` or, where the graph has none of them, from its node with most relations. Of what is equally near, what
-// has most lines comes first, and where something is left out nothing farther is drawn. `around` is the first of the start: absent where
-// the graph is whole.
-export function partAround<N extends Node, G extends Group, E extends Line>(graph: Slice<N, G, E>, wanted: readonly string[]): Slice<N, G, E> & { around?: string } {
-  if (!tooLarge(graph)) return graph;
+// has most lines comes first, and where something is left out nothing farther is drawn. With a `direction` it follows the lines that way
+// alone, and draws nothing they do not lead to. `around` is the first of the start: absent where the graph is whole.
+export function partAround<N extends Node, G extends Group, E extends Line>(graph: Slice<N, G, E>, wanted: readonly string[], direction: Direction = 'both'): Slice<N, G, E> & { around?: string } {
+  if (direction === 'both' && !tooLarge(graph)) return graph;
   const holderOf = new Map([...graph.nodes.map(node => [node.id, node.group] as const), ...graph.open.map(group => [group.id, group.parent] as const)]);
   const ids = [...holderOf.keys()];
   const lines = new Map<string, E[]>(ids.map(id => [id, []]));
@@ -40,13 +41,14 @@ export function partAround<N extends Node, G extends Group, E extends Line>(grap
     const holder = holderOf.get(id) ?? null;
     return holder !== null && held.has(holder) ? [holder, ...framesOf(holder)] : [];
   };
-  const beside = (id: string) => [...linesOf(id).flatMap(edge => [edge.source, edge.target]), ...(held.get(id) ?? []), ...framesOf(id)];
+  const ledTo = (id: string) => linesOf(id).flatMap(edge => [...(direction === 'in' ? [] : [edge.target]), ...(direction === 'out' ? [] : [edge.source])]);
+  const beside = (id: string) => [...ledTo(id), ...(held.get(id) ?? []), ...framesOf(id)];
   const start = wanted.filter(id => holderOf.has(id));
   if (!start.length) start.push(rootOf(graph, wanted[0] ?? ''));
 
   const shown = new Set<string>();
   let drawn = 0;
-  for (const level of [...byDistance(start, near => near.flatMap(beside)), ids]) {  // last, what nothing leads to
+  for (const level of [...byDistance(start, near => near.flatMap(beside)), ...(direction === 'both' ? [ids] : [])]) {  // last, what nothing leads to
     let all = true;
     if (shown.size) level.sort((a, b) => linesOf(b).length - linesOf(a).length);
     for (const id of level) {

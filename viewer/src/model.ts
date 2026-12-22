@@ -10,6 +10,7 @@ import { profileParam } from './profiles.ts';
 import { filterView, parseFlowDetail, parseFlowList, parseView } from './projection.ts';
 import type { FilteredView, FlowDetail, FlowSummary, View } from './projection.ts';
 import { initialState, reduce } from './state.ts';
+import { useLastFlow } from './useLastFlow.ts';
 
 // What the page is doing: there is no run, the view cannot be read, it is being read, or it is shown.
 export type Phase = 'none' | 'failed' | 'loading' | 'ready';
@@ -191,12 +192,13 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
   const scopedFlow = flowDetails.scope === flowScope ? flowDetails.byOpen[viewOpenKey] ?? null : null;
   const flowFailure = typeof scopedFlow === 'string' ? scopedFlow : '';
   const activeFlow = typeof scopedFlow === 'string' ? null : scopedFlow;
-  const followed = state.around === null ? null : activeFlow;
+  const lastFlow = useLastFlow(activeFlow, state.flow);
+  const followed = state.around === null ? null : lastFlow;
   const visible = useMemo<FilteredView>(() => {
     if (!view) return { nodes: [], open: [], edges: [], filtered: 0 };
     const found = filterView(view, state.filter, state.selected);
     if (state.around === null) return found;
-    const part = partAround(found, [state.around, ...flowEnds(followed)]);
+    const part = partAround(found, [...state.around, ...flowEnds(followed)]);
     return { ...part, filtered: view.nodes.length - part.nodes.length };
   }, [view, state.filter, state.selected, state.around, followed]);
   const ready = view !== null && failure === '';

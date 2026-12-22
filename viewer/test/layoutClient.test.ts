@@ -21,17 +21,19 @@ class FakeWorker implements WorkerLike {
 const graph = { nodes: [{ id: 'a', width: 10, height: 10 }], edges: [] };
 const layout = (x: number): Layout => ({ nodes: { a: { x, y: 0, width: 10, height: 10 } }, edges: {} });
 
-test('a request answered after a newer one is rejected as superseded', async () => {
+test('a request superseded by a newer one is rejected, and the worker that computes it is ended', async () => {
   const workers: FakeWorker[] = [];
   const client = createLayoutClient(() => { const worker = new FakeWorker(); workers.push(worker); return worker; });
   const first = client.request(graph, 'RIGHT');
   const second = client.request(graph, 'RIGHT');
-  const [worker] = workers;
-  worker.answer(worker.posted[1].id, layout(2));
-  worker.answer(worker.posted[0].id, layout(1));  // late answer of the first request: dropped
+  assert.deepEqual([workers.length, workers[0].terminated], [2, true]);  // ELK cannot be interrupted, and the newer request does not wait behind it
+  workers[0].answer(workers[0].posted[0].id, layout(1));  // late answer of the first request: dropped
+  workers[1].answer(workers[1].posted[0].id, layout(2));
   await assert.rejects(first, (error: unknown) => error instanceof LayoutError && error.reason === 'superseded');
   assert.equal((await second).nodes.a.x, 2);
-  assert.equal(workers.length, 1);
+  const third = client.request(graph, 'RIGHT');  // nothing computes: the same worker
+  workers[1].answer(workers[1].posted[1].id, layout(3));
+  assert.deepEqual([(await third).nodes.a.x, workers.length], [3, 2]);
 });
 
 test('a layout past its deadline ends the worker and the next request gets a new one', async () => {

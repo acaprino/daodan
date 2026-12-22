@@ -100,9 +100,9 @@ function Key() {
   const flow = s.kept.screen === 'graph' && s.activeFlow?.flow === s.activeFlowRef ? s.activeFlow : null;
   const things = useMemo(() => {
     const nodes = s.kept.screen === 'graph' ? shown?.nodes : s.graph?.nodes;
-    const open = s.kept.screen === 'graph' ? s.graph?.open : [];
+    const open = s.kept.screen === 'graph' ? shown?.open : [];
     return [...(nodes ?? []), ...(open ?? [])];
-  }, [s.kept.screen, shown?.nodes, s.graph?.nodes, s.graph?.open]);
+  }, [s.kept.screen, shown?.nodes, shown?.open, s.graph?.nodes]);
   const entries = useMemo(() => legendFor(things, edges ?? [], flow), [things, edges, flow]);
   return entries.length > 0 && <GraphLegend aria-label={KEY} entries={entries} />;
 }

@@ -5,7 +5,7 @@ import type { Nature } from '../src/natures.ts';
 import { byDistance, partAround } from '../src/part.ts';
 import { edgeProfileLabel, normalizeProfile, profileParam } from '../src/profiles.ts';
 import { isMoreBlock } from '../src/projection.ts';
-export { openWithout, rootOf, toggledGroup } from '../src/projection.ts';
+export { aroundOf, openWithout, rootOf, toggledGroup } from '../src/projection.ts';
 import type { NodeSources, ScreenFlow, ViewGap } from '../src/projection.ts';
 import { number, plural, proofLabel, relationCounts, relationKind, STATUS_LABEL, SURFACE_LABEL } from '../src/words.ts';
 import { analysisNameOf } from './project.ts';
@@ -67,7 +67,7 @@ export const thingById = (graph: Graph | null, id: string): Thing | undefined =>
   graph?.nodes.find(n => n.id === id) ?? graph?.open.find(group => group.id === id);
 export const nodeById = (graph: Graph, id: string): GraphNode | undefined => graph.nodes.find(n => n.id === id) ?? graph.nodes[0];
 
-type Filters = Pick<Kept, 'graphSearch' | 'graphRoot' | 'graphDirection' | 'graphDepth' | 'graphKind'>;
+type Filters = Pick<Kept, 'graphSearch' | 'graphRoot' | 'graphDirection' | 'graphDepth' | 'graphAround' | 'graphKind'>;
 export const filtersOn = (kept: Filters & Partial<Pick<Kept, 'natures' | 'graphProfile'>>) =>
   kept.graphSearch !== '' || kept.graphDirection !== 'both' || kept.graphDepth !== 'all' || kept.graphKind !== 'all' || (kept.natures?.length ?? 0) > 0 || Boolean(kept.graphProfile);
 // What is in view of the graph; `around`: the thing a part of it is drawn around (`near`).
@@ -99,7 +99,7 @@ export function visibleGraph(graph: Graph, kept: Filters, project: Project | nul
   }
   const ids = new Set([...nodes.map(n => n.id), ...graph.open.map(group => group.id)]);  // an open group holds the arrows of its own
   const shown = { nodes, open: graph.open, edges: edges.filter(e => ids.has(e.source) && ids.has(e.target)) };
-  return kept.graphDepth === 'near' ? partAround(shown, [kept.graphRoot, ...followed]) : shown;
+  return kept.graphDepth === 'near' ? partAround(shown, [...kept.graphAround, ...followed], kept.graphDirection) : shown;
 }
 
 // The logo of a thing: its own, or that of the framework its files declare.

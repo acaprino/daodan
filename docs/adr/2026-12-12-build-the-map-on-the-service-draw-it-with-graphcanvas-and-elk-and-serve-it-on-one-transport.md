@@ -78,12 +78,12 @@
 - The map's graph, in the explorer and in the App's graph screen, is laid out by ELK (`elkjs`), node positions and
   edge routes, in a Web Worker (`viewer/src/layout.worker.ts`, through `viewer/src/useLayout.ts`). A layout that takes
   more than 5,000 ms ends its worker, and the page offers a recoverable state (`createLayoutClient` in
-  `viewer/src/layoutClient.ts`). The App's preview of the graph while it takes shape (`viewer/app/preview.tsx`),
+  `viewer/src/layoutClient.ts`). A layout asked while another runs ends that worker too. The App's preview of the graph while it takes shape (`viewer/app/preview.tsx`),
   which opens no group, lets `GraphCanvas` lay it out.
 - From that state the person goes on without reloading: «Mostra una parte del grafo» («Show a part of the graph») draws
   what is nearest to the thing they look at (`partAround` in `viewer/src/part.ts`), at most 150 nodes and open groups
   and 350 arrows. The part follows what they choose, open or close, says how many nodes it leaves out and ends with
-  «Azzera filtri» («Clear filters»). It takes nodes and arrows out of the view and computes none: an arrow keeps its
+  «Azzera filtri» («Clear filters»). With a direction chosen in the App it follows the arrows that way alone. It takes nodes and arrows out of the view and computes none: an arrow keeps its
   id, grade and evidence, and one that would pass through a node left out is not drawn. The 5,000 ms stay.
 - The layout is incremental with ELK's own options: `elkGraphOf` (`viewer/src/elkGraph.ts`) gives the nodes that stay
   their previous `elk.position`, turns on the `INTERACTIVE` cycle breaking and layering of `layered` and its

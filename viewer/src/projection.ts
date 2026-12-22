@@ -176,6 +176,12 @@ export function blockGroupOf(id: string): string | null {
   return id.slice(5, hash);
 }
 
+// What a part of the graph is drawn around once `id` is chosen, opened or closed (`part.ts`): a block with its group, which stays when the block opens.
+export function aroundOf(id: string): string[] {
+  const group = blockGroupOf(id);
+  return group === null ? [id] : [group, id];
+}
+
 // Hidden item count on a `more:` block («altri N»): reads N from the server's label, falling back to held files or members.
 export function blockCount(node: { id: string; kind?: string; name: string; files: readonly string[]; members?: readonly string[] }): number | undefined {
   if (!isMoreBlock(node)) return undefined;
@@ -192,7 +198,7 @@ export const thingById = (view: View | null, id: string | null): Thing | undefin
 export const markOf = (thing: Thing): string | undefined =>
   (isOpenGroup(thing) ? null : thing.mark) ?? frameworkMark(thing.projects ?? []);
 
-// The node a graph is read from when the one kept is not in it: the one with most relations, inside a group just opened first.
+// The node a graph is read from when the one kept is not in it: the one with most relations, inside the group or the block just opened first.
 export function rootOf(graph: { nodes: readonly Pick<ViewNode, 'id' | 'group' | 'files' | 'location'>[]; edges: readonly Pick<ViewEdge, 'source' | 'target'>[] }, kept: string): string {
   if (graph.nodes.some(n => n.id === kept)) return kept;
   const degree = new Map<string, number>();
@@ -201,7 +207,8 @@ export function rootOf(graph: { nodes: readonly Pick<ViewNode, 'id' | 'group' | 
     if (e.target !== e.source) degree.set(e.target, (degree.get(e.target) ?? 0) + 1);
   }
   const related = (id: string) => degree.get(id) ?? 0;
-  const inside = graph.nodes.filter(n => n.group === kept);
+  const group = blockGroupOf(kept) ?? kept;
+  const inside = graph.nodes.filter(n => n.group === group);
   return [...(inside.length ? inside : graph.nodes)].sort((a, b) =>
     outside(a) - outside(b) || related(b.id) - related(a.id) || b.files.length - a.files.length)[0]?.id ?? '';
 }
