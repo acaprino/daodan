@@ -6,8 +6,6 @@ name: Windows isolation
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-von36l]
 
 permissions:
   contents: read

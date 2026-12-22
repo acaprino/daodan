@@ -1,0 +1,113 @@
+name: Pilot on WSL 2
+
+# The pilot without a model (`benchmarks/module-runtime/modal_corpus.py`, mode `baseline`) in a WSL 2 distribution of a
+# hosted runner: the image, the driver and the container shape of the Modal run, on a public repository at no cost.
+# One run, which the owner approved on 22 December 2026 as an exception to AGENTS.md. This file does not stay.
+
+on:
+  push:
+    branches: [claude/project-thread-von36l]
+    paths: [.github/workflows/wsl-pilot-case.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  rootfs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The image of modal_corpus.py as a root filesystem
+        run: |
+          cat > case.sh <<'SCRIPT'
+          #!/bin/sh
+          # case.sh check | case.sh run <KIRI_EXPLORE> < source.json, with none of this machine's variables
+          cd /repo || exit
+          clean() {
+            env -i HOME=/root LANG=C.UTF-8 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+              PYTHONPATH=/repo DAODAN_CATALOG_VM=1 "$@"
+          }
+          case $1 in
+            check)
+              for file in /proc/version /proc/self/cgroup /sys/fs/cgroup/cgroup.controllers /sys/kernel/security/lsm \
+                /sys/module/apparmor/parameters/enabled; do echo "$file: $(cat $file 2>&1)"; done
+              df -h /
+              clean python -B -c 'from daodan.core import container
+          print("container shape", container.shape(container.free_memory()))
+          engine = container.find_engine()
+          print(engine.name)
+          engine.stop()'
+              ;;
+            run) clean KIRI_EXPLORE="$2" python -B benchmarks/module-runtime/modal_corpus.py "$(cat)" baseline ;;
+          esac
+          SCRIPT
+          cat > "$RUNNER_TEMP/Dockerfile" <<'IMAGE'
+          FROM python:3.13-slim-bookworm
+          RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates coreutils findutils \
+              iproute2 nftables procps kmod util-linux xz-utils git && rm -rf /var/lib/apt/lists/*
+          COPY pyproject.toml /tmp/pyproject.toml
+          RUN pip install --no-cache-dir uv==0.11.28 && uv pip install --system --no-cache -r /tmp/pyproject.toml && pip uninstall -y uv
+          COPY daodan /repo/daodan
+          COPY tests/real_build_tools.py benchmarks/gui-python/window_handlers.py benchmarks/module-runtime/observer_suites.py \
+              benchmarks/module-runtime/modal_corpus.py /repo/benchmarks/module-runtime/
+          COPY --chmod=755 case.sh /case.sh
+          RUN printf '[boot]\nsystemd=false\n[automount]\nenabled=false\nmountFsTab=false\n[interop]\nenabled=false\nappendWindowsPath=false\n[user]\ndefault=root\n' > /etc/wsl.conf
+          IMAGE
+          docker build -q -f "$RUNNER_TEMP/Dockerfile" -t pilot-case .
+          docker export "$(docker create pilot-case)" > "$RUNNER_TEMP/rootfs.tar"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rootfs
+          path: ${{ runner.temp }}/rootfs.tar
+          retention-days: 1
+
+  case:
+    needs: rootfs
+    runs-on: windows-2025
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {case: paperless-ngx, explore: '0'}
+          - {case: lldap, explore: '0'}
+          - {case: healthchecks, explore: '0'}
+          - {case: alacritty, explore: '0'}
+          - {case: normcap, explore: '0'}
+    env:
+      WSL_UTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rootfs
+          path: ${{ runner.temp }}
+      # 12 GB leave the containers the 4 CPUs and 10 GiB they have in the pilot's VM (`container.shape`); Daodan's engine
+      # needs the kernel's own root cgroup.
+      - name: A WSL 2 distribution of that image
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          Set-Content "$env:USERPROFILE\.wslconfig" '[wsl2]', 'memory=12GB', 'processors=4', 'isolateDistroCgroup=false'
+          wsl --shutdown
+          Get-PSDrive C, D | Format-Table Name, Used, Free
+          $disk = (Get-PSDrive C, D | Sort-Object Free -Descending)[0].Root
+          wsl --import pilot "${disk}pilot" "$env:RUNNER_TEMP\rootfs.tar" --version 2
+          Remove-Item "$env:RUNNER_TEMP\rootfs.tar"
+          wsl --version
+      - name: Daodan's engine starts there
+        timeout-minutes: 10
+        run: wsl -d pilot --exec /case.sh check
+      - name: The case
+        shell: cmd
+        run: wsl -d pilot --exec /case.sh run ${{ matrix.explore }} < examples\${{ matrix.case }}\source.json > result.log
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.case }}
+          path: result.log
+          retention-days: 7
