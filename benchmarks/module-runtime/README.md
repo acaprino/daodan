@@ -806,6 +806,17 @@ uses the Janura benchmark profile, one reader, both types of guidance and at mos
 on the modules that failed. The benchmark flag selects the proposals for this run only. The product
 keeps its normal selection rules. This single pair cannot establish a median or qualify a rollout.
 
+For a separate check of the Janura profile and the planner, use the synthetic package in
+[`live_pilot.py`](../../tests/live_pilot.py). Its README names the same `pytest -q` as its test plan.
+The [22 December 2026 check](https://modal.com/apps/alfio-caprino/main/ap-IVmhrDP0d8XMMg8vLgDNVa)
+kept that command with no gaps. This exercises the response and its validation without running a
+project or measuring a launch. The historical two-profile checks used the older test at `7c1df4cbe`.
+
+```sh
+uv run --no-project --with 'modal[api-proxy-support]' python -m modal run tests/modal_live_llm.py \
+  --args 'tests/live_pilot.py -m live_llm -q -s --tb=short'
+```
+
 ```sh
 export KIRI_PILOT_REPEAT=1 KIRI_VERIFY=1 KIRI_AUTO_APPROVE=1 KIRI_EXPLORE=0 KIRI_READERS=1
 KIRI_CORPUS_ENDPOINT=janura-bench KIRI_CORPUS_LLM=1 KIRI_PLANNER=1 KIRI_SKILLS=both KIRI_CORRECT=3 \

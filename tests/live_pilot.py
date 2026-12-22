@@ -21,11 +21,10 @@ def _reason(gap):
 
 
 @pytest.mark.live_llm
-@pytest.mark.parametrize("profile", ["openrouter-qwen-9b", "openrouter-qwen-27b"])
-def test_pilot_planner_keeps_the_declared_suite(profile, tmp_path):
+def test_pilot_planner_keeps_the_declared_suite(tmp_path):
     """Run the actual planner and checker on a small in-memory plan. No project command is executed."""
-    assert os.environ.get("DAODAN_LIVE_LLM") == "1"
-    assert os.environ.get("OPENROUTER_API_KEY")
+    assert llm_gateway.live_enabled(), "the live pilot requires opt-in and the Janura key"
+    profile = llm_gateway.BENCH_PROFILE
     engine = llm_gateway.remote_engine(profile, seconds=300, data_dir=tmp_path / "config",
                                        mukade_path=os.environ["DAODAN_MUKADE"])
     root = tmp_path / "sample"
