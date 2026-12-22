@@ -203,7 +203,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 54 | D15.1 Compiti comparabili con e senza mappa | W5 | misura | Nessuna |  | Fatta · PR #162 |
 | 55 | D15.2 CLI, MCP e Codebase Map a confronto | W5 | verifica | D15.1 |  |  |
 | 56 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Sì | Fatta · PR #162 |
-| 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 |  |  |
+| 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 |  | In corso · PR #163 |
 | 58 | D28.3 Semplificazione | W5 | correzione | Cancelli W2 e W3, DR-D17, DR-D22 |  |  |
 | 59 | D28.4 Governo e orchestrazione | W5 | correzione | D10.3, DR-D12, DR-D22 |  |  |
 | 60 | D28.5 Release del prodotto minimo | W5 | rilascio | Tutte le attività W0–W5 |  |  |
@@ -218,7 +218,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Sì |  |
 | 70 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna |  | Fatta · PR #162 |
 | 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 |  |  |
-| 72 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna |  |  |
+| 72 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna |  | Fatta · PR #163 |
 | 73 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 |  |  |
 | 74 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | W7 | decisione | D22.2, D16.2 |  |  |
 | 75 | D09.4 Cancelli del motore prima di un nuovo feed | W8 | correzione | D09.2 |  |  |
@@ -427,7 +427,7 @@ Stato dell'area nel foglio: Operativo. Attività: 3, di cui 3 nel prodotto minim
 | --- | --- | --- | --- | --- | --- |
 | 2 | D13.3 Riapertura del progetto nella finestra Windows | W0 | verifica | D18.1 | Da fare |
 | 56 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Fatta · PR #162 |
-| 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 | Da fare |
+| 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 | In corso · PR #163 |
 
 ### 14 File .daodan e cronologia · `daodan-storico-progetto`
 
@@ -514,7 +514,7 @@ Stato dell'area nel foglio: In prova. Attività: 5, di cui 0 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 72 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna | Da fare |
+| 72 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna | Fatta · PR #163 |
 | 73 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 | Da fare |
 | 74 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | W7 | decisione | D22.2, D16.2 | Da fare |
 | 92 | D22.4 Esplorazione guidata nel passo 7, spenta di default (nuova) | W9 | correzione | D22.3 | Da fare |
@@ -3937,6 +3937,7 @@ Chiudi con: numeri o comando pronto, ciò che non hai verificato, stato (complet
 | Sblocca | D28.5, D29.3 (dopo il prodotto minimo) |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
+| Esito | In corso · [PR #163](https://github.com/acaprino/daodan/pull/163). Oltre il limite la mappa e l’App offrono «Mostra una parte del grafo». [Misura sui cinque grafi critici](../../../benchmarks/codebase-explorer/README.md). Manca la prova nel browser, che aspetta le pagine ricostruite su `develop`. |
 | Nel foglio Jira | Sì: livello 2, priorità Medium |
 
 **Obiettivo.** Quando un grafo supera il limite la persona può proseguire senza ricaricare il progetto.
@@ -3968,9 +3969,9 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
 - [ ] Sui casi critici di D13.1 si prosegue senza ricaricare
-- [ ] Espandendo un gruppo le prove conservano i riferimenti originari
-- [ ] Sigrid-check è pulito su src, app, start e pipeline
-- [ ] Verify è verde
+- [x] Espandendo un gruppo le prove conservano i riferimenti originari
+- [x] Sigrid-check è pulito su src, app, start e pipeline
+- [x] Verify è verde
 
 **Scheda originale del foglio Jira.** Titolo: Offrire un recupero quando il grafo supera il limite. Bloccata da: D13.1. Sblocca: Nessuna.
 
@@ -4522,14 +4523,15 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 | Sblocca | D22.2 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
+| Esito | Fatta il 22 dicembre 2026 · [PR #163](https://github.com/acaprino/daodan/pull/163). [Quando un gesto è autorizzato](../../architecture/services/ui-agent/gesto-autorizzato.md): quattro passaggi separati e, per ogni cambiamento, se il gesto è arrivato all’app. |
 | Nel foglio Jira | Sì: livello 1, priorità Low |
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Il protocollo include rifiuto del permesso, schermata cambiata, bersaglio ambiguo e arresto sicuro
-- [ ] La condivisione delle immagini resta disattivata di default
+- [x] Il protocollo include rifiuto del permesso, schermata cambiata, bersaglio ambiguo e arresto sicuro
+- [x] La condivisione delle immagini resta disattivata di default
 
 **Scheda originale del foglio Jira.** Titolo: Definire le condizioni di un gesto autorizzato. Bloccata da: Nessuno. Sblocca: D22.2.
 

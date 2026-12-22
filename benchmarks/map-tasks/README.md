@@ -88,7 +88,7 @@ Fixed for every run:
 | Context limit | 131,072 tokens for both models, the smaller of the two windows, and 16,384 tokens of output for each request |
 | Agent | Claude Code at the version `review-recall/modal_review.py` pins, one `claude -p` session, no subagent, no shell, no web, no settings or plugin of the project |
 | Limits of a run | 60 turns and 1,500 seconds, as in the end-to-end gate of `context-retrieval` |
-| Runs | Three for each model, task and arm, 36 in all, the two arms alternating |
+| Runs | Three for each model, task and arm, 36 in all, the two arms alternating. On Janura the six runs of a task stay in one day, inside the [gateway's hours](../../.mukade/README.md) |
 | Daodan | One commit for all the runs, written in each record |
 
 The agent has no shell, so no code of the project runs outside Daodan's container. This folder never enters the
@@ -110,12 +110,13 @@ Every count comes from the session's `stream-json` events or from the pipeline, 
 | Tokens | `modelUsage` of the last `result` event: input, cache read, cache creation and output, apart and summed. The answers of the tools are inside the input of the next request. A run stopped by its time has no `result`: the sum of its requests' `usage`, a lower bound |
 | Reads | The `tool_use` blocks for each tool name, files and map apart, with the characters of their `tool_result` |
 | Failed attempts | Calls whose `tool_result` has `is_error`. Map answers that are a gap or ask for a refresh. Runs not solved, with the cause and the tokens they spent |
-| Time and cost | Seconds of the session. The four token counts at the endpoint's list price of the day, written in the record. The cost Claude Code prints is not used: it prices a model it does not know as Opus |
+| Time and cost | Seconds of the session. The four token counts at the endpoint's list price of the day, written in the record. Janura has no list price: its runs have tokens and seconds, and no cost. The cost Claude Code prints is not used: it prices a model it does not know as Opus |
 
 A run is invalid when the gateway failed, another model answered, the tools of the `init` event are not those of its
 arm, the map's server did not connect, or the map refused its own run (`fresh` was not said, or a tool answered that
 the bindings differ). It is repeated alone and stays in the report with its cause and cost. The
-third invalid run closes that cell as not measured.
+third invalid run closes that cell as not measured. A run refused outside the gateway's hours is started again inside
+them and is not one of the three.
 
 ## Decision rule
 
@@ -125,7 +126,7 @@ and a task gets one outcome from its three runs in each arm:
 
 | Outcome | When |
 | --- | --- |
-| Saves | All six runs are solved, every `map` run used fewer tokens in total than every `plain` run, and the median cost of `map` is not higher |
+| Saves | All six runs are solved, every `map` run used fewer tokens in total than every `plain` run, and the median cost of `map` is not higher. On Janura, which has no list price, the tokens decide alone |
 | Costs more | All six runs are solved and every `map` run used more tokens than every `plain` run |
 | No difference shown | All six runs are solved, and neither of the two above |
 | Solves more, or less | One arm solved its three runs and the other none |
@@ -138,7 +139,8 @@ Daodan may say that the map saves tokens on these tasks when, with both models, 
 and none costs more or solves less. Otherwise it does not say so, and the outcomes are reported as they are.
 
 The sentence must carry the first indexing: after how many tasks on the same commit the saving repays it, in money and
-in seconds (the cost of the index divided by the median saving of a task), or that it never does. It holds for this
+in seconds (the cost of the index divided by the median saving of a task), or that it never does. For
+Janura it is said in seconds only. It holds for this
 project. A general one needs the same outcome on a second project.
 
 ## Result
@@ -154,9 +156,8 @@ the three references and refuses every empty or wrong answer tried.
   design choice.
 - The task and its answers are public. A model trained after this date may know them.
 - Three runs show only a large difference.
-- The model behind Janura can change from one day to the next, and OpenRouter serves a model from endpoints of
-  different precision ([stack-review](../stack-review/README.md)). The arms alternate for this reason, which spreads
-  the effect and does not remove it.
+- The model behind Janura can change from one day to the next, and nothing in an answer says so. The six runs of a
+  task stay in one day for this reason, with the arms alternating. Two tasks may still have met two models.
 - `impact` follows the calls written in the source. A framework's own calls are outside it, and the request says so.
 
 ## D15.2 · Common data across surfaces
