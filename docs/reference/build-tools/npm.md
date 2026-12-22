@@ -23,7 +23,7 @@ Family: [Node.js](families/node.md).
 | 4 `find_modules` | container | `npm-installed` reads the restored tree with Arborist and looks up eligible direct tags separately | `node_installations` with versions and workspace roots |
 | 5 `link_calls` | container | as the [family](families/node.md#index-step-5-scip-typescript) | |
 | 6 `find_entry_points` | container | the restore, for the framework extractors, as the [family](families/node.md#shared-seed-volumes) | restored packages |
-| 7 `run_and_observe` | container | as the [family](families/node.md#tests-and-apps-step-7); every recorded test script starts with `npm run` | observed call sites, run logs |
+| 7 `run_and_observe` | container | [Recorded scripts](families/node.md#tests-and-apps-step-7) in packages restored with npm use `npm run` | observed call sites, run logs |
 | 9 `check_dependencies` | host | checks lock selections, observed installations and tag targets separately | [Dependency report](../../architecture/steps/09-check-dependencies.md) |
 
 During [npm preparation](../../architecture/services/security.md#before-an-npm-restore), a public lock selection
@@ -74,7 +74,7 @@ timeout 600 sh -c 'npm rebuild'
 Step 7:
 
 ```sh
-npm run "$3"                        # a recorded test script, under the recorder's NODE_OPTIONS
+npm run <script>                    # a recorded test script, under the recorder's NODE_OPTIONS
 npm run build
 npm run dev
 npm run start

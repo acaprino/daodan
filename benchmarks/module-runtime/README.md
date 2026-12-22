@@ -743,6 +743,24 @@ Use `--smoke NORMCAP` for the desktop suite and `--smoke NORMCAP_DBUS` to includ
 - Run `ap-5oODVwHg8U1QldI5hsCcDH` added both proposed D-Bus packages. The portal answered without the
   `org.freedesktop.portal.Screenshot` interface. The same three tests failed and the app stayed blocked.
 
+## Standalone JavaScript suites
+
+The [22 December control](https://modal.com/apps/alfio-caprino/main/ap-lEDOT0LhRR4oA3QzyihWES)
+on `7c1df4cbe` checked two independent pnpm 11 projects outside the five-project pilot.
+Neither reproduced the permission error on Paperless's installed lockfile. Both exposed a different
+problem. The standalone recorder invoked npm despite the pnpm declaration. In Zustand at `5d66d53be`
+the test script then failed to find pnpm (127). In Elk the CI setup could not find pnpm and the test
+also lacked a module from UnoCSS.
+
+Repeat with `pilot.py --groups base-1 --only elk,zustand` on the same pins. Check which manager actually
+invoked the package script, whether the nested pnpm command was available and where the run stopped.
+Keep unrelated failures visible. A change of manager alone earns no successful suite.
+
+The [mixed workspace test](../../tests/test_codebase_map_dynamic_javascript.py)
+[failed before the change](https://modal.com/apps/alfio-caprino/main/ap-vlf3D04ePoXxNbg1owPDef).
+[All 150 recorder, Turbo and preparation tests](https://modal.com/apps/alfio-caprino/main/ap-iso6LS4SztWToOHnAQ2xSL)
+passed with the [shared manager choice](../../docs/adr/2026-12-22-run-recorded-package-tests-with-the-restore-manager.md).
+
 ## What AI adds to command discovery
 
 The [W3 and W7 comparison](../../docs/plans/prodotto-minimo/piano.md#scoperta-dei-comandi-e-verifica-degli-esiti)

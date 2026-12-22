@@ -183,14 +183,20 @@ def memory_kills(log: str) -> set[tuple[int, str, int | None]]:
     return killed
 
 
+def package_manager(scope: dict) -> str:
+    """Run a package script with the manager of the restore that owns the folder."""
+    manager = scope.get("manager")
+    return manager if manager in ("pnpm", "yarn", "bun") else "npm"
+
+
 def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None) -> list[str]:
     """Run each declared suite at the app's cwd. A suite prints its own exit code and stops nothing: the start is
     tried after a failed one too, and the module is then `not_verified` (`runner.run_processes`)."""
     lines = []
     for index, test in enumerate(one.get("verify") or ()):
         argv = test.get("argv")
-        if test.get("script") and scope.get("manager") in ("pnpm", "yarn", "bun"):
-            argv = [scope["manager"], "run", test["script"]]
+        if test.get("script"):
+            argv = [package_manager(scope), "run", test["script"]]
         elif argv and (rewritten := preparation.base.rewrite_argv(
             preparation.TECHNOLOGIES.values(), {**test, "argv": argv}
         )) is not None:

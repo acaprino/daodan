@@ -22,7 +22,7 @@ Family: [Node.js](families/node.md).
 | 4 `find_modules` | host | `build_units._pnpm_workspace` reads the `packages` list; `npm-files` reads the origins in `pnpm-lock.yaml`; `npm-start` names the runner | a unit `pnpm-workspace` with its `members`; `registries`; `starts` and `builds` with `runner: "pnpm"` |
 | 4 `find_modules` | container | Corepack runs `pnpm --recursive list --depth -1 --json`. The workspace's lockfile importers supply the resolved local links | [Package units, membership and local links](families/node.md#model-step-4) |
 | 5, 6 | container | as the [family](families/node.md#restore-then-lifecycle-scripts) | |
-| 7 `run_and_observe` | container | builds and starts run with `pnpm`; recorded test scripts start with `npm run` as the [family](families/node.md#tests-and-apps-step-7) | observed call sites, run logs |
+| 7 `run_and_observe` | container | builds, starts and [recorded test scripts](families/node.md#tests-and-apps-step-7) run with `pnpm` | observed call sites, run logs |
 
 **Which pnpm runs in a folder** (`node.pnpm`,
 [ADR](../../adr/2026-12-10-choose-the-pnpm-version-from-corepack-then-engines-then-the-lockfile.md)):
