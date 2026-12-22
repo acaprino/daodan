@@ -247,14 +247,14 @@ SIGNAL_PATTERNS = {
     # A diff's lines are fragments no parser of these languages reads whole.
     # shortcut: room taken from a bare token (`padding: var(--x)`) reads like any spacing; its producer is what matches.
     "ui_layering": re.compile(
-        r"\bz-?index\b|(?<![\w-])-?z-(?:\d+|\[|\()|\bposition['\"]?\s*:\s*['\"]?(?:fixed|sticky|absolute)\b|"
-        r"\b(?:fixed|sticky|absolute)\s+(?:[\w:-]+\s+)?-?(?:inset|top|bottom|left|right|start|end)-(?:[xy]-)?(?:\d|\[|\(|px\b|full\b|auto\b)|"
-        r"\bisolation\s*:\s*['\"]?isolate\b|\bcreatePortal\b|\bshowModal\s*\(|\bshowPopover\s*\(|\bstartViewTransition\b|"
+        r"\bz-?index\b|(?<![\w-])-?z-(?:\d+|\[|\()|\bposition['\"]?[ \t]*:[ \t]*['\"]?(?:fixed|sticky|absolute)\b|"
+        r"\b(?:fixed|sticky|absolute)[ \t]+(?:[\w:-]+[ \t]+)?-?(?:inset|top|bottom|left|right|start|end)-(?:[xy]-)?(?:\d|\[|\(|px\b|full\b|auto\b)|"
+        r"\bisolation['\"]?[ \t]*:[ \t]*['\"]?isolate\b|\bcreatePortal\b|\bshowModal[ \t]*\(|\bshowPopover[ \t]*\(|\bstartViewTransition\b|"
         r"\boverflow-?anchor\b|\bscrollbar-?gutter\b|"
         r"(?<![\w-])(?:[mp][trblxyse]?|(?:max-|min-)?h|bottom|top)-\[[^\]\s]*(?:calc|max|min)\([^\]\s]*var\(|"
-        r"\b(?:padding|margin|inset|top|bottom|(?:max-|min-)?height)[\w-]*\s*:[^;{}]*\b(?:calc|max|min)\([^;{}]*var\(|"
-        r"\.style\.(?:setProperty\s*\(\s*['\"](?:--|padding|margin|top|bottom|height|transform)|"
-        r"(?:padding|margin|top|bottom|height|overflow|transform|position)\w*\s*=(?!=))", re.IGNORECASE),
+        r"\b(?:padding|margin|inset|top|bottom|(?:max-|min-)?height)[\w-]*[ \t]*:[^;{}\r\n]*\b(?:calc|max|min)\([^;{}\r\n]*var\(|"
+        r"\.style\.(?:(?:set|remove)Property[ \t]*\([ \t]*['\"](?:--|padding|margin|inset|top|bottom|(?:max-|min-)?height|transform)|"
+        r"(?:padding|margin|inset|top|bottom|(?:max|min)?height|overflow|transform|position)\w*[ \t]*=(?!=))", re.IGNORECASE),
     "startup": re.compile(r"\b(__main__|bootstrap|on_startup|lifespan|init_app|configure\(|register\()"),
     "distributed": re.compile(r"\b(requests\.|httpx\.|fetch\(|grpc|kafka|rabbit|celery|sqs|pubsub|publish\(|consume\()"),
     "irreversible": re.compile(r"\b(?:Remove-Item|rm -r|rm -f|rmdir|del |unlink|rmtree|os\.remove|os\.unlink|fs\.rm|"

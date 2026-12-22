@@ -210,35 +210,49 @@ class RigorTest(unittest.TestCase):
     def test_ui_layering_activates_for_layers_placement_and_reserved_room(self):
         role = "senior-review:ui-layering-auditor"
 
-        def lines(path, text):
-            return compute(diff_of(path).replace("+x = 2", "+" + text))
+        def lines(path, *rows):
+            return compute(diff_of(path).replace("+x = 2", "\n".join("+" + row for row in rows)))
 
         # The room for a notice written as a class in a plain module: no view, no hook, no stylesheet.
         room = "export const SHEET_ROOM = 'pb-[max(1.5rem,calc(var(--toasts-room,0px)_+_0.5rem))]'"
         for path, text in (("src/internal/overlay.ts", room),
                            ("src/internal/overlay.ts", "root.style.setProperty('--toasts-room', next)"),
+                           ("src/internal/overlay.ts", "root.style.removeProperty('--toasts-room')"),
                            ("src/lock.ts", "document.body.style.overflow = 'hidden'"),
+                           ("src/panel.ts", "panel.style.maxHeight = '80vh'"),
                            ("web/theme.css", ".menu { z-index: 40; }"),
                            ("web/theme.css", ".bar { position: sticky; }"),
                            ("web/theme.css", ".sheet { padding-bottom: calc(1rem + var(--bar)); }"),
+                           ("web/theme.css", ".panel { isolation: isolate; }"),
+                           ("src/Panel.tsx", "const style = { 'isolation': 'isolate' }"),
                            ("src/Menu.tsx", "<div style={{ position: 'fixed', zIndex: 3 }} />"),
-                           ("src/Menu.tsx", "<div className='fixed bottom-4 z-50' />"),
-                           ("src/Menu.tsx", "return createPortal(menu, document.body)")):
+                           ("src/Menu.tsx", "<div className='relative z-50' />"),
+                           ("src/Menu.tsx", "<div className='fixed bottom-4' />"),
+                           ("src/Menu.tsx", "return createPortal(menu, document.body)"),
+                           ("src/Dialog.tsx", "dialog.showModal()"),
+                           ("src/Menu.tsx", "menu.showPopover()"),
+                           ("src/nav.ts", "document.startViewTransition(() => update())"),
+                           ("web/theme.css", ".feed { overflow-anchor: none; }"),
+                           ("web/theme.css", "html { scrollbar-gutter: stable; }")):
             for shape in ("branch", "light"):
                 with self.subTest(text=text, shape=shape):
                     roster = compute(diff_of(path).replace("+x = 2", "+" + text), shape=shape)
                     self.assertIn(role, [row["specialist_id"] for row in roster["required_specialists"]])
             self.assertIn(role, lines(path, text)["roster"], text)
-        for path, text in (("web/theme.css", ".card { color: var(--ink); padding: 8px; }"),
-                           ("web/theme.css", ".card { padding: var(--pad-md); }"),
-                           ("src/Card.tsx", "<p className='px-4 text-sm'>Fixed price</p>"),
-                           ("src/Card.tsx", "<p>Fixed top-level bug</p>"),
-                           ("src/grid.ts", "const position = index + 1"),
-                           ("src/grid.ts", "if (node.style.height === '0px') return"),
-                           ("src/run.ts", "agent(task, { isolation: 'worktree' })"),
-                           ("api/tz.go", "zone := \"z-suffix\""),
-                           ("app/a.py", "position: str = 'absolute_path'")):
-            self.assertNotIn(role, lines(path, text)["roster"], text)
+        for path, rows in (("web/theme.css", (".card { color: var(--ink); padding: 8px; }",)),
+                           ("web/theme.css", (".card { padding: var(--pad-md); }",)),
+                           ("src/Card.tsx", ("<p className='px-4 text-sm'>Fixed price</p>",)),
+                           ("src/Card.tsx", ("<p>Fixed top-level bug</p>",)),
+                           ("src/grid.ts", ("const position = index + 1",)),
+                           ("src/grid.ts", ("if (node.style.height === '0px') return",)),
+                           ("src/run.ts", ("agent(task, { isolation: 'worktree' })",)),
+                           ("api/tz.go", ("zone := \"z-suffix\"",)),
+                           ("app/a.py", ("position: str = 'absolute_path'",)),
+                           ("app/calc.py", ("def clamp(height: int, var):", "    return max(0, var(height))")),
+                           ("app/notes.py", ("# bug fixed", "inset-0"))):
+            roster = lines(path, *rows)
+            self.assertNotIn(role, roster["roster"], rows)
+            self.assertFalse(roster["signals"]["content"]["ui_layering"], rows)
 
     def test_trace_limits_and_outdated_sources_remain_visible_to_selection(self):
         facts = {"complete": False, "source_gaps": [{"kind": "observations_stale", "remedy": "repeat"}],
