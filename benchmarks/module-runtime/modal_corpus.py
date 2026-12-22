@@ -11,8 +11,9 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from itertools import groupby
 from pathlib import Path
+
+from observer_suites import flag_choice as _flag_choice, uncovered_tests as _uncovered_tests
 
 REPO = Path(__file__).resolve().parents[2]
 DRIVER = "/repo/benchmarks/module-runtime/modal_corpus.py"
@@ -68,66 +69,6 @@ def cases(root: Path, only: str, shard: int, shards: int) -> list[tuple[str, dic
         raise ValueError("shard must be between zero and shards - 1")
     selected = [(name, source) for name, source in entries.items() if name in names]
     return selected[shard::shards]
-
-
-def _flag_choice(record: dict, kind: str, entry: dict) -> dict:
-    """Keep the defaults and assistant installations offered for this exact start or suite."""
-    from daodan.core import dynamic
-
-    root, runner = dynamic.slot(entry)
-    path = entry.get("declared_in")
-    # An explicit list replaces every default. Use the same slot as runner.beside or dynamic._test_context.
-    bundle = dynamic.variables_of(record, None, kind, root, runner, declared_in=path if kind == "tests" else None)
-    steps = [step["declared_in"] for step in bundle["ci_steps"]
-             if step["preselected"] or (step.get("by") == "assistant" and not step["other_folder"])]
-    return {"kind": kind, "root": root, "runner": runner, "source": dynamic.source(entry),
-            "declared_in": path, "argv": entry.get("argv"), "by": "flag", **({"ci_steps": steps} if steps else {})}
-
-
-def _uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path,
-                     choices: list[dict] | None = None) -> list[dict]:
-    """Run the same declared/conventional suites as the observers for modules without an app verification."""
-    from daodan.core import confinement, container, dynamic, preparation
-    from daodan.core.analysis_services import checked_plan
-
-    covered = {row["path"] for app in apps for row in app.get("tests") or () if row["state"] != "not_run"}
-    tested_roots = {app["root"] or "." for app in apps if app.get("tests")
-                    and all(row["state"] != "not_run" for row in app["tests"])}
-    files = preparation.perimeter_files(project)
-    tracked = container.tracked(project)
-    services = dynamic.services(record)
-
-    def read(rel: str) -> str | None:
-        try:
-            found = confinement.read_source(project, project / rel, 2**20)
-            return found[1].decode("utf-8", errors="replace") if found else None
-        except (OSError, ValueError):
-            return None
-
-    results = []
-    for adapter in dynamic.observers():
-        try:
-            planned = checked_plan(adapter.plan(record, files, read))
-            runs = [run for run in planned["runs"] if run.get("declared_in") not in covered
-                    and dynamic.slot(run)[0] not in tested_roots]
-            # A conventional run can first appear in the observer plan, with no entry in record["tests"].
-            selected = None if choices is None else [
-                *choices, *(_flag_choice(record, "tests", run) for run in runs if not run.get("declared_in"))]
-            # As in dynamic.run, only suites with the same environment and CI steps can share a container.
-            contexts = [dynamic._test_context(record, project, run, selected, {}, tracked) for run in runs]
-            for context, grouped in groupby(range(len(runs)), key=lambda i: contexts[i][0]):
-                indices = list(grouped)
-                batch = {**planned, "runs": [runs[i] for i in indices]}
-                output = folder / adapter.NAME / f"batch-{indices[0]}"
-                result, said = dynamic._observe_tests(adapter, project, str(project), batch, services["services"],
-                                                       context, output, None)
-                gaps = [*services["gaps"], *(gap for i in indices for gap in contexts[i][1]),
-                        *result.get("gaps", ()), *dynamic._step_gaps(said.ci_steps)]
-                results.append({key: value for key, value in result.items()
-                                if key in ("state", "cause", "runs")} | {"runner": adapter.NAME, "gaps": gaps})
-        except Exception as error:  # each adapter has its own outcome
-            results.append({"runner": adapter.NAME, "state": "blocked", "cause": f"{type(error).__name__}: {error}"})
-    return results
 
 
 def _logs(folder: Path) -> dict:
@@ -475,6 +416,8 @@ else:
                              "/repo/benchmarks/module-runtime/real_build_tools.py", copy=True)
              .add_local_file(REPO / "benchmarks/gui-python/window_handlers.py",
                              "/repo/benchmarks/module-runtime/window_handlers.py", copy=True)
+             .add_local_file(Path(__file__).with_name("observer_suites.py"),
+                             "/repo/benchmarks/module-runtime/observer_suites.py", copy=True)
              .add_local_file(Path(__file__), DRIVER, copy=True))
     app = modal.App("daodan-corpus-effort-comparison" if os.environ.get("KIRI_COMPARE_EFFORT") == "1"
                     else "daodan-module-corpus", image=image)

@@ -2365,7 +2365,7 @@
    "corsa": "su-richiesta",
    "stato": "in-corso",
    "attende": null,
-   "nota": "Ogni analisi ha richieste separate anche sullo stesso progetto. Le autorizzazioni temporanee sono isolate anche nei processi figli. Dieci minuti di attesa per gruppo di richieste, nessun accesso alla scadenza. Verificato un processo terminato per memoria nei test. Restano servizi per modulo e verifica delle altre fasi.",
+   "nota": "DR-D4 applicata agli avvii e alle suite, anche nel pilota. I servizi seguono le cartelle associate al job. Cartelle con preparazioni diverse sono isolate. Resta la diagnostica di memoria per fase.",
    "criteri": [
     {
      "testo": "Un processo chiuso per memoria arriva alla persona come causa",
@@ -2389,7 +2389,13 @@
     "https://modal.com/apps/alfio-caprino/main/ap-Rp0Nc5PRAg1cOAPUy0cCM9",
     "https://modal.com/apps/alfio-caprino/main/ap-JdN5mvUANQs0UN60e4bhmQ",
     "https://modal.com/apps/alfio-caprino/main/ap-actHASJifOAw8xEYYJzWgp",
-    "https://modal.com/apps/alfio-caprino/main/ap-9oxNrGvX86kJAy81XVVac1"
+    "https://modal.com/apps/alfio-caprino/main/ap-9oxNrGvX86kJAy81XVVac1",
+    "docs/adr/2026-12-22-run-ci-and-compose-services-with-their-consuming-modules.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-jzb8K8MjJSxTcVMpnwpXVY",
+    "https://modal.com/apps/alfio-caprino/main/ap-e8eTGwTfBPHBd5sV8rbT2i",
+    "https://modal.com/apps/alfio-caprino/main/ap-g87rcINyiByQ1iVAvKG2D5",
+    "https://modal.com/apps/alfio-caprino/main/ap-SO6Fc0VciY1clxJwuetltG",
+    "https://modal.com/apps/alfio-caprino/main/ap-PMcJiQSD3sVETdbkwwC9du"
    ],
    "madre": null,
    "storia": [
@@ -2398,6 +2404,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Ogni analisi ha richieste separate anche sullo stesso progetto. Le autorizzazioni temporanee sono isolate anche nei processi figli. Dieci minuti di attesa per gruppo di richieste, nessun accesso alla scadenza. Verificato un processo terminato per memoria nei test. Restano servizi per modulo e verifica delle altre fasi."
+    },
+    {
+     "giro": 43,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "DR-D4 applicata agli avvii e alle suite, anche nel pilota. I servizi seguono le cartelle associate al job. Cartelle con preparazioni diverse sono isolate. Resta la diagnostica di memoria per fase."
     }
    ]
   },
@@ -5177,8 +5189,8 @@
    "blocca": [
     "D10.3"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Condividere l'ambiente solo a parità di preparazione, servizi e variabili. Separare gli avvii che usano configurazioni diverse o dati privati. Ogni servizio segue le cartelle delle suite associate al job. Un job senza associazione resta alla radice. La rete temporanea appartiene alla singola analisi. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
   },
   {
    "sigla": "DR-D5",
@@ -5862,6 +5874,17 @@
    "n": 42,
    "data": "2026-12-22",
    "testa": "c67e4a23cca399ed664875b781efea1ba225232f",
+   "eseguite": [
+    "D10.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 43,
+   "data": "2026-12-22",
+   "testa": "638b7fa8d4ba6bbf172d2d549e2a4060ab83b12c",
    "eseguite": [
     "D10.3"
    ],

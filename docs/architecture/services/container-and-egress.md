@@ -116,7 +116,7 @@ Symbols are in `container.py` unless another module is named.
 10. **Pod and services** (`start_pod`, `start_services`). A pod container holds one network namespace on the internal
     network; each service and the execution join it with `--network container:<pod>`, so tests reach a service at
     `localhost` or at its name. Services run with `SERVICE` (five capabilities) and are awaited up to `SERVICE_WAIT`
-    (600 s) ([ADR](../../adr/2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md)).
+    (600 s) ([ADR](../../adr/2026-12-22-run-ci-and-compose-services-with-their-consuming-modules.md)).
 11. **Preparation** (`phase` `prepare`, then `generate` and `steps`). It runs as `65532` with no capability (`RESTORE`)
     when `tools` is given and there are no CI steps and no `keep_root`; otherwise as the image's default user with
     `ROOT_PREPARE` (seven capabilities). Node restores pass `--ignore-scripts` and their lifecycle scripts run in

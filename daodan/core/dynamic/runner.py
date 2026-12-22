@@ -123,27 +123,42 @@ def beside(
 ) -> dict:
     """Resolve CI services, environment variables, and pre-steps running beside `apps`."""
     from daodan.core import commands, container, dynamic
-    from daodan.core.dynamic import _service_paths, ci_steps, services
     if not apps:
         return {"services": [], "env": {}, "steps": [], "paths": {}, "gaps": []}
-    folders = {posixpath.normpath(one["root"] or ".") for one in apps}
+    folders = {dynamic.slot(one)[0] for one in apps}
+    try:
+        tracked = container.tracked(Path(project)) if project is not None else {}
+    except (container.Gap, OSError):
+        tracked = {}
+    all_user = commands.env_values(str(Path(project).resolve())) if project is not None else {}
+    plans = dynamic.service_plans(record, folders)
+    return _beside(record, apps, project, choices, plans, tracked, all_user)
+
+
+def _beside(record, apps, project, choices, plans, tracked, all_user):
+    """Share inventory reads across starts. Resolve each folder's setup before comparing contexts."""
+    from daodan.core import commands, dynamic
+
+    folders = {dynamic.slot(one)[0] for one in apps}
     restricted = [c for c in choices or () if dynamic.slot(c)[0] in folders and dynamic.private_choice(c)]
     private = [c for c in restricted if c.get("kind") == "starts"]
     checks = {(dynamic.slot(suite), suite["path"]) for one in apps for suite in one.get("verify") or ()}
     blocked = next((c for c in restricted if c.get("kind") == "tests" and c.get("source")
                     and (dynamic.slot(c), c.get("declared_in") or dynamic.slot(c)[0]) in checks), None)
-    if (private or blocked) and len(apps) > 1:
+    if len(apps) > 1 and (private or blocked or len(folders) > 1):
         # A shell subscope cannot isolate a file or revoke access from a background process.
-        separate = [beside(record, [one], project, choices) for one in apps]
+        separate = [_beside(record, [one], project, choices, plans, tracked, all_user) for one in apps]
         gaps = [gap for config in separate for gap in config.pop("gaps")]
+        if not (private or blocked) and all(config == separate[0] for config in separate[1:]):
+            return {**separate[0], "gaps": gaps}
         return {"per_app": separate, "gaps": gaps}
     if blocked:
         return {"gaps": [], "unavailable": f"{blocked['root']}: pre-start verification cannot isolate private "
                 f"settings for {blocked.get('declared_in') or blocked['runner']}",
                 "remedy": "run the selected suite separately and start without shared verification"}
     ran = {item.get("tests") for item in record.get("ci_steps") or ()}
-    declared = services(record)
-    stepped = ci_steps(
+    declared = plans[dynamic.slot(apps[0])[0]]
+    stepped = dynamic.ci_steps(
         record,
         [test for test in record.get("tests") or () if test.get("declared_in") in ran
          and posixpath.normpath(test.get("root") or ".") in folders],
@@ -153,14 +168,9 @@ def beside(
             "services": declared["services"],
             "env": declared["env"],
             "steps": stepped["steps"],
-            "paths": _service_paths(record),
+            "paths": declared["paths"],
             "gaps": [*declared["gaps"], *stepped["gaps"]],
         }
-    try:
-        tracked = container.tracked(Path(project)) if project is not None else {}
-    except (container.Gap, OSError):
-        tracked = {}
-    all_user = commands.env_values(str(Path(project).resolve())) if project is not None else {}
     env: dict[str, str] = {}
     dotenv_env: list[tuple[str, str]] = []
     file_env: dict[str, list[str]] = {}
@@ -204,7 +214,7 @@ def beside(
         "services": declared["services"],
         "env": env,
         "steps": chosen_steps if explicit_steps else (chosen_steps or stepped["steps"]),
-        "paths": _service_paths(record),
+        "paths": declared["paths"],
         "gaps": [*declared["gaps"], *stepped["gaps"]],
         "dotenv_env": dotenv_env,
         **({"file_env": file_env} if file_env else {}),
