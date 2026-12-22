@@ -493,6 +493,8 @@ def plan(
             )
             planned_entry = {
                 **entry, "surface": on, "family": kind, **({"build": build} if build else {}),
+                # A web probe is the default even for an unknown CLI. Only an actual web target requires HTTP.
+                **({"requires_http": True} if on == WEB and (own or held.get(norm_root)) else {}),
                 "seeds": _pages(pages, root),
                 **({"services": unit_services[norm_root]} if norm_root in unit_services else {}),
                 **({"jvm": _jvm(record, root, kind)} if kind in JVM.values() else {}),
@@ -916,6 +918,14 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None, *, report=
         extra_outcome=extra_outcome,
         report=report,
     )
+    # Process launches have separate lifetimes. Pod services can actually be up together.
+    processes = {one["declared_in"] for one in planned["apps"] if not one.get("image")}
+    servers = [one["root"] for one in result["apps"] if one.get("port") and one["declared_in"] in processes
+               and one["state"] in module_runtime.STARTED]
+    if len(servers) > 1 and planned.get("explore"):
+        result["gaps"].append({"kind": "sequential_starts", "roots": servers,
+                               "detail": f"These servers were not running together during exploration: {', '.join(servers)}. "
+                                         "Requests between them may have failed."})
     # a folder's `sites`, even empty, where its recorder answered: they replace the calls that start gave before
     return {**result, "sites": sites} if sites else result
 

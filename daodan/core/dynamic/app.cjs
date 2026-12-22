@@ -246,20 +246,23 @@ function canConnect(port) { // `localhost` may be IPv4 or IPv6: either answers
   return Promise.all([one('127.0.0.1'), one('::1')]).then(found => found.some(Boolean));
 }
 
-function httpReady(address) {
+// RFC 9110 15.6.3–5: a gateway may answer while its backend is still starting.
+function serving(probe) {
+  return probe && ![502, 503, 504].includes(probe.status);
+}
+
+function httpProbe(address) {
   const parsed = new URL(address);
   const client = parsed.protocol === 'https:' ? https : http;
   const hosts = parsed.hostname === 'localhost' ? ['127.0.0.1', '::1'] : [parsed.hostname.replace(/^\[|\]$/g, '')];
   return Promise.all(hosts.map(hostname => new Promise(resolve => {
     const request = client.get({ hostname, port: parsed.port, path: parsed.pathname, timeout: 500 }, response => {
       response.destroy();
-      // Any answer is a process that serves HTTP, a 500 from a backend out of reach included; 502, 503 and 504 say the
-      // answering server has nothing behind it yet (RFC 9110, 15.6.3 to 15.6.5).
-      resolve(![502, 503, 504].includes(response.statusCode));
+      resolve({ status: response.statusCode, path: parsed.pathname });
     });
     request.on('timeout', () => request.destroy());
     request.on('error', () => resolve(false));
-  }))).then(results => results.some(Boolean));
+  }))).then(results => results.find(serving) || results.find(Boolean));
 }
 
 function printedAddress(text) {
@@ -307,7 +310,7 @@ async function waitReady(app, declared, limit, requireHttp = false) {
   let lastProbe = null;
   let answered = null;
   while (Date.now() < deadline) {
-    if (app.ended) return { state: 'exited' };
+    if (app.ended) return { state: 'exited', ...lastProbe };
     if (!declared || requireHttp) printed = printed || printedAddress(app.text);
     const reportedPort = printed && Number(printed.url.port || (printed.url.protocol === 'https:' ? 443 : 80));
     const selected = declared || reportedPort;
@@ -319,21 +322,25 @@ async function waitReady(app, declared, limit, requireHttp = false) {
       const address = reportedPort === port ? printed.text : `http://localhost:${port}/`;
       lastProbe = { address, port, ...(!selected ? { port_source: 'process' } : {}) };
       if (verifyOwner && owned !== port) lastProbe.unverified_listener = true;
-      else if (await (requireHttp ? httpReady(address) : canConnect(port))) {
-        if (app.ended) return { state: 'exited' };
-        if (verifyOwner && listenerPort(app.child.pid, port) !== port) lastProbe.unverified_listener = true;
-        else {
-          if (!requireHttp || answered === address) return { state: 'ready', ...lastProbe };
-          answered = address;
-          await sleep(HTTP_CONFIRM_MS);
-          continue;
+      else {
+        const probe = requireHttp && await httpProbe(address);
+        if (probe) lastProbe.probe = probe;
+        if (requireHttp ? serving(probe) : await canConnect(port)) {
+          if (app.ended) return { state: 'exited', ...lastProbe };
+          if (verifyOwner && listenerPort(app.child.pid, port) !== port) lastProbe.unverified_listener = true;
+          else {
+            if (!requireHttp || answered === address) return { state: 'ready', ...lastProbe };
+            answered = address;
+            await sleep(HTTP_CONFIRM_MS);
+            continue;
+          }
         }
       }
     }
     answered = null;
     await sleep(200);
   }
-  if (app.ended) return { state: 'exited' };
+  if (app.ended) return { state: 'exited', ...lastProbe };
   return lastProbe ? { state: 'not_ready', ...lastProbe } : { state: 'no_address' };
 }
 

@@ -207,6 +207,8 @@ ones in `ACTIVE` and records a gap for the others.
   of the processes it started (the members of the start's session). It checks declared and printed ports as well as ports
   discovered at runtime. An unverified listener gets no HTTP probe. The runner reports
   the reason under `not_ready`. Image starts have a separate Kiri service lifecycle.
+  [Process outcomes](../../adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md) keep HTTP status and path,
+  command completion, worker liveness and partial observations distinct.
 - **Addresses in the exploration report.** `explore.cjs` uses the full URL for navigation,
   source lookup and login detection. The WHATWG URL parser removes credentials, queries and
   fragments from the HTTP addresses written for pages, links, requests, destinations,
@@ -275,6 +277,7 @@ says none of them.
 | `memory_limit_reached` | The kernel killed a process at the container's memory limit |
 | `no_start_command`, `start_runner_not_supported` | The project declares no start, or a start whose runner family the step does not prepare |
 | `build_failed`, `app_not_started`, `explore_failed`, `browser_unavailable` | The app's build failed, it did not become ready, its exploration failed, or Playwright could not prepare the browser |
+| `sequential_starts` | Multiple process servers answered during separate runs. Requests from one to another may have failed. |
 | `ui_execution_deferred:<surface>` | A deferred surface, or `desktop` where no start of the folder states it |
 | `window_not_explored` | A native window opened: its controls were read by its toolkit's reader (`window_tk.py`, `window_reader.py`; the app's `read` and `controls`) and none was pressed (its toolkit gave none, or no call recorder ran), or a press ended the app before the others |
 | `login_not_passed` | Pages of the exploration show a login; the gap counts them |

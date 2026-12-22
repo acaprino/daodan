@@ -1944,18 +1944,23 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
         bus.emit("analyzer.finished", f"{APP}: {started} apps started, {seen['kept']} explored", step=STEP,
                  analyzer=APP, fresh=bool(seen.get("reused")))
     roots = {slot(one)[0] for one in picks}
-    unexplored = {gap["path"] for gap in seen["gaps"] if gap["kind"] == "explore_failed" and gap.get("path")}
+    unexplored = {gap["path"] for gap in seen["gaps"] if gap.get("path")
+                  and gap["kind"] in ("explore_failed", app.WINDOW_GAP)}
     for one in seen["apps"]:
         root = slot(one)[0]
         roots.discard(root)
-        outcome = ("none" if one["state"] not in module_runtime.STARTED else
-                   "partial" if one["state"] != "ready" or one.get("declared_in") in unexplored else "total")
+        probe = one.get("probe")
+        window = one.get("window")
+        partial = (one["state"] != "ready" or one.get("declared_in") in unexplored
+                   or (window and (window.get("dialog") or not one.get("explored")))
+                   or (probe and probe["status"] >= 400))
+        outcome = "none" if one["state"] not in module_runtime.STARTED else "partial" if partial else "total"
         tests = [{key: check[key] for key in ("path", "state", "exit") if key in check}
                  for check in one.get("tests", ())]
         if outcome == "none" and any(check["state"] == "passed" for check in tests):
             outcome = "partial"
         work.append({"analyzer": APP, "root": root, "state": one["state"], "reused": bool(seen.get("reused")),
-                     "outcome": outcome, **({"tests": tests} if tests else {})})
+                     "outcome": outcome, **({"probe": probe} if probe else {}), **({"tests": tests} if tests else {})})
     work.extend({"analyzer": APP, "root": root, "state": "not_started", "outcome": "none"} for root in sorted(roots))
     return {key: seen[key] for key in ("state", "cause", "remedy", "reused") if seen.get(key)} | (
         {"sites": seen["sites"]} if isinstance(seen.get("sites"), list) else {}) | {  # even empty: it replaces

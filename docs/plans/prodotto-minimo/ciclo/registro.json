@@ -2241,28 +2241,46 @@
     "DR-D6"
    ],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "Distinti risposta del processo, copertura dell'osservazione e verifica dei test. Resta esplicito quando più avvii non girano insieme. Un wrapper fallito conserva le chiamate se vi sono una registrazione e una prova che i test sono partiti.",
    "criteri": [
     {
      "testo": "I test F5 passano senza xfail",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Prima cinque fallimenti F5 su Kiri, poi 10/10 verdi senza xfail. Due finestre con lo stesso titolo, ruoli distinti da X11."
     },
     {
      "testo": "Un avvio partito con i test falliti resta «non verificato»",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Kiri, limite di 2 GiB. Un test fallisce per memoria, uno passa. Avvio HTTP 200 con ricevuta not_verified."
     },
     {
      "testo": "Nessun test prima verde è rosso",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Controlli estesi 431 passati, 21 salti, 4 xfail estranei. Conservati controllo del listener, verifica degli interpreti e richiamo del comando scelto."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/w3.md#startup-outcomes",
+    "docs/adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-6ahnOBxjp2y1BXz1EtlZMo",
+    "https://modal.com/apps/alfio-caprino/main/ap-lv4CV5Pq4wHseSOeBvWNHb",
+    "https://modal.com/apps/alfio-caprino/main/ap-HeaAxnfAVmLPNdsq5Pb5Tp",
+    "https://modal.com/apps/alfio-caprino/main/ap-tfsnVS9BgzJofjcGXgF9y7",
+    "https://modal.com/apps/alfio-caprino/main/ap-IJaHDvIvvhLGmkAPLz8Fno",
+    "https://modal.com/apps/alfio-caprino/main/ap-9oxNrGvX86kJAy81XVVac1",
+    "https://modal.com/apps/alfio-caprino/main/ap-nT4IGIhBRkZFddKEjcJ5GH"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 38,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Distinti risposta del processo, copertura dell'osservazione e verifica dei test. Resta esplicito quando più avvii non girano insieme. Un wrapper fallito conserva le chiamate se vi sono una registrazione e una prova che i test sono partiti."
+    }
+   ]
   },
   {
    "codice": "D07.8",
@@ -2279,9 +2297,9 @@
     "DR-D9"
    ],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "F11. Due avvii desktop Python prima bloccati diventano pronti. Ubuntu conferma 3 origini su 4, la quarta resta scoperta. Resta da verificare la preparazione dichiarata nei README e in CI.",
    "criteri": [
     {
      "testo": "I test F11 che non dipendono dal modello passano senza xfail",
@@ -2299,8 +2317,24 @@
      "prova": null
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/w3.md",
+    "docs/adr/2026-12-22-resolve-desktop-wheel-libraries-from-ubuntu-dependencies.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-BHf437wZttQAEUG4z6F7Ey",
+    "https://modal.com/apps/alfio-caprino/main/ap-aYkVIRIanooOEo0DFZDQJQ",
+    "https://modal.com/apps/alfio-caprino/main/ap-Ko0xn5WQV0goVrcbIkcvL2",
+    "https://modal.com/apps/alfio-caprino/main/ap-jvPdesr0nGECy5u4Cnrh7V",
+    "https://modal.com/apps/alfio-caprino/main/ap-uatqgKIJYtRrKsLNHvWtxI"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 40,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "F11. Due avvii desktop Python prima bloccati diventano pronti. Ubuntu conferma 3 origini su 4, la quarta resta scoperta. Resta da verificare la preparazione dichiarata nei README e in CI."
+    }
+   ]
   },
   {
    "codice": "D10.3",
@@ -2355,36 +2389,40 @@
    ],
    "decisioni": [],
    "corsa": "si",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "Pilota Linux base-1 avviato sul commit W2 a6e1af6b8, precedente a W3. Alacritty si ferma nella pianificazione. Corretto l’uso della grammatica condivisa in Rust, Go e CSS. Resta da pubblicare la misura dei cinque progetti e il piano delle venti chiamate. Il pilota Linux non copre la prova Windows di D10.2.",
+   "nota": "Misura Linux base-1 a6e1af6b8. Risponde solo Healthchecks, passa solo la suite Angular completa di Paperless. Ripetuta per perdita del flusso solo la riga Paperless. Restano separati i limiti Windows di D10.2 e gli scenari delle 20 chiamate da esercitare in D07.4.",
    "criteri": [
     {
      "testo": "Ogni obiettivo di D07.1 ha un esito o una causa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Confronto con i comandi D07.1 in pilot.md. 1/15 obiettivi di test e 1/6 avvii, un caso Darwin fuori Linux. Dieci cause distinte includendo l’eccezione nel lettore Rust. 29 riferimenti assenti invariati."
     },
     {
      "testo": "Un processo partito con i test falliti non conta come verificato",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "NormCap apre una finestra. I tre test falliti lasciano l'esito not_verified, senza azione verificata."
     },
     {
      "testo": "I risultati sono nel repository con il commit di Daodan usato",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Cinque righe con le revisioni e i tempi in results/pilot-base.jsonl, 2.292,1 secondi più il tentativo interrotto. Prezzo effettivo non disponibile."
     },
     {
      "testo": "Il piano delle 20 chiamate indica per ciascuna scenario, osservatore e prova attesa o impedimento, separatamente dal pilota di avvio",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "pilot.md#call-plan indica scenario e obiettivo per ogni coppia diretta e dispatch su dieci progetti al pin W2. Nessuna traccia presunta dal pilota."
     }
    ],
    "prove": [
     "benchmarks/module-runtime/README.md#planning-failures-exposed-by-the-base-pilot",
     "https://modal.com/apps/alfio-caprino/main/ap-oxq4MoDbeg4h0lDpVXHVxp",
     "https://modal.com/apps/alfio-caprino/main/ap-Ni9VbO0wCWNJ30qizcFcEj",
-    "https://modal.com/apps/alfio-caprino/main/ap-RmgslQ3jSFiZa2TvyNwwW9"
+    "https://modal.com/apps/alfio-caprino/main/ap-RmgslQ3jSFiZa2TvyNwwW9",
+    "benchmarks/minimum-product/pilot.md",
+    "benchmarks/minimum-product/results/pilot-base.jsonl",
+    "benchmarks/module-runtime/pilot_evidence.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-U6v7ZqoA6gHaYvOZJLGCN2"
    ],
    "madre": null,
    "storia": [
@@ -2393,6 +2431,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Pilota Linux base-1 avviato sul commit W2 a6e1af6b8, precedente a W3. Alacritty si ferma nella pianificazione. Corretto l’uso della grammatica condivisa in Rust, Go e CSS. Resta da pubblicare la misura dei cinque progetti e il piano delle venti chiamate. Il pilota Linux non copre la prova Windows di D10.2."
+    },
+    {
+     "giro": 39,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Misura Linux base-1 a6e1af6b8. Risponde solo Healthchecks, passa solo la suite Angular completa di Paperless. Ripetuta per perdita del flusso solo la riga Paperless. Restano separati i limiti Windows di D10.2 e gli scenari delle 20 chiamate da esercitare in D07.4."
     }
    ]
   },
@@ -2640,7 +2684,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 38,
+     "giro": 41,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Due flussi etichettati dal gesto al dato, su Robot Shop e Linkding, ciascuno con un controllo negativo in cui la conferma appare e l’effetto manca. Letti dal sorgente ai commit fissati. Nessuna corsa: le osservazioni sono di D11.3 e D08.3."
@@ -2694,7 +2738,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 38,
+     "giro": 41,
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "22 dicembre 2026. PR #162. Le destinazioni che una chiamata lascia aperte restano nel grafo come candidate. I percorsi che le incontrano non risultano più completi. Sulle 20 chiamate nessuna destinazione persa e 10 siti aperti su 10 segnalati. Un puntatore a funzione di cJSON resta senza segno nel grafo. Mancano il confronto con i grafi di riferimento e le osservazioni di D07.4."
@@ -2996,7 +3040,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 38,
+     "giro": 41,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. I tre formati mancati sono seguiti in ogni canale. Un archivio PKCS#12 si riconosce dai primi byte e resta fuori da revisione, pagina e file di progetto. Restano scoperte e scritte nel README le chiavi PEM in base64 su più righe, i keystore Java e i PKCS#12 in base64 dentro un testo."
@@ -3078,7 +3122,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 38,
+     "giro": 41,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Su due revisioni reali di Actual, Linkding e del viewer nessun oggetto con la riga ancora riconoscibile perde l’identità e nessuna identità passa a un altro oggetto. I flussi conservati passano da 31 a 109 su 117. Le 21 chiamate ambigue restano separate. La misura con gli analizzatori in container è pronta e aspetta una richiesta di corsa."
@@ -3159,7 +3203,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 38,
+     "giro": 41,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Tre compiti su Linkding con soluzione di riferimento, giudice automatico e regola di decisione scritti prima di ogni corsa. Nessuna corsa con un modello: il confronto è D15.3."
@@ -3236,7 +3280,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 38,
+     "giro": 41,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Misura fatta nella sessione cloud, senza corsa a pagamento. Nessun primo grafo dei 238 riferimenti arriva al limite. I quattro con più archi si disegnano entro 2 secondi. Sui grafi sintetici con circa 2,3 archi per nodo si disegnano 315 nodi, e 360 solo in un caricamento su cinque. Il numero di nodi da solo non lo decide: Tududi con tutti i gruppi aperti ha 476 nodi e si disegna. Il tempo che cresce è quello di ELK. L’archivio denso chiede circa un minuto e resta non disegnato."
@@ -3693,7 +3737,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 38,
+     "giro": 41,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Prima dell’apertura di W7, perché non dipende da altro. Risposte del pianificatore riprodotte senza macchine: 97 identificatori su 100 tenuti e tre scartati con la causa. Le 30 risposte del pilota salvato lasciano ogni avvio nativo al suo posto. Senza container Cargo e Compose non sono letti."
@@ -3835,7 +3879,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 38,
+     "giro": 41,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Prima dell’apertura di W7, perché non dipende da altro. Il modello ha ricevuto un errore su 132 e nessuna risposta poteva correggerlo. 80 errori senza contesto sufficiente, 34 senza domanda, 17 in un modulo mai chiesto. Prima di D21.2 va deciso se le varianti hanno senso con queste domande."
@@ -5180,8 +5224,8 @@
    "blocca": [
     "D07.7"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "«Pronto» indica che il servizio risponde. Stato HTTP e percorso restano nella ricevuta. Osservazione parziale se la sonda dà errore o l'esplorazione manca. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
   },
   {
    "sigla": "DR-D3",
@@ -5213,8 +5257,8 @@
    "blocca": [
     "D07.7"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Avvii di processo sequenziali con lacuna esplicita quando rispondono più server. I servizi gestiti da Kiri conservano il proprio ciclo di vita. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
   },
   {
    "sigla": "DR-D6",
@@ -5224,8 +5268,8 @@
    "blocca": [
     "D07.7"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Senza interfaccia o porta richiesta, completed per uscita zero e running se il processo è ancora vivo all'arresto. Nessuna deduzione di salute. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
   },
   {
    "sigla": "DR-D7",
@@ -5843,6 +5887,39 @@
    "n": 38,
    "data": "2026-12-22",
    "testa": "eac6e4fcbf5b0b86d9f59b112e22bad89c96f63b",
+   "eseguite": [
+    "D07.7"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 39,
+   "data": "2026-12-22",
+   "testa": "045bce44c23726a3c2cab815929ad79446315be6",
+   "eseguite": [
+    "D07.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 40,
+   "data": "2026-12-22",
+   "testa": "4af99ac424ac00a100959003aa743bb8138d34f3",
+   "eseguite": [
+    "D07.8"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 41,
+   "data": "2026-12-22",
+   "testa": "b4b8214976187f16a7371f7eb321878ef04a7ac6",
    "eseguite": [
     "D08.1",
     "D08.2",

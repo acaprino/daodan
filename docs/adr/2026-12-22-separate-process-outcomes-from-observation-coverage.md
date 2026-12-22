@@ -1,0 +1,56 @@
+# Separate process outcomes from observation coverage
+
+- **Status:** Accepted
+- **Date:** 2026-12-22
+
+## Context
+
+A server can answer with a failing page while another page is usable.
+A desktop application can open a dialog without exposing any controls.
+An untargeted command can finish or keep working without a listener.
+Treating these as the same outcome loses evidence for the next analysis.
+
+## Decision
+
+Keep the ownership checks and two HTTP probes in `dynamic/app.cjs`.
+Record the final probe path and response status, excluding query data.
+A response on the verified listener proves service under the existing
+gateway exceptions. Preserve the exploration of other paths. In
+`dynamic._app`, issue a partial observation receipt when the probe
+reports an error or exploration failed, including an unread window. Treat an initial X11 dialog or transient window
+as partial even when the reader can dismiss it.
+
+For process launches with no declared surface, port, pod or observed
+listener, `dynamic.runner.outcome` records `completed` after exit zero
+or `running` when the driver had to stop a live process at the deadline.
+The default web probe alone does not establish a web requirement.
+Failed required checks still leave a start `not_verified`.
+
+Keep process launches sequential. When several process servers answer
+during exploration, report that they ran separately. This leaves Kiri's
+managed service lifecycle intact. A Python wrapper's failure also retains
+its observed calls when the recorder ran and pytest reports actual tests.
+
+## Alternatives considered
+
+- Requiring a successful home page would discard working routes behind
+  the same listener.
+- Launching arbitrary process commands concurrently could mix test state
+  and introduce port collisions without proving which services depend on
+  each other.
+- Classifying processes by script names would misclassify wrappers.
+
+## Consequences
+
+A process alive at the end of observation may still be stalled. No worker
+health or successful communication between separate starts is inferred.
+The existing observation receipt distinguishes partial evidence from a
+fully observed start. A failed wrapper still carries its original exit code.
+
+## Evidence
+
+[W3 startup controls](../../benchmarks/minimum-product/w3.md#startup-outcomes)
+
+## Related
+
+[Try a module's start whatever its tests say](2026-12-18-try-a-modules-start-whatever-its-tests-say.md)

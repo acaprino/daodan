@@ -18,8 +18,8 @@ TIMED_OUT = 124  # the status `timeout` (coreutils) gives when the command did n
 # a log has no grammar to parse, and each word is bounded before it is believed.
 MARK, VERSION_MARK, ENVIRONMENT_MARK = "DAODAN-MODULE", "DAODAN-VERSION", "DAODAN-ENVIRONMENT"
 STEPS = ("build", "test", "start")
-# the states of an app that started; `not_verified`: it answered, and a test of its module did not pass or did not run
-STARTED = ("ready", "not_verified")
+# A command may finish or stay alive without serving HTTP. A required check can leave any start unverified.
+STARTED = ("ready", "completed", "running", "not_verified")
 VERSION_TOOLS = ("node", "npm", "bun", "pnpm", "yarn", "java", "python", "pip")
 VERSION_LETTERS = frozenset(string.ascii_letters + string.digits + "._+-")
 PREPARATION = {b"DAODAN-PREPARE toolchains": "toolchains", b"DAODAN-PREPARE dependencies": "dependencies",
