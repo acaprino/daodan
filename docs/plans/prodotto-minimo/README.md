@@ -7,8 +7,8 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**22 dicembre 2026 · giro 71.** Delle 60 attività principali del prodotto minimo, 52 sono chiuse.
-Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, una in W3 e 3 in W5.
+**22 dicembre 2026 · giro 72.** Delle 60 attività principali del prodotto minimo, 53 sono chiuse.
+Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, una in W3 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
 [D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).
@@ -92,6 +92,8 @@ La verifica indipendente degli avvii in W3 resta aperta.
 **W5 · 22 dicembre · [PR #167](https://github.com/acaprino/daodan/pull/167).** D09.2 e D13.2 completate.
 D09.2 prende la [fonte di ogni pacchetto](../../architecture/services/security.md#packages-from-another-source) dal file che lo sceglie o dal suo lockfile.
 D13.2 disegna [una parte dei grafi oltre il limite](../../../benchmarks/codebase-explorer/README.md#part-of-a-graph-past-the-limit), anche nel browser.
+
+D16.3 ripete la [misura sugli 80 progetti](../../../benchmarks/secret-detection/README.md#d163--detection-after-the-key-store-change-22-december-2026). I tre archivi PKCS#12 portano le credenziali rilevate da 36 a 39 gruppi su 40. Nessun falso positivo sui 159 valori innocui.
 
 **W7 · D19.2 anticipata il 22 dicembre.** Nella [prova con Janura](../../../benchmarks/minimum-product/pilot.md#d192--what-janura-added)
 nessun obiettivo guadagnato o perso. Tre piani incompleti su cinque hanno lasciato in uso i comandi della base.
