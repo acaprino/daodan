@@ -84,8 +84,8 @@ Fixed for every run:
 
 | Parameter | Value |
 | --- | --- |
-| Models | Qwen 4 (`openrouter-qwen4-35b`) and Sonnet (`openrouter-sonnet`), profiles of `.mukade/endpoints.json`: the two models to test on, by the [owner's rule of 18 December 2026](../stack-review/README.md) |
-| Context limit | 200,000 tokens for both models, the smaller of the two windows, and 16,384 tokens of output for each request |
+| Models | The Janura model (`janura-bench`) and Sonnet (`openrouter-sonnet`), profiles of `.mukade/endpoints.json`: the two models to test on (the owner, 18 and 22 December 2026) |
+| Context limit | 131,072 tokens for both models, the smaller of the two windows, and 16,384 tokens of output for each request |
 | Agent | Claude Code at the version `review-recall/modal_review.py` pins, one `claude -p` session, no subagent, no shell, no web, no settings or plugin of the project |
 | Limits of a run | 60 turns and 1,500 seconds, as in the end-to-end gate of `context-retrieval` |
 | Runs | Three for each model, task and arm, 36 in all, the two arms alternating |
@@ -96,9 +96,8 @@ machine of the sessions: it receives the checkout, the index and the prompt. The
 Kiri, and serves every `map` run. Before each `map` session `codebase_map_index` with `check=true` must say `fresh`
 in its copy, for the search index and for the calls. The map is not indexed again during a run.
 
-No launcher exists yet, and no record in this repository shows Claude Code answering on the Qwen 4 profile. D15.3
-writes the launcher and tries each profile with one request before it pays for the index. A model that does not
-answer there is not measured, and no other takes its place.
+No launcher exists yet. D15.3 writes it and tries each profile with one request before it pays for the index. A model
+that does not answer there is not measured, and no other takes its place.
 
 ### What is counted
 
@@ -155,8 +154,9 @@ the three references and refuses every empty or wrong answer tried.
   design choice.
 - The task and its answers are public. A model trained after this date may know them.
 - Three runs show only a large difference.
-- OpenRouter serves Qwen 4 from endpoints of different precision ([stack-review](../stack-review/README.md)). The arms
-  alternate for this reason, which spreads the effect and does not remove it.
+- The model behind Janura can change from one day to the next, and OpenRouter serves a model from endpoints of
+  different precision ([stack-review](../stack-review/README.md)). The arms alternate for this reason, which spreads
+  the effect and does not remove it.
 - `impact` follows the calls written in the source. A framework's own calls are outside it, and the request says so.
 
 ## D15.2 · Common data across surfaces

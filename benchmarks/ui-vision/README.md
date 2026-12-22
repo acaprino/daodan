@@ -130,7 +130,7 @@ its run before capture.
 
 Both local pairs used Mukade 0.1.8 on Linux. Each pair reused its own synthetic screenshot.
 [OpenRouter](openrouter-pair.jsonl) used `anthropic/claude-sonnet-5.5` and a 7,361-byte PNG.
-[Janura](paired.jsonl) used `janura-qwen` and an 8,738-byte PNG.
+[Janura](paired.jsonl) used the Janura model and an 8,738-byte PNG.
 
 | Profile | Pixels forwarded | MCP screenshot | Outcome | Seconds |
 | --- | --- | --- | --- | --- |
