@@ -168,6 +168,15 @@ The HTTP record keeps the status and path of the probe. A failed required check 
 
 ### 5. What the run reports
 
+**Example.** Cedar's script finishes the cart tests and then fails while packaging the report.
+The person sees that tests ran and the script failed. If the script stops while loading the settings
+instead, the report shows where it stopped and no evidence of tests running.
+
+- In the standalone Python observer a failing wrapper needs both a recorded process and a pytest
+  or unittest summary with evidence of a test beyond skips. Without them, the observer reports
+  `tests_not_started` and keeps the exit code and diagnostic. Native runner codes, timeouts and
+  memory kills keep their own interpretation. See the [outcome decision](../adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md).
+
 - Events. From the runner, per module: `plan` (technologies, toolchains, services, dependency manager, tests) and
   `result` (state and versions). From the container's phases: `node-restore`, `node-generate`, `prepare`, `execute`.
   From the script's own bounded status lines only: the preparation's phases (`toolchains`, `dependencies`, `jvm`),

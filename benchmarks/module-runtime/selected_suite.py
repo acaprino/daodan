@@ -14,7 +14,26 @@ from observer_suites import flag_choice, source_reader
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def measure(project, folder, record, observer, reference, execute):
+def environment(record, item, choice, control, mode):
+    """Compare the public literals of one pinned CI job with the choices for this suite."""
+    root, runner = dynamic.slot(item)
+    expected = control["values"]
+    job = "ci:" + control["job"]
+    bundle = dynamic.variables_of(record, None, "tests", root, runner, declared_in=item["declared_in"])
+    offered = {row["name"] for row in bundle["items"] for option in row["options"]
+               if row["name"] in expected and option["id"] == job and option.get("value") == expected[row["name"]]}
+    selected = {row["name"] for row in bundle["items"] if row["chosen"] == job}
+    proof = {"expected": len(expected), "offered": len(offered), "default": len(selected & offered), "mode": mode}
+    if mode == "inspect":
+        return proof, {}
+    if mode == "ci" and offered != set(expected):
+        raise ValueError("the exact CI environment is unavailable")
+    choice["env"] = dict.fromkeys(expected, job if mode == "ci" else dynamic.USER_ENV)
+    values = {} if mode == "ci" else {commands.env_slot_key("tests", root, runner): expected}
+    return proof, values
+
+
+def measure(project, folder, record, observer, reference, execute, control=None, mode=None):
     """Offer one proposal and select its exact command. Never run the other defaults or a fallback."""
     item = commands.entry(str(project), reference, "assistant")
     item.update(grade=commands.GRADES["assistant"], declared_in=reference["declared_in"])
@@ -33,9 +52,18 @@ def measure(project, folder, record, observer, reference, execute):
     planned = checked_plan(observer.plan(dynamic._planned(given, options, selected), files, read))
     runs = [r for r in planned["runs"] if dynamic._run_key(r) == dynamic._run_key(item)]
     result["matched"] = len(runs)
-    if not execute or len(runs) != 1:
+    if len(runs) != 1:
         return result
-    context, gaps = dynamic._test_context(given, project, runs[0], [choice], {}, container.tracked(project))
+    slots = {}
+    if control:
+        result["environment"], slots = environment(given, item, choice, control, mode)
+    if not execute:
+        return result
+    context, gaps = dynamic._test_context(given, project, runs[0], [choice], slots, container.tracked(project))
+    if control and mode != "inspect":
+        values = context["env" if mode == "ci" else "secret_env"]
+        if not control["values"].items() <= values.items():
+            raise ValueError("the selected values did not reach this suite")
     services = dynamic.service_plans(given, [item["root"]])[item["root"]]
     observed, said = dynamic._observe_tests(observer, project, str(project), {**planned, "runs": runs},
                                             services["services"], context, folder, None)
@@ -74,8 +102,14 @@ def main():
     parser.add_argument("observer", choices=observers)
     parser.add_argument("numbers", nargs="+", type=int)
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--environment", choices=("inspect", "user", "ci"))
     args = parser.parse_args()
     source, suites = references(args.case, args.numbers)
+    control = None
+    if args.environment:
+        control = json.loads(Path(__file__).with_name("suite_environments.json").read_bytes())[args.case]
+        if control["commit"] != source["commit"] or list(suites) != [control["suite"]]:
+            parser.error("this environment is for another suite or checkout")
     report = {"case": args.case, "commit": source["commit"], "observer": args.observer, "suites": {}}
     started = time.monotonic()
     with tempfile.TemporaryDirectory() as work:
@@ -87,7 +121,8 @@ def main():
             record = pipeline.FindModules.ensure_premap(manifest, runner=container_runner.runner(manifest))
             for number, suite in suites.items():
                 target = Path(work) / str(number)
-                measured = measure(project, target, record, observers[args.observer], suite, args.execute)
+                measured = measure(project, target, record, observers[args.observer], suite, args.execute,
+                                   control, args.environment)
                 report["suites"][number] = measured
                 measured["logs"] = {p.relative_to(target).as_posix(): tail(p)
                                     for p in sorted(target.rglob("*.log"))[:12] if not p.is_symlink() and p.is_file()}

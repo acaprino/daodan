@@ -114,16 +114,53 @@ def test_private_digits_in_a_probe_preserve_the_start_without_claiming_health(tm
 
 
 @pytest.mark.parametrize("argv", [["make", "test"], ["sh", "suite.sh"]])
-def test_a_wrapper_exit_code_does_not_erase_tests_that_ran(argv):
+@pytest.mark.parametrize("code", [1, 2])
+def test_a_wrapper_exit_code_does_not_erase_tests_that_ran(argv, code):
     run = {**START, "runner": argv[0], "script": True, "argv": argv}
-    marks = {"exit": "2 1", "python": "3.12 1"}
+    marks = {"exit": f"{code} 1", "python": "3.12 1"}
     summary = "1 failed, 1 passed in 0.02s\n"
     for log, processes in [(summary, 1), (summary, 0), ("setup failed", 1), ("1 skipped in 0.01s", 1)]:
         row, gaps = observer._outcome(run, marks, log, processes, "ended")
         ran = log == summary and processes
         assert row["state"] == ("ran" if ran else "not_started")
-        assert row["exit_code"] == 2
+        assert row["exit_code"] == code
         assert gaps[0]["kind"] == ("tests_failed" if ran else "tests_not_started")
+
+
+@pytest.mark.parametrize("argv", [["python", "-m", "unittest"], ["python", "-m", "pytest"]])
+def test_a_direct_runner_keeps_its_own_exit_code_even_when_called_as_a_script(argv):
+    run = {**START, "runner": "python", "script": True, "argv": argv}
+    row, [gap] = observer._outcome(run, {"exit": "1 2", "python": "3.12 1"}, "", 1, "ended")
+    assert row["state"] == "ran" and gap["kind"] == "tests_failed"
+
+
+def test_a_wrapper_import_error_retains_the_exit_and_the_cause_without_claiming_a_test_failed():
+    run = {**START, "runner": "task", "script": True, "argv": ["task", "check"]}
+    log = "ModuleNotFoundError: No module named 'store'"
+    row, [gap] = observer._outcome(run, {"exit": "1 0", "python": "3.12 1"}, log, 1, "ended")
+    assert row["state"] == "not_started" and row["processes"] == row["exit_code"] == 1
+    assert gap["kind"] == "tests_not_started" and log in gap["detail"]
+
+
+@pytest.mark.parametrize("summary, processes, verified", [
+    ("Ran 1 test in 0.020s\n\nFAILED (errors=1)", 1, True),
+    ("Ran 20 tests in 2.150s\r\n\r\nFAILED (failures=1)\r\n", 1, True),
+    ("Ran 0 tests in 0.000s\n\nFAILED (errors=1)", 1, False),
+    ("Ran 3 tests in 0.011s\n\nFAILED (errors=1)", 0, False),
+    ("Ran 3 tests in 0.011s\n\nOK\nPackaging FAILED", 1, True),
+    ("Ran 3 tests in 0.011s\n\nOK (skipped=2)", 1, True),
+    ("Ran 3 tests in 0.011s\n\nOK (skipped=3)", 1, False),
+    ("Ran 3 tests in 0.011s\n\nFAILED (errors=1, skipped=3)", 1, False),
+    ("Ran 3 tests in 0.011s\n\nOK (skipped=2, expected failures=1)", 1, True),
+    ("Ran 3 tests in 0.011s\n\nFAILED (", 1, False),
+    ("9" * 5000 + " passed in 1.01s", 1, False),
+])
+def test_a_failed_wrapper_needs_the_unittest_summary_and_recorder(summary, processes, verified):
+    run = {**START, "runner": "tool", "argv": ["tool", "check"], "script": True}
+    row, [gap] = observer._outcome(run, {"exit": "1 5", "python": "3.13 1"}, summary, processes, "ended")
+    assert row["state"] == ("ran" if verified else "not_started")
+    assert gap["kind"] == ("tests_failed" if verified else "tests_not_started")
+    assert "some tests failed" not in gap["detail"]
 
 
 # ------------------------------------------------------------------------------- what the map shows of it

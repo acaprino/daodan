@@ -2360,7 +2360,12 @@
     "benchmarks/minimum-product/web-starts.md",
     "https://modal.com/apps/alfio-caprino/main/ap-mIWpwdjLiHgXTL3FFbqSzY",
     "https://modal.com/apps/alfio-caprino/main/ap-kpaM4lRErQv3CkxAZqzkS6",
-    "https://modal.com/apps/alfio-caprino/main/ap-f9JlHnI3pf5IA7AxhvTYT6"
+    "https://modal.com/apps/alfio-caprino/main/ap-f9JlHnI3pf5IA7AxhvTYT6",
+    "benchmarks/module-runtime/README.md#distinguishing-setup-errors-from-tests-that-ran",
+    "tests/test_findings_outcomes.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-sHAEFmtsQpP0K4tXa6onkE",
+    "https://modal.com/apps/alfio-caprino/main/ap-jkQQm0L99C0F9wv9jB4imv",
+    "https://modal.com/apps/alfio-caprino/main/ap-PIyAY7SGm0oAhh7YF3FizX"
    ],
    "madre": null,
    "storia": [
@@ -2375,6 +2380,12 @@
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "Risolti anche i tre rilievi collegati a F5. La superficie predefinita è esplicita, i processi non possono usare porte altrui neppure senza HTTP e le schermate mantengono la risposta di errore. Tutti i test di avvio passati."
+    },
+    {
+     "giro": 80,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Bakerydemo, Wger e Linkding si arrestavano prima della suite. Confermato il motivo, conservato il codice di uscita e richiesta una prova di esecuzione dello script per attribuire l'esito ai test. Healthchecks 1 conclude 1.786 test. Wger 1 con i due valori pubblici della CI selezionati a mano conclude 2.512 test, inclusi 36 saltati."
     }
    ]
   },
@@ -6948,6 +6959,17 @@
    "testa": "03c1d6200e80665baf61aec83a26426f6cd115d5",
    "eseguite": [
     "D07.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 80,
+   "data": "2026-12-23",
+   "testa": "b715702066aede00b6fe6ade15ac8a06da90b7c3",
+   "eseguite": [
+    "D07.7"
    ],
    "chiuse": [],
    "riparazione": false,

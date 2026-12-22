@@ -50,6 +50,30 @@ def test_selected_suite_requires_the_exact_pin_and_never_substitutes_a_workspace
     assert missing["selected"] == 0 and "runs" not in missing
 
 
+def test_suite_environment_requires_the_pinned_job_and_records_only_counts(monkeypatch):
+    from daodan.core import commands, dynamic
+
+    folder = Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"
+    monkeypatch.syspath_prepend(str(folder))
+    environment = runpy.run_path(str(folder / "selected_suite.py"))["environment"]
+    item = {"root": "shop", "runner": "tool", "declared_in": "ci.yml:42"}
+    control = {"job": "ci.yml#jobs.shop", "values": {"PROFILE": "staging"}}
+    service = {"declared_in": "ci.yml#jobs.shop.services.db", "job_env": control["values"]}
+    record = {"services": [service]}
+    choice = {}
+    proof, slots = environment(record, item, choice, control, "inspect")
+    assert proof == {"expected": 1, "offered": 1, "default": 0, "mode": "inspect"}
+    assert not slots and not choice
+    _, slots = environment(record, item, choice, control, "user")
+    assert slots == {commands.env_slot_key("tests", "shop", "tool"): control["values"]}
+    assert choice["env"] == {"PROFILE": dynamic.USER_ENV}
+    _, slots = environment(record, item, choice, control, "ci")
+    assert not slots and choice["env"] == {"PROFILE": "ci:ci.yml#jobs.shop"}
+    for changed in ({"values": {"PROFILE": "another"}}, {"job": "ci.yml#jobs.other"}):
+        with pytest.raises(ValueError, match="unavailable"):
+            environment(record, item, {}, {**control, **changed}, "ci")
+
+
 def test_pilot_keeps_initial_and_final_observations_and_meters_an_unchanged_reply():
     call = {"answered": True, "sent_chars": 80, "attempts": 2, "prompt": "private"}
     gateway = {"profile": "janura-bench", "calls": [call, {"answered": False, "sent_chars": 30}]}

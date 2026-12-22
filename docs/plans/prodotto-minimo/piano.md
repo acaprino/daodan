@@ -2651,6 +2651,14 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Esito | Fatta il 22 dicembre 2026. Distinti risposta del processo, copertura dell'osservazione e verifica dei test. Resta esplicito quando più avvii non girano insieme. Un wrapper fallito conserva le chiamate se vi sono una registrazione e una prova che i test sono partiti. [Prove](../../../benchmarks/minimum-product/w3.md#startup-outcomes) |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
+**Esempio.** Lo script del negozio Cedar deve caricare le impostazioni prima di lanciare i test.
+Se manca la configurazione lo script termina con errore. Daodan mostra la causa e indica che manca la prova di esecuzione dei test.
+
+**Controllo del 23 dicembre, giro 80.** Per [tre progetti Python](../../../benchmarks/module-runtime/README.md#distinguishing-setup-errors-from-tests-that-ran)
+il codice 1 dello script nascondeva un arresto iniziale. Il registratore e i riepiloghi di pytest o unittest
+permettono di distinguere i due casi. Con la stessa selezione e due valori della CI inseriti esplicitamente,
+Wger conclude 2.512 test, 36 dei quali saltati. Rimane da verificare la disponibilità delle fonti nel selettore.
+
 **Obiettivo.** Chiudere il rilievo F5 della deep review: prontezza ed esito del passo 7 dicono cose distinte.
 
 **File da avere davanti** (esistono su `develop`):

@@ -41,8 +41,15 @@ Failed required checks still leave a start `not_verified`.
 
 Keep process launches sequential. When several process servers answer
 during exploration, report that they ran separately. This leaves Kiri's
-managed service lifecycle intact. A Python wrapper's failure also retains
-its observed calls when the recorder ran and pytest reports actual tests.
+managed service lifecycle intact.
+
+**Example.** Cedar starts a script that loads settings before running tests.
+The settings are missing and the script exits with code 1. The person sees
+where setup stopped and that there is no evidence of a test running.
+
+A failed Python wrapper retains its observed calls when a recorded process
+and a pytest or unittest summary show that tests ran. The wrapper owns
+its exit code. Keep the error and the diagnostic when that evidence is absent.
 
 ## Alternatives considered
 
@@ -63,6 +70,8 @@ fully observed start. A failed wrapper still carries its original exit code.
 ## Evidence
 
 [W3 startup controls](../../benchmarks/minimum-product/w3.md#startup-outcomes)
+
+[Wrappers stopping in setup](../../benchmarks/module-runtime/README.md#distinguishing-setup-errors-from-tests-that-ran)
 
 ## Related
 

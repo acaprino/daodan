@@ -54,7 +54,7 @@ from daodan.core.indexers.python import IMAGE  # the image the Python analyzer r
 from daodan.core.paths import inside
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-NAME, VERSION, LANGUAGES = "dynamic-record-python", python_record.VERSION, ("python",)
+NAME, VERSION, LANGUAGES = "dynamic-record-python", f"{python_record.VERSION}+1", ("python",)
 RECORDER = Path(python_record.__file__).resolve()
 from daodan.core.test_runners import PYTHON_RUNNERS as RUNNERS  # the runners of the pre-map's `tests` it starts, each as `python -m <runner>`
 # pytest's own option: a module that does not import (an optional dependency, a service) stops no other one.
@@ -77,7 +77,12 @@ UNREACHABLE = re.compile(r"ConnectionRefusedError|Connection refused|Network is 
                          r"Temporary failure in name resolution|Name or service not known")
 MARK = re.compile(r"^DAODAN-DYNAMIC (\d+) (\S+) ?(.*)$", re.M)
 COLLECTING = re.compile(r"^_+ ERROR collecting (.+?) _+$", re.M)  # pytest's header of a module it could not collect
-SUMMARY = re.compile(r"^=*\s*((?:\d+ \w+, )*\d+ \w+) in [\d.]+s\b", re.M)  # pytest's last line: `1 failed, 2 passed`
+# The runners' text logs can contain arbitrary project output. Bound counts before converting to integers.
+SUMMARY = re.compile(r"^=*[ \t]*((?:\d{1,10} \w+, )*\d{1,10} \w+) in [\d.]+s\b", re.M)  # pytest
+# A wrapper can invoke unittest.TextTestRunner in a subprocess. Its TestResult object stays there.
+# Use the runner's complete summary, including skips in the total, never the name of the script.
+UNITTEST = re.compile(r"^Ran ([1-9]\d{0,9}) tests? in \d+\.\d+s\r?\n\r?\n"
+                      r"(?:OK|FAILED)(?: \(([^()\r\n]+)\))?\r?$", re.M)
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")  # a terminal's colours: pytest's with --color=yes or FORCE_COLOR
 RAN = ("passed", "failed", "xfailed", "xpassed")
 # what the preparation could not install for a run: the project, or its tests' dependencies; then the install's tail
@@ -432,24 +437,30 @@ def _uncollected(log: str) -> list[dict]:
     return found
 
 
-def _summaries(log: str) -> list[dict[str, int]]:
-    """What each pytest summary line of a log counts (`1 failed, 2 passed`), by outcome, its colours removed."""
-    return [{{"errors": "error"}.get(name, name): int(count) for count, name in re.findall(r"(\d+) (\w+)", summary)}
-            for summary in SUMMARY.findall(ANSI.sub("", log))]
-
-
-def summary_counts(log: str) -> dict[str, int]:
-    """What pytest's last summary line counts, by outcome; empty without one."""
-    summaries = _summaries(log)
-    return summaries[-1] if summaries else {}
+def _pytest_results(plain: str) -> tuple[dict[str, int], bool]:
+    """Last pytest counts and whether any session ran tests, including earlier tox environments."""
+    counts, ran = {}, False
+    for summary in SUMMARY.finditer(plain):
+        counts = {"error" if name == "errors" else name: int(count)
+                  for count, name in re.findall(r"(\d+) (\w+)", summary[1])}
+        ran = ran or any(counts.get(name) for name in RAN)
+    return counts, ran
 
 
 def ran_none(log: str) -> bool:
     """Whether pytest's summaries count outcomes and none of them a test that ran (`RAN`): all skipped or deselected.
     A log with several sessions (tox's environments, a script that runs pytest twice) ran none only if none of them
     did; without a summary line nothing is said."""
-    summaries = _summaries(log)
-    return bool(summaries) and not any(counts.get(name) for counts in summaries for name in RAN)
+    counts, ran = _pytest_results(ANSI.sub("", log))
+    return bool(counts) and not ran
+
+
+def _unittest_ran(plain: str) -> bool:
+    for match in UNITTEST.finditer(plain):
+        skipped = re.search(r"(?:^|, )skipped=(\d+)", match[2] or "")
+        if not skipped or (len(skipped[1]) <= 10 and int(match[1]) > int(skipped[1])):
+            return True
+    return False
 
 
 def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memory: int = MEMORY) -> tuple[dict, list[dict]]:
@@ -481,6 +492,10 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
     from daodan.core.premap import python_tests
     # An arbitrary command's codes and log are its own, unless it is pytest's or unittest's own command.
     said = python_tests.runner(run["argv"])[0] if run.get("script") else run["runner"]
+    wrapper = run.get("script") and said is None
+    plain = ANSI.sub("", log)
+    counts, ran = _pytest_results(plain)
+    empty = bool(counts) and not ran
     gaps = []
     stop = dynamic.stopped(entry["exit_code"], entry["seconds"], LIMIT)
     if stop == "timeout":
@@ -494,21 +509,22 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
         entry["state"] = "no_tests"
         gaps.append(gap("no_tests", f"{command} found no test to run: {tail}"))
     # A wrapper owns its exit codes. Require both a recorder and evidence of actual tests before keeping a red run.
-    elif (entry["exit_code"] == 0 or (entry["exit_code"] == 1 and f"No module named {run['runner']}" not in log)
-          or (run.get("script") and processes and any(counts.get(k) for counts in _summaries(log) for k in RAN))):
+    elif (entry["exit_code"] == 0
+          or (entry["exit_code"] == 1 and not wrapper and f"No module named {run['runner']}" not in log)
+          or (run.get("script") and processes and (ran or _unittest_ran(plain)))):
         entry["state"] = "ran"
         uncollected = _uncollected(log) if run["runner"] == "pytest" else []
-        counts = summary_counts(log)
         beyond = counts.get("failed") or counts.get("error", 0) > len(uncollected)  # more than the modules' errors
         if entry["exit_code"] and (not uncollected or beyond):
-            gaps.append(gap("tests_failed", f"{command}: some tests failed, and a test that fails may stop before "
-                                            f"its calls: {tail}"))
-        if entry["exit_code"] == 0 and not uncollected and said in module_runtime.SUMMARISED and ran_none(log):
+            reason = (f"the wrapper exited with code {code} after running tests" if wrapper else
+                      "some tests failed, and a test that fails may stop before its calls")
+            gaps.append(gap("tests_failed", f"{command}: {reason}: {tail}"))
+        if entry["exit_code"] == 0 and not uncollected and said in module_runtime.SUMMARISED and empty:
             # Code 0 with no test run is not a pass: pytest's summary says what ran (`12 skipped`).
             entry["state"] = "no_tests"
             gaps.append(gap("no_tests", f"{command} ran no test: {tail}"))
         if uncollected:
-            if ran_none(log):
+            if empty:
                 entry["state"] = "not_started"
             said = "; ".join(f"{item['file']} ({item['error']})" for item in uncollected[:5])
             gaps.append({**gap("tests_not_collected",
@@ -516,7 +532,7 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
                                f"not run{'' if entry['state'] == 'ran' else ', nor did any other'}: {said}"),
                          "count": len(uncollected), "modules": uncollected[:60]})
     else:
-        gaps.append(gap("tests_not_started", f"{command} exited with code {code}: {tail}"))
+        gaps.append(gap("tests_not_started", f"{command} exited with code {code} without evidence that tests ran: {tail}"))
     refused = sum(1 for line in log.splitlines() if UNREACHABLE.search(line))
     if refused:
         gaps.append(gap("services_unreachable",

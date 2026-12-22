@@ -1123,3 +1123,51 @@ to check the final observer handoff, including a change in selection.
 The [Kiri selection run](https://modal.com/apps/alfio-caprino/main/ap-dVZnPaYtFoMDauYEMfrFHF)
 passed this test and all 28 cases in `tests/test_findings_selection.py`. The variant handoff uses a
 recording stub so that a mistaken selection cannot execute an extra command.
+
+### Distinguishing setup errors from tests that ran
+
+**Example.** Cedar's script exits with code 1 before it has loaded its settings. In another run
+one test fails and the script returns the same code. The second log has a test summary and a recorded
+process. The first run keeps the setup error.
+
+**Rule fixed before changing the observer.** Require the same misleading result on two independent
+projects. Compare the selected invocation, the recorder, the runner's totals and the first error.
+Keep evidence from tests that ran, even if a later command failed. Require separate coverage for a
+direct runner, a stopped script, all skips, an absent recorder and more than one test session.
+
+On 22–23 December 2026 three scripts stopped before reaching the suite. All returned 1 and recorded
+a Python process. The standalone observer changed from `tests_failed` to `tests_not_started` for all
+three. It retained the exit code and diagnostic. The Node and Rust observers are outside this check.
+
+| Checkout and suite | First error | Before | After |
+| --- | --- | --- | --- |
+| Bakerydemo 1 | uWSGI failed to build during restore. The import of dotenv failed | [Receipt](https://modal.com/apps/alfio-caprino/main/ap-Gq9MA78kmRddh1oG2Fb5k1) | [Restore failed](https://modal.com/apps/alfio-caprino/main/ap-xrDWrQWNMb3dB7tm8h0nyK) |
+| Wger 1 | Django could not load `DB_ENGINE` | [Receipt](https://modal.com/apps/alfio-caprino/main/ap-dHz3McGmO28ntVXdWurkjS) | [Settings missing](https://modal.com/apps/alfio-caprino/main/ap-qhVi0770ZoDwMOteMgPYYM) |
+| Linkding 8 | SQLite unavailable | [Receipt](https://modal.com/apps/alfio-caprino/main/ap-L3gXBwLgefJI4S4jh8dusw) | [Driver unavailable](https://modal.com/apps/alfio-caprino/main/ap-6oIK1XKmBteLAx9rdtIqur) |
+
+Use the [selection command](#checking-an-explicit-suite-selection) with `<case> dynamic-record-python
+<number> --execute`. In the [positive control](https://modal.com/apps/alfio-caprino/main/ap-jkQQm0L99C0F9wv9jB4imv)
+`healthchecks dynamic-record-python 1 --execute` ended with 1,786 tests and `OK` in 37 s.
+This was a separate selection. Automatic coverage stays unchanged. Linkding's Python 3.14 recorder
+still reports `recorder_unverified`.
+
+**Example.** Cedar's CI job sets two public values. The test selector offers neither.
+A reviewer enters both for this one suite. The rerun checks what the settings change, keeping the
+same working directory and command.
+
+The [pinned public controls](suite_environments.json) come from the jobs at the listed revisions.
+Add `--environment inspect` to compare the offered and preselected sources with them.
+Use `--environment user` to supply those public values through the per-suite user selection.
+Use `--environment ci` to require the exact CI source and values. A mismatch stops the check.
+Only `--execute` runs the suite. Never put credentials or private inputs in the control file.
+
+For `wger dynamic-record-python 1 --execute --environment user`, the selector offered 0/2 expected
+values. Explicitly supplying both gave **2,512 tests, 36 skipped, OK** in the
+[first check](https://modal.com/apps/alfio-caprino/main/ap-GbBqm0OneD8WKVfMvUyOEU)
+and [repeat](https://modal.com/apps/alfio-caprino/main/ap-sHAEFmtsQpP0K4tXa6onkE). Runner times
+were 192.938 and 185.454 s. The second run used the committed driver's interface.
+
+The [initial regressions](https://modal.com/apps/alfio-caprino/main/ap-qBvYAZyDLXGpsZcUkel3hd) included
+three failures. The [expanded check](https://modal.com/apps/alfio-caprino/main/ap-PIyAY7SGm0oAhh7YF3FizX)
+passed 541 tests with 35 skips. Repeat the focused cases with
+`modal run tests/modal_pytest.py --args "tests/test_findings_outcomes.py tests/test_module_runtime_report.py -q"`.
