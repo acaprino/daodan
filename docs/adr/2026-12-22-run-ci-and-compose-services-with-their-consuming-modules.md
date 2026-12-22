@@ -1,7 +1,7 @@
-# Start Compose services from the resolved model in Daodan's pod
+# Run CI and Compose services with their consuming modules
 
 - **Status:** Accepted
-- **Date:** 2026-11-28 (implemented 2026-11-30)
+- **Date:** 2026-12-22
 
 ## Context
 
@@ -12,12 +12,26 @@ containers. Until 2026-11-28 Daodan only took ports and commands
 from a Dockerfile or Compose and did not build the project's images; the owner decided that Daodan builds and starts
 the project's image.
 
+Jobs in one checkout can use different versions of a service with the
+same name. An unrelated start can spend its time waiting for either
+one and receive variables from the wrong job.
+
 ## Decision
+
+- Associate each service with the test folders bound to its CI job. Resolve
+  a Compose step to its enclosing job first. A job with no bound test
+  belongs to the root. Keep explicitly declared image siblings together.
+- Resolve job variables, service name conflicts and diagnostic locations
+  after filtering by folder. Group suite runs by preparation context,
+  separating folders that require services. Include the scoped services
+  in the observation cache identity. Resolve starts independently before
+  sharing a run. Different configurations and private choices require
+  separate copies. Equivalent nonprivate setups can share a container.
 
 - Compose is read, never run: `docker-compose config --format json` (5.6.1, pinned by SHA-256) resolves files,
   overrides, profiles, `depends_on` and commands in the container, offline and without a daemon (`premap/compose.py`).
 - Daodan starts what the resolved model describes itself, in its own pod: `container.beside` puts the services beside
-  every container run of an observer or of the app, `container.start_pod` holds their network namespace on the run's
+  the affected test or app, `container.start_pod` holds their network namespace on the run's
   internal network (whose only way out is the run's proxy), and `container.start_services` creates and starts them in
   `depends_on` order with their conditions (`service_started`, `service_healthy`, completed with exit code 0), waiting
   for health checks and exposed ports as a CI runner does.
@@ -28,6 +42,8 @@ the project's image.
   services that wait only for `service_started`.
 
 ## Alternatives considered
+
+- A single global service list gives unrelated modules a startup dependency and collapses distinct versions.
 
 - Run `docker compose up` in the container: rejected; it would need a container engine inside the run, which lets the
   project start any container on any network.
@@ -41,6 +57,9 @@ the project's image.
 - The tests that run beside the services are observed by the module's own observer, not by Compose.
 
 ## Evidence
+
+- [Folder selection, job variables and Compose](../../tests/test_findings_selection.py)
+- [Benchmark test selection](../../tests/test_module_commands.py)
 
 - [`docs/reference/build-tools/docker-compose.md`](../reference/build-tools/docker-compose.md)
 - [`daodan/core/container.py`](../../daodan/core/container.py) (`beside`, `start_pod`, `start_services`, `filled`)

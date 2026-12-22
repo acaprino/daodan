@@ -1357,6 +1357,7 @@ def test_pilot_selects_only_offered_steps_and_keeps_the_defaults_of_each_suite(t
     native = {"units": [{"kind": "cargo-crate", "root": root} for root in roots],
               "starts": [{"root": "app", "argv": ["cargo", "run"], "declared_in": "app/Cargo.toml"}],
               "tests": [suite("app"), suite("lib"), {**suite("lib"), "declared_in": "other"}],
+              "services": [{"name": "queue", "image": "redis:7", "declared_in": "ci.yml#jobs.lib.services.queue"}],
               "ci_steps": [step("app"), step("lib"), step("lib"),
                            {**step("lib"), "declared_in": "other-install", "tests": "other"},
                            {"declared_in": "optional", "optional": True, "cwd": "lib", "run": "make opt"}]}
@@ -1377,6 +1378,8 @@ def test_pilot_selects_only_offered_steps_and_keeps_the_defaults_of_each_suite(t
 
     def observe(project, planned, output, engine=None):
         [run] = planned["runs"]
+        services = [service["name"] for service in container.BESIDE.get()[0]]
+        assert services == (["queue"] if run["root"] == "lib" else [])
         seen[run["root"]] = run["argv"], container.BESIDE.get()[2]
         return {"state": "ran", "runs": [run], "sites": [], "gaps": []}
 

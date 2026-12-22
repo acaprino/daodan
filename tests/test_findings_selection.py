@@ -277,8 +277,14 @@ def row(run, root: str) -> dict:
     return one
 
 
-def named(run, name: str) -> dict:
-    return {key: text for key, text in run["logs"].items() if Path(key).name == name}
+def startup_logs(run, root: str) -> dict:
+    number = run["numbers"][root]
+    module = None
+    if run["planned"]["beside"].get("per_app"):
+        module, number = f"module-{number}", 0
+    names = {f"app-{number}.log", f"driver-{number}.log"}
+    return {key: text for key, text in run["logs"].items() if Path(key).name in names
+            and (module is None or module in Path(key).parts)}
 
 
 @NEEDS_KIRI
@@ -314,8 +320,7 @@ def test_real_kiri_the_other_chosen_start_runs(run):
 def test_real_kiri_a_start_does_not_receive_the_ci_variables_of_another_module(run):
     """`ua/` and `ub/` with the CI steps of their tests at `MODE=ua-ci` and `MODE=ub-ci`; no test chosen. Correct: the
     start of `ua` does not get the `MODE` of `ub`'s job (its own at most, or none)."""
-    number = run["numbers"]["ua"]
-    logs = {**named(run, f"app-{number}.log"), **named(run, f"driver-{number}.log")}
+    logs = startup_logs(run, "ua")
     started = [line for text in logs.values() for line in text.splitlines() if "UA-START MODE=" in line]
     if not started:
         pytest.fail(f"setup: the start of ua printed no MODE: {logs}")
@@ -439,19 +444,47 @@ def test_the_variables_of_a_job_without_a_suite_are_not_preselected_for_another_
     assert dynamic.resolve_env(bundle, record)["env"] == {}, bundle["items"]
 
 
-def test_documents_that_every_ci_service_starts_beside_every_start():
-    """Job `api` (postgres 16) and job `worker` (redis, postgres 13): a start in `web`, which no job names, gets
-    postgres and redis, and the gap that two jobs give `postgres` apart."""
-    # Open decision D4: whether several modules share one container (APT, variables, services, with conflicts told)
-    # or run apart; which services a start gets follows it.
+def test_ci_services_follow_the_job_of_the_module_being_started():
+    """The API and worker use different PostgreSQL versions. An unrelated web start needs neither."""
     api = {"runner": "pytest", "root": "api", "declared_in": "api/pyproject.toml"}
+    worker = {"runner": "pytest", "root": "worker", "declared_in": "worker/pytest.ini"}
     doc = {"jobs": {"api": ubuntu_job({"run": "pytest", "working-directory": "api"},
                                       services={"postgres": {"image": "postgres:16"}}),
-                    "worker": ubuntu_job("./worker-tests.sh", services={"redis": {"image": "redis:7"},
-                                                                       "postgres": {"image": "postgres:13"}})}}
-    beside = runner.beside(ci_record(doc, [api]), [{"root": "web"}])
-    assert [service["name"] for service in beside["services"]] == ["postgres", "redis"]
-    assert [gap["kind"] for gap in beside["gaps"]] == ["service_unavailable"]
+                    "worker": ubuntu_job({"run": "pytest", "working-directory": "worker"},
+                                         services={"redis": {"image": "redis:7"}, "postgres": {"image": "postgres:13"}})}}
+    record = ci_record(doc, [api, worker])
+    web = runner.beside(record, [{"root": "web"}])
+    assert not web["services"] and not web["paths"] and not web["gaps"]
+    pair = runner.beside(record, [{"root": "api"}, {"root": "worker"}])
+    first, second = pair["per_app"]
+    assert [s["image"] for s in first["services"]] == ["postgres:16"]
+    assert {s["image"] for s in second["services"]} == {"postgres:13", "redis:7"}
+    assert not any(g["kind"] == "service_unavailable" for g in pair["gaps"])
+    assert "jobs.worker" in second["paths"]["postgres"]
+    plans = dynamic.service_plans(record, ["api", "worker", "web"])
+    assert plans["api"]["services"] == first["services"]
+    assert plans["worker"]["services"] == second["services"]
+    assert not plans["web"]["services"]
+
+
+def test_a_compose_step_supplies_only_its_suite_and_the_default_job_keeps_no_other_values():
+    path = WORKFLOW + "#jobs.build.steps."
+    record = {"tests": [{"root": "lib", "declared_in": "lib/pytest.ini"}],
+              "services": [{"declared_in": path + "1.services.api", "name": "api", "image": "example:1",
+                            "job_env": {"API_PORT": "5500"}}],
+              "ci_steps": [{"declared_in": path + "2", "tests": "lib/pytest.ini", "test": True}]}
+    for root in ("lib", ".", "web"):
+        resolved = runner.beside(record, [{"root": root}], choices=[])
+        assert bool(resolved["services"]) == (root == "lib")
+        assert resolved["env"] == ({"API_PORT": "5500"} if root == "lib" else {})
+
+
+def test_an_unbound_job_does_not_make_the_frontend_depend_on_its_database():
+    record = ci_record({"jobs": {"db": ubuntu_job("./db-test", services={"db": {"image": "postgres:16"}},
+                                                 env={"SCHEMA": "database"})}})
+    web = runner.beside(record, [{"root": "client"}])
+    assert not web["services"] and not web["env"]
+    assert [s["name"] for s in runner.beside(record, [{"root": "."}])["services"]] == ["db"]
 
 
 def test_ci_test_ports_belong_to_their_suites_and_do_not_leak_into_starts():

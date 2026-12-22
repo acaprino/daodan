@@ -2365,7 +2365,7 @@
    "corsa": "su-richiesta",
    "stato": "in-corso",
    "attende": null,
-   "nota": "Ogni analisi ha richieste separate anche sullo stesso progetto. Le autorizzazioni temporanee sono isolate anche nei processi figli. Dieci minuti di attesa per gruppo di richieste, nessun accesso alla scadenza. Verificato un processo terminato per memoria nei test. Restano servizi per modulo e verifica delle altre fasi.",
+   "nota": "DR-D4 applicata agli avvii e alle suite, anche nel pilota. I servizi seguono le cartelle associate al job. Cartelle con preparazioni diverse sono isolate. Resta la diagnostica di memoria per fase.",
    "criteri": [
     {
      "testo": "Un processo chiuso per memoria arriva alla persona come causa",
@@ -2389,7 +2389,13 @@
     "https://modal.com/apps/alfio-caprino/main/ap-Rp0Nc5PRAg1cOAPUy0cCM9",
     "https://modal.com/apps/alfio-caprino/main/ap-JdN5mvUANQs0UN60e4bhmQ",
     "https://modal.com/apps/alfio-caprino/main/ap-actHASJifOAw8xEYYJzWgp",
-    "https://modal.com/apps/alfio-caprino/main/ap-9oxNrGvX86kJAy81XVVac1"
+    "https://modal.com/apps/alfio-caprino/main/ap-9oxNrGvX86kJAy81XVVac1",
+    "docs/adr/2026-12-22-run-ci-and-compose-services-with-their-consuming-modules.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-jzb8K8MjJSxTcVMpnwpXVY",
+    "https://modal.com/apps/alfio-caprino/main/ap-e8eTGwTfBPHBd5sV8rbT2i",
+    "https://modal.com/apps/alfio-caprino/main/ap-g87rcINyiByQ1iVAvKG2D5",
+    "https://modal.com/apps/alfio-caprino/main/ap-SO6Fc0VciY1clxJwuetltG",
+    "https://modal.com/apps/alfio-caprino/main/ap-PMcJiQSD3sVETdbkwwC9du"
    ],
    "madre": null,
    "storia": [
@@ -2398,6 +2404,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Ogni analisi ha richieste separate anche sullo stesso progetto. Le autorizzazioni temporanee sono isolate anche nei processi figli. Dieci minuti di attesa per gruppo di richieste, nessun accesso alla scadenza. Verificato un processo terminato per memoria nei test. Restano servizi per modulo e verifica delle altre fasi."
+    },
+    {
+     "giro": 43,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "DR-D4 applicata agli avvii e alle suite, anche nel pilota. I servizi seguono le cartelle associate al job. Cartelle con preparazioni diverse sono isolate. Resta la diagnostica di memoria per fase."
     }
    ]
   },
@@ -2711,7 +2723,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 43,
+     "giro": 44,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Due flussi etichettati dal gesto al dato, su Robot Shop e Linkding, ciascuno con un controllo negativo in cui la conferma appare e l’effetto manca. Letti dal sorgente ai commit fissati. Nessuna corsa: le osservazioni sono di D11.3 e D08.3."
@@ -2765,7 +2777,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 43,
+     "giro": 44,
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "22 dicembre 2026. PR #162. Le destinazioni che una chiamata lascia aperte restano nel grafo come candidate. I percorsi che le incontrano non risultano più completi. Sulle 20 chiamate nessuna destinazione persa e 10 siti aperti su 10 segnalati. Un puntatore a funzione di cJSON resta senza segno nel grafo. Mancano il confronto con i grafi di riferimento e le osservazioni di D07.4."
@@ -3067,7 +3079,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 43,
+     "giro": 44,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. I tre formati mancati sono seguiti in ogni canale. Un archivio PKCS#12 si riconosce dai primi byte e resta fuori da revisione, pagina e file di progetto. Restano scoperte e scritte nel README le chiavi PEM in base64 su più righe, i keystore Java e i PKCS#12 in base64 dentro un testo."
@@ -3149,7 +3161,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 43,
+     "giro": 44,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Su due revisioni reali di Actual, Linkding e del viewer nessun oggetto con la riga ancora riconoscibile perde l’identità e nessuna identità passa a un altro oggetto. I flussi conservati passano da 31 a 109 su 117. Le 21 chiamate ambigue restano separate. La misura con gli analizzatori in container è pronta e aspetta una richiesta di corsa."
@@ -3230,7 +3242,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 43,
+     "giro": 44,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Tre compiti su Linkding con soluzione di riferimento, giudice automatico e regola di decisione scritti prima di ogni corsa. Nessuna corsa con un modello: il confronto è D15.3."
@@ -3307,7 +3319,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 43,
+     "giro": 44,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Misura fatta nella sessione cloud, senza corsa a pagamento. Nessun primo grafo dei 238 riferimenti arriva al limite. I quattro con più archi si disegnano entro 2 secondi. Sui grafi sintetici con circa 2,3 archi per nodo si disegnano 315 nodi, e 360 solo in un caricamento su cinque. Il numero di nodi da solo non lo decide: Tududi con tutti i gruppi aperti ha 476 nodi e si disegna. Il tempo che cresce è quello di ELK. L’archivio denso chiede circa un minuto e resta non disegnato."
@@ -3764,7 +3776,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 43,
+     "giro": 44,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Prima dell’apertura di W7, perché non dipende da altro. Risposte del pianificatore riprodotte senza macchine: 97 identificatori su 100 tenuti e tre scartati con la causa. Le 30 risposte del pilota salvato lasciano ogni avvio nativo al suo posto. Senza container Cargo e Compose non sono letti."
@@ -3906,7 +3918,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 43,
+     "giro": 44,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Prima dell’apertura di W7, perché non dipende da altro. Il modello ha ricevuto un errore su 132 e nessuna risposta poteva correggerlo. 80 errori senza contesto sufficiente, 34 senza domanda, 17 in un modulo mai chiesto. Prima di D21.2 va deciso se le varianti hanno senso con queste domande."
@@ -5273,8 +5285,8 @@
    "blocca": [
     "D10.3"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Condividere l'ambiente solo a parità di preparazione, servizi e variabili. Separare gli avvii che usano configurazioni diverse o dati privati. Ogni servizio segue le cartelle delle suite associate al job. Un job senza associazione resta alla radice. La rete temporanea appartiene alla singola analisi. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
   },
   {
    "sigla": "DR-D5",
@@ -5969,6 +5981,17 @@
    "n": 43,
    "data": "2026-12-22",
    "testa": "638b7fa8d4ba6bbf172d2d549e2a4060ab83b12c",
+   "eseguite": [
+    "D10.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 44,
+   "data": "2026-12-22",
+   "testa": "9be1405f5b69970a290d11927cf62965efa1651d",
    "eseguite": [
     "D08.1",
     "D08.2",

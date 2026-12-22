@@ -121,9 +121,10 @@ no call site
    (`file_env`) and process variables (`env`) independently. A change to a suite's arguments invalidates
    its private selection. A BuildKit test stage rejects private test inputs.
 4. **Run the tests.** Every host the project declares passes `egress.preflight`, then the engine is asked once.
-   The services the project's CI starts beside its tests (`premap`'s `services`) start beside every container run,
+   CI services follow the test folders of their jobs. Unbound jobs use the root. Resolve service versions and
+   diagnostics inside the folder. Separate different service or preparation contexts before execution,
    and the steps a CI job runs before the tests (`ci_steps`) run at the end of the preparation
-   ([Start Compose services from the resolved model in Daodan's pod](../../adr/2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md)).
+   ([Run CI and Compose services with their consuming modules](../../adr/2026-12-22-run-ci-and-compose-services-with-their-consuming-modules.md)).
    A run's tests end in one state of `dynamic.TESTS`: `ran`, `timeout` (exit 124, or 137 at the limit), `killed`
    (137 before it), `not_started`, `no_tests`.
 5. **Join** (`dynamic.join`). Each observed call is placed on the snapshot's reference at the same position and

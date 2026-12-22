@@ -1028,9 +1028,8 @@ def test_jobs(record: dict, fact: dict) -> set[str]:
 
 def _job_prefix(declared_in: str) -> str:
     from daodan.core.preparation import system_packages
-    if ".services." in declared_in:
-        return declared_in.split(".services.", 1)[0]
-    return system_packages.job_of(declared_in)
+    # A Compose service can be declared by a step of the job.
+    return system_packages.job_of(declared_in.split(".services.", 1)[0])
 
 
 def example_store(project: Path | str) -> str:
@@ -1124,6 +1123,30 @@ def _test_roots(record):
             for t in record.get("tests") or () if t.get("declared_in")}
 
 
+def _job_roots(record, test_roots):
+    """Resolve jobs against the suites they run. A job without a bound suite belongs to the project root."""
+    roots = collections.defaultdict(set)
+    for item in record.get("ci_steps") or ():
+        if item.get("declared_in") and not item.get("optional") and item.get("tests") in test_roots:
+            roots[_job_prefix(item["declared_in"])].add(test_roots[item["tests"]])
+    return roots
+
+
+def service_plans(record: dict, roots) -> dict[str, dict]:
+    """Resolve conflicts and provenance within one module before combining runs."""
+    owners = _job_roots(record, _test_roots(record))
+    by_root = {root: [] for root in roots}
+    for item in record.get("services") or ():
+        for root in owners.get(_job_prefix(item["declared_in"]), (".",)):
+            if root in by_root:
+                by_root[root].append(item)
+    result = {}
+    for root, items in by_root.items():
+        local = {"services": items}
+        result[root] = {**services(local), "paths": _service_paths(local), "facts": items}
+    return result
+
+
 def offer_root(item: dict, roots: dict) -> str:
     """The folder of an optional CI offer: its suite's, where the offer names one (`tests`), else where it runs."""
     return roots.get(item.get("tests"), item.get("cwd") or ".")
@@ -1163,10 +1186,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
     norm = posixpath.normpath(root or ".")
     slot_runner = runner if kind == "tests" else None
     test_roots = _test_roots(record)
-    job_roots: dict[str, set[str]] = collections.defaultdict(set)
-    for item in record.get("ci_steps") or ():
-        if item.get("declared_in") and not item.get("optional"):
-            job_roots[_job_prefix(item["declared_in"])].add(test_roots.get(item.get("tests"), "."))
+    job_roots = _job_roots(record, test_roots)
 
     by_var: dict[str, list[dict]] = {}
 
@@ -1522,7 +1542,7 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
     from daodan.core.pipeline import plan as planning
     from daodan.core.run_store import _write_json_atomic
     asked: dict = {}
-    declared, paths = None, None  # the services of the project's CI (`services`), and where each is declared
+    reported_services = []
     found: dict = {}  # each observer's alternatives (`offered`), written for the plan and the App (`OFFERED`)
     with code_graph.Snapshot(manifest) as snapshot:
         project = str(Path(snapshot.store["root"]).resolve())  # the name `egress` asks under (`egress.project_of`)
@@ -1616,11 +1636,12 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
             contexts = [_test_context(record, snapshot.root, run, choices, all_user_values, tracked_files,
                                       suites.get((slot(run), run.get("declared_in"))))
                         for run in planned["runs"]]
-            context_keys = [_env_cache_token(**context) for context, _ in contexts]
-            if declared is None:
-                declared = services(record)
+            roots = [slot(run)[0] for run in planned["runs"]]
+            by_root = service_plans(record, roots)
+            context_keys = [(_env_cache_token(**context), root if by_root[root]["services"] else None)
+                            for root, (context, _) in zip(roots, contexts, strict=True)]
             cache_plan = {**planned, "_env": context_keys, "_memory_gb": commands.memory_gb(str(project)),
-                          "_services": declared["services"]}
+                          "_services": {root: plan["services"] for root, plan in by_root.items()}}
             folder = manifest.parent / RUNS / entry
             cache_file = folder / "execution.json"
             # the key covers the whole plan, the slots not picked too: picking or leaving one keeps the runs done
@@ -1658,10 +1679,11 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                 left(wanted, "not-run", "; ".join(gap["detail"] for gap in planned["gaps"]))
                 bus.emit("analyzer.finished", f"{entry}: nothing to run", step=STEP, analyzer=entry, languages=wanted)
                 continue
-            if paths is None:  # the project's services, the same for every observer: planned and said once
-                for gap in declared["gaps"]:
-                    say(gap["detail"], gap)
-                paths = _service_paths(record)
+            for index in retry:
+                for gap in by_root[roots[index]]["gaps"]:
+                    if gap not in reported_services:
+                        say(gap["detail"], gap)
+                        reported_services.append(gap)
             result = None
             with egress.asking(entry):  # preflight BEFORE acquiring container engine so Kiri/engine.lock never leak
                 pending, said_hosts = egress.preflight(project, planned["declared"]["hosts"])
@@ -1687,6 +1709,7 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                 for indices in batches:
                     batch = {**planned, "runs": [planned["runs"][i] for i in indices]}
                     context, _ = contexts[indices[0]]
+                    declared = by_root[roots[indices[0]]]
                     for index in indices:
                         for gap in contexts[index][1]:
                             say(gap["detail"], gap, entry)
@@ -1696,9 +1719,12 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                     attempt_results.append(current)
                     if malformed(current):
                         continue
-                    current["gaps"] = [*(current.get("gaps") or ()), *_unapproved(said, current.get("gaps") or [])]
+                    current["gaps"] = [_unanswered(gap, declared["facts"])
+                                       if gap.get("kind") == "services_unreachable" else gap
+                                       for gap in current.get("gaps") or ()]
+                    current["gaps"].extend(_unapproved(said, current["gaps"]))
                     if current["state"] == "ran":
-                        gaps = [*_service_gaps(said.services, declared["services"], paths, entry),
+                        gaps = [*_service_gaps(said.services, declared["services"], declared["paths"], entry),
                                 *_step_gaps(said.ci_steps)]
                         execution_cache.update_tests(tests, indices, batch["runs"], current)
                         execution_cache.retried(tests, indices, [*gaps, *current["gaps"]])
@@ -1727,8 +1753,6 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
             # a declared host a failed restore of the run could not reach: one gap naming it, whichever observer ran
             result["gaps"] = [*(result.get("gaps") or ()),
                               *preparation.unreached(result.get("gaps") or (), planned["declared"])]
-            result["gaps"] = [_unanswered(gap, record.get("services") or [])
-                              if gap.get("kind") == "services_unreachable" else gap for gap in result["gaps"]]
             if result["state"] != "ran":
                 cause = result["cause"] if result["state"] == "failed" else \
                     f"the tests run only in a container: {result['cause']}"
@@ -1820,7 +1844,7 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
         starts = picked(found[APP], choices)
         # Keep the declarations for preparation. Only selected observer alternatives may authorize a check.
         suites = [one for name, group in found.items() if name not in (APP, STAGES) for one in group]
-        explored = _app(manifest, snapshot, bus, say, record, starts, declared["gaps"] if declared else (),
+        explored = _app(manifest, snapshot, bus, say, record, starts, reported_services,
                         choices=choices, checks=picked(suites, choices), work=work, graphs=graphs)
         startup = explored.pop("sites", None)
         if startup is not None:  # the app reader owns the recorder that produced these calls
