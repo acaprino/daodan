@@ -317,11 +317,11 @@ def run(context: FactContext) -> FactResult | None:
     @cache
     def catalogs(root: str) -> list[tuple[str, str, dict]]:
         """Those that a package can ask, nearest first. The manager's own come before what another one left behind. It is
-        the one that the nearest folder shows, where `packageManager` comes before a lockfile: the others refuse a project
-        that names it. An npm lockfile shows none, because npm refuses `catalog:`."""
+        the one of the nearest folder that holds a catalog, where `packageManager` comes before a lockfile: the others
+        refuse a project that names it."""
         folders = [str(folder) for folder in (PurePosixPath(root), *PurePosixPath(root).parents)]
-        shown = (npm_start.scope(folder, inventory, managers) for folder in folders)
-        own = next((name for name in (managers.get(folder, found) for folder, found in shown) if name != "npm"), "npm")
+        shown = (npm_start.scope(folder, inventory, managers) for folder in folders if held(folder, "npm"))
+        own = next((managers.get(folder, found) for folder, found in shown), "npm")
         return [catalog for manager in dict.fromkeys((own, "npm")) for folder in folders for catalog in held(folder, manager)]
 
     def of_catalog(root: str, name: str, spec: str) -> tuple[str, dict]:

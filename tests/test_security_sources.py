@@ -255,7 +255,10 @@ def deep_lock(depth=1200):
       "web/package.json": FROM_CATALOG}, {}, "https://github.com"),
     ({"package.json": {"workspaces": {"packages": ["web"], "catalog": {NAME: "^2.1.0"}}, "catalog": {NAME: "github:o/fork"}},
       "web/package.json": FROM_CATALOG, "bun.lockb": "x"}, {}, None),
-    # A lockfile that npm left in a member does not say who reads the workspace.
+    # A lockfile that another manager left in a member does not say who reads the workspace.
+    ({"package.json": {"workspaces": {"packages": ["web"], "catalog": {NAME: "^2.1.0"}}, "packageManager": "bun@1.3.0"},
+      "pnpm-workspace.yaml": f"packages: [web]\ncatalog:\n  '{NAME}': github:o/fork\n", "web/package.json": FROM_CATALOG,
+      "web/pnpm-lock.yaml": "lockfileVersion: '9.0'\n"}, {}, None),
     ({"package.json": {"workspaces": ["web"], "packageManager": "yarn@4.12.0"}, ".yarnrc.yml": f"catalog:\n  '{NAME}': ^2.1.0\n",
       "pnpm-workspace.yaml": f"catalog:\n  '{NAME}': github:o/fork\n", "web/package.json": FROM_CATALOG,
       "web/package-lock.json": {"lockfileVersion": 3, "packages": {}}}, {}, None),
@@ -265,7 +268,8 @@ def deep_lock(depth=1200):
         "npmrc above pnpm", "npmrc above Bun", "npmrc above npm", "npmrc above a member", "npmrc above yarn",
         "pnpm catalog", "pnpm named catalog", "yarn catalog", "bun catalog", "bun top catalog", "another catalog", "named, not default", "unused catalog",
         "the root's own catalog", "nearer catalog", "yarn catalogs joined", "left beside pnpm", "left beside yarn",
-        "left beside packageManager", "yarn.lock beside Bun", "two places of Bun", "npm lock in a member"])
+        "left beside packageManager", "yarn.lock beside Bun", "two places of Bun", "pnpm lock in a member",
+        "npm lock in a member"])
 def test_an_npm_package_comes_from_where_its_lock_or_its_settings_take_it(database, tmp_path, files, npmrc, origin):
     def replay(commands, **_):
         return [{"returncode": 0, "stderr": "", "stdout": json.dumps(npmrc[command["cwd"]])}
@@ -414,7 +418,14 @@ def renovated(files):
         "tools/.yarnrc.yml": f"catalog:\n  '{NAME}': github:o/fork\n"}, "https://github.com"),
     ("yarn", f'npmRegistryServer: "{CORP}"', "^3.0.0", {
         "tools/package.json": {**FROM_CATALOG, "catalog": {NAME: "2.1.0"}}, "tools/bun.lock": "{}"}, None),
-], ids=["Bun below pnpm", "a fork below pnpm", "Bun below Yarn's registry"])
+    # What npm left beside the catalog does not hide it.
+    ("yarn", "nodeLinker: node-modules", "github:o/fork", {
+        "tools/package.json": FROM_CATALOG, "tools/pnpm-workspace.yaml": f"catalog:\n  '{NAME}': 2.1.0\n",
+        "tools/package-lock.json": {"lockfileVersion": 3, "packages": {}}}, None),
+    ("yarn", "nodeLinker: node-modules", "github:o/fork", {
+        "tools/package.json": {**FROM_CATALOG, "packageManager": "npm@11.0.0", "catalog": {NAME: "2.1.0"}},
+        "tools/bun.lock": "{}"}, None),
+], ids=["Bun below pnpm", "a fork below pnpm", "Bun below Yarn's registry", "npm's lock beside pnpm", "npm named beside Bun"])
 def test_a_project_inside_another_reads_the_catalog_of_its_own_manager(
         database, tmp_path, manager, settings, entry, below, origin, installed):
     """Renovate ties the request of `tools` to the catalog above, whose file says nothing of who serves it."""

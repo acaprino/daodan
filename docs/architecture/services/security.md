@@ -211,9 +211,8 @@ The scanner takes the origin from step 4's `package_origins`. It looks in the fi
 and in the folders above it, nearest first. In each place, the first of these that is there answers:
 
 1. the origin of the package itself. For a `catalog:` request, the one that the entry of that catalog asks for. The
-   nearest folder that shows a manager says whose catalog it is: `packageManager` comes before the lockfile, and an npm
-   lockfile does not count, because npm has no catalogs. The entry is the nearest one that this manager has. Another
-   manager's is read only when it has none;
+   nearest folder that holds a catalog says which manager reads it: `packageManager` comes before the lockfile. The
+   entry is the nearest one that this manager has. Another manager's is read only when it has none;
 2. the word of a lockfile that writes where its packages come from: the public registry gives every one it does not name
    (`==`). For a package that an npm lockfile holds without an address (`?`) the settings answer;
 3. the registry of the package's npm scope, then the one of every package (`*`), if it is not public. A public one only
