@@ -1090,6 +1090,22 @@
       ],
       "what": "Starts the development server waiting for a debugger.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish_docker_image.yml:37",
+      "has": "docker/build-push-action@v7",
+      "what": "Publish the multi-architecture Healthchecks image.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3824,8 +3840,8 @@
     {
       "class": "other_kind",
       "unit": ".",
-      "what": "mypy --strict --show-traceback hc (.github/workflows/mypy.yml:28, after touch hc/local_settings.py); coveralls --service=github (.github/workflows/coverage.yml:32); the image build and push of publish_docker_image.yml (an action, no command words); ./manage.py pruneusers (README.md:267), prunetokenbucket (README.md:275) and pruneobjects (README.md:288), settelegramwebhook (README.md:480); docker compose stop and the upgrade of the PostgreSQL volume (docker/README.md:145 to 158)",
-      "why": "type check, coverage upload, release and maintenance are none of the five kinds."
+      "what": "mypy --strict --show-traceback hc (.github/workflows/mypy.yml:28, after touch hc/local_settings.py); coveralls --service=github (.github/workflows/coverage.yml:32); ./manage.py pruneusers (README.md:267), prunetokenbucket (README.md:275) and pruneobjects (README.md:288), settelegramwebhook (README.md:480); docker compose stop and the upgrade of the PostgreSQL volume (docker/README.md:145 to 158)",
+      "why": "Type checks, coverage upload and maintenance."
     },
     {
       "class": "not_established",

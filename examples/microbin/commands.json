@@ -323,6 +323,38 @@
       "what": "Starts the pastebin server from source.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "microbin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v0.1.15"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:137",
+      "has": "softprops/action-gh-release@v0.1.15",
+      "what": "Publish the binary archive for each release target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "microbin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:173",
+      "has": "docker/build-push-action@v2",
+      "what": "Push the multi-platform image to Docker Hub for tag builds.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1761,8 +1793,8 @@
     {
       "class": "other_kind",
       "unit": "microbin",
-      "what": "Clippy lint of all features converted to SARIF (.github/workflows/rust-clippy.yml:45, after cargo install clippy-sarif sarif-fmt at line 41); release job: archive of each target's binary uploaded to the GitHub release (.github/workflows/release.yml:137) and multi-platform image build and push to Docker Hub (.github/workflows/release.yml:173).",
-      "why": "Lint with code scanning upload and publishing are none of tests, starts, builds, prepares or debug."
+      "what": "Clippy lint and SARIF conversion (.github/workflows/rust-clippy.yml:45, installation at line 41).",
+      "why": "Lint and code-scanning upload."
     },
     {
       "class": "not_established",

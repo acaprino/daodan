@@ -1102,6 +1102,21 @@
       ],
       "what": "Runs the CLI under the Node inspector to step through one packaging run.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npm",
+        "publish"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:109",
+      "has": "npm publish",
+      "what": "Publish the built CLI package.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1816,8 +1831,8 @@
     {
       "class": "other_kind",
       "unit": "pake-cli",
-      "what": "format (package.json:51), format:check (package.json:52), release:check (package.json:53), update (package.json:54), analyze with cargo bloat (package.json:45), node scripts/check-release-version.mjs (.github/workflows/npm-publish.yml:94), npm pack --dry-run (.github/workflows/npm-publish.yml:106), npm publish (.github/workflows/npm-publish.yml:109), npx prettier --write (.github/workflows/update-contributors.yml:61), node scripts/check-incidents.mjs and node scripts/risk-tier.mjs (scripts/check-incidents.mjs:4, scripts/risk-tier.mjs:4)",
-      "why": "format, lint, release and review commands, none of the five kinds"
+      "what": "format (package.json:51), format:check (package.json:52), release:check (package.json:53), update (package.json:54), analyze with cargo bloat (package.json:45), node scripts/check-release-version.mjs (.github/workflows/npm-publish.yml:94), npm pack --dry-run (.github/workflows/npm-publish.yml:106), npx prettier --write (.github/workflows/update-contributors.yml:61), node scripts/check-incidents.mjs and node scripts/risk-tier.mjs (scripts/check-incidents.mjs:4, scripts/risk-tier.mjs:4)",
+      "why": "Formatting, dry runs and review commands."
     },
     {
       "class": "other_kind",

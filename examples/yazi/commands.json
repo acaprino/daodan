@@ -1065,6 +1065,45 @@
       "what": "Runs the ya command line from source.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/repository-dispatch@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:34",
+      "has": "peter-evans/repository-dispatch@v4",
+      "what": "Request stable APT publication in the builds repository for a non-prerelease.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "snapcraft",
+        "promote",
+        "yazi",
+        "--from-channel",
+        "latest/candidate",
+        "--to-channel",
+        "latest/stable",
+        "--yes"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:63",
+      "has": "snapcraft promote yazi --from-channel latest/candidate --to-channel latest/stable --yes",
+      "what": "Promote the candidate snap to stable on full releases.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2074,8 +2113,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Workspace lint, format, type-check, and release upload commands: cargo clippy --all (.github/workflows/check.yml:31), rustfmt +nightly --check (.github/workflows/check.yml:48), stylua --color always --check . (.github/workflows/check.yml:58), cargo check -p <package> (AGENTS.md:60), scripts/bump.sh, scripts/icons/generate.lua, snapcraft upload/promote (.github/workflows/draft.yml:215, .github/workflows/publish.yml:63)",
-      "why": "Static analysis, formatting, version bumping, icon generation, and store publishing are outside the five command kinds."
+      "what": "Workspace lint, format, type-check, and release upload commands: cargo clippy --all (.github/workflows/check.yml:31), rustfmt +nightly --check (.github/workflows/check.yml:48), stylua --color always --check . (.github/workflows/check.yml:58), cargo check -p <package> (AGENTS.md:60), scripts/bump.sh, scripts/icons/generate.lua, snapcraft upload (.github/workflows/draft.yml:215)",
+      "why": "Static analysis, formatting and the separate draft asset workflow."
     },
     {
       "class": "outside_repository",

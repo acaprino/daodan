@@ -1168,6 +1168,108 @@
       "has": "-O -Werror -Wall -package ghc Main.hs -o Main",
       "what": "Builds the hsie import explorer with a GHC that Nix provides with its packages.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "upload",
+        "--clobber",
+        "devel",
+        "release-bundle/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:110",
+      "has": "gh release upload --clobber devel release-bundle/*",
+      "what": "Replace the development release assets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "docker",
+        "manifest",
+        "push",
+        "$DOCKER_REPO/postgrest:${GITHUB_REF_NAME}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:159",
+      "has": "docker manifest push",
+      "what": "Publish the versioned manifest to Docker Hub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "docker",
+        "manifest",
+        "push",
+        "$DOCKER_REPO/postgrest:latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:167",
+      "has": "docker manifest push",
+      "what": "Publish the latest manifest for full releases only to Docker Hub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "docker",
+        "manifest",
+        "push",
+        "ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:221",
+      "has": "docker manifest push",
+      "what": "Publish the versioned manifest to GHCR.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "docker",
+        "manifest",
+        "push",
+        "ghcr.io/${GITHUB_REPOSITORY,,}:latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:229",
+      "has": "docker manifest push",
+      "what": "Publish the latest manifest for full releases only to GHCR.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-release",
+        "--skip-confirmation"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/bump-version.yaml:33",
+      "has": "postgrest-release --skip-confirmation",
+      "what": "Run the version bump workflow release step.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2882,8 +2984,8 @@
     {
       "class": "other_kind",
       "unit": "postgrest",
-      "what": "Release steps: postgrest-release --skip-confirmation (.github/workflows/bump-version.yaml:33), gh release create (.github/workflows/release.yaml:112), docker push to Docker Hub and ghcr.io (.github/workflows/release.yaml:150), postgrest-push-cachix (nix/tools/devTools.nix:63).",
-      "why": "Publishing is not one of the command kinds."
+      "what": "Release bundle creation, architecture-specific pushes (.github/workflows/release.yaml:112,150) and postgrest-push-cachix (nix/tools/devTools.nix:63).",
+      "why": "The multi-line release and cache operations have additional inputs beyond the manifest publication steps."
     },
     {
       "class": "port_not_declared",

@@ -2178,6 +2178,22 @@
       "why": "No tracked compose file starts the full stack from source; devenv up --detached brings up Postgres and Mosquitto, mix setup prepares deps/DB/assets, and mix phx.server launches the app on port 4000.",
       "what": "Starts local Postgres and Mosquitto via devenv, prepares the database and assets, and launches the TeslaMate Phoenix server.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "teslamate@website",
+      "root": "website",
+      "argv": [
+        "npm",
+        "run",
+        "deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/package.json:10",
+      "has": "docusaurus deploy",
+      "what": "Deploy the Docusaurus site.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3995,8 +4011,8 @@
     {
       "class": "other_kind",
       "unit": "teslamate@elixir",
-      "what": "mix format, mix format --check-formatted, mix gettext.extract --merge, mix gettext.extract --check-up-to-date, mix deps.unlock --check-unused, mix dialyzer, mix dialyzer --format github, and mix credo (elixir/mix.exs:98-101, .github/workflows/elixir_dep_verification_and_static_analysis.yml:39-70, website/docs/development.mdx:25-27,153-159); plus npm run swizzle and npm run deploy in website/package.json:9-10",
-      "why": "Formatting, translation extraction, static analysis, and documentation publishing are outside the five command kinds."
+      "what": "mix format, mix format --check-formatted, mix gettext.extract --merge, mix gettext.extract --check-up-to-date, mix deps.unlock --check-unused, mix dialyzer, mix dialyzer --format github, and mix credo (elixir/mix.exs:98-101, .github/workflows/elixir_dep_verification_and_static_analysis.yml:39-70, website/docs/development.mdx:25-27,153-159); plus npm run swizzle in website/package.json:9",
+      "why": "Formatting, translation extraction, static analysis and documentation maintenance."
     },
     {
       "class": "other_kind",

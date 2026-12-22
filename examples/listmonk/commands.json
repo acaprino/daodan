@@ -1167,6 +1167,37 @@
       "what": "Starts the listmonk Go backend under the Delve debugger.",
       "note": "Delve (dlv) must be installed separately.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:59",
+      "has": "goreleaser/goreleaser-action@v6",
+      "what": "Publish the release with GoReleaser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "make",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:139",
+      "has": "release:",
+      "what": "Run the production GoReleaser publication target.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2196,8 +2227,8 @@
     {
       "class": "other_kind",
       "unit": "github.com/knadh/listmonk",
-      "what": "Makefile targets clean (Makefile:110), release-dry (Makefile:134), release (Makefile:139), stop-dev-docker (Makefile:155), rm-dev-docker (Makefile:160), plus GoReleaser, Docker push, and GitHub release steps in .github/workflows/release.yml and nightly.yml",
-      "why": "cleanup, container teardown, and release publishing commands outside the five kinds"
+      "what": "Makefile targets clean (110), release-dry (134), stop-dev-docker (155), rm-dev-docker (160) and the nightly release script (.github/workflows/nightly.yml:129-156).",
+      "why": "Cleanup, dry runs and the separate nightly workflow with generated release notes."
     },
     {
       "class": "other_kind",
