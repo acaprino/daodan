@@ -1536,7 +1536,7 @@
       "what": "The worker mode of the release: the Oban queues, the schedules and the two queue consumers.",
       "proof": [
         {
-          "at": "lib/hexpm/application.ex:271",
+          "at": "lib/hexpm/application.ex:269",
           "has": "Hexpm.Hexdocs.Queue, Hexpm.Preview.Queue"
         },
         {

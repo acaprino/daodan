@@ -2678,6 +2678,398 @@
       "what": "Builds the Rust library during an iOS or macOS build.",
       "note": "Started by the pod of the plugin, never by a person.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "app/ios",
+      "root": "app/ios",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme:45",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches Runner for iOS under LLDB with the Runner scheme and Debug configuration.",
+      "in_daodan": "not measured",
+      "interface": "App",
+      "surface": "ios",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Runner.xcodeproj",
+        "scheme": "Runner",
+        "configuration": "Debug",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "app/macos",
+      "root": "app/macos",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/macos/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme:44",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches Runner for macOS under LLDB with the Runner scheme and Debug configuration.",
+      "in_daodan": "not measured",
+      "interface": "App",
+      "surface": "desktop",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Runner.xcodeproj",
+        "scheme": "Runner",
+        "configuration": "Debug",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "app/macos",
+      "root": "app/macos",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/macos/Runner.xcodeproj/xcshareddata/xcschemes/ShareExtension.xcscheme:50",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches Runner for macOS under LLDB with the ShareExtension scheme and Debug configuration.",
+      "in_daodan": "not measured",
+      "interface": "App",
+      "surface": "desktop",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Runner.xcodeproj",
+        "scheme": "ShareExtension",
+        "configuration": "Debug",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:108",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:118",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 8
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:128",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 12
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:151",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 16
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:174",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 19
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:194",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 22
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:214",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 25
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:234",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 28
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:254",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 29
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:264",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 32
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:284",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 35
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:304",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 38
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:324",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 40
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:341",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 42
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:358",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 45
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:378",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "release",
+        "step": 48
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:398",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3279,6 +3671,86 @@
         {
           "where": "ci",
           "at": ".github/workflows/release.yml:110",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:120",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:130",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:153",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:176",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:196",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:216",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:236",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:256",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:266",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:286",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:306",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:326",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:343",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:360",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:380",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:400",
           "how": "secret"
         }
       ],
@@ -4113,8 +4585,8 @@
     {
       "class": "no_debug",
       "unit": "localsend_app",
-      "what": "No debug configuration is tracked.",
-      "why": "No launch file is in the repository; flutter run itself starts in debug mode."
+      "what": "No separate Flutter debugger profile.",
+      "why": "The Xcode schemes debug the native runners. Flutter starts in debug mode with flutter run."
     },
     {
       "class": "no_ui_tests",
@@ -4207,22 +4679,10 @@
       "why": "No test target files are tracked."
     },
     {
-      "class": "no_debug",
-      "unit": "app/ios",
-      "what": "No debug command.",
-      "why": "None is declared beyond the Xcode schemes Flutter uses."
-    },
-    {
       "class": "no_tests",
       "unit": "app/macos",
       "what": "It has no tests.",
       "why": "No test target files are tracked."
-    },
-    {
-      "class": "no_debug",
-      "unit": "app/macos",
-      "what": "No debug command.",
-      "why": "None is declared beyond the Xcode schemes Flutter uses."
     },
     {
       "class": "no_tests",

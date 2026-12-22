@@ -5127,6 +5127,97 @@
       "what": "Runs the workspace @ladle/react CLI from source on the example stories, the contributor's development start.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-playwright",
+      "root": "e2e/playwright",
+      "argv": [
+        "pnpm",
+        "run",
+        "build-preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/playwright/package.json:9",
+      "has": "\"build-preview\":",
+      "what": "Builds and serves the Ladle browser fixture for Playwright.",
+      "in_daodan": "not measured",
+      "interface": "Ladle story browser",
+      "surface": "web",
+      "port": 61110,
+      "port_in": "e2e/playwright/package.json:9"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "changesets/action@v1",
+        "job": "release",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:51",
+      "has": "changesets/action@v1",
+      "what": "Delegate package publishing to the configured Changesets release command when ready.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "release.sh",
+        "command": "changeset publish"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "release.sh:17",
+      "has": "changeset publish",
+      "what": "Publish the versioned packages with Changesets from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "\"release\"",
+      "what": "Run the release script that publishes with Changesets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "website",
+      "root": "packages/website",
+      "argv": [
+        "pnpm",
+        "run",
+        "deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/website/package.json:10",
+      "has": "\"deploy\"",
+      "what": "Deploy the Docusaurus website.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

@@ -166,7 +166,10 @@
     "puppeteer",
     "babel",
     "mermaid",
-    "postcss"
+    "postcss",
+    "lodash",
+    "react-dom",
+    "handlebars"
    ],
    "start": {
     "command": "next dev",

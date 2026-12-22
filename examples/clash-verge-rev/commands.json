@@ -1101,6 +1101,145 @@
       "what": "Builds the i18n crate, which has no tests.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "update_tag",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/autobuild.yml:111",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release (prerelease).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "tauri-apps/tauri-action@v1",
+        "job": "autobuild-x86-windows-macos-linux",
+        "step": 9,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/autobuild.yml:197",
+      "has": "tauri-apps/tauri-action@v1",
+      "what": "Attach Tauri builds to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "autobuild-arm-linux",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/autobuild.yml:344",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release (prerelease).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "autobuild-x86-arm-windows_webview2",
+        "step": 11,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/autobuild.yml:449",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release (prerelease).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "tauri-apps/tauri-action@v1.0.0",
+        "job": "release",
+        "step": 8
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:243",
+      "has": "tauri-apps/tauri-action@v1.0.0",
+      "what": "Attach Tauri builds to the GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "release-for-linux-arm",
+        "step": 12
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:412",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "release-for-fixed-webview2",
+        "step": 11
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:520",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1146,6 +1285,247 @@
         }
       ],
       "what": "Desktop packaging scripts set a larger Node heap for the frontend bundle."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/autobuild.yml:118",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:118",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:200",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:349",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:454",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:246",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:410",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:517",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "TAURI_PRIVATE_KEY",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/autobuild.yml:201",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:201",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:247",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "TAURI_KEY_PASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/autobuild.yml:202",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:202",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:248",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APPLE_CERTIFICATE",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/autobuild.yml:203",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:203",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:249",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APPLE_CERTIFICATE_PASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/autobuild.yml:204",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:204",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:250",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APPLE_SIGNING_IDENTITY",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/autobuild.yml:205",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:205",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:251",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APPLE_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/autobuild.yml:206",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:206",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:252",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APPLE_PASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/autobuild.yml:207",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:207",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:253",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APPLE_TEAM_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/autobuild.yml:208",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:208",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:254",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [

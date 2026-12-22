@@ -175,7 +175,10 @@
         "typescript",
         "testing-library",
         "jsdom",
-        "pnpm"
+        "pnpm",
+        "react-dom",
+        "babel",
+        "biomejs"
       ],
       "entry": "web/src/main.tsx",
       "out_dir": "server/frontend/dist",

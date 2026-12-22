@@ -1200,6 +1200,102 @@
       "kind": "tests",
       "at": "server/tests/common/graphql.rs:12",
       "via": "../schema.graphql, read by graphql_client"
+    },
+    {
+      "from": ".",
+      "to": "lldap",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "lldap_app",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:4"
+    },
+    {
+      "from": ".",
+      "to": "lldap_migration_tool",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:5"
+    },
+    {
+      "from": ".",
+      "to": "lldap_set_password",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:6"
+    },
+    {
+      "from": ".",
+      "to": "lldap_access_control",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_auth",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_domain",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_domain_handlers",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_domain_model",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_frontend_options",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_graphql_server",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_ldap",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_opaque_handler",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_sql_backend_handler",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_test_utils",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_validation",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
     }
   ],
   "externals": [

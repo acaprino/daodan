@@ -2661,6 +2661,198 @@
       "kind": "dependency",
       "declared_in": "yazi-widgets/Cargo.toml",
       "via": "cargo-dependency"
+    },
+    {
+      "from": ".",
+      "to": "yazi-actor",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-adapter",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-binding",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-boot",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-build",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-cli",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-codegen",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-config",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-core",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-dds",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-emulator",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-ffi",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-fm",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-fs",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-headless",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-macro",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-packing",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-parser",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-plugin",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-proxy",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-runner",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-scheduler",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-sftp",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-shared",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-shim",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-term",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-tty",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-tui",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-version",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-vfs",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-watcher",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "yazi-widgets",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
     }
   ],
   "externals": [

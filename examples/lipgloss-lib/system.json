@@ -137,7 +137,7 @@
    "what": "Receives formatted output strings.",
    "proof": [
     {
-     "at": "writer.go:25",
+     "at": "writer.go:27",
      "has": "fmt.Fprintln(Writer"
     }
    ],
@@ -226,7 +226,7 @@
      "to": "Terminal output",
      "kind": "scrive",
      "data": "Color-adapted standard output",
-     "cite": "writer.go:25",
+     "cite": "writer.go:27",
      "has": "fmt.Fprintln(Writer"
     }
    ],

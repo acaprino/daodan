@@ -3332,6 +3332,57 @@
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "what": "Publish on main to the VS Code Marketplace and Open VSX via the matrix defined on lines 99–102."
+    },
+    {
+      "kind": "builds",
+      "unit": "vscode-graphql-execution",
+      "root": "packages/vscode-graphql-execution",
+      "argv": [
+        "pnpm",
+        "run",
+        "build-bundles"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vscode-graphql-execution/package.json:88",
+      "has": "\"build-bundles\":",
+      "what": "Compiles the vscode-graphql-execution extension bundles.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "vscode-graphql",
+      "root": "packages/vscode-graphql",
+      "argv": [
+        "pnpm",
+        "run",
+        "build-bundles"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vscode-graphql/package.json:178",
+      "has": "\"build-bundles\":",
+      "what": "Compiles the vscode-graphql extension bundles.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "changesets/action@v2",
+        "job": "release",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:57",
+      "has": "changesets/action@v2",
+      "what": "Delegate package publishing to the configured Changesets release command when ready.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3705,6 +3756,44 @@
         }
       ],
       "what": "Personal access token for publishing VS Code extensions to Open VSX Registry."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yml:77",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:77",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "OPEN_VSX_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yml:127",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:127",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [

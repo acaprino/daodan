@@ -211,7 +211,8 @@
     "mcp-sdk",
     "zod",
     "vitest",
-    "docker"
+    "docker",
+    "mcp"
    ],
    "start": {
     "command": "npm start",

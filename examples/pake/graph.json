@@ -79,7 +79,8 @@
         "cross-env",
         "pnpm",
         "docker",
-        "github.actions"
+        "github.actions",
+        "tauri"
       ],
       "runnable": true,
       "description": "The pake command line: turns any website into a lightweight desktop app by writing the configuration of the Tauri shell and building it.",

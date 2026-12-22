@@ -2194,6 +2194,44 @@
       "has": "docusaurus deploy",
       "what": "Deploy the Docusaurus site.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        "job": "runs",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/build/action.yml:79",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        "job": "runs",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/grafana/action.yml:35",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

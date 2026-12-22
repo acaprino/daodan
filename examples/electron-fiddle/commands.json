@@ -399,6 +399,90 @@
       "what": "Runs the Vitest tests of the package.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "electron-fiddle",
+      "root": "packages/app",
+      "argv": [
+        "yarn",
+        "run",
+        "package"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/app/package.json:21",
+      "has": "\"package\":",
+      "what": "Packages the desktop app with Electron Forge.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "electron-fiddle",
+      "root": "packages/app",
+      "argv": [
+        "yarn",
+        "run",
+        "make"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/app/package.json:22",
+      "has": "\"make\":",
+      "what": "Creates platform distributables with Electron Forge.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "electron-fiddle",
+      "root": "packages/app",
+      "argv": [
+        "yarn",
+        "run",
+        "driver:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/app/package.json:25",
+      "has": "\"driver:build\":",
+      "what": "Generates the Fiddle sources and builds the automation driver.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "yarn workspace electron-fiddle run publish",
+        "job": "release",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:233",
+      "has": "yarn workspace electron-fiddle run publish",
+      "what": "Publish the previously prepared Electron Forge artifacts with --from-dry-run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "electron-fiddle",
+      "root": "packages/app",
+      "argv": [
+        "yarn",
+        "run",
+        "publish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/app/package.json:23",
+      "has": "\"publish\"",
+      "what": "Run Electron Forge publication for the app.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

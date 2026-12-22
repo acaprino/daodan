@@ -1988,7 +1988,7 @@
           "to": "Instance HTTP Client",
           "data": "proxied single-instance or application-wide logger/logfile request",
           "kind": "chiama",
-          "cite": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java:105",
+          "cite": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java:104",
           "has": "this.instanceWebProxy"
         },
         {

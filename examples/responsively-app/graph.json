@@ -18,7 +18,18 @@
         "Webpack",
         "Vitest",
         "Playwright",
-        "Electron Builder"
+        "Electron Builder",
+        "mcp",
+        "react-dom",
+        "redux",
+        "zod",
+        "testinglibrary",
+        "eslint",
+        "jsdom",
+        "postcss",
+        "prettier",
+        "tailwind",
+        "typescript"
       ],
       "runnable": true,
       "description": "Electron desktop browser that shows a web page in many device viewports at once for responsive development.",
@@ -40,7 +51,9 @@
       "technologies": [
         "Manifest V3",
         "React",
-        "Webpack"
+        "Webpack",
+        "babel",
+        "react-dom"
       ],
       "runnable": false,
       "description": "Browser extension that opens the current page in Responsively App.",

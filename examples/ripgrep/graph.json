@@ -84,7 +84,8 @@
         "regex-automata",
         "regex-syntax",
         "rust",
-        "serde"
+        "serde",
+        "serde-json"
       ],
       "runnable": false,
       "description": "Cross-platform glob matching that matches a path against many globs at once.",
@@ -437,6 +438,60 @@
       "kind": "dependency",
       "declared_in": "fuzz/Cargo.toml:12",
       "via": "cargo-dependency"
+    },
+    {
+      "from": "ripgrep",
+      "to": "globset",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:39"
+    },
+    {
+      "from": "ripgrep",
+      "to": "grep",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:40"
+    },
+    {
+      "from": "ripgrep",
+      "to": "grep-cli",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:41"
+    },
+    {
+      "from": "ripgrep",
+      "to": "grep-matcher",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:42"
+    },
+    {
+      "from": "ripgrep",
+      "to": "grep-pcre2",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:43"
+    },
+    {
+      "from": "ripgrep",
+      "to": "grep-printer",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:44"
+    },
+    {
+      "from": "ripgrep",
+      "to": "grep-regex",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:45"
+    },
+    {
+      "from": "ripgrep",
+      "to": "grep-searcher",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:46"
+    },
+    {
+      "from": "ripgrep",
+      "to": "ignore",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:47"
     }
   ],
   "externals": [

@@ -900,6 +900,131 @@
       "name": "Imgur",
       "kind": "HTTPS",
       "evidence": "ShareX.UploadersLib/ImageUploaders/Imgur.cs#L309"
+    },
+    {
+      "name": "Box",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Box.cs#L93"
+    },
+    {
+      "name": "Drop.io",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/DropIO.cs#L70"
+    },
+    {
+      "name": "Filebin.ca",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/FileBin.cs#L38"
+    },
+    {
+      "name": "Google Cloud Storage",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/GoogleCloudStorage.cs#L123"
+    },
+    {
+      "name": "Google Drive",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs#L195"
+    },
+    {
+      "name": "Hostr",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Hostr.cs#L69"
+    },
+    {
+      "name": "LobFile",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/LobFile.cs#L67"
+    },
+    {
+      "name": "OneDrive",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/OneDrive.cs#L296"
+    },
+    {
+      "name": "Share.cx",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/ShareCX.cs#L35"
+    },
+    {
+      "name": "transfer.sh",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Transfersh.cs#L46"
+    },
+    {
+      "name": "Uguu",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Uguu.cs#L46"
+    },
+    {
+      "name": "YouTube",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/YouTube.cs#L127"
+    },
+    {
+      "name": "ImageBin",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/ImageUploaders/ImageBin.cs#L45"
+    },
+    {
+      "name": "imm.io",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/ImageUploaders/ImmioUploader.cs#L35"
+    },
+    {
+      "name": "UploadScreenshot",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/ImageUploaders/UploadScreenshot.cs#L49"
+    },
+    {
+      "name": "vgy.me",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/ImageUploaders/VgymeUploader.cs#L56"
+    },
+    {
+      "name": "GitHub OAuth",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/TextUploaders/GitHubGist.cs#L90"
+    },
+    {
+      "name": "Paste2",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/TextUploaders/Paste2.cs#L73"
+    },
+    {
+      "name": "Paste.ee",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/TextUploaders/Paste_ee.cs#L100"
+    },
+    {
+      "name": "Pastebin",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/TextUploaders/Pastebin.cs#L79"
+    },
+    {
+      "name": "Pastie",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/TextUploaders/Pastie.cs#L60"
+    },
+    {
+      "name": "Firebase Dynamic Links",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/URLShorteners/FirebaseDynamicLinksURLShortener.cs#L109"
+    },
+    {
+      "name": "nl.cm",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/URLShorteners/NlcmURLShortener.cs#L41"
+    },
+    {
+      "name": "TinyURL",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/URLShorteners/TinyURLShortener.cs#L53"
+    },
+    {
+      "name": "turl.ca",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/URLShorteners/TurlURLShortener.cs#L53"
     }
   ],
   "needs": {

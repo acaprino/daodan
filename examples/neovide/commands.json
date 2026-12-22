@@ -215,6 +215,206 @@
       "what": "Compiles the procedural macro crate, a compiler plugin used by neovide; it has no tests of its own.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/create-release@v1",
+        "job": "create_release",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:80",
+      "has": "actions/create-release@v1",
+      "what": "Create a GitHub release as a draft (prerelease).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "build_and_upload",
+        "step": 27,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:348",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "build_and_upload",
+        "step": 28,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:359",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "build_and_upload",
+        "step": 29,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:370",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "build_and_upload",
+        "step": 30,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:381",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "build_and_upload",
+        "step": 31,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:392",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "build_and_upload",
+        "step": 32,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:403",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "build_and_upload",
+        "step": 33,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:414",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "create_draft",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-draft.yml:451",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peaceiris/actions-gh-pages@v3",
+        "job": "publish",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/website.yml:128",
+      "has": "peaceiris/actions-gh-pages@v3",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -230,6 +430,65 @@
         "neovide"
       ],
       "what": "CI requests full backtraces in the nextest process."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/nightly.yml:350",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:350",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:361",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:372",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:383",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:394",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:405",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:416",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:82",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/website.yml:130",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],

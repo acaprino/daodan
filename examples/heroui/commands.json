@@ -1338,6 +1338,46 @@
       },
       "what": "Starts the Next.js documentation site with the Node.js inspector enabled.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@heroui/styles",
+      "root": "packages/styles",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "release",
+        "step": 11,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:75",
+      "has": "npm publish",
+      "what": "Publish the npm package. The workflow can select a dry run instead.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "release",
+        "step": 12,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:84",
+      "has": "npm publish",
+      "what": "Publish the npm package. The workflow can select a dry run instead.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

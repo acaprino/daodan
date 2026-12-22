@@ -99,7 +99,10 @@
         "prettier",
         "testcontainers",
         "docker",
-        "pm2"
+        "pm2",
+        "axios",
+        "marked",
+        "dompurify"
       ],
       "start": {
         "command": "node --run start-server",
@@ -478,7 +481,8 @@
         "server/notification-providers/send-grid.js:4"
       ],
       "used_by": [
-        "server/notification-providers/send-grid.js::SendGrid"
+        "server/notification-providers/send-grid.js::SendGrid",
+        "server/notification-providers/send-grid.js:49"
       ]
     },
     {
@@ -489,7 +493,8 @@
         "server/notification-providers/resend.js:4"
       ],
       "used_by": [
-        "server/notification-providers/resend.js::Resend"
+        "server/notification-providers/resend.js::Resend",
+        "server/notification-providers/resend.js:32"
       ]
     },
     {
@@ -623,6 +628,174 @@
       ],
       "used_by": [
         "server/notification-providers/Webpush.js"
+      ]
+    },
+    {
+      "name": "360Messenger",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/360messenger.js:76"
+      ],
+      "used_by": [
+        "server/notification-providers/360messenger.js:76",
+        "server/notification-providers/360messenger.js:87",
+        "server/notification-providers/360messenger.js:100",
+        "server/notification-providers/360messenger.js:113"
+      ]
+    },
+    {
+      "name": "AmootSMS",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/amootsms.js:141"
+      ],
+      "used_by": [
+        "server/notification-providers/amootsms.js:141",
+        "server/notification-providers/amootsms.js:216",
+        "server/notification-providers/amootsms.js:270"
+      ]
+    },
+    {
+      "name": "Brevo",
+      "registry": "brevo",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/brevo.js:43"
+      ],
+      "used_by": [
+        "server/notification-providers/brevo.js:43"
+      ]
+    },
+    {
+      "name": "Cellsynt",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/cellsynt.js:26"
+      ],
+      "used_by": [
+        "server/notification-providers/cellsynt.js:26"
+      ]
+    },
+    {
+      "name": "Free Mobile",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/freemobile.js:16"
+      ],
+      "used_by": [
+        "server/notification-providers/freemobile.js:16"
+      ]
+    },
+    {
+      "name": "Microsoft Graph",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/microsoft-graph.js:69"
+      ],
+      "used_by": [
+        "server/notification-providers/microsoft-graph.js:69"
+      ]
+    },
+    {
+      "name": "Pushy",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/pushy.js:16"
+      ],
+      "used_by": [
+        "server/notification-providers/pushy.js:16"
+      ]
+    },
+    {
+      "name": "SignalGrid",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/signalgrid.js:38"
+      ],
+      "used_by": [
+        "server/notification-providers/signalgrid.js:38"
+      ]
+    },
+    {
+      "name": "Techulus Push",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/techulus-push.js:29"
+      ],
+      "used_by": [
+        "server/notification-providers/techulus-push.js:29"
+      ]
+    },
+    {
+      "name": "Telnyx",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/telnyx.js:32"
+      ],
+      "used_by": [
+        "server/notification-providers/telnyx.js:32"
+      ]
+    },
+    {
+      "name": "Trigv",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/trigv.js:51"
+      ],
+      "used_by": [
+        "server/notification-providers/trigv.js:51"
+      ]
+    },
+    {
+      "name": "Twilio",
+      "registry": "twilio",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/twilio.js:34"
+      ],
+      "used_by": [
+        "server/notification-providers/twilio.js:34"
+      ]
+    },
+    {
+      "name": "WeCom",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/wecom.js:23"
+      ],
+      "used_by": [
+        "server/notification-providers/wecom.js:23"
+      ]
+    },
+    {
+      "name": "WPush",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/wpush.js:22"
+      ],
+      "used_by": [
+        "server/notification-providers/wpush.js:22"
+      ]
+    },
+    {
+      "name": "WxPusher",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/wxpusher.js:40"
+      ],
+      "used_by": [
+        "server/notification-providers/wxpusher.js:40"
+      ]
+    },
+    {
+      "name": "Microsoft OAuth",
+      "registry": "microsoft.oauth",
+      "type": "autenticazione",
+      "declared_in": [
+        "server/notification-providers/microsoft-graph.js:99"
+      ],
+      "used_by": [
+        "server/notification-providers/microsoft-graph.js:99"
       ]
     }
   ],
@@ -1587,6 +1760,144 @@
       "caller": "extra/deploy-demo-server.js:15",
       "to": "Demo SSH host",
       "what": "Connect by SSH and update the selected version."
+    },
+    {
+      "caller": "server/notification-providers/360messenger.js:76",
+      "to": "360Messenger",
+      "kind": "http",
+      "what": "Send a monitor notification through 360Messenger"
+    },
+    {
+      "caller": "server/notification-providers/360messenger.js:87",
+      "to": "360Messenger",
+      "kind": "http",
+      "what": "Send a monitor notification through 360Messenger"
+    },
+    {
+      "caller": "server/notification-providers/360messenger.js:100",
+      "to": "360Messenger",
+      "kind": "http",
+      "what": "Send a monitor notification through 360Messenger"
+    },
+    {
+      "caller": "server/notification-providers/360messenger.js:113",
+      "to": "360Messenger",
+      "kind": "http",
+      "what": "Send a monitor notification through 360Messenger"
+    },
+    {
+      "caller": "server/notification-providers/amootsms.js:141",
+      "to": "AmootSMS",
+      "kind": "http",
+      "what": "Send a monitor notification through AmootSMS"
+    },
+    {
+      "caller": "server/notification-providers/amootsms.js:216",
+      "to": "AmootSMS",
+      "kind": "http",
+      "what": "Send a monitor notification through AmootSMS"
+    },
+    {
+      "caller": "server/notification-providers/amootsms.js:270",
+      "to": "AmootSMS",
+      "kind": "http",
+      "what": "Send a monitor notification through AmootSMS"
+    },
+    {
+      "caller": "server/notification-providers/brevo.js:43",
+      "to": "Brevo",
+      "kind": "http",
+      "what": "Send a monitor notification through Brevo"
+    },
+    {
+      "caller": "server/notification-providers/cellsynt.js:26",
+      "to": "Cellsynt",
+      "kind": "http",
+      "what": "Send a monitor notification through Cellsynt"
+    },
+    {
+      "caller": "server/notification-providers/freemobile.js:16",
+      "to": "Free Mobile",
+      "kind": "http",
+      "what": "Send a monitor notification through Free Mobile"
+    },
+    {
+      "caller": "server/notification-providers/microsoft-graph.js:69",
+      "to": "Microsoft Graph",
+      "kind": "http",
+      "what": "Send a monitor notification through Microsoft Graph"
+    },
+    {
+      "caller": "server/notification-providers/pushy.js:16",
+      "to": "Pushy",
+      "kind": "http",
+      "what": "Send a monitor notification through Pushy"
+    },
+    {
+      "caller": "server/notification-providers/resend.js:32",
+      "to": "resend",
+      "kind": "http",
+      "what": "Send a monitor notification through Resend"
+    },
+    {
+      "caller": "server/notification-providers/send-grid.js:49",
+      "to": "sendgrid",
+      "kind": "http",
+      "what": "Send a monitor notification through SendGrid"
+    },
+    {
+      "caller": "server/notification-providers/signalgrid.js:38",
+      "to": "SignalGrid",
+      "kind": "http",
+      "what": "Send a monitor notification through SignalGrid"
+    },
+    {
+      "caller": "server/notification-providers/techulus-push.js:29",
+      "to": "Techulus Push",
+      "kind": "http",
+      "what": "Send a monitor notification through Techulus Push"
+    },
+    {
+      "caller": "server/notification-providers/telnyx.js:32",
+      "to": "Telnyx",
+      "kind": "http",
+      "what": "Send a monitor notification through Telnyx"
+    },
+    {
+      "caller": "server/notification-providers/trigv.js:51",
+      "to": "Trigv",
+      "kind": "http",
+      "what": "Send a monitor notification through Trigv"
+    },
+    {
+      "caller": "server/notification-providers/twilio.js:34",
+      "to": "Twilio",
+      "kind": "http",
+      "what": "Send a monitor notification through Twilio"
+    },
+    {
+      "caller": "server/notification-providers/wecom.js:23",
+      "to": "WeCom",
+      "kind": "http",
+      "what": "Send a monitor notification through WeCom"
+    },
+    {
+      "caller": "server/notification-providers/wpush.js:22",
+      "to": "WPush",
+      "kind": "http",
+      "what": "Send a monitor notification through WPush"
+    },
+    {
+      "caller": "server/notification-providers/wxpusher.js:40",
+      "to": "WxPusher",
+      "kind": "http",
+      "what": "Send a monitor notification through WxPusher"
+    },
+    {
+      "caller": "server/notification-providers/microsoft-graph.js:99",
+      "to": "Microsoft OAuth",
+      "kind": "http",
+      "what": "Obtain an access token for the Microsoft Graph notification provider"
     }
   ],
   "stores": {
@@ -2311,8 +2622,9 @@
       "class": "large_surface_not_enumerated"
     },
     {
-      "what": "114 notification providers under server/notification-providers/ are represented in externals and external_calls by the primary registry-matched services (SMTP, Discord, Slack, Telegram, Pagerduty, Pushover, Opsgenie, SendGrid, Resend, generic Webhook, Web Push)",
-      "class": "large_surface_not_enumerated"
+      "what": "Additional notification integrations under server/notification-providers/",
+      "class": "large_surface_not_enumerated",
+      "why": "The graph includes the named senders and their direct HTTP calls. Some other adapters use client libraries or endpoints supplied with each notification configuration."
     },
     {
       "what": "Better Auth dynamically registers sub-routes under /api/auth/* (sign-in/username, sign-out, get-session, change-password, two-factor/*, api-key/*) at runtime via toNodeHandler(auth())",

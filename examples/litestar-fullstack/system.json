@@ -1380,9 +1380,9 @@
         "Admin console screens"
       ],
       "arrows": [
-        {"from": "Signed-in user", "to": "System, queue, and MCP endpoints", "data": "POST /api/queues/reports/team-summary/{team_id}", "kind": "attiva", "cite": "src/py/app/domain/system/controllers/_queue.py:54", "has": "EnqueueTeamSummaryReport"},
+        {"from": "Signed-in user", "to": "System, queue, and MCP endpoints", "data": "POST /api/queues/reports/team-summary/{team_id}", "kind": "attiva", "cite": "src/py/app/domain/system/controllers/_queue.py:55", "has": "EnqueueTeamSummaryReport"},
         {"from": "System, queue, and MCP endpoints", "to": "Queue tables", "data": "enqueued reports.export_team_summary task", "kind": "scrive", "cite": "src/py/app/domain/system/controllers/_queue.py:72", "has": "queue_service.enqueue("},
-        {"from": "Queue tables", "to": "Team summary report job", "data": "claimed report task with team_id", "kind": "legge", "cite": "src/py/app/domain/system/jobs/_report.py:67", "has": "reports.export_team_summary"},
+        {"from": "Queue tables", "to": "Team summary report job", "data": "claimed report task with team_id", "kind": "legge", "cite": "src/py/app/domain/system/jobs/_report.py:68", "has": "reports.export_team_summary"},
         {"from": "Team", "to": "Team summary report job", "data": "team record, member count, and tag count", "kind": "legge", "cite": "src/py/app/domain/system/jobs/_report.py:45", "has": "select(m.Team)"},
         {"from": "Team summary report job", "to": "Queue tables", "data": "progress updates and summary result payload", "kind": "scrive", "cite": "src/py/app/domain/system/jobs/_report.py:62", "has": "context.progress("},
         {"from": "System, queue, and MCP endpoints", "to": "Admin console screens", "data": "live SSE/WebSocket QueueTaskEvent stream from /api/queues/events", "kind": "trasferisce", "cite": "src/js/web/src/components/queues/queue-activity-monitor.tsx:99", "has": "channels.stream(QUEUE_EVENTS_CHANNEL"}

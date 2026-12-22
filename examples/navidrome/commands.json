@@ -1953,6 +1953,45 @@
       "what": "Compiles the crate; it has no tests of its own.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "build",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pipeline.yml:461",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@v7",
+        "job": "release",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pipeline.yml:645",
+      "has": "goreleaser/goreleaser-action@v7",
+      "what": "Publish the GoReleaser distribution.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

@@ -1879,6 +1879,26 @@
       "what": "Run the WebSocket client for the example server.",
       "in_daodan": "not measured",
       "interface": "Example applications"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b",
+        "job": "release-plz-release",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-plz.yml:32",
+      "has": "release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b",
+      "what": "Run the Release-plz release job for changed packages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

@@ -324,6 +324,21 @@
       "what": "Starts K9s with debug logging.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "make",
+        "pushx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:46",
+      "has": "pushx:",
+      "what": "Build the platform images and push both image tags.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

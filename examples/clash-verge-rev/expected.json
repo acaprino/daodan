@@ -1830,6 +1830,46 @@
       "name": "GitHub Releases",
       "kind": "http",
       "evidence": "src-tauri/tauri.conf.json#L36"
+    },
+    {
+      "name": "Bahamut Anime",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/bahamut.rs#L17"
+    },
+    {
+      "name": "Disney+",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/disney_plus.rs#L157"
+    },
+    {
+      "name": "Gemini AI",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/gemini.rs#L10"
+    },
+    {
+      "name": "Netflix",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/netflix.rs#L74"
+    },
+    {
+      "name": "Fast.com",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/netflix.rs#L100"
+    },
+    {
+      "name": "Prime Video",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/prime_video.rs#L8"
+    },
+    {
+      "name": "Spotify",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/spotify.rs#L11"
+    },
+    {
+      "name": "YouTube",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/youtube.rs#L10"
     }
   ],
   "needs": {

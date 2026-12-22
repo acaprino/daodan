@@ -109,7 +109,9 @@
         "clap-couture",
         "wix",
         "rstest",
-        "proptest"
+        "proptest",
+        "serde-json",
+        "tempfile-rust"
       ],
       "start": {
         "command": "atuin <subcommand>",
@@ -162,7 +164,9 @@
         "tracing",
         "tokio",
         "rstest",
-        "proptest"
+        "proptest",
+        "serde-json",
+        "tempfile-rust"
       ],
       "start": null,
       "test": {
@@ -215,7 +219,10 @@
         "tracing",
         "rstest",
         "proptest",
-        "wiremock"
+        "wiremock",
+        "serde-json",
+        "crossterm",
+        "tempfile-rust"
       ],
       "start": null,
       "test": {
@@ -262,7 +269,9 @@
         "rmp",
         "schemars",
         "rstest",
-        "proptest"
+        "proptest",
+        "serde-json",
+        "tempfile-rust"
       ],
       "start": null,
       "test": {
@@ -310,7 +319,9 @@
         "daemonix",
         "listenfd",
         "rstest",
-        "proptest"
+        "proptest",
+        "serde-json",
+        "tempfile-rust"
       ],
       "start": null,
       "test": {
@@ -349,7 +360,8 @@
         "tower",
         "rstest",
         "proptest",
-        "wiremock"
+        "wiremock",
+        "serde-json"
       ],
       "start": null,
       "test": {
@@ -496,7 +508,9 @@
         "hyper-util",
         "native-tls",
         "tracing",
-        "rstest"
+        "rstest",
+        "serde-json",
+        "tempfile-rust"
       ],
       "start": null,
       "test": {
@@ -534,7 +548,8 @@
         "atuin-vte",
         "i18n-embed",
         "rstest",
-        "proptest"
+        "proptest",
+        "tempfile-rust"
       ],
       "start": null,
       "test": {
@@ -574,7 +589,9 @@
         "rmp",
         "i18n-embed",
         "tracing",
-        "rstest"
+        "rstest",
+        "serde-json",
+        "tempfile-rust"
       ],
       "start": null,
       "test": {
@@ -623,7 +640,8 @@
         "metrics-exporter-prometheus",
         "tokio",
         "rstest",
-        "proptest"
+        "proptest",
+        "tempfile-rust"
       ],
       "start": {
         "command": "atuin-server start",
@@ -662,7 +680,10 @@
         "zstd",
         "flate2",
         "xz2",
-        "wiremock"
+        "wiremock",
+        "serde-json",
+        "tokio",
+        "clap"
       ],
       "start": null,
       "test": {
@@ -1053,6 +1074,84 @@
       "kind": "rpc",
       "at": "crates/atuin-ai/src/tools/session/mod.rs:24",
       "via": "Unix socket, or a TCP port on Windows"
+    },
+    {
+      "from": ".",
+      "to": "atuin",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "atuin-ai",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "atuin-client",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "atuin-common",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "atuin-daemon",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "atuin-domain",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "atuin-dotfiles",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "atuin-history",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "atuin-kv",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "atuin-octavo",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "atuin-pty-proxy",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "atuin-scripts",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "atuin-server",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
     }
   ],
   "externals": [

@@ -1771,6 +1771,42 @@
       "why": "No debug configuration is declared for the stdio MCP server; node --inspect attaches the Node.js debugger to modules/mcp/server.js.",
       "what": "Starts the standalone stdio MCP server with the Node.js inspector enabled.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "build",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-publish.yml:133",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:100",
+      "has": "./.github/workflows/docker-publish.yml",
+      "what": "Delegate container publication to the repository workflow.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/workflows/docker-publish.yml",
+        "job": "publish"
+      }
     }
   ],
   "environment": [

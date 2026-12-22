@@ -60,7 +60,9 @@
     "coverage",
     "ruff",
     "uv",
-    "docker"
+    "docker",
+    "pillow",
+    "hatchling"
    ],
    "start": {
     "command": "gunicorn wger.wsgi:application --preload --bind 0.0.0.0:$PORT",

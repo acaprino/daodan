@@ -331,7 +331,8 @@
         "socket2",
         "webrtc",
         "tokio-tungstenite",
-        "tracing"
+        "tracing",
+        "serde-json"
       ],
       "start": null,
       "test": {
@@ -414,7 +415,8 @@
         "serde",
         "tokio-cron-scheduler",
         "tracing",
-        "docker"
+        "docker",
+        "serde-json"
       ],
       "start": {
         "command": "/server",
@@ -456,7 +458,8 @@
         "serde",
         "crossterm",
         "rcgen",
-        "toml"
+        "toml",
+        "serde-json"
       ],
       "start": {
         "command": "cargo run --package localsend-cli",
@@ -836,6 +839,30 @@
       "declared_in": [
         "app/lib/provider/network/webrtc/signaling_provider.dart:22"
       ]
+    },
+    {
+      "from": ".@cargo",
+      "to": "localsend-cli",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:4"
+    },
+    {
+      "from": ".@cargo",
+      "to": "localsend",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:5"
+    },
+    {
+      "from": ".@cargo",
+      "to": "packages/localsend_isolates/rust",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:6"
+    },
+    {
+      "from": ".@cargo",
+      "to": "server",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
     }
   ],
   "externals": [

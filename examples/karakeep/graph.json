@@ -78,7 +78,14 @@
     "lexical",
     "i18next",
     "zustand",
-    "vitest"
+    "vitest",
+    "react-dom",
+    "react-hook-form",
+    "zod",
+    "testinglibrary",
+    "jsdom",
+    "postcss",
+    "typescript"
    ],
    "runnable": true,
    "description": "Next.js web app of Karakeep, which also serves the tRPC and REST API.",
@@ -117,7 +124,13 @@
     "rss-parser",
     "drizzle-orm",
     "winston",
-    "vitest"
+    "vitest",
+    "trpc",
+    "dompurify",
+    "dotenv",
+    "jsdom",
+    "zod",
+    "typescript"
    ],
    "runnable": true,
    "description": "Background workers that crawl, index, tag and process bookmarks from the job queues.",
@@ -149,7 +162,12 @@
     "react-router",
     "trpc",
     "tailwind",
-    "single-file-core"
+    "single-file-core",
+    "tanstackquery",
+    "react-dom",
+    "zod",
+    "postcss",
+    "typescript"
    ],
    "runnable": true,
    "description": "Chrome and Firefox extension that saves pages and links to Karakeep, built with Vite and CRXJS.",
@@ -179,7 +197,9 @@
     "commander",
     "trpc",
     "vite",
-    "tsx"
+    "tsx",
+    "typescript",
+    "zod"
    ],
    "runnable": true,
    "description": "Command line interface for Karakeep (the karakeep binary).",
@@ -207,7 +227,11 @@
    "technologies": [
     "astro",
     "react",
-    "tailwind"
+    "tailwind",
+    "react-dom",
+    "postcss",
+    "typescript",
+    "vite"
    ],
    "runnable": true,
    "description": "Astro marketing site of Karakeep.",
@@ -238,7 +262,9 @@
     "openapi-fetch",
     "turndown",
     "vite",
-    "vitest"
+    "vitest",
+    "typescript",
+    "zod"
    ],
    "runnable": true,
    "description": "MCP server that exposes Karakeep bookmarks, lists, tags and highlights to MCP clients.",
@@ -277,7 +303,16 @@
     "react-native-purchases",
     "react-native-mmkv",
     "trpc",
-    "vitest"
+    "vitest",
+    "tanstackquery",
+    "i18next",
+    "react",
+    "react-dom",
+    "zod",
+    "zustand",
+    "babel",
+    "tailwind",
+    "typescript"
    ],
    "runnable": true,
    "description": "Expo and React Native mobile app of Karakeep for Android and iOS.",
@@ -307,7 +342,9 @@
    "technologies": [
     "docusaurus",
     "docusaurus-plugin-openapi-docs",
-    "react"
+    "react",
+    "react-dom",
+    "typescript"
    ],
    "runnable": false,
    "description": "Docusaurus documentation site, with the API reference generated from the OpenAPI spec.",
@@ -338,7 +375,8 @@
     "prom-client",
     "opentelemetry",
     "drizzle-orm",
-    "vitest"
+    "vitest",
+    "typescript"
    ],
    "runnable": false,
    "description": "Hono REST API routes, mounted by the web app.",
@@ -365,7 +403,10 @@
    "technologies": [
     "tinybench",
     "tsx",
-    "docker-compose"
+    "docker-compose",
+    "trpc",
+    "zod",
+    "typescript"
    ],
    "runnable": false,
    "description": "Benchmark runner that starts a Karakeep stack in Docker, seeds it and measures its APIs.",
@@ -395,7 +436,8 @@
     "drizzle-kit",
     "better-sqlite3",
     "rolldown",
-    "dotenv"
+    "dotenv",
+    "typescript"
    ],
    "runnable": false,
    "description": "Drizzle schema, migrations and database access over SQLite.",
@@ -423,7 +465,10 @@
     "vitest",
     "playwright",
     "docker-compose",
-    "aws-sdk"
+    "aws-sdk",
+    "trpc",
+    "zod",
+    "typescript"
    ],
    "runnable": false,
    "description": "End-to-end API and Playwright web tests run against a Docker Compose stack.",
@@ -450,7 +495,9 @@
    ],
    "technologies": [
     "zod-to-openapi",
-    "tsx"
+    "tsx",
+    "zod",
+    "typescript"
    ],
    "runnable": false,
    "description": "Script that generates the OpenAPI spec of the REST API from Zod schemas.",
@@ -480,7 +527,9 @@
     "restate-sdk",
     "redis",
     "aws-sdk",
-    "vitest"
+    "vitest",
+    "zod",
+    "typescript"
    ],
    "runnable": false,
    "description": "Pluggable backends for asset storage, queues, rate limiting, search and vector storage.",
@@ -507,7 +556,8 @@
    "technologies": [
     "openapi-fetch",
     "openapi-typescript",
-    "vite"
+    "vite",
+    "typescript"
    ],
    "runnable": false,
    "description": "TypeScript SDK for the Karakeep API, generated from the OpenAPI spec.",
@@ -538,7 +588,8 @@
     "winston",
     "cheerio",
     "tiktoken",
-    "vitest"
+    "vitest",
+    "typescript"
    ],
    "runnable": false,
    "description": "Shared configuration, types, queues, inference clients and utilities.",
@@ -565,7 +616,11 @@
    "technologies": [
     "react",
     "trpc",
-    "tanstack-query"
+    "tanstack-query",
+    "zod",
+    "typescript",
+    "react-dom",
+    "react-native"
    ],
    "runnable": false,
    "description": "React hooks, providers and components shared by the web, mobile and extension apps.",
@@ -593,7 +648,10 @@
     "opentelemetry",
     "winston",
     "sharp",
-    "vitest"
+    "vitest",
+    "trpc",
+    "zod",
+    "typescript"
    ],
    "runnable": false,
    "description": "Server-side shared code: tracing, logging and services used by web and workers.",
@@ -624,7 +682,9 @@
     "nodemailer",
     "bcryptjs",
     "prom-client",
-    "vitest"
+    "vitest",
+    "zod",
+    "typescript"
    ],
    "runnable": false,
    "description": "tRPC routers and models of Karakeep's application logic.",
@@ -689,7 +749,9 @@
    ],
    "toolchains": [],
    "technologies": [
-    "tailwind"
+    "tailwind",
+    "postcss",
+    "typescript"
    ],
    "runnable": false,
    "description": "Shared Tailwind configuration for the web and native apps.",
@@ -735,7 +797,8 @@
    "technologies": [
     "tsx",
     "zod",
-    "chalk"
+    "chalk",
+    "typescript"
    ],
    "runnable": false,
    "description": "Standalone tool to compare tagging performance between AI models.",
@@ -762,7 +825,8 @@
    "technologies": [
     "tsx",
     "trpc",
-    "docker-compose"
+    "docker-compose",
+    "typescript"
    ],
    "runnable": false,
    "description": "Tool that records a seed snapshot of a Karakeep stack and applies it to a development database.",
@@ -1254,6 +1318,156 @@
    "kind": "dev-dependency",
    "declared_in": "tools/seed-snapshot/package.json:23",
    "via": "workspace-dev-dependency"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/api",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/benchmarks",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/db",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/e2e_tests",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/open-api",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/plugins",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/sdk",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/shared",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/shared-react",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/shared-server",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/trpc",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/web",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:3"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/workers",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:3"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/browser-extension",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:3"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/cli",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:3"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/landing",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:3"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/mcp",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:3"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/mobile",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:3"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/github",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:4"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "oxlint",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:4"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/tailwind-config",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:4"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/tsconfig",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:4"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/compare-models",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:5"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/seed-snapshot",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:5"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/docs",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:6"
   }
  ],
  "externals": [

@@ -17,7 +17,11 @@
         "Vitest",
         "Playwright",
         "React",
-        "Next.js"
+        "Next.js",
+        "biomejs",
+        "rollup",
+        "typescript",
+        "vite"
       ],
       "runnable": false,
       "description": "Root of the pnpm and Turborepo workspace: shared scripts for build, test, lint and release.",
@@ -36,7 +40,11 @@
         "javascript"
       ],
       "technologies": [
-        "React Email demo"
+        "React Email demo",
+        "react",
+        "react-dom",
+        "tailwind",
+        "nextjs"
       ],
       "runnable": false,
       "description": "Preview app of the checked-in example email templates, served by the email CLI run from source.",
@@ -74,7 +82,15 @@
         "javascript"
       ],
       "technologies": [
-        "Next.js"
+        "Next.js",
+        "tiptap",
+        "react",
+        "react-dom",
+        "postcss",
+        "tailwind",
+        "typescript",
+        "webpack",
+        "zod"
       ],
       "runnable": true,
       "description": "The react.email website, a Next.js app with the component gallery and editor examples.",
@@ -95,7 +111,9 @@
         "javascript"
       ],
       "technologies": [
-        "Tailwind CSS"
+        "Tailwind CSS",
+        "react",
+        "react-dom"
       ],
       "runnable": false,
       "description": "tinybench benchmarks that measure the rendering cost of the Tailwind component.",
@@ -114,7 +132,8 @@
         "javascript"
       ],
       "technologies": [
-        "React"
+        "React",
+        "typescript"
       ],
       "runnable": false,
       "description": "tinybench benchmarks that time email previews served by the preview server.",
@@ -133,7 +152,9 @@
         "javascript"
       ],
       "technologies": [
-        "Node.js"
+        "Node.js",
+        "react",
+        "typescript"
       ],
       "runnable": true,
       "description": "Command line that scaffolds a new React Email project from a template.",
@@ -152,7 +173,14 @@
         "javascript"
       ],
       "technologies": [
-        "React editor"
+        "React editor",
+        "react",
+        "react-dom",
+        "tiptap",
+        "testinglibrary",
+        "playwright",
+        "postcss",
+        "typescript"
       ],
       "runnable": false,
       "description": "A rich text editor for editing and building email templates.",
@@ -171,7 +199,15 @@
         "javascript"
       ],
       "technologies": [
-        "React Email CLI"
+        "React Email CLI",
+        "react",
+        "react-dom",
+        "esbuild",
+        "marked",
+        "socketio",
+        "tailwind",
+        "nextjs",
+        "typescript"
       ],
       "runnable": true,
       "description": "The email command line (dev, build, start, export of a live preview of email templates) and the React Email components.",
@@ -190,7 +226,12 @@
         "javascript"
       ],
       "technologies": [
-        "React DOM streaming"
+        "React DOM streaming",
+        "prettier",
+        "react",
+        "jsdom",
+        "playwright",
+        "typescript"
       ],
       "runnable": false,
       "description": "Transforms React components into HTML email templates.",
@@ -228,7 +269,16 @@
         "javascript"
       ],
       "technologies": [
-        "React"
+        "React",
+        "esbuild",
+        "nextjs",
+        "babel",
+        "postcss",
+        "react-dom",
+        "socketio",
+        "tailwind",
+        "typescript",
+        "zod"
       ],
       "runnable": true,
       "description": "The Next.js preview app that shows email templates live in the browser.",
@@ -268,7 +318,9 @@
         "javascript"
       ],
       "technologies": [
-        "React Email preview"
+        "React Email preview",
+        "react",
+        "react-dom"
       ],
       "runnable": false,
       "description": "Playground to experiment with the components from source in the live preview.",
@@ -459,9 +511,155 @@
       "kind": "dependency",
       "at": "package.json",
       "via": "workspace-dependency"
+    },
+    {
+      "from": "@react-email/ui",
+      "to": "web",
+      "kind": "http",
+      "at": "packages/ui/src/components/send.tsx:42",
+      "via": "POST /api/send/test on react.email"
+    },
+    {
+      "from": "@react-email/ui",
+      "to": "web",
+      "kind": "http",
+      "at": "packages/ui/src/components/toolbar/spam-assassin.tsx:51",
+      "via": "POST /api/check-spam on react.email"
+    },
+    {
+      "from": "react-email-monorepo",
+      "to": "demo",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "react-email-monorepo",
+      "to": "docs",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "react-email-monorepo",
+      "to": "web",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "react-email-monorepo",
+      "to": "@benchmarks/tailwind-component",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:4"
+    },
+    {
+      "from": "react-email-monorepo",
+      "to": "@benchmarks/ui",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:4"
+    },
+    {
+      "from": "react-email-monorepo",
+      "to": "create-email",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:5"
+    },
+    {
+      "from": "react-email-monorepo",
+      "to": "@react-email/editor",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:5"
+    },
+    {
+      "from": "react-email-monorepo",
+      "to": "react-email",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:5"
+    },
+    {
+      "from": "react-email-monorepo",
+      "to": "@react-email/render",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:5"
+    },
+    {
+      "from": "react-email-monorepo",
+      "to": "tsconfig",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:5"
+    },
+    {
+      "from": "react-email-monorepo",
+      "to": "@react-email/ui",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:5"
+    },
+    {
+      "from": "react-email-monorepo",
+      "to": "email-dev",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:6"
+    },
+    {
+      "from": "react-email-monorepo",
+      "to": "playground",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:7"
     }
   ],
-  "externals": [],
+  "externals": [
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/web/src/components/topbar.tsx:8"
+      ],
+      "used_by": [
+        "apps/web/src/components/topbar.tsx:8"
+      ]
+    },
+    {
+      "name": "npm registry",
+      "type": "servizio o API",
+      "declared_in": [
+        "packages/create-email/src/index.js:19"
+      ],
+      "used_by": [
+        "packages/create-email/src/index.js:19"
+      ]
+    },
+    {
+      "name": "Resend",
+      "registry": "resend",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/web/src/app/api/send/test/route.ts:89"
+      ],
+      "used_by": [
+        "apps/web/src/app/api/send/test/route.ts:89"
+      ]
+    },
+    {
+      "name": "Supabase",
+      "registry": "supabase",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/web/src/app/api/send/test/route.ts:77"
+      ],
+      "used_by": [
+        "apps/web/src/app/api/send/test/route.ts:77"
+      ]
+    },
+    {
+      "name": "SpamAssassin daemon",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/web/src/utils/spam-assassin/send-to-spamd.ts:24"
+      ],
+      "used_by": [
+        "apps/web/src/utils/spam-assassin/send-to-spamd.ts:24"
+      ]
+    }
+  ],
   "entry_points": {
     "main": [
       {
@@ -499,10 +697,84 @@
         "at": ".github/workflows/e2e.yml:46",
         "name": "Tailwind and render browser integration"
       }
+    ],
+    "route": [
+      {
+        "module": "web",
+        "method": "POST",
+        "path": "/api/send/test",
+        "handler": "apps/web/src/app/api/send/test/route.ts::POST",
+        "at": "apps/web/src/app/api/send/test/route.ts:23",
+        "literal": "POST"
+      },
+      {
+        "module": "web",
+        "method": "POST",
+        "path": "/api/check-spam",
+        "handler": "apps/web/src/app/api/check-spam/route.ts::POST",
+        "at": "apps/web/src/app/api/check-spam/route.ts:14",
+        "literal": "POST"
+      }
     ]
   },
-  "routes": [],
-  "external_calls": [],
+  "routes": [
+    {
+      "module": "web",
+      "method": "POST",
+      "path": "/api/send/test",
+      "handler": "apps/web/src/app/api/send/test/route.ts::POST",
+      "at": "apps/web/src/app/api/send/test/route.ts:23",
+      "literal": "POST",
+      "caller": [
+        "apps/web/src/components/send.tsx:30",
+        "packages/ui/src/components/send.tsx:42"
+      ]
+    },
+    {
+      "module": "web",
+      "method": "POST",
+      "path": "/api/check-spam",
+      "handler": "apps/web/src/app/api/check-spam/route.ts::POST",
+      "at": "apps/web/src/app/api/check-spam/route.ts:14",
+      "literal": "POST",
+      "caller": [
+        "packages/ui/src/app/preview/[...slug]/page.tsx:105",
+        "packages/ui/src/components/toolbar/spam-assassin.tsx:51"
+      ]
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "apps/web/src/components/topbar.tsx:8",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Read the repository star count for the website top bar"
+    },
+    {
+      "caller": "packages/create-email/src/index.js:19",
+      "to": "npm registry",
+      "kind": "http",
+      "what": "Resolve the latest version for the requested distribution tag in create-email"
+    },
+    {
+      "caller": "apps/web/src/app/api/send/test/route.ts:89",
+      "to": "Resend",
+      "kind": "http",
+      "what": "Send the test email requested through the preview"
+    },
+    {
+      "caller": "apps/web/src/app/api/send/test/route.ts:77",
+      "to": "Supabase",
+      "kind": "http",
+      "what": "Record the test email request"
+    },
+    {
+      "caller": "apps/web/src/utils/spam-assassin/send-to-spamd.ts:24",
+      "to": "SpamAssassin daemon",
+      "kind": "tcp",
+      "what": "Open a TCP connection to spamd to score a rendered message"
+    }
+  ],
   "stores": {},
   "config": [
     {
@@ -520,8 +792,8 @@
   ],
   "gaps": [
     {
-      "what": "Deployment and mail delivery are outside the template development path.",
-      "why": "The recorded local CLI previews and exports templates. The examples directory contains independent consumers outside the workspace."
+      "what": "Delivery and spam scores for a specific preview",
+      "why": "The web handlers call Resend and spamd. Delivery and the score depend on the configured services and the submitted message. The examples directory contains independent consumers outside the workspace."
     }
   ]
 }

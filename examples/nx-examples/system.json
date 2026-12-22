@@ -511,7 +511,7 @@
       "what": "Book cover images, GitHub icon, favicon, global SCSS styles, and JSXify custom element TypeScript helper.",
       "proof": [
         {
-          "at": "libs/shared/styles/src/lib/global.scss:25",
+          "at": "libs/shared/styles/src/lib/global.scss:26",
           "has": "background-image: url('/assets/icons/github.png');"
         },
         {

@@ -381,15 +381,15 @@
       "why": "wrangler.toml sets no [dev] port, so Wrangler falls back to its own default"
     },
     {
-      "class": "other_kind",
+      "class": "not_established",
       "unit": "solid-hackernews",
-      "what": "wrangler deploy (Cloudflare Workers release command implied by wrangler.toml and package.json:45)",
-      "why": "deployment/release is outside the five command kinds"
+      "what": "Deployment of the Cloudflare worker.",
+      "why": "wrangler.toml and package.json:45 indicate Wrangler, but the reviewed files do not establish a deployment command."
     },
     {
       "class": "external_account_required",
       "unit": "solid-hackernews",
-      "what": "deploying to Cloudflare Workers with wrangler deploy",
+      "what": "Cloudflare account for publishing the worker.",
       "why": "publishing hackernews-csr (wrangler.toml:1) requires authenticating with a Cloudflare account outside the repository; local serve/rollup and wrangler dev do not"
     },
     {

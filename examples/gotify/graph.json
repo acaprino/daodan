@@ -114,7 +114,9 @@
     "eslint",
     "typescript-eslint",
     "prettier",
-    "docker"
+    "docker",
+    "muiicons",
+    "babel"
    ],
    "runnable": true,
    "description": "React and Vite Web UI of Gotify that manages applications, clients, users, plugins and shows the messages.",

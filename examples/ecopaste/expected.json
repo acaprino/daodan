@@ -98,6 +98,17 @@
           "src-tauri/build.rs"
         ]
       }
+    },
+    {
+      "name": null,
+      "root": ".opencode",
+      "kind": "npm-package",
+      "manifest": ".opencode/package.json",
+      "source_roots": [
+        ".opencode/lib",
+        ".opencode/plugins"
+      ],
+      "depends_on": []
     }
   ],
   "workspace": null,

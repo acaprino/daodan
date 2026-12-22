@@ -237,7 +237,7 @@
      "has": "export function InstanceManager"
     },
     {
-     "at": "src/components/InstanceManager.tsx:639",
+     "at": "src/components/InstanceManager.tsx:640",
      "has": "Instances"
     }
    ]
@@ -271,7 +271,7 @@
      "has": "useTorrents("
     },
     {
-     "at": "src/components/AddTorrentModal.tsx:107",
+     "at": "src/components/AddTorrentModal.tsx:108",
      "has": "Add Torrent"
     }
    ]
@@ -333,7 +333,7 @@
    "what": "Tool screen scanning all user instances for missing-file or unregistered-tracker torrents and deleting selected orphans.",
    "proof": [
     {
-     "at": "src/components/OrphanManager.tsx:100",
+     "at": "src/components/OrphanManager.tsx:101",
      "has": "Orphan Manager"
     },
     {
@@ -377,7 +377,7 @@
    "what": "Tool screen displaying and filtering qBittorrent application logs and peer logs for a selected instance.",
    "proof": [
     {
-     "at": "src/components/LogViewer.tsx:123",
+     "at": "src/components/LogViewer.tsx:124",
      "has": "Log Viewer"
     },
     {
@@ -399,7 +399,7 @@
    "what": "Tool screen configuring per-instance cross-seeding schedules, Prowlarr indexers, blocklists, manual scan runs, cache clearing, and live worker logs.",
    "proof": [
     {
-     "at": "src/components/CrossSeedManager.tsx:84",
+     "at": "src/components/CrossSeedManager.tsx:85",
      "has": "Cross-Seed"
     },
     {
@@ -421,7 +421,7 @@
    "what": "Tool screen presenting uploaded and downloaded totals across rolling time windows and all-time qBittorrent totals.",
    "proof": [
     {
-     "at": "src/components/Statistics.tsx:17",
+     "at": "src/components/Statistics.tsx:18",
      "has": "Transfer Statistics"
     },
     {
@@ -443,7 +443,7 @@
    "what": "Tool screen querying the companion network agent for public IP, Ookla speedtests, DNS resolvers, network interfaces, and allowlisted command output.",
    "proof": [
     {
-     "at": "src/components/NetworkTools.tsx:216",
+     "at": "src/components/NetworkTools.tsx:217",
      "has": "Network Diagnostics"
     },
     {
@@ -3807,7 +3807,7 @@
      "to": "Github Actions",
      "data": "push or pull request on master",
      "kind": "attiva",
-     "cite": ".github/workflows/tests.yml:4",
+     "cite": ".github/workflows/tests.yml:5",
      "has": "branches: [master]"
     },
     {

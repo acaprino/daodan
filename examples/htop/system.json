@@ -2520,12 +2520,17 @@
     {
      "node": "CodeQL analysis",
      "kind": "orario",
-     "what": "weekly cron 0 1 * * 0 (and push/PR to main)"
+     "what": "Every Sunday at 01:00 UTC."
     },
     {
      "node": "Coverity scan workflow",
      "kind": "orario",
      "what": "daily cron 0 1 * * *"
+    },
+    {
+      "node": "CodeQL analysis",
+      "kind": "evento del repository",
+      "what": "A push or pull request targets main."
     }
    ],
    "effects": [

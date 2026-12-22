@@ -3607,7 +3607,7 @@
      "to": "Browser local storage",
      "data": "pending post-update version string",
      "kind": "scrive",
-     "cite": "src/features/update/utils/postUpdateRelease.ts:47",
+     "cite": "src/features/update/utils/postUpdateRelease.ts:48",
      "has": "STORAGE_KEY_PENDING_POST_UPDATE_VERSION"
     },
     {

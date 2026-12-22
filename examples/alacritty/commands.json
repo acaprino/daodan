@@ -1059,6 +1059,23 @@
       },
       "what": "Builds the compressed alacritty-escapes.7 manual for the Linux release.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/upload_asset.sh:83",
+      "has": "curl -f",
+      "what": "Upload a platform asset to the tagged GitHub release with the workflow helper.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "script"
+      }
     }
   ],
   "environment": [

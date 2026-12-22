@@ -259,9 +259,49 @@
       "surface": "tui",
       "interactive": true,
       "note": "Run from the workspace with an interactive terminal. Press q to exit."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b",
+        "job": "release-plz-release",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-plz.yml:38",
+      "has": "release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b",
+      "what": "Run the Release-plz release job for changed packages.",
+      "in_daodan": "not measured"
     }
   ],
-  "environment": [],
+  "environment": [
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release-plz.yml:42",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-plz.yml:42",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    }
+  ],
   "logins": [],
   "gaps": [
     {

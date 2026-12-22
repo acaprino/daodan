@@ -371,6 +371,25 @@
         ]
       },
       "note": "The solution supports Debug and VSDebug. VSDebug has its own documented behavior."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4",
+        "job": "deploy",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sponsors.yml:22",
+      "has": "JamesIves/github-pages-deploy-action@v4",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

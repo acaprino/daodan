@@ -523,7 +523,7 @@
    "mode": "push of images",
    "proof": [
     {
-     "at": ".github/workflows/docker.yml:94",
+     "at": ".github/workflows/docker.yml:93",
      "has": "Login to Docker Hub"
     }
    ]
@@ -8568,7 +8568,7 @@
      "to": "Test workflow",
      "data": "job per Python version",
      "kind": "attiva",
-     "cite": ".github/workflows/ci.yml:17",
+     "cite": ".github/workflows/ci.yml:18",
      "has": "runs-on"
     },
     {
@@ -8626,7 +8626,7 @@
      "to": "Code check workflows",
      "data": "jobs",
      "kind": "attiva",
-     "cite": ".github/workflows/ruff.yml:13",
+     "cite": ".github/workflows/ruff.yml:14",
      "has": "runs-on"
     },
     {

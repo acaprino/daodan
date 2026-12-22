@@ -161,7 +161,9 @@
         "vitest",
         "testing-library",
         "jsdom",
-        "bun"
+        "bun",
+        "react-dom",
+        "biomejs"
       ],
       "start": {
         "command": "bun run dev",
@@ -204,7 +206,8 @@
         "typescript",
         "react",
         "react-email",
-        "bun"
+        "bun",
+        "react-dom"
       ],
       "start": null,
       "test": null,

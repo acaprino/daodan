@@ -47,7 +47,8 @@
         "zxcvbn-core",
         "wmi",
         "ldap",
-        "win32"
+        "win32",
+        "protobuf"
       ],
       "start": {
         "command": "mRemoteNG\\bin\\x64\\Debug\\mRemoteNG.exe",

@@ -85,6 +85,10 @@
     {
      "at": "apps/playground/tests/visual-regression.spec.ts:270",
      "has": "toHaveScreenshot("
+    },
+    {
+      "at": ".github/workflows/ci.yml:3",
+      "has": "on:"
     }
    ],
    "members": [
@@ -175,7 +179,7 @@
    "name": "Build workspace package artifacts",
    "area": "esercizio",
    "types": [
-    "funzionale"
+    "devops"
    ],
    "nodes": [
     "Contributor",
@@ -209,7 +213,7 @@
    "name": "Compare the rendered button against snapshots",
    "area": "esercizio",
    "types": [
-    "funzionale"
+    "devops"
    ],
    "nodes": [
     "Contributor",
@@ -219,8 +223,8 @@
    "entries": [
     {
      "node": "Contributor",
-     "kind": "comando",
-     "what": "Runs Playwright visual regression tests."
+     "kind": "evento del repository",
+     "what": "A pull request or a push to main starts visual regression checks."
     }
    ],
    "effects": [

@@ -196,7 +196,7 @@
      "to": "Gum command dispatcher",
      "kind": "attiva",
      "data": "Subcommand and options",
-     "cite": "main.go:45",
+     "cite": "main.go:46",
      "has": "kong.Parse("
     },
     {

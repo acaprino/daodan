@@ -44,7 +44,11 @@
     "openidconnect",
     "jsonwebtoken",
     "job_scheduler_ng",
-    "argon2"
+    "argon2",
+    "tracing",
+    "serde",
+    "serde-json",
+    "rustls"
    ],
    "runnable": true,
    "description": "Rust Rocket server that implements the Bitwarden client API, serves the Web Vault and an admin panel, and runs scheduled jobs over SQLite, MySQL or PostgreSQL.",
@@ -121,6 +125,12 @@
    "kind": "embeds",
    "declared_in": "playwright/docker-compose.yml:7",
    "via": "builds-image"
+  },
+  {
+   "from": "vaultwarden",
+   "to": "macros",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:9"
   }
  ],
  "externals": [

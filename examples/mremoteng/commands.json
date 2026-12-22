@@ -770,6 +770,25 @@
       "why": "Running mRemoteNG with its four dynamically loaded plugins requires building both solutions and staging mRp.Contracts.dll into Assemblies\\ and mRp.*.dll into Plugins\\ before starting mRemoteNG.exe.",
       "what": "Builds the app and plugins, stages plugin assemblies into Plugins\\, and launches mRemoteNG with all plugins enabled.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60",
+        "job": "Create-Combined-Release",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Build_mR-NB.yml:396",
+      "has": "softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60",
+      "what": "Create or update a GitHub release (prerelease).",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

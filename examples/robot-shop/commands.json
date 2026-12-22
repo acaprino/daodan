@@ -2045,6 +2045,169 @@
       "has": "if [ \"$1\" = \"push\" ]",
       "what": "Build and push both tags of the load generator image.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "fluentd/build.sh",
+        "command": "docker push"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fluentd/build.sh:10",
+      "has": "docker push",
+      "what": "Push the container image from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": "Swarm",
+      "argv": [
+        "docker",
+        "stack",
+        "deploy",
+        "robot-shop",
+        "-c",
+        "../docker-compose.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Swarm/deploy.sh:15",
+      "has": "docker stack deploy robot-shop -c ../docker-compose.yaml",
+      "what": "Deploy the Robot Shop stack to Docker Swarm.",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": "DCOS",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "DCOS/deploy.sh:4",
+      "has": "dcos marathon app add",
+      "what": "Submit the Marathon application specifications from the deployment script.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "command": "dcos marathon app add"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": "K8s/helm",
+      "argv": [
+        "helm",
+        "install",
+        "--name",
+        "robot-shop",
+        "--namespace",
+        "robot-shop",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "K8s/README.md:11",
+      "has": "helm install --name robot-shop --namespace robot-shop .",
+      "what": "Install the chart with the documented Helm 2 invocation.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": "K8s/helm",
+      "argv": [
+        "helm",
+        "install",
+        "robot-shop",
+        "--namespace",
+        "robot-shop",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "K8s/helm/README.md:15",
+      "has": "helm install robot-shop --namespace robot-shop .",
+      "what": "Install the Robot Shop chart with Helm 3.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": "K8s",
+      "argv": [
+        "kubectl",
+        "-n",
+        "robot-shop",
+        "apply",
+        "-f",
+        "resource-quota.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "K8s/README.md:19",
+      "has": "kubectl -n robot-shop apply -f resource-quota.yaml",
+      "what": "Apply the namespace quota.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": "K8s",
+      "argv": [
+        "kubectl",
+        "-n",
+        "robot-shop",
+        "apply",
+        "-f",
+        "Istio/gateway.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "K8s/README.md:31",
+      "has": "kubectl -n robot-shop apply -f Istio/gateway.yaml",
+      "what": "Install the Istio gateway.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "-n",
+        "robot-shop",
+        "apply",
+        "-f",
+        "K8s/load-deployment.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "load-gen/README.md:46",
+      "has": "kubectl -n robot-shop apply -f K8s/load-deployment.yaml",
+      "what": "Deploy the load generator to the cluster.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true
     }
   ],
   "environment": [
@@ -3175,8 +3338,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Swarm/create-swarm.sh, Swarm/deploy.sh and Swarm/instana-agent.sh; DCOS/deploy.sh and DCOS/destroy.sh; kubectl apply of K8s/resource-quota.yaml (K8s/README.md:19), K8s/Istio/gateway.yaml (K8s/README.md:31) and K8s/load-deployment.yaml (load-gen/README.md:46); K8s/autoscale.sh",
-      "why": "Remote infrastructure scripts need cluster configuration and distinct targets."
+      "what": "Swarm/create-swarm.sh, Swarm/instana-agent.sh, DCOS/destroy.sh and K8s/autoscale.sh.",
+      "why": "Infrastructure management and monitoring."
     },
     {
       "class": "outside_repository",

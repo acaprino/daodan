@@ -149,7 +149,8 @@
         "esbuild-jest",
         "testing-library",
         "eslint",
-        "prettier"
+        "prettier",
+        "react-dom"
       ],
       "start": {
         "command": "npm start",
@@ -384,7 +385,8 @@
       "used_by": [
         "release/release.py",
         ".github/workflows/main.yml",
-        ".github/workflows/release.yml"
+        ".github/workflows/release.yml",
+        "mitmproxy/utils/emoji.py:1870"
       ]
     }
   ],
@@ -1273,6 +1275,12 @@
       "method": "GET",
       "path": "/repos/<repo>/commits/<branch>/status",
       "what": "checks CI commit status, workflow runs, and release tags on GitHub API"
+    },
+    {
+      "caller": "mitmproxy/utils/emoji.py:1870",
+      "to": "github",
+      "kind": "http",
+      "what": "Read the GitHub emoji list when regenerating the emoji table"
     }
   ],
   "stores": {

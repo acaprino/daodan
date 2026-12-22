@@ -15,7 +15,11 @@
       "technologies": [
         "yarn",
         "vitest",
-        "typescript"
+        "typescript",
+        "eslint",
+        "jsdom",
+        "prettier",
+        "vite"
       ],
       "runnable": false,
       "description": "Yarn workspace root: the scripts, lint and test configuration of the two packages.",
@@ -38,7 +42,12 @@
         "react",
         "vite",
         "electron-forge",
-        "vitest"
+        "vitest",
+        "i18next",
+        "prettier",
+        "react-dom",
+        "zod",
+        "testinglibrary"
       ],
       "runnable": true,
       "description": "Electron Fiddle, the desktop app to write and run small Electron experiments.",
@@ -61,7 +70,9 @@
       "technologies": [
         "node",
         "vitest",
-        "@electron/get"
+        "@electron/get",
+        "typescript",
+        "vite"
       ],
       "runnable": false,
       "description": "Runs fiddles from anywhere, on any Electron release.",

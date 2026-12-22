@@ -448,6 +448,46 @@
       "declared_in": ".vscode/launch.json:11",
       "has": "\"C#: ShareX.ImageEditor.App\"",
       "what": "Launch ShareX.ImageEditor.App in the VS Code .NET debugger."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "release",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:408",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "release",
+        "step": 14,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:433",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release as a draft (prerelease).",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -513,6 +553,25 @@
           "at": ".github/workflows/build.yml:62"
         }
       ]
+    },
+    {
+      "name": "CUSTOM_GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build.yml:406",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:406",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],

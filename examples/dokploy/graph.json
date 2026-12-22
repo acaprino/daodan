@@ -43,7 +43,8 @@
         "lint-staged",
         "docker",
         "github.actions",
-        "bash"
+        "bash",
+        "biomejs"
       ],
       "runnable": false,
       "description": "pnpm workspace root: the scripts that filter to the apps and the server package, Biome and the Dockerfiles.",
@@ -117,7 +118,12 @@
         "nixpacks",
         "railpack",
         "buildpacks",
-        "rclone"
+        "rclone",
+        "dompurify",
+        "dotenv",
+        "lodash",
+        "react-dom",
+        "lint-staged"
       ],
       "runnable": true,
       "description": "The Dokploy web application: a Next.js interface on a custom HTTP and WebSocket server with the tRPC and OpenAPI API.",
@@ -158,7 +164,9 @@
         "dotenv",
         "redis",
         "tsx",
-        "docker"
+        "docker",
+        "react",
+        "react-dom"
       ],
       "runnable": true,
       "description": "Hono API of the cloud deployment queue, which runs the deployments as Inngest functions.",
@@ -200,7 +208,9 @@
         "pino",
         "dotenv",
         "tsx",
-        "docker"
+        "docker",
+        "react",
+        "react-dom"
       ],
       "runnable": true,
       "description": "Hono API and BullMQ worker that schedule and run backups and other recurring jobs.",
@@ -256,7 +266,14 @@
         "yaml",
         "toml",
         "rclone",
-        "vector"
+        "vector",
+        "trpc",
+        "dotenv",
+        "lodash",
+        "react",
+        "react-dom",
+        "postcss",
+        "tailwind"
       ],
       "runnable": false,
       "description": "Shared server library of Dokploy: database schema, services, Docker, Traefik and provider utilities used by the apps.",
@@ -279,7 +296,8 @@
         "typescript",
         "react",
         "react-email",
-        "tailwind"
+        "tailwind",
+        "react-dom"
       ],
       "runnable": false,
       "description": "React Email templates of Dokploy's notifications, rendered by the server package when it sends them, with the React Email preview and export scripts.",
@@ -381,6 +399,30 @@
       "kind": "http",
       "declared_in": "apps/monitoring/monitoring/monitor.go:191",
       "via": "http-call"
+    },
+    {
+      "from": "dokploy@.",
+      "to": "@dokploy/api",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "dokploy@.",
+      "to": "dokploy@apps/dokploy",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "dokploy@.",
+      "to": "@dokploy/schedules",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:4"
+    },
+    {
+      "from": "dokploy@.",
+      "to": "@dokploy/server",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:5"
     }
   ],
   "externals": [

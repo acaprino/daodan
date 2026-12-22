@@ -49,7 +49,8 @@
         "pip",
         "pyenv",
         "bash",
-        "batch"
+        "batch",
+        "numpy"
       ],
       "start": {
         "command": "ctk-theme-builder",

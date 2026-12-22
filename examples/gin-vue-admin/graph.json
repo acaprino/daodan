@@ -119,7 +119,9 @@
     "echarts",
     "eslint",
     "nginx",
-    "docker"
+    "docker",
+    "marked",
+    "dotenv"
    ],
    "start": {
     "command": "node openDocument.js && vite --host --mode development",

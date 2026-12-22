@@ -1752,6 +1752,65 @@
       "in_daodan": "not measured",
       "port": 45876,
       "port_in": "supplemental/helm/beszel-agent/values.yaml:158"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "build",
+        "step": 10
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-images.yml:136",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "helm push",
+        "job": "validate-and-publish",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm-charts.yml:109",
+      "has": "helm push",
+      "what": "Push the Helm chart.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@v7",
+        "job": "goreleaser",
+        "step": 8
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:45",
+      "has": "goreleaser/goreleaser-action@v7",
+      "what": "Publish the GoReleaser distribution.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -4156,7 +4215,8 @@
       ],
       "used_for": [
         "starts",
-        "tests"
+        "tests",
+        "release"
       ],
       "read_in": [
         "agent/client.go:115"
@@ -4344,6 +4404,11 @@
           "where": "script",
           "at": "supplemental/scripts/install-agent.sh:1187",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:52",
+          "how": "secret"
         }
       ],
       "what": "Registration token sent as X-Token; TOKEN or TOKEN_FILE is needed with HUB_URL."
@@ -6083,14 +6148,14 @@
     {
       "class": "other_kind",
       "unit": "beszel-hub",
-      "what": "helm lint and helm template of each changed chart (.github/workflows/helm-charts.yml:69 and :72), and helm push (:109)",
-      "why": "The workflow runs validation and publication of the chart. The key passed during validation is a placeholder."
+      "what": "helm lint and helm template of each changed chart (.github/workflows/helm-charts.yml:69 and :72)",
+      "why": "The lint and template steps validate the chart before publication."
     },
     {
       "class": "other_kind",
       "unit": "beszel-agent",
-      "what": "helm lint and helm template of each changed chart (.github/workflows/helm-charts.yml:69 and :72), and helm push (:109)",
-      "why": "The workflow runs validation and publication of the chart. The key passed during validation is a placeholder."
+      "what": "helm lint and helm template of each changed chart (.github/workflows/helm-charts.yml:69 and :72)",
+      "why": "The lint and template steps validate the chart before publication."
     },
     {
       "class": "no_tests",

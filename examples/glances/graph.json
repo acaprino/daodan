@@ -122,7 +122,8 @@
         "playwright",
         "ruff",
         "sphinx",
-        "snapcraft"
+        "snapcraft",
+        "jinja"
       ],
       "start": {
         "command": "python -m glances -C conf/glances.conf -s",

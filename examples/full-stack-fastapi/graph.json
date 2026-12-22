@@ -105,7 +105,9 @@
         "sonner",
         "lucide-react",
         "dotenv",
-        "docker"
+        "docker",
+        "react-dom",
+        "biomejs"
       ],
       "start": {
         "command": "vite",
@@ -167,7 +169,9 @@
         "react",
         "typescript",
         "biome",
-        "bun"
+        "bun",
+        "react-dom",
+        "biomejs"
       ],
       "start": {
         "command": "email dev --port 3333",

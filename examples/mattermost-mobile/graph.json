@@ -60,7 +60,8 @@
         "jest",
         "testinglibrary",
         "nodejs",
-        "npm"
+        "npm",
+        "husky"
       ],
       "start": {
         "command": "react-native start --host 127.0.0.1",
@@ -105,7 +106,9 @@
         "typescript",
         "babel",
         "nodejs",
-        "npm"
+        "npm",
+        "axios",
+        "dotenv"
       ],
       "start": {
         "command": "node webhook_server.js",
@@ -145,7 +148,8 @@
         "maestro",
         "typescript",
         "mattermost",
-        "npm"
+        "npm",
+        "axios"
       ],
       "start": null,
       "test": {

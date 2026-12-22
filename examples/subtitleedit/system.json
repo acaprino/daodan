@@ -214,6 +214,46 @@
       "family": "provider",
       "role": "Build, test and package automation",
       "mode": "GitHub Actions workflow"
+    },
+    {
+      "name": "Mistral image recognition",
+      "type": "funzionalità",
+      "inside": "Avalonia subtitle editor",
+      "members": [
+        "src/ui/Features/Ocr/Engines/MistralOcr.cs",
+        "src/ui/Features/Ocr/OcrViewModel.cs"
+      ],
+      "what": "Processes selected subtitle bitmaps and normalizes recognized text.",
+      "proof": [
+        {
+          "at": "src/ui/Features/Ocr/OcrViewModel.cs:4957",
+          "has": "mistralOcr.Ocr"
+        },
+        {
+          "at": "src/ui/Features/Ocr/Engines/MistralOcr.cs:46",
+          "has": "base64Image"
+        },
+        {
+          "at": "src/ui/Features/Ocr/OcrViewModel.cs:4960",
+          "has": "OcrFixLineAndSetText"
+        }
+      ]
+    },
+    {
+      "name": "Mistral AI OCR",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "optical character recognition",
+      "mode": "HTTP POST",
+      "what": "Extracts text from submitted subtitle images.",
+      "proof": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/MistralOcr.cs:55",
+          "has": "api.mistral.ai"
+        }
+      ],
+      "registry": "mistralai"
     }
   ],
   "flows": [
@@ -573,14 +613,74 @@
       "entries": [
         {
           "node": "Github Actions",
-          "kind": "evento del repository",
-          "what": "Start the configured platform packaging workflow."
+          "kind": "comando",
+          "what": "Manually dispatch the editor or converter packaging workflow with the selected build inputs."
         }
       ],
       "effects": [
         {
           "node": "Platform builds",
           "what": "Produces separate desktop and SeConv artifacts."
+        }
+      ]
+    },
+    {
+      "name": "Recognize selected subtitle images with Mistral",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Avalonia subtitle editor",
+        "Mistral image recognition",
+        "Mistral AI OCR"
+      ],
+      "entries": [
+        {
+          "node": "Avalonia subtitle editor",
+          "kind": "controllo dell'interfaccia",
+          "what": "Start OCR for selected images with the Mistral engine and a configured key."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Avalonia subtitle editor",
+          "what": "Updates the selected OCR items and checks the recognized text for unknown words."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Avalonia subtitle editor",
+          "to": "Mistral image recognition",
+          "kind": "chiama",
+          "data": "Selected image indices when Mistral is configured",
+          "cite": "src/ui/Features/Ocr/OcrViewModel.cs:2961",
+          "has": "RunMistralOcr(selectedIndices"
+        },
+        {
+          "from": "Mistral image recognition",
+          "to": "Mistral AI OCR",
+          "kind": "chiama",
+          "data": "Send the encoded image to the OCR endpoint",
+          "cite": "src/ui/Features/Ocr/Engines/MistralOcr.cs:55",
+          "has": "api.mistral.ai"
+        },
+        {
+          "from": "Mistral AI OCR",
+          "to": "Mistral image recognition",
+          "kind": "trasferisce",
+          "data": "Page text extracted from the response",
+          "cite": "src/ui/Features/Ocr/Engines/MistralOcr.cs:87",
+          "has": "resultText.AppendLine(markdown)"
+        },
+        {
+          "from": "Mistral image recognition",
+          "to": "Avalonia subtitle editor",
+          "kind": "trasferisce",
+          "data": "Recognized text for each processed subtitle",
+          "cite": "src/ui/Features/Ocr/OcrViewModel.cs:4958",
+          "has": "item.Text = text"
         }
       ]
     }
@@ -604,7 +704,7 @@
     },
     {
       "name": "integrazioni esterne",
-      "present": false
+      "present": true
     },
     {
       "name": "comunicazioni",
@@ -669,7 +769,7 @@
   "gaps": [
     {
       "what": "Optional media processing integrations",
-      "why": "This reference covers the local subtitle, preview and conversion paths. Remote speech and translation providers are separately configured features."
+      "why": "The map covers Mistral OCR. Other remote speech and translation providers are separately configured features."
     }
   ]
 }

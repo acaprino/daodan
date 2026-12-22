@@ -953,6 +953,53 @@
       },
       "what": "Runs the server from the source under the Delve debugger.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "make",
+        "dockerhub"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/dockerhub.mk:3",
+      "has": "dockerhub:",
+      "what": "Build and push the platform images and versioned tags to Docker Hub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:73",
+      "has": "github.rest.repos.createRelease",
+      "what": "Create the GitHub release.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:83",
+      "has": "github.rest.repos.uploadReleaseAsset",
+      "what": "Upload the binary assets to the new GitHub release.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9"
+      }
     }
   ],
   "environment": [

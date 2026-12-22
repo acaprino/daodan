@@ -1857,6 +1857,79 @@
       "has": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
       "what": "Publish the generated site to GitHub Pages.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "depot/build-push-action@0f27be7c41d76663a98518dfe68f1c46582242c4",
+        "job": "publish",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:64",
+      "has": "depot/build-push-action@0f27be7c41d76663a98518dfe68f1c46582242c4",
+      "what": "Build and push the container image with Depot.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:73",
+      "has": "./.github/workflows/publish.yml",
+      "what": "Invoke the repository publication workflow with the caller’s inputs.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/workflows/publish.yml",
+        "job": "publish"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull-requests.yml:72",
+      "has": "./.github/workflows/publish.yml",
+      "what": "Invoke the repository publication workflow with the caller’s inputs.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/workflows/publish.yml",
+        "job": "publish-image"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:93",
+      "has": "./.github/workflows/publish.yml",
+      "what": "Invoke the repository publication workflow with the caller’s inputs.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/workflows/publish.yml",
+        "job": "publish"
+      }
     }
   ],
   "environment": [

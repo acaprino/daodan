@@ -1590,6 +1590,46 @@
       },
       "what": "The Visual Studio profile that opens the API documentation.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345",
+        "job": "publish-unstable",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/openapi-merge.yml:37",
+      "has": "appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345",
+      "what": "Transfer the generated files to the configured server over SCP.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345",
+        "job": "publish-stable",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/openapi-merge.yml:98",
+      "has": "appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345",
+      "what": "Transfer the generated files to the configured server over SCP.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2255,6 +2295,11 @@
           "where": "ci",
           "at": ".github/workflows/openapi-merge.yml:39",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/openapi-merge.yml:100",
+          "how": "secret"
         }
       ],
       "what": "Address of the server that receives the OpenAPI documents; kept as a secret."
@@ -2278,6 +2323,11 @@
           "where": "ci",
           "at": ".github/workflows/openapi-merge.yml:40",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/openapi-merge.yml:101",
+          "how": "secret"
         }
       ],
       "what": "User on that server; kept as a secret."
@@ -2300,6 +2350,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/openapi-merge.yml:41",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/openapi-merge.yml:102",
           "how": "secret"
         }
       ],

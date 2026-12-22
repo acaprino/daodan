@@ -7854,7 +7854,7 @@
      "to": "GitHub Container Registry",
      "data": "images",
      "kind": "trasferisce",
-     "cite": ".github/workflows/docker-build-static.yml:600",
+     "cite": ".github/workflows/docker-build-static.yml:599",
      "has": "ghcr.io/lldap/lldap"
     }
    ]

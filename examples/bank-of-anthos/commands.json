@@ -2365,6 +2365,168 @@
       "has": "terraform init -backend=false",
       "what": "Downloads the providers and modules of the Terraform root module, its child module ./modules/ci-cd-pipeline included, without the gcs backend; the CI matrix runs it in iac/tf-multienv-cicd-anthos-autopilot (.github/workflows/terraform-validate-ci.yaml:38, cd at line 46).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "extras/tls-ip-selfsigned/setup.sh",
+        "command": "kubectl apply"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/tls-ip-selfsigned/setup.sh:37",
+      "has": "kubectl apply",
+      "what": "Apply the Kubernetes resources from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "extras/tls-ip-selfsigned/setup.sh",
+        "command": "kubectl apply"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/tls-ip-selfsigned/setup.sh:38",
+      "has": "kubectl apply",
+      "what": "Apply the Kubernetes resources from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "extras/tls-ip-selfsigned/setup.sh",
+        "command": "kubectl apply"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/tls-ip-selfsigned/setup.sh:41",
+      "has": "kubectl apply",
+      "what": "Apply the Kubernetes resources from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "extras/tls-ip-selfsigned/setup.sh",
+        "command": "kubectl apply"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/tls-ip-selfsigned/setup.sh:44",
+      "has": "kubectl apply",
+      "what": "Apply the Kubernetes resources from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "extras/tls-ip-selfsigned/setup.sh",
+        "command": "kubectl apply"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/tls-ip-selfsigned/setup.sh:47",
+      "has": "kubectl apply",
+      "what": "Apply the Kubernetes resources from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:27",
+      "has": "deploy:",
+      "what": "Run Skaffold on the configured Kubernetes cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "deploy-continuous"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:32",
+      "has": "deploy-continuous:",
+      "what": "Use Skaffold dev for continuous deployment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "monolith-deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:67",
+      "has": "monolith-deploy:",
+      "what": "Run the monolith deployment target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "./kubernetes-manifests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:83",
+      "has": "kubectl apply -f ./kubernetes-manifests",
+      "what": "Deploy the bank services from the Kubernetes manifests.",
+      "in_daodan": "not measured",
+      "from_docs": true
     }
   ],
   "environment": [

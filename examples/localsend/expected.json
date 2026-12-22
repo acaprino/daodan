@@ -365,5 +365,16 @@
    ],
    "depends_on": []
   }
- ]
+ ],
+ "workspace": {
+  "tool": "cargo",
+  "root": ".",
+  "manifest": "Cargo.toml",
+  "members": [
+   "cli",
+   "packages/core",
+   "packages/localsend_isolates/rust",
+   "server"
+  ]
+ }
 }

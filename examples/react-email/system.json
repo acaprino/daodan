@@ -100,12 +100,132 @@
     {
      "at": ".github/workflows/tests.yml:44",
      "has": "pnpm test"
+    },
+    {
+     "at": ".github/workflows/tests.yml:2",
+     "has": "on:"
     }
    ],
    "members": [
     ".github/workflows"
    ],
    "inside": "React Email"
+  },
+  {
+   "name": "Website and email checks",
+   "type": "funzionalità",
+   "inside": "React Email",
+   "members": [
+    "apps/web/src"
+   ],
+   "what": "Serves the website, accepts test emails and checks message content for spam.",
+   "proof": [
+    {
+     "at": "apps/web/src/app/api/send/test/route.ts:23",
+     "has": "POST("
+    },
+    {
+     "at": "apps/web/src/app/api/send/test/route.ts:96",
+     "has": "Promise.all("
+    },
+    {
+     "at": "apps/web/src/app/api/check-spam/route.ts:18",
+     "has": "checkSpam("
+    }
+   ]
+  },
+  {
+   "name": "Resend",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "test email delivery",
+   "mode": "Resend client",
+   "what": "Receives the recipient, subject and HTML for a test message.",
+   "proof": [
+    {
+     "at": "apps/web/src/app/api/send/test/route.ts:89",
+     "has": "resend.emails.send"
+    }
+   ],
+   "registry": "resend"
+  },
+  {
+   "name": "Supabase",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "test message record",
+   "mode": "Supabase table insert",
+   "what": "Stores the test message and request metadata.",
+   "proof": [
+    {
+     "at": "apps/web/src/app/api/send/test/route.ts:77",
+     "has": "supabase.from("
+    }
+   ],
+   "registry": "supabase"
+  },
+  {
+   "name": "SpamAssassin daemon",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "message scoring",
+   "mode": "TCP connection",
+   "what": "Analyzes the HTML and plain text versions of an email.",
+   "proof": [
+    {
+     "at": "apps/web/src/utils/spam-assassin/send-to-spamd.ts:24",
+     "has": "net.createConnection"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "public repository data",
+   "mode": "GitHub REST API",
+   "what": "Provides the repository star count displayed in the website menu.",
+   "proof": [
+    {
+     "at": "apps/web/src/components/topbar.tsx:8",
+     "has": "api.github.com"
+    }
+   ],
+   "registry": "github"
+  },
+  {
+   "name": "Project scaffolding",
+   "type": "funzionalità",
+   "inside": "React Email",
+   "members": [
+    "packages/create-email/src/index.js"
+   ],
+   "what": "Copies a project template and updates the package manifest.",
+   "proof": [
+    {
+     "at": "packages/create-email/src/index.js:75",
+     "has": "fse.copySync"
+    }
+   ]
+  },
+  {
+   "name": "npm registry",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "package version lookup",
+   "mode": "HTTP GET",
+   "what": "Resolves the requested distribution tag to a package version.",
+   "proof": [
+    {
+     "at": "packages/create-email/src/index.js:19",
+     "has": "registry.npmjs.org"
+    }
+   ]
   }
  ],
  "flows": [
@@ -205,10 +325,10 @@
    ]
   },
   {
-   "name": "Build and test the workspace",
+   "name": "Run workspace tests",
    "area": "esercizio",
    "types": [
-    "funzionale"
+    "devops"
    ],
    "nodes": [
     "Template developer",
@@ -217,14 +337,14 @@
    "entries": [
     {
      "node": "Template developer",
-     "kind": "comando",
-     "what": "Runs CI for the pinned workspace."
+     "kind": "evento del repository",
+     "what": "A push to main or canary or a pull request starts the test workflow."
     }
    ],
    "effects": [
     {
      "node": "Workspace tests",
-     "what": "Validates package builds and test suites."
+     "what": "Runs the workspace test suites."
     }
    ],
    "arrows": [
@@ -235,6 +355,185 @@
      "data": "Run the workspace test orchestrator",
      "cite": ".github/workflows/tests.yml:44",
      "has": "pnpm test"
+    }
+   ]
+  },
+  {
+   "name": "Send a test email from the website",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Website and email checks",
+    "Supabase",
+    "Resend"
+   ],
+   "entries": [
+    {
+     "node": "Website and email checks",
+     "kind": "rotta",
+     "what": "POST /api/send/test after validation and rate checks."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Website and email checks",
+     "what": "The route waits for both the insert and the send request."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Website and email checks",
+     "to": "Supabase",
+     "kind": "scrive",
+     "data": "Insert the recipient, subject, HTML, IP and location metadata",
+     "cite": "apps/web/src/app/api/send/test/route.ts:77",
+     "has": "supabase.from("
+    },
+    {
+     "from": "Website and email checks",
+     "to": "Resend",
+     "kind": "chiama",
+     "data": "Request delivery to the submitted recipient",
+     "cite": "apps/web/src/app/api/send/test/route.ts:89",
+     "has": "resend.emails.send"
+    }
+   ]
+  },
+  {
+   "name": "Check a message for spam",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Website and email checks",
+    "SpamAssassin daemon"
+   ],
+   "entries": [
+    {
+     "node": "Website and email checks",
+     "kind": "rotta",
+     "what": "POST /api/check-spam with HTML and plain text."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Website and email checks",
+     "what": "The route returns the result of the spam check as JSON."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Website and email checks",
+     "to": "SpamAssassin daemon",
+     "kind": "trasferisce",
+     "data": "Write the multipart message to the configured scoring daemon",
+     "cite": "apps/web/src/utils/spam-assassin/send-to-spamd.ts:68",
+     "has": "connection.write(command)"
+    },
+    {
+     "from": "SpamAssassin daemon",
+     "to": "Website and email checks",
+     "kind": "trasferisce",
+     "data": "Return the response for parsing into scoring rows",
+     "cite": "apps/web/src/app/api/check-spam/check-spam.ts:6",
+     "has": "parsePointingTableRows(response)"
+    }
+   ]
+  },
+  {
+   "name": "Show the repository star count",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Website and email checks",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Website and email checks",
+     "kind": "comando",
+     "what": "Render the website top bar."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Website and email checks",
+     "what": "The menu receives the star count."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Website and email checks",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Fetch public repository metadata",
+     "cite": "apps/web/src/components/topbar.tsx:8",
+     "has": "api.github.com"
+    },
+    {
+     "from": "GitHub",
+     "to": "Website and email checks",
+     "kind": "trasferisce",
+     "data": "Number of stars",
+     "cite": "apps/web/src/components/topbar.tsx:12",
+     "has": "data.stargazers_count"
+    }
+   ]
+  },
+  {
+   "name": "Create a project with the requested package version",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Project scaffolding",
+    "npm registry",
+    "Local templates and output"
+   ],
+   "entries": [
+    {
+     "node": "Project scaffolding",
+     "kind": "comando",
+     "what": "Invoke create-email with a target project directory."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local templates and output",
+     "what": "The new project includes the template files and an updated manifest."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Project scaffolding",
+     "to": "npm registry",
+     "kind": "chiama",
+     "data": "Resolve the requested package and tag",
+     "cite": "packages/create-email/src/index.js:19",
+     "has": "registry.npmjs.org"
+    },
+    {
+     "from": "npm registry",
+     "to": "Project scaffolding",
+     "kind": "trasferisce",
+     "data": "Version from the registry response",
+     "cite": "packages/create-email/src/index.js:34",
+     "has": "response.json()"
+    },
+    {
+     "from": "Project scaffolding",
+     "to": "Local templates and output",
+     "kind": "scrive",
+     "data": "Write the template manifest with the resolved version",
+     "cite": "packages/create-email/src/index.js:83",
+     "has": "fse.writeFileSync"
     }
    ]
   }
@@ -258,7 +557,7 @@
   },
   {
    "name": "integrazioni esterne",
-   "present": false
+   "present": true
   },
   {
    "name": "comunicazioni",
@@ -347,8 +646,8 @@
  ],
  "gaps": [
   {
-   "what": "Deployment and mail delivery are outside the template development path.",
-   "why": "The recorded local CLI previews and exports templates. The examples directory contains independent consumers outside the workspace."
+   "what": "Delivery outcome and independent examples",
+   "why": "The test route requests delivery. Only the provider can report final delivery. Independent examples outside the workspace are not mapped."
   }
  ]
 }

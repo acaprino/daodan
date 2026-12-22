@@ -46,7 +46,8 @@
         "tokio-tungstenite",
         "tower",
         "tower-http",
-        "tracing"
+        "tracing",
+        "reqwest"
       ],
       "runnable": false,
       "description": "Ergonomic and modular web framework built on tokio, tower and hyper.",
@@ -77,7 +78,9 @@
         "http-body",
         "rust",
         "tower",
-        "tracing"
+        "tracing",
+        "serde",
+        "tokio"
       ],
       "runnable": false,
       "description": "Core types and traits (extractors, responses, request and body types) shared by axum and its companion crates.",
@@ -113,7 +116,9 @@
         "serde_json",
         "tokio",
         "tower",
-        "tracing"
+        "tracing",
+        "reqwest",
+        "tempfile-rust"
       ],
       "runnable": false,
       "description": "Extra extractors, responses and routing utilities for axum (cookies, typed headers, protobuf, forms and more).",
@@ -148,7 +153,10 @@
         "quote",
         "rust",
         "syn",
-        "trybuild"
+        "trybuild",
+        "serde",
+        "serde-json",
+        "tokio"
       ],
       "runnable": false,
       "description": "Procedural macros for axum such as debug_handler, FromRequest, FromRef and TypedPath derives.",
@@ -358,6 +366,36 @@
       "kind": "dependency",
       "declared_in": "examples/simple-router-wasm/Cargo.toml:16",
       "via": "cargo-dependency"
+    },
+    {
+      "from": ".",
+      "to": "axum",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:2"
+    },
+    {
+      "from": ".",
+      "to": "axum-core",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:2"
+    },
+    {
+      "from": ".",
+      "to": "axum-extra",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:2"
+    },
+    {
+      "from": ".",
+      "to": "axum-macros",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:2"
+    },
+    {
+      "from": ".",
+      "to": "tower-serve",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:2"
     }
   ],
   "externals": [

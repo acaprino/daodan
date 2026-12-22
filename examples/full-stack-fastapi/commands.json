@@ -2521,6 +2521,27 @@
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "what": "Publish to FastAPI Cloud after the frontend build and database preparation in a derived project."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "create-draft-release",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/create-draft-release.yml:48",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

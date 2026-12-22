@@ -1842,8 +1842,8 @@
     {
       "class": "other_kind",
       "unit": "simplenote@.",
-      "what": "Linting (npm run lint, make lint, make lint-js, make lint-scss, Buildkite Lint step), formatting (npm run format, make format, .githooks/pre-commit pretty-quick), web deployment (npm run deploy, ./bin/deploy.sh), and config encryption (make encrypt_conf)",
-      "why": "Lint, format, deploy, and secret-encryption commands are outside the five command kinds."
+      "what": "Linting (npm run lint, make lint, make lint-js, make lint-scss, Buildkite Lint step), formatting (npm run format, make format, .githooks/pre-commit pretty-quick), and config encryption (make encrypt_conf)",
+      "why": "Lint, formatting and configuration encryption."
     },
     {
       "class": "other_kind",

@@ -614,6 +614,43 @@
       },
       "what": "Starts Flower under debugpy on port 5678 with Tornado debug logging and autoreload enabled.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "flower",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "docker",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker.yml:51",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "flower",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "rebuild-release",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker.yml:89",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1772,8 +1809,8 @@
     {
       "class": "other_kind",
       "unit": "flower",
-      "what": "Linting, load generation, and Docker release commands are outside the five command kinds",
-      "why": "The repository also declares pylint flower --rcfile .pylintrc (.github/workflows/build.yml:64, tox.ini:29), tests/call-tasks.sh and tests/load.py task generators, and the GitHub Actions Docker Hub release workflow (.github/workflows/docker.yml)."
+      "what": "Linting and load generation.",
+      "why": "The repository also declares pylint flower --rcfile .pylintrc (.github/workflows/build.yml:64, tox.ini:29), tests/call-tasks.sh and tests/load.py task generators."
     },
     {
       "class": "no_test_account",

@@ -97,7 +97,8 @@
     "pre-commit",
     "semgrep",
     "zensical",
-    "pydantic-to-typescript2"
+    "pydantic-to-typescript2",
+    "pyyaml"
    ],
    "start": {
     "command": "uv run python mealie/app.py",

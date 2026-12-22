@@ -229,7 +229,7 @@
    "name": "Regenerate the sample index",
    "area": "esercizio",
    "types": [
-    "funzionale"
+    "devops"
    ],
    "nodes": [
     "Windows developer",

@@ -89,7 +89,8 @@
         "prettier",
         "npm",
         "nodejs",
-        "docker"
+        "docker",
+        "react-dom"
       ],
       "start": {
         "command": "npm run dev",

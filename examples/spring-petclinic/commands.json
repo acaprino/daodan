@@ -1182,6 +1182,30 @@
       "note": "A RUN of the image, which only Gitpod builds.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "spring-petclinic",
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "k8s/"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-and-test-cluster.yml:25",
+      "has": "kubectl apply -f k8s/",
+      "what": "Deploy the application into the disposable Kind cluster for CI validation.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "deploy-and-test-cluster",
+        "step": 3,
+        "command": "kubectl apply -f k8s/"
+      }
     }
   ],
   "environment": [

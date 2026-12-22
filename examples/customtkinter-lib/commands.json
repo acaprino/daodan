@@ -331,6 +331,25 @@
           ]
         }
       ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "twine",
+        "upload",
+        "dist/*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev-proces.md:25",
+      "has": "python -m twine upload dist/*",
+      "what": "Upload distributions with Twine.",
+      "in_daodan": "not measured",
+      "from_docs": true
     }
   ],
   "environment": [],
@@ -351,8 +370,8 @@
     {
       "class": "other_kind",
       "unit": "customtkinter",
-      "what": "Release publishing and version bump",
-      "why": "dev-proces.md documents tbump and twine upload as maintainer release steps."
+      "what": "Version bump",
+      "why": "Version maintenance precedes the upload documented in dev-proces.md:25."
     },
     {
       "class": "not_established",

@@ -14,7 +14,7 @@
    "what": "Web analytics: a tracker script sends events, a server stores them, a dashboard and an API show the statistics, with accounts, teams and billing around them; built as Community Edition or Enterprise Edition.",
    "proof": [
     {
-     "at": "mix.exs:8",
+     "at": "mix.exs:6",
      "has": "name: \"Plausible\""
     }
    ]
@@ -134,7 +134,7 @@
    "what": "A person who develops, releases or operates the project.",
    "proof": [
     {
-     "at": ".github/workflows/elixir.yml:4",
+     "at": ".github/workflows/elixir.yml:5",
      "has": "push:"
     }
    ]
@@ -1251,7 +1251,7 @@
    "what": "The full table of a report, searched and paginated.",
    "proof": [
     {
-     "at": "assets/js/dashboard/router.tsx:63",
+     "at": "assets/js/dashboard/router.tsx:64",
      "has": "detailsPath"
     }
    ]

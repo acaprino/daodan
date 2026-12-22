@@ -927,6 +927,24 @@
       },
       "what": "Attaches a terminal to the running container, where a break point stops.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "/home/deploy/lobsters/current/hatchbox/root-deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "hatchbox/root-deploy.service:8",
+      "has": "ExecStart=/home/deploy/lobsters/current/hatchbox/root-deploy",
+      "what": "Run the host configuration hook as a one-shot service during Hatchbox deployment.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "systemd",
+        "type": "oneshot"
+      }
     }
   ],
   "environment": [
@@ -2179,8 +2197,8 @@
     {
       "class": "other_kind",
       "unit": ".",
-      "what": "operation and data tasks: rails log:clear tmp:clear and rails restart (bin/setup, bin/update), the rake tasks bulk_create_*, data_stats, dump_db, load_db, backfill_notifications, privacy_wipe, update_banned_url_shorteners, script/ban-asn, script/detect_metasearch.rb, script/expire_page_cache, script/lobsters-cron, script/lobsters-ingress, .hatchbox/pre-build, .hatchbox/post-deploy and hatchbox/root-deploy",
-      "why": "they are none of the five kinds"
+      "what": "operation and data tasks: rails log:clear tmp:clear and rails restart (bin/setup, bin/update), the rake tasks bulk_create_*, data_stats, dump_db, load_db, backfill_notifications, privacy_wipe, update_banned_url_shorteners, script/ban-asn, script/detect_metasearch.rb, script/expire_page_cache, script/lobsters-cron, script/lobsters-ingress, .hatchbox/pre-build, .hatchbox/post-deploy.",
+      "why": "Local data maintenance and hosting lifecycle hooks."
     },
     {
       "class": "not_established",

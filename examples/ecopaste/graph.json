@@ -38,7 +38,14 @@
         "Valtio",
         "UnoCSS",
         "Vite",
-        "TypeScript"
+        "TypeScript",
+        "tauri",
+        "dompurify",
+        "i18next",
+        "react-dom",
+        "biomejs",
+        "lint-staged",
+        "sass"
       ],
       "runnable": true,
       "description": "React and Vite front end of the EcoPaste clipboard manager, shown in the Tauri webview.",
@@ -72,7 +79,10 @@
         "Tokio",
         "SQLx",
         "SQLite",
-        "clipboard-rs"
+        "clipboard-rs",
+        "serde",
+        "serde-json",
+        "tempfile-rust"
       ],
       "runnable": true,
       "description": "Rust Tauri application of EcoPaste that watches the system clipboard, stores history in SQLite and hosts the webview.",
@@ -81,6 +91,24 @@
       "surfaces": [
         "webview"
       ]
+    },
+    {
+      "name": null,
+      "root": ".opencode",
+      "tool": "npm",
+      "manifest": ".opencode/package.json",
+      "lockfile": null,
+      "languages": [
+        "javascript"
+      ],
+      "technologies": [
+        "@opencode-ai/plugin"
+      ],
+      "runnable": false,
+      "description": "OpenCode plugins that supply session context and workflow state to development tools.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
