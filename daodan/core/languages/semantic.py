@@ -133,6 +133,19 @@ def _py_base_names(bases):
     return named
 
 
+def _py_trivial(node):
+    """Whether a function's body holds no behaviour: only a docstring, `pass`, `...` or `raise NotImplementedError`,
+    what mypy calls a trivial body (`is_trivial_body` of its `semanal.py`: internal to the checker, so not callable)."""
+    body = node.body if ast.get_docstring(node, clean=False) is None else node.body[1:]
+    if len(body) != 1:
+        return not body
+    if isinstance(body[0], ast.Raise):
+        raised = body[0].exc.func if isinstance(body[0].exc, ast.Call) else body[0].exc
+        return isinstance(raised, ast.Name) and raised.id == "NotImplementedError"
+    return isinstance(body[0], ast.Pass) or (isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant)
+                                             and body[0].value.value is ...)
+
+
 class _PythonEvidence(ast.NodeVisitor, _Evidence):
     def __init__(self):
         _Evidence.__init__(self, "stdlib-ast")
@@ -176,6 +189,7 @@ class _PythonEvidence(ast.NodeVisitor, _Evidence):
         identity = self.declaration(node.name, "function", _py_span(node), extra={
             "decorated": bool(node.decorator_list),
             "receiver": positional[0].arg if positional and not node.decorator_list else None,
+            **({"trivial": True} if _py_trivial(node) else {}),
         })
         # Header expressions do not belong to the callable body. Unsupported
         # generic annotation scopes must not fall through to outer names.
@@ -1568,7 +1582,7 @@ class _TreeSitterEvidence(_Evidence):
                     variant_name = variant.child_by_field_name("name") if variant.type == "enum_variant" else None
                     if variant_name is not None:
                         self.declaration(self.text(variant_name), "method", self.span(variant), extra={
-                            "name_span": self.span(variant_name), "contract": True, "lexical": False,
+                            "name_span": self.span(variant_name), "contract": True, "variant": True, "lexical": False,
                             "qualified_name": f"{name}::{self.text(variant_name)}"})
             if body is not None and (self.language in ("java", "kotlin", "csharp") or t == "trait_item"):
                 scope = self.new_scope("class", self.span(node))

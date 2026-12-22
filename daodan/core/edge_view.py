@@ -142,7 +142,8 @@ def _is_abstract_decorator(decorator: str) -> bool:
 
 
 def _build_target_kinds(store: SnapshotStore, sem_db) -> dict[str, str]:
-    """Classify each callable/class declaration as protocol, interface or concrete."""
+    """What a call of each callable or class goes through: `protocol` or `interface` where the declaration has no body
+    of its own, so that the body that runs is another's, else `concrete`."""
     scopes: dict[tuple[str, str], dict] = {}
     for file_rel, scope_id, blob in sem_db.execute("SELECT file, id, payload FROM sem_scopes"):
         scopes[(file_rel, scope_id)] = _unpack(blob)
@@ -184,8 +185,8 @@ def _build_target_kinds(store: SnapshotStore, sem_db) -> dict[str, str]:
 
     kinds: dict[str, str] = {}
     for decl_id, decl in declarations.items():
-        if decl.get("kind") == "class":
-            kinds[decl_id] = class_kind(decl_id)
+        if decl.get("kind") == "class" or decl.get("variant"):  # the call builds the class, or the enum's variant
+            kinds[decl_id] = "concrete"
             continue
         if decl.get("contract"):
             # A method an interface, a trait or a type declares: the call goes through a contract.
@@ -197,7 +198,7 @@ def _build_target_kinds(store: SnapshotStore, sem_db) -> dict[str, str]:
         if scope_info and scope_info.get("kind") == "class" and scope_info.get("declaration"):
             owner_class_id = f"{file_rel}::{scope_info['declaration']}"
         owner_kind = class_kind(owner_class_id) if owner_class_id else "concrete"
-        if owner_kind == "protocol":
+        if owner_kind == "protocol" and decl.get("trivial"):
             kinds[decl_id] = "protocol"
             continue
         qname = decl.get("qualified_name") or decl.get("name")
@@ -210,7 +211,7 @@ def _build_target_kinds(store: SnapshotStore, sem_db) -> dict[str, str]:
         ]
         if any(_is_abstract_decorator(dec) for dec in decorators):
             kinds[decl_id] = "interface"
-        elif owner_kind == "interface" and decl.get("decorated"):
+        elif owner_kind == "interface" and decl.get("decorated") and decl.get("trivial"):
             kinds[decl_id] = "interface"
         else:
             kinds[decl_id] = "concrete"
@@ -218,7 +219,7 @@ def _build_target_kinds(store: SnapshotStore, sem_db) -> dict[str, str]:
 
 
 def classify_target_kind(store: SnapshotStore, target_id: str | None) -> str | None:
-    """Return `protocol`, `interface` or `concrete` for one declaration ID."""
+    """Return `protocol`, `interface` or `concrete` for one declaration ID (`_build_target_kinds`)."""
     if not target_id:
         return None
     with semantic_store.semantic_reader(store) as sem_db:

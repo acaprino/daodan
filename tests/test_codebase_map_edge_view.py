@@ -375,6 +375,28 @@ class ImplementationTests(unittest.TestCase):
         self.assertEqual(kinds, {(name, line): "interface" if line == 2 else "concrete"
                                 for name in sources for line in (2, 3, 6)})
 
+    def test_a_python_method_is_a_contract_only_without_behaviour(self):
+        from daodan.core import edge_view
+
+        bodies = {"docs": '"""Read it."""', "empty": "pass", "dots": "...", "refused": "raise NotImplementedError('read')",
+                  "guard": "raise ValueError('read')", "value": '"""Read it."""; return 1'}
+        methods = "".join(f"    def {name}(self): {body}\n" for name, body in bodies.items())
+        with tempfile.TemporaryDirectory() as work:
+            project = Path(work) / "source"
+            project.mkdir()
+            (project / "ports.py").write_text(
+                f"import typing as t\n\nclass Port(t.Protocol):\n{methods}\nclass Plain:\n    def empty(self): pass\n",
+                encoding="utf-8")
+            manifest = project.parent / "manifest.sqlite"
+            snapshot.read_project(project, manifest)
+            with open_snapshot(manifest) as store:
+                kinds = {(name, line): edge_view.classify_target_kind(store, identity)
+                         for identity, name, line in store.connection.execute(
+                             "SELECT id, name, l0 FROM sem_declarations WHERE kind IN ('function','method','class')")}
+        self.assertEqual({name for (name, line), kind in kinds.items() if kind != "concrete"},
+                         {"docs", "empty", "dots", "refused"})
+        self.assertEqual((kinds["Port", 3], kinds["empty", 12]), ("concrete", "concrete"))
+
     def test_one_implementation_is_the_target_and_several_keep_the_contract(self):
         from daodan.core import edge_view
 

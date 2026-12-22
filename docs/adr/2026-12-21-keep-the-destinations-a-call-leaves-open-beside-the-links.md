@@ -19,6 +19,10 @@ map showed that one alone, as if the static analysis had known no other.
   record with no candidates, also when only the lexical resolver read the call. The link to the declaration stays,
   because it is proved. A contract of a package gives no link, and the one project implementation the analyzer names is
   a candidate: the body that runs can be the package's own.
+- **Only a declaration without a body of its own leaves a call open.** That is a method an interface or a trait
+  declares, a C prototype, a Python abstract method, and a method of a `typing.Protocol` whose body mypy calls trivial
+  (a docstring, `pass`, `...` or `raise NotImplementedError`). A call that builds a class or an enum variant reaches the
+  thing it builds, and a method with a body is a definition, whatever its class derives from.
 - **A path that meets an open call says so.** `flows.trace`, `flows.investigate` and the path cards read the gaps and
   the open calls together (`flows.open_links`). A trace lists the call among its gaps, is not `complete` and does not
   enter a candidate. An investigation follows each candidate at the cost of one uncertain step.
@@ -28,7 +32,7 @@ map showed that one alone, as if the static analysis had known no other.
 - **The project's gap list does not repeat them.** An open call appears in the flows that reach it, and the links
   overview counts them (`undecided_count`).
 - **A write below an open call names it.** The list of writes with no proved entry gives the open call as the place
-  where the path stops, instead of saying that no path has evidence.
+  where the path stops, instead of saying that no path has evidence. Below several open calls it names the first.
 
 ## Alternatives considered
 

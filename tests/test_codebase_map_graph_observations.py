@@ -386,6 +386,63 @@ def test_a_call_of_a_contract_is_open_also_where_only_the_lexical_resolver_read_
     assert [edge["to"] for edge in trace["edges"]] == ["Steps.java::Steps.step"] and not trace["complete"]
 
 
+ECHO = """import asyncio
+from abc import ABC, abstractmethod
+from typing import Protocol
+
+class Echo(asyncio.Protocol):
+    def data_received(self, data):
+        return self.reply(data)
+    def reply(self, data):
+        return data
+
+class Registry(ABC):
+    @classmethod
+    def make(cls):
+        return cls
+    @abstractmethod
+    def put(self):
+        return 0
+
+class Greeter(Protocol):
+    def hello(self):
+        return "hello"
+
+def serve(greeter):
+    Echo()
+    Registry()
+    Registry.make()
+    greeter.hello()
+"""
+ENUM = "enum Msg {\n    Text(String),\n    Quit,\n}\n\nfn make(text: String) -> Msg {\n    Msg::Text(text)\n}\n"
+
+
+@pytest.mark.parametrize("language, sources, answers, start, ends", [
+    ("python", {"echo.py": ECHO}, None, "echo.py::serve", ["echo.py::Echo", "echo.py::Registry"]),
+    ("python", {"echo.py": ECHO}, {
+        ("echo.py", 7): [end("echo.py", "reply", 8)], ("echo.py", 24): [end("echo.py", "Echo", 5)],
+        ("echo.py", 25): [end("echo.py", "Registry", 11)], ("echo.py", 26): [end("echo.py", "make", 13)],
+        ("echo.py", 27): [end("echo.py", "hello", 20)]},
+     "echo.py::serve", ["echo.py::Echo", "echo.py::Registry", "echo.py::Registry.make", "echo.py::Greeter.hello"]),
+    ("rust", {"src/lib.rs": ENUM}, {("src/lib.rs", 7): [end("src/lib.rs", "Text", 2)]},
+     "src/lib.rs::make", ["src/lib.rs::Msg::Text"])], ids=["lexical", "analyzer", "rust-variant"])
+def test_a_call_that_builds_a_class_or_a_variant_or_reaches_a_body_is_not_open(
+        tmp_path, monkeypatch, language, sources, answers, start, ends):
+    links = flows.link_facts(answered(tmp_path, monkeypatch, sources, answers, language=language), [])
+    assert links["undecided"] == []
+    trace = flows.trace(links, start, "from")
+    assert sorted(edge["to"] for edge in trace["edges"]) == sorted(ends)
+    if answers is not None:  # the lexical resolver alone leaves the untyped receiver out
+        assert trace["complete"]
+
+
+def test_a_method_without_behaviour_in_a_protocol_or_an_abstract_method_stays_a_contract(tmp_path, monkeypatch):
+    sources = {"echo.py": ECHO, "ports.py": SENDER, "app.py": "def go(port, registry):\n    port.send()\n    registry.put()\n"}
+    links = flows.link_facts(answered(tmp_path, monkeypatch, sources, {
+        ("app.py", 2): [end("ports.py", "send", 4)], ("app.py", 3): [end("echo.py", "put", 16)]}), [])
+    assert [gap["site"] for gap in links["undecided"]] == ["app.py:2", "app.py:3"]
+
+
 SENDER = "from typing import Protocol\n\nclass Sender(Protocol):\n    def send(self): ...\n    def close(self): ...\n"
 
 
@@ -405,16 +462,22 @@ def test_two_open_calls_on_one_line_stay_two(tmp_path, monkeypatch):
 def test_a_write_below_an_open_call_names_the_call_that_stops_its_path(tmp_path, monkeypatch):
     files = {"ports.py": SENDER, "db.py": "def save(key): pass\n", "app.py": "@command('go')\ndef go(port):\n    port.send()\n",
              "impl.py": ("from db import save\n\nclass Sql:\n    def send(self):\n        keep()\n\n"
-                         "class Mem:\n    def send(self): pass\n\ndef keep():\n    save('orders')\n")}
+                         "class Mem:\n    def send(self): pass\n\ndef keep(port=None):\n    save('orders')\n    port.close()\n\n"
+                         "class Log:\n    def close(self):\n        save('log')\n\n"
+                         "class Off:\n    def close(self): pass\n")}
     manifest = answered(tmp_path, monkeypatch, files, {
         ("app.py", 3): [end("ports.py", "send", 4), end("impl.py", "send", 4, "implementation"),
                         end("impl.py", "send", 8, "implementation")],
-        ("impl.py", 5): [end("impl.py", "keep", 10)], ("impl.py", 11): [end("db.py", "save", 1)]})
-    [effect] = flow_paths.orphan_effects(manifest, [
+        ("impl.py", 5): [end("impl.py", "keep", 10)], ("impl.py", 11): [end("db.py", "save", 1)],
+        ("impl.py", 12): [end("ports.py", "close", 5), end("impl.py", "close", 15, "implementation"),
+                          end("impl.py", "close", 19, "implementation")],  # a second open call, below the first
+        ("impl.py", 16): [end("db.py", "save", 1)]})
+    effects = flow_paths.orphan_effects(manifest, [
         {"link": "ingresso", "written": "command", "entry": "comando", "decorates": True},
         {"link": "scrive", "callee": "db.py::save", "store": "db", "key": "arg0"}])["effects"]
-    assert (effect["writer"], effect["stopped_at"]) == ("impl.py::keep", "app.py:3")
-    assert effect["reason"].startswith("call to send: undecided destination")
+    assert {effect["writer"]: effect.get("stopped_at") for effect in effects} == {
+        "impl.py::keep": "app.py:3", "impl.py::Log.close": "app.py:3"}
+    assert all(effect["reason"].startswith("call to send: undecided destination") for effect in effects)
 
 
 def test_an_answer_only_the_runs_give_leaves_no_static_alternative(notify):

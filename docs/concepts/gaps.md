@@ -112,9 +112,9 @@ For example, `complete: true` with 4 steps and 0 observed steps means that all f
 searched and none carries an observation. `complete` also does not count a [hole](#gap-and-hole): a call no
 analyzer answers gives no gap on the trace, and only the coverage of its language shows it. `edge_count` is the size of the selected view before
 paging. When the list is cut, the budget stop and the conflicts come first. In the links overview, compare
-`gap_count` and `source_gap_count` with the respective lists to detect omitted rows; `undecided_count` counts the
-calls the analysis leaves open, listed only in the traces that reach them. The latter covers entry sources, including browser data excluded
-because the snapshot or resolved dependencies changed. A complete trace of one entry cannot
+`gap_count` and `source_gap_count` with the respective lists to detect omitted rows. `source_gap_count` covers entry
+sources, including browser data excluded because the snapshot or resolved dependencies changed. `undecided_count` counts
+the calls the analysis leaves open, listed only in the traces that reach them. A complete trace of one entry cannot
 prove that every entry was discovered. `through` lists entries. With `uncertain: true` the
 investigation returns alternatives for inspection and makes no completeness claim.
 
