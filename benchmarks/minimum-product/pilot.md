@@ -578,3 +578,13 @@ starts after minute 9: the loss points to the first minutes, before any Python s
 Every container had a limit of 10 GB inside a WSL machine of 7.75 GB. The programs in it never used more than 4.4 GB,
 but one that needed more than the machine has would be stopped before its container's limit. After that build a container
 gets [no more than the machine has](../module-runtime/README.md#result), with fewer CPUs.
+
+[Paperless again](https://github.com/acaprino/daodan/actions/runs/51168402840), on the same evening, with `dev-f43aeeb`, the build
+that has both corrections. The analysis ended after 79 minutes:
+
+- The window said “Analisi completata con lacune” at the end.
+- All 46 recorded containers had a limit of 7 GB, and 16 of them a share of two CPUs. All exited with 0.
+- The tests gave the same counts with the smaller shape: 4,688 Python tests passed and 155 failed, with 1,874 calls
+  observed, and the 1,990 of the UI passed. The Python tests took 17 minutes instead of 16.
+- The programs in the WSL machine never used more than 4.4 GB, and the PC always had at least 3.0 GB free.
+- The UI is still `not_verified`, with HTTP 200 on port 4200.
