@@ -79,6 +79,7 @@ members = [
 members = [
   "senior-review:accessible-navigation-auditor",
   "senior-review:accessible-perception-auditor",
+  "senior-review:ui-layering-auditor",
 ]
 
 [reviewers.compositions.cleanup-auditor]

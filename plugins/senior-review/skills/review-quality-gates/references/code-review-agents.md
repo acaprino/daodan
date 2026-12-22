@@ -45,7 +45,7 @@ this table. An absent example row cannot suppress a selected reviewer.
 | B2 | Source and workspace cleanup | `senior-review:cleanup-auditor`, only when selected; its `workspace-hygiene-auditor` member owns filesystem/git facts |
 | C | UI timing and races | `senior-review:ui-race-auditor` |
 | C2 | UI–state–intent coherence (backend producer → state → UI copy → actions) | `senior-review:ui-coherence-auditor` |
-| C3 | UI layers, placement and extent of redraw | `senior-review:ui-layering-auditor` |
+| C3 | UI layers, placement and extent of redraw | `senior-review:ui-layering-auditor`, a member of `accessibility-auditor` |
 | F | Test protection and suite quality | `senior-review:testing-auditor` |
 | G | API contracts | `senior-review:api-contract-auditor` |
 | H / M | Migration data validity and persistent-state integrity | `senior-review:data-integrity-auditor`, one delivery |

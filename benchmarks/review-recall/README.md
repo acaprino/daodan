@@ -7,6 +7,8 @@ Neither edition below has a scored run. The two Sonnet scores in [the earlier Et
 belong to the second edition of that case. The trials on `typer` check the method. The defaults stand until
 two cases have been measured.
 
+One reviewer has a measure of its own: [interface layers](interface-layers.md).
+
 ## Question
 
 Given a repository at a pinned commit and a list of defects known to be in it, which the reviewers never see, how
