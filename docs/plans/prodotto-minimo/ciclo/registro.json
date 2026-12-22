@@ -126,7 +126,37 @@
     "W3"
    ],
    "cancello": "Robot Shop e Linkding provati dal gesto all’effetto, con un controllo negativo; la mappa a fine analisi accetta le risposte valide; test F8 e F9 verdi. D08.2 e D08.3 confrontano le stesse 20 chiamate in W2, W3 e W4 con fonti, copertura e zero false certezze nel grafo.",
-   "stato": "aperto"
+   "stato": "passato",
+   "giudizio": {
+    "giro": 71,
+    "data": "2026-12-22",
+    "passato": true,
+    "parti": [
+     {
+      "testo": "Robot Shop e Linkding dal gesto al dato con perdita controllata",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/web-flows.md e benchmarks/minimum-product/results/web-flows.jsonl · 2/2 flussi, 2/2 controlli validi."
+     },
+     {
+      "testo": "Risposte valide conservate nella mappa finale",
+      "stato": "provata",
+      "prova": "tests/test_map_refused_answers.py · https://modal.com/apps/alfio-caprino/main/ap-34o8TOUBlYfacPHmtscdTb"
+     },
+     {
+      "testo": "F8 e F9 superati senza xfail",
+      "stato": "provata",
+      "prova": "tests/test_findings_model_tasks.py e tests/test_findings_pipeline.py · https://modal.com/apps/alfio-caprino/main/ap-34o8TOUBlYfacPHmtscdTb"
+     },
+     {
+      "testo": "Confronto delle 20 chiamate con provenienza, copertura e zero false certezze",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/w4-calls.md · 14 siti con prova. https://modal.com/apps/alfio-caprino/main/ap-34o8TOUBlYfacPHmtscdTb"
+     }
+    ],
+    "comando_corsa": "",
+    "domande": [],
+    "risposte": []
+   }
   },
   {
    "sigla": "W5",
@@ -3015,24 +3045,24 @@
     "DR-D16"
    ],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "Ogni gesto ha identificatori di sessione e pressione. Le risposte seguono l’oggetto richiesta anche se arrivano fuori ordine. Testati form, risposta mancante, limiti e riservatezza. Restano da osservare l’aggiunta al carrello e il salvataggio del segnalibro nei due progetti effettivi.",
+   "nota": "I due percorsi guidati usano il registro del browser in d82ba3c88. Le risposte tardive non passano al gesto successivo. La scelta automatica degli avvii resta fuori dalla prova.",
    "criteri": [
     {
      "testo": "Sui due casi il registro lega ogni gesto alla sua richiesta e al suo esito nella stessa esecuzione",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Due aggiunte da 67 € con HTTP 200 nello stesso carrello e salvataggio del segnalibro con 302. Ogni richiesta porta run_id e press_id. Il controllo concorrente lascia la prima risposta fuori intervallo come unanswered."
     },
     {
      "testo": "I test sono `real_kiri`",
      "stato": "provato",
-     "prova": "Quattro prove real_kiri riuscite. Inclusi Chromium, Electron e Tauri. Altri 296 test superati, 11 saltati."
+     "prova": "Prove real_kiri sui due casi. Altri 83 test del browser e del grafo superati, più il test della risposta tardiva."
     },
     {
      "testo": "Nessun valore privato compare nei log",
      "stato": "provato",
-     "prova": "Sentinelle private assenti nel rapporto e nei controlli di log. Provati query, contenuto del form, risposta, richieste omesse e reindirizzamento nelle applicazioni controllate. I due flussi reali non sono certificati."
+     "prova": "I controlli su query, form, corpo e reindirizzamento passano. I dati pubblicati omettono cookie, token, indirizzo del segnalibro e identificativo del carrello."
     }
    ],
    "prove": [
@@ -3041,7 +3071,13 @@
     "tests/test_codebase_map_dynamic_app.py",
     "docs/adr/2026-12-22-bind-web-responses-to-browser-requests-within-one-press.md",
     "https://modal.com/apps/alfio-caprino/main/ap-tgbN5E8vSRZIlhV8MN2mgb",
-    "https://modal.com/apps/alfio-caprino/main/ap-yGFoLiuWd8KT95xcgqM3TV"
+    "https://modal.com/apps/alfio-caprino/main/ap-yGFoLiuWd8KT95xcgqM3TV",
+    "benchmarks/minimum-product/web-flows.md",
+    "benchmarks/minimum-product/results/web-flows.jsonl",
+    "benchmarks/minimum-product/test_flow_probe.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-u51q6TmncZz6bWhWVtDfPF",
+    "https://modal.com/apps/alfio-caprino/main/ap-xcgKZJo2EB7KO4UlHcszRe",
+    "https://github.com/acaprino/daodan/actions/runs/51093548716"
    ],
    "madre": null,
    "storia": [
@@ -3050,6 +3086,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Ogni gesto ha identificatori di sessione e pressione. Le risposte seguono l’oggetto richiesta anche se arrivano fuori ordine. Testati form, risposta mancante, limiti e riservatezza. Restano da osservare l’aggiunta al carrello e il salvataggio del segnalibro nei due progetti effettivi."
+    },
+    {
+     "giro": 71,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "I due percorsi guidati usano il registro del browser in d82ba3c88. Le risposte tardive non passano al gesto successivo. La scelta automatica degli avvii resta fuori dalla prova."
     }
    ]
   },
@@ -3132,33 +3174,48 @@
    ],
    "decisioni": [],
    "corsa": "si",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. Pubblicare le 20 righe del confronto, tenendo separati i due flussi reali e il controllo negativo.",
+   "nota": "Due flussi e due controlli negativi verificati in Kiri. Primo tentativo del controllo carrello non valido conservato. Sul campione distinto di 20 chiamate il grafo copre 14 siti senza false certezze.",
    "criteri": [
     {
      "testo": "I due flussi risultano provati passaggio per passaggio",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Il confronto con le rotte dei grafi di riferimento conserva gli identificatori. Tre siti Python fino al salvataggio e una riga visibile in SQLite. Due richieste nel servizio carrello e due scritture Redis, fino a 134 €."
     },
     {
      "testo": "Il controllo negativo conserva la lacuna e non dichiara il flusso verificato",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Con conferma visibile il segnalibro manca dalla lista e da SQLite. Dopo due conferme il carrello contiene un solo articolo da 67 €. Il confronto segnala entrambi gli effetti mancanti."
     },
     {
      "testo": "I risultati sono nel repository con il commit di Daodan",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "results/web-flows.jsonl riporta il commit del motore d82ba3c88, le revisioni dei progetti, le corse Modal e gli identificatori delle visite."
     },
     {
      "testo": "Il confronto W2–W4 sulle 20 chiamate riporta la copertura finale e zero false certezze nel grafo",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "w4-calls.md confronta W2, W3 e W4 per tutti i 20 siti. 10 diretti su 10 e 4 con dispatch su 10, 6 aperti e nessuna certezza senza prova."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/web-flows.md",
+    "benchmarks/minimum-product/results/web-flows.jsonl",
+    "benchmarks/minimum-product/w4-calls.md",
+    "benchmarks/minimum-product/results/graph-observed.jsonl",
+    "benchmarks/minimum-product/test_flow_probe.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-34o8TOUBlYfacPHmtscdTb"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 71,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Due flussi e due controlli negativi verificati in Kiri. Primo tentativo del controllo carrello non valido conservato. Sul campione distinto di 20 chiamate il grafo copre 14 siti senza false certezze."
+    }
+   ]
   },
   {
    "codice": "D20.1",
@@ -6692,6 +6749,18 @@
    "eseguite": [
     "D10.2",
     "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 71,
+   "data": "2026-12-22",
+   "testa": "d82ba3c8824576378f0239beac2c05544959dd04",
+   "eseguite": [
+    "D11.3",
+    "D08.3"
    ],
    "chiuse": [],
    "riparazione": false,

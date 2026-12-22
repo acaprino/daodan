@@ -7,8 +7,8 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**22 dicembre 2026 · base `develop` a `9be1405f5`.** Delle 60 attività principali del prodotto minimo, 40 sono chiuse.
-Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, 4 in W3, 4 in W4 e 8 in W5.
+**22 dicembre 2026 · giro 71.** Delle 60 attività principali del prodotto minimo, 52 sono chiuse.
+Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, una in W3 e 3 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
 [D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).
@@ -84,10 +84,14 @@ aggiunge l’interfaccia di Paperless, che risponde ma non è ancora verificata.
 Il [fix JavaScript](../../../benchmarks/module-runtime/README.md#standalone-javascript-suites) ha fatto partire i test
 di altri tre progetti con il loro gestore. Restano fuori dai cinque del pilota.
 
+**W4 · 22 dicembre · 7 attività su 7.** D11.3 e D08.3 completano le [prove guidate](../../../benchmarks/minimum-product/web-flows.md).
+In entrambi i controlli la schermata conferma l’operazione anche quando manca il dato atteso.
+Il [confronto W2–W4](../../../benchmarks/minimum-product/w4-calls.md) conta 14 siti con prova su 20, sei aperti e zero false certezze.
+La verifica indipendente degli avvii in W3 resta aperta.
+
 **W5 · 22 dicembre · [PR #167](https://github.com/acaprino/daodan/pull/167).** D09.2 e D13.2 completate.
 D09.2 prende la [fonte di ogni pacchetto](../../architecture/services/security.md#packages-from-another-source) dal file che lo sceglie o dal suo lockfile.
 D13.2 disegna [una parte dei grafi oltre il limite](../../../benchmarks/codebase-explorer/README.md#part-of-a-graph-past-the-limit), anche nel browser.
-Delle prime 60 attività ne sono chiuse 50.
 
 **W7 · D19.2 anticipata il 22 dicembre.** Nella [prova con Janura](../../../benchmarks/minimum-product/pilot.md#d192--what-janura-added)
 nessun obiettivo guadagnato o perso. Tre piani incompleti su cinque hanno lasciato in uso i comandi della base.

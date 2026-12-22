@@ -128,3 +128,9 @@ These exercises validate collection on controlled applications. Neither
 the storefront nor the bookmark service reached the target action during
 the eight-project run. No cart addition, saved bookmark or persistent change
 is established by these checks.
+
+### Guided visits on 22 December
+
+The [separate Kiri trials](web-flows.md) reached the two target gestures.
+Both used the same press journal as the browser pilot. The scripted starts
+and signed-in test user do not change launch discovery or the earlier score.

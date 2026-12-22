@@ -4,7 +4,9 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json), i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). La [verifica D03.2b](../../../benchmarks/stack-coverage/ownership.md) distingue i moduli osservati in Kiri dalle attribuzioni della scansione rapida. La sezione 3 riporta la sequenza delle attività principali.
 
-**Avanzamento al 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 8 attività principali su 12. La [PR #155](https://github.com/acaprino/daodan/pull/155) documenta i [risultati sui moduli](../../../benchmarks/module-discovery/w2/README.md) e le [prove sui passi 4–6](../../../benchmarks/minimum-product/w2.md). La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. La [PR #159](https://github.com/acaprino/daodan/pull/159) completa D05.2. Restano quattro verifiche sui moduli. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
+**Avanzamento al 22 dicembre 2026.** Il [registro](ciclo/registro.json) conta 52 attività principali completate su 60. W1, W2 e W4 hanno superato le verifiche di uscita. W4 ha verificato in anticipo i [due flussi guidati](../../../benchmarks/minimum-product/web-flows.md) e il [confronto delle 20 chiamate](../../../benchmarks/minimum-product/w4-calls.md). Restano quattro attività di pubblicazione in W0, il pilota degli avvii D07.4 in W3 e tre attività in W5.
+
+**Riepilogo storico del 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 8 attività principali su 12. La [PR #155](https://github.com/acaprino/daodan/pull/155) documenta i [risultati sui moduli](../../../benchmarks/module-discovery/w2/README.md) e le [prove sui passi 4–6](../../../benchmarks/minimum-product/w2.md). La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. La [PR #159](https://github.com/acaprino/daodan/pull/159) completa D05.2. Restano quattro verifiche sui moduli. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
 
 **Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue, di cui 18 ancora aperte.
 
@@ -208,9 +210,9 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 41 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | Sì | In corso · 2 avvii su 6, 1 verificato |
 | 42 | D08.1 Effetti attesi di due flussi reali | W4 | misura | Nessuna |  | Fatta · PR #162 |
 | 43 | D08.2 Ingressi e chiamate uniti con la provenienza | W4 | correzione | D05.2, D06.2 |  | Fatta |
-| 44 | D11.3 Gesti e risposte nei due flussi web | W4 | correzione | D11.1, D08.1, DR-D16 |  | In corso · due gesti da osservare |
+| 44 | D11.3 Gesti e risposte nei due flussi web | W4 | correzione | D11.1, D08.1, DR-D16 |  | Fatta · 2/2 flussi guidati |
 | 45 | D08.4 Freschezza ed evidenze osservate | W4 | correzione | D28.2, DR-D10, DR-D15 |  | Fatta |
-| 46 | D08.3 Dal gesto al risultato | W4 | verifica | D08.1, D08.2, D11.3 | Sì |  |
+| 46 | D08.3 Dal gesto al risultato | W4 | verifica | D08.1, D08.2, D11.3 | Sì | Fatta · 2/2 controlli negativi |
 | 47 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna |  | Fatta · PR #160 |
 | 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 |  | Fatta · PR #160 |
 | 49 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 |  | Fatta · PR #167 |
@@ -391,7 +393,7 @@ Stato dell'area nel foglio: Parziale. Attività: 4, di cui 4 nel prodotto minimo
 | 42 | D08.1 Effetti attesi di due flussi reali | W4 | misura | Nessuna | Fatta · PR #162 |
 | 43 | D08.2 Ingressi e chiamate uniti con la provenienza | W4 | correzione | D05.2, D06.2 | Fatta |
 | 45 | D08.4 Freschezza ed evidenze osservate (nuova) | W4 | correzione | D28.2, DR-D10, DR-D15 | Fatta |
-| 46 | D08.3 Dal gesto al risultato | W4 | verifica | D08.1, D08.2, D11.3 | Da fare |
+| 46 | D08.3 Dal gesto al risultato | W4 | verifica | D08.1, D08.2, D11.3 | Fatta · 2/2 controlli negativi |
 
 ### 09 Sicurezza delle dipendenze · `daodan-sicurezza-dipendenze`
 
@@ -423,7 +425,7 @@ Stato dell'area nel foglio: Parziale. Attività: 3, di cui 3 nel prodotto minimo
 | --- | --- | --- | --- | --- | --- |
 | 37 | D11.1 Arresti prima della prima schermata | W3 | correzione | D07.7 | Fatta |
 | 38 | D11.2 Controlli di Chromium, Electron e Tauri | W3 | verifica | Nessuna | Fatta |
-| 44 | D11.3 Gesti e risposte nei due flussi web | W4 | correzione | D11.1, D08.1, DR-D16 | In corso · due gesti da osservare |
+| 44 | D11.3 Gesti e risposte nei due flussi web | W4 | correzione | D11.1, D08.1, DR-D16 | Fatta · 2/2 flussi guidati |
 
 ### 12 Desktop Linux · `daodan-desktop-linux`
 
@@ -3230,7 +3232,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Sblocca | D08.3, D29.1 (dopo il prodotto minimo) |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D16. |
-| Esito | In corso al 22 dicembre 2026. Ogni gesto ha identificatori di sessione e pressione. Le risposte seguono l’oggetto richiesta anche se arrivano fuori ordine. Testati form, risposta mancante, limiti e riservatezza. Restano da osservare l’aggiunta al carrello e il salvataggio del segnalibro nei due progetti effettivi. [Prove](../../../benchmarks/minimum-product/web-starts.md) |
+| Esito | Fatta il 22 dicembre 2026. Il [registro dei gesti](../../../benchmarks/minimum-product/web-flows.md) associa i due clic sul carrello a due GET e il salvataggio del segnalibro al POST e al reindirizzamento. Nel controllo concorrente il primo clic conserva lo stato `unanswered` perché la risposta arriva fuori intervallo. [83 test superati](https://modal.com/apps/alfio-caprino/main/ap-u51q6TmncZz6bWhWVtDfPF). |
 | Nel foglio Jira | Sì: livello 2, priorità High |
 
 **Obiettivo.** Per Robot Shop e Linkding un registro che permette di seguire il gesto fino al risultato, o fino al primo punto senza prova.
@@ -3260,7 +3262,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Sui due casi il registro lega ogni gesto alla sua richiesta e al suo esito nella stessa esecuzione
+- [x] Sui due casi il registro lega ogni gesto alla sua richiesta e al suo esito nella stessa esecuzione
 - [x] I test sono `real_kiri`
 - [x] Nessun valore privato compare nei log
 
@@ -3331,6 +3333,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Sblocca | Cancello W4, D31.1, D29.2 (dopo il prodotto minimo) |
 | Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
 | Stato al 20 dicembre | Da fare. |
+| Esito | Fatta il 22 dicembre 2026. [Due flussi e due controlli negativi](../../../benchmarks/minimum-product/web-flows.md). Le conferme restano visibili quando manca il segnalibro o il secondo articolo. Il [grafo finale](../../../benchmarks/minimum-product/w4-calls.md) copre 14 siti su 20 senza false certezze. I [controlli di W4](https://modal.com/apps/alfio-caprino/main/ap-34o8TOUBlYfacPHmtscdTb) includono F8, F9 e le risposte alla mappa finale. |
 | Nel foglio Jira | Sì: livello 5, priorità High |
 
 **Obiettivo.** Su Robot Shop e Linkding, ogni effetto provato appartiene alla stessa esecuzione dell'azione che lo ha causato.
@@ -3358,10 +3361,10 @@ Chiudi con: corse ed esiti, costo, ciò che non hai verificato, stato (completo,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] I due flussi risultano provati passaggio per passaggio
-- [ ] Il controllo negativo conserva la lacuna e non dichiara il flusso verificato
-- [ ] I risultati sono nel repository con il commit di Daodan
-- [ ] Il confronto W2–W4 sulle 20 chiamate riporta la copertura finale e zero false certezze nel grafo
+- [x] I due flussi risultano provati passaggio per passaggio
+- [x] Il controllo negativo conserva la lacuna e non dichiara il flusso verificato
+- [x] I risultati sono nel repository con il commit di Daodan
+- [x] Il confronto W2–W4 sulle 20 chiamate riporta la copertura finale e zero false certezze nel grafo
 
 **Scheda originale del foglio Jira.** Titolo: Provare il percorso completo dal gesto al risultato. Bloccata da: D08.1, D08.2, D11.3. Sblocca: Nessuna.
 

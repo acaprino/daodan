@@ -231,3 +231,21 @@ def test_original_sites_keep_only_destinations_in_the_recorded_runs():
                 assert site["result"] == panel["cause"] and not site["traces"]
             else:
                 assert site["result"] not in ("confirmed", "review-target")
+
+
+def test_w4_coverage_counts_sites_once_and_keeps_unobserved_dispatch_open():
+    rows = observations("graph-observed.jsonl")
+    static, observed = set(), set()
+    for row in rows:
+        key = row["case"], row["scenario"]
+        graph, run = row["graph"], row["observation"]
+        if graph["edges"] and not graph["open"]:
+            static.add(key)
+        if run["locations"] and run["edges"]:
+            observed.add(key)
+        if key[1] == "dispatch" and graph["edges"]:
+            assert graph["open"]  # a declaration does not settle the implementation
+    assert len(static) == len(observed) == 9
+    assert len(observed - static) == 5
+    assert len(static | observed) == 14
+    assert sum(group == "direct" for _, group in static | observed) == 10

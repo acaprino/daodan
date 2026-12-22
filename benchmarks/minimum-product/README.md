@@ -540,8 +540,10 @@ On Linkding keep the default SQLite database and avoid the `linkding-plus` image
 The form looks up the address when it opens. The reserved `.invalid` domain never resolves, and the title is
 already filled in.
 
-No flow or control has run yet. D11.3 records the observations. D08.3 runs both flows and both controls, a paid
-run that waits for the owner's request.
+[D11.3 and D08.3 results](web-flows.md) · 22 December 2026. Both guided paths reached their stored effect.
+Both negative controls displayed the confirmation while losing the effect. The first attempt to trigger the
+cart race did not overlap the reads. The record preserves it alongside the successful retry.
+The [20-call comparison](w4-calls.md) uses the separate W2 and W3 panel.
 
 [Static controls](static_controls.py) require every cited line to hold its text. The
 [test](test_flows.py) checks that each control keeps the confirmation and loses the effect, and tries the trigger
