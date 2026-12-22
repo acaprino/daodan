@@ -21,7 +21,13 @@ function publicTarball(value) {
 
 function request(edge) {
   try {
-    const spec = npa.resolve(edge.name, edge.spec)
+    // An override that names no package makes npm throw here.
+    const written = edge.spec
+    // npm's parser refuses the protocols of pnpm, Yarn and Bun. The range of a `catalog:` is in a file of the workspace,
+    // and the manager has already applied it: the package that stands there is the one it selected.
+    if (written.startsWith('catalog:')) return { catalog: true }
+    if (written.startsWith('workspace:')) return { member: true }
+    const spec = npa.resolve(edge.name, written)
     return spec.subSpec || spec
   } catch {
     return null
@@ -41,20 +47,17 @@ function inventory(root, owner, queries) {
     for (const edge of parent.edgesOut.values()) {
       if (parent !== owner && edge.dev) continue
       const spec = request(edge)
-      // npm's parser refuses pnpm's, Yarn's and Bun's `catalog:`. The range is in a file of the workspace, and the
-      // manager has already applied it: the package that stands there is the one it selected.
-      const catalog = edge.spec.startsWith('catalog:')
       const node = edge.to?.target
-      // A copy of a member (pnpm's injected packages) is listed as the member.
-      if (node?.isWorkspace || edge.spec.startsWith('workspace:')) continue
+      // A copy of a member (pnpm's injected packages) is listed as the member. Only the project itself asks for one.
+      if (node?.isWorkspace || (parent === owner && spec?.member)) continue
       if (!node) {
-        if ((spec?.registry || catalog) && !edge.optional) missing++
+        if ((spec?.registry || spec?.catalog) && !edge.optional) missing++
         continue
       }
       const location = path.relative(process.cwd(), node.realpath)
       if (location.startsWith('..') || !location.split(path.sep).includes('node_modules')) continue
       // Git or an archive gives it: neither it nor what it brings is listed.
-      if (!spec?.registry && !catalog) {
+      if (!spec?.registry && !spec?.catalog) {
         missing++
         continue
       }
@@ -64,7 +67,7 @@ function inventory(root, owner, queries) {
       }
       const name = node.package.name
       const version = node.version
-      if ((!catalog && name !== spec.name) || !semver.valid(version)) {
+      if ((!spec.catalog && name !== spec.name) || !semver.valid(version)) {
         missing++
         continue
       }
@@ -77,7 +80,7 @@ function inventory(root, owner, queries) {
       installed.push(row)
       // No new disclosure of private names. Query only a tag of a direct package
       // whose recorded tarball already came from the public npm registry.
-      if (direct && spec?.type === 'tag') {
+      if (direct && spec.type === 'tag') {
         row.tag = spec.fetchSpec
         if (!node.resolved) continue
         if (!queries.has(spec.escapedName)) queries.set(spec.escapedName, [])

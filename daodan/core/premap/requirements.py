@@ -35,7 +35,7 @@ from daodan.core.premap import shell
 from daodan.core.premap.origins import EVERY, LOCAL, disk_text, origin, registries, source, stated
 from daodan.core.paths import inside
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v14", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v13", "reader"
 PREFERRED = ("requirements.in", "requirements.txt")
 INDEXES = ("index_url", "extra_index_urls", "find_links")  # pip's option names (`dest`) for where packages come from
 
@@ -197,10 +197,9 @@ def _places(rel: str, name: str, output: str | None) -> list[str]:
     was moved later, or is of another mount: it does not say from where."""
     if _absolute(name):
         parts = PurePosixPath(name).parts
-        ends = ["/".join(parts[i:]) for i in range(1, len(parts))]
         if output and _absolute(output) and PurePosixPath(output).parts[:2] == parts[:2]:
-            return [_join(_parent(rel), posixpath.relpath(name, _parent(output))), *ends[:-1]]  # a name alone is not enough
-        return ends
+            return [_join(_parent(rel), posixpath.relpath(name, _parent(output)))]
+        return ["/".join(parts[i:]) for i in range(1, len(parts))]
     folders = [str(folder) for folder in PurePosixPath(rel).parents]
     ran = [folder for folder in folders if output and _join(folder, output) == rel]
     return [_join(folder, name) for folder in ran or folders]

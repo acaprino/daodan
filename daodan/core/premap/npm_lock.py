@@ -7,6 +7,7 @@ in the container (premap.npm). Yarn's parser reads yarn.lock beside Renovate (pr
 from __future__ import annotations
 
 import json
+from functools import cache
 from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import FactContext, FactResult
@@ -14,9 +15,9 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.build_units import _described, _table, _yaml, _yaml_loader, jsonc
 from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes
-from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, registries, source, stated, whole
+from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, registries, stated, whole
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v15", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v16", "reader"
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "portal:")
@@ -136,10 +137,17 @@ def _identity(key) -> str | None:
     return "/".join(path.split("/")[:2 if path.startswith("@") else 1]) if path != key else None
 
 
+def _requested(spec) -> str | None:
+    """The origin a catalog's entry asks for: a path, a URL or a Git host's shortcut. None for a range, a tag or an
+    alias."""
+    text = str(spec)
+    head, colon, _ = text.partition(":")
+    return PATH if text.startswith(PATHS) else colon and GIT_HOSTS.get(head) or origin(text)
+
+
 def _written(text) -> str | None:
-    """The origin of what a lockfile writes for a package: a URL, a path or a Git host's shortcut."""
-    head, colon, _ = str(text).partition(":")
-    return colon and GIT_HOSTS.get(head) or source(text)
+    """The origin of what a lockfile writes for a package: it is a path where it is no address."""
+    return (_requested(text) or PATH) if text else None
 
 
 def _first_format(dependencies):
@@ -152,6 +160,15 @@ def _first_format(dependencies):
             yield (None if entry.get("bundled") else name,
                    _written(text) if ":" in str(text) and not is_alias(text) else None)
             tables.append(_table(entry.get("dependencies")))
+
+
+def _catalogs(inventory, root: str, manifest: dict) -> dict[str, dict]:
+    """The catalogs of a folder by name: pnpm's, Yarn's, and Bun's in package.json, beside `workspaces` or in it."""
+    holders = (*(_document(inventory, _join(root, name), [], _yaml) for name in ("pnpm-workspace.yaml", ".yarnrc.yml")),
+               manifest, _table(manifest.get("workspaces")))
+    return {name: table for holder in holders
+            for name, table in (("default", holder.get("catalog")), *_table(holder.get("catalogs")).items())
+            if isinstance(table, dict)}
 
 
 def _origins(inventory, root: str, lock: dict, gaps: list[dict]) -> list[tuple[str, str | None]]:
@@ -284,6 +301,17 @@ def run(context: FactContext) -> FactResult | None:
                if row["ecosystem"] == "npm" and row.get("package_name")}
     pending = {}
     declarations, signs, statements, gaps = [], [], [], list(unread)
+
+    @cache
+    def catalogs(folder: PurePosixPath) -> dict[str, dict]:
+        return _catalogs(inventory, str(folder), documents.get(str(folder), {}))
+
+    def of_catalog(root: str, name: str, spec: str) -> str | None:
+        """The origin of the entry that a `catalog:` request takes, from the nearest folder that has that catalog."""
+        asked, folder = spec.partition(":")[2].strip() or "default", PurePosixPath(root)
+        table = next((held[asked] for held in map(catalogs, (folder, *folder.parents)) if asked in held), {})
+        return _requested(str(table.get(name, "")).strip())
+
     for root, manifest in documents.items():
         rel = _join(root, "package.json")
         scripts = _table(manifest.get("scripts"))
@@ -316,7 +344,8 @@ def run(context: FactContext) -> FactResult | None:
             if spec.startswith(("file:", "link:")):
                 declaration.setdefault("path_dependencies", []).append(
                     {"name": name, "path": _join(root, spec.partition(":")[2])})
-            origins.append((name, PATH if spec.startswith(PATHS) else origin(spec)))
+            origins.append((name, of_catalog(root, name, spec) if spec.startswith("catalog:") else
+                            PATH if spec.startswith(PATHS) else origin(spec)))
             line = lines.get((field, name))
             sign = {"ecosystem": "npm", "name": name, "group": field,
                     "declared_in": f"{rel}#L{line}" if line else rel}
