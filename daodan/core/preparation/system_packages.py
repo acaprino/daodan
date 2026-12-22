@@ -173,7 +173,17 @@ def option(root: str, argv: list[str], place: str, *, assistant=False, source="C
     words = invocation(argv)
     if not words or any(word in (";", "&&", "||", "|", "&", ">", ">>", "<") for word in words):
         return None
-    job, key = content_identity(place, [root, words, assistant])
+    return _offer(root, words, place, source, assistant)
+
+
+def script_option(root: str, words: list[str], place: str, digest: str) -> dict:
+    """A local script identified by the documentation reader. A changed file needs fresh consent."""
+    return {**_offer(root, words, place, "README", False, digest),
+            "prepares": [{"argv": words, "declared_in": place}]}
+
+
+def _offer(root, words, place, source, assistant, *identity):
+    job, key = content_identity(place, [root, words, assistant, *identity])
     title = "Proposta" if assistant else source
     step = {"declared_in": f"{job}#install-{key}", "site": place, "cwd": root,
             "name": f"{title} · {shlex.join(words)} · {place}", "optional": True}

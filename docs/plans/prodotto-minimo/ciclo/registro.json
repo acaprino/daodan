@@ -2297,24 +2297,24 @@
     "DR-D9"
    ],
    "corsa": "su-richiesta",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "F11. Due avvii desktop Python prima bloccati diventano pronti. Ubuntu conferma 3 origini su 4, la quarta resta scoperta. Resta da verificare la preparazione dichiarata nei README e in CI.",
+   "nota": "F11. I dati e il setup documentati si offrono per cartella con conferma vincolata al contenuto. I servizi restano sotto la gestione di Kiri. Nessuna estensione ai comandi del modello.",
    "criteri": [
     {
      "testo": "I test F11 che non dipendono dal modello passano senza xfail",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Kiri passa tutti gli 8 controlli senza modello e il generatore scelto in una seconda esecuzione. La suite CI scarica i dati e li ritrova."
     },
     {
      "testo": "Gli altri restano xfail con la causa aggiornata",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Un solo xfail F11 sul giudizio del modello. La causa spiega il vincolo della proposta alla fonte, la validazione non è stata ampliata."
     },
     {
      "testo": "Nessun test prima verde è rosso",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "265 test superati nella suite estesa. Aggiornato l'elenco dei lettori, l'unico test fallito torna verde insieme ai tre test sulle offerte."
     }
    ],
    "prove": [
@@ -2324,7 +2324,13 @@
     "https://modal.com/apps/alfio-caprino/main/ap-aYkVIRIanooOEo0DFZDQJQ",
     "https://modal.com/apps/alfio-caprino/main/ap-Ko0xn5WQV0goVrcbIkcvL2",
     "https://modal.com/apps/alfio-caprino/main/ap-jvPdesr0nGECy5u4Cnrh7V",
-    "https://modal.com/apps/alfio-caprino/main/ap-uatqgKIJYtRrKsLNHvWtxI"
+    "https://modal.com/apps/alfio-caprino/main/ap-uatqgKIJYtRrKsLNHvWtxI",
+    "docs/adr/2026-12-22-offer-local-setup-scripts-by-citation-and-content.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-hTHmt8h23ACAXsH6eyX19e",
+    "https://modal.com/apps/alfio-caprino/main/ap-EP7Rhz4miHzbfoEi0nZVxn",
+    "https://modal.com/apps/alfio-caprino/main/ap-oNb61BaynrODsBUyhv0C0L",
+    "https://modal.com/apps/alfio-caprino/main/ap-WBtRM9XFOoeH8xiA4vfTnR",
+    "https://modal.com/apps/alfio-caprino/main/ap-1O1zYqJumF2DIzNwx9aYNQ"
    ],
    "madre": null,
    "storia": [
@@ -2333,6 +2339,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "F11. Due avvii desktop Python prima bloccati diventano pronti. Ubuntu conferma 3 origini su 4, la quarta resta scoperta. Resta da verificare la preparazione dichiarata nei README e in CI."
+    },
+    {
+     "giro": 41,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "F11. I dati e il setup documentati si offrono per cartella con conferma vincolata al contenuto. I servizi restano sotto la gestione di Kiri. Nessuna estensione ai comandi del modello."
     }
    ]
   },
@@ -5205,8 +5217,8 @@
    "blocca": [
     "D07.8"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Un requisito può preparare anche dati o ambiente. Lo script locale documentato si offre solo alla cartella interessata e richiede una scelta legata al suo contenuto. La CI conserva i passi del test. I servizi Compose restano dichiarazioni selezionabili gestite da Kiri. Il modello non può autorizzare comandi. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
   },
   {
    "sigla": "DR-D10",
@@ -5813,6 +5825,17 @@
    "n": 40,
    "data": "2026-12-22",
    "testa": "4af99ac424ac00a100959003aa743bb8138d34f3",
+   "eseguite": [
+    "D07.8"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 41,
+   "data": "2026-12-22",
+   "testa": "b4b8214976187f16a7371f7eb321878ef04a7ac6",
    "eseguite": [
     "D07.8"
    ],

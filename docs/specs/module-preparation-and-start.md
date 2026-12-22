@@ -32,6 +32,12 @@ A run has two scripts in one container: `prepare`, which has the network behind 
 
 ### 2. Preparation
 
+- A documented setup script is a [local, optional preparation](../adr/2026-12-22-offer-local-setup-scripts-by-citation-and-content.md).
+  Show the citation and exact command. Require explicit selection for the
+  relevant start or test. Changing the script invalidates that choice.
+  Keep CI prerequisites attached to their own suites and use the service
+  lifecycle for selected Compose services.
+
 - [CI prerequisites](../adr/2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md) come from
   GitHub Actions and GitLab CI. A linked setup step follows its test. Unlinked installations and model proposals
   require selection for the module. Kiri [checks each literal Ubuntu installation](../adr/2026-12-22-verify-apt-installs-within-their-ci-job.md)

@@ -99,6 +99,7 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
     assert any(g["path"] == "web/package.json" for g in gaps(record, "model_unit_missing"))
     assert all(item["sources"] and all("@" in s for s in item["sources"]) for item in record["units"])
     assert {s["source"].split("@")[0]: s["state"] for s in record["sources"]} == {
+        "documented-setup": "not_needed",
         "modules.py": "ran", "python-build": "not_needed", "requirements": "not_needed", "npm-files": "ran", "jvm-files": "not_needed",
         "gitmodules": "not_needed", "python-tests": "not_needed", "npm-tests": "not_needed", "npm-start": "not_needed", "autotools": "not_needed",
         "vcpkg": "not_needed", "renovate": "not_run", "compose": "not_needed", "profiles": "not_needed", "profiles-files": "not_needed",
