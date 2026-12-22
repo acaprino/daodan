@@ -752,14 +752,26 @@ def test_hosts_asked_together_end_each_at_its_own_time(held):
 
 
 def test_a_host_asked_while_nobody_answers_does_not_wait_again(held):
-    """A project cannot hold a run for ever with one new host after another; an answer opens the wait again."""
+    """A project cannot hold a run for ever with one new host after another. One answer opens the wait again, though a
+    request the person did not see yet is still pending, and only for as long as an answer is waited for."""
     first = "first.example.org"
     held(0, first)
     held(egress.ANSWER_TIMEOUT)
     asked = held(egress.ANSWER_TIMEOUT + 1, "second.example.org")
     assert asked.said["second.example.org"] == "deny" and not asked.waiting()
-    egress.reply(PROJECT, [first, "second.example.org"], "no")
-    assert held(egress.ANSWER_TIMEOUT + 2, "third.example.org").waiting()
+    egress.reply(PROJECT, [first], "no")
+    answered = egress.ANSWER_TIMEOUT + 2
+    assert held(answered, "third.example.org").waiting()
+    asked = held(answered + egress.ANSWER_TIMEOUT, "fourth.example.org")
+    assert asked.said["third.example.org"] == asked.said["fourth.example.org"] == "deny" and not asked.waiting()
+
+
+def test_the_cleanup_waits_what_is_left_of_each_host(held, monkeypatch):
+    held(0, "first.example.org")
+    asked, waited = held(60, "second.example.org"), []
+    monkeypatch.setattr(egress, "wait", lambda _project, hosts, deadline: waited.append((*hosts, deadline)))
+    asked.settle()
+    assert waited == [("first.example.org", egress.ANSWER_TIMEOUT), ("second.example.org", egress.ANSWER_TIMEOUT + 60)]
 
 
 def test_a_closed_app_cannot_keep_the_proxy_or_its_cleanup_waiting(monkeypatch):

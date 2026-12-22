@@ -1823,6 +1823,8 @@ class Asked:
         self.rows: dict[str, dict] = {}  # host -> its request, as the proxy asked it
         self.said: dict[str, str] = {}  # host -> "allow" or "deny", copied into the proxy
         self.deadlines: dict[str, float] = {}  # host -> when its own wait ends (`egress.ANSWER_TIMEOUT`)
+        self.asks: set[str] = set()  # the hosts the user had yet to decide at the last turn
+        self.heard = float("-inf")  # when the user last decided one of them
         self.gone: set[str] = set()  # the hosts a client stopped waiting for
         self.lock, self.stop = threading.Lock(), threading.Event()
         # the context of the run: the tool its requests are asked under (`egress.asking`)
@@ -1847,10 +1849,14 @@ class Asked:
         for row in pending:
             if row not in fresh:
                 self.answer(row["host"], "deny")
-        now = time.monotonic()
-        # Each host has its own time. While one that ran out of it is still undecided nobody is answering, so a later one
-        # does not wait: a project that asks for one new host after another would hold its run for ever.
-        away = bool(fresh) and not egress.decided(self.project, [h for h, end in self.deadlines.items() if now >= end])
+        now, state, answers = time.monotonic(), egress.load(self.project), egress.session(self.project)
+        asks = {host for host in self.rows if egress.decide(host, self.project, state, answers) == "ask"}
+        if self.asks - asks:
+            self.heard = now
+        self.asks = asks | {row["host"] for row in fresh}
+        # Each host has its own time. When one ran out of it and no answer came for as long, nobody is at the App: a host
+        # asked then does not wait, or a project that asks for one new host after another would hold its run for ever.
+        away = now - self.heard >= egress.ANSWER_TIMEOUT and any(now >= self.deadlines[host] for host in asks)
         with self.lock:
             self.deadlines.update((row["host"], now if away else now + egress.ANSWER_TIMEOUT) for row in fresh)
             self.rows.update((row["host"], row) for row in fresh)

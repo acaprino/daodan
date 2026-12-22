@@ -585,18 +585,12 @@ def answerable(project: str | None = None) -> bool:
     return os.environ.get(ANSWERS) == "app" or flagged(project or PROJECT.get())
 
 
-def decided(project: str, hosts) -> bool:
-    """Whether the user has decided every host of `hosts`, now."""
-    state, answers = load(project), session(project)
-    return all(decide(host, project, state, answers) != "ask" for host in hosts)
-
-
 def wait(project: str, hosts, stop=None, *, deadline: float | None = None) -> bool:
     """Return whether every host received a decision. Expiry grants nothing and leaves the requests pending."""
     stop = stop or threading.Event()
     if deadline is None:
         deadline = time.monotonic() + ANSWER_TIMEOUT
-    while not decided(project, hosts):
+    while any(decide(host, project, load(project), session(project)) == "ask" for host in hosts):
         remaining = deadline - time.monotonic()
         if remaining <= 0 or stop.wait(min(remaining, POLL)):
             return False
