@@ -585,7 +585,7 @@ def test_the_origins_of_git_and_url_dependencies_are_registries_from_the_lockfil
                                          "d": "bitbucket:acme/d", "e": "git+https://git.example.org/e.git",
                                          "f": "https://cdn.example.com/f.tgz", "g": "^1.0.0", "h": "file:../h",
                                          "i": "npm:other@1", "j": "workspace:*"})})
-    declarations = {row["root"]: row["registries"] for row in record["node_declarations"]}
+    declarations = {row["root"]: row["registries"] for row in record["node_declarations"] if "registries" in row}
     assert "c" not in declarations
     assert {root: declarations[root] for root in "abdef"} == {
         "a": ["https://npm.example.org", "ssh://github.com"],

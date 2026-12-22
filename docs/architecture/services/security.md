@@ -222,9 +222,10 @@ it is public. Otherwise an origin that is not public wins.
 
 Two npm projects in one repository do not answer for each other. The members of a workspace share one project, as the
 package manager lists them (`workspace`). Where it lists none, the place of the installed packages says which project
-installed them. From the folders above that project only the settings hold, because Yarn reads `.yarnrc.yml` there. A
-package that the code imports and its project does not have is the one of the nearest project above that has it, where
-Node finds it.
+installed them, and a folder with a lockfile is a project of its own even when nothing is installed. From the folders
+above a project only the settings hold, because Yarn reads `.yarnrc.yml` there. When the installed packages or an npm
+lockfile show that a project does not have a package its code imports, the package is the one of the nearest project
+above that has it, where Node finds it.
 
 With another origin the component has the state `unsupported_source` and the `origin`, without credentials or path.
 It has no finding, candidate or support cycle, and each site is in `coverage_gaps`. The same release taken from the

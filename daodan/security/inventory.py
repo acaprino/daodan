@@ -178,17 +178,21 @@ class Origins:
         # the root of the installation they are part of: a Python environment, or a Node tree.
         self.selections, self.installed = defaultdict(lambda: defaultdict(set)), defaultdict(set)
         self.files = defaultdict(set)  # by root, the files a Python environment installs
-        # By the folder of a package.json, the root of its workspace. Without one that a manager stated, the topmost folder
-        # whose `node_modules` it takes packages from. Folders above come first.
-        self.trees = {}
+        # By the folder of a package.json, the root of its npm project: the one that a manager stated, else the topmost
+        # folder whose `node_modules` it takes packages from, else itself when it has a lockfile. Folders above come first.
+        self.trees = {row["root"]: row["root"] for row in facts.get("node_declarations", ()) if row.get("manager")}
         for tree in sorted(facts.get("node_installations", ()), key=lambda tree: tree["root"]):
             owners = {row["location"].partition("node_modules")[0].rstrip("/") or "." for row in tree["installed"]}
-            if owners:  # an installation that failed, or gave only private packages, says nothing of the place
+            if owners:  # an installation that failed, or gave only private packages, says nothing of the root
                 root = [tree["root"], *(place for place in _places(tree["root"]) if place in owners)][-1]
                 self.trees[tree["root"]] = self.trees.setdefault(root, root)
         for space in facts.get("workspace", ()):
             if space["tool"] in ("npm", *node_workspaces.PROBES):
                 self.trees.update(dict.fromkeys((space["root"], *space.get("members", ())), space["root"]))
+        # The npm projects whose packages are known: one that is not among them is not in the project.
+        self.known = {self._root(row["root"]) for row in facts.get("node_installations", ()) if row["installed"]} | {
+            self._root(row["root"]) for row in facts.get("node_declarations", ())
+            if row.get("manager") == "npm" and row.get("locked")}
         self.answers = {}
         if not self.stated:
             return
@@ -246,13 +250,14 @@ class Origins:
         # Installed and imported packages do not say which file selects them. A Python environment's: one of its files.
         # Else the nearest folder where one does, else any of the same installation: no npm package manager reads what
         # another project says. A dependency of another package: what holds for all. Node finds a package that the
-        # nearest project does not have in the `node_modules` of one above.
+        # nearest project is known not to have in the `node_modules` of one above.
         here = site.get("root") or PurePosixPath(site.get("path") or ".").parent.as_posix()
         root, files, folders = None, (), self.selections.get((eco, name), {})
         if eco == "npm":
-            near = self._root(here)
-            root = next((root for root in self._roots(here) if (eco, name, root) in self.installed
-                         or name in self.stated.get((eco, root), ())), near)  # its lockfile names one that no row has
+            root = near = self._root(here)
+            if near in self.known:
+                root = next((root for root in self._roots(here) if (eco, name, root) in self.installed
+                             or name in self.stated.get((eco, root), ())), near)  # its lockfile names one that no row has
             here = here if root == near else root
         elif eco == "pypi":
             root = next((place for place in _places(here) if place in self.files), None)

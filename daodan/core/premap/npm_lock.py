@@ -272,7 +272,7 @@ def read_aliases(pending: dict[tuple[str, str], list[dict]], signs: list[dict], 
 
 
 def run(context: FactContext) -> FactResult | None:
-    from daodan.core.premap import stack_packages
+    from daodan.core.premap import npm_start, stack_packages
 
     inventory = context.inventory
     documents, unread = package_documents(context)
@@ -301,6 +301,8 @@ def run(context: FactContext) -> FactResult | None:
         declaration = {}
         _described(declaration, manifest)
         declaration.update(locked(packages, lock_path))
+        if manager := npm_start.locked_manager(root, inventory):  # the folder with a lockfile is a project of its own
+            declaration["manager"] = manager
         try:
             lines = command_nodes.json_lines(inventory.text(rel)) if manifest else {}
         except (ValueError, LookupError):

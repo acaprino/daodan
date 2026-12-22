@@ -79,6 +79,8 @@ def uv_lock(origin, our_lib=None):
       "--output-file=requirements/base.txt requirements/deps.in\nour-lib==1.9\n"}, ".", "main.py", CORP),
     ({"requirements/deps.in": f"{INDEX}our-lib\n", "requirements/dev.txt": "x\n", "requirements.txt":  # typed on Windows
       "#    pip-compile --no-emit-index-url 'requirements\\deps.in'\nour-lib==1.9\n    # via x\n"}, ".", "main.py", CORP),
+    ({"svc/requirements.in": f"{INDEX}our-lib\n", "requirements.in": "x\n", "svc/requirements.txt":  # in a container
+      "#    uv pip compile /app/svc/requirements.in\nour-lib==1.9\n    # via x\n"}, "svc", "svc/main.py", CORP),
     # Two services share one of its files, and only the other one sets an index.
     ({"shared/requirements.in": "x\n", "shared/README.md": "x\n", "api/requirements.txt": "#    uv pip compile shared/requirements.in\n"
       "our-lib==1.9\n    # via x\n", "ml/requirements.in": f"{INDEX}torch\n", "ml/requirements.txt":
@@ -113,8 +115,9 @@ def uv_lock(origin, our_lib=None):
     ({"C#/requirements.txt": f"{INDEX}our-lib==1.9\n"}, ".", "C#/main.py", CORP),
     ({"pyproject.toml": f'{PROJECT}[[tool.pdm.source]]\nname="corp"\nurl="{CORP}/simple"\n'}, ".", "main.py", CORP),
 ], ids=["shared file", "included file", "constraints", "constraint URL", "compiled file", "uv compiled file",
-        "compiled from the root", "compiled on Windows", "compiled with others", "poetry PyPI", "poetry supplemental",
-        "poetry lock", "poetry private lock", "nested service", "development file", "docs", "tools", "group", "folder",
+        "compiled from the root", "compiled on Windows", "compiled in a container", "compiled with others",
+        "poetry PyPI", "poetry supplemental", "poetry lock", "poetry private lock", "nested service", "development file",
+        "docs", "tools", "group", "folder",
         "unreadable lock", "index and lock", "index and unreadable lock", "script", "hash folder", "pdm"])
 def test_a_python_package_comes_from_the_run_or_the_lock_that_selects_it(
         database, tmp_path, files, root, importing, origin):
@@ -280,6 +283,44 @@ def test_an_import_that_its_project_does_not_have_is_the_package_node_finds_abov
     [seen] = [row.get("origin") for row in scan.report(database, {"modules": []}, facts, references=[reference])["components"]
               for site in row["evidence"] if site["kind"] == "referenced"]
     assert seen == origin
+
+
+CORP_LOCK, YARN = package_lock(f"{CORP}/x.tgz"), "__metadata:\n  version: 8\n"
+
+
+@pytest.mark.parametrize("files,trees,members,importing,origins", [
+    # The projects share no lockfile. The tree of `web` is empty: a restore that failed, private packages alone, or PnP.
+    ({"package.json": CONSUMER, "pnpm-lock.yaml": PNPM, "web/package.json": PACKAGE, "web/package-lock.json": CORP_LOCK},
+     [tree(".", "node_modules"), tree("web")], None, "web/index.js", {"installed": None, "referenced": CORP}),
+    ({"package.json": PACKAGE, "package-lock.json": CORP_LOCK, "web/package.json": PACKAGE, "web/pnpm-lock.yaml": PNPM},
+     [tree("web")], None, "web/index.js", {"referenced": None}),
+    ({"package.json": CONSUMER, "package-lock.json": CORP_LOCK, "web/package.json": CONSUMER, "web/yarn.lock": YARN,
+      "web/ui/package.json": CONSUMER}, [tree("web"), tree("web/ui"), tree(".", "node_modules")], ["web/ui"],
+     "web/ui/index.js", {"referenced": None}),
+    # Node takes the package that `web` does not have from the root, whose packages are all private.
+    ({"package.json": PACKAGE, "package-lock.json": CORP_LOCK, "web/package.json": {"dependencies": {"ms": "^2"}},
+      "web/pnpm-lock.yaml": MS}, [tree("."), tree("web", "web/node_modules")], None, "web/index.js", {"referenced": CORP}),
+    ({"package.json": PACKAGE, "package-lock.json": CORP_LOCK, "web/package.json": {"dependencies": {"ms": "^2"}},
+      "web/package-lock.json": {"lockfileVersion": 3, "packages": {"": {}, "node_modules/ms": {
+          "version": "2.1.3", "resolved": f"{NPM}/ms.tgz"}}}}, [tree("web")], None, "web/index.js", {"referenced": CORP}),
+    ({"package.json": PACKAGE, "package-lock.json": CORP_LOCK, "web/package.json": {"dependencies": {"ms": "^2"}},
+      "web/pnpm-lock.yaml": MS, "web/package-lock.json": {"lockfileVersion": 3, "packages": {"": {}, "node_modules/ms": {
+          "version": "2.1.3", "resolved": f"{NPM}/ms.tgz"}}}},  # what npm left says nothing of what pnpm installs
+     [tree("web")], None, "web/index.js", {"referenced": None}),
+], ids=["private beside public", "public below private", "PnP workspace", "private above", "not installed", "stale lock"])
+def test_a_project_with_a_lockfile_answers_for_itself_even_when_nothing_is_installed(
+        database, tmp_path, files, trees, members, importing, origins):
+    _, facts = record(tmp_path, {importing: f"import '{NAME}'\n", **files}, (npm_lock,))
+    facts["node_installations"] = trees = copy.deepcopy(trees)
+    if trees[0]["installed"]:
+        trees[0]["installed"].append(
+            {"name": NAME, "version": "2.1.0", "direct": False, "location": f"node_modules/{NAME}"})
+    facts["workspace"] = [{"tool": "yarn", "root": "web", "members": members}] if members else []
+    reference = {"manager": "npm", "package": NAME, "version": "2.1.0", "path": importing, "source": "scip-typescript",
+                 "language": "javascript"}
+    report = scan.report(database, {"modules": []}, facts, references=[reference])
+    assert {site["kind"]: row.get("origin") for row in report["components"] if row["name"] == NAME
+            for site in row["evidence"] if site["kind"] in ("installed", "referenced")} == origins
 
 
 CRATES = "registry+https://github.com/rust-lang/crates.io-index"

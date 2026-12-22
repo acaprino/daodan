@@ -297,13 +297,70 @@ def test_pip_compile_is_recognized_only_in_a_header_comment():
     assert premap.requirements._parse("requests==2  # pip-compile unrelated.in\n")["compiled"] == []
 
 
-def test_a_lock_compiled_from_a_file_of_another_folder_stays_with_its_own_service(tmp_path):
+@pytest.mark.parametrize("command,names", [
+    # pip-compile 7.7 writes each option as one word and quotes a name when the shell needs it
+    ("pip-compile --constraint=limits.in --output-file=app.txt 'my deps/app.in'", ["limits.in", "my deps/app.in"]),
+    ("pip-compile 'deps\\app.in'", ["deps/app.in"]), ("uv pip compile deps\\app.in -c limits.in", ["deps/app.in", "limits.in"]),
+    ("pip-compile app.in, don't edit", []), ("make app.in", [])])
+def test_the_header_of_a_compiled_file_names_its_sources_as_the_tool_writes_them(command, names):
+    assert premap.requirements._parse(f"#    {command}\nrequests==2\n")["compiled"] == names
+
+
+@pytest.mark.parametrize("source,path", [("../../lib", "../../requirements/api.in"), ("./lib", "requirements/api.in")],
+                         ids=["from the service", "from the root"])
+def test_a_lock_compiled_from_a_file_of_another_folder_stays_with_its_own_service(tmp_path, source, path):
     record = _scan(tmp_path, {
-        "requirements/api.in": "-e ../../lib\n", "requirements/dev.txt": "attrs\n",
-        "services/api/requirements.txt": "#    uv pip compile ../../requirements/api.in\n-e ../../lib\n",
+        "requirements/api.in": f"-e {source}\n", "requirements/dev.txt": "attrs\n",
+        "services/api/requirements.txt": f"#    uv pip compile {path}\n-e {source}\n",
         "lib/setup.py": "from setuptools import setup\nsetup(name='lib')\n"})
-    assert {unit["root"]: unit.get("depends_on") or [] for unit in record["units"]} == {
-        ".": [], "services/api": ["lib"], "lib": []}
+    units = {unit["root"]: unit.get("depends_on") or [] for unit in record["units"]}
+    assert (units.keys(), units["services/api"]) == ({".", "services/api", "lib"}, ["lib"])
+    assert not [gap for gap in record["gaps"] if gap.get("cause") == "missing local project"]
+
+
+@pytest.mark.parametrize("folder", ["deps", "requirements"])
+@pytest.mark.parametrize("tool", ["uv pip compile", "pip-compile"])
+@pytest.mark.parametrize("lock,dev", [("requirements.txt", "requirements-dev.txt"),
+                                      ("api/requirements.txt", "api-dev/requirements.txt")], ids=["one unit", "two units"])
+def test_a_lock_that_another_one_takes_as_a_constraint_stays_in_its_unit(tmp_path, folder, tool, lock, dev):
+    """pip-tools' layered workflow. The `.in` files stand in a folder of their own, which is no unit."""
+    record = _scan(tmp_path, {
+        f"{folder}/README.md": "x\n", f"{folder}/app.in": "attrs\n", f"{folder}/dev.in": f"-c ../{lock}\npytest\n",
+        lock: f"#    {tool} {folder}/app.in\nattrs==26.1.0\n", dev: f"#    {tool} {folder}/dev.in\npytest==9.0.2\n"})
+    units = {unit["root"]: (unit["manifest"], {rel for rel in unit["config"]["requirements"] if rel.endswith(".txt")})
+             for unit in record["units"]}
+    if folder == "requirements" and units.keys() != {"."}:
+        units.pop(".")  # the folder's own files are the root's
+    assert units == ({".": (lock, {lock, dev})} if "/" not in lock else {
+        "api": (lock, {lock}), "api-dev": (dev, {dev})})
+
+
+@pytest.mark.parametrize("header,body,kinds", [
+    ("uv pip compile requirements.in -c https://a-token@git.example/limits.in", "", ["manifest_partial"]),
+    ("pip-compile /home/someone/app/old.in", "-e file:///home/someone/app/lib\n", ["manifest_partial"]),
+    ("pip-compile /home/someone/app/requirements.in", "-e file:///home/someone/app/lib\n", []),
+    ("pip-compile 'C:\\Users\\someone\\app\\requirements.in'", "", []),
+], ids=["URL", "absolute and missing", "absolute", "Windows"])
+def test_no_gap_repeats_a_token_or_a_path_that_a_compile_command_wrote(tmp_path, header, body, kinds):
+    record = _scan(tmp_path, {"requirements.in": "attrs\n", "requirements.txt": f"#    {header}\n{body}attrs==26.1.0\n"})
+    assert [gap["kind"] for gap in record["gaps"]] == kinds
+    assert not [word for word in ("a-token", "someone") if word in str(record)]
+
+
+def test_a_source_that_only_a_header_names_gives_its_gaps_and_the_projects_that_are_there(tmp_path):
+    record = _scan(tmp_path, {
+        "requirements.txt": "#    pip-compile deps/app.in requirements/api.in\n-e file:///home/someone/app/lib\nattrs==26.1.0\n",
+        "deps/README.md": "x\n", "deps/app.in": "-r https://a-token@git.example/base.in\nattrs ==\n",
+        "requirements/api.in": "-e ./missing\n", "requirements/README.md": "x\n"})
+    assert sorted((gap["path"], gap["cause"]) for gap in record["gaps"]) == [
+        ("deps/app.in", "include not read"), ("deps/app.in", "invalid pip input"),
+        ("requirements/api.in", "missing local project")]
+
+
+def test_a_note_on_how_to_compile_a_file_does_not_make_it_a_compiled_one(tmp_path):
+    record = _scan(tmp_path, {"requirements.in": "#    pip-compile requirements.in\n-e /opt/lib\n", "requirements-dev.in": "x\n"})
+    assert [unit["manifest"] for unit in record["units"]] == ["requirements.in"]
+    assert [gap["kind"] for gap in record["gaps"]] == ["local_dependency_refused"]
 
 
 @pytest.mark.parametrize("files,unread", [
@@ -311,7 +368,9 @@ def test_a_lock_compiled_from_a_file_of_another_folder_stays_with_its_own_servic
     ({"deps/app.in": "-e ./lib\n"}, ["requirements.txt"]),
     ({"deps/app.in": "-e ./lib\n", "deps/README.md": "x\n", "requirements.txt":  # the path of the machine that compiled it
       "#    pip-compile deps/app.in\n-e file:///home/someone/app/lib\n"}, []),
-], ids=["read", "missing", "alone in its folder", "compiled elsewhere"])
+    ({"requirements.in": "attrs\n", "requirements.txt": "#    uv pip compile requirements.in deps/app.in\n-e ./lib\n"},
+     ["requirements.txt"]),
+], ids=["read", "missing", "alone in its folder", "compiled elsewhere", "one of two missing"])
 def test_a_compiled_file_keeps_its_local_project_wherever_its_source_stands(tmp_path, files, unread):
     record = _scan(tmp_path, {"requirements.txt": "#    uv pip compile deps/app.in -o requirements.txt\n-e ./lib\n",
                               "lib/setup.py": "from setuptools import setup\nsetup(name='lib')\n", **files})
