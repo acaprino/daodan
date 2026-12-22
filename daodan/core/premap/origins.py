@@ -11,6 +11,7 @@ from daodan.core import ecosystems, python_manifests
 
 EVERY = "*"  # in `package_origins`, every package that no other key names: a registry a configuration sets
 LOCKED = "=="  # in `package_origins`, every package that no other key names: a lockfile takes it from the public registry
+UNSAID = "?"  # in `package_origins`, a package that such a lockfile holds without its registry: the settings say it
 PYPI = "https://pypi.org"
 LOCAL = "file:"  # in `package_origins`, a package taken from a path: no registry gives it
 CRATES_INDEX = "https://github.com/rust-lang/crates.io-index"  # what Cargo calls crates.io, whatever protocol it uses
@@ -56,17 +57,17 @@ def public(ecosystem: str, url: str) -> bool:
 
 def registries(pairs) -> dict:
     """A unit's or a declaration's `registries`: every origin of `pairs` that is no path."""
-    urls = sorted({url for _, url in pairs if url} - {LOCAL})
+    urls = sorted({url for _, url in pairs if url} - {LOCAL, UNSAID})
     return {"registries": urls} if urls else {}
 
 
 def joined(ecosystem: str, pairs) -> dict[str, str]:
-    """The origin of each name of `pairs`. Of two for one name, the first that is not the public registry is kept. A URL
-    in the place of a name (a Yarn 1 key) names no package, and can hold a credential."""
+    """The origin of each name of `pairs`. Of two for one name, the first that is not the public registry is kept, and
+    any before UNSAID. A URL in the place of a name (a Yarn 1 key) names no package, and can hold a credential."""
     named: dict[str, str] = {}
     for name, url in pairs:
         if url and isinstance(name, str) and ":" not in name and (
-                name not in named or public(ecosystem, named[name])):
+                named.get(name, UNSAID) == UNSAID or url != UNSAID and public(ecosystem, named[name])):
             named[name] = url
     return named
 
@@ -81,9 +82,11 @@ def stated(ecosystem: str, path: str, pairs) -> list[dict]:
 
 def whole(ecosystem: str, pairs: list, registry: str | None = None) -> list:
     """`pairs` of a lockfile that writes where each package comes from. LOCKED stands for the packages the public
-    registry gives, `registry` where the lock does not write it."""
+    registry gives: `registry` where the lock writes only the others. Else a package that it holds beside them without
+    an origin is UNSAID."""
     given = {url for _, url in pairs if url and public(ecosystem, url)}
-    return [*((None if url in given else name, url) for name, url in pairs),
+    unsaid = UNSAID if given and not registry else None
+    return [*((None if url in given else name, url or unsaid) for name, url in pairs),
             (LOCKED, registry or min(given, default=None))]
 
 

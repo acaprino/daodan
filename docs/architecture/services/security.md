@@ -206,7 +206,8 @@ The scanner takes the origin from step 4's `package_origins`. It looks in the fi
 and in the folders above it, nearest first. In each place, the first of these that is there answers:
 
 1. the origin of the package itself;
-2. the word of a lockfile that writes where its packages come from: the public registry gives every one it does not name (`==`);
+2. the word of a lockfile that writes where its packages come from: the public registry gives every one it does not name
+   (`==`). For a package that it holds without an address (`?`) the settings answer;
 3. the registry of the package's npm scope, then the one of every package (`*`), if it is not public. A public one only
    replaces the registries set above: a lockfile above can still name the package.
 
@@ -215,9 +216,13 @@ npm, PyPI and crates.io are the public registries, with the hosts in
 
 An installed or a referenced package does not say which file selects it. For an installed Python package the files that
 its environment installs decide. For the others the nearest folder where a file selects the package decides, then the
-files of that environment, or the whole project where there is none. When no file selects it, it is the dependency of
-another package, and what those files say of any package holds. If one of the files stands under a lockfile that takes
-the package from the public registry, it is public. Otherwise an origin that is not public wins.
+files of the same installation. When no file selects it, it is the dependency of another package, and what those files
+say of any package holds. If one of the files stands under a lockfile that takes the package from the public registry,
+it is public. Otherwise an origin that is not public wins.
+
+Two npm projects in one repository do not answer for each other. The place of the installed packages says which project
+installed them, and the members of a workspace share one. From the folders above that project only the settings hold,
+because Yarn reads `.yarnrc.yml` there.
 
 With another origin the component has the state `unsupported_source` and the `origin`, without credentials or path.
 It has no finding, candidate or support cycle, and each site is in `coverage_gaps`. The same release taken from the
@@ -231,12 +236,16 @@ The rule prefers a gap to a wrong verdict, so it also withholds these:
   the file: pip does not record which source answered. A file that two services include has the indexes of both;
 - an installed Python package that no file declares, when a file of its environment sets another index and no lockfile
   answers for it;
-- every release of a package name that one lockfile takes from two origins.
+- every release of a package name that one lockfile takes from two origins;
+- the packages of an npm, pnpm or Bun project below a folder whose `.npmrc` sets a registry, when it is no member of
+  that folder's workspace and its own lockfile does not answer: only a workspace has the settings of its root;
+- a package that a requirements file asks without an index, when the uv or Poetry project of a folder above takes that
+  name from another source and uv did not resolve the file.
 
 A source that nothing records leaves its packages public. These are not recorded:
 
 - an index or a registry set outside the project, in the user's or the system's configuration, or only by an
-  environment variable;
+  environment variable, and one that a Dockerfile, a script or a pipeline gives on the command line;
 - the registries of `.npmrc` when the container does not run, because npm reads them there, and a change inside
   `.npmrc` alone, until another file of the snapshot changes or a new analysis starts;
 - the registries of `uv.toml` and `Pipfile`, and those of `.yarnrc` or `bunfig.toml` where no text lockfile writes them;

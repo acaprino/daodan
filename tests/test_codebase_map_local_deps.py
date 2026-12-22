@@ -202,7 +202,7 @@ def test_yarn_s_parser_states_the_folder_descriptors_of_both_lockfiles():
     answered = _yarn()
     assert answered["returncode"] == 0, answered["stderr"]
     assert json.loads(answered["stdout"]) == {"yarn1/yarn.lock": {"descriptors": YARN1, "origins": []},
-                                              "berry/yarn.lock": {"descriptors": BERRY, "origins": []}}
+                                              "berry/yarn.lock": {"descriptors": BERRY, "origins": [], "berry": True}}
 
 
 def test_a_yarn_lock_entry_outside_the_copy_is_refused():

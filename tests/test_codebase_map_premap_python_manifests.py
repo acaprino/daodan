@@ -293,8 +293,14 @@ def test_uv_missing_unit_names_the_manifest_and_recovery(tmp_path):
 
 
 def test_pip_compile_is_recognized_only_in_a_header_comment():
-    assert premap.requirements._parse("#    pip-compile requirements.in\nrequests==2\n")["compiled"] == "requirements.in"
-    assert premap.requirements._parse("requests==2  # pip-compile unrelated.in\n")["compiled"] is None
+    assert premap.requirements._parse("#    pip-compile requirements.in\nrequests==2\n")["compiled"] == ["requirements.in"]
+    assert premap.requirements._parse("requests==2  # pip-compile unrelated.in\n")["compiled"] == []
+
+
+def test_a_lock_compiled_from_a_file_of_another_folder_stays_with_its_own_service(tmp_path):
+    record = _scan(tmp_path, {"requirements/api.in": "flask\n", "requirements/dev.txt": "attrs\n",
+                              "services/api/requirements.txt": "# pip-compile requirements/api.in\nflask==3.1.0\n"})
+    assert {unit["root"] for unit in record["units"]} == {".", "services/api"}
 
 
 def test_setup_vcs_sources_must_be_passed_to_setup():

@@ -10,8 +10,8 @@ holds the package, else the root) is the backend's rule, and Pyright's, not a fa
 name (`project.dependencies`, its extras, `dependency-groups`, `install_requires` and extras in setup.cfg and setup.py), uv's
 indexes (`tool.uv.index`, `index-url`, `extra-index-url`, `find-links`), Poetry's (`tool.poetry.source`) and PDM's
 (`tool.pdm.source`), the git and URL sources of the first two. The `package_origins` of the folder say which package each
-one gives: an index marked `explicit` gives only the packages that name it, any other may give every package, and a
-`uv.lock` says where each of its own comes from (`uv.origins`). Each script of
+one gives: an index marked `explicit`, or `supplemental` in Poetry, gives only the packages that name it, any other may give
+every package, and a `uv.lock` or a `poetry.lock` says where each of its own comes from. Each script of
 `[project.scripts]` (PEP 621, read with `tomllib`), and of Poetry's
 `[tool.poetry.scripts]` that PEP 621 does not name, is a start of its folder,
 the script by its name: the program the project's install puts in its environment, which the exploration restores
@@ -46,11 +46,11 @@ from packaging.utils import canonicalize_name
 
 from daodan.core.analysis_services import FactContext, FactResult
 
-from daodan.core import build_units, python_manifests
-from daodan.core.premap import uv
-from daodan.core.premap.origins import EVERY, LOCAL, registries, requirement, source, stated
+from daodan.core import build_units, confinement, python_manifests
+from daodan.core.premap import poetry, uv
+from daodan.core.premap.origins import EVERY, LOCAL, PYPI, disk_text, registries, requirement, source, stated
 
-NAME, VERSION, RANK = "python-build", "daodan/premap/v19", "reader"  # v19: the packages of each origin
+NAME, VERSION, RANK = "python-build", "daodan/premap/v20", "reader"  # v20: the packages of each origin
 GROUPS = {"console_scripts": "scripts", "gui_scripts": "gui-scripts"}  # setuptools' groups -> PEP 621's tables
 SETUPTOOLS = ("setuptools.build_meta", "setuptools.build_meta:__legacy__")
 
@@ -217,14 +217,16 @@ def _indexes(data: dict) -> list[dict]:
 def _origins(data: dict, above: list[dict]) -> list[tuple[str | None, str | None]]:
     """`above`: the pyproject.toml of the folders above, the nearest last. A workspace member names their indexes."""
     uv, indexes = python_manifests.table(python_manifests.table(data.get("tool")).get("uv")), _indexes(data)
-    named = {str(t.get("name")): t.get("url") for held in (*above, data) for t in _indexes(held)}
+    named = {"pypi": PYPI}  # Poetry knows it by its name, in any case
+    named.update((str(t.get("name")).lower(), t["url"]) for held in (*above, data) for t in _indexes(held) if t.get("url"))
     found = [pair for _where, items in python_manifests.lists(data) for s in _strings(items) if (pair := requirement(s))]
-    found += [(None if t.get("explicit") is True or t.get("priority") == "explicit" else EVERY, source(t.get("url")))
-              for t in indexes]
+    # Poetry asks a supplemental source only for what no other source has.
+    found += [(None if t.get("explicit") is True or t.get("priority") in ("explicit", "supplemental") else EVERY,
+               source(t.get("url"))) for t in indexes]
     found += [(EVERY, source(url)) for key in ("index-url", "extra-index-url", "find-links")
               for url in _strings(uv.get(key))]
     found += [(canonicalize_name(name), LOCAL if t.get("path") or t.get("workspace") else source(
-        t.get("git") or t.get("url") or named.get(str(t.get("index") or t.get("source")))))
+        t.get("git") or t.get("url") or named.get(str(t.get("index") or t.get("source")).lower())))
         for _, name, t in python_manifests.sources(data)]
     return found
 
@@ -283,10 +285,10 @@ def run(context: FactContext) -> FactResult | None:
                     if isinstance(project.get(table), dict):
                         declare(root, rel, f"project.{table}", table, project[table])
                 tool = python_manifests.table(data.get("tool"))
-                poetry = python_manifests.table(tool.get("poetry")).get("scripts")
+                scripts = python_manifests.table(tool.get("poetry")).get("scripts")
                 # Poetry's own table: the programs its install puts in the environment, as PEP 621's
                 declare(root, rel, "tool.poetry.scripts", "scripts", {
-                    name: target for name, target in (poetry if isinstance(poetry, dict) else {}).items()
+                    name: target for name, target in python_manifests.table(scripts).items()
                     if isinstance(target, (str, dict))})
             elif name == "setup.cfg":
                 parser, groups = python_manifests.document(inventory, rel, text)
@@ -347,19 +349,25 @@ def run(context: FactContext) -> FactResult | None:
     for root, data in projects.items():
         above = [projects[folder] for path in PurePosixPath(root).parents if (folder := path.as_posix()) in projects]
         pairs[root].extend(_origins(data, above[::-1]))
-    for root in python_manifests.uv_roots(inventory):
-        lock = _join(root, "uv.lock")
-        try:
-            pairs.setdefault(root, []).extend(uv.origins(inventory.text(lock)))
-        except (ValueError, RecursionError) as error:
-            gaps.append({"kind": "manifest_unreadable", "path": lock, "cause": type(error).__name__,
-                         "detail": build_units.parse_error(error), "remedy": "Refresh uv.lock with uv lock."})
+    for name, tool, folders in (("uv.lock", uv, python_manifests.uv_roots(inventory)), ("poetry.lock", poetry, projects)):
+        for root in folders:
+            lock = _join(root, name)
+            try:
+                if (text := disk_text(context, lock)) is not None:
+                    pairs.setdefault(root, []).extend(tool.origins(text))
+            except confinement.ConfinementError:
+                gaps.append({"kind": "manifest_unreadable", "path": lock, "cause": f"{name} is a link",
+                             "detail": "The packages that do not come from PyPI are not known.",
+                             "remedy": "Keep the lockfile itself in the project, not a link, and scan again."})
+            except (OSError, ValueError, RecursionError) as error:
+                gaps.append({"kind": "manifest_unreadable", "path": lock, "cause": type(error).__name__,
+                             "detail": build_units.parse_error(error), "remedy": f"Refresh {name} with {tool.NAME} lock."})
     for root, files in setup_files.items():
         read, differ = _setup_requirements(projects.get(root))
         for rel, groups in sorted(files):
             keyed = [(where.split(".")[1], items) for where, items in groups if _strings(items)]
             lines = sorted({item for key, items in keyed if key in read and isinstance(items, list)
-                            for item in items if isinstance(item, str)})
+                            for item in items if isinstance(item, str) and not requirement(item)})
             if any(key in read for key, _items in keyed):
                 configs[root].setdefault("setup_requirements", []).append(rel)
                 configs[root].setdefault("wheel_requirements", {})[rel] = lines

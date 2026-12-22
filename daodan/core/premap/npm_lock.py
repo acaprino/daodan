@@ -16,11 +16,15 @@ from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes
 from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, registries, source, stated, whole
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v14", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v15", "reader"
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "portal:")
 PATHS = ("./", "../", "/", "~/", "file:", "link:", "portal:")  # `~1.2` is a range, not a folder
+SOURCES = (".yarnrc.yml", "bun.lock", "npm-shrinkwrap.json", "package-lock.json", "pnpm-lock.yaml", "pnpm-workspace.yaml")
+# hosted-git-info's shortcuts, which npm 6 and Bun write in their lockfiles for a repository
+GIT_HOSTS = {"github": "https://github.com", "gitlab": "https://gitlab.com", "bitbucket": "https://bitbucket.org",
+             "gist": "https://gist.github.com"}
 
 
 def _fallback(setting: str) -> str:
@@ -132,22 +136,31 @@ def _identity(key) -> str | None:
     return "/".join(path.split("/")[:2 if path.startswith("@") else 1]) if path != key else None
 
 
+def _written(text) -> str | None:
+    """The origin of what a lockfile writes for a package: a URL, a path or a Git host's shortcut."""
+    head, colon, _ = str(text).partition(":")
+    return colon and GIT_HOSTS.get(head) or source(text)
+
+
 def _first_format(dependencies):
-    """The packages of an npm lockfile 1, each with its own inside, and the URL it writes for each."""
+    """The packages of an npm lockfile 1, each with its own inside, and the origin it writes for each: a `version` that
+    is no release is the source. A bundled package has no name here, because another package's archive holds it."""
     tables = [_table(dependencies)]
     for table in tables:  # it grows with the packages inside each package
-        for name, entry in table.items():
-            yield name, _table(entry).get("resolved") or _table(entry).get("version")
-            tables.append(_table(_table(entry).get("dependencies")))
+        for name, entry in ((name, _table(entry)) for name, entry in table.items()):
+            text = entry.get("resolved") or entry.get("version")
+            yield None if entry.get("bundled") else name, _written(text) if ":" in str(text) else None
+            tables.append(_table(entry.get("dependencies")))
 
 
 def _origins(inventory, root: str, lock: dict, gaps: list[dict]) -> list[tuple[str, str | None]]:
     """The packages the lockfiles, `.yarnrc.yml` and `pnpm-workspace.yaml` of a folder name, each with the origin they
     give for it."""
     packages = _table(lock.get("packages"))
-    npm = whole("npm", [(_table(entry).get("name") or location.rsplit("node_modules/", 1)[-1],
-                         source(_table(entry).get("resolved"))) for location, entry in packages.items()] or
-                [(name, origin(url)) for name, url in _first_format(lock.get("dependencies"))])
+    npm = whole("npm", [(None if entry.get("inBundle") or "node_modules/" not in location
+                         else entry.get("name") or location.rsplit("node_modules/", 1)[-1], _written(entry.get("resolved")))
+                        for location, entry in ((location, _table(entry)) for location, entry in packages.items())]
+                or list(_first_format(lock.get("dependencies"))))
     urls = []
     pnpm = _document(inventory, _join(root, "pnpm-lock.yaml"), gaps, _pnpm_lock)
     if pnpm:
@@ -156,7 +169,9 @@ def _origins(inventory, root: str, lock: dict, gaps: list[dict]) -> list[tuple[s
         inventory._pnpm_importers[root] = _table(pnpm.get("importers"))
     for key, entry in _table(pnpm.get("packages")).items():
         name, resolution = _table(entry).get("name") or _identity(key), _table(_table(entry).get("resolution"))
-        urls.extend((name, resolution.get(field)) for field in ("tarball", "repo", "directory"))
+        urls.extend((name, resolution.get(field)) for field in ("tarball", "repo", "directory")
+                    # pnpm 7 and before write the registry's own address without the registry
+                    if field != "tarball" or ":" in str(resolution.get(field)))
     bun = _document(inventory, _join(root, "bun.lock"), gaps, jsonc)
     # Bun's package tuple holds the package identifier, then the registry's URL ("" for the default one). A package of
     # Git, an archive or a folder has no second text: its identifier holds the source after the name.
@@ -164,14 +179,14 @@ def _origins(inventory, root: str, lock: dict, gaps: list[dict]) -> list[tuple[s
         if isinstance(entry, list) and entry and isinstance(entry[0], str):
             name, said = _identity(entry[0]), entry[1] if len(entry) > 1 else None
             urls.append((name, said if isinstance(said, str) else
-                         entry[0].removeprefix(f"{name}@").replace("github:", "https://github.com/", 1)))
+                         entry[0].removeprefix(f"{name}@")))
     yarn = _document(inventory, _join(root, ".yarnrc.yml"), gaps, _yaml)
     pnpm = _table(_document(inventory, _join(root, "pnpm-workspace.yaml"), gaps, _yaml).get("registries"))
     settings = [(EVERY, yarn.get("npmRegistryServer")),
                 *((f"@{scope}/", _table(entry).get("npmRegistryServer"))
                   for scope, entry in _table(yarn.get("npmScopes")).items()),
                 *((EVERY if scope == "default" else f"{scope}/", url) for scope, url in pnpm.items())]
-    return [*npm, *((name, source(url)) for name, url in urls if isinstance(url, str)),
+    return [*npm, *((name, _written(url)) for name, url in urls if isinstance(url, str)),
             *((name, origin(_fallback(url)))
               for name, url in settings if isinstance(url, str))]
 
@@ -315,6 +330,11 @@ def run(context: FactContext) -> FactResult | None:
         statements += stated("npm", root, origins)
         if declaration:
             declarations.append({"root": root, **declaration})
+    # A folder above a package can hold their settings, or a pnpm workspace's lockfile, without a package.json.
+    held = {str(path.parent) for path in map(PurePosixPath, inventory.headers) if path.name in SOURCES}
+    for root in sorted(held - documents.keys()):
+        lock = _document(inventory, locks[root], gaps) if root in locks else {}
+        statements += stated("npm", root, _origins(inventory, root, lock, gaps))
     if pending:
         read_aliases(pending, signs, gaps)
     return {"facts": {key: items for key, items in (("packages", signs), ("node_declarations", declarations),

@@ -247,7 +247,7 @@ def test_a_request_or_a_tag_for_another_registry_gets_no_public_candidate(local)
     request = {"ecosystem": "npm", "name": "pretty", "package_name": "@scope/example"}
     tree = {"root": "web", "observed_at": 1, "installed": [
         {"name": "@scope/example", "alias": "pretty", "version": "2.1.0", "tag": "latest", "direct": True,
-         "location": "node_modules/pretty"}]}
+         "location": "web/node_modules/pretty"}]}
     facts = {"packages": [{**request, "version": "^2", "declared_in": "api/package.json"}],
              "package_origins": _origins("npm", {root: {"pretty": PRIVATE} for root in ("api", "web")}),
              "node_installations": [tree]}

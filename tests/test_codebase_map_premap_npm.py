@@ -292,13 +292,16 @@ def test_yarn_s_locks_give_each_package_the_host_it_is_taken_from(tmp_path):
         "x@^1.0.0": {"resolved": "https://user:token@npm.example/x/-/x-1.0.0.tgz#ab"},
         "@acme/ui@npm:^1.0.0": {"resolution": "@acme/ui@npm:1.0.0::__archiveUrl=https%3A%2F%2Fnpm.corp.example%2Fui.tgz"},
         "tool@git@git.example:acme/tool.git": {"resolution": "tool@git@git.example:acme/tool.git#commit=01"},
+        "log@git+ssh://git@github.com:acme/log.git": {"resolved": "git+ssh://git@github.com:acme/log.git#01"},
         "y@npm:^1.0.0": {"resolution": "y@npm:1.0.0"}, "near@file:../near": {"resolution": "near@file:../near"}}))
     (tmp_path / "bad.lock").write_text("<<<<<<< HEAD\n")
     done = subprocess.run(["node", "read.cjs", str(parsers), "bad.lock", "yarn.lock"], cwd=tmp_path, capture_output=True,
                           text=True)
     said = json.loads(done.stdout)
     assert said["yarn.lock"]["origins"] == [
-        ["x", "https://npm.example"], ["@acme/ui", "https://npm.corp.example"], ["tool", "ssh://git.example"]], done.stderr
+        ["x", "https://npm.example"], ["@acme/ui", "https://npm.corp.example"], ["tool", "ssh://git.example"],
+        ["log", "ssh://github.com"]], done.stderr
+    assert "berry" not in said["yarn.lock"]
     assert said["bad.lock"] is None  # and the other locks are read
 
 
@@ -308,19 +311,22 @@ def test_yarn_origins_are_joined_with_configuration_only_from_the_parser_answer(
         "yarn.lock": "# https://comment.example\n",
         ".yarnrc.yml": 'npmRegistryServer: "https://user:token@corp.example/npm/"',
         "old/package.json": "{}", "old/yarn.lock": "<<<<<<< HEAD\n",
+        "berry/package.json": "{}", "berry/yarn.lock": "__metadata:\n  version: 8\n",
     })
     def replay(queries):
         assert any(q["argv"][3:4] == [premap.renovate.YARN_NAME] for q in queries)
         parsed = {"old/yarn.lock": None, "yarn.lock": {"descriptors": ["near@file:./near"], "origins": [
-            ["p", "https://parsed.example"], ["https://user:token@files.example/q.tgz", "https://files.example"]]}}
+            ["p", "https://parsed.example"], ["https://user:token@files.example/q.tgz", "https://files.example"]]},
+                  "berry/yarn.lock": {"berry": True, "descriptors": [], "origins": [["odd", "https://registry.yarnpkg.com"]]}}
         return [{"returncode": 0, "stderr": "", "stdout": json.dumps(parsed)
                  if q["argv"][3:4] == [premap.renovate.YARN_NAME] else "{}"} for q in queries]
 
     record = premap.write(manifest, sources=(premap.npm_lock, premap.renovate), runner=replay)
     [row] = [row for row in record["node_declarations"] if row["root"] == "."]
     assert row["registries"] == ["https://corp.example", "https://files.example", "https://parsed.example"]
-    [said] = record["package_origins"]  # a key that is a URL names no package
+    said, berry = record["package_origins"]  # a key that is a URL names no package
     assert said["origins"] == {"*": "https://corp.example", "near": "file:", "p": "https://parsed.example"}
+    assert berry["origins"] == {"odd": "https://registry.yarnpkg.com"}  # its other packages: the registry of the settings
     assert "old/yarn.lock" in {gap["path"] for gap in record["gaps"] if gap["kind"] == "model_failed"}
     assert "token" not in json.dumps(record) and record["units"] == []
 

@@ -29,7 +29,8 @@ The [technical module rule](../../concepts/modules.md#what-is-not-a-module) dist
 an environment from a Python project. Files beside a `pyproject.toml` or below a Python unit
 add to that unit. A `-r` include belongs to the unit of the file
 that includes it, a `-c` constraint to none. Includes are followed to the last, as pip reads them, each file read by
-pip's parser. A file `pip-compile` wrote goes with the `.in` its header names.
+pip's parser. A file that `pip-compile` or `uv pip compile` wrote has the indexes of the `.in` files its header names,
+and goes with the one beside it.
 
 A root file, for `uv-pip`, is a `.txt` that no other file of the unit includes and no other `.txt` constrains.
 

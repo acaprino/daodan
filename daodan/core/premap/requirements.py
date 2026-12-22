@@ -13,15 +13,15 @@ is `local_dependency_refused` (`preparation.refusal`); the origins of `--index-u
 registries. The `package_origins` are each requirements file's: pip reads a file with those it includes and constrains
 in one run and takes any package from any index of the run, so an index holds for every file of the run it installs, and
 a named URL is its package's. The folder of the unit has the named URLs alone, and a URL without a name says no package.
-A file pip-compile wrote (its header names the `.in` it compiled) goes with that `.in`, and gives the indexes it was
-compiled with. Every requirements file of a unit is in its `config.requirements`. Its named requirements are package signs.
+A file that pip-compile or `uv pip compile` wrote names in its header the `.in` files it compiled, from the folder where
+the command ran: its own or one above. It has the indexes of those files, and goes with the one beside it. Every
+requirements file of a unit is in its `config.requirements`. Its named requirements are package signs.
 """
 from __future__ import annotations
 
 import configparser
 import posixpath
 from pathlib import Path, PurePosixPath
-import re
 import tempfile
 import tomllib
 
@@ -33,9 +33,7 @@ from daodan.core.python_manifests import is_requirements, requirements_home
 from daodan.core.premap.origins import EVERY, LOCAL, disk_text, origin, registries, source, stated
 from daodan.core.paths import inside
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v11", "reader"
-# pip-compile's header names the `.in` it compiled: a comment, text without grammar.
-COMPILED = re.compile(r"^#\s+pip-compile\b.*?\s(\S+\.in)\s*$")
+NAME, VERSION, RANK = "requirements", "daodan/premap/v12", "reader"
 PREFERRED = ("requirements.in", "requirements.txt")
 INDEXES = ("index_url", "extra_index_urls", "find_links")  # pip's option names (`dest`) for where packages come from
 
@@ -171,15 +169,21 @@ def _join(folder: str, name: str) -> str:
     return "." if value in ("", ".") else value
 
 
+def _compiled(comment: str) -> list[str]:
+    """The `.in` files of the command in the header of a compiled file: a comment, text without grammar."""
+    words = comment.lstrip("#").split()
+    command = words[:1] == ["pip-compile"] or words[:3] == ["uv", "pip", "compile"]
+    return [word for word in words if word.endswith(".in")] if command else []
+
+
 def _parse(text: str) -> dict:
     found = read(text)
     out = {"includes": [], "constraints": [], "origins": [], "paths": [], "requirements": found.requirements,
            "invalid": [item.line_number for item in found.invalid_lines]}
     first = min((item.line_number for item in [*found.options, *found.requirements, *found.invalid_lines]),
                 default=None)
-    out["compiled"] = next((match[1] for comment in found.comments
-                            if (first is None or comment.line_number < first)
-                            and (match := COMPILED.fullmatch(comment.line))), None)
+    out["compiled"] = [name for comment in found.comments if first is None or comment.line_number < first
+                       for name in _compiled(comment.line)]
     for line in found.options:
         out["includes"] += line.options.get("requirements") or []
         out["constraints"] += line.options.get("constraints") or []
@@ -253,6 +257,14 @@ def run(context: FactContext) -> FactResult | None:
     roots = {m["members"][0]["path"]: ref[m["id"]] for m in context.graph["modules"] if m["provenance"] == "build"}
     parsed, tried = {}, set()
 
+    def held(target: str) -> bool:
+        """Can `target` be read? A `.in` whose name the listing of `.in` files does not take (`base.in`) is read here."""
+        if target.endswith(".in") and not is_requirements(target) and target not in tried:
+            tried.add(target)
+            if (said := _read_in(context, target, gaps)) is not None:
+                disk[target] = said
+        return target in inventory.headers or target in disk
+
     def includes(rel: str, *options) -> list[str]:
         """The files `rel` includes (`-r`) that the snapshot holds, or a `.in` beside them, each read once: pip reads
         their includes too, to the last. pip's parser can follow them (`include_nested`), but it opens each from disk,
@@ -261,18 +273,18 @@ def run(context: FactContext) -> FactResult | None:
         from pip_requirements_parser import is_url
         if rel not in parsed:
             parsed[rel] = _parse(text(rel))
-        targets = [_join(_parent(rel), name) for option in ("includes", *options) for name in parsed[rel][option]
-                   if not is_url(name)]
-        for target in targets:  # a `.in` whose name the listing of `.in` files does not take (`-r base.in`)
-            if target.endswith(".in") and not is_requirements(target) and target not in tried:
-                tried.add(target)
-                if (said := _read_in(context, target, gaps)) is not None:
-                    disk[target] = said
-        return [target for target in targets if target in inventory.headers or target in disk]
-    files = sorted(graph_algorithms.reachable(files, includes))
+        return [target for option in ("includes", *options) for name in parsed[rel][option]
+                if not is_url(name) and held(target := _join(_parent(rel), name))]
+
+    def sources(rel: str) -> list[str]:
+        """The `.in` files that `rel` was compiled from."""
+        folders = [_parent(rel), *map(str, PurePosixPath(_parent(rel)).parents)]
+        return [found for name in parsed[rel]["compiled"]
+                if (found := next(filter(held, (_join(folder, name) for folder in folders)), None))]
+    files = sorted(graph_algorithms.reachable(files, lambda rel: [*includes(rel), *sources(rel)]))
     gaps += [_unread(rel, name) for rel in files for name in parsed[rel]["includes"]
              if _join(_parent(rel), name) not in parsed]
-    compiled = {rel: _join(_parent(rel), parsed[rel]["compiled"]) for rel in files if parsed[rel]["compiled"]}
+    compiled = {rel: sources(rel) for rel in files if parsed[rel]["compiled"]}
     included = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["includes"]}
     constraints = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["constraints"]}
     # Each file's unit folder: a file no other includes speaks for its own folder; an included one goes with
@@ -285,14 +297,13 @@ def run(context: FactContext) -> FactResult | None:
     for rel in files:
         if rel not in home and rel not in constraints:
             home[rel] = requirements_home(rel)
-    for rel, source in compiled.items():  # a lock goes with the `.in` it compiles, even when used as a constraint
-        if source in home:
-            home[rel] = home[source]
+    for rel, found in compiled.items():  # a lock goes with the `.in` beside it, even when used as a constraint
+        home.update({rel: home[source] for source in found if source in home and _parent(source) == _parent(rel)})
 
     def run_of(rel: str) -> list[str]:
         """What a pip run on `rel` reads beside it: its includes, its constraints, and the pair of a compiled file."""
-        return [*includes(rel, "constraints"), *([compiled[rel]] if compiled.get(rel) in parsed else ()),
-                *(lock for lock, source in compiled.items() if source == rel)]
+        return [*includes(rel, "constraints"), *compiled.get(rel, ()),
+                *(lock for lock, found in compiled.items() if rel in found)]
 
     given = {rel: [] for rel in files}  # each file: the origins of every run that installs what it lists
     for rel in files:
