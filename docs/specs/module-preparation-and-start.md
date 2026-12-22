@@ -27,6 +27,10 @@ unchecked keeps the original workspace run.
 The reviewer chooses the second variant. Only that set of arguments reaches the recorder, even when both
 variants point to the same line.
 
+**Example.** Two wrappers at one CI location both ask Python to run the same cart tests.
+The selection contains only the arguments passed to Python. If they fit both wrappers, Daodan
+leaves the check unresolved and can still try to start the application.
+
 - One plan entry per selected start command, at the folder (`root`) of that command.
 - An entry carries its runtime `family`, its `surface`, its `build` when the start needs one, the services of its
   build unit, and, for a module to verify, its tests (`verify`) and the `technologies` of the build units at that folder.
@@ -34,6 +38,10 @@ variants point to the same line.
   Their checks keep the declared working directory and arguments. Rediscovering another test in the folder grants
   no permission to run it. A model proposal requires an explicit choice. Where the runner supplies the
   invocation (Cargo, Go, .NET, Python, tox, Gradle, Maven, Ant, sbt), the dynamic observer of that family plans it.
+- Before startup, `module_runtime.tests` matches the selected arguments to the declaration.
+  The Python observer and the start check share `python.invocation` for pytest and unittest.
+  If several distinct commands at the same site match those interpreter arguments, the check
+  has no executable command and reports `module_test_unresolved`.
 - Cargo supplies membership through `cargo metadata`. The [Rust observer](../../daodan/core/dynamic/rust.py)
   plans the conventional suite once per workspace and preserves explicit commands in member crates.
   A member uses its nearest declared Rust toolchain. A newly visible CI command follows the ordinary

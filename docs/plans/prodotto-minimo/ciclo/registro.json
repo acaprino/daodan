@@ -2150,7 +2150,11 @@
     "tests/test_codebase_map_dynamic_rust.py",
     "https://modal.com/apps/alfio-caprino/main/ap-dVZnPaYtFoMDauYEMfrFHF",
     "https://modal.com/apps/alfio-caprino/main/ap-bFvyqNQatDljnljGs6jdk8",
-    "https://modal.com/apps/alfio-caprino/main/ap-rugqzsyvPTy0ZL9SKZ31nT"
+    "https://modal.com/apps/alfio-caprino/main/ap-rugqzsyvPTy0ZL9SKZ31nT",
+    "benchmarks/minimum-product/w3.md#same-ci-line-with-distinct-arguments",
+    "https://modal.com/apps/alfio-caprino/main/ap-rWp0sNSiZnZUp4ZKPitY84",
+    "https://modal.com/apps/alfio-caprino/main/ap-g1GmlYuaekZMLwO3B64nHj",
+    "https://modal.com/apps/alfio-caprino/main/ap-Xt9mXnYoyjzSFtDoWFH6pp"
    ],
    "madre": null,
    "storia": [
@@ -2171,6 +2175,12 @@
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "Tre comandi dei membri Cargo prima assenti sono selezionabili nei due workspace. Alacritty 5 e 6 superano 82 test ciascuno, Axum 15 corrisponde alla scelta. Il registratore riceve solo gli argomenti approvati anche con varianti sulla stessa riga. Superati 29 controlli."
+    },
+    {
+     "giro": 81,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Nella verifica prima dell'avvio la posizione condivisa da due varianti non estende più il consenso. Le suite Cargo e Vitest ricevono solo la variante scelta. Due script Python indistinguibili per l'interprete lasciano una verifica irrisolta. Su Kiri superati 31 controlli."
     }
    ]
   },
@@ -6970,6 +6980,17 @@
    "testa": "b715702066aede00b6fe6ade15ac8a06da90b7c3",
    "eseguite": [
     "D07.7"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 81,
+   "data": "2026-12-23",
+   "testa": "339f92c3dabbb33bf6e724cb9441c613d18745e9",
+   "eseguite": [
+    "D07.2"
    ],
    "chiuse": [],
    "riparazione": false,

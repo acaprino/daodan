@@ -2498,6 +2498,11 @@ La persona sceglie la seconda. Il registratore riceve solo gli argomenti di quel
 mantengono cartella e argomenti del test. Ora sono selezionabili le tre varianti prima perse tra
 Alacritty e Axum. Restano escluse le proposte senza una scelta esplicita. Su Kiri superati 29 controlli.
 
+**Controllo del 23 dicembre, giro 81.** Il secondo passaggio della scelta, prima dell’avvio, includeva
+ancora due varianti al posto di una. I [controlli con Cargo e Vitest](../../../tests/test_findings_selection.py)
+ora consegnano al modulo solo quella scelta. Se gli stessi argomenti dell’interprete Python corrispondono
+a due script diversi nella stessa posizione, la verifica resta irrisolta.
+
 **Obiettivo.** Chiudere il rilievo F6 della deep review: ciò che gira coincide con ciò che la persona ha approvato.
 
 **File da avere davanti** (esistono su `develop`):

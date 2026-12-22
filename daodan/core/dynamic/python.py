@@ -191,6 +191,16 @@ def _runner_args(argv: list[str], runner: str) -> list[str] | None:
     return list(rest) if matched == runner else None
 
 
+def invocation(test: dict) -> dict:
+    """The observer's words for a Python suite, also used to match a selection to its declaration."""
+    argv, runner = test.get("argv"), test["runner"]
+    parsed = _runner_args(argv, runner) if argv and not test.get("script") else None
+    if test.get("script") or (argv and parsed is None):
+        return {"argv": list(argv), "script": True}
+    args = parsed if parsed is not None else test.get("args", ())
+    return {"argv": ["-m", runner, *args, *([KEEP_GOING] if runner == "pytest" else [])]}
+
+
 def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> ObservationPlan:
     """`{runs, gaps, vcs}` from the pre-map `record`, the snapshot's `files` and `read(rel)`, a file's
     text: see the module's docstring. Without the `recorder` (the module's test gate runs the command, records
@@ -269,12 +279,8 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
         manifest = posixpath.normpath(f"{env}/pyproject.toml") if env is not None else None
         packaged = env is not None and (posixpath.normpath(f"{env}/setup.py") in files or (
             manifest in files and "[build-system]" in read(manifest)))
-        parsed = _runner_args(test["argv"], test["runner"]) if test.get("argv") and not test.get("script") else None
-        as_script = bool(test.get("script") or (test.get("argv") and parsed is None))
         runs.append({"root": root, "runner": test["runner"], "declared_in": test.get("declared_in"),
-                     **({"argv": list(test["argv"]), "script": True} if as_script else {"argv": [
-                         "-m", test["runner"], *(parsed if parsed is not None else test.get("args", ())), *(
-                             [KEEP_GOING] if test["runner"] == "pytest" else [])]}),
+                     **invocation(test),
                      "env": env, "manager": held.get(env), "install": bool(packaged),
                      **({"deps": deps} if deps else {}), **({"python_request": request} if request else {}), **wanted})
     # an environment whose restore would install a local dependency outside the copy is not made: its runs do not run

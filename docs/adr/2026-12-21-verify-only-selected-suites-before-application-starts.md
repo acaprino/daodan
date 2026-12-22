@@ -39,9 +39,14 @@ alone confers no authority. Retry replays only the matches found by
 allows that invocation without changing its grade. Changed proposal arguments
 require a new selection.
 
+**Example.** Cedar runs two test variants from one CI step. The reviewer
+selects the second. Both the recorder and the check before startup receive
+only that variant.
+
 `dynamic.run` passes the selected observer suites to `app.plan` for the
 launcher. `module_runtime.tests` checks folder, runner, source and declaration
-for both explicit checks and commands derived by an observer. Independent
+and matches the arguments of explicit commands. An observer can also supply
+an invocation for a declaration without one. Independent
 declarations remain independent. Verification takes place in the prepared
 module. A failing check leaves the start eligible and the module unverified.
 The test step's variables stay out of the default launch environment. A person
@@ -72,6 +77,7 @@ usable even if observation fails.
 
 ## Evidence
 
+- [Shared CI sites and ambiguous Python invocations](../../tests/test_findings_selection.py)
 The same scope applies to preparation. A test with no declaration has
 no implicit CI steps. Unbound system packages from the project root
 can be offered to a nested module. They require an explicit selection

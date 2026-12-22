@@ -54,6 +54,36 @@ def cpus_seen(log: str) -> tuple[int, int] | None:
     return None
 
 
+def _site(test):
+    from daodan.core import dynamic
+
+    return dynamic.slot(test), dynamic.source(test), test.get("declared_in")
+
+
+def _declarations(tests, selected):
+    """Match the arguments too. Two Python wrappers can have the same interpreter invocation."""
+    from daodan.core.dynamic import python
+
+    matched, unresolved = {}, []
+    for test in tests:
+        site = _site(test)
+        allowed = selected.get(site)
+        if not allowed:
+            continue
+        argv = tuple(test.get("argv") or ())
+        if argv and argv not in allowed and test.get("runner") in ("pytest", "unittest"):
+            argv = tuple(python.invocation(test)["argv"])
+        if argv and argv not in allowed:
+            continue
+        key = site, argv
+        prior = matched.setdefault(key, test)
+        if prior is not None and prior.get("argv") != test.get("argv"):
+            matched[key] = None  # The observed arguments cannot say which wrapper the person approved.
+            slot, _, path = site
+            unresolved.append({"root": slot[0], "runner": slot[1], "path": path, "argv": None})
+    return [test for test in matched.values() if test is not None], unresolved
+
+
 def tests(record: dict, one: dict, project: Path | str | None = None, choices=None) -> list[dict]:
     """Verify only selected suites. Standalone pilots can explicitly request all checks with choices=None."""
     from daodan.core import dynamic
@@ -61,13 +91,17 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
 
     root = posixpath.normpath(one["root"] or ".")
     jvm_tools = {program: tool for tool, programs in jvm.PROGRAMS.items() for program in programs}
-    def identity(test):
-        return dynamic.slot(test), dynamic.source(test), test.get("declared_in")
 
-    selected = {identity(choice) for choice in choices or () if choice.get("kind") == "tests" and choice.get("source")}
+    selected = {}
+    for choice in choices or ():
+        if choice.get("kind") == "tests" and choice.get("source"):
+            selected.setdefault(_site(choice), set()).add(tuple(choice.get("argv") or ()))
     if choices is not None and not selected:
         return []
-    declarations = [test for test in record.get("tests") or () if choices is None or identity(test) in selected]
+
+    declarations, unresolved = record.get("tests") or [], []
+    if choices is not None:
+        declarations, unresolved = _declarations(declarations, selected)
 
     found = {}
     for test in declarations:
@@ -94,7 +128,7 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
         found.setdefault(tuple(argv) if argv else (None, path), row)
     if project is not None:
         for run in _conventional_tests({**record, "tests": declarations}, one, Path(project)):
-            if choices is not None and identity(run) not in selected:
+            if choices is not None and _site(run) not in selected:
                 continue
             path = run.get("declared_in") or run["root"] or "."
             for key, entry in tuple(found.items()):
@@ -106,7 +140,7 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
             found.setdefault(tuple(run["argv"]), {"root": run["root"], "path": path, "argv": run["argv"],
                                                   **({"deps": run["deps"]} if run.get("deps") else {}),
                                                   **({"runner": run["runner"]} if run.get("runner") else {})})
-    return list(found.values())
+    return [*found.values(), *(test for test in unresolved if test["root"] == root)]
 
 
 def _conventional_tests(record: dict, one: dict, project: Path) -> list[dict]:

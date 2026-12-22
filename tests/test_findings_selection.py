@@ -160,6 +160,37 @@ def test_suites_with_the_same_runner_keep_separate_approvals():
     assert [row["argv"] for row in checks] == [chosen["argv"]]
 
 
+@pytest.mark.parametrize("runner,variants", [
+    ("cargo test", [["cargo", "test", "--all-features"], ["cargo", "test", "--no-default-features"]]),
+    ("vitest", [["npm", "run", "unit"], ["npm", "run", "integration"]]),
+])
+def test_before_start_only_the_selected_matrix_arguments_run(runner, variants):
+    from daodan.core.dynamic import module_runtime
+
+    tests = [{"root": "shop", "runner": runner, "source": "ci", "declared_in": "ci.yml#jobs.test.steps.2",
+              "argv": words} for words in variants]
+    choice = dict(tests[1], kind="tests")
+    checks = module_runtime.tests({"tests": tests}, {"root": "shop"}, choices=[choice])
+    assert [row["argv"] for row in checks] == [variants[1]]
+
+
+def test_a_python_selection_still_checks_the_original_declaration_before_start():
+    from daodan.core.dynamic import module_runtime
+
+    test = {**PYTEST, "source": "ci", "declared_in": "ci.yml#jobs.test.steps.2",
+            "argv": ["uv", "run", "pytest", "-q"]}
+    record = {"tests": [test]}
+    [choice] = dynamic.preselected(dynamic.offered(python_observer, record, ["pyproject.toml"], lambda rel: ""))
+    assert choice["argv"] != test["argv"]
+    checks = module_runtime.tests(record, {"root": "."}, choices=[choice])
+    assert [row["argv"] for row in checks] == [test["argv"]]
+
+    record["tests"].append({**test, "argv": ["poetry", "run", "pytest", "-q"]})
+    [ambiguous] = module_runtime.tests(record, {"root": "."}, choices=[choice])
+    assert ambiguous["path"] == test["declared_in"] and ambiguous["argv"] is None
+    assert not module_runtime.tests(record, {"root": "other"}, choices=[choice])
+
+
 def test_the_person_s_build_runs_before_the_person_s_start(project):
     """In `web` the person states the start `npm run serve` and the build `npm run compile`. Correct: the planned app
     carries that build."""
