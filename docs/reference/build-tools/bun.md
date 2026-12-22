@@ -19,7 +19,7 @@ Family: [Node.js](families/node.md).
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host | `npm-start` names the runner from `bun.lock` or `bun.lockb`; `npm-tests` recognises `bun test`; `npm-files` reads the origins in `bun.lock` and in the catalogs of `package.json` | `starts`, `builds` with `runner: "bun"`; `tests` with runner `bun`; `registries` |
+| 4 `find_modules` | host | `npm-start` names the runner from `bun.lock` or `bun.lockb`; `npm-tests` recognises `bun test`; `npm-files` reads the origins in `bun.lock`, and the range or the origin that a catalog of `package.json` gives to a `catalog:` request | `starts`, `builds` with `runner: "bun"`; `tests` with runner `bun`; `registries` |
 | 4 `find_modules` | container | Bun exports its lock with `--lockfile-only --ignore-scripts --save-text-lockfile`. Its JSONC reader gives the workspace paths and links | [Package units, membership and local links](families/node.md#model-step-4) |
 | 5, 6 | container | the restore runs in each consumer's own preparation: a Bun restore is not taken from the [shared seed volumes](families/node.md#shared-seed-volumes), because the restore itself installs the fallback Bun | restored packages |
 | 7 `run_and_observe` | container | `bun test` runs under Bun's own recorder; builds and starts run with the stated Bun | observed call sites (runtime callees belong to the package `bun` at the version that ran), run logs |

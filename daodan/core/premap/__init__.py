@@ -231,14 +231,16 @@ def _used(packages: list[dict]) -> list[dict]:
         fold(target, entry, entry.get("used_in") or [])
     for entry in kept:
         for place in entry.get("used_in") or ():
-            site = key(entry, place)
-            uses[site] = entry if site not in uses else None
+            for catalog in {entry.get("catalog"), None}:  # one file can take a package from two catalogs
+                site = *key(entry, place), catalog
+                uses[site] = entry if site not in uses else None
     out = []
     for entry in kept:
         place = entry.get("declared_in")
-        target = uses.get(key(entry, place))
-        if target is None or entry.get("used_in") or (
-                entry.get("version") and (entry.get("group") or entry["version"] != target.get("version"))):
+        catalog = entry.get("catalog")
+        target = uses.get((*key(entry, place), catalog))
+        if target is None or entry.get("used_in") or (entry.get("version") and (
+                entry.get("group") and not catalog or entry["version"] != target.get("version"))):
             out.append(entry)
             continue
         fold(target, entry, [place])
@@ -282,7 +284,9 @@ def _package_matcher(entries: list[dict], source: str):
         found = index.get((base, variant, ...))
         if found:
             if len(found) > 1:  # an unrestricted request can coexist with a pin in a different group
-                found = index.get((base, variant, version))
+                # Two groups can take the package from a catalog, whose version only one of the two sources reads.
+                found = index.get((base, variant, version)) or {
+                    i for i in found if entries[i].get("group") == item.get("group") and not (version and entries[i].get("version"))}
         else:
             # Only an unmarked declaration can corroborate a different condition.
             fallback = None if variant else ...

@@ -364,6 +364,36 @@ def test_a_package_of_the_version_catalog_is_one_entry_used_by_each_build_script
         ("gradle/libs.versions.toml#L5", "2.18.1", ["api/build.gradle.kts#L2", "domain/build.gradle.kts#L2"])]
 
 
+def test_two_groups_that_take_a_package_from_a_catalog_are_two_requests():
+    """The reader of the project's files has the version of the catalog. The scanner has only the group of each request:
+    what it gives with another version is one more."""
+    asked = [{"ecosystem": "npm", "name": "react", "declared_in": "web/package.json", "group": group}
+             for group in ("devDependencies", "peerDependencies")]
+    read = [{**row, "catalog": "catalog:default", "version": "^18.3.1"} for row in asked]
+    joined = premap.join([{"source": "npm-files@1", "rank": "reader", "facts": {"packages": read}},
+                          {"source": "stack-analyser@1", "rank": "scanner", "facts": {"packages": [
+                              {**asked[0], "version": "^17.0.2"}, *asked[::-1]]}}])["packages"]
+    assert [(p["group"], p["version"], p["sources"]) for p in joined] == [
+        *((row["group"], "^18.3.1", ["npm-files@1", "stack-analyser@1"]) for row in asked),
+        ("devDependencies", "^17.0.2", ["stack-analyser@1"])]
+
+
+@pytest.mark.parametrize("ecosystem,central,member,own", [
+    ("npm", {"declared_in": "pnpm-workspace.yaml", "catalog": "catalog:default"}, "web/package.json",
+     {"group": "peerDependencies", "version": "^2.1.0"}),
+    ("crates", {"declared_in": "Cargo.toml"}, "core/Cargo.toml", {"version": "0.9"}),
+], ids=["the version of the catalog, written in place", "another version"])
+def test_a_request_of_its_own_stays_beside_the_one_taken_from_the_shared_file(ecosystem, central, member, own):
+    package = {"ecosystem": ecosystem, "name": "kit"}
+    joined = premap.join([
+        {"source": "renovate@1", "rank": "reader", "facts": {"packages": [
+            {**package, **central, "version": "^2.1.0", "used_in": [member]}]}},
+        {"source": "files@1", "rank": "reader", "facts": {"packages": [{**package, **own, "declared_in": f"{member}#L5"}]}},
+    ])["packages"]
+    assert [(p["declared_in"], p["version"]) for p in joined] == [
+        (central["declared_in"], "^2.1.0"), (f"{member}#L5", own["version"])]
+
+
 def test_the_join_folds_a_unit_s_entry_into_the_central_package_it_uses():
     """Another source's entry at a file of `used_in` is that use (its line kept); its entry at the central file joins."""
     model = {"ecosystem": "nuget", "name": "Serilog", "declared_in": "Directory.Packages.props", "version": "4.1.0",

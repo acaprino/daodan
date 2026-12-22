@@ -151,7 +151,7 @@ def package_declarations(raw) -> list[tuple[str, str, str | None, int | None, di
     """Expand only recorded declarations and their central use sites. No snapshot or project access."""
     out: list[tuple[str, str, str | None, int | None, dict]] = []
     for item in raw or ():
-        for place in [item.get("declared_in"), *(item.get("used_in") or ())]:
+        for place in dict.fromkeys((item.get("declared_in"), *(item.get("used_in") or ()))):  # a catalog's file can use it too
             path, line = _split_declared_in(place)
             sites = (item.get("use_sites") or {}).get(path)
             if sites:
