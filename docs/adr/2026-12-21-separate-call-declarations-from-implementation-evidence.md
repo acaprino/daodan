@@ -20,10 +20,10 @@ coverage is complete, exactly one concrete implementation is identified and no
 external or uncertain alternative remains. Keep `declaration_id` alongside the
 selected target.
 
-The [semantic reader](../../daodan/core/languages/semantic.py) marks a bodyless
-method declared directly by a Java, Kotlin or C# interface as a contract. Methods
+The [semantic reader](../../daodan/core/languages/semantic.py) marks a method
+without a body as a contract: an interface's, an abstract or a native one. Methods
 with their own bodies remain definitions, including default interface methods.
-Use the grammar's owner and body nodes for this distinction.
+Use the grammar's body node for this distinction.
 
 When the contract is known but the implementation is undecided, retain the
 declaration as the static target, list the supported `implementation_candidates`

@@ -19,10 +19,15 @@ map showed that one alone, as if the static analysis had known no other.
   record with no candidates, also when only the lexical resolver read the call. The link to the declaration stays,
   because it is proved. A contract of a package gives no link, and the one project implementation the analyzer names is
   a candidate: the body that runs can be the package's own.
-- **Only a declaration without a body of its own leaves a call open.** That is a method an interface or a trait
-  declares, a C prototype, a Python abstract method, and a method of a `typing.Protocol` whose body mypy calls trivial
-  (a docstring, `pass`, `...` or `raise NotImplementedError`). A call that builds a class or an enum variant reaches the
-  thing it builds, and a method with a body is a definition, whatever its class derives from.
+- **With no implementation known, a call is open only where the declaration leaves the body to another.** That is any
+  declaration without a body (a method of an interface or a trait, an abstract or a native method, a C prototype, a Go
+  function written in assembly), a function of a Python stub, a Python abstract method, and a method of a
+  `typing.Protocol` whose body mypy calls trivial (a docstring, `pass`, `...` or `raise NotImplementedError`). The names
+  `Protocol` and `abstractmethod` count when the file's imports lead to `typing` or `abc`, so a class of another library
+  called `Protocol` does not. A call that builds a class or an enum variant reaches the thing it builds.
+- **Any other method with a body is a definition**, whatever its class derives from. A call of it is open only where the
+  analyzer names an override. A `super()` call of a Python abstract method that has a body stays open, although it runs
+  that body.
 - **A path that meets an open call says so.** `flows.trace`, `flows.investigate` and the path cards read the gaps and
   the open calls together (`flows.open_links`). A trace lists the call among its gaps, is not `complete` and does not
   enter a candidate. An investigation follows each candidate at the cost of one uncertain step.
