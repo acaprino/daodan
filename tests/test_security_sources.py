@@ -88,6 +88,8 @@ def uv_lock(origin, our_lib=None):
       "/app/requirements.in -o /app/requirements.txt\nour-lib==1.9\n"}, "api", "api/main.py", None),
     ({"shared/requirements.in": INDEX, "shared/README.md": "x\n", "api/requirements.txt": "#    uv pip compile "
       "/app/shared/requirements.in -o /app/api/requirements.txt\nour-lib==1.9\n"}, "api", "api/main.py", CORP),
+    ({"api/deps.in": INDEX, "api/requirements.txt": "#    uv pip compile /home/ci/app/api/deps.in -o /tmp/x/requirements.txt\n"
+      "our-lib==1.9\n"}, "api", "api/main.py", CORP),
     # Two services share one of its files, and only the other one sets an index.
     ({"shared/requirements.in": "x\n", "shared/README.md": "x\n", "api/requirements.txt": "#    uv pip compile shared/requirements.in\n"
       "our-lib==1.9\n    # via x\n", "ml/requirements.in": f"{INDEX}torch\n", "ml/requirements.txt":
@@ -123,7 +125,8 @@ def uv_lock(origin, our_lib=None):
     ({"pyproject.toml": f'{PROJECT}[[tool.pdm.source]]\nname="corp"\nurl="{CORP}/simple"\n'}, ".", "main.py", CORP),
 ], ids=["shared file", "included file", "constraints", "constraint URL", "compiled file", "uv compiled file",
         "compiled from the root", "compiled on Windows", "compiled in a container",
-        "compiled in its folder", "compiled in its container", "compiled from a shared file", "compiled with others",
+        "compiled in its folder", "compiled in its container", "compiled from a shared file", "compiled in /tmp",
+        "compiled with others",
         "poetry PyPI", "poetry supplemental", "poetry lock", "poetry private lock", "nested service", "development file",
         "docs", "tools", "group", "folder",
         "unreadable lock", "index and lock", "index and unreadable lock", "script", "hash folder", "pdm"])
@@ -206,8 +209,10 @@ def deep_lock(depth=1200):
     ({"web/package.json": PACKAGE, "bad/package.json": {}, "bad/package-lock.json": {
         "packages": {"node_modules/x": {"name": 123, "version": "1.0.0", "resolved": f"{NPM}/x.tgz"}}}}, {}, None),
     ({"web/package.json": PACKAGE, "bad/package.json": {}, "bad/package-lock.json": deep_lock()}, {}, None),
-    # Only Yarn reads the .npmrc of a folder above its project. One without a lockfile can be a member of that folder.
-    ({"package.json": {"name": "root"}, "web/package.json": PACKAGE, "web/pnpm-lock.yaml": PNPM}, {".": [["*", CORP]]}, None),
+    # npm and Bun do not read the .npmrc of a folder above their project. Yarn does, and pnpm when that folder holds its
+    # workspace, where each member can have a lockfile. A folder without a lockfile can be a member of the one above.
+    ({"package.json": {"name": "root"}, "web/package.json": PACKAGE, "web/pnpm-lock.yaml": PNPM}, {".": [["*", CORP]]}, CORP),
+    ({"package.json": {"name": "root"}, "web/package.json": PACKAGE, "web/bun.lockb": "x"}, {".": [["*", CORP]]}, None),
     ({"package.json": {"name": "root"}, "web/package.json": PACKAGE, "web/package-lock.json": package_lock(None, **{
         "node_modules/x": {"version": "1.0.0", "resolved": f"{NPM}/x.tgz"}})}, {".": [["*", CORP]]}, None),
     ({"package.json": {"workspaces": ["web"]}, "web/package.json": PACKAGE}, {".": [["*", CORP]]}, CORP),
@@ -215,7 +220,7 @@ def deep_lock(depth=1200):
 ], ids=["member", "yarn beside npmrc", "yarn variable", "yarn private variable", "pnpm workspace", "pnpm default",
         "pnpm folder", "bun git", "bun github", "bun folder", "fork", "npm 6 github", "npm 6 no address",
         "npm 6 alias", "no address", "bundled", "npm 6 bundled", "yarn above", "pnpm root", "pnpm 7 address", "lock name", "deep lock",
-        "npmrc above pnpm", "npmrc above npm", "npmrc above a member", "npmrc above yarn"])
+        "npmrc above pnpm", "npmrc above Bun", "npmrc above npm", "npmrc above a member", "npmrc above yarn"])
 def test_an_npm_package_comes_from_where_its_lock_or_its_settings_take_it(database, tmp_path, files, npmrc, origin):
     def replay(commands, **_):
         return [{"returncode": 0, "stderr": "", "stdout": json.dumps(npmrc[command["cwd"]])}
@@ -341,8 +346,11 @@ CORP_LOCK = package_lock(f"{CORP}/x.tgz")
     ({"package.json": CONSUMER, "pnpm-lock.yaml": PNPM, "web/package.json": {"dependencies": {"ms": "^2"}},
       "web/package-lock.json": MS_LOCK, "api/package.json": FORK, "api/package-lock.json": FORK_LOCK},
      [tree("web")], None, "web/index.js", {"referenced": None}),
+    # The reader left out some packages of `web`, such as those of a pnpm catalog: it can have this one.
+    ({"web/package.json": CONSUMER, "web/pnpm-lock.yaml": MS, "api/package.json": FORK, "api/package-lock.json": FORK_LOCK},
+     [tree("api"), {**tree("web", "web/node_modules"), "partial": True}], None, "web/index.js", {"referenced": None}),
 ], ids=["private beside public", "public below private", "PnP workspace", "private above", "not installed", "stale lock",
-        "unknown above"])
+        "unknown above", "partly listed"])
 def test_a_project_with_a_lockfile_answers_for_itself_even_when_nothing_is_installed(
         database, tmp_path, files, trees, members, importing, origins):
     _, facts = record(tmp_path, {importing: f"import '{NAME}'\n", **files}, (npm_lock,))

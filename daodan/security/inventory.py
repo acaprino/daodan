@@ -190,10 +190,13 @@ class Origins:
         for space in facts.get("workspace", ()):
             if space["tool"] in ("npm", *node_workspaces.PROBES):
                 self.trees.update(dict.fromkeys((space["root"], *space.get("members", ())), space["root"]))
-        # The npm projects whose packages are known: one that is not among them is not in the project.
-        self.known = {self._root(row["root"]) for row in facts.get("node_installations", ()) if row["installed"]} | {
-            self._root(row["root"]) for row in facts.get("node_declarations", ())
-            if row.get("manager") == "npm" and row.get("locked")}
+        # The npm projects whose packages are known: one that is not among them is not in the project. `listed`: not even
+        # as a package that the reader of the installed ones left out.
+        locked = {self._root(row["root"]) for row in facts.get("node_declarations", ())
+                  if row.get("manager") == "npm" and row.get("locked")}
+        rows = [(self._root(row["root"]), row) for row in facts.get("node_installations", ())]
+        self.known = locked | {root for root, row in rows if row["installed"]}
+        self.listed = locked | self.known - {root for root, row in rows if row.get("partial")}
         self.answers = {}
         if not self.stated:
             return
@@ -227,7 +230,8 @@ class Origins:
     def _said(self, eco, name, *paths, alias=None):
         """(origin, does a lockfile say it is the public registry?). The nearest place that names the package, or whose
         lockfile holds it, decides, unless a nearer one sets a registry that is not public for its scope or for all.
-        Above the root of an npm project only the settings hold, and only Yarn's when its lockfile says the manager."""
+        Above the root of an npm project only the settings hold, and not for one that npm or Bun locked: Yarn reads them
+        there, and pnpm in the folder of its workspace."""
         scope = every = None
         for path in [path for path in paths if path] or ["."]:
             root, own = self._root(path) if eco == "npm" else None, True
@@ -242,7 +246,7 @@ class Origins:
                 if (url := scope or every) and not origins.public(eco, url):
                     return url, False
                 own = own and place != root
-                if not own and self.managers.get(root, "yarn") != "yarn":
+                if not own and self.managers.get(root) in ("npm", "bun"):
                     break
         return None, False
 
@@ -264,7 +268,7 @@ class Origins:
                 around = list(self._roots(here))
                 root = next((root for root in around if (eco, name, root) in self.installed
                              or name in self.stated.get((eco, root), ())),  # its lockfile names one that no row has
-                            None if self.known.issuperset(around) else near)
+                            None if self.listed.issuperset(around) else near)
             here = here if root in (near, None) else root
         elif eco == "pypi":
             root = next((place for place in _places(here) if place in self.files), None)

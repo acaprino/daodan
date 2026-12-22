@@ -39,16 +39,21 @@ function inventory(root, owner, queries) {
   function getChildren(parent) {
     const children = []
     for (const edge of parent.edgesOut.values()) {
+      if (parent !== owner && edge.dev) continue
       const spec = request(edge)
-      if (!spec?.registry || (parent !== owner && edge.dev)) continue
       const node = edge.to?.target
       if (node?.isWorkspace) continue
       if (!node) {
-        if (!edge.optional) missing++
+        if (spec?.registry && !edge.optional) missing++
         continue
       }
       const location = path.relative(process.cwd(), node.realpath)
       if (location.startsWith('..') || !location.split(path.sep).includes('node_modules')) continue
+      // Git, an archive or a pnpm catalog gives it: neither it nor what it brings is listed.
+      if (!spec?.registry) {
+        missing++
+        continue
+      }
       if (node.resolved && !publicTarball(node.resolved)) {
         missing++
         continue

@@ -35,7 +35,7 @@ from daodan.core.premap import shell
 from daodan.core.premap.origins import EVERY, LOCAL, disk_text, origin, registries, source, stated
 from daodan.core.paths import inside
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v12", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v13", "reader"
 PREFERRED = ("requirements.in", "requirements.txt")
 INDEXES = ("index_url", "extra_index_urls", "find_links")  # pip's option names (`dest`) for where packages come from
 
@@ -193,11 +193,12 @@ def _absolute(name: str) -> bool:
 def _places(rel: str, name: str, output: str | None) -> list[str]:
     """Where a `.in` file that the header of `rel` names can be, the likeliest first. `output`, what the command calls
     `rel`, says from where. Without it the command ran in the folder of `rel` or in one above, and an absolute path is
-    of the machine that ran it: the project can have the end of it."""
+    of the machine that ran it: the project can have the end of it. An output under another top folder, such as `/tmp`,
+    was moved later, or is of another mount: it does not say from where."""
     if _absolute(name):
-        if output and _absolute(output):
-            return [_join(_parent(rel), posixpath.relpath(name, _parent(output)))]
         parts = PurePosixPath(name).parts
+        if output and _absolute(output) and PurePosixPath(output).parts[:2] == parts[:2]:
+            return [_join(_parent(rel), posixpath.relpath(name, _parent(output)))]
         return ["/".join(parts[i:]) for i in range(1, len(parts))]
     folders = [str(folder) for folder in PurePosixPath(rel).parents]
     ran = [folder for folder in folders if output and _join(folder, output) == rel]
