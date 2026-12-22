@@ -1208,6 +1208,88 @@ def test_project_publications_share_only_the_app_checkout_and_isolate_partial_ta
     assert destination(other, other, other / "a") != destination(other, other, other / "b")
 
 
+def test_portable_card_keeps_a_conflict_and_a_reason_across_publication_retries(tmp_path):
+    from daodan.core import card_store, project_records
+
+    manifest = tmp_path / "snapshot" / "manifest.sqlite"
+    manifest.parent.mkdir()
+    path = tmp_path / "example.daodan"
+    source = {"tree_sha256": "c" * 64, "inventory_policy": "tracked", "git_commit": "a" * 40}
+    field = "/payload/purpose"
+
+    def read_card(purpose):
+        card_store.write_cards(card_store.default_cards_path(manifest), "root", [{
+            "symbol_id": "s1", "file": "src/a.py", "symbol": "run", "kind": "function", "body_hash": "b",
+            "interface_hash": "i", "effects_hash": "e", "callee_digest": "c", "payload": {"purpose": purpose}}])
+        return project_rows.from_envelope(_envelope(), HASHES) + project_records.rows(manifest, "root")
+
+    project_file.create(path, name="demo", source=source, analysis=ANALYSIS, author="daodan",
+                        rows=project_rows.assign(read_card("Queues a job"), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        card = project_file.find(db, "card:s1")
+        assert project_file.edit(db, object_id=card, field_path=field, value="Queues an invoice", author="ada",
+                                 base_rev=1, summary="Checked the billing contract") == 2
+        rows = read_card("Schedules the invoice")
+        other = {"daodan_version": "1.4.1", "config": {"run_id": "r2"}}
+        for _ in range(2):
+            assert project_file.analyse(db, rows=rows, hashes=HASHES, source=source,
+                                        analysis=other, author="daodan") == 3
+
+    portable = tmp_path / "copy.daodan"
+    project_file.copy(path, portable)
+    with closing(project_file.open_project(portable, write=True)) as db:
+        assert project_file.head(db) == 3
+        assert project_file.read(db, card, 1)["payload"]["purpose"] == "Queues a job"
+        assert project_file.read(db, card)["payload"]["purpose"] == "Queues an invoice"
+        manual = project_file.history(db)[1]
+        assert (manual["author"], manual["summary"]) == ("ada", "Checked the billing contract")
+        [conflict] = project_file.conflicts(db)
+        assert conflict["open"] and conflict["object_id"] == card and conflict["detected_rev"] == 3
+        assert conflict["incoming"]["value"] == "Schedules the invoice"
+        assert conflict["provenance"]["producer"] == "meta_code"
+        # A genuinely different run is evidence even when the fields are identical.
+        third = {"daodan_version": "1.4.1", "config": {"run_id": "r3"}}
+        assert project_file.analyse(db, rows=rows, hashes=HASHES, source=source, analysis=third, author="daodan") == 4
+        assert len(project_file.conflicts(db)) == 1
+
+
+def test_an_imported_card_cannot_put_a_secret_in_the_portable_copy(tmp_path, secretlint_token):
+    from daodan.core import card_store, project_records
+
+    manifest = tmp_path / "snapshot" / "manifest.sqlite"
+    manifest.parent.mkdir()
+    card_store.write_cards(card_store.default_cards_path(manifest), "root", [{
+        "symbol_id": "s1", "file": "src/a.py", "symbol": "run", "kind": "function", "body_hash": "b",
+        "interface_hash": "i", "effects_hash": "e", "callee_digest": "c",
+        "payload": {"purpose": "Check " + secretlint_token, "side_effects": ["writes the ledger"]}}])
+    manifest.with_name(project_records.FLOW_CARDS).write_text(json.dumps({
+        "cards": {"entry": {"name": "Settle", "text": "Check " + secretlint_token}}}), encoding="utf-8")
+    path = tmp_path / "example.daodan"
+    rows = project_rows.from_envelope(_envelope(), HASHES) + project_records.rows(manifest, "root")
+    project_file.create(path, name="demo", source={"git_commit": "a" * 40}, analysis=ANALYSIS, author="daodan",
+                        rows=project_rows.assign(rows, {}))
+    with closing(project_file.open_project(path)) as db:
+        [card] = project_records.kept(db, kind="card")
+        assert card["payload"]["purpose"].startswith("Check ")
+        assert card["payload"]["side_effects"] == ["writes the ledger"]
+        [flow] = project_records.kept(db, kind="flow_card")
+        assert flow["payload"]["name"] == "Settle"
+    assert secretlint_token.encode() not in path.read_bytes()
+
+
+@pytest.mark.parametrize("part", ["value", "summary"])
+def test_a_secret_in_an_edit_or_its_reason_never_reaches_the_project_file(tmp_path, secretlint_token, part):
+    path = _analysed(tmp_path)
+    with closing(project_file.open_project(path, write=True)) as db:
+        fields = {"value": "Billing", "summary": "Verified", part: secretlint_token}
+        with pytest.raises(ProjectError) as caught:
+            project_file.edit(db, object_id=_object(db, "module:core"), field_path="/name",
+                              author="ada", base_rev=1, **fields)
+        assert secretlint_token not in str(caught.value)
+        assert project_file.head(db) == 1
+    assert secretlint_token.encode() not in path.read_bytes()
+
+
 def test_cards_the_system_map_and_entry_decisions_are_versioned_records_with_producer_edits_and_history(tmp_path):
     """What a run keeps beside the map enters the project file as records (`project_records`): one object each,
     recognised by key, with the same versions, producers, confirmations, conflicts and history as a node."""

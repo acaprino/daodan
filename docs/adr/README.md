@@ -172,6 +172,7 @@ reasons live here.
 | 2026-12-05 | [Design the static start-discovery prototype after Netlify Build Info and Railpack](2026-12-05-design-static-start-discovery-after-netlify-build-info-and-railpack.md) | Accepted |
 | 2026-12-05 | [Do not use Alizer to choose the modules to start and observe](2026-12-05-do-not-use-alizer-to-choose-modules.md) | Accepted |
 | 2026-12-22 | [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md) | Accepted |
+| 2026-12-22 | [Record an identical publication only once](2026-12-22-record-an-identical-publication-only-once.md) | Accepted |
 | 2026-12-09 | [Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md) | Accepted |
 | 2026-12-09 | [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md) | Accepted |
 | 2026-12-11 | [Leave UI detection a stub with a declared gap until a person configures an engine](2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md) | Accepted |

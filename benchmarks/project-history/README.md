@@ -148,3 +148,24 @@ Ignoring line changes would leave an outdated source location in the current ver
 - Gaps are not measured. Their text can hold a line, and it is part of what identifies them.
 - The controlled shift edits recorded data and says nothing on how often lines move in live repositories.
 - SQLite page allocation affects byte counts.
+
+## D14.2 · Manual changes on a portable copy
+
+[Regression cases](../../tests/test_codebase_map_project_file.py) use the
+real card store and a SQLite backup. A person changes a purpose and gives
+a reason. The next analysis supplies a third value. After publishing it
+twice, close the database, copy it and reopen the copy.
+
+Require one conflict, the original value, the manual choice with author
+and reason, and the incoming value with its producer. The retry must leave
+the revision at three. A distinct run with the same values must reach four.
+A synthetic credential must stay out of manual text, the reason and
+imported symbol and flow cards.
+
+[Before](https://modal.com/apps/alfio-caprino/main/ap-alDHJvzOztIFMNIOfRuQ3z)
+the retry added a revision, an imported card contained the synthetic token,
+and neither form of manual submission was refused. The [first checks](https://modal.com/apps/alfio-caprino/main/ap-fabAM8zr5cITeeDcKOn4oF)
+covered the transaction and the card store. After extending the check to
+all record stores, [four test groups](https://modal.com/apps/alfio-caprino/main/ap-eblE90WrrpMkZy3vGtP5SG)
+returned exit code zero. The Modal service logs preserve those exit codes.
+The local client disconnected before collecting the combined count.

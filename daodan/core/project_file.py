@@ -250,6 +250,10 @@ def commit(db: sqlite3.Connection, *, expected_head: int, kind: str, author: str
         current = head(db)
         if current != expected_head:
             raise ProjectError(f"la testa è cambiata, rileggi: attesa {expected_head}, trovata {current}")
+        if (kind == "analysis" and analysis is not None and not (opened or closed or edits or conflicts or resolved)
+                and _same_run(db, current, source, analysis, author)):
+            db.execute("COMMIT")
+            return current
         if analysis is not None:
             analysis_id = _analysis(db, source, analysis)
         elif analysis_id is None:
@@ -298,6 +302,21 @@ def _begin(db: sqlite3.Connection) -> None:
     order; the pragma ends with the transaction."""
     db.execute("BEGIN IMMEDIATE")
     db.execute("PRAGMA defer_foreign_keys=ON")
+
+
+def _same_run(db, rev, source, analysis, author):
+    """Recognize only a repeated publication with a full source inventory, under the head lock."""
+    config = analysis.get("config")
+    if not source or not source.get("tree_sha256") or not isinstance(config, dict) or not config.get("run_id"):
+        return False
+    if set(source) - set(SOURCE) or source_of(db) != {key: source.get(key) for key in SOURCE}:
+        return False
+    previous = db.execute(
+        "SELECT a.daodan_version, a.config_json, a.started_at FROM revisions r JOIN analyses a USING (analysis_id)"
+        " WHERE r.rev = ? AND r.kind = 'analysis' AND r.author = ?", (rev, author)).fetchone()
+    return bool(previous and previous[0] == analysis["daodan_version"]
+                and previous[1] == json.dumps(config, sort_keys=True)
+                and (not analysis.get("started_at") or previous[2] == analysis["started_at"]))
 
 
 def _analysis(db: sqlite3.Connection, source: dict, analysis: dict) -> int:
@@ -911,6 +930,10 @@ def edit(db: sqlite3.Connection, *, object_id: str, field_path: str, value, auth
     if now is None:
         raise ProjectError(f"nessun oggetto attivo {object_id} nella revisione {base_rev}")
     chosen = _ABSENT if value is ABSENT else _present(value)
+    from daodan.core import secret_mask
+    proposed = {"choice": chosen, "reason": summary}
+    if secret_mask.tool_result(proposed) != proposed:
+        raise ProjectError("Il valore o la motivazione contiene un segreto o non è verificabile.")
     fields = _put(now["fields"], field_path, chosen)
     earlier = _choice(db, base_rev, object_id, field_path)
     return commit(db, expected_head=base_rev, kind="manual", author=author, summary=summary or f"modifica di {field_path}",

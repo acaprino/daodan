@@ -135,13 +135,23 @@ _READERS = (("card", _cards), ("flow_card", _flow_cards), ("map_node", _system_m
 def rows(manifest: Path | str, root: str) -> list[dict]:
     """The rows `record` of what the run of `manifest` keeps beside the map, for the project at `root` (the
     snapshot's root, by which the card store is read), with a gap for each store that cannot be read."""
+    from daodan.core import secret_mask
+
     manifest = Path(manifest)
     out: list[dict] = []
     for kind, read in _READERS:
         try:
-            out += read(manifest, root)
+            batch = read(manifest, root)
+            if not batch:
+                continue
+            # Check the store once before reconciliation. A masked key cannot identify a previous object.
+            checked = secret_mask.tool_result({"records": batch}).get("records")
+            if checked is None or any(a["key"] != b["key"] for a, b in zip(batch, checked, strict=True)):
+                raise ValueError("unverifiable record identity")
+            out.extend(checked)
         except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as error:
-            reason = f"{WRITERS[kind]}: lo store non si legge ({type(error).__name__}: {error})"[:300]
+            # An error message can quote the private value it could not parse.
+            reason = f"{WRITERS[kind]}: lo store non si legge ({type(error).__name__})"
             out.append({"key": f"gap:records:{kind}", "kind": "gap", "provenance": "analysis",
                         "fields": {"subject_id": None, "description": reason, "cause": "store non leggibile",
                                    "remedy": None}})

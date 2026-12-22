@@ -203,6 +203,18 @@ envelope exposes `meta.pipeline` when recorded. A revision without a record supp
 
 The history, one row per change.
 
+Each distinct analysis has its own revision. [Retrying the same publication](../adr/2026-12-22-record-an-identical-publication-only-once.md)
+can return the current analysis revision. The writer checks the head, source
+inventory, author, configuration, run identifier, version and any supplied
+start time under the write lock. Any changed object, manual edit or change
+of conflict state prevents reuse.
+
+Before persisting a manual choice, the writer checks its value and reason
+against the local secret catalogue. A detected secret or failed check
+rejects the edit without storing the input. Run records such as symbol
+and flow cards are masked before reconciliation. An unreadable batch or a
+masked identity produces a gap with no raw diagnostic text.
+
 | Column | Type | Meaning |
 |---|---|---|
 | `rev` | INTEGER, key | progressive number, valid inside this copy only |

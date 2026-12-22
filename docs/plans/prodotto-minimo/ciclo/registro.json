@@ -3339,33 +3339,49 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "Ripetere la stessa pubblicazione completa non crea revisioni vuote. Una nuova analisi conserva la propria identità anche a valori uguali. Il controllo locale rifiuta modifiche manuali e motivazioni con segreti e maschera i record importati prima della scrittura. Quattro gruppi di verifica terminati con codice zero e cinque controlli mirati superati.",
    "criteri": [
     {
      "testo": "Fonte, autore, motivazione e valore precedente restano distinguibili",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Dopo chiusura e riapertura della copia SQLite della scheda si distinguono il produttore meta_code, la scelta di Ada, la motivazione e il primo valore."
     },
     {
      "testo": "Un conflitto irrisolto è visibile",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Il terzo valore resta nel conflitto irrisolto. La scelta manuale resta nella scheda corrente. Un nuovo run identico non aggiunge un secondo conflitto."
     },
     {
      "testo": "Una rilettura identica non crea revisioni spurie",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "La pubblicazione ripetuta dello stesso run resta alla revisione 3. Con un identificativo distinto si arriva alla 4. Il controllo avviene nella transazione dopo aver verificato la testa."
     },
     {
      "testo": "Nessun segreto entra nel file",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "La credenziale sintetica rilevata dal catalogo locale non compare nei byte del file né nel messaggio di rifiuto. Verificati testo, motivazione manuale, scheda di simbolo e di flusso."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/project-history/README.md",
+    "docs/specs/project-file.md",
+    "docs/adr/2026-12-22-record-an-identical-publication-only-once.md",
+    "tests/test_codebase_map_project_file.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-alDHJvzOztIFMNIOfRuQ3z",
+    "https://modal.com/apps/alfio-caprino/main/ap-eblE90WrrpMkZy3vGtP5SG",
+    "https://modal.com/apps/alfio-caprino/main/ap-Xvm6XdcXQe6dLB7LsaOhp8"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 62,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Ripetere la stessa pubblicazione completa non crea revisioni vuote. Una nuova analisi conserva la propria identità anche a valori uguali. Il controllo locale rifiuta modifiche manuali e motivazioni con segreti e maschera i record importati prima della scrittura. Quattro gruppi di verifica terminati con codice zero e cinque controlli mirati superati."
+    }
+   ]
   },
   {
    "codice": "D15.1",
@@ -6392,6 +6408,17 @@
    "testa": "9de7419a73906b662049748602d2b03942c6606b",
    "eseguite": [
     "D15.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 62,
+   "data": "2026-12-22",
+   "testa": "87bd8c50cc37ecac84794e878f105d788800bd23",
+   "eseguite": [
+    "D14.2"
    ],
    "chiuse": [],
    "riparazione": false,
