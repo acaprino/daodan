@@ -1,4 +1,5 @@
-"""Exercise the D05.2 benchmark on data only. No project build, restore or indexer."""
+"""Exercise the call benchmarks on data only. No project build, restore or indexer."""
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -130,7 +131,7 @@ def test_native_interface_correction_keeps_the_same_edges():
 
 
 def test_the_graph_keeps_each_saved_answer_and_chooses_no_candidate():
-    """D08.2 over the 20 calls. No W3 trace is recorded yet, and a missing one stays missing."""
+    """D08.2 over the edited sites. This control has no observations, only simulations."""
     saved = {(call["case"], call["scenario"]): call for record in observations("native-edited.jsonl")
              for call in record["calls"]}
     rows = {(row["case"], row["scenario"]): row for row in observations("graph-calls.jsonl")}
@@ -177,3 +178,56 @@ def test_the_graph_replay_reads_a_pinned_commit_and_reports_what_each_site_keeps
     [still_open] = row["graph"]["open"]
     assert still_open["status"] == "uncertain" and len(still_open["candidates"]) == 1
     assert row["simulated"]["open_unchanged"] and [edge["status"] for edge in row["simulated"]["added"]] == ["observed"]
+
+    original = ImplementationTests.SOURCES["app/use.ts"].encode()
+    record = {"case": "sample", "commit": commit, "edits": {"app/use.ts": hashlib.sha256(b"\n" + original).hexdigest()},
+              "calls": [{**call, "admissible_or_examples": "app/web.ts:3"}]}
+    trace = {"line": 4, "column": 11, "events": 1, "observer": "recorder", "targets": ["app/web.ts:3"]}
+    panel = {"case": "sample", "commit": commit, "state": "ran", "run": "one",
+             "calls": [{**call, "line": "4", "result": "confirmed", "traces": [trace]}]}
+    [row] = graph_calls.measure(record, tmp_path, panel)
+    assert row["observation"]["locations"] == trace["targets"] and "simulated" not in row
+    trace["column"] += 1
+    with pytest.raises(ValueError, match="callee"):
+        list(graph_calls.measure(record, tmp_path, panel))
+    record["edits"]["app/use.ts"] = "wrong"
+    with pytest.raises(ValueError, match="unexpected edit"):
+        list(graph_calls.measure(record, tmp_path, panel))
+
+
+def test_original_sites_keep_only_destinations_in_the_recorded_runs():
+    projects = {name: case for name, case in native.sample().items() if case["calls"]}
+    panels = observations("observed-calls.jsonl")
+    links = observations("graph-observed.jsonl")
+    assert len(panels) == len(projects) == 10 and {p["case"] for p in panels} == projects.keys()
+    by_site = {(row["case"], row["scenario"]): row for row in links}
+    assert len(links) == len(by_site) == 20
+    for panel in panels:
+        case = projects[panel["case"]]
+        assert case["commit"] == panel["commit"] and panel["run"] and panel["daodan"]
+        batches = {batch["batch"]: batch for batch in panel.get("suites", [])}
+        for label, site in zip(case["calls"], panel["calls"], strict=True):
+            row = by_site[panel["case"], label["scenario"]]
+            assert row["commit"] == case["commit"] and not row["lost"] and not row["unsupported"]
+            for field in ("language", "scenario", "file", "line", "call"):
+                assert label[field] == site[field] == row[field]
+            found = row["observation"]
+            assert "simulated" not in row and found["run"] == panel["run"] and found["result"] == site["result"]
+            assert found["open_unchanged"] and found["static_kept"]
+            targets = set()
+            for event in site["traces"]:
+                batch = batches[event["batch"]]
+                assert panel["state"] == batch["state"] == "ran" and batch["sites"] >= event["events"] > 0
+                assert event["observer"].startswith(batch["observer"] + "@")
+                assert event["line"] == int(site["line"]) and event["column"] >= 0
+                targets.update(event["targets"])
+            assert sorted(targets) == found["locations"] and len(targets) == len(found["edges"])
+            assert all(e["generators"] == ["run"] and e["status"] == "observed" for e in found["edges"])
+            if targets:
+                extra = targets - set(label["admissible_or_examples"].split())
+                assert site["result"] == ("review-target" if extra else "confirmed")
+                assert extra <= set(row["static"]["candidates"])
+            elif panel["state"] == "blocked":
+                assert site["result"] == panel["cause"] and not site["traces"]
+            else:
+                assert site["result"] not in ("confirmed", "review-target")

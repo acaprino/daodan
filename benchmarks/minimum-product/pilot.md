@@ -189,3 +189,41 @@ lockfile. Pocket ID reported missing front-end artifacts. Umami
 needed database configuration and credentials. These controls give
 no basis for changing the package manager, permissions or restore
 validation. Repeat with `--groups base-1 --only pocket-id,umami`.
+
+## Observed calls at 51e151a4e
+
+[First run](https://modal.com/apps/alfio-caprino/main/ap-jU6IS427vobQ6U2C2krR6T) · [Receipts and per-site evidence](results/observed-calls.jsonl) · [Graph check](w4.md#recorded-runs-at-the-original-revisions)
+
+The ten attempts took 7,168 VM seconds, including the two lost streams.
+The run used no model and returned no invoice. The public records contain
+the run ID, pins, batch, tool, state, counts and target coordinates.
+Host approvals and full process logs stay outside the published evidence.
+These are the original files. W2 measured the callers with an extra newline.
+
+| Project | Direct | Dispatch |
+| --- | --- | --- |
+| Ardalis | `AddLoggerConfigs` in the web project, one of the two static candidates | No event for `SendEmailAsync`. One test project could not start. |
+| Atuin | Lost VM stream | Lost VM stream |
+| Chi | `Find` reached the concrete mux | `ServeHTTP` in chain.go, one observed handler |
+| cJSON | No event at the labelled `cJSON_ParseWithOpts` site | An external allocator was observed. No project hook was proved. One test command failed. |
+| GeoLibre | Lost VM stream | Lost VM stream |
+| JavaPoet | `ClassName.get` at line 218 | Six concrete `emit` destinations, including the base method. The suite returned 1 after recording events. |
+| Klaxon | `convertToJsonObject` in JsonValue.kt | Thirteen `canConvert` declarations, reviewed below |
+| Linkding | No JavaScript suite in the plan | Same missing suite |
+| NormCap | Pytest exited 4. Setup activity never reached `_copy`. | No event at `copy` |
+| TinyXML2 | `StringEqual` in the header. The separate external event is unresolved. | Five concrete `Accept` destinations |
+
+**Manual review.** The Klaxon receipt retains `review-target`. At the
+pinned commit, each of the 13 declarations is an override of
+`canConvert`. Two belong to DefaultConverter and EnumConverter and 11
+to test code. Every location appears among the W2 candidates after the
+line adjustment. Count this one dispatch site once. A test converter
+observed here does not establish use in production.
+
+The first ten attempts support **5/10 direct and 4/10 dispatch** sites.
+Four direct sites overlap the nine W2 confirmations. The additional
+direct site and four dispatch sites give **5/11 recoveries**. There
+are 30 project destinations and no unsupported project target in
+the reviewed traces. Eleven sites have no confirmed project target
+in this panel. Four of those have no receipt at all. The separate
+graph comparison retains the static evidence for unexercised paths.

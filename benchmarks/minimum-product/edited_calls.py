@@ -15,17 +15,17 @@ from daodan.core import edge_store, pipeline, snapshot
 from daodan.core.snapshot_store import open_snapshot
 
 
-def shifted(rows):
+def shifted(rows, offset=1):
     """Update targets as well as callers. Two sites in one file shift by one line each."""
     files = {row["file"] for row in rows}
 
     def location(label):
         path, line = label.rsplit(":", 1)
-        return f"{path}:{int(line) + 1}" if path in files else label
+        return f"{path}:{int(line) + offset}" if path in files else label
 
     shifted_rows = []
     for row in rows:
-        updated = {**row, "line": str(int(row["line"]) + 1),
+        updated = {**row, "line": str(int(row["line"]) + offset),
                    "admissible_or_examples": " ".join(map(location, row["admissible_or_examples"].split()))}
         # A previous observation also names targets outside the labelled examples.
         if row.get("target"):

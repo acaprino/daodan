@@ -2758,7 +2758,8 @@
     "https://modal.com/apps/alfio-caprino/main/ap-VxYPwKn3lVp5RR4PJcFydq",
     "https://modal.com/apps/alfio-caprino/main/ap-MlZJPKAydEJvjes4c0XcE0",
     "https://modal.com/apps/alfio-caprino/main/ap-rmNt4n883IG6uVkgUFdf0H",
-    "https://modal.com/apps/alfio-caprino/main/ap-jU6IS427vobQ6U2C2krR6T"
+    "https://modal.com/apps/alfio-caprino/main/ap-jU6IS427vobQ6U2C2krR6T",
+    "benchmarks/minimum-product/results/observed-calls.jsonl"
    ],
    "madre": null,
    "storia": [
@@ -2779,6 +2780,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Ricevute 8 misure su 10. Per Atuin e GeoLibre il canale di lettura si interrompe dopo oltre 50 minuti. Interrogo lo stato della stessa esecuzione prima della lettura. Nessun riavvio automatico o aumento dei limiti."
+    },
+    {
+     "giro": 55,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "Prime 10 VM, 7.168 secondi inclusi i due flussi interrotti. Pubblicati i venti esiti con identificativi di corsa. Cinque chiamate dirette e quattro dispatch osservati, cinque recuperi su undici. Ricontrollate le tredici destinazioni di canConvert. In corso il recupero delle due sole ricevute perse."
     }
    ]
   },
@@ -2860,7 +2867,10 @@
    "prove": [
     "https://github.com/acaprino/daodan/pull/162",
     "benchmarks/minimum-product/w4.md",
-    "docs/adr/2026-12-21-keep-the-destinations-a-call-leaves-open-beside-the-links.md"
+    "docs/adr/2026-12-21-keep-the-destinations-a-call-leaves-open-beside-the-links.md",
+    "benchmarks/minimum-product/results/graph-observed.jsonl",
+    "https://modal.com/apps/alfio-caprino/main/ap-0YLNdEYUBZPXR2Aqq8rY6A",
+    "https://modal.com/apps/alfio-caprino/main/ap-Ib5K7CvRBz4aUMY2XHY0yF"
    ],
    "madre": null,
    "storia": [
@@ -2869,6 +2879,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "22 dicembre 2026. PR #162. Le destinazioni che una chiamata lascia aperte restano nel grafo come candidate. I percorsi che le incontrano non risultano più completi. Sulle 20 chiamate nessuna destinazione persa e 10 siti aperti su 10 segnalati. Un puntatore a funzione di cJSON resta senza segno nel grafo. Mancano il confronto con i grafi di riferimento e le osservazioni di D07.4."
+    },
+    {
+     "giro": 55,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "Confronto W2 e W3 ai commit originali, verificando l’hash delle modifiche W2 e le coordinate del chiamato. Il grafo mantiene i 16 collegamenti statici, 10 siti aperti e le 30 destinazioni osservate. Unione delle prove su 14/20 siti. Restano il confronto con i grafi di riferimento e la chiusura dei due recuperi."
     }
    ]
   },
@@ -6225,6 +6241,18 @@
    "testa": "859b059051b4a349b808532fab1b91e54fe3f4c7",
    "eseguite": [
     "D08.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 55,
+   "data": "2026-12-22",
+   "testa": "d4486dc8ac64b3a4c2453f448747a44702db5a1b",
+   "eseguite": [
+    "D07.4",
+    "D08.2"
    ],
    "chiuse": [],
    "riparazione": false,
