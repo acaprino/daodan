@@ -14,6 +14,7 @@ function's body, which runs only where the script calls it.
 """
 from __future__ import annotations
 
+import posixpath
 import re
 
 from daodan.core.languages import _treesitter
@@ -233,3 +234,21 @@ def direct_commands(script: str, *, prefix: bool = False):
         else:
             if group:
                 yield group
+
+
+def chdir(words, cwd):
+    if (cwd is None or len(words) != 2 or words[1].startswith(("/", "~", "-"))
+            or any(c in words[1] for c in "$`*?[")):
+        return None
+    target = posixpath.normpath(posixpath.join(cwd, words[1]))
+    return None if target == ".." or target.startswith("../") else target
+
+
+def folder(script, cwd):
+    """The leading literal directory changes in this shell. A computed target cannot bind a suite."""
+    for group in direct_commands(script):
+        for _, words in group:
+            if words[:1] != ["cd"]:
+                return cwd
+            cwd = chdir(words, cwd)
+    return cwd

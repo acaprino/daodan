@@ -323,6 +323,35 @@ def test_the_offers_of_a_suites_other_job_are_in_the_folder_its_shell_is_in():
         assert offer["cwd"] == "web" and offer["run"] == "uv pip install -r requirements-int.txt"
 
 
+def test_an_install_lost_before_a_suites_first_run_is_still_offered_at_its_second():
+    """After another command, or for another Ubuntu, Daodan does not run it: the person can still choose it."""
+    steps = [{"daodanUbuntu": True, "run": run} for run in ("pip install -r requirements.txt", "sudo apt-get install -y libpq-dev",
+                                                            "pytest tests/unit", "pytest tests/integration")]
+    record = workflow(steps)
+    assert [step.get("packages") for step in record["ci_steps"] if step.get("optional")] == [["libpq-dev"]]
+    assert [one["name"] for one in record["packages"]] == ["libpq-dev"] and record["gaps"] == []
+
+
+def test_a_start_keeps_the_packages_of_the_job_that_installs_its_project():
+    """The same package is offered to the suite of an earlier job: the offer a start takes by itself stays."""
+    install = "sudo apt-get install -y ffmpeg"
+    doc = {"jobs": {name: {"runs-on": "ubuntu-latest", "daodanUbuntu": True, "steps": [
+        {"daodanUbuntu": True, "run": run} for run in runs]} for name, runs in (
+            ("unit", ["pytest"]), ("integration", [f"{install}\npytest tests/integration"]), ("build", [install, "pip install ."]))}}
+    facts, _ = renovate._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""},
+                                   lambda _: None, [TEST])
+    assert [step.get("project") for step in facts["ci_steps"] if step.get("packages")] == [True]
+
+
+def test_two_jobs_that_change_to_the_same_folder_give_one_installation():
+    web = {**TEST, "root": "web", "declared_in": "web/pyproject.toml"}
+    setup = ["cd web", "sudo apt-get install -y libpq-dev", "pip install -r requirements.txt"]
+    github = workflow([{"daodanUbuntu": True, "run": "\n".join(lines)} for lines in (setup, ["cd web", "pytest"]) * 2],
+                      tests=[web])
+    for record in (github, gitlab(web, a={"script": [*setup, "pytest"]}, b={"script": [*setup, "pytest"]})):
+        assert not [step for step in record["ci_steps"] if step.get("optional")]
+
+
 def test_a_suites_run_in_a_compose_service_leaves_the_offers_of_a_later_step_of_its_own():
     record = workflow([{"daodanUbuntu": True, "run": run} for run in (
         "sudo apt-get install -y liba", "docker compose run app pytest", "pytest")])

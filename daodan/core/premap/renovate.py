@@ -93,7 +93,7 @@ from daodan.core.premap.module_graph import declared_image
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
 CACHE_KEYS = (
     "npm-registry-aliases-v3",
-    "ci-prerequisites-v8",
+    "ci-prerequisites-v9",
     "workflow-triggers-v4",
     "yarn-origins-v2",
     "package-roles-v1",
@@ -517,24 +517,6 @@ def _runner(command: list[str], runners) -> str | None:
     return runner
 
 
-def _chdir(words, cwd):
-    if (cwd is None or len(words) != 2 or words[1].startswith(("/", "~", "-"))
-            or any(c in words[1] for c in "$`*?[")):
-        return None
-    target = posixpath.normpath(posixpath.join(cwd, words[1]))
-    return None if target == ".." or target.startswith("../") else target
-
-
-def _cd(script, cwd):
-    """The leading literal directory changes in this shell. A computed target cannot bind a suite."""
-    for group in shell.direct_commands(script):
-        for _, words in group:
-            if words[:1] != ["cd"]:
-                return cwd
-            cwd = _chdir(words, cwd)
-    return cwd
-
-
 def _matrix_argument(node, words, matrix, indices):
     """Only a standalone final Actions argument after a simple, literal command.
 
@@ -580,7 +562,7 @@ def _alternatives(job, commands, matrix=None):
             if words[:1] == ["cd"]:
                 if direct is None:
                     direct = {part.start_byte for group in shell.direct_commands(script) for part, _ in group}
-                cwd = _chdir(words, cwd) if node.start_byte in direct else None
+                cwd = shell.chdir(words, cwd) if node.start_byte in direct else None
                 continue
             site = {"declared_in": place, "line": node.start_point.row + 1,
                     "bytes": [node.start_byte, node.end_byte], "cwd": cwd}
@@ -599,7 +581,7 @@ def _alternatives(job, commands, matrix=None):
 def _gitlab_folders(lines):
     cwd = "."
     for _, script in lines:
-        cwd = _cd(script, cwd) if cwd is not None else None
+        cwd = shell.folder(script, cwd) if cwd is not None else None
         yield cwd
 
 
@@ -696,7 +678,8 @@ def _ci_tests(rel: str, doc, tests: list[dict], read, runners: list[str], resolv
                 continue
             if resolved is not None and (_applies(job) and _applies(step)) != resolved:
                 continue
-            entry = _declared(f"{rel}#jobs.{job_id}.steps.{index}", script, _cd(script, cwd), [*tests, *found], read, runners)
+            entry = _declared(f"{rel}#jobs.{job_id}.steps.{index}", script, shell.folder(script, cwd), [*tests, *found],
+                              read, runners)
             found += [entry] if entry else []
     return found
 
@@ -729,7 +712,7 @@ def _setup_tools(rel, doc, gaps):
             folder = str(step.get("working-directory") or _directory(job) or _directory(doc) or ".")
             uses = str(step.get("uses") or "").partition("@")[0]
             script = step.get("run")
-            if isinstance(script, str) and ("${{" in script or _cd(script, folder) is None):
+            if isinstance(script, str) and ("${{" in script or shell.folder(script, folder) is None):
                 gaps.append({"kind": "model_partial", "path": place,
                              "detail": "Computed CI command or directory. Check the resolved workflow step."})
             if not uses.startswith("actions/setup-"):
@@ -778,7 +761,7 @@ def _ci_builds(rel: str, doc) -> list[dict]:
             if not isinstance(script, str):
                 continue
             cwd = posixpath.normpath(str(step.get("working-directory") or folder or "."))
-            found.extend(_docker_commands(path, script, _cd(script, cwd)))
+            found.extend(_docker_commands(path, script, shell.folder(script, cwd)))
     return found
 
 
@@ -962,15 +945,16 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
         if job.get("daodanUbuntu") is False:
             continue
         steps = [step if isinstance(step, dict) and step.get("daodanUbuntu") is not False else {} for step in job["steps"]]
-        folder, shell = _directory(job) or where, _shell(job) or default
+        folder, program = _directory(job) or where, _shell(job) or default
         cwds = [posixpath.normpath(str(step.get("working-directory") or folder or ".")) for step in steps]
         # where each step's own `cd`s leave it, None in a folder Daodan cannot tell
-        folders = [_cd(step["run"], cwd) if isinstance(step.get("run"), str) else None for step, cwd in zip(steps, cwds)]
+        folders = [shell.folder(step["run"], cwd) if isinstance(step.get("run"), str) else None
+                   for step, cwd in zip(steps, cwds)]
         tested = [_tests_of(step["run"], cwd, tests, read) if isinstance(step.get("run"), str) else []
                   for step, cwd in zip(steps, folders)]
         inside = [_composed_tests(step["run"], tests, read) if isinstance(step.get("run"), str) else []
                   for step in steps]
-        installs = [_ubuntu(step, cwd, shell) for step, cwd in zip(steps, cwds)]
+        installs = [_ubuntu(step, cwd, program) for step, cwd in zip(steps, cwds)]
         platform = _apt_platform(job)
         # A preceding shell step can change the archives, add keys or guard an install.
         first_other = next((i for i, step in enumerate(steps)
@@ -980,7 +964,7 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
         unlinked = last_test == -1
         offered = set()  # (step, suite): the step's installations are that suite's offer
         named = set()  # the steps whose installations Daodan does not take are said (`_unread_apt`)
-        taken = {}  # suite: the job's step that runs it first, with whose steps its installations are chosen
+        taken = {}  # suite: the job's step that runs it first
         wanted = sorted({name for step, (names, _) in zip(steps, installs)
                          if _applies(job) and step.get("daodanUbuntu") is True for name in names}) if (
             unlinked and tests) else []
@@ -1001,14 +985,16 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                 named.add(number)
                 facts.extend(gap)
 
-        def offer(number, suite, cause=None):
-            """Offer a step's installations to a suite Daodan does not run them for, and name the others."""
+        def offer(number, suite, cause=None, said=False):
+            """Offer a step's installations to a suite, with `cause` beside the APT ones, and name those Daodan cannot
+            offer. `said`: a gap has both already."""
             if (number, suite) not in offered and folders[number] is not None:
                 offered.add((number, suite))
                 facts.extend(row for row in _unlinked(
                     f"{rel}#jobs.{job_id}.steps.{number}", folders[number], installs[number],
-                    cause if installs[number][0] else None, suite) if row not in facts)
-            unread(number)
+                    cause if installs[number][0] and not said else None, suite) if row not in facts)
+            if not said:
+                unread(number)
 
         for index in range(len(steps)):
             here = f"{rel}#jobs.{job_id}.steps.{index}"
@@ -1027,8 +1013,10 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
             for entry, service, command, sets in [(entry, None, None, sets) for entry, sets in tested[index]] + [
                     (*item, {}) for item in inside[index]]:
                 if entry["declared_in"] in claimed:
-                    for number in range(taken.get(entry["declared_in"], -1) + 1, index + 1):  # the test step's own too
-                        offer(number, entry["declared_in"], platform)
+                    # The test step's own too. One this job runs for the suite is no offer (`installations`), and what
+                    # is lost of the steps before the suite's first run has its cause there.
+                    for number in range(index + 1):
+                        offer(number, entry["declared_in"], platform, said=number <= taken.get(entry["declared_in"], -1))
                     continue
                 if not eligible:
                     # Unresolved is not absent: the job's literal installations up to its test step are offered,
@@ -1040,8 +1028,7 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                         offer(number, entry["declared_in"])
                     continue
                 claimed.add(entry["declared_in"])
-                if not service:  # else Daodan runs no step of the job, and a later test step still has its offers
-                    taken[entry["declared_in"]] = index
+                taken[entry["declared_in"]] = index
                 why = service and (f"the job runs its tests in `{shlex.join(command)}`, inside the container of its "
                                    f"Compose service {service}, which Daodan does not start")
                 moves_apt = not platform and steps[index].get("daodanUbuntu") is True and any(
@@ -1050,7 +1037,7 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                 for number in range(index):
                     fact = None if tested[number] else _step_fact(
                         f"{rel}#jobs.{job_id}.steps.{number}", steps[number], cwds[number],
-                        {**top, **_env(job), **_env(steps[number])}, shell)
+                        {**top, **_env(job), **_env(steps[number])}, program)
                     packages, remainder = installs[number]
                     if (fact and not packages and moves_apt and steps[number].get("daodanUbuntu") is True
                             and remainder and "run" in fact):

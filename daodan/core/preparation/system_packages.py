@@ -285,11 +285,13 @@ def citation(step: dict) -> str:
 
 def installations(steps, tests) -> tuple[list[dict], list[dict]]:
     """Keep ordered CI steps for execution. Report each installation with its suite's root and original site."""
+    from daodan.core.premap import shell
     roots = {test["declared_in"]: test.get("root") or "." for test in tests
              if isinstance(test, dict) and test.get("declared_in")}
     found, owner, redundant, bound = {}, {}, set(), set()
-    # Prefer the bound step to a standalone job inheriting the same setup (GitLab default.before_script).
-    for step in sorted(steps, key=lambda s: bool(s.get("optional"))):
+    # Prefer the bound step to a standalone job inheriting the same setup (GitLab default.before_script), and of two
+    # equal offers the one a start takes by itself (`project`).
+    for step in sorted(steps, key=lambda s: (bool(s.get("optional")), not s.get("project"))):
         if step.get("cause") or step.get("test"):
             continue
         cwd = step.get("cwd") or "."
@@ -298,7 +300,8 @@ def installations(steps, tests) -> tuple[list[dict], list[dict]]:
         if entries is None:
             entries = ({"argv": words, "declared_in": citation(step)} for words in declared(step))
         for entry in entries:
-            identity = key(root, entry["argv"], cwd)
+            # An offer stands in the folder its shell is in, a step in the one its shell starts in.
+            identity = key(root, entry["argv"], shell.folder(step.get("run") or "", cwd) or cwd)
             if not step.get("optional"):
                 bound.add((identity, step.get("tests")))
             elif (identity, step.get("tests")) in bound or identity in found and (
@@ -323,6 +326,6 @@ def packages(prepares: list[dict]) -> list[dict]:
 
 
 def key(root, words, cwd=None):
-    """Match the same installation across inherited setup, standalone jobs and proposals."""
+    """Match the same installation across inherited setup, standalone jobs and proposals. APT's needs no folder."""
     canonical = invocation(words)
-    return root, cwd or root, tuple(canonical if canonical else words)
+    return root, root if requested(words) is not None else cwd or root, tuple(canonical if canonical else words)

@@ -1714,9 +1714,10 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                              message=f"{entry}: {len(retry)} runs of the tests in the container")
                 # Preserve raw outputs from each batch and attempt.
                 output = folder / f"retry-{cached['attempt'] + 1}" if cached else folder
-                # one container for the runs of one environment that ask the same toolchains of their own
-                batches = [list(indices) for _, indices in groupby(
-                    retry, key=lambda index: (context_keys[index], planned["runs"][index].get("toolchains")))]
+                # One container for the runs of one environment that ask the same toolchains, whichever file says it.
+                # shortcut: two ranges one release satisfies are apart, join them when the containers cost too much
+                batches = [list(indices) for _, indices in groupby(retry, key=lambda index: (context_keys[index], {
+                    (item["tool"], str(item["version"])) for item in planned["runs"][index].get("toolchains", ())}))]
                 attempt_results, batch_gaps = [], []
                 for indices in batches:
                     batch = {**planned, "runs": [planned["runs"][i] for i in indices]}
