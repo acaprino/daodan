@@ -54,6 +54,20 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(hits[0]["entity_id"], "billing.py::invoiceTotal")
         self.assertIn("traceback", hits[0]["provenance"])
 
+    def test_a_minified_line_is_indexed_once_and_stays_searchable(self):
+        names = [f"part{number}" for number in range(400)]
+        self.write("bundle.js", "".join(f"function {name}(){{return shippingLabel}}" for name in names)
+                   + "\nfunction plain() {\n  return parcelWeight;\n}\n")
+        snapshot.read_project(self.root, self.manifest)
+        self.refresh()
+        with sqlite3.connect(self.index) as db:
+            bodies = dict(db.execute("SELECT entity_id,body FROM search_text WHERE path MATCH 'bundle'"))
+        self.assertGreater(len(bodies), 400)
+        self.assertEqual([key for key, body in bodies.items() if "shipping label" in body], ["bundle.js::@file"])
+        self.assertEqual([hit["entity_id"] for hit in self.search("shippingLabel")["results"]], ["bundle.js::@file"])
+        self.assertEqual(self.search("part399")["results"][0]["entity_id"], "bundle.js::part399")
+        self.assertEqual(self.search("parcelWeight")["results"][0]["entity_id"], "bundle.js::plain")
+
     def test_refresh_batches_source_reads(self):
         original = source_reader.read_packet
         calls = []

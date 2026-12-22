@@ -336,6 +336,18 @@ export function runOff(server: AppState | null | undefined): string {
   if (server?.offer?.state === 'running') return 'L’elenco si aggiorna con il comando impostato.';
   return '';
 }
+// What the list asks: whether to run its commands, or, once this analysis ran them, whether to run them again: then there is nothing
+// left to skip. A step skipped with no cause is up to date, so its commands ran too.
+export function runAsk(plan: Plan | null | undefined, picked: number): { text: string; run: string; skip: boolean } {
+  const step = plan?.steps.find(one => one.id === 'run_and_observe');
+  const ran = step?.state === 'done' || step?.state === 'failed'
+    || (step?.state === 'skipped' && step.requested !== false && !step.cause);
+  return ran
+    ? { text: 'Daodan ha già eseguito i comandi di questa analisi. Puoi cambiarli qui sotto ed eseguirli di nuovo, sempre nel container.',
+      run: `Esegui di nuovo (${picked})`, skip: false }
+    : { text: 'Eseguire l’analisi dinamica? Daodan esegue nel container tutti i test e gli avvii disponibili. Le proposte richiedono la tua approvazione.',
+      run: `Sì, esegui tutto (${picked})`, skip: true };
+}
 // What the re-planning after a command was set says, where it did not follow: why.
 export function offerNote(server: AppState | null | undefined): { tone: 'info' | 'warning'; title: string; text: string } | null {
   const offer = server?.offer;
