@@ -234,8 +234,11 @@ the system map. A shape answer is bound to the SHA-256 of the question it answer
 of one shape are refused. An answer the App cannot take (not one bare JSON object, a kind outside the allowed answers,
 a decision the service refuses) gets the same question once more, with the cause. After a second refusal the question
 [stays open](../../adr/2026-12-21-leave-a-refused-answer-open-and-go-on-with-the-map.md) and the map goes on; three open
-questions in a row end it. The state names them in `discovery.unanswered`. Only
-`remote`, `claude_code` and `codex` can reach the MCP server.
+questions in a row end it. The state names them in `discovery.unanswered`. The parts of the system are asked last,
+whatever the entries proved. Only `remote`, `claude_code` and `codex` can reach the MCP server.
+
+**Example.** In a bookmarks project no button can be followed to the database. Daodan still asks the model which parts
+make up the system. The person sees a map with the web app and its database, and the cause that no flow is proved.
 
 ### Recorded link rules in the route union
 

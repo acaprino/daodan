@@ -59,6 +59,58 @@ None is written. The benchmark reports the scores against the reference and deci
 
 ## Result
 
+### Two references on one day
+
+D20.3, 22 December 2026: one run on each of two projects, prepared again with Daodan at `56a03e4e`, both with
+`openrouter-mistral-5-nano` and Mukade 0.1.22. The preparation ran on Modal, the sessions in the cloud session itself
+through a loopback relay that kept the tokens and the cost of each request.
+
+| | Bank of Anthos | Linkding |
+| --- | --- | --- |
+| Result file | [`bank-of-anthos-mistral-5-nano.json`](results/bank-of-anthos-mistral-5-nano.json) | [`linkding-mistral-5-nano.json`](results/linkding-mistral-5-nano.json) |
+| Preparation | 773.5 s, 415 files, no error, 45 gaps | 1,488.1 s, 398 files, no error, 61 gaps |
+| Session 1, link rules | 130.0 s, 52 rules, 2 stores, 15 of 21 offered routes called and linked, 32 gaps | 225.6 s, 124 rules, 0 stores, 1 of 52 offered routes called and none linked, 35 gaps |
+| Session 2, map | 1,004.9 s, `incomplete`: 106 entries answered, 10 accepted, 96 `unresolved` | 1,196.2 s, `incomplete`: 155 entries answered, none accepted, 154 `unresolved`, 1 excluded |
+| Nodes found | 11 of 47 (depth 0-1: 11 of 20) | 0 of 55 |
+| Node precision | 12 of 20 (0.6) | no node proposed |
+| Flows found | 0 of 26, with 9 recorded | 0 of 26, none recorded |
+| Effects of the reference reached | 0 of 40; the 2 writes the links know are both reached | 0 of 48; the links know no write |
+| Requests, tokens, cost | 235, 5.65 M in and 0.16 M out, $0.09 | 279, 3.97 M in and 0.15 M out, $0.08 |
+
+Nothing stopped either run: no request was refused and no phase ran out of time.
+
+**Against the earlier runs of Bank of Anthos.** Runs 1 to 8 gave 0 of 47 nodes and 0 of 26 flows, run 9 gave 12 and 0.
+This run used another profile, a larger context window and a new preparation, so 11 against 12 compares nothing.
+
+**The empty map of Linkding is Daodan's, not the model's.** With every entry `unresolved` the App never asked for the
+system's parts. It now asks for them after the entries, whatever they proved. These two runs came before that change and
+were not repeated.
+
+#### What the two runs lost
+
+Found on copies of the recorded runs, with no model. None of these four corrections is made yet.
+
+1. **A link rule that matches no call says nothing.** On Linkding the model wrote rules for the ORM's writes with `|`
+   between whole callees (`*.*.update|*.*.delete`). Daodan splits a callee at its dots first, so the rule matched no
+   call, and the answer did not say so. One rule for each alternative gives 23 writes in place of 0. On Bank of Anthos
+   6 of the 9 store rules matched no call, for this reason or the next one.
+2. **`in` written as a text is read letter by letter** (`flows._under`): with no dot in it the path matches no file, with
+   one it matches every file. The rules for the ledger's writes were lost this way. Read as one path, they give 4 writes
+   in place of 2. In run 9 the same defect gave one of its 2 writes by accident.
+3. **One route read twice is two entries**, when Noir and the syntax reader both see it: 39 of the 106 entries of Bank
+   of Anthos and 29 of the 155 of Linkding. The model is asked twice and may give two names to one path: the 9 flows
+   are 6 paths, and the 4 of run 9 are 2.
+4. **On Bank of Anthos 0 of 26 flows is a property of the score.** The entry questions record one function for each node and end at a
+   store, while a flow of the reference joins whole parts and needs two thirds of them. A perfect map made of such
+   paths, beside perfect parts, still scores 0 of 26 on both projects. The reference scored against itself gets 18 of 26
+   on Bank of Anthos and 13 of 26 on Linkding.
+
+**Example.** A bookmarks project saves with `bookmark.save()`. The model writes the rule `*.create|*.save`, which
+Daodan reads as a callee of three parts, so nothing matches. The person sees «no entry can be followed to a store» and
+not the rule that was lost.
+
+### The nine runs before
+
 Nine runs from a cloud session on `bank-of-anthos` at `db35fea9`. Six used `openrouter-qwen4-35b`
 (`qwen/qwen4-35b-a3b`): five on 2026-12-19, on one preparation, and one on 2026-12-21 on a preparation of its own. The
 last three, on 2026-12-22, used the Janura model on the preparation of run 6. The two models are not compared.
@@ -148,9 +200,9 @@ and one written from run 1's cause, to the App again without a model. These five
 The kept session of run 5 also says why it wrote no store rule: its engine had failed after 24 tool rounds, while the
 App reported the links as `done` with no cause. The App now keeps that cause while it runs, and the map repeats it.
 
-The App asks for the system's parts only when no entry is left unresolved or a flow was accepted (`App.map`). With no
-write to reach, as in runs 5 to 8, it never asks: the nodes stay at 0 even where the model could name the services.
-Whether to ask for the parts first is open, for D20.3.
+Up to D20.3 the App asked for the system's parts only when no entry was left unresolved or a flow was accepted
+(`App.map`). With no write to reach, as in runs 5 to 8, it never asked: the nodes stayed at 0 even where the model could
+name the services.
 
 - Runs 1 and 2 ended at the first trace question, which then said neither that nothing may surround the object nor how
   long a reason may be. In run 2 Qwen 4 wrote its decision inside a ```` ```json ```` fence followed by a note, with a
@@ -217,11 +269,12 @@ Provenance: `bank-of-anthos` at `db35fea9`, model `gemini-4-hydrogen`, Docker 29
 
 ## Limits
 
-- One case: no figure says how the score varies across projects. Six runs are of one model and three of another, on
-  different versions of Daodan: no figure compares the models.
+- Two cases, and one run of Linkding: no figure says how the score varies from run to run. The runs of Bank of Anthos
+  are of three models on different versions of Daodan: no figure compares the models.
 - Mukade reports the tokens of each task (`usage`), and on a failed task its tool calls too, but `MukadeRemote`
   (`engines._ask_outcome`) passes on only the tool calls of a task that ends `ok`: a run records no tokens, and a task
   that fails (past `--max-tool-rounds 24`, for one), runs out of time or is cancelled adds no calls to `tools`. The
+  tokens and the cost of D20.3 come from the relay. The
   counts are therefore a floor, not comparable with the Docker run's, which gemini-cli counted.
 - The reference map is hand-written; a node the model cuts differently (a few files of a service in place of its
   folder) scores as not found.

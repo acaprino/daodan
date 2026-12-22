@@ -235,7 +235,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 66 | D19.1 Piano per modulo sui risultati salvati | W7 | misura | Nessuna |  | Fatta · PR #162 |
 | 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | W7 | misura | D19.1, D07.3, D07.2 |  | Fatta · tre piani incompleti |
 | 68 | D19.3 Decidere se estendere la prova del piano IA | W7 | decisione | D19.2 |  |  |
-| 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Sì |  |
+| 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Sì | Fatta · 11/47 e 0/55 nodi |
 | 70 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna |  | Fatta · PR #162 |
 | 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 |  |  |
 | 72 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna |  | Fatta · PR #163 |
@@ -517,7 +517,7 @@ Stato dell'area nel foglio: In prova. Attività: 3, di cui 2 nel prodotto minimo
 | --- | --- | --- | --- | --- | --- |
 | 47 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna | Fatta · PR #160 |
 | 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 | Fatta · PR #160 |
-| 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Da fare |
+| 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Fatta · 11/47 e 0/55 nodi |
 
 ### 21 Revisione dello stack con IA · `daodan-verifica-stack-ia`
 
@@ -4491,14 +4491,15 @@ Leggi gli esiti con il [criterio comune a W3 e W7](#scoperta-dei-comandi-e-verif
 | Sblocca | D31.2 |
 | Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
 | Stato al 20 dicembre | Da fare. |
+| Esito | Fatta il 22 dicembre 2026. [Una corsa per progetto](../../../benchmarks/blind-discovery/README.md#two-references-on-one-day): 11 nodi su 47 su Bank of Anthos, 0 su 55 su Linkding, 0 flussi su 26 su entrambi. La mappa vuota di Linkding era un difetto di Daodan: ora le parti si chiedono sempre. Restano [quattro correzioni](../../../benchmarks/blind-discovery/README.md#what-the-two-runs-lost), poi le due mappe vanno rifatte |
 | Nel foglio Jira | Sì: livello 5, priorità High |
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Per ogni prova registrare nodi e flussi trovati, precisione, effetti raggiunti, arresti e costo
-- [ ] Confrontare Bank of Anthos con i precedenti 0 su 47 e 0 su 26
+- [x] Per ogni prova registrare nodi e flussi trovati, precisione, effetti raggiunti, arresti e costo
+- [x] Confrontare Bank of Anthos con i precedenti 0 su 47 e 0 su 26
 
 **Scheda originale del foglio Jira.** Titolo: Confrontare la mappa generata con due riferimenti indipendenti. Bloccata da: D20.2, D08.2. Sblocca: Nessuna.
 
