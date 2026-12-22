@@ -21,9 +21,10 @@ ALNUM = string.ascii_lowercase + string.digits
 FLAGS = {"--yes", "--assume-yes", "--no-install-recommends"}
 SUDO = {"-E", "-H", "-n"}  # sudo's options that change neither the program nor its arguments
 # APT's options whose value is the next word (apt-get(8)): the long ones, and the letter a short one, alone or last
-# after others (`-yt bookworm`), ends with.
+# after others that have none (`-yt bookworm`, not `-tbionic`), ends with.
 VALUED, VALUED_SHORT = {"--target-release", "--default-release", "--host-architecture", "--config-file", "--option",
                         "--build-profiles"}, "tacoP"
+VALUELESS_SHORT = "yqVdsfmu"
 # Programs that print their words or run them on another machine: an APT command among those installs nothing here.
 # Any other word before one (a retry function, `timeout 60`, `$SUDO`) is taken to run it, as the only cost is a gap.
 ELSEWHERE = {"echo", "printf", "docker", "docker-compose", "podman", "kubectl", "ssh"}
@@ -161,14 +162,15 @@ def unread(script: str, take=literal) -> list[str] | None:
 
 
 def _valued(word: str) -> bool:
-    return word in VALUED or (word[:1] == "-" and word[1:].isalpha() and word[-1] in VALUED_SHORT)
+    return word in VALUED or (word[:1] == "-" and word[-1] in VALUED_SHORT and not word[1:-1].strip(VALUELESS_SHORT))
 
 
-def _apt_commands(script: str, taken=()):
+def _apt_commands(script: str, taken=(), seen=None):
     """Each APT `install` a shell text runs, from APT's own word on, those that start at `taken` left out: whatever
-    word runs it (`ELSEWHERE` aside), and in the text a shell is given (`bash -lc '…'`, `eval '…'`), which ends, as a
-    word is shorter than the text it is read from."""
+    word runs it (`ELSEWHERE` aside), and in the text a shell is given (`bash -lc '…'`, `bash -c -e '…'`, `eval '…'`),
+    each text once (`seen`), which ends, as a word is shorter than the text it is read from."""
     from daodan.core.premap import shell
+    seen = set() if seen is None else seen
     for node, (_, words, _, _) in shell.command_sites(shell.masked(script)) or ():
         names = [posixpath.basename(word) for word in words]
         at = next((n for n, name in enumerate(names) if name in ("apt", "apt-get")), len(words))
@@ -177,9 +179,13 @@ def _apt_commands(script: str, taken=()):
         if "install" in words[at + 1:]:
             yield words[at:]
             continue
-        for before, word in itertools.pairwise(words):
-            if before == "eval" or (before[:1] == "-" and before[1:].isalpha() and before[-1] == "c"):
-                yield from _apt_commands(word)
+        given = False  # a shell reads the words from here on as its text
+        for word in words:
+            if word == "eval" or (word[:1] == "-" and word[1:].isalpha() and "c" in word):
+                given = True
+            elif given and word not in seen:
+                seen.add(word)
+                yield from _apt_commands(word, seen=seen)
 
 
 def declared(step: dict):
@@ -281,7 +287,7 @@ def installations(steps, tests) -> tuple[list[dict], list[dict]]:
     """Keep ordered CI steps for execution. Report each installation with its suite's root and original site."""
     roots = {test["declared_in"]: test.get("root") or "." for test in tests
              if isinstance(test, dict) and test.get("declared_in")}
-    found, owner, redundant = {}, {}, set()
+    found, owner, redundant, bound = {}, {}, set(), set()
     # Prefer the bound step to a standalone job inheriting the same setup (GitLab default.before_script).
     for step in sorted(steps, key=lambda s: bool(s.get("optional"))):
         if step.get("cause") or step.get("test"):
@@ -293,8 +299,10 @@ def installations(steps, tests) -> tuple[list[dict], list[dict]]:
             entries = ({"argv": words, "declared_in": citation(step)} for words in declared(step))
         for entry in entries:
             identity = key(root, entry["argv"], cwd)
-            if identity in found and step.get("optional") and owner[identity] != step["declared_in"] and (
-                    found[identity]["declared_in"] != entry["declared_in"]):
+            if not step.get("optional"):
+                bound.add((identity, step.get("tests")))
+            elif (identity, step.get("tests")) in bound or identity in found and (
+                    owner[identity] != step["declared_in"] and found[identity]["declared_in"] != entry["declared_in"]):
                 redundant.add(step["declared_in"])
             owner.setdefault(identity, step["declared_in"])
             found.setdefault(identity, {**entry, "root": root, **({"cwd": cwd} if cwd != root else {}),

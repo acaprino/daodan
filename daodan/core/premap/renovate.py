@@ -913,6 +913,27 @@ def _inline_setup(place, script, cwd, entry):
     return _install_step(step, list(dict.fromkeys(names)), step["run"]) if names else step
 
 
+def _exports_before(script, entry, cwd, read):
+    """What a test's own shell text exports before the command that runs `entry` (`shell.exports`)."""
+    return shell.exports(script, lambda words: bool(_tests_of(shlex.join(words), cwd, [entry], read)))
+
+
+def _test_env(given: dict, exported, sets: dict, computed=()) -> dict:
+    """`env` and `computed` of a test step's fact: the variables the CI gives it, as what its shell exports before the
+    tests (`exported`, `shell.exports`' rows, the last word on a name) and then the tests' own command (`sets`) leave
+    them. `computed` names those the CI (`computed`) or the shell decides."""
+    left = {}
+    for key, value, certain in exported:
+        if value is None and not certain:  # an `unset` that may not run leaves what it finds, unsure
+            value = left[key][0] if key in left else given.get(key)
+        left[key] = value, certain
+    left |= {key: (value, "$" not in value and "`" not in value) for key, value in sets.items()}
+    env = {key: value for key, value in {**given, **{key: value for key, (value, _) in left.items()}}.items()
+           if key not in left or value is not None}
+    unsure = [*(key for key in computed if key not in left), *(key for key in left if not left[key][1] and key in env)]
+    return {**({"env": env} if env else {}), **({"computed": unsure} if unsure else {})}
+
+
 def _unread_apt(place, script, take):
     """The system packages of a shell text Daodan does not take (`system_packages.unread`), as `_workflows` tells them."""
     names = system_packages.unread(script, take)
@@ -925,8 +946,9 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
     before it that runs no entry is a fact (`_step_fact`) with `tests` the entry's `declared_in`. A test step that
     runs the entry inside a Compose service's container (`_composed_tests`) is a fact with its `cause`, and so is
     each step before it, with its own or that one: Daodan runs no step of that job. The test step itself is a fact
-    with `test` and, when it gives the tests variables, `env` (the workflow's, the job's, the step's and those the
-    commands that run the entry set, `_tests_of`), `computed` naming those whose value the shell computes. A job
+    with `test` and, when it gives the tests variables, `env` (the workflow's, the job's, the step's, those its shell
+    exports before the tests and those the commands that run the entry set, `_test_env`), `computed` naming those whose
+    value the shell computes. A job
     Daodan runs whose shell steps run no entry is a fact (`wrapped`): what it runs may test with a command no reader
     knows (`python manage.py test`, a wrapper), and the `ci_jobs` facet says so (`tests` false). It offers the APT
     packages it installs by folder (`_unlinked`) and, while the project has tests, names them (`_wrapped`): the tests
@@ -942,8 +964,10 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
         steps = [step if isinstance(step, dict) and step.get("daodanUbuntu") is not False else {} for step in job["steps"]]
         folder, shell = _directory(job) or where, _shell(job) or default
         cwds = [posixpath.normpath(str(step.get("working-directory") or folder or ".")) for step in steps]
-        tested = [_tests_of(step["run"], _cd(step["run"], cwd), tests, read) if isinstance(step.get("run"), str) else []
-                  for step, cwd in zip(steps, cwds)]
+        # where each step's own `cd`s leave it, None in a folder Daodan cannot tell
+        folders = [_cd(step["run"], cwd) if isinstance(step.get("run"), str) else None for step, cwd in zip(steps, cwds)]
+        tested = [_tests_of(step["run"], cwd, tests, read) if isinstance(step.get("run"), str) else []
+                  for step, cwd in zip(steps, folders)]
         inside = [_composed_tests(step["run"], tests, read) if isinstance(step.get("run"), str) else []
                   for step in steps]
         installs = [_ubuntu(step, cwd, shell) for step, cwd in zip(steps, cwds)]
@@ -954,7 +978,8 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
         # A wrapper may hide the test command. Offer the installation by folder, without selecting it, and say so.
         last_test = max((i for i, (suite, service) in enumerate(zip(tested, inside)) if suite or service), default=-1)
         unlinked = last_test == -1
-        offered = set()  # (step, suite): an unresolved condition left the step's installations as that suite's offer
+        offered = set()  # (step, suite): the step's installations are that suite's offer
+        named = set()  # the steps whose installations Daodan does not take are said (`_unread_apt`)
         taken = {}  # suite: the job's step that runs it first, with whose steps its installations are chosen
         wanted = sorted({name for step, (names, _) in zip(steps, installs)
                          if _applies(job) and step.get("daodanUbuntu") is True for name in names}) if (
@@ -964,21 +989,38 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
             facts.append({"declared_in": f"{rel}#jobs.{job_id}", "wrapped": wanted})
         projects = {cwd for step, cwd in zip(steps, cwds) if isinstance(step.get("run"), str)
                     and step.get("daodanUbuntu") is not False and _installs_project(step["run"])}
+
+        def unread(number, runs=False):
+            """Name the installations of a step that Daodan neither runs (`runs`: it does) nor offers, once."""
+            run = steps[number].get("run")
+            if number in named or not isinstance(run, str) or inside[number]:
+                return
+            refused = installs[number] == ([], "") or not runs and folders[number] is None  # it takes none of them
+            if gap := _unread_apt(f"{rel}#jobs.{job_id}.steps.{number}", run, None if refused else
+                                  system_packages.leading if tested[number] else system_packages.literal):
+                named.add(number)
+                facts.extend(gap)
+
+        def offer(number, suite, cause=None):
+            """Offer a step's installations to a suite Daodan does not run them for, and name the others."""
+            if (number, suite) not in offered and folders[number] is not None:
+                offered.add((number, suite))
+                facts.extend(row for row in _unlinked(
+                    f"{rel}#jobs.{job_id}.steps.{number}", folders[number], installs[number],
+                    cause if installs[number][0] else None, suite) if row not in facts)
+            unread(number)
+
         for index in range(len(steps)):
             here = f"{rel}#jobs.{job_id}.steps.{index}"
             # Only the Actions reader can attest to the platform. Older reports carry no assessment.
             eligible = _applies(job) and _applies(steps[index])
             # A step before the tests that Daodan does not run, or cannot tell that it runs, has that gap already.
-            refused = installs[index] == ([], "")
-            if isinstance(steps[index].get("run"), str) and not inside[index] and (
-                    eligible and (not refused or tested[index])
+            if (eligible and (installs[index] != ([], "") or tested[index])
                     or "daodanUbuntu" in steps[index] and index > last_test):
-                facts.extend(_unread_apt(here, steps[index]["run"], None if refused else system_packages.leading
-                                         if tested[index] else system_packages.literal))
+                unread(index, runs=index <= last_test)
             if "daodanUbuntu" in steps[index] and index > last_test:
                 reason = (platform if installs[index][0] else None) if eligible else UNRESOLVED
-                script = steps[index].get("run")
-                target = _cd(script, cwds[index]) if isinstance(script, str) else None
+                target = folders[index]
                 if target is not None:
                     facts.extend(_unlinked(here, target, installs[index], reason,
                                            project=reason is None and index <= first_other and target in projects))
@@ -986,8 +1028,7 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                     (*item, {}) for item in inside[index]]:
                 if entry["declared_in"] in claimed:
                     for number in range(taken.get(entry["declared_in"], -1) + 1, index + 1):  # the test step's own too
-                        facts.extend(_unlinked(f"{rel}#jobs.{job_id}.steps.{number}", cwds[number],
-                                               installs[number], None, entry["declared_in"]))
+                        offer(number, entry["declared_in"], platform)
                     continue
                 if not eligible:
                     # Unresolved is not absent: the job's literal installations up to its test step are offered,
@@ -996,13 +1037,11 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                     facts.append({"declared_in": first, "tests": entry["declared_in"],
                                   "cause": UNRESOLVED_STEP if _applies(job) else _unresolved_job(job)})
                     for number in range(index + 1):
-                        if (number, entry["declared_in"]) not in offered:
-                            offered.add((number, entry["declared_in"]))
-                            facts.extend(_unlinked(f"{rel}#jobs.{job_id}.steps.{number}", cwds[number],
-                                                   installs[number], None, entry["declared_in"]))
+                        offer(number, entry["declared_in"])
                     continue
                 claimed.add(entry["declared_in"])
-                taken[entry["declared_in"]] = index
+                if not service:  # else Daodan runs no step of the job, and a later test step still has its offers
+                    taken[entry["declared_in"]] = index
                 why = service and (f"the job runs its tests in `{shlex.join(command)}`, inside the container of its "
                                    f"Compose service {service}, which Daodan does not start")
                 moves_apt = not platform and steps[index].get("daodanUbuntu") is True and any(
@@ -1022,10 +1061,7 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                     elif fact and packages and not why and (steps[number].get("daodanUbuntu") is not True
                                                          or steps[index].get("daodanUbuntu") is not True):
                         # Its literal installations stay an offer beside the cause, never selected.
-                        if (number, entry["declared_in"]) not in offered:
-                            offered.add((number, entry["declared_in"]))
-                            facts.extend(_unlinked(fact["declared_in"], cwds[number], installs[number], None,
-                                                   entry["declared_in"]))
+                        offer(number, entry["declared_in"])
                         fact = {"declared_in": fact["declared_in"], "cause": UNRESOLVED}
                     elif fact and packages and not why:
                         place = fact["declared_in"]
@@ -1053,11 +1089,10 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                         inline = _apt_gap(inline, inline["packages"], platform)
                     if inline:
                         facts.append(inline)
-                env = {key: _text(value) for key, value in {**top, **_env(job), **_env(steps[index]), **sets}.items()}
-                computed = [key for key, value in sets.items() if "$" in value or "`" in value]
+                env = {key: _text(value) for key, value in {**top, **_env(job), **_env(steps[index])}.items()}
                 # the test step, with what it gives the tests, which Daodan's own command for them gets too
-                facts.append({"declared_in": here, "tests": entry["declared_in"], **name, "test": True,
-                              **({"env": env} if env else {}), **({"computed": computed} if computed else {})})
+                facts.append({"declared_in": here, "tests": entry["declared_in"], **name, "test": True, **_test_env(
+                    env, _exports_before(steps[index]["run"], entry, folders[index], read), sets)})
     return facts
 
 
@@ -1076,11 +1111,11 @@ def _expand(text: str, variables: dict) -> tuple[str, bool]:
     return template.substitute({key: _text(variables[key]) for key in keys}), False
 
 
-def _referenced(doc, value=None, depth: int = 0):
-    """GitLab's pipeline `doc` with each `!reference [path]` (as `REFERENCE` prints it) the value at that path, its
-    own references resolved too, as GitLab resolves them when it loads the file, before `extends`; one whose path
-    the file does not hold, or that nests more than `NESTING`, stays, with `unresolved` its cause."""
-    value = doc if depth == 0 and value is None else value
+def _referenced(doc, value, depth: int = 0):
+    """`value` of GitLab's pipeline `doc` (first the whole of it) with each `!reference [path]` (as `REFERENCE` prints
+    it) the value at that path, its own references resolved too, as GitLab resolves them when it loads the file, before
+    `extends`; one whose path the file does not hold, or that nests more than `NESTING`, stays, with `unresolved` its
+    cause."""
     if isinstance(value, dict) and set(value) == {"!reference"} and isinstance(value["!reference"], list):
         path, target = value["!reference"], doc
         if depth >= NESTING:
@@ -1263,8 +1298,8 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
     GitLab runs a job's `before_script` (its own, or `default:`'s when it inherits it) and `script` lines in one
     shell in the project's folder, stopping at the first that fails: for each `tests` entry not in `claimed`, the
     first line that runs it (`_tests_of`) is the test step, `{declared_in, tests, name, test, env, computed}` with
-    the job's variables (`_variables`), those the lines before it export (`shell.exports`) and those it sets for the
-    tests' command; the lines before it are one step `{declared_in, tests, name, cwd, run, env}`
+    the job's variables (`_variables`), those its shell exports before the tests (`shell.exports`) and those it sets for
+    the tests' command (`_test_env`); the lines before it are one step `{declared_in, tests, name, cwd, run, env}`
     (`<rel>#<job>.<key>.<index>` of its first line), or `{.., cause}` where one starts Docker Compose, which runs on
     the Docker the job starts: Daodan runs no line of that job. A job Daodan does not run (`_gitlab_runs`) has the
     cause on its first line and its literal installations offered."""
@@ -1285,9 +1320,7 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
             facts.append({"declared_in": f"{rel}#{job_id}", "wrapped": sorted(
                 {name for _, line in lines for name in system_packages.extract(line)[0]}) if tests else []})
         for number, (here, line) in enumerate(lines):
-            if not guarded:
-                facts.extend(_unread_apt(here, line, system_packages.leading if tested[number]
-                                         else system_packages.literal))
+            facts.extend(_unread_apt(here, line, system_packages.leading if tested[number] else system_packages.literal))
             if unlinked and folders[number] is not None:
                 reason = GITLAB_UNRESOLVED if guarded else platform
                 facts.extend(_unlinked(here, folders[number], system_packages.extract(line), reason))
@@ -1299,48 +1332,43 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
                         facts.append({"declared_in": lines[0][0], "tests": entry["declared_in"], "name": str(job_id),
                                       "cause": GITLAB_UNRESOLVED})
                     for before in range(taken.get(entry["declared_in"], -1) + 1, number + 1):
-                        if (before, entry["declared_in"]) not in offered:
+                        if (before, entry["declared_in"]) not in offered and folders[before] is not None:
                             offered.add((before, entry["declared_in"]))
-                            facts.extend(_unlinked(lines[before][0], ".", system_packages.extract(lines[before][1]),
-                                                   None, entry["declared_in"]))
+                            install = system_packages.extract(lines[before][1])
+                            facts.extend(row for row in _unlinked(
+                                lines[before][0], folders[before], install,
+                                platform if install[0] and not guarded else None, entry["declared_in"]) if row not in facts)
                     continue
                 claimed.add(entry["declared_in"])
                 taken[entry["declared_in"]] = number
                 name = {"tests": entry["declared_in"], "name": str(job_id)}
                 prior = [row for i, row in enumerate(lines[:number]) if not tested[i]]
-                setup = _gitlab_setup(prior, name, variables) if prior else {}
+                setup, late = _gitlab_setup(prior, name, variables) if prior else {}, []
                 if setup and "cause" not in setup:
                     # A GitLab setup runs in a single shell. APT left in its body followed a different command.
                     late = [pkg for _, words in system_packages.literal(setup["run"])
                             for pkg in system_packages.requested(words) or ()]
                     if platform and (late or setup.get("packages")):
-                        setup = _apt_gap(setup, [*setup.get("packages", []), *late], platform)
-                    elif late:
-                        # The original shell still owns these lines. Its exit code cannot prove each installation.
-                        facts.append(_apt_gap({**name, "declared_in": here}, late, None))
+                        setup, late = _apt_gap(setup, [*setup.get("packages", []), *late], platform), []
                 if setup and number and prior != lines[:number]:
                     setup["declared_in"] = prior[-1][0]
                 if setup:
                     facts.append(setup)
-                if inline := _inline_setup(here, line, folders[number], entry):
-                    if inline.get("packages") and ("cause" in setup or platform
-                                                   or any(_other_commands(text) for _, text in prior)):
-                        inline = _apt_gap(inline, inline["packages"], platform)
+                inline = _inline_setup(here, line, folders[number], entry)
+                if inline and inline.get("packages") and ("cause" in setup or platform
+                                                          or any(_other_commands(text) for _, text in prior)):
+                    # One gap for the site, with those the lines before it install after another command.
+                    inline, late = _apt_gap(inline, [*late, *inline["packages"]], platform), []
+                if late:
+                    # The original shell still owns these lines. Its exit code cannot prove each installation.
+                    facts.append(_apt_gap({**name, "declared_in": here}, late, None))
+                if inline:
                     if "cause" not in setup or "cause" in inline:  # with a setup that does not run, only what is lost
                         facts.append(inline)
-                # what the lines before it export reaches the tests too: one shell runs them all, the last word on a name
-                left = {}
-                for key, value, certain in (one for _, text in prior for one in shell.exports(text)):
-                    if value is None and not certain:  # an `unset` that may not run leaves what it finds, unsure
-                        value = left[key][0] if key in left else variables.get(key)
-                    left[key] = value, certain
-                left |= {key: (value, "$" not in value and "`" not in value) for key, value in sets.items()}
-                env = {key: value for key, value in {**variables, **{key: value for key, (value, _) in left.items()}}.items()
-                       if key not in left or value is not None}
-                unsure = [*(key for key in computed if key not in left),
-                          *(key for key in left if not left[key][1] and key in env)]
-                facts.append({"declared_in": here, **name, "test": True, **({"env": env} if env else {}),
-                              **({"computed": unsure} if unsure else {})})
+                # what the lines before it export reaches the tests too: one shell runs them all
+                exported = [*(one for _, text in prior for one in shell.exports(text)),
+                            *_exports_before(line, entry, folders[number], read)]
+                facts.append({"declared_in": here, **name, "test": True, **_test_env(variables, exported, sets, computed)})
     return facts
 
 
@@ -1441,7 +1469,7 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
             if shell.written("") is None:
                 gaps.append({"kind": "shell_grammar_unavailable", "path": rel,
                              "detail": "Restore the bundled Bash grammar to read the CI commands."})
-            docs.append((rel, _referenced(doc) if rel == GITLAB else doc))
+            docs.append((rel, _referenced(doc, doc) if rel == GITLAB else doc))
     # The suite of a folder and runner is a job's Daodan runs; one whose condition is unresolved, only where none is.
     for resolved in (True, False):
         for rel, doc in docs:

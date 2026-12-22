@@ -239,7 +239,7 @@ def test_the_apt_installs_daodan_does_not_take_are_named_and_nothing_else_of_the
     assert unread("sudo -E apt-get install -y libfoo && pytest", leading) is None
     assert unread("sudo -E apt-get install -y libfoo && pytest", None) == ["libfoo"]  # Daodan runs nothing of the step
     assert unread("echo ready\napt install libfoo", leading) == ["libfoo"]  # the tests' step: not run again
-    for options in ("--default-release noble-backports", "-yt noble-backports", "-c apt.conf", "-qo Debug::NoLocking"):
+    for options in ("--default-release noble-backports", "-yt noble-backports", "-c apt.conf", "-qo Debug::NoLocking", "-tbionic"):
         assert unread(f"apt-get install {options} libfoo || true") == ["libfoo"], options
     assert unread("apt-get install -y -t noble-backports libfoo libbar=1.2 $MORE https://key.example/x.deb") == ["libfoo"]
     assert unread("if [ -n \"$CI\" ]; then sudo -u root /usr/bin/apt-get install -y libfoo g++; fi") == ["libfoo", "g++"]
@@ -251,6 +251,7 @@ def test_the_apt_installs_daodan_does_not_take_are_named_and_nothing_else_of_the
 
 @pytest.mark.parametrize("line, named", [
     ("bash -c 'apt-get update && apt-get install -y libfoo'", ["libfoo"]), ('sudo sh -lc "apt install libfoo"', ["libfoo"]),
+    ("bash -cex 'apt install libfoo'", ["libfoo"]), ("sudo bash -c -e 'apt install libfoo'", ["libfoo"]),
     ("eval 'apt install libfoo'", ["libfoo"]), ("timeout 60 apt-get install -y libfoo", ["libfoo"]),
     ("travis_retry sudo apt-get install -y libfoo", ["libfoo"]), ("$SUDO apt-get install -y libfoo", ["libfoo"]),
     ("sudo -u root -E apt-get install -y libfoo", ["libfoo"]), ("cat apt.txt | xargs sudo apt-get install -y", []),
@@ -259,6 +260,11 @@ def test_the_apt_installs_daodan_does_not_take_are_named_and_nothing_else_of_the
     ("ssh host apt-get install libfoo", None), ("git commit -m 'apt install libfoo'", None)])
 def test_an_apt_install_another_program_runs_is_named_and_one_it_prints_or_runs_elsewhere_is_not(line, named):
     assert system_packages.unread(line) == named
+
+
+def test_a_shell_text_inside_another_is_read_once():
+    """Each level doubled the work: 17 of them took 4.6 s, 60 would never end."""
+    assert system_packages.unread('bash -c "$(' * 60 + "apt install libfoo" + ')"' * 60) is not None
 
 
 def gaps_of(record) -> dict:
@@ -273,6 +279,9 @@ def test_an_apt_install_in_a_step_daodan_does_not_run_is_named(own):
     assert "libgl1" in gaps_of(workflow([step, {"daodanUbuntu": True, "run": "make check"}]))[f"{WORKFLOW}#jobs.check.steps.0"]
     before = workflow([step, {"daodanUbuntu": True, "run": "pytest"}])
     assert before["gaps"] == [] and [gap["kind"] for gap in dynamic.ci_steps(before, [TEST])["gaps"]] == ["ci_step_not_run"]
+    # In another job of a suite that has its own the step has no such gap, so its packages are named.
+    second = workflow([{"daodanUbuntu": True, "run": "pytest"}, step, {"daodanUbuntu": True, "run": "pytest"}])
+    assert "libgl1" in gaps_of(second)[f"{WORKFLOW}#jobs.check.steps.1"]
     if "shell" in own:
         inline = workflow([{**step, "run": "sudo apt-get install -y libgl1\npytest"}])
         assert "libgl1" in gaps_of(inline)[f"{WORKFLOW}#jobs.check.steps.0"]
@@ -283,6 +292,65 @@ def test_an_apt_install_under_an_unresolved_condition_is_named_when_it_is_not_li
     record = workflow([{"daodanUbuntu": None, "run": "sudo apt-get install -y libgl1 || true"},
                        {"daodanUbuntu": True, "run": "make check"}])
     assert "libgl1" in gaps_of(record)[f"{WORKFLOW}#jobs.check.steps.0"]
+
+
+def test_an_apt_install_after_a_folder_daodan_cannot_follow_is_named():
+    away, test = "cd /tmp\nsudo apt-get install -y libgl1", {"daodanUbuntu": True, "run": "pytest"}
+    alone = workflow([{"daodanUbuntu": True, "run": away + "\nmake check"}])
+    second = workflow([test, {"daodanUbuntu": True, "run": away}, test])  # neither run nor offered
+    assert all(any("libgl1" in gap["detail"] for gap in record["gaps"]) for record in (alone, second))
+    first = workflow([{"daodanUbuntu": True, "run": away}, test])  # run with the step, in its folder
+    assert first["gaps"] == [] or not any("libgl1" in gap["detail"] for gap in first["gaps"])
+
+
+GITLAB_DEFAULTS = {"image": "ubuntu:24.04"}
+
+
+def gitlab(*tests, **jobs):
+    doc = {name: {**GITLAB_DEFAULTS, **job} for name, job in jobs.items()}
+    facts, gaps = renovate._workflows({"returncode": 0, "stdout": f"{renovate.GITLAB}\n{json.dumps(doc)}\n",
+                                       "stderr": ""}, lambda _: None, list(tests or (TEST,)))
+    return {"tests": list(tests or (TEST,)), "gaps": gaps, **facts}
+
+
+def test_the_offers_of_a_suites_other_job_are_in_the_folder_its_shell_is_in():
+    web = {**TEST, "root": "web", "declared_in": "web/pyproject.toml"}
+    lines = ["cd web", "pip install -r requirements-int.txt", "pytest"]
+    github = workflow([{"daodanUbuntu": True, "run": "cd web\npytest"}, {"daodanUbuntu": True, "run": "\n".join(lines)}],
+                      tests=[web])
+    for record in (github, gitlab(web, a={"script": ["cd web", "pytest"]}, b={"script": lines})):
+        [offer] = [step for step in record["ci_steps"] if step.get("optional")]
+        assert offer["cwd"] == "web" and offer["run"] == "uv pip install -r requirements-int.txt"
+
+
+def test_a_suites_run_in_a_compose_service_leaves_the_offers_of_a_later_step_of_its_own():
+    record = workflow([{"daodanUbuntu": True, "run": run} for run in (
+        "sudo apt-get install -y liba", "docker compose run app pytest", "pytest")])
+    assert [step["packages"] for step in record["ci_steps"] if step.get("optional")] == [["liba"]]
+
+
+def test_a_suites_other_job_on_another_platform_says_it_beside_its_offers():
+    record = gitlab(TEST, {**TEST, "declared_in": "tox.ini"}, unit={"script": ["apt-get install -y liba", "pytest"]},
+                    old={"image": "debian:12", "script": ["apt-get install -y libb", "pytest"]})
+    [said] = [gap["detail"] for gap in record["gaps"] if gap["path"] == f"{renovate.GITLAB}#old.script.0"]
+    assert "APT targets debian:12" in said  # once for the two suites
+    steps = [{"daodanUbuntu": True, "run": run} for run in ("sudo apt-get install -y libb", "pytest")]
+    doc = {"jobs": {"new": {"runs-on": "ubuntu-24.04", "daodanUbuntu": True, "steps": steps},
+                    "old": {"runs-on": "ubuntu-20.04", "daodanUbuntu": True, "steps": steps}}}
+    causes = [step["cause"] for step in renovate._ci_steps(WORKFLOW, doc, [TEST], lambda _: None, set()) if step.get("cause")]
+    assert len(causes) == 1 and "ubuntu-20.04" in causes[0]
+
+
+def test_an_install_a_job_chooses_is_not_offered_to_the_same_suite_too():
+    """A conditional test step before the one that always runs offered it, and the second chose it."""
+    record = workflow([{"daodanUbuntu": True, "run": "sudo apt-get install -y liba"},
+                       {"daodanUbuntu": None, "run": "pytest -m x"}, {"daodanUbuntu": True, "run": "pytest"}])
+    assert [bool(step.get("optional")) for step in record["ci_steps"] if step.get("packages")] == [False]
+
+
+@pytest.mark.parametrize("empty", [{"variables": {"A": None}}, {"before_script": None}, {"cache": None}])
+def test_a_key_without_a_value_does_not_stop_the_reading_of_a_gitlab_pipeline(empty):
+    assert any(step.get("test") for step in gitlab(unit={**empty, "script": ["pytest"]})["ci_steps"])
 
 
 def test_a_second_job_of_a_suite_offers_what_its_test_step_installs_first():
@@ -307,6 +375,12 @@ def test_a_gitlab_test_line_names_its_own_install_when_the_setup_before_it_does_
     causes = [step["cause"] for step in renovate._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
               if step.get("cause")]
     assert len(causes) == 2 and "a1" in causes[0] and "b1" in causes[1]
+    # Both lost at the test's own line: one gap for it, as one place has one.
+    doc = {"unit": {**GITLAB_DEFAULTS, "before_script": ["echo hi", "apt-get install -y a1"],
+                    "script": ["apt-get install -y b1 && pytest"]}}
+    [cause] = [step["cause"] for step in renovate._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
+               if step.get("cause")]
+    assert "a1 b1" in cause
 
 
 @pytest.mark.skipif(os.name == "nt", reason="a POSIX shell")
@@ -363,6 +437,32 @@ def test_an_export_the_shell_decides_is_said_and_an_unset_variable_does_not_reac
     [said] = [gap["detail"] for gap in given["gaps"] if gap["kind"] == "ci_step_incomplete"]
     assert all(f"do not get {name}," in said for name in ("PYTHONPATH", "PYTEST_ADDOPTS", "LIST", "HOLD", "$(cat .env | xargs)"))
     assert "NONE" not in said and "NEVER" not in said and "HTTP_PROXY" not in said
+
+
+@pytest.mark.parametrize("run", ["export MODE=1 OLD=\nunset GONE\npytest\nexport MODE=2", "export MODE=1 && unset GONE; pytest"])
+def test_what_the_tests_own_step_exports_before_them_reaches_them(run):
+    """One block holds the export and the tests, on GitHub and on GitLab: the job's value is not the one they get."""
+    given = {"MODE": "0", "GONE": "x"}
+    record = workflow([{"daodanUbuntu": True, "env": given, "run": run}])
+    for steps in (record["ci_steps"], gitlab(unit={"variables": given, "script": [run]})["ci_steps"]):
+        [test] = [step for step in steps if step.get("test")]
+        assert test["env"]["MODE"] == "1" and "MODE" not in test.get("computed", ())
+        assert "GONE" not in test["env"] or "GONE" in test["computed"]
+
+
+def test_a_tilde_the_shell_leaves_as_it_is_is_part_of_the_value():
+    from daodan.core.premap import shell
+    said = shell.exports("export V=1.0~rc1 REV=HEAD~1 DOCS=https://x.org/~me HERE=~/x P=/a:~/b W='~/x'")
+    assert [name for name, _, certain in said if not certain] == ["HERE", "P"]
+
+
+def test_a_service_beside_the_tests_does_not_bring_back_what_their_job_changed():
+    """The service states its job's variables too: the test step has them as the job's commands leave them."""
+    record = gitlab(unit={"services": ["postgres:16"], "variables": {"HTTP_PROXY": "http://p:1", "MODE": "a", "KEPT": "1"},
+                          "script": ["unset HTTP_PROXY", "export MODE=$(date)", "pytest"]})
+    bundle = dynamic.variables_of(record, None, "tests", ".", "pytest", declared_in=TEST["declared_in"])
+    assert {item["name"]: item["chosen"] is not None for item in bundle["items"]}.get("KEPT") is True
+    assert not {"HTTP_PROXY", "MODE"} & {item["name"] for item in bundle["items"]}
 
 
 @pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")

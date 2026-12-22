@@ -32,7 +32,9 @@ another machine (`echo`, `docker run`, `ssh`) is no request. Leave commands
 within an existing GitLab shell in order.
 
 Where several jobs run one suite, choose the installations of the first.
-Offer the others', those their test step begins with included.
+Offer the others', those their test step begins with included, each in the
+folder its shell is in and with the gap of a job on another platform. Name
+those Daodan can neither run nor offer.
 
 Install the recommended packages, as APT does by default and as a CI's
 `apt-get install` does. A CI that writes `--no-install-recommends` gets a

@@ -365,10 +365,16 @@ def python_at_least(stated: str, minimum: tuple) -> bool | None:
 
 
 def python_disjoint(one: str, other: str) -> bool:
-    """Whether no interpreter release satisfies both requirements."""
+    """Whether no interpreter release satisfies both requirements. A pre-release counts as its release, as for uv and
+    pip: 3.15.0rc2 is one of `>=3.15`."""
+    def final(stated):
+        try:
+            return PythonVersion(stated.strip().removeprefix("v")).base_version
+        except ValueError:
+            return stated
     try:
-        return all(a.is_disjoint(b) for a in requirement("python", one).alternatives
-                   for b in requirement("python", other).alternatives)
+        return all(a.is_disjoint(b) for a in requirement("python", final(one)).alternatives
+                   for b in requirement("python", final(other)).alternatives)
     except (ValueError, TypeError, OverflowError):
         return False
 

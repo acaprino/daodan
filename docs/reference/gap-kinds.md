@@ -263,7 +263,7 @@ Each observer names the outcome of a run through its own `gap` function, with th
 | `assemblies_unrecorded` | `dotnet.py` | assemblies the rewriter could not rewrite ran unrecorded |
 | `classes_unrecorded` | `jvm.py` | classes the agent could not rewrite ran unrecorded |
 | `callee_unplaced` | `javascript.py` | observed calls reach a function the recorder could not place in its source |
-| `python_too_old`, `python_unavailable` | `python.py` | the stated Python is older than the recorder needs, or two statements (of one suite, or of two suites one container runs) have no release in common |
+| `python_too_old`, `python_unavailable` | `python.py` | the stated Python is older than the recorder needs, or two of its statements for one suite have no release in common |
 | `project_not_installed`, `test_dependencies_not_installed`, `runner_brought` | `python.py` | the project or its test dependencies were not installed, or Daodan's own pytest ran the tests |
 | `browser_unavailable`, `ui_controls_unobserved`, `ui_controls_partial` | `javascript.py` | Playwright's browsers were not prepared, or the control observations are missing or incomplete |
 | `memory_limit_reached` | `runner.py`, `container.py` | the kernel killed a process at the container's memory limit. Remedy: give the containers more memory, or free some |

@@ -1203,8 +1203,10 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         if not any(existing["id"] == option["id"] for existing in opts):
             opts.append(option)
 
-    # 1. CI job_env from services
-    seen_jobs: set[str] = set()
+    # 1. CI job_env from services. A suite's own test step already has its job's, as the job's commands leave them.
+    seen_jobs: set[str] = {_job_prefix(item["declared_in"]) for item in record.get("ci_steps") or ()
+                           if kind == "tests" and item.get("test") and (
+                               item.get("tests") == declared_in if declared_in else test_roots.get(item.get("tests")) == norm)}
     for entry in sorted(record.get("services") or (), key=lambda item: item.get("declared_in") or ""):
         path = entry.get("declared_in") or ""
         job = _job_prefix(path)
@@ -1712,7 +1714,9 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                              message=f"{entry}: {len(retry)} runs of the tests in the container")
                 # Preserve raw outputs from each batch and attempt.
                 output = folder / f"retry-{cached['attempt'] + 1}" if cached else folder
-                batches = [list(indices) for _, indices in groupby(retry, key=context_keys.__getitem__)]
+                # one container for the runs of one environment that ask the same toolchains of their own
+                batches = [list(indices) for _, indices in groupby(
+                    retry, key=lambda index: (context_keys[index], planned["runs"][index].get("toolchains")))]
                 attempt_results, batch_gaps = [], []
                 for indices in batches:
                     batch = {**planned, "runs": [planned["runs"][i] for i in indices]}

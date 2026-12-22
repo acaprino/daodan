@@ -149,11 +149,12 @@ def masked(script: str) -> str:
     return EXPRESSION.sub(lambda found: "_" * len(found[0].encode("utf-8")), script)
 
 
-def exports(script: str) -> list[tuple[str, str | None, bool]]:
+def exports(script: str, stop=None) -> list[tuple[str, str | None, bool]]:
     """What the `export` and `unset` statements of `script` change for what runs after them in its shell, in order, as
     `(name, value, certain)`: `value` as written, None where the variable goes (`unset NAME`, `export -n NAME`);
-    `certain` false where the shell decides the value (an expansion, a `~`, a `+=`, an array) or whether the statement
-    runs (it is no statement of its own). A word that names no variable until it runs (`export $(cat .env)`) is its own
+    `certain` false where the shell decides the value (an expansion, a `+=`, an array, a `~` that starts it or follows
+    a `:`) or whether the statement runs (it neither is a statement of the script nor begins a list of commands). With
+    `stop`, those before the first command whose words it accepts. A word that names no variable until it runs (`export $(cat .env)`) is its own
     name, never certain.
     shortcut: `NAME=value` and a later `export NAME` are not joined; read them when a case has them."""
     loaded = _treesitter.get_parser("bash")
@@ -161,10 +162,17 @@ def exports(script: str) -> list[tuple[str, str | None, bool]]:
         return []
     source, found = script.encode("utf-8"), []
     for node in _treesitter.nodes_of_types("bash", loaded[0].parse(source).root_node,
-                                           ("declaration_command", "unset_command")):
+                                           ("declaration_command", "unset_command", *(("command",) if stop else ()))):
+        if node.type == "command":
+            if node.child_by_field_name("name") is not None and stop(_words(node, source)):
+                break
+            continue
         if node.children[0].type not in ("export", "unset"):
             continue
-        runs = node.parent.type == "program"
+        parent = node.parent
+        while parent.type == "list" and parent.start_byte == node.start_byte:
+            parent = parent.parent
+        runs = parent.type == "program"
         options = "".join(_word(part, source) for part in node.named_children if part.type == "word")
         if "f" in options:  # a function's name, no variable's
             continue
@@ -181,9 +189,10 @@ def exports(script: str) -> list[tuple[str, str | None, bool]]:
                 found.append((name, None, runs))
             elif given:
                 text = text if part.type != "variable_assignment" else "" if written is None else _word(written, source)
+                raw = "" if written is None else _treesitter.node_text(written, source)
                 # in quotes the shell leaves a `~` as it is, and there no operator or array is written
                 shaped = written is not None and (written.type == "array" or (
-                    written.type not in ("string", "raw_string") and "~" in _treesitter.node_text(written, source)))
+                    written.type not in ("string", "raw_string") and (raw.startswith("~") or ":~" in raw)))
                 found.append((name, text, runs and name == target and not shaped and "$" not in text and "`" not in text))
     return found
 

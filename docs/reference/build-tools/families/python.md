@@ -126,10 +126,8 @@ The image is `buildpack-deps:noble` at a pinned digest (`IMAGE` in `daodan/core/
 
 Gaps: `python_too_old` (the project states a Python below 3.12, which the recorder cannot run on),
 `python_unavailable` (two statements no release satisfies together, or in step 5 a stated Python the container could
-not provide or did not run on). One Python runs all the suites under the recorder that uv does not restore: a suite
-that another folder's statement would move out of its own range does not run, and it has the same gap. The suites on
-the image's Python are kept first. A suite whose Python was not installed (`toolchain_unavailable`) is not started on
-the image's (`tests_not_started`).
+not provide or did not run on). Suites under the recorder that ask different Pythons run in containers of their own.
+A suite whose Python was not installed (`toolchain_unavailable`) is not started on the image's (`tests_not_started`).
 
 ## The index (step 5)
 
