@@ -228,8 +228,9 @@ and an external package. Frozen uv projects take their local edges from uv.
 Cargo's model links only path dependencies.
 Zig has no package ecosystem, so its URL dependencies are no package.
 Where a unit's packages come from is its `registries`. `package_origins` names each package the public registry
-does not give, with its origin: `@scope/` stands for an npm scope, `*` for every package without a key of its own,
-`file:` for a path. A lockfile, the manager's own model or a declared URL states it ([origins.py](../../../daodan/core/premap/origins.py)).
+does not give, with its origin (`file:` for a path). `@scope/` stands for an npm scope, `-r` for what requirements
+files select and `*` for every package without a key of its own. These three can also name the public registry.
+A lockfile, the manager's own model or a declared URL states them ([origins.py](../../../daodan/core/premap/origins.py)).
 Source locations come from the format parser or an unambiguous syntax node.
 A missing or ambiguous location leaves the file as evidence without a line.
 The graph digest includes workspace, package and gap facts so a completed model replaces the pending view.

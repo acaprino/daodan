@@ -55,7 +55,7 @@ MUKADE_EPHEMERAL = frozenset({"claude_code", "codex", "opencode", "pi"})
 # (0.1.7), Vago's `vago` comes in the same release (0.1.7), and `--system-file` takes the system prompt to an endpoint's
 # system role or to a harness's own, where `mukade harnesses --json` (`system`) says it goes (0.1.14). The same tag is in
 # `.github/scripts/bundle-tools.mjs`, `tests/llm_gateway.py` and `tests/modal_live_llm.py`.
-MUKADE_VERSION = "0.1.19"
+MUKADE_VERSION = "0.1.22"
 MUKADE_PROTOCOLS = ("openai-chat", "openai-responses", "anthropic")
 API_KEY_ENV = "DAODAN_MUKADE_API_KEY"
 # Matches Mukade's `profile::valid_name` (`^[a-z0-9][a-z0-9_-]{0,31}$`, never `all`).

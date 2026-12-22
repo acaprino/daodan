@@ -7,8 +7,10 @@ from string import ascii_letters, digits
 from daodan.core import ecosystems, versions
 from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM
 from daodan.core.premap import origins
+from daodan.core.python_manifests import is_requirements
 from daodan.security import catalog
 
+OBSERVED = ("installed", "referenced")  # the sites that do not say which file selects the package
 STDLIB = {"pypi": {"python-stdlib"}, "go": {"std"}}
 CONDITIONS = ("marker", "group", "target", "alias", "catalog", "context")
 
@@ -161,35 +163,56 @@ def inventory(stack, facts, environment, gaps, references=()):
 
 
 def stated_origins(facts):
-    """By ecosystem and folder, the origin the project states for each package and the registries it states for none."""
-    scopes = defaultdict(dict)
+    """By ecosystem and folder, the origin the project states for each package (`premap.origins.stated`)."""
+    scopes = defaultdict(lambda: defaultdict(dict))
     for eco, row in [*(("npm", row) for row in facts.get("node_declarations", ())),
                      *((PREMAP_KIND_ECOSYSTEM.get(unit["kind"], ""), unit) for unit in facts.get("units", ()))]:
-        eco, stated = ecosystems.canonical(eco), row.get("package_origins", {})
-        if eco not in catalog.ECOSYSTEMS:
-            continue
-        named, others = scopes[eco].setdefault(row.get("root", "."), ({}, set()))
-        named.update({ecosystems.key(eco, name): url for name, url in stated.items()})
-        others.update({origins.origin(url) or origins.LOCAL for url in row.get("registries", ())
-                       if not origins.public(eco, url)} - set(stated.values()))
+        if (eco := ecosystems.canonical(eco)) in catalog.ECOSYSTEMS:
+            scopes[eco][row.get("root", ".")].update(
+                {ecosystems.key(eco, name): url for name, url in row.get("package_origins", {}).items()})
     return scopes
 
 
-def foreign(scopes, eco, name, site):
+def _folders(site):
+    """The folder a site speaks for and the ones above it, nearest first."""
+    starts = [PurePosixPath(site["root"])] if site.get("root") else [
+        PurePosixPath(site[key].partition("#")[0]).parent for key in ("declared_in", "path") if site.get(key)]
+    return [str(folder) for start in starts for folder in (start, *start.parents)]
+
+
+def foreign(scopes, eco, name, site, *, selected=None, run=()):
     """The origin of a package when it is not, or may not be, the public registry. What a folder states holds for the
-    folders inside it, as in a workspace, unless one of those says where the package comes from."""
-    names = [name, site["alias"]] if site.get("alias") else [name]
-    names += [scoped.partition("/")[0] + "/" for scoped in names if scoped.startswith("@")]
-    for field in ("root", "declared_in", "path"):
-        if not site.get(field):
-            continue
-        path = PurePosixPath(site[field].partition("#")[0])
-        for folder in (path, *path.parents) if field == "root" else path.parents:
-            named, others = scopes[eco].get(str(folder), ({}, ()))
-            found = next((named[key] for key in (*names, origins.EVERY) if key in named), min(others, default=None))
-            if found:
-                return None if origins.public(eco, found) else found
+    folders inside it, as in a workspace, unless one of those says where the package comes from. An installed or a
+    referenced package does not say which file selects it: the origins the selections of its name have (`selected`, by
+    folder) decide, else any statement that is not public. `run` are the folders of the files one environment installs."""
+    names = [name, *([site["alias"]] if site.get("alias") else []), name.partition("/")[0] + "/"]
+    many = [origins.EVERY, origins.REQUIREMENTS]
+    if is_requirements(site.get("path") or ""):
+        many.reverse()
+    nearest, *above = _folders(site) or ["."]
+    for group in [sorted({nearest, *run}), *([folder] for folder in above)]:
+        stated = [scopes[eco].get(folder, {}) for folder in group]
+        found = [url for folder in group for url in (selected or {}).get(folder, ())]
+        found += [next(row[key] for key in names if key in row) for row in stated if not row.keys().isdisjoint(names)]
+        found = found or [row[key] for row in stated for key in many if key in row][:1 if selected is None else None]
+        if found:
+            return next((url for url in found if url and not origins.public(eco, url)), None)
     return None
+
+
+def _selected(sites, facts, scopes):
+    """By package and folder, the origin of each selection: a declaration, a resolution or a lock entry."""
+    from daodan.core import service_registry
+    selected = defaultdict(lambda: defaultdict(list))
+    sites = [row for row in sites if row[2]["kind"] not in OBSERVED]
+    for _, _, path, _, row in service_registry.package_declarations(facts.get("packages")):
+        manager, name, _, site = _request(row, path=path)  # one that an installed package answers is not in `sites`
+        eco = ecosystems.canonical(manager)
+        sites.append((eco, ecosystems.key(eco, name), site))
+    for eco, name, site in sites:
+        if folders := _folders(site):
+            selected[eco, name][folders[0]].append(foreign(scopes, eco, name, site))
+    return selected
 
 
 # This is a display allowlist, not a version parser. Preserve epochs, revisions and
@@ -233,10 +256,16 @@ class Component:
 
 def components(stack, facts, environment, gaps, references=()):
     """One coordinate per release or unresolved request and origin, retaining all of its evidence sites."""
-    grouped, scopes = {}, stated_origins(facts)
+    grouped, scopes, rows, runs = {}, stated_origins(facts), [], defaultdict(set)
     for manager, name, value, site in inventory(stack, facts, environment, gaps, references):
         eco = ecosystems.canonical(manager)
-        name = ecosystems.key(eco, name)
+        rows.append((manager, eco, ecosystems.key(eco, name), value, site))
+    selected = _selected([(eco, name, site) for _, eco, name, _, site in rows], facts, scopes)
+    if (environment or {}).get("packages") and facts.get("units"):
+        from daodan.core.technologies import python_environments
+        for path, root in python_environments(facts).items():
+            runs[root].add(PurePosixPath(path).parent.as_posix())
+    for manager, eco, name, value, site in rows:
         requested = site["kind"] in ("declared", "toolchain")
         identity = value
         comparable = False
@@ -248,7 +277,8 @@ def components(stack, facts, environment, gaps, references=()):
                 pass  # The scanner reports this unresolved selection explicitly.
         if manager != eco:
             site.setdefault("manager", manager)
-        origin = foreign(scopes, eco, name, site)
+        origin = foreign(scopes, eco, name, site, selected=selected[eco, name] if site["kind"] in OBSERVED else None,
+                         run=runs[site["root"]] if eco == "pypi" and site["kind"] == "installed" else ())
         key = eco, name, requested, identity, origin
         if key not in grouped:
             grouped[key] = Component(eco, name, value, requested, comparable, origin)

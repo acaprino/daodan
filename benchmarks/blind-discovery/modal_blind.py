@@ -9,8 +9,8 @@ the links and map the system through each endpoint profile. The recorded map is 
 `examples/<case>/system.json`.
 
     uv run --with 'modal[api-proxy-support]' modal run benchmarks/blind-discovery/modal_blind.py \\
-        --case bank-of-anthos --endpoints openrouter-qwen4-35b \\
-        --out benchmarks/blind-discovery/results/bank-of-anthos-qwen4.json
+        --case bank-of-anthos --endpoints janura-bench \\
+        --out benchmarks/blind-discovery/results/bank-of-anthos-janura.json
 
 A run costs one VM (4 CPU, 16 GiB) for the pipeline and a smaller sandbox for the sessions; Kiri needs cgroup v2,
 which a cloud session lacks. The prepared run is kept on this machine (`--handoff`, by default in the system's temporary
@@ -86,7 +86,7 @@ def _driven(box, step: str, payload: dict, seconds: int) -> int:
 @app.local_entrypoint()
 def main(
     case: str = "bank-of-anthos",
-    endpoints: str = "openrouter-qwen4-35b",
+    endpoints: str = "janura-bench",
     commit: str = "",
     run_commands: str = "preselected",
     session_timeout: int = 3600,

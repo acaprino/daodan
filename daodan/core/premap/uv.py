@@ -22,10 +22,10 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import ecosystems, python_manifests
 from daodan.core.paths import inside
-from daodan.core.premap.origins import EVERY, LOCAL, PYPI, origin, stated
+from daodan.core.premap.origins import EVERY, LOCAL, PYPI, source, stated
 
 NAME, VERSION, RANK = "uv", "0.11.28", "model"  # pinned by the pre-map; the container brings this release
-CACHE_KEYS = ("locked-uv-and-tox-models-v7",)
+CACHE_KEYS = ("locked-uv-and-tox-models-v8",)
 ENV = {"UV_OFFLINE": "1", "UV_PYTHON_DOWNLOADS": "never", "UV_NO_PROGRESS": "1"}
 EXPORT = ["uv", "export", "--frozen", "--all-packages", "--no-hashes", "--format", "pylock.toml"]
 TREE = ["uv", "tree", "--frozen", "--depth", "1", "--universal"]
@@ -98,11 +98,11 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             gaps.append({"kind": "model_partial", "path": folder,
                          "detail": f"uv exported multiple directories for {name}. Its tree cannot distinguish them."})
         origins = stated("pypi", [
-            (ecosystems.key("pypi", p["name"]), url and (LOCAL if url == LOCAL else origin(url)))
-            for p in packages for url in [*(
+            (ecosystems.key("pypi", p["name"]), source(url))
+            for p in packages for url in [p.get("index"), *(
                 t.get("url") or ("path" in t and LOCAL) for t in [
                     p.get("directory"), p.get("vcs"), p.get("archive"), p.get("sdist"), *(p.get("wheels") or [])]
-                if isinstance(t, dict)), p.get("index")]])
+                if isinstance(t, dict))]])
         origins["package_origins"] = {**origins.get("package_origins", {}), EVERY: PYPI}
         tree = answers[(folder, "tree")]
         trees = _tree(tree["stdout"]) if tree["returncode"] == 0 else {}

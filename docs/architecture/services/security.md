@@ -202,11 +202,12 @@ still supplies inventory rows. A stale snapshot requires a new analysis.
 ### Packages from another source
 
 A private package can have the name and the version of a public one, and an advisory speaks of the public one.
-The scanner takes the origin from step 4's `package_origins` and `registries`, in the folder of each evidence site and
-then in the folders above it. The nearest folder that states one decides. Within a folder the package's own origin
-comes first, then its npm scope's, the one of every other package (`*`), and a registry the source attributes to no
-package. npm, PyPI and crates.io are the public ones, with the hosts in
-[`package-managers.json`](../../../daodan/data/package-managers.json).
+The scanner takes the origin from step 4's `package_origins`, in the folder of each evidence site and then in the
+folders above it. The nearest folder that states one decides. Within a folder the package's own origin comes first,
+then its npm scope's, then the one of every other package (`*`). For a package a requirements file selects, that file's
+indexes (`-r`) come before `*`. An installed or a referenced package does not say which file selects it. The files that
+declare or lock it decide, and where none does, any origin the project states that is not public. npm, PyPI and
+crates.io are the public ones, with the hosts in [`package-managers.json`](../../../daodan/data/package-managers.json).
 
 With another origin the component has the state `unsupported_source` and the `origin`, without credentials or path.
 It has no finding, candidate or support cycle, and each site is in `coverage_gaps`. The same release taken from the
@@ -216,12 +217,17 @@ counts as public.
 The rule prefers a gap to a wrong verdict, so it also withholds these:
 
 - a package from a private mirror of the public registry, whose content nothing recorded can prove;
-- every package of a pip folder with a second index or a requirement that is a bare URL, because pip does not record
-  which source answered;
+- every package that requirements files select beside a second index, a local one (`--find-links`) or a requirement
+  that is a bare URL, because pip does not record which source answered;
+- an installed Python package that no file declares, when a project of its environment has another index;
 - every release of a package name that one lockfile takes from two origins.
 
-An index or a registry set outside the project (the user's or the system's configuration) is not recorded, so its
-packages still count as public.
+A source that nothing records leaves its packages public. These are not recorded:
+
+- an index or a registry set outside the project, in the user's or the system's configuration;
+- the registries of `.npmrc` when the container does not run, because npm reads them there, and a change inside
+  `.npmrc` alone, until another file of the snapshot changes or a new analysis starts;
+- the registries of `bunfig.toml` beside a binary `bun.lockb`. A text `bun.lock` writes them.
 
 ## How to read an alert
 
@@ -240,7 +246,7 @@ establish whether an incident occurred. Check the original advisory before choos
 | `installed` | Python distributions reported by the indexer and packages observed in Kiri’s restored Node tree, with their environment root |
 | `referenced` | External package coordinates bound to a reference by a current indexer, with file and source. Uncertain references are excluded. |
 | `tags` | The npm registry response at observation time. For a different target, `tags[].findings` gives its advisories separately. |
-| `locked` | npm v2/v3 packages table in npm-shrinkwrap.json or package-lock.json, in that order. Linked workspaces and entries with a non-public registry URL are skipped. A missing registry URL leaves origin unverified. |
+| `locked` | npm v2/v3 packages table in npm-shrinkwrap.json or package-lock.json, in that order. An entry from [another source](#packages-from-another-source) stays in the inventory with its origin. Linked workspaces are skipped. A missing registry URL leaves origin unverified. |
 | `releases` | Numeric support cycles for exact package URLs and exact three-part Node and Python toolchain declarations. A newer release need not be a security fix. |
 
 Suppose the only affected release is `lib-ciao@20.1.7` on npm.

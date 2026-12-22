@@ -77,9 +77,11 @@ def test_a_crate_from_another_registry_or_a_repository_is_named_with_its_origin(
                 package["source"] = given.get(package["name"], package["source"])
             run["result"]["stdout"] = json.dumps(data)
     units = {unit["root"]: unit for unit in read(runs)["facts"]["units"]}
-    assert units["crates/core"]["package_origins"] == {"cfg-if": "https://git.example.org", "itoa": "file:"}
+    members = {"*": "https://github.com/rust-lang/crates.io-index", "ledger-core": "file:", "ledger-macros": "file:"}
+    assert units["crates/core"]["package_origins"] == {**members, "cfg-if": "https://git.example.org", "itoa": "file:"}
     assert "token" not in json.dumps(units)
-    assert not any("package_origins" in unit for unit in read(workspace_answers())["facts"]["units"])  # crates.io
+    units = {unit["root"]: unit for unit in read(workspace_answers())["facts"]["units"]}
+    assert units["crates/core"]["package_origins"] == members  # every other crate comes from crates.io
 
 
 def test_a_changed_cargo_graph_invalidates_rust_without_invalidating_python(tmp_path, monkeypatch):

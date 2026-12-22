@@ -9,7 +9,7 @@ and whose other members print that root. `RUSTUP_TOOLCHAIN` pins the toolchain, 
 gaps of its root's answer. Units are the
 workspace members with their targets, edition, features and build script, and the path dependencies between
 them as edges; registries are the sources of the packages the lockfile resolves, and `package_origins` the packages
-that do not come from crates.io. A resolved workspace
+that a repository, another registry or a path gives, with crates.io for every other one of a lock. A resolved workspace
 also yields Cargo's package graph, including development, build and target-specific edges. Each `bin` target of a
 member is a start, `cargo run --bin <name>` in the member's folder, declared by its source file (Cargo finds a binary by
 its file as often as by a `[[bin]]` table), with `cargo build` as the member's build first (`needs_build`: the start's
@@ -29,12 +29,12 @@ from urllib.parse import urlsplit
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 from daodan.core.languages.semantic import rust_attributes, rust_bindings
 from daodan.core.manifest_syntax import tree
-from daodan.core.premap.origins import LOCAL, origin, public
+from daodan.core.premap.origins import CRATES_INDEX, EVERY, LOCAL, public, source
 from daodan.core.test_runners import RUST_RUNNER
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
 CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v2", "cargo-workspace-roots-v1",
-              "cargo-package-origins-v1")
+              "cargo-package-origins-v2")
 ENV = {"CARGO_TERM_COLOR": "never", "RUSTUP_TOOLCHAIN": VERSION, "RUSTUP_AUTO_INSTALL": "0"}
 MODES = (("--locked", "prepare"), ("--no-deps", "execute"))
 # `cargo metadata` describes the whole workspace from any member: only the workspace's root (its manifest is the one
@@ -164,9 +164,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         sources = {p["id"]: _origin(p["source"]) for p in data["packages"]
                    if p.get("source") and p["id"] not in data["workspace_members"]}
         registries = sorted(set(sources.values())) if data.get("resolve") is not None else None
-        # A registry or a repository can be a folder (`file:///`), which has no origin.
-        foreign = {packages[i]["name"]: origin(url) or LOCAL for i, url in sorted(sources.items())
-                   if not public("crates", url)}
+        # What the lock resolves, then what a member declares, where Cargo gives no source for a path.
+        named = [*(p for p in data["packages"] if p["id"] not in data["workspace_members"]),
+                 *(dep for package in members for dep in package["dependencies"])]
+        origins = {**{row["name"]: source(url) or LOCAL for row in named
+                      if not public("crates", url := _origin(row.get("source") or ""))},
+                   **({EVERY: CRATES_INDEX} if registries is not None else {})}
         member_dirs = []
         for package in members:
             manifest = rel(package["manifest_path"])
@@ -192,8 +195,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 unit["description"] = package["description"][:200]
             if registries is not None:
                 unit["registries"] = registries
-                if foreign:
-                    unit["package_origins"] = foreign
+            if origins:
+                unit["package_origins"] = origins
             units.append(unit)
             bins = [t for t in targets if t["kind"] == "bin"]
             winit = next((dep for dep in package["dependencies"] if dep["name"] == "winit"

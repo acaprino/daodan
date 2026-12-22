@@ -14,9 +14,9 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.build_units import _described, _table, _yaml, _yaml_loader, jsonc
 from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes
-from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, stated
+from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, source, stated, whole
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v12", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v13", "reader"
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "portal:")
@@ -114,17 +114,31 @@ def pnpm_importers(inventory, root: str) -> dict:
     return cache[root]
 
 
-def _identity(key) -> str | None:
-    """The name in pnpm's and Bun's `name@what was selected`, which pnpm wrote after a slash until its lockfile 9."""
-    key = key.removeprefix("/") if isinstance(key, str) else ""
-    name = key[:at] if (at := key.find("@", 1)) > 0 else ""
-    return name if name.count("/") == name.startswith("@") else None
+def _identity(key) -> str:
+    """The name in pnpm's and Bun's `name@what was selected`: pnpm wrote `/name@version` in its lockfile 6 and
+    `/name/version` before it. EVERY for a key that says no name."""
+    key = key if isinstance(key, str) else ""
+    path = key.removeprefix("/")
+    name = path[:at] if (at := path.find("@", 1)) > 0 else ""
+    if name.count("/") == name.startswith("@") and name:
+        return name
+    return "/".join(path.split("/")[:2 if path.startswith("@") else 1]) if path != key else EVERY
 
 
-def _origins(inventory, root: str, packages: dict, gaps: list[dict]) -> list[tuple[str | None, str | None]]:
+def _first_format(dependencies):
+    """The packages of an npm lockfile 1, each with its own inside, and the URL it writes for each."""
+    for name, entry in _table(dependencies).items():
+        yield name, _table(entry).get("resolved") or _table(entry).get("version")
+        yield from _first_format(_table(entry).get("dependencies"))
+
+
+def _origins(inventory, root: str, lock: dict, gaps: list[dict]) -> list[tuple[str, str | None]]:
     """The packages the lockfiles and Yarn's configuration of a folder name, each with the origin they give for it."""
-    urls = [(_table(entry).get("name") or location.rsplit("node_modules/", 1)[-1], _table(entry).get("resolved"))
-            for location, entry in packages.items()]
+    packages = _table(lock.get("packages"))
+    npm = whole("npm", [(_table(entry).get("name") or location.rsplit("node_modules/", 1)[-1],
+                         source(_table(entry).get("resolved"))) for location, entry in packages.items()] or
+                [(name, origin(url)) for name, url in _first_format(lock.get("dependencies"))])
+    urls = []
     pnpm = _document(inventory, _join(root, "pnpm-lock.yaml"), gaps, _pnpm_lock)
     if pnpm:
         if not hasattr(inventory, "_pnpm_importers"):
@@ -141,7 +155,7 @@ def _origins(inventory, root: str, packages: dict, gaps: list[dict]) -> list[tup
     # Bun's package tuple holds the package identifier then the resolved URL.
     urls.extend((_identity(entry[0]), entry[1]) for entry in _table(bun.get("packages")).values()
                 if isinstance(entry, list) and len(entry) > 1)
-    return [(name, origin(url)) for name, url in urls if isinstance(url, str)]
+    return [*npm, *((name, source(url)) for name, url in urls if isinstance(url, str))]
 
 
 def effective_locks(files):
@@ -160,6 +174,8 @@ def effective_locks(files):
 def locked(packages, path, *, public_only=False):
     """Reuse the packages table already read for script warnings. npm query only describes
     workspaces here. A lock entry is evidence of selection, never an installed package.
+    One from another source keeps its place, and the folder's `package_origins` say where it comes from.
+    `public_only` keeps the exact releases of the public registry, for the check before a restore.
     """
     locked = []
     gaps = {}
@@ -172,7 +188,7 @@ def locked(packages, path, *, public_only=False):
         name = entry.get("name") or location.rsplit("node_modules/", 1)[-1]
         version = entry.get("version")
         reason = None
-        if entry.get("resolved") and not public("npm", origin(entry["resolved"]) or ""):
+        if public_only and not public("npm", origin(entry["resolved"]) or ""):
             reason = "non_public_source"
         elif not isinstance(name, str) or not name or not isinstance(version, str) or not version:
             reason = "missing_identity_or_version"
@@ -247,7 +263,7 @@ def run(context: FactContext) -> FactResult | None:
             named = ", ".join([*own, *theirs[:10]]) + (f" and {len(theirs) - 10} more" if len(theirs) > 10 else "")
             gaps.append({"kind": "not_executed", "path": rel,
                          "detail": f"Install scripts are not run ({named}). Check generated files after container setup."})
-        origins = _origins(inventory, root, packages, gaps)
+        origins = _origins(inventory, root, lock, gaps)
         declaration = {}
         _described(declaration, manifest)
         declaration.update(locked(packages, lock_path))

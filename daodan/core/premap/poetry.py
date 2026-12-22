@@ -7,8 +7,8 @@ lock and writes nothing in the project: `POETRY_VIRTUALENVS_CREATE=false` create
 in; its installed packages are not read). `read` gives one `package_graphs` entry per folder (`ecosystem` `pypi`, the
 path its `poetry.lock`): the project's node (its `pyproject.toml` as `manifest`, its name and version as declared),
 a node per locked package, an edge from each to what it requires. `poetry show` does not say where a package comes
-from: the lock's `source` table does, for each package PyPI does not give (`package_origins`). A command that fails is
-a `model_failed` gap.
+from: the lock's `source` table does, for each package PyPI does not give (`package_origins`). A lock that is a link is
+not read on the host: a `model_partial` gap. A command that fails is a `model_failed` gap.
 """
 from __future__ import annotations
 
@@ -19,12 +19,12 @@ import tomllib
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
-from daodan.core import preparation
+from daodan.core import confinement, preparation
 from daodan.core.build_units import normalize_pypi_name as canonicalize_name
-from daodan.core.premap.origins import EVERY, LOCAL, PYPI, disk_text, origin, stated
+from daodan.core.premap.origins import EVERY, PYPI, disk_text, source, stated
 
 NAME, VERSION, RANK = "poetry", preparation.POETRY_VERSION, "model"
-CACHE_KEYS = ("poetry-package-origins-v1",)
+CACHE_KEYS = ("poetry-package-origins-v2",)
 ENV = {"POETRY_VIRTUALENVS_CREATE": "false", "POETRY_NO_INTERACTION": "1", "NO_COLOR": "1"}
 SHOW = ["poetry", "show", "--format", "json", "--all"]
 WHY, TOP = "--why", "--top-level"  # the last word of each command: its answer's key
@@ -55,8 +55,8 @@ def _declared(context, manifest: str) -> tuple[str, str | None]:
 
 def _origins(text: str) -> dict:
     """The packages of a lock that a source other than PyPI gives: an index, a repository, an archive or a path."""
-    given = stated("pypi", [(canonicalize_name(p["name"]), origin(source.get("url")) or LOCAL)
-                            for p in tomllib.loads(text).get("package", ()) if (source := p.get("source"))])
+    given = stated("pypi", [(canonicalize_name(p["name"]), source(p["source"].get("url")))
+                            for p in tomllib.loads(text).get("package", ()) if p.get("source")])
     return {**given, "package_origins": {**given.get("package_origins", {}), EVERY: PYPI}}
 
 
@@ -91,5 +91,10 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             node["dependencies"] = [{"to": to} for to in sorted({edge["to"] for edge in node["dependencies"]})]
         graphs.append({"ecosystem": "pypi", "path": posixpath.join(folder, "poetry.lock").removeprefix("./"),
                        "nodes": nodes})
-        units.append({"root": folder, "kind": "python-project", **_origins(disk_text(context, graphs[-1]["path"]))})
-    return {"facts": {"package_graphs": graphs, "units": units} if graphs else {}, "gaps": gaps}
+        try:
+            units.append({"root": folder, "kind": "python-project", **_origins(disk_text(context, graphs[-1]["path"]))})
+        except confinement.ConfinementError:
+            gaps.append({"kind": "model_partial", "path": graphs[-1]["path"], "cause": "poetry.lock is a link",
+                         "detail": "The packages that do not come from PyPI are not known.",
+                         "remedy": "Keep the lockfile itself in the project, not a link, and scan again."})
+    return {"facts": {key: rows for key, rows in (("package_graphs", graphs), ("units", units)) if rows}, "gaps": gaps}
