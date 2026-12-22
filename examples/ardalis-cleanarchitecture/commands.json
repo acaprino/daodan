@@ -1866,6 +1866,22 @@
           "declared_in": ".github/workflows/repro-bug.yml:199"
         }
       ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "docs",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/hugo-docs.yml:78",
+      "has": "actions/deploy-pages@v4",
+      "what": "Publish the documentation redirect on GitHub Pages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2998,12 +3014,6 @@
       "class": "other_kind",
       "unit": "MinimalClean.Architecture",
       "what": "Release: nuget pack MinimalClean.nuspec and dotnet nuget push (publish-templates.yml:99 and 142); use of the product: dotnet new min-clean (README.md:44).",
-      "why": "None of the five kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "docs",
-      "what": "Release of the redirect to GitHub Pages (hugo-docs.yml:78), which does not build the docs folder.",
       "why": "None of the five kinds."
     },
     {

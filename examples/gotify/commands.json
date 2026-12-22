@@ -1288,6 +1288,23 @@
       "note": "Port 80 usually needs privileges; set GOTIFY_SERVER_PORT.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "svenstaro/upload-release-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:69",
+      "has": "svenstaro/upload-release-action@v2",
+      "what": "Publish the release assets on GitHub.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

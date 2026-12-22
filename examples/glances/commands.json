@@ -1573,6 +1573,22 @@
       "why": "No debugger launch script is declared for the nested npm package; node --inspect is the standard Node.js debugger attach flag over webpack serve.",
       "what": "Starts the Webpack Dev Server under the Node.js V8 inspector for debugging build and proxy configuration.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:63",
+      "has": "pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b",
+      "what": "Upload the built Python distribution to PyPI.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
