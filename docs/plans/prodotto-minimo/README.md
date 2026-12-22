@@ -33,7 +33,7 @@ Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.3 e D17.4.
 [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12. La scheda fissa le
 [soglie](../../../benchmarks/minimum-product/README.md#decision-rule) e assegna i [rilievi](../../../benchmarks/minimum-product/findings.md) alle fasi.
 [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942) chiude D09.1 con 9 verdetti corretti su 12.
-I tre falsi positivi sulle fonti private restano aperti in D09.2.
+D09.2 toglie i tre falsi positivi sulle fonti private.
 L’inventario e la lettura corrispondono alle attese. Mancano tre eventi di Linkding.
 La [scheda W1](../../../benchmarks/minimum-product/README.md) riporta le misure con Kiri su 12 progetti.
 Daodan conferma 9 chiamate dirette su 10. Per le chiamate con più destinazioni possibili, 8 non mostrano

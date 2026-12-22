@@ -36,8 +36,9 @@ an installed package version.
 2. Read Python environments and external package coordinates from the snapshot-bound edge store. Check each
    producer and its model options. An obsolete or unreadable index leaves a gap. A partial index can still
    supply usable distributions and references. Keep distinct declarations by site, marker, group and target.
-3. Group equivalent selections by ecosystem, normalized name and release identity. Keep their distinct
-   evidence sites. A declared range alone can give a possible match. An npm tag observed in Kiri can have a
+3. Group equivalent selections by ecosystem, normalized name, release identity and origin. Keep their distinct
+   evidence sites. A package the recorded origins do not give to the public registry stays in the inventory as
+   `unsupported_source` and [gets no public advisory](../services/security.md#packages-from-another-source). A declared range alone can give a possible match. An npm tag observed in Kiri can have a
    different target from the installed copy. Registry-only findings stay with that tag.
 4. Read [one verified edition](../../adr/2026-12-13-check-dependencies-against-one-verified-local-edition.md)
    and replace the report atomically. The plan stores gaps, counts, the oldest available feed check and up to

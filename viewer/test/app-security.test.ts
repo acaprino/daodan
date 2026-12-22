@@ -33,6 +33,18 @@ test('the inventory stays searchable without a catalog and preserves a distribut
   assert.match(component.lines.join(' '), /Pacchetto di sistema.*Installata.*server/);
 });
 
+test('a package of another source says where it comes from, once, in the inventory', () => {
+  const component = { ecosystem: 'npm', name: 'codec', category: 'package', state: 'unsupported_source', version: '1.0.0', evidence: [] };
+  const gap = { kind: 'unsupported_source', ecosystem: 'npm', name: 'codec', version: '1.0.0', origin: 'https://npm.example' };
+  const report: SecurityReport = { run_id: 'a', state: 'partial', findings: [], unresolved: [], releases: [], tags: [],
+    coverage_gaps: [gap, { ...gap, origin: 'file:' }],
+    components: [{ ...component, origin: 'https://npm.example' }, { ...component, origin: 'file:' }] };
+  const rows = securityRows(report);
+  assert.deepEqual(rows.map(row => row.label), Array(2).fill('codec · 1.0.0 · Fonte non pubblica o non provata'));
+  assert.match(rows[0].lines[0], /Da https:\/\/npm\.example/);
+  assert.match(rows[1].lines[0], /Da una cartella locale/);
+});
+
 test('one workspace lock keeps each member searchable in the inventory', () => {
   const report: SecurityReport = { run_id: 'a', state: 'partial', findings: [], unresolved: [], releases: [], tags: [],
     components: [{ ecosystem: 'crates', name: 'codec', category: 'package', state: 'checked', version: '1.0.0',

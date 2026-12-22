@@ -191,7 +191,7 @@ The four disjoint buckets in `coverage` sum to `total`.
 | `checked` | A comparable release with a current advisory feed for its ecosystem |
 | `uncertain` | An unresolved request or unreadable release in a supported ecosystem |
 | `unsupported` | No advisory adapter, including unknown namespaces and toolchain requests |
-| `incomplete` | A missing or degraded feed or an advisory the matcher could not compare |
+| `incomplete` | A missing or degraded feed, an advisory the matcher could not compare or a package from another source |
 
 `coverage.affected` counts components with at least one match, including matches from older data.
 `coverage.malware` counts those with a malware advisory. The top-level `checked` remains the number
@@ -199,14 +199,38 @@ of release lookups, including lookups with incomplete coverage. A failed reader 
 entirely, so always read the gaps too. No catalog leaves the verdict unavailable. A current snapshot
 still supplies inventory rows. A stale snapshot requires a new analysis.
 
+### Packages from another source
+
+A private package can have the name and the version of a public one, and an advisory speaks of the public one.
+The scanner takes the origin from step 4's `package_origins` and `registries`, in the folder of each evidence site and
+then in the folders above it. The nearest folder that states one decides. Within a folder the package's own origin
+comes first, then its npm scope's, the one of every other package (`*`), and a registry the source attributes to no
+package. npm, PyPI and crates.io are the public ones, with the hosts in
+[`package-managers.json`](../../../daodan/data/package-managers.json).
+
+With another origin the component has the state `unsupported_source` and the `origin`, without credentials or path.
+It has no finding, candidate or support cycle, and each site is in `coverage_gaps`. The same release taken from the
+public registry in another module is a separate component and is checked. Where nothing states an origin, the package
+counts as public.
+
+The rule prefers a gap to a wrong verdict, so it also withholds these:
+
+- a package from a private mirror of the public registry, whose content nothing recorded can prove;
+- every package of a pip folder with a second index or a requirement that is a bare URL, because pip does not record
+  which source answered;
+- every release of a package name that one lockfile takes from two origins.
+
+An index or a registry set outside the project (the user's or the system's configuration) is not recorded, so its
+packages still count as public.
+
 ## How to read an alert
 
 Version matching currently covers npm, PyPI and crates.io. A declaration from another ecosystem contributes
 to `gaps.unsupported_ecosystem` even if a build module has yet to claim it. This makes coverage partial.
 A zero finding count with partial coverage leaves those dependencies unverified.
 
-A match describes a package name, ecosystem and selected version. Verify the origin for mirrors, forks and
-private packages. Review the condition and the referenced code before concluding that a vulnerability is
+A match describes a package name, ecosystem and selected version. Verify the origin where the project does not
+state it, as with a registry set on the machine. Review the condition and the referenced code before concluding that a vulnerability is
 reachable. A malicious dependency can have effects during installation. A matching version alone cannot
 establish whether an incident occurred. Check the original advisory before choosing an upgrade.
 

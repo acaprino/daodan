@@ -8,7 +8,8 @@ and whose other members print that root. `RUSTUP_TOOLCHAIN` pins the toolchain, 
 `--locked` answer, else the `--no-deps` one (a `model_partial` gap: registries unknown), and gives each member the
 gaps of its root's answer. Units are the
 workspace members with their targets, edition, features and build script, and the path dependencies between
-them as edges; registries are the sources of the packages the lockfile resolves. A resolved workspace
+them as edges; registries are the sources of the packages the lockfile resolves, and `package_origins` the packages
+that do not come from crates.io. A resolved workspace
 also yields Cargo's package graph, including development, build and target-specific edges. Each `bin` target of a
 member is a start, `cargo run --bin <name>` in the member's folder, declared by its source file (Cargo finds a binary by
 its file as often as by a `[[bin]]` table), with `cargo build` as the member's build first (`needs_build`: the start's
@@ -23,14 +24,17 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 import tomllib
+from urllib.parse import urlsplit
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 from daodan.core.languages.semantic import rust_attributes, rust_bindings
 from daodan.core.manifest_syntax import tree
+from daodan.core.premap.origins import LOCAL, origin, public
 from daodan.core.test_runners import RUST_RUNNER
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
-CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v2", "cargo-workspace-roots-v1")
+CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v2", "cargo-workspace-roots-v1",
+              "cargo-package-origins-v1")
 ENV = {"CARGO_TERM_COLOR": "never", "RUSTUP_TOOLCHAIN": VERSION, "RUSTUP_AUTO_INSTALL": "0"}
 MODES = (("--locked", "prepare"), ("--no-deps", "execute"))
 # `cargo metadata` describes the whole workspace from any member: only the workspace's root (its manifest is the one
@@ -50,8 +54,10 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
 
 
 def _origin(source: str) -> str:
-    """`registry+https://...`, `sparse+https://...`, `git+https://...?rev#sha` as the URL the install reaches."""
-    return source.split("+", 1)[-1].split("?", 1)[0].split("#", 1)[0]
+    """`registry+https://...`, `sparse+https://...`, `git+https://...?rev#sha` as the URL the install reaches, with no
+    credentials."""
+    parts = urlsplit(source.split("+", 1)[-1])
+    return parts._replace(netloc=parts.netloc.rpartition("@")[2], query="", fragment="").geturl()
 
 
 def _package_graph(data, packages, manifest, rel):
@@ -155,8 +161,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                              "detail": "cargo metadata returned an incomplete resolved package graph"})
         if not members:  # a virtual manifest that lists none: no crate, test or workspace
             continue
-        registries = sorted({_origin(p["source"]) for p in data["packages"] if p.get("source") and p["id"] not in
-                             data["workspace_members"]}) if data.get("resolve") is not None else None
+        sources = {p["id"]: _origin(p["source"]) for p in data["packages"]
+                   if p.get("source") and p["id"] not in data["workspace_members"]}
+        registries = sorted(set(sources.values())) if data.get("resolve") is not None else None
+        # A registry or a repository can be a folder (`file:///`), which has no origin.
+        foreign = {packages[i]["name"]: origin(url) or LOCAL for i, url in sorted(sources.items())
+                   if not public("crates", url)}
         member_dirs = []
         for package in members:
             manifest = rel(package["manifest_path"])
@@ -182,6 +192,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 unit["description"] = package["description"][:200]
             if registries is not None:
                 unit["registries"] = registries
+                if foreign:
+                    unit["package_origins"] = foreign
             units.append(unit)
             bins = [t for t in targets if t["kind"] == "bin"]
             winit = next((dep for dep in package["dependencies"] if dep["name"] == "winit"

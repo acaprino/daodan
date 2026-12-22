@@ -8,7 +8,8 @@ the lock and writes nothing in the project. `--universal` is uv's tree for every
 without it uv filters the tree by an interpreter of the project's `requires-python` and, finding none, stops ("No
 interpreter found for Python >=3.14", Bank of Anthos on Modal, 28 November 2026): the command would need the
 project's Python installed only to read its lock. Registries are the origins the exported lock fetches from: each
-package's index, its files, its git source or its archive.
+package's index, its files, its git source or its archive. The lock is the whole answer, so `package_origins` names
+the packages that do not come from PyPI and says that every other one does.
 """
 from __future__ import annotations
 
@@ -19,12 +20,12 @@ import tomllib
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
-from daodan.core import python_manifests
+from daodan.core import ecosystems, python_manifests
 from daodan.core.paths import inside
-from daodan.core.premap.origins import origin
+from daodan.core.premap.origins import EVERY, LOCAL, PYPI, origin, stated
 
 NAME, VERSION, RANK = "uv", "0.11.28", "model"  # pinned by the pre-map; the container brings this release
-CACHE_KEYS = ("locked-uv-and-tox-models-v6",)
+CACHE_KEYS = ("locked-uv-and-tox-models-v7",)
 ENV = {"UV_OFFLINE": "1", "UV_PYTHON_DOWNLOADS": "never", "UV_NO_PROGRESS": "1"}
 EXPORT = ["uv", "export", "--frozen", "--all-packages", "--no-hashes", "--format", "pylock.toml"]
 TREE = ["uv", "tree", "--frozen", "--depth", "1", "--universal"]
@@ -96,9 +97,13 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         for name in sorted(ambiguous):
             gaps.append({"kind": "model_partial", "path": folder,
                          "detail": f"uv exported multiple directories for {name}. Its tree cannot distinguish them."})
-        registries = sorted({o for p in packages for url in [p.get("index"), *(
-            t.get("url") for t in [p.get("vcs"), p.get("archive"), p.get("sdist"), *(p.get("wheels") or [])]
-            if isinstance(t, dict))] if url for o in [origin(url)] if o})
+        origins = stated("pypi", [
+            (ecosystems.key("pypi", p["name"]), url and (LOCAL if url == LOCAL else origin(url)))
+            for p in packages for url in [*(
+                t.get("url") or ("path" in t and LOCAL) for t in [
+                    p.get("directory"), p.get("vcs"), p.get("archive"), p.get("sdist"), *(p.get("wheels") or [])]
+                if isinstance(t, dict)), p.get("index")]])
+        origins["package_origins"] = {**origins.get("package_origins", {}), EVERY: PYPI}
         tree = answers[(folder, "tree")]
         trees = _tree(tree["stdout"]) if tree["returncode"] == 0 else {}
         virtual = trees.pop(VIRTUAL, None)
@@ -106,14 +111,14 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             for unit_root in sorted(local.get(name, {folder})):
                 covered.add(unit_root)
                 unit = {"name": name, "kind": "python-project", "root": unit_root,
-                        "manifest": str(PurePosixPath(unit_root) / "pyproject.toml"), "registries": registries}
+                        "manifest": str(PurePosixPath(unit_root) / "pyproject.toml"), **origins}
                 if tree["returncode"] == 0 and name not in ambiguous:
                     unit.update(_links(trees.get(name, ()), local, trees, ambiguous))
                 units.append(unit)
         directories = {path for paths in local.values() for path in paths}
         if virtual is not None and folder not in directories:  # the root names no package: one unit, with no name
             covered.add(folder)
-            units.append({"kind": "python-project", "root": folder, "registries": registries,
+            units.append({"kind": "python-project", "root": folder, **origins,
                           "manifest": "pyproject.toml" if folder == "." else f"{folder}/pyproject.toml",
                           **_links(virtual, local, trees, ambiguous)})
         members = sorted(directories - {folder})

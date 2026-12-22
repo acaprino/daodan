@@ -1,7 +1,8 @@
 """Ask the project manager for workspace units and links in Kiri.
 
 npm query models ordinary npm packages in one process. Each distinct pnpm, Yarn or Bun root
-gets one manager-specific probe (node_workspaces). npm-package-arg only decodes hosted Git names.
+gets one manager-specific probe (node_workspaces). npm-package-arg only decodes hosted Git names, and npm's config
+says which registry a project's .npmrc sets for every package or for a scope.
 Keep manifest entry files relative to the project, even when they name missing build output.
 Only a script confirmed in the model supplies a corroborated command node.
 """
@@ -14,10 +15,11 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import preparation
 from daodan.core.premap import node_workspaces, npm_lock, npm_start
-from daodan.core.premap.origins import origin
+from daodan.core.premap.origins import EVERY, origin, stated
 
 NAME, VERSION, RANK = "npm", "bundled with Node", "model"  # the version that answers (`npm --version`) labels the facts
-CACHE_KEYS = ("npm-registry-aliases-v2", "npm-command-files-v2", "npm-manager-gaps-v1", "npm-workspace-roots-v4")
+CACHE_KEYS = ("npm-registry-aliases-v2", "npm-command-files-v2", "npm-manager-gaps-v1", "npm-workspace-roots-v4",
+              "npm-package-origins-v1")
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("package.json",)
 MODEL_FACETS = ("units", "workspace")
@@ -57,16 +59,30 @@ MODEL = ["node", "-e",
          "  process.stdout.write(JSON.stringify(out));"
          "})();"]
 # npm query returns Git shorthands as written. Use the same npm-package-arg npm installs with the pinned Node.
-HOSTS = ["node", "-e",
-         f"const npa = require('{NPM}/node_modules/npm-package-arg');"
-         "const pkg = JSON.parse(require('node:fs').readFileSync('package.json', 'utf8'));"
-         "const hosts = new Set();"
-         f"for (const group of {json.dumps(npm_lock.DECLARED)}) "
-         "for (const [name, spec] of Object.entries(pkg[group] || {})) {"
-         "  if (typeof spec !== 'string') continue;"
-         "  let arg; try { arg = npa.resolve(name, spec); } catch { continue; }"
-         "  if (arg.hosted) hosts.add('https://' + arg.hosted.domain);"
-         "} process.stdout.write(JSON.stringify([...hosts]));"]
+# The registries of a project's .npmrc come from npm's own config, which reads the workspace root's in a member too.
+# `[[package, "@scope/" or "*", origin]]`, an origin with no path or credentials.
+ORIGINS = ["node", "-e",
+           f"const npa = require('{NPM}/node_modules/npm-package-arg'),"
+           f" Config = require('{NPM}/node_modules/@npmcli/config');"
+           f"const {{ definitions, flatten, shorthands }} = require('{NPM}/node_modules/@npmcli/config/lib/definitions');"
+           "const pkg = JSON.parse(require('node:fs').readFileSync('package.json', 'utf8'));"
+           "const origins = [];"
+           f"for (const group of {json.dumps(npm_lock.DECLARED)}) "
+           "for (const [name, spec] of Object.entries(pkg[group] || {})) {"
+           "  if (typeof spec !== 'string') continue;"
+           "  let arg; try { arg = npa.resolve(name, spec); } catch { continue; }"
+           "  if (arg.hosted) origins.push([name, 'https://' + arg.hosted.domain]);"
+           "}"
+           "(async () => {"
+           f"  const config = new Config({{ npmPath: '{NPM}', definitions, flatten, shorthands, argv: [],"
+           "    cwd: process.cwd() });"
+           "  await config.load();"
+           "  for (const [key, url] of Object.entries(config.data.get('project').data)) {"
+           f"    const packages = key === 'registry' ? '{EVERY}' : key.endsWith(':registry') && key.slice(0, -9) + '/';"
+           "    if (packages && URL.canParse(url)) origins.push([packages, new URL(url).origin]);"
+           "  }"
+           "  process.stdout.write(JSON.stringify(origins));"
+           "})();"]
 
 
 def _join(folder: str, name: str) -> str:
@@ -86,8 +102,9 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
         if manager in node_workspaces.PROBES:
             workspace = _join(root, "pnpm-workspace.yaml") in context.inventory.headers
             batch.append(node_workspaces.command(root, manager, workspace=workspace))
-    batch.extend({"tool": "npm", "argv": HOSTS, "cwd": folder, "env": env, "phase": "execute"}
-                 for folder in sorted(manifests) if npm_lock.needs_host_parser(manifests[folder]))
+    batch.extend({"tool": "npm", "argv": ORIGINS, "cwd": folder, "env": env, "phase": "execute"}
+                 for folder in sorted(manifests)
+                 if npm_lock.needs_host_parser(manifests[folder]) or (context.root / folder / ".npmrc").is_file())
     return batch or None
 
 
@@ -216,15 +233,15 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 manifest = yaml if manager == "pnpm" and yaml in context.inventory.headers else _join(root, "package.json")
                 workspaces.append({"tool": manager, "root": root, "manifest": manifest, "members": children})
             continue
-        if command["argv"] == HOSTS:
-            hosts = _nodes(result)
-            if hosts is None:
+        if command["argv"] == ORIGINS:
+            origins = _nodes(result)
+            if origins is None:
                 gaps.append({"kind": "model_partial", "path": _join(command["cwd"], "package.json"),
-                             "detail": "npm-package-arg could not resolve hosted Git names. "
+                             "detail": "npm-package-arg could not resolve hosted Git names, or npm's config a .npmrc. "
                                        "Check the dependencies and retry with the bundled Node in the container."})
-            elif hosts:
-                declarations.append({"root": command["cwd"], "registries": sorted(
-                    {address for host in hosts if isinstance(host, str) and (address := origin(host))})})
+            elif origins:
+                declarations.append({"root": command["cwd"], **stated(
+                    "npm", [(name, origin(url)) for name, url in origins])})
             continue
         said, base = _json(result), result.get("root")  # `MODEL`
         if isinstance(said, dict):

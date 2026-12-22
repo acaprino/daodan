@@ -165,6 +165,8 @@ def _set(entry: dict, facet: str, field: str, key: str | None, value, source: st
         entry["_from"][where] = source
     elif facet in ("units", "node_declarations") and where == "registries":  # each source states where some dependencies come from
         holder[name] = sorted({*holder[name], *value})
+    elif facet in ("units", "node_declarations") and where == "package_origins":  # the first source, a tool's answer, holds
+        holder[name] = {**value, **holder[name]}
     elif (facet, where) == ("command_files", "nodes"):  # package scripts and workspace tool targets can share a manifest
         held = {node["id"] for node in holder[name]}
         holder[name] = [*holder[name], *(node for node in value if node["id"] not in held)]
@@ -639,6 +641,9 @@ def _check_rows(facts: dict) -> None:
             registries = item.get("registries", ())
             if not isinstance(registries, (tuple, list)) or not all(isinstance(url, str) for url in registries):
                 raise TypeError(f"{facet}: invalid registries")
+            origins = item.get("package_origins", {})
+            if not isinstance(origins, dict) or not all(isinstance(url, str) for url in origins.values()):
+                raise TypeError(f"{facet}: invalid package origins")
     for item in facts.get("packages", ()):
         if item.get("declared_in") is not None and not isinstance(item["declared_in"], str):
             raise TypeError("packages: invalid declaration")

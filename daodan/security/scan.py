@@ -12,7 +12,7 @@ from daodan.core import confinement, ecosystems, versions
 from daodan.core.versions import parse_version
 from daodan.security import catalog, matching
 from daodan.security.coverage import coverage_gaps, summarize
-from daodan.security.inventory import components
+from daodan.security.inventory import components, foreign, stated_origins
 from daodan.security.matching import affected
 
 
@@ -97,15 +97,16 @@ def report(path: Path | None, stack: dict, facts: dict, environment=None, *, ref
             eco, name, value = item.ecosystem, item.name, item.value
             row = item.describe()
             rows.append(row)
-            if eco not in catalog.ECOSYSTEMS:
+            # A name and a release on another registry are not the package a public advisory speaks of.
+            if eco not in catalog.ECOSYSTEMS or item.origin:
                 if not item.requested and value:
                     resolved = True
-                row["state"] = "unsupported_ecosystem"
-                gaps["unsupported_ecosystem"] += 1
+                row["state"] = "unsupported_ecosystem" if eco not in catalog.ECOSYSTEMS else "unsupported_source"
+                gaps[row["state"]] += 1
                 for site in item.evidence:
-                    missing.append({**site, "kind": "unsupported_ecosystem", "evidence_kind": site["kind"],
+                    missing.append({**site, "kind": row["state"], "evidence_kind": site["kind"],
                                     "ecosystem": eco, "name": name,
-                                    **{k: row[k] for k in ("version", "requirement") if k in row}})
+                                    **{k: row[k] for k in ("version", "requirement", "origin") if k in row}})
                 continue
             if not item.comparable:
                 row["state"] = "unresolved_version"
@@ -130,9 +131,10 @@ def report(path: Path | None, stack: dict, facts: dict, environment=None, *, ref
             if hits:
                 row.update(affected=True, malware=any(hit["malware"] for hit in hits))
                 findings.extend(hits)
+        scopes = stated_origins(facts)
         for tree in facts.get("node_installations", ()):
             for row in tree["installed"]:
-                if "tag" not in row:
+                if "tag" not in row or foreign(scopes, "npm", row["name"], {**row, "root": tree["root"]}):
                     continue
                 name = catalog.key("npm", row["name"])
                 site = {"kind": "registry", "tag": row["tag"], "root": tree["root"],
