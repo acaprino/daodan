@@ -10,8 +10,9 @@ none; `-e` and bare local paths
 (from the unit's folder, where pip runs) are edges to the unit at that path, and one outside the copy or absolute
 is `local_dependency_refused` (`preparation.refusal`); the origins of `--index-url`,
 `--extra-index-url`, `--find-links` and of the URL a requirement names (`name @ URL`, a VCS URL, `-e URL`) are
-registries, and `package_origins` where they are not the public index: pip takes any package from any index. A file pip-compile wrote (its header names the `.in` it compiled) goes with
-that `.in`. Every requirements file of a unit is in its `config.requirements`. Its named requirements are package signs.
+registries. In `package_origins` a named URL is its package's, and an index or a URL without a name is of every package
+that requirements files select (`-r`): pip takes any package from any index. A file pip-compile wrote (its header names
+the `.in` it compiled) goes with that `.in`, and gives the indexes it was compiled with. Every requirements file of a unit is in its `config.requirements`. Its named requirements are package signs.
 """
 from __future__ import annotations
 
@@ -27,10 +28,10 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.build_units import normalize_pypi_name
 from daodan.core import graph_algorithms, preparation, python_manifests
 from daodan.core.python_manifests import is_requirements
-from daodan.core.premap.origins import EVERY, LOCAL, disk_text, origin, stated
+from daodan.core.premap.origins import LOCAL, REQUIREMENTS, disk_text, origin, source, stated
 from daodan.core.paths import inside
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v9", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v10", "reader"
 # pip-compile's header names the `.in` it compiled: a comment, text without grammar.
 COMPILED = re.compile(r"^#\s+pip-compile\b.*?\s(\S+\.in)\s*$")
 PREFERRED = ("requirements.in", "requirements.txt")
@@ -186,14 +187,14 @@ def _parse(text: str) -> dict:
     for line in found.options:
         out["includes"] += line.options.get("requirements") or []
         out["constraints"] += line.options.get("constraints") or []
-        out["origins"] += [(EVERY, origin(url)) for key in INDEXES for url in _strings(line.options.get(key))]
+        out["origins"] += [(REQUIREMENTS, source(url)) for key in INDEXES for url in _strings(line.options.get(key))]
     for req in found.requirements:
         path, name = local_path(req.link), req.name and normalize_pypi_name(req.name)
         if path is not None:  # `-e PATH`, a bare path, a `file:` URL: an edge to the unit there
             out["paths"].append(path)
             out["origins"].append((name, LOCAL))
         elif req.link is not None:  # `name @ URL`, a VCS URL, `-e URL`, an archive's URL
-            out["origins"].append((name, origin(req.link.url)))
+            out["origins"].append((name or REQUIREMENTS, source(req.link.url)))
     return out
 
 
@@ -307,10 +308,10 @@ def run(context: FactContext) -> FactResult | None:
             unit["name"] = None
         origins, depends = [], set()
         for rel in members:
+            facts = parsed[rel]
+            origins += facts["origins"]  # pip-compile writes the indexes it was given only in the file it compiles
             if rel in compiled:
                 continue
-            facts = parsed[rel]
-            origins += facts["origins"]
             for path in facts["paths"]:  # pip reads a local path from where it runs: the unit's folder
                 target = _join(folder, path)
                 if target in roots:

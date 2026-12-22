@@ -583,6 +583,7 @@ def test_the_origins_of_git_and_url_dependencies_are_registries_from_the_lockfil
         "f": ["https://bun.example"]}
     origins = {row["root"]: row["package_origins"] for row in record["node_declarations"] if "package_origins" in row}
     assert origins == {
+        ".": {"*": "https://registry.npmjs.org"},
         "a": {"tool": "ssh://github.com", "x": "https://npm.example.org"},
         "b": {"lib": "https://gitlab.com", "tool": "https://codeload.github.com"},
         "d": {"*": "https://registry.corp.example", "@acme/": "https://acme.example"},
@@ -669,7 +670,7 @@ pkg = { git = "https://git.corp.example/pkg.git" }
         "https://corp.example", "https://extra.example", "https://files.example.net", "https://git.corp.example",
         "https://git.example.org", "https://github.com", "https://pypi.internal.example", "ssh://gitlab.example.com"]
     assert units["svc"]["package_origins"] == {
-        "*": "https://corp.example", "fast2": "https://git.example.org", "local": "file:",
+        "*": "https://pypi.internal.example", "fast2": "https://git.example.org", "local": "file:",
         "mylib": "https://github.com", "pkg": "https://git.corp.example", "tool": "ssh://gitlab.example.com",
         "wheel1": "https://files.example.net"}
     assert units["old"]["registries"] == ["https://hg.example.org"]
@@ -1436,7 +1437,7 @@ def test_a_requirements_file_alone_makes_a_unit_and_its_includes_belong_to_it(tm
     assert (root["name"], root["manifest"], root["depends_on"]) == (None, "requirements.txt", ["localpkg"])
     assert root["config"]["requirements"] == ["requirements-dev.txt", "requirements.txt", "requirements/base.txt"]
     assert root["registries"] == ["https://github.com", "https://pypi.example.org"]  # an index, a VCS requirement
-    assert root["package_origins"] == {"*": "https://pypi.example.org", "mylib": "https://github.com"}
+    assert root["package_origins"] == {"-r": "https://pypi.example.org", "mylib": "https://github.com"}
 
 
 def test_the_links_and_url_requirements_of_a_requirements_file_are_registries(tmp_path):
@@ -1448,7 +1449,7 @@ def test_the_links_and_url_requirements_of_a_requirements_file_are_registries(tm
         "https://archive.example.org", "https://download.example.com", "https://files.example.net",
         "https://github.com", "https://pypi.example.org", "ssh://gitlab.example.com"]
     assert by_root(record, "python-project")["."]["package_origins"] == {
-        "*": "https://pypi.example.org", "mylib": "https://github.com", "pkg": "https://files.example.net",
+        "-r": "https://download.example.com", "mylib": "https://github.com", "pkg": "https://files.example.net",
         "tool": "ssh://gitlab.example.com"}
 
 

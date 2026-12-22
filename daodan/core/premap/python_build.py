@@ -45,9 +45,9 @@ from packaging.utils import canonicalize_name
 from daodan.core.analysis_services import FactContext, FactResult
 
 from daodan.core import build_units, python_manifests
-from daodan.core.premap.origins import EVERY, LOCAL, origin, requirement, stated
+from daodan.core.premap.origins import EVERY, LOCAL, requirement, source, stated
 
-NAME, VERSION, RANK = "python-build", "daodan/premap/v17", "reader"  # v17: the packages of each origin
+NAME, VERSION, RANK = "python-build", "daodan/premap/v18", "reader"  # v18: the packages of each origin
 GROUPS = {"console_scripts": "scripts", "gui_scripts": "gui-scripts"}  # setuptools' groups -> PEP 621's tables
 SETUPTOOLS = ("setuptools.build_meta", "setuptools.build_meta:__legacy__")
 
@@ -204,18 +204,22 @@ def _tables(value) -> list[dict]:
     return [t for t in (value if isinstance(value, list) else [value]) if isinstance(t, dict)]
 
 
-def _origins(data: dict) -> list[tuple[str | None, str | None]]:
-    tool = data.get("tool") if isinstance(data.get("tool"), dict) else {}
-    uv = tool.get("uv") if isinstance(tool.get("uv"), dict) else {}
-    poetry = tool.get("poetry") if isinstance(tool.get("poetry"), dict) else {}
-    indexes = [*_tables(uv.get("index")), *_tables(poetry.get("source"))]
-    named = {str(t.get("name")): t.get("url") for t in indexes}
+def _indexes(data: dict) -> list[dict]:
+    tool = python_manifests.table(data.get("tool"))
+    return [*_tables(python_manifests.table(tool.get("uv")).get("index")),
+            *_tables(python_manifests.table(tool.get("poetry")).get("source"))]
+
+
+def _origins(data: dict, above: list[dict]) -> list[tuple[str | None, str | None]]:
+    """`above`: the pyproject.toml of the folders above, the nearest last. A workspace member names their indexes."""
+    uv, indexes = python_manifests.table(python_manifests.table(data.get("tool")).get("uv")), _indexes(data)
+    named = {str(t.get("name")): t.get("url") for held in (*above, data) for t in _indexes(held)}
     found = [pair for _where, items in python_manifests.lists(data) for s in _strings(items) if (pair := requirement(s))]
-    found += [(EVERY, origin(url)) for key in ("index-url", "extra-index-url", "find-links")
-              for url in _strings(uv.get(key))]
-    found += [(None if t.get("explicit") is True or t.get("priority") == "explicit" else EVERY, origin(t.get("url")))
+    found += [(None if t.get("explicit") is True or t.get("priority") == "explicit" else EVERY, source(t.get("url")))
               for t in indexes]
-    found += [(canonicalize_name(name), LOCAL if t.get("path") or t.get("workspace") else origin(
+    found += [(EVERY, source(url)) for key in ("index-url", "extra-index-url", "find-links")
+              for url in _strings(uv.get(key))]
+    found += [(canonicalize_name(name), LOCAL if t.get("path") or t.get("workspace") else source(
         t.get("git") or t.get("url") or named.get(str(t.get("index") or t.get("source")))))
         for _, name, t in python_manifests.sources(data)]
     return found
@@ -260,7 +264,7 @@ def run(context: FactContext) -> FactResult | None:
                 if rel in locked:
                     declarations(rel, build_units.python_dependencies(data, inventory, rel))
                 found, mapping = _pyproject(data)
-                origins = _origins(data)
+                origins = []
                 if mapping:
                     config["package_dir"] = mapping
                 project = python_manifests.table(data.get("project"))
@@ -336,6 +340,9 @@ def run(context: FactContext) -> FactResult | None:
             continue
         roots.setdefault(root, set()).update(_join(root, f) for f in found)
         registries.setdefault(root, []).extend(origins)
+    for root, data in projects.items():
+        above = [projects[folder] for path in PurePosixPath(root).parents if (folder := path.as_posix()) in projects]
+        registries[root].extend(_origins(data, above[::-1]))
     for root, files in setup_files.items():
         read, differ = _setup_requirements(projects.get(root))
         for rel, groups in sorted(files):
@@ -370,7 +377,8 @@ def run(context: FactContext) -> FactResult | None:
               **({"config": configs[root]} if configs[root] else {}),
               **origins}
              for root, found in sorted(roots.items())
-             if (origins := stated("pypi", registries[root])).get("registries") or found or configs[root]]
+             if (origins := stated("pypi", registries[root])).get("registries") or found or configs[root]
+             or (origins and _join(root, "pyproject.toml") not in locked)]  # uv states a locked project's paths
     starts.sort(key=lambda entry: (entry["root"], entry["declared_in"]))
     facts = {key: items for key, items in (("units", units), ("starts", starts), ("packages", packages)) if items}
     return {"facts": facts, "gaps": gaps} if facts or gaps else None
