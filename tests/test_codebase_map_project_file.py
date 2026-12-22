@@ -5,6 +5,7 @@ Daodan recognises by its identity, its version and its schema, and refuses with 
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 import sys
@@ -1253,7 +1254,13 @@ def test_portable_card_keeps_a_conflict_and_a_reason_across_publication_retries(
         assert len(project_file.conflicts(db)) == 1
 
 
-def test_an_imported_card_cannot_put_a_secret_in_the_portable_copy(tmp_path, secretlint_token):
+@pytest.fixture
+def portable_token():
+    """The standalone file-format suite runs without conftest.py on GitHub."""
+    return "ghp_" + hashlib.sha256(b"synthetic portable record").hexdigest()[:36]
+
+
+def test_an_imported_card_cannot_put_a_secret_in_the_portable_copy(tmp_path, portable_token):
     from daodan.core import card_store, project_records
 
     manifest = tmp_path / "snapshot" / "manifest.sqlite"
@@ -1261,9 +1268,9 @@ def test_an_imported_card_cannot_put_a_secret_in_the_portable_copy(tmp_path, sec
     card_store.write_cards(card_store.default_cards_path(manifest), "root", [{
         "symbol_id": "s1", "file": "src/a.py", "symbol": "run", "kind": "function", "body_hash": "b",
         "interface_hash": "i", "effects_hash": "e", "callee_digest": "c",
-        "payload": {"purpose": "Check " + secretlint_token, "side_effects": ["writes the ledger"]}}])
+        "payload": {"purpose": "Check " + portable_token, "side_effects": ["writes the ledger"]}}])
     manifest.with_name(project_records.FLOW_CARDS).write_text(json.dumps({
-        "cards": {"entry": {"name": "Settle", "text": "Check " + secretlint_token}}}), encoding="utf-8")
+        "cards": {"entry": {"name": "Settle", "text": "Check " + portable_token}}}), encoding="utf-8")
     path = tmp_path / "example.daodan"
     rows = project_rows.from_envelope(_envelope(), HASHES) + project_records.rows(manifest, "root")
     project_file.create(path, name="demo", source={"git_commit": "a" * 40}, analysis=ANALYSIS, author="daodan",
@@ -1274,20 +1281,20 @@ def test_an_imported_card_cannot_put_a_secret_in_the_portable_copy(tmp_path, sec
         assert card["payload"]["side_effects"] == ["writes the ledger"]
         [flow] = project_records.kept(db, kind="flow_card")
         assert flow["payload"]["name"] == "Settle"
-    assert secretlint_token.encode() not in path.read_bytes()
+    assert portable_token.encode() not in path.read_bytes()
 
 
 @pytest.mark.parametrize("part", ["value", "summary"])
-def test_a_secret_in_an_edit_or_its_reason_never_reaches_the_project_file(tmp_path, secretlint_token, part):
+def test_a_secret_in_an_edit_or_its_reason_never_reaches_the_project_file(tmp_path, portable_token, part):
     path = _analysed(tmp_path)
     with closing(project_file.open_project(path, write=True)) as db:
-        fields = {"value": "Billing", "summary": "Verified", part: secretlint_token}
+        fields = {"value": "Billing", "summary": "Verified", part: portable_token}
         with pytest.raises(ProjectError) as caught:
             project_file.edit(db, object_id=_object(db, "module:core"), field_path="/name",
                               author="ada", base_rev=1, **fields)
-        assert secretlint_token not in str(caught.value)
+        assert portable_token not in str(caught.value)
         assert project_file.head(db) == 1
-    assert secretlint_token.encode() not in path.read_bytes()
+    assert portable_token.encode() not in path.read_bytes()
 
 
 def test_cards_the_system_map_and_entry_decisions_are_versioned_records_with_producer_edits_and_history(tmp_path):
