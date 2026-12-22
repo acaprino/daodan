@@ -2204,6 +2204,24 @@ def test_a_busy_project_is_no_failure_the_stream_skips_a_turn_and_a_read_answers
         server.server_close()
 
 
+@pytest.mark.parametrize("state", ["fresh", "partial", "unavailable", "failed", "off"])
+def test_the_stream_reads_a_pass_that_is_over_once(tmp_path, monkeypatch, state):
+    """A pass that is over, also with a graph an engine left partial, is not read again until a journal changes."""
+    class Service:
+        asked, root = 0, tmp_path / "map"
+
+        def status(self, run_id, *, delivery=True):
+            Service.asked += 1
+            return {"plan": None, "progress": None, "engine": {"state": state, "reason": None}}
+
+    monkeypatch.setattr(launcher, "TURN", 0.01)
+    monkeypatch.setattr(launcher, "RECHECK", 0.01)
+    app = launcher.App(tmp_path / "work", environment={})
+    app.service, app.context = Service(), {"run_id": "r", "path": str(tmp_path / "checkout")}
+    list(app.stream(quiet)({"run": "r", "max_seconds": "0.2"}, lambda: False))
+    assert Service.asked == 1
+
+
 def test_entry_questions_resume_after_the_run_budget_with_one_context_per_event(tmp_path, monkeypatch):
     from daodan.core import mcp_service
     from daodan.core import secret_mask
