@@ -37,16 +37,20 @@ immagini sono spente. Il giro scritto ha i suoi controlli, descritti in [Finestr
 | Manca il permesso di catturare, mostrare o premere un punto | `denied` | No | [`test_ui_agent.py`](../../../../tests/test_ui_agent.py) · `permission_missing`, `crop_alone`, `opened_with_no_permission` |
 | Il lettore toglie il permesso durante la cattura | `denied`, il PNG non esce | No | `test_ui_agent.py` · `revoked_capture` |
 | Il ritaglio non è quello rivisto, o è già stato usato | `observation_failed`, il PNG non esce | No | [`test_ui_generalize.py`](../../../../tests/test_ui_generalize.py) · `reviewed_crop`, `same_image_twice` |
-| La schermata è cambiata dopo la lettura | `stale` | No | `test_ui_agent.py` · `changed_canvas`, `window_refuses`. [`generalize.test.cjs`](../../../../benchmarks/ui-vision/generalize.test.cjs) · `not sent` |
+| La schermata è cambiata dopo la lettura | `stale` | No | `test_ui_agent.py` · `changed_canvas`, `window_refuses`. [`generalize.test.cjs`](../../../../benchmarks/ui-vision/generalize.test.cjs) · `not sent`, `pixels it was chosen on` |
 | Il riferimento o l’immagine sono scaduti | `stale` | No | `test_ui_agent.py` · `one_fresh_crop`, `window_refuses` |
 | Due controlli non si distinguono | Nessuno dei due è offerto. Chi lo propone riceve `denied` | No | `test_ui_agent.py` · `told_apart` |
-| Più applicazioni, o una lettura tagliata | Nessuna vista, `observation_failed` | No | `generalize.test.cjs` · `ambiguous`, `healthy reading` |
+| Più applicazioni, o una lettura incompleta, prima di un gesto | Nessuna vista, `observation_failed` | No | `generalize.test.cjs` · `ambiguous` |
+| Lo stesso, subito dopo un gesto confermato | `observation_failed` | Quel gesto **sì** e resta in `steps`, il successivo no | `generalize.test.cjs` · `ambiguous`, `not sent` |
 | Due aree corrispondono allo stesso ritaglio | La cattura non è offerta | No | [`test_ui_window_pixels.py`](../../../../tests/test_ui_window_pixels.py) · `ambiguous_candidates` |
-| Il controllo è coperto, o il tetto delle pressioni è raggiunto | `blocked` | No | `generalize.test.cjs` · `not sent` |
+| Il controllo è coperto, il lettore rifiuta la pressione, o il tetto delle pressioni è raggiunto | `blocked` | No | `generalize.test.cjs` · `not sent`, `refused` |
 | La risposta si perde dopo l’invio | `unknown` | **Forse** | `test_ui_agent.py` · `second_attempt`. `generalize.test.cjs` · `lost receipt`, `not sent` |
-| L’evento arriva a un altro controllo | `event_mismatch` | **Forse** | `test_ui_agent.py` · `second_attempt` |
+| L’evento arriva a un altro controllo | `event_mismatch` nelle prove sintetiche, `unknown` su ConvertX e sulle finestre reali | **Forse** | `test_ui_agent.py` · `second_attempt` |
 | La persona o il chiamante fermano la sessione | `cancelled` fra due gesti, `unknown` durante un gesto | No, **forse** | `test_ui_agent.py` · `stop_between`, `cancellation_during` |
 | Finiscono turni o tempo | `budget` fra due gesti, `unknown` durante un gesto | No, **forse** | `test_ui_agent.py` · `deadline`, `second_attempt` |
+
+**L’esito parla del gesto che si è fermato, non di tutta la sessione.** I gesti già confermati stanno in `steps`: leggili
+prima di concludere che l’app è rimasta com’era.
 
 ## Arresto sicuro
 
@@ -57,15 +61,15 @@ L’arresto è sicuro quando valgono tutte e cinque.
 2. **Vista, riferimenti e immagine scadono.** Una risposta tardiva non riapre la sessione.
 3. **L’intervallo del recorder si chiude**, anche se la risposta si è persa.
 4. **I gesti già confermati restano**, ciascuno con la sua prova.
-5. **La causa è quella vera.** `unknown` non diventa «non inviato» e «non inviato» non diventa `unknown`.
+5. **La causa è quella vera.** `unknown` non diventa mai «non inviato». «Non inviato» si dice ogni volta che
+   l’adattatore lo può provare. Se non può, l’esito è `unknown`.
 
 La quinta tocca chi scrive un adattatore. Il [driver comune](../../../../benchmarks/ui-vision/agent_driver.cjs) traduce
 ogni eccezione in `blocked`, cioè «non inviato». L’adattatore perciò parte da `blocked`, passa a `stale` se la schermata
-è cambiata e a `unknown` **subito prima** dell’invio, e gestisce da sé ogni errore successivo. Il 22 dicembre 2026
-l’adattatore di [ConvertX](../../../../benchmarks/ui-vision/convertx.cjs) sbagliava nei due sensi: `unknown` per una
-schermata cambiata prima del clic, `blocked` per una pagina sparita dopo il clic. Quello delle
-[finestre reali](../../../../benchmarks/ui-vision/generalize.cjs) dava `unknown` a una pressione mai partita perché oltre
-il tetto. Ora entrambi seguono la regola.
+è cambiata e a `unknown` **subito prima** dell’invio, e gestisce da sé ogni errore successivo, compresa la lettura
+della vista dopo il gesto. Così fanno gli adattatori di [ConvertX](../../../../benchmarks/ui-vision/convertx.cjs) e delle
+[finestre reali](../../../../benchmarks/ui-vision/generalize.cjs), corretti il 22 dicembre 2026. Le eccezioni note sono
+in [Che cosa manca](#che-cosa-manca).
 
 ## Che cosa registrare nel confronto su app reali
 
@@ -85,6 +89,7 @@ Per ogni gesto: la proposta, chi l’ha fatta (pianificatore o modello), l’esi
 | Aprire la sessione concede ogni riferimento nativo. Non c’è una sessione di sola lettura. | Un controllo «Elimina» è premibile come gli altri. | [Decisione 4 del piano, effetti remoti reali](../../../plans/esplorazione-ui-guidata-dall-ai.md#decisioni-per-alfio) |
 | Su [ConvertX](../../../../benchmarks/ui-vision/convertx.md) la barra dei link esce senza un’impronta rivista. | Il ritaglio è limitato ai link, ma nessuno ne ha approvato il contenuto. | Prima del confronto su app reali |
 | I pixel di un’app reale non si possono mascherare. | Sulle finestre desktop escono solo i ritagli rivisti uno per uno. | [Immagini e input a coordinate](../../../plans/esplorazione-ui-guidata-dall-ai.md#immagini-e-input-a-coordinate) |
-| La prova di clic di Playwright manda eventi veri e li ferma prima del controllo. | Li vede solo un ascoltatore in cattura sulla finestra, registrato prima di Playwright. Provato con la 1.64.1. | Da ricordare leggendo le chiamate di un gesto |
+| La prova di clic di Playwright sposta davvero il puntatore. Ferma prima del controllo solo gli eventi di pressione e di clic. | Il codice dell’app legato al passaggio del puntatore parte anche se poi l’esito è `stale` o `blocked`. Provato con la 1.64.1. | Da ricordare leggendo le chiamate di un gesto |
+| Su ConvertX un ostacolo che compare fra la prova di clic e il clic vero dà `unknown`. | Nulla è inviato, ma da quel momento l’adattatore non lo può più provare. | Accettato: sbaglia dal lato prudente |
 
 [← Conversazione](conversazione.md) · [↑ Agente UI](README.md)

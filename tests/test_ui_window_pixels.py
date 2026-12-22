@@ -116,8 +116,11 @@ class WindowPixels(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         self.pilot.main(self.window.id, grants, {"effect": dict(reply["effect"], stamp="old")},
                                         automatic=True)
-                    with self.assertRaises(ValueError):
-                        self.pilot.main(self.window.id, grants, command, automatic=True)
+                    with self.assertRaises(ValueError):  # no crop of another picture
+                        self.pilot.main(self.window.id, grants, target, automatic=True)
+                    self.assertEqual(self.pilot.main(self.window.id, grants, command, automatic=True),
+                                     {"status": "stale"})
+                    self.assertEqual(len(clicks), 1)
             finally:
                 stopped.set()
                 responder.join()

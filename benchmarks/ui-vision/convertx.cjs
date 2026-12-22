@@ -164,14 +164,15 @@ async function guide(page, origin, measure, reader = mode) {
     const visual = Boolean(frame);
     if (visual && !before.visualTargets.length) return { status: 'denied' };
     let choice = null;
-    if (visual) {
+    const shown = async () => { // the pixels the command was given for are still the ones on the screen
       current = before;
-      if (await active() !== before.url) { current = null; return { status: 'stale' }; }
       const now = await capture().catch(() => null);
-      if (!now || !frame.png.equals(now.png) || now.x !== frame.x || now.y !== frame.y) {
-        current = null;
-        return { status: 'stale' };
-      }
+      current = null;
+      return Boolean(now) && frame.png.equals(now.png) && now.x === frame.x && now.y === frame.y;
+    };
+    if (visual) {
+      if (!await shown()) return { status: 'stale' };
+      current = before;
       choice = await resolvePoint(frame.x + command.x, frame.y + command.y);
       current = null;
       if (!choice) return { status: 'denied' };
@@ -185,7 +186,9 @@ async function guide(page, origin, measure, reader = mode) {
     const changed = () => { status = 'stale'; return false; };
     const hit = await measure(choice.entry, async () => {
       if (await active() !== before.url) return changed();
-      if (!visual) {
+      if (visual) {
+        if (!await shown()) return changed();
+      } else {
         await choice.locator.click({ trial: true, timeout: 1500 });
         if (JSON.stringify(await page.ariaSnapshotJSON({ mode: 'ai' })) !== before.treeJson) return changed();
       }
@@ -202,7 +205,7 @@ async function guide(page, origin, measure, reader = mode) {
       .catch(() => false);
     if (!hit) return { status };
     if (visual) visualPending = false;
-    return { status: 'executed', hit: choice.control.name, view: await observe(), code };
+    return { status: 'executed', hit: choice.control.name, view: await observe().catch(() => null), code };
   }
 
   const input = createInterface({ input: process.stdin });

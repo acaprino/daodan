@@ -104,7 +104,7 @@ su un errore successivo di chiusura o sulla risposta finale del motore.
 | Esito | Dove guardare |
 | --- | --- |
 | `denied` | Controlla lo schema, i permessi e le azioni della vista. Un campo in più invalida il comando. |
-| `stale`, `blocked` | Controlla gli ID e l’identità dell’elemento. Il driver ha rilevato una vista cambiata o un ostacolo [prima del gesto](gesto-autorizzato.md#arresto-sicuro): nulla è stato inviato. |
+| `stale`, `blocked` | Controlla gli ID e l’identità dell’elemento. Il driver ha rilevato una vista cambiata o un ostacolo [prima del gesto](gesto-autorizzato.md#arresto-sicuro): quel gesto non è stato inviato. I precedenti già confermati sono in `steps`. |
 | `unknown`, `event_mismatch` | La consegna è incerta oppure l’evento non corrisponde. Evita un secondo clic, anche per coordinate. |
 | `observation_failed`, `mask_unavailable`, `context_limit` | Verifica la lettura, la validazione della vista, la mascheratura e i [limiti](contratto-mcp.md#limiti-e-motore). |
 | `no_action`, `no_progress`, `budget` | Controlla le azioni residue, le ripetizioni dello stato, i turni e il tempo. |

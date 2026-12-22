@@ -184,11 +184,27 @@ test('wait for a stable view without dispatching a second time', async () => {
 });
 
 test('keep a confirmed action but refuse an ambiguous or unstable next target', async () => {
-  for (const sequence of [[{ ...changed, apps: 2 }], [{ ...changed, cut: true }], [before, changed, before, changed]]) {
+  const invalid = [{ apps: 2 }, { cut: true }, { complete: false }];
+  for (const part of invalid) assert.equal(windowAdapter({ ...before, ...part }).observe(), null);
+  for (const sequence of [...invalid.map(part => Array(5).fill({ ...changed, ...part })), [before, changed, before, changed]]) {
     const { calls, reply } = await attempt(before, changed, ...sequence);
     assert.equal(calls, 1);
     assert.equal(reply.status, 'executed');
     assert.equal(reply.view, null);
+  }
+});
+
+test('a press the window reader refused was not sent, one it lost may have been', async () => {
+  for (const [delivery, status] of [['not_delivered', 'blocked'], ['uncertain', 'unknown']]) {
+    let reply;
+    const ask = async ([command]) => command === 'press' ? { pressed: false, reason: 'refused', delivery } : before;
+    const guide = async (first, read, invoke) => {
+      const adapter = windowAdapter(first, read, invoke, async () => {});
+      reply = await adapter.press({ snapshot_id: adapter.observe().snapshot_id, ref: 'r0' });
+    };
+    const recorder = { mark: async () => ({ ok: true, sites: [] }) };
+    const report = await pressWindow(before, recorder, {}, '', ask, guide, 'w');
+    assert.deepEqual([reply, report.pages[0].controls[0].delivery], [{ status }, delivery]);
   }
 });
 
@@ -238,6 +254,11 @@ test('a web press says it was not sent only when nothing was sent', browser, asy
     covered: ['blocked', 0, sent, () => { document.body.append(Object.assign(document.createElement('div'), { style: 'position:fixed;inset:0' })); }],
     'over its cap': ['blocked', 0, async () => false],
     'receipt lost': ['unknown', 1, async (_, dispatch) => { await dispatch(); throw Error('the page is gone'); }],
+    'next view lost': ['executed', 1, async (_, dispatch) => {
+      const hit = await dispatch();
+      t.mock.method(page, 'ariaSnapshotJSON', async () => { throw Error('the page is gone'); }, { times: 1 });
+      return hit;
+    }],
   };
   let change, replies;
   const { page, guide } = await webDriver(t, `<script>window.clicks = 0;</script>
@@ -254,5 +275,35 @@ test('a web press says it was not sent only when nothing was sent', browser, asy
     replies = []; change = during;
     await guide(measure, 'native');
     assert.deepEqual([name, replies[1].status, await page.evaluate(() => window.clicks)], [name, status, clicks]);
+  }
+});
+
+test('a web point is sent only on the pixels it was chosen on', browser, async t => {
+  const cover = () => document.body.append(Object.assign(document.createElement('button'),
+    { textContent: 'Delete all', style: 'position:fixed;inset:0', onclick: () => { window.clicks += 1; } }));
+  let page;
+  const cases = {
+    pressed: ['executed', 1, (_, dispatch) => dispatch()],
+    'another screen before the point': ['stale', 0, (_, dispatch) => dispatch(), cover],
+    'another screen while the recorder opens': ['stale', 0, async (_, dispatch) => { await page.evaluate(cover); return dispatch(); }],
+  };
+  let change, replies;
+  const web = await webDriver(t, `<script>window.clicks = 0;</script>
+    <nav><a href="/next" onclick="clicks += 1; return false">Next</a></nav>`,
+  async (_, adapter) => {
+    async function* commands() {
+      yield JSON.stringify({ snapshot_id: replies[0].snapshot_id, capture: true });
+      if (change) await page.evaluate(change);
+      const { view, image_id } = replies[1];
+      yield JSON.stringify({ snapshot_id: view.snapshot_id, image_id, x: 10, y: 8 });
+    }
+    await drive({ input: commands(), send: reply => replies.push(reply) }, adapter);
+  });
+  page = web.page;
+  for (const [name, [status, clicks, measure, during]] of Object.entries(cases)) {
+    await page.reload();
+    replies = []; change = during;
+    await web.guide(measure, 'hybrid');
+    assert.deepEqual([name, replies[2].status, await page.evaluate(() => window.clicks)], [name, status, clicks]);
   }
 });

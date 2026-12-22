@@ -61,7 +61,7 @@ function windowAdapter(first, read, invoke, pause = sleep, gap = () => {}) {
   function usable(view) {
     if (!view || view.failed || view.tk_failed || view.by !== first.by || !Array.isArray(view.controls)) gap('reader_unavailable');
     else if (view.apps !== 1) gap(view.apps > 1 ? 'multiple_apps' : 'missing_app');
-    else if (view.cut !== false) gap('incomplete_tree');
+    else if (view.cut !== false || view.complete === false) gap('incomplete_tree');
     else return true;
     return false;
   }
@@ -85,6 +85,7 @@ function windowAdapter(first, read, invoke, pause = sleep, gap = () => {}) {
         status = same(before.view, await read()) ? 'unknown' : 'stale';
         return status === 'unknown';
       },
+      refused() { status = 'blocked'; }, // the reader's proof that the app was asked nothing, or said no
       async delivered() {
         after = await read();
         return usable(after) && !same(before.view, after);

@@ -248,6 +248,8 @@ def main(identity, policies, request, automatic=False):
             current = capture(*frame(conn, identity), region)
             if (not policy or current["stamp"] != request["stamp"]
                     or hashlib.sha256(base64.b64decode(current["png"])).hexdigest() != policy["sha256"]):
+                if "x" in request:
+                    return {"status": "stale"}  # nothing was sent
                 raise ValueError("stale or unapproved visual target")
             if "x" not in request:
                 return current
