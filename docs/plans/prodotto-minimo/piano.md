@@ -188,21 +188,21 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 39 | D12.1 Lettori Tk e AT-SPI dopo il primo gesto | W3 | verifica | Nessuna |  |  |
 | 40 | D12.2 Finestre cambiate e controlli assenti | W3 | correzione | D12.1 |  |  |
 | 41 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | Sì |  |
-| 42 | D08.1 Effetti attesi di due flussi reali | W4 | misura | Nessuna |  |  |
-| 43 | D08.2 Ingressi e chiamate uniti con la provenienza | W4 | correzione | D05.2, D06.2 |  |  |
+| 42 | D08.1 Effetti attesi di due flussi reali | W4 | misura | Nessuna |  | Fatta · PR #162 |
+| 43 | D08.2 Ingressi e chiamate uniti con la provenienza | W4 | correzione | D05.2, D06.2 |  | In corso · grafi di riferimento e D07.4 |
 | 44 | D11.3 Gesti e risposte nei due flussi web | W4 | correzione | D11.1, D08.1, DR-D16 |  |  |
 | 45 | D08.4 Freschezza ed evidenze osservate | W4 | correzione | D28.2, DR-D10, DR-D15 |  |  |
 | 46 | D08.3 Dal gesto al risultato | W4 | verifica | D08.1, D08.2, D11.3 | Sì |  |
 | 47 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna |  | Fatta · PR #160 |
 | 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 |  | Fatta · PR #160 |
 | 49 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 |  |  |
-| 50 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 |  |  |
+| 50 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 |  | Fatta · PR #162 |
 | 51 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Su richiesta |  |
-| 52 | D14.1 Continuità delle identità su revisioni reali | W5 | verifica | Nessuna |  |  |
+| 52 | D14.1 Continuità delle identità su revisioni reali | W5 | verifica | Nessuna |  | Fatta · PR #162 |
 | 53 | D14.2 Conflitti, note e fonti dopo una nuova analisi | W5 | correzione | D14.1 |  |  |
-| 54 | D15.1 Compiti comparabili con e senza mappa | W5 | misura | Nessuna |  |  |
+| 54 | D15.1 Compiti comparabili con e senza mappa | W5 | misura | Nessuna |  | Fatta · PR #162 |
 | 55 | D15.2 CLI, MCP e Codebase Map a confronto | W5 | verifica | D15.1 |  |  |
-| 56 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Sì |  |
+| 56 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Sì | Fatta · PR #162 |
 | 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 |  |  |
 | 58 | D28.3 Semplificazione | W5 | correzione | Cancelli W2 e W3, DR-D17, DR-D22 |  |  |
 | 59 | D28.4 Governo e orchestrazione | W5 | correzione | D10.3, DR-D12, DR-D22 |  |  |
@@ -212,11 +212,11 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 63 | D17.3 Difetti rilevati con e senza mappa | W6 | misura | D17.2 |  | Da fare |
 | 64 | D17.4 Ruoli e lenti di sicurezza della review misurati | W6 | misura | D17.2 |  |  |
 | 65 | D15.3 Risparmio di token a parità di qualità | W6 | misura | D15.2 |  |  |
-| 66 | D19.1 Piano per modulo sui risultati salvati | W7 | misura | Nessuna |  |  |
+| 66 | D19.1 Piano per modulo sui risultati salvati | W7 | misura | Nessuna |  | Fatta · PR #162 |
 | 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | W7 | misura | D19.1, D07.3, D07.2 |  |  |
 | 68 | D19.3 Decidere se estendere la prova del piano IA | W7 | decisione | D19.2 |  |  |
 | 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Sì |  |
-| 70 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna |  |  |
+| 70 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna |  | Fatta · PR #162 |
 | 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 |  |  |
 | 72 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna |  |  |
 | 73 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 |  |  |
@@ -370,8 +370,8 @@ Stato dell'area nel foglio: Parziale. Attività: 4, di cui 4 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 42 | D08.1 Effetti attesi di due flussi reali | W4 | misura | Nessuna | Da fare |
-| 43 | D08.2 Ingressi e chiamate uniti con la provenienza | W4 | correzione | D05.2, D06.2 | Da fare |
+| 42 | D08.1 Effetti attesi di due flussi reali | W4 | misura | Nessuna | Fatta · PR #162 |
+| 43 | D08.2 Ingressi e chiamate uniti con la provenienza | W4 | correzione | D05.2, D06.2 | In corso · grafi di riferimento e D07.4 |
 | 45 | D08.4 Freschezza ed evidenze osservate (nuova) | W4 | correzione | D28.2, DR-D10, DR-D15 | Da fare |
 | 46 | D08.3 Dal gesto al risultato | W4 | verifica | D08.1, D08.2, D11.3 | Da fare |
 
@@ -426,7 +426,7 @@ Stato dell'area nel foglio: Operativo. Attività: 3, di cui 3 nel prodotto minim
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 2 | D13.3 Riapertura del progetto nella finestra Windows | W0 | verifica | D18.1 | Da fare |
-| 56 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Da fare |
+| 56 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Fatta · PR #162 |
 | 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 | Da fare |
 
 ### 14 File .daodan e cronologia · `daodan-storico-progetto`
@@ -435,7 +435,7 @@ Stato dell'area nel foglio: Operativo. Attività: 2, di cui 2 nel prodotto minim
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 52 | D14.1 Continuità delle identità su revisioni reali | W5 | verifica | Nessuna | Da fare |
+| 52 | D14.1 Continuità delle identità su revisioni reali | W5 | verifica | Nessuna | Fatta · PR #162 |
 | 53 | D14.2 Conflitti, note e fonti dopo una nuova analisi | W5 | correzione | D14.1 | Da fare |
 
 ### 15 CLI, MCP e Codebase Map · `daodan-mcp-contesto`
@@ -444,7 +444,7 @@ Stato dell'area nel foglio: Operativo. Attività: 3, di cui 2 nel prodotto minim
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 54 | D15.1 Compiti comparabili con e senza mappa | W5 | misura | Nessuna | Da fare |
+| 54 | D15.1 Compiti comparabili con e senza mappa | W5 | misura | Nessuna | Fatta · PR #162 |
 | 55 | D15.2 CLI, MCP e Codebase Map a confronto | W5 | verifica | D15.1 | Da fare |
 | 65 | D15.3 Risparmio di token a parità di qualità | W6 | misura | D15.2 | Da fare |
 
@@ -455,7 +455,7 @@ Stato dell'area nel foglio: Parziale. Attività: 3, di cui 3 nel prodotto minimo
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna | Fatta |
-| 50 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 | Da fare |
+| 50 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 | Fatta · PR #162 |
 | 51 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Da fare |
 
 ### 17 Senior Review · `daodan-senior-review`
@@ -485,7 +485,7 @@ Stato dell'area nel foglio: In prova. Attività: 3, di cui 0 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 66 | D19.1 Piano per modulo sui risultati salvati | W7 | misura | Nessuna | Da fare |
+| 66 | D19.1 Piano per modulo sui risultati salvati | W7 | misura | Nessuna | Fatta · PR #162 |
 | 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | W7 | misura | D19.1, D07.3, D07.2 | Da fare |
 | 68 | D19.3 Decidere se estendere la prova del piano IA | W7 | decisione | D19.2 | Da fare |
 
@@ -505,7 +505,7 @@ Stato dell'area nel foglio: In prova. Attività: 2, di cui 0 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 70 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna | Da fare |
+| 70 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna | Fatta · PR #162 |
 | 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 | Da fare |
 
 ### 22 Navigazione guidata da IA · `daodan-guida-ui-ia`
@@ -3086,6 +3086,7 @@ Le schede seguono l'ordine della sequenza unica.
 | Sblocca | D11.3, D08.3 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
+| Esito | Fatta il 22 dicembre 2026 · [PR #162](https://github.com/acaprino/daodan/pull/162). [Due flussi etichettati](../../../benchmarks/minimum-product/README.md#d081--two-flows-from-the-gesture-to-the-effect) con un controllo negativo ciascuno. Nessuno è ancora stato eseguito. |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Obiettivo.** Per Robot Shop e Linkding, la catena attesa azione, chiamata, gestore, effetto, scritta prima di ogni prova.
@@ -3117,7 +3118,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] I due flussi attesi e il controllo negativo sono accanto alla scheda di D28.1, ogni passaggio con riferimento e condizione
+- [x] I due flussi attesi e il controllo negativo sono accanto alla scheda di D28.1, ogni passaggio con riferimento e condizione
 
 **Scheda originale del foglio Jira.** Titolo: Definire gli effetti attesi di due flussi reali. Bloccata da: Nessuno. Sblocca: D08.3, D11.3.
 
@@ -3137,6 +3138,7 @@ Chiudi con: modifiche, ciò che non hai verificato, stato (completo, incompleto,
 | Sblocca | D08.3 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
+| Esito | In corso dal 22 dicembre 2026 · [PR #162](https://github.com/acaprino/daodan/pull/162). Le destinazioni aperte [restano candidate nel grafo](../../../benchmarks/minimum-product/w4.md). Mancano il confronto con i grafi di riferimento e le osservazioni di D07.4. |
 | Nel foglio Jira | Sì: livello 4, priorità High |
 
 **Obiettivo.** Nel grafo ogni arco mostra fonte e stato, e un collegamento ambiguo non diventa certo.
@@ -3168,8 +3170,8 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Un test mostra fonte e stato per ogni arco di un caso piccolo
-- [ ] Un collegamento ambiguo resta candidato
+- [x] Un test mostra fonte e stato per ogni arco di un caso piccolo
+- [x] Un collegamento ambiguo resta candidato
 - [ ] Il grafo di riferimento dei casi di D28.1 non peggiora
 - [ ] Il grafo conserva fonti, stati e divergenze sulle 20 chiamate, senza estendere una traccia a percorsi mai osservati
 
@@ -3533,6 +3535,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Sblocca | D16.3 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
+| Esito | Fatta il 22 dicembre 2026 · [PR #162](https://github.com/acaprino/daodan/pull/162). [Ogni formato in ogni canale](../../../benchmarks/secret-detection/README.md#each-format-at-each-channel-21-december-2026). I formati ancora scoperti sono elencati con la causa. |
 | Nel foglio Jira | Sì: livello 2, priorità High |
 
 **Obiettivo.** I formati che la misura ha trovato scoperti non escono in chiaro da nessun canale protetto.
@@ -3572,9 +3575,9 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Un test per formato e per canale mostra che l'esempio sintetico non esce in chiaro
-- [ ] I formati ancora non coperti sono elencati nel README del benchmark con la causa
-- [ ] Nessun test dei falsi positivi prima verde è rosso
+- [x] Un test per formato e per canale mostra che l'esempio sintetico non esce in chiaro
+- [x] I formati ancora non coperti sono elencati nel README del benchmark con la causa
+- [x] Nessun test dei falsi positivi prima verde è rosso
 
 **Scheda originale del foglio Jira.** Titolo: Gestire i formati scoperti nei canali protetti. Bloccata da: D16.1. Sblocca: D16.3, D22.3, D23.2, D24.2, D25.2.
 
@@ -3645,6 +3648,7 @@ Chiudi con: numeri, comando usato o da lanciare, ciò che non hai verificato, st
 | Sblocca | D14.2 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
+| Esito | Fatta il 22 dicembre 2026 · [PR #162](https://github.com/acaprino/daodan/pull/162). [Tre coppie di revisioni reali](../../../benchmarks/project-history/README.md#identities-on-real-revisions): nessuna identità persa o scambiata, 21 chiamate ambigue separate. |
 | Nel foglio Jira | Sì: livello 1, priorità Low |
 
 **Obiettivo.** Provare su due progetti reali che una nuova analisi riconosce gli stessi nodi e le stesse chiamate.
@@ -3679,10 +3683,10 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Le corrispondenze univoche mantengono l'identità
-- [ ] Le ambigue restano separate e visibili
-- [ ] Posizione precedente e corrente sono entrambe consultabili
-- [ ] I numeri stanno nel README del benchmark
+- [x] Le corrispondenze univoche mantengono l'identità
+- [x] Le ambigue restano separate e visibili
+- [x] Posizione precedente e corrente sono entrambe consultabili
+- [x] I numeri stanno nel README del benchmark
 
 **Scheda originale del foglio Jira.** Titolo: Provare la continuità delle identità su revisioni reali. Bloccata da: Nessuno. Sblocca: D14.2.
 
@@ -3759,6 +3763,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Sblocca | D15.2 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
+| Esito | Fatta il 22 dicembre 2026 · [PR #162](https://github.com/acaprino/daodan/pull/162). [Tre compiti su Linkding](../../../benchmarks/map-tasks/README.md) con riferimento, giudice automatico e regola di decisione. Nessuna corsa con un modello. |
 | Nel foglio Jira | Sì: livello 1, priorità Medium |
 
 **Obiettivo.** Tre compiti con soluzione di riferimento, pronti per confrontare un agente con e senza la mappa.
@@ -3795,8 +3800,8 @@ Chiudi con: file scritti, ciò che non hai verificato, stato (completo, incomple
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Ogni compito ha soluzione di riferimento e prova di riuscita verificabile senza giudizio umano
-- [ ] Protocollo e regola di decisione sono nel README del benchmark
+- [x] Ogni compito ha soluzione di riferimento e prova di riuscita verificabile senza giudizio umano
+- [x] Protocollo e regola di decisione sono nel README del benchmark
 
 **Scheda originale del foglio Jira.** Titolo: Preparare compiti comparabili con e senza mappa. Bloccata da: Nessuno. Sblocca: D15.2.
 
@@ -3874,6 +3879,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Sblocca | D13.2 |
 | Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
 | Stato al 20 dicembre | Da fare. |
+| Esito | Fatta il 22 dicembre 2026 · [PR #162](https://github.com/acaprino/daodan/pull/162). [Misura sui grafi reali](../../../benchmarks/codebase-explorer/README.md#real-graphs-on-the-page) nella sessione cloud, senza Modal. Nessun primo grafo dei 238 riferimenti arriva al limite. Conta il numero di archi per nodo, non solo quello dei nodi. |
 | Nel foglio Jira | Sì: livello 1, priorità Medium |
 
 **Obiettivo.** Sapere dove un grafo reale supera il limite di disposizione e quale parte del tempo lo causa.
@@ -3910,8 +3916,8 @@ Chiudi con: numeri o comando pronto, ciò che non hai verificato, stato (complet
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Il README riporta nodi, archi, tempi, configurazione e stato mostrato dalla pagina
-- [ ] Un caso riuscito e uno oltre il limite sono riproducibili con il comando scritto accanto
+- [x] Il README riporta nodi, archi, tempi, configurazione e stato mostrato dalla pagina
+- [x] Un caso riuscito e uno oltre il limite sono riproducibili con il comando scritto accanto
 
 **Scheda originale del foglio Jira.** Titolo: Riprodurre il limite di disposizione dei grafi densi. Bloccata da: Nessuno. Sblocca: D13.2.
 
@@ -4350,15 +4356,16 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 | Sblocca | D19.2 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
+| Esito | Fatta il 22 dicembre 2026 · [PR #162](https://github.com/acaprino/daodan/pull/162). [Risposte riprodotte senza macchine](../../../benchmarks/module-runtime/README.md): nessuna citazione persa senza causa, nessun avvio nativo spostato. |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Ogni citazione è risolvibile oppure scartata con causa
-- [ ] Una risposta vuota non elimina l’avvio di base
-- [ ] La riproduzione non richiede una nuova macchina
+- [x] Ogni citazione è risolvibile oppure scartata con causa
+- [x] Una risposta vuota non elimina l’avvio di base
+- [x] La riproduzione non richiede una nuova macchina
 
 **Scheda originale del foglio Jira.** Titolo: Verificare il piano per modulo sui risultati salvati. Bloccata da: Nessuno. Sblocca: D19.2.
 
@@ -4460,14 +4467,15 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 | Sblocca | D21.2 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
+| Esito | Fatta il 22 dicembre 2026 · [PR #162](https://github.com/acaprino/daodan/pull/162). [Un errore su 132 è arrivato al modello](../../../benchmarks/stack-review/README.md#which-errors-reach-the-model) e nessuna risposta poteva correggerlo. |
 | Nel foglio Jira | Sì: livello 1, priorità Low |
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Per ciascun errore è noto se il modello ha ricevuto il caso e il motivo dell’eventuale esclusione
-- [ ] I controlli corretti sono tenuti separati
+- [x] Per ciascun errore è noto se il modello ha ricevuto il caso e il motivo dell’eventuale esclusione
+- [x] I controlli corretti sono tenuti separati
 
 **Scheda originale del foglio Jira.** Titolo: Misurare quali errori arrivano al modello. Bloccata da: Nessuno. Sblocca: D21.2.
 
@@ -5756,7 +5764,7 @@ Se vuoi l’esecuzione Android dentro il prodotto minimo, D27.1, D27.2 e D27.3 s
 
 ### Che cosa può anticipare
 
-Tre attività non dipendono da nulla del prodotto minimo e possono partire in parallelo a W2 o W3 se hai una sessione libera: D17.1, D19.1 e D21.1. Sono sole misure o preparazioni e non toccano `daodan/`.
+Tre attività non dipendono da nulla del prodotto minimo e possono partire in parallelo a W2 o W3 se hai una sessione libera: D17.1, D19.1 e D21.1. Sono sole misure o preparazioni e non toccano `daodan/`. D19.1 e D21.1 sono fatte con la [PR #162](https://github.com/acaprino/daodan/pull/162).
 
 ## 13. Che cosa cambia rispetto al foglio Jira
 
