@@ -3,13 +3,14 @@ import type { MapKept } from './kept.ts';
 import { normalizeNatureMode, normalizeNatures, toggleNature } from './natures.ts';
 import type { Nature, NatureMode } from './natures.ts';
 import { normalizeProfile, reconcileProfile } from './profiles.ts';
-import { closedSet, insideClosed, openWithout, thingById } from './projection.ts';
+import { blockGroupOf, closedSet, insideClosed, openWithout, thingById } from './projection.ts';
 import type { FlowSummary, View, ViewEdge } from './projection.ts';
 
 // What the inspector shows when no node or edge is chosen: the flow or the project, the one asked for last.
 export type Panel = 'flow' | 'project' | null;
 export type ExplorerState = {
   open: string[];
+  around: string | null;  // the thing the graph is drawn around where it is too large to lay out whole (`part.ts`); empty: none chosen; null: the whole graph
   selected: string | null;
   selectedEdge: string | null;
   edgeInFlow: boolean;
@@ -29,6 +30,7 @@ export type Action =
   | { type: 'selectEdge'; id: string | null; keepFlow?: boolean }
   | { type: 'toggleGroup'; id: string; view?: View | null }
   | { type: 'closeGroups' }
+  | { type: 'part' }
   | { type: 'filter'; text: string }
   | { type: 'toggleNature'; nature: Nature }
   | { type: 'natureMode'; mode: NatureMode }
@@ -47,6 +49,7 @@ export const viewEdgeId = (edge: ViewEdge, index: number): string => edge.id ?? 
 export function initialState(kept?: Partial<MapKept>): ExplorerState {
   return {
     open: [],
+    around: null,
     selected: null,
     selectedEdge: null,
     edgeInFlow: false,
@@ -71,6 +74,9 @@ export function shownDetails(state: ExplorerState): 'node' | 'edge' | Panel {
 // Choosing an element takes the project's info away for good; a flow stays underneath and returns when the choice is cleared.
 const underChoice = (panel: Panel): Panel => (panel === 'project' ? null : panel);
 
+// Where a part of the graph is drawn, it follows what the person chooses, opens or closes.
+const follow = (around: string | null, id: string | null): string | null => (around === null || id === null ? around : blockGroupOf(id) ?? id);
+
 export function reduce(state: ExplorerState, action: Action): ExplorerState {
   switch (action.type) {
     case 'reset':
@@ -78,6 +84,7 @@ export function reduce(state: ExplorerState, action: Action): ExplorerState {
     case 'select':
       return {
         ...state,
+        around: follow(state.around, action.id),
         selected: action.id,
         selectedEdge: action.id === null ? state.selectedEdge : null,
         edgeInFlow: action.id === null ? state.edgeInFlow : false,
@@ -103,14 +110,17 @@ export function reduce(state: ExplorerState, action: Action): ExplorerState {
     }
     case 'toggleGroup': {
       const closing = state.open.includes(action.id);
-      if (!closing) return { ...state, open: [...state.open, action.id], warning: null };
+      const around = follow(state.around, action.id);
+      if (!closing) return { ...state, around, open: [...state.open, action.id], warning: null };
       const view = action.view ?? null;
       const gone = closedSet(view, action.id);
       const selected = insideClosed(view, state.selected, gone) ? action.id : state.selected;
-      return { ...state, open: openWithout(state.open, view, action.id), selected, selectedEdge: null, edgeInFlow: false, warning: null };
+      return { ...state, around, open: openWithout(state.open, view, action.id), selected, selectedEdge: null, edgeInFlow: false, warning: null };
     }
     case 'closeGroups':
       return { ...state, open: [], selectedEdge: null, edgeInFlow: false, warning: null };
+    case 'part':  // around what the person looks at: the thing chosen, else the group opened last
+      return { ...state, around: follow('', state.selected ?? state.open.at(-1) ?? null) };
     case 'filter':
       return { ...state, filter: action.text };
     case 'toggleNature':
@@ -122,7 +132,7 @@ export function reduce(state: ExplorerState, action: Action): ExplorerState {
     case 'profile':
       return { ...state, profile: normalizeProfile(action.profile), selectedEdge: null, edgeInFlow: false };
     case 'resetFilters':
-      return { ...state, filter: '', natures: [], profile: null };
+      return { ...state, around: null, filter: '', natures: [], profile: null };
     case 'flow':
       if (action.ref === null) {
         return {

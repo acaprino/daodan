@@ -4,13 +4,16 @@ runs.
     NODE_PATH=<the folder that holds playwright-core> python benchmarks/codebase-explorer/page_real.py \\
         polar+web tududi+all scale:400 [--repeat 5] [--out benchmarks/codebase-explorer/results/page-real.json]
     python benchmarks/codebase-explorer/page_real.py --rank 5
+    python benchmarks/codebase-explorer/page_real.py --part scale:400 dense \\
+        [--out benchmarks/codebase-explorer/results/part.json]
 
 A graph is a case of `examples/` (its `.daodan`, read as the App opens it), a `.daodan` or `visual.json` file,
 `scale:<n>`, the synthetic export of `scale.py`, whose first graph shows 0.9 n nodes, or `dense`, the archive of
 `view_scale.py`. The names after each `+` are the groups to open one after the other; `+all` alone serves the first
 graph with every group of it already open. The page's times and the p95 of its selections are the medians of `--repeat`
 loads, the service's time that of as many calls. `--rank` measures nothing: it counts the first graph of every case and
-prints the densest.
+prints the densest. `--part` measures without a browser how long ELK takes for the parts the page draws in place of a
+graph too large to lay out (`part.mjs`, with the packages of `viewer`).
 """
 from __future__ import annotations
 
@@ -122,10 +125,19 @@ def measure(graph: str, groups: list[str], repeat: int) -> dict:
             **{key: loads[-1][key] for key in ("browser", "cores", "fps")}}
 
 
+def part(graph: str, groups: list[str]) -> dict:
+    data = envelope(graph)
+    view = app_view.view(data, opening(data) if groups == ["all"] else tuple(groups))
+    done = subprocess.run(["node", str(HERE / "part.mjs")], input=json.dumps(view), check=True, stdout=subprocess.PIPE,
+                          text=True, encoding="utf-8", timeout=300, env=os.environ)
+    return {"graph": "+".join([graph, *groups]), **json.loads(done.stdout)}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("graphs", nargs="*", metavar="graph[+group...]")
     parser.add_argument("--rank", type=int, default=0)
+    parser.add_argument("--part", action="store_true")
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--out", type=Path)
     asked = parser.parse_args()
@@ -133,8 +145,10 @@ def main() -> None:
         rank(asked.rank)
     results = []
     for graph, *groups in (spec.split("+") for spec in asked.graphs):
-        results.append(measure(graph, groups, asked.repeat))
-        for name, case in results[-1]["cases"].items():
+        results.append(part(graph, groups) if asked.part else measure(graph, groups, asked.repeat))
+        if asked.part:
+            print(json.dumps(results[-1]), flush=True)
+        for name, case in results[-1].get("cases", {}).items():
             print(graph, name, f"opened={results[-1]['opened']}", f"drawn={sum(load['status'] == 'painted' for load in case['loads'])}/{asked.repeat}",
                   *(f"{key}={case[key]}" for key in ("nodes", "edges", *TIMES)), flush=True)
         if asked.out:

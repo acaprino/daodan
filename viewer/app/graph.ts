@@ -2,9 +2,10 @@
 import { frameworkMark } from '../src/marks.ts';
 import { natureParams, normalizeNatures, viaLabel } from '../src/natures.ts';
 import type { Nature } from '../src/natures.ts';
+import { byDistance, partAround } from '../src/part.ts';
 import { edgeProfileLabel, normalizeProfile, profileParam } from '../src/profiles.ts';
 import { isMoreBlock } from '../src/projection.ts';
-export { openWithout, toggledGroup } from '../src/projection.ts';
+export { openWithout, rootOf, toggledGroup } from '../src/projection.ts';
 import type { NodeSources, ScreenFlow, ViewGap } from '../src/projection.ts';
 import { number, plural, proofLabel, relationCounts, relationKind, STATUS_LABEL, SURFACE_LABEL } from '../src/words.ts';
 import { analysisNameOf } from './project.ts';
@@ -66,37 +67,26 @@ export const thingById = (graph: Graph | null, id: string): Thing | undefined =>
   graph?.nodes.find(n => n.id === id) ?? graph?.open.find(group => group.id === id);
 export const nodeById = (graph: Graph, id: string): GraphNode | undefined => graph.nodes.find(n => n.id === id) ?? graph.nodes[0];
 
-// The node the graph is read from when the one kept is not in it: the one with most relations, inside a group just opened first.
-export function rootOf(graph: Graph, kept: string): string {
-  if (graph.nodes.some(n => n.id === kept)) return kept;
-  const degree = new Map<string, number>();
-  for (const e of graph.edges) {
-    degree.set(e.source, (degree.get(e.source) ?? 0) + 1);
-    if (e.target !== e.source) degree.set(e.target, (degree.get(e.target) ?? 0) + 1);
-  }
-  const related = (id: string) => degree.get(id) ?? 0;
-  const inside = graph.nodes.filter(n => n.group === kept);
-  return [...(inside.length ? inside : graph.nodes)].sort((a, b) =>
-    outside(a) - outside(b) || related(b.id) - related(a.id) || b.files.length - a.files.length)[0]?.id ?? '';
-}
-
 type Filters = Pick<Kept, 'graphSearch' | 'graphRoot' | 'graphDirection' | 'graphDepth' | 'graphKind'>;
 export const filtersOn = (kept: Filters & Partial<Pick<Kept, 'natures' | 'graphProfile'>>) =>
   kept.graphSearch !== '' || kept.graphDirection !== 'both' || kept.graphDepth !== 'all' || kept.graphKind !== 'all' || (kept.natures?.length ?? 0) > 0 || Boolean(kept.graphProfile);
-export function visibleGraph(graph: Graph, kept: Filters, project: Project | null = null): { nodes: GraphNode[]; edges: GraphEdge[] } {
+// What is in view of the graph; `around`: the thing a part of it is drawn around (`near`).
+export type Visible = Pick<Graph, 'nodes' | 'open' | 'edges'> & { around?: string };
+// `followed`: the things of the flow on the canvas, which stay in that part.
+export function visibleGraph(graph: Graph, kept: Filters, project: Project | null = null, followed: readonly string[] = []): Visible {
   let nodes = graph.nodes;
   const edges = graph.edges.filter(e => kept.graphKind === 'all' || Object.keys(e.counts).some(kind => relationKind(kind) === kept.graphKind && e.counts[kind] > 0));
   const start = nodeById(graph, kept.graphRoot);
-  if (kept.graphDepth !== 'all' && start) {
-    const found = new Set([start.id]);
-    let frontier = new Set([start.id]);
-    for (let d = 0; d < Number(kept.graphDepth) && frontier.size > 0; d++) {
-      const next = new Set<string>();
-      for (const e of edges) {
-        if (kept.graphDirection !== 'in' && frontier.has(e.source) && !found.has(e.target)) { found.add(e.target); next.add(e.target); }
-        if (kept.graphDirection !== 'out' && frontier.has(e.target) && !found.has(e.source)) { found.add(e.source); next.add(e.source); }
-      }
-      frontier = next;
+  if ((kept.graphDepth === '1' || kept.graphDepth === '2') && start) {
+    const found = new Set<string>();
+    let left = Number(kept.graphDepth);
+    const next = (level: readonly string[]) => {
+      const at = new Set(level);
+      return edges.flatMap(e => [...(kept.graphDirection !== 'in' && at.has(e.source) ? [e.target] : []), ...(kept.graphDirection !== 'out' && at.has(e.target) ? [e.source] : [])]);
+    };
+    for (const level of byDistance([start.id], next)) {
+      level.forEach(id => found.add(id));
+      if (left-- === 0) break;
     }
     nodes = nodes.filter(n => found.has(n.id));
   }
@@ -108,7 +98,8 @@ export function visibleGraph(graph: Graph, kept: Filters, project: Project | nul
     });
   }
   const ids = new Set([...nodes.map(n => n.id), ...graph.open.map(group => group.id)]);  // an open group holds the arrows of its own
-  return { nodes, edges: edges.filter(e => ids.has(e.source) && ids.has(e.target)) };
+  const shown = { nodes, open: graph.open, edges: edges.filter(e => ids.has(e.source) && ids.has(e.target)) };
+  return kept.graphDepth === 'near' ? partAround(shown, [kept.graphRoot, ...followed]) : shown;
 }
 
 // The logo of a thing: its own, or that of the framework its files declare.

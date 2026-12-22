@@ -13,6 +13,7 @@ With an archive of 80,001 entities and 300 nodes in the first graph:
 On the graphs of real projects:
 
 3. Where does a graph pass the layout limit, and which part of the time causes it?
+4. Past the limit, can the part of the graph the page offers be laid out in time wherever the person goes?
 
 ## Hidden node projection
 
@@ -167,6 +168,7 @@ The projected arrow keeps all three references.
 | The view computed on the service | `daodan/core/app_view.py` (`view`; `BLOCK = 300` children shown of an open group at once) |
 | The server and its `/api/view` route | `daodan/core/visual.py` (`make_server`, `export_routes`, `mark_files`) |
 | The committed pages | `daodan/assets/viewer` |
+| The part of a graph drawn past the limit | `viewer/src/part.ts` (`partAround`), `part.mjs` |
 | The layout worker and its time budget | `viewer/src/layoutClient.ts` (`createLayoutClient`, 5,000 ms), `viewer/src/layout.worker.ts` (ELK) |
 | The canvas | Sigrid's `GraphCanvas`, used in `viewer/src/explorer.tsx` |
 
@@ -231,6 +233,17 @@ The decisions these measures support are
 
   `polar` alone shows a graph that is drawn, `dense` alone one that never is.
 
+- **Part of a graph.** `page_real.py --part` takes views past the limit and asks `partAround` (`viewer/src/part.ts`) and
+  ELK, in Node.js without the page, for 40 parts in a row: the first around the node with most relations, each of the
+  others around a thing of the part before, whose layout ELK gets as it does in the page. It needs the packages of the
+  viewer.
+
+  ```sh
+  npm ci --ignore-scripts --prefix viewer
+  python benchmarks/codebase-explorer/page_real.py --part scale:400 scale:450 \
+      dense dense+component:c0001 dense+component:c0000 --out benchmarks/codebase-explorer/results/part.json
+  ```
+
 ## Decision rule
 
 Targets, measured and not promised:
@@ -238,6 +251,7 @@ Targets, measured and not promised:
 1. Up to 300 visible nodes: layout and first drawing within 2 s.
 2. Selection: p95 within 100 ms over 20 selections.
 3. A layout that exceeds the page's budget of 5,000 ms counts as not drawn.
+4. Every part of a graph past the limit: ELK within half the budget, so that a slower computer has room.
 
 ## Result
 
@@ -327,8 +341,27 @@ di 5000 ms` and the button `Riprova` (try again).
   synthetic graphs miss it from 180 nodes. Target 2 is missed by up to 32 ms on `healthchecks`, on `polar` with `web`
   open and on `tududi` with its groups open.
 
+### Part of a graph past the limit
+
+Provenance: 22 December 2026, the same cloud session with 4 cores and no other job running, Node.js 22.24.0, elkjs
+0.12.1; file [`results/part.json`](results/part.json).
+
+| Graph | Nodes | Edges | Nodes in a part | Edges in a part | ELK, median | ELK, slowest of 40 | Nodes seen in 40 parts |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `scale:400` | 360 | 851 | 150 | 258–285 | 290 ms | 626 ms | 357 |
+| `scale:450` | 405 | 933 | 150 | 236–274 | 260 ms | 621 ms | 403 |
+| `dense` | 300 | 3,643 | 51–115 | 349–350 | 320 ms | 893 ms | 300 |
+| `dense`, group `c0001` open | 372 | 3,718 | 51–116 | 350 | 270 ms | 875 ms | 309 |
+| `dense`, group `c0000` open in blocks | 600 | 3,997 | 53–149 | 114–350 | 288 ms | 821 ms | 495 |
+
+- **Target 4 is met**: the slowest of the 200 layouts takes 893 ms of the 5,000 ms. Taking the part out of the graph
+  takes at most 13 ms.
+- The nodes seen say that the parts move over the graph. They depend on the walk of the script, not on a limit.
+
 ## Limits
 
+- The parts are measured without the page: the drawing, the selection and the button in Chromium are not. The committed
+  pages of that day do not have the button yet.
 - The envelope of the 80,001 entities is synthetic and dense (3,643 edges between 300 nodes).
 - The real graphs are the saved references of `examples/`, not the output of a run. Two are measured with every group of
   the first level open. Groups opened inside those are not measured.

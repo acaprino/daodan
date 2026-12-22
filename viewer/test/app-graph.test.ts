@@ -30,6 +30,20 @@ test('the graph in view follows the direction, the depth, the kind and the searc
   assert.deepEqual(seen({ graphSearch: ' B/A ' }), ['b', 0]);
 });
 
+test('a part of a graph too large to lay out is what is nearest to the group chosen, among what the filters leave', () => {
+  const many = Array.from({ length: 400 }, (_, n) => `g${n}`);
+  const large: Graph = { ...graph, nodes: many.map(id => node(id)), open: [{ id: 'closed', name: 'closed', parent: null }],
+    edges: many.slice(1).map((id, n) => edge(many[n], id, n % 2 ? { calls: 1 } : { imports: 1 })) };
+  const near = visibleGraph(large, { ...DEFAULTS, graphDepth: 'near', graphRoot: 'g200' });
+  assert.deepEqual([near.nodes.length, near.edges.length, near.open, near.around], [150, 149, [], 'g200']);
+  assert.ok(near.edges.every(line => large.edges.includes(line)));
+  const following = visibleGraph(large, { ...DEFAULTS, graphDepth: 'near', graphRoot: 'g200' }, null, ['g399']);
+  assert.ok(following.nodes.some(n => n.id === 'g399'));
+  const found = visibleGraph(large, { ...DEFAULTS, graphDepth: 'near', graphRoot: 'g200', graphSearch: 'g39' });
+  assert.deepEqual([found.nodes.length, found.around], [11, undefined]);  // the search leaves a graph that can be laid out
+  assert.deepEqual([filtersOn({ ...DEFAULTS, graphDepth: 'near' }), visibleGraph(graph, { ...DEFAULTS, graphDepth: 'near' }).nodes.length], [true, 4]);
+});
+
 test('a line that ends on an open group is in view with it', () => {
   const opened: Graph = { ...graph, nodes: [node('b/x', { group: 'b' }), node('a')], open: [{ id: 'b', name: 'b', parent: null }], edges: [edge('a', 'b'), edge('a', 'b/x')] };
   assert.equal(visibleGraph(opened, DEFAULTS).edges.length, 2);

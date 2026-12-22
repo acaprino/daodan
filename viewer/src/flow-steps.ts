@@ -133,6 +133,9 @@ export function toProveLines(flow: FlowDetail | null, nameOf: (id: string) => st
   });
 }
 
+// The things the steps of `flow` go through.
+export const flowEnds = (flow: FlowDetail | null): string[] => (flow?.steps ?? []).flatMap(step => [step.source, step.target]);
+
 // Exact view edge ids referenced by the steps of `flow` (set by `app_view.flow`).
 export function flowEdgeIds(flow: FlowDetail | null): Set<string> {
   const ids = new Set<string>();

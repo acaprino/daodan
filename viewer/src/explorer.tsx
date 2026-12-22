@@ -9,9 +9,10 @@ import { GraphCanvas, GraphLegend } from '@acaprino/sigrid/graph';
 import type { GraphCanvasHandle } from '@acaprino/sigrid/graph';
 import { flowEdgeIds } from './flow-steps.ts';
 import type { Model, Shown } from './model.ts';
-import { levelsTitle } from './names.ts';
+import { levelsTitle, thingName } from './names.ts';
 import { CompactToggle, NatureMenu, NatureModeToggle, ProfileSelect } from './nature-controls.tsx';
 import { absentLabel } from './natures.ts';
+import { tooLarge } from './part.ts';
 import { focusIdsFor, toggledGroup } from './projection.ts';
 import { KEY } from './lines.ts';
 import { graphOf, layoutKeyOf, sceneOf } from './scene.ts';
@@ -19,7 +20,7 @@ import type { Drawing, Scene } from './scene.ts';
 import { imageOf } from './server.ts';
 import { inSight, onceDrawn } from './sight.ts';
 import { shownDetails } from './state.ts';
-import { Failed } from './states.tsx';
+import { NotLaidOut } from './states.tsx';
 import { useLayout } from './useLayout.ts';
 import { plural } from './words.ts';
 
@@ -64,6 +65,8 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
     before.current = view;
     if (toggled !== null) pendingToggle.current = toggled;
   }, [view]);
+  // So is the thing a part of the graph is drawn around: another one is another layout.
+  useEffect(() => { if (visible.around) pendingToggle.current = visible.around; }, [visible.around]);
   useEffect(() => {
     if (!pendingToggle.current || !graph.drawn || !scene) return;
     const id = pendingToggle.current;
@@ -129,7 +132,7 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
   const levels = levelsTitle(view);
   const busy = graph.waiting || viewLoading;
   const inView = busy ? 'Dispongo il grafo…'
-    : [plural(visible.nodes.length, 'nodo', 'nodi'), plural(visible.edges.length, 'relazione visibile', 'relazioni visibili'), filtered > 0 && plural(filtered, 'nascosto', 'nascosti')].filter(Boolean).join(' · ');
+    : [plural(visible.nodes.length, 'nodo', 'nodi'), plural(visible.edges.length, 'relazione visibile', 'relazioni visibili'), filtered > 0 && plural(filtered, 'nascosto', 'nascosti'), visible.around && `intorno a ${thingName(view, visible.around)}`].filter(Boolean).join(' · ');
 
   return <Panel title={title}
     subtitle={ready ? <>{levels && `${levels} · `}<Text role="status">{inView}</Text></> : undefined}
@@ -147,7 +150,7 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
         {!hasItems
           ? <Empty fill title="Nessun elemento visibile." action={filtersActive && <Button variant="outline" size="sm" onClick={reset}>Azzera filtri</Button>} />
           : graph.failure !== null
-          ? <Failed title="Impossibile disporre il grafo" cause={graph.failure} retry={graph.retry}
+          ? <NotLaidOut cause={graph.failure} retry={graph.retry} showPart={tooLarge(drawing) && (() => dispatch({ type: 'part' }))}
               actions={open.length > 0 && <Button variant="ghost" onClick={() => dispatch({ type: 'closeGroups' })}>Chiudi i gruppi aperti</Button>} />
           : !scene
           ? <Progress aria-label="Dispongo il grafo…" valueText="Dispongo il grafo…" value={null} />

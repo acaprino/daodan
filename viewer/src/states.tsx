@@ -16,3 +16,11 @@ export function Failed({ title, cause, retry, actions }: { title: string; cause?
     {cause && <Text pre data-selectable="">{cause}</Text>}
   </Note>;
 }
+
+// A graph without its layout. One too large to be laid out has a part that can be (`part.ts`): `showPart` draws it, and the person goes on.
+export function NotLaidOut({ cause, retry, showPart, actions }: { cause: string; retry: () => void; showPart?: (() => void) | false; actions?: ReactNode }) {
+  return <Failed title="Impossibile disporre il grafo" cause={cause} retry={retry} actions={<>
+    {showPart && <Button onClick={() => { focusContent(); showPart(); }}>Mostra una parte del grafo</Button>}
+    {actions}
+  </>} />;
+}
