@@ -761,6 +761,31 @@ The [mixed workspace test](../../tests/test_codebase_map_dynamic_javascript.py)
 [All 150 recorder, Turbo and preparation tests](https://modal.com/apps/alfio-caprino/main/ap-iso6LS4SztWToOHnAQ2xSL)
 passed with the [shared manager choice](../../docs/adr/2026-12-22-run-recorded-package-tests-with-the-restore-manager.md).
 
+The [repeat at `73680a2c2`](https://modal.com/apps/alfio-caprino/main/ap-cwc9ybzZej3YlDODNQCRqA)
+ran both root scripts with `pnpm run test`. Neither project reported a missing pnpm in the CI steps.
+
+| Project | Earlier root script | Same pin with the shared manager |
+| --- | --- | --- |
+| Zustand `5d66d53be` | No recorded process, exit 127 | 15 processes, nested scripts started. Formatting reached the pnpm store and stopped with exit 2. The separate `test:spec` still passed |
+| Elk `6b956a6d4` | No recorded call, missing UnoCSS module | Vitest ran 53 tests, 48 passed and 5 failed. It reported 14 errors and exited 1. The earlier postinstall gap remains |
+
+GraphiQL `7a6311da0` provided an independent pnpm 10 check with `--only graphiql`.
+In the [control](https://modal.com/apps/alfio-caprino/main/ap-kdYQKAQNDp8tbJKKDuC97F) the root script
+exited 127 on a missing pnpm and none of eight explicit Turbo tasks started. On the
+[same pin after the change](https://modal.com/apps/alfio-caprino/main/ap-VTXsfzAmhMTbNCMHcEavcf)
+the root script reached Turbo and exited 1. All eight explicit tasks ran, seven exited zero and
+`graphql-language-service-cli#test` failed. The same six app roots remained ready. These are command
+outcomes outside the five-project pilot. An exit code alone cannot establish how many tests ran.
+
+The [app and selection suite](https://modal.com/apps/alfio-caprino/main/ap-eskI1lpniGdDYTxDFrM8qi)
+passed 220 tests and skipped 16. The broader VM run mixed ordinary and Kiri tests.
+[Before](https://modal.com/apps/alfio-caprino/main/ap-YOJCGojvJjpYdo7KjamPpO) and
+[after](https://modal.com/apps/alfio-caprino/main/ap-o7EtNm9USIrSSBTDqysJq4), 25 cases failed
+in both runs on the VM without Node and npm. Solid Hacker News also failed on the control.
+The changed run had one assertion tied to shell quoting. After checking the quoted argument
+as a unit, [all three focused checks](https://modal.com/apps/alfio-caprino/main/ap-lvsCgjJ0aewPjFXT3CMmry)
+passed in the VM, including two Node and pnpm versions in one Kiri project.
+
 ## What AI adds to command discovery
 
 The [W3 and W7 comparison](../../docs/plans/prodotto-minimo/piano.md#scoperta-dei-comandi-e-verifica-degli-esiti)
