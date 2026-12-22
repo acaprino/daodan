@@ -96,7 +96,7 @@ test('Vago installations, Mukade models, remote protocol and efforts are mapped 
   ]);
   assert.deepEqual(modelChoiceOptions(models, null), []);
   assert.deepEqual(effortChoiceOptions(models, null, ''), []);
-  assert.deepEqual(effortChoiceOptions(models, 'claude_code', 'old'), []);
+  assert.deepEqual(effortChoiceOptions(models, 'claude_code', 'old'), [{ value: DEFAULT_CHOICE, label: 'Predefinito' }]);  // the field is always there
   assert.deepEqual(effortChoiceOptions(models, 'claude_code', 'sonnet'), [
     { value: DEFAULT_CHOICE, label: 'Predefinito' },
     { value: 'low', label: 'low' },

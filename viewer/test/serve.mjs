@@ -397,7 +397,7 @@ export const respond = async route => {
     return route.fulfill({ json: { ...fresh, commands: kept } });
   }
   if (path === '/api/app/security') {
-    const findings = Array.from({ length: 7 }, (_, index) => ({
+    const findings = Array.from({ length: 20 }, (_, index) => ({
       ecosystem: 'npm', name: 'lib-ciao', version: '20.1.7', id: 'MAL-test-' + index, malware: true,
       sources: {}, kev: {}, epss: {}, evidence: [{ kind: 'locked', path: 'web/package-lock.json' }],
     }));

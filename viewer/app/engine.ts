@@ -83,7 +83,6 @@ export const effortChoiceOptions = (
   }
   const current = (selectedEffort ?? '').trim();
   const extra = current && current !== DEFAULT_CHOICE && !available.includes(current) ? [current] : [];
-  if (available.length === 0 && extra.length === 0) return [];
   return [{ value: DEFAULT_CHOICE, label: 'Predefinito' }, ...[...available, ...extra].map(value => ({ value, label: value }))];
 };
 export const hasKey = (engine: Pick<Engine, 'api_key'> | undefined) => engine?.api_key === 'set';

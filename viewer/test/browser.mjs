@@ -115,13 +115,15 @@ try {
     await stageSays('Chiamate', 'non riuscito');
     await serve({});
     await stageSays('Chiamate', 'completato');
-    // The repository: its address is checked, then the branch appears. One button goes on, and says why it waits.
+    // The repository: its address is checked, then the branch can be chosen, and what follows it has not moved. One button goes on, and says why it waits.
     await serve({ context: null, job: { state: 'idle' } });
     const address = main.getByRole('textbox', { name: 'URL GitHub' });
     const verify = forward('Verifica accesso'), prepare = forward('Avvia l’analisi');
     const branch = main.getByRole('combobox', { name: 'Branch da analizzare' });
     await verify.and(page.locator(':disabled')).waitFor();
-    assert.equal(await branch.count(), 0);
+    assert.ok(await branch.isDisabled());
+    assert.match(await branch.innerText(), /Prima verifica l’accesso/);
+    const runs = main.getByRole('switch', { name: 'Esegui i test e le app del progetto' }), still = (await runs.boundingBox()).y;
     await address.fill('https://github.com/demo');
     await footBar.getByText('Poi: il branch', { exact: true }).waitFor();
     await verify.click();
@@ -144,7 +146,8 @@ try {
     assert.deepEqual(checkRequests, [{ url: 'https://github.com/demo/shop' }]);
     mode.checkDelay = 0;
     await prepare.waitFor();
-    assert.match(await branch.innerText(), /main · 1{12}/);
+    assert.match(await branch.innerText(), /main · 1{12} · predefinito/);
+    assert.equal((await runs.boundingBox()).y, still);
     await branch.click();
     await page.getByRole('option', { name: /^dev/ }).click();
     assert.match(await branch.innerText(), /dev · 2{12}/);
@@ -825,6 +828,10 @@ try {
     await security.getByText('npm · lib-ciao@20.1.7 · MAL-test').waitFor();
     await button(security, 'Ricontrolla dipendenze').click();
     await security.getByText('Ricontrollo sul catalogo locale').waitFor();
+    const moreResults = button(security, 'Mostra altri risultati');
+    await moreResults.press('Enter');
+    await moreResults.and(page.locator('[aria-disabled="true"]')).waitFor();  // all in sight: the button stays, with the focus
+    assert.ok(await focused(moreResults));
     const searchReport = security.getByRole('searchbox', { name: 'Cerca nel rapporto' });
     await security.getByText('Componenti identificati', { exact: true }).waitFor();
     await searchReport.fill('10.1.1#2');
@@ -1502,8 +1509,9 @@ try {
       await field('Chiave').count(),
       await field('Modello').count(),
       await main.getByRole('combobox', { name: 'Protocollo', exact: true }).count(),
+      await main.getByRole('combobox', { name: 'Installazione (Vago)', exact: true }).count(),
       await main.getByRole('combobox', { name: 'Effort', exact: true }).count(),
-    ], [0, 0, 1, 0, 0]);
+    ], [0, 0, 1, 0, 1, 1]);
     await engine.click();
     await page.getByRole('option', { name: 'Servizio API' }).click();
     for (const label of ['Indirizzo dell’endpoint', 'Modello', 'Chiave', 'Domanda']) await field(label).waitFor();
@@ -1555,6 +1563,11 @@ try {
     await said('Motore salvato.').waitFor();
     assert.deepEqual(engineRequests.slice(1), [{ engine: 'remote', base_url: 'https://api.test/v1', model: 'm', api_key: 'segreta' }]);
     assert.equal(await field('Chiave').inputValue(), '');
+    // Saved again: the same words are a new note, so they are announced again.
+    const once = await said('Motore salvato.').getByText('Motore salvato.').first().elementHandle();
+    await button('Salva').click();
+    await page.waitForFunction(note => !note.isConnected, once);
+    await said('Motore salvato.').waitFor();
     await page.setViewportSize({ width: 390, height: 820 });
     assert.deepEqual([await ask.isVisible(), await fits()], [true, true]);
     await page.setViewportSize({ width: 1280, height: 850 });

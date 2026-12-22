@@ -69,7 +69,7 @@ export function EngineForm() {
               harness_root: '',
             })} />
         </FormField>
-        {local && installs.length > 1 && <FormField label="Installazione (Vago)">
+        {local && <FormField label="Installazione (Vago)">
           <Select value={draft?.harness_target?.trim() || DEFAULT_CHOICE}
             options={installs} onValueChange={pickInstall} />
         </FormField>}
@@ -90,11 +90,11 @@ export function EngineForm() {
           <FormField label="Modello">
             <Input value={draft?.model ?? ''} onChange={event => model.editEngine({ model: event.target.value })} />
           </FormField>
-          {efforts.length > 0 && <FormField label="Effort">
+          <FormField label="Effort">
             <Select value={draft?.effort?.trim() || DEFAULT_CHOICE}
               options={efforts}
               onValueChange={value => model.editEngine({ effort: value === DEFAULT_CHOICE ? '' : value })} />
-          </FormField>}
+          </FormField>
         </>}
         {endpoint && <FormField label="Chiave" help={keyHelp(engine)}>
           <Input ref={key} type="password" autoComplete="off" value={draft?.api_key ?? ''}
@@ -126,9 +126,10 @@ export function EngineForm() {
       </Column>
     </form>
     {engine?.engine && engine.unkept && <Note tone="warning" announce={false} title="Non conservato per il prossimo avvio."><Text data-selectable="">{engine.unkept}</Text></Note>}
-    {/* An error is announced by its note; what went well, or is in course, by the status that holds it. */}
-    {said && tone === 'error' && <Note tone="error" title={said} data-selectable="" />}
-    <Column role="status">{said && tone !== 'error' && <Note tone={tone} title={said} data-selectable="" />}</Column>
+    {/* An error is announced by its note; what went well, or is in course, by the status that holds it. Each outcome is a new note, so
+        the same words said again are announced again. */}
+    {said && tone === 'error' && <Note key={s.engineSaidAt} tone="error" title={said} data-selectable="" />}
+    <Column role="status">{said && tone !== 'error' && <Note key={s.engineSaidAt} tone={tone} title={said} data-selectable="" />}</Column>
     {/* Once confirmed, the button that opened it goes with the key: the focus goes to the field the key is written in. */}
     <Dialog open={removal === 'asked'} onOpenChange={open => { if (!open) setRemoval(''); }} restoreFocusTo={removal === 'confirmed' ? key : undefined}
       title="Rimuovere la chiave?"

@@ -30,7 +30,9 @@ function Details({ report }: { report: SecurityReport }) {
       <Fold key={row.id} label={row.label} summary={row.group}>
         <List label="Evidenze" items={row.lines.map((line, at) => <Text key={at} pre data-selectable="">{line}</Text>)} />
       </Fold>)} />
-    {found.length > shown && <Button variant="outline" onClick={() => show(shown + PAGE)}>Mostra altri risultati</Button>}
+    {/* With everything in sight the button stays, off, and says why: the focus stays on it. */}
+    {found.length > PAGE && <Button variant="outline" disabled={found.length <= shown} disabledReason="I risultati sono già tutti in vista."
+      onClick={() => show(shown + PAGE)}>Mostra altri risultati</Button>}
   </Column>;
 }
 

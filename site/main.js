@@ -253,23 +253,27 @@ for (const root of document.querySelectorAll('[data-cta]')) {
   button.type = 'button';
   button.className = link.className;
   button.dataset.ctaButton = '';
-  link.querySelector('[data-cta-label]').textContent = root.dataset.copyLabel;
+  const label = link.querySelector('[data-cta-label]');
+  label.textContent = root.dataset.copyLabel;
   button.append(...link.childNodes);
   link.replaceWith(button);
   const command = root.querySelector('[data-cta-command]');
   const status = root.querySelector('[data-cta-status]');
   let timer = 0;
-  const show = (state, text) => {
+  // The button says what happened, in the size it has, so the page stays still. The status says it to a screen reader.
+  const show = (state) => {
+    button.style.minWidth = state ? `${button.getBoundingClientRect().width}px` : '';
     if (state) root.dataset.state = state;
     else delete root.dataset.state;
-    status.textContent = text;
+    label.textContent = root.dataset[state ? `${state}Label` : 'copyLabel'];
+    status.textContent = state ? root.dataset[state] : '';
     clearTimeout(timer);
-    if (state) timer = setTimeout(() => show('', ''), 5000);
+    if (state) timer = setTimeout(() => show(''), 5000);
   };
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(command.textContent);
-      show('copied', root.dataset.copied);
+      show('copied');
     } catch {
       // No clipboard (an insecure origin, a refused permission): select the command so one keystroke copies it.
       const sel = getSelection();
@@ -277,7 +281,7 @@ for (const root of document.querySelectorAll('[data-cta]')) {
       r.selectNodeContents(command);
       sel.removeAllRanges();
       sel.addRange(r);
-      show('error', root.dataset.failed);
+      show('failed');
     }
   });
 }
