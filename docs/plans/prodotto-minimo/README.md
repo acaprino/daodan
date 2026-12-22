@@ -78,13 +78,19 @@ D16.2 segue i [tre formati di segreti mancati](../../../benchmarks/secret-detect
 D19.1 e D21.1 anticipano W7 con due misure sui dati salvati. D21.1 trova che [un solo errore su 132](../../../benchmarks/stack-review/README.md#which-errors-reach-the-model) arriva al modello, quindi D21.2 va ripensata prima di partire.
 
 **W3 · 22 dicembre.** Undici attività su 13. D10.2 aspetta le prove su Windows.
-D07.4 è riaperta: il [pilota](../../../benchmarks/minimum-product/pilot.md#still-open-for-d074) ha due suite su 15 e un avvio su 6, come alla base.
-La finestra di Alacritty si apre, ma manca l’interazione riuscita che D07.1 chiede. La misura successiva è una corsa a pagamento.
+D07.4 resta aperta. La [ripetizione senza IA](../../../benchmarks/minimum-product/pilot.md#d074--control-without-a-model)
+conferma due suite su 15 e un avvio su 6. La finestra di Alacritty si apre, ma manca la prova di interazione.
+Il [fix JavaScript](../../../benchmarks/module-runtime/README.md#standalone-javascript-suites) ha fatto partire i test
+di altri tre progetti con il loro gestore. Restano fuori dai cinque del pilota.
 
 **W5 · 22 dicembre · [PR #167](https://github.com/acaprino/daodan/pull/167).** D09.2 e D13.2 completate.
 D09.2 prende la [fonte di ogni pacchetto](../../architecture/services/security.md#packages-from-another-source) dal file che lo sceglie o dal suo lockfile.
 D13.2 disegna [una parte dei grafi oltre il limite](../../../benchmarks/codebase-explorer/README.md#part-of-a-graph-past-the-limit), anche nel browser.
 Delle prime 60 attività ne sono chiuse 49.
+
+**W7 · D19.2 anticipata il 22 dicembre.** Nella [prova con Janura](../../../benchmarks/minimum-product/pilot.md#d192--what-janura-added)
+nessun obiettivo guadagnato o perso. Tre piani incompleti su cinque hanno lasciato in uso i comandi della base.
+Prima delle ripetizioni per D19.3 va isolato il limite di risposta del modello.
 
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate
 (W0–W5), le altre 50 vengono dopo (W6–W11).

@@ -2764,12 +2764,12 @@
    "corsa": "si",
    "stato": "in-corso",
    "attende": null,
-   "nota": "22 dicembre 2026. Riaperta. Due suite su 15, da una, e nessuna persa. Un avvio su 6, come alla base: di Alacritty è provata solo l’apertura della finestra, senza l’interazione riuscita che D07.1 chiede. Tracce per 9 chiamate su 20. pilot.md elenca gli obiettivi mancanti con la loro causa. La misura successiva è una corsa a pagamento, che parte su richiesta del proprietario.",
+   "nota": "22 dicembre 2026. A 7c1df4cbe la nuova prova conserva due suite su 15 e un avvio su 6. Manca ancora un avvio recuperato. Il confronto separato conserva tracce per 9 chiamate su 20. Fuori dal pilota, 73680a2c2 avvia gli script di test con il gestore del pacchetto in Elk, Zustand e GraphiQL.",
    "criteri": [
     {
      "testo": "Il confronto con la base mostra avvii recuperati e nessuna suite o modulo pronto perso",
      "stato": "aperto",
-     "prova": "Confronto pilot-base.jsonl e pilot-final.jsonl. Rimangono Angular e la risposta di Healthchecks, si aggiunge la suite del workspace di Alacritty. Nessun avvio recuperato: la finestra di Alacritty si apre, senza controlli letti né interazioni."
+     "prova": "Il confronto con f1031d31b conserva Angular, i 267 test di Alacritty e la risposta di Healthchecks. Alacritty apre la finestra, manca ancora una prova di interazione. Nessun avvio recuperato rispetto alla base."
     },
     {
      "testo": "Ogni obiettivo di D07.1 ha esito o causa",
@@ -2800,7 +2800,13 @@
     "https://modal.com/apps/alfio-caprino/main/ap-GavfvXsE4UfU97x1XPPCfv",
     "https://modal.com/apps/alfio-caprino/main/ap-sEOMoW4d0d2aEVN3UVeFwZ",
     "https://modal.com/apps/alfio-caprino/main/ap-WNABHWTJMjIHgKoQMePQbS",
-    "benchmarks/minimum-product/pilot.md#still-open-for-d074"
+    "benchmarks/minimum-product/pilot.md#still-open-for-d074",
+    "benchmarks/minimum-product/results/pilot-2026-12-22-base.jsonl",
+    "https://modal.com/apps/alfio-caprino/main/ap-gsfF6s4prHFBTxgI31kB4Z",
+    "benchmarks/module-runtime/README.md",
+    "docs/adr/2026-12-22-run-recorded-package-tests-with-the-restore-manager.md",
+    "73680a2c2",
+    "4a02d4976"
    ],
    "madre": null,
    "storia": [
@@ -2845,6 +2851,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Conteggio degli avvii corretto da due a uno su 6. La finestra di Alacritty si apre, ma manca l’interazione riuscita che D07.1 chiede. Il primo criterio torna aperto e l’attività con lui."
+    },
+    {
+     "giro": 68,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "22 dicembre 2026. A 7c1df4cbe la nuova prova conserva due suite su 15 e un avvio su 6. Manca ancora un avvio recuperato. Il confronto separato conserva tracce per 9 chiamate su 20. Fuori dal pilota, 73680a2c2 avvia gli script di test con il gestore del pacchetto in Elk, Zustand e GraphiQL."
     }
    ]
   },
@@ -3277,7 +3289,7 @@
      "riga": "Confrontate le interfacce di OSV-Scanner offline con i dodici casi. Tre coppie hanno le stesse coordinate pubbliche e private. Restano da provare l’origine per modulo, i dodici verdetti e la parità tra le interfacce."
     },
     {
-     "giro": 68,
+     "giro": 69,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #164, #165 e #167. Un pacchetto che non viene dal registro pubblico resta nell’inventario come «Fonte non pubblica o non provata», con la sua origine, e non riceve avvisi pubblici. I dodici casi sono corretti, prima erano nove. La PR #167 corregge 18 casi trovati da una seconda revisione: la fonte è quella del file che sceglie il pacchetto o del suo lockfile. Con un mirror privato davanti al registro pubblico i pacchetti restano senza avvisi, perché niente prova che siano quelli pubblici."
@@ -3661,7 +3673,7 @@
      "riga": "22 dicembre 2026. PR #163. Quando la disposizione supera i 5 secondi, la mappa e l’App offrono «Mostra una parte del grafo»: al massimo 150 oggetti e 350 archi, i più vicini a quello scelto. Sui cinque grafi critici ELK dispone ogni parte in meno di 0,9 secondi. Manca la prova nel browser, che aspetta le pagine ricostruite su develop."
     },
     {
-     "giro": 68,
+     "giro": 69,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #163 e #167. Quando la disposizione supera i 5 secondi, la mappa e l’App offrono «Mostra una parte del grafo»: al massimo 150 oggetti e 350 archi, i più vicini a quello scelto. Provato in Chromium sulle pagine di develop: sui cinque grafi critici 55 parti su 55 sono disegnate entro 1,6 secondi, nello stesso documento e senza errori."
@@ -4127,23 +4139,41 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "22 dicembre 2026. Una ripetizione sulle stesse cinque revisioni. Tre piani incompleti con ritorno alla base e due parziali. Nessun obiettivo guadagnato o perso. La correzione eseguita su LLDAP lascia il server senza risposta. Mancano le mediane per D19.3.",
    "criteri": [
     {
      "testo": "Per ciascuna variante sono riportati moduli pronti, suite eseguite, obiettivi persi, minuti Kiri e caratteri inviati",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "pilot.md confronta base, primo piano e correzioni. Due moduli pronti e cinque suite con test eseguiti in ogni variante. Minuti Kiri 45,19 / 41,78 / 43,49. Caratteri 0 / 534659 / 591996. Il primo piano è isolato nella stessa sessione."
     },
     {
      "testo": "Le prove incomplete sono separate",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Healthchecks, NormCap e Paperless hanno usato la base. Su Alacritty e LLDAP il piano era parziale. Nove risposte su venti richieste a Janura, incluse due richieste di correzione su LLDAP. La seconda non ha avviato Kiri."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/pilot.md",
+    "benchmarks/module-runtime/README.md",
+    "benchmarks/minimum-product/results/pilot-2026-12-22-base.jsonl",
+    "benchmarks/minimum-product/results/pilot-2026-12-22-janura.jsonl",
+    "https://modal.com/apps/alfio-caprino/main/ap-gsfF6s4prHFBTxgI31kB4Z",
+    "https://modal.com/apps/alfio-caprino/main/ap-xajgGXKLrY3Xm6zPmFkRfh",
+    "https://modal.com/apps/alfio-caprino/main/ap-IVmhrDP0d8XMMg8vLgDNVa",
+    "3831bc385",
+    "977489896"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 68,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "22 dicembre 2026. Una ripetizione sulle stesse cinque revisioni. Tre piani incompleti con ritorno alla base e due parziali. Nessun obiettivo guadagnato o perso. La correzione eseguita su LLDAP lascia il server senza risposta. Mancano le mediane per D19.3."
+    }
+   ]
   },
   {
    "codice": "D19.3",
@@ -6611,6 +6641,18 @@
   },
   {
    "n": 68,
+   "data": "2026-12-22",
+   "testa": "97748989605f66c554ead146db0c488e621c3696",
+   "eseguite": [
+    "D07.4",
+    "D19.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 69,
    "data": "2026-12-22",
    "testa": "7c1df4cbee625ca3d347389773447262149b07f6",
    "eseguite": [

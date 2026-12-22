@@ -761,6 +761,31 @@ The [mixed workspace test](../../tests/test_codebase_map_dynamic_javascript.py)
 [All 150 recorder, Turbo and preparation tests](https://modal.com/apps/alfio-caprino/main/ap-iso6LS4SztWToOHnAQ2xSL)
 passed with the [shared manager choice](../../docs/adr/2026-12-22-run-recorded-package-tests-with-the-restore-manager.md).
 
+The [repeat at `73680a2c2`](https://modal.com/apps/alfio-caprino/main/ap-cwc9ybzZej3YlDODNQCRqA)
+ran both root scripts with `pnpm run test`. Neither project reported a missing pnpm in the CI steps.
+
+| Project | Earlier root script | Same pin with the shared manager |
+| --- | --- | --- |
+| Zustand `5d66d53be` | No recorded process, exit 127 | 15 processes, nested scripts started. Formatting reached the pnpm store and stopped with exit 2. The separate `test:spec` still passed |
+| Elk `6b956a6d4` | No recorded call, missing UnoCSS module | Vitest ran 53 tests, 48 passed and 5 failed. It reported 14 errors and exited 1. The earlier postinstall gap remains |
+
+GraphiQL `7a6311da0` provided an independent pnpm 10 check with `--only graphiql`.
+In the [control](https://modal.com/apps/alfio-caprino/main/ap-kdYQKAQNDp8tbJKKDuC97F) the root script
+exited 127 on a missing pnpm and none of eight explicit Turbo tasks started. On the
+[same pin after the change](https://modal.com/apps/alfio-caprino/main/ap-VTXsfzAmhMTbNCMHcEavcf)
+the root script reached Turbo and exited 1. All eight explicit tasks ran, seven exited zero and
+`graphql-language-service-cli#test` failed. The same six app roots remained ready. These are command
+outcomes outside the five-project pilot. An exit code alone cannot establish how many tests ran.
+
+The [app and selection suite](https://modal.com/apps/alfio-caprino/main/ap-eskI1lpniGdDYTxDFrM8qi)
+passed 220 tests and skipped 16. The broader VM run mixed ordinary and Kiri tests.
+[Before](https://modal.com/apps/alfio-caprino/main/ap-YOJCGojvJjpYdo7KjamPpO) and
+[after](https://modal.com/apps/alfio-caprino/main/ap-o7EtNm9USIrSSBTDqysJq4), 25 cases failed
+in both runs on the VM without Node and npm. Solid Hacker News also failed on the control.
+The changed run had one assertion tied to shell quoting. After checking the quoted argument
+as a unit, [all three focused checks](https://modal.com/apps/alfio-caprino/main/ap-lvsCgjJ0aewPjFXT3CMmry)
+passed in the VM, including two Node and pnpm versions in one Kiri project.
+
 ## What AI adds to command discovery
 
 The [W3 and W7 comparison](../../docs/plans/prodotto-minimo/piano.md#scoperta-dei-comandi-e-verifica-degli-esiti)
@@ -775,11 +800,24 @@ its selection and its execution are distinct events.
 
 ### D19.2 · Paired diagnostic with Janura
 
+[22 December results, fallback cases and Kiri timings](../minimum-product/pilot.md#d192--what-janura-added)
+
 Run the [base group](#d071--base-pilot-targets-before-execution) and the assisted group from the same
 Daodan checkout. Use the same five pins and one repetition for this diagnostic. The assisted group
 uses the Janura benchmark profile, one reader, both types of guidance and at most three corrections
 on the modules that failed. The benchmark flag selects the proposals for this run only. The product
 keeps its normal selection rules. This single pair cannot establish a median or qualify a rollout.
+
+For a separate check of the Janura profile and the planner, use the synthetic package in
+[`live_pilot.py`](../../tests/live_pilot.py). Its README names the same `pytest -q` as its test plan.
+The [22 December 2026 check](https://modal.com/apps/alfio-caprino/main/ap-IVmhrDP0d8XMMg8vLgDNVa)
+kept that command with no gaps. This exercises the response and its validation without running a
+project or measuring a launch. The historical two-profile checks used the older test at `7c1df4cbe`.
+
+```sh
+uv run --no-project --with 'modal[api-proxy-support]' python -m modal run tests/modal_live_llm.py \
+  --args 'tests/live_pilot.py -m live_llm -q -s --tb=short'
+```
 
 ```sh
 export KIRI_PILOT_REPEAT=1 KIRI_VERIFY=1 KIRI_AUTO_APPROVE=1 KIRI_EXPLORE=0 KIRI_READERS=1
@@ -799,6 +837,29 @@ The total `kiri_seconds` includes discovery and all executions in the VM, exclud
 Keep the raw reports private. Review the projected records before sharing them.
 [Report and correction tests](https://modal.com/apps/alfio-caprino/main/ap-JsAg5tvATQMSXvguy75cnw)
 passed 49 cases on 22 December 2026.
+
+### Janura output limits on two planning requests
+
+On 22 December 2026, the [comparison at `1a74db846`](https://modal.com/apps/alfio-caprino/main/ap-4Mg65KmJTnSKJX2AZg4bAF)
+used the first masked planning request of each project, without the module selection step.
+For each project the reader sent the same input and schema twice, first with the default effort,
+then with low effort. Consider low effort for a larger test only if both replies match the schema,
+at least one failure is recovered and no usable answer is lost.
+
+```sh
+KIRI_COMPARE_EFFORT=1 KIRI_CORPUS_LLM=1 KIRI_PLANNER=1 KIRI_SKILLS=both KIRI_READERS=1 \
+  uv run --no-project --with 'modal[api-proxy-support]' python -m modal run benchmarks/module-runtime/modal_corpus.py \
+  --only normcap:1,healthchecks:1 --out runs/effort.json
+```
+
+| Project | Default effort | Low effort |
+| --- | --- | --- |
+| NormCap | Output limit at 143.43 s | Output limit at 143.69 s |
+| Healthchecks | Output limit at 143.92 s | Schema accepted at 136.48 s |
+
+Keep the current setting. One pair recovered a complete reply. NormCap still hit the output limit.
+This comparison checked structure only. It skipped citation checks, test execution and app starts.
+Its four requests are separate from the 20 in D19.2.
 
 ## D07.1 · Base pilot targets before execution
 
