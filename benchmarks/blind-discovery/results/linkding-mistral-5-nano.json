@@ -1,0 +1,4018 @@
+{
+  "case": "linkding",
+  "date": "2026-12-22",
+  "daodan": "56a03e4eb31bf075d203b2f53bf10b5857ea7ac6",
+  "sandbox": null,
+  "vm": "sb-01MAFGNKSBSCPVKHMX0DQ3RARD",
+  "handoff": null,
+  "mukade": "0.1.22",
+  "endpoints": {
+    "openrouter-mistral-5-nano": "mistralai/mistral-5-nano"
+  },
+  "requests": {
+    "count": 279,
+    "refused": 0,
+    "largest_prompt": 203355,
+    "prompt_tokens": 3970235,
+    "completion_tokens": 150150,
+    "cost_usd": 0.0784
+  },
+  "source": {
+    "repo": "https://github.com/sissbruecker/linkding",
+    "commit": "27b7303baf41bb28babc610ac8eaa486e1ddfab5",
+    "licence": "MIT",
+    "why": "Self-hosted Django bookmark manager with uWSGI, Huey background worker, esbuild/Lit/Turbo frontend assets, SQLite/PostgreSQL storage, and an Astro/Starlight documentation site."
+  },
+  "run_commands": "preselected",
+  "prep": {
+    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+    "seconds": 1488.1,
+    "pipeline": {
+      "recognize_stack": {
+        "technologies": 26,
+        "tools": [
+          "bash",
+          "css",
+          "docker",
+          "docker-compose",
+          "esbuild",
+          "javascript",
+          "make",
+          "nodejs",
+          "npm",
+          "playwright",
+          "prettier",
+          "pytest",
+          "python",
+          "ruff",
+          "uv"
+        ],
+        "gaps": 1,
+        "path": "/work/analysis/.daodan/map/runs/sysmap/snapshot/stack.json"
+      },
+      "find_modules": {
+        "modules": 9,
+        "graph": "/work/analysis/.daodan/map/runs/sysmap/snapshot/modules.json",
+        "action": "refreshed",
+        "units": 9,
+        "gaps": 14,
+        "premap": "/work/analysis/.daodan/map/runs/sysmap/snapshot/premap.json",
+        "technologies": 26,
+        "hosts_ready": true,
+        "ui_ready": true
+      },
+      "link_calls": {
+        "pass": true,
+        "manifest_digest": "ac9227c70209526e622546e3991b5fd5b0f588fd63ff745f115787b065a68cef",
+        "languages": {
+          "stylesheet": {
+            "state": "fresh",
+            "engine": "stylesheet@0061157854c4"
+          },
+          "python": {
+            "state": "partial",
+            "engine": "scip-python@0.6.8",
+            "reason": "psycopg-c==3.3.2 ; implementation_name != 'pypy' is not installed:  environment at: venv × No solution found when resolving dependencies: ╰─▶ Because psycopg-c{implementation_name != 'pypy'}==3.3.2 has no usable wheels and you require psycopg-c{implementation_name != 'pypy'}==3.3.2, we can conclude that your requirements are unsatisfiable. hint: Wheels are required for `psycopg-c` because building from source is disabled for all packages (i.e., with `--no-build`)"
+          },
+          "typescript": {
+            "state": "fresh",
+            "engine": "scip-typescript@0.6.2"
+          },
+          "javascript": {
+            "state": "fresh",
+            "engine": "scip-typescript@0.6.2"
+          }
+        },
+        "engines": {
+          "stylesheet": {
+            "engine": "stylesheet@0061157854c4",
+            "available": true,
+            "languages": {
+              "stylesheet": {
+                "state": "fresh"
+              }
+            },
+            "indexer": {
+              "name": "codebase-map stylesheet.py + @eslint/css-tree + @astrojs/compiler + @eslint/css-tree + typescript + tailwindcss + codebase-map css_packages.js",
+              "peak_mb": 0,
+              "seconds": 25.1,
+              "version": "0061157854c4",
+              "versions": "98ef1cc4cc0c + 4.1.3 + 4.0.0 + 4.1.3 + 6.0.3 + None + dc4a31328ff5"
+            },
+            "seconds": 23.0
+          },
+          "scip-python": {
+            "engine": "scip-python@0.6.8",
+            "available": true,
+            "languages": {
+              "python": {
+                "reason": "psycopg-c==3.3.2 ; implementation_name != 'pypy' is not installed:  environment at: venv × No solution found when resolving dependencies: ╰─▶ Because psycopg-c{implementation_name != 'pypy'}==3.3.2 has no usable wheels and you require psycopg-c{implementation_name != 'pypy'}==3.3.2, we can conclude that your requirements are unsatisfiable. hint: Wheels are required for `psycopg-c` because building from source is disabled for all packages (i.e., with `--no-build`)",
+                "state": "partial"
+              }
+            },
+            "indexer": {
+              "installed_packages": {
+                ".": {
+                  "Django": "6.0.7",
+                  "EditorConfig": "0.17.1",
+                  "Markdown": "3.10",
+                  "PyJWT": "2.13.0",
+                  "PyYAML": "6.0.3",
+                  "Pygments": "2.20.0",
+                  "asgiref": "3.11.0",
+                  "beautifulsoup4": "4.14.3",
+                  "bleach": "6.4.0",
+                  "bleach-allowlist": "1.0.3",
+                  "certifi": "2025.11.12",
+                  "cffi": "2.0.0",
+                  "charset-normalizer": "3.4.4",
+                  "click": "8.3.1",
+                  "colorama": "0.4.6",
+                  "coverage": "7.13.1",
+                  "cryptography": "50.0.0",
+                  "cssbeautifier": "1.15.4",
+                  "django-debug-toolbar": "6.1.0",
+                  "djangorestframework": "3.17.2",
+                  "djlint": "1.36.4",
+                  "execnet": "2.1.2",
+                  "greenlet": "3.3.0",
+                  "huey": "2.5.5",
+                  "idna": "3.15",
+                  "iniconfig": "2.3.0",
+                  "jsbeautifier": "1.15.4",
+                  "json5": "0.13.0",
+                  "mozilla-django-oidc": "5.0.2",
+                  "packaging": "25.0",
+                  "pathspec": "0.12.1",
+                  "playwright": "1.62.0",
+                  "pluggy": "1.6.0",
+                  "psycopg": "3.3.2",
+                  "psycopg-binary": "3.3.2",
+                  "pycparser": "2.23",
+                  "pyee": "13.0.0",
+                  "pytest": "9.0.3",
+                  "pytest-django": "4.11.1",
+                  "pytest-xdist": "3.8.0",
+                  "regex": "2025.11.3",
+                  "requests": "2.33.0",
+                  "ruff": "0.14.10",
+                  "six": "1.17.0",
+                  "soupsieve": "2.8.4",
+                  "sqlparse": "0.6.0",
+                  "supervisor": "4.3.0",
+                  "tqdm": "4.67.1",
+                  "typing_extensions": "4.15.0",
+                  "urllib3": "2.7.0",
+                  "waybackpy": "3.0.6",
+                  "webencodings": "0.5.1"
+                }
+              },
+              "name": "scip-python",
+              "peak_mb": 934,
+              "seconds": 33.3,
+              "version": "0.6.8"
+            },
+            "gaps": [
+              {
+                "detail": "psycopg-c==3.3.2 ; implementation_name != 'pypy' is not installed:  environment at: venv × No solution found when resolving dependencies: ╰─▶ Because psycopg-c{implementation_name != 'pypy'}==3.3.2 has no usable wheels and you require psycopg-c{implementation_name != 'pypy'}==3.3.2, we can conclude that your requirements are unsatisfiable. hint: Wheels are required for `psycopg-c` because building from source is disabled for all packages (i.e., with `--no-build`)",
+                "kind": "restore_failed",
+                "manager": "uv",
+                "package": "psycopg-c==3.3.2 ; implementation_name != 'pypy'",
+                "path": "."
+              },
+              {
+                "detail": "uwsgi==2.0.31 is not installed: Using Python 3.14.6 environment at: venv × No solution found when resolving dependencies: ╰─▶ Because uwsgi==2.0.31 has no usable wheels and you require uwsgi==2.0.31, we can conclude that your requirements are unsatisfiable. hint: Wheels are required for `uwsgi` because building from source is disabled for all packages (i.e., with `--no-build`)",
+                "kind": "restore_failed",
+                "manager": "uv",
+                "package": "uwsgi==2.0.31",
+                "path": "."
+              }
+            ],
+            "seconds": 39.3
+          },
+          "scip-typescript": {
+            "engine": "scip-typescript@0.6.2",
+            "available": true,
+            "languages": {
+              "javascript": {
+                "state": "fresh"
+              },
+              "typescript": {
+                "state": "fresh"
+              }
+            },
+            "indexer": {
+              "name": "scip-typescript",
+              "peak_mb": 781,
+              "seconds": 15.0,
+              "types": [
+                "@types/node@20.19.43",
+                "@types/hotwired__turbo@8.0.17"
+              ],
+              "version": "0.6.2"
+            },
+            "gaps": [
+              {
+                "detail": "Planned the npm restore without a malware check for package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+                "file": "package-lock.json",
+                "kind": "dependency_check_unavailable",
+                "path": ".",
+                "reason_code": "catalog_missing",
+                "remedy": "Run daodan security update, check daodan security status, then analyse again."
+              },
+              {
+                "detail": "Planned the npm restore without a malware check for docs/package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+                "file": "docs/package-lock.json",
+                "kind": "dependency_check_unavailable",
+                "path": "docs",
+                "reason_code": "catalog_missing",
+                "remedy": "Run daodan security update, check daodan security status, then analyse again."
+              },
+              {
+                "detail": "node 22: node 20 runs these commands: one version per tool per run",
+                "kind": "toolchain_unavailable",
+                "path": "docker/alpine.Dockerfile",
+                "tool": "node",
+                "version": "22"
+              },
+              {
+                "detail": "node 22: node 20 runs these commands: one version per tool per run",
+                "kind": "toolchain_unavailable",
+                "path": "docker/default.Dockerfile",
+                "tool": "node",
+                "version": "22"
+              }
+            ],
+            "seconds": 19.8
+          }
+        },
+        "started_at": "2026-12-22T18:38:12Z",
+        "pipeline_complete": true,
+        "available": true,
+        "finished_at": "2026-12-22T18:39:34Z",
+        "failed_steps": {},
+        "module_graph": "fresh",
+        "assembly": {
+          "state": "partial",
+          "gaps": [
+            {
+              "kind": "not-observed",
+              "detail": "no edge observed in a run: .github/workflows/main.yaml#jobs.e2e_tests.steps.5 runs `uv run playwright install chromium` itself: Daodan runs a package's test scripts, not a runner a CI step starts; its tests do not run",
+              "language": "javascript"
+            },
+            {
+              "kind": "partial-graph",
+              "detail": "python: partial graph: psycopg-c==3.3.2 ; implementation_name != 'pypy' is not installed:  environment at: venv × No solution found when resolving dependencies: ╰─▶ Because psycopg-c{implementation_name != 'pypy'}==3.3.2 has no usable wheels and you require psycopg-c{implementation_name != 'pypy'}==3.3.2, we can conclude that your requirements are unsatisfiable. hint: Wheels are required for `psycopg-c` because building from source is disabled for all packages (i.e., with `--no-build`)",
+              "language": "python"
+            },
+            {
+              "kind": "files-not-executed",
+              "count": 27,
+              "files": [
+                "bookmarks/management/commands/backup.py",
+                "bookmarks/management/commands/enable_wal.py",
+                "bookmarks/management/commands/ensure_superuser.py",
+                "bookmarks/management/commands/full_backup.py",
+                "bookmarks/management/commands/generate_secret_key.py",
+                "bookmarks/management/commands/import_netscape.py",
+                "bookmarks/management/commands/migrate_tasks.py",
+                "bookmarks/settings/prod.py",
+                "bookmarks/tests_e2e/e2e_test_a11y_navigation_focus.py",
+                "bookmarks/tests_e2e/e2e_test_bookmark_details_modal.py",
+                "bookmarks/tests_e2e/e2e_test_bookmark_item.py",
+                "bookmarks/tests_e2e/e2e_test_bookmark_page_bulk_edit.py",
+                "bookmarks/tests_e2e/e2e_test_bookmark_page_partial_updates.py",
+                "bookmarks/tests_e2e/e2e_test_bundle_preview.py",
+                "bookmarks/tests_e2e/e2e_test_collapse_side_panel.py",
+                "bookmarks/tests_e2e/e2e_test_dropdown.py",
+                "bookmarks/tests_e2e/e2e_test_edit_bookmark_form.py",
+                "bookmarks/tests_e2e/e2e_test_filter_drawer.py",
+                "bookmarks/tests_e2e/e2e_test_global_shortcuts.py",
+                "bookmarks/tests_e2e/e2e_test_new_bookmark_form.py",
+                "bookmarks/tests_e2e/e2e_test_settings_general.py",
+                "bookmarks/tests_e2e/e2e_test_settings_integrations.py",
+                "bookmarks/tests_e2e/e2e_test_tag_management.py",
+                "bookmarks/tests_e2e/helpers.py",
+                "bookmarks/wsgi.py",
+                "manage.py",
+                "scripts/generate-changelog.py"
+              ],
+              "detail": "python: no test executed 27 files with calls, which stay as the static steps left them: bookmarks/management/commands/backup.py, bookmarks/management/commands/enable_wal.py, bookmarks/management/commands/ensure_superuser.py, bookmarks/management/commands/full_backup.py, bookmarks/management/commands/generate_secret_key.py",
+              "language": "python"
+            },
+            {
+              "kind": "observed-conflict",
+              "count": 54,
+              "examples": [
+                {
+                  "site": "bookmarks/services/favicon_loader.py:76 get",
+                  "proven": [
+                    "requests"
+                  ],
+                  "observed": [
+                    "bookmarks/tests/test_favicon_loader.py::function@24:4",
+                    "bookmarks/tests/test_favicon_loader.py::function@27:4"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/favicon_loader.py:82 iter_content",
+                  "proven": [
+                    "requests"
+                  ],
+                  "observed": [
+                    "bookmarks/tests/test_favicon_loader.py::function@21:4"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/http_client.py:195 get_allowlist",
+                  "proven": [
+                    "bookmarks/services/http_client.py::function@172:0"
+                  ],
+                  "observed": [
+                    "python python-stdlib 3.14.6 functools._lru_cache_wrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/preview_image_loader.py:80 iter_content",
+                  "proven": [
+                    "requests"
+                  ],
+                  "observed": [
+                    "bookmarks/tests/test_preview_image_loader.py::function@33:4"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:55 _create_web_archive_snapshot_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@70:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:123 _load_favicon_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@127:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:147 _schedule_bookmarks_without_favicons_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@151:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:157 _load_favicon_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@127:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:163 _schedule_refresh_favicons_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@167:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:173 _load_favicon_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@127:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:178 _load_preview_image_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@182:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:202 _schedule_bookmarks_without_previews_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@206:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:216 _load_preview_image_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@182:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:223 _refresh_metadata_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@227:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:289 _process_html_snapshots_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@304:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:324 _process_html_snapshots_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@304:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/website_loader.py:34 _load_website_metadata_cached",
+                  "proven": [
+                    "bookmarks/services/website_loader.py::function@40:0"
+                  ],
+                  "observed": [
+                    "python python-stdlib 3.14.6 functools._lru_cache_wrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/website_loader.py:104 iter_content",
+                  "proven": [
+                    "requests"
+                  ],
+                  "observed": [
+                    "bookmarks/tests/test_favicon_loader.py::function@21:4",
+                    "python requests 2.33.0 requests.models.Response.iter_content"
+                  ]
+                },
+                {
+                  "site": "bookmarks/tests/test_bookmark_index_view.py:254 assertEditLink",
+                  "proven": [
+                    "bookmarks/tests/test_bookmark_index_view.py::function@22:4"
+                  ],
+                  "observed": [
+                    "bookmarks/tests/test_bookmark_archived_view.py::function@22:4"
+                  ]
+                },
+                {
+                  "site": "bookmarks/tests/test_bookmark_index_view.py:262 assertEditLink",
+                  "proven": [
+                    "bookmarks/tests/test_bookmark_index_view.py::function@22:4"
+                  ],
+                  "observed": [
+                    "bookmarks/tests/test_bookmark_archived_view.py::function@22:4"
+                  ]
+                }
+              ],
+              "detail": "python: 54 observed edges contradict a proven edge at the same call, a defect of one of the two steps; both are kept: bookmarks/services/favicon_loader.py:76 get",
+              "language": "python"
+            },
+            {
+              "kind": "not-observed",
+              "detail": "no edge observed in a run: no observer runs this language's tests",
+              "language": "stylesheet"
+            },
+            {
+              "kind": "not-observed",
+              "detail": "no edge observed in a run: .github/workflows/main.yaml#jobs.e2e_tests.steps.5 runs `uv run playwright install chromium` itself: Daodan runs a package's test scripts, not a runner a CI step starts; its tests do not run",
+              "language": "typescript"
+            },
+            {
+              "kind": "no-analyzer",
+              "language": "astro",
+              "files": 1,
+              "detail": "1 astro files are in the snapshot and no analyzer lists the language: no graph"
+            },
+            {
+              "detail": "node : no version stated",
+              "kind": "toolchain_unavailable",
+              "path": ".devcontainer/devcontainer.json",
+              "source": "astro@daodan/premap/v2",
+              "tool": "node",
+              "version": ""
+            },
+            {
+              "detail": "node 22: node 20 runs these commands: one version per tool per run",
+              "kind": "toolchain_unavailable",
+              "path": "docker/alpine.Dockerfile",
+              "source": "astro@daodan/premap/v2",
+              "tool": "node",
+              "version": "22"
+            },
+            {
+              "detail": "node 22: node 20 runs these commands: one version per tool per run",
+              "kind": "toolchain_unavailable",
+              "path": "docker/default.Dockerfile",
+              "source": "astro@daodan/premap/v2",
+              "tool": "node",
+              "version": "22"
+            },
+            {
+              "detail": "Planned the npm restore without a malware check for package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+              "file": "package-lock.json",
+              "kind": "dependency_check_unavailable",
+              "path": ".",
+              "reason_code": "catalog_missing",
+              "remedy": "Run daodan security update, check daodan security status, then analyse again.",
+              "source": "astro@daodan/premap/v2"
+            },
+            {
+              "detail": "Planned the npm restore without a malware check for docs/package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+              "file": "docs/package-lock.json",
+              "kind": "dependency_check_unavailable",
+              "path": "docs",
+              "reason_code": "catalog_missing",
+              "remedy": "Run daodan security update, check daodan security status, then analyse again.",
+              "source": "astro@daodan/premap/v2"
+            },
+            {
+              "kind": "routes-not-joined",
+              "calls": 1,
+              "offered": 52,
+              "called": 1,
+              "linked": 0,
+              "observed": 0,
+              "detail": "1 of 1 HTTP calls are linked to no route: none or several of the 52 offered answer each"
+            }
+          ],
+          "reason": "no edge observed in a run: .github/workflows/main.yaml#jobs.e2e_tests.steps.5 runs `uv run playwright install chromium` itself: Daodan runs a package's test scripts, not a runner a CI step starts; its tests do not run"
+        },
+        "complete": false
+      },
+      "find_entry_points": {
+        "entry_points": "/work/analysis/.daodan/map/runs/sysmap/snapshot/entry-points.json",
+        "gaps": 5
+      },
+      "run_and_observe": {
+        "requested": true,
+        "outcome": "partial",
+        "work": [
+          {
+            "analyzer": "dynamic-record-python",
+            "root": ".",
+            "runner": "pytest",
+            "reused": false,
+            "declared_in": "pytest.ini",
+            "state": "ran",
+            "outcome": "none"
+          },
+          {
+            "analyzer": "stages",
+            "root": ".",
+            "target": "linkding",
+            "state": "passed",
+            "outcome": "total"
+          },
+          {
+            "analyzer": "stages",
+            "root": ".",
+            "target": "linkding",
+            "state": "failed",
+            "outcome": "none"
+          },
+          {
+            "analyzer": "stages",
+            "root": ".",
+            "target": "linkding-plus",
+            "state": "passed",
+            "outcome": "total"
+          },
+          {
+            "analyzer": "stages",
+            "root": ".",
+            "target": "linkding-plus",
+            "state": "failed",
+            "outcome": "none"
+          },
+          {
+            "analyzer": "app",
+            "root": ".",
+            "state": "not_verified",
+            "reused": false,
+            "outcome": "partial",
+            "tests": [
+              {
+                "path": "pytest.ini",
+                "state": "failed",
+                "exit": 127
+              }
+            ]
+          },
+          {
+            "analyzer": "app",
+            "root": "docs",
+            "state": "ready",
+            "reused": false,
+            "outcome": "total",
+            "probe": {
+              "status": 200,
+              "path": "/"
+            }
+          }
+        ],
+        "languages": {
+          "stylesheet": {
+            "state": "no-observer",
+            "reason": "no observer runs this language's tests"
+          },
+          "javascript": {
+            "state": "not-run",
+            "reason": ".github/workflows/main.yaml#jobs.e2e_tests.steps.5 runs `uv run playwright install chromium` itself: Daodan runs a package's test scripts, not a runner a CI step starts; its tests do not run"
+          },
+          "typescript": {
+            "state": "not-run",
+            "reason": ".github/workflows/main.yaml#jobs.e2e_tests.steps.5 runs `uv run playwright install chromium` itself: Daodan runs a package's test scripts, not a runner a CI step starts; its tests do not run"
+          },
+          "python": {
+            "state": "observed",
+            "sites": 15130,
+            "edges": 15712,
+            "closed": 4254
+          }
+        },
+        "app": {
+          "state": "ran",
+          "apps": 2,
+          "kept": 1
+        },
+        "stages": {
+          "state": "ran",
+          "passed": 2,
+          "failed": 2,
+          "not_started": 0
+        },
+        "commands_ready": true
+      },
+      "assemble_graph": {
+        "languages": {
+          "javascript": {
+            "state": "fresh",
+            "engine": "scip-typescript@0.6.2",
+            "coverage": {
+              "sites": 2405,
+              "answered": {
+                "external": 569,
+                "project-callable": 315,
+                "project-value": 805
+              },
+              "holes": {
+                "Element declares no such member: only execution knows it": {
+                  "count": 16,
+                  "examples": [
+                    "bookmarks/frontend/components/bookmark-page.js:129 checked",
+                    "bookmarks/frontend/components/bookmark-page.js:147 checked",
+                    "bookmarks/frontend/components/confirm-dropdown.js:14 close"
+                  ]
+                },
+                "EventTarget declares no such member: only execution knows it": {
+                  "count": 5,
+                  "examples": [
+                    "bookmarks/frontend/components/confirm-dropdown.js:20 closest",
+                    "bookmarks/frontend/shortcuts.js:3 nodeName",
+                    "bookmarks/frontend/shortcuts.js:28 previousElementSibling"
+                  ]
+                },
+                "Object declares no such member: only execution knows it": {
+                  "count": 15,
+                  "examples": [
+                    "bookmarks/static/vendor/Readability.js:29 documentElement",
+                    "bookmarks/static/vendor/Readability.js:46 debug",
+                    "bookmarks/static/vendor/Readability.js:47 maxElemsToParse"
+                  ]
+                },
+                "a member of a value of type any: only execution knows it": {
+                  "count": 630,
+                  "examples": [
+                    "bookmarks/frontend/api.js:19 results",
+                    "bookmarks/frontend/api.js:27 results",
+                    "bookmarks/frontend/components/bookmark-page.js:31 forEach"
+                  ]
+                },
+                "a member of an anonymous type, an object literal or an index signature another file declares: the index names it with a local of this file it defines nowhere": {
+                  "count": 36,
+                  "examples": [
+                    "bookmarks/frontend/api.js:31 apiBaseUrl",
+                    "bookmarks/frontend/components/search-autocomplete.js:83 debouncedLoadSuggestions",
+                    "bookmarks/frontend/utils/position-controller.js:31 autoUpdateCleanup"
+                  ]
+                },
+                "no-occurrence": {
+                  "count": 6,
+                  "examples": [
+                    "bookmarks/static/vendor/Readability.js:31 arguments",
+                    "bookmarks/static/vendor/Readability.js:77 arguments",
+                    "bookmarks/static/vendor/Readability.js:85 dump"
+                  ]
+                },
+                "super-call": {
+                  "count": 7,
+                  "examples": [
+                    "bookmarks/frontend/components/confirm-dropdown.js:46",
+                    "bookmarks/frontend/components/dev-tool.js:117",
+                    "bookmarks/frontend/components/dropdown.js:5"
+                  ]
+                },
+                "{} declares no such member: only execution knows it": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/static/vendor/Readability.js:1455 message"
+                  ]
+                }
+              },
+              "uncertain": 0,
+              "externals": {
+                "npm typescript@6.0.3": 532,
+                "npm @types/node@20.19.43": 45,
+                "npm lit-html@3.3.1": 16,
+                "npm lit-element@4.2.1": 7,
+                "npm @floating-ui/dom@1.7.4": 6,
+                "npm @types/hotwired__turbo@8.0.17": 5,
+                "npm @lit/reactive-element@2.1.1": 2,
+                "npm esbuild@0.28.1": 2,
+                "npm @floating-ui/core@1.7.3": 2,
+                "npm astro@7.3.2": 1,
+                "npm @astrojs/starlight@0.41.6": 1
+              },
+              "files": {
+                "snapshot": 27,
+                "indexed": 27,
+                "missing": []
+              },
+              "state": "lower-bound"
+            }
+          },
+          "python": {
+            "state": "partial",
+            "engine": "scip-python@0.6.8",
+            "coverage": {
+              "sites": 31857,
+              "answered": {
+                "external": 7677,
+                "observed": 4254,
+                "project-callable": 7398,
+                "project-value": 10881
+              },
+              "holes": {
+                "a member of a value the checker types Unknown: only execution knows it": {
+                  "count": 1139,
+                  "examples": [
+                    "bookmarks/admin.py:148 delete",
+                    "bookmarks/admin.py:241 annotate",
+                    "bookmarks/admin.py:245 bookmarks_count"
+                  ]
+                },
+                "a member the checker types Any (a dynamic attribute, `__getattr__`): only execution knows it": {
+                  "count": 100,
+                  "examples": [
+                    "bookmarks/admin.py:53 name",
+                    "bookmarks/admin.py:58 deserialize_task",
+                    "bookmarks/management/commands/enable_wal.py:14 USE_SQLITE"
+                  ]
+                },
+                "dangling-local": {
+                  "count": 3,
+                  "examples": [
+                    "bookmarks/models.py:273 any",
+                    "bookmarks/tests/test_bookmarks_tasks.py:19 Mock",
+                    "bookmarks/utils.py:202 quote"
+                  ]
+                },
+                "no-occurrence": {
+                  "count": 3,
+                  "examples": [
+                    "bookmarks/api/auth.py:24 _",
+                    "bookmarks/api/auth.py:27 _",
+                    "bookmarks/api/auth.py:33 _"
+                  ]
+                },
+                "the checker binds the function context_data and scip-python names nothing there": {
+                  "count": 2,
+                  "examples": [
+                    "bookmarks/tests/test_password_change_view.py:47 context_data",
+                    "bookmarks/tests/test_password_change_view.py:59 context_data"
+                  ]
+                },
+                "the checker binds the function cursor and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/management/commands/enable_wal.py:18 cursor"
+                  ]
+                },
+                "the checker binds the function data and scip-python names nothing there": {
+                  "count": 71,
+                  "examples": [
+                    "bookmarks/tests/test_bookmark_assets_api.py:49 data",
+                    "bookmarks/tests/test_bookmark_assets_api.py:50 data",
+                    "bookmarks/tests/test_bookmark_assets_api.py:51 data"
+                  ]
+                },
+                "the checker binds the function execute and scip-python names nothing there": {
+                  "count": 2,
+                  "examples": [
+                    "bookmarks/management/commands/enable_wal.py:19 execute",
+                    "bookmarks/management/commands/enable_wal.py:23 execute"
+                  ]
+                },
+                "the checker binds the function fetchone and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/management/commands/enable_wal.py:20 fetchone"
+                  ]
+                },
+                "the checker binds the function status_code and scip-python names nothing there": {
+                  "count": 177,
+                  "examples": [
+                    "bookmarks/tests/helpers.py:389 status_code",
+                    "bookmarks/tests/helpers.py:394 status_code",
+                    "bookmarks/tests/helpers.py:399 status_code"
+                  ]
+                },
+                "the checker binds the function streaming and scip-python names nothing there": {
+                  "count": 2,
+                  "examples": [
+                    "bookmarks/tests/test_bookmark_asset_view.py:167 streaming",
+                    "bookmarks/tests/test_bookmark_asset_view.py:181 streaming"
+                  ]
+                },
+                "the checker binds the function urlencode and scip-python names nothing there": {
+                  "count": 2,
+                  "examples": [
+                    "bookmarks/views/contexts.py:248 urlencode",
+                    "bookmarks/views/contexts.py:258 urlencode"
+                  ]
+                },
+                "the checker binds the function user_profile and scip-python names nothing there": {
+                  "count": 3,
+                  "examples": [
+                    "bookmarks/tests/test_linkding_middleware.py:13 user_profile",
+                    "bookmarks/tests/test_linkding_middleware.py:27 user_profile",
+                    "bookmarks/tests/test_linkding_middleware.py:47 user_profile"
+                  ]
+                },
+                "the checker binds the method assertCountEqual and scip-python names nothing there": {
+                  "count": 2,
+                  "examples": [
+                    "bookmarks/tests_e2e/e2e_test_tag_management.py:302 assertCountEqual",
+                    "bookmarks/tests_e2e/e2e_test_tag_management.py:303 assertCountEqual"
+                  ]
+                },
+                "the checker binds the method assertEqual and scip-python names nothing there": {
+                  "count": 49,
+                  "examples": [
+                    "bookmarks/tests/test_bookmark_index_view.py:35 assertEqual",
+                    "bookmarks/tests/test_http_client.py:337 assertEqual",
+                    "bookmarks/tests/test_http_client.py:338 assertEqual"
+                  ]
+                },
+                "the checker binds the method assertGreater and scip-python names nothing there": {
+                  "count": 2,
+                  "examples": [
+                    "bookmarks/tests_e2e/e2e_test_tag_management.py:174 assertGreater",
+                    "bookmarks/tests_e2e/e2e_test_tag_management.py:220 assertGreater"
+                  ]
+                },
+                "the checker binds the method assertIn and scip-python names nothing there": {
+                  "count": 5,
+                  "examples": [
+                    "bookmarks/tests_e2e/e2e_test_tag_management.py:191 assertIn",
+                    "bookmarks/tests_e2e/e2e_test_tag_management.py:192 assertIn",
+                    "bookmarks/tests_e2e/e2e_test_tag_management.py:229 assertIn"
+                  ]
+                },
+                "the checker binds the method assertIsNotNone and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/tests/test_bookmark_index_view.py:34 assertIsNotNone"
+                  ]
+                },
+                "the checker binds the method assertTrue and scip-python names nothing there": {
+                  "count": 2,
+                  "examples": [
+                    "bookmarks/tests_e2e/e2e_test_new_bookmark_form.py:120 assertTrue",
+                    "bookmarks/tests_e2e/e2e_test_settings_integrations.py:30 assertTrue"
+                  ]
+                },
+                "the checker binds the method backup and scip-python names nothing there": {
+                  "count": 2,
+                  "examples": [
+                    "bookmarks/management/commands/backup.py:22 backup",
+                    "bookmarks/management/commands/full_backup.py:73 backup"
+                  ]
+                },
+                "the checker binds the method close and scip-python names nothing there": {
+                  "count": 6,
+                  "examples": [
+                    "bookmarks/management/commands/backup.py:23 close",
+                    "bookmarks/management/commands/backup.py:24 close",
+                    "bookmarks/management/commands/full_backup.py:74 close"
+                  ]
+                },
+                "the checker binds the method commit and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/management/commands/migrate_tasks.py:67 commit"
+                  ]
+                },
+                "the checker binds the method cursor and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/management/commands/migrate_tasks.py:16 cursor"
+                  ]
+                },
+                "the checker binds the method execute and scip-python names nothing there": {
+                  "count": 3,
+                  "examples": [
+                    "bookmarks/management/commands/migrate_tasks.py:17 execute",
+                    "bookmarks/management/commands/migrate_tasks.py:28 execute",
+                    "bookmarks/management/commands/migrate_tasks.py:66 execute"
+                  ]
+                },
+                "the checker binds the method fetchall and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/management/commands/migrate_tasks.py:29 fetchall"
+                  ]
+                },
+                "the checker binds the method fetchone and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/management/commands/migrate_tasks.py:20 fetchone"
+                  ]
+                },
+                "the checker binds the method not_to_be_visible and scip-python names nothing there": {
+                  "count": 3,
+                  "examples": [
+                    "bookmarks/tests_e2e/e2e_test_bookmark_details_modal.py:49 not_to_be_visible",
+                    "bookmarks/tests_e2e/e2e_test_bookmark_details_modal.py:59 not_to_be_visible",
+                    "bookmarks/tests_e2e/e2e_test_bookmark_details_modal.py:140 not_to_be_visible"
+                  ]
+                },
+                "the checker binds the method reset_mock and scip-python names nothing there": {
+                  "count": 2,
+                  "examples": [
+                    "bookmarks/tests_e2e/e2e_test_new_bookmark_form.py:240 reset_mock",
+                    "bookmarks/tests_e2e/e2e_test_new_bookmark_form.py:283 reset_mock"
+                  ]
+                },
+                "the checker binds the method start and scip-python names nothing there": {
+                  "count": 2,
+                  "examples": [
+                    "bookmarks/tests_e2e/e2e_test_edit_bookmark_form.py:23 start",
+                    "bookmarks/tests_e2e/e2e_test_new_bookmark_form.py:25 start"
+                  ]
+                },
+                "the checker binds the method stop and scip-python names nothing there": {
+                  "count": 2,
+                  "examples": [
+                    "bookmarks/tests_e2e/e2e_test_edit_bookmark_form.py:26 stop",
+                    "bookmarks/tests_e2e/e2e_test_new_bookmark_form.py:28 stop"
+                  ]
+                },
+                "the checker binds the method tearDown and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/tests_e2e/helpers.py:30 tearDown"
+                  ]
+                },
+                "the checker binds the method to_be_visible and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/tests_e2e/e2e_test_tag_management.py:252 to_be_visible"
+                  ]
+                },
+                "the checker binds the module bookmarks and scip-python names nothing there": {
+                  "count": 2,
+                  "examples": [
+                    "bookmarks/tests/test_bookmarks_api.py:485 bookmarks",
+                    "bookmarks/tests/test_bookmarks_api.py:500 bookmarks"
+                  ]
+                },
+                "the checker binds the property args and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/tests/test_http_client.py:416 args"
+                  ]
+                },
+                "the checker binds the property username and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/utils.py:192 auth"
+                  ]
+                },
+                "the checker binds the property value and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/tests_e2e/helpers.py:67 value"
+                  ]
+                },
+                "the checker binds the variable _testMethodName and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/tests_e2e/helpers.py:56 _testMethodName"
+                  ]
+                },
+                "the checker binds the variable call and scip-python names nothing there": {
+                  "count": 7,
+                  "examples": [
+                    "bookmarks/tests/test_bookmarks_tasks.py:573 call",
+                    "bookmarks/tests/test_bookmarks_tasks.py:626 call",
+                    "bookmarks/tests/test_bookmarks_tasks.py:626 call"
+                  ]
+                },
+                "the checker binds the variable call_args_list and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/tests/test_http_client.py:416 call_args_list"
+                  ]
+                },
+                "the checker binds the variable exception and scip-python names nothing there": {
+                  "count": 10,
+                  "examples": [
+                    "bookmarks/tests/test_http_client.py:312 exception",
+                    "bookmarks/tests/test_http_client.py:315 error",
+                    "bookmarks/tests/test_http_client.py:317 error"
+                  ]
+                },
+                "the checker binds the variable fragment and scip-python names nothing there": {
+                  "count": 5,
+                  "examples": [
+                    "bookmarks/services/auto_tagging.py:48 fragment",
+                    "bookmarks/services/auto_tagging.py:49 fragment",
+                    "bookmarks/services/auto_tagging.py:49 fragment"
+                  ]
+                },
+                "the checker binds the variable output and scip-python names nothing there": {
+                  "count": 3,
+                  "examples": [
+                    "bookmarks/tests/test_http_client.py:316 output",
+                    "bookmarks/tests/test_http_client.py:440 output",
+                    "bookmarks/tests/test_http_client.py:441 output"
+                  ]
+                },
+                "the checker binds the variable params and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/utils.py:209 params"
+                  ]
+                },
+                "the checker binds the variable path and scip-python names nothing there": {
+                  "count": 7,
+                  "examples": [
+                    "bookmarks/services/auto_tagging.py:38 path",
+                    "bookmarks/services/auto_tagging.py:39 path",
+                    "bookmarks/services/auto_tagging.py:39 path"
+                  ]
+                },
+                "the checker binds the variable query and scip-python names nothing there": {
+                  "count": 5,
+                  "examples": [
+                    "bookmarks/services/auto_tagging.py:43 query",
+                    "bookmarks/services/auto_tagging.py:44 query",
+                    "bookmarks/services/auto_tagging.py:44 query"
+                  ]
+                },
+                "the checker binds the variable records and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/tests/test_cors_middleware.py:108 records"
+                  ]
+                },
+                "the checker binds the variable scheme and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/services/favicon_loader.py:33 scheme"
+                  ]
+                },
+                "undefined-project-symbol": {
+                  "count": 7,
+                  "examples": [
+                    "bookmarks/services/http_client.py:241 gaierror",
+                    "bookmarks/settings/dev.py:25 BASE_DIR",
+                    "bookmarks/settings/dev.py:27 BASE_DIR"
+                  ]
+                }
+              },
+              "uncertain": 0,
+              "externals": {
+                "python Django@6.0.7": 3561,
+                "python python-stdlib@3.11": 2486,
+                "python playwright@1.62.0": 972,
+                "python djangorestframework@3.17.2": 311,
+                "python beautifulsoup4@4.14.3": 229,
+                "python requests@2.33.0": 65,
+                "python cryptography@50.0.0": 25,
+                "python urllib3@2.7.0": 11,
+                "python waybackpy@3.0.6": 7,
+                "python huey@2.5.5": 5,
+                "python bleach@6.4.0": 4,
+                "python idna@3.15": 2,
+                "python charset-normalizer@3.4.4": 2,
+                "python Markdown@3.10": 2,
+                "python bleach-allowlist@1.0.3": 2
+              },
+              "files": {
+                "snapshot": 229,
+                "indexed": 229,
+                "missing": []
+              },
+              "state": "lower-bound",
+              "observed": {
+                "resolver": "dynamic-record-python@1",
+                "at": "2026-12-22T18:43:06.662538Z",
+                "tests": [
+                  {
+                    "root": ".",
+                    "runner": "pytest",
+                    "declared_in": "pytest.ini",
+                    "python_request": {
+                      "version": ">=3.13",
+                      "declared_in": "pyproject.toml"
+                    },
+                    "state": "ran",
+                    "exit_code": 1,
+                    "seconds": 194,
+                    "python": "3.14.6",
+                    "processes": 1,
+                    "retried": true
+                  }
+                ],
+                "recorded": 17157,
+                "placed": 15167,
+                "joined": 15130,
+                "unjoined": {
+                  "Attribute": 3,
+                  "BINARY_OP": 191,
+                  "BINARY_SLICE": 1,
+                  "COMPARE_OP": 5,
+                  "CONTAINS_OP": 6,
+                  "ClassDef": 297,
+                  "DELETE_SUBSCR": 2,
+                  "FORMAT_SIMPLE": 10,
+                  "GET_ITER": 33,
+                  "GeneratorExp": 16,
+                  "LOAD_ATTR": 1032,
+                  "Name": 10,
+                  "POP_TOP": 6,
+                  "STORE_ATTR": 143,
+                  "STORE_NAME": 10,
+                  "STORE_SUBSCR": 22,
+                  "TO_BOOL": 11,
+                  "UNARY_INVERT": 2,
+                  "WITH_EXCEPT_START": 43,
+                  "decorator": 147
+                },
+                "agree": 10749,
+                "wider": 3,
+                "mocked": 34,
+                "conflicts": {
+                  "count": 54,
+                  "examples": [
+                    {
+                      "site": "bookmarks/services/favicon_loader.py:76 get",
+                      "proven": [
+                        "requests"
+                      ],
+                      "observed": [
+                        "bookmarks/tests/test_favicon_loader.py::function@24:4",
+                        "bookmarks/tests/test_favicon_loader.py::function@27:4"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/favicon_loader.py:82 iter_content",
+                      "proven": [
+                        "requests"
+                      ],
+                      "observed": [
+                        "bookmarks/tests/test_favicon_loader.py::function@21:4"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/http_client.py:195 get_allowlist",
+                      "proven": [
+                        "bookmarks/services/http_client.py::function@172:0"
+                      ],
+                      "observed": [
+                        "python python-stdlib 3.14.6 functools._lru_cache_wrapper"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/preview_image_loader.py:80 iter_content",
+                      "proven": [
+                        "requests"
+                      ],
+                      "observed": [
+                        "bookmarks/tests/test_preview_image_loader.py::function@33:4"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/tasks.py:55 _create_web_archive_snapshot_task",
+                      "proven": [
+                        "bookmarks/services/tasks.py::function@70:0"
+                      ],
+                      "observed": [
+                        "python huey 2.5.5 huey.api.TaskWrapper"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/tasks.py:123 _load_favicon_task",
+                      "proven": [
+                        "bookmarks/services/tasks.py::function@127:0"
+                      ],
+                      "observed": [
+                        "python huey 2.5.5 huey.api.TaskWrapper"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/tasks.py:147 _schedule_bookmarks_without_favicons_task",
+                      "proven": [
+                        "bookmarks/services/tasks.py::function@151:0"
+                      ],
+                      "observed": [
+                        "python huey 2.5.5 huey.api.TaskWrapper"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/tasks.py:157 _load_favicon_task",
+                      "proven": [
+                        "bookmarks/services/tasks.py::function@127:0"
+                      ],
+                      "observed": [
+                        "python huey 2.5.5 huey.api.TaskWrapper"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/tasks.py:163 _schedule_refresh_favicons_task",
+                      "proven": [
+                        "bookmarks/services/tasks.py::function@167:0"
+                      ],
+                      "observed": [
+                        "python huey 2.5.5 huey.api.TaskWrapper"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/tasks.py:173 _load_favicon_task",
+                      "proven": [
+                        "bookmarks/services/tasks.py::function@127:0"
+                      ],
+                      "observed": [
+                        "python huey 2.5.5 huey.api.TaskWrapper"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/tasks.py:178 _load_preview_image_task",
+                      "proven": [
+                        "bookmarks/services/tasks.py::function@182:0"
+                      ],
+                      "observed": [
+                        "python huey 2.5.5 huey.api.TaskWrapper"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/tasks.py:202 _schedule_bookmarks_without_previews_task",
+                      "proven": [
+                        "bookmarks/services/tasks.py::function@206:0"
+                      ],
+                      "observed": [
+                        "python huey 2.5.5 huey.api.TaskWrapper"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/tasks.py:216 _load_preview_image_task",
+                      "proven": [
+                        "bookmarks/services/tasks.py::function@182:0"
+                      ],
+                      "observed": [
+                        "python huey 2.5.5 huey.api.TaskWrapper"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/tasks.py:223 _refresh_metadata_task",
+                      "proven": [
+                        "bookmarks/services/tasks.py::function@227:0"
+                      ],
+                      "observed": [
+                        "python huey 2.5.5 huey.api.TaskWrapper"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/tasks.py:289 _process_html_snapshots_task",
+                      "proven": [
+                        "bookmarks/services/tasks.py::function@304:0"
+                      ],
+                      "observed": [
+                        "python huey 2.5.5 huey.api.TaskWrapper"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/tasks.py:324 _process_html_snapshots_task",
+                      "proven": [
+                        "bookmarks/services/tasks.py::function@304:0"
+                      ],
+                      "observed": [
+                        "python huey 2.5.5 huey.api.TaskWrapper"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/website_loader.py:34 _load_website_metadata_cached",
+                      "proven": [
+                        "bookmarks/services/website_loader.py::function@40:0"
+                      ],
+                      "observed": [
+                        "python python-stdlib 3.14.6 functools._lru_cache_wrapper"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/services/website_loader.py:104 iter_content",
+                      "proven": [
+                        "requests"
+                      ],
+                      "observed": [
+                        "bookmarks/tests/test_favicon_loader.py::function@21:4",
+                        "python requests 2.33.0 requests.models.Response.iter_content"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/tests/test_bookmark_index_view.py:254 assertEditLink",
+                      "proven": [
+                        "bookmarks/tests/test_bookmark_index_view.py::function@22:4"
+                      ],
+                      "observed": [
+                        "bookmarks/tests/test_bookmark_archived_view.py::function@22:4"
+                      ]
+                    },
+                    {
+                      "site": "bookmarks/tests/test_bookmark_index_view.py:262 assertEditLink",
+                      "proven": [
+                        "bookmarks/tests/test_bookmark_index_view.py::function@22:4"
+                      ],
+                      "observed": [
+                        "bookmarks/tests/test_bookmark_archived_view.py::function@22:4"
+                      ]
+                    }
+                  ]
+                },
+                "files": {
+                  "executed": 191,
+                  "not_executed": [
+                    "bookmarks/management/commands/backup.py",
+                    "bookmarks/management/commands/enable_wal.py",
+                    "bookmarks/management/commands/ensure_superuser.py",
+                    "bookmarks/management/commands/full_backup.py",
+                    "bookmarks/management/commands/generate_secret_key.py",
+                    "bookmarks/management/commands/import_netscape.py",
+                    "bookmarks/management/commands/migrate_tasks.py",
+                    "bookmarks/settings/prod.py",
+                    "bookmarks/tests_e2e/e2e_test_a11y_navigation_focus.py",
+                    "bookmarks/tests_e2e/e2e_test_bookmark_details_modal.py",
+                    "bookmarks/tests_e2e/e2e_test_bookmark_item.py",
+                    "bookmarks/tests_e2e/e2e_test_bookmark_page_bulk_edit.py",
+                    "bookmarks/tests_e2e/e2e_test_bookmark_page_partial_updates.py",
+                    "bookmarks/tests_e2e/e2e_test_bundle_preview.py",
+                    "bookmarks/tests_e2e/e2e_test_collapse_side_panel.py",
+                    "bookmarks/tests_e2e/e2e_test_dropdown.py",
+                    "bookmarks/tests_e2e/e2e_test_edit_bookmark_form.py",
+                    "bookmarks/tests_e2e/e2e_test_filter_drawer.py",
+                    "bookmarks/tests_e2e/e2e_test_global_shortcuts.py",
+                    "bookmarks/tests_e2e/e2e_test_new_bookmark_form.py",
+                    "bookmarks/tests_e2e/e2e_test_settings_general.py",
+                    "bookmarks/tests_e2e/e2e_test_settings_integrations.py",
+                    "bookmarks/tests_e2e/e2e_test_tag_management.py",
+                    "bookmarks/tests_e2e/helpers.py",
+                    "bookmarks/wsgi.py",
+                    "manage.py",
+                    "scripts/generate-changelog.py"
+                  ]
+                },
+                "sites": 15130,
+                "edges": 15712,
+                "closed": {
+                  "a member of a value the checker types Unknown: only execution knows it": 982,
+                  "a member the checker types Any (a dynamic attribute, `__getattr__`): only execution knows it": 379,
+                  "call-result": 8,
+                  "dangling-local": 29,
+                  "the checker binds the function content and scip-python names nothing there": 3,
+                  "the checker binds the function data and scip-python names nothing there": 1,
+                  "the checker binds the function decode and scip-python names nothing there": 112,
+                  "the checker binds the function download_name and scip-python names nothing there": 1,
+                  "the checker binds the function ensure_connection and scip-python names nothing there": 1,
+                  "the checker binds the function get and scip-python names nothing there": 1,
+                  "the checker binds the function json and scip-python names nothing there": 4,
+                  "the checker binds the function parse_qsl and scip-python names nothing there": 1,
+                  "the checker binds the function quote and scip-python names nothing there": 12,
+                  "the checker binds the function quote_plus and scip-python names nothing there": 10,
+                  "the checker binds the function replace and scip-python names nothing there": 1,
+                  "the checker binds the function split and scip-python names nothing there": 1,
+                  "the checker binds the function streaming_content and scip-python names nothing there": 4,
+                  "the checker binds the function title and scip-python names nothing there": 1,
+                  "the checker binds the function url and scip-python names nothing there": 12,
+                  "the checker binds the function urlencode and scip-python names nothing there": 3,
+                  "the checker binds the function urlparse and scip-python names nothing there": 1,
+                  "the checker binds the function urlunparse and scip-python names nothing there": 1,
+                  "the checker binds the method __init__ and scip-python names nothing there": 1,
+                  "the checker binds the method addCleanup and scip-python names nothing there": 1,
+                  "the checker binds the method assertCountEqual and scip-python names nothing there": 155,
+                  "the checker binds the method assertDictEqual and scip-python names nothing there": 4,
+                  "the checker binds the method assertEqual and scip-python names nothing there": 1444,
+                  "the checker binds the method assertFalse and scip-python names nothing there": 135,
+                  "the checker binds the method assertGreater and scip-python names nothing there": 6,
+                  "the checker binds the method assertIn and scip-python names nothing there": 60,
+                  "the checker binds the method assertIsNone and scip-python names nothing there": 107,
+                  "the checker binds the method assertIsNotNone and scip-python names nothing there": 113,
+                  "the checker binds the method assertLessEqual and scip-python names nothing there": 2,
+                  "the checker binds the method assertListEqual and scip-python names nothing there": 16,
+                  "the checker binds the method assertLogs and scip-python names nothing there": 4,
+                  "the checker binds the method assertNoLogs and scip-python names nothing there": 1,
+                  "the checker binds the method assertNotEqual and scip-python names nothing there": 11,
+                  "the checker binds the method assertNotIn and scip-python names nothing there": 28,
+                  "the checker binds the method assertRaises and scip-python names nothing there": 36,
+                  "the checker binds the method assertTrue and scip-python names nothing there": 167,
+                  "the checker binds the method assert_called and scip-python names nothing there": 3,
+                  "the checker binds the method assert_called_once and scip-python names nothing there": 23,
+                  "the checker binds the method assert_called_once_with and scip-python names nothing there": 13,
+                  "the checker binds the method assert_called_with and scip-python names nothing there": 10,
+                  "the checker binds the method assert_not_called and scip-python names nothing there": 31,
+                  "the checker binds the method decode and scip-python names nothing there": 1,
+                  "the checker binds the method end_headers and scip-python names nothing there": 4,
+                  "the checker binds the method feed and scip-python names nothing there": 1,
+                  "the checker binds the method lower and scip-python names nothing there": 1,
+                  "the checker binds the method read and scip-python names nothing there": 1,
+                  "the checker binds the method reset_mock and scip-python names nothing there": 5,
+                  "the checker binds the method send_header and scip-python names nothing there": 5,
+                  "the checker binds the method send_response and scip-python names nothing there": 4,
+                  "the checker binds the method start and scip-python names nothing there": 11,
+                  "the checker binds the method stop and scip-python names nothing there": 11,
+                  "the checker binds the method subTest and scip-python names nothing there": 13,
+                  "the checker binds the method tearDownClass and scip-python names nothing there": 1,
+                  "the checker binds the property hostname and scip-python names nothing there": 6,
+                  "the checker binds the property password and scip-python names nothing there": 2,
+                  "the checker binds the property port and scip-python names nothing there": 2,
+                  "the checker binds the property username and scip-python names nothing there": 2,
+                  "the checker binds the variable call_args and scip-python names nothing there": 5,
+                  "the checker binds the variable call_args_list and scip-python names nothing there": 8,
+                  "the checker binds the variable call_count and scip-python names nothing there": 15,
+                  "the checker binds the variable patch and scip-python names nothing there": 81,
+                  "undefined-project-symbol": 136
+                }
+              }
+            },
+            "reason": "psycopg-c==3.3.2 ; implementation_name != 'pypy' is not installed:  environment at: venv × No solution found when resolving dependencies: ╰─▶ Because psycopg-c{implementation_name != 'pypy'}==3.3.2 has no usable wheels and you require psycopg-c{implementation_name != 'pypy'}==3.3.2, we can conclude that your requirements are unsatisfiable. hint: Wheels are required for `psycopg-c` because building from source is disabled for all packages (i.e., with `--no-build`)"
+          },
+          "stylesheet": {
+            "state": "fresh",
+            "engine": "stylesheet@0061157854c4",
+            "coverage": {
+              "sites": 1618,
+              "answered": {
+                "namespace": 34,
+                "project-value": 1424
+              },
+              "holes": {
+                "no-rule": {
+                  "count": 116,
+                  "examples": [
+                    "bookmarks/frontend/utils/position-controller.js:54 .bottom-aligned",
+                    "bookmarks/frontend/utils/position-controller.js:55 .bottom-aligned",
+                    "bookmarks/frontend/utils/position-controller.js:55 .bottom-end-aligned"
+                  ]
+                },
+                "template-tag": {
+                  "count": 3,
+                  "examples": [
+                    "bookmarks/templates/bookmarks/details/assets.html:6 {{ asset.icon_classes }}",
+                    "bookmarks/templates/bookmarks/details/assets.html:7 {{ asset.text_classes }}",
+                    "bookmarks/templates/shared/error_list.html:5 {{ error_class }}"
+                  ]
+                },
+                "template-tag-glued": {
+                  "count": 18,
+                  "examples": [
+                    "bookmarks/templates/bookmarks/bookmark_list.html:170 bookmark-pagination{% if request.user_profile.sticky_pagination %}",
+                    "bookmarks/templates/bookmarks/bookmark_list.html:170 sticky{% endif %}",
+                    "bookmarks/templates/bookmarks/bookmark_list.html:6 bookmark-list{% if bookmark_list.show_notes %}"
+                  ]
+                },
+                "undeclared": {
+                  "count": 8,
+                  "examples": [
+                    "docs/src/components/Card.astro:29 --sl-text-h4",
+                    "docs/src/components/Card.astro:30 --sl-color-white",
+                    "docs/src/components/Card.astro:31 --sl-line-height-headings"
+                  ]
+                },
+                "unparsed": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/templates/bookmarks/bookmark_list.html:9 --ld-bookmark-description-max-lines: {{ bookmark_list.description_max_lines }}"
+                  ]
+                },
+                "unresolved-import": {
+                  "count": 13,
+                  "examples": [
+                    "bookmarks/templates/bookmarks/read.html:12 {% static 'theme-light.css' %}?v={{ app_version }}",
+                    "bookmarks/templates/bookmarks/read.html:17 {% static 'theme-dark.css' %}?v={{ app_version }}",
+                    "bookmarks/templates/bookmarks/read.html:23 {% static 'theme-dark.css' %}?v={{ app_version }}"
+                  ]
+                },
+                "variable": {
+                  "count": 1,
+                  "examples": [
+                    "bookmarks/static/vendor/Readability.js:348 className"
+                  ]
+                }
+              },
+              "uncertain": 1346,
+              "externals": {},
+              "files": {
+                "snapshot": 113,
+                "indexed": 113,
+                "missing": []
+              },
+              "state": "lower-bound"
+            }
+          },
+          "typescript": {
+            "state": "fresh",
+            "engine": "scip-typescript@0.6.2",
+            "coverage": {
+              "sites": 3,
+              "answered": {
+                "external": 3
+              },
+              "holes": {},
+              "uncertain": 0,
+              "externals": {
+                "npm @astrojs/starlight@0.41.6": 2,
+                "npm astro@7.3.2": 1
+              },
+              "files": {
+                "snapshot": 3,
+                "indexed": 3,
+                "missing": []
+              },
+              "state": "complete"
+            }
+          }
+        },
+        "module_graph": "fresh",
+        "assembly": {
+          "state": "partial",
+          "gaps": [
+            {
+              "kind": "not-observed",
+              "detail": "no edge observed in a run: .github/workflows/main.yaml#jobs.e2e_tests.steps.5 runs `uv run playwright install chromium` itself: Daodan runs a package's test scripts, not a runner a CI step starts; its tests do not run",
+              "language": "javascript"
+            },
+            {
+              "kind": "partial-graph",
+              "detail": "python: partial graph: psycopg-c==3.3.2 ; implementation_name != 'pypy' is not installed:  environment at: venv × No solution found when resolving dependencies: ╰─▶ Because psycopg-c{implementation_name != 'pypy'}==3.3.2 has no usable wheels and you require psycopg-c{implementation_name != 'pypy'}==3.3.2, we can conclude that your requirements are unsatisfiable. hint: Wheels are required for `psycopg-c` because building from source is disabled for all packages (i.e., with `--no-build`)",
+              "language": "python"
+            },
+            {
+              "kind": "files-not-executed",
+              "count": 27,
+              "files": [
+                "bookmarks/management/commands/backup.py",
+                "bookmarks/management/commands/enable_wal.py",
+                "bookmarks/management/commands/ensure_superuser.py",
+                "bookmarks/management/commands/full_backup.py",
+                "bookmarks/management/commands/generate_secret_key.py",
+                "bookmarks/management/commands/import_netscape.py",
+                "bookmarks/management/commands/migrate_tasks.py",
+                "bookmarks/settings/prod.py",
+                "bookmarks/tests_e2e/e2e_test_a11y_navigation_focus.py",
+                "bookmarks/tests_e2e/e2e_test_bookmark_details_modal.py",
+                "bookmarks/tests_e2e/e2e_test_bookmark_item.py",
+                "bookmarks/tests_e2e/e2e_test_bookmark_page_bulk_edit.py",
+                "bookmarks/tests_e2e/e2e_test_bookmark_page_partial_updates.py",
+                "bookmarks/tests_e2e/e2e_test_bundle_preview.py",
+                "bookmarks/tests_e2e/e2e_test_collapse_side_panel.py",
+                "bookmarks/tests_e2e/e2e_test_dropdown.py",
+                "bookmarks/tests_e2e/e2e_test_edit_bookmark_form.py",
+                "bookmarks/tests_e2e/e2e_test_filter_drawer.py",
+                "bookmarks/tests_e2e/e2e_test_global_shortcuts.py",
+                "bookmarks/tests_e2e/e2e_test_new_bookmark_form.py",
+                "bookmarks/tests_e2e/e2e_test_settings_general.py",
+                "bookmarks/tests_e2e/e2e_test_settings_integrations.py",
+                "bookmarks/tests_e2e/e2e_test_tag_management.py",
+                "bookmarks/tests_e2e/helpers.py",
+                "bookmarks/wsgi.py",
+                "manage.py",
+                "scripts/generate-changelog.py"
+              ],
+              "detail": "python: no test executed 27 files with calls, which stay as the static steps left them: bookmarks/management/commands/backup.py, bookmarks/management/commands/enable_wal.py, bookmarks/management/commands/ensure_superuser.py, bookmarks/management/commands/full_backup.py, bookmarks/management/commands/generate_secret_key.py",
+              "language": "python"
+            },
+            {
+              "kind": "observed-conflict",
+              "count": 54,
+              "examples": [
+                {
+                  "site": "bookmarks/services/favicon_loader.py:76 get",
+                  "proven": [
+                    "requests"
+                  ],
+                  "observed": [
+                    "bookmarks/tests/test_favicon_loader.py::function@24:4",
+                    "bookmarks/tests/test_favicon_loader.py::function@27:4"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/favicon_loader.py:82 iter_content",
+                  "proven": [
+                    "requests"
+                  ],
+                  "observed": [
+                    "bookmarks/tests/test_favicon_loader.py::function@21:4"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/http_client.py:195 get_allowlist",
+                  "proven": [
+                    "bookmarks/services/http_client.py::function@172:0"
+                  ],
+                  "observed": [
+                    "python python-stdlib 3.14.6 functools._lru_cache_wrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/preview_image_loader.py:80 iter_content",
+                  "proven": [
+                    "requests"
+                  ],
+                  "observed": [
+                    "bookmarks/tests/test_preview_image_loader.py::function@33:4"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:55 _create_web_archive_snapshot_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@70:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:123 _load_favicon_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@127:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:147 _schedule_bookmarks_without_favicons_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@151:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:157 _load_favicon_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@127:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:163 _schedule_refresh_favicons_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@167:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:173 _load_favicon_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@127:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:178 _load_preview_image_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@182:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:202 _schedule_bookmarks_without_previews_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@206:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:216 _load_preview_image_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@182:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:223 _refresh_metadata_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@227:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:289 _process_html_snapshots_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@304:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/tasks.py:324 _process_html_snapshots_task",
+                  "proven": [
+                    "bookmarks/services/tasks.py::function@304:0"
+                  ],
+                  "observed": [
+                    "python huey 2.5.5 huey.api.TaskWrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/website_loader.py:34 _load_website_metadata_cached",
+                  "proven": [
+                    "bookmarks/services/website_loader.py::function@40:0"
+                  ],
+                  "observed": [
+                    "python python-stdlib 3.14.6 functools._lru_cache_wrapper"
+                  ]
+                },
+                {
+                  "site": "bookmarks/services/website_loader.py:104 iter_content",
+                  "proven": [
+                    "requests"
+                  ],
+                  "observed": [
+                    "bookmarks/tests/test_favicon_loader.py::function@21:4",
+                    "python requests 2.33.0 requests.models.Response.iter_content"
+                  ]
+                },
+                {
+                  "site": "bookmarks/tests/test_bookmark_index_view.py:254 assertEditLink",
+                  "proven": [
+                    "bookmarks/tests/test_bookmark_index_view.py::function@22:4"
+                  ],
+                  "observed": [
+                    "bookmarks/tests/test_bookmark_archived_view.py::function@22:4"
+                  ]
+                },
+                {
+                  "site": "bookmarks/tests/test_bookmark_index_view.py:262 assertEditLink",
+                  "proven": [
+                    "bookmarks/tests/test_bookmark_index_view.py::function@22:4"
+                  ],
+                  "observed": [
+                    "bookmarks/tests/test_bookmark_archived_view.py::function@22:4"
+                  ]
+                }
+              ],
+              "detail": "python: 54 observed edges contradict a proven edge at the same call, a defect of one of the two steps; both are kept: bookmarks/services/favicon_loader.py:76 get",
+              "language": "python"
+            },
+            {
+              "kind": "not-observed",
+              "detail": "no edge observed in a run: no observer runs this language's tests",
+              "language": "stylesheet"
+            },
+            {
+              "kind": "not-observed",
+              "detail": "no edge observed in a run: .github/workflows/main.yaml#jobs.e2e_tests.steps.5 runs `uv run playwright install chromium` itself: Daodan runs a package's test scripts, not a runner a CI step starts; its tests do not run",
+              "language": "typescript"
+            },
+            {
+              "kind": "no-analyzer",
+              "language": "astro",
+              "files": 1,
+              "detail": "1 astro files are in the snapshot and no analyzer lists the language: no graph"
+            },
+            {
+              "detail": "node : no version stated",
+              "kind": "toolchain_unavailable",
+              "path": ".devcontainer/devcontainer.json",
+              "source": "astro@daodan/premap/v2",
+              "tool": "node",
+              "version": ""
+            },
+            {
+              "detail": "node 22: node 20 runs these commands: one version per tool per run",
+              "kind": "toolchain_unavailable",
+              "path": "docker/alpine.Dockerfile",
+              "source": "astro@daodan/premap/v2",
+              "tool": "node",
+              "version": "22"
+            },
+            {
+              "detail": "node 22: node 20 runs these commands: one version per tool per run",
+              "kind": "toolchain_unavailable",
+              "path": "docker/default.Dockerfile",
+              "source": "astro@daodan/premap/v2",
+              "tool": "node",
+              "version": "22"
+            },
+            {
+              "detail": "Planned the npm restore without a malware check for package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+              "file": "package-lock.json",
+              "kind": "dependency_check_unavailable",
+              "path": ".",
+              "reason_code": "catalog_missing",
+              "remedy": "Run daodan security update, check daodan security status, then analyse again.",
+              "source": "astro@daodan/premap/v2"
+            },
+            {
+              "detail": "Planned the npm restore without a malware check for docs/package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+              "file": "docs/package-lock.json",
+              "kind": "dependency_check_unavailable",
+              "path": "docs",
+              "reason_code": "catalog_missing",
+              "remedy": "Run daodan security update, check daodan security status, then analyse again.",
+              "source": "astro@daodan/premap/v2"
+            },
+            {
+              "kind": "routes-not-joined",
+              "calls": 1,
+              "offered": 52,
+              "called": 1,
+              "linked": 0,
+              "observed": 0,
+              "detail": "1 of 1 HTTP calls are linked to no route: none or several of the 52 offered answer each"
+            }
+          ],
+          "reason": "no edge observed in a run: .github/workflows/main.yaml#jobs.e2e_tests.steps.5 runs `uv run playwright install chromium` itself: Daodan runs a package's test scripts, not a runner a CI step starts; its tests do not run"
+        },
+        "routes": {
+          "offered": 52,
+          "called": 1,
+          "linked": 0,
+          "observed": 0
+        },
+        "no_analyzer": {
+          "astro": 1
+        }
+      },
+      "check_dependencies": {
+        "state": "unavailable",
+        "checked": 0,
+        "reason": "run daodan security update or sync first",
+        "gaps": {
+          "model_partial": 1,
+          "toolchain_unavailable": 3,
+          "node_installation_unavailable": 3,
+          "dependency_check_unavailable": 2,
+          "unsupported_ecosystem": 64,
+          "missing_feed": 640,
+          "unresolved_version": 8,
+          "declarations_without_resolution": 2,
+          "installed_evidence_unavailable": 1
+        },
+        "coverage": {
+          "total": 706,
+          "checked": 0,
+          "uncertain": 2,
+          "unsupported": 64,
+          "incomplete": 640,
+          "affected": 0,
+          "malware": 0
+        },
+        "oldest_check": null,
+        "registry": 0,
+        "findings": 0,
+        "releases": 0,
+        "alerts": [],
+        "possible": 0,
+        "path": "/work/analysis/.daodan/map/runs/sysmap/snapshot/security.json"
+      }
+    },
+    "gaps": [
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "Install scripts are not run (esbuild, fsevents). Check generated files after container setup.",
+        "kind": "not_executed",
+        "path": "docs/package.json",
+        "source": "npm-files@daodan/premap/v17"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "Install scripts are not run (esbuild). Check generated files after container setup.",
+        "kind": "not_executed",
+        "path": "package.json",
+        "source": "npm-files@daodan/premap/v17"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "cause": "docker-compose.yml: .env is not in the project: Compose reads the example .env.sample beside it, which the project publishes, in its place",
+        "detail": "docker-compose.yml: .env is not in the project: Compose reads the example .env.sample beside it, which the project publishes, in its place",
+        "kind": "model_partial",
+        "path": "docker-compose.yml",
+        "remedy": "Check the missing model inputs and rerun the tool in the container.",
+        "source": "compose@5.6.1"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "node : no version stated",
+        "kind": "toolchain_unavailable",
+        "path": ".devcontainer/devcontainer.json",
+        "source": "npm@10.8.2",
+        "tool": "node",
+        "version": ""
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "node 22: node 20 runs these commands: one version per tool per run",
+        "kind": "toolchain_unavailable",
+        "path": "docker/alpine.Dockerfile",
+        "source": "npm@10.8.2",
+        "tool": "node",
+        "version": "22"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "node 22: node 20 runs these commands: one version per tool per run",
+        "kind": "toolchain_unavailable",
+        "path": "docker/default.Dockerfile",
+        "source": "npm@10.8.2",
+        "tool": "node",
+        "version": "22"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "node : no version stated",
+        "kind": "toolchain_unavailable",
+        "path": ".devcontainer/devcontainer.json",
+        "source": "npm-installed@daodan/premap/v4",
+        "tool": "node",
+        "version": ""
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "node 22: node 20 runs these commands: one version per tool per run",
+        "kind": "toolchain_unavailable",
+        "path": "docker/alpine.Dockerfile",
+        "source": "npm-installed@daodan/premap/v4",
+        "tool": "node",
+        "version": "22"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "node 22: node 20 runs these commands: one version per tool per run",
+        "kind": "toolchain_unavailable",
+        "path": "docker/default.Dockerfile",
+        "source": "npm-installed@daodan/premap/v4",
+        "tool": "node",
+        "version": "22"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "Planned the npm restore without a malware check for package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+        "file": "package-lock.json",
+        "kind": "dependency_check_unavailable",
+        "path": ".",
+        "reason_code": "catalog_missing",
+        "remedy": "Run daodan security update, check daodan security status, then analyse again.",
+        "source": "npm-installed@daodan/premap/v4"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "Planned the npm restore without a malware check for docs/package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+        "file": "docs/package-lock.json",
+        "kind": "dependency_check_unavailable",
+        "path": "docs",
+        "reason_code": "catalog_missing",
+        "remedy": "Run daodan security update, check daodan security status, then analyse again.",
+        "source": "npm-installed@daodan/premap/v4"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "2 Dockerfile files and no analyzer lists the language: their code is in no graph",
+        "files": 2,
+        "kind": "no_analyzer",
+        "language": "Dockerfile",
+        "source": "premap@daodan/premap/v1"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "1 Makefile files and no analyzer lists the language: their code is in no graph",
+        "files": 1,
+        "kind": "no_analyzer",
+        "language": "Makefile",
+        "source": "premap@daodan/premap/v1"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "10 Shell files and no analyzer lists the language: their code is in no graph",
+        "files": 10,
+        "kind": "no_analyzer",
+        "language": "Shell",
+        "source": "premap@daodan/premap/v1"
+      },
+      {
+        "step": "link_calls",
+        "analyzer": "scip-python",
+        "detail": "psycopg-c==3.3.2 ; implementation_name != 'pypy' is not installed:  environment at: venv × No solution found when resolving dependencies: ╰─▶ Because psycopg-c{implementation_name != 'pypy'}==3.3.2 has no usable wheels and you require psycopg-c{implementation_name != 'pypy'}==3.3.2, we can conclude that your requirements are unsatisfiable. hint: Wheels are required for `psycopg-c` because building from source is disabled for all packages (i.e., with `--no-build`)",
+        "kind": "restore_failed",
+        "manager": "uv",
+        "package": "psycopg-c==3.3.2 ; implementation_name != 'pypy'",
+        "path": "."
+      },
+      {
+        "step": "link_calls",
+        "analyzer": "scip-python",
+        "detail": "uwsgi==2.0.31 is not installed: Using Python 3.14.6 environment at: venv × No solution found when resolving dependencies: ╰─▶ Because uwsgi==2.0.31 has no usable wheels and you require uwsgi==2.0.31, we can conclude that your requirements are unsatisfiable. hint: Wheels are required for `uwsgi` because building from source is disabled for all packages (i.e., with `--no-build`)",
+        "kind": "restore_failed",
+        "manager": "uv",
+        "package": "uwsgi==2.0.31",
+        "path": "."
+      },
+      {
+        "step": "link_calls",
+        "analyzer": "scip-typescript",
+        "detail": "Planned the npm restore without a malware check for package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+        "file": "package-lock.json",
+        "kind": "dependency_check_unavailable",
+        "path": ".",
+        "reason_code": "catalog_missing",
+        "remedy": "Run daodan security update, check daodan security status, then analyse again."
+      },
+      {
+        "step": "link_calls",
+        "analyzer": "scip-typescript",
+        "detail": "Planned the npm restore without a malware check for docs/package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+        "file": "docs/package-lock.json",
+        "kind": "dependency_check_unavailable",
+        "path": "docs",
+        "reason_code": "catalog_missing",
+        "remedy": "Run daodan security update, check daodan security status, then analyse again."
+      },
+      {
+        "step": "link_calls",
+        "analyzer": "scip-typescript",
+        "detail": "node 22: node 20 runs these commands: one version per tool per run",
+        "kind": "toolchain_unavailable",
+        "path": "docker/alpine.Dockerfile",
+        "tool": "node",
+        "version": "22"
+      },
+      {
+        "step": "link_calls",
+        "analyzer": "scip-typescript",
+        "detail": "node 22: node 20 runs these commands: one version per tool per run",
+        "kind": "toolchain_unavailable",
+        "path": "docker/default.Dockerfile",
+        "tool": "node",
+        "version": "22"
+      },
+      {
+        "step": "find_entry_points",
+        "analyzer": null,
+        "detail": "node : no version stated",
+        "kind": "toolchain_unavailable",
+        "path": ".devcontainer/devcontainer.json",
+        "source": "astro@daodan/premap/v2",
+        "tool": "node",
+        "version": ""
+      },
+      {
+        "step": "find_entry_points",
+        "analyzer": null,
+        "detail": "node 22: node 20 runs these commands: one version per tool per run",
+        "kind": "toolchain_unavailable",
+        "path": "docker/alpine.Dockerfile",
+        "source": "astro@daodan/premap/v2",
+        "tool": "node",
+        "version": "22"
+      },
+      {
+        "step": "find_entry_points",
+        "analyzer": null,
+        "detail": "node 22: node 20 runs these commands: one version per tool per run",
+        "kind": "toolchain_unavailable",
+        "path": "docker/default.Dockerfile",
+        "source": "astro@daodan/premap/v2",
+        "tool": "node",
+        "version": "22"
+      },
+      {
+        "step": "find_entry_points",
+        "analyzer": null,
+        "detail": "Planned the npm restore without a malware check for package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+        "file": "package-lock.json",
+        "kind": "dependency_check_unavailable",
+        "path": ".",
+        "reason_code": "catalog_missing",
+        "remedy": "Run daodan security update, check daodan security status, then analyse again.",
+        "source": "astro@daodan/premap/v2"
+      },
+      {
+        "step": "find_entry_points",
+        "analyzer": null,
+        "detail": "Planned the npm restore without a malware check for docs/package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+        "file": "docs/package-lock.json",
+        "kind": "dependency_check_unavailable",
+        "path": "docs",
+        "reason_code": "catalog_missing",
+        "remedy": "Run daodan security update, check daodan security status, then analyse again.",
+        "source": "astro@daodan/premap/v2"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": null,
+        "kind": "no-observer",
+        "language": "stylesheet",
+        "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-javascript",
+        "kind": "runner_not_observed",
+        "path": ".github/workflows/main.yaml#jobs.e2e_tests.steps.5",
+        "runner": "playwright",
+        "detail": ".github/workflows/main.yaml#jobs.e2e_tests.steps.5 runs `uv run playwright install chromium` itself: Daodan runs a package's test scripts, not a runner a CI step starts; its tests do not run"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-python",
+        "kind": "ci_step_failed",
+        "path": ".github/workflows/main.yaml#jobs.unit_tests.steps.4",
+        "exit_code": 127,
+        "detail": ".github/workflows/main.yaml#jobs.unit_tests.steps.4 (Install Node dependencies): it exited with code 127: bash: line 6: npm: command not found; the tests ran after it"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-python",
+        "kind": "host_denied",
+        "host": "127.0.0.2",
+        "port": "42609",
+        "declared_in": [],
+        "detail": "127.0.0.2:42609 was refused: the user blocked it or said no to it"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-python",
+        "kind": "host_denied",
+        "host": "127.1",
+        "port": "42609",
+        "declared_in": [],
+        "detail": "127.1:42609 was refused: the proxy opens an allowed host at port 443 only (an apt archive at 80, for its files)"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-python",
+        "kind": "host_denied",
+        "host": "public.example.com",
+        "port": "80",
+        "declared_in": [],
+        "detail": "public.example.com:80 was refused: the proxy opens an allowed host at port 443 only (an apt archive at 80, for its files)"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-python",
+        "kind": "host_denied",
+        "host": "does-not-exist.invalid",
+        "port": "42609",
+        "declared_in": [],
+        "detail": "does-not-exist.invalid:42609 was refused: the proxy opens an allowed host at port 443 only (an apt archive at 80, for its files)"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-python",
+        "kind": "host_denied",
+        "host": "does-not-exist.invalid",
+        "port": "80",
+        "declared_in": [],
+        "detail": "does-not-exist.invalid:80 was refused: the proxy opens an allowed host at port 443 only (an apt archive at 80, for its files)"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-python",
+        "kind": "host_denied",
+        "host": "does-not-exist.invalid",
+        "port": "38349",
+        "declared_in": [],
+        "detail": "does-not-exist.invalid:38349 was refused: the proxy opens an allowed host at port 443 only (an apt archive at 80, for its files)"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-python",
+        "kind": "tests_failed",
+        "path": ".",
+        "detail": "python -m pytest --continue-on-collection-errors in .: some tests failed, and a test that fails may stop before its calls: ase::test_blocks_hostname_resolving_to_mixed_addresses | FAILED bookmarks/tests/test_http_client.py::GuardedRequestsTestCase::test_blocks_hostname_resolving_to_private_address | FAILED bookmarks/tests/test_http_client.py::GuardedRequestsTestCase::test_connects_to_resolved_address | FAILED bookmarks/tests/test_http_client.py::GuardedRequestsTestCase::test_unresolvable_host | FAILED bookmarks/tests/test_http_client.py::GuardedHttpsRequestsTestCase::test_certificate_is_verified_against_hostname_when_pinning_address | ================== 8 failed, 1372 passed in 189.85s (0:03:09) =================="
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-python",
+        "kind": "recorder_unverified",
+        "path": ".",
+        "detail": "python -m pytest --continue-on-collection-errors in . ran on Python 3.14.6: the recorder is verified on CPython 3.12 and 3.13, and may misplace a with block's exit on another"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "stages",
+        "kind": "host_denied",
+        "host": "github.com",
+        "port": "443",
+        "declared_in": [],
+        "detail": "github.com:443 was refused: the host is allowed but this run's proxy refused the connection"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "stages",
+        "kind": "tests_failed",
+        "path": "docker/alpine.Dockerfile:25",
+        "detail": "docker/alpine.Dockerfile:25: the stage linkding that .github/workflows/build-test.yaml#jobs.build.steps.6 builds failed: #21 [build-deps 5/7] RUN chmod +x /uv-installer.sh && /uv-installer.sh | #21 ERROR: process \"/bin/sh -c chmod +x /uv-installer.sh && /uv-installer.sh\" did not complete successfully: exit code: 1 | error: failed to solve: process \"/bin/sh -c chmod +x /uv-installer.sh && /uv-installer.sh\" did not complete successfully: exit code: 1"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "stages",
+        "kind": "host_denied",
+        "host": "github.com",
+        "port": "443",
+        "declared_in": [],
+        "detail": "github.com:443 was refused: the host is allowed but this run's proxy refused the connection"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "stages",
+        "kind": "tests_failed",
+        "path": "docker/alpine.Dockerfile:25",
+        "detail": "docker/alpine.Dockerfile:25: the stage linkding-plus that .github/workflows/build-test.yaml#jobs.build.steps.8 builds failed: #23 [build-deps 5/7] RUN chmod +x /uv-installer.sh && /uv-installer.sh | #23 ERROR: process \"/bin/sh -c chmod +x /uv-installer.sh && /uv-installer.sh\" did not complete successfully: exit code: 1 | error: failed to solve: process \"/bin/sh -c chmod +x /uv-installer.sh && /uv-installer.sh\" did not complete successfully: exit code: 1"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "dependency_check_unavailable",
+        "reason_code": "catalog_missing",
+        "detail": "Planned the npm restore without a malware check for package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+        "remedy": "Run daodan security update, check daodan security status, then analyse again.",
+        "file": "package-lock.json",
+        "path": "."
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "dependency_check_unavailable",
+        "reason_code": "catalog_missing",
+        "detail": "Planned the npm restore without a malware check for docs/package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+        "remedy": "Run daodan security update, check daodan security status, then analyse again.",
+        "file": "docs/package-lock.json",
+        "path": "docs"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "module_test_unresolved",
+        "path": "pytest.ini",
+        "detail": ".: Daodan could not resolve the declared test command"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "dependency_check_unavailable",
+        "reason_code": "catalog_missing",
+        "detail": "Planned the npm restore without a malware check for package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+        "remedy": "Run daodan security update, check daodan security status, then analyse again.",
+        "file": "package-lock.json",
+        "path": "."
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "dependency_check_unavailable",
+        "reason_code": "catalog_missing",
+        "detail": "Planned the npm restore without a malware check for docs/package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+        "remedy": "Run daodan security update, check daodan security status, then analyse again.",
+        "file": "docs/package-lock.json",
+        "path": "docs"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "path": "http://localhost:4321/linkding-screenshot.png",
+        "kind": "page_without_controls",
+        "errors": [],
+        "detail": "http://localhost:4321/linkding-screenshot.png shows no control to press (title \"linkding-screenshot.png (2104×1302)\"): no page error; it shows: - img"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "path": "docs/package.json#scripts.start",
+        "kind": "calls_unmapped",
+        "files": 18,
+        "examples": [
+          "http://localhost:4321/",
+          "http://localhost:4321/src/styles/custom.css",
+          "http://localhost:4321/installation",
+          "http://localhost:4321/installation/",
+          "http://localhost:4321/options/"
+        ],
+        "detail": "18 scripts of the app ran with no source map: their functions are named by script, not by file"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "path": "docs/package.json#scripts.start",
+        "kind": "explore_cap",
+        "caps": [
+          "presses"
+        ],
+        "detail": "the exploration stopped at its cap (presses): 25 pages, 300 presses, 900 s, 30 controls revealed by one press"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "kind": "not-observed",
+        "detail": "no edge observed in a run: .github/workflows/main.yaml#jobs.e2e_tests.steps.5 runs `uv run playwright install chromium` itself: Daodan runs a package's test scripts, not a runner a CI step starts; its tests do not run"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "kind": "partial-graph",
+        "detail": "python: partial graph: psycopg-c==3.3.2 ; implementation_name != 'pypy' is not installed:  environment at: venv × No solution found when resolving dependencies: ╰─▶ Because psycopg-c{implementation_name != 'pypy'}==3.3.2 has no usable wheels and you require psycopg-c{implementation_name != 'pypy'}==3.3.2, we can conclude that your requirements are unsatisfiable. hint: Wheels are required for `psycopg-c` because building from source is disabled for all packages (i.e., with `--no-build`)"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "kind": "files-not-executed",
+        "count": 27,
+        "files": [
+          "bookmarks/management/commands/backup.py",
+          "bookmarks/management/commands/enable_wal.py",
+          "bookmarks/management/commands/ensure_superuser.py",
+          "bookmarks/management/commands/full_backup.py",
+          "bookmarks/management/commands/generate_secret_key.py",
+          "bookmarks/management/commands/import_netscape.py",
+          "bookmarks/management/commands/migrate_tasks.py",
+          "bookmarks/settings/prod.py",
+          "bookmarks/tests_e2e/e2e_test_a11y_navigation_focus.py",
+          "bookmarks/tests_e2e/e2e_test_bookmark_details_modal.py",
+          "bookmarks/tests_e2e/e2e_test_bookmark_item.py",
+          "bookmarks/tests_e2e/e2e_test_bookmark_page_bulk_edit.py",
+          "bookmarks/tests_e2e/e2e_test_bookmark_page_partial_updates.py",
+          "bookmarks/tests_e2e/e2e_test_bundle_preview.py",
+          "bookmarks/tests_e2e/e2e_test_collapse_side_panel.py",
+          "bookmarks/tests_e2e/e2e_test_dropdown.py",
+          "bookmarks/tests_e2e/e2e_test_edit_bookmark_form.py",
+          "bookmarks/tests_e2e/e2e_test_filter_drawer.py",
+          "bookmarks/tests_e2e/e2e_test_global_shortcuts.py",
+          "bookmarks/tests_e2e/e2e_test_new_bookmark_form.py",
+          "bookmarks/tests_e2e/e2e_test_settings_general.py",
+          "bookmarks/tests_e2e/e2e_test_settings_integrations.py",
+          "bookmarks/tests_e2e/e2e_test_tag_management.py",
+          "bookmarks/tests_e2e/helpers.py",
+          "bookmarks/wsgi.py",
+          "manage.py",
+          "scripts/generate-changelog.py"
+        ],
+        "detail": "python: no test executed 27 files with calls, which stay as the static steps left them: bookmarks/management/commands/backup.py, bookmarks/management/commands/enable_wal.py, bookmarks/management/commands/ensure_superuser.py, bookmarks/management/commands/full_backup.py, bookmarks/management/commands/generate_secret_key.py"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "kind": "observed-conflict",
+        "count": 54,
+        "examples": [
+          {
+            "site": "bookmarks/services/favicon_loader.py:76 get",
+            "proven": [
+              "requests"
+            ],
+            "observed": [
+              "bookmarks/tests/test_favicon_loader.py::function@24:4",
+              "bookmarks/tests/test_favicon_loader.py::function@27:4"
+            ]
+          },
+          {
+            "site": "bookmarks/services/favicon_loader.py:82 iter_content",
+            "proven": [
+              "requests"
+            ],
+            "observed": [
+              "bookmarks/tests/test_favicon_loader.py::function@21:4"
+            ]
+          },
+          {
+            "site": "bookmarks/services/http_client.py:195 get_allowlist",
+            "proven": [
+              "bookmarks/services/http_client.py::function@172:0"
+            ],
+            "observed": [
+              "python python-stdlib 3.14.6 functools._lru_cache_wrapper"
+            ]
+          },
+          {
+            "site": "bookmarks/services/preview_image_loader.py:80 iter_content",
+            "proven": [
+              "requests"
+            ],
+            "observed": [
+              "bookmarks/tests/test_preview_image_loader.py::function@33:4"
+            ]
+          },
+          {
+            "site": "bookmarks/services/tasks.py:55 _create_web_archive_snapshot_task",
+            "proven": [
+              "bookmarks/services/tasks.py::function@70:0"
+            ],
+            "observed": [
+              "python huey 2.5.5 huey.api.TaskWrapper"
+            ]
+          },
+          {
+            "site": "bookmarks/services/tasks.py:123 _load_favicon_task",
+            "proven": [
+              "bookmarks/services/tasks.py::function@127:0"
+            ],
+            "observed": [
+              "python huey 2.5.5 huey.api.TaskWrapper"
+            ]
+          },
+          {
+            "site": "bookmarks/services/tasks.py:147 _schedule_bookmarks_without_favicons_task",
+            "proven": [
+              "bookmarks/services/tasks.py::function@151:0"
+            ],
+            "observed": [
+              "python huey 2.5.5 huey.api.TaskWrapper"
+            ]
+          },
+          {
+            "site": "bookmarks/services/tasks.py:157 _load_favicon_task",
+            "proven": [
+              "bookmarks/services/tasks.py::function@127:0"
+            ],
+            "observed": [
+              "python huey 2.5.5 huey.api.TaskWrapper"
+            ]
+          },
+          {
+            "site": "bookmarks/services/tasks.py:163 _schedule_refresh_favicons_task",
+            "proven": [
+              "bookmarks/services/tasks.py::function@167:0"
+            ],
+            "observed": [
+              "python huey 2.5.5 huey.api.TaskWrapper"
+            ]
+          },
+          {
+            "site": "bookmarks/services/tasks.py:173 _load_favicon_task",
+            "proven": [
+              "bookmarks/services/tasks.py::function@127:0"
+            ],
+            "observed": [
+              "python huey 2.5.5 huey.api.TaskWrapper"
+            ]
+          },
+          {
+            "site": "bookmarks/services/tasks.py:178 _load_preview_image_task",
+            "proven": [
+              "bookmarks/services/tasks.py::function@182:0"
+            ],
+            "observed": [
+              "python huey 2.5.5 huey.api.TaskWrapper"
+            ]
+          },
+          {
+            "site": "bookmarks/services/tasks.py:202 _schedule_bookmarks_without_previews_task",
+            "proven": [
+              "bookmarks/services/tasks.py::function@206:0"
+            ],
+            "observed": [
+              "python huey 2.5.5 huey.api.TaskWrapper"
+            ]
+          },
+          {
+            "site": "bookmarks/services/tasks.py:216 _load_preview_image_task",
+            "proven": [
+              "bookmarks/services/tasks.py::function@182:0"
+            ],
+            "observed": [
+              "python huey 2.5.5 huey.api.TaskWrapper"
+            ]
+          },
+          {
+            "site": "bookmarks/services/tasks.py:223 _refresh_metadata_task",
+            "proven": [
+              "bookmarks/services/tasks.py::function@227:0"
+            ],
+            "observed": [
+              "python huey 2.5.5 huey.api.TaskWrapper"
+            ]
+          },
+          {
+            "site": "bookmarks/services/tasks.py:289 _process_html_snapshots_task",
+            "proven": [
+              "bookmarks/services/tasks.py::function@304:0"
+            ],
+            "observed": [
+              "python huey 2.5.5 huey.api.TaskWrapper"
+            ]
+          },
+          {
+            "site": "bookmarks/services/tasks.py:324 _process_html_snapshots_task",
+            "proven": [
+              "bookmarks/services/tasks.py::function@304:0"
+            ],
+            "observed": [
+              "python huey 2.5.5 huey.api.TaskWrapper"
+            ]
+          },
+          {
+            "site": "bookmarks/services/website_loader.py:34 _load_website_metadata_cached",
+            "proven": [
+              "bookmarks/services/website_loader.py::function@40:0"
+            ],
+            "observed": [
+              "python python-stdlib 3.14.6 functools._lru_cache_wrapper"
+            ]
+          },
+          {
+            "site": "bookmarks/services/website_loader.py:104 iter_content",
+            "proven": [
+              "requests"
+            ],
+            "observed": [
+              "bookmarks/tests/test_favicon_loader.py::function@21:4",
+              "python requests 2.33.0 requests.models.Response.iter_content"
+            ]
+          },
+          {
+            "site": "bookmarks/tests/test_bookmark_index_view.py:254 assertEditLink",
+            "proven": [
+              "bookmarks/tests/test_bookmark_index_view.py::function@22:4"
+            ],
+            "observed": [
+              "bookmarks/tests/test_bookmark_archived_view.py::function@22:4"
+            ]
+          },
+          {
+            "site": "bookmarks/tests/test_bookmark_index_view.py:262 assertEditLink",
+            "proven": [
+              "bookmarks/tests/test_bookmark_index_view.py::function@22:4"
+            ],
+            "observed": [
+              "bookmarks/tests/test_bookmark_archived_view.py::function@22:4"
+            ]
+          }
+        ],
+        "detail": "python: 54 observed edges contradict a proven edge at the same call, a defect of one of the two steps; both are kept: bookmarks/services/favicon_loader.py:76 get"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "kind": "not-observed",
+        "detail": "no edge observed in a run: no observer runs this language's tests"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "kind": "not-observed",
+        "detail": "no edge observed in a run: .github/workflows/main.yaml#jobs.e2e_tests.steps.5 runs `uv run playwright install chromium` itself: Daodan runs a package's test scripts, not a runner a CI step starts; its tests do not run"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "kind": "no-analyzer",
+        "language": "astro",
+        "files": 1,
+        "detail": "1 astro files are in the snapshot and no analyzer lists the language: no graph"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "detail": "node : no version stated",
+        "kind": "toolchain_unavailable",
+        "path": ".devcontainer/devcontainer.json",
+        "source": "astro@daodan/premap/v2",
+        "tool": "node",
+        "version": ""
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "detail": "node 22: node 20 runs these commands: one version per tool per run",
+        "kind": "toolchain_unavailable",
+        "path": "docker/alpine.Dockerfile",
+        "source": "astro@daodan/premap/v2",
+        "tool": "node",
+        "version": "22"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "detail": "node 22: node 20 runs these commands: one version per tool per run",
+        "kind": "toolchain_unavailable",
+        "path": "docker/default.Dockerfile",
+        "source": "astro@daodan/premap/v2",
+        "tool": "node",
+        "version": "22"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "detail": "Planned the npm restore without a malware check for package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+        "file": "package-lock.json",
+        "kind": "dependency_check_unavailable",
+        "path": ".",
+        "reason_code": "catalog_missing",
+        "remedy": "Run daodan security update, check daodan security status, then analyse again.",
+        "source": "astro@daodan/premap/v2"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "detail": "Planned the npm restore without a malware check for docs/package-lock.json. No local advisory catalog: the npm releases were not checked for known malware before their install.",
+        "file": "docs/package-lock.json",
+        "kind": "dependency_check_unavailable",
+        "path": "docs",
+        "reason_code": "catalog_missing",
+        "remedy": "Run daodan security update, check daodan security status, then analyse again.",
+        "source": "astro@daodan/premap/v2"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "kind": "routes-not-joined",
+        "calls": 1,
+        "offered": 52,
+        "called": 1,
+        "linked": 0,
+        "observed": 0,
+        "detail": "1 of 1 HTTP calls are linked to no route: none or several of the 52 offered answer each"
+      }
+    ],
+    "errors": [],
+    "network": [
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "github.com",
+        "port": "443",
+        "tool": "npm"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "codeload.github.com",
+        "port": "443",
+        "tool": "npm"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "objects.githubusercontent.com",
+        "port": "443",
+        "tool": "npm"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "release-assets.githubusercontent.com",
+        "port": "443",
+        "tool": "npm"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "example.com",
+        "port": "443",
+        "tool": "dynamic-record-python"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "api.github.com",
+        "port": "443",
+        "tool": "dynamic-record-python"
+      },
+      {
+        "answer": "no",
+        "by": "flag",
+        "host": "127.0.0.2",
+        "port": "42609",
+        "tool": "dynamic-record-python"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "127.1",
+        "port": "42609",
+        "tool": "dynamic-record-python"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "public.example.com",
+        "port": "80",
+        "tool": "dynamic-record-python"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "does-not-exist.invalid",
+        "port": "38349",
+        "tool": "dynamic-record-python"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "registry-1.docker.io",
+        "port": "443",
+        "tool": "stages"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "auth.docker.io",
+        "port": "443",
+        "tool": "stages"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "production.cloudfront.docker.com",
+        "port": "443",
+        "tool": "stages"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "astral.sh",
+        "port": "443",
+        "tool": "stages"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "www.sqlite.org",
+        "port": "443",
+        "tool": "stages"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "dl-cdn.alpinelinux.org",
+        "port": "443",
+        "tool": "stages"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "cdn.alpinelinux.org",
+        "port": "443",
+        "tool": "stages"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "deb.nodesource.com",
+        "port": "443",
+        "tool": "stages"
+      },
+      {
+        "answer": "once",
+        "by": "flag",
+        "host": "astro.build",
+        "port": "443",
+        "tool": "app"
+      }
+    ]
+  },
+  "scores": {
+    "openrouter-mistral-5-nano": {
+      "nodes": {
+        "found": 0,
+        "of": 55,
+        "by_depth": {
+          "0-1": {
+            "found": 0,
+            "of": 19
+          },
+          "2": {
+            "found": 0,
+            "of": 36
+          },
+          "3+": {
+            "found": 0,
+            "of": 0
+          }
+        },
+        "by_type": {
+          "altro": {
+            "found": 0,
+            "of": 6
+          },
+          "applicazione": {
+            "found": 0,
+            "of": 3
+          },
+          "autenticazione": {
+            "found": 0,
+            "of": 2
+          },
+          "coda": {
+            "found": 0,
+            "of": 2
+          },
+          "database": {
+            "found": 0,
+            "of": 3
+          },
+          "entità": {
+            "found": 0,
+            "of": 8
+          },
+          "filesystem": {
+            "found": 0,
+            "of": 5
+          },
+          "funzionalità": {
+            "found": 0,
+            "of": 4
+          },
+          "gateway": {
+            "found": 0,
+            "of": 1
+          },
+          "schermata": {
+            "found": 0,
+            "of": 8
+          },
+          "servizio o API": {
+            "found": 0,
+            "of": 13
+          }
+        },
+        "missing": [
+          "linkding",
+          "Web app",
+          "REST API",
+          "RSS feeds",
+          "Background worker",
+          "Admin panel",
+          "Database",
+          "Documentation site",
+          "Deployment and CI",
+          "Bookmarks page",
+          "Bookmark form",
+          "Reader view",
+          "Tags page",
+          "Bundles page",
+          "General settings",
+          "Integrations settings",
+          "Sign-in and password screens",
+          "Bookmark action routes",
+          "Asset download route",
+          "Utility and PWA routes",
+          "Authentication and access control",
+          "Bookmark and asset services",
+          "Management CLI",
+          "Asset storage",
+          "Favicon storage",
+          "Preview image storage",
+          "Secret key file",
+          "Static files",
+          "Browser session and search history",
+          "Bookmark API routes",
+          "Asset API routes",
+          "Tag, bundle and profile API routes",
+          "Huey task queue",
+          "HTML snapshot processor",
+          "Web archive, favicon and preview tasks",
+          "Bookmark",
+          "Bookmark asset",
+          "Tag",
+          "Bookmark bundle",
+          "User and profile",
+          "API and feed tokens",
+          "Global settings and toasts",
+          "Container images",
+          "CI and release workflows",
+          "Local development and test environments",
+          "SQLite",
+          "Postgres",
+          "Internet Archive",
+          "Google Favicon service",
+          "GitHub",
+          "Github Actions",
+          "Docker Hub",
+          "Dependabot",
+          "Authelia",
+          "Traefik"
+        ]
+      },
+      "apart": {
+        "found": 0,
+        "of": 10
+      },
+      "precision": {
+        "found": 0,
+        "of": 0,
+        "share": 0.0
+      },
+      "single_folder": 0.0,
+      "type": {
+        "same": 0,
+        "of": 0,
+        "share": 0.0
+      },
+      "inside": {
+        "kept": 0,
+        "of_found": 0,
+        "of": 44,
+        "share": 0.0
+      },
+      "services": {
+        "of": 0,
+        "family": 0,
+        "role": 0,
+        "mode": 0
+      },
+      "flows": {
+        "found": 0,
+        "of": 26,
+        "found_names": [],
+        "missing": [
+          "Credential sign-in and sign-out",
+          "OpenID Connect sign-in",
+          "Authentication proxy sign-in",
+          "Password change",
+          "API token creation and revocation",
+          "Bookmark creation with live metadata check",
+          "Bookmark browsing, search and autocomplete",
+          "Bookmark item and bulk actions",
+          "Snapshot viewing and reader mode",
+          "Tag creation, editing, deletion and merging",
+          "Bundle configuration and live preview",
+          "Public shared bookmarks browsing",
+          "REST API bookmark and asset operations",
+          "RSS feed syndication",
+          "Netscape HTML bookmark import",
+          "Netscape HTML bookmark export",
+          "User preferences and custom CSS update",
+          "Background HTML and PDF snapshot capture",
+          "Background Wayback archive, favicon and preview fetch",
+          "Latest release version check",
+          "Admin data and background task queue inspection",
+          "Global settings configuration",
+          "Database and full data backup",
+          "Container startup and health check",
+          "Development asset live reload",
+          "CI testing and multi-architecture container release"
+        ],
+        "by_type": {
+          "devops": {
+            "found": 0,
+            "of": 1
+          },
+          "funzionale": {
+            "found": 0,
+            "of": 19
+          },
+          "operativo": {
+            "found": 0,
+            "of": 4
+          },
+          "tecnico": {
+            "found": 0,
+            "of": 2
+          }
+        }
+      },
+      "flows_by_nodes": {
+        "found": 0,
+        "of": 26
+      },
+      "flow_type_precision": {
+        "found": 0,
+        "of": 0,
+        "share": 0.0
+      },
+      "flows_depth_1": {
+        "share": 0.0,
+        "of": 26
+      },
+      "entries": {
+        "found": 0,
+        "of": 29
+      },
+      "effects": {
+        "found": 0,
+        "of": 48
+      },
+      "arrows": {
+        "proved": 0,
+        "declared": 0,
+        "proved_share": 0.0,
+        "refused": 0,
+        "total": 0
+      },
+      "reach": {
+        "found": 0,
+        "of": 19
+      }
+    }
+  },
+  "models": [
+    {
+      "model": "openrouter-mistral-5-nano",
+      "links": {
+        "state": "done",
+        "cause": null,
+        "routes": {
+          "called": 1,
+          "linked": 0,
+          "observed": 0,
+          "offered": 52
+        },
+        "stores": 0,
+        "gaps": 35,
+        "timed_out": false,
+        "seconds": 225.6,
+        "tools": {
+          "(engine tasks)": 1,
+          "codebase_map_flows": 21,
+          "codebase_map_read": 9,
+          "codebase_map_search": 2,
+          "codebase_map_modules": 1
+        },
+        "last_answer": {
+          "state": "done",
+          "cause": null,
+          "text": "Done."
+        }
+      },
+      "mapped": {
+        "state": "incomplete",
+        "cause": "every entry is answered and no flow is proved: 154 unresolved, 1 excluded; no entry can be followed to a store: the links prove no write to one",
+        "discovery": {
+          "count": 155,
+          "remaining": 0,
+          "reviewed": {
+            "accepted": 0,
+            "excluded": 1,
+            "unresolved": 154
+          },
+          "effect_coverage": {
+            "writes": 0,
+            "reached": 0,
+            "without_entry": 0
+          }
+        },
+        "timed_out": false,
+        "seconds": 1196.2,
+        "tools": {
+          "(engine tasks)": 155,
+          "codebase_map_flows": 97,
+          "codebase_map_read": 11,
+          "codebase_map_search": 2
+        },
+        "last_answer": {
+          "state": "done",
+          "cause": null,
+          "text": "{\"disposition\":\"unresolved\",\"reason\":\"Prova interrotta: i passi 5 e 6 sono lacuna; manca evidenza in uscita da toast_write e get_safe_return_url, e nessun passo chiude su un effetto.\"}"
+        }
+      },
+      "rules_count": 124,
+      "rules": {
+        "project_rules": true,
+        "rules": [
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "override_settings",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.query_bookmarks#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "rotta",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "path#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.query_bookmark_tags#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.get_tags_from_bookmarks#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "login_required",
+            "source": "modello"
+          },
+          {
+            "entry": "controllo dell'interfaccia",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr).addEventListener#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.assertEqual#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "controllo dell'interfaccia",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "document.addEventListener#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "property",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "cors_origins",
+            "source": "modello"
+          },
+          {
+            "entry": "messaggio",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "task",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "migrations.RunPython#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "migrations.RunPython#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.query_archived_bookmarks#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "disable_logging",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.get_tags_for_query#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "len#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "rotta",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "action",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "classmethod",
+            "source": "modello"
+          },
+          {
+            "entry": "cambio di un dato",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "receiver",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr)._flagIsActive#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.get_shared_tags_for_query#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.query_archived_bookmark_tags#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "mock.patch.dict",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "register.filter",
+            "source": "modello"
+          },
+          {
+            "entry": "controllo dell'interfaccia",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.addEventListener#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.query_shared_bookmarks#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "document.removeEventListener#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "register.simple_tag",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr).removeEventListener#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.create_snapshot#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr)._removeFlag#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.*.append#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.*.urlencode#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.assertCountEqual#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.assertFalse#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.assertTrue#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.query_shared_bookmark_users#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr)._everyNode#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr).map#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.*.filter#owner",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.*.get#owner",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.*.on#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.assertListEqual#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.assertListEqual#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.backup#progress",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.query_shared_bookmark_tags#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.removeEventListener#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "build_tag_string#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "getCurrentWord#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "getCurrentWordBounds#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "patch.object#wraps",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "sanitize#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "controllo dell'interfaccia",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "window.addEventListener#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "lru_cache",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "modify_settings",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "register.inclusion_tag",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "register.tag",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr)._forEachNode#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr)._getJSONLD#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr)._hasAncestorTag#arg3",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr)._removeScripts#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr)._textSimilarity#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr)._unwrapNoscriptImages#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr).getRecentSearches#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr).join#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr).log#arg2",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr).requestSubmit#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr).updateBulkEdit#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr).updateNotesToggles#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.*.map#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.*.startswith#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.addCleanup#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "rotta",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.admin_view#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.append#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.assertBookmarkListEqual#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.get_bookmark_query_set#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.get_tag_query_set#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.pop#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.replace#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.some#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "AddTagItem#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "Array.from#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "Array.prototype.map.call#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "NetscapeBookmark#date_added",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "NetscapeBookmark#date_modified",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "NetscapeBookmark#href",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "Object.entries#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "autoUpdate#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "autoUpdate#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "autoUpdate#arg2",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "computePosition#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "computePosition#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "create_guarded_connection#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "create_guarded_connection#socket_options",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "create_guarded_connection#source_address",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "debounce#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "rotta",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "fetch#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "mock.patch#side_effect",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "mock.patch.object#arg2",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "normalize_url#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "offset#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "os.path.exists#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "os.remove#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "parse_tag_string#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "rotta",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "re_path#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "reduce#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "setTimeout#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "sys.audit#arg3",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "urllib3_exceptions.NameResolutionError#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "window.open#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "admin.display",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "functools.cache",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "functools.wraps",
+            "source": "modello"
+          },
+          {
+            "entry": "avvio di un processo",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "huey.on_startup",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "skip",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "unittest.skipIf",
+            "source": "modello"
+          },
+          {
+            "link": "rotta",
+            "route": {
+              "method": "arg1.method|GET",
+              "path": "arg0",
+              "service": "linkding"
+            },
+            "written": "fetch"
+          },
+          {
+            "key": "holder",
+            "link": "legge",
+            "node_type": "database",
+            "store": "postgresql",
+            "written": "connections.*.ensure_connection"
+          },
+          {
+            "key": "part0",
+            "link": "legge",
+            "node_type": "database",
+            "store": "postgresql",
+            "written": "*.*.all|*.*.filter|*.*.exclude|*.*.first|*.*.exists|*.*.order_by|*.*.annotate|*.*.none|*.*.select_related|*.*.prefetch_related|*.*.defer|*.*.only|*.*.iterator|*.*.aggregate|*.*.dates|*.*.datetimes|*.*.earliest|*.*.latest|*.*.in_bulk|*.*.raw|Bookmark.objects.get|Bookmark.objects.count|Bookmark.objects.values|Bookmark.objects.values_list|Tag.objects.get|Tag.objects.count|Tag.objects.values|Tag.objects.values_list|User.objects.get|User.objects.count|User.objects.values|User.objects.values_list|BookmarkAsset.objects.get|BookmarkAsset.objects.count|BookmarkAsset.objects.values|BookmarkAsset.objects.values_list|BookmarkBundle.objects.get|BookmarkBundle.objects.count|BookmarkBundle.objects.values|BookmarkBundle.objects.values_list|UserProfile.objects.get|UserProfile.objects.count|UserProfile.objects.values|UserProfile.objects.values_list|Toast.objects.get|Toast.objects.count|Toast.objects.values|Toast.objects.values_list|FeedToken.objects.get|FeedToken.objects.count|FeedToken.objects.values|FeedToken.objects.values_list|ApiToken.objects.get|ApiToken.objects.count|ApiToken.objects.values|ApiToken.objects.values_list|GlobalSettings.objects.get|GlobalSettings.objects.count|GlobalSettings.objects.values|GlobalSettings.objects.values_list|BookmarkToTagRelationShip.objects.get|BookmarkToTagRelationShip.objects.count|BookmarkToTagRelationShip.objects.values|BookmarkToTagRelationShip.objects.values_list"
+          },
+          {
+            "key": "part0",
+            "link": "scrive",
+            "node_type": "database",
+            "store": "postgresql",
+            "written": "*.*.update|*.*.delete|*.*.create|*.*.bulk_create|*.*.get_or_create|*.*.update_or_create|*.*.bulk_update"
+          },
+          {
+            "key": "part0",
+            "link": "legge",
+            "node_type": "database",
+            "store": "postgresql",
+            "written": "Bookmark.objects.*.first|Bookmark.objects.*.exists|Bookmark.objects.*.count|Tag.objects.*.first|Tag.objects.*.exists|Tag.objects.*.count|User.objects.*.first|User.objects.*.exists|User.objects.*.count|BookmarkAsset.objects.*.first|BookmarkAsset.objects.*.exists|BookmarkAsset.objects.*.count|BookmarkBundle.objects.*.first|BookmarkBundle.objects.*.exists|BookmarkBundle.objects.*.count|UserProfile.objects.*.first|UserProfile.objects.*.exists|UserProfile.objects.*.count|Toast.objects.*.first|Toast.objects.*.exists|Toast.objects.*.count|FeedToken.objects.*.first|FeedToken.objects.*.exists|FeedToken.objects.*.count|ApiToken.objects.*.first|ApiToken.objects.*.exists|ApiToken.objects.*.count|GlobalSettings.objects.*.first|GlobalSettings.objects.*.exists|GlobalSettings.objects.*.count"
+          },
+          {
+            "key": "part0",
+            "link": "scrive",
+            "node_type": "database",
+            "store": "postgresql",
+            "written": "Bookmark.objects.*.update|Bookmark.objects.*.delete|Bookmark.objects.*.bulk_create|Tag.objects.*.update|Tag.objects.*.delete|Tag.objects.*.bulk_create|User.objects.*.update|User.objects.*.delete|User.objects.*.bulk_create|BookmarkAsset.objects.*.update|BookmarkAsset.objects.*.delete|BookmarkAsset.objects.*.bulk_create|BookmarkBundle.objects.*.update|BookmarkBundle.objects.*.delete|BookmarkBundle.objects.*.bulk_create|UserProfile.objects.*.update|UserProfile.objects.*.delete|UserProfile.objects.*.bulk_create|Toast.objects.*.update|Toast.objects.*.delete|Toast.objects.*.bulk_create|FeedToken.objects.*.update|FeedToken.objects.*.delete|FeedToken.objects.*.bulk_create|ApiToken.objects.*.update|ApiToken.objects.*.delete|ApiToken.objects.*.bulk_create|GlobalSettings.objects.*.update|GlobalSettings.objects.*.delete|GlobalSettings.objects.*.bulk_create|BookmarkToTagRelationShip.objects.*.update|BookmarkToTagRelationShip.objects.*.delete|BookmarkToTagRelationShip.objects.*.bulk_create"
+          }
+        ],
+        "schema": "daodan/flow-rules/v1"
+      },
+      "map": {
+        "nodes": [],
+        "flows": []
+      }
+    }
+  ],
+  "files_count": 398,
+  "sessions_seconds": 1435.7
+}

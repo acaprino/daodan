@@ -23,10 +23,15 @@ it records nothing for that question, leaves it open and asks the next one. Deci
   whole map. When the links prove no write that an entry can reach it says so, also beside a finished map, with the link
   session's cause if its engine failed.
 
+- The system's parts are asked after the entries, whatever the entries proved. A project whose links prove no write
+  still has a product and parts to name. If they are not recorded, the cause says so beside the others.
+
 ## Alternatives considered
 
 - Strip fences and notes, or shorten the reason. The App would decide which part of a text is the answer.
 - Record a refused entry as `unresolved`. That is a decision of the model, and it gave none that can be taken.
+- Ask for the parts only once a flow is proved. On Linkding 154 of 155 entries stayed unresolved, and the map had no
+  node.
 - Ask until the answer is valid. Each turn is paid, and a model that does not follow the form never ends.
 
 ## Consequences

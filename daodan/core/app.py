@@ -1373,10 +1373,10 @@ class App:
             raise ValueError("question_budget must be a nonnegative number of model questions per run")
 
         def needs_structure(recorded):
-            if recorded.get("needs_structure"):
-                return True
-            return (recorded.get("status") == "no_map" and review.counts.get("count", 0) > 0
-                    and not review.counts["remaining"] and not review.counts["reviewed"]["unresolved"])
+            """The parts of the system are asked whatever the entries proved: a system whose writes the links miss
+            has them all the same."""
+            return recorded.get("needs_structure") or (
+                recorded.get("status") == "no_map" and review.counts.get("count", 0) > 0)
 
         def start():
             recorded = service.system_map(run)
@@ -1447,8 +1447,7 @@ class App:
                 result.update(state="incomplete", needs_review=pending,
                               cause=outcome.get("cause") or STALE_MAP)
             if needs_structure(recorded):
-                result.update(state="incomplete", needs_structure=True,
-                              cause=outcome.get("cause") or "the product node still needs to be recorded")
+                result.update(state="incomplete", needs_structure=True)
             return explained(result, recorded)
 
         def proved(recorded):
@@ -1462,6 +1461,8 @@ class App:
             if unanswered := counts.get("unanswered"):
                 many = unanswered["count"]
                 causes.append(f"{many} question{'s' if many > 1 else ''} left without an answer that could be taken")
+            if result.get("needs_structure"):
+                causes.append("the product node still needs to be recorded")
             if counts.get("count") and counts.get("effect_coverage", {}).get("writes") == 0 and not proved(recorded):
                 why = self.linked["cause"]
                 causes.append("no entry can be followed to a store: the links prove no write to one"

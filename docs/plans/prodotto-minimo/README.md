@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**22 dicembre 2026 · giro 75.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**22 dicembre 2026 · giro 76.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -76,6 +76,10 @@ D14.1 conserva l’[identità degli oggetti](../../../benchmarks/project-history
 D15.1 prepara [tre compiti](../../../benchmarks/map-tasks/README.md) per confrontare un agente con e senza mappa.
 D16.2 segue i [tre formati di segreti mancati](../../../benchmarks/secret-detection/README.md#each-format-at-each-channel-21-december-2026) in ogni canale.
 D19.1 e D21.1 anticipano W7 con due misure sui dati salvati. D21.1 trova che [un solo errore su 132](../../../benchmarks/stack-review/README.md#which-errors-reach-the-model) arriva al modello, quindi D21.2 va ripensata prima di partire.
+
+**W7 · 22 dicembre.** D20.3 mette la mappa generata [contro due riferimenti](../../../benchmarks/blind-discovery/README.md#two-references-on-one-day).
+Trova 11 nodi su 47 su Bank of Anthos e nessuno su 55 su Linkding. Nessun flusso su 26 in entrambi. Ora Daodan chiede le parti del sistema anche quando nessun flusso è provato.
+Prima di rifare le due mappe servono [quattro correzioni](../../../benchmarks/blind-discovery/README.md#what-the-two-runs-lost).
 
 **W3 · 22 dicembre · 13 attività su 13, cancello aperto.** D10.2 è completata con le [prove su Windows](../../../benchmarks/minimum-product/isolation.md#d102-results-on-windows).
 D07.4 si chiude con un [avvio recuperato ma non verificato](../../../benchmarks/minimum-product/pilot.md#the-recovered-start), l’interfaccia di Paperless, per decisione del proprietario. Il [confronto delle quattro prove](../../../benchmarks/minimum-product/pilot.md#d074--independent-comparison-of-the-saved-starts)
