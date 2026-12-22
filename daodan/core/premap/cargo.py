@@ -12,7 +12,8 @@ them as edges; registries are the sources of the packages the lockfile resolves.
 also yields Cargo's package graph, including development, build and target-specific edges. Each `bin` target of a
 member is a start, `cargo run --bin <name>` in the member's folder, declared by its source file (Cargo finds a binary by
 its file as often as by a `[[bin]]` table), with `cargo build` as the member's build first (`needs_build`: the start's
-wait for its port is no compile); no port, no surface: the printed address and the module's technologies say them.
+wait for its port is no compile). A direct winit event-loop import in a bin with a matching Cargo dependency
+requests a private display. The window probe establishes whether the program actually displayed a window.
 Each workspace's tests are `cargo test` in its root, declared by its manifest, with `--workspace` where it has more
 than one member: Cargo's own command for the tests of every member, the binaries' included.
 """
@@ -24,11 +25,12 @@ from pathlib import PurePosixPath
 import tomllib
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
-
+from daodan.core.languages.semantic import rust_attributes, rust_bindings
+from daodan.core.manifest_syntax import tree
 from daodan.core.test_runners import RUST_RUNNER
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
-CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v1", "cargo-workspace-roots-v1")
+CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v2", "cargo-workspace-roots-v1")
 ENV = {"CARGO_TERM_COLOR": "never", "RUSTUP_TOOLCHAIN": VERSION, "RUSTUP_AUTO_INSTALL": "0"}
 MODES = (("--locked", "prepare"), ("--no-deps", "execute"))
 # `cargo metadata` describes the whole workspace from any member: only the workspace's root (its manifest is the one
@@ -76,6 +78,32 @@ def _package_graph(data, packages, manifest, rel):
             node["local"] = True
         nodes.append(node)
     return {"ecosystem": "crates", "path": manifest, "nodes": nodes}
+
+
+def _display(inventory, path: str, dependency: dict | None, gaps: list) -> dict:
+    """Use only unconditional top-level imports in the selected binary, never another target of its crate."""
+    if not dependency or path not in inventory.headers:
+        return {}
+    crate = (dependency.get("rename") or dependency["name"]).replace("-", "_")
+    source = inventory.text(path)
+    try:
+        root, text, _ = tree("rust", source)
+    except ValueError:
+        gaps.append({"kind": "model_partial", "path": path, "detail": "could not parse Rust window imports"})
+        return {}
+    event = None
+    for item in root.named_children:
+        if item.type == "mod_item" and text(item.child_by_field_name("name")) == crate:
+            return {}
+        if item.type != "use_declaration" or any(
+                name in ("cfg", "cfg_attr", "test") for name, _ in rust_attributes(item, text)):
+            continue
+        for local, name, _, site in rust_bindings(item, text):
+            if local == crate:
+                return {}  # the dependency name is shadowed
+            if local != "_" and name.rpartition("::")[0] == f"{crate}::event_loop" and event is None:
+                event = {"chain": [path], "tech": dependency["name"], "import": name, "line": site.start_point[0] + 1}
+    return {"surface": "desktop", "reaches": event} if event else {}
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
@@ -156,8 +184,11 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 unit["registries"] = registries
             units.append(unit)
             bins = [t for t in targets if t["kind"] == "bin"]
+            winit = next((dep for dep in package["dependencies"] if dep["name"] == "winit"
+                          and not (dep.get("kind") or dep.get("optional") or dep.get("target") or dep.get("path"))), None)
             starts += [{"root": unit_root, "mode": "run", "runner": "cargo", "argv": ["cargo", "run", "--bin", t["name"]],
-                        "declared_in": t["path"], "port": None, "needs_build": True} for t in bins]
+                        "declared_in": t["path"], "port": None, "needs_build": True,
+                        **_display(context.inventory, t["path"], winit, gaps)} for t in bins]
             if bins:
                 builds.append({"root": unit_root, "runner": "cargo", "argv": ["cargo", "build"], "declared_in": manifest})
             declared = (tomllib.loads(context.inventory.text(manifest)).get("package", {})

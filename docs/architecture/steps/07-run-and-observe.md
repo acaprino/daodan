@@ -205,6 +205,9 @@ ones in `ACTIVE` and records a gap for the others.
   verify the appearance of a new button after a click in Chromium, Electron and Tauri.
   The WebKitGTK driver observes only the first Tauri window and its main document.
   Other windows, frames and shadow roots remain outside this measurement.
+- **Rust desktop starts.** A [Cargo binary with a direct window import](../../adr/2026-12-22-request-a-private-display-from-cargo-and-event-loop-evidence.md)
+  uses a private X11 display unless an explicit UI assessment rules out that surface.
+  A visible window, test completion and an observed interaction are separate facts.
 - **Verified HTTP starts.** `app.cjs` matches listening sockets in procfs to descriptors
   of the processes it started (the members of the start's session). It checks declared and printed ports as well as ports
   discovered at runtime. An unverified listener gets no HTTP probe. The runner reports

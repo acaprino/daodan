@@ -48,7 +48,11 @@ WINDOW = ("xauth", "python3-xlib", "dbus-daemon", "at-spi2-core", "python3-gi", 
 # of `libraries` cannot find them. Python: Tk, a module of the system interpreter, and that interpreter's `python` name
 # (a script with no environment of its own runs with it). The libraries of a toolkit's wheels, Qt's among them, come
 # from the scan (`benchmarks/module-runtime/README.md`, «Decision rule», system libraries).
-DESKTOP = {"python": ("python3-tk", "python-is-python3")}
+DESKTOP = {
+    "python": ("python3-tk", "python-is-python3"),
+    # Native window runtimes load X11, keyboard and software rendering libraries dynamically.
+    "cargo": ("libx11-xcb1", "libxkbcommon-x11-0", "libegl1", "libgl1", "libgl1-mesa-dri"),
+}
 # Where a desktop start's shared objects are: the project, the Python environments its restores made (uv's and pip's in
 # `VENVS`, Poetry's under `HOME`), and the interpreters uv downloads (under `HOME`).
 SCANNED = ("/work", VENVS, HOME)

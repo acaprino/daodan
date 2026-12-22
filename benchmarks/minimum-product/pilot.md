@@ -111,3 +111,62 @@ and zero-based byte column, and a production join to a project declaration liste
 Report missing or ambiguous sites, absent recorders, external targets and unexercised
 paths separately from wrong destinations. Count a label at most once across batches.
 Report direct and dispatch results separately, including overlap with the static baseline.
+
+## First repetition at 6c1c14d1f (D07.4)
+
+[Run](https://modal.com/apps/alfio-caprino/main/ap-MwxOAX51yTiZD76N8gY2qv) · [Five public records](results/pilot-repeat.jsonl)
+
+The same five commits, base-1 settings, one VM each, no model calls. Total elapsed
+VM time was 2,746.8 seconds including 2,606.5 seconds in Kiri. This is 454.7 VM
+seconds above the baseline. The two Rust test commands now ran. No invoice was
+available. Replay the projection with
+`python -I -B benchmarks/module-runtime/pilot_evidence.py runs/d07-repeat/base-1/kiri-corpus-0.json`.
+
+| Project | Suites | Launches |
+| --- | --- | --- |
+| NormCap | 10 or 5 failed. Pytest reported 398 passed, 3 failed, 13 skipped in 22.89 s. The desktop portal was missing. | 2 or 4 opened a Qt window in 2 s with five elements and two controls. No successful interaction. |
+| Healthchecks | 1 or 2 still absent from the plan. | 6–9 via Compose 4 kept its verified listener. HTTP 400 on `/` in 1 s proves a local response. Page health remains unproved. |
+| Paperless | 3 or 4 failed after 300 s. Pytest reported 3,995 passed, 142 failed, 13 skipped and one error. 16 or 28 retained 189/189 Angular suites and 1,785/1,785 tests in 50.075 s. Both the pnpm alternative and 17 or 29 stopped at a second install. | 40 still absent, with no observations for 41 or the other workers. 21 stopped before serving. The second pnpm install reported EPERM on ownership of a temporary lockfile. |
+| Alacritty | **2 recovered**. Cargo exited 0 with 267 passed in 68 s. The distinct terminal 4 and feature combinations 5 and 6 were not run. | 7 or 33 now built. The binary exited 1 because no X11 or Wayland display was set. |
+| LLDAP | 3 with 4–11 ran in 520 s. Cargo exited 101 with 169 passed and 6 failed across the workspace. No passing server check for 12–16. | 17 or 18 still failed. The binary needs a subcommand and the image failed to build at Dockerfile line 48. Neither administrative command provides server evidence. |
+
+**2/15 suite objectives passed, up from 1/15. 1/6 launch objectives responded, unchanged.**
+No previous passing suite or ready module was lost. The startup improvement criterion
+remains open. An unattempted command, including an alternative to a failed launch, has
+no duration. The 29 unlabelled module/kind pairs are unchanged.
+
+## Rust window evidence
+
+The pinned [Alacritty entry](https://github.com/alacritty/alacritty/blob/791efff6d74c66bee390c259e322626ca93aadb6/alacritty/src/main.rs#L24)
+imports the event loop and constructs it on line 138.
+[Neovide](https://github.com/neovide/neovide/blob/89ef6d59254cd546e7f12ddf7ef75fe74575d095/src/main.rs#L81)
+imports its proxy and calls the constructor helper on line 129.
+Both binaries have unconditional Cargo dependencies on winit and glutin.
+[Spotify Player](https://github.com/aome510/spotify-player/blob/8d17edec9bceb568e23aed290202bc64c9f05eb3/spotify_player/Cargo.toml#L75)
+uses winit only for selected targets. A symbol in an optional dependency
+cannot justify a Linux desktop launch.
+
+Count a recovered launch only for a window the probe sees with the
+same verification settings. A selection hint, successful compilation or
+live process alone earns no credit. Report a failed check separately.
+Run `python benchmarks/module-runtime/pilot.py --groups base-1 --only alacritty,neovide --out runs/rust-window`.
+Neovide is an independent control, outside the five-project denominator.
+
+The [Neovide control](https://modal.com/apps/alfio-caprino/main/ap-t5A1TFNuefzKXDSFj8E3jO)
+used 525.5 Kiri seconds at 6c1c14d1f. Its Cargo test exited 101,
+and pkg-config reported missing graphics packages. The binary still
+built and ran. Like Alacritty, winit 0.30.13 failed while creating the
+event loop because neither a Wayland nor an X11 display was set.
+The [reader and runtime checks](https://modal.com/apps/alfio-caprino/main/ap-VxYPwKn3lVp5RR4PJcFydq)
+passed 430 tests with 31 skips. Checked cases include renamed imports,
+other binaries, conditional dependencies and a malformed source.
+
+## Node restore controls
+
+On [the same revision](https://modal.com/apps/alfio-caprino/main/ap-EcZ2GDptsTedJRuT1oBKLw),
+the pinned Pocket ID and Umami runs took 924.4 and 250.8 seconds in
+Kiri. Neither reproduced Paperless's ownership error on the pnpm
+lockfile. Pocket ID reported missing front-end artifacts. Umami
+needed database configuration and credentials. These controls give
+no basis for changing the package manager, permissions or restore
+validation. Repeat with `--groups base-1 --only pocket-id,umami`.

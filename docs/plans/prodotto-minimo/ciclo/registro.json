@@ -2704,9 +2704,9 @@
    ],
    "decisioni": [],
    "corsa": "si",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": "21 dicembre 2026. Confrontare con D05.2 solo tracce riferite al progetto, alla revisione e al sito corretti. Separare i siti non raggiunti, le prove non eseguite e gli osservatori indisponibili.",
+   "nota": "Prima ripetizione sui cinque progetti. Due obiettivi di test superati su 15 invece di uno. Sempre un avvio su sei, invariati quelli già riusciti. L’ingresso Rust e Cargo motivano lo schermo privato per due applicazioni e lo escludono per una dipendenza condizionale. In corso la verifica degli avvii e il confronto delle 20 chiamate.",
    "criteri": [
     {
      "testo": "Il confronto con la base mostra avvii recuperati e nessuna suite o modulo pronto perso",
@@ -2729,8 +2729,21 @@
      "prova": null
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/pilot.md",
+    "benchmarks/minimum-product/results/pilot-repeat.jsonl",
+    "docs/adr/2026-12-22-request-a-private-display-from-cargo-and-event-loop-evidence.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-VxYPwKn3lVp5RR4PJcFydq"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 50,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "Prima ripetizione sui cinque progetti. Due obiettivi di test superati su 15 invece di uno. Sempre un avvio su sei, invariati quelli già riusciti. L’ingresso Rust e Cargo motivano lo schermo privato per due applicazioni e lo escludono per una dipendenza condizionale. In corso la verifica degli avvii e il confronto delle 20 chiamate."
+    }
+   ]
   },
   {
    "codice": "D08.1",
@@ -6108,6 +6121,17 @@
    "testa": "eb4e9701bba561c436522dda60b5547f87369baf",
    "eseguite": [
     "D07.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 50,
+   "data": "2026-12-22",
+   "testa": "f95942172b67ca62d1b15c2dac2ca53d51eec426",
+   "eseguite": [
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,

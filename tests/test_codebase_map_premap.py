@@ -828,6 +828,45 @@ def test_each_binary_cargo_metadata_gives_is_a_start_with_the_crate_s_build_firs
     assert all(entry["sources"] == [premap.label(cargo)] for entry in [*record["starts"], *record["builds"]])
 
 
+def test_cargo_desktop_requires_a_runtime_dependency_and_the_binarys_own_event_loop_import():
+    from daodan.core.dynamic import app
+
+    sources = {
+        "main.rs": "use screen::event_loop::{EventLoop as Loop, EventLoopProxy};\nfn main() {}",
+        "tool.rs": "use screen::dpi::PhysicalPosition;\nfn main() {}",
+        "test.rs": "#[cfg(test)]\nuse screen::event_loop::EventLoop;\nfn main() {}",
+        "other.rs": "mod screen {}\nuse screen::event_loop::EventLoop;\nfn main() {}",
+        "note.rs": "// use screen::event_loop::EventLoop;\nfn main() {}",
+    }
+    inventory = SimpleNamespace(headers=sources, text=sources.__getitem__)
+    context = SimpleNamespace(inventory=inventory)
+    dep = {"name": "winit", "source": "registry+https://example.org", "rename": "screen"}
+    targets = [{"kind": ["bin"], "name": path[:-3], "src_path": "/work/" + path} for path in sources]
+
+    def launches(dependency):
+        package = {"id": "local", "name": "local", "manifest_path": "/work/Cargo.toml",
+                   "dependencies": [dependency], "targets": targets}
+        data = {"packages": [package], "workspace_members": ["local"], "workspace_root": "/work"}
+        result = {"returncode": 0, "root": "/work", "stdout": json.dumps(data)}
+        return cargo.read(context, [{"cwd": ".", "argv": ["cargo", "metadata", "--no-deps"]}], [result])["facts"]
+
+    facts = launches(dep)
+    [window] = [one for one in facts["starts"] if one.get("surface") == "desktop"]
+    assert window["declared_in"] == "main.rs" and window["reaches"] == {
+        "chain": ["main.rs"], "tech": "winit", "import": "screen::event_loop::EventLoop", "line": 1}
+    assert app.stated(window, {}) is None
+    sources["main.rs"] = "// entry\nuse screen::event_loop::EventLoopProxy;\nfn main() {}"
+    [proxy] = [one for one in launches(dep)["starts"] if one.get("surface")]
+    assert proxy["reaches"]["line"] == 2 and proxy["reaches"]["import"] == "screen::event_loop::EventLoopProxy"
+    for change in ({"optional": True}, {"target": "cfg(windows)"}, {"kind": "dev"}, {"kind": "build"},
+                   {"name": "other"}, {"path": "/work/local"}, {"rename": None}):
+        assert not any(one.get("surface") for one in launches({**dep, **change})["starts"])
+    sources["main.rs"] += "\nfn broken("
+    gaps = []
+    assert not cargo._display(inventory, "main.rs", dep, gaps)
+    assert gaps[0]["path"] == "main.rs" and gaps[0]["kind"] == "model_partial"
+
+
 def test_a_package_the_go_command_names_main_is_a_start_of_its_module_and_another_package_is_none(tmp_path):
     """`Name` and `Dir` of `go list`: the root's `package main` runs as `go run .` there, declared by its go.mod and its
     import path; the nested module's package `demo` is no start."""

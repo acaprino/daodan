@@ -28,8 +28,12 @@ def project(case, revision, row):
         apps.append(receipt)
     observers = []
     for obs in row.get("test_only", []):
-        runs = [fields(run, "root", "declared_in", "runner", "state", "exit_code", "seconds", "processes")
-                for run in obs.get("runs", [])]
+        runs = []
+        for run in obs.get("runs", []):
+            item = fields(run, "root", "declared_in", "runner", "argv", "state", "exit_code", "seconds", "processes")
+            if isinstance(run.get("tests"), dict):
+                item["tests"] = fields(run["tests"], "passed", "failed", "skipped")
+            runs.append(item)
         observers.append({**fields(obs, "runner", "state"), "runs": runs,
                           "gaps": sorted({gap["kind"] for gap in obs.get("gaps", [])})})
     return {"case": case, "daodan": revision, **fields(row, "commit", "state", "seconds", "kiri_seconds"),
