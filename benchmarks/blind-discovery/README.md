@@ -88,7 +88,8 @@ were not repeated.
 
 #### What the two runs lost
 
-Found on copies of the recorded runs, with no model. None of these four corrections is made yet.
+Found on copies of the recorded runs, with no model. A second, independent replay of the runs confirmed points 1, 2 and
+4 on Bank of Anthos. None of the four is corrected yet.
 
 1. **A link rule that matches no call says nothing.** On Linkding the model wrote rules for the ORM's writes with `|`
    between whole callees (`*.*.update|*.*.delete`). Daodan splits a callee at its dots first, so the rule matched no
@@ -100,14 +101,23 @@ Found on copies of the recorded runs, with no model. None of these four correcti
 3. **One route read twice is two entries**, when Noir and the syntax reader both see it: 39 of the 106 entries of Bank
    of Anthos and 29 of the 155 of Linkding. The model is asked twice and may give two names to one path: the 9 flows
    are 6 paths, and the 4 of run 9 are 2.
-4. **On Bank of Anthos 0 of 26 flows is a property of the score.** The entry questions record one function for each node and end at a
-   store, while a flow of the reference joins whole parts and needs two thirds of them. A perfect map made of such
-   paths, beside perfect parts, still scores 0 of 26 on both projects. The reference scored against itself gets 18 of 26
-   on Bank of Anthos and 13 of 26 on Linkding.
+4. **Nobody asks the model for the flows of the reference.** The entry questions accept only a path that ends in a write
+   to a store (`flow_paths._effect`), and the last question asks for the product and its parts, not for the journeys
+   across them. In the reference 13 of the 26 flows of Bank of Anthos and 11 of the 26 of Linkding reach no store. On Bank
+   of Anthos only 6 of the 67 entry functions reach a write, and 8 if all four stores were linked: correcting the first
+   three points does not raise the flows.
+
+The score adds a limit of its own. A perfect set of such paths, beside perfect parts, scores 0 of 26 on both projects,
+and the reference scored against itself gets 18 of 26 on Bank of Anthos and 13 of 26 on Linkding, because its flows
+omit the return arrows. No good flow was missed for this: the best one recorded on Bank of Anthos covers half of a
+reference flow.
 
 **Example.** A bookmarks project saves with `bookmark.save()`. The model writes the rule `*.create|*.save`, which
 Daodan reads as a callee of three parts, so nothing matches. The person sees «no entry can be followed to a store» and
 not the rule that was lost.
+
+**Example.** A person signs in and gets a session cookie. The reference records that journey. Daodan accepts only paths
+that end in a write to a store, so it refuses this one whatever the model answers.
 
 ### The nine runs before
 
