@@ -258,7 +258,9 @@ A source that nothing records leaves its packages public. These are not recorded
 - the registries of `uv.toml` and `Pipfile`, and those of `.yarnrc` or `bunfig.toml` where no text lockfile writes them;
 - the package that a requirement gives only as a URL, when uv did not resolve the file, and an npm package that Git
   gives under another key, without an npm lockfile;
-- the index of a requirements file for what the project beside it requests, when one pip run installs both.
+- the index of a requirements file for what the project beside it requests, when one pip run installs both;
+- the index of the `.in` file behind a compiled file that was moved to another folder afterwards: the header still names
+  the place where it was, which is a gap when no file is there.
 
 ## How to read an alert
 
@@ -326,9 +328,11 @@ that analysis environment. A production deployment may have different platform c
 For direct registry tags such as `latest`, `next` or `beta`, npm-package-arg identifies the request, including
 aliases. Kiri asks for dist-tags only for a package with a recorded public npm tarball, through the existing
 proxy. It shares a lookup between workspaces, with up to four concurrent requests. A missing reply keeps
-the installed evidence and reports a gap. A package that Git, an archive or a pnpm catalog gives is not listed, nor is
-what only it brings: the list is reported as incomplete. Local links, private registries and layouts without readable
-`node_modules` such as Yarn Plug’n’Play can leave coverage incomplete too.
+the installed evidence and reports a gap. For a dependency that takes its range from a catalog (`catalog:` in pnpm, Yarn
+and Bun), which npm's parser refuses, the package that stands in `node_modules` is the one the manager selected. A
+package that Git or an archive gives is not listed, nor is what only it brings: the list is reported as incomplete.
+Local links, private registries and layouts without readable `node_modules` such as Yarn Plug’n’Play can leave coverage
+incomplete too.
 
 A new full analysis refreshes Node observations after 15 minutes. Fast scans, viewing a saved stack and
 `security scan --watch` use the recorded evidence offline. The watcher can see new advisories between

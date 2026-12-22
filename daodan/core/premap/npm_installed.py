@@ -10,7 +10,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 from daodan.core import preparation, versions
 from daodan.core.premap import npm_lock
 
-NAME, VERSION, RANK = "npm-installed", "daodan/premap/v3", "model"
+NAME, VERSION, RANK = "npm-installed", "daodan/premap/v4", "model"
 SCRIPT = "npm_installed.cjs"
 ROOTS = "npm_roots.json"
 REFRESH_SECONDS = 900
