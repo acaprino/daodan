@@ -1,0 +1,685 @@
+[
+  {
+    "graph": "healthchecks",
+    "entities": 505,
+    "relations": 1335,
+    "service_view_ms": 7.6,
+    "repeat": 3,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 137,
+        "view_bytes": 255636,
+        "nodes": 125,
+        "dim": 0,
+        "edges": 265,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 125,
+            "edges": 265,
+            "ms": 819,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 858,
+        "painted_ms": 1713,
+        "drawn": 8,
+        "drawn_edges": 72,
+        "selection_ms": {
+          "count": 20,
+          "p50": 82,
+          "p95": 116,
+          "max": 148,
+          "all": [
+            110,
+            116,
+            148,
+            89,
+            97,
+            82,
+            85,
+            76,
+            82,
+            82,
+            96,
+            51,
+            48,
+            54,
+            88,
+            94,
+            85,
+            82,
+            69,
+            63
+          ]
+        },
+        "js_heap_mb": 17.7,
+        "dom_nodes": 5879,
+        "statuses": [
+          "painted",
+          "painted",
+          "painted"
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 61
+  },
+  {
+    "graph": "polar",
+    "entities": 1180,
+    "relations": 1864,
+    "service_view_ms": 9.1,
+    "repeat": 3,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 64,
+        "view_bytes": 321377,
+        "nodes": 157,
+        "dim": 0,
+        "edges": 332,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 157,
+            "edges": 332,
+            "ms": 855,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 856,
+        "painted_ms": 1741,
+        "drawn": 8,
+        "drawn_edges": 54,
+        "selection_ms": {
+          "count": 20,
+          "p50": 72,
+          "p95": 117,
+          "max": 117,
+          "all": [
+            117,
+            113,
+            117,
+            75,
+            68,
+            65,
+            69,
+            65,
+            66,
+            89,
+            77,
+            83,
+            65,
+            54,
+            78,
+            72,
+            79,
+            76,
+            54,
+            49
+          ]
+        },
+        "js_heap_mb": 17,
+        "dom_nodes": 5571,
+        "statuses": [
+          "painted",
+          "painted",
+          "painted"
+        ]
+      },
+      "+ web": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 75,
+        "view_bytes": 333686,
+        "nodes": 162,
+        "dim": 0,
+        "edges": 340,
+        "open": [
+          "module:web"
+        ],
+        "more": [],
+        "layouts": [
+          {
+            "id": 2,
+            "nodes": 163,
+            "edges": 340,
+            "ms": 488,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 590,
+        "painted_ms": 950,
+        "drawn": 5,
+        "drawn_edges": 48,
+        "selection_ms": {
+          "count": 20,
+          "p50": 50,
+          "p95": 98,
+          "max": 111,
+          "all": [
+            97,
+            98,
+            111,
+            81,
+            61,
+            50,
+            71,
+            55,
+            50,
+            46,
+            42,
+            57,
+            42,
+            42,
+            37,
+            45,
+            49,
+            43,
+            58,
+            76
+          ]
+        },
+        "js_heap_mb": 19.5,
+        "dom_nodes": 5830,
+        "statuses": [
+          "painted",
+          "painted",
+          "painted"
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 62
+  },
+  {
+    "graph": "yaak",
+    "entities": 585,
+    "relations": 1124,
+    "service_view_ms": 12.9,
+    "repeat": 3,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 28,
+        "view_bytes": 262543,
+        "nodes": 133,
+        "dim": 0,
+        "edges": 307,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 133,
+            "edges": 307,
+            "ms": 929,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 996,
+        "painted_ms": 1804,
+        "drawn": 10,
+        "drawn_edges": 73,
+        "selection_ms": {
+          "count": 20,
+          "p50": 50,
+          "p95": 77,
+          "max": 80,
+          "all": [
+            51,
+            49,
+            80,
+            77,
+            50,
+            51,
+            34,
+            48,
+            33,
+            33,
+            50,
+            50,
+            45,
+            54,
+            49,
+            53,
+            52,
+            50,
+            63,
+            47
+          ]
+        },
+        "js_heap_mb": 15.6,
+        "dom_nodes": 4014,
+        "statuses": [
+          "painted",
+          "painted",
+          "painted"
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 62
+  },
+  {
+    "graph": "yazi",
+    "entities": 278,
+    "relations": 683,
+    "service_view_ms": 4.9,
+    "repeat": 3,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 105,
+        "view_bytes": 161577,
+        "nodes": 46,
+        "dim": 0,
+        "edges": 301,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 46,
+            "edges": 301,
+            "ms": 1094,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 1246,
+        "painted_ms": 1963,
+        "drawn": 9,
+        "drawn_edges": 147,
+        "selection_ms": {
+          "count": 20,
+          "p50": 56,
+          "p95": 99,
+          "max": 103,
+          "all": [
+            90,
+            93,
+            103,
+            74,
+            74,
+            99,
+            51,
+            53,
+            59,
+            48,
+            57,
+            53,
+            56,
+            47,
+            49,
+            51,
+            40,
+            67,
+            48,
+            90
+          ]
+        },
+        "js_heap_mb": 14.6,
+        "dom_nodes": 2671,
+        "statuses": [
+          "painted",
+          "painted",
+          "painted"
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 61
+  },
+  {
+    "graph": "scale:200",
+    "entities": 2920,
+    "relations": 3968,
+    "service_view_ms": 14.6,
+    "repeat": 3,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 194,
+        "view_bytes": 224137,
+        "nodes": 180,
+        "dim": 0,
+        "edges": 420,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 180,
+            "edges": 420,
+            "ms": 1749,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 1749,
+        "painted_ms": 2555,
+        "drawn": 9,
+        "drawn_edges": 23,
+        "selection_ms": {
+          "count": 20,
+          "p50": 59,
+          "p95": 79,
+          "max": 88,
+          "all": [
+            71,
+            88,
+            79,
+            74,
+            73,
+            74,
+            63,
+            58,
+            62,
+            52,
+            48,
+            52,
+            59,
+            53,
+            56,
+            49,
+            60,
+            54,
+            52,
+            67
+          ]
+        },
+        "js_heap_mb": 18.2,
+        "dom_nodes": 4738,
+        "statuses": [
+          "painted",
+          "painted",
+          "painted"
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 62
+  },
+  {
+    "graph": "scale:300",
+    "entities": 4380,
+    "relations": 5946,
+    "service_view_ms": 16.2,
+    "repeat": 3,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 97,
+        "view_bytes": 336257,
+        "nodes": 270,
+        "dim": 0,
+        "edges": 631,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 270,
+            "edges": 631,
+            "ms": 2872,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 3240,
+        "painted_ms": 4419,
+        "drawn": 10,
+        "drawn_edges": 23,
+        "selection_ms": {
+          "count": 20,
+          "p50": 83,
+          "p95": 116,
+          "max": 119,
+          "all": [
+            119,
+            116,
+            92,
+            73,
+            75,
+            93,
+            92,
+            96,
+            88,
+            96,
+            81,
+            78,
+            81,
+            83,
+            75,
+            90,
+            76,
+            82,
+            90,
+            82
+          ]
+        },
+        "js_heap_mb": 21.8,
+        "dom_nodes": 6743,
+        "statuses": [
+          "painted",
+          "painted",
+          "painted"
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 62
+  },
+  {
+    "graph": "scale:350",
+    "entities": 5110,
+    "relations": 6932,
+    "service_view_ms": 17.6,
+    "repeat": 3,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 300,
+        "view_bytes": 392618,
+        "nodes": 315,
+        "dim": 0,
+        "edges": 738,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 315,
+            "edges": 738,
+            "ms": 4457,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 3806,
+        "painted_ms": 4988,
+        "drawn": 10,
+        "drawn_edges": 28,
+        "selection_ms": {
+          "count": 20,
+          "p50": 62,
+          "p95": 104,
+          "max": 119,
+          "all": [
+            104,
+            84,
+            119,
+            95,
+            99,
+            91,
+            73,
+            60,
+            55,
+            64,
+            57,
+            60,
+            53,
+            62,
+            62,
+            55,
+            62,
+            57,
+            90,
+            83
+          ]
+        },
+        "js_heap_mb": 23.8,
+        "dom_nodes": 7883,
+        "statuses": [
+          "painted",
+          "painted",
+          "painted"
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 61
+  },
+  {
+    "graph": "scale:400",
+    "entities": 5840,
+    "relations": 7939,
+    "service_view_ms": 22.5,
+    "repeat": 3,
+    "cases": {
+      "primo grafo": {
+        "status": "layout_timeout",
+        "error": "Errore: Impossibile disporre il grafola disposizione ha richiesto più di 5000 msRiprova",
+        "view_ms": 67,
+        "view_bytes": 450727,
+        "nodes": 360,
+        "dim": 0,
+        "edges": 851,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 360,
+            "edges": 851,
+            "ms": 5000,
+            "ok": false,
+            "terminated": true,
+            "error": "terminated"
+          }
+        ],
+        "layout_ms": 5000,
+        "painted_ms": null,
+        "drawn": 0,
+        "drawn_edges": 0,
+        "selection_ms": null,
+        "js_heap_mb": 14,
+        "dom_nodes": 7810,
+        "unbounded": {
+          "ms": 4661,
+          "error": null
+        },
+        "statuses": [
+          "layout_timeout",
+          "layout_timeout",
+          "layout_timeout"
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 62
+  },
+  {
+    "graph": "dense",
+    "entities": 80001,
+    "relations": 104262,
+    "service_view_ms": 255.9,
+    "repeat": 3,
+    "cases": {
+      "primo grafo": {
+        "status": "layout_timeout",
+        "error": "Errore: Impossibile disporre il grafola disposizione ha richiesto più di 5000 msRiprova",
+        "view_ms": 1031,
+        "view_bytes": 1473233,
+        "nodes": 300,
+        "dim": 0,
+        "edges": 3643,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 300,
+            "edges": 3643,
+            "ms": 5000,
+            "ok": false,
+            "terminated": true,
+            "error": "terminated"
+          }
+        ],
+        "layout_ms": 5000,
+        "painted_ms": null,
+        "drawn": 0,
+        "drawn_edges": 0,
+        "selection_ms": null,
+        "js_heap_mb": 14.7,
+        "dom_nodes": 6568,
+        "unbounded": {
+          "ms": null,
+          "over_ms": 60000
+        },
+        "statuses": [
+          "layout_timeout",
+          "layout_timeout",
+          "layout_timeout"
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 62
+  }
+]
