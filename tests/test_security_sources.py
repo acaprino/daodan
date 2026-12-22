@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from daodan.core import premap, snapshot, technologies
+from daodan.core import premap, snapshot, stack_analyser, technologies
 from daodan.core.premap import cargo, module_graph, npm, npm_lock, python_build, renovate, requirements
 from daodan.security import scan
 from test_security import _feeds, _update
@@ -325,21 +325,24 @@ def test_a_member_of_a_workspace_has_the_origins_of_its_root(database, tmp_path,
     ("github:o/fork", "2.1.0", None, "https://github.com", None),
     (f"npm:{NAME}@^2.1.0", None, "github:o/fork", None, "https://github.com")], ids=["fork", "public"])
 def test_a_package_under_another_name_is_the_one_that_its_own_request_names(
-        database, tmp_path, entry, mine, theirs, pretty, plain):
+        database, tmp_path, monkeypatch, entry, mine, theirs, pretty, plain):
     """`web` asks the catalog for `pretty`. The package has the name that it, or a member beside it, asks from another source.
-    What another package brings under a name of its own is judged as any package that no file asks for."""
+    What another package brings under a name of its own is judged as any package that no file of its folder asks for."""
+    monkeypatch.setattr(stack_analyser, "npm_aliases", lambda requests: [
+        {"name": NAME, "version": "^2.1.0"} for _ in requests])  # npm's parser, replayed
     _, facts = record(tmp_path, {
-        "package.json": {}, "pnpm-workspace.yaml": f"packages: [web, api]\ncatalog:\n  pretty: '{entry}'\n",
+        "package.json": {}, "docs/package.json": {},
+        "pnpm-workspace.yaml": f"packages: [web, api, docs]\ncatalog:\n  pretty: '{entry}'\n",
         "web/package.json": {"dependencies": {"pretty": "catalog:", **({NAME: mine} if mine else {})}},
         "api/package.json": {"dependencies": {NAME: theirs} if theirs else {}}}, (npm_lock, npm), lambda commands, **_: [
             {"returncode": 0, "stderr": "", "stdout": json.dumps([[NAME, "https://github.com"]] if command["cwd"] == "api" else [])}
             if command["argv"] == npm.ORIGINS else {"returncode": 1, "stdout": "", "stderr": "not run"} for command in commands])
-    facts["workspace"] = [{"tool": "pnpm", "root": ".", "members": ["web", "api"]}]
+    facts["workspace"] = [{"tool": "pnpm", "root": ".", "members": ["web", "api", "docs"]}]
     row = {"name": NAME, "version": "2.1.0", "direct": True}
     facts["node_installations"] = [
         {"root": "web", "observed_at": 1, "installed": [{**row, "alias": "pretty", "location": "web/node_modules/pretty"}]},
         {"root": "web" if mine else "api", "observed_at": 1, "installed": [{**row, "location": f"node_modules/{NAME}"}]},
-        {"root": "web", "observed_at": 1, "installed": [
+        {"root": "docs", "observed_at": 1, "installed": [
             {**row, "direct": False, "alias": "deep", "location": "node_modules/kit/node_modules/deep"}]}]
     report = scan.report(database, {"modules": []}, facts)
     assert {site.get("alias"): component.get("origin") for component in report["components"] if component["name"] == NAME
