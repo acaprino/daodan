@@ -2174,3 +2174,44 @@ ones that rule 9 keeps out. Each stays a gap (rule 11), recorded among the
 | An unarmoured DER private key in JSON | 1 | The private key rules read PEM armour; the 80 projects hold only certificates in that form |
 | A Cosmos DB key after `password:` in a comment | 1 | It is no identifiable key (no `ACDb`), and Microsoft's legacy pattern needs `.documents.azure.com` on its line; the same key is masked in its connection string |
 | A `whsec_` webhook signing secret in a notebook's output | 1 | No rule reads `whsec_` |
+
+### Each format at each channel, 21 December 2026
+
+**Question.** Does a value of the formats this measure had missed leave in clear through any channel Daodan guards?
+
+**Method.** [`tests/test_secrets_channels.py`](../../tests/test_secrets_channels.py) makes one synthetic value of each
+format and follows it through the function that guards each channel. The project file, its copy and the export come from
+one analysis of a project that holds the three files, with no engine pass and no command run. The first two formats were
+already masked, by the engine's decoding with Titus's `np.pem.2` and by the rules of `gcp.api-key`. For the third no
+pinned tool gives an answer Daodan can use: Betterleaks has a rule on the path alone, and Secretlint's `gcp` check tells
+only Google's own stores. So Daodan tells a key store by its first bytes
+([ADR](../../docs/adr/2026-12-21-withhold-a-pkcs12-key-store-whole-and-name-what-stays-unread.md)).
+
+| Channel | PEM key in base64 on one line, Kubernetes Secret | Google API key, XML property list | PKCS#12 key store |
+| --- | --- | --- | --- |
+| Prompt to the model | masked | masked | Read refused in a review; a Grep prints no line of a binary |
+| Source through MCP | masked | masked | no source: the snapshot does not record the file |
+| Log of a run | masked | masked | not masked; the store no longer opens from a log |
+| Review page | masked | masked | no line shown |
+| Project file, its copy and the export | absent | absent | absent |
+
+`secret_mask.key_store` tells the three archives of the corpus at their pinned commits (`documenso`, `eartrumpet`,
+`jhipster-sample`). Of 35,479 files of a Linux machine it told one, a `.pfx` that CMake ships. `measure.daodan` now
+reports a store as gitleaks does, at line 0 with no value, so the next run of the corpus counts the three. That run is
+still to be made.
+
+**Still uncovered.**
+
+| Format | Why |
+| --- | --- |
+| A PEM key in base64 wrapped over lines (`base64` wraps at 76 columns, and a YAML block scalar keeps the lines) | The engine decodes each line alone, so the header and the body of the key never meet: the key leaves in clear through every channel above. bank-of-anthos writes it on one line |
+| A Google API key in a binary property list | The byte after the key is the marker of the next string, often a letter, so the right edge of the rule fails |
+| A strong-name key of .NET (`.snk`) | No rule reads the blob, which holds a private key with no encryption. One project (`ilspy`, two files) |
+| A PKCS#12 store in base64 inside a text (a Secret's `data`, a CI variable) | The engine decodes only the base64 of a text, and no rule Daodan runs reads the encoded store. No project of the measures is known to hold one |
+| A key store of another format (Java's JKS, a KeePass file), a private key in binary DER | The check reads only the text a binary holds in clear. The corpus results name no such file, and gitleaks's rule on key files reads the names `.p12` and `.pfx` alone |
+| Compressed or encrypted content of any other binary (an archive, a database) | The check opens no archive |
+| Ceph and Azure keys in base64 in a Secret's `data`, a DER private key in JSON, a Cosmos DB key in a comment, a `whsec_` signing secret | One project each (rule 11), with the cause of each [above](#local-corpus-comparison-on-17-december-2026) |
+| Stripe's `sk_org_live_` key, Flutterwave's live key, Braintree's access token, an Azure Redis connection string, a password in a JDBC query, Alibaba's AccessKey ID, Notion's token without its 11 digits | No rule Daodan runs reads the documented format: `KNOWN` in [`test_secrets_adversarial.py`](../../tests/test_secrets_adversarial.py) gives each cause |
+| Values read only near a name or in some files | Listed with their fix among the [known secret holes](../../docs/architecture/services/secrets-and-masking.md#known-secret-holes) |
+
+A host's Bash tool is outside the guard, so a command can still print any of these files.

@@ -375,6 +375,98 @@ class ImplementationTests(unittest.TestCase):
         self.assertEqual(kinds, {(name, line): "interface" if line == 2 else "concrete"
                                 for name in sources for line in (2, 3, 6)})
 
+    KINDS = {  # a declaration whose name starts with `own` runs its own body, or none: every other leaves it to another
+        "ports.py": """import abc
+import asyncio
+import typing as t
+from abc import ABC, abstractmethod as required
+from typing import Protocol as Port
+from twisted.internet.protocol import Protocol as Wire
+from .compat import Protocol, abstract
+
+class Aliased(Port):
+    def documented(self): '''Read it.'''
+    def empty(self): pass
+    def dots(self): ...
+    def refused(self): raise NotImplementedError("read")
+    def own_guard(self): raise ValueError("read")
+    def own_value(self):
+        '''Read it.'''
+        return 1
+
+class Reexported(Protocol):
+    def reexported(self): ...
+
+class Generic(t.Protocol[t.Any]):
+    def generic(self): ...
+
+class OwnCallbacks(asyncio.Protocol):
+    def own_lost(self, error): pass
+
+class OwnWire(Wire):
+    def own_made(self): pass
+
+class Base(ABC):
+    @required
+    def aliased(self): return 0
+    @abc.abstractmethod
+    def dotted(self): return 0
+    @property
+    @abstract
+    def by_reexport(self): return 0
+    @classmethod
+    def own_hook(cls): pass
+    def own_plain(self): pass
+
+def own_factory():
+    class Inner(Port):
+        def inner(self): ...
+    return Inner
+""",
+        "compat.py": "from abc import abstractmethod as abstract\nfrom typing import Protocol\n",
+        "native.pyi": "def load(path: str) -> bytes: ...\n",
+        "Step.java": "abstract class Step {\n  abstract void isAbstract();\n  native void isNative();\n  Step() {}\n"
+                     "  void own() { isAbstract(); }\n}\n",
+        "Step.kt": "abstract class Step {\n    abstract fun isAbstract()\n    fun own() = 1\n    fun ownBlock() { own() }\n}\n"
+                   "external fun isNative()\n",
+        "Step.cs": "abstract class Step {\n  public abstract void IsAbstract();\n  static extern int IsNative(int a);\n"
+                   "  public int Own() => 1;\n}\n",
+        "step.go": "package step\n\nfunc inAssembly(a int) int\n\nfunc own() int { return inAssembly(1) }\n",
+        "step.rs": "trait Step { fn required(&self); fn own_default(&self) {} }\nenum Own { OwnVariant(i32) }\n",
+        "step.c": "int prototype(int a);\nint own(void) { return prototype(1); }\n",
+    }
+
+    def test_a_declaration_is_a_contract_only_where_the_body_that_runs_is_anothers(self):
+        from daodan.core import edge_view
+        from daodan.core.snapshot_store import _pack, _unpack
+
+        with tempfile.TemporaryDirectory() as work:
+            project = Path(work) / "source"
+            project.mkdir()
+            for name, source in self.KINDS.items():
+                (project / name).write_text(source, encoding="utf-8")
+            manifest = project.parent / "manifest.sqlite"
+            snapshot.read_project(project, manifest)
+
+            def contracts():
+                with open_snapshot(manifest) as store:
+                    return {f"{path}:{name}": edge_view.classify_target_kind(store, identity) != "concrete"
+                            for identity, path, name, kind in store.connection.execute(
+                                "SELECT id, file, name, kind FROM sem_declarations WHERE kind IN ('function','method','class')")
+                            if kind != "class" and name != "Step"}  # a class and a constructor run what they declare
+            read = contracts()
+            self.assertEqual({name: not name.partition(":")[2].lower().startswith("own") for name in read}, read)
+            self.assertEqual(len(read), 35)
+
+            with contextlib.closing(sqlite3.connect(manifest)) as db, db:  # as saved before the reader recorded `trivial`
+                for identity, blob in db.execute("SELECT id, payload FROM sem_declarations WHERE file='ports.py'").fetchall():
+                    payload = _unpack(blob)
+                    payload.pop("trivial", None)
+                    db.execute("UPDATE sem_declarations SET payload=? WHERE id=?", (_pack(payload), identity))
+            old = contracts()
+            self.assertTrue(all(old[name] for name, contract in read.items() if contract))
+            self.assertTrue(old["ports.py:own_value"])
+
     def test_one_implementation_is_the_target_and_several_keep_the_contract(self):
         from daodan.core import edge_view
 

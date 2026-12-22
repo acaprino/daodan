@@ -153,8 +153,8 @@ budget and gaps before asking for more code.
 
 | Call | Returns |
 |---|---|
-| No recorded rules and none given | `status` `needs_rules`, `run_id`, `shapes`, `format`, and `technologies` (with `technologies_remaining` and `technologies_lookup` when cut, or `technologies_unavailable`) |
-| Rules recorded, no `start` | `status` `ok`, `run_id`, `entries`, `entry_count`, `routes`, `stores`, `store_count`, `gaps`, `gap_count`, `external`, `source_gaps` |
+| No recorded rules and none given | `status` `needs_rules`, `run_id`, `shapes`, `format`, and `technologies` (with `technologies_remaining` and `technologies_lookup` when cut, or `technologies_unavailable`). `blocked` when the pre-map is missing, stale or unreadable: its cause and remedy, as no rule could be applied |
+| Rules recorded, no `start` | `status` `ok`, `run_id`, `entries`, `entry_count`, `routes`, `stores`, `store_count`, `gaps`, `gap_count`, `undecided_count`, `external`, `source_gaps` |
 | `start` with `from` or `to` | `status` `ok`, `run_id`, the flow with `edges` and `edge_count`, and `card` (`name`, `type`, `text`, `fresh`, `changed_files`, `evidence_changed`) when one is kept |
 | `start` with `through` | `status` `ok`, `run_id`, `entries`, `entries_count`, `incomplete_entries`, `incomplete_entries_count` |
 | `brief` | `status` `ok`, `run_id`, `brief`, `truncated`, `steps`, `areas`, `format`. With no recorded rules: the `needs_rules` record above with `brief`, `truncated` and `steps` added |
@@ -174,14 +174,14 @@ links the recorded rules give, and the snapshot's alone before any rule, so it n
 | `start` | string, required | A node: `file::symbol`, `store:name/key` or `module:name`; at most 1000 characters |
 | `direction` | string, `"from"` | `from`, `to` or `through`; with `uncertain`, `from` or `to` |
 | `level` | string, `"codice"` | As for `codebase_map_flows`; with `uncertain`, `codice` |
-| `limit` | integer, 100 | 1 to 1000; with `uncertain`, the links kept, cheapest first |
+| `limit` | integer, 100 | 1 to 1000: the links and the gaps listed; with `uncertain`, the links kept, cheapest first, and the gaps listed |
 | `uncertain` | boolean, false | Also follow the alternatives a trace stops at ([Investigating uncertain paths](../specs/proposed/uncertain-paths.md)) |
 
 | Call | Returns |
 |---|---|
 | `from` or `to` | `status` `ok`, `run_id`, the flow with `edges` and `edge_count`, and no card |
 | `through` | `status` `ok`, `run_id`, `entries`, `entries_count`, `incomplete_entries`, `incomplete_entries_count` |
-| `uncertain` | `status` `ok`, `run_id` and the investigation (`schema` `daodan/investigation/v1`): `nodes`, `edges` each with `uncertain_steps` and, where uncertain, its reason in `uncertain`, `gaps`, `files`, `outside_boundary`, `stopped`, and `cut` when the limit left links out. It has no `complete` |
+| `uncertain` | `status` `ok`, `run_id` and the investigation (`schema` `daodan/investigation/v1`): `nodes`, `edges` each with `uncertain_steps` and, where uncertain, its reason in `uncertain`, `gaps` and `gap_count`, `files`, `outside_boundary`, `stopped`, and `cut` when the limit left links out. It has no `complete` |
 
 Errors of its own: an unknown `direction` or `level`; `uncertain` with `through` or with a level other than `codice`.
 

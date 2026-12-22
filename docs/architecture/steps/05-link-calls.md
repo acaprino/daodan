@@ -123,7 +123,8 @@ The [implementation decision](../../adr/2026-12-21-separate-call-declarations-fr
 uses the coverage of the language that supplied the static edges. For a known contract,
 `declaration_id` keeps the definition. An unresolved choice preserves the supported
 `implementation_candidates` and the reason in `implementation_gap`. A single remaining
-implementation in a partial index cannot settle the choice.
+implementation in a partial index cannot settle the choice. Nor can one of a contract that belongs to a package:
+the call stays `external`, with that implementation as its candidate.
 
 What each adapter adds:
 

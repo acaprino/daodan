@@ -131,3 +131,14 @@ def test_rule_24_takes_a_rule_rule_17_leaves_out_where_alone_it_masks_a_provider
         "np.negative.1": "out: alone it masks a provider_token of the corpus, and a negative example (23, 24)",
         "np.unlabelled.1": "pending: unlabelled findings"}
     assert [json.loads(line)["rules"] for line in queue.read_text(encoding="utf-8").splitlines()] == [["np.unlabelled.1"]]
+
+
+def test_the_measure_reports_a_key_store_as_gitleaks_does_a_file(tmp_path):
+    """Line 0 and no value, so the label of gitleaks's `pkcs12-file` holds for Daodan's finding too."""
+    from daodan.core import secret_mask
+    pfx = b"\x30\x80\x02\x01\x03\x30\x80" + bytes.fromhex("06092a864886f70d010701") + b"\0" * 9
+    (tmp_path / "cert.p12").write_bytes(pfx)
+    (tmp_path / "keystore.p12").write_text("a placeholder of the build\n", encoding="utf-8")
+    assert measure_rules.measure.daodan(tmp_path, ["cert.p12", "keystore.p12"]) == [
+        {"file": "cert.p12", "line": 0, "rule": secret_mask.KEY_STORE, "length": 0, "value": "",
+         "sha256": hashlib.sha256(b"").hexdigest()[:16]}]

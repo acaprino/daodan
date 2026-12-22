@@ -59,8 +59,8 @@ None is written. The benchmark reports the scores against the reference and deci
 
 ## Result
 
-Five runs on 2026-12-19 from a cloud session, on one preparation: `bank-of-anthos` at `db35fea9`,
-`openrouter-qwen4-35b` (`qwen/qwen4-35b-a3b`).
+Six runs from a cloud session on `bank-of-anthos` at `db35fea9`, with `openrouter-qwen4-35b` (`qwen/qwen4-35b-a3b`):
+five on 2026-12-19, on one preparation, and one on 2026-12-21 on a preparation of its own.
 
 - Run 1: Daodan at `9c5341ae`, Modal run `ap-RGedOn8MdIoq1OqlOUdCIC`, VM `sb-01MA5SN7YC59RDWJ3ZQ7HGPMRW`, sessions
   sandbox `sb-01MA5TBGV5HNEV28SAA76WC6G3`; file [`results/bank-of-anthos-qwen4.json`](results/bank-of-anthos-qwen4.json).
@@ -79,8 +79,27 @@ Five runs on 2026-12-19 from a cloud session, on one preparation: `bank-of-antho
   the limit (`flow_paths.review_reason`): Daodan at `3680e770`, Modal run `ap-EWn8hc28OR1qelXjv9W9xy`, sessions
   sandbox `sb-01MA6PJS1HA8WEEM5Y8XGGQEYX`; file
   [`results/bank-of-anthos-qwen4-sessions5.json`](results/bank-of-anthos-qwen4-sessions5.json).
+- Run 6, prepared again in a VM after D20.2, each session with 5,400 seconds: Daodan at `d57eba73`, Modal run
+  `ap-vDQw9Ti6rBr8NB4ZdAdnE8`, VM `sb-01MADDZ91YS19JYJQWVRN0HEVC`, sessions sandbox `sb-01MADEJS1D8KAKQYMMP640R4YB`;
+  file [`results/bank-of-anthos-qwen4-sessions6.json`](results/bank-of-anthos-qwen4-sessions6.json).
 
-**In all five runs the map recorded nothing, so the score is an empty map's: 0 of 47 nodes, 0 of 26 flows.** In runs
+**Run 6 says nothing about the model's map: the benchmark stopped it.** The link session worked for 704.3 seconds and
+wrote 51 rules, then the App closed it as `failed` and started no map: «premap.json is stale: snapshot or sources
+changed since the pre-map. restart the analysis at find_modules (step 4)». Nothing had changed. A record of the
+project's technologies counts only with its receipt, kept in the user's cache, and the handoff did not carry the
+receipts to the sessions' sandbox. Since `7a9f3dee` the pre-map's digest covers the decisions taken from that record,
+so there the pre-map read as stale. Runs 1 to 5 left the receipts behind too, before Daodan looked. Two changes
+followed:
+
+- the handoff carries the receipts (`blind_driver.RECEIPTS`), and with them the kept preparation of run 6 reads `fresh`
+  on another machine;
+- the App asks no engine on an analysis that has gone stale. In run 6 the whole link session was spent on one
+  (`test_map_refused_answers.py`).
+
+The rules of run 6, applied afterwards without a model to the same preparation, give 110 entries and no write: the
+store rules name no literal key. As in run 5, no path would have reached an effect.
+
+**In runs 1 to 5 the map recorded nothing. In all six the score is an empty map's: 0 of 47 nodes, 0 of 26 flows.** In runs
 1 to 4 the App ended the map at one of its first answers, which it could not take. In run 5 the map went through 105
 of 131 entries and proved no flow, because the link session had written no store rule. The App takes an answer only as one bare JSON object (`json.loads` of the whole text,
 `Review.advance`) and a decision's reason only up to 400 characters (`flow_paths.review_reason`). In runs 1 to 3 it
@@ -93,6 +112,10 @@ Since D20.2 a second refusal leaves its question open and the map goes on
 and one written from run 1's cause, to the App again without a model. These five runs were not repeated.
 The kept session of run 5 also says why it wrote no store rule: its engine had failed after 24 tool rounds, while the
 App reported the links as `done` with no cause. The App now keeps that cause while it runs, and the map repeats it.
+
+The App asks for the system's parts only when no entry is left unresolved or a flow was accepted (`App.map`). With no
+write to reach, as in runs 5 and 6, it never asks: the nodes stay at 0 even where the model could name the services.
+Whether to ask for the parts first is open, for D20.3.
 
 - Runs 1 and 2 ended at the first trace question, which then said neither that nothing may surround the object nor how
   long a reason may be. In run 2 Qwen 4 wrote its decision inside a ```` ```json ```` fence followed by a note, with a
@@ -117,13 +140,13 @@ App reported the links as `done` with no cause. The App now keeps that cause whi
   That answer also says that source reads failed with «a manifest fingerprint mismatch»; no run log was kept to
   check it.
 
-| Part | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 |
-| --- | --- | --- | --- | --- | --- |
-| Preparation, on `daodan-kiri@0.3.2` | 725.8 s with Kiri's first install and start, the checkout and the pipeline; 410 files in the snapshot, 0 pipeline errors, 39 gaps. `stylesheet`, `scip-java@0.14.2` and `scip-typescript@0.6.2` `fresh`; `scip-python@0.6.8` `partial`: `sqlalchemy==1.4.54` has no wheel for the container's Python 3.14.6. No app start was observed (6 `app_not_started`, 5 `image_port_missing`), and the assembly is `partial`: 18 Java and 5 Python files with calls ran in no test, Python's graph is partial and the 3 SQL files have no analyzer. | the same | the same | the same | the same |
-| Network | 14 public hosts, each answered «once» by the flag: the Maven repositories, Docker Hub, GHCR, Alpine, the Microsoft and Google package hosts, `api.github.com` (renovate) and `clients3.google.com` | the same | the same | the same | the same |
-| Session 1, link rules | 547.2 s, `done`, 67 rules; 28 of 60 offered routes called and linked, 6 stores, 29 gaps; 31 tool calls counted (19 `flows`, 7 `read`, 5 `search`) | 240.8 s, `done`, 50 rules; none of the 60 routes linked (its answer says the frontend's URLs come from its configuration, so it wrote no rule for them), 2 stores, 21 gaps; 18 tool calls counted (10 `flows`, 5 `read`, 3 `search`) | 260.8 s, `done`, 29 rules; 10 of 21 offered routes called and linked, 5 stores, 21 gaps; 15 tool calls counted (8 `flows`, 5 `read`, 2 `search`) | 503.1 s, `done`, 48 rules; none of 21 offered routes called or linked, 9 stores, 21 gaps; 25 tool calls counted (12 `flows`, 8 `read`, 5 `search`) | 156.2 s, `done`, 9 rules, all `offre`; none of 39 offered routes called or linked, 0 stores, 9 gaps; no tool call counted |
-| Session 2, map | 6.0 s, `incomplete` at the first of 186 entries; no tool call counted | 17.5 s, `incomplete` at the first of 131 entries; 2 tool calls counted (1 `flows`, 1 `read`) | 345.0 s, `incomplete` after 22 engine turns on code shapes, 9 still to classify; 152 tool calls counted (56 `flows`, 45 `read`, 41 `modules`, 6 `search`, 3 `stack`, 1 `graph`) | 20.0 s, `incomplete` at the first of 123 entries, after 2 engine turns; 4 tool calls counted (2 `flows`, 2 `read`) | 1,923.3 s, `incomplete` with 26 of 131 entries left, after 138 engine turns; 28 shapes classified; 638 tool calls counted (272 `read`, 154 `flows`, 89 `modules`, 78 `search`, 44 `graph`, 1 `stack`) |
-| Sessions | 566.2 s | 268.4 s | 615.6 s | 532.5 s | 2,094.2 s |
+| Part | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Preparation, on `daodan-kiri@0.3.2` | 725.8 s with Kiri's first install and start, the checkout and the pipeline; 410 files in the snapshot, 0 pipeline errors, 39 gaps. `stylesheet`, `scip-java@0.14.2` and `scip-typescript@0.6.2` `fresh`; `scip-python@0.6.8` `partial`: `sqlalchemy==1.4.54` has no wheel for the container's Python 3.14.6. No app start was observed (6 `app_not_started`, 5 `image_port_missing`), and the assembly is `partial`: 18 Java and 5 Python files with calls ran in no test, Python's graph is partial and the 3 SQL files have no analyzer. | the same | the same | the same | the same | 635.7 s; 411 files in the snapshot, 0 pipeline errors, 45 gaps. Java, JavaScript and `stylesheet` `fresh`, Python `partial` for the same wheel. The recorders of the JVM and of two Python services ran; none of the 11 app starts was kept (6 `app_not_started`, 5 `image_port_missing`) |
+| Network | 14 public hosts, each answered «once» by the flag: the Maven repositories, Docker Hub, GHCR, Alpine, the Microsoft and Google package hosts, `api.github.com` (renovate) and `clients3.google.com` | the same | the same | the same | the same | 14 public hosts, the same answer |
+| Session 1, link rules | 547.2 s, `done`, 67 rules; 28 of 60 offered routes called and linked, 6 stores, 29 gaps; 31 tool calls counted (19 `flows`, 7 `read`, 5 `search`) | 240.8 s, `done`, 50 rules; none of the 60 routes linked (its answer says the frontend's URLs come from its configuration, so it wrote no rule for them), 2 stores, 21 gaps; 18 tool calls counted (10 `flows`, 5 `read`, 3 `search`) | 260.8 s, `done`, 29 rules; 10 of 21 offered routes called and linked, 5 stores, 21 gaps; 15 tool calls counted (8 `flows`, 5 `read`, 2 `search`) | 503.1 s, `done`, 48 rules; none of 21 offered routes called or linked, 9 stores, 21 gaps; 25 tool calls counted (12 `flows`, 8 `read`, 5 `search`) | 156.2 s, `done`, 9 rules, all `offre`; none of 39 offered routes called or linked, 0 stores, 9 gaps; no tool call counted | 704.3 s, `failed` at its end on the stale pre-map; 51 rules, 30 of them shapes; 28 tool calls counted (12 `flows`, 8 `read`, 4 `modules`, 3 `stack`, 1 `search`) |
+| Session 2, map | 6.0 s, `incomplete` at the first of 186 entries; no tool call counted | 17.5 s, `incomplete` at the first of 131 entries; 2 tool calls counted (1 `flows`, 1 `read`) | 345.0 s, `incomplete` after 22 engine turns on code shapes, 9 still to classify; 152 tool calls counted (56 `flows`, 45 `read`, 41 `modules`, 6 `search`, 3 `stack`, 1 `graph`) | 20.0 s, `incomplete` at the first of 123 entries, after 2 engine turns; 4 tool calls counted (2 `flows`, 2 `read`) | 1,923.3 s, `incomplete` with 26 of 131 entries left, after 138 engine turns; 28 shapes classified; 638 tool calls counted (272 `read`, 154 `flows`, 89 `modules`, 78 `search`, 44 `graph`, 1 `stack`) | not started |
+| Sessions | 566.2 s | 268.4 s | 615.6 s | 532.5 s | 2,094.2 s | 707.8 s |
 
 The offered routes include those the session's own rules offer (`link: "offre"`, `flows.py`), so their number changes
 from one run to the next.
@@ -141,8 +164,8 @@ Provenance: `bank-of-anthos` at `db35fea9`, model `gemini-4-hydrogen`, Docker 29
 | Part | Figures |
 | --- | --- |
 | Pipeline | 387.3 s, 402 files in the snapshot, 0 pipeline errors; `scip-java@0.14.2`, `scip-python@0.6.8`, `scip-typescript@0.6.2` and `stylesheet@964d8a304562` all `fresh`; Java: 1,865 sites, no holes, 0 uncertain |
-| Session 1, link rules | 960.8 s, `success`, 275 tool calls (203 `read`, 43 `flows`, 12 `search`), 14.92 M tokens (1.68 M cached); 50 rules recorded: 30 `ingresso` (entry), 12 `legge` (reads), 4 `scrive` (writes), 3 `rotta` (route), 1 `attiva` (triggers) | 503.1 s, `done`, 48 rules; none of 21 offered routes called or linked, 9 stores, 21 gaps; 25 tool calls counted (12 `flows`, 8 `read`, 5 `search`) | 156.2 s, `done`, 9 rules, all `offre`; none of 39 offered routes called or linked, 0 stores, 9 gaps; no tool call counted |
-| Session 2, map | 670.8 s, `success`, 272 tool calls (239 `flows`, 23 `read`, 8 `search`, 2 `modules`), 8.79 M tokens (5.06 M cached); 38 nodes, 10 flows, 27 arrows; 4 flows with `reachability` `verified` | 20.0 s, `incomplete` at the first of 123 entries, after 2 engine turns; 4 tool calls counted (2 `flows`, 2 `read`) | 1,923.3 s, `incomplete` with 26 of 131 entries left, after 138 engine turns; 28 shapes classified; 638 tool calls counted (272 `read`, 154 `flows`, 89 `modules`, 78 `search`, 44 `graph`, 1 `stack`) |
+| Session 1, link rules | 960.8 s, `success`, 275 tool calls (203 `read`, 43 `flows`, 12 `search`), 14.92 M tokens (1.68 M cached); 50 rules recorded: 30 `ingresso` (entry), 12 `legge` (reads), 4 `scrive` (writes), 3 `rotta` (route), 1 `attiva` (triggers) |
+| Session 2, map | 670.8 s, `success`, 272 tool calls (239 `flows`, 23 `read`, 8 `search`, 2 `modules`), 8.79 M tokens (5.06 M cached); 38 nodes, 10 flows, 27 arrows; 4 flows with `reachability` `verified` |
 | Whole run | 2,020.8 s |
 
 | Score against `examples/bank-of-anthos/system.json` | `gemini-4-hydrogen` |

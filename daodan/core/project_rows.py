@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import uuid
 from pathlib import Path
 
@@ -307,6 +308,16 @@ def _key(row: dict) -> str | None:
     return identity.get("key") if isinstance(identity, dict) else None
 
 
+def _unplaced(key: str) -> tuple[str, list[int]] | None:
+    """The key of a symbol without the lines its name holds, and those lines: a function with no name of its own is
+    called after its place, `function@<line>:<column>` (`languages/semantic.py`; an identifier, no grammar). None when
+    it holds none."""
+    path, _, name = key.partition("::")
+    lines: list[int] = []
+    unplaced = re.sub(r"@(\d+):", lambda found: lines.append(int(found[1])) or "@:", name)
+    return (f"{path}::{unplaced}", lines) if lines else None
+
+
 def _signature(row: dict) -> tuple:
     """What identifies an object that is no node or flow once the objects it points at are reconciled: an edge by
     its ends, kind, profile and the attributes its key carries (a press's control name and event, which set apart
@@ -341,10 +352,10 @@ def _step_signatures(rows: list[dict], ids) -> dict:
 def _returned(db, head: int, wanted: list[tuple[str, str]]) -> dict[tuple[str, str], str]:
     """(kind, key) -> the id of the node, flow or record that had that key and is not active at `head`, for the keys
     of `wanted`: an object the analysis took away and brings again is the same object, so it takes its id back and its
-    history goes on. Of several that had the key, the one that ended last. One read of each table, whatever the
-    number of keys."""
+    history goes on. Of several that had the key, the one that ended last; an object that had several of the keys, as a
+    line moved, takes the last. One read of each table, whatever the number of keys."""
     wanted = set(wanted)
-    found: dict[tuple[str, str], tuple[int, str]] = {}
+    last: dict[str, tuple[int, str, str]] = {}  # id -> (ended, kind, key)
     for kind, (table, column) in KEYED.items() if wanted else ():
         for object_id, key, ended in db.execute(
                 f"SELECT v.object_id, json_extract(t.{column}, '$.identity.key'), max(v.until_rev)"
@@ -352,9 +363,9 @@ def _returned(db, head: int, wanted: list[tuple[str, str]]) -> dict[tuple[str, s
                 f" WHERE v.until_rev IS NOT NULL AND v.until_rev <= ? AND NOT EXISTS (SELECT 1 FROM versions AS w"
                 f" WHERE w.object_id = v.object_id AND w.from_rev <= ? AND (w.until_rev IS NULL OR ? < w.until_rev))"
                 f" GROUP BY v.object_id, 2", (head, head, head)):
-            if (kind, key) in wanted and found.get((kind, key), (0, "")) < (ended, object_id):
-                found[kind, key] = (ended, object_id)
-    return {slot: object_id for slot, (_, object_id) in found.items()}
+            if (kind, key) in wanted:
+                last[object_id] = max(last.get(object_id, (0, "", "")), (ended, kind, key))
+    return {(kind, key): object_id for object_id, (_, kind, key) in sorted(last.items(), key=lambda item: (item[1][0], item[0]))}
 
 
 def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()) -> list[dict]:
@@ -365,10 +376,11 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
     Git, and the symbols of a reconciled file follow it; a copy, whose original is still there, gets a new id; several
     candidates get no automatic match but a `technical_records` `identity_match` (new id, candidates, digest, keys)
     and a gap that names it. An edge, a variant, a step or a gap keeps its id only when its reconciled ends and the
-    rest of its signature are the same (Git's similarity has no part); a unique unmatched edge can follow a line shift in its file
-    (`unique_sites`). Grade is outside the signature. The nodes of the files of `unread` (paths a
-    partial analysis did not read) stay as they are, with a gap, and so does what they need; so do the open identity
-    proposals. A new observation gets a new UUID."""
+    rest of its signature are the same (Git's similarity has no part). Grade is outside the signature. What the exact
+    comparison leaves unmatched and is identified by a line (a symbol named after its place, the binding of a flow, the
+    site of a call) follows a line shift in its file when it has one possible correspondence (`follow`). The nodes of
+    the files of `unread` (paths a partial analysis did not read) stay as they are, with a gap, and so does what they
+    need; so do the open identity proposals. A new observation gets a new UUID."""
     from daodan.core import project_file
     old = project_file.state(db, head)
     old_nodes = {row["id"]: row for row in old.values() if row["kind"] == "node"}
@@ -412,62 +424,101 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
     for row in rows:
         if row["kind"] in KEYED:
             slot = row["kind"], row["key"]
-            ids[row["key"]] = keyed.get(slot) or returned.get(slot) or str(uuid.uuid4())
+            if found := keyed.get(slot) or returned.get(slot):
+                ids[row["key"]] = found
+
+    def itself(value):
+        return value
 
     def through(key):
         return ids.get(key, key)
+
+    gone = project_file.taken_away(db)  # in the file for a person's choices alone: no analysis finds them any more
+
+    def follow(kind, place):
+        """A row that differs from an old one by its line alone keeps the id. `place` gives all the rest that identifies
+        a row, and the line. A second candidate on either side makes the correspondence ambiguous, and nothing is
+        matched; nor is a pair with an exact match of the same group between its two lines, as a shift equal to the
+        distance between two rows leaves the first and the last."""
+        settled = {*ids.values(), *gone}
+        groups: dict = {}  # the rest -> (old rows left, new rows left, the lines of the exact matches), rows as (line, id)
+        for row in old.values():
+            if row["kind"] == kind and row["id"] not in settled and (found := place(row, itself)):
+                groups.setdefault(found[0], ([], [], []))[0].append((found[1], row["id"]))
+        for row in rows:
+            if row["kind"] == kind and (found := place(row, through)):
+                exact = row["key"] in ids
+                groups.setdefault(found[0], ([], [], []))[2 if exact else 1].append(found[1] if exact else (found[1], row["key"]))
+        for left, come, exact in groups.values():
+            if len(left) == len(come) == 1:
+                (was, object_id), (now, key) = left[0], come[0]
+                if not any(min(was, now) < line < max(was, now) for line in exact):
+                    ids[key] = object_id
+
+    names = {object_id: key for (_, key), object_id in keyed.items()}
+    entered = {row["fields"]["flow_id"]: end["node_id"] for row in (*old.values(), *rows) if row["kind"] == "variant"
+               for end in row.get("endpoints") or () if end["role"] == "entry"}
+
+    def placed(row, read):
+        return _unplaced(names.get(row.get("id")) or row.get("key") or "")
+
+    def bound(row, read):
+        """A flow: the function it enters and the file, column, event and shape of its binding. Its name and its entry
+        kind stay out, because a person can write them."""
+        attrs = row["fields"].get("attributes") or {}
+        place = _site(attrs.get("site") or "")
+        if "start_line" not in place:
+            return None
+        return (read(entered.get(row.get("id") or row["key"])), place["locator"],
+                *(attrs.get(key) for key in ("column", "event", "shape"))), place["start_line"]
+
+    follow("node", placed)  # a flow enters a node: the nodes first
+    follow("flow", bound)
+    for row in rows:
+        if row["kind"] in KEYED and row["key"] not in ids:
+            ids[row["key"]] = str(uuid.uuid4())
 
     def mapped(row, read):
         fields = {**row["fields"], **{name: read(row["fields"].get(name)) for name in REFERENCES[row["kind"]]}}
         return _signature({**row, "fields": fields})
 
-    def unique_sites(edges, read):
-        """Unmatched calls by file. A second candidate on either side makes the correspondence ambiguous."""
-        sites = {}
-        for edge in edges:
-            fields = edge["fields"]
-            attrs = fields.get("attributes") or {}
-            site = attrs.get("site")
-            if not isinstance(site, str):
-                continue
-            place = _site(site)
-            if "start_line" not in place or not place["locator"]:
-                continue
-            # The full site remains in the version. Only this second lookup omits its line.
-            at_file = {**fields, "attributes": {**attrs, "site": place["locator"]}}
-            key = (mapped({**edge, "fields": at_file}, read),
-                   json.dumps([attrs.get("route"), attrs.get("condition")], sort_keys=True))
-            sites[key] = edge if key not in sites else None
-        return sites
+    def called(edge, read):
+        """What identifies a call but the line of its site, which stays in the version."""
+        fields = edge["fields"]
+        attrs = fields.get("attributes") or {}
+        site = attrs.get("site")
+        place = _site(site) if isinstance(site, str) else {}
+        if "start_line" not in place or not place["locator"]:
+            return None
+        at_file = {**fields, "attributes": {**attrs, "site": place["locator"]}}
+        return (mapped({**edge, "fields": at_file}, read),
+                json.dumps([attrs.get("route"), attrs.get("condition")], sort_keys=True)), place["start_line"]
 
     def match(kind):
         """Match exact signatures first, preferring the same grade when several edges share a signature."""
-        olds, unmatched = {}, []
+        olds, left = {}, []
         for row in old.values():
             if row["kind"] == kind:
-                olds.setdefault(mapped(row, lambda value: value), []).append(row)
+                olds.setdefault(mapped(row, itself), []).append(row)
         for row in rows:
             if row["kind"] != kind:
                 continue
             found = olds.get(mapped(row, through))
             if not found:
-                unmatched.append(row)
+                left.append(row)
                 continue
             same = next((index for index, one in enumerate(found)
                          if one["fields"].get("grade") == row["fields"].get("grade")), 0)
             ids[row["key"]] = found.pop(same)["id"]
-        if kind == "edge" and unmatched:
-            previous = unique_sites((edge for group in olds.values() for edge in group), lambda value: value)
-            for key, edge in unique_sites(unmatched, through).items():
-                if edge is not None and previous.get(key) is not None:
-                    ids[edge["key"]] = previous[key]["id"]
-        for row in unmatched:
+        if kind == "edge" and left:
+            follow(kind, called)
+        for row in left:
             if row["key"] not in ids:
                 ids[row["key"]] = str(uuid.uuid4())
 
     match("edge")
     match("variant")
-    olds = _step_signatures(list(old.values()), lambda value: value)
+    olds = _step_signatures(list(old.values()), itself)
     for signature, row in _step_signatures(rows, through).items():
         ids[row["key"]] = olds[signature]["id"] if signature in olds else str(uuid.uuid4())
     match("gap")

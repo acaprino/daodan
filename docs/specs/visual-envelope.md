@@ -237,7 +237,7 @@ One flow per entry of the links, in the links' order.
 | `steps` | list | The steps, below |
 | `variants` | list | One per profile; absent when no step is tied to a profile |
 | `divergences` | list | Where the profiles branch; absent when there is none |
-| `gaps` | list of `{site, reason}` | What stopped the flow |
+| `gaps` | list of `{site, reason}` | What stopped the flow. A call the analysis leaves open adds `candidates`, `resolver` and `confidence` |
 
 `entry_kind` is one of the ten kinds of `daodan/data/entry-queries.json`: `controllo dell'interfaccia` (interface
 control), `rotta` (route), `comando` (command), `messaggio` (message), `evento hardware` (hardware event), `orario`

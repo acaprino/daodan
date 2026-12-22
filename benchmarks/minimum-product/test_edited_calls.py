@@ -127,3 +127,53 @@ def test_native_interface_correction_keeps_the_same_edges():
                     assert new == {**old, "target_kind": "interface"}
                 else:
                     assert new == old
+
+
+def test_the_graph_keeps_each_saved_answer_and_chooses_no_candidate():
+    """D08.2 over the 20 calls. No W3 trace is recorded yet, and a missing one stays missing."""
+    saved = {(call["case"], call["scenario"]): call for record in observations("native-edited.jsonl")
+             for call in record["calls"]}
+    rows = {(row["case"], row["scenario"]): row for row in observations("graph-calls.jsonl")}
+    assert rows.keys() == saved.keys() and len(rows) == 20
+    concrete = set()
+    for key, row in rows.items():
+        call, edges, still_open = saved[key], row["graph"]["edges"], row["graph"]["open"]
+        assert all(row["static"][field] == call.get(field) for field in row["static"])
+        assert row["observation"] is None and row["lost"] == row["unsupported"] == []
+        assert [(edge["origin"], edge["status"], edge["generators"]) for edge in edges] == \
+            [("diretto", "confirmed", ["analysis"])] * bool(call["target"])
+        assert len(still_open) == bool(call["candidates"] or call.get("implementation_gap"))
+        assert all((item["status"], item["generators"]) == ("uncertain", ["analysis"]) for item in still_open)
+        if edges and not still_open:
+            concrete.add(key)
+        if call["candidates"]:  # one simulated run of one candidate: a link of its own, and nothing else moves
+            [added] = row["simulated"]["added"]
+            assert (added["origin"], added["status"], added["generators"]) == ("osservato", "observed", ["run"])
+            assert row["simulated"]["open_unchanged"] and row["simulated"]["entered"] == []
+    assert {scenario for _, scenario in concrete} == {"direct"} and len(concrete) == 9
+
+
+def test_the_graph_replay_reads_a_pinned_commit_and_reports_what_each_site_keeps(tmp_path, monkeypatch):
+    import graph_calls
+    from test_codebase_map_edge_view import ImplementationTests
+
+    source = tmp_path / "source"
+    for rel, text in ImplementationTests.SOURCES.items():
+        graph_calls.put(source, rel, text.encode())
+
+    def git(*args):
+        return subprocess.check_output(["git", "-c", "core.autocrlf=false", *args], cwd=source, text=True).strip()
+
+    git("init", "--quiet")
+    git("add", ".")
+    git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture")
+    commit = git("rev-parse", "HEAD")
+    source.rename(tmp_path / f"sample-{commit[:8]}")
+    monkeypatch.setattr(graph_calls.engine_pass, "superseded_languages", lambda *a, **k: set())
+    call = {"case": "sample", "commit": commit, "language": "typescript", "scenario": "dispatch", "file": "app/use.ts",
+            "line": "5", "call": "start", "target": "app/contracts.ts:2", "candidates": ["app/web.ts:3"], "resolver": "stub"}
+    [row] = graph_calls.measure({"case": "sample", "commit": commit, "edits": {"app/use.ts": ""}, "calls": [call]}, tmp_path)
+    assert row["lost"] == row["unsupported"] == [] and [edge["status"] for edge in row["graph"]["edges"]] == ["confirmed"]
+    [still_open] = row["graph"]["open"]
+    assert still_open["status"] == "uncertain" and len(still_open["candidates"]) == 1
+    assert row["simulated"]["open_unchanged"] and [edge["status"] for edge in row["simulated"]["added"]] == ["observed"]

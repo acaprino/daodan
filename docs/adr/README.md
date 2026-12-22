@@ -82,6 +82,7 @@ reasons live here.
 | 2026-12-15 | [Join Secretlint's rules, the rule catalogues and Daodan's own in one Secretlint configuration](2026-12-15-join-secretlints-rules-the-rule-catalogues-and-daodans-own-in-one-secretlint-configuration.md) | Accepted, configuration superseded |
 | 2026-12-16 | [Run the rule catalogues in Daodan's own engine](2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md) | Accepted |
 | 2026-12-18 | [Try a module's start whatever its tests say, and call it not verified](2026-12-18-try-a-modules-start-whatever-its-tests-say.md) | Accepted |
+| 2026-12-21 | [Withhold a PKCS#12 key store whole, and name what stays unread](2026-12-21-withhold-a-pkcs12-key-store-whole-and-name-what-stays-unread.md) | Accepted |
 
 ### Pipeline and tools
 
@@ -120,6 +121,7 @@ reasons live here.
 | 2026-12-15 | [Link calls before finding entry points](2026-12-15-link-calls-before-finding-entry-points.md) | Accepted |
 | 2026-12-19 | [Refuse known malicious releases through the producer, before dependency code runs](2026-12-19-refuse-known-malicious-releases-through-the-producer-before-dependency-code-runs.md) | Accepted |
 | 2026-12-21 | [Keep bundled sources and their links in the analysis](2026-12-21-keep-bundled-sources-and-their-links-in-the-analysis.md) | Accepted |
+| 2026-12-21 | [Keep the destinations a call leaves open beside the links](2026-12-21-keep-the-destinations-a-call-leaves-open-beside-the-links.md) | Accepted |
 | 2026-12-21 | [Keep the resolved directory on local dependencies](2026-12-21-keep-the-resolved-directory-on-local-dependencies.md) | Accepted |
 | 2026-12-21 | [Leave a refused answer open and go on with the map](2026-12-21-leave-a-refused-answer-open-and-go-on-with-the-map.md) | Accepted |
 | 2026-12-21 | [Preserve technical module identity across nested builds](2026-12-21-preserve-technical-module-identity-across-nested-builds.md) | Accepted |
@@ -200,6 +202,7 @@ reasons live here.
 | 2026-12-12 | [Record a confirmation as its own edit that holds, and never let it replace who wrote the value](2026-12-12-record-a-confirmation-as-its-own-edit-that-holds-and-never-replaces-who-wrote-the-value.md) | Accepted |
 | 2026-12-13 | [Project simple paths by hidden component](2026-12-13-project-simple-paths-by-hidden-component.md) | Accepted |
 | 2026-12-18 | [Follow every field of an object, and tell its history with the analyses' changes](2026-12-18-follow-every-field-of-an-object-and-tell-its-history-with-the-analyses.md) | Accepted |
+| 2026-12-21 | [Follow a line shift only when one correspondence is possible](2026-12-21-follow-a-line-shift-only-when-one-correspondence-is-possible.md) | Accepted |
 
 ### Review
 

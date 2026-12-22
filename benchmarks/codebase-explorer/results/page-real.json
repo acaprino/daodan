@@ -1,0 +1,1539 @@
+[
+  {
+    "graph": "healthchecks",
+    "entities": 505,
+    "relations": 1335,
+    "opened": 0,
+    "service_view_ms": 11.8,
+    "repeat": 5,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 257,
+        "view_bytes": 255636,
+        "nodes": 125,
+        "dim": 0,
+        "edges": 265,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 125,
+            "edges": 265,
+            "ms": 719,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 718,
+        "painted_ms": 1489,
+        "drawn": 8,
+        "drawn_edges": 72,
+        "selection_ms": {
+          "count": 20,
+          "p50": 74,
+          "p95": 104,
+          "max": 110,
+          "all": [
+            104,
+            110,
+            104,
+            88,
+            77,
+            82,
+            76,
+            73,
+            85,
+            81,
+            68,
+            72,
+            71,
+            74,
+            77,
+            64,
+            54,
+            52,
+            61,
+            51
+          ]
+        },
+        "js_heap_mb": 17.7,
+        "dom_nodes": 5963,
+        "selection_p95_ms": 104,
+        "unbounded_ms": null,
+        "loads": [
+          {
+            "status": "painted",
+            "view_ms": 266,
+            "layout_ms": 769,
+            "painted_ms": 1623,
+            "selection_p95_ms": 82,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 257,
+            "layout_ms": 665,
+            "painted_ms": 1433,
+            "selection_p95_ms": 111,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 301,
+            "layout_ms": 680,
+            "painted_ms": 1447,
+            "selection_p95_ms": 90,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 241,
+            "layout_ms": 718,
+            "painted_ms": 1543,
+            "selection_p95_ms": 114,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 239,
+            "layout_ms": 719,
+            "painted_ms": 1489,
+            "selection_p95_ms": 104,
+            "unbounded_ms": null
+          }
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 61
+  },
+  {
+    "graph": "polar",
+    "entities": 1180,
+    "relations": 1864,
+    "opened": 0,
+    "service_view_ms": 12.3,
+    "repeat": 5,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 296,
+        "view_bytes": 321377,
+        "nodes": 157,
+        "dim": 0,
+        "edges": 332,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 157,
+            "edges": 332,
+            "ms": 804,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 871,
+        "painted_ms": 1697,
+        "drawn": 8,
+        "drawn_edges": 54,
+        "selection_ms": {
+          "count": 20,
+          "p50": 58,
+          "p95": 86,
+          "max": 110,
+          "all": [
+            75,
+            73,
+            86,
+            110,
+            50,
+            50,
+            49,
+            49,
+            38,
+            46,
+            60,
+            60,
+            62,
+            52,
+            55,
+            58,
+            56,
+            64,
+            61,
+            66
+          ]
+        },
+        "js_heap_mb": 16.9,
+        "dom_nodes": 5677,
+        "selection_p95_ms": 100,
+        "unbounded_ms": null,
+        "loads": [
+          {
+            "status": "painted",
+            "view_ms": 282,
+            "layout_ms": 871,
+            "painted_ms": 1701,
+            "selection_p95_ms": 100,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 261,
+            "layout_ms": 847,
+            "painted_ms": 1663,
+            "selection_p95_ms": 110,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 310,
+            "layout_ms": 874,
+            "painted_ms": 1727,
+            "selection_p95_ms": 103,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 331,
+            "layout_ms": 881,
+            "painted_ms": 1697,
+            "selection_p95_ms": 99,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 296,
+            "layout_ms": 804,
+            "painted_ms": 1586,
+            "selection_p95_ms": 86,
+            "unbounded_ms": null
+          }
+        ]
+      },
+      "+ web": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 71,
+        "view_bytes": 333686,
+        "nodes": 162,
+        "dim": 0,
+        "edges": 340,
+        "open": [
+          "module:web"
+        ],
+        "more": [],
+        "layouts": [
+          {
+            "id": 2,
+            "nodes": 163,
+            "edges": 340,
+            "ms": 535,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 530,
+        "painted_ms": 853,
+        "drawn": 5,
+        "drawn_edges": 48,
+        "selection_ms": {
+          "count": 20,
+          "p50": 65,
+          "p95": 99,
+          "max": 103,
+          "all": [
+            99,
+            81,
+            93,
+            103,
+            79,
+            69,
+            65,
+            74,
+            67,
+            60,
+            62,
+            63,
+            59,
+            59,
+            59,
+            60,
+            66,
+            59,
+            60,
+            66
+          ]
+        },
+        "js_heap_mb": 19.6,
+        "dom_nodes": 5945,
+        "selection_p95_ms": 111,
+        "unbounded_ms": null,
+        "loads": [
+          {
+            "status": "painted",
+            "view_ms": 95,
+            "layout_ms": 551,
+            "painted_ms": 876,
+            "selection_p95_ms": 106,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 107,
+            "layout_ms": 409,
+            "painted_ms": 723,
+            "selection_p95_ms": 128,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 71,
+            "layout_ms": 509,
+            "painted_ms": 831,
+            "selection_p95_ms": 118,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 57,
+            "layout_ms": 530,
+            "painted_ms": 853,
+            "selection_p95_ms": 111,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 55,
+            "layout_ms": 535,
+            "painted_ms": 854,
+            "selection_p95_ms": 99,
+            "unbounded_ms": null
+          }
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 61
+  },
+  {
+    "graph": "polar",
+    "entities": 1180,
+    "relations": 1864,
+    "opened": 15,
+    "service_view_ms": 12.0,
+    "repeat": 5,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 354,
+        "view_bytes": 380250,
+        "nodes": 221,
+        "dim": 0,
+        "edges": 405,
+        "open": [
+          "group:technologies",
+          "module:.",
+          "module:@polar-sh/app",
+          "module:@polar-sh/checkout",
+          "module:@polar-sh/cli",
+          "module:@polar-sh/i18n",
+          "module:backoffice",
+          "module:image-resizer",
+          "module:mcp",
+          "module:polar@server",
+          "module:web",
+          "node:Backoffice",
+          "node:CLI",
+          "node:Mobile app",
+          "node:Web app"
+        ],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 236,
+            "edges": 405,
+            "ms": 1254,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 1262,
+        "painted_ms": 2202,
+        "drawn": 8,
+        "drawn_edges": 24,
+        "selection_ms": {
+          "count": 20,
+          "p50": 64,
+          "p95": 112,
+          "max": 114,
+          "all": [
+            100,
+            112,
+            114,
+            82,
+            76,
+            65,
+            62,
+            54,
+            62,
+            51,
+            64,
+            67,
+            47,
+            51,
+            50,
+            64,
+            50,
+            50,
+            70,
+            66
+          ]
+        },
+        "js_heap_mb": 18.9,
+        "dom_nodes": 6874,
+        "selection_p95_ms": 98,
+        "unbounded_ms": null,
+        "loads": [
+          {
+            "status": "painted",
+            "view_ms": 286,
+            "layout_ms": 1321,
+            "painted_ms": 2186,
+            "selection_p95_ms": 98,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 354,
+            "layout_ms": 1348,
+            "painted_ms": 2181,
+            "selection_p95_ms": 95,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 308,
+            "layout_ms": 1248,
+            "painted_ms": 2202,
+            "selection_p95_ms": 115,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 403,
+            "layout_ms": 1262,
+            "painted_ms": 2297,
+            "selection_p95_ms": 83,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 405,
+            "layout_ms": 1254,
+            "painted_ms": 2319,
+            "selection_p95_ms": 112,
+            "unbounded_ms": null
+          }
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 61
+  },
+  {
+    "graph": "tududi",
+    "entities": 738,
+    "relations": 1695,
+    "opened": 96,
+    "service_view_ms": 17.0,
+    "repeat": 5,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 34,
+        "view_bytes": 449370,
+        "nodes": 476,
+        "dim": 0,
+        "edges": 308,
+        "open": [
+          "directory:.",
+          "directory:.github/workflows",
+          "directory:backend",
+          "directory:backend/config",
+          "directory:backend/middleware",
+          "directory:backend/models",
+          "directory:backend/modules/admin",
+          "directory:backend/modules/admin-ai-usage",
+          "directory:backend/modules/ai-assistant",
+          "directory:backend/modules/apprise",
+          "directory:backend/modules/areas",
+          "directory:backend/modules/auth",
+          "directory:backend/modules/backup",
+          "directory:backend/modules/billing",
+          "directory:backend/modules/billing/providers",
+          "directory:backend/modules/blog",
+          "directory:backend/modules/caldav",
+          "directory:backend/modules/caldav/api",
+          "directory:backend/modules/caldav/repositories",
+          "directory:backend/modules/caldav/services",
+          "directory:backend/modules/caldav/sync",
+          "directory:backend/modules/caldav/webdav",
+          "directory:backend/modules/calendar-feeds",
+          "directory:backend/modules/comments",
+          "directory:backend/modules/daily-plan",
+          "directory:backend/modules/demo",
+          "directory:backend/modules/everyone",
+          "directory:backend/modules/feature-flags",
+          "directory:backend/modules/feedback",
+          "directory:backend/modules/goals",
+          "directory:backend/modules/groups",
+          "directory:backend/modules/habits",
+          "directory:backend/modules/inbox",
+          "directory:backend/modules/landing",
+          "directory:backend/modules/landing/views",
+          "directory:backend/modules/landing/views/partials",
+          "directory:backend/modules/mcp",
+          "directory:backend/modules/mcp/tools",
+          "directory:backend/modules/members",
+          "directory:backend/modules/mfa",
+          "directory:backend/modules/notes",
+          "directory:backend/modules/notifications",
+          "directory:backend/modules/oidc",
+          "directory:backend/modules/onboarding",
+          "directory:backend/modules/people",
+          "directory:backend/modules/projects",
+          "directory:backend/modules/push",
+          "directory:backend/modules/reports",
+          "directory:backend/modules/search",
+          "directory:backend/modules/shares",
+          "directory:backend/modules/spreadsheets",
+          "directory:backend/modules/tags",
+          "directory:backend/modules/tasks",
+          "directory:backend/modules/tasks/operations",
+          "directory:backend/modules/tasks/order",
+          "directory:backend/modules/tasks/queries",
+          "directory:backend/modules/tasks/relations",
+          "directory:backend/modules/tasks/utils",
+          "directory:backend/modules/telegram",
+          "directory:backend/modules/templates",
+          "directory:backend/modules/url",
+          "directory:backend/modules/users",
+          "directory:backend/modules/views",
+          "directory:backend/modules/webhooks",
+          "directory:backend/scripts",
+          "directory:backend/seeders",
+          "directory:backend/services",
+          "directory:backend/utils",
+          "directory:frontend",
+          "directory:frontend/components",
+          "directory:frontend/components/Admin",
+          "directory:frontend/components/Auth",
+          "directory:frontend/components/Backup",
+          "directory:frontend/components/Billing",
+          "directory:frontend/components/Eisenhower",
+          "directory:frontend/components/Insights",
+          "directory:frontend/components/Kanban",
+          "directory:frontend/components/Note",
+          "directory:frontend/components/Notifications",
+          "directory:frontend/components/Onboarding",
+          "directory:frontend/components/Profile",
+          "directory:frontend/components/Profile/tabs",
+          "directory:frontend/components/Project",
+          "directory:frontend/components/PublicNote",
+          "directory:frontend/components/Sidebar",
+          "directory:frontend/components/Tag",
+          "directory:frontend/components/Task/TaskRow",
+          "directory:frontend/components/UniversalSearch",
+          "directory:frontend/contexts",
+          "directory:frontend/store",
+          "directory:frontend/utils",
+          "directory:public",
+          "directory:scripts",
+          "group:technologies",
+          "node:Marketing site",
+          "node:Web app"
+        ],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 572,
+            "edges": 308,
+            "ms": 1550,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 1536,
+        "painted_ms": 3134,
+        "drawn": 9,
+        "drawn_edges": 16,
+        "selection_ms": {
+          "count": 20,
+          "p50": 98,
+          "p95": 124,
+          "max": 129,
+          "all": [
+            111,
+            124,
+            129,
+            82,
+            116,
+            110,
+            118,
+            89,
+            76,
+            119,
+            112,
+            73,
+            101,
+            98,
+            79,
+            99,
+            85,
+            92,
+            94,
+            97
+          ]
+        },
+        "js_heap_mb": 30.4,
+        "dom_nodes": 11919,
+        "selection_p95_ms": 132,
+        "unbounded_ms": null,
+        "loads": [
+          {
+            "status": "painted",
+            "view_ms": 53,
+            "layout_ms": 1376,
+            "painted_ms": 2934,
+            "selection_p95_ms": 132,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 34,
+            "layout_ms": 1536,
+            "painted_ms": 3373,
+            "selection_p95_ms": 205,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 32,
+            "layout_ms": 1699,
+            "painted_ms": 3256,
+            "selection_p95_ms": 131,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 585,
+            "layout_ms": 1503,
+            "painted_ms": 3134,
+            "selection_p95_ms": 161,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 33,
+            "layout_ms": 1550,
+            "painted_ms": 2987,
+            "selection_p95_ms": 124,
+            "unbounded_ms": null
+          }
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 61
+  },
+  {
+    "graph": "yaak",
+    "entities": 585,
+    "relations": 1124,
+    "opened": 0,
+    "service_view_ms": 6.5,
+    "repeat": 5,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 174,
+        "view_bytes": 262543,
+        "nodes": 133,
+        "dim": 0,
+        "edges": 307,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 133,
+            "edges": 307,
+            "ms": 914,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 902,
+        "painted_ms": 1599,
+        "drawn": 10,
+        "drawn_edges": 73,
+        "selection_ms": {
+          "count": 20,
+          "p50": 57,
+          "p95": 76,
+          "max": 88,
+          "all": [
+            73,
+            74,
+            88,
+            76,
+            58,
+            60,
+            57,
+            65,
+            48,
+            54,
+            62,
+            52,
+            60,
+            56,
+            59,
+            48,
+            51,
+            51,
+            54,
+            55
+          ]
+        },
+        "js_heap_mb": 15.6,
+        "dom_nodes": 3968,
+        "selection_p95_ms": 77,
+        "unbounded_ms": null,
+        "loads": [
+          {
+            "status": "painted",
+            "view_ms": 227,
+            "layout_ms": 993,
+            "painted_ms": 1769,
+            "selection_p95_ms": 77,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 104,
+            "layout_ms": 880,
+            "painted_ms": 1524,
+            "selection_p95_ms": 92,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 174,
+            "layout_ms": 902,
+            "painted_ms": 1599,
+            "selection_p95_ms": 77,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 96,
+            "layout_ms": 843,
+            "painted_ms": 1455,
+            "selection_p95_ms": 75,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 174,
+            "layout_ms": 914,
+            "painted_ms": 1695,
+            "selection_p95_ms": 76,
+            "unbounded_ms": null
+          }
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 61
+  },
+  {
+    "graph": "yazi",
+    "entities": 278,
+    "relations": 683,
+    "opened": 0,
+    "service_view_ms": 3.8,
+    "repeat": 5,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 75,
+        "view_bytes": 161577,
+        "nodes": 46,
+        "dim": 0,
+        "edges": 301,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 46,
+            "edges": 301,
+            "ms": 1287,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 1184,
+        "painted_ms": 1768,
+        "drawn": 9,
+        "drawn_edges": 147,
+        "selection_ms": {
+          "count": 20,
+          "p50": 52,
+          "p95": 91,
+          "max": 94,
+          "all": [
+            86,
+            94,
+            91,
+            89,
+            64,
+            66,
+            55,
+            48,
+            62,
+            48,
+            36,
+            33,
+            46,
+            44,
+            52,
+            53,
+            46,
+            44,
+            45,
+            67
+          ]
+        },
+        "js_heap_mb": 14.6,
+        "dom_nodes": 2677,
+        "selection_p95_ms": 94,
+        "unbounded_ms": null,
+        "loads": [
+          {
+            "status": "painted",
+            "view_ms": 92,
+            "layout_ms": 1298,
+            "painted_ms": 1901,
+            "selection_p95_ms": 96,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 78,
+            "layout_ms": 1184,
+            "painted_ms": 1768,
+            "selection_p95_ms": 94,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 75,
+            "layout_ms": 1126,
+            "painted_ms": 1654,
+            "selection_p95_ms": 117,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 55,
+            "layout_ms": 1172,
+            "painted_ms": 1686,
+            "selection_p95_ms": 94,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 73,
+            "layout_ms": 1287,
+            "painted_ms": 1876,
+            "selection_p95_ms": 91,
+            "unbounded_ms": null
+          }
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 62
+  },
+  {
+    "graph": "scale:200",
+    "entities": 2920,
+    "relations": 3968,
+    "opened": 0,
+    "service_view_ms": 7.9,
+    "repeat": 5,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 165,
+        "view_bytes": 224137,
+        "nodes": 180,
+        "dim": 0,
+        "edges": 420,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 180,
+            "edges": 420,
+            "ms": 1628,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 1823,
+        "painted_ms": 2624,
+        "drawn": 9,
+        "drawn_edges": 23,
+        "selection_ms": {
+          "count": 20,
+          "p50": 71,
+          "p95": 97,
+          "max": 99,
+          "all": [
+            83,
+            97,
+            99,
+            74,
+            70,
+            74,
+            71,
+            77,
+            71,
+            74,
+            69,
+            72,
+            69,
+            77,
+            68,
+            62,
+            62,
+            71,
+            63,
+            65
+          ]
+        },
+        "js_heap_mb": 18.2,
+        "dom_nodes": 4738,
+        "selection_p95_ms": 88,
+        "unbounded_ms": null,
+        "loads": [
+          {
+            "status": "painted",
+            "view_ms": 228,
+            "layout_ms": 1823,
+            "painted_ms": 2650,
+            "selection_p95_ms": 88,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 23,
+            "layout_ms": 1838,
+            "painted_ms": 2624,
+            "selection_p95_ms": 81,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 165,
+            "layout_ms": 1574,
+            "painted_ms": 2304,
+            "selection_p95_ms": 74,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 185,
+            "layout_ms": 1945,
+            "painted_ms": 2671,
+            "selection_p95_ms": 100,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 33,
+            "layout_ms": 1628,
+            "painted_ms": 2518,
+            "selection_p95_ms": 97,
+            "unbounded_ms": null
+          }
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 61
+  },
+  {
+    "graph": "scale:300",
+    "entities": 4380,
+    "relations": 5946,
+    "opened": 0,
+    "service_view_ms": 13.5,
+    "repeat": 5,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 221,
+        "view_bytes": 336257,
+        "nodes": 270,
+        "dim": 0,
+        "edges": 631,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 270,
+            "edges": 631,
+            "ms": 2711,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 2760,
+        "painted_ms": 3842,
+        "drawn": 10,
+        "drawn_edges": 23,
+        "selection_ms": {
+          "count": 20,
+          "p50": 57,
+          "p95": 96,
+          "max": 107,
+          "all": [
+            107,
+            96,
+            74,
+            72,
+            64,
+            72,
+            62,
+            61,
+            55,
+            60,
+            52,
+            51,
+            52,
+            50,
+            53,
+            57,
+            48,
+            67,
+            53,
+            51
+          ]
+        },
+        "js_heap_mb": 21.8,
+        "dom_nodes": 6743,
+        "selection_p95_ms": 96,
+        "unbounded_ms": null,
+        "loads": [
+          {
+            "status": "painted",
+            "view_ms": 98,
+            "layout_ms": 2923,
+            "painted_ms": 3987,
+            "selection_p95_ms": 83,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 38,
+            "layout_ms": 3700,
+            "painted_ms": 4751,
+            "selection_p95_ms": 109,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 242,
+            "layout_ms": 2760,
+            "painted_ms": 3842,
+            "selection_p95_ms": 115,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 236,
+            "layout_ms": 2300,
+            "painted_ms": 3149,
+            "selection_p95_ms": 78,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 221,
+            "layout_ms": 2711,
+            "painted_ms": 3574,
+            "selection_p95_ms": 96,
+            "unbounded_ms": null
+          }
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 61
+  },
+  {
+    "graph": "scale:350",
+    "entities": 5110,
+    "relations": 6932,
+    "opened": 0,
+    "service_view_ms": 15.6,
+    "repeat": 5,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 243,
+        "view_bytes": 392618,
+        "nodes": 315,
+        "dim": 0,
+        "edges": 738,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 315,
+            "edges": 738,
+            "ms": 4488,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 3767,
+        "painted_ms": 4769,
+        "drawn": 10,
+        "drawn_edges": 28,
+        "selection_ms": {
+          "count": 20,
+          "p50": 69,
+          "p95": 104,
+          "max": 126,
+          "all": [
+            126,
+            98,
+            104,
+            88,
+            84,
+            77,
+            63,
+            78,
+            62,
+            67,
+            58,
+            63,
+            70,
+            62,
+            62,
+            84,
+            69,
+            54,
+            72,
+            66
+          ]
+        },
+        "js_heap_mb": 23.6,
+        "dom_nodes": 7795,
+        "selection_p95_ms": 100,
+        "unbounded_ms": null,
+        "loads": [
+          {
+            "status": "painted",
+            "view_ms": 326,
+            "layout_ms": 4355,
+            "painted_ms": 5528,
+            "selection_p95_ms": 100,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 312,
+            "layout_ms": 3515,
+            "painted_ms": 4753,
+            "selection_p95_ms": 93,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 53,
+            "layout_ms": 3483,
+            "painted_ms": 4588,
+            "selection_p95_ms": 89,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 243,
+            "layout_ms": 3767,
+            "painted_ms": 4769,
+            "selection_p95_ms": 102,
+            "unbounded_ms": null
+          },
+          {
+            "status": "painted",
+            "view_ms": 227,
+            "layout_ms": 4488,
+            "painted_ms": 5658,
+            "selection_p95_ms": 104,
+            "unbounded_ms": null
+          }
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 61
+  },
+  {
+    "graph": "scale:400",
+    "entities": 5840,
+    "relations": 7939,
+    "opened": 0,
+    "service_view_ms": 23.3,
+    "repeat": 5,
+    "cases": {
+      "primo grafo": {
+        "status": "painted",
+        "error": null,
+        "view_ms": 44,
+        "view_bytes": 450727,
+        "nodes": 360,
+        "dim": 0,
+        "edges": 851,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 360,
+            "edges": 851,
+            "ms": 4997,
+            "ok": true,
+            "terminated": false,
+            "error": null
+          }
+        ],
+        "layout_ms": 5000,
+        "painted_ms": 6076,
+        "drawn": 5,
+        "drawn_edges": 14,
+        "selection_ms": {
+          "count": 20,
+          "p50": 76,
+          "p95": 98,
+          "max": 137,
+          "all": [
+            81,
+            79,
+            137,
+            98,
+            95,
+            76,
+            75,
+            88,
+            77,
+            88,
+            82,
+            65,
+            64,
+            62,
+            68,
+            76,
+            75,
+            66,
+            65,
+            58
+          ]
+        },
+        "js_heap_mb": 25,
+        "dom_nodes": 8617,
+        "selection_p95_ms": 98,
+        "unbounded_ms": 5660.5,
+        "loads": [
+          {
+            "status": "layout_timeout",
+            "view_ms": 144,
+            "layout_ms": 5000,
+            "painted_ms": null,
+            "selection_p95_ms": null,
+            "unbounded_ms": 5878
+          },
+          {
+            "status": "layout_timeout",
+            "view_ms": 39,
+            "layout_ms": 5000,
+            "painted_ms": null,
+            "selection_p95_ms": null,
+            "unbounded_ms": 6301
+          },
+          {
+            "status": "layout_timeout",
+            "view_ms": 41,
+            "layout_ms": 5000,
+            "painted_ms": null,
+            "selection_p95_ms": null,
+            "unbounded_ms": 5443
+          },
+          {
+            "status": "layout_timeout",
+            "view_ms": 44,
+            "layout_ms": 5002,
+            "painted_ms": null,
+            "selection_p95_ms": null,
+            "unbounded_ms": 4860
+          },
+          {
+            "status": "painted",
+            "view_ms": 47,
+            "layout_ms": 4997,
+            "painted_ms": 6076,
+            "selection_p95_ms": 98,
+            "unbounded_ms": null
+          }
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 61
+  },
+  {
+    "graph": "scale:450",
+    "entities": 6570,
+    "relations": 8901,
+    "opened": 0,
+    "service_view_ms": 23.5,
+    "repeat": 5,
+    "cases": {
+      "primo grafo": {
+        "status": "layout_timeout",
+        "error": "Errore: Impossibile disporre il grafola disposizione ha richiesto più di 5000 msRiprova",
+        "view_ms": 43,
+        "view_bytes": 501049,
+        "nodes": 405,
+        "dim": 0,
+        "edges": 933,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 405,
+            "edges": 933,
+            "ms": 5001,
+            "ok": false,
+            "terminated": true,
+            "error": "terminated"
+          }
+        ],
+        "layout_ms": 5000,
+        "painted_ms": 6044,
+        "drawn": 0,
+        "drawn_edges": 0,
+        "selection_ms": null,
+        "js_heap_mb": 14.9,
+        "dom_nodes": 8755,
+        "unbounded": {
+          "ms": 4850,
+          "error": null
+        },
+        "selection_p95_ms": 95,
+        "unbounded_ms": 5199.0,
+        "loads": [
+          {
+            "status": "layout_timeout",
+            "view_ms": 149,
+            "layout_ms": 5000,
+            "painted_ms": null,
+            "selection_p95_ms": null,
+            "unbounded_ms": 5342
+          },
+          {
+            "status": "painted",
+            "view_ms": 43,
+            "layout_ms": 4874,
+            "painted_ms": 6044,
+            "selection_p95_ms": 95,
+            "unbounded_ms": null
+          },
+          {
+            "status": "layout_timeout",
+            "view_ms": 40,
+            "layout_ms": 5000,
+            "painted_ms": null,
+            "selection_p95_ms": null,
+            "unbounded_ms": 5056
+          },
+          {
+            "status": "layout_timeout",
+            "view_ms": 38,
+            "layout_ms": 5000,
+            "painted_ms": null,
+            "selection_p95_ms": null,
+            "unbounded_ms": 5635
+          },
+          {
+            "status": "layout_timeout",
+            "view_ms": 60,
+            "layout_ms": 5001,
+            "painted_ms": null,
+            "selection_p95_ms": null,
+            "unbounded_ms": 4850
+          }
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 62
+  },
+  {
+    "graph": "dense",
+    "entities": 80001,
+    "relations": 104262,
+    "opened": 0,
+    "service_view_ms": 237.3,
+    "repeat": 5,
+    "cases": {
+      "primo grafo": {
+        "status": "layout_timeout",
+        "error": "Errore: Impossibile disporre il grafola disposizione ha richiesto più di 5000 msRiprova",
+        "view_ms": 334,
+        "view_bytes": 1473233,
+        "nodes": 300,
+        "dim": 0,
+        "edges": 3643,
+        "open": [],
+        "more": [],
+        "layouts": [
+          {
+            "id": 1,
+            "nodes": 300,
+            "edges": 3643,
+            "ms": 5000,
+            "ok": false,
+            "terminated": true,
+            "error": "terminated"
+          }
+        ],
+        "layout_ms": 5000,
+        "painted_ms": null,
+        "drawn": 0,
+        "drawn_edges": 0,
+        "selection_ms": null,
+        "js_heap_mb": 14.7,
+        "dom_nodes": 6568,
+        "unbounded": {
+          "ms": 58145,
+          "error": null
+        },
+        "selection_p95_ms": null,
+        "unbounded_ms": 58145,
+        "loads": [
+          {
+            "status": "layout_timeout",
+            "view_ms": 2152,
+            "layout_ms": 5000,
+            "painted_ms": null,
+            "selection_p95_ms": null,
+            "unbounded_ms": 59577
+          },
+          {
+            "status": "layout_timeout",
+            "view_ms": 334,
+            "layout_ms": 5000,
+            "painted_ms": null,
+            "selection_p95_ms": null,
+            "unbounded_ms": 57986
+          },
+          {
+            "status": "layout_timeout",
+            "view_ms": 337,
+            "layout_ms": 5000,
+            "painted_ms": null,
+            "selection_p95_ms": null,
+            "unbounded_ms": 60000
+          },
+          {
+            "status": "layout_timeout",
+            "view_ms": 312,
+            "layout_ms": 5000,
+            "painted_ms": null,
+            "selection_p95_ms": null,
+            "unbounded_ms": 54332
+          },
+          {
+            "status": "layout_timeout",
+            "view_ms": 292,
+            "layout_ms": 5000,
+            "painted_ms": null,
+            "selection_p95_ms": null,
+            "unbounded_ms": 58145
+          }
+        ]
+      }
+    },
+    "page_errors": [],
+    "browser": "159.0.8154.112 headless",
+    "cores": 4,
+    "fps": 62
+  }
+]

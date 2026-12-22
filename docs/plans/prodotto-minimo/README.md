@@ -7,8 +7,8 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**21 dicembre 2026 · base `develop` a `6259bf1bd`.** Delle 60 attività principali del prodotto minimo, 22 sono chiuse.
-Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, 4 in W2, 13 in W3, 5 in W4 e 12 in W5.
+**22 dicembre 2026 · base `develop` a `9be1405f5`.** Delle 60 attività principali del prodotto minimo, 40 sono chiuse.
+Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, 4 in W3, 4 in W4 e 8 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
 [D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).
@@ -67,6 +67,15 @@ La [PR #159](https://github.com/acaprino/daodan/pull/159) completa D05.2. I [nuo
 
 **W4 · [PR #160](https://github.com/acaprino/daodan/pull/160).** D20.1 e D20.2 completate in anticipo, perché non dipendono da W2 e W3.
 Una risposta non valida del modello lascia aperta la sua domanda e la [mappa prosegue](../../adr/2026-12-21-leave-a-refused-answer-open-and-go-on-with-the-map.md).
+
+**W4, W5 e W7 · 22 dicembre · [PR #162](https://github.com/acaprino/daodan/pull/162).** Otto attività che non aspettano W3.
+D08.1 etichetta [due flussi](../../../benchmarks/minimum-product/README.md#d081--two-flows-from-the-gesture-to-the-effect) dal gesto al dato.
+D08.2 tiene nel grafo le [destinazioni che una chiamata lascia aperte](../../../benchmarks/minimum-product/w4.md). Resta in corso: mancano il confronto con i grafi di riferimento e le osservazioni di D07.4.
+D13.1 misura la [pagina sui grafi reali](../../../benchmarks/codebase-explorer/README.md#real-graphs-on-the-page). Nessun primo grafo dei 238 riferimenti arriva al limite.
+D14.1 conserva l’[identità degli oggetti](../../../benchmarks/project-history/README.md#identities-on-real-revisions) quando la loro riga si sposta.
+D15.1 prepara [tre compiti](../../../benchmarks/map-tasks/README.md) per confrontare un agente con e senza mappa.
+D16.2 segue i [tre formati di segreti mancati](../../../benchmarks/secret-detection/README.md#each-format-at-each-channel-21-december-2026) in ogni canale.
+D19.1 e D21.1 anticipano W7 con due misure sui dati salvati. D21.1 trova che [un solo errore su 132](../../../benchmarks/stack-review/README.md#which-errors-reach-the-model) arriva al modello, quindi D21.2 va ripensata prima di partire.
 
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate
 (W0–W5), le altre 50 vengono dopo (W6–W11).

@@ -1,0 +1,22 @@
+{
+  "callers": {
+    "bookmarks/api/routes.py::BookmarkViewSet.get_queryset": [67],
+    "bookmarks/feeds.py::PublicSharedBookmarksFeed.get_query_set": [129],
+    "bookmarks/feeds.py::SharedBookmarksFeed.get_query_set": [110],
+    "bookmarks/queries.py::query_shared_bookmark_tags": [338],
+    "bookmarks/queries.py::query_shared_bookmark_users": [348],
+    "bookmarks/views/contexts.py::SharedBookmarksContext.get_bookmark_query_set": [118]
+  },
+  "impact": {
+    "bookmarks/api/routes.py::BookmarkViewSet.check": [120],
+    "bookmarks/api/routes.py::BookmarkViewSet.singlefile": [156],
+    "bookmarks/api/serializers.py::BookmarkSerializer.create": [139],
+    "bookmarks/api/serializers.py::BookmarkSerializer.update": [160],
+    "bookmarks/forms.py::BookmarkForm.save": [95, 97],
+    "bookmarks/services/bookmarks.py::_update_bookmark_tags": [231],
+    "bookmarks/services/bookmarks.py::create_bookmark": [25, 37],
+    "bookmarks/services/bookmarks.py::update_bookmark": [60],
+    "bookmarks/views/bookmarks.py::edit": [246],
+    "bookmarks/views/bookmarks.py::new": [225]
+  }
+}

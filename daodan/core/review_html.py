@@ -249,6 +249,8 @@ def render(findings, gaps, title="Review findings", root=None, verified=True, ac
     # Adjacent findings share one scan (including a failure) for this page alone.
     @functools.lru_cache(maxsize=1)
     def read_lines(path: Path, cited: str) -> list[str] | str:
+        if secret_mask.key_store(path.read_bytes()):
+            return "a PKCS#12 key store is withheld whole."
         source = path.read_text(encoding="utf-8", errors="replace")
         real = path.relative_to(root.resolve()).as_posix()
         try:

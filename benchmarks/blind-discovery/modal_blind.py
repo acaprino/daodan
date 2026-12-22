@@ -130,7 +130,7 @@ def main(
             if _driven(vm, "prepare", {"run_commands": run_commands, "commit": commit}, PREPARE_SECONDS):
                 raise SystemExit("the preparation failed: its output is above")
             packed = vm.exec("tar", "-C", "/work", "--exclude=analysis/source/.git", "-czf", str(HANDOFF),
-                             "analysis", "prepared-run", "prepared.json", timeout=1200)
+                             "analysis", "prepared-run", "prepared.json", "stack-records", timeout=1200)
             if packed.wait():
                 raise SystemExit(f"the prepared run was not packed: {packed.stderr.read()[-1000:]}")
             kept.parent.mkdir(parents=True, exist_ok=True)

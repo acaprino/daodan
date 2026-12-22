@@ -88,6 +88,9 @@ included.
    - `linked` counts answered calls before profile expansion and edge deduplication. Two calls on the
      same line count twice even if the display shows one edge. One call dispatched to two profiles counts
      once. The gap count is `called - linked`. The per-call details stay in `flow-links.json`.
+   - A call Step 5 [leaves open](05-link-calls.md) keeps the link to its declaration, when one is proved, and goes in
+     `undecided` with its candidates. It is no route and no gap of the step: the flows that reach it carry it
+     ([decision](../../adr/2026-12-21-keep-the-destinations-a-call-leaves-open-beside-the-links.md)).
 5. **Give the verdict.** `failed` when the module graph is not fresh; `partial` when a gap of the step remains or
    Step 7 reported `ui_gaps`; else `ready`. When observation was switched off, Step 8 skips its coverage checks.
    The event carries `assembly`, each language's `{state, engine}` and Step 7's `ui_controls` and

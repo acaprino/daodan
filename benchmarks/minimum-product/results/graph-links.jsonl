@@ -1,0 +1,9 @@
+{"case": "ardalis-cleanarchitecture", "commit": "ecf2f4df89199e5d9e101484c990a6652bcf9065", "edges": 125, "open": 0, "sha256": "2e9be5134c1e0b82ce890fd7dd939081cea43c6d0df241c9da4c31d6281d1135"}
+{"case": "atuin", "commit": "fd95859eb5caf78850914493641c56f1f7481312", "edges": 3897, "open": 0, "sha256": "d7264e50d66fa475a9bcbc4d6dcb55a63921f304f809ea950dca4bffd180bf3f"}
+{"case": "chi", "commit": "c64ed7d6635f33a8b2feaff7dcfa55677023ac7d", "edges": 231, "open": 0, "sha256": "734f8a190f1dd18e32a26202a1c765310505388932e634ab156d567ccdd275c9"}
+{"case": "cjson", "commit": "6d9f2443ab071f86e5d9b43025a40929ec41c46c", "edges": 1704, "open": 93, "sha256": "fe46cabed2a1fc091ec6b385145eea57f373c4232b49a36bcf8b5dadca51ec9a"}
+{"case": "javapoet", "commit": "b9017a9503b76e11b4ad4c1a9f050e2d29112cb0", "edges": 288, "open": 18, "sha256": "b9af17ba1284f97d67aa801ee02b48274cc05b95a91edbedb3d312617dda3f5b"}
+{"case": "klaxon", "commit": "1173bdc568a6d339b45cf24a6a9c5c2f6847f42d", "edges": 302, "open": 4, "sha256": "e8f363c50174ce457ef0b80693e13575575baefea28fd8c3ddeaf5ce238924c8"}
+{"case": "linkding", "commit": "27b7303baf41bb28babc610ac8eaa486e1ddfab5", "edges": 1958, "open": 0, "sha256": "42b61012ef5009dd88e89ffe15f8f06f071bad09e0fa60d63a3c2cf7bbc9927c"}
+{"case": "normcap", "commit": "acaccb7604d548a56d80a91209647026ec1a9165", "edges": 536, "open": 0, "sha256": "34e1ff8179ad9094220f3d0b72795341ef3a0db9aae51f6d98d7476e35db93a8"}
+{"case": "tinyxml2", "commit": "9148bdf719e997d1f474be6bcc7943881046dba1", "edges": 313, "open": 0, "sha256": "528e8e159f9d9c12e3192ab6b578b70f9eb338c3826008e46b851371bfdf0dc9"}

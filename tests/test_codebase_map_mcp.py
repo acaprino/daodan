@@ -1165,6 +1165,13 @@ class SystemMapServiceTests(unittest.TestCase):
         self.assertNotIn(second["to"], page()["nodes"])
         truncated = flows.trace(links, start, "from", max_edges=0)
         self.assertEqual(flow_evidence.trace_gaps(truncated)[0]["site"], first["site"])
+        links["undecided"] = [{"site": f"client.ts:{line}", "symbol": start, "reason": "call to go: undecided destination",
+                               "candidates": ["db.py::save", "db.py::keep"]} for line in (2, 3)]
+        result = page()
+        self.assertEqual((len(result["gaps"]), result["evidence_summary"]["gap_count"]), (1, 3))
+        first["confidence"] = "confirmed"
+        links["undecided"] *= 2
+        self.assertEqual(page()["gaps"][0]["kind"], "conflict")  # an open call never hides a divergence at the cut
 
     def test_trace_answers_one_flow_and_its_uncertain_alternatives_and_records_nothing(self):
         badge, snapshot_dir = "app/web/badge.ts::renderBadge", Path(self.temporary.name).resolve() / ".daodan/map/runs/system/snapshot"
@@ -1186,6 +1193,10 @@ class SystemMapServiceTests(unittest.TestCase):
         self.assertTrue(asked["edges"])
         self.assertTrue(all("uncertain_steps" in edge for edge in asked["edges"]))
         self.assertEqual(len(self.service.trace("system", badge, direction="to", limit=1, uncertain=True)["edges"]), 1)
+        with mock.patch("daodan.core.flows.cached_links", return_value={"edges": [], "undecided": [], "gaps": [
+                {"site": f"app/web/badge.ts:{line}", "symbol": badge, "reason": "r"} for line in range(3)]}):
+            cut = self.service.trace("system", badge, limit=2, uncertain=True)
+        self.assertEqual((len(cut["gaps"]), cut["gap_count"]), (2, 3))
         for refused, options in (("from or to", {"direction": "through", "uncertain": True}),
                                  ("level codice", {"level": "dati", "uncertain": True}),
                                  ("from, to or through", {"direction": "around"}),

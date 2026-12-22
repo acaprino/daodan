@@ -921,7 +921,9 @@ class MapService:
                         _write(recorded, proposed)
             if entry_offset is not None:
                 return system_brief.candidate_page(entries.cached_syntax(manifest.path), run_id, entry_offset, limit)
+            from daodan.core import premap
             if shape_offset is not None:
+                premap.current(manifest.path)  # as `next_question` below: without it no answer reaches a link
                 question, _ = flow_questions.page(manifest.path, saved_rules, shape_offset, limit)
                 return {"status": "ok", "run_id": run_id, **question}
             if (ready or about is not None or map is not None or ask_paths or trace_decision is not None
@@ -959,6 +961,8 @@ class MapService:
                     if len(preview) < len(units):
                         answer["technologies_remaining"] = len(units) - len(preview)
                         answer["technologies_lookup"] = "Read codebase_map_stack by module for the remaining evidence."
+                except premap.Unavailable as error:
+                    answer["blocked"] = str(error)  # rules would be recorded, and none could be applied
                 except Exception as error:  # noqa: BLE001 - the rule format is the answer; the technologies help
                     answer["technologies_unavailable"] = f"{type(error).__name__}: {error}"[:400]
                 if brief:
@@ -981,7 +985,8 @@ class MapService:
                                    for name, store in list(links["stores"].items())[:limit]},
                         "store_count": len(links["stores"]),
                         "gaps": [{**item, **flow_evidence.gap(item, "link")} for item in links["gaps"][:limit]],
-                        "gap_count": len(links["gaps"]), "external": links["external"],
+                        "gap_count": len(links["gaps"]), "undecided_count": len(links["undecided"]),
+                        "external": links["external"],
                         **self._sources(links, limit)}
             flow = flow_model.trace(links, start, direction)
             if direction != "through":
@@ -1014,15 +1019,17 @@ class MapService:
 
     @staticmethod
     def _flow_page(flow, direction, level, limit, manifest):
-        """A trace as a tool answers it: at `level`, its first `limit` records and the count of all of them."""
+        """A trace as a tool answers it: at `level`, its first `limit` links and gaps and the count of all of them
+        (`edge_count`, `gap_count` of the summary)."""
         from daodan.core import flows as flow_model
         if direction == "through":
             for records in ("entries", "incomplete_entries"):
                 flow[records + "_count"] = len(flow[records])
                 flow[records] = flow[records][:limit]
             return flow
-        gaps = flow_evidence.trace_gaps(flow, keep_edges=True)
-        flow = {**flow, "evidence_summary": flow_evidence.summary(flow["edges"], gaps), "gaps": gaps}
+        gaps = sorted(flow_evidence.trace_gaps(flow, keep_edges=True),  # the cut keeps a divergence and the stop
+                      key=lambda gap: gap.get("kind") not in ("limit", "conflict"))
+        flow = {**flow, "evidence_summary": flow_evidence.summary(flow["edges"], gaps), "gaps": gaps[:limit]}
         flow = flow_model.at_level(flow, level, flow_model.file_modules(manifest) if level == "moduli" else {})
         flow["edge_count"] = len(flow["edges"])
         flow["edges"] = flow["edges"][:limit]
@@ -1035,7 +1042,8 @@ class MapService:
 
         With `uncertain` the answer is `flows.investigate` (`docs/specs/proposed/uncertain-paths.md`): the alternatives
         a trace stops at are followed too, each link with its `uncertain_steps`, the cheapest `limit` kept and `cut`
-        counting the rest. It has no `complete` and one level: a link merged for another level has no count of its own.
+        counting the rest, with the first `limit` gaps and `gap_count`. It has no `complete` and one level: a link
+        merged for another level has no count of its own.
         """
         from daodan.core import flows as flow_model
         if not isinstance(start, str) or not start.strip() or len(start) > 1000:
@@ -1052,8 +1060,11 @@ class MapService:
             recorded = manifest.path.with_name("flow-rules.json")
             rules = flow_model.load_rules(recorded) if recorded.is_file() else []
             links = flow_model.cached_links(manifest.path, rules)
-            flow = (flow_model.investigate(links, start, direction, max_edges=limit) if uncertain
-                    else self._flow_page(flow_model.trace(links, start, direction), direction, level, limit, manifest.path))
+            if uncertain:
+                flow = flow_model.investigate(links, start, direction, max_edges=limit)
+                flow = {**flow, "gaps": flow["gaps"][:limit], "gap_count": len(flow["gaps"])}
+            else:
+                flow = self._flow_page(flow_model.trace(links, start, direction), direction, level, limit, manifest.path)
             return {"status": "ok", "run_id": run_id, **self._sources(links, limit), **flow}
 
     def reserve_question(self, run_id, card_id, budget=None):

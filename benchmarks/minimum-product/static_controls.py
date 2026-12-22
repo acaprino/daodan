@@ -10,7 +10,7 @@ sys.path.insert(0, str(HERE))
 
 from inventory import git, pinned_checkout, put, table  # noqa: E402
 from calls import labelled_site  # noqa: E402
-from entry_measure import compare  # noqa: E402
+from entry_measure import compare, site  # noqa: E402
 from daodan.core import code_graph, edge_view, entries, snapshot  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
@@ -84,8 +84,20 @@ def interface_controls(directory, pins):
             yield {"kind": "interface", **row, "commit": pins[case], "result": result}
 
 
+def flow_citations(directory, pins):
+    """D08.1. Each step of a flow quotes its line exactly at the pinned commit."""
+    for row in table("flows.tsv"):
+        case, (path, line) = row["case"], site(row["site"])
+        source = git(pinned_checkout(directory, case, pins[case]), "show", f"{pins[case]}:{path}").decode()
+        if row["has"] not in source.splitlines()[line - 1]:
+            raise ValueError(f"{case}: {row['site']} does not hold {row['has']}")
+        yield {"kind": "flow", "case": case, "commit": pins[case], "step": row["step"], "turn": row["turn"],
+               "file": path, "line": line, "result": "located"}
+
+
 def measure(directory):
     pins = {row["case"]: row["commit"] for row in table("cases.tsv") if row["languages"] != "-"}
+    yield from flow_citations(directory, pins)
     yield from interface_controls(directory, pins)
     for row in table("calls.tsv"):
         kind = "omission" if row["scenario"] == "no-document" else "site"

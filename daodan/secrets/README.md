@@ -31,6 +31,8 @@ read the text only. Each finding has a stable Daodan ID and a character range. [
 units with asterisks and keeps line breaks. A corrupt or empty catalog stops disclosure; it is read once per process,
 so each later text is the same `Gap` without compiling it again. Any other failure of the engine is a `Gap` too, and a
 check that raises (Python's `json` refuses a nesting that JavaScript's `JSON.parse` reads) keeps its match masked.
+The rules read text. A PKCS#12 key store encrypts its key, so `secret_mask.key_store` tells it by its first bytes and
+a review withholds it whole. Betterleaks's `pkcs12-file`, a rule on file paths, stays refused.
 
 The hand-maintained [register](data/secret-rules.json) uses schema `daodan/secret-rules/v3`. Its
 `identities` map each credential type to the origins that recognize it. For example, `github.pat`
@@ -241,4 +243,5 @@ and the sha256 guard on Secretlint's sources.
 reports and what it refuses) and keys rebuilt at run time as upstream's generators write them, with the Marvin32
 checksum checked on upstream's own vectors: each masked whole under its identity, and the same characters without
 their signature or their edges not masked.
+`tests/test_secrets_channels.py` holds the formats the corpus measure had missed, each at every guarded channel.
 `tests/test_codebase_map_secret_files.py` holds that the walk and the snapshot leave no file out for its name.

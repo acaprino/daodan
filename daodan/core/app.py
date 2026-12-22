@@ -1337,6 +1337,8 @@ class App:
             if needs.get("status") != "needs_rules":
                 recorded = self._counted(needs)  # the rules an unfinished session left keep its cause
                 return {**recorded, "cause": recorded["cause"] or unfinished}
+            if blocked := needs.get("blocked"):  # the engine would write rules that nothing can apply
+                return {"state": "failed", "cause": blocked}
             technologies = needs.get("technologies") or needs.get("technologies_unavailable")
             if "technologies_remaining" in needs:
                 technologies = {"units": needs["technologies"], "remaining": needs["technologies_remaining"],

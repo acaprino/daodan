@@ -274,6 +274,8 @@ def _read_text_for_scan(path: Path) -> tuple[str | None, str | None]:
         data = path.read_bytes()
     except OSError as error:
         return None, f"unreadable ({error})"
+    if secret_mask.key_store(data):
+        return None, secret_mask.KEY_STORE
     return data.decode("utf-8", errors="replace"), None
 
 
@@ -329,8 +331,11 @@ def _scan_read_live(raw_path: str, target: Path) -> str | None:
         data = resolved.read_bytes()
     except OSError as error:
         return f"Blocked Read on {raw_path!r}: unable to verify it for secrets ({error})."
-    # A NUL byte is no reason to skip the check: UTF-16 text has one beside each ASCII character, and a key store
-    # (`.p12`) holds its key in text among binary bytes. `secret_mask` reads through both.
+    if secret_mask.key_store(data):
+        return (f"Blocked Read on {raw_path!r}: a PKCS#12 key store [{secret_mask.KEY_STORE}] is withheld whole, as the "
+                "secret check cannot read what it encrypts.")
+    # A NUL byte is no reason to skip the check: UTF-16 text has one beside each ASCII character, and a binary can hold
+    # a secret in text among its bytes. `secret_mask` reads through both.
     text = data.decode("utf-8", errors="replace")
     try:  # under the file's name and the one it is read by (a link): a rule can read a file for its name
         checked = secret_mask.masked(text, resolved.as_posix(), target.as_posix())
@@ -457,7 +462,9 @@ def evaluate(event: dict, *, env: dict | None = None) -> str | None:
 
 def scan_target(root: Path, *, skip_rels: set[str] | None = None) -> tuple[list[str], dict[str, list[int]], dict]:
     """Walk `root` under Daodan's Perimeter and check its files for secrets: the files it flags are forbidden, and so
-    are those too large for the check (`Read` refuses them; `Grep` would open them unchecked).
+    are those too large for the check (`Read` refuses them; `Grep` would open them unchecked). A PKCS#12 key store
+    (`secret_mask.key_store`) is a finding and no known clean file, so the live check refuses it to `Read`. It is not
+    forbidden: a `Grep` prints no line of a binary, and a forbidden file would stop every one of the folders above it.
 
     Returns `(forbidden_rel_paths, scanned_files_stat_map, secretlint_summary)`.
     Never opens explicitly forbidden files (`skip_rels`) and never includes secret contents in any returned structure.
@@ -466,6 +473,7 @@ def scan_target(root: Path, *, skip_rels: set[str] | None = None) -> tuple[list[
     skip_keys = {_rel_key(r) for r in (skip_rels or ())}
     text_items: list[tuple[str, str]] = []
     stat_map: dict[str, list[int]] = {}
+    stores: list[str] = []
     unchecked: list[str] = []
     rel_base = resolved_root.parent if resolved_root.is_file() else resolved_root
 
@@ -483,6 +491,8 @@ def scan_target(root: Path, *, skip_rels: set[str] | None = None) -> tuple[list[
             text, skip = _read_text_for_scan(path)
             if skip is not None and skip.startswith(OVERSIZED):
                 unchecked.append(rel)
+            if skip == secret_mask.KEY_STORE:
+                stores.append(rel)
             if skip is not None or text is None:
                 continue
             try:
@@ -493,7 +503,7 @@ def scan_target(root: Path, *, skip_rels: set[str] | None = None) -> tuple[list[
             stat_map[rel] = [st.st_mtime_ns, st.st_size]
 
     try:
-        hits = secret_mask.scan_texts(text_items)
+        hits = {**secret_mask.scan_texts(text_items), **{rel: [secret_mask.KEY_STORE] for rel in stores}}
     except Gap as error:
         summary = {"status": "gap", "error": str(error), "remedy": error.remedy, "scanned_files": 0, "flagged_files": 0}
         return [], {}, summary
@@ -507,7 +517,7 @@ def scan_target(root: Path, *, skip_rels: set[str] | None = None) -> tuple[list[
         "unchecked_files": len(unchecked),
         "findings": [{"path": rel, "kinds": kinds} for rel, kinds in sorted(hits.items())],
     }
-    return [*hits, *unchecked], stat_map, summary
+    return [*(rel for rel in hits if rel not in stores), *unchecked], stat_map, summary
 
 
 def write_policy(out: Path, root: Path, writable: list[Path],

@@ -161,6 +161,35 @@ def _read_alike(name: str, other: str) -> bool:
                              and not read_by_name(name) and not read_by_name(other))
 
 
+KEY_STORE = "private-key.pkcs12"  # the kind of a file `key_store` tells, beside the IDs of the engine's rules
+
+# How a PKCS#12 store opens (RFC 7292, section 4, `PFX`): a SEQUENCE that holds version 3 and a ContentInfo of PKCS#7
+# `data` or `signedData`, each length in DER or BER. Evaluated: Betterleaks's `pkcs12-file`, in the pinned catalogue,
+# reads the path alone (no file is judged by its name, and Java writes PKCS#12 under any); Secretlint's `gcp` check of a
+# `.p12` tells only Google's own stores, by their password `notasecret`; cryptography's `load_pkcs12` runs the key
+# derivation with the iteration count the file itself gives before it says that a password is wrong, so a file could
+# hold the review guard for minutes; its `asn1` module reads DER alone and is newer than the cryptography 43 that
+# `pyproject.toml` takes.
+_PKCS7 = bytes.fromhex("06092a864886f70d0107")
+_OPENS = ((b"\x02\x01\x03",), (_PKCS7 + b"\x01", _PKCS7 + b"\x02"))  # what each of the two SEQUENCEs starts with
+
+
+def key_store(data: bytes) -> bool:
+    """Whether `data`, the bytes of a file, is a PKCS#12 key store (`.p12`, `.pfx`), told by how it opens and never by
+    its name. Its private key is encrypted, often under a password the project states, so no rule reads it: the review
+    guard and the review page withhold the whole of such a file. The compressed or encrypted parts of any other binary
+    stay unread too, and nothing says so: `secrets-and-masking.md`, «Known secret holes»."""
+    at = 0
+    for starts in _OPENS:
+        if data[at:at + 1] != b"\x30" or len(data) < at + 2 or data[at + 1] > 0x84:
+            return False
+        at += 2 + max(0, data[at + 1] - 0x80)  # a length above 0x7f says in how many bytes it goes on; 0x80, none
+        if not data.startswith(starts, at):
+            return False
+        at += len(starts[0])
+    return True
+
+
 UNAVAILABLE = "Project content withheld: the secret check could not verify the response."
 
 

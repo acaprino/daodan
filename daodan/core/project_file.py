@@ -681,9 +681,7 @@ def _join(db: sqlite3.Connection, current: int, now: dict[str, dict], provisiona
     def moved(value):
         return swap.get(value, value)
 
-    resolved = [conflict for conflict, edit, provenance in db.execute(
-        "SELECT c.conflict_id, e.object_id, c.incoming_provenance FROM conflicts AS c JOIN manual_edits AS e USING (edit_id)"
-        " WHERE c.resolved_rev IS NULL") if edit == same and json.loads(provenance).get("object") == "removed"]
+    resolved = taken_away(db).get(same, [])
     pending = {edit: value for edit, value in _open_conflicts(db, current).items()}
     for conflict in resolved:
         (edit,) = db.execute("SELECT edit_id FROM conflicts WHERE conflict_id = ?", (conflict,)).fetchone()
@@ -811,6 +809,18 @@ def _open_conflicts(db: sqlite3.Connection, rev: int) -> dict[int, dict]:
     return {edit: json.loads(incoming) for edit, incoming in db.execute(
         "SELECT edit_id, incoming_json FROM conflicts WHERE detected_rev <= ? AND (resolved_rev IS NULL OR ? < resolved_rev)",
         (rev, rev))}
+
+
+def taken_away(db: sqlite3.Connection) -> dict[str, list[int]]:
+    """Object id -> its open conflicts, for the objects an analysis no longer found and that stay for a person's
+    choices (`_merge_all`)."""
+    out: dict[str, list[int]] = {}
+    for conflict, object_id, provenance in db.execute(
+            "SELECT c.conflict_id, e.object_id, c.incoming_provenance FROM conflicts AS c JOIN manual_edits AS e USING (edit_id)"
+            " WHERE c.resolved_rev IS NULL"):
+        if json.loads(provenance).get("object") == "removed":
+            out.setdefault(object_id, []).append(conflict)
+    return out
 
 
 def _field_key(pointer: str) -> str:

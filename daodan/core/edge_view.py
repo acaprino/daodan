@@ -18,6 +18,7 @@ Standard library only.
 """
 from __future__ import annotations
 
+from collections import defaultdict
 from contextlib import ExitStack
 from pathlib import Path
 import sys
@@ -36,6 +37,7 @@ __all__ = [
     "classify_target_kind",
     "generators",
     "load_edge_view",
+    "undecided",
 ]
 
 EDGE_VIEW_SCHEMA = "daodan/edge-view/v1"
@@ -51,6 +53,25 @@ def call_ends(ref: dict):
         yield {"target_id": target, "confidence": ref.get("confidence") or "confirmed", "resolver": ref.get("resolver"), **flag}
     for end in observed:
         yield {**end, **flag}
+
+
+def undecided(ref: dict) -> dict | None:
+    """What the static analysis leaves open at a call: the project destinations it names and does not choose among
+    (`target_ids`, empty when it knows only the declaration), why, and the tool that says so. A run changes nothing
+    here: an end it saw is an edge of its own (`call_ends`), and an answer only runs give has no static alternative."""
+    if (ref["resolution"] == "resolved" and ref.get("target_kind") in ("interface", "protocol")
+            and not ref.get("declaration_id")):  # the lexical resolver alone: it looks for no implementation
+        found = {"target_ids": [], "reason": "declaration-only", "resolver": ref["resolver"]}
+    elif ref.get("implementation_gap"):
+        found = {"target_ids": ref["implementation_candidates"], "reason": ref["implementation_gap"],
+                 # The analyzer, last, where the lexical resolver agrees with it; none proves a contract of a package.
+                 "resolver": (ref["provenance"] or [ref["resolver"]])[-1]}
+    elif candidate := ref.get("engine_candidate"):
+        found = {"target_ids": candidate.get("target_ids") or [i for i in [candidate["target_id"]] if i],
+                 "reason": candidate["verdict"] or "uncertain", "resolver": candidate["resolver"]}
+    else:
+        return None
+    return None if found["resolver"] in {end["resolver"] for end in ref.get("observations", ())} else found
 
 
 GENERATORS = ("analysis", "model", "run")  # who generated a link, in the order a link lists them
@@ -90,107 +111,71 @@ def uncertainty(evidence: dict) -> str | None:
         return "unproved destination"
     return None
 
-_PROTOCOL_BASES = frozenset({"Protocol", "typing.Protocol", "typing_extensions.Protocol"})
-_ABC_BASES = frozenset({"ABC", "abc.ABC", "ABCMeta", "abc.ABCMeta"})
-_ABSTRACT_DECORATORS = frozenset({
-    "abstractmethod", "abc.abstractmethod",
-    "abstractclassmethod", "abc.abstractclassmethod",
-    "abstractstaticmethod", "abc.abstractstaticmethod",
-    "abstractproperty", "abc.abstractproperty",
-})
+_PROTOCOLS = frozenset({"typing.Protocol", "typing_extensions.Protocol"})
+_ABSTRACT = frozenset({"abc.abstractmethod", "abc.abstractclassmethod", "abc.abstractstaticmethod", "abc.abstractproperty"})
 
 
-def _is_protocol_base(base: str) -> bool:
-    cleaned = base.split("[", 1)[0].strip()
-    return cleaned in _PROTOCOL_BASES or cleaned.endswith(".Protocol")
+def _python_names(sem_db):
+    """`full_name(file, dotted)`: what a Python name stands for, through the file's imports and those of the project's
+    modules they lead to. A name no import binds stays as written."""
+    python = "file IN (SELECT file FROM sem_coverage WHERE language='python')"
+    imports = {(file, name): _unpack(blob) for file, name, blob in sem_db.execute(
+        f"SELECT file, name, payload FROM sem_bindings WHERE kind='import' AND {python}")}
+    modules = defaultdict(list)
+    for file, module, target in sem_db.execute(f"SELECT file, module, target FROM sem_modules WHERE {python}"):
+        modules[file, module].append(target)
 
+    def full_name(file: str, dotted: str, seen=frozenset()) -> str:
+        head, _, rest = dotted.partition(".")
+        bound = imports.get((file, head))
+        if bound is None or (file, dotted) in seen:
+            return dotted
+        name = ".".join(part for part in ("" if bound["mode"] == "namespace" else bound["imported"], rest) if part)
+        found = modules.get((file, bound["module"]), ())
+        if name and len(found) == 1:
+            return full_name(found[0], name, seen | {(file, dotted)})
+        return f"{bound['module']}.{name}" if name else bound["module"]
 
-def _is_abc_base(base: str) -> bool:
-    cleaned = base.split("[", 1)[0].strip()
-    if cleaned in _ABC_BASES or cleaned.endswith(".ABC"):
-        return True
-    if "metaclass=" in cleaned:
-        _, _, meta = cleaned.partition("metaclass=")
-        meta = meta.strip()
-        return meta in _ABC_BASES or meta.endswith(".ABCMeta")
-    return False
-
-
-def _is_abstract_decorator(decorator: str) -> bool:
-    cleaned = decorator.split("(", 1)[0].strip().lstrip("@")
-    return cleaned in _ABSTRACT_DECORATORS or cleaned.endswith(".abstractmethod")
+    return full_name
 
 
 def _build_target_kinds(store: SnapshotStore, sem_db) -> dict[str, str]:
-    """Classify each callable/class declaration as protocol, interface or concrete."""
-    scopes: dict[tuple[str, str], dict] = {}
-    for file_rel, scope_id, blob in sem_db.execute("SELECT file, id, payload FROM sem_scopes"):
-        scopes[(file_rel, scope_id)] = _unpack(blob)
-
-    declarations: dict[str, dict] = {}
+    """What a call of each callable or class goes through: `protocol` or `interface` where the declaration leaves the
+    body that runs to another, else `concrete`. A declaration without a body, a function of a Python stub (`.pyi`) and a
+    Python abstract method are an `interface`, a method without behaviour in a `typing.Protocol` is a `protocol`. A call
+    of a class or of an enum's variant builds it."""
     # A method is a target like a function: an engine edge to it must reach the view.
-    for decl_id, file_rel, kind, blob in sem_db.execute(
-        "SELECT id, file, kind, payload FROM sem_declarations WHERE kind IN ('function','method','class')"
-    ):
-        payload = _unpack(blob)
-        payload["file"] = file_rel
-        payload["kind"] = "function" if kind == "method" else kind
-        declarations[decl_id] = payload
-
+    declarations = {decl_id: {**_unpack(blob), "file": file} for decl_id, file, blob in sem_db.execute(
+        "SELECT id, file, payload FROM sem_declarations WHERE kind IN ('function','method','class')")}
+    owners = {(file, scope_id): f"{file}::{scope['declaration']}" for file, scope_id, blob in sem_db.execute(
+        "SELECT file, id, payload FROM sem_scopes")
+        if (scope := _unpack(blob)).get("kind") == "class" and scope.get("declaration")}
+    full_name = _python_names(sem_db)
     file_symbols: dict[str, dict] = {}
 
-    def symbols_for(file_rel: str) -> dict:
-        if file_rel not in file_symbols:
-            entry = store.get_file(file_rel, semantic=False) or {}
-            file_symbols[file_rel] = entry.get("symbols") or {}
-        return file_symbols[file_rel]
+    def written(decl: dict, key: str) -> set[str]:
+        """The full names of the `bases` or `decorators` of a Python declaration, without subscript or arguments."""
+        file = decl["file"]
+        if file not in file_symbols:
+            file_symbols[file] = (store.get_file(file, semantic=False) or {}).get("symbols") or {}
+        symbol = file_symbols[file].get(decl.get("qualified_name") or decl["name"]) or {}
+        return {full_name(file, text.split("[", 1)[0].split("(", 1)[0])
+                for signature in symbol.get("signatures") or () if isinstance(signature, dict)
+                for text in signature.get(key) or ()}
 
-    def class_kind(decl_id: str) -> str:
-        decl = declarations.get(decl_id)
-        if not decl:
-            return "concrete"
-        bases = list(decl.get("bases") or ())
-        sym = symbols_for(decl["file"]).get(decl.get("qualified_name") or decl.get("name")) or {}
-        for sig in sym.get("signatures") or ():
-            if isinstance(sig, dict):
-                for base in sig.get("bases") or ():
-                    if base not in bases:
-                        bases.append(base)
-        if any(_is_protocol_base(base) for base in bases):
-            return "protocol"
-        if any(_is_abc_base(base) for base in bases):
-            return "interface"
-        return "concrete"
-
-    kinds: dict[str, str] = {}
+    protocols = {decl_id for decl_id in set(owners.values()) if (decl := declarations.get(decl_id))
+                 and "bases_complete" in decl and written(decl, "bases") & _PROTOCOLS}
+    kinds = {}
     for decl_id, decl in declarations.items():
-        if decl.get("kind") == "class":
-            kinds[decl_id] = class_kind(decl_id)
-            continue
         if decl.get("contract"):
-            # A method an interface, a trait or a type declares: the call goes through a contract.
+            kinds[decl_id] = "concrete" if decl.get("variant") else "interface"
+        elif decl.get("decorated") and written(decl, "decorators") & _ABSTRACT:
             kinds[decl_id] = "interface"
-            continue
-        file_rel = decl["file"]
-        scope_info = scopes.get((file_rel, decl.get("scope")))
-        owner_class_id = None
-        if scope_info and scope_info.get("kind") == "class" and scope_info.get("declaration"):
-            owner_class_id = f"{file_rel}::{scope_info['declaration']}"
-        owner_kind = class_kind(owner_class_id) if owner_class_id else "concrete"
-        if owner_kind == "protocol":
+        elif not decl.get("trivial", True):  # a snapshot saved before the reader recorded it keeps the open call
+            kinds[decl_id] = "concrete"
+        elif owners.get((decl["file"], decl["scope"])) in protocols:
             kinds[decl_id] = "protocol"
-            continue
-        qname = decl.get("qualified_name") or decl.get("name")
-        sym = symbols_for(file_rel).get(qname) or symbols_for(file_rel).get(decl.get("name")) or {}
-        decorators = [
-            dec
-            for sig in sym.get("signatures") or ()
-            if isinstance(sig, dict)
-            for dec in (sig.get("decorators") or ())
-        ]
-        if any(_is_abstract_decorator(dec) for dec in decorators):
-            kinds[decl_id] = "interface"
-        elif owner_kind == "interface" and decl.get("decorated"):
+        elif "trivial" in decl and decl["file"].endswith(".pyi"):
             kinds[decl_id] = "interface"
         else:
             kinds[decl_id] = "concrete"
@@ -198,7 +183,7 @@ def _build_target_kinds(store: SnapshotStore, sem_db) -> dict[str, str]:
 
 
 def classify_target_kind(store: SnapshotStore, target_id: str | None) -> str | None:
-    """Return `protocol`, `interface` or `concrete` for one declaration ID."""
+    """Return `protocol`, `interface` or `concrete` for one declaration ID (`_build_target_kinds`)."""
     if not target_id:
         return None
     with semantic_store.semantic_reader(store) as sem_db:
@@ -211,7 +196,8 @@ def _store_answer(rows, target_kinds: dict, *, complete: bool = True) -> dict | 
     A direct callable end is the target; a contract with one project implementation in a complete index and no
     external end points to the implementation; several callable ends, or an uncertain one, are a
     candidate; with only external ends the reference is external, and `external_symbols` lists the symbol of each
-    (`external` keeps the first end's package); with only values it stays unresolved, `project-value`, and the one
+    (`external` keeps the first end's package); one project implementation beside them, of a contract outside
+    the project, is a candidate of that answer; with only values it stays unresolved, `project-value`, and the one
     kind the ends share is `detail`. A dead end, or a target outside the declarations, answers nothing.
     """
     rows = [row for row in rows if row["verdict"] != "dead-end" and not (
@@ -261,6 +247,8 @@ def _store_answer(rows, target_kinds: dict, *, complete: bool = True) -> dict | 
                   "reason": external[0]["payload"].get("reason") or "external"}
         if len(external) == len(sure):  # no end of another class beside them: the symbols name the whole answer
             answer["external_symbols"] = sorted({row["symbol"] for row in external if row.get("symbol")})
+        if implemented:  # one: several are `several-targets` above
+            answer["dispatch"] = {"implementation_candidates": implemented, "implementation_gap": "external-alternative"}
         return answer
     values = [row for row in sure if row["verdict"] == "project-value"]
     answer = {"target": None, "row": sure[0], "reason": "project-value" if values else sure[0]["verdict"]}
@@ -492,7 +480,7 @@ def load_edge_view(
                     if kind == "read" and "detail" in answer:
                         record["detail"] = answer["detail"]
 
-                if record["target_id"] and record["target_id"] == found:
+                if record["target_id"] == found:  # the store's answer stands, a target or none
                     record.update(answer.get("dispatch", {}))
             if kind == "read":
                 reads.append(record)

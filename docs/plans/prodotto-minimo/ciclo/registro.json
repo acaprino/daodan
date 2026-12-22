@@ -2715,18 +2715,30 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "22 dicembre 2026. PR #162. Due flussi etichettati dal gesto al dato, su Robot Shop e Linkding, ciascuno con un controllo negativo in cui la conferma appare e l’effetto manca. Letti dal sorgente ai commit fissati. Nessuna corsa: le osservazioni sono di D11.3 e D08.3.",
    "criteri": [
     {
      "testo": "I due flussi attesi e il controllo negativo sono accanto alla scheda di D28.1, ogni passaggio con riferimento e condizione",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Ogni riga di flows.tsv ha file, linea, testo e condizione. static_controls.py controlla che ogni linea citata contenga il suo testo, test_flows.py che ogni controllo negativo conservi la conferma e perda l’effetto."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/162",
+    "benchmarks/minimum-product/flows.tsv",
+    "benchmarks/minimum-product/README.md"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 45,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "22 dicembre 2026. PR #162. Due flussi etichettati dal gesto al dato, su Robot Shop e Linkding, ciascuno con un controllo negativo in cui la conferma appare e l’effetto manca. Letti dal sorgente ai commit fissati. Nessuna corsa: le osservazioni sono di D11.3 e D08.3."
+    }
+   ]
   },
   {
    "codice": "D08.2",
@@ -2742,19 +2754,19 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": "21 dicembre 2026. Affiancare le dichiarazioni e i candidati di D05.2 alle tracce di D07.4. Una traccia prova un solo percorso nella propria esecuzione.",
+   "nota": "22 dicembre 2026. PR #162. Le destinazioni che una chiamata lascia aperte restano nel grafo come candidate. I percorsi che le incontrano non risultano più completi. Sulle 20 chiamate nessuna destinazione persa e 10 siti aperti su 10 segnalati. Un puntatore a funzione di cJSON resta senza segno nel grafo. Mancano il confronto con i grafi di riferimento e le osservazioni di D07.4.",
    "criteri": [
     {
      "testo": "Un test mostra fonte e stato per ogni arco di un caso piccolo",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "test_every_link_of_a_small_graph_names_its_source_and_its_state. tests/test_codebase_map_graph_observations.py"
     },
     {
      "testo": "Un collegamento ambiguo resta candidato",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "test_a_call_the_analyzer_leaves_open_stays_a_candidate_after_a_run_saw_one_destination. tests/test_codebase_map_graph_observations.py"
     },
     {
      "testo": "Il grafo di riferimento dei casi di D28.1 non peggiora",
@@ -2767,8 +2779,20 @@
      "prova": null
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/162",
+    "benchmarks/minimum-product/w4.md",
+    "docs/adr/2026-12-21-keep-the-destinations-a-call-leaves-open-beside-the-links.md"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 45,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "22 dicembre 2026. PR #162. Le destinazioni che una chiamata lascia aperte restano nel grafo come candidate. I percorsi che le incontrano non risultano più completi. Sulle 20 chiamate nessuna destinazione persa e 10 siti aperti su 10 segnalati. Un puntatore a funzione di cJSON resta senza segno nel grafo. Mancano il confronto con i grafi di riferimento e le osservazioni di D07.4."
+    }
+   ]
   },
   {
    "codice": "D11.3",
@@ -3036,28 +3060,41 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "22 dicembre 2026. PR #162. I tre formati mancati sono seguiti in ogni canale. Un archivio PKCS#12 si riconosce dai primi byte e resta fuori da revisione, pagina e file di progetto. Restano scoperte e scritte nel README le chiavi PEM in base64 su più righe, i keystore Java e i PKCS#12 in base64 dentro un testo.",
    "criteri": [
     {
      "testo": "Un test per formato e per canale mostra che l'esempio sintetico non esce in chiaro",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "tests/test_secrets_channels.py. In un log i byte di un PKCS#12 non sono mascherati, ma l’archivio non si riapre."
     },
     {
      "testo": "I formati ancora non coperti sono elencati nel README del benchmark con la causa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/secret-detection/README.md, «Still uncovered», una riga e una causa per formato."
     },
     {
      "testo": "Nessun test dei falsi positivi prima verde è rosso",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Suite dei falsi positivi verde nella sessione cloud."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/162",
+    "tests/test_secrets_channels.py",
+    "benchmarks/secret-detection/README.md",
+    "docs/adr/2026-12-21-withhold-a-pkcs12-key-store-whole-and-name-what-stays-unread.md"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 45,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "22 dicembre 2026. PR #162. I tre formati mancati sono seguiti in ogni canale. Un archivio PKCS#12 si riconosce dai primi byte e resta fuori da revisione, pagina e file di progetto. Restano scoperte e scritte nel README le chiavi PEM in base64 su più righe, i keystore Java e i PKCS#12 in base64 dentro un testo."
+    }
+   ]
   },
   {
    "codice": "D16.3",
@@ -3101,33 +3138,45 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "22 dicembre 2026. PR #162. Su due revisioni reali di Actual, Linkding e del viewer nessun oggetto con la riga ancora riconoscibile perde l’identità e nessuna identità passa a un altro oggetto. I flussi conservati passano da 31 a 109 su 117. Le 21 chiamate ambigue restano separate. La misura con gli analizzatori in container è pronta e aspetta una richiesta di corsa.",
    "criteri": [
     {
      "testo": "Le corrispondenze univoche mantengono l'identità",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Colonne «Lost after» a zero sui tre casi. tests/test_codebase_map_project_revisions.py"
     },
     {
      "testo": "Le ambigue restano separate e visibili",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "21 chiamate, 4 nodi e 4 flussi ambigui: ognuno ha una sua identità in ciascuna revisione, con la propria linea. benchmarks/project-history/README.md"
     },
     {
      "testo": "Posizione precedente e corrente sono entrambe consultabili",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "tests/test_codebase_map_project_revisions.py legge la citazione vecchia e quella nuova dello stesso oggetto."
     },
     {
      "testo": "I numeri stanno nel README del benchmark",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/project-history/README.md, «Identities on real revisions»."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/162",
+    "benchmarks/project-history/README.md",
+    "docs/adr/2026-12-21-follow-a-line-shift-only-when-one-correspondence-is-possible.md"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 45,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "22 dicembre 2026. PR #162. Su due revisioni reali di Actual, Linkding e del viewer nessun oggetto con la riga ancora riconoscibile perde l’identità e nessuna identità passa a un altro oggetto. I flussi conservati passano da 31 a 109 su 117. Le 21 chiamate ambigue restano separate. La misura con gli analizzatori in container è pronta e aspetta una richiesta di corsa."
+    }
+   ]
   },
   {
    "codice": "D14.2",
@@ -3181,23 +3230,34 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "22 dicembre 2026. PR #162. Tre compiti su Linkding con soluzione di riferimento, giudice automatico e regola di decisione scritti prima di ogni corsa. Nessuna corsa con un modello: il confronto è D15.3.",
    "criteri": [
     {
      "testo": "Ogni compito ha soluzione di riferimento e prova di riuscita verificabile senza giudizio umano",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "check.py confronta i nomi o l’albero sintattico con il riferimento, senza punteggi parziali. test_check.py ricava i riferimenti una seconda volta con Jedi."
     },
     {
      "testo": "Protocollo e regola di decisione sono nel README del benchmark",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/map-tasks/README.md, «Correctness» e «Decision rule»."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/162",
+    "benchmarks/map-tasks/README.md"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 45,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "22 dicembre 2026. PR #162. Tre compiti su Linkding con soluzione di riferimento, giudice automatico e regola di decisione scritti prima di ogni corsa. Nessuna corsa con un modello: il confronto è D15.3."
+    }
+   ]
   },
   {
    "codice": "D15.2",
@@ -3246,23 +3306,35 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "si",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "22 dicembre 2026. PR #162. Misura fatta nella sessione cloud, senza corsa a pagamento. Nessun primo grafo dei 238 riferimenti arriva al limite. I quattro con più archi si disegnano entro 2 secondi. Sui grafi sintetici con circa 2,3 archi per nodo si disegnano 315 nodi, e 360 solo in un caricamento su cinque. Il numero di nodi da solo non lo decide: Tududi con tutti i gruppi aperti ha 476 nodi e si disegna. Il tempo che cresce è quello di ELK. L’archivio denso chiede circa un minuto e resta non disegnato.",
    "criteri": [
     {
      "testo": "Il README riporta nodi, archi, tempi, configurazione e stato mostrato dalla pagina",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Sezione «Real graphs on the page» di benchmarks/codebase-explorer/README.md, con il testo che la pagina mostra quando si ferma."
     },
     {
      "testo": "Un caso riuscito e uno oltre il limite sono riproducibili con il comando scritto accanto",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "page_real.py con «polar» (disegnato) e «dense» (oltre il limite). Il comando è nel README."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/162",
+    "benchmarks/codebase-explorer/README.md",
+    "benchmarks/codebase-explorer/results/page-real.json"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 45,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "22 dicembre 2026. PR #162. Misura fatta nella sessione cloud, senza corsa a pagamento. Nessun primo grafo dei 238 riferimenti arriva al limite. I quattro con più archi si disegnano entro 2 secondi. Sui grafi sintetici con circa 2,3 archi per nodo si disegnano 315 nodi, e 360 solo in un caricamento su cinque. Il numero di nodi da solo non lo decide: Tududi con tutti i gruppi aperti ha 476 nodi e si disegna. Il tempo che cresce è quello di ELK. L’archivio denso chiede circa un minuto e resta non disegnato."
+    }
+   ]
   },
   {
    "codice": "D13.2",
@@ -3686,28 +3758,40 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "22 dicembre 2026. PR #162. Prima dell’apertura di W7, perché non dipende da altro. Risposte del pianificatore riprodotte senza macchine: 97 identificatori su 100 tenuti e tre scartati con la causa. Le 30 risposte del pilota salvato lasciano ogni avvio nativo al suo posto. Senza container Cargo e Compose non sono letti.",
    "criteri": [
     {
      "testo": "Ogni citazione è risolvibile oppure scartata con causa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Ogni citazione è nel piano o in una lacuna con la causa. Sui piani salvati 77 voci tenute e 115 scartate, tutte con la causa. benchmarks/module-runtime/README.md"
     },
     {
      "testo": "Una risposta vuota non elimina l’avvio di base",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "25 casi vuoti o falliti su 25 lasciano il piano di base identico. benchmarks/module-runtime/results/planner-replay.json"
     },
     {
      "testo": "La riproduzione non richiede una nuova macchina",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "replay.py legge i cinque progetti con il motore dei container spento."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/162",
+    "benchmarks/module-runtime/README.md",
+    "benchmarks/module-runtime/results/planner-replay.json"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 45,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "22 dicembre 2026. PR #162. Prima dell’apertura di W7, perché non dipende da altro. Risposte del pianificatore riprodotte senza macchine: 97 identificatori su 100 tenuti e tre scartati con la causa. Le 30 risposte del pilota salvato lasciano ogni avvio nativo al suo posto. Senza container Cargo e Compose non sono letti."
+    }
+   ]
   },
   {
    "codice": "D19.2",
@@ -3821,23 +3905,35 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "22 dicembre 2026. PR #162. Prima dell’apertura di W7, perché non dipende da altro. Il modello ha ricevuto un errore su 132 e nessuna risposta poteva correggerlo. 80 errori senza contesto sufficiente, 34 senza domanda, 17 in un modulo mai chiesto. Prima di D21.2 va deciso se le varianti hanno senso con queste domande.",
    "criteri": [
     {
      "testo": "Per ciascun errore è noto se il modello ha ricevuto il caso e il motivo dell’eventuale esclusione",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Una riga per errore in benchmarks/stack-review/received.json, con regola scritta e committata prima dei numeri."
     },
     {
      "testo": "I controlli corretti sono tenuti separati",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Controlli ed etichette senza modulo in due elenchi a parte, fuori dai conteggi degli errori."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/162",
+    "benchmarks/stack-review/README.md",
+    "benchmarks/stack-review/received.json"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 45,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "22 dicembre 2026. PR #162. Prima dell’apertura di W7, perché non dipende da altro. Il modello ha ricevuto un errore su 132 e nessuna risposta poteva correggerlo. 80 errori senza contesto sufficiente, 34 senza domanda, 17 in un modulo mai chiesto. Prima di D21.2 va deciso se le varianti hanno senso con queste domande."
+    }
+   ]
   },
   {
    "codice": "D21.2",
@@ -5908,6 +6004,24 @@
    "testa": "9be1405f5b69970a290d11927cf62965efa1651d",
    "eseguite": [
     "D10.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 45,
+   "data": "2026-12-22",
+   "testa": "9be1405f5b69970a290d11927cf62965efa1651d",
+   "eseguite": [
+    "D08.1",
+    "D08.2",
+    "D13.1",
+    "D14.1",
+    "D15.1",
+    "D16.2",
+    "D19.1",
+    "D21.1"
    ],
    "chiuse": [],
    "riparazione": false,

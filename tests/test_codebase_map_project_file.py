@@ -464,7 +464,8 @@ def test_a_moved_call_keeps_the_edge_step_and_confirmations_but_updates_the_cita
 
 
 @pytest.mark.parametrize("old,new,kept", [
-    (["a:1", "a:5"], ["a:8", "a:5"], {"a:5": "a:5", "a:8": "a:1"}),
+    (["a:1", "a:5"], ["a:5", "a:3"], {"a:5": "a:5", "a:3": "a:1"}),
+    (["a:1", "a:5"], ["a:5", "a:8"], {"a:5": "a:5"}),  # the new line is past the exact one: another call, or a shift
     (["a:1", "a:5"], ["a:8", "a:9"], {}),
     (["a:1"], ["a:8", "a:9"], {}),
     (["a:1", "a:5"], ["a:8"], {}),
@@ -489,6 +490,158 @@ def test_exact_sites_match_first_and_a_line_shift_must_be_unambiguous(tmp_path, 
         before = sites(project_file.state(db).values())
         after = sites(project_rows.reconcile(db, 1, rows(new), HASHES))
         assert {place: prior for place, oid in after.items() for prior, prev in before.items() if oid == prev} == kept
+
+
+@pytest.mark.parametrize("old,new,kept", [
+    ([(2, 4)], [(9, 4)], {9: 2}),
+    ([(2, 4), (5, 8)], [(9, 4), (12, 8)], {9: 2, 12: 5}),  # the column tells two buttons apart
+    ([(2, 4), (5, 4)], [(2, 4), (9, 4)], {2: 2, 9: 5}),
+    ([(2, 4), (5, 4)], [(9, 4), (12, 4)], {}),
+    ([(2, 4)], [(9, 4), (12, 4)], {}),
+    ([(2, 4), (5, 4)], [(9, 4)], {}),
+    ([(2, 4), (5, 4)], [(5, 4), (8, 4)], {5: 5}),  # a shift equal to their distance: the two never exchange their ids
+])
+@pytest.mark.parametrize("name", ["run", "function@{0}:{1}"], ids=["named", "called after its place"])
+def test_a_moved_binding_keeps_the_flow_its_steps_and_its_handler_only_when_it_is_unambiguous(tmp_path, name, old, new, kept):
+    def rows(places):
+        env = _envelope()
+        handler, flow = env["entities"][4], env["flows"][0]
+        refs = {place: f"symbol:src/a.py::{name.format(*place)}" for place in places}
+        env["entities"] = [*env["entities"], *({**handler, "ref": ref, "name": ref.rpartition("::")[2]}
+                                               for ref in dict.fromkeys(refs.values()) if ref != handler["ref"])]
+        env["flows"] = [{**flow, "ref": f"flow:{line}:{column}", "entry": ref, "site": f"src/a.py:{line}", "column": column,
+                         "event": "click", "steps": [{**flow["steps"][0], "source": ref,  # `run` holds one call, a handler in place its own
+                                                      "site": f"src/a.py:{line if 'function' in ref else 40}"}]}
+                        for (line, column), ref in refs.items()]
+        return project_rows.from_envelope(env, HASHES)
+
+    def found(db, rev):
+        state = project_file.state(db, rev)
+        steps = {state[row["fields"]["variant_id"]]["fields"]["flow_id"]: row["id"] for row in state.values() if row["kind"] == "step"}
+        entries = {row["fields"]["flow_id"]: row["endpoints"][0]["node_id"] for row in state.values() if row["kind"] == "variant"}
+        return {int(row["fields"]["attributes"]["site"].rpartition(":")[2]): (row["id"], entries[row["id"]], steps[row["id"]])
+                for row in state.values() if row["kind"] == "flow"}
+
+    path = tmp_path / "bindings.daodan"
+    project_file.create(path, name="demo", source={"git_commit": "a" * 40}, analysis=ANALYSIS,
+                        rows=project_rows.assign(rows(old), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        first = found(db, 1)
+        project_file.analyse(db, rows=rows(new), hashes=HASHES, source={"git_commit": "b" * 40}, analysis=ANALYSIS, author="daodan")
+        second = found(db, 2)
+        assert {line: before for line, ids in second.items() for before, was in first.items() if ids[0] == was[0]} == kept
+        for line, before in kept.items():
+            assert second[line] == first[before]
+        fresh = {ids[0] for line, ids in second.items() if line not in kept}
+        assert len(fresh) == len(second) - len(kept) and not fresh & {ids[0] for ids in first.values()}
+
+
+def _bindings(*places, name="function@{0}:{1}", file="src/a.py", **fields):
+    """The rows of `_envelope` with one flow for each (line, column) of `places`, whose handler is called `name`."""
+    env = _envelope()
+    handler, flow = env["entities"][4], env["flows"][0]
+    refs = {place: f"symbol:src/a.py::{name.format(*place)}" for place in places}
+    env["entities"] = [*env["entities"], *({**handler, "ref": ref, "name": ref.rpartition("::")[2]}
+                                           for ref in dict.fromkeys(refs.values()) if ref != handler["ref"])]
+    env["flows"] = [{**flow, "ref": f"flow:{file}:{line}:{column}", "entry": ref, "site": f"{file}:{line}", "column": column,
+                     "event": "click", **fields, "steps": [{**flow["steps"][0], "source": ref, "site": f"src/a.py:{line}"}]}
+                    for (line, column), ref in refs.items()]
+    return project_rows.from_envelope(env, HASHES)
+
+
+def _recorded(path, *revisions):
+    """A project file with one analysis for each of `revisions`, and the flow ids by line after each."""
+    project_file.create(path, name="demo", source={"git_commit": "a" * 40}, analysis=ANALYSIS,
+                        rows=project_rows.assign(revisions[0], {}))
+    out = []
+    with closing(project_file.open_project(path, write=True)) as db:
+        for rows in revisions[1:]:
+            project_file.analyse(db, rows=rows, hashes=HASHES, source={"git_commit": "b" * 40}, analysis=ANALYSIS, author="daodan")
+        for rev in range(1, len(revisions) + 1):
+            out.append({row["fields"]["attributes"]["site"]: row["id"] for row in project_file.state(db, rev).values()
+                        if row["kind"] == "flow"})
+    return out
+
+
+@pytest.mark.parametrize("name", ["run", "function@{0}:{1}"], ids=["named", "called after its place"])
+@pytest.mark.parametrize("between", [[], [(15, 4), (20, 4)]], ids=["removed", "ambiguous"])
+def test_an_object_that_had_two_keys_comes_back_under_one_of_them(tmp_path, name, between):
+    first, moved, _, back = _recorded(tmp_path / "back.daodan", *(
+        _bindings(*places, name=name) for places in ([(10, 4)], [(11, 4)], between, [(10, 4), (11, 4)])))
+    assert first["src/a.py:10"] == moved["src/a.py:11"] == back["src/a.py:11"] != back["src/a.py:10"]
+
+
+@pytest.mark.parametrize("before,after", [
+    ({}, {"file": "src/b.py"}), ({}, {"event": "submit"}), ({"shape": "jsx"}, {"shape": "listener"}),
+], ids=["another file", "another event", "another shape"])
+def test_a_binding_that_changes_more_than_its_line_is_another_flow(tmp_path, before, after):
+    first, second = _recorded(tmp_path / "other.daodan", _bindings((2, 4), name="run", **before), _bindings((9, 4), name="run", **after))
+    assert not set(first.values()) & set(second.values())
+
+
+@pytest.mark.parametrize("field,values", [("route", ("/a", "/b")), ("condition", ("if ready", "if late"))])
+def test_a_moved_call_with_another_route_or_condition_is_another_call(tmp_path, field, values):
+    def rows(site, value):
+        env = _envelope()
+        env["flows"][0]["steps"][0].update(site=site, **{field: value})
+        return project_rows.from_envelope(env, HASHES)
+
+    def call(rows):
+        edge, = [row for row in rows if row["kind"] == "edge" and "site" in row["fields"]["attributes"]]
+        assert edge["fields"]["attributes"][field] in values
+        return edge["id"]
+
+    path = tmp_path / "calls.daodan"
+    project_file.create(path, name="demo", source={"git_commit": "a" * 40}, analysis=ANALYSIS,
+                        rows=project_rows.assign(rows("a:1", values[0]), {}))
+    with closing(project_file.open_project(path)) as db:
+        first = call(project_file.state(db).values())
+        assert call(project_rows.reconcile(db, 1, rows("a:8", values[0]), HASHES)) == first
+        assert call(project_rows.reconcile(db, 1, rows("a:8", values[1]), HASHES)) != first
+
+
+def test_a_function_called_after_its_place_inside_another_follows_both_lines(tmp_path):
+    first, second = _recorded(tmp_path / "nested.daodan", _bindings((2, 4), name="function@1:2.function@{0}:{1}"),
+                              _bindings((9, 4), name="function@8:2.function@{0}:{1}"))
+    assert first["src/a.py:2"] == second["src/a.py:9"]
+
+
+def test_a_handler_kept_only_for_a_persons_choice_is_no_candidate_for_a_moved_one(tmp_path):
+    path = tmp_path / "gone.daodan"
+    project_file.create(path, name="demo", source={"git_commit": "a" * 40}, analysis=ANALYSIS,
+                        rows=project_rows.assign(_bindings((10, 4), (20, 4)), {}))
+
+    def analyse(db, *places):
+        project_file.analyse(db, rows=_bindings(*places), hashes=HASHES, source={"git_commit": "b" * 40}, analysis=ANALYSIS, author="daodan")
+
+    with closing(project_file.open_project(path, write=True)) as db:
+        named, sibling = (_object(db, f"symbol:src/a.py::function@{line}:4") for line in (10, 20))
+        project_file.edit(db, object_id=named, field_path="/name", value="Deletes the account", author="ada", base_rev=1)
+        analyse(db, (20, 4))  # the named one is deleted, and stays with an open conflict
+        analyse(db, (25, 4))
+        assert _object(db, "symbol:src/a.py::function@25:4") == sibling
+        analyse(db)
+        analyse(db, (77, 4))
+        assert _object(db, "symbol:src/a.py::function@77:4") not in (named, sibling)
+        assert project_file.state(db)[named]["fields"]["name"] == "Deletes the account"
+        assert [one["object_id"] for one in project_file.conflicts(db) if one["open"]] == [named]
+
+
+def test_a_moved_flow_keeps_the_name_a_person_gave_it(tmp_path):
+    with closing(project_file.open_project(_analysed(tmp_path), write=True)) as db:
+        env = _envelope()
+        env["flows"][0].update(ref="flow:2", site="src/a.py:2", column=4, event="click")
+        project_file.analyse(db, rows=project_rows.from_envelope(env, HASHES), hashes=HASHES, source={"git_commit": "a" * 40},
+                             analysis=ANALYSIS, author="daodan")
+        flow = _object(db, "flow:2")
+        project_file.edit(db, object_id=flow, field_path="/name", value="Pay now", author="ada", base_rev=2)
+        env["flows"][0].update(ref="flow:9", site="src/a.py:9")
+        project_file.analyse(db, rows=project_rows.from_envelope(env, HASHES), hashes=HASHES, source={"git_commit": "b" * 40},
+                             analysis=ANALYSIS, author="daodan")
+        assert _object(db, "flow:9") == flow and not project_file.conflicts(db)
+        assert project_file.state(db)[flow]["fields"]["name"] == "Pay now"
+        assert [entry["value"]["value"] for entry in project_file.field_history(db, flow, "/attributes/site")] == [
+            "src/a.py:2", "src/a.py:9"]
 
 
 def test_the_reason_for_an_edit_survives_in_all_three_histories(tmp_path):

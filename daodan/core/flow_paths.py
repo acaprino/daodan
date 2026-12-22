@@ -137,7 +137,7 @@ class _PathGraph:
                 nodes.update((src, dst))
                 if _effect(edge):
                     effects.add(dst)
-        for gap in links["gaps"]:
+        for gap in flows.open_links(links):
             if gap.get("symbol"):
                 self.gaps[gap["symbol"]].append(gap)
             else:
@@ -559,15 +559,21 @@ def _write_coverage(links):
     for edge in links["edges"]:
         if edge["type"] == "chiama":
             if edge["from"] not in reached:
-                outgoing[edge["from"]].append(edge)
+                outgoing[edge["from"]].append(edge["to"])
             elif edge["to"] not in reached and (reason := _uncertain(edge)):
                 stopped.setdefault(edge["to"], {"site": edge["site"], "reason": reason})
         elif _effect(edge) and not _uncertain(edge):
             writes.add((edge["from"], edge["site"], edge["to"]))
+    for gap in flows.open_links(links):  # the destinations a reached call leaves open stop a path too
+        for candidate in gap.get("candidates") or ():
+            if gap.get("symbol") not in reached:
+                outgoing[gap.get("symbol")].append(candidate)
+            elif candidate not in reached:
+                stopped.setdefault(candidate, {"site": gap["site"], "reason": gap["reason"]})
 
     # Explain an orphan downstream of an uncertain call, without counting its call chain as proved.
     below = graph_algorithms.breadth_first_search(sorted(stopped), lambda caller: [
-        edge["to"] for edge in outgoing[caller] if edge["to"] not in reached])
+        target for target in outgoing[caller] if target not in reached])
     for target, (_, caller) in below.items():  # a parent comes before its children
         if caller is not None:
             stopped[target] = stopped[caller]
