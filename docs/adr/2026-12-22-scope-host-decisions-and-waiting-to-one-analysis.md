@@ -42,9 +42,11 @@ A detached analysis must also finish its cleanup when the App closes.
 - **Any other host**, declared by the project or assigned by Daodan to a tool included, asks.
 - **In the App** (`DAODAN_ANSWERS=app`, set by `app.main`; `egress.answerable`) the proxy holds the `CONNECT` before
   TLS (`DAODAN_ASK`, `container.Asked`), the request is pending at once, and the requests drawer
-  (`viewer/app/requests-drawer.tsx`) opens without taking focus. The proxy waits up to ten minutes from its first request. The wait
-  does not count against the command's limit (`container.attached`). `always` and `once` let it pass, `no` and `block`
-  refuse it (`egress.REPLIES`, `egress.reply`, `/api/app/egress`). Cleanup uses the remaining time.
+  (`viewer/app/requests-drawer.tsx`) opens without taking focus. Each host has ten minutes from its own first request, so a host
+  asked near the end of another's wait has its whole time. While an expired request is still unanswered nobody is at
+  the App: a host asked then does not wait, or a project that asks one new host after another would hold its run for
+  ever. The wait does not count against the command's limit (`container.attached`). `always` and `once` let it pass,
+  `no` and `block` refuse it (`egress.REPLIES`, `egress.reply`, `/api/app/egress`). Cleanup uses the remaining time.
   Expiry closes the route for this run without creating a user decision. When a tool gives up before approval,
   only replayable phases can run again (`Asked.settle`, `container.run_in_container`).
 - **Declared hosts** are asked before the step starts (`egress.preflight`): in the App the step waits for the answers

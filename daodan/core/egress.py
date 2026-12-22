@@ -24,7 +24,7 @@ elsewhere has forgotten is never kept here.
 
 Where a person can answer (`answerable`: the analyses the app starts), a run asks as a PC's firewall does: its proxy holds
 each connection to a host that asks (`container.PROXY_SCRIPT`, `ASKED`), the request is pending at once, and the
-connection waits for the answer up to `ANSWER_TIMEOUT` (`container.Asked`); a run that has not started waits for its
+connection waits for its answer up to `ANSWER_TIMEOUT` (`container.Asked`); a run that has not started waits for its
 tool's hosts the same way (`preflight`). Elsewhere (MCP, the command line) nobody answers: the proxy refuses at once and
 the request stays (`approval_required`).
 
@@ -77,7 +77,7 @@ ASKED = egress_proxy.MARK_ASKED
 GONE = egress_proxy.MARK_GONE
 ANSWERS = "DAODAN_ANSWERS"  # "app" in the processes the app starts, where a person answers (`answerable`)
 POLL = 0.5  # how often a run that waits for an answer reads the answers again, in seconds
-ANSWER_TIMEOUT = 600  # seconds for a person to answer a preflight or the set of requests of one proxy
+ANSWER_TIMEOUT = 600  # seconds for a person to answer a preflight, or one host a run's proxy holds
 LOOKUPS = 16  # the names one analysis looks up at most, counted in its row of `SESSION_FILE` ("looked")
 LOOKUP_SECONDS = 5  # how long the names of one run's refusals are looked up, all together
 REPLIES = ("always", "once", "no", "block")
@@ -585,12 +585,18 @@ def answerable(project: str | None = None) -> bool:
     return os.environ.get(ANSWERS) == "app" or flagged(project or PROJECT.get())
 
 
+def decided(project: str, hosts) -> bool:
+    """Whether the user has decided every host of `hosts`, now."""
+    state, answers = load(project), session(project)
+    return all(decide(host, project, state, answers) != "ask" for host in hosts)
+
+
 def wait(project: str, hosts, stop=None, *, deadline: float | None = None) -> bool:
     """Return whether every host received a decision. Expiry grants nothing and leaves the requests pending."""
     stop = stop or threading.Event()
     if deadline is None:
         deadline = time.monotonic() + ANSWER_TIMEOUT
-    while any(decide(host, project, load(project), session(project)) == "ask" for host in hosts):
+    while not decided(project, hosts):
         remaining = deadline - time.monotonic()
         if remaining <= 0 or stop.wait(min(remaining, POLL)):
             return False

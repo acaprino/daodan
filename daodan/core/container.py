@@ -1822,7 +1822,7 @@ class Asked:
         self.engine, self.box, self.project = engine, box, project
         self.rows: dict[str, dict] = {}  # host -> its request, as the proxy asked it
         self.said: dict[str, str] = {}  # host -> "allow" or "deny", copied into the proxy
-        self.deadline: float | None = None  # shared by the live proxy and its final cleanup
+        self.deadlines: dict[str, float] = {}  # host -> when its own wait ends (`egress.ANSWER_TIMEOUT`)
         self.gone: set[str] = set()  # the hosts a client stopped waiting for
         self.lock, self.stop = threading.Lock(), threading.Event()
         # the context of the run: the tool its requests are asked under (`egress.asking`)
@@ -1847,19 +1847,22 @@ class Asked:
         for row in pending:
             if row not in fresh:
                 self.answer(row["host"], "deny")
+        now = time.monotonic()
+        # Each host has its own time. While one that ran out of it is still undecided nobody is answering, so a later one
+        # does not wait: a project that asks for one new host after another would hold its run for ever.
+        away = bool(fresh) and not egress.decided(self.project, [h for h, end in self.deadlines.items() if now >= end])
         with self.lock:
-            if fresh and self.deadline is None:
-                self.deadline = time.monotonic() + egress.ANSWER_TIMEOUT
+            self.deadlines.update((row["host"], now if away else now + egress.ANSWER_TIMEOUT) for row in fresh)
             self.rows.update((row["host"], row) for row in fresh)
             self.gone |= {row["host"] for row in egress.refused(log, egress.GONE)}
         if fresh:  # the requests, at once: the app shows them while the connection waits
             egress.collect(self.project, fresh, waits=True)
         state, answers = egress.load(self.project), egress.session(self.project)
         for host in [host for host in list(self.rows) if host not in self.said]:
-            now = egress.decide(host, self.project, state, answers)
-            if now != "ask":
-                self.answer(host, now)
-            elif self.deadline is not None and time.monotonic() >= self.deadline:
+            said = egress.decide(host, self.project, state, answers)
+            if said != "ask":
+                self.answer(host, said)
+            elif now >= self.deadlines[host]:
                 self.answer(host, "deny")  # this proxy only. Never write a decision for the person.
 
     def answer(self, host: str, now: str) -> None:
@@ -1878,9 +1881,9 @@ class Asked:
 
     def waiting(self) -> bool:
         with self.lock:
-            if self.deadline is not None and time.monotonic() >= self.deadline:
-                return False
-            return any(host not in self.said and host not in self.gone for host in self.rows)
+            now = time.monotonic()
+            return any(host not in self.said and host not in self.gone and now < self.deadlines[host]
+                       for host in self.rows)
 
     def start(self) -> None:
         self.thread.start()
@@ -1895,11 +1898,12 @@ class Asked:
             pass
 
     def settle(self) -> tuple[list[dict], bool]:
-        """Once the run ended: use the rest of the answer budget (`egress.wait`), then report the hosts
+        """Once the run ended: wait what is left of each host's time (`egress.wait`), then report the hosts
         whose client did not get its answer (it gave up, or its run ended first) that the user refused, which the proxy
         never said it refused, and whether one of them was allowed."""
         left = [host for host in self.rows if host not in self.said]
-        egress.wait(self.project, left, deadline=self.deadline)
+        for host in left:
+            egress.wait(self.project, [host], deadline=self.deadlines[host])
         state, answers = egress.load(self.project), egress.session(self.project)
         unanswered = [host for host in self.rows if host in self.gone or host in left]
         final = {host: self.said.get(host) or egress.decide(host, self.project, state, answers) for host in unanswered}
