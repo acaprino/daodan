@@ -228,6 +228,31 @@ the reviewed traces. Eleven sites have no confirmed project target
 in this panel. Four of those have no receipt at all. The separate
 graph comparison retains the static evidence for unexercised paths.
 
+### Retry of the two lost streams
+
+[Second run](https://modal.com/apps/alfio-caprino/main/ap-WNABHWTJMjIHgKoQMePQbS) at `859b05905` used the original
+Atuin and GeoLibre revisions. Only those two cases ran again. Their first
+records remain under `lost_attempt`. After the client disconnected,
+we checked the existing VMs and read their execution events.
+
+| Project | Last stage seen | Driver seconds | Result |
+| --- | --- | ---: | --- |
+| Atuin | `cargo test` with a Callgrind child | 3480 | 3480 s limit |
+| GeoLibre | Node test and install processes | 3480 | 3480 s limit |
+
+Both driver executions ended at the 3,480 s limit with exit code 137.
+Each event reported 78 bytes of stdout. The clients lost the streams
+and the output directories contained no saved trace.
+For these two retries `vm_seconds` counts only the driver interval, rounded
+to seconds. It excludes VM startup and shutdown. No invoice was available.
+
+Neither attempt supplied a usable trace for the four labelled sites.
+Their reachability remains unknown. Across all twenty sites the final
+counts stay at **5/10 direct, 4/10 dispatch and 5/11 recoveries**.
+All 30 reported destinations have support in the reviewed traces.
+The five-project launch pilot and the two end-to-end flows have separate
+denominators.
+
 ## Five-project comparison at f1031d31b
 
 [Linux repeat](https://modal.com/apps/alfio-caprino/main/ap-GavfvXsE4UfU97x1XPPCfv) · [Five records](results/pilot-final.jsonl) · [Neovide control](https://modal.com/apps/alfio-caprino/main/ap-sEOMoW4d0d2aEVN3UVeFwZ)

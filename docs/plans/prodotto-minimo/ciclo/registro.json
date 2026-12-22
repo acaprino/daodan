@@ -2744,9 +2744,9 @@
    ],
    "decisioni": [],
    "corsa": "si",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "Prima ripetizione sui cinque progetti. Due obiettivi di test superati su 15 invece di uno. Sempre un avvio su sei, invariati quelli già riusciti. L’ingresso Rust e Cargo motivano lo schermo privato per due applicazioni e lo escludono per una dipendenza condizionale. In corso la verifica degli avvii e il confronto delle 20 chiamate.",
+   "nota": "Confronto completato. Due suite su 15 e due avvii su 6, entrambi da uno. Tracce per 9 chiamate su 20. I nuovi tentativi di Atuin e GeoLibre non forniscono una ricevuta utilizzabile. La copertura del pilota resta insufficiente per W3.",
    "criteri": [
     {
      "testo": "Il confronto con la base mostra avvii recuperati e nessuna suite o modulo pronto perso",
@@ -2765,8 +2765,8 @@
     },
     {
      "testo": "Per le 20 chiamate sono pubblicati copertura, recuperi rispetto a W2 e cause delle mancate osservazioni. Zero false certezze nelle tracce",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Dieci revisioni, venti siti. Osservati 5/10 diretti e 4/10 indiretti, 5 recuperi su 11. Trenta destinazioni giustificate, nessuna certezza priva di riscontro. Undici siti senza conferma, di cui quattro senza ricevuta. Cause distinte per sito ed entrambi i tentativi conservati."
     }
    ],
    "prove": [
@@ -2780,7 +2780,8 @@
     "benchmarks/minimum-product/results/observed-calls.jsonl",
     "benchmarks/minimum-product/results/pilot-final.jsonl",
     "https://modal.com/apps/alfio-caprino/main/ap-GavfvXsE4UfU97x1XPPCfv",
-    "https://modal.com/apps/alfio-caprino/main/ap-sEOMoW4d0d2aEVN3UVeFwZ"
+    "https://modal.com/apps/alfio-caprino/main/ap-sEOMoW4d0d2aEVN3UVeFwZ",
+    "https://modal.com/apps/alfio-caprino/main/ap-WNABHWTJMjIHgKoQMePQbS"
    ],
    "madre": null,
    "storia": [
@@ -2813,6 +2814,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Ripetuto il pilota base-1 alle stesse cinque revisioni. Rispetto alla base si passa da 1 a 2 suite su 15 e da 1 a 2 avvii pronti su 6. Nessuna perdita. Alacritty ha aperto la finestra. Neovide esterno al campione apre la finestra ma non supera i test. Attendo il recupero delle due misure sulle chiamate."
+    },
+    {
+     "giro": 65,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Confronto completato. Due suite su 15 e due avvii su 6, entrambi da uno. Tracce per 9 chiamate su 20. I nuovi tentativi di Atuin e GeoLibre non forniscono una ricevuta utilizzabile. La copertura del pilota resta insufficiente per W3."
     }
    ]
   },
@@ -2866,9 +2873,9 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "22 dicembre 2026. PR #162. Le destinazioni che una chiamata lascia aperte restano nel grafo come candidate. I percorsi che le incontrano non risultano più completi. Sulle 20 chiamate nessuna destinazione persa e 10 siti aperti su 10 segnalati. Un puntatore a funzione di cJSON resta senza segno nel grafo. Mancano il confronto con i grafi di riferimento e le osservazioni di D07.4.",
+   "nota": "Il grafo conserva 16 legami statici e le alternative aperte in dieci siti. Collegamenti concreti sostenuti in 14/20, prove di esecuzione in 9/20. Nessuna divergenza reale osservata. I due flussi web restano da provare in D08.3.",
    "criteri": [
     {
      "testo": "Un test mostra fonte e stato per ogni arco di un caso piccolo",
@@ -2887,8 +2894,8 @@
     },
     {
      "testo": "Il grafo conserva fonti, stati e divergenze sulle 20 chiamate, senza estendere una traccia a percorsi mai osservati",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Ogni sito conserva revisione, stato e provenienza. Trenta destinazioni osservate con fonte run, zero perdite o aggiunte arbitrarie. Dieci dirette e quattro indirette con prova statica o dinamica. Il test di conflitto controllato conserva entrambi gli archi."
     }
    ],
    "prove": [
@@ -2901,7 +2908,9 @@
     "benchmarks/minimum-product/reference_graphs.py",
     "benchmarks/minimum-product/results/reference-graphs.jsonl",
     "https://modal.com/apps/alfio-caprino/main/ap-ntzvucJdVR9cHwK4sQYSDB",
-    "https://modal.com/apps/alfio-caprino/main/ap-O6pr93xG3MhqBir6E6cMtv"
+    "https://modal.com/apps/alfio-caprino/main/ap-O6pr93xG3MhqBir6E6cMtv",
+    "benchmarks/minimum-product/results/observed-calls.jsonl",
+    "tests/test_codebase_map_graph_observations.py"
    ],
    "madre": null,
    "storia": [
@@ -2922,6 +2931,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Nessuna regressione nella lettura e proiezione delle 238 mappe di riferimento D28.1. Resta da incorporare il recupero dei due resoconti di esecuzione nel confronto sulle venti chiamate."
+    },
+    {
+     "giro": 65,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Il grafo conserva 16 legami statici e le alternative aperte in dieci siti. Collegamenti concreti sostenuti in 14/20, prove di esecuzione in 9/20. Nessuna divergenza reale osservata. I due flussi web restano da provare in D08.3."
     }
    ]
   },
@@ -6476,6 +6491,18 @@
    "testa": "bbd0578d2209640f8a189c669a53427269c52aeb",
    "eseguite": [
     "D09.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 65,
+   "data": "2026-12-22",
+   "testa": "19ab272c781193a1107561bbadd149f0175cbcbd",
+   "eseguite": [
+    "D07.4",
+    "D08.2"
    ],
    "chiuse": [],
    "riparazione": false,
