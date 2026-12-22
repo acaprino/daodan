@@ -416,6 +416,13 @@ def reader(texts: dict):
     return lambda rel: texts.get(rel, "")
 
 
+def test_rust_test_attributes_belong_to_functions_and_ignore_string_contents():
+    assert observer._has_rust_test("#[tokio::test(flavor = \"current_thread\")] async fn works() {}")
+    assert observer._has_rust_test("#[rstest] fn with_args() {}")
+    assert not observer._has_rust_test('// #[test]\nfn helper() { let s = "#[test]"; }')
+    assert not observer._has_rust_test("#[cfg(test)] mod tests { fn helper() {} }")
+
+
 def test_each_crate_or_workspace_with_tests_is_a_run_of_cargo_test():
     files = {"Cargo.toml": "", "src/lib.rs": "#[cfg(test)]\nmod t {\n    #[test]\n    fn a() {}\n}\n",
              "tools/Cargo.toml": "", "tools/tests/it.rs": "fn helper() {}\n"}

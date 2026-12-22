@@ -34,6 +34,15 @@ RECORDED = FIXTURES / "recorded"
 SCIP_TYPESCRIPT = Path("/opt/components-vue2/node_modules/@sourcegraph/scip-typescript")
 
 
+@pytest.mark.parametrize("barrel", ["index.ts", "index.tsx"])
+def test_component_reexport_in_the_selected_grammar(tmp_path, barrel):
+    (tmp_path / barrel).write_text('export { default as Panel } from "./Panel.vue"', encoding="utf-8")
+    (tmp_path / "Panel.vue").touch()
+    files = {barrel, "Panel.vue", "host.ts"}
+    assert css._component_file(tmp_path, "host.ts", "./" + barrel, "Panel", files) == "Panel.vue"
+    assert css._component_file(tmp_path, "host.ts", "./" + barrel, "Other", files) is None
+
+
 def key(script, payload) -> tuple:
     return Path(script).stem, json.dumps(payload, sort_keys=True)
 

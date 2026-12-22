@@ -406,6 +406,11 @@ def test_a_container_that_does_not_run_is_the_cause_and_what_its_preparation_cou
 
 
 
+def test_cgo_imports_are_read_from_go_import_specs():
+    assert go._has_cgo_import('package wrap\nimport (\n"C"\n"fmt"\n)\n')
+    assert not go._has_cgo_import('package wrap\n// import "C"\nconst name = "C"\n')
+
+
 @played
 def test_a_file_the_indexers_build_leaves_out_is_indexed_under_a_configuration_that_builds_it(tmp_path, monkeypatch):
     project = written(tmp_path / "project", FILES)

@@ -94,7 +94,7 @@ def _has_cgo_import(text: str) -> bool:
     if loaded is None:
         return False
     root = loaded[0].parse(text.encode("utf-8", errors="replace")).root_node
-    for spec in nodes_of_types(root, ("import_spec",)):
+    for spec in nodes_of_types("go", root, ("import_spec",)):
         path_node = spec.child_by_field_name("path")
         if path_node is not None and path_node.text == b'"C"':
             return True
