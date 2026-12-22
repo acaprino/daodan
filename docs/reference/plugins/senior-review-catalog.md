@@ -63,7 +63,7 @@ An exact passive alert requires security review without changing the rigor.
 | `distributed-flow-auditor` | `message-delivery-auditor`, `remote-effect-auditor`, `service-resilience-auditor`, `session-delegation-auditor`, `environment-binding-auditor` | Signal `distributed`; code floor; member of `code-auditor` |
 | `performance-auditor` | `sql-efficiency-auditor`, `algorithmic-cost-auditor`, `asset-delivery-auditor`, `capacity-quota-auditor`, `runtime-cost-auditor`, `resource-lifecycle-auditor`, `responsiveness-auditor` | Signal `performance` |
 | `operability-auditor` | `observability-auditor`, `service-health-auditor`, `release-compatibility-auditor`, `environment-binding-auditor`, `feature-flag-auditor`, `recovery-auditor`, `build-pruning-auditor` | Signal `operability` |
-| `accessibility-auditor` | `accessible-navigation-auditor`, `accessible-perception-auditor`, `ui-layering-auditor` | Signal `accessibility`: a changed view or style file, or a changed line that names a control, the keyboard or the focus |
+| `accessibility-auditor` | `accessible-navigation-auditor`, `accessible-perception-auditor`, `ui-layering-auditor` | Signal `accessibility`: a changed view or style file (`.html`, `.htm`, `.xhtml`, `.jsx`, `.tsx`, `.vue`, `.svelte`, `.css`, `.scss`, `.less`, also with `.j2`), or a changed line that names a control, the keyboard or the focus |
 | `cleanup-auditor` | `application-reachability-auditor`, `dependency-usage-auditor`, `artifact-lifecycle-auditor`, `asset-delivery-auditor`, `secret-exposure-auditor`, `workspace-hygiene-auditor` | Deep roster |
 | `dependency-auditor` | `dependency-usage-auditor`, `dependency-provenance-auditor` | Signal `manifest`: a changed manifest or lockfile |
 | `tauri-auditor` | `tauri-ipc-auditor`, `tauri-hardening-auditor`, `tauri-sync-auditor`, `tauri-reliability-auditor`, `build-pruning-auditor` | Technology `tauri`; signal `tauri` |
@@ -227,8 +227,8 @@ anybody receive an alert when orders fail?
 on screen with what the server knows. It reports the label, because the customer believes the payment went through.
 
 **Example.** In the shop, "Added to cart" opens over the products and the whole page moves up to make room for it. The
-next press lands on another product. A notice stands in front of the page and nothing moves for it, so
-`ui-layering-auditor` reports it, even though every button still works.
+next press lands on another product. A notice should stand in front of the page, and nothing should move for it.
+`ui-layering-auditor` reports the movement, even though every button still works.
 
 **Example.** The customer opens Monday's cart and then Tuesday's. Monday's answer arrives last, and its items replace
 Tuesday's. `ui-race-auditor` reports it: the page is right or wrong depending on which answer comes first.
@@ -244,29 +244,34 @@ screen does:
 | In the shop | Reported | Why |
 |---|---|---|
 | The menu of an order opens and the row below covers half of it | Yes | A menu stands in front of all it covers |
-| The first tick brings in a "Send all" bar above the orders, and they all move down | Yes | The bar arrives by itself, so its room must be there beforehand. The second tick lands on another order |
+| The first tick brings in a "Send all" bar above the orders, and they all move down | Yes | A tick does not ask for a bar, so the room of the bar must be there beforehand. The second tick lands on another order |
 | Marking one order as sent draws the whole list again, back at the top and without the ticks | Yes | The change concerns one row |
 | "Delivery details" opens and pushes down what follows | No | The customer asked for it there |
 | The total bar stays at the foot, in room of its own | No | Nothing moves for it |
 | Another category replaces the products | No | The new products take the place of the old ones |
 | A dialog opened with `showModal()` has a lower `z-index` than the menu | No | The browser puts that dialog above every `z-index` |
-| A sale banner arrives above the products while the customer reads further down | Depends | Where the browser supports scroll anchoring the products stay still. At the very top of the page nothing holds them, and the reviewer reports the movement |
+| A sale banner arrives above the products while the customer reads further down | Depends | A browser with scroll anchoring holds the products still when the banner joins the page that scrolls. Nothing holds them at the very top of the page, or when the banner gets its room from a padding. Then the reviewer reports the movement |
 | No rule of the shop says whether the filters cover the products or stand beside them | As a gap | Nothing contradicts a role that is open |
 
-The reviewer works inside the job of `accessibility-auditor`, which reads every changed view and style file. No word has
-to give the defect away: a page that moves, or a list drawn again, has no word of its own.
+The reviewer works inside the job of `accessibility-auditor`, which reads every changed view and style file with one of
+the [endings above](#compositions). No word has to give the defect away: a page that moves, or a list drawn again,
+has no word of its own. The table says what the computed roster does. A light, code or PR review keeps that roster. In a
+team review the choice of the coordinator replaces it.
 
 | What changes | Read | Why |
 |---|---|---|
 | `Cart.tsx`, `menu.css` or `order.html.j2`, whatever the line | Yes | The file draws the page. If only a colour changes, there is nothing to report |
 | `Cart.tsx` and `layers.ts`, which holds only the order of the layers | Yes | `Cart.tsx` brings in the job, and the job reads the whole change |
-| `layers.ts` alone | On request | Nothing says that a plain script draws. The roster answers `unknown`, not `no`, and the coordinator decides |
-| `menu.css` in `tests/` | No | No customer sees it |
-| `cart.astro`, a Flutter or SwiftUI view, an Android layout | On request | The signal knows only HTML, JSX, Vue, Svelte and stylesheets |
+| Any file, a test too, when a changed line has `<button>`, `aria-hidden` or `preventDefault()` | Yes | The line names a control, the keyboard or the focus |
+| `layers.ts` alone, with other lines | No | Nothing says that a plain script draws. The roster answers `unknown`, not `no`, and the review records the gap |
+| `menu.css` in `tests/`, with other lines | No | No customer sees it. The roster gives the same answer |
+| JSX in `Cart.js`, `cart.astro`, `order.html.erb`, `menu.sass`, a Flutter or SwiftUI view, an Android layout, with other lines | No | The signal does not know the ending of the file. The roster gives the same answer |
 
-A coordinator can also choose `ui-layering-auditor` by name. It then has a job of its own, and the job of
-`accessibility-auditor` leaves that check out. The [trials](../../../benchmarks/review-recall/interface-layers.md) say
-how often it finds a defect and how often it is wrong.
+The coordinator of a team review can choose `ui-layering-auditor` by name. It then has a job of its own, and the job of
+`accessibility-auditor` leaves that check out. To mark `accessibility-auditor` `not-applicable` takes this check away
+too. To keep it, mark only the two `accessible-*` reviewers. The
+[trials](../../../benchmarks/review-recall/interface-layers.md) say how often it finds a defect and how often it is
+wrong.
 
 ### Languages, stacks and platforms
 

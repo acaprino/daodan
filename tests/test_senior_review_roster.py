@@ -208,15 +208,18 @@ class RigorTest(unittest.TestCase):
             self.assertFalse(roster["signals"]["content"]["ui_coherence"], non_ui)
 
     def test_a_changed_view_or_style_is_read_for_accessibility_and_layers_in_one_job(self):
-        """The file is enough: no word of the change has to name a layer, a room or a redraw."""
+        """The file is enough: a word that names a layer is not needed, and adds no second job."""
         entries = {row["id"]: row for row in composition.load_catalog(composition.DEFAULT_ROOT)["entries"]}
         role = "senior-review:accessibility-auditor"
         self.assertIn("senior-review:ui-layering-auditor", composition.leaf_roles(role, entries))
         for shape in ("branch", "light"):
-            for path in ("src/Drawer.tsx", "app/Menu.vue", "web/theme.css", "templates/page.html.j2"):
-                roster = compute(diff_of(path), shape=shape)
-                self.assertIn(role, [row["specialist_id"] for row in roster["required_specialists"]], (shape, path))
-                self.assertNotIn("senior-review:ui-layering-auditor", roster["roster"], (shape, path))
+            for path in ("src/Drawer.tsx", "src/Cart.jsx", "app/Menu.vue", "app/Row.svelte", "web/theme.css",
+                         "web/theme.scss", "web/theme.less", "templates/page.html.j2"):
+                for line in ("+x = 2", "+.menu { position: fixed; z-index: 40; }"):
+                    roster = compute(diff_of(path).replace("+x = 2", line), shape=shape)
+                    required = [row["specialist_id"] for row in roster["required_specialists"]]
+                    self.assertIn(role, required, (shape, path, line))
+                    self.assertNotIn("senior-review:ui-layering-auditor", required, (shape, path, line))
             for path in ("src/rows.ts", "tests/Drawer.test.tsx", "docs/layers.md"):
                 roster = compute(diff_of(path), shape=shape)
                 self.assertNotIn(role, [row["specialist_id"] for row in roster["required_specialists"]], (shape, path))
