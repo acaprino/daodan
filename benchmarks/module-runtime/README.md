@@ -855,6 +855,28 @@ Keep the raw reports private. Review the projected records before sharing them.
 [Report and correction tests](https://modal.com/apps/alfio-caprino/main/ap-JsAg5tvATQMSXvguy75cnw)
 passed 49 cases on 22 December 2026.
 
+### D19.3 · Repeating the paired pilot
+
+**Example.** A proposal adds a test command for Cedar's cart. The test starts, then fails.
+That proves execution. The cart still lacks a passing suite, and a passing suite that disappears
+in one run remains a regression even if the other two runs keep it.
+
+**Protocol fixed on 23 December 2026 before running.** Pin the first commit with this protocol.
+Use three repetitions of the [paired diagnostic](#d192--paired-diagnostic-with-janura), numbered
+1–3 with `KIRI_PILOT_REPEAT`. Each uses the five existing pins, the same 15 test objectives and
+six launch objectives, with exploration off, verification on and three workers per arm.
+The base arm uses `KIRI_CORPUS_ENDPOINT=base KIRI_CORPUS_LLM=0 KIRI_PLANNER=0 KIRI_SKILLS=off KIRI_CORRECT=0`.
+Keep Janura at 16,384 tokens, one reader across the experiment. Keep these repetitions separate
+from the 22 December run. Start a new pair only after the previous reader stops.
+
+Use the [decision rule](#decision-rule) for medians, per-project losses and cost. Count the initial
+and final observations of an assisted VM separately without adding their work together.
+Preserve the fallback and mark each incomplete plan. Report verified responses, real suite executions
+and passing objectives separately. A stopped stream, missing timing or unanswered request remains
+visible. Never treat missing data as zero. Require three comparable repetitions with no lost
+objectives in any of them to consider extending the pilot. Leave the extended thresholds separate.
+No replacement trials or larger-cap pilot.
+
 ### Janura output limits on two planning requests
 
 On 22 December 2026, the [comparison at `1a74db846`](https://modal.com/apps/alfio-caprino/main/ap-4Mg65KmJTnSKJX2AZg4bAF)
@@ -1075,7 +1097,7 @@ modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_rust.py 
 **Example.** The Cedar workspace suite passes. A second command tests the cart crate with a feature disabled.
 A reviewer selects that exact command. Only the result from the cart folder can verify that choice.
 
-Use [selected_suite.py](selected_suite.py) for an independent check of a numbered test from a pinned
+Use [selected_command.py](selected_command.py) for an independent check of a numbered test from a pinned
 `examples/<case>/commands.json`. The checkout and labels must agree on case and commit. The benchmark gives
 the proposed command to the ordinary observer and records its defaults and the outcome of an explicit choice.
 With `--execute`, Kiri runs only a single match on folder, runner, declaration and arguments for each number.
@@ -1087,7 +1109,7 @@ that analysis. Keep `receipt.json` private because it contains those decisions, 
 
 ```sh
 modal run tests/modal_engine_pytest.py \
-  --command "python -B benchmarks/module-runtime/selected_suite.py alacritty dynamic-callgrind-rust 4 5 6 --execute" \
+  --command "python -B benchmarks/module-runtime/selected_command.py alacritty dynamic-callgrind-rust 4 5 6 --execute" \
   --fetch receipt.json
 ```
 
@@ -1110,6 +1132,12 @@ leave the [evening pilot](../minimum-product/pilot.md#evening-control-on-22-dece
 For Axum, use `axum dynamic-callgrind-rust 15` without `--execute` for the selection alone.
 The workspace defaults remain. The CI also supplies a member command that becomes eligible for
 preselection under its own provenance. The benchmark proposal itself stays unchecked on both projects.
+
+The [Axum execution](https://modal.com/apps/alfio-caprino/main/ap-nKND0uvaufi8eoS7DUd8bl) reached
+`cargo test` in `/work/axum-macros`. The stream broke after 52 min 24 s. The VM stopped with
+exit 137 and no suite result. The launch proves the working directory only. The
+[observer regression run](https://modal.com/apps/alfio-caprino/main/ap-KtPWCzHdGSwwqWWxAJFakN)
+passed 945 tests, with 52 skips and five Modal deprecation warnings.
 
 **Example.** A reviewer picks Cedar's second CI variant. Both commands point to the same line.
 The recorder must receive only the second argument list. Switching back must send only the first.
@@ -1171,3 +1199,47 @@ The [initial regressions](https://modal.com/apps/alfio-caprino/main/ap-qBvYAZyDL
 three failures. The [expanded check](https://modal.com/apps/alfio-caprino/main/ap-PIyAY7SGm0oAhh7YF3FizX)
 passed 541 tests with 35 skips. Repeat the focused cases with
 `modal run tests/modal_pytest.py --args "tests/test_findings_outcomes.py tests/test_module_runtime_report.py -q"`.
+
+### Choosing an unbound job's settings
+
+**Example.** Cedar runs a script in its cart folder. CI sets the test configuration,
+but the job never names a test runner. A reviewer can choose that setting for one
+suite in the cart without copying its value or selecting the rest of the job.
+
+**Rule fixed before measuring.** Require missing literal settings in two independent
+projects. Compare the same job, folder and declared command before and after the
+change. Require zero new defaults, even with the CI profile selected. Count an exact
+source only when the chosen values reach the suite's private environment. Measure
+dependency installation and test completion separately.
+
+**23 December 2026.** Repeat the [pinned selections](suite_environments.json) with
+`<case> dynamic-record-python 1 --execute --environment ci` in the
+[selection command](#checking-an-explicit-suite-selection). In the initial check
+use `--environment inspect` to see which sources are available without applying them.
+
+| Checkout | Job settings offered before | Offered now | New defaults | Selected result |
+| --- | ---: | ---: | ---: | --- |
+| Wger | [0/2](https://modal.com/apps/alfio-caprino/main/ap-sHAEFmtsQpP0K4tXa6onkE) | [2/2](https://modal.com/apps/alfio-caprino/main/ap-tDlnYxz70wJ2y1eJcZkzhg) | 0 | 2,512 tests in 133.670 s, 36 skipped, OK |
+| Bakerydemo | [0/1](https://modal.com/apps/alfio-caprino/main/ap-m8NbcGO3OTv7p1zDFHNSeC) | [1/1](https://modal.com/apps/alfio-caprino/main/ap-Lv7P1pb36XvM2IklY11ZPb) | 0 | Restore still failed before the suite |
+
+Wger reached the same test and skip totals as the manual control. The selector
+shows each name and job. The value stays hidden and starts receive none of these
+options. See the [decision](../../docs/adr/2026-12-23-offer-unbound-ci-job-settings-only-for-explicit-test-selections.md).
+The [initial run](https://modal.com/apps/alfio-caprino/main/ap-6wW6JEyhPGQynVCHLtOFqP) had two failures.
+The [expanded run](https://modal.com/apps/alfio-caprino/main/ap-QY7PLP9lMyUMujNZXOp3cR) passed
+645 tests with 43 skips and five warnings. Recheck the selection rules with
+`modal run tests/modal_pytest.py --args "tests/test_findings_selection.py tests/test_module_runtime_report.py -q"`.
+
+### Checking one start on its own
+
+**Example.** Cedar has an application start and a separate test that expects a running service.
+Launching the service in another VM proves it can respond there. The test still needs its own
+proof that the service was available while it ran.
+
+In the [selection command](#checking-an-explicit-suite-selection), use `<case> app <number> --execute`.
+Require a single match for the folder, source, argument list, surface and port without adding the
+other tests or builds. Use `--explore` to request interaction with a desktop window. For a service
+that needs test credentials, `--fresh NAME` generates a temporary value in the disposable VM.
+Repeat the flag per variable. This mode exports only the selection, timing and outcome fields.
+The [regression check](https://modal.com/apps/alfio-caprino/main/ap-mz9Bw4soJxXkdTVoJLYoqu)
+includes cleanup after interruption and suppression of the temporary value from diagnostics.

@@ -58,6 +58,7 @@ reasons live here.
 | 2026-11-28 | [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md) | Accepted |
 | 2026-12-22 | [Retry observation failures caused by the environment](2026-12-22-retry-observation-failures-caused-by-the-environment.md) | Accepted |
 | 2026-12-22 | [Run CI and Compose services with their consuming modules](2026-12-22-run-ci-and-compose-services-with-their-consuming-modules.md) | Accepted |
+| 2026-12-23 | [Offer unbound CI job settings only for explicit test selections](2026-12-23-offer-unbound-ci-job-settings-only-for-explicit-test-selections.md) | Accepted |
 | 2026-11-29 | [Pass access barriers the project's way first, then with test credentials kept in the system keyring](2026-11-29-pass-access-barriers-the-projects-way-first-then-with-test-credentials-in-the-keyring.md) | Proposed |
 | 2026-11-30 | [Detect login walls in the exploration from standard signals, without a model or word lists](2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md) | Accepted |
 | 2026-11-30 | [Run the rootless BuildKit daemon unconfined, as a documented exception](2026-11-30-run-the-rootless-buildkit-daemon-unconfined-as-a-documented-exception.md) | Accepted |

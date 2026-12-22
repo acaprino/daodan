@@ -475,6 +475,54 @@ def test_a_start_does_not_take_the_variables_of_the_ci_test_step_by_default():
     assert runner.beside(record, [{"root": "."}])["env"] == {}
 
 
+def test_unbound_job_settings_are_private_options_only_for_a_suite_in_its_folder():
+    doc = {"env": {"MODE": "common"}, "jobs": {"check": ubuntu_job(
+        {"run": "./tools/check", "working-directory": "cart"},
+        {"run": "./other", "working-directory": "excluded", "daodanUbuntu": False},
+        env={"MODE": "test-mode-literal", "WORKERS": 2, "FROM_CI": "${{ secrets.VALUE }}",
+             "bad name": "unusable"})}}
+    record = ci_record(doc)
+    source = "ci-job:" + WORKFLOW + "#jobs.check"
+    chosen = {"kind": "tests", "root": "cart", "runner": "tool", "source": "project",
+              "declared_in": "steps.md:1", "argv": ["tool", "test"], "env": {"MODE": source}}
+    for kind, root in (("starts", "cart"), ("tests", "."), ("tests", "excluded")):
+        assert not dynamic.variables_of(record, None, kind, root)["items"]
+    for choice in (None, {"env_profile": "ci"}):
+        bundle = dynamic.variables_of(record, None, "tests", "cart", "tool", choice=choice)
+        assert {item["name"] for item in bundle["items"]} == {"MODE", "WORKERS"}
+        assert all(item["options"][0]["kind"] == "ci-job" and item["options"][0]["hidden"]
+                   for item in bundle["items"])
+        assert all(item["chosen"] is item["preselected"] is None for item in bundle["items"])
+        assert "test-mode-literal" not in json.dumps(bundle) and not bundle["profiles"]
+        assert not dynamic.resolve_env(bundle, record)["secret_env"]
+    assert dynamic.private_choice(chosen)
+    context, _ = dynamic._test_context(record, None, chosen, [chosen], {}, [])
+    assert context["secret_env"] == {"MODE": "test-mode-literal"} and not context["env"]
+    replaced, _ = dynamic._test_context(record, None, {**chosen, "argv": ["tool", "other"]}, [chosen], {}, [])
+    assert not replaced["secret_env"]
+
+
+def test_a_job_without_a_bound_suite_cannot_change_defaults_or_grant_steps():
+    doc = {"jobs": {
+        "normal": ubuntu_job({"run": "pytest", "env": {"MODE": "linked"}}),
+        "extra": ubuntu_job("./scripts/test", env={"MODE": "alternate", "X": "explicit"}),
+        "foreign": ubuntu_job("./run", env={"UNAVAILABLE": "mac"}, daodanUbuntu=False),
+        "unknown": ubuntu_job("./run", env={"UNRESOLVED": "maybe"}, daodanUbuntu=None)}}
+    record = ci_record(doc, [PYTEST])
+    for choice in (None, {"env_profile": "ci"}):
+        bundle = dynamic.variables_of(record, None, "tests", ".", "pytest", choice=choice,
+                                      declared_in=PYTEST["declared_in"])
+        items = {item["name"]: item for item in bundle["items"]}
+        assert set(items) == {"MODE", "X"} and len(items["MODE"]["options"]) == 2
+        resolved = dynamic.resolve_env(bundle, record)
+        assert resolved["env"] == {"MODE": "linked"}
+        assert not resolved["steps"] and not resolved["secret_env"]
+    stale = {"env": {"MODE": "ci-job:" + WORKFLOW + "#jobs.removed"}}
+    bundle = dynamic.variables_of(record, None, "tests", ".", "pytest", choice=stale,
+                                  declared_in=PYTEST["declared_in"])
+    assert not dynamic.resolve_env(bundle, record)["env"]
+
+
 def test_the_variables_of_a_job_without_a_suite_are_not_preselected_for_another_folder():
     """Job `e2e` runs `./run-e2e.sh` with `X=1` and a postgres service; a start in `some/other/folder`. Correct: `X`
     is offered as another folder's and not given."""

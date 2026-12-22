@@ -936,6 +936,17 @@ def _unread_apt(place, script, take):
     return [] if names is None else [{"declared_in": place, "unread": names}]
 
 
+def _job_settings(values: dict, steps: list[dict], folders: list) -> dict:
+    """Keep literal job settings only where the Actions evaluator and shell agree on a runnable folder."""
+    from daodan.core.commands import _env_name
+
+    literals = {key: value for key, value in values.items() if _env_name(key)
+                and isinstance(value, (str, bool, int, float)) and "${{" not in str(value)}
+    roots = sorted({folder for step, folder in zip(steps, folders, strict=True)
+                    if _applies(step) and folder is not None and "${{" not in folder})
+    return {"job_env": literals, "env_roots": roots} if literals and roots else {}
+
+
 def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict]:
     """The steps a job of the workflow `doc` runs before its tests, as the `ci_steps` facet states them: for each
     `tests` entry not in `claimed`, the first job step that runs it (`_tests_of`) is its test step, and each step
@@ -983,7 +994,8 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
             unlinked and tests) else []
         if unlinked and _applies(job) and any(
                 step.get("daodanUbuntu") is True and isinstance(step.get("run"), str) for step in steps):
-            facts.append({"declared_in": f"{rel}#jobs.{job_id}", "wrapped": wanted})
+            facts.append({"declared_in": f"{rel}#jobs.{job_id}", "wrapped": wanted,
+                          **_job_settings({**top, **_env(job)}, steps, folders)})
         projects = {cwd for step, cwd in zip(steps, cwds) if isinstance(step.get("run"), str)
                     and step.get("daodanUbuntu") is not False and _installs_project(step["run"])}
 
@@ -1520,8 +1532,9 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
               and "wrapped" not in item and "unread" not in item]
     before, prepares = system_packages.installations(before, [*tests, *declared])
     gaps.extend(_wrapped(wrapped, prepares))
-    untested = {item["declared_in"] for item in wrapped}
-    jobs = [{**job, "tests": False} if job["declared_in"] in untested else job for job in jobs]
+    untested = {item["declared_in"]: {"tests": False, **{key: item[key] for key in ("job_env", "env_roots")
+                                                          if key in item}} for item in wrapped}
+    jobs = [{**job, **untested.get(job["declared_in"], {})} for job in jobs]
     return {name: facts for name, facts in (("services", services), ("toolchains", tools), ("workflow_triggers", triggers),
                                             ("compose", steps), ("ci_steps", before), ("tests", declared),
                                             ("prepares", prepares), ("packages", system_packages.packages(prepares)),

@@ -2154,7 +2154,10 @@
     "benchmarks/minimum-product/w3.md#same-ci-line-with-distinct-arguments",
     "https://modal.com/apps/alfio-caprino/main/ap-rWp0sNSiZnZUp4ZKPitY84",
     "https://modal.com/apps/alfio-caprino/main/ap-g1GmlYuaekZMLwO3B64nHj",
-    "https://modal.com/apps/alfio-caprino/main/ap-Xt9mXnYoyjzSFtDoWFH6pp"
+    "https://modal.com/apps/alfio-caprino/main/ap-Xt9mXnYoyjzSFtDoWFH6pp",
+    "benchmarks/module-runtime/README.md",
+    "docs/adr/2026-12-23-offer-unbound-ci-job-settings-only-for-explicit-test-selections.md",
+    "viewer/test/app-commands.test.ts"
    ],
    "madre": null,
    "storia": [
@@ -2181,6 +2184,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Nella verifica prima dell'avvio la posizione condivisa da due varianti non estende più il consenso. Le suite Cargo e Vitest ricevono solo la variante scelta. Due script Python indistinguibili per l'interprete lasciano una verifica irrisolta. Su Kiri superati 31 controlli."
+    },
+    {
+     "giro": 82,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Il selettore distingue gli argomenti delle varianti. Le variabili dei job senza suite collegata richiedono una scelta esplicita per i test della cartella, con valori nascosti e nessuna nuova preselezione."
     }
    ]
   },
@@ -2227,7 +2236,11 @@
     "https://modal.com/apps/alfio-caprino/main/ap-uUYxx9tbnbkqDZ2iTmDqqs",
     "https://modal.com/apps/alfio-caprino/main/ap-34fLtXXPgAleomRbm8NFxc",
     "https://modal.com/apps/alfio-caprino/main/ap-f2SJn5Lm59HAH9TI79lmw3",
-    "https://modal.com/apps/alfio-caprino/main/ap-HdHvdwC4Eb4xcX0scYxAhi"
+    "https://modal.com/apps/alfio-caprino/main/ap-HdHvdwC4Eb4xcX0scYxAhi",
+    "benchmarks/module-runtime/README.md",
+    "tests/test_findings_selection.py",
+    "benchmarks/module-runtime/suite_environments.json",
+    "benchmarks/module-runtime/selected_command.py"
    ],
    "madre": null,
    "storia": [
@@ -2242,6 +2255,12 @@
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "Passano senza xfail anche i casi F4 rimasti. La versione Python è quella scritta dal progetto, altrimenti una dentro tutti gli intervalli dichiarati. Un progetto con soli file requirements di altro nome viene ripristinato da quelli. Prove senza Kiri."
+    },
+    {
+     "giro": 82,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Su due progetti le fonti della CI offerte passano da 0 a 3 su 3. Con scelta esplicita Wger ripete 2.512 test con 36 saltati. Bakerydemo resta bloccato al ripristino delle dipendenze."
     }
    ]
   },
@@ -6991,6 +7010,18 @@
    "testa": "339f92c3dabbb33bf6e724cb9441c613d18745e9",
    "eseguite": [
     "D07.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 82,
+   "data": "2026-12-23",
+   "testa": "dccf6a0b928c26a55a6d810084ce7bf1cbefde78",
+   "eseguite": [
+    "D07.2",
+    "D07.5"
    ],
    "chiuse": [],
    "riparazione": false,

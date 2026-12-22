@@ -2503,6 +2503,14 @@ ancora due varianti al posto di una. I [controlli con Cargo e Vitest](../../../t
 ora consegnano al modulo solo quella scelta. Se gli stessi argomenti dell’interprete Python corrispondono
 a due script diversi nella stessa posizione, la verifica resta irrisolta.
 
+**Esempio.** Due varianti della CI del negozio Cedar condividono la stessa riga. La persona
+sceglie la seconda e una variabile necessaria. Se gli argomenti cambiano deve rivedere la scelta.
+
+**Controllo del 23 dicembre, giro 82.** Il selettore distingue le due varianti per argomenti.
+Le [variabili di un job senza una suite identificata](../../adr/2026-12-23-offer-unbound-ci-job-settings-only-for-explicit-test-selections.md)
+sono disponibili nella cartella del passo Linux, solo per i test e solo con scelta esplicita.
+I profili e gli avvii non le ricevono automaticamente.
+
 **Obiettivo.** Chiudere il rilievo F6 della deep review: ciò che gira coincide con ciò che la persona ha approvato.
 
 **File da avere davanti** (esistono su `develop`):
@@ -2662,7 +2670,11 @@ Se manca la configurazione lo script termina con errore. Daodan mostra la causa 
 **Controllo del 23 dicembre, giro 80.** Per [tre progetti Python](../../../benchmarks/module-runtime/README.md#distinguishing-setup-errors-from-tests-that-ran)
 il codice 1 dello script nascondeva un arresto iniziale. Il registratore e i riepiloghi di pytest o unittest
 permettono di distinguere i due casi. Con la stessa selezione e due valori della CI inseriti esplicitamente,
-Wger conclude 2.512 test, 36 dei quali saltati. Rimane da verificare la disponibilità delle fonti nel selettore.
+Wger conclude 2.512 test, 36 dei quali saltati.
+
+**Controllo del 23 dicembre, giro 82.** Le [fonti proposte](../../../benchmarks/module-runtime/README.md#choosing-an-unbound-jobs-settings)
+passano da 0 a 3 su 3 in due progetti, tutte deselezionate. Con i due valori scelti dalla CI Wger
+ripete lo stesso risultato. Con il valore scelto in Bakerydemo le dipendenze restano da ripristinare.
 
 **Obiettivo.** Chiudere il rilievo F5 della deep review: prontezza ed esito del passo 7 dicono cose distinte.
 

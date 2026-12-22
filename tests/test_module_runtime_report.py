@@ -18,7 +18,7 @@ def test_selected_suite_requires_the_exact_pin_and_never_substitutes_a_workspace
 
     folder = Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"
     monkeypatch.syspath_prepend(str(folder))
-    bench = runpy.run_path(str(folder / "selected_suite.py"))
+    bench = runpy.run_path(str(folder / "selected_command.py"))
     references = bench["references"]
     monkeypatch.setitem(references.__globals__, "ROOT", tmp_path)
     sample = tmp_path / "examples" / "store"
@@ -50,12 +50,68 @@ def test_selected_suite_requires_the_exact_pin_and_never_substitutes_a_workspace
     assert missing["selected"] == 0 and "runs" not in missing
 
 
+def test_isolated_launch_replaces_the_default_without_adding_tests(tmp_path, monkeypatch):
+    from daodan.core.dynamic import app
+
+    folder = Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"
+    monkeypatch.syspath_prepend(str(folder))
+    launch = runpy.run_path(str(folder / "selected_command.py"))["launch"]
+    reference = {"kind": "starts", "root": ".", "surface": "web", "port": 8000, "declared_in": "docs.md:14",
+                 "grade": "dichiarato", "argv": ["cargo", "run", "--", "serve"]}
+    given = {"starts": [{"root": ".", "runner": "cargo", "mode": "start", "argv": ["cargo", "run"],
+                         "needs_build": False, "declared_in": "Cargo.toml"}],
+             "tests": [{"root": ".", "runner": "cargo test", "argv": ["cargo", "test"], "declared_in": "ci.yml"}]}
+    observed = []
+
+    def observe(project, plan, target):
+        observed.extend(plan["apps"])
+        return {"state": "ran"}
+
+    monkeypatch.setattr(app, "observe", observe)
+    receipt = launch(tmp_path, tmp_path / "out", given, reference, False)
+    assert receipt["matched"] == 1 and not receipt["preselected"] and not observed
+    launch(tmp_path, tmp_path / "out", given, reference, True)
+    [selected] = observed
+    assert selected["argv"] == reference["argv"] and selected["verify"] == []
+
+
+@pytest.mark.parametrize("interrupt", [False, True])
+def test_temporary_launch_inputs_are_erased_and_cannot_reach_the_receipt(tmp_path, monkeypatch, interrupt):
+    from daodan.core import commands
+    from daodan.core.dynamic import app
+
+    folder = Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"
+    monkeypatch.syspath_prepend(str(folder))
+    launch = runpy.run_path(str(folder / "selected_command.py"))["launch"]
+    reference = {"kind": "starts", "root": ".", "surface": "web", "port": 8000, "declared_in": "docs.md:14",
+                 "grade": "dichiarato", "argv": ["cargo", "run", "--", "serve"]}
+    updates = []
+    monkeypatch.setattr(commands, "set_env_values", lambda project, entries: updates.extend(entries))
+    monkeypatch.setattr(commands, "env_values", lambda project: {commands.env_slot_key("starts", "."): updates[-1]["values"]})
+
+    def observe(project, plan, target):
+        secret = updates[0]["values"]["INPUT"]
+        if interrupt:
+            raise RuntimeError("interrupted")
+        return {"state": "ran", "cause": secret, "gaps": [{"kind": "blocked", "detail": secret}],
+                "apps": [{"state": "ready", "stderr": secret, "probe": {"status": 200, "body": secret}}]}
+
+    monkeypatch.setattr(app, "observe", observe)
+    if interrupt:
+        with pytest.raises(RuntimeError, match="interrupted"):
+            launch(tmp_path, tmp_path / "out", {}, reference, True, fresh=["INPUT"])
+    else:
+        result = launch(tmp_path, tmp_path / "out", {}, reference, True, fresh=["INPUT"])
+        assert result["status"] == [200] and updates[0]["values"]["INPUT"] not in json.dumps(result)
+    assert updates[1] == {"kind": "starts", "root": ".", "values": {"INPUT": None}}
+
+
 def test_suite_environment_requires_the_pinned_job_and_records_only_counts(monkeypatch):
     from daodan.core import commands, dynamic
 
     folder = Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"
     monkeypatch.syspath_prepend(str(folder))
-    environment = runpy.run_path(str(folder / "selected_suite.py"))["environment"]
+    environment = runpy.run_path(str(folder / "selected_command.py"))["environment"]
     item = {"root": "shop", "runner": "tool", "declared_in": "ci.yml:42"}
     control = {"job": "ci.yml#jobs.shop", "values": {"PROFILE": "staging"}}
     service = {"declared_in": "ci.yml#jobs.shop.services.db", "job_env": control["values"]}

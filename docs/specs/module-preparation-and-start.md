@@ -52,6 +52,14 @@ leaves the check unresolved and can still try to start the application.
 
 ### 2. Preparation
 
+**Example.** Cedar's CI sets a profile in the cart job. Daodan knows the job runs in
+the cart folder but cannot tell which test the script runs. A person can choose that
+profile for a cart test. The app start and the other tests receive no such setting.
+
+- [Unbound GitHub Actions settings](../adr/2026-12-23-offer-unbound-ci-job-settings-only-for-explicit-test-selections.md)
+  are available one variable at a time for eligible test folders. The selector shows the
+  job and hides the value. Selecting the CI profile alone leaves these settings inactive.
+
 - A documented setup script is a [local, optional preparation](../adr/2026-12-22-offer-local-setup-scripts-by-citation-and-content.md).
   Show the citation and exact command. Require explicit selection for the
   relevant start or test. Changing the script invalidates that choice.

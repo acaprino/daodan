@@ -334,7 +334,7 @@ def preselected(alternatives: list[dict]) -> list[dict]:
 def private_choice(choice: dict) -> bool:
     """Does the command request private file assignments or private process variables?"""
     return bool(choice.get("file_env")) or any(
-        src == USER_ENV or (src or "").startswith("dotenv:") for src in (choice.get("env") or {}).values())
+        src == USER_ENV or (src or "").startswith(("dotenv:", JOB_ENV)) for src in (choice.get("env") or {}).values())
 
 
 def _same(choice: dict, alternative: dict) -> bool:
@@ -1013,6 +1013,7 @@ def ci_steps(record: dict, runs: list[dict]) -> dict:
 
 
 USER_ENV = "user"  # source id for a user-written variable value (stored only in local user cache, never in `.daodan`)
+JOB_ENV = "ci-job:"  # unbound CI settings are private, per-variable selections for tests only
 
 
 def _step_order(item: dict) -> tuple:
@@ -1182,6 +1183,13 @@ def _slot_steps(record, root, declared_in, roots):
             yield item
 
 
+def _unbound_settings(record, root):
+    """The job can offer a value to this folder. No step has linked the job to this suite."""
+    return {JOB_ENV + job["declared_in"]: job["job_env"] for job in record.get("ci_jobs") or ()
+            if job.get("tests") is False and job.get("ubuntu") is True and job.get("job_env")
+            and root in (job.get("env_roots") or ())}
+
+
 def variables_of(record: dict, project: Path | str | None, kind: str, root: str, runner: str | None = None,
                  choice: dict | None = None, user_values: dict[str, str] | None = None,
                  tracked: dict | None = None, declared_in: str | None = None, cached_examples: dict | None = None) -> dict:
@@ -1191,6 +1199,8 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
     - Exact-folder CI variables (`services[*].job_env` and `ci_steps` test steps of `root`) and tracked example `.env`
       files in `root` carry their resolved values; tracked non-example `.env` files (`compose_env.placeholder` provenance in
       `record`) and user-written values carry `value: None` and `hidden: True` (never exposing secrets in the plan).
+    - Literal job settings with no linked suite (`ci-job`) require per-variable selection in a test folder.
+      Keep their values out of the selector and both named profiles.
     - CI variables and pre-steps belonging to tests of another folder appear with `other_folder: True` and `folder`,
       and are NEVER preselected.
     - Default profile is `"ci"` where exact-folder CI gives values, else `"example"` where exact-folder example `.env`
@@ -1229,6 +1239,14 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
                 continue
             add(key, {"id": f"ci:{job}", "kind": "ci", "source": job, "value": text, "hidden": False,
                       "other_folder": is_other, **({"folder": other_dir} if is_other else {})})
+
+    if kind == "tests":
+        for source_id, settings in _unbound_settings(record, norm).items():
+            job = source_id.removeprefix(JOB_ENV)
+            if job not in seen_jobs:
+                for key in settings:
+                    add(key, {"id": source_id, "kind": "ci-job", "source": job, "value": None,
+                              "hidden": True, "other_folder": False})
 
     # 2. CI test steps env (exact folder first, other folders included with other_folder=True and never preselected)
     pre_steps: list[dict] = []
@@ -1345,6 +1363,8 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
             want = chosen_map[name]
             valid = want is None or want == USER_ENV or any(o["id"] == want for o in opts)
             picked_id = want if valid else prof_id
+            if not valid and want.startswith(JOB_ENV):
+                picked_id = None  # a missing job never authorizes another source
         else:
             picked_id = prof_id
         clean_opts = [{k: v for k, v in o.items() if k != "_own"} for o in opts]
@@ -1362,6 +1382,7 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
     env: dict[str, str] = {}
     dotenv_env: list[tuple[str, str]] = []
     secret_env: dict[str, str | None] = {}
+    settings = _unbound_settings(record, bundle.get("root")) if bundle.get("kind") == "tests" else {}
     selected_example: dict[str, set[str]] = collections.defaultdict(set)
     example_map: dict[str, set[str]] = collections.defaultdict(set)
     for item in bundle.get("items") or ():
@@ -1377,7 +1398,9 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
             if sel == USER_ENV and user_values and name in user_values:
                 secret_env[name] = user_values[name]
             continue
-        if opt["kind"] == "ci" and opt.get("value") is not None:
+        if opt["kind"] == "ci-job" and sel in settings and name in settings[sel]:
+            secret_env[name] = _given(settings[sel][name])
+        elif opt["kind"] == "ci" and opt.get("value") is not None:
             env[name] = opt["value"]
         elif opt["kind"] == "example":
             selected_example[opt["source"]].add(name)

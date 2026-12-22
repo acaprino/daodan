@@ -1,0 +1,219 @@
+"""Reproduce an explicit test or start selection in a pinned checkout, inside the Modal engine VM."""
+import argparse
+from contextlib import contextmanager
+import json
+from pathlib import Path
+import secrets
+import sys
+import tempfile
+import time
+
+from daodan.core import commands, container, container_runner, dynamic, egress
+from daodan.core import node_preparation, pipeline, preparation, snapshot, stack_recognition
+from daodan.core.analysis_services import checked_plan
+from observer_suites import flag_choice, source_reader
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def environment(record, item, choice, control, mode):
+    """Compare the public literals of one pinned CI job with the choices for this suite."""
+    root, runner = dynamic.slot(item)
+    expected = control["values"]
+    bundle = dynamic.variables_of(record, None, "tests", root, runner, declared_in=item["declared_in"])
+    offered = {row["name"]: option["id"] for row in bundle["items"] for option in row["options"]
+               if row["name"] in expected and option["kind"] in ("ci", "ci-job") and option["source"] == control["job"]
+               and (option["hidden"] or option.get("value") == expected[row["name"]])}
+    selected = sum(row["name"] in offered and row["chosen"] == offered[row["name"]] for row in bundle["items"])
+    proof = {"expected": len(expected), "offered": len(offered), "default": selected, "mode": mode}
+    if mode == "inspect":
+        return proof, {}
+    if mode == "ci" and offered.keys() != expected.keys():
+        raise ValueError("the exact CI environment is unavailable")
+    choice["env"] = offered if mode == "ci" else dict.fromkeys(expected, dynamic.USER_ENV)
+    values = {} if mode == "ci" else {commands.env_slot_key("tests", root, runner): expected}
+    return proof, values
+
+
+def measure(project, folder, record, observer, reference, execute, control=None, mode=None):
+    """Offer one proposal and select its exact command. Never run the other defaults or a fallback."""
+    item = commands.entry(str(project), reference, "assistant")
+    item.update(grade=commands.GRADES["assistant"], declared_in=reference["declared_in"])
+    given = {**record, "tests": [item, *record.get("tests", [])]}
+    files = preparation.perimeter_files(project)
+    read = source_reader(project)
+    options = dynamic.offered(observer, given, files, read)
+    choice = flag_choice(given, "tests", item)
+    selected = dynamic.picked(options, [choice])
+    defaults = dynamic.preselected(options)
+    result = {"selected": len(selected), "preselected": any(one in defaults for one in selected),
+              "workspace": [w["root"] for w in record.get("workspace", []) if item["root"] in w.get("members", [])],
+              "default": [one["root"] for one in defaults]}
+    if len(selected) != 1 or result["preselected"]:
+        return result
+    planned = checked_plan(observer.plan(dynamic._planned(given, options, selected), files, read))
+    runs = [r for r in planned["runs"] if dynamic._run_key(r) == dynamic._run_key(item)]
+    result["matched"] = len(runs)
+    if len(runs) != 1:
+        return result
+    slots = {}
+    if control:
+        result["environment"], slots = environment(given, item, choice, control, mode)
+    if not execute:
+        return result
+    context, gaps = dynamic._test_context(given, project, runs[0], [choice], slots, container.tracked(project))
+    if control and mode != "inspect":
+        values = {**context["env"], **context["secret_env"]} if mode == "ci" else context["secret_env"]
+        if not control["values"].items() <= values.items():
+            raise ValueError("the selected values did not reach this suite")
+    services = dynamic.service_plans(given, [item["root"]])[item["root"]]
+    observed, said = dynamic._observe_tests(observer, project, str(project), {**planned, "runs": runs},
+                                            services["services"], context, folder, None)
+    if "cause" in observed:
+        result["cause"] = observed["cause"]
+    result["state"] = observed["state"]
+    result["runs"] = observed.get("runs", [])
+    result["gaps"] = [*gaps, *services["gaps"], *observed.get("gaps", []), *dynamic._step_gaps(said.ci_steps)]
+    return result
+
+
+@contextmanager
+def temporary_inputs(project, root, names):
+    """Use only the disposable checkout's local store, including during planning."""
+    if not names:
+        yield
+        return
+    slot = {"kind": "starts", "root": root}
+    values = {name: secrets.token_urlsafe(36) for name in names}
+    commands.set_env_values(str(project), [{**slot, "values": values}])
+    try:
+        yield
+    finally:
+        commands.set_env_values(str(project), [{**slot, "values": dict.fromkeys(names)}])
+
+
+def launch(project, folder, record, reference, execute, explore=False, fresh=()):
+    """Isolate one start. A separately selected test cannot certify this launch."""
+    from daodan.core.dynamic import app
+
+    item = commands.entry(str(project), reference, "assistant")
+    item.update(grade=commands.GRADES["assistant"], declared_in=reference["declared_in"],
+                runner=item["argv"][0], mode="start", needs_build=False)
+    given = {**record, "starts": [item, *record.get("starts", [])]}
+    offered = dynamic.offered(None, given)
+    choice = flag_choice(given, "starts", item)
+    if fresh:
+        choice["env"] = dict.fromkeys(fresh, dynamic.USER_ENV)
+    picked = dynamic.picked(offered, [choice])
+    defaults = dynamic.preselected(offered)
+    result = {"selected": len(picked), "preselected": any(one in defaults for one in picked)}
+    if len(picked) != 1 or result["preselected"]:
+        return result
+    with temporary_inputs(project, item["root"], fresh):
+        plan = app.plan(given, picked=picked, project=project, choices=[choice], checks=[], verify=True, explore=explore)
+        result["gaps"] = [{"kind": g["kind"]} for g in plan["gaps"]] if fresh else plan["gaps"]
+        keys = ("root", "declared_in", "argv", "surface", "port")
+        result["matched"] = sum(all(one.get(k) == item.get(k) for k in keys) for one in plan["apps"])
+        if len(plan["apps"]) != 1 or result["matched"] != 1:
+            return result
+        [target] = plan["apps"]
+        if target.get("verify") or target.get("build"):
+            raise ValueError("the isolated start cannot add checks or builds")
+        if not execute:
+            return result
+        if fresh and not set(fresh) <= {key for root, key in plan["beside"].get("user_vars", ()) if root == item["root"]}:
+            raise ValueError("the temporary inputs did not reach the selected start")
+        with egress.asking("app"):
+            observed = app.observe(project, plan, folder)
+    result["state"] = observed["state"]
+    apps = observed.get("apps", [])
+    gaps = observed.get("gaps", [])
+    if fresh:
+        result["apps"] = [{k: row[k] for k in ("state", "port", "seconds") if k in row} for row in apps]
+        result["status"] = [(row.get("probe") or {}).get("status") for row in apps]
+        result["gaps"].extend({"kind": gap["kind"]} for gap in gaps)
+    else:
+        result.update(apps=apps, gaps=[*plan["gaps"], *gaps])
+        if observed.get("cause"):
+            result["cause"] = observed["cause"]
+    return result
+
+
+def references(case, numbers, kind="tests"):
+    base = ROOT / "examples" / case
+    source = json.loads((base / "source.json").read_bytes())
+    labels = json.loads((base / "commands.json").read_bytes())
+    if source["commit"] != labels["commit"] or labels["case"] != case:
+        raise ValueError("the commands must identify this exact checkout")
+    entries = {}
+    for number in numbers:
+        if not 1 <= number <= len(labels["commands"]):
+            raise ValueError("one-based command number required")
+        entry = labels["commands"][number - 1]
+        if entry["kind"] != kind or entry["grade"] != "dichiarato" or not entry.get("declared_in"):
+            raise ValueError("select a declared command of the requested kind")
+        entries[number] = entry
+    return source, entries
+
+
+def main():
+    sys.path.insert(0, str(ROOT / "tests"))
+    from real_build_tools import checkout_source
+
+    observers = {observer.NAME: observer for observer in dynamic.observers()}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("case", choices=sorted(f.parent.name for f in (ROOT / "examples").glob("*/commands.json")))
+    parser.add_argument("observer", choices=[*observers, dynamic.APP])
+    parser.add_argument("numbers", nargs="+", type=int)
+    parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--explore", action="store_true")
+    parser.add_argument("--fresh", action="append", default=[], metavar="VARIABLE")
+    parser.add_argument("--environment", choices=("inspect", "user", "ci"))
+    args = parser.parse_args()
+    starts = args.observer == dynamic.APP
+    if (args.explore or args.fresh) and not starts or args.environment and starts:
+        parser.error("--explore and --fresh require app, --environment requires a test observer")
+    if args.fresh and (not args.execute or len(args.numbers) != 1):
+        parser.error("--fresh requires one explicit start with --execute")
+    source, entries = references(args.case, args.numbers, "starts" if starts else "tests")
+    control = None
+    if args.environment:
+        control = json.loads(Path(__file__).with_name("suite_environments.json").read_bytes())[args.case]
+        if control["commit"] != source["commit"] or list(entries) != [control["suite"]]:
+            parser.error("this environment is for another suite or checkout")
+    section = "starts" if starts else "suites"
+    report = {"case": args.case, "commit": source["commit"], "observer": args.observer, section: {}}
+    started = time.monotonic()
+    with tempfile.TemporaryDirectory() as work:
+        project, manifest = Path(work) / "project", Path(work) / "map" / "manifest.sqlite"
+        checkout_source(project, source)
+        snapshot.read_project(project, manifest)
+        with node_preparation.analysis(), egress.analysis(str(project), allow_all_hosts=True):
+            stack_recognition.ensure(manifest)
+            record = pipeline.FindModules.ensure_premap(manifest, runner=container_runner.runner(manifest))
+            for number, entry in entries.items():
+                target = Path(work) / str(number)
+                if starts:
+                    measured = launch(project, target, record, entry, args.execute, args.explore, args.fresh)
+                else:
+                    measured = measure(project, target, record, observers[args.observer], entry, args.execute,
+                                       control, args.environment)
+                report[section][number] = measured
+                if not args.fresh:
+                    measured["logs"] = {p.relative_to(target).as_posix(): tail(p)
+                                        for p in sorted(target.rglob("*.log"))[:12] if not p.is_symlink() and p.is_file()}
+            if not args.fresh:
+                report["network"] = egress.answered(str(project))
+    report["seconds"] = round(time.monotonic() - started, 1)
+    Path("receipt.json").write_text(json.dumps(report, default=str))
+
+
+def tail(path):
+    """Only for the private receipt, including test totals from wrappers."""
+    with path.open("rb") as stream:
+        stream.seek(max(0, path.stat().st_size - 3200))
+        return stream.read(3200).decode(errors="replace")
+
+
+if __name__ == "__main__":
+    main()

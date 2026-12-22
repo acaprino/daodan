@@ -107,8 +107,9 @@ export function sourceOf({ source, declared_in, grade, author }: Pick<Alternativ
 // A slot is filled by one command at most: the tests of a runner in a folder, or the start of a folder (`dynamic.preselected`).
 const slotKey = (one: Pick<Alternative, 'kind' | 'root' | 'runner' | 'suite'>) =>
   JSON.stringify([one.kind, one.root, one.kind === 'tests' ? one.runner ?? null : null, ...(one.suite ? [one.suite] : [])]);
-// A command is chosen by its kind, folder, runner, source and file (`dynamic._same`): its words are not part of it.
-const choiceKey = (one: Alternative) => JSON.stringify([one.kind, one.root, one.runner ?? null, one.source, one.declared_in ?? null]);
+// A CI matrix can offer several argument lists at one location in the same slot.
+const choiceKey = (one: Alternative) =>
+  JSON.stringify([one.kind, one.root, one.runner ?? null, one.source, one.declared_in ?? null, one.argv ?? null]);
 export const NONE = 'none';  // no command in the slot; a command's value is a list, never this word
 
 // A command in its slot: its words (the runner or the script where the project gives none); and where it comes from, with a start's port.
@@ -142,6 +143,7 @@ export type ResolvedSlotEnv = {
 const clipValue = (value: string, max = 48) => (value.length > max ? `${value.slice(0, max - 1)}…` : value);
 
 export function envOptionLabel(option: EnvOption): string {
+  if (option.kind === 'ci-job') return `CI (${option.source}) · valore nascosto, solo su scelta esplicita`;
   if (option.kind === 'ci') {
     const scope = option.other_folder && option.folder ? `CI (${option.folder})` : 'CI';
     const where = option.step_name ? `${option.step_name} · ${option.source}` : option.source;

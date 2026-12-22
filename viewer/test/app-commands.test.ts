@@ -82,6 +82,20 @@ test('a kept command is confirmed or removed by its kind, its folder and its run
   assert.equal(removedWords(start), 'Comando tolto: Avvio dell’app in web.');
 });
 
+test('one CI step offers both variants and submits only the selected arguments', () => {
+  const action = PLAN.actions.find(one => one.kind === 'observe')!;
+  const variants = [['cargo', 'test', '--all-features'], ['cargo', 'test', '--no-default-features']];
+  const alternatives = variants.map((argv, i) => ({
+    kind: 'tests' as const, root: 'cart', runner: 'cargo test', source: 'ci' as const,
+    declared_in: 'ci.yml#jobs.test.steps.2', argv, unit: null, preselected: i === 0, chosen: false,
+  }));
+  const plan = { ...PLAN, actions: [{ ...action, alternatives }] };
+  const [slot] = commandList(plan)[0].slots;
+  assert.equal(slot.choices.length, 2);
+  const picked = commandList(plan, { [slot.key]: slot.choices[1].value });
+  assert.deepEqual(runBody(picked).choices.map(one => one.argv), [variants[1]]);
+});
+
 test('independent declarations in the same folder and runner are both visible and approved', () => {
   const action = PLAN.actions.find(one => one.kind === 'observe')!;
   const paths = ['package.json#scripts.test', 'package.json#scripts.frontend:test'];
@@ -211,6 +225,12 @@ test('command variables show every found source, hide tracked .env values, switc
   assert.match(envOptionLabel(bundle.items[0].options[0]), /^CI \(ci\.yml#jobs\.test\): postgres:\/\/localhost:5432\/app$/);
   assert.match(envOptionLabel(bundle.items[0].options[2]), /^CI \(backend\) \(Backend tests · ci\.yml#jobs\.backend\.steps\.3\):/);
   assert.equal(envOptionLabel(bundle.items[1].options[0]), 'File .env: valore nascosto');
+  const optional = { ...bundle.items[0].options[0], id: 'ci-job:ci.yml#jobs.extra', source: 'ci.yml#jobs.extra',
+    kind: 'ci-job' as const, value: null, hidden: true };
+  const unbound = { ...bundle, items: [{ name: 'PROFILE', preselected: null, chosen: null, options: [optional] }] };
+  assert.match(envOptionLabel(optional), /ci\.yml#jobs\.extra.*valore nascosto/);
+  assert.equal(resolveSlotEnv(unbound, { profile: 'ci', vars: {} })!.items[0].pick, ENV_NONE);
+  assert.equal(resolveSlotEnv(unbound, { profile: 'ci', vars: { PROFILE: optional.id } })!.items[0].pick, optional.id);
 
   // Default arrives on CI; switching profile to `example` moves DATABASE_URL to `.env.example` at once.
   const onCi = resolveSlotEnv(bundle, undefined)!;

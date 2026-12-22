@@ -82,7 +82,7 @@ export type PlanAction = Result & {
 // convention.
 export type CommandSource = 'user' | 'assistant' | 'ci' | 'project' | 'convention';
 export type EnvProfile = 'ci' | 'example';
-export type EnvOptionKind = 'ci' | 'example' | 'dotenv' | 'user';
+export type EnvOptionKind = 'ci' | 'ci-job' | 'example' | 'dotenv' | 'user';
 export type EnvOption = {
   id: string; kind: EnvOptionKind; source: string; value: string | null; hidden: boolean; other_folder: boolean;
   folder?: string; step_name?: string; has_value?: boolean;
