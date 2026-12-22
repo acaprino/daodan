@@ -73,6 +73,48 @@ An earlier rule, for the planted defects, asked the reviewer to add at least two
 Claude it added one, because the others already found eight of nine. That rule failed, so the ten real defects and rule
 1 were added to decide.
 
+## Second trial: decision rule
+
+Written on 22 December 2026, before any case of this trial was drawn or opened. The instructions of
+`ui-layering-auditor` changed in six places after the first trial, so the results below belong to the text before them.
+
+**Groups.** The same job of `accessibility-auditor`, three times: without `ui-layering-auditor`, with its text of the
+first trial (the old one) and with the changed text (the new one). Nothing else differs.
+
+**Cases.**
+
+- Fourteen real defects, each from the repair that removed it: eight of Sigrid (four of placement, two of layers, two of
+  redraw) that no reviewer has seen, and three from each of two projects without Sigrid, on different frameworks. The one
+  repair that the author of the first text had read stays out.
+- Four ordinary changes: two of Sigrid and one of each other project.
+- One small page with pairs written for the six changes: a defect and a correct case that looks like it. It checks that
+  the text is followed. It says nothing on how often such defects occur, and its author knows the text.
+
+A fixed seed draws the cases. In the other projects it orders the commits that call themselves a fix and change at most
+five interface files and 150 KB, whatever words they use, and a reader goes down the list until three hold a defect of
+layers, placement or redraw. A reviewer gets the files of the repair and others of the same folders, up to eight files
+and 200 KB, without knowing which are which.
+
+**Readings.** Every group reads every real defect twice, so each has 28 readings. The new text reads every ordinary
+change twice. Old and new text, each alone, read the page of pairs three times.
+
+**Judges.** Another model than the one that reviews. A judge sees all the findings on one case, shuffled and without
+their group, with the repair at hand. A finding counts as the defect only if it names the same element and the same
+consequence. A finding that decides a rule and can be shown in a browser is shown there.
+
+**Rules.**
+
+1. The new text replaces the old one if it finds the defect in at most two readings fewer than the old, at most one in
+   four findings of `ui-layering-auditor` is not a defect, that share is at most ten points above the old one's, and on
+   the page of pairs it gives no fewer expected answers than the old.
+2. `ui-layering-auditor` earns its place in the job if the job with the text that rule 1 keeps finds the defect in at
+   least three readings more than the job without it, and finds at least two defects that the job without it never finds.
+   If it does not, the owner decides what to do with it.
+3. On the ordinary changes at most one in four findings is not a defect, and at most two of the eight readings hold such
+   a finding.
+
+The figures are also given for each project. They are too few there to decide anything.
+
 ## Result
 
 Rules 1 and 2 hold.
