@@ -90,6 +90,10 @@ def uv_lock(origin, our_lib=None):
       "/app/shared/requirements.in -o /app/api/requirements.txt\nour-lib==1.9\n"}, "api", "api/main.py", CORP),
     ({"api/deps.in": INDEX, "api/requirements.txt": "#    uv pip compile /home/ci/app/api/deps.in -o /tmp/x/requirements.txt\n"
       "our-lib==1.9\n"}, "api", "api/main.py", CORP),
+    ({"api/deps.in": INDEX, "api/requirements.txt": "#    uv pip compile /home/runner/work/app/app/api/deps.in -o "
+      "/home/runner/work/_temp/requirements.txt\nour-lib==1.9\n"}, "api", "api/main.py", CORP),
+    ({"deps.in": INDEX, "api/requirements.txt": "#    uv pip compile /app/deps.in -o /app/requirements.txt\n"
+      "our-lib==1.9\n"}, "api", "api/main.py", None),
     # Two services share one of its files, and only the other one sets an index.
     ({"shared/requirements.in": "x\n", "shared/README.md": "x\n", "api/requirements.txt": "#    uv pip compile shared/requirements.in\n"
       "our-lib==1.9\n    # via x\n", "ml/requirements.in": f"{INDEX}torch\n", "ml/requirements.txt":
@@ -125,7 +129,7 @@ def uv_lock(origin, our_lib=None):
     ({"pyproject.toml": f'{PROJECT}[[tool.pdm.source]]\nname="corp"\nurl="{CORP}/simple"\n'}, ".", "main.py", CORP),
 ], ids=["shared file", "included file", "constraints", "constraint URL", "compiled file", "uv compiled file",
         "compiled from the root", "compiled on Windows", "compiled in a container",
-        "compiled in its folder", "compiled in its container", "compiled from a shared file", "compiled in /tmp",
+        "compiled in its folder", "compiled in its container", "compiled from a shared file", "compiled in /tmp", "compiled in a runner", "not the root's",
         "compiled with others",
         "poetry PyPI", "poetry supplemental", "poetry lock", "poetry private lock", "nested service", "development file",
         "docs", "tools", "group", "folder",
