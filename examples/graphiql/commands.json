@@ -3756,6 +3756,44 @@
         }
       ],
       "what": "Personal access token for publishing VS Code extensions to Open VSX Registry."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yml:77",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:77",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "OPEN_VSX_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yml:127",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:127",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [

@@ -686,7 +686,7 @@
   ],
   "services": [
     {
-      "name": "Mistral OCR",
+      "name": "Mistral AI OCR",
       "kind": "http",
       "evidence": "src/ui/Features/Ocr/Engines/MistralOcr.cs#L55"
     },

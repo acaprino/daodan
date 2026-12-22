@@ -553,7 +553,7 @@
    ]
   },
   {
-   "name": "Gemini",
+   "name": "Gemini AI",
    "registry": "geminiai",
    "type": "servizio o API",
    "declared_in": [
@@ -771,7 +771,7 @@
   },
   {
    "caller": "crates/clash-verge-media-unlock/src/gemini.rs:10",
-   "to": "Gemini",
+   "to": "Gemini AI",
    "kind": "http",
    "what": "Check access to the Gemini site"
   },

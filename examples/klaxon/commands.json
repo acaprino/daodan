@@ -602,14 +602,14 @@
     {
       "class": "other_kind",
       "unit": "klaxon",
-      "what": "./gradlew publish (README.publish:4), ./gradlew publishToMavenLocal (README.md:56), ./gradlew signCustomPublication (README.md:57, klaxon/build.gradle.kts:123), and task publishSnapshotOnly (klaxon/build.gradle.kts:112)",
-      "why": "release publication and artifact signing tasks are none of the five command kinds"
+      "what": "./gradlew publishToMavenLocal (README.md:56), ./gradlew signCustomPublication (README.md:57, klaxon/build.gradle.kts:123), and task publishSnapshotOnly (klaxon/build.gradle.kts:112)",
+      "why": "Local installation, signing and snapshot configuration."
     },
     {
       "class": "other_kind",
       "unit": "klaxon-root",
-      "what": "GPG import/export and ./gradlew ... publish in .github/workflows/publish-maven-central.yml:30-40, unused legacy publishing commands ./gradlew uploadArchives (gradle/publishing-maven.gradle:39), ./gradlew artifactoryPublish and ./gradlew bintrayUpload (gradle/publishing-jcenter.gradle:3-4), and commented-out legacy ./kobaltw --noIncrementalKotlin test (.travis.yml:8)",
-      "why": "release/signing commands and commented-out or unapplied legacy build/publishing commands are outside the five active command kinds"
+      "what": "GPG import/export in .github/workflows/publish-maven-central.yml:30-40, unused legacy publishing commands ./gradlew uploadArchives (gradle/publishing-maven.gradle:39), ./gradlew artifactoryPublish and ./gradlew bintrayUpload (gradle/publishing-jcenter.gradle:3-4), and commented-out legacy ./kobaltw --noIncrementalKotlin test (.travis.yml:8)",
+      "why": "Key management and legacy configurations."
     },
     {
       "class": "no_login",

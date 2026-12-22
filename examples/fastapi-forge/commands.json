@@ -1256,8 +1256,8 @@
     {
       "class": "other_kind",
       "unit": "fastapi-forge",
-      "what": "Makefile declares help (Makefile:4), version (Makefile:16, invoking python -m fastapi_forge version), and lint (Makefile:20: uv run ruff format, uv run ruff check . --fix --unsafe-fixes, uv run mypy fastapi_forge); check.yaml:19,21 run uv run ruff check . and uv run mypy fastapi_forge; release.yaml:34 runs python -m twine upload dist/*",
-      "why": "help, version check, formatting, linting, static type checking, and release upload are outside the five command kinds"
+      "what": "Makefile declares help (Makefile:4), version (Makefile:16, invoking python -m fastapi_forge version), and lint (Makefile:20: uv run ruff format, uv run ruff check . --fix --unsafe-fixes, uv run mypy fastapi_forge); check.yaml:19,21 run uv run ruff check . and uv run mypy fastapi_forge.",
+      "why": "Help, version reporting, formatting and static checks."
     },
     {
       "class": "not_established",

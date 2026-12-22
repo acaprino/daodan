@@ -1262,6 +1262,26 @@
       "why": "For local development outside Docker Compose, README.md:20 runs backend-start.sh (generating openapi.yaml and listening on 8080) followed by frontend-start.sh (Vite on 8081).",
       "what": "Starts the backend and frontend development servers together against a running PostgreSQL instance.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "bootzooka",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/bootzooka-ci.yml:89",
+      "has": "docker/Docker/publish",
+      "what": "Publish the Docker image with the workflow run ID and short commit as the version.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish",
+        "step": 7,
+        "conditional": true,
+        "command": "docker/Docker/publish"
+      }
     }
   ],
   "environment": [
@@ -2422,8 +2442,8 @@
     {
       "class": "other_kind",
       "unit": "bootzooka",
-      "what": "sbt renameProject (project/RenameProject.scala:139), sbt backend/reStop (build.sbt:161), sbt docker/Docker/publish (.github/workflows/bootzooka-ci.yml:89), and sbt-scalafmt (project/plugins.sbt:7)",
-      "why": "Scaffolding rename, background stop, release publishing, and formatting are outside the five command kinds."
+      "what": "sbt renameProject (project/RenameProject.scala:139), sbt backend/reStop (build.sbt:161), and sbt-scalafmt (project/plugins.sbt:7)",
+      "why": "Project renaming, background stop and formatting."
     },
     {
       "class": "other_kind",

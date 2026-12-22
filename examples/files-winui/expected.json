@@ -805,7 +805,7 @@
    "evidence": "src/Files.App.Server/Catalogs/UpdateCatalog.cs#L89"
   },
   {
-   "name": "GitHub device authorization",
+   "name": "GitHub OAuth device authorization",
    "kind": "http",
    "evidence": "src/Files.App/Utils/Git/GitHelpers.cs#L410"
   }

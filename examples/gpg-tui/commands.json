@@ -665,6 +665,25 @@
         "release"
       ],
       "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "CARGO_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/cd.yml:90",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:90",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],

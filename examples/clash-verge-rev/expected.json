@@ -1842,7 +1842,7 @@
       "evidence": "crates/clash-verge-media-unlock/src/disney_plus.rs#L157"
     },
     {
-      "name": "Gemini",
+      "name": "Gemini AI",
       "kind": "http",
       "evidence": "crates/clash-verge-media-unlock/src/gemini.rs#L10"
     },

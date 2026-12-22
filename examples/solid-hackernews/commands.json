@@ -389,7 +389,7 @@
     {
       "class": "external_account_required",
       "unit": "solid-hackernews",
-      "what": "deploying to Cloudflare Workers with wrangler deploy",
+      "what": "Cloudflare account for publishing the worker.",
       "why": "publishing hackernews-csr (wrangler.toml:1) requires authenticating with a Cloudflare account outside the repository; local serve/rollup and wrangler dev do not"
     },
     {

@@ -1646,6 +1646,48 @@
       "has": "docker push",
       "what": "Push the container image.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:128",
+      "has": "scp",
+      "what": "Transfer the deployment files over SSH and restart the test service in this workflow step.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "devops-test",
+        "step": 7,
+        "conditional": true,
+        "command": "scp"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:237",
+      "has": "scp",
+      "what": "Transfer the deployment files over SSH and restart the production service in this workflow step.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "devops-prod",
+        "step": 8,
+        "conditional": true,
+        "command": "scp"
+      }
     }
   ],
   "environment": [
@@ -2534,8 +2576,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "make plugin (Makefile:71), and the release steps of the CI: the sed edits of the sources, the push, the release pull request, the release, the copies over SSH with the restart, the docker login and the docker push",
-      "why": "they pack, release or deploy"
+      "what": "make plugin (Makefile:71), changes to the sources, the Git push, the release pull request and Docker login.",
+      "why": "Plugin packaging, release preparation and registry authentication."
     },
     {
       "class": "outside_repository",

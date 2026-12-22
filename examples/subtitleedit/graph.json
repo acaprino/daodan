@@ -311,7 +311,7 @@
       ]
     },
     {
-      "name": "Mistral OCR",
+      "name": "Mistral AI OCR",
       "registry": "mistralai",
       "type": "servizio o API",
       "declared_in": [
@@ -376,7 +376,7 @@
   "external_calls": [
     {
       "caller": "src/ui/Features/Ocr/Engines/MistralOcr.cs:55",
-      "to": "Mistral OCR",
+      "to": "Mistral AI OCR",
       "kind": "http",
       "what": "Submit subtitle images for optical character recognition"
     },

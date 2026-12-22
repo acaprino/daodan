@@ -2407,6 +2407,44 @@
       "default_in": null,
       "set_in": [],
       "what": "Optional HTTP Basic password for downloading the Maven Wrapper distribution."
+    },
+    {
+      "name": "OSS_SONATYPE_USERNAME",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release-to-maven-central.yml:75",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-to-maven-central.yml:75",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "OSS_SONATYPE_PASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release-to-maven-central.yml:76",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-to-maven-central.yml:76",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [

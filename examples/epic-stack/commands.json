@@ -2567,7 +2567,8 @@
         "epic-stack-template"
       ],
       "used_for": [
-        "builds"
+        "builds",
+        "release"
       ],
       "read_in": [
         "vite.config.ts:72",

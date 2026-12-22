@@ -347,7 +347,7 @@
       ]
     },
     {
-      "name": "Gemini",
+      "name": "Gemini AI",
       "type": "servizio o API",
       "position": "external",
       "family": "provider",
@@ -882,7 +882,7 @@
         "Service availability checks",
         "Bahamut Anime",
         "Disney+",
-        "Gemini",
+        "Gemini AI",
         "Netflix",
         "Fast.com",
         "Prime Video",
@@ -937,7 +937,7 @@
         },
         {
           "from": "Service availability checks",
-          "to": "Gemini",
+          "to": "Gemini AI",
           "kind": "chiama",
           "data": "Check Gemini availability or region when the probe reaches this endpoint",
           "cite": "crates/clash-verge-media-unlock/src/gemini.rs:10",

@@ -240,7 +240,7 @@
       ]
     },
     {
-      "name": "Mistral OCR",
+      "name": "Mistral AI OCR",
       "type": "servizio o API",
       "position": "external",
       "family": "provider",
@@ -634,7 +634,7 @@
       "nodes": [
         "Avalonia subtitle editor",
         "Mistral image recognition",
-        "Mistral OCR"
+        "Mistral AI OCR"
       ],
       "entries": [
         {
@@ -660,14 +660,14 @@
         },
         {
           "from": "Mistral image recognition",
-          "to": "Mistral OCR",
+          "to": "Mistral AI OCR",
           "kind": "chiama",
           "data": "Send the encoded image to the OCR endpoint",
           "cite": "src/ui/Features/Ocr/Engines/MistralOcr.cs:55",
           "has": "api.mistral.ai"
         },
         {
-          "from": "Mistral OCR",
+          "from": "Mistral AI OCR",
           "to": "Mistral image recognition",
           "kind": "trasferisce",
           "data": "Page text extracted from the response",
