@@ -141,7 +141,8 @@ differences. W2 requires all inventory expectations to match. The `w1-readers` a
 
 The Step 3 and Step 4 measurements below predate W1. Join by case and exact project commit in
 [cases.tsv](cases.tsv). Keep both the original run count and the number of unique projects.
-W0 remains on hold. The W2–W5 results and the release verdict are still open.
+W0 remains on hold. [W2 passed its preservation checks](w2.md#w2-verdict) on 22 December.
+W3–W5 and the release verdict remain open.
 
 ### D03.1 and D04.1 · Existing structural evidence
 

@@ -66,7 +66,47 @@
     "W1"
    ],
    "cancello": "Soglie dei passi 1–6 superate; test dei rilievi F3 e F7 verdi senza xfail; F12 e F13 ricevono un test verde; nessun caso prima corretto ora sbagliato. D05.2 documenta le 20 chiamate di D05.1 con zero false certezze statiche e copertura separata per gruppo.",
-   "stato": "aperto"
+   "stato": "passato",
+   "giudizio": {
+    "giro": 37,
+    "data": "2026-12-22",
+    "passato": true,
+    "parti": [
+     {
+      "testo": "Inventario e letture",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/README.md. 15/15 e 23/23, 72/72 confronti incrementali, tre interruzioni con stato conservato."
+     },
+     {
+      "testo": "Stack per sito e modulo",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/w2.md#reviewed-stack-labels. Tutti i 234 pin selezionati invariati. 182/182 siti corretti conservati, 78/78 attribuzioni confermate. Sul pannello moduli precisione 14/14, richiamo 14/26, 25 attribuzioni sospese."
+     },
+     {
+      "testo": "Moduli e appartenenza dei file",
+      "stato": "provata",
+      "prova": "benchmarks/module-discovery/w2/README.md. Rapida 45/45 e completa 44/45 contro 43/45. Nessun calo sulle misure appaiate. Due unità spurie rimosse, 27 file corretti, tre legami uv e tredici Maven recuperati senza i tredici errati. Polar ha due mappe complete uguali."
+     },
+     {
+      "testo": "CI e rilievi F3, F7, F12 e F13",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/w2.md#w2-verdict. 197 dichiarazioni mantenute, 165 controlli superati con --runxfail, 7 prove Kiri fuori da questa selezione."
+     },
+     {
+      "testo": "Venti chiamate e dieci controlli",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/w2.md#calls-d052. Conservate 9/10 dirette e 10/10 omissioni. Esaminati i dieci dispatch, zero certezze prive di prova."
+     },
+     {
+      "testo": "Ingressi",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/w2.md#entries-d062. 5/5 rotte distinte anche nel grafo, 3/3 eventi recuperati. 0/3 pagine, Next 14.2.3 senza typegen."
+     }
+    ],
+    "comando_corsa": "",
+    "domande": [],
+    "risposte": []
+   }
   },
   {
    "sigla": "W3",
@@ -5690,6 +5730,15 @@
    "eseguite": [
     "D07.6"
    ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 37,
+   "data": "2026-12-22",
+   "testa": "f96abd1bfda2bf20dc5b01ee6576c6f44472b795",
+   "eseguite": [],
    "chiuse": [],
    "riparazione": false,
    "nota": ""
