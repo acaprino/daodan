@@ -3254,7 +3254,7 @@
     {
      "testo": "Ogni componente escluso conserva la causa",
      "stato": "provato",
-     "prova": "Lo stesso test controlla causa e sito di ogni componente escluso. tests/test_security_sources.py prova la fonte su 70 progetti sintetici, dai file al rapporto."
+     "prova": "Lo stesso test controlla causa e sito di ogni componente escluso. tests/test_security_sources.py prova la fonte su 81 progetti sintetici, dai file al rapporto."
     },
     {
      "testo": "Un componente unsupported_ecosystem resta visibile",

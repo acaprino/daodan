@@ -81,6 +81,13 @@ def uv_lock(origin, our_lib=None):
       "#    pip-compile --no-emit-index-url 'requirements\\deps.in'\nour-lib==1.9\n    # via x\n"}, ".", "main.py", CORP),
     ({"svc/requirements.in": f"{INDEX}our-lib\n", "requirements.in": "x\n", "svc/requirements.txt":  # in a container
       "#    uv pip compile /app/svc/requirements.in\nour-lib==1.9\n    # via x\n"}, "svc", "svc/main.py", CORP),
+    # What the command calls its output says where it ran: the root's file of the same name is another project's.
+    ({"requirements/deps.in": INDEX, "requirements/README.md": "x\n", "api/requirements.txt": "#    pip-compile "
+      "--output-file=requirements.txt requirements/deps.in\nour-lib==1.9\n"}, "api", "api/main.py", None),
+    ({"requirements.in": INDEX, "api/requirements.in": "our-lib\n", "api/requirements.txt": "#    uv pip compile "
+      "/app/requirements.in -o /app/requirements.txt\nour-lib==1.9\n"}, "api", "api/main.py", None),
+    ({"shared/requirements.in": INDEX, "shared/README.md": "x\n", "api/requirements.txt": "#    uv pip compile "
+      "/app/shared/requirements.in -o /app/api/requirements.txt\nour-lib==1.9\n"}, "api", "api/main.py", CORP),
     # Two services share one of its files, and only the other one sets an index.
     ({"shared/requirements.in": "x\n", "shared/README.md": "x\n", "api/requirements.txt": "#    uv pip compile shared/requirements.in\n"
       "our-lib==1.9\n    # via x\n", "ml/requirements.in": f"{INDEX}torch\n", "ml/requirements.txt":
@@ -115,7 +122,8 @@ def uv_lock(origin, our_lib=None):
     ({"C#/requirements.txt": f"{INDEX}our-lib==1.9\n"}, ".", "C#/main.py", CORP),
     ({"pyproject.toml": f'{PROJECT}[[tool.pdm.source]]\nname="corp"\nurl="{CORP}/simple"\n'}, ".", "main.py", CORP),
 ], ids=["shared file", "included file", "constraints", "constraint URL", "compiled file", "uv compiled file",
-        "compiled from the root", "compiled on Windows", "compiled in a container", "compiled with others",
+        "compiled from the root", "compiled on Windows", "compiled in a container",
+        "compiled in its folder", "compiled in its container", "compiled from a shared file", "compiled with others",
         "poetry PyPI", "poetry supplemental", "poetry lock", "poetry private lock", "nested service", "development file",
         "docs", "tools", "group", "folder",
         "unreadable lock", "index and lock", "index and unreadable lock", "script", "hash folder", "pdm"])
@@ -133,6 +141,10 @@ def test_a_python_package_comes_from_the_run_or_the_lock_that_selects_it(
 
 NAME = "@scope/example"
 PACKAGE = {"name": "app", "dependencies": {NAME: "^2.1.0"}}
+CONSUMER = {"name": "app", "dependencies": {"consumer": "^1.0.0"}}
+FORK = {"name": "other", "dependencies": {NAME: "git+https://git.example/example.git"}}
+PNPM = f"lockfileVersion: '9.0'\npackages:\n  '{NAME}@2.1.0':\n    resolution: {{integrity: sha512-x}}\n"
+YARN = "__metadata:\n  version: 8\n"
 
 
 def package_lock(url, **packages):
@@ -194,9 +206,16 @@ def deep_lock(depth=1200):
     ({"web/package.json": PACKAGE, "bad/package.json": {}, "bad/package-lock.json": {
         "packages": {"node_modules/x": {"name": 123, "version": "1.0.0", "resolved": f"{NPM}/x.tgz"}}}}, {}, None),
     ({"web/package.json": PACKAGE, "bad/package.json": {}, "bad/package-lock.json": deep_lock()}, {}, None),
+    # Only Yarn reads the .npmrc of a folder above its project. One without a lockfile can be a member of that folder.
+    ({"package.json": {"name": "root"}, "web/package.json": PACKAGE, "web/pnpm-lock.yaml": PNPM}, {".": [["*", CORP]]}, None),
+    ({"package.json": {"name": "root"}, "web/package.json": PACKAGE, "web/package-lock.json": package_lock(None, **{
+        "node_modules/x": {"version": "1.0.0", "resolved": f"{NPM}/x.tgz"}})}, {".": [["*", CORP]]}, None),
+    ({"package.json": {"workspaces": ["web"]}, "web/package.json": PACKAGE}, {".": [["*", CORP]]}, CORP),
+    ({"package.json": {"name": "root"}, "web/package.json": PACKAGE, "web/yarn.lock": YARN}, {".": [["*", CORP]]}, CORP),
 ], ids=["member", "yarn beside npmrc", "yarn variable", "yarn private variable", "pnpm workspace", "pnpm default",
         "pnpm folder", "bun git", "bun github", "bun folder", "fork", "npm 6 github", "npm 6 no address",
-        "npm 6 alias", "no address", "bundled", "npm 6 bundled", "yarn above", "pnpm root", "pnpm 7 address", "lock name", "deep lock"])
+        "npm 6 alias", "no address", "bundled", "npm 6 bundled", "yarn above", "pnpm root", "pnpm 7 address", "lock name", "deep lock",
+        "npmrc above pnpm", "npmrc above npm", "npmrc above a member", "npmrc above yarn"])
 def test_an_npm_package_comes_from_where_its_lock_or_its_settings_take_it(database, tmp_path, files, npmrc, origin):
     def replay(commands, **_):
         return [{"returncode": 0, "stderr": "", "stdout": json.dumps(npmrc[command["cwd"]])}
@@ -205,17 +224,13 @@ def test_an_npm_package_comes_from_where_its_lock_or_its_settings_take_it(databa
 
     settings = {f"{folder}/.npmrc": "# read in the container\n" for folder in npmrc}
     _, facts = record(tmp_path, {"web/index.js": f"import '{NAME}'\n", **files, **settings}, (npm_lock, npm), replay)
+    folder = "" if "workspaces" in files.get("package.json", {}) or "pnpm-workspace.yaml" in files else "web/"
     facts["node_installations"] = [{"root": "web", "observed_at": 1, "installed": [
-        {"name": NAME, "version": "2.1.0", "direct": True, "location": f"node_modules/{NAME}",
+        {"name": NAME, "version": "2.1.0", "direct": True, "location": f"{folder}node_modules/{NAME}",
          **({"alias": "pretty"} if "pretty" in str(files) else {})}]}]
     reference = {"manager": "npm", "package": NAME, "version": "2.1.0", "path": "web/index.js", "source": "scip-typescript",
                  "language": "javascript"}
     assert origins_of(database, NAME, facts, references=[reference]) == {origin}
-
-
-CONSUMER = {"name": "app", "dependencies": {"consumer": "^1.0.0"}}
-FORK = {"name": "other", "dependencies": {NAME: "git+https://git.example/example.git"}}
-PNPM = f"lockfileVersion: '9.0'\npackages:\n  '{NAME}@2.1.0':\n    resolution: {{integrity: sha512-x}}\n"
 
 
 @pytest.mark.parametrize("files,root,origin", [
@@ -225,8 +240,8 @@ PNPM = f"lockfileVersion: '9.0'\npackages:\n  '{NAME}@2.1.0':\n    resolution: {
       "api/package-lock.json": package_lock(f"{NPM}/x.tgz")}, "web", CORP),
     ({"package.json": {"name": "root", "workspaces": ["*"]}, "web/package.json": CONSUMER, "api/package.json": FORK},
      ".", "https://git.example"),
-    ({"web/package.json": CONSUMER, "package.json": {"name": "root"}, "package-lock.json": package_lock(f"{NPM}/x.tgz"),
-      ".yarnrc.yml": f'npmRegistryServer: "{CORP}"\n'}, "web", CORP),  # the settings hold there, not the lock
+    ({"web/package.json": CONSUMER, "web/yarn.lock": YARN, "package.json": {"name": "root"}, "package-lock.json":
+      package_lock(f"{NPM}/x.tgz"), ".yarnrc.yml": f'npmRegistryServer: "{CORP}"\n'}, "web", CORP),  # not the lock
 ], ids=["beside", "above", "private beside public", "workspace", "yarn settings above"])
 def test_a_dependency_of_a_dependency_is_judged_by_the_project_that_installs_it(database, tmp_path, files, root, origin):
     """No package manager reads the files of a project beside it. The members of a workspace share one installation."""
@@ -263,6 +278,8 @@ def test_a_member_of_a_workspace_has_the_origins_of_its_root(database, tmp_path,
 
 
 MS = f"lockfileVersion: '9.0'\npackages:\n  'ms@2.1.3':\n    resolution: {{tarball: '{NPM}/ms.tgz'}}\n"
+FORK_LOCK = package_lock("git+https://git.example/example.git#01")
+MS_LOCK = {"lockfileVersion": 3, "packages": {"": {}, "node_modules/ms": {"version": "2.1.3", "resolved": f"{NPM}/ms.tgz"}}}
 HELD = f"  '{NAME}@2.1.0':\n    resolution: {{tarball: '{CORP}/x.tgz'}}\n"
 
 
@@ -285,7 +302,22 @@ def test_an_import_that_its_project_does_not_have_is_the_package_node_finds_abov
     assert seen == origin
 
 
-CORP_LOCK, YARN = package_lock(f"{CORP}/x.tgz"), "__metadata:\n  version: 8\n"
+@pytest.mark.parametrize("importing,files", [
+    ("web/index.js", {"web/package.json": {"dependencies": {"api": "file:../api"}}, "web/package-lock.json": MS_LOCK}),
+    ("e2e/login.js", {}),
+    ("e2e/login.js", {"package.json": {"dependencies": {"ms": "^2"}}, "package-lock.json": MS_LOCK}),
+], ids=["linked folder", "no project", "root of tools"])
+def test_an_import_that_no_project_around_it_has_is_the_package_of_the_one_that_has_it(database, tmp_path, importing, files):
+    """The code of a linked folder, or of a relative import, brings the type of a package that only its project has."""
+    _, facts = record(tmp_path, {
+        importing: "import { login } from '../api'\n", "api/package.json": FORK, "api/package-lock.json": FORK_LOCK,
+        **files}, (npm_lock,))
+    assert origins_of(database, NAME, facts, references=[
+        {"manager": "npm", "package": NAME, "version": "2.1.0", "path": importing, "source": "scip-typescript",
+         "language": "javascript"}]) == {"https://git.example"}
+
+
+CORP_LOCK = package_lock(f"{CORP}/x.tgz")
 
 
 @pytest.mark.parametrize("files,trees,members,importing,origins", [
@@ -301,13 +333,16 @@ CORP_LOCK, YARN = package_lock(f"{CORP}/x.tgz"), "__metadata:\n  version: 8\n"
     ({"package.json": PACKAGE, "package-lock.json": CORP_LOCK, "web/package.json": {"dependencies": {"ms": "^2"}},
       "web/pnpm-lock.yaml": MS}, [tree("."), tree("web", "web/node_modules")], None, "web/index.js", {"referenced": CORP}),
     ({"package.json": PACKAGE, "package-lock.json": CORP_LOCK, "web/package.json": {"dependencies": {"ms": "^2"}},
-      "web/package-lock.json": {"lockfileVersion": 3, "packages": {"": {}, "node_modules/ms": {
-          "version": "2.1.3", "resolved": f"{NPM}/ms.tgz"}}}}, [tree("web")], None, "web/index.js", {"referenced": CORP}),
+      "web/package-lock.json": MS_LOCK}, [tree("web")], None, "web/index.js", {"referenced": CORP}),
     ({"package.json": PACKAGE, "package-lock.json": CORP_LOCK, "web/package.json": {"dependencies": {"ms": "^2"}},
-      "web/pnpm-lock.yaml": MS, "web/package-lock.json": {"lockfileVersion": 3, "packages": {"": {}, "node_modules/ms": {
-          "version": "2.1.3", "resolved": f"{NPM}/ms.tgz"}}}},  # what npm left says nothing of what pnpm installs
+      "web/pnpm-lock.yaml": MS, "web/package-lock.json": MS_LOCK},  # what npm left says nothing of what pnpm installs
      [tree("web")], None, "web/index.js", {"referenced": None}),
-], ids=["private beside public", "public below private", "PnP workspace", "private above", "not installed", "stale lock"])
+    # The root can have it, and nothing says so: the fork of a project beside does not answer.
+    ({"package.json": CONSUMER, "pnpm-lock.yaml": PNPM, "web/package.json": {"dependencies": {"ms": "^2"}},
+      "web/package-lock.json": MS_LOCK, "api/package.json": FORK, "api/package-lock.json": FORK_LOCK},
+     [tree("web")], None, "web/index.js", {"referenced": None}),
+], ids=["private beside public", "public below private", "PnP workspace", "private above", "not installed", "stale lock",
+        "unknown above"])
 def test_a_project_with_a_lockfile_answers_for_itself_even_when_nothing_is_installed(
         database, tmp_path, files, trees, members, importing, origins):
     _, facts = record(tmp_path, {importing: f"import '{NAME}'\n", **files}, (npm_lock,))
