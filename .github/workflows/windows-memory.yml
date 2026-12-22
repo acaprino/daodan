@@ -29,7 +29,7 @@ jobs:
           uv pip install --system -q -r pyproject.toml pytest
           wsl --install --no-distribution
           wsl --version
-      - run: python -B .github/measure/memory.py
+      - run: python -B benchmarks/module-runtime/windows_memory.py
       - if: always()
         run: |
           python -B -m pytest -q -p no:cacheprovider tests/test_dynamic_workers.py -k does_not_use
