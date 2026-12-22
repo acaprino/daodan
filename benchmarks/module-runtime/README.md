@@ -655,8 +655,9 @@ results in the folder given to them.
   | 14 seconds later | 10.94 GB | 4 CPUs, 10 GB | 12.50 GB | 4 CPUs, 10 GB |
 
   A reading takes 0.15 to 0.9 seconds. These 10 GB were more than the machine has. Since then a container started
-  beside the engine gets no more than the machine can give, in whole half GB: two CPUs and 7 GB there, with nothing else running. Not
-  measured on Windows yet. The first container of an analysis is sized before the machine runs, by the PC's memory.
+  beside the engine gets no more than the machine can give, in whole half GB: two CPUs and 7 GB there, with nothing else running.
+  [Run 51168402840](https://github.com/acaprino/daodan/actions/runs/51168402840) gave that shape to the containers of
+  Paperless on Windows, and all 46 recorded ones ended with 0. The first container of an analysis is sized before the machine runs, by the PC's memory.
 - **What each tool sees.** Run `48741325750` at `6f5b48bb`, in the real Kiri, in a step pinned to four CPUs on a
   machine that shows twenty:
 

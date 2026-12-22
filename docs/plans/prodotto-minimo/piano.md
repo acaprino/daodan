@@ -3051,6 +3051,10 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Esito | Fatta il 22 dicembre 2026. Il proprietario conta l’interfaccia di Paperless come [avvio recuperato](../../../benchmarks/minimum-product/pilot.md#the-recovered-start), anche se non verificata. Il [confronto delle quattro prove](../../../benchmarks/minimum-product/pilot.md#d074--independent-comparison-of-the-saved-starts) conferma il recupero della risposta HTTP di Paperless nella [PR #170](https://github.com/acaprino/daodan/pull/170). Due suite su 15 e due risposte su 6, senza perdite. Solo Healthchecks ha anche lo stato `ready`. La suite browser di Paperless richiede `uv` e il backend Python. La [prova desktop separata](../../../benchmarks/minimum-product/pilot.md#supplementary-desktop-check) mostra una pressione registrata per NormCap e nessuna per Alacritty. Gli avvii verificati restano 1 su 6 e gli obiettivi mancanti passano al cancello di W3. I due progetti partono anche nel [`Daodan.exe` su Windows](../../../benchmarks/minimum-product/pilot.md#two-of-the-projects-in-daodanexe-on-windows). Tracce per 9 chiamate su 20, zero false certezze. |
 | Nel foglio Jira | Sì: livello 4, priorità High |
 
+**Controllo del 22 dicembre, giro 78.** La [ripetizione su Modal](../../../benchmarks/minimum-product/pilot.md#evening-control-on-22-december-2026)
+conserva gli obiettivi precedenti. Superate 2 suite su 15, rispondono 2 avvii su 6 e uno ha anche lo stato
+`ready`. La variante di avvio documentata di NormCap apre la finestra con tre test falliti.
+
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
 **File da avere davanti** (esistono su `develop`):
