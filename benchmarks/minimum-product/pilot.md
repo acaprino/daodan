@@ -546,4 +546,5 @@ GitHub closed both jobs 47 minutes after they began. The second runner had not s
 starts after minute 9: the loss points to the first minutes, before any Python step. Its cause is not known.
 
 Every container had a limit of 10 GB inside a WSL machine of 7.75 GB. The programs in it never used more than 4.4 GB,
-but one that needed more than the machine has would be stopped before its container's limit.
+but one that needed more than the machine has would be stopped before its container's limit. After that build a container
+gets [no more than the machine has](../module-runtime/README.md#result), with fewer CPUs.
