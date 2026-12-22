@@ -45,11 +45,12 @@ jobs:
           python -B -m pytest -p no:cacheprovider -q --tb=short -rs
           tests/test_codebase_map_host_programs.py tests/test_codebase_map_host_tools.py
           tests/test_codebase_map_egress.py tests/test_xray_snapshot.py tests/test_senior_review_guard.py
-          tests/test_codebase_map_python_newer.py tests/test_codebase_map_docker_build.py
-          tests/test_codebase_map_indexers_install.py
+          tests/test_codebase_map_python_newer.py tests/test_codebase_map_indexers_install.py
+          tests/test_codebase_map_docker_build.py::test_on_the_host_only_git_lists_the_checkout_and_no_project_file_or_run_instruction_runs
           tests/test_codebase_map_dynamic.py::test_without_a_container_engine_the_step_states_the_gap_and_the_pipeline_goes_on
           tests/test_codebase_map_premap_react_router.py::test_no_engine_carries_the_reason_and_nothing_of_the_project_runs_on_this_machine
           tests/test_codebase_map_app.py::test_a_checkout_runs_nothing_the_user_s_configuration_or_the_repository_names
+          tests/test_codebase_map_app.py::test_clearing_a_checkout_frees_a_read_only_file_and_never_what_a_link_points_to
           tests/test_codebase_map_app.py::test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in
           tests/test_ui_pipeline_and_runner.py::test_ui_runtime_downloads_verified_binary_and_gguf_and_runs_managed_server
           tests/test_ui_pipeline_and_runner.py::test_ui_runtime_pins_official_llama_assets_and_never_runs_project_trap
