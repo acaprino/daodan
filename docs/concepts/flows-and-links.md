@@ -119,6 +119,9 @@ place the shape occurs. Daodan's own table classifies the shapes it knows (sourc
 listed in `events` are `controllo dell'interfaccia`, and `known_shapes` names a few more. A model classifies the
 others, one closed question per shape (source `modello`); it chooses a kind and never looks for entries itself.
 
+The same start read twice is [one entry point](../architecture/steps/06-find-entry-points.md#mechanics): a route that a
+tool and a syntax reader both find, or a control that a rule names where a reader has already read it.
+
 ## Connection points
 
 A connection point is where code leaves its own module without calling a symbol: it asks for an address, leaves a
@@ -190,7 +193,7 @@ A rule says *where*, with exactly one of:
 
 - `callee`: `file::name`, a project function the call resolves to;
 - `written`: the callee as written, dotted, for calls through a library object (`router.post`, `db.*.find`), with
-  `in` to restrict it to folders;
+  `in` to restrict it to folders or files (a list, or one path as a text);
 - `attribute`: a markup attribute bound to a handler; such a rule is always an `attiva` link.
 
 And *what*, with `link` and the fields that link needs: `store` and `key` for `scrive` and `legge`; `route` (exactly
@@ -207,6 +210,21 @@ the previous section are stored in the same file as `ingresso` rules with `reade
 field, no *where* or more than one, a missing field, a `route` with other keys, the reserved service `*`, an unknown
 entry kind, a `node_type` outside the closed list or on a rule that is not a store rule, two classifications of one
 shape that disagree. A supplied classification must carry source `modello`.
+
+<a id="a-rule-that-matches-nothing"></a>**A rule that matches nothing.** The tool answers with the rules that met no
+call and no markup attribute, in `unmet_rules`. Such a rule links nothing: the model corrects it or drops it. A usual
+cause is `|`, which separates alternatives of *one part* of the callee. Daodan does not guess that whole callees were
+meant, because `a.b|c.d` is also a valid callee of three parts.
+
+**Example.** The shop saves an order with `order.save()` and deletes it with `order.delete()`. The model writes one rule,
+`order.save|order.delete`, which Daodan reads as `order`, then `save` or `order`, then `delete`: no call looks like that.
+The answer lists the rule in `unmet_rules`. Written as `order.save|delete`, or as two rules, it finds both writes.
+
+**Example.** The model writes a rule for the Java annotation `@PostMapping`. An annotation is not among the calls Daodan
+reads, so no spelling can match and the rule comes back. It can be dropped: step 6 already gives that route.
+
+A rule that meets a call and cannot read its key is not in this list: it leaves a [gap](gaps.md) at that call. One case
+still says nothing: a `holder` rule on a call whose receiver is not a handle of that store.
 
 **What a rule cannot do.** A rule only points at code. Daodan applies it by reading the call from the syntax tree, so
 the same snapshot and rules always give the same links, and a value the tree does not hold as a literal is a gap. With

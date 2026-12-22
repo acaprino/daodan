@@ -126,11 +126,13 @@ def _units(expected: dict, files: list[str]):
         parts = path.split("/")
         for k in range(len(parts)):
             folders["/".join(parts[:k])].add(path)
-    holders = defaultdict(set)
+    holders, known = defaultdict(set), defaultdict(set)  # the nodes and the symbols the reference names, by file
     for node in expected["nodes"]:
         for member in node.get("members") or []:
             if "::" in member:
-                holders[member.partition("::")[0]].add(_key(node["name"]))
+                path, _, symbol = member.partition("::")
+                holders[path].add(_key(node["name"]))
+                known[path].add(symbol)
     split = {path for path, nodes in holders.items() if len(nodes) > 1}
     lasts = Counter(m.rsplit("/", 1)[-1] for m in {m for n in expected["nodes"] for m in n.get("members") or []
                                                    if m.startswith("store:")})
@@ -141,6 +143,9 @@ def _units(expected: dict, files: list[str]):
             return {"store:" + last if lasts[last] == 1 else member}
         path, _, symbol = member.partition("::")
         path = path.strip().removeprefix("./").strip("/")
+        # Daodan names a nested function after the ones that hold it (`create_app.login`), a reference may write `login`.
+        parts = symbol.split(".")
+        symbol = next((s for i in range(len(parts)) if (s := ".".join(parts[i:])) in known[path]), symbol)
         if path in snapshot:
             return {f"{path}::{symbol}" if symbol and path in split else path}
         return set(folders.get("" if path == "." else path, ()))

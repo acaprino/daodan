@@ -350,6 +350,24 @@ class WrittenRuleTests(unittest.TestCase):
     def edges(self, kind):
         return {(edge["from"], edge["to"]) for edge in self.links["edges"] if edge["type"] == kind}
 
+    def test_a_rule_that_meets_nothing_in_the_code_is_answered_back(self):
+        manifest = self.work / "snapshot/manifest.sqlite"
+        self.assertEqual(self.links["unmet_rules"], [])
+        # `|` separates alternatives of one part: between two whole callees it makes a callee of four parts, which no call has.
+        whole = {"written": "db.*.find_one|db.*.update_one", "in": ["api"], "link": "scrive", "store": "db", "key": "part1"}
+        elsewhere = {"callee": "api/handlers.py::nowhere", "link": "legge", "store": "db", "key": "arg0"}
+        markup = {"attribute": "data-*", "in": ["web"], "link": "attiva"}
+        links = flows.link_facts(manifest, [*self.RULES, whole, elsewhere, markup])
+        self.assertEqual(links["unmet_rules"], [whole, elsewhere, markup])
+        self.assertEqual(links["stores"], self.links["stores"])
+
+    def test_the_place_of_a_rule_written_as_a_text_is_one_path(self):
+        manifest = self.work / "snapshot/manifest.sqlite"
+        write = {"written": "db.*.update_one", "link": "scrive", "store": "db", "key": "part1"}
+        for place, met in (("api/handlers.py", True), ("api", True), ("web/view.tsx", False), ("web", False)):
+            links = flows.link_facts(manifest, [{**write, "in": place}])
+            self.assertEqual((bool(links["stores"]), links["unmet_rules"] == []), (met, met), place)
+
     def test_a_misplaced_or_unknown_field_is_refused_by_name(self):
         rules = self.work / "bad.json"
         for rule, message in (

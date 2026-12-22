@@ -1195,7 +1195,8 @@ class App:
                  {"requests": {"type": "array", "items": {"type": "object"}}}, ["requests"],
                  lambda a: service.read(run, a["requests"])),
             tool("codebase_map_flows", "The project's link rules and its system map. `rules` records the rules, and the "
-                                       "answer is what they link (routes, stores, gaps) or why a rule is refused; with "
+                                       "answer is what they link (routes, stores, gaps), the rules that match nothing "
+                                       "(unmet_rules) or why a rule is refused; with "
                                        "nothing, what the recorded rules link or the rule format. `brief` gives the "
                                        "system brief and the map format; `map` records a proposal and reports it; "
                                        "`about` answers for an area, a flow or a node. shape_offset pages unknown "

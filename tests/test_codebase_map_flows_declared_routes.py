@@ -357,3 +357,40 @@ def test_a_change_of_the_link_code_changes_the_key_of_the_cached_links():
     with mock.patch.object(Path, "read_bytes", autospec=True, side_effect=lambda self: seen.append(self.name) or b""):
         flows._links_reader_digest.__wrapped__()
     assert "flows.py" in seen
+
+
+def test_a_route_a_tool_declares_and_a_reader_or_a_rule_finds_is_one_entry(tmp_path):
+    """Noir gives a route with its method and path; the decorator and argument readers, and a rule, say only that the function is a
+    route. A route Noir missed keeps the reader's entry, and two routes of one function stay two."""
+    from daodan.core.entry_points import noir
+    _, manifest = manifest_of(tmp_path, {
+        "Pay.java": 'class Pay {\n  @PostMapping("/pay")\n  @ResponseBody\n  void pay() { }\n\n  @GetMapping("/lost")\n  void lost() { }\n}\n',
+        "web.py": "@app.route('/a')\n@app.route('/b')\ndef both():\n    pass\n",
+        "server/routes.js": "const router = require('express').Router();\nfunction list(req, res) { }\nrouter.get('/list', list);\n"
+                            "function own(req, res) { }\nrouter.post('/own', own);\n"})
+    found = {"endpoints": [noir_route("/pay", "POST", "Pay.java", "pay", 4), noir_route("/a", "GET", "web.py", "both", 3),
+                           noir_route("/b", "GET", "web.py", "both", 3), noir_route("/list", "GET", "server/routes.js", "list", 2)]}
+    premap.write(manifest)
+    entry_points.write(manifest, sources=(noir,), runner=lambda commands: [
+        {"root": "/work", "returncode": 0, "stdout": json.dumps(found), "stderr": ""}])
+    shapes = [("decoratore", "PostMapping"), ("decoratore", "GetMapping"), ("decoratore", "app.route"), ("argomento", "router.get#arg1")]
+    rules = [{"reader": reader, "shape": shape, "link": "ingresso", "entry": "rotta", "source": "modello"} for reader, shape in shapes]
+    entries = flows.link_facts(manifest, [*rules, RULES[2]])["entries"]
+    assert sorted(((e["symbol"].partition("::")[2], e.get("reader"), e.get("path")) for e in entries), key=str) == [
+        ("Pay.lost", "decoratore", None), ("Pay.pay", "noir", "/pay"), ("both", "noir", "/a"), ("both", "noir", "/b"),
+        ("list", "noir", "/list"), ("own", None, None)]
+
+
+def test_a_control_a_rule_and_a_reader_find_at_one_place_is_one_entry(tmp_path):
+    """`addEventListener` is read from the syntax and named by a rule: one press, one entry, the reader's. The same function bound
+    at another place is another control."""
+    _, manifest = manifest_of(tmp_path, {
+        "page.js": "function send() { }\nform.addEventListener('submit', send);\nmenu.on('pick', send);\n"})
+    premap.write(manifest)
+    shape = {"reader": "argomento", "shape": "form.addEventListener#arg1", "link": "ingresso", "entry": "controllo dell'interfaccia",
+             "source": "modello"}
+    rules = [shape, {"written": "form.addEventListener", "link": "attiva", "handler": "arg1"},
+             {"written": "menu.on", "link": "attiva", "handler": "arg1"}]
+    links = flows.link_facts(manifest, rules)
+    assert [(e["kind"], e["site"]) for e in links["entries"]] == [("azione", "page.js:3"), ("controllo dell'interfaccia", "page.js:2")]
+    assert links["unmet_rules"] == []

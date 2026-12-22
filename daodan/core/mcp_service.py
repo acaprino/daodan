@@ -986,6 +986,7 @@ class MapService:
                         "store_count": len(links["stores"]),
                         "gaps": [{**item, **flow_evidence.gap(item, "link")} for item in links["gaps"][:limit]],
                         "gap_count": len(links["gaps"]), "undecided_count": len(links["undecided"]),
+                        "unmet_rules": links["unmet_rules"][:limit], "unmet_rule_count": len(links["unmet_rules"]),
                         "external": links["external"],
                         **self._sources(links, limit)}
             flow = flow_model.trace(links, start, direction)
