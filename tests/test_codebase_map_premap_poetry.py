@@ -74,10 +74,10 @@ def test_the_lock_names_the_packages_pypi_does_not_give_and_pypi_for_the_others(
     manifest = project(tmp_path, {"pyproject.toml": PYPROJECT, "poetry.lock": lock})
     record = premap.write(manifest, sources=(poetry,), runner=lambda commands, **_: [
         {"returncode": 0, "stdout": json.dumps(SHOWN[c["argv"][-1]]), "stderr": "", "root": "/work"} for c in commands])
-    [unit] = record["units"]
-    assert unit["registries"] == ["https://example.org", "https://pypi.corp.example"]
-    assert unit["package_origins"] == {"*": "https://pypi.org", "corp-lib": "https://pypi.corp.example",
-                                       "near": "file:", "tool": "https://example.org"}
+    [unit], [said] = record["units"], record["package_origins"]
+    assert unit["registries"] == ["https://example.org", "https://pypi.corp.example", "https://pypi.org"]
+    assert (said["path"], said["origins"]) == (unit["root"], {
+        "==": "https://pypi.org", "corp-lib": "https://pypi.corp.example", "near": "file:", "tool": "https://example.org"})
 
 
 def test_a_linked_lock_keeps_the_graphs_and_says_that_its_sources_are_not_known(tmp_path):

@@ -48,7 +48,7 @@ from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: 
 
 from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose, dockerfile, dotnet,  # noqa: E402
                     documented_setup, gitmodules, go, gradle, jvm_files, lerna, make, maven, meson, module_graph, npm, npm_installed, npm_lock, npm_start, nx,
-                    npm_tests, profiles, project_files, python_build, python_tests, renovate, requirements, sbt,
+                    npm_tests, origins, profiles, project_files, python_build, python_tests, renovate, requirements, sbt,
                     poetry, stack_packages, suffix_table, task_commands, tox, tsc, turbo, uv, uv_pip, vcpkg, zig)
 
 SCHEMA = "daodan/premap/v1"
@@ -91,6 +91,7 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     "profiles": (("profile", "tool", "declared_in"),),  # deployment/runtime profiles (`compose`, `profiles`)
     "packages": (("ecosystem", "name", "declared_in"),),  # declared package/image signs for the stack step
     "package_graphs": (("ecosystem", "path"),),  # one native resolution per workspace manifest
+    "package_origins": (("ecosystem", "path"),),  # where a folder or a requirements file takes packages from (`origins`)
 }
 EXECUTES = {  # unit kinds whose model or index exists only when the build runs project code
     "gradle-project": "Gradle runs the build scripts for the model and the compile tasks the index needs",
@@ -165,8 +166,8 @@ def _set(entry: dict, facet: str, field: str, key: str | None, value, source: st
         entry["_from"][where] = source
     elif facet in ("units", "node_declarations") and where == "registries":  # each source states where some dependencies come from
         holder[name] = sorted({*holder[name], *value})
-    elif facet in ("units", "node_declarations") and where == "package_origins":  # the first source, a tool's answer, holds
-        holder[name] = {**value, **holder[name]}
+    elif (facet, where) == ("package_origins", "origins"):
+        holder[name] = origins.joined(entry["ecosystem"], [*holder[name].items(), *value.items()])
     elif (facet, where) == ("command_files", "nodes"):  # package scripts and workspace tool targets can share a manifest
         held = {node["id"] for node in holder[name]}
         holder[name] = [*holder[name], *(node for node in value if node["id"] not in held)]
@@ -582,7 +583,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 def _inputs(digest, root, sources, stack=None, decisions=None) -> str:
     value = [digest, root, source_inputs(sources, stack), decisions, SCHEMA, "package-used-in-v3", "model-gaps-v8",
-             "compose-dotenv-v3", "checked-rows-v1", "checked-gap-words-v1"]  # the last: `_said`
+             "compose-dotenv-v3", "checked-rows-v1", "package-origins-v1", "checked-gap-words-v1"]  # the last: `_said`
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -628,7 +629,8 @@ def _takes(runner, name: str) -> bool:
 def _check_rows(facts: dict) -> None:
     """Fields consumed unconditionally by the join. Matching can use additional, optional fields."""
     for facet, fields in (("units", ("kind", "root")), ("packages", ("ecosystem", "name")),
-                          ("workspace", ("root", "tool")), ("excluded", ("path",)), ("command_files", ("path",))):
+                          ("workspace", ("root", "tool")), ("excluded", ("path",)), ("command_files", ("path",)),
+                          ("package_origins", ("ecosystem", "path"))):
         for item in facts.get(facet, ()):
             for name in fields:
                 if not isinstance(item.get(name), str) or not item[name]:
@@ -641,9 +643,9 @@ def _check_rows(facts: dict) -> None:
             registries = item.get("registries", ())
             if not isinstance(registries, (tuple, list)) or not all(isinstance(url, str) for url in registries):
                 raise TypeError(f"{facet}: invalid registries")
-            origins = item.get("package_origins", {})
-            if not isinstance(origins, dict) or not all(isinstance(url, str) for url in origins.values()):
-                raise TypeError(f"{facet}: invalid package origins")
+    for item in facts.get("package_origins", ()):
+        if not isinstance(item.get("origins"), dict) or not all(isinstance(url, str) for url in item["origins"].values()):
+            raise TypeError("package_origins: invalid origins")
     for item in facts.get("packages", ()):
         if item.get("declared_in") is not None and not isinstance(item["declared_in"], str):
             raise TypeError("packages: invalid declaration")

@@ -95,7 +95,8 @@ CACHE_KEYS = (
     "npm-registry-aliases-v3",
     "ci-prerequisites-v9",
     "workflow-triggers-v4",
-    "yarn-origins-v3",
+    "yarn-origins-v4",
+    "cargo-renamed-crates-v1",
     "package-roles-v1",
     "package-tables-v1",
     "renovate-ended-v1",
@@ -170,7 +171,8 @@ EACH = (f"cat > {VISITOR} <<'EOF'\n{REFERENCE}\nEOF\n"
         'else node "$DAODAN_WORKFLOW/workflow_linux.mjs" < /tmp/daodan-workflow.json; fi; } 2> /tmp/daodan-yaml.err'
         ' || { echo null; sed "s|^|$f: |" /tmp/daodan-yaml.err >&2; }; done')
 # Yarn's lockfile parser beside the Renovate on the path, the version Renovate 44.239.1 pins: each `yarn.lock` given, as
-# JSON per lock: the folder descriptors and, by package, the origins of Yarn Classic's resolved and Berry's resolution URLs.
+# JSON per lock: the folder descriptors and, by package, the origins of Yarn Classic's resolved and Berry's resolution
+# URLs. null for a lock Yarn cannot read, and the others are still read.
 # Yarn's structUtils is not in the image. Compare the protocol in each parsed descriptor with the folder protocols.
 YARN_PARSERS = "3.1.0"
 YARN_SCRIPT = "/tmp/daodan-yarn-locks.cjs"
@@ -180,7 +182,7 @@ YARN_READ = ("const [dir, ...locks] = process.argv.slice(2); const fs = require(
              " process.exit(2); }\n"
              "const { parseSyml } = require(dir); const out = {};\n"
              "const range = d => d.slice(d.indexOf('@', 1) + 1), name = d => d.slice(0, d.indexOf('@', 1));\n"
-             "for (const lock of locks) {\n"
+             "for (const lock of locks) try {\n"
              "  const entries = parseSyml(fs.readFileSync(lock, 'utf8'));\n"
              "  const descriptors = Object.keys(entries).flatMap(key => key.split(', '))"
              ".filter(d => ['file:', 'link:', 'portal:'].some(p => range(d).startsWith(p)));\n"
@@ -189,12 +191,12 @@ YARN_READ = ("const [dir, ...locks] = process.argv.slice(2); const fs = require(
              "    const said = entry?.resolved || (entry?.resolution && range(entry.resolution)) || '';\n"
              "    const value = new URLSearchParams(said.split('::')[1]).get('__archiveUrl') || said;\n"
              "    const url = URL.canParse(value) ? new URL(value) :"
-             " {protocol: 'ssh:', host: value.split('@')[1]?.split(':')[0]}; // Git's user@host:path\n"
+             " {protocol: 'ssh:', host: value.match(/^[^@/]+@([^:/]+):/)?.[1]}; // Git's user@host:path\n"
              "    const pair = [name(key), url.protocol + '//' + url.host];\n"
              "    if (url.host) origins.set(pair.join(' '), pair);\n"
              "  }\n"
              "  out[lock] = {descriptors, origins: [...origins.values()]};\n"
-             "}\n"
+             "} catch { out[lock] = null; }\n"
              "process.stdout.write(JSON.stringify(out));")
 YARN_LOCKS = (f"cat > {YARN_SCRIPT} <<'EOF'\n{YARN_READ}\nEOF\n"
               f'node {YARN_SCRIPT} "$(dirname "$(readlink -f "$(command -v renovate)")")/../node_modules/@yarnpkg/parsers"'
@@ -289,22 +291,29 @@ def _yarn_locks(context) -> list[str]:
     return locks
 
 
-def _yarn_refused(result: dict, declarations: list[dict] | None = None) -> list[dict]:
+def _yarn_refused(result: dict, declared: dict | None = None) -> list[dict]:
     """The `local_dependency_refused` gaps of the descriptors the Yarn command prints (`YARN_LOCKS`): the path of
     `name@protocol:path`, less Berry's `::` parameters, from the lock's folder or from the workspace its `locator`
     parameter names (a query string, Yarn's `structUtils.makeRange`); a failed read is a `model_failed` gap."""
     from urllib.parse import parse_qs
     from daodan.core import preparation
-    from daodan.core.premap.origins import origin, stated, whole
+    from daodan.core.premap.origins import LOCAL, origin, registries, stated, whole
+    unread = "Yarn could not parse yarn.lock. Check its syntax and retry in the container."
     if result["returncode"] != 0:
-        return [{"kind": "model_failed", "path": ".",
-                 "detail": "Yarn could not parse yarn.lock. Check its syntax and retry in the container."}]
+        return [{"kind": "model_failed", "path": ".", "detail": unread}]
     gaps = []
     for lock, answer in json.loads(result["stdout"]).items():
         folder = posixpath.dirname(lock) or "."
-        if declarations is not None and answer["origins"]:
-            declarations.append({"root": folder, **stated("npm", whole(
-                "npm", [(name, origin(url)) for name, url in answer["origins"]]))})
+        if answer is None:
+            gaps.append({"kind": "model_failed", "path": lock, "detail": unread})
+            continue
+        if declared is not None:
+            pairs = whole("npm", [*((name, origin(url)) for name, url in answer["origins"]),
+                                  *((folded[:folded.index("@", 1)], LOCAL) for folded in answer["descriptors"])])
+            if urls := registries(pairs):
+                declared.setdefault("node_declarations", []).append({"root": folder, **urls})
+            for row in stated("npm", folder, pairs):
+                declared.setdefault("package_origins", []).append(row)
         for descriptor in answer["descriptors"]:
             path, _, params = descriptor[descriptor.index("@", 1) + 1:].partition(":")[2].partition("::")
             locator = (parse_qs(params).get("locator") or [""])[0]
@@ -1600,10 +1609,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     declared, gaps = _workflows(workflows, compose.Reader(context), tests) if workflows else ({}, [])
     started, unread = compose.scripts(context)  # and the test scripts that start Docker Compose
     declared = {**declared, "compose": [*declared.get("compose", ()), *started]} if started else declared
-    declarations = []
-    gaps += [*unread, *_other_ci(context), *(_yarn_refused(yarn, declarations) if yarn else ())]
-    if declarations:
-        declared["node_declarations"] = declarations
+    gaps += [*unread, *_other_ci(context), *(_yarn_refused(yarn, declared) if yarn else ())]
     if result["returncode"] != 0:
         return {"facts": declared, "gaps": [*gaps, {
             "kind": "model_failed", "path": ".",
@@ -1657,7 +1663,10 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                         uses.append((eco, table, pkg_name, path))
                     elif pkg_name and (eco, table, pkg_name.casefold(), path) not in seen_pkgs:
                         seen_pkgs.add((eco, table, pkg_name.casefold(), path))
-                        entry = {"ecosystem": eco, "name": pkg_name, "declared_in": path,
+                        # `{ package = "crate" }` renames: Cargo takes the crate, and the key names it only in this file.
+                        crate = dep.get("packageName") if dep.get("datasource") == "crate" else None
+                        entry = {"ecosystem": eco, "name": crate or pkg_name, "declared_in": path,
+                                 **({"alias": pkg_name} if crate and crate != pkg_name else {}),
                                  **({"version": current} if written else {}), **({"role": role} if role else {})}
                         if alias:
                             aliases.setdefault((pkg_name, raw.strip()), []).append(entry)

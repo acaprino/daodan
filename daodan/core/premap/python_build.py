@@ -8,9 +8,11 @@ A configuration that declares none states nothing: the build backend's default (
 holds the package, else the root) is the backend's rule, and Pyright's, not a fact of the file. The unit's
 `registries` are the origins of what the configuration says its dependencies come from: the URLs its requirements
 name (`project.dependencies`, its extras, `dependency-groups`, `install_requires` and extras in setup.cfg and setup.py), uv's
-indexes (`tool.uv.index`, `index-url`, `extra-index-url`, `find-links`) and Poetry's (`tool.poetry.source`), the git
-and URL sources of either. Its `package_origins` say which package each one gives where it is not the public index: an
-index marked `explicit` gives only the packages that name it, any other may give every package. Each script of `[project.scripts]` (PEP 621, read with `tomllib`), and of Poetry's
+indexes (`tool.uv.index`, `index-url`, `extra-index-url`, `find-links`), Poetry's (`tool.poetry.source`) and PDM's
+(`tool.pdm.source`), the git and URL sources of the first two. The `package_origins` of the folder say which package each
+one gives: an index marked `explicit` gives only the packages that name it, any other may give every package, and a
+`uv.lock` says where each of its own comes from (`uv.origins`). Each script of
+`[project.scripts]` (PEP 621, read with `tomllib`), and of Poetry's
 `[tool.poetry.scripts]` that PEP 621 does not name, is a start of its folder,
 the script by its name: the program the project's install puts in its environment, which the exploration restores
 (`dynamic.app`); one of `[project.gui-scripts]` too, on the `desktop` surface. No port, no build first.
@@ -45,9 +47,10 @@ from packaging.utils import canonicalize_name
 from daodan.core.analysis_services import FactContext, FactResult
 
 from daodan.core import build_units, python_manifests
-from daodan.core.premap.origins import EVERY, LOCAL, requirement, source, stated
+from daodan.core.premap import uv
+from daodan.core.premap.origins import EVERY, LOCAL, registries, requirement, source, stated
 
-NAME, VERSION, RANK = "python-build", "daodan/premap/v18", "reader"  # v18: the packages of each origin
+NAME, VERSION, RANK = "python-build", "daodan/premap/v19", "reader"  # v19: the packages of each origin
 GROUPS = {"console_scripts": "scripts", "gui_scripts": "gui-scripts"}  # setuptools' groups -> PEP 621's tables
 SETUPTOOLS = ("setuptools.build_meta", "setuptools.build_meta:__legacy__")
 
@@ -207,7 +210,8 @@ def _tables(value) -> list[dict]:
 def _indexes(data: dict) -> list[dict]:
     tool = python_manifests.table(data.get("tool"))
     return [*_tables(python_manifests.table(tool.get("uv")).get("index")),
-            *_tables(python_manifests.table(tool.get("poetry")).get("source"))]
+            *_tables(python_manifests.table(tool.get("poetry")).get("source")),
+            *_tables(python_manifests.table(tool.get("pdm")).get("source"))]
 
 
 def _origins(data: dict, above: list[dict]) -> list[tuple[str | None, str | None]]:
@@ -226,7 +230,7 @@ def _origins(data: dict, above: list[dict]) -> list[tuple[str | None, str | None
 
 
 def run(context: FactContext) -> FactResult | None:
-    inventory, roots, registries = context.inventory, {}, {}
+    inventory, roots, pairs = context.inventory, {}, {}  # pairs: root -> each package and its origin (`origins.stated`)
     projects, setup_points = {}, {}  # root -> its pyproject.toml; root -> (file, where, programs) of setup.cfg or setup()
     setup_files = {}  # root -> (file, its requirement groups) of each setup.cfg and setup.py that declares some
     configs, gaps, starts, packages = {}, [], [], []
@@ -339,10 +343,17 @@ def run(context: FactContext) -> FactResult | None:
                          "remedy": "Check the build configuration syntax and package paths."})
             continue
         roots.setdefault(root, set()).update(_join(root, f) for f in found)
-        registries.setdefault(root, []).extend(origins)
+        pairs.setdefault(root, []).extend(origins)
     for root, data in projects.items():
         above = [projects[folder] for path in PurePosixPath(root).parents if (folder := path.as_posix()) in projects]
-        registries[root].extend(_origins(data, above[::-1]))
+        pairs[root].extend(_origins(data, above[::-1]))
+    for root in python_manifests.uv_roots(inventory):
+        lock = _join(root, "uv.lock")
+        try:
+            pairs.setdefault(root, []).extend(uv.origins(inventory.text(lock)))
+        except (ValueError, RecursionError) as error:
+            gaps.append({"kind": "manifest_unreadable", "path": lock, "cause": type(error).__name__,
+                         "detail": build_units.parse_error(error), "remedy": "Refresh uv.lock with uv lock."})
     for root, files in setup_files.items():
         read, differ = _setup_requirements(projects.get(root))
         for rel, groups in sorted(files):
@@ -375,10 +386,11 @@ def run(context: FactContext) -> FactResult | None:
             declare(root, rel, f"{where}.{table}", table, found)
     units = [{"root": root, "kind": "python-project", **({"source_roots": sorted(found)} if found else {}),
               **({"config": configs[root]} if configs[root] else {}),
-              **origins}
+              **hosts}
              for root, found in sorted(roots.items())
-             if (origins := stated("pypi", registries[root])).get("registries") or found or configs[root]
-             or (origins and _join(root, "pyproject.toml") not in locked)]  # uv states a locked project's paths
+             if (hosts := registries(pairs[root])) or found or configs[root]]
     starts.sort(key=lambda entry: (entry["root"], entry["declared_in"]))
-    facts = {key: items for key, items in (("units", units), ("starts", starts), ("packages", packages)) if items}
+    origins = [row for root, said in sorted(pairs.items()) for row in stated("pypi", root, said)]
+    facts = {key: items for key, items in (("units", units), ("starts", starts), ("packages", packages),
+                                           ("package_origins", origins)) if items}
     return {"facts": facts, "gaps": gaps} if facts or gaps else None

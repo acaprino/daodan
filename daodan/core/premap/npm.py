@@ -15,11 +15,11 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import preparation
 from daodan.core.premap import node_workspaces, npm_lock, npm_start
-from daodan.core.premap.origins import EVERY, origin, stated
+from daodan.core.premap.origins import EVERY, origin, registries, stated
 
 NAME, VERSION, RANK = "npm", "bundled with Node", "model"  # the version that answers (`npm --version`) labels the facts
 CACHE_KEYS = ("npm-registry-aliases-v2", "npm-command-files-v2", "npm-manager-gaps-v1", "npm-workspace-roots-v4",
-              "npm-package-origins-v1")
+              "npm-package-origins-v2")
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("package.json",)
 MODEL_FACETS = ("units", "workspace")
@@ -59,7 +59,8 @@ MODEL = ["node", "-e",
          "  process.stdout.write(JSON.stringify(out));"
          "})();"]
 # npm query returns Git shorthands as written. Use the same npm-package-arg npm installs with the pinned Node.
-# The registries of a project's .npmrc come from npm's own config, which reads the workspace root's in a member too.
+# The registries of a project's .npmrc come from npm's own config, which reads the workspace root's in a member: the root
+# alone states them, for the folders inside it.
 # `[[package, "@scope/" or "*", origin]]`, an origin with no path or credentials.
 ORIGINS = ["node", "-e",
            f"const npa = require('{NPM}/node_modules/npm-package-arg'),"
@@ -77,7 +78,8 @@ ORIGINS = ["node", "-e",
            f"  const config = new Config({{ npmPath: '{NPM}', definitions, flatten, shorthands, argv: [],"
            "    cwd: process.cwd() });"
            "  await config.load();"
-           "  for (const [key, url] of Object.entries(config.data.get('project').data)) {"
+           "  const own = config.localPrefix === process.cwd() ? config.data.get('project').data : {};"
+           "  for (const [key, url] of Object.entries(own)) {"
            f"    const packages = key === 'registry' ? '{EVERY}' : key.endsWith(':registry') && key.slice(0, -9) + '/';"
            "    if (packages && URL.canParse(url)) origins.push([packages, new URL(url).origin]);"
            "  }"
@@ -198,7 +200,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     managers = npm_start.named(manifests)
     answers: dict[str, dict | str] = {}
     version = None
-    declarations, gaps, base = [], [], None
+    declarations, statements, gaps, base = [], [], [], None
     units, workspaces, command_files, covered = [], [], [], set()
     _, native = node_workspaces.scopes(context.inventory, manifests)
     other_roots = {path for paths in native.values() for path in paths}
@@ -240,8 +242,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                              "detail": "npm-package-arg could not resolve hosted Git names, or npm's config a .npmrc. "
                                        "Check the dependencies and retry with the bundled Node in the container."})
             elif origins:
-                declarations.append({"root": command["cwd"], **stated(
-                    "npm", [(name, origin(url)) for name, url in origins])})
+                pairs = [(name, origin(url)) for name, url in origins]
+                declarations.append({"root": command["cwd"], **registries(pairs)})
+                statements += stated("npm", command["cwd"], pairs)
             continue
         said, base = _json(result), result.get("root")  # `MODEL`
         if isinstance(said, dict):
@@ -334,6 +337,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     facts = {"units": units, "workspace": workspaces, "command_files": command_files}
     if declarations:
         facts["node_declarations"] = declarations
+    if statements:
+        facts["package_origins"] = statements
     if native:
         version = "+".join(([version] if version else []) + sorted({m for _, m in native if m in node_workspaces.PROBES}))
     return {"version": version, "facts": facts, "gaps": gaps}

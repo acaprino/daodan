@@ -1,6 +1,6 @@
 """Where a source says a project's dependencies come from: the origin of each URL it states (a unit's `registries`,
-the hosts the preparation reaches), the packages each one gives (`package_origins`), and the files that state them
-which the snapshot does not hold."""
+the hosts the preparation reaches), the packages each one gives (the facts `package_origins`, by folder or requirements
+file), and the files that state them which the snapshot does not hold."""
 from __future__ import annotations
 
 import json
@@ -9,8 +9,8 @@ from urllib.parse import urlsplit
 
 from daodan.core import ecosystems, python_manifests
 
-EVERY = "*"  # in `package_origins`, every package that no other key names
-REQUIREMENTS = "-r"  # in `package_origins`, every package a requirements file selects that no other key names
+EVERY = "*"  # in `package_origins`, every package that no other key names: a registry a configuration sets
+LOCKED = "=="  # in `package_origins`, every package that no other key names: a lockfile takes it from the public registry
 PYPI = "https://pypi.org"
 LOCAL = "file:"  # in `package_origins`, a package taken from a path: no registry gives it
 CRATES_INDEX = "https://github.com/rust-lang/crates.io-index"  # what Cargo calls crates.io, whatever protocol it uses
@@ -54,23 +54,37 @@ def public(ecosystem: str, url: str) -> bool:
         and parts.hostname in _PUBLIC.get(ecosystem, ()))
 
 
-def stated(ecosystem: str, pairs) -> dict:
-    """The fields of a unit or a declaration for `pairs` of a name and the origin it comes from. The name is a package,
-    an npm scope `@name/`, EVERY, REQUIREMENTS, or None for a source that gives only the packages naming it. A package
-    of the public registry is not listed. Of two origins for one name, the first that is not public is kept."""
-    pairs, named = [(name, url) for name, url in pairs if url], {}
+def registries(pairs) -> dict:
+    """A unit's or a declaration's `registries`: every origin of `pairs` that is no path."""
+    urls = sorted({url for _, url in pairs if url} - {LOCAL})
+    return {"registries": urls} if urls else {}
+
+
+def joined(ecosystem: str, pairs) -> dict[str, str]:
+    """The origin of each name of `pairs`. Of two for one name, the first that is not the public registry is kept. A URL
+    in the place of a name (a Yarn 1 key) names no package, and can hold a credential."""
+    named: dict[str, str] = {}
     for name, url in pairs:
-        many = name and (name in (EVERY, REQUIREMENTS) or name.endswith("/"))
-        if name and (many or not public(ecosystem, url)) and (name not in named or public(ecosystem, named[name])):
+        if url and isinstance(name, str) and ":" not in name and (
+                name not in named or public(ecosystem, named[name])):
             named[name] = url
-    registries = sorted({url for _, url in pairs} - {LOCAL})
-    return {**({"registries": registries} if registries else {}),
-            **({"package_origins": dict(sorted(named.items()))} if named else {})}
+    return named
 
 
-def whole(ecosystem: str, pairs: list) -> list:
-    """`pairs` of a lockfile that writes where each package comes from: what it does not name is public."""
-    return [*pairs, (EVERY, next((url for _, url in pairs if url and public(ecosystem, url)), None))]
+def stated(ecosystem: str, path: str, pairs) -> list[dict]:
+    """The `package_origins` entry of what a folder, or a requirements file, says: `pairs` of a name and the origin it
+    comes from. The name is a package, an npm scope `@name/`, EVERY, LOCKED, or None for a source that names no
+    package. No entry when it names none."""
+    named = joined(ecosystem, pairs)
+    return [{"ecosystem": ecosystem, "path": path, "origins": dict(sorted(named.items()))}] if named else []
+
+
+def whole(ecosystem: str, pairs: list, registry: str | None = None) -> list:
+    """`pairs` of a lockfile that writes where each package comes from. LOCKED stands for the packages the public
+    registry gives, `registry` where the lock does not write it."""
+    given = {url for _, url in pairs if url and public(ecosystem, url)}
+    return [*((None if url in given else name, url) for name, url in pairs),
+            (LOCKED, registry or min(given, default=None))]
 
 
 def requirement(text) -> tuple[str, str | None] | None:

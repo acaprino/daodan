@@ -73,6 +73,10 @@ def local(tmp_path, monkeypatch):
     return path
 
 
+def _origins(eco, stated):
+    return [{"ecosystem": eco, "path": path, "origins": rows} for path, rows in stated.items()]
+
+
 # D09.1: one recorded selection, without a checkout, package manager or live feed.
 @pytest.mark.parametrize("eco,name,affected,fixed,advisory,kind,manifest", [
     ("npm", "@scope/example", "2.1.0", "2.1.1", "MAL-a", "npm-package", "package.json"),
@@ -89,11 +93,8 @@ def test_minimum_product_recorded_selection(local, eco, name, affected, fixed, a
     if case == "private":
         # The only declared source is private. A coincident public name and release prove no identity.
         origins = ["https://packages.example.invalid"]
-        stated = {"registries": origins, "package_origins": {"*": origins[0]}}
-        if eco == "npm":
-            facts["node_declarations"] = [{"root": ".", **stated}]
-        else:
-            unit.update(stated)
+        facts["package_origins"] = _origins(eco, {".": {"*": origins[0]}})
+        (unit if eco != "npm" else facts.setdefault("node_declarations", [{"root": "."}])[0])["registries"] = origins
 
     report = scan.report(None if case == "no-catalog" else local, stack, facts)
     component, = report["components"]
@@ -122,8 +123,8 @@ PRIVATE = "https://packages.example.invalid"
 def test_one_release_from_two_sources_is_checked_only_where_it_is_the_public_one(local, eco, name, version, kind, order):
     stack = {"modules": [{"id": module, "resolved_libraries": [
         {"ecosystem": eco, "name": name, "version": version, "path": f"{module}/lock"}]} for module in order]}
-    unit = {"kind": kind, "root": "tool", "registries": [PRIVATE], "package_origins": {name: PRIVATE}}
-    report = scan.report(local, stack, {"units": [unit]})
+    unit = {"kind": kind, "root": "tool", "registries": [PRIVATE]}
+    report = scan.report(local, stack, {"units": [unit], "package_origins": _origins(eco, {"tool": {name: PRIVATE}})})
     public, private = sorted(report["components"], key=lambda row: "origin" in row)
     assert (public["state"], public["affected"], "origin" in public) == ("checked", True, False)
     assert (private["state"], private["origin"], "affected" in private) == ("unsupported_source", PRIVATE, False)
@@ -138,37 +139,43 @@ def test_one_release_from_two_sources_is_checked_only_where_it_is_the_public_one
     assert (report["checked"], report["coverage"]["checked"], report["coverage"]["incomplete"]) == (1, 1, 1)
 
 
+NPM = "https://registry.npmjs.org"
+
+
 @pytest.mark.parametrize("stated,origin", [
-    ({"web": {"package_origins": {"other": PRIVATE}, "registries": [PRIVATE]}}, None),  # another package's
-    ({"web": {"package_origins": {"@scope/example": PRIVATE}}}, PRIVATE),
-    ({"web": {"package_origins": {"@scope/": PRIVATE}}}, PRIVATE),
-    ({"web": {"package_origins": {"@else/": PRIVATE}}}, None),
-    ({"web": {"package_origins": {"*": PRIVATE}}}, PRIVATE),
-    ({"web": {"package_origins": {"*": PRIVATE, "@scope/example": "https://registry.npmjs.org"}}}, None),
-    ({"web": {"package_origins": {"@scope/example": "file:"}}}, "file:"),
-    ({"web": {"registries": ["https://registry.npmjs.org", "https://registry.yarnpkg.com"]}}, None),
-    ({"web": {"registries": ["https://registry.npmjs.org", PRIVATE]}}, None),  # the source of no package: an explicit index
-    ({".": {"package_origins": {"*": PRIVATE}}}, PRIVATE),  # the workspace's
-    ({"web": {"package_origins": {"*": PRIVATE, "@scope/": "https://registry.npmjs.org"}}}, None),
-    ({"web": {"package_origins": {"*": PRIVATE, "@scope/example": "http://registry.npmjs.org"}}}, None),
-    ({".": {"package_origins": {"*": PRIVATE}}, "web": {"package_origins": {"*": "https://registry.npmjs.org"}}}, None),
-    ({"tool": {"package_origins": {"*": PRIVATE}}}, None),  # a folder beside it
+    ({"web": {"other": PRIVATE}}, None),  # another package's
+    ({"web": {"@scope/example": PRIVATE}}, PRIVATE),
+    ({"web": {"@scope/": PRIVATE}}, PRIVATE),
+    ({"web": {"@else/": PRIVATE}}, None),
+    ({"web": {"*": PRIVATE}}, PRIVATE),
+    ({"web": {"*": PRIVATE, "@scope/example": NPM}}, None),
+    ({"web": {"@scope/example": "file:"}}, "file:"),
+    ({".": {"*": PRIVATE}}, PRIVATE),  # the workspace's
+    ({"web": {"*": PRIVATE, "@scope/": NPM}}, None),
+    ({"web": {"*": PRIVATE, "@scope/example": "http://registry.npmjs.org"}}, None),
+    ({".": {"*": PRIVATE}, "web": {"*": NPM}}, None),
+    ({"tool": {"*": PRIVATE}}, None),  # a folder beside it
+    ({".": {"@scope/example": PRIVATE}, "web": {"*": NPM}}, PRIVATE),  # the root's lock names it, the member's settings not
+    ({".": {"@scope/": PRIVATE}, "web": {"*": NPM}}, PRIVATE),
+    ({"web": {"*": PRIVATE, "==": NPM}}, None),  # the lock was made before the registry was set
+    ({"web": {"*": PRIVATE, "==": NPM, "@scope/example": PRIVATE}}, PRIVATE),
+    ({".": {"==": NPM}, "web": {"*": PRIVATE}}, PRIVATE),  # a folder that the lock above does not hold
+    ({"web/package.json": {"*": PRIVATE}, "web": {"==": NPM}}, PRIVATE),  # the file itself
 ])
-def test_the_nearest_folder_that_states_a_source_decides(local, stated, origin):
+def test_the_nearest_place_that_states_a_source_decides(local, stated, origin):
     stack = {"modules": [{"id": "web", "resolved_libraries": [
         {"ecosystem": "npm", "name": "@scope/example", "version": "2.1.0", "path": "web/package.json"}]}]}
-    report = scan.report(local, stack, {"node_declarations": [{"root": root, **row} for root, row in stated.items()]})
+    report = scan.report(local, stack, {"package_origins": _origins("npm", stated)})
     [component] = report["components"]
     assert component.get("origin") == origin
     assert component["state"] == ("unsupported_source" if origin else "checked")
     assert len(report["findings"]) == (origin is None)
-    assert "token" not in json.dumps(report)
 
 
 def test_the_scope_of_an_alias_does_not_say_where_the_package_it_names_comes_from(local):
     tree = {"root": ".", "observed_at": 1, "installed": [{"name": "@scope/example", "alias": "@acme/example",
                                                           "version": "2.1.0", "direct": True, "location": "x"}]}
-    facts = {"node_installations": [tree], "node_declarations": [{"root": ".", "package_origins": {"@acme/": PRIVATE}}]}
+    facts = {"node_installations": [tree], "package_origins": _origins("npm", {".": {"@acme/": PRIVATE}})}
     [component] = scan.report(local, {"modules": []}, facts)["components"]
     assert component["state"] == "checked"
 
@@ -177,8 +184,8 @@ def test_each_member_of_a_shared_lock_states_its_own_origins(local):
     graph = {"ecosystem": "crates", "path": "Cargo.lock", "nodes": [
         {"name": root, "version": "1", "manifest": f"{root}/Cargo.toml", "dependencies": [{"to": 2}]}
         for root in ("app", "core")] + [{"name": "widget", "version": "1.9.9", "dependencies": []}]}
-    unit = {"kind": "cargo-crate", "root": "core", "package_origins": {"widget": PRIVATE}}
-    rows = scan.report(local, {"modules": []}, {"package_graphs": [graph], "units": [unit]})["components"]
+    facts = {"package_graphs": [graph], "package_origins": _origins("crates", {"core": {"widget": PRIVATE}})}
+    rows = scan.report(local, {"modules": []}, facts)["components"]
     assert {site["declared_in"]: row["state"] for row in rows for site in row["evidence"]} == {
         "app/Cargo.toml": "checked", "core/Cargo.toml": "unsupported_source"}
 
@@ -187,22 +194,53 @@ PYPI = "https://pypi.org"
 
 
 @pytest.mark.parametrize("stated,private", [
-    ({".": {"*": PYPI, "-r": PRIVATE}}, {"our-lib", "loose"}),  # a lock, beside a requirements file with its own index
-    ({".": {"*": PRIVATE, "-r": PYPI}}, {"six", "loose"}),
-    ({"svc": {"*": PRIVATE}}, {"our-lib", "loose"}),  # a project that the environment of the folder above installs
-    ({".": {"-r": PYPI}, "svc": {"six": PRIVATE}}, {"six"}),  # its lock names a package that the root declares too
+    # A lock, beside a requirements file with its own index: what no file selects by name is the lock's.
+    ({".": {"==": PYPI}, "requirements.txt": {"*": PRIVATE}}, {"our-lib"}),
+    ({".": {"*": PRIVATE}, "requirements.txt": {"*": PYPI}}, {"six", "loose"}),
+    ({"svc": {"*": PRIVATE}}, {"our-lib", "six", "loose"}),  # a project that the environment of the folder above installs
+    ({"svc": {"six": PRIVATE}}, {"six"}),  # its lock names a package that the root declares too
+    ({"docs/requirements.txt": {"*": PRIVATE}}, set()),  # a file that the environment does not install
 ])
 def test_an_installed_python_package_comes_from_where_the_file_that_selects_it_takes_it(local, stated, private):
     selecting = "svc/pyproject.toml" if "svc" in stated else "requirements.txt"
-    facts = {"units": [{"kind": "python-project", "root": root, "package_origins": rows} for root, rows in stated.items()],
+    facts = {"units": [{"kind": "python-project", "root": "."}], "package_origins": _origins("pypi", stated),
              "packages": [{"ecosystem": "pypi", "name": "our-lib", "version": "==1.9", "declared_in": selecting},
                           {"ecosystem": "pypi", "name": "six", "version": "==1.0", "declared_in": "pyproject.toml"}]}
+    locked = {"id": "svc", "resolved_libraries": [{"ecosystem": "pypi", "name": "six", "version": "1.0",
+                                                   "path": "svc/poetry.lock", "declared_in": "svc/pyproject.toml"}]}
     environment = {"source": "index", "packages": {".": {"our-lib": "1.9", "six": "1.0", "loose": "1.0"}}}
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr("daodan.core.technologies.python_environments", lambda _: {selecting: ".", "pyproject.toml": "."})
-        report = scan.report(local, {"modules": []}, facts, environment)
+        report = scan.report(local, {"modules": [locked] if "svc" in stated else []}, facts, environment)
     assert {row["name"] for row in report["components"] if row["state"] == "unsupported_source"} == private
     assert bool(report["findings"]) == ("our-lib" not in private)
+
+
+def test_several_files_select_an_installed_or_an_imported_python_package(local):
+    """`docs/requirements.txt` selects it too and is not installed. `requirements.txt` takes it from its own index: the
+    lock's word, which the resolution declared in `pyproject.toml` has, comes first."""
+    facts = {"units": [{"kind": "python-project", "root": "."}],
+             "packages": [{"ecosystem": "pypi", "name": "our-lib", "version": "==1.9", "declared_in": path}
+                          for path in ("requirements.txt", "docs/requirements.txt")],
+             "package_origins": _origins("pypi", {
+                 ".": {"==": PYPI}, "requirements.txt": {"*": PRIVATE}, "docs/requirements.txt": {"*": PRIVATE}})}
+    locked = {"id": ".", "resolved_libraries": [{"ecosystem": "pypi", "name": "our-lib", "version": "1.9",
+                                                 "path": "poetry.lock", "declared_in": "pyproject.toml"}]}
+    environment = {"source": "index", "packages": {".": {"our-lib": "1.9"}}}
+    imports = [{"manager": "pip", "package": "our-lib", "version": "1.9", "path": path, "source": "scip-python",
+                "language": "python"} for path in ("app.py", "docs/conf.py")]
+
+    def origins(files, modules=(locked,)):
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr("daodan.core.technologies.python_environments", lambda _: dict.fromkeys(files, "."))
+            rows = scan.report(local, {"modules": modules}, facts, environment, references=imports)["components"]
+        return {site.get("path") or site["kind"]: row.get("origin") for row in rows for site in row["evidence"]
+                if site["kind"] in ("installed", "referenced")}
+
+    assert origins(["pyproject.toml", "requirements.txt"]) == {"installed": None, "app.py": None, "docs/conf.py": PRIVATE}
+    assert origins(["requirements.txt"])["installed"] == PRIVATE
+    facts["package_origins"].pop(1)
+    assert origins(["requirements.txt"], ())["installed"] is None  # not from the index of `docs/requirements.txt`
 
 
 def test_a_request_or_a_tag_for_another_registry_gets_no_public_candidate(local):
@@ -211,12 +249,12 @@ def test_a_request_or_a_tag_for_another_registry_gets_no_public_candidate(local)
         {"name": "@scope/example", "alias": "pretty", "version": "2.1.0", "tag": "latest", "direct": True,
          "location": "node_modules/pretty"}]}
     facts = {"packages": [{**request, "version": "^2", "declared_in": "api/package.json"}],
-             "node_declarations": [{"root": root, "package_origins": {"pretty": PRIVATE}} for root in ("api", "web")],
+             "package_origins": _origins("npm", {root: {"pretty": PRIVATE} for root in ("api", "web")}),
              "node_installations": [tree]}
     report = scan.report(local, {"modules": []}, facts)
     assert not (report["findings"] or report["unresolved"] or report["tags"] or report["releases"])
     assert [(row["state"], row["origin"]) for row in report["components"]] == [("unsupported_source", PRIVATE)] * 2
-    facts["node_declarations"] = []
+    facts["package_origins"] = []
     report = scan.report(local, {"modules": []}, facts)
     assert report["findings"] and report["unresolved"][0]["candidates"] and report["tags"]
 

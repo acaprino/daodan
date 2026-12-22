@@ -10,9 +10,11 @@ none; `-e` and bare local paths
 (from the unit's folder, where pip runs) are edges to the unit at that path, and one outside the copy or absolute
 is `local_dependency_refused` (`preparation.refusal`); the origins of `--index-url`,
 `--extra-index-url`, `--find-links` and of the URL a requirement names (`name @ URL`, a VCS URL, `-e URL`) are
-registries. In `package_origins` a named URL is its package's, and an index or a URL without a name is of every package
-that requirements files select (`-r`): pip takes any package from any index. A file pip-compile wrote (its header names
-the `.in` it compiled) goes with that `.in`, and gives the indexes it was compiled with. Every requirements file of a unit is in its `config.requirements`. Its named requirements are package signs.
+registries. The `package_origins` are each requirements file's: pip reads a file with those it includes and constrains
+in one run and takes any package from any index of the run, so an index holds for every file of the run it installs, and
+a named URL is its package's. The folder of the unit has the named URLs alone, and a URL without a name says no package.
+A file pip-compile wrote (its header names the `.in` it compiled) goes with that `.in`, and gives the indexes it was
+compiled with. Every requirements file of a unit is in its `config.requirements`. Its named requirements are package signs.
 """
 from __future__ import annotations
 
@@ -28,10 +30,10 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.build_units import normalize_pypi_name
 from daodan.core import graph_algorithms, preparation, python_manifests
 from daodan.core.python_manifests import is_requirements, requirements_home
-from daodan.core.premap.origins import LOCAL, REQUIREMENTS, disk_text, origin, source, stated
+from daodan.core.premap.origins import EVERY, LOCAL, disk_text, origin, registries, source, stated
 from daodan.core.paths import inside
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v10", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v11", "reader"
 # pip-compile's header names the `.in` it compiled: a comment, text without grammar.
 COMPILED = re.compile(r"^#\s+pip-compile\b.*?\s(\S+\.in)\s*$")
 PREFERRED = ("requirements.in", "requirements.txt")
@@ -181,14 +183,14 @@ def _parse(text: str) -> dict:
     for line in found.options:
         out["includes"] += line.options.get("requirements") or []
         out["constraints"] += line.options.get("constraints") or []
-        out["origins"] += [(REQUIREMENTS, source(url)) for key in INDEXES for url in _strings(line.options.get(key))]
+        out["origins"] += [(EVERY, source(url)) for key in INDEXES for url in _strings(line.options.get(key))]
     for req in found.requirements:
         path, name = local_path(req.link), req.name and normalize_pypi_name(req.name)
         if path is not None:  # `-e PATH`, a bare path, a `file:` URL: an edge to the unit there
             out["paths"].append(path)
             out["origins"].append((name, LOCAL))
         elif req.link is not None:  # `name @ URL`, a VCS URL, `-e URL`, an archive's URL
-            out["origins"].append((name or REQUIREMENTS, source(req.link.url)))
+            out["origins"].append((name, source(req.link.url)))
     return out
 
 
@@ -251,14 +253,16 @@ def run(context: FactContext) -> FactResult | None:
     roots = {m["members"][0]["path"]: ref[m["id"]] for m in context.graph["modules"] if m["provenance"] == "build"}
     parsed, tried = {}, set()
 
-    def includes(rel: str) -> list[str]:
+    def includes(rel: str, *options) -> list[str]:
         """The files `rel` includes (`-r`) that the snapshot holds, or a `.in` beside them, each read once: pip reads
         their includes too, to the last. pip's parser can follow them (`include_nested`), but it opens each from disk,
-        past the snapshot and the refusal of links, and merges their lines into one file."""
+        past the snapshot and the refusal of links, and merges their lines into one file. `options` adds the lists of
+        other files (`constraints`)."""
         from pip_requirements_parser import is_url
         if rel not in parsed:
             parsed[rel] = _parse(text(rel))
-        targets = [_join(_parent(rel), name) for name in parsed[rel]["includes"] if not is_url(name)]
+        targets = [_join(_parent(rel), name) for option in ("includes", *options) for name in parsed[rel][option]
+                   if not is_url(name)]
         for target in targets:  # a `.in` whose name the listing of `.in` files does not take (`-r base.in`)
             if target.endswith(".in") and not is_requirements(target) and target not in tried:
                 tried.add(target)
@@ -284,7 +288,18 @@ def run(context: FactContext) -> FactResult | None:
     for rel, source in compiled.items():  # a lock goes with the `.in` it compiles, even when used as a constraint
         if source in home:
             home[rel] = home[source]
-    units, by_folder = [], {}
+
+    def run_of(rel: str) -> list[str]:
+        """What a pip run on `rel` reads beside it: its includes, its constraints, and the pair of a compiled file."""
+        return [*includes(rel, "constraints"), *([compiled[rel]] if compiled.get(rel) in parsed else ()),
+                *(lock for lock, source in compiled.items() if source == rel)]
+
+    given = {rel: [] for rel in files}  # each file: the origins of every run that installs what it lists
+    for rel in files:
+        said = [pair for read in sorted(graph_algorithms.reachable([rel], run_of)) for pair in parsed[read]["origins"]]
+        for target in graph_algorithms.reachable([rel], includes):
+            given[target] += said
+    units, by_folder, origins = [], {}, []
     gaps += [{"kind": "manifest_unreadable", "path": rel, "cause": "invalid pip input",
               "detail": f"pip rejected line {number}.", "remedy": "Correct the requirement or its pip options."}
              for rel in files for number in parsed[rel]["invalid"]]
@@ -300,10 +315,10 @@ def run(context: FactContext) -> FactResult | None:
             unit["manifest"] = next((_join(folder, p) for p in PREFERRED if _join(folder, p) in names), sorted(names)[0]
                                     if names else sorted(members)[0])
             unit["name"] = None
-        origins, depends = [], set()
+        own = [pair for rel in sorted(graph_algorithms.reachable(members, run_of)) for pair in parsed[rel]["origins"]]
+        depends = set()
         for rel in members:
             facts = parsed[rel]
-            origins += facts["origins"]  # pip-compile writes the indexes it was given only in the file it compiles
             if rel in compiled:
                 continue
             for path in facts["paths"]:  # pip reads a local path from where it runs: the unit's folder
@@ -315,10 +330,12 @@ def run(context: FactContext) -> FactResult | None:
                         "kind": "dependency_unresolved", "path": rel, "cause": "missing local project",
                         "detail": f"{path}: no build unit at {target}",
                         "remedy": "Check the local requirement's path and its package manifest."})
-        unit.update(stated("pypi", origins))
+        unit.update(registries(own))
+        origins += stated("pypi", folder if owner is None else owner, [pair for pair in own if pair[0] != EVERY])
         if depends:
             unit["depends_on"] = sorted(depends)
         units.append(unit)
+    origins += [row for rel in files for row in stated("pypi", rel, given[rel])]
     packages: list[dict] = []
     seen_pkgs = set()
     for rel in files:
@@ -337,4 +354,5 @@ def run(context: FactContext) -> FactResult | None:
                 packages.append({"ecosystem": "pypi", "name": norm, "declared_in": f"{rel}#L{req.line_number}",
                                  **({"marker": marker} if marker else {}),
                                  **({"version": version} if version else {})})
-    return {"facts": {"units": units, **({"packages": packages} if packages else {})}, "gaps": gaps}
+    return {"facts": {"units": units, **({"packages": packages} if packages else {}),
+                      **({"package_origins": origins} if origins else {})}, "gaps": gaps}

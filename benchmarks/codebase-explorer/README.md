@@ -244,6 +244,16 @@ The decisions these measures support are
       dense dense+component:c0001 dense+component:c0000 --out benchmarks/codebase-explorer/results/part.json
   ```
 
+- **Part of a graph in the page.** `page_real.py --press` opens the same views in Chromium, as for the real graphs. When
+  the page stops the layout, `measure.js` presses «Mostra una parte del grafo», then goes to ten things among those on the
+  screen, one after the other. Each time runs from the press to the drawing, with the details of the thing shown. It
+  also counts the documents the page loads and its errors.
+
+  ```sh
+  NODE_PATH=<folder with playwright-core> python benchmarks/codebase-explorer/page_real.py --press scale:400 scale:450 \
+      dense "dense+componente 1" "dense+componente 0" --out benchmarks/codebase-explorer/results/part-page.json
+  ```
+
 ## Decision rule
 
 Targets, measured and not promised:
@@ -358,10 +368,26 @@ Provenance: 22 December 2026, the same cloud session with 4 cores and no other j
   takes at most 13 ms.
 - The nodes seen say that the parts move over the graph. They depend on the walk of the script, not on a limit.
 
+In the page, on the same day and machine, Chromium 159.0.8154.112 headless at 61 frames a second, the committed pages of
+`a33baaee`; file [`results/part-page.json`](results/part-page.json). The page stopped the layout of every graph:
+
+| Graph | Nodes | Edges | Nodes in a part | Edges in a part | First part | Next, median of 10 | Next, slowest | Things visited |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `scale:400` | 360 | 851 | 150 | 263–276 | 1,354 ms | 528 ms | 1,578 ms | 11 |
+| `scale:450` | 405 | 933 | 150 | 247–268 | 1,247 ms | 546 ms | 783 ms | 11 |
+| `dense` | 300 | 3,643 | 52–108 | 347–350 | 1,154 ms | 522 ms | 1,204 ms | 10 |
+| `dense`, group `c0001` open | 372 | 3,718 | 121 | 350 | 1,594 ms | 107 ms | 230 ms | 3 |
+| `dense`, group `c0000` open in blocks | 600 | 3,997 | 149 | 115–235 | 959 ms | 384 ms | 801 ms | 9 |
+
+- **The person goes on without a reload**: all 55 parts are drawn, in the document that the page loaded once and with no
+  error of the page.
+- With `c0001` open the ten steps meet three things alone, the group and two of its files. All three have the same part,
+  which keeps its layout.
+
 ## Limits
 
-- The parts are measured without the page: the drawing, the selection and the button in Chromium are not. The committed
-  pages of that day do not have the button yet.
+- In the page a part is measured once, on a walk of ten things among those on the screen. The 40 parts in a row are
+  measured without the page.
 - The envelope of the 80,001 entities is synthetic and dense (3,643 edges between 300 nodes).
 - The real graphs are the saved references of `examples/`, not the output of a run. Two are measured with every group of
   the first level open. Groups opened inside those are not measured.

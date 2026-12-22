@@ -125,7 +125,8 @@ def test_only_the_container_can_supply_the_package_name_or_a_hosted_git_origin(t
     [unit] = full["units"]
     assert unit["name"] == "reported" and unit["sources"] == ["npm@11.6.0"]
     assert unit["registries"] == ["https://github.com", "https://gitlab.com"]
-    assert unit["package_origins"] == {"other": "https://gitlab.com", "path": "file:", "tool": "https://github.com"}
+    assert full["package_origins"] == [{"ecosystem": "npm", "path": "app", "sources": ["npm@11.6.0", row["sources"][0]],
+                                        "origins": {"other": "https://gitlab.com", "path": "file:", "tool": "https://github.com"}}]
     assert unit["description"] == "A package" and unit["path_dependencies"] == row["path_dependencies"]
 
     def failed(queries):
@@ -175,7 +176,7 @@ def test_npm_model_gives_a_query_the_code_the_runner_s_shell_gives_a_command(tmp
         assert codes == dict.fromkeys(premap.npm.QUERIES, code)
 
 
-def test_npm_s_own_config_gives_the_registries_of_a_project_s_npmrc_to_its_members_too(tmp_path):
+def test_npm_s_own_config_gives_the_registries_of_a_project_s_npmrc_at_its_root(tmp_path):
     """`npm.ORIGINS` with the image's npm: the registry of every package, a scope's, and the hosted Git names."""
     if not shutil.which("npm"):
         pytest.skip("needs Node and npm in Modal")
@@ -194,7 +195,7 @@ def test_npm_s_own_config_gives_the_registries_of_a_project_s_npmrc_to_its_membe
                                               timeout=60, check=True).stdout) for folder in (".", "packages/a")}
     registries = [["*", "https://npm.corp.example"], ["@acme/", "https://acme.example"]]
     assert sorted(said["."]) == registries
-    assert sorted(said["packages/a"]) == [*registries, ["tool", "https://github.com"]]
+    assert said["packages/a"] == [["tool", "https://github.com"]]  # npm read the root's `.npmrc`: the root states it
 
 
 def test_deno_jsonc_retains_nested_workspace_imports_and_has_a_specifier_gap(tmp_path):
@@ -271,9 +272,12 @@ def test_a_git_dependency_says_nothing_of_the_other_packages(tmp_path, lock, nam
     """The manifest writes GitHub's address in one way and the lock in another: neither is a registry of the folder."""
     package = {"dependencies": {"tool": "git+https://github.com/acme/tool.git", "x": "^1", "near": "~/near", "old": "~2.1.0"}}
     manifest = _project(tmp_path, {"package.json": json.dumps(package), name: json.dumps(lock)})
-    [row] = premap.write(manifest, sources=(premap.npm_lock,))["node_declarations"]
-    assert row["package_origins"].pop("tool") == "ssh://github.com" and row["package_origins"].pop("near") == "file:"
-    assert not row["package_origins"] or [*row["package_origins"]] == ["*"] and "registry.npmjs.org" in row["package_origins"]["*"]
+    record = premap.write(manifest, sources=(premap.npm_lock,))
+    [row], [said] = record["node_declarations"], record["package_origins"]
+    assert said["origins"].pop("tool") == "ssh://github.com" and said["origins"].pop("near") == "file:"
+    # pnpm writes no address for a package of the registry its settings give: the lock alone does not say it is the public one
+    assert [*said["origins"]] == ([] if name.startswith("pnpm") else ["=="])
+    assert "registry.npmjs.org" in said["origins"].get("==", "registry.npmjs.org")
     assert "https://github.com" in row["registries"]
 
 
@@ -289,9 +293,13 @@ def test_yarn_s_locks_give_each_package_the_host_it_is_taken_from(tmp_path):
         "@acme/ui@npm:^1.0.0": {"resolution": "@acme/ui@npm:1.0.0::__archiveUrl=https%3A%2F%2Fnpm.corp.example%2Fui.tgz"},
         "tool@git@git.example:acme/tool.git": {"resolution": "tool@git@git.example:acme/tool.git#commit=01"},
         "y@npm:^1.0.0": {"resolution": "y@npm:1.0.0"}, "near@file:../near": {"resolution": "near@file:../near"}}))
-    done = subprocess.run(["node", "read.cjs", str(parsers), "yarn.lock"], cwd=tmp_path, capture_output=True, text=True)
-    assert json.loads(done.stdout)["yarn.lock"]["origins"] == [
+    (tmp_path / "bad.lock").write_text("<<<<<<< HEAD\n")
+    done = subprocess.run(["node", "read.cjs", str(parsers), "bad.lock", "yarn.lock"], cwd=tmp_path, capture_output=True,
+                          text=True)
+    said = json.loads(done.stdout)
+    assert said["yarn.lock"]["origins"] == [
         ["x", "https://npm.example"], ["@acme/ui", "https://npm.corp.example"], ["tool", "ssh://git.example"]], done.stderr
+    assert said["bad.lock"] is None  # and the other locks are read
 
 
 def test_yarn_origins_are_joined_with_configuration_only_from_the_parser_answer(tmp_path):
@@ -299,18 +307,22 @@ def test_yarn_origins_are_joined_with_configuration_only_from_the_parser_answer(
         "package.json": "{}",
         "yarn.lock": "# https://comment.example\n",
         ".yarnrc.yml": 'npmRegistryServer: "https://user:token@corp.example/npm/"',
+        "old/package.json": "{}", "old/yarn.lock": "<<<<<<< HEAD\n",
     })
     def replay(queries):
         assert any(q["argv"][3:4] == [premap.renovate.YARN_NAME] for q in queries)
-        parsed = {"yarn.lock": {"descriptors": [], "origins": [["p", "https://parsed.example"]]}}
+        parsed = {"old/yarn.lock": None, "yarn.lock": {"descriptors": ["near@file:./near"], "origins": [
+            ["p", "https://parsed.example"], ["https://user:token@files.example/q.tgz", "https://files.example"]]}}
         return [{"returncode": 0, "stderr": "", "stdout": json.dumps(parsed)
                  if q["argv"][3:4] == [premap.renovate.YARN_NAME] else "{}"} for q in queries]
 
     record = premap.write(manifest, sources=(premap.npm_lock, premap.renovate), runner=replay)
-    [row] = record["node_declarations"]
-    assert row["registries"] == ["https://corp.example", "https://parsed.example"]
-    assert row["package_origins"] == {"*": "https://corp.example", "p": "https://parsed.example"}
-    assert "token" not in json.dumps(row) and record["units"] == []
+    [row] = [row for row in record["node_declarations"] if row["root"] == "."]
+    assert row["registries"] == ["https://corp.example", "https://files.example", "https://parsed.example"]
+    [said] = record["package_origins"]  # a key that is a URL names no package
+    assert said["origins"] == {"*": "https://corp.example", "near": "file:", "p": "https://parsed.example"}
+    assert "old/yarn.lock" in {gap["path"] for gap in record["gaps"] if gap["kind"] == "model_failed"}
+    assert "token" not in json.dumps(record) and record["units"] == []
 
 
 def test_shell_arguments_are_not_commands_or_options(tmp_path):
