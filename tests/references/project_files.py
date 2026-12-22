@@ -282,7 +282,10 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
             rows.add(f"{ref}#step:{order}", "step", {"variant_id": f"{ref}#variant", "display_order": order,
                                                      "label": arrow["data"]}, edges=[edge], transitions=[])
 
+        connected: set[int] = set()
+
         def link(prev_idx: int, next_idx: int) -> None:
+            connected.update((prev_idx, next_idx))
             entry = {"to_step_id": f"{ref}#step:{next_idx}"}
             trans = rows.rows[f"{ref}#step:{prev_idx}"]["transitions"]
             if entry not in trans:
@@ -291,10 +294,18 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
         for order, arrow in enumerate(arrows):
             start, end = starts[order], ends[order]
             if arrow["kind"] == "legge":
-                prev = next((i for i in range(order - 1, -1, -1) if ends[i] == start and arrows[i]["kind"] == "scrive"), None)
-                if prev is not None:
-                    link(prev, order)
-                elif not any(starts[j] == end for j in range(order + 1, len(arrows))):
+                # A read may itself feed another read (storage -> cache -> reader). Independent inputs
+                # to that cache all contribute since the last write.
+                fed = False
+                for i in range(order - 1, -1, -1):
+                    if ends[i] == start and arrows[i]["kind"] in ("legge", "scrive"):
+                        link(i, order)
+                        fed = True
+                        if arrows[i]["kind"] == "scrive":
+                            break
+                if fed:
+                    continue
+                if not any(starts[j] == end for j in range(order + 1, len(arrows))):
                     # Terminal read (e.g. read-only query): attach to latest control step that reached the reader.
                     prev_reader = next((i for i in range(order - 1, -1, -1)
                                         if ends[i] == end and arrows[i]["kind"] != "legge"), None)
@@ -302,8 +313,9 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
                         link(prev_reader, order)
                 continue
             prev_ctl = next((i for i in range(order - 1, -1, -1) if ends[i] == start and arrows[i]["kind"] != "legge"), None)
-            since = prev_ctl + 1 if prev_ctl is not None else 0
-            feeders = [i for i in range(since, order) if ends[i] == start and arrows[i]["kind"] == "legge"]
+            # Inputs read before the request reached the consumer also feed its first emission.
+            feeders = [i for i in range(order) if ends[i] == start and arrows[i]["kind"] == "legge"
+                       and (i not in connected or prev_ctl is None or i > prev_ctl)]
             preds = ([prev_ctl] if prev_ctl is not None else []) + feeders
             if not preds:
                 # Sequential emission from the same actor/node when no prior step ended there (e.g. multi-step entry).
@@ -313,6 +325,21 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
                     preds = [prev_same]
             for prev in preds:
                 link(prev, order)
+
+        # A map can describe several independent activities (e.g. multiple writers to a single store).
+        # Preserve these as separate starts of the walk. Never manufacture causality from display order.
+        # The declared functional entries above remain the only ones in the flow attributes.
+        declared = {ep["node_id"] for ep in endpoints if ep["role"] == "entry"}
+        for order, arrow in enumerate(arrows):
+            if len(arrows) == 1 or order in connected or starts[order] in declared:
+                continue
+            endpoints.append({"role": "entry", "node_id": starts[order],
+                              "description": "Independent step, trigger unknown"})
+            declared.add(starts[order])
+            rows.add(f"gap:{ref}:trigger:{order}", "gap", {
+                "subject_id": ref, "description": f"Trigger of {arrow['data']}",
+                "cause": "The map cites this activity without a causal link to the other steps.",
+                "remedy": "Verify the trigger or separate the activity into its own flow."}, [arrow["cite"]])
     return keys
 
 

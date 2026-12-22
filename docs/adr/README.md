@@ -206,6 +206,7 @@ reasons live here.
 | 2026-12-13 | [Project simple paths by hidden component](2026-12-13-project-simple-paths-by-hidden-component.md) | Accepted |
 | 2026-12-18 | [Follow every field of an object, and tell its history with the analyses' changes](2026-12-18-follow-every-field-of-an-object-and-tell-its-history-with-the-analyses.md) | Accepted |
 | 2026-12-21 | [Follow a line shift only when one correspondence is possible](2026-12-21-follow-a-line-shift-only-when-one-correspondence-is-possible.md) | Accepted |
+| 2026-12-22 | [Keep the reference registers separate from execution](2026-12-22-keep-reference-registers-separate-from-execution.md) | Accepted |
 
 ### Review
 

@@ -346,6 +346,19 @@ def test_step_transitions_connects_terminal_reads_and_parallel_entries():
     assert rows["flow:FanOut#step:0"]["transitions"] == [{"to_step_id": "flow:FanOut#step:1"}]
 
 
+def test_chained_reads_and_independent_writers_do_not_imply_a_sequence():
+    flow = {**SYSTEM["flows"][0], "arrows": [
+        {"from": "Billing", "to": "Orders", "kind": "legge", "data": "cached", "cite": "app.py:3", "has": "x"},
+        {"from": "Orders", "to": "Shop", "kind": "legge", "data": "read", "cite": "app.py:4", "has": "y"},
+        {"from": "Stripe", "to": "Shop", "kind": "scrive", "data": "metric", "cite": "app.py:5", "has": "z"},
+    ]}
+    rows = {r["key"]: r for r in project_files.rows_of({}, {**SYSTEM, "flows": [flow]}, GRAPH, COMMANDS)}
+    assert rows["flow:Purchase#step:0"]["transitions"] == [{"to_step_id": "flow:Purchase#step:1"}]
+    assert not rows["flow:Purchase#step:1"]["transitions"]
+    assert rows["gap:flow:Purchase:trigger:2"]["fields"]["subject_id"] == "flow:Purchase"
+    assert rows["flow:Purchase"]["fields"]["attributes"]["entries"] == flow["entries"]
+
+
 def test_a_stessa_informazione_arrow_is_an_edge_and_never_a_step():
     same = {"from": "Billing", "to": "Orders", "data": "copy", "kind": "stessa informazione", "cite": "app.py:6",
             "has": "c"}
@@ -369,6 +382,9 @@ def test_flow_steps_match_view_edges_when_system_nodes_realize_modules_or_extern
                         analysis={"daodan_version": "reference", "config": {}})
     with closing(project_file.open_project(path)) as db:
         env = project_rows.to_envelope(db)
+    # Unseen host applications keep type external in the technical envelope.
+    host = next(item for item in env["entities"] if item["ref"] == "node:Billing")
+    host.update(species="applicazione", node_type="applicazione")
     view = app_view.view(env)
     view_edge_ids = {e["id"] for e in view["edges"]}
     fl = app_view.flow(env, "flow:Purchase")

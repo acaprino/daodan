@@ -283,7 +283,10 @@ def graph(envelope: dict) -> dict:
 
 def _has_persone(envelope: dict) -> bool:
     """Whether `envelope` carries UI nodes of nature `persone` (`applicazione` or `schermata`)."""
-    return any(item.get("type") in ("applicazione", "schermata") for item in envelope.get("entities", ()))
+    # An unseen host application is an external entity. Its species still puts it on the people level
+    # in _node_level, so view() must include that level when flow() addresses its edges.
+    return any(item.get("type") in ("applicazione", "schermata") or item.get("species") in ("applicazione", "schermata")
+               for item in envelope.get("entities", ()))
 
 
 def _node_level(item: dict) -> str:

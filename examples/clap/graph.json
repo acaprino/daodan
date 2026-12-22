@@ -517,6 +517,36 @@
         "clap_complete_nushell/tests/common.rs:394"
       ],
       "note": "bash, zsh, fish, elvish and PowerShell (clap_complete) and Nushell (clap_complete_nushell); CI installs elvish, fish and zsh (.github/workflows/ci.yml:104)"
+    },
+    {
+      "name": "Rust toolchain distribution",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:76"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "name": "Ubuntu package archive",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:104"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "name": "RustSec advisory database",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/audit.yml:50"
+      ],
+      "used_by": [
+        ".github/workflows/audit.yml"
+      ]
     }
   ],
   "entry_points": {

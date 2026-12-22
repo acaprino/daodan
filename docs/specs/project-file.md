@@ -105,7 +105,7 @@ objects ──< versions [from_rev, until_rev)        ← stable identity and hi
                │               │            └──< step_transitions  (following steps)
                │               └──< variant_endpoints (entries and outcomes)
                ├── gaps
-               ├── technical_records              ← `identity_match` proposals, cards, system map, entry reviews, saved ZAP evidence
+               ├── technical_records              ← `identity_match` proposals, cards, system map, entry reviews, saved ZAP evidence, corpus registers
                ├──< version_evidence >── evidence
                └──< version_fields >── producers  ← who produced a field's value
 
@@ -848,9 +848,17 @@ analysis.
 | `object_id` | a random UUID, kept at re-analysis | a UUID derived from the case and the key: writing again gives the same ids |
 | `nodes.status`, `edges.grade` | the analysis's | `dedotto` and `dichiarato` (declared): drafts |
 | `source_snapshots` | `tree_sha256` always | the commit and its date, no `tree_sha256` |
-| Module attributes | `module_category`, `module_kind` | `category`, `kind`, with `root`, `tool`, `manifest`, `start`, `test` |
+| Module attributes | `module_category`, `module_kind` | The same classification, plus the reference manifest, tool and declared scripts |
 | Flows | one `entry` per variant; a step's `label` is its verb | entries and outcomes with descriptions; a step's `label` describes the data |
 | Revisions | one per analysis and per edit | one |
+
+Each [reference register](../adr/2026-12-22-keep-reference-registers-separate-from-execution.md) is a read-only
+`technical_records` object of kind `reference` with key `reference:<section>`. Its payload holds
+`section`, `items` and the object identity. Use `project_records.kept(db, kind="reference")` or
+`/api/app/project/records?kind=reference`. The ten sections are `technologies` by unit, `externals`,
+`entry_points` by kind, `config`, `areas`, `packages`, `commands`, `environment`, `logins` and command `gaps`.
+The flow attributes preserve typed entries and effects alongside the variant endpoints.
+The stated-command and execution-choice logs stay empty.
 
 How the corpus files are generated and verified is in [08 ·
 `assemble_graph`](../architecture/steps/08-assemble-graph.md#reference-corpus-daodan-generation-and-l1l4-verification).

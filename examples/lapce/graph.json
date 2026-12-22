@@ -424,6 +424,16 @@
       "used_by": [
         ".github/workflows/release.yml"
       ]
+    },
+    {
+      "name": "notify-send",
+      "type": "altro",
+      "declared_in": [
+        "lapce-app/src/app/logging.rs:140"
+      ],
+      "used_by": [
+        "lapce-app/src/app/logging.rs"
+      ]
     }
   ],
   "entry_points": {

@@ -2527,7 +2527,7 @@
     {
       "caller": "app/lib/provider/purchase_provider.dart:28",
       "to": [
-        "App Store",
+        "app-store",
         "Google Play Billing"
       ],
       "what": "stream of the purchase states"
@@ -2535,7 +2535,7 @@
     {
       "caller": "app/lib/provider/purchase_provider.dart:66",
       "to": [
-        "App Store",
+        "app-store",
         "Google Play Billing"
       ],
       "what": "prices of the products"
@@ -2543,7 +2543,7 @@
     {
       "caller": "app/lib/provider/purchase_provider.dart:111",
       "to": [
-        "App Store",
+        "app-store",
         "Google Play Billing"
       ],
       "what": "completion of a purchase"
@@ -2551,7 +2551,7 @@
     {
       "caller": "app/lib/provider/purchase_provider.dart:153",
       "to": [
-        "App Store",
+        "app-store",
         "Google Play Billing"
       ],
       "what": "restore of the purchases"
@@ -2559,7 +2559,7 @@
     {
       "caller": "app/lib/provider/purchase_provider.dart:178",
       "to": [
-        "App Store",
+        "app-store",
         "Google Play Billing"
       ],
       "what": "details of one product"
@@ -2567,7 +2567,7 @@
     {
       "caller": "app/lib/provider/purchase_provider.dart:185",
       "to": [
-        "App Store",
+        "app-store",
         "Google Play Billing"
       ],
       "what": "purchase of a donation"
@@ -2579,7 +2579,7 @@
     },
     {
       "caller": "packages/core/src/multicast/mod.rs:200",
-      "to": "multicast group of the local network",
+      "to": "Local network",
       "what": "UDP announcement to 224.0.0.167 and to the IPv6 group, port 53317"
     },
     {

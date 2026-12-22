@@ -317,6 +317,18 @@
       "used_by": [
         "notebook/whisper-webui.ipynb"
       ]
+    },
+    {
+      "name": "Caller-supplied audio URL",
+      "type": "servizio o API",
+      "declared_in": [
+        "backend/common/audio.py:29"
+      ],
+      "used_by": [
+        "backend/common/audio.py"
+      ],
+      "optional": true,
+      "note": "Only used when file_url is supplied. The checked-in routes do not supply it."
     }
   ],
   "entry_points": {
@@ -819,7 +831,7 @@
     },
     {
       "caller": "backend/common/audio.py:29",
-      "to": "arbitrary URL (unused file_url parameter)",
+      "to": "Caller-supplied audio URL",
       "method": "GET",
       "what": "downloads remote audio bytes via httpx.AsyncClient when file_url is supplied (no router passes file_url)"
     },

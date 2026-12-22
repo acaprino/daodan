@@ -544,6 +544,86 @@
       "used_by": [
         "extra/deploy-demo-server.js"
       ]
+    },
+    {
+      "name": "Globalping API",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/monitor-types/globalping.js:92"
+      ],
+      "used_by": [
+        "server/monitor-types/globalping.js"
+      ]
+    },
+    {
+      "name": "Remote Playwright browser",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/monitor-types/real-browser-monitor-type.js:102"
+      ],
+      "used_by": [
+        "server/monitor-types/real-browser-monitor-type.js"
+      ]
+    },
+    {
+      "name": "IANA RDAP and TLD servers",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/model/domain_expiry.js:54"
+      ],
+      "used_by": [
+        "server/model/domain_expiry.js"
+      ]
+    },
+    {
+      "name": "Have I Been Pwned API",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/better-auth.ts:11"
+      ],
+      "used_by": [
+        "server/better-auth.ts"
+      ]
+    },
+    {
+      "name": "Uptime Kuma version feed",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/check-version.js:24"
+      ],
+      "used_by": [
+        "server/check-version.js"
+      ]
+    },
+    {
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/smtp.js:93"
+      ],
+      "used_by": [
+        "server/notification-providers/smtp.js"
+      ]
+    },
+    {
+      "name": "Webhook and notification endpoints",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/webhook.js:63"
+      ],
+      "used_by": [
+        "server/notification-providers/webhook.js"
+      ]
+    },
+    {
+      "name": "Browser push service",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/Webpush.js:25"
+      ],
+      "used_by": [
+        "server/notification-providers/Webpush.js"
+      ]
     }
   ],
   "entry_points": {
@@ -1425,32 +1505,32 @@
     },
     {
       "caller": "server/monitor-types/globalping.js:92",
-      "to": "globalping",
+      "to": "Globalping API",
       "what": "Globalping distributed measurement API request"
     },
     {
       "caller": "server/monitor-types/real-browser-monitor-type.js:102",
-      "to": "remote-playwright",
+      "to": "Remote Playwright browser",
       "what": "Remote Playwright browser WebSocket connection"
     },
     {
       "caller": "server/model/domain_expiry.js:54",
-      "to": "iana-rdap",
+      "to": "IANA RDAP and TLD servers",
       "what": "IANA RDAP bootstrap JSON and TLD RDAP domain expiry lookup"
     },
     {
       "caller": "server/better-auth.ts:11",
-      "to": "haveibeenpwned",
+      "to": "Have I Been Pwned API",
       "what": "Leaked-password screening via Better Auth haveIBeenPwned plugin"
     },
     {
       "caller": "server/check-version.js:24",
-      "to": "uptime-kuma-version-feed",
+      "to": "Uptime Kuma version feed",
       "what": "48-hour check against https://uptime.kuma.pet/version"
     },
     {
       "caller": "server/notification-providers/smtp.js:93",
-      "to": "smtp",
+      "to": "SMTP mail server",
       "what": "Outgoing alert e-mail via nodemailer"
     },
     {
@@ -1480,12 +1560,12 @@
     },
     {
       "caller": "server/notification-providers/webhook.js:63",
-      "to": "webhook",
+      "to": "Webhook and notification endpoints",
       "what": "Generic HTTP webhook notification POST"
     },
     {
       "caller": "server/notification-providers/Webpush.js:25",
-      "to": "webpush",
+      "to": "Browser push service",
       "what": "Browser Web Push VAPID notification"
     },
     {
