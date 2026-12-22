@@ -274,9 +274,6 @@ def test_real_kiri_a_data_download_in_ci_before_pytest_is_replayed_and_the_suite
     assert seen.get("runs") and seen["runs"][0].get("exit_code") == 0, seen
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The README reader offers the cited local script independently. Model validation still lacks a way to "
-    "bind a proposal to that exact, content-checked offer and rejects arbitrary downloads (F11, R4-GEN-3)."))
 def test_real_kiri_a_model_proposal_for_a_data_package_survives_validation(world):
     """c_nltk_script, with a model's answer written here and true citations: `python -m nltk.downloader stopwords`
     citing the script, and `sh scripts/fetch_data.sh` citing the README. Correct: at least one reaches the person as a
@@ -295,7 +292,10 @@ def test_real_kiri_a_model_proposal_for_a_data_package_survives_validation(world
     kept, gaps = commands.check({"found": commands.declared(found["record"])}, answer, commands.project(found["project"]))
     merged = commands.merged(found["record"], {"state": "ran", "output": kept})
     proposals = [s for s in merged.get("ci_steps") or () if s.get("proposed_by") == commands.PROPOSED_BY]
-    assert proposals, {"kept": kept["commands"], "gaps": gaps}
+    assert len(proposals) == 1 and len(gaps) == 2, {"kept": kept["commands"], "gaps": gaps}
+    assert proposals[0]["optional"] and proposals[0]["run"] == "sh scripts/fetch_data.sh"
+    assert len(merged["ci_steps"]) == len(found["record"]["ci_steps"])
+    assert not dynamic.ci_steps(merged, merged["tests"])["steps"]
 
 
 @pytest.mark.parametrize("case", ["d_zbar_desktop", "d_enchant_desktop"])

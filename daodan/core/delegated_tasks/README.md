@@ -143,7 +143,7 @@ setting) it writes a stub and calls nothing; with no question it makes no call. 
 For each module, how the dynamic step prepares, starts and tests it
 ([ADR](../../../docs/adr/2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)). The
 pre-map reports commands and prerequisites from build tools and CI. The model validates or corrects them and
-can construct a missing installation from project evidence. `VERSION` is 10 and the record is `commands-box.json`.
+can construct a missing installation from project evidence. `VERSION` is 11 and the record is `commands-box.json`.
 
 - **Input** (`daodan/box/commands-input/v3`): `modules`, the modules a file can belong to, each named by its
   `unit_key` (see [Modules](../../../docs/concepts/modules.md)) with folder, manifest and tools; `entries`, the
@@ -168,6 +168,9 @@ can construct a missing installation from project evidence. `VERSION` is 10 and 
   `has`, or a proposal rests on a place the project lacks, or the command repeats the first word of a `partial`
   finding at its place, in any spelling of its folder; any other command at that place quotes `has`. A confirmed
   installation must match a complete finding by module root, arguments and source.
+  For a README script the validator also checks the exact command quotation and requires a reason.
+  It attaches the pre-map's `script_offer` identity to the checked answer. Only the matching,
+  still optional step can receive this recommendation. Changing the script invalidates the identity.
   A correction or addition cites the command and explains it. An inferred installation uses `proposal` with its
   evidence in `rests_on`. Each unit's copy of a command is checked, and the first that holds is kept. Other gaps:
   `box_evidence_partial`, `box_modules_unanswered` for the units asked and never answered (each name whole, in as

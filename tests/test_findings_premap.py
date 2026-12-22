@@ -217,16 +217,13 @@ def test_documents_that_an_apt_package_of_colocated_modules_belongs_to_none():
     assert package_scopes(modules, [package])[("apt", "libpq-dev", CI)] == {}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The App's view gives an optional CI installation as a `declared` dependency: that it is only an offer is lost "
-    "(C04.2, R1-G.3)"))
 def test_an_optional_ci_install_is_not_shown_as_declared():
     """`pandoc`, offered by a CI step that no suite links (`optional`). Correct: the row says it is optional."""
     from daodan.core import app_view
     library = {"ecosystem": "apt", "name": "pandoc", "path": CI, "line": None, "declared_in": CI + "#jobs.docs.steps.0",
                "optional": True}
     rows = app_view._dependencies({"libraries": [library]})
-    assert rows and all(row.get("optional") or row["state"] != "declared" for row in rows), rows
+    assert len(rows) == 1 and rows[0]["optional"] is True
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=(

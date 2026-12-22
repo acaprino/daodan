@@ -31,7 +31,12 @@ A CI prerequisite still belongs to its suite. A declared Compose
 service remains a service with a separate lifetime and selection.
 Do not turn a service into a shell command or a technical module
 solely to express a dependency. A model suggestion must still pass
-the existing command validation. It grants no authorization.
+the existing command validation. It grants no authorization. The `commands`
+validator can attach a recommendation to the same optional offer after
+checking the folder, arguments, citation, quoted command and reason.
+Only the documentation reader supplies the content identity. A changed
+script loses the recommendation, even if the command text stays the same.
+This path cannot introduce another command or preselect a step.
 
 ## Consequences
 

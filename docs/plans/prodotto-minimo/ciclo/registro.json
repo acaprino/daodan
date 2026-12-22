@@ -2339,7 +2339,9 @@
     "https://modal.com/apps/alfio-caprino/main/ap-EP7Rhz4miHzbfoEi0nZVxn",
     "https://modal.com/apps/alfio-caprino/main/ap-oNb61BaynrODsBUyhv0C0L",
     "https://modal.com/apps/alfio-caprino/main/ap-WBtRM9XFOoeH8xiA4vfTnR",
-    "https://modal.com/apps/alfio-caprino/main/ap-1O1zYqJumF2DIzNwx9aYNQ"
+    "https://modal.com/apps/alfio-caprino/main/ap-1O1zYqJumF2DIzNwx9aYNQ",
+    "https://modal.com/apps/alfio-caprino/main/ap-kdkSPI79EYqwhzGOpxXG26",
+    "https://modal.com/apps/alfio-caprino/main/ap-osP36cExzE31SUfmX6Ckbo"
    ],
    "madre": null,
    "storia": [
@@ -2354,6 +2356,12 @@
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "F11. I dati e il setup documentati si offrono per cartella con conferma vincolata al contenuto. I servizi restano sotto la gestione di Kiri. Nessuna estensione ai comandi del modello."
+    },
+    {
+     "giro": 48,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "F11 completo anche sul suggerimento simulato. La raccomandazione richiede l’offerta del lettore, una citazione e una motivazione. Nessuna esecuzione automatica o autorizzazione al download. Le dipendenze facoltative conservano l’indicazione. Tutti i dieci casi Kiri superati."
     }
    ]
   },
@@ -6067,6 +6075,17 @@
    "testa": "6284a15335de25ef7c6bc8f7a96f305f87ab8be7",
    "eseguite": [
     "D10.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 48,
+   "data": "2026-12-22",
+   "testa": "f74a34190f4275770b7e63e0e7bbfb99d0c60076",
+   "eseguite": [
+    "D07.8"
    ],
    "chiuse": [],
    "riparazione": false,

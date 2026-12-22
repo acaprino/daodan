@@ -74,7 +74,7 @@ def _dependencies(module: dict) -> list[dict]:
     rows = [{"name": item["name"], "scope": item["ecosystem"], "state": "declared",
              "source": item["path"] + (f":{item['line']}" if item.get("line") else ""),
              **{k: item[k] for k in ("marker", "group", "target", "alias", "package_name", "role",
-                                     "catalog", "version_from", "conflicts") if item.get(k)},
+                                     "catalog", "version_from", "conflicts", "optional") if item.get(k)},
              **({"declaration_sources": item["sources"]} if item.get("sources") else {}),
              **({"version": item["version"]} if item.get("version") else {})}
             for item in libraries]

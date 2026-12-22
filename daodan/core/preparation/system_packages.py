@@ -178,8 +178,8 @@ def option(root: str, argv: list[str], place: str, *, assistant=False, source="C
 
 def script_option(root: str, words: list[str], place: str, digest: str) -> dict:
     """A local script identified by the documentation reader. A changed file needs fresh consent."""
-    return {**_offer(root, words, place, "README", False, digest),
-            "prepares": [{"argv": words, "declared_in": place}]}
+    offer = _offer(root, words, place, "README", False, digest)
+    return {**offer, "prepares": [{"argv": words, "declared_in": place, "script_offer": offer["declared_in"]}]}
 
 
 def _offer(root, words, place, source, assistant, *identity):

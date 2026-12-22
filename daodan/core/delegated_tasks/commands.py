@@ -43,6 +43,7 @@ import io
 import json
 import os
 import posixpath
+import shlex
 import stat
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -52,7 +53,7 @@ from daodan import secrets
 from daodan.core import delegated_tasks, secret_mask
 from daodan.core.preparation import system_packages
 
-NAME, VERSION = "commands", 10  # READ counts bytes, as the index does; a unit no call answered is a gap, asked again.
+NAME, VERSION = "commands", 11  # A recommendation can refer to an existing content-bound setup offer.
 INPUT = "daodan/box/commands-input/v3"
 FILE = "commands-box.json"
 PROPOSED_BY = "daodan.box.commands"
@@ -120,7 +121,8 @@ SYSTEM = (
     "is its working directory. An optional install has no proven suite. Confirm only an exact FOUND root, argv "
     "and declared_in. For additions or corrections quote the literal shell command alone in has. Use apt-get install with "
     "literal Ubuntu package names for system requirements. Use uv pip install for pip packages. "
-    "No sudo, shell, repository changes or secrets. "
+    "No sudo, new shell commands, repository changes or secrets. For a FOUND script_offer you may only cite "
+    "its exact original command, root and site and explain the need. "
     "Cite the install with has. If only the need is documented, construct a proposal on LAST, cite the evidence "
     "in rests_on and explain the choice. Report an unresolved prerequisite as a prepares gap. "
     "Never copy an install from an unrelated job or platform.\n"
@@ -717,7 +719,7 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
              for detail in delegated_tasks.named("no answer: ", output.get("unanswered") or [])]
     calls = {(name, call["root"], tuple(call["argv"]), call["declared_in"])
              for name, group in (given.get("calls") or {}).items() for call in group}
-    installs = {(item.get("root"), tuple(item.get("argv") or ()), item.get("declared_in"))
+    installs = {(item.get("root"), tuple(item.get("argv") or ()), item.get("declared_in")): item
                 for item in (given.get("found") or {}).get("prepares", ()) if not item.get("partial")}
     shortened = {(posixpath.normpath(str(item.get("root") or ".")), tuple(_words_of(kind, item)),
                   item.get("declared_in"))
@@ -730,13 +732,20 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
                if (_folder(one["root"]), tuple(one["argv"]), place) in shortened
                else grounds.command(one, trusted=trusted))
         if why is None and one["kind"] == "prepares":
-            if system_packages.invocation(one["argv"]) is None:
+            match = installs.get((one["root"], tuple(one["argv"]), place))
+            if match and match.get("optional") and match.get("script_offer"):
+                if (project is None or one.get("has") != shlex.join(one["argv"]) or not (one.get("why") or "").strip()
+                        or not grounds.cited(place, one["has"], require_text=True)):
+                    why = "a documented setup needs its quoted command and a reason"
+                else:
+                    one = {**one, "script_offer": match["script_offer"]}
+            elif system_packages.invocation(one["argv"]) is None:
                 why = ("Daodan runs installations only in the forms it lists (APT and the package installers of "
                        "system_packages.INSTALLERS): this command is not one of them")
             elif project is None:
                 why = "an installation needs checked project evidence"
             elif one.get("status") == "confirmed":
-                if (one["root"], tuple(one["argv"]), place) not in installs:
+                if not match:
                     why = "the confirmed installation differs from the declared module, command or site"
             elif one["source"] != "proposal" and not trusted:
                 quote = one.get("has")
@@ -745,7 +754,7 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
                 elif not any(system_packages.invocation(words) == system_packages.invocation(one["argv"])
                              for _, words in system_packages.literal(quote)):
                     why = "the quoted command does not show this installation"
-            if why is None and system_packages.proposal(one) is None:
+            if why is None and not one.get("script_offer") and system_packages.proposal(one) is None:
                 why = "no supported installation with a project citation"
         if why is None:
             one = {**one, "root": _folder(one["root"])}
@@ -861,7 +870,14 @@ def merged(record: dict, box_record: dict | None) -> dict:
         if kind not in ASKED or not one.get("argv"):
             continue
         if kind == "prepares":
-            if one.get("status") != "confirmed":  # a confirmed one's declaration has its original cwd and suite binding
+            if one.get("script_offer"):
+                # The reader owns the executable and its digest. Never generate a script step from model output.
+                out["ci_steps"] = [
+                    {**step, **_graded()} if step.get("optional") and step.get("declared_in") == one["script_offer"]
+                    and step.get("cwd") == one["root"] and step.get("site") == one["declared_in"]
+                    and step.get("run") == shlex.join(one["argv"]) else step
+                    for step in out.get("ci_steps") or ()]
+            elif one.get("status") != "confirmed":  # a confirmed one's declaration has its original cwd and suite binding
                 _installation(out, installs, one)
         elif entry := _proposed(out.get(kind) or (), kind, one, f"{FILE}#commands.{index}"):
             out[kind] = [*(out.get(kind) or ()), entry]

@@ -2,6 +2,7 @@
 from pathlib import Path
 
 from daodan.core import dynamic, premap, snapshot
+from daodan.core.delegated_tasks import commands
 from daodan.core.dynamic import runner
 
 
@@ -61,6 +62,31 @@ def test_changing_the_script_invalidates_its_selection(tmp_path):
     assert [step["run"] for step in runner.beside(first, [app], choices=selected)["steps"]] == ["sh scripts/fetch.sh"]
     assert not runner.beside(changed, [app], choices=selected)["steps"]
     assert not runner.beside(first, [{"root": "client"}], choices=selected)["steps"]
+
+
+def test_a_recommendation_only_marks_the_cited_offer_in_the_same_snapshot(tmp_path):
+    record = read(tmp_path / "one")
+    project = commands.project(tmp_path / "one/project")
+    given = {"found": commands.declared(record)}
+    cited = {"kind": "prepares", "status": "added", "root": ".", "argv": ["sh", "scripts/fetch.sh"],
+             "declared_in": "README.md:3", "source": "project", "has": "sh scripts/fetch.sh", "rests_on": [],
+             "why": "fetch the test data", "port": None, "surface": None, "runner": None}
+    output, gaps = commands.check(given, {"commands": [cited]}, project)
+    assert not gaps and len(output["commands"]) == 1
+    result = {"state": "ran", "output": output}
+    merged = commands.merged(record, result)
+    assert len(merged["ci_steps"]) == len(record["ci_steps"]) == 2
+    [step] = [s for s in merged["ci_steps"] if s.get("proposed_by") == commands.PROPOSED_BY]
+    assert step["cwd"] == "." and step["optional"] and step["site"] == "README.md:3"
+    assert not any("proposed_by" in s for s in record["ci_steps"])
+    assert not runner.beside(merged, [{"root": "."}])["steps"]
+    changed = read(tmp_path / "two", "echo other\n")
+    assert commands.merged(changed, result) == changed
+    for override in ({"root": "client"}, {"declared_in": "README.md:2"}, {"has": "sh"}, {"why": ""},
+                     {"argv": ["bash", "scripts/fetch.sh"]}, {"argv": ["sh", "scripts/fetch.sh", "extra"]}):
+        rejected, gaps = commands.check(given, {"commands": [{**cited, **override}]}, project)
+        assert not rejected["commands"] and gaps
+    assert not commands.check(given, {"commands": [cited]}, None)[0]["commands"]
 
 
 def test_a_link_outside_the_snapshot_is_not_a_local_script(tmp_path):
