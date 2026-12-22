@@ -780,3 +780,24 @@ planner, skills and corrections off. [The runner](modal_corpus.py) limits the gr
 four CPUs and 16,384 MiB each, 1,800 seconds per invocation and 1,860 seconds per VM. Leave
 `KIRI_MEMORY_GB` unset for automatic sizing. Stop at these limits. Report suite and launch ratios separately,
 plus the count of distinct causes and missing references. No baseline is recorded here.
+
+### Planning failures exposed by the base pilot
+
+The [base run](https://modal.com/apps/alfio-caprino/main/ap-oxq4MoDbeg4h0lDpVXHVxp)
+at `a6e1af6b8` stopped during planning for Alacritty. Rust test discovery
+called Tree-sitter's shared query helper without the required language.
+The Go cgo reader and CSS component re-export lookup used the same obsolete
+call. Check all three before repeating the pilot. Preserve the failed
+observation in the baseline.
+
+The [three affected suites](https://modal.com/apps/alfio-caprino/main/ap-Ni9VbO0wCWNJ30qizcFcEj) reproduced the same exception in
+25 tests and two setup paths, with 96 passes and two skips. The
+[repeat](https://modal.com/apps/alfio-caprino/main/ap-RmgslQ3jSFiZa2TvyNwwW9) passed all 123 with the same two skips. Rust checks
+attributes attached to functions through the shared Rust grammar. The Go
+query uses Go import specs and the component query uses the selected
+TypeScript or TSX grammar. The repeat establishes reader behavior. A working
+Alacritty launch still requires a Kiri observation.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_rust.py tests/test_codebase_map_indexers_go.py tests/test_codebase_map_css_graph.py -q --tb=short -rs -k 'not real_kiri'"
+```

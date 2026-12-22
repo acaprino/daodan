@@ -2163,15 +2163,16 @@ def _component_file(project_dir: Path, importer: str, spec: str, name: str, in_s
     except OSError:
         return None
     from daodan.core.languages._treesitter import get_parser, nodes_of_types
-    loaded = get_parser("tsx" if target.endswith((".tsx", ".jsx")) else "typescript")
+    language = "tsx" if target.endswith((".tsx", ".jsx")) else "typescript"
+    loaded = get_parser(language)
     if loaded is None:
         return None
     root = loaded[0].parse(raw).root_node
-    for stmt in nodes_of_types(root, ("export_statement",)):
+    for stmt in nodes_of_types(language, root, ("export_statement",)):
         source_node = stmt.child_by_field_name("source")
         if source_node is None:
             continue
-        for spec_node in nodes_of_types(stmt, ("export_specifier",)):
+        for spec_node in nodes_of_types(language, stmt, ("export_specifier",)):
             exported_name = spec_node.child_by_field_name("name")
             alias_node = spec_node.child_by_field_name("alias")
             if (exported_name is not None and alias_node is not None

@@ -60,19 +60,19 @@ ARGV = ["cargo", "test", "--workspace", "--no-fail-fast"]
 ENV = {"CARGO_NET_OFFLINE": "true", "CARGO_TERM_COLOR": "never", "CARGO_PROFILE_DEV_DEBUG": "line-tables-only",
        "CARGO_PROFILE_TEST_DEBUG": "line-tables-only"}  # the execution's: Callgrind's columns need line tables
 RUNNER_VARIABLE = "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER"
-_TEST_ATTR = re.compile(rb"^#\[\s*[\w:]*test\b")
 
 
 def _has_rust_test(text: str) -> bool:
-    """True when the Rust syntax tree has a `#[...test]` attribute item (ignores comments and strings)."""
-    if "#[" not in text or "test" not in text:
-        return False
-    from daodan.core.languages._treesitter import get_parser, nodes_of_types
+    """Look for test-like attributes on functions, using the same Rust paths as the language adapter."""
+    from daodan.core.languages._treesitter import get_parser, node_text, nodes_of_types
+    from daodan.core.languages.semantic import rust_attributes
     loaded = get_parser("rust")
     if loaded is None:
         return False
-    root = loaded[0].parse(text.encode("utf-8", errors="replace")).root_node
-    return any(_TEST_ATTR.match(attr.text) for attr in nodes_of_types(root, ("attribute_item",)))
+    source = text.encode("utf-8", errors="replace")
+    root = loaded[0].parse(source).root_node
+    return any(path.endswith("test") for item in nodes_of_types("rust", root, ("function_item",))
+               for path, _ in rust_attributes(item, lambda node: node_text(node, source)))
 MEMORY = 6 * 2**30
 LIMIT = 3600  # the seconds one root's build and tests under Callgrind may take
 BUILD = 600  # the seconds the execution's own lines may take beside the runs

@@ -2301,9 +2301,9 @@
    ],
    "decisioni": [],
    "corsa": "si",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": "21 dicembre 2026. Preparare scenari e prerequisiti sulle revisioni di D05.1. Il pilota di avvio resta su cinque progetti. Le corse partono solo su richiesta del proprietario.",
+   "nota": "Pilota Linux base-1 avviato sul commit W2 a6e1af6b8, precedente a W3. Alacritty si ferma nella pianificazione. Corretto l’uso della grammatica condivisa in Rust, Go e CSS. Resta da pubblicare la misura dei cinque progetti e il piano delle venti chiamate. Il pilota Linux non copre la prova Windows di D10.2.",
    "criteri": [
     {
      "testo": "Ogni obiettivo di D07.1 ha un esito o una causa",
@@ -2326,8 +2326,21 @@
      "prova": null
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/module-runtime/README.md#planning-failures-exposed-by-the-base-pilot",
+    "https://modal.com/apps/alfio-caprino/main/ap-oxq4MoDbeg4h0lDpVXHVxp",
+    "https://modal.com/apps/alfio-caprino/main/ap-Ni9VbO0wCWNJ30qizcFcEj",
+    "https://modal.com/apps/alfio-caprino/main/ap-RmgslQ3jSFiZa2TvyNwwW9"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 35,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "Pilota Linux base-1 avviato sul commit W2 a6e1af6b8, precedente a W3. Alacritty si ferma nella pianificazione. Corretto l’uso della grammatica condivisa in Rust, Go e CSS. Resta da pubblicare la misura dei cinque progetti e il piano delle venti chiamate. Il pilota Linux non copre la prova Windows di D10.2."
+    }
+   ]
   },
   {
    "codice": "D11.1",
@@ -5640,6 +5653,17 @@
     "D04.4",
     "D04.5",
     "D04.7"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 35,
+   "data": "2026-12-22",
+   "testa": "51cdb3b1fa406a1397b99a9d6934b06416c5fbaf",
+   "eseguite": [
+    "D07.3"
    ],
    "chiuse": [],
    "riparazione": false,
