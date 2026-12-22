@@ -20,7 +20,7 @@ file disponibili, comandi selezionati e autorizzazioni della singola analisi.
 - **Lettura e modello** indica quali dichiarazioni o risoluzioni arrivano dai passi 3 e 4. Un manifesto può essere leggibile anche senza un modello eseguibile.
 - **Preparazione e build** indica se Kiri sa predisporre l'ambiente ed eseguire i comandi pertinenti. Una build può risolvere più dipendenze di quante Daodan riesca a elencare.
 - **Indice** indica l'analisi semantica del passo 6. **Dinamico** indica di quali chiamate il passo 7 può raccogliere prove durante l'esecuzione. Un comando generico o un servizio avviato può dare un esito senza fornire queste prove.
-- **Avvisi** indica il confronto locale delle versioni al passo 9. «Sì» richiede un'identità compatibile, una versione verificabile e il catalogo. «No» lascia il componente rilevato nell'inventario con la causa. Il passo funziona anche con il dinamico spento.
+- **Avvisi** indica il confronto locale delle versioni al passo 9. «Sì» richiede un'identità compatibile, un'origine che possa essere il [registro pubblico](../architecture/services/security.md#packages-from-another-source), una versione verificabile e il catalogo. «No» lascia il componente rilevato nell'inventario con la causa. Il passo funziona anche con il dinamico spento.
 
 Un esempio concreto è `fmt 10.1.1#2`. vcpkg può dare nome, versione e revisione del port, CMake può
 costruire il progetto e Callgrind può osservare i test C++. Resta da dimostrare a quale sorgente e a quali

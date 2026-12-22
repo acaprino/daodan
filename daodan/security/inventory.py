@@ -1,10 +1,12 @@
 """Project selections and requests, grouped only within their own evidence sites."""
 from collections import defaultdict
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from string import ascii_letters, digits
 
 from daodan.core import ecosystems, versions
+from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM
+from daodan.core.premap import origins
 from daodan.security import catalog
 
 STDLIB = {"pypi": {"python-stdlib"}, "go": {"std"}}
@@ -158,6 +160,38 @@ def inventory(stack, facts, environment, gaps, references=()):
             yield "pypi", name, version, {"kind": "installed", "root": root, "source": environment["source"]}
 
 
+def stated_origins(facts):
+    """By ecosystem and folder, the origin the project states for each package and the registries it states for none."""
+    scopes = defaultdict(dict)
+    for eco, row in [*(("npm", row) for row in facts.get("node_declarations", ())),
+                     *((PREMAP_KIND_ECOSYSTEM.get(unit["kind"], ""), unit) for unit in facts.get("units", ()))]:
+        eco, stated = ecosystems.canonical(eco), row.get("package_origins", {})
+        if eco not in catalog.ECOSYSTEMS:
+            continue
+        named, others = scopes[eco].setdefault(row.get("root", "."), ({}, set()))
+        named.update({ecosystems.key(eco, name): url for name, url in stated.items()})
+        others.update({origins.origin(url) or origins.LOCAL for url in row.get("registries", ())
+                       if not origins.public(eco, url)} - set(stated.values()))
+    return scopes
+
+
+def foreign(scopes, eco, name, site):
+    """The origin of a package when it is not, or may not be, the public registry. What a folder states holds for the
+    folders inside it, as in a workspace, unless one of those says where the package comes from."""
+    names = [name, site["alias"]] if site.get("alias") else [name]
+    names += [scoped.partition("/")[0] + "/" for scoped in names if scoped.startswith("@")]
+    for field in ("root", "declared_in", "path"):
+        if not site.get(field):
+            continue
+        path = PurePosixPath(site[field].partition("#")[0])
+        for folder in (path, *path.parents) if field == "root" else path.parents:
+            named, others = scopes[eco].get(str(folder), ({}, ()))
+            found = next((named[key] for key in (*names, origins.EVERY) if key in named), min(others, default=None))
+            if found:
+                return None if origins.public(eco, found) else found
+    return None
+
+
 # This is a display allowlist, not a version parser. Preserve epochs, revisions and
 # range operators without copying arbitrary URLs, local paths or interpolations.
 _DISPLAY = frozenset(ascii_letters + digits + " ._-+~^*!<>=|,()[]#")
@@ -184,6 +218,7 @@ class Component:
     value: str | None
     requested: bool
     comparable: bool
+    origin: str | None = None
     evidence: list[dict] = field(default_factory=list)
 
     def describe(self):
@@ -191,12 +226,14 @@ class Component:
                 "category": ecosystems.describe(self.ecosystem).category}
         if value := _display(self.value, self.ecosystem):
             item["requirement" if self.requested else "version"] = value
+        if self.origin:
+            item["origin"] = self.origin
         return item
 
 
 def components(stack, facts, environment, gaps, references=()):
-    """One coordinate per release or unresolved request, retaining all of its evidence sites."""
-    grouped = {}
+    """One coordinate per release or unresolved request and origin, retaining all of its evidence sites."""
+    grouped, scopes = {}, stated_origins(facts)
     for manager, name, value, site in inventory(stack, facts, environment, gaps, references):
         eco = ecosystems.canonical(manager)
         name = ecosystems.key(eco, name)
@@ -211,11 +248,12 @@ def components(stack, facts, environment, gaps, references=()):
                 pass  # The scanner reports this unresolved selection explicitly.
         if manager != eco:
             site.setdefault("manager", manager)
-        key = eco, name, requested, identity
+        origin = foreign(scopes, eco, name, site)
+        key = eco, name, requested, identity, origin
         if key not in grouped:
-            grouped[key] = Component(eco, name, value, requested, comparable)
+            grouped[key] = Component(eco, name, value, requested, comparable, origin)
         component = grouped[key]
         if site["kind"] == "installed":
             component.value = value
         component.evidence.append(site)
-    return sorted(grouped.values(), key=lambda c: (c.ecosystem, c.name, c.requested, c.value or ""))
+    return sorted(grouped.values(), key=lambda c: (c.ecosystem, c.name, c.requested, c.value or "", c.origin or ""))

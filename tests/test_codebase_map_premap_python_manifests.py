@@ -136,6 +136,7 @@ def test_direct_reference_is_external_even_with_a_local_distribution_of_that_nam
     units = {u["name"]: u for u in record["units"]}
     assert "my_lib" in units and units["app"]["depends_on"] == []
     assert units["app"]["registries"] == ["https://repo.example"]
+    assert units["app"]["package_origins"] == {"my-lib": "https://repo.example"}
     assert [(p["ecosystem"], p["name"]) for p in record["packages"]] == [("pypi", "my-lib")]
 
 

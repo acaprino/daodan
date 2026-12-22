@@ -12,7 +12,7 @@ type Site = {
   kind: string; path?: string; file?: string; root?: string; module?: string; marker?: string; line?: number;
   declared_in?: string; location?: string; alias?: string; source?: string; sources?: string[]; name?: string; ecosystem?: string;
   group?: string; target?: string; observed_at?: number; direct?: boolean; context?: string; manager?: string;
-  version?: string; requirement?: string; reference?: string; version_from?: string;
+  version?: string; requirement?: string; reference?: string; version_from?: string; origin?: string;
 };
 type Finding = Alert & {
   sources: Record<string, { severity?: string; fixed: string[]; url: string }>;
@@ -21,7 +21,7 @@ type Finding = Alert & {
 type Candidate = { id: string; malware: boolean; version?: string; introduced?: string; before?: string; last_affected?: string };
 export type SecurityReport = State & {
   components?: {
-    ecosystem: string; name: string; category: string; state: string; version?: string; requirement?: string;
+    ecosystem: string; name: string; category: string; state: string; version?: string; requirement?: string; origin?: string;
     affected?: boolean; malware?: boolean; evidence: Site[];
   }[];
   run_id: string; findings: Finding[]; coverage_gaps?: Site[];
@@ -36,7 +36,7 @@ const labels: Record<string, string> = {
   image: 'Immagine', native: 'Libreria nativa', external: 'Componente esterno', tool: 'Strumento',
   declared: 'Dichiarata', resolved: 'Risolta', installed: 'Installata', locked: 'Lockfile', referenced: 'Riferimento indicizzato',
   registry: 'Registro', toolchain: 'Ambiente', ready: 'Aggiornata', stale: 'Scaduta', missing: 'Assente', error: 'Aggiornamento fallito',
-  unsupported_ecosystem: 'Ecosistema non coperto', missing_version: 'Versione assente', unsupported_version: 'Versione non interpretabile',
+  unsupported_ecosystem: 'Ecosistema non coperto', unsupported_source: 'Fonte non pubblica o non provata', missing_version: 'Versione assente', unsupported_version: 'Versione non interpretabile',
   possible_match: 'Possibile corrispondenza', not_resolved: 'Versione da risolvere', unresolved_version: 'Versione incerta',
   missing_feed: 'Fonte assente', declarations_without_resolution: 'Dichiarazioni senza risoluzione', unresolved_tag: 'Tag non risolto',
   ignored_lock_entries: 'Voci escluse dal lockfile', incomplete_node_installation: 'Installazione Node incompleta',
@@ -85,8 +85,8 @@ export function securityRows(report: SecurityReport) {
       lines: [...r.evidence.map(site), join(r.end && 'Fine supporto ' + r.end, r.url)] })),
     ...(report.components ?? []).map(c => ({ group: 'Inventario · ' + c.ecosystem,
       label: join(c.name, c.version ?? c.requirement, words(c.state)),
-      lines: [join(c.ecosystem, words(c.category), c.malware ? 'Segnalato come malevolo' : c.affected && 'Con avvisi'), ...c.evidence.map(site)] })),
-    ...(report.coverage_gaps ?? []).filter(g => !report.components || !['unsupported_ecosystem', 'missing_feed'].includes(g.kind)).map(g => ({ group: 'Lacune', label: join(words(g.kind), g.name || g.path || g.source), lines: [site(g)] })),
+      lines: [join(c.ecosystem, words(c.category), c.origin && 'Da ' + (c.origin === 'file:' ? 'una cartella locale' : c.origin), c.malware ? 'Segnalato come malevolo' : c.affected && 'Con avvisi'), ...c.evidence.map(site)] })),
+    ...(report.coverage_gaps ?? []).filter(g => !report.components || !['unsupported_ecosystem', 'unsupported_source', 'missing_feed'].includes(g.kind)).map(g => ({ group: 'Lacune', label: join(words(g.kind), g.name || g.path || g.source), lines: [site(g)] })),
     ...Object.entries(report.feeds ?? {}).map(([name, f]) => ({ group: 'Fonti', label: join(name, words(f.state)), lines: [date(f.checked)] })),
   ].map((row, id) => ({ ...row, id }));
 }

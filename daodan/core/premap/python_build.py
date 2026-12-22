@@ -9,7 +9,8 @@ holds the package, else the root) is the backend's rule, and Pyright's, not a fa
 `registries` are the origins of what the configuration says its dependencies come from: the URLs its requirements
 name (`project.dependencies`, its extras, `dependency-groups`, `install_requires` and extras in setup.cfg and setup.py), uv's
 indexes (`tool.uv.index`, `index-url`, `extra-index-url`, `find-links`) and Poetry's (`tool.poetry.source`), the git
-and URL sources of either. Each script of `[project.scripts]` (PEP 621, read with `tomllib`), and of Poetry's
+and URL sources of either. Its `package_origins` say which package each one gives where it is not the public index: an
+index marked `explicit` gives only the packages that name it, any other may give every package. Each script of `[project.scripts]` (PEP 621, read with `tomllib`), and of Poetry's
 `[tool.poetry.scripts]` that PEP 621 does not name, is a start of its folder,
 the script by its name: the program the project's install puts in its environment, which the exploration restores
 (`dynamic.app`); one of `[project.gui-scripts]` too, on the `desktop` surface. No port, no build first.
@@ -44,9 +45,9 @@ from packaging.utils import canonicalize_name
 from daodan.core.analysis_services import FactContext, FactResult
 
 from daodan.core import build_units, python_manifests
-from daodan.core.premap.origins import origin, requirement
+from daodan.core.premap.origins import EVERY, LOCAL, origin, requirement, stated
 
-NAME, VERSION, RANK = "python-build", "daodan/premap/v16", "reader"  # v16: a parse error by its line, never its text
+NAME, VERSION, RANK = "python-build", "daodan/premap/v17", "reader"  # v17: the packages of each origin
 GROUPS = {"console_scripts": "scripts", "gui_scripts": "gui-scripts"}  # setuptools' groups -> PEP 621's tables
 SETUPTOOLS = ("setuptools.build_meta", "setuptools.build_meta:__legacy__")
 
@@ -203,15 +204,21 @@ def _tables(value) -> list[dict]:
     return [t for t in (value if isinstance(value, list) else [value]) if isinstance(t, dict)]
 
 
-def _origins(data: dict) -> set:
+def _origins(data: dict) -> list[tuple[str | None, str | None]]:
     tool = data.get("tool") if isinstance(data.get("tool"), dict) else {}
     uv = tool.get("uv") if isinstance(tool.get("uv"), dict) else {}
     poetry = tool.get("poetry") if isinstance(tool.get("poetry"), dict) else {}
-    found = {requirement(s) for _where, items in python_manifests.lists(data) for s in _strings(items)}
-    found |= {origin(url) for key in ("index-url", "extra-index-url", "find-links") for url in _strings(uv.get(key))}
-    found |= {origin(t.get("url")) for t in [*_tables(uv.get("index")), *_tables(poetry.get("source"))]}
-    found |= {origin(t.get("git") or t.get("url")) for _, _, t in python_manifests.sources(data)}
-    return found - {None}
+    indexes = [*_tables(uv.get("index")), *_tables(poetry.get("source"))]
+    named = {str(t.get("name")): t.get("url") for t in indexes}
+    found = [pair for _where, items in python_manifests.lists(data) for s in _strings(items) if (pair := requirement(s))]
+    found += [(EVERY, origin(url)) for key in ("index-url", "extra-index-url", "find-links")
+              for url in _strings(uv.get(key))]
+    found += [(None if t.get("explicit") is True or t.get("priority") == "explicit" else EVERY, origin(t.get("url")))
+              for t in indexes]
+    found += [(canonicalize_name(name), LOCAL if t.get("path") or t.get("workspace") else origin(
+        t.get("git") or t.get("url") or named.get(str(t.get("index") or t.get("source")))))
+        for _, name, t in python_manifests.sources(data)]
+    return found
 
 
 def run(context: FactContext) -> FactResult | None:
@@ -289,7 +296,7 @@ def run(context: FactContext) -> FactResult | None:
                 if mapping:
                     config.setdefault("package_dir", mapping)
                 found = [mapping[""]] if "" in mapping else []
-                origins = {requirement(line) for _where, items in groups for line in items} - {None}
+                origins = [pair for _where, items in groups for line in items if (pair := requirement(line))]
                 if any(items for _where, items in groups):
                     setup_files.setdefault(root, []).append((rel, groups))
             else:
@@ -308,7 +315,7 @@ def run(context: FactContext) -> FactResult | None:
                         setup_points[root] = (rel, "setup.entry_points", declared)
                 if _join(root, "pyproject.toml") in locked:
                     declarations(rel, build_units._python_requirements(groups, inventory, rel))
-                origins = {requirement(s) for _, items in groups for s in _strings(items)} - {None}
+                origins = [pair for _, items in groups for s in _strings(items) if (pair := requirement(s))]
                 if any(_strings(items) for _, items in groups):
                     setup_files.setdefault(root, []).append((rel, groups))
                 mapping = values.get("package_dir", {})
@@ -328,7 +335,7 @@ def run(context: FactContext) -> FactResult | None:
                          "remedy": "Check the build configuration syntax and package paths."})
             continue
         roots.setdefault(root, set()).update(_join(root, f) for f in found)
-        registries.setdefault(root, set()).update(origins)
+        registries.setdefault(root, []).extend(origins)
     for root, files in setup_files.items():
         read, differ = _setup_requirements(projects.get(root))
         for rel, groups in sorted(files):
@@ -361,8 +368,9 @@ def run(context: FactContext) -> FactResult | None:
             declare(root, rel, f"{where}.{table}", table, found)
     units = [{"root": root, "kind": "python-project", **({"source_roots": sorted(found)} if found else {}),
               **({"config": configs[root]} if configs[root] else {}),
-              **({"registries": sorted(registries[root])} if registries[root] else {})}
-             for root, found in sorted(roots.items()) if found or registries[root] or configs[root]]
+              **origins}
+             for root, found in sorted(roots.items())
+             if (origins := stated("pypi", registries[root])).get("registries") or found or configs[root]]
     starts.sort(key=lambda entry: (entry["root"], entry["declared_in"]))
     facts = {key: items for key, items in (("units", units), ("starts", starts), ("packages", packages)) if items}
     return {"facts": facts, "gaps": gaps} if facts or gaps else None
