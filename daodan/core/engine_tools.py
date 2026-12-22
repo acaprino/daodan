@@ -79,15 +79,20 @@ def _engine_spare() -> int:
 
 
 def _wsl_machine() -> int:
-    """Bytes of the PC's memory the WSL 2 machine holds, from the last column of `tasklist`, in KB with the separators
-    of the person's language; 0 on a Windows that gives its process the name of every other virtual machine (`vmmem`)."""
+    """Bytes of the PC's memory the running WSL 2 machine holds, 0 where `tasklist` does not say. Its process is
+    `vmmemWSL`, or on an older Windows `vmmem`, the name of every virtual machine: that one counts when it is alone."""
     tasklist = program("tasklist")  # never the name alone: Windows looks for it in the working directory first
     if tasklist is None:
         return 0
-    listed = subprocess.run([tasklist, "/FI", "IMAGENAME eq vmmemWSL", "/FO", "CSV", "/NH"], stdin=subprocess.DEVNULL,
-                            capture_output=True, timeout=10).stdout.decode("ascii", "ignore")
+    try:
+        listed = subprocess.run([tasklist, "/FI", "IMAGENAME eq vmmem*", "/FO", "CSV", "/NH"], stdin=subprocess.DEVNULL,
+                                capture_output=True, timeout=10).stdout.decode("ascii", "ignore")
+    except (OSError, subprocess.TimeoutExpired):
+        return 0
     rows = [row for row in csv.reader(listed.splitlines()) if len(row) == 5]
-    return sum(int("".join(filter(str.isdigit, row[-1])) or 0) for row in rows) * 1024
+    held = [row[-1] for row in rows if row[0] == "vmmemWSL"] or [row[-1] for row in rows]
+    # KB, with the separators of the person's language
+    return int("".join(filter(str.isdigit, held[0])) or 0) * 1024 if len(held) == 1 else 0
 
 
 def _platform() -> str:

@@ -3,6 +3,7 @@ import ctypes
 import os
 import subprocess
 import sys
+from contextvars import ContextVar
 from types import SimpleNamespace
 
 import pytest
@@ -23,15 +24,19 @@ def test_workers_follow_free_memory_even_if_the_tool_needs_more(monkeypatch, fre
         "workers": {"count": workers, "variables": ("GOMAXPROCS",)}}
 
 
-GIVEN = '"vmmemWSL","7976","Services","0","7.340.032 K"\r\n'  # 7 GB, the machine of 8 GB uses 1
+def _held(name, kib="7.340.032 K"):  # 7 GB, where the machine of 8 GB uses 1
+    return f'"{name}","7976","Services","0","{kib}"\r\n'
 
 
 @pytest.mark.parametrize("running,machine_free,tasklist,free,workers,limit", [
-    (True, 1, GIVEN, 13, 4, 10),  # 6 GB of cached files
-    (True, 7, GIVEN, 13, 4, 10),  # the same files, removed a moment ago
-    (True, 1, "INFO: No tasks are running which match the specified criteria.\r\n", 13, 4, 10),  # the cache alone
-    (True, None, GIVEN, 7, 2, 5),  # WSL does not answer
-    (False, 1, GIVEN, 7, 2, 5)])  # a reading never starts a WSL machine
+    (True, 1, _held("vmmemWSL"), 13, 4, 10),  # 6 GB of cached files
+    (True, 7, _held("vmmem", "5,242,880 K") + _held("vmmemWSL"), 13, 4, 10),  # the same files, removed a moment ago
+    (True, 7, _held("vmmem"), 13, 4, 10),  # the name an older Windows gives it
+    (True, 1, _held("vmmem") * 2, 13, 4, 10),  # beside another virtual machine of that name: the cache alone
+    (True, 1, "INFO: No tasks are running which match the specified criteria.\r\n", 13, 4, 10),
+    (True, 1, None, 13, 4, 10),  # `tasklist` does not answer
+    (True, None, _held("vmmemWSL"), 7, 2, 5),  # WSL does not answer
+    (False, 1, _held("vmmemWSL"), 7, 2, 5)])  # a reading never starts a WSL machine
 def test_on_windows_what_the_running_engine_does_not_use_is_free(monkeypatch, running, machine_free, tasklist, free,
                                                                  workers, limit):
     """Windows counts as used all it gave the WSL 2 machine: the files it caches and, for seconds, what was just freed.
@@ -48,6 +53,11 @@ def test_on_windows_what_the_running_engine_does_not_use_is_free(monkeypatch, ru
         said = "".join(f"{key}:  {size * 2**20} kB\n" for key, size in sizes.items()) + "HugePages_Total:  0\n"
         return subprocess.CompletedProcess(args, 0, said.encode())
 
+    def listed(argv, timeout, **_):
+        if tasklist is None:
+            raise subprocess.TimeoutExpired(argv, timeout)
+        return subprocess.CompletedProcess(argv, 0, tasklist.encode())
+
     monkeypatch.setattr(ctypes, "windll", SimpleNamespace(kernel32=SimpleNamespace(GlobalMemoryStatusEx=status)),
                         raising=False)
     monkeypatch.setattr(container, "wsl_program", lambda: "wsl.exe")
@@ -56,11 +66,15 @@ def test_on_windows_what_the_running_engine_does_not_use_is_free(monkeypatch, ru
     with node_preparation.analysis():
         if running:
             node_preparation.windows_engine(lambda: container.Engine("kiri-test", ("wsl", "engine")))
+        handed = node_preparation.child_environment()
         with monkeypatch.context() as windows:
-            windows.setattr(os, "name", "nt")
-            windows.setattr(engine_tools.subprocess, "run",
-                            lambda argv, **_: subprocess.CompletedProcess(argv, 0, tasklist.encode()))
+            windows.setattr(engine_tools, "os", SimpleNamespace(name="nt"))
+            windows.setattr(engine_tools.subprocess, "run", listed)
             read, granted = container.free_memory(), container.granted(container.WORKER)
+            for name in ("SESSION", "OWNED_ENGINE"):  # as in the process of an analyzer
+                windows.setattr(node_preparation, name, ContextVar(name, default=None))
+            windows.setenv(node_preparation.CHILD_ENV, handed[node_preparation.CHILD_ENV])
+            assert container.free_memory() == read
     assert (read, granted) == (free * GIB, (workers, limit * GIB))
 
 

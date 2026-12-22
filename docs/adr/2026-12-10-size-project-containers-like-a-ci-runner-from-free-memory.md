@@ -53,8 +53,10 @@ on those projects with its threshold written before the measurement.
 
 - On Windows WSL 2 gives its machine half of the PC's memory unless the person's `.wslconfig` says otherwise, and the
   size of a container does not know that limit: on a PC with 16 GB a container can be given 10 GB in a machine of
-  7.75 GB. A process that needs more than the machine has is killed there, outside the container's own limit. Before
-  the engine starts, and for about a minute after it stops, the reading is what Windows reports.
+  7.75 GB. A process that needs more than the machine has is killed there, below the container's limit that
+  the gap `memory_limit_reached` names. Before the engine starts, for about a minute after it stops and in the App's
+  memory field, the reading is what Windows reports. An older Windows gives every virtual machine the same process
+  name: beside another one the reading counts the file cache alone.
 - A tool that counts the machine's CPUs instead of its affinity escapes the pin. Measured in Kiri with four CPUs given
   on a machine of twenty: `nproc`, `os.sched_getaffinity` and Node's `os.availableParallelism()` see 4; `nproc --all`,
   Python 3.12's `os.cpu_count()` and Node's `os.cpus()` see 20. With two CPUs on a host showing twenty, Kiri
@@ -76,7 +78,8 @@ on those projects with its threshold written before the measurement.
 ## Evidence
 
 - [Native worker-count checks](../../tests/test_dynamic_workers.py) in a Kiri VM on Modal.
-- WSL_RUN
+- [benchmarks/module-runtime](../../benchmarks/module-runtime/README.md), «Memory from the machine, on Windows», and
+  `windows_memory.py` beside it, which measures it again.
 - [benchmarks/module-runtime](../../benchmarks/module-runtime/README.md), «Decision rule» and «Result»: CPUs of the
   modules, Memory from the machine, What each tool sees, Next.js version rule
 - [`docs/upstream-gaps.md`](../upstream-gaps.md), the Next.js row
