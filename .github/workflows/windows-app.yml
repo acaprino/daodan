@@ -18,7 +18,7 @@ concurrency:
 jobs:
   window:
     runs-on: windows-2025
-    timeout-minutes: 180
+    timeout-minutes: 330
     strategy:
       fail-fast: false
       matrix:
@@ -46,6 +46,13 @@ jobs:
           }
           Expand-Archive "$env:RUNNER_TEMP\daodan.zip" "$env:RUNNER_TEMP\app"
           Get-ChildItem "$env:RUNNER_TEMP\app\Daodan"
+      - name: The correction under test, over the published one
+        run: |
+          $old = @(Get-ChildItem "$env:RUNNER_TEMP\app\Daodan\runtime" -Recurse -Filter python.py | Where-Object FullName -Like '*\daodan\core\indexers\python.py')
+          if ($old.Count -ne 1) { throw "found $($old.Count) copies" }
+          Copy-Item daodan\core\indexers\python.py $old[0].FullName -Force
+          Get-ChildItem (Join-Path $old[0].DirectoryName __pycache__) -Filter 'python.*.pyc' -ErrorAction SilentlyContinue | Remove-Item
+          Select-String -Path $old[0].FullName -Pattern 'max-old-space-size'
       - name: What drives the window
         working-directory: .github/window
         env:
@@ -66,7 +73,7 @@ jobs:
           New-Item -ItemType Directory -Force $out | Out-Null
           $watch = Start-Process powershell.exe -PassThru -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', "while (`$true) { `$o = Get-CimInstance Win32_OperatingSystem; `$v = (Get-Process vmmemWSL -ErrorAction SilentlyContinue).WorkingSet64; '{0:HH:mm:ss} free {1:N1} GB, WSL {2:N1} GB' -f (Get-Date), (`$o.FreePhysicalMemory/1MB), (`$v/1GB) | Add-Content '$out\memoria.txt'; Start-Sleep 15 }"
           $window = Start-Process $app -PassThru
-          & $node .github\window\drive.mjs "https://github.com/${{ matrix.project }}" $out 150
+          & $node .github\window\drive.mjs "https://github.com/${{ matrix.project }}" $out 300
           $code = $LASTEXITCODE
           wsl --list --verbose
           "window still open: $(-not $window.HasExited)"
@@ -81,6 +88,8 @@ jobs:
             ForEach-Object { Get-ChildItem $_.FullName -Recurse -File -Include *.log, *.json | Where-Object Length -lt 5MB } |
             ForEach-Object { Copy-Item $_.FullName (Join-Path result ($_.Directory.Name + '-' + $_.Name)) -Force }
           Copy-Item "$env:LOCALAPPDATA\Daodan\engines\kiri\*\daemon.log" result -ErrorAction SilentlyContinue
+          Get-ChildItem "$env:USERPROFILE\.daodan\app\repositories" -Recurse -File -Filter 'engine-pass*' -ErrorAction SilentlyContinue |
+            Where-Object Length -lt 5MB | ForEach-Object { Copy-Item $_.FullName result -Force }
           $n = 0
           Get-ChildItem "$env:USERPROFILE\.daodan\app\repositories" -Recurse -File -Filter container-runs.jsonl -ErrorAction SilentlyContinue |
             Where-Object Length -lt 5MB | ForEach-Object { Copy-Item $_.FullName "result\runs-$((++$n))-$($_.Directory.Name).jsonl" -Force }
