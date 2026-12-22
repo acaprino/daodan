@@ -2363,14 +2363,14 @@
     "DR-D4"
    ],
    "corsa": "su-richiesta",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "DR-D4 applicata agli avvii e alle suite, anche nel pilota. I servizi seguono le cartelle associate al job. Cartelle con preparazioni diverse sono isolate. Resta la diagnostica di memoria per fase.",
+   "nota": "Kiri usa il limite del progetto anche nel percorso generico e nella build. Una fase fallita legge la segnalazione OOM del motore prima della rimozione. Un comando nel runner conserva il confronto dei contatori del kernel. Il codice 137 da solo resta senza attribuzione.",
    "criteri": [
     {
      "testo": "Un processo chiuso per memoria arriva alla persona come causa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Kiri distingue due terminazioni reali per memoria a 256 MiB da exit 137 esplicito. A 2 GiB identifica anche il singolo test e continua."
     },
     {
      "testo": "Due analisi insieme non si scambiano permessi di rete",
@@ -2379,8 +2379,8 @@
     },
     {
      "testo": "I test nuovi sono verdi",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Verificati isolamento, tempi limite, servizi, forma, segnalazione OOM e recupero. Ultima suite 316 test e 65 sottotest verdi, più tre prove su Kiri."
     }
    ],
    "prove": [
@@ -2395,7 +2395,11 @@
     "https://modal.com/apps/alfio-caprino/main/ap-e8eTGwTfBPHBd5sV8rbT2i",
     "https://modal.com/apps/alfio-caprino/main/ap-g87rcINyiByQ1iVAvKG2D5",
     "https://modal.com/apps/alfio-caprino/main/ap-SO6Fc0VciY1clxJwuetltG",
-    "https://modal.com/apps/alfio-caprino/main/ap-PMcJiQSD3sVETdbkwwC9du"
+    "https://modal.com/apps/alfio-caprino/main/ap-PMcJiQSD3sVETdbkwwC9du",
+    "docs/adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-DDv8EeFV9dBouvnW5Ply3u",
+    "https://modal.com/apps/alfio-caprino/main/ap-TFEjIF78ouMwinjEkWFuix",
+    "https://modal.com/apps/alfio-caprino/main/ap-iVnwLhaJPe4As9Zr1TUHZo"
    ],
    "madre": null,
    "storia": [
@@ -2410,6 +2414,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "DR-D4 applicata agli avvii e alle suite, anche nel pilota. I servizi seguono le cartelle associate al job. Cartelle con preparazioni diverse sono isolate. Resta la diagnostica di memoria per fase."
+    },
+    {
+     "giro": 44,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Kiri usa il limite del progetto anche nel percorso generico e nella build. Una fase fallita legge la segnalazione OOM del motore prima della rimozione. Un comando nel runner conserva il confronto dei contatori del kernel. Il codice 137 da solo resta senza attribuzione."
     }
    ]
   },
@@ -5885,6 +5895,17 @@
    "n": 43,
    "data": "2026-12-22",
    "testa": "638b7fa8d4ba6bbf172d2d549e2a4060ab83b12c",
+   "eseguite": [
+    "D10.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 44,
+   "data": "2026-12-22",
+   "testa": "9be1405f5b69970a290d11927cf62965efa1651d",
    "eseguite": [
     "D10.3"
    ],

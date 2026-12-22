@@ -85,8 +85,9 @@ Symbols are in `container.py` unless another module is named.
 1. **Preflight** (`egress.preflight`, before any engine is acquired). Called by `container_runner` for steps 4 and 6,
    by each analyzer stage (`engine_pass`, `SandboxSession.preflight`) and by `dynamic` for step 7. A declared host
    nobody decided gives `approval_required`. In the App, wait up to ten minutes for an answer first.
-2. **Size and engine.** `_sized` sets the memory limit from the host's free memory (`granted`, `shape`: up to 4 CPUs
-   and 16 GiB, never under the tool's least;
+2. **Size and engine.** `_sized` preserves an explicit shape and otherwise uses the project's memory setting
+   for runs and image builds. Without a setting `allocation` uses the host's free memory and the tool minimum
+   (up to four CPUs and 16 GiB by default,
    [ADR](../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)). Less free memory than
    the limit, or no engine, is a gap row written by `declared`.
 3. **Registry and sweep.** `running` and `hold` put every name on the run's registry entry before creation. `sweep`
@@ -266,6 +267,7 @@ inside the perimeter is listed under [Hardening gaps](#hardening-gaps) ([ADR][pe
 | Gap | Emitted by | Cause |
 |---|---|---|
 | A run with `state: "gap"` | `container.Gap`, `declared` | No engine here, too little free memory or disk, the engine busy or not starting, Git not answering, a preparation the engine did not commit |
+| `memory_limit_reached` | `phase`, `_memory_kill`, `module_runtime.memory_kills` | A cgroup kill reported by the engine on a failed phase or a rise in the kernel counter around a module command. Keep the phase and limit. |
 | `gateway_open` | `internal_network` | The engine is not Kiri 0.3.0 or later, so the host stays reachable on the bridge |
 | `link_outside` | `carried` | A tracked link, or a folder on a file's path, leads outside the project: left out of the copy |
 | `approval_required` | `egress.approval_gap` | Hosts nobody decided: before a step starts, after a run that failed, or named by a result that stands |

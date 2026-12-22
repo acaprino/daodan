@@ -1428,6 +1428,15 @@ async def interact(engine: Engine, box: str, timeout: float, exchange: Interacti
             await process.communicate()
 
 
+def _memory_kill(engine: Engine, box: str) -> bool:
+    """Read the engine's cgroup OOM report before removing a failed container. Exit 137 alone is ambiguous."""
+    try:
+        state = cli(engine, "inspect", "--format", "{{.State.OOMKilled}}", box, timeout=10)
+        return state.returncode == 0 and state.stdout.strip() == b"true"
+    except (OSError, RuntimeError, subprocess.TimeoutExpired):
+        return False
+
+
 def phase(engine: Engine, name: str, *, image: str, command: list[str], network: str, env: dict[str, str],
           limits: dict, timeout: float, copy: Path | None, outputs: Outputs, out_dir: Path,
           volumes: list[str] = (), commit: str | None = None, flags: tuple[str, ...] = CAPLESS,
@@ -1491,6 +1500,12 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
                 with contextlib.suppress(OSError, subprocess.TimeoutExpired):
                     cli(engine, "kill", box, timeout=10)
                 row["exit_code"], row["outcome"] = None, "timeout"
+        if row.get("exit_code") and _memory_kill(engine, box):
+            row["cause"] = (f"{name}: the kernel killed a process at the container's memory limit "
+                            f"({limits['memory'] / 2**30:g} GiB)")
+            if active:
+                active.gaps.append({"kind": "memory_limit_reached", "path": f"{log or name}.log", "detail": row["cause"],
+                                    "remedy": "raise the project's container memory limit or reduce the tool's workers"})
         budget = OUTPUT_CAP
         for path, folder, single_file in output_requests(outputs, out_dir):
             files, size = fetch(engine, box, path, folder, budget, single_file=single_file)
@@ -2322,18 +2337,23 @@ def granted(least: int, project: Path | None = None) -> tuple[int, int]:
     """The CPUs and memory of a container that starts now: what the host gives (`shape` of its free memory), and never
     under `least`, what its tool starts with. Where the host has not `least` free, the run is the gap that says the
     memory that is free (`run_once`)."""
+    return allocation(project, free_memory(), least)
+
+
+def allocation(project: Path | None, free: int | None, least: int) -> tuple[int, int]:
+    """Use one free-memory reading for the worker budget and for the caller's low-memory diagnostic."""
     if kept := configured(project):
         return kept
-    fits = shape(free_memory())
+    fits = shape(free)
     return (fits[0], max(int(least), fits[1])) if fits else (1, int(least))
 
 
-def _sized(options: dict, least: int) -> dict:
+def _sized(project: Path, options: dict, least: int) -> dict:
     """`options` with the memory the container gets (`granted`, over the tool's own least): `memory_exact` keeps the
     memory as passed, where the caller sized the run itself (the person's setting, a shape with its CPUs)."""
     options = dict(options)
     memory = options.get("memory", least)
-    options["memory"] = int(memory) if options.pop("memory_exact", False) else granted(memory)[1]
+    options["memory"] = int(memory) if options.pop("memory_exact", False) else granted(memory, project)[1]
     return options
 
 
@@ -2356,7 +2376,7 @@ def run_in_container(project: Path, command: list[str], **options) -> dict:
     Within `beside`, the hosts the one result asked go to its `Said` (`asked`). `memory` is the least the tool starts
     with: the container gets what the host gives now over it (`granted`; `memory_exact` keeps it as passed), and the
     result's `memory` is the limit it ran with."""
-    options = _sized(options, LEAST)
+    options = _sized(project, options, LEAST)
     caller_engine = options.get("engine")
     owns_passed = isinstance(caller_engine, Engine) and not options.get("keep_engine")
     first_options = {**options, "keep_engine": True} if owns_passed else options
@@ -3353,7 +3373,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
 def build_image(project: Path, spec: dict, **options) -> dict:
     """`_build_image_once` with the same one-retry-on-late-approval and engine-ownership contract as
     `run_in_container`, its memory included (`granted`, `memory_exact`)."""
-    options = _sized(options, BUILD_LEAST)
+    options = _sized(project, options, BUILD_LEAST)
     caller_engine = options.get("engine")
     owns_passed = isinstance(caller_engine, Engine) and not options.get("keep_engine")
     first_options = {**options, "keep_engine": True} if owns_passed else options
