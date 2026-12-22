@@ -865,7 +865,7 @@ def merged(record: dict, box_record: dict | None) -> dict:
     out = dict(record)
     installs = {system_packages.key(item["root"], item["argv"], item.get("cwd"))
                 for item in record.get("prepares") or ()}
-    for index, one in enumerate((box_record.get("output") or {}).get("commands") or ()):
+    for one in (box_record.get("output") or {}).get("commands") or ():
         kind = one.get("kind")
         if kind not in ASKED or not one.get("argv"):
             continue
@@ -879,9 +879,16 @@ def merged(record: dict, box_record: dict | None) -> dict:
                     for step in out.get("ci_steps") or ()]
             elif one.get("status") != "confirmed":  # a confirmed one's declaration has its original cwd and suite binding
                 _installation(out, installs, one)
-        elif entry := _proposed(out.get(kind) or (), kind, one, f"{FILE}#commands.{index}"):
+        elif entry := _proposed(out.get(kind) or (), kind, one, _proposal_site(one)):
             out[kind] = [*(out.get(kind) or ()), entry]
     return out
+
+
+def _proposal_site(one: dict) -> str:
+    """A reordered answer or a reworded explanation cannot change the command a choice names."""
+    fields = ("kind", "root", "argv", "runner", "port", "surface", "declared_in")
+    _, digest = system_packages.content_identity(FILE, {key: one.get(key) for key in fields})
+    return f"{FILE}#commands.{digest}"
 
 
 def _graded() -> dict:

@@ -187,7 +187,7 @@ def resolve(patterns) -> None:
         from importlib.util import module_from_spec
         from zipimport import zipimporter
 
-        spec = zipimporter("/python-dotenv.whl").find_spec("dotenv")
+        spec = zipimporter(str(binary.with_name("python-dotenv.whl"))).find_spec("dotenv")
         if spec is None or spec.loader is None:
             sys.exit(4)
         module = module_from_spec(spec)

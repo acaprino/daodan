@@ -205,7 +205,7 @@ def _beside(record, apps, project, choices, plans, tracked, all_user):
                         for path in choice.get("ci_steps") or ()}
             roots = dynamic._test_roots(record)
             for step in record.get("ci_steps") or ():
-                if step.get("optional") and dynamic.offer_root(step, roots) == root and step["declared_in"] in selected:
+                if step.get("optional") and dynamic.offers_step(step, root, roots) and step["declared_in"] in selected:
                     resolved["steps"].append(dynamic._runnable_step(step))
         for st in resolved["steps"]:
             if st not in chosen_steps:

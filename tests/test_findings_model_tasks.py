@@ -477,16 +477,17 @@ def test_a_proposed_javascript_test_command_runs_or_is_told_truly():
     assert planned["runs"] or not false, planned
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A proposal is identified by its position in the model's answer, so the same start gets another identity when "
-    "another proposal comes before it, and the person's choice no longer names it (C05.5, R3-D.2)"))
 def test_the_same_proposed_start_keeps_its_identity_in_another_answer():
     """The proposal `npm run dev` in `web`, alone, then after another one for `api`. Correct: the same identity."""
     web = one(root="web", argv=["npm", "run", "dev"], declared_in="web/package.json", has="dev")
     api = one(root="api", argv=["npm", "run", "serve"], declared_in="api/package.json", has="serve")
     before = [o["declared_in"] for o in dynamic.offered(None, box.merged({}, said(web))) if o["root"] == "web"]
     after = [o["declared_in"] for o in dynamic.offered(None, box.merged({}, said(api, web))) if o["root"] == "web"]
-    assert before == after, (before, after)
+    assert len(before) == 1 and before == after
+    assert box._proposal_site(web) == box._proposal_site({**web, "why": "another explanation"})
+    for change in ({"port": 8091}, {"surface": "desktop"}, {"argv": ["npm", "start"]},
+                   {"declared_in": "README.md:5"}, {"runner": "pnpm"}):
+        assert box._proposal_site(web) != box._proposal_site({**web, **change})
 
 
 def test_v9_the_same_planned_start_keeps_its_identity_in_another_answer():

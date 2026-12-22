@@ -72,6 +72,15 @@ usable even if observation fails.
 
 ## Evidence
 
+The same scope applies to preparation. A test with no declaration has
+no implicit CI steps. Unbound system packages from the project root
+can be offered to a nested module. They require an explicit selection
+for that module. Suite bindings, unresolved platform or job conditions,
+project installs, scripts and model suggestions keep their local scope.
+The `commands` task names proposals by the command, launch parameters,
+folder and citation. Reordering unrelated suggestions leaves a choice intact.
+Earlier position-based identifiers need a fresh choice.
+
 - [Selection and real Kiri checks](../../tests/test_findings_selection.py)
 - [Module verification, launch and private inputs](../../tests/test_codebase_map_dynamic_app.py)
 - [Local approvals](../../tests/test_codebase_map_commands.py) and [observer selection](../../tests/test_codebase_map_dynamic.py)

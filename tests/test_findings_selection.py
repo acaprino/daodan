@@ -378,9 +378,6 @@ def test_a_saved_ci_choice_does_not_run_another_command_at_the_same_place():
     assert dynamic.picked([moved], [choice]) == []
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "For a run with no `declared_in`, the App shows the suite's CI step chosen and `resolve_env` gives it, while the "
-    "default run computes its steps apart and runs none (C12.4, R1-E.3)"))
 def test_the_steps_shown_chosen_are_the_steps_that_run():
     """A jest suite with `npm ci` before it in CI, run by the observer as `{root: ".", runner: "node"}`. Correct: the
     steps the App shows chosen are those the default run runs."""
@@ -390,12 +387,14 @@ def test_the_steps_shown_chosen_are_the_steps_that_run():
     bundle = dynamic.variables_of(record, None, "tests", ".", "node")
     shown = [step["declared_in"] for step in bundle["ci_steps"] if step["chosen"]]
     resolved, _ = dynamic._test_context(record, None, {"root": ".", "runner": "node"}, None, {}, {})
-    assert [step["declared_in"] for step in resolved["steps"]] == shown, {"shown": shown, "run": resolved["steps"]}
+    assert [step["declared_in"] for step in resolved["steps"]] == shown == []
+    exact = {"root": ".", "runner": "node", "declared_in": suite}
+    bundle = dynamic.variables_of(record, None, "tests", ".", "node", declared_in=suite)
+    resolved, _ = dynamic._test_context(record, None, exact, None, {}, {})
+    assert [step["declared_in"] for step in resolved["steps"]] == [
+        step["declared_in"] for step in bundle["ci_steps"] if step["chosen"]] == ["ci.yml#jobs.t.steps.1"]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A CI installation linked to no suite is offered only to the module of its own folder, so in a monorepo with no "
-    "module at the root it is offered to none (R1-E.4)"))
 def test_an_unlinked_install_of_the_root_is_offered_to_a_module_below_it():
     """`apt-get install libgtk-3-dev` in a root job with no test step, and a start in `apps/desktop`. Correct: the
     start is offered the install, not preselected."""
@@ -403,6 +402,16 @@ def test_an_unlinked_install_of_the_root_is_offered_to_a_module_below_it():
                                                   "ci.yml#jobs.t.steps.1")]}
     offered = dynamic.variables_of(record, None, "starts", "apps/desktop")["ci_steps"]
     assert [(step["packages"], step["preselected"]) for step in offered] == [(["libgtk-3-dev"], False)], offered
+    app = {"root": "apps/desktop"}
+    assert not runner.beside(record, [app])["steps"]
+    choice = {"kind": "starts", **app, "ci_steps": [offered[0]["declared_in"]]}
+    [installed] = runner.beside(record, [app], choices=[choice])["steps"]
+    assert installed["packages"] == ["libgtk-3-dev"] and installed["cwd"] == "."
+    [original] = record["ci_steps"]
+    for other in ({"tests": "root-suite"}, {"proposed_by": "assistant"}, {"cwd": "apps/client"},
+                  {"project": True}, {"unresolved": True}):
+        record["ci_steps"] = [{**original, **other}]
+        assert not runner.beside(record, [app], choices=[choice])["steps"]
 
 
 def test_the_preselected_ci_run_is_what_runs_beside_two_proposals():
@@ -518,9 +527,6 @@ def test_the_selected_suite_runs_in_both_the_observer_and_the_start_environment(
 
 # -------------------------------------------------------------------------------- who states a command
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Confirming a command another person stated rewrites the row under the confirming person's name, so the row "
-    "that counts no longer says who wrote the command (C06.4, R2-B.11)"))
 def test_a_confirmation_keeps_who_wrote_the_command(tmp_path, monkeypatch):
     """Bruno states `npm run serve` for `web`; Alice, on a computer that approved nothing, confirms it. Correct: the
     confirmed row still names Bruno."""
@@ -536,7 +542,12 @@ def test_a_confirmation_keeps_who_wrote_the_command(tmp_path, monkeypatch):
     if received.get("author") != "Bruno":
         pytest.fail(f"setup: the stated row does not name Bruno: {received}")
     [confirmed] = commands.confirm(checkout, "starts", "web")
-    assert "Bruno" in json.dumps(confirmed), confirmed
+    assert confirmed["written_by"] == "Bruno" and confirmed["author"] == "Alice"
+    assert commands.listed(checkout) == [confirmed] and confirmed["grade"] == "confermato"
+    [offered] = dynamic.offered(None, commands.merged({}, checkout))
+    assert offered["written_by"] == "Bruno" and offered["author"] == "Alice"
+    [edited] = commands.set(checkout, {"kind": "starts", "root": "web", "argv": ["npm", "start"]}, "user")
+    assert "written_by" not in edited and edited["author"] == "Alice"
 
 
 def test_documents_that_a_person_cannot_state_an_installation(tmp_path):

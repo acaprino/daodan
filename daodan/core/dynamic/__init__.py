@@ -262,7 +262,8 @@ def offered(module, record: dict, files: list[str] = (), read=None, *, planner=N
                    "declared_in": entry.get("declared_in"),
                    "argv": list(entry["argv"]) if entry.get("argv") is not None else None, "mode": entry.get("mode"),
                    "surface": entry.get("surface"), "port": entry.get("port"),  # None: its module's (`app.surface`)
-                   **{key: entry[key] for key in ("by", "grade", "proposed_by", "author", "reaches") if key in entry}}
+                   **{key: entry[key] for key in ("by", "grade", "proposed_by", "author", "written_by", "reaches")
+                      if key in entry}}
             starts.setdefault((one["root"], one["source"], one["declared_in"]), one)
         return list(starts.values())
     groups = collections.defaultdict(list)
@@ -1152,6 +1153,13 @@ def offer_root(item: dict, roots: dict) -> str:
     return roots.get(item.get("tests"), item.get("cwd") or ".")
 
 
+def offers_step(item: dict, root: str, roots: dict) -> bool:
+    """Only unbound system packages at the project root can be offered across folders."""
+    owner = offer_root(item, roots)
+    return owner == root or (owner == "." and bool(item.get("packages"))
+                             and not any(item.get(key) for key in ("tests", "project", "unresolved", "proposed_by")))
+
+
 def _slot_steps(record, root, declared_in, roots):
     """Choose the binding for this suite (then folder) before collapsing a shared CI site."""
     def priority(item):
@@ -1160,7 +1168,7 @@ def _slot_steps(record, root, declared_in, roots):
 
     seen = set()
     for item in sorted(record.get("ci_steps") or (), key=priority):
-        if item.get("optional") and offer_root(item, roots) != root:
+        if item.get("optional") and not offers_step(item, root, roots):
             continue
         key = item.get("declared_in"), bool(item.get("test"))
         if key[0] and key not in seen:
@@ -1238,7 +1246,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         elif not item.get("cause"):
             # an offer of a job that installs the project of this folder is a start's (`renovate._installs_project`)
             pre_ok = not is_other and (not item.get("optional") or (kind == "starts" and bool(item.get("project"))))
-            if kind == "tests" and declared_in and item.get("tests") != declared_in:
+            if kind == "tests" and (not declared_in or item.get("tests") != declared_in):
                 pre_ok = False
             pre_steps.append({
                 "declared_in": path,

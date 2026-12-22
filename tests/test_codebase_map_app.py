@@ -907,7 +907,8 @@ def test_the_first_level_is_the_graph_in_groups_and_reads_no_outline(levels, tmp
     shown = ("grouping", "edges", "files", "unassigned")
     assert {key: top[key] for key in shown} == {key: whole[key] for key in shown}
     # no node is in an open group; an external service is a node of the nature fisico, a group of codice
-    assert [{**node, "group": None, "level": "fisico" if node["location"] == "external" else "codice"}
+    assert [{**node, "group": None, "level": "fisico" if node["location"] == "external" else "codice",
+             "natures": ["logico", "fisico"] if node["location"] == "external" else ["codice"]}
             for node in whole["nodes"]] == top["nodes"]
     assert (top["levels"], top["grouping"], top["open"]) == (["codice", "fisico"], "modules", [])
     web, server = group_of(top, "web/api.ts"), group_of(top, "server/app.py")
@@ -2835,7 +2836,8 @@ def test_each_analysis_keeps_its_own_pipeline_in_the_project_even_on_the_same_sn
     first, second = before["pipeline"]["steps"], after["pipeline"]["steps"]
     assert [s["id"] for s in first] == [s["id"] for s in second] == list(pipeline.IDS)
     assert first[6]["requested"] is False and first[6]["state"] == "skipped" and "outcome" not in first[6]
-    assert second[5]["reused"] and second[6]["requested"] is True and second[6]["outcome"] == "none"
+    assert second[pipeline.IDS.index("link_calls")]["reused"]
+    assert second[6]["requested"] is True and second[6]["outcome"] == "none"
     assert second[6]["problems"][0]["remedy"] == "start Docker"
     assert "local-only" not in json.dumps(after) and "problems" not in first[6]
     assert first[0]["outcome"] == "total" and first[1]["actions"][0]["outcome"] == "total"

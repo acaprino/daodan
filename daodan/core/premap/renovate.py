@@ -93,7 +93,7 @@ from daodan.core.premap.module_graph import declared_image
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
 CACHE_KEYS = (
     "npm-registry-aliases-v3",
-    "ci-prerequisites-v7",
+    "ci-prerequisites-v8",
     "workflow-triggers-v4",
     "yarn-origins-v1",
     "package-roles-v1",
@@ -861,7 +861,8 @@ def _unlinked(place: str, cwd: str, install: tuple[list[str], str], cause: str |
             said = True
             yield {"declared_in": place, "cause": cause}
         if step := system_packages.option(cwd, words, place):
-            yield {**step, **({"tests": tests} if tests else {}), **({"project": True} if project and step.get("packages") else {})}
+            yield {**step, **({"tests": tests} if tests else {}), **({"unresolved": True} if cause else {}),
+                   **({"project": True} if project and step.get("packages") else {})}
 
 
 def _apt_platform(job, gitlab=None):

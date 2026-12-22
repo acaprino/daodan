@@ -9,6 +9,7 @@ from daodan.core.preparation import system_packages
 from . import shell
 
 NAME, VERSION, RANK = "documented-setup", "daodan/premap/v1", "reader"
+CACHE_KEYS = ("script-offer-links-v1",)
 SCRIPT_SUFFIXES = (".sh", ".bash")
 
 

@@ -149,6 +149,16 @@ def _file(project: str | sqlite3.Connection, write: bool = False):
         yield db
 
 
+def _listed(db, rows, approved):
+    """Attribution is a view. Local approvals still name only the exact signed log row."""
+    writers = project_file.command_writers(db) if rows else {}
+    result = [_graded(row, approved) for row in rows]
+    for row in result:
+        if writer := writers.get(_key(row)):
+            row["written_by"] = writer
+    return result
+
+
 def listed(project: str | sqlite3.Connection) -> list[dict]:
     """The project's commands that hold, each with its `grade` (see the module's docstring); none where its file
     cannot be read."""
@@ -158,9 +168,9 @@ def listed(project: str | sqlite3.Connection) -> list[dict]:
                 return [_graded(dict(row), None) for row in HELD.get(project, {}).get("commands", ())]
             rows = project_file.commands_kept(db)
             approved = _approved(db, "commands")
+            return _listed(db, rows, approved)
     except (sqlite3.Error, ValueError, OSError):  # `ProjectError` is a ValueError
         return []
-    return [_graded(row, approved) for row in rows]
 
 
 def _add(project: str | sqlite3.Connection, decide) -> list[dict]:
@@ -181,7 +191,7 @@ def _add(project: str | sqlite3.Connection, decide) -> list[dict]:
         egress.approve(place, "commands", [project_file.fingerprint("commands", other) for other in rows],
                        [project_file.fingerprint("commands", row)] if row in rows and row["by"] == "user" else [])
         approved = egress.approved(place, "commands")
-    return [_graded(row, approved) for row in rows]
+        return _listed(db, rows, approved)
 
 
 def set(project: str, given: dict, by: str) -> list[dict]:  # noqa: A001 - the module's verb, `commands.set`

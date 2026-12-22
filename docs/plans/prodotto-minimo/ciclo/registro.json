@@ -2097,7 +2097,12 @@
     "https://modal.com/apps/alfio-caprino/main/ap-t8IWcvlBZ4M0cQMwtdstXr",
     "https://modal.com/apps/alfio-caprino/main/ap-2mYzAoxZrsgy8P1wgB9Zhd",
     "https://modal.com/apps/alfio-caprino/main/ap-JU0d0tOqG99SMFljfSjc8K",
-    "https://modal.com/apps/alfio-caprino/main/ap-uzbiE1S1sAERiYxlBHEEjh"
+    "https://modal.com/apps/alfio-caprino/main/ap-uzbiE1S1sAERiYxlBHEEjh",
+    "benchmarks/minimum-product/w3.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-zIKkQFngtp18my4CsalWps",
+    "https://modal.com/apps/alfio-caprino/main/ap-I7XbpfaE0Kq6DgGEC8WPcG",
+    "https://modal.com/apps/alfio-caprino/main/ap-TJItbyX2f7RCEbIiEc4uLH",
+    "https://modal.com/apps/alfio-caprino/main/ap-xb5JOlh3BrQ0ERc4Bs2q07"
    ],
    "madre": null,
    "storia": [
@@ -2106,6 +2111,12 @@
      "data": "2026-12-21",
      "stato": "fatta",
      "riga": "La verifica prende le sole suite selezionate e rispetta la scelta vuota. Nessuna variabile del passo di test raggiunge automaticamente gli avvii. Riprova conserva la selezione. Una suite pytest annidata senza corsa autonoma ha una lacuna."
+    },
+    {
+     "giro": 49,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Chiusi anche i quattro rilievi collegati a F6. L’ordine dei consigli non cambia la selezione. Un passo senza legame non è preselezionato. I moduli figli possono scegliere pacchetti di sistema generici. La conferma conserva l’autore iniziale. Cinque casi reali e quattro casi di impostazioni private verdi in Kiri."
     }
    ]
   },
@@ -6086,6 +6097,17 @@
    "testa": "f74a34190f4275770b7e63e0e7bbfb99d0c60076",
    "eseguite": [
     "D07.8"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 49,
+   "data": "2026-12-22",
+   "testa": "eb4e9701bba561c436522dda60b5547f87369baf",
+   "eseguite": [
+    "D07.2"
    ],
    "chiuse": [],
    "riparazione": false,

@@ -1503,6 +1503,16 @@ def commands_kept(db: sqlite3.Connection) -> list[dict]:
         f" ORDER BY (SELECT max(entry_id) {slot} AND action <> 'confirm')")]
 
 
+def command_writers(db: sqlite3.Connection) -> dict[tuple, str]:
+    """The writer of each confirmed command, from its last statement. A removal breaks the chain."""
+    slot = "FROM commands WHERE kind = c.kind AND root = c.root AND runner = c.runner"
+    return {(kind, root, runner or None): author for kind, root, runner, author in db.execute(
+        "SELECT c.kind, c.root, c.runner, s.author FROM commands c JOIN commands s "
+        f"ON s.entry_id = (SELECT max(entry_id) {slot} AND action <> 'confirm') "
+        f"WHERE c.action = 'confirm' AND c.entry_id = (SELECT max(entry_id) {slot}) AND s.action = 'set' "
+        "AND c.author <> s.author AND c.argv_json = s.argv_json AND c.port IS s.port AND c.surface IS s.surface")}
+
+
 def command_log(db: sqlite3.Connection) -> list[dict]:
     """Every row of the commands' log, oldest first, each a command with its `action` (`set`, `confirm`, `remove`):
     who stated, confirmed or removed what, and when."""

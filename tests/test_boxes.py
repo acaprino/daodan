@@ -584,7 +584,9 @@ def test_the_box_s_proposals_reach_the_dynamic_step_as_proposto_and_never_replac
         command(root="web"), command(root="api", argv=["air"]), command(kind="tests", argv=["pytest", "-q"], runner="pytest"),
         command(root="web"))}
     merged = box.merged(record, ran)
-    assert merged["starts"][1:] == [{"root": "web", "argv": ["npm", "run", "dev"], "declared_in": "commands-box.json#commands.0",
+    site = box._proposal_site(command(root="web"))
+    assert site.startswith("commands-box.json#commands.") and len(site.split(".")[-1]) == 20
+    assert merged["starts"][1:] == [{"root": "web", "argv": ["npm", "run", "dev"], "declared_in": site,
                                      "by": "assistant", "grade": commands.GRADES["assistant"], "proposed_by": box.PROPOSED_BY,
                                      "mode": "start", "runner": "npm", "port": 5173, "needs_build": False, "surface": "web"}]
     assert merged["tests"][1]["runner"] == "pytest" and record["starts"] == merged["starts"][:1]

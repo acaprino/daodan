@@ -180,7 +180,8 @@ can construct a missing installation from project evidence. `VERSION` is 11 and 
   read. `commands.merged` then offers the record's commands to the plan as `proposto`, by `assistant`, `proposed_by`
   `daodan.box.commands`, never preselected: none runs until the person confirms it. A new installation appears under
   the module's CI steps and needs a fresh choice if its arguments change. A folder whose command the person set is
-  left as it is. See
+  left as it is. The identity of an offered start or test is a digest of its kind, folder, arguments, runner,
+  port, surface and cited location. It survives a change to the explanation or the order of the answer. See
   [07 · `run_and_observe`](../../../docs/architecture/steps/07-run-and-observe.md).
 - **Corpus label**: `commands.label(reference)` turns a reference `examples/<case>/commands.json` into the answer the
   task should give.

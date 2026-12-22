@@ -28,6 +28,9 @@ stated, confirmed and removed each command.
   that very row on their computer ([Keep a person's approvals on their computer, and never rewrite an author in the `.daodan`](2026-12-12-keep-a-persons-approvals-on-their-computer-and-never-rewrite-an-author-in-the-daodan.md)). Any other is listed with its author and graded `proposto`
   (`commands._graded`). Until the person confirms it, `dynamic.preselected` excludes it, so MCP and
   `snapshot.py write` cannot run it. Confirmation (`commands.confirm`) adds a row by them and keeps `proposed_by`.
+  If another person wrote the command, the listing also reports `written_by` from the most recent
+  matching statement in the same slot. Confirmation keeps its own `author`. A removal or replacement
+  ends that attribution. Local approvals continue to use the original signed row without view fields.
 - **A choice holds where it was approved.** What the person chose to run (`command_choice`) is kept with its author;
   a choice the person did not approve on their computer counts as none (`commands.chosen`). A choice names a `proposto` command by its words too
   (`dynamic._same`): if another command arrives in its place, the person chooses again.
