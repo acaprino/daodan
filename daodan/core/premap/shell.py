@@ -135,8 +135,8 @@ def package_script(text: str, path: str, gaps: list[dict]) -> list[tuple[dict, l
     return parsed
 
 
-def direct_commands(script: str):
-    """Top-level commands grouped by &&. Preserve byte ranges for replacing a literal prefix."""
+def direct_commands(script: str, *, prefix: bool = False):
+    """Top-level commands grouped by &&. A prefix stops at the first unsupported statement."""
     loaded = _treesitter.get_parser("bash")
     if loaded is None:
         return
@@ -145,7 +145,11 @@ def direct_commands(script: str):
     if root.has_error:
         return
     for node in root.named_children:
+        if node.type == "comment":
+            continue
         if node.type not in ("command", "list") or (node.next_sibling and node.next_sibling.type == "&"):
+            if prefix:
+                return
             continue
         group = []
         for part in _treesitter.descendants(node, descend=lambda n: n.type == "list"):
@@ -154,6 +158,8 @@ def direct_commands(script: str):
             if (part.type != "command"
                     or part.child_by_field_name("name") is None
                     or any(c.type == "variable_assignment" for c in part.named_children)):
+                if prefix:
+                    return
                 break
             group.append((part, _words(part, source)))
         else:

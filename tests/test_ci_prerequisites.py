@@ -16,7 +16,8 @@ TEST = {"runner": "pytest", "root": ".", "declared_in": "pyproject.toml"}
 
 
 def workflow(steps, *, tests=(TEST,)):
-    doc = {"jobs": {"check": {"runs-on": "ubuntu-latest", "steps": steps}}}
+    # The fixture stands in for workflow_linux.mjs. A resolved step also needs a resolved job.
+    doc = {"jobs": {"check": {"runs-on": "ubuntu-latest", "daodanUbuntu": True, "steps": steps}}}
     facts, gaps = renovate._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n",
                                       "stderr": ""}, lambda _: None, list(tests))
     return {"tests": list(tests), "gaps": gaps, **facts}
@@ -42,7 +43,7 @@ def test_conditional_install_without_a_matching_runner_needs_a_folder_specific_c
                         "run": "sudo apt-get install \\\n tesseract-ocr \\\n tesseract-ocr-eng\necho never"},
                        {"daodanUbuntu": False, "run": "apt install foreign"},
                        {"daodanUbuntu": None, "run": "apt install unknown"},
-                       {"run": "uv run poe cicd-check"}])
+                       {"daodanUbuntu": True, "run": "uv run poe cicd-check"}])
     fact, unknown = record["ci_steps"]
     # the wrapper (`poe`) runs the tests out of Daodan's sight: the job says the install is offered, not chosen
     assert [gap["path"] for gap in record["gaps"]] == [WORKFLOW + "#jobs.check.steps.2", WORKFLOW + "#jobs.check"]
@@ -110,9 +111,15 @@ def test_installing_a_runner_does_not_claim_its_suite_or_strip_other_commands():
 
 def test_separate_apt_update_is_not_replayed_after_installation():
     record = workflow([{"daodanUbuntu": True, "run": line}
-                       for line in ("sudo apt-get update\necho ready", "apt install ffmpeg", "pytest")])
+                       for line in ("sudo apt-get update", "apt install ffmpeg", "pytest")])
     update, install = dynamic.ci_steps(record, [TEST])["steps"]
-    assert update["run"] == ":\necho ready" and install["packages"] == ["ffmpeg"]
+    assert update["run"] == ":" and install["packages"] == ["ffmpeg"]
+
+    record = workflow([{"daodanUbuntu": True, "run": line}
+                       for line in ("sudo apt-get update\necho ready", "apt install ffmpeg", "pytest")])
+    plan = dynamic.ci_steps(record, [TEST])
+    [update] = plan["steps"]
+    assert update["run"].endswith("echo ready") and "ffmpeg" in json.dumps(plan["gaps"])
 
 
 def test_unresolved_jobs_do_not_replay_language_installs_even_when_the_suite_is_known():
@@ -445,7 +452,11 @@ def test_directory_and_source_survive_installation_discovery():
                                     "stderr": ""}, lambda _: None, [TEST])
     assert facts["packages"][0]["declared_in"] == ".gitlab-ci.yml#qa.script.1"
     assert [s["declared_in"] for s in facts["prepares"]] == [".gitlab-ci.yml#qa.script.1", ".gitlab-ci.yml#qa.script.2"]
-    assert len(dynamic.ci_steps(facts, [TEST])["steps"]) == 1
+    plan = dynamic.ci_steps(facts, [TEST])
+    [setup] = plan["steps"]
+    assert not setup.get("packages")
+    assert setup["run"].index("echo starting") < setup["run"].index("apt install graphviz")
+    assert "graphviz" in json.dumps(plan["gaps"])
 
 
 @pytest.mark.parametrize("script", ["apt install graphviz\npytest", "apt install graphviz && pytest"])
@@ -475,15 +486,16 @@ def test_selecting_an_extra_install_keeps_a_step_shared_with_another_suite():
 
 
 @pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
-def test_real_actions_conditions_and_stack_scope(tmp_path, real_stack):
+@pytest.mark.parametrize("events,unresolved", [("push", False), ("[push, release]", True)])
+def test_real_actions_conditions_and_stack_scope(tmp_path, real_stack, events, unresolved):
     from daodan.core import modules, technologies
     project, manifest = tmp_path / "source", tmp_path / "out" / "manifest.sqlite"
     workflow_file = project / WORKFLOW
     workflow_file.parent.mkdir(parents=True)
     (project / "pyproject.toml").write_text('[project]\nname="sample"\nversion="1.0"\n[tool.pytest.ini_options]\n')
     (project / "main.py").write_text("raise RuntimeError('must never run')\n")
-    workflow_file.write_text("""name: CI
-on: push
+    workflow_file.write_text(f"""name: CI
+on: {events}
 jobs:
   publish:
     if: github.event_name == 'release'
@@ -511,7 +523,8 @@ jobs:
                                                       renovate), runner=container_runner.runner(manifest))
             selected = dynamic.ci_steps(record, record["tests"])
             assert [s["packages"] for s in selected["steps"]] == [["jq"]]
-            assert not selected["env"] and any("publish" in gap["path"] for gap in selected["gaps"])
+            assert not selected["env"]
+            assert any("publish" in gap["path"] for gap in selected["gaps"]) is unresolved
             graph = modules.sync_with_premap(manifest, record)
             [module] = graph["modules"]
             assert "jq" in module["external"] and "pandoc" not in module["dependencies"]

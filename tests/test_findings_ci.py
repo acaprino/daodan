@@ -227,9 +227,6 @@ def steps_of(record: dict, workflow: str) -> list[dict]:
 
 
 @NEEDS_KIRI
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "An `apt-get install` that follows a step adding its APT repository is lifted to the start of the preparation, "
-    "while the repository step runs after the restore, so the package cannot be found (F2, R2-4)"))
 def test_real_kiri_an_install_after_a_repository_step_keeps_its_place_in_the_job(pre):
     """Job `api`: one step adds Chrome's repository (`curl | gpg`, `echo deb | tee`), the next installs
     `google-chrome-stable`. Correct: the install keeps its place after the repository step, or it is a gap with the
@@ -241,9 +238,6 @@ def test_real_kiri_an_install_after_a_repository_step_keeps_its_place_in_the_job
 
 
 @NEEDS_KIRI
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A CI job on `ubuntu-20.04` has its APT packages offered for installation on the image's Ubuntu 24.04, with no "
-    "cause naming the job's release (F2, R3-24)"))
 def test_real_kiri_a_job_on_another_ubuntu_release_is_not_installed_on_the_image_s_release(pre):
     """Job `legacy`: `runs-on: ubuntu-20.04`, `apt-get install -y python3.8-dev`. Correct: the evaluator does not
     take a job of another release as runnable on the image; its step has a cause (the release), not `packages`."""
@@ -252,9 +246,6 @@ def test_real_kiri_a_job_on_another_ubuntu_release_is_not_installed_on_the_image
 
 
 @NEEDS_KIRI
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Step 7 runs the install of a CI job of `ubuntu-20.04` on the image's Ubuntu 24.04, and nothing it reports names "
-    "the job's release: no cause on the step, no gap of the run (F2, R3-24)"))
 def test_real_kiri_a_job_of_another_ubuntu_release_ends_with_a_cause_naming_its_release(pre, tmp_path):
     """The `legacy` suite's CI steps as step 7 takes them (`dynamic.ci_steps`), run as it runs them (`container.beside`
     and `run_in_container`). Correct: a gap or a cause names the job's release (20.04), whether the step is held back
@@ -301,9 +292,6 @@ def two_modules(pre):
 
 
 @NEEDS_KIRI
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "One module's CI package that APT cannot install fails the whole step-7 run, so another module with no CI never "
-    "starts and has no row (F2, R2-4 and R3-24)"))
 def test_real_kiri_one_module_s_ci_package_does_not_stop_another_module(two_modules):
     """`app.plan` and `app.observe` of `api` and `web` in one run. Correct: the failed install is an outcome of the
     step of `api` (`ci_step_failed`), the run is `ran`, and `web` is `ready`."""
@@ -374,9 +362,6 @@ def test_real_kiri_the_package_the_ci_declares_is_what_the_cmake_configure_lacks
 
 
 @NEEDS_KIRI
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A CI step's `apt-get install` of a package absent from Ubuntu 24.04 (`python3.8-dev`) is recorded as exited 0 "
-    "although the package is not installed (F2, R4-kiri2-1)"))
 def test_real_kiri_a_ci_package_absent_from_the_image_s_release_is_not_reported_installed(tmp_path):
     """The CI step `apt-get install -y python3.8-dev` given to a run as step 7 gives it; after Daodan's APT the
     preparation asks dpkg whether the package is there. Correct: APT fails (a cause naming the package), or the package
@@ -395,9 +380,12 @@ def test_real_kiri_a_ci_package_absent_from_the_image_s_release_is_not_reported_
             print("network_decisions", egress.answered(str(project)), flush=True)
     log = tail(tmp_path / "apt" / "prepare.log", 3000)
     installed = "DPKG=0" in log
-    assert installed or result.get("exit_code") not in (0, None) or "python3.8-dev" in str(result.get("cause")), {
-        "result": {k: result.get(k) for k in ("state", "exit_code", "cause")}, "steps": said.ci_steps,
-        "prepare_log": log}
+    assert result.get("exit_code") == 0, (result.get("cause"), log)
+    [status] = said.ci_steps
+    assert status["outcome"] == "exited" and (status["exit_code"] == 0) == installed, (status, log)
+    if not installed:
+        assert "python3.8-dev" in status["cause"]
+        assert "python3.8-dev" in json.dumps(dynamic._step_gaps(said.ci_steps))
 
 
 # ------------------------------------------------------------------------ what the CI reader keeps of a job
@@ -504,14 +492,16 @@ def test_an_offered_install_after_a_cd_runs_in_that_folder():
 @pytest.mark.parametrize("install", ["conda install -y pytest", "pipx install pytest", "pip3.11 install pytest"],
                          ids=["conda", "pipx", "versioned-pip"])
 def test_an_install_of_the_runner_is_not_the_test_step(install):
-    """The install, `sudo apt-get install -y jq`, then `pytest`. Correct: the test step is `steps.2` and `jq` is a
-    default step of the suite."""
-    facts, _ = workflows((CI, {"jobs": {"check": ubuntu(install, "sudo apt-get install -y jq", "pytest")}}),
-                         tests=[PYTEST])
-    tested = [step["declared_in"] for step in facts.get("ci_steps", ()) if step.get("test")]
-    plan = planned(facts)
-    assert tested == [f"{CI}#jobs.check.steps.2"] and any(step.get("packages") == ["jq"] for step in plan["steps"]), {
-        "test_steps": tested, "plan": plan}
+    """The test is always steps.2. Only a leading APT installation can precede the restore."""
+    apt = "sudo apt-get install -y jq"
+    for first, second in [(install, apt), (apt, install)]:
+        facts, _ = workflows((CI, {"jobs": {"check": ubuntu(first, second, "pytest")}}), tests=[PYTEST])
+        tested = [step["declared_in"] for step in facts.get("ci_steps", ()) if step.get("test")]
+        plan = planned(facts)
+        assert tested == [f"{CI}#jobs.check.steps.2"]
+        assert any(step.get("packages") == ["jq"] for step in plan["steps"]) == (first == apt)
+        if first != apt:
+            assert "jq" in json.dumps(plan["gaps"])
 
 
 def runner_job(script: str) -> dict:

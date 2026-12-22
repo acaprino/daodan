@@ -34,7 +34,9 @@ A run has two scripts in one container: `prepare`, which has the network behind 
 
 - [CI prerequisites](../adr/2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md) come from
   GitHub Actions and GitLab CI. A linked setup step follows its test. Unlinked installations and model proposals
-  require selection for the module. Kiri installs literal Ubuntu packages before the restore and retains the
+  require selection for the module. Kiri [checks each literal Ubuntu installation](../adr/2026-12-22-verify-apt-installs-within-their-ci-job.md)
+  with `dpkg-query` before the restore. An incompatible release or a preceding shell command
+  can prevent moving an installation. The affected step carries the reason. Kiri retains the
   prepared image for execution. Other selected commands run with the CI steps after the restore.
   BuildKit can also [offer literal APT requests](../adr/2026-12-22-offer-dockerfile-packages-only-by-explicit-selection.md)
   from a Dockerfile `RUN` instruction at its build context. These always require selection.

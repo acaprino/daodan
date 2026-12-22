@@ -2130,24 +2130,24 @@
     "DR-D1"
    ],
    "corsa": "su-richiesta",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "I Dockerfile ora offrono i pacchetti dichiarati senza selezione automatica. Confronto sui cinque progetti da 0 a 9 offerte su 10 siti. Resta fuori una sequenza con più pipe e aggiunta di un archivio. Restano da verificare i passi CI e l’esito di dpkg.",
+   "nota": "Chiusi gli otto casi F2. Su Ubuntu 24.04 la fase di preparazione verifica i nomi richiesti con dpkg-query. Se la release è incompatibile o l'ordine della CI conta, la causa resta accanto alla richiesta. Un errore non impedisce i controlli indipendenti. Rimangono visibili le offerte Dockerfile, solo su scelta.",
    "criteri": [
     {
      "testo": "I test F2 passano senza xfail",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Cinque casi F2 della CI nella prova Kiri da 7/7, due nelle prove sui pacchetti e uno Dockerfile nel giro 33. Nessun xfail F2."
     },
     {
      "testo": "Un pacchetto non installato arriva alla persona come causa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "python3.8-dev assente dopo uscita zero di APT. Il controllo dpkg restituisce il nome e il passo, l'altro modulo prosegue. Installazioni effettive in NormCap e Healthchecks."
     },
     {
      "testo": "Nessun test prima verde è rosso",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "259 superati con 19 xfail esterni. Recuperati 18 casi di prova obsoleti. Controlli aggiuntivi aggiornati sul wrapper e sui due eventi GitHub, 56 e 2 verdi."
     }
    ],
    "prove": [
@@ -2158,7 +2158,15 @@
     "https://modal.com/apps/alfio-caprino/main/ap-NrcxGQgnIrNaveWrusbFSv",
     "https://modal.com/apps/alfio-caprino/main/ap-kIWFTmG7ub7OFZo4dbrjvf",
     "https://modal.com/apps/alfio-caprino/main/ap-08CuSsqyp5hhFARCEGqakZ",
-    "https://modal.com/apps/alfio-caprino/main/ap-JWkz63o173BVJHJ9gOxwLL"
+    "https://modal.com/apps/alfio-caprino/main/ap-JWkz63o173BVJHJ9gOxwLL",
+    "benchmarks/minimum-product/w3.md#ci-system-packages",
+    "docs/adr/2026-12-22-verify-apt-installs-within-their-ci-job.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-pGXmDwkj7SdsuCKjsxOJIf",
+    "https://modal.com/apps/alfio-caprino/main/ap-3M4FG7itWlsE2jGWjvswrM",
+    "https://modal.com/apps/alfio-caprino/main/ap-AnX0hW9ZFU8TSgyrcqZlNG",
+    "https://modal.com/apps/alfio-caprino/main/ap-8qlZNW5e6TI2kzGMEbqUmv",
+    "https://modal.com/apps/alfio-caprino/main/ap-KBswJpFQZYixzbZdz8ikOE",
+    "https://modal.com/apps/alfio-caprino/main/ap-1c6eLK48W3629IvqWOvT5y"
    ],
    "madre": null,
    "storia": [
@@ -2167,6 +2175,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "I Dockerfile ora offrono i pacchetti dichiarati senza selezione automatica. Confronto sui cinque progetti da 0 a 9 offerte su 10 siti. Resta fuori una sequenza con più pipe e aggiunta di un archivio. Restano da verificare i passi CI e l’esito di dpkg."
+    },
+    {
+     "giro": 36,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Chiusi gli otto casi F2. Su Ubuntu 24.04 la fase di preparazione verifica i nomi richiesti con dpkg-query. Se la release è incompatibile o l'ordine della CI conta, la causa resta accanto alla richiesta. Un errore non impedisce i controlli indipendenti. Rimangono visibili le offerte Dockerfile, solo su scelta."
     }
    ]
   },
@@ -5664,6 +5678,17 @@
    "testa": "51cdb3b1fa406a1397b99a9d6934b06416c5fbaf",
    "eseguite": [
     "D07.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 36,
+   "data": "2026-12-22",
+   "testa": "90510a10e0dde85efab2844018f638155543ea2b",
+   "eseguite": [
+    "D07.6"
    ],
    "chiuse": [],
    "riparazione": false,

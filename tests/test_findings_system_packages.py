@@ -48,9 +48,6 @@ def planned(record: dict, gaps: list[dict], tests=(PYTEST,)) -> dict:
 
 # -------------------------------------------------------------------------------------------- APT names
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "An `apt-get install` is lifted ahead of the `add-apt-repository` and `apt-get update` the same step runs before "
-    "it, so the package is looked up in the image's sources, which do not have it (F2, C02.4, R1-A.2)"))
 def test_an_install_after_a_repository_command_is_not_lifted_ahead_of_it():
     """A step adds the deadsnakes PPA, updates and installs `python3.7-dev`, which only that PPA has. Correct: the
     install stays where the step writes it."""
@@ -69,9 +66,6 @@ def test_an_install_that_names_g_plus_plus_is_read():
     assert system_packages.extract("sudo apt-get install -y g++ cmake")[0] == ["g++", "cmake"]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Daodan's APT command accepts `l.b`, which apt-get reads as a regular expression when no package has that exact "
-    "name, and does not turn APT's patterns off (C08.17, R1-F.3)"))
 def test_a_name_apt_would_read_as_a_pattern_is_refused_or_patterns_are_off():
     """`install(["l.b"])`. Correct: it raises, or the command sets `APT::Cmd::Pattern-Only`."""
     try:
@@ -191,20 +185,18 @@ def fake_engine():
         case.doCleanups()
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "When APT cannot install one CI package the preparation exits 71 and the whole run fails: the tests' command is "
-    "never started, instead of the step failing alone with a `ci_step_failed` (F2, C02.1, R1-E.1)"))
-def test_a_failed_ci_package_does_not_cancel_the_tests():
-    """The fake engine answers the preparation that carries the APT install as the real wrapper does when `apt-get`
-    fails (its failure line, exit 71). Correct: the tests' command (`sleep 0`) still runs."""
+def test_a_failed_ci_package_does_not_cancel_the_tests(monkeypatch):
+    """Fail APT inside the real wrapper. A nonzero exit from the entire preparation is a different failure."""
     from daodan.core import container, preparation
+    monkeypatch.setattr(system_packages, "UPDATE", "true")
+    monkeypatch.setattr(system_packages, "install", lambda names: "false")
     with fake_engine() as (kit, case):
         patched = kit.FAKE_CLI.replace(
             '    elif command[:1] == ["exit"]:',
             '    elif command[:1] == ["sh"] and any("@@daodan-apt-" in word for word in command):\n'
-            '        import re\n'
-            '        print(re.search("@@daodan-apt-[0-9a-f]+ failed", " ".join(command)).group(0))\n'
-            '        sys.exit(71)\n'
+            '        import subprocess\n'
+            '        script = next(word for word in command if "@@daodan-apt-" in word)\n'
+            '        sys.exit(subprocess.run(["sh", "-c", script, "sh", "true"], timeout=10).returncode)\n'
             '    elif command[:1] == ["exit"]:')
         if patched == kit.FAKE_CLI:
             pytest.fail("setup: the fake engine's script changed; the APT failure cannot be simulated")
@@ -215,19 +207,55 @@ def test_a_failed_ci_package_does_not_cancel_the_tests():
         created = case.created()
     assert any(call[-2:] == ["sleep", "0"] for call in created), {
         "result": {key: result.get(key) for key in ("state", "exit_code", "cause")}, "ci_steps": said.ci_steps}
+    [status] = said.ci_steps
+    assert status["exit_code"] == 1 and "libgl1-mesa-glx" in status["cause"]
 
 
-def test_documents_that_a_gitlab_job_on_debian_installs_by_default_on_ubuntu():
-    """A GitLab job on `debian:bullseye` installs `python3-distutils` before `pytest`: the package is a default step
-    of the suite's run on Daodan's Ubuntu, with no cause naming the job's image."""
-    # Open decisions D1 (whether the job's release, here another distribution, chooses the image or only the check
-    # after the install) and D18 (whether the GitLab reader is measured on more projects or reduced to a gap).
+def test_a_debian_job_does_not_install_on_the_ubuntu_runner():
     doc = {"unit": {"image": "debian:bullseye", "before_script": ["apt-get install -y python3-distutils"],
                     "script": ["pytest"]}}
     facts = renovate._gitlab_steps(GITLAB, doc, [PYTEST], lambda _: None, set())
-    [step] = dynamic.ci_steps({"ci_steps": facts}, [PYTEST])["steps"]
-    assert step["packages"] == ["python3-distutils"]
-    assert not any("cause" in fact for fact in facts)
+    plan = dynamic.ci_steps({"ci_steps": facts}, [PYTEST])
+    assert not plan["steps"]
+    assert "debian:bullseye" in json.dumps(plan["gaps"])
+
+
+def test_an_inherited_image_keeps_its_private_reference_out_of_the_diagnostic():
+    doc = {"default": {"image": {"name": "registry.internal/group/${IMAGE}"}},
+           "unit": {"before_script": ["apt install libssl-dev"], "script": ["pytest"]}}
+    facts = renovate._gitlab_steps(GITLAB, doc, [PYTEST], lambda _: None, set())
+    plan = dynamic.ci_steps({"ci_steps": facts}, [PYTEST])
+    assert not plan["steps"] and "libssl-dev" in json.dumps(plan["gaps"])
+    assert "registry.internal" not in json.dumps(plan["gaps"])
+
+
+@pytest.mark.parametrize("release", ["ubuntu-22.04", "ubuntu-20.04"])
+def test_apt_reports_a_different_release_instead_of_running_there(release):
+    job = {"runs-on": release, "daodanUbuntu": True, "steps": [
+        {"daodanUbuntu": True, "run": line} for line in ("apt install libssl-dev", "pytest")]}
+    facts, gaps = read(WORKFLOW, {"jobs": {"check": job}}, [PYTEST])
+    plan = planned(facts, gaps)
+    assert not plan["steps"]
+    assert release in json.dumps(plan["gaps"])
+
+
+def test_a_step_after_repository_setup_is_not_moved_before_it():
+    record, gaps = workflow("sudo add-apt-repository ppa:team/packages", "apt install custom-tool", "pytest")
+    plan = planned(record, gaps)
+    assert not any(s.get("packages") for s in plan["steps"])
+    assert any("custom-tool" in s.get("run", "") for s in plan["steps"]) or "custom-tool" in json.dumps(plan["gaps"])
+
+
+def test_apt_after_a_guard_is_not_moved_before_it():
+    for prefix in ("curl -sf example.org | sh", "test -e /flag || exit 0", "prepare && true"):
+        script = prefix + "\napt-get install libssl-dev"
+        assert system_packages.extract(script) == ([], script)
+
+
+def test_an_index_refresh_before_an_install_still_moves_with_it():
+    record, gaps = workflow("sudo apt-get update", "apt install libssl-dev", "pytest")
+    plan = planned(record, gaps)
+    assert [s["packages"] for s in plan["steps"] if s.get("packages")] == [["libssl-dev"]]
 
 
 def test_documents_that_an_install_the_ci_lets_fail_is_a_default_step():

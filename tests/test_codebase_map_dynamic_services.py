@@ -209,8 +209,10 @@ def test_unresolved_gitlab_runner_syntax_and_multiline_actions_expressions_stay_
     variables, computed, _ = renovate._variables({"A": "${VALUE:-fallback}", "B": "$1", "C": "$$price"}, {})
     assert variables == {"A": "${VALUE:-fallback}", "B": "$1", "C": "$price"}
     assert computed == ["A", "B"]
-    step = renovate._step_fact("ci", {"run": "echo ${{\n secrets.KEY\n }}"}, ".", {}, None)
+    step = renovate._step_fact("ci", {"daodanUbuntu": True, "run": "echo ${{\n secrets.KEY\n }}"}, ".", {}, None)
     assert "CI expression" in step["cause"] and "KEY" not in step["cause"] and "run" not in step
+    missing = renovate._step_fact("ci", {"run": "echo missing"}, ".", {}, None)
+    assert missing["cause"] == renovate.UNRESOLVED and "run" not in missing
 
 
 def test_a_malformed_service_registry_is_a_gap():
@@ -426,14 +428,17 @@ def test_a_step_that_starts_docker_compose_is_a_fact_with_where_it_runs_and_its_
         "env": {"TOKEN": "${{ secrets.T }}"}, "steps": [
             {"run": "docker compose -f stack.yml up -d api", "env": {"TAG": 1}},
             {"run": 'docker compose -f "$STACK" up -d', "working-directory": "."}]}}}
-    out = read_services(tmp_path, f".github/workflows/test-backend.yml\n{json.dumps(BACKEND)}\n"
-                                  f".github/workflows/e2e.yml\n{json.dumps(other)}\n")
+    out = read_services(tmp_path, f".github/workflows/test-backend.yml\n{json.dumps(ubuntu_fixture(BACKEND))}\n"
+                                  f".github/workflows/e2e.yml\n{json.dumps(ubuntu_fixture(other))}\n")
     assert out["facts"]["compose"] == [UP, {
         "declared_in": ".github/workflows/e2e.yml#jobs.e2e.steps.0", "cwd": "deploy",
         "argv": ["docker", "compose", "-f", "stack.yml", "up", "-d", "api"], "env": {"MODE": "ci", "TAG": "1"},
         "job_env": {"MODE": "ci", "TOKEN": "${{ secrets.T }}"}}]
-    [gap] = out["gaps"]
+    [gap] = [row for row in out["gaps"] if row["kind"] == "compose_not_read"]
     assert (gap["kind"], gap["path"]) == ("compose_not_read", ".github/workflows/e2e.yml#jobs.e2e.steps.1")
+    [computed] = [row for row in out["gaps"] if row is not gap]
+    assert (computed["kind"], computed["path"]) == (
+        "model_partial", ".github/workflows/test-backend.yml#jobs.test-backend.steps.6")
     assert 'docker compose -f "$STACK" up -d' in gap["detail"]
     with context_of(tmp_path / "b", {"package.json": "{}\n", ".github/workflows/t.yml": "run: docker compose up\n"}) \
             as context:
@@ -632,6 +637,14 @@ FASTAPI_SCRIPTS = {  # fastapi/full-stack-fastapi-template's, at the commit of B
                                'tests/\ncoverage report\ncoverage html --title "${@-coverage}"\n'}
 
 
+def ubuntu_fixture(doc):
+    """Supply the Actions verdicts assumed by these Ubuntu fixtures. Conditional steps remain unresolved."""
+    jobs = {key: {**job, "daodanUbuntu": True, "steps": [
+        {**step, "daodanUbuntu": None if "if" in step else True} for step in job["steps"]]}
+        for key, job in doc["jobs"].items()}
+    return {**doc, "jobs": jobs}
+
+
 def read_steps(tmp_path, files: dict, tests: list[dict], workflows: dict) -> dict:
     """What the workflow reader states of `workflows` (`{path: document}`, as Renovate's YAML library prints them)
     for a project of `files` whose `tests` entries the readers before it state."""
@@ -639,7 +652,8 @@ def read_steps(tmp_path, files: dict, tests: list[dict], workflows: dict) -> dic
         context.stated = {"tests": tests}
         commands = renovate.commands(context)
         report = {"repositories": {"local": {"packageFiles": {}}}}
-        printed = "".join(f"{path}\n{json.dumps(doc)}\n" for path, doc in workflows.items())
+        printed = "".join(f"{path}\n{json.dumps(ubuntu_fixture(doc) if 'jobs' in doc else doc)}\n"
+                          for path, doc in workflows.items())
         return renovate.read(context, commands, [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""},
                                                  {"returncode": 0, "stdout": printed, "stderr": ""}])
 
@@ -657,8 +671,14 @@ def test_the_steps_a_job_runs_before_its_tests_are_facts_with_where_and_how_gith
              {"root": ".", "runner": "jest", "declared_in": "package.json#scripts.frontend:test"},
              {"root": "backend", "runner": "pytest", "declared_in": "backend/pyproject.toml"}]
     files = {"package.json": json.dumps({"scripts": TUDUDI_SCRIPTS}), **FASTAPI_SCRIPTS}
-    out = read_steps(tmp_path, files, tests, {".github/workflows/ci.yml": CI,
-                                              ".github/workflows/test-backend.yml": BACKEND})
+    # The real workflow appends a computed argument. It cannot authorize the script until resolved.
+    path = ".github/workflows/test-backend.yml"
+    original = read_steps(tmp_path / "computed", files, tests, {path: BACKEND})
+    assert not any(step.get("test") for step in original["facts"].get("ci_steps", ()))
+    assert original.get("gaps"), original
+    backend = ubuntu_fixture(BACKEND)
+    backend["jobs"]["test-backend"]["steps"][6]["run"] = 'uv run bash scripts/tests-start.sh "Coverage for abc"'
+    out = read_steps(tmp_path / "resolved", files, tests, {".github/workflows/ci.yml": CI, path: backend})
     assert out["facts"]["ci_steps"] == [*TUDUDI_STEPS, {
         "declared_in": ".github/workflows/ci.yml#jobs.test.steps.5", "tests": "package.json#scripts.test",
         "name": "Run backend tests", "test": True, "env": {"DATABASE_URL": DATABASE_URL}}, {
@@ -666,7 +686,7 @@ def test_the_steps_a_job_runs_before_its_tests_are_facts_with_where_and_how_gith
         "name": "Migrate DB", "cwd": "backend", "run": "uv run bash scripts/prestart.sh"}, {
         "declared_in": ".github/workflows/test-backend.yml#jobs.test-backend.steps.6", "tests": "backend/pyproject.toml",
         "name": "Run tests", "test": True, "env": {"FASTAPI_ENV": "development"}}]
-    assert "gaps" not in out
+    assert "gaps" not in out, out.get("gaps")
 
 
 def test_a_step_before_the_tests_that_daodan_does_not_run_is_a_fact_with_its_cause(tmp_path):
@@ -696,7 +716,7 @@ def test_a_step_before_the_tests_that_daodan_does_not_run_is_a_fact_with_its_cau
                                   "SHA": "$GITHUB_SHA"}, "computed": ["SHA"]}  # a value the shell computes
     assert facts["7"] == {"declared_in": path + "7", "tests": "package.json#scripts.test", "name": "Build", "cwd": ".",
                           "run": "npm run build", "env": {"TOKEN": "x", "MODE": "ci"}, "shell": "bash"}
-    for number, said in (("2", "actions/cache@v4"), ("3", "github.event_name == 'push'"),
+    for number, said in (("2", "actions/cache@v4"), ("3", renovate.UNRESOLVED),
                          ("4", "CI expression"), ("5", "pwsh"), ("6", "docker compose exec")):
         assert said in facts[number]["cause"] and "run" not in facts[number], (number, facts[number])
     assert facts["3"]["name"] == "Seed"
@@ -1462,7 +1482,7 @@ def test_on_the_host_the_readers_start_no_program_and_run_nothing_of_the_project
     leave = f'touch "{mark.as_posix()}"'
     files = {"package.json": json.dumps({"scripts": {"pretest": "bash scripts/ci.sh", "test": "jest"}}),
              "scripts/ci.sh": f"#!/bin/sh\n{leave}\ndocker compose up -d db\n", ".github/workflows/ci.yml": WORKFLOW}
-    workflow = {"jobs": {"test": {"steps": [{"run": "bash scripts/ci.sh"}, {"run": "npm test"}]}}}
+    workflow = ubuntu_fixture({"jobs": {"test": {"steps": [{"run": "bash scripts/ci.sh"}, {"run": "npm test"}]}}})
     config = {"services": {"db": {"image": "postgres:16", "healthcheck": {"test": ["CMD-SHELL", leave]},
                                   "command": ["sh", "-c", leave]}}}
     refused = mock.Mock(side_effect=AssertionError("a program started on the host"))
@@ -1492,7 +1512,8 @@ def test_a_command_source_reads_what_the_sources_before_it_state(tmp_path):
                                                        "phase": "execute"}],
                             read=lambda context, commands, results: {"facts": {"compose": [UP]}})
     later = SimpleNamespace(NAME="later", VERSION="1", RANK="model",
-                            commands=lambda context: seen.update(context.stated) or None)
+                            commands=lambda context: seen.update(context.stated) or None,
+                            read=lambda *_: pytest.fail("no command needs a model result"))
     with context_of(tmp_path, {"package.json": "{}\n"}) as context:
         premap.derive(context.manifest, context.store, sources=[first, later],
                       runner=lambda commands: [{"returncode": 0, "stdout": "", "stderr": "", "root": "/work"}])

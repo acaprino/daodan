@@ -7,6 +7,7 @@ APT and dpkg have no worker pool to size. They share the preparation's cgroup, t
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import posixpath
 import shlex
@@ -39,17 +40,15 @@ def requested(words: list[str]) -> list[str] | None:
 
 
 def extract(script: str) -> tuple[list[str], str]:
-    """Move literal APT commands ahead of the restore. Keep the rest of a mixed CI step byte for byte."""
+    """Move only a leading sequence of literal APT commands. A preceding command can change the repositories."""
     from daodan.core.premap import shell
     names, ranges = [], []
-    for group in shell.direct_commands(script):
-        # In a && chain, lift only the install prefix. A preceding command could be a guard.
-        for node, words in group:
-            packages = requested(words)
-            if packages is None:
-                break
-            names.extend(packages)
-            ranges.append((node.start_byte, node.end_byte))
+    for node, words in itertools.chain.from_iterable(shell.direct_commands(script, prefix=True)):
+        packages = requested(words)
+        if packages is None:
+            break
+        names.extend(packages)
+        ranges.append((node.start_byte, node.end_byte))
     if not ranges:
         return [], script
     text = script.encode()
@@ -67,7 +66,16 @@ def install(names: list[str]) -> str:
     """Only trusted fixed arguments and package identifiers reach the installer."""
     if not names or not all(map(_package_name, names)):
         raise ValueError("Invalid APT package selection")
-    return f"{APT} -q install -y --no-install-recommends --no-remove {shlex.join(list(dict.fromkeys(names)))}"
+    words = shlex.join(list(dict.fromkeys(names)))
+    return f"{APT} -o APT::Cmd::Pattern-Only=true -q install -y --no-install-recommends --no-remove {words}"
+
+
+def checked_install(names: list[str]) -> str:
+    """APT can exit zero for a name with no exact match. Check dpkg's state inside this step's subshell."""
+    command = install(names)
+    return (f"({command} && for pkg in {shlex.join(list(dict.fromkeys(names)))}; do "
+            """state=$(/usr/bin/dpkg-query -W -f='${db:Status-Status}' -- "$pkg") && """
+            '[ "$state" = installed ] || { echo "Package not installed: $pkg" >&2; exit 1; }; done)')
 
 
 # Other installers run as literal argument vectors at the usual CI step boundary, only on the person's choice.
