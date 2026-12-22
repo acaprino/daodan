@@ -42,8 +42,8 @@ match the contract; part of the entries is established outside the step:
   called outside the pipeline (`flow_questions`, `system_brief`, `mcp_service`, the command line of `flows`). Their
   rows are kept in `entry-candidates.json`, never in `entry-points.json`, and are read again only when that file's
   key is stale (`entries._stored_rows`).
-- **The union of the sources is made with the links** (`entry_points.one_entry`, called by `flows.link_facts`), not
-  in the record.
+- **The union of the sources is made with the links** (`entry_points.one_entry` and `flows._read_once`, called by
+  `flows.link_facts`), not in the record.
 - **Template events are bound with the links.** `angular.bind` runs in `entries.compiled`, not in the step.
 - **Declared entries live in `entry-points.json`.** A separate `entry-candidates.json` holds syntax candidates.
   `flow_entries.evidence` derives declarations from `premap.json` only if a matching Step 6 copy is unavailable.
@@ -103,6 +103,18 @@ The record is not the last word on the entries. When the links are made (`flows.
   **Example.** In the same file Next.js finds `GET /api/orders/[id]` and Noir finds `GET /api/orders/:id`. These are
   two spellings of one route, so you see one entry, the one from Next.js. If Noir also finds a `DELETE` there, that
   is a second entry, because Next.js did not report it.
+
+- `flows._read_once` does the same across the syntax readers and the rules, whose rows carry less. It drops a route
+  with no path where a tool declares a route with its path on the same function, and the row a rule gives where a
+  reader has the same function at the same place. Two routes of one function that a tool declares stay two. If the
+  tool finds only one of them, the other gives no entry of its own: the function and its flow stay.
+
+  **Example.** Noir finds `POST /orders` on `create_order`, and the decorator reader sees `@app.post` above the same
+  function. You see one entry, `POST /orders`. For `refund_order`, which Noir missed, you see the decorator's entry,
+  without the path.
+
+  **Example.** The page calls `form.addEventListener('submit', sendOrder)`. The syntax reader finds it and a link rule
+  names it too. You see one control. If `sendOrder` is also bound to a menu, that is a second one.
 
 - `entries.compiled` puts the rows of Angular's compiler in place of the tree reader's at the same events and binds
   them (`angular.bind`). Astro's rows are added as they are: each carries a gap and is bound to no function.

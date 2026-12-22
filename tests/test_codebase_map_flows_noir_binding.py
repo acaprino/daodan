@@ -423,7 +423,8 @@ def test_no_node_and_no_edge_changes_but_those_of_the_closures_noir_cites_as_rou
 
     def rest(links):
         return {(e["symbol"], e["kind"], e["site"]) for e in links["entries"] if e.get("reader") != "noir"}
-    assert rest(quiet) == rest(said)  # the entries the rule gave are the same
+    # the entries the rule gave are the same, less the one Noir declares on the same function: one route, and Noir's row says its path
+    assert rest(quiet) - rest(said) == {("routes/ruled.js::GET /ruled", "rotta", "routes/ruled.js:3")} and rest(said) <= rest(quiet)
     assert [g for g in quiet["gaps"] if g["site"].startswith("routes/other")] == [g for g in said["gaps"] if g["site"].startswith("routes/other")]
     [ruled] = [e for e in said["entries"] if e.get("reader") == "noir" and e["path"] == "/api/ruled"]
     assert ruled["symbol"] == "routes/ruled.js::GET /ruled"  # the rule's name for the closure Noir cites too

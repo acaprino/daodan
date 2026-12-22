@@ -4358,7 +4358,7 @@
    "corsa": "si",
    "stato": "fatta",
    "attende": null,
-   "nota": "22 dicembre 2026. Una corsa per progetto, preparata su Modal e disegnata con openrouter-mistral-5-nano. Bank of Anthos: 11 nodi su 47 e 0 flussi su 26. Linkding: 0 su 55 e 0 su 26, perché Daodan non chiedeva le parti quando nessun flusso era provato. Ora le chiede sempre, ma le due mappe non sono state rifatte. Restano quattro correzioni: le regole che non trovano chiamate, «in» scritto come testo, le rotte lette due volte e il punteggio dei flussi.",
+   "nota": "22 dicembre 2026. Una corsa per progetto, preparata su Modal e disegnata con openrouter-mistral-5-nano. Bank of Anthos: 11 nodi su 47 e 0 flussi su 26. Linkding: 0 su 55 e 0 su 26, perché Daodan non chiedeva le parti quando nessun flusso era provato. Ora le chiede sempre. Corrette anche le regole che non trovano chiamate, «in» scritto come testo, gli ingressi letti due volte e il nome delle funzioni annidate nel punteggio, che porta Bank of Anthos a 12 su 47. Le due mappe non sono state rifatte. Resta da decidere la domanda sui flussi tra le parti.",
    "criteri": [
     {
      "testo": "Per ogni prova registrare nodi e flussi trovati, precisione, effetti raggiunti, arresti e costo",
