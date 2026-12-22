@@ -7,8 +7,8 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**22 dicembre 2026 · base `develop` a `b4b821497`.** Delle 60 attività principali del prodotto minimo, 39 sono chiuse.
-Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, 5 in W3, 4 in W4 e 8 in W5.
+**22 dicembre 2026 · base `develop` a `c67e4a23c`.** Delle 60 attività principali del prodotto minimo, 40 sono chiuse.
+Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, 4 in W3, 4 in W4 e 8 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
 [D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).

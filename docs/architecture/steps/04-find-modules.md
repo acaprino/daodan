@@ -225,6 +225,11 @@ The graph digest includes workspace, package and gap facts so a completed model 
 
 ### Static manifest declarations
 
+`documented_setup` checks Markdown README code blocks for a single literal
+shell invocation of a local script. A matching snapshot entry supplies its
+digest. The source records a cited, optional preparation for that folder
+without inspecting script output. See the [selection rule](../../adr/2026-12-22-offer-local-setup-scripts-by-citation-and-content.md).
+
 Both scans read the following declarations from syntax trees. A computed value outside the supported literals
 leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manifest never executes it.
 

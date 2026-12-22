@@ -1,0 +1,43 @@
+# Offer local setup scripts by citation and content
+
+- **Status:** Accepted
+- **Date:** 2026-12-22
+
+## Context
+
+A suite may need generated fixtures or downloaded resources. Package
+installation alone cannot describe this requirement. The same shell
+command in a README can also be an example or an operation the reader
+does not intend to run.
+
+## Decision
+
+Use the existing preparation offers and execution steps for setup. A
+Markdown README can offer a single literal invocation of `sh` or `bash`
+with a local script. Require an indented or fenced code block, a
+relative file in the snapshot below the documenting folder, and no
+other arguments, redirects or chained commands. Read syntax using
+the pinned Markdown and Bash grammars. Never infer commands from prose.
+
+Keep the README location on the offer. Bind the selection to its
+folder, command, citation and the script's source digest. Recompute
+against the current snapshot before using a saved choice. An offer
+is off by default for tests and starts. A chosen command runs as
+project code in Kiri and follows the same network and failure policy
+as other selected steps. An unreadable manifest or a failed step
+keeps its diagnostic.
+
+A CI prerequisite still belongs to its suite. A declared Compose
+service remains a service with a separate lifetime and selection.
+Do not turn a service into a shell command or a technical module
+solely to express a dependency. A model suggestion must still pass
+the existing command validation. It grants no authorization.
+
+## Consequences
+
+Changing the cited file at a fixed path invalidates the choice. The
+digest covers the script itself. It does not describe every input the
+script may read, so isolation remains necessary. Nonliteral examples
+and unrecognized script forms supply no runnable evidence.
+See the [selection tests](../../tests/test_documented_preparations.py)
+and [isolated preparation tests](../../tests/test_findings_requirements.py).

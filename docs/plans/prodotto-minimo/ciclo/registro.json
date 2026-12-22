@@ -2297,24 +2297,24 @@
     "DR-D9"
    ],
    "corsa": "su-richiesta",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "F11. Due avvii desktop Python prima bloccati diventano pronti. Ubuntu conferma 3 origini su 4, la quarta resta scoperta. Resta da verificare la preparazione dichiarata nei README e in CI.",
+   "nota": "F11. I dati e il setup documentati si offrono per cartella con conferma vincolata al contenuto. I servizi restano sotto la gestione di Kiri. Nessuna estensione ai comandi del modello.",
    "criteri": [
     {
      "testo": "I test F11 che non dipendono dal modello passano senza xfail",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Kiri passa tutti gli 8 controlli senza modello e il generatore scelto in una seconda esecuzione. La suite CI scarica i dati e li ritrova."
     },
     {
      "testo": "Gli altri restano xfail con la causa aggiornata",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Un solo xfail F11 sul giudizio del modello. La causa spiega il vincolo della proposta alla fonte, la validazione non è stata ampliata."
     },
     {
      "testo": "Nessun test prima verde è rosso",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "265 test superati nella suite estesa. Aggiornato l'elenco dei lettori, l'unico test fallito torna verde insieme ai tre test sulle offerte."
     }
    ],
    "prove": [
@@ -2324,7 +2324,13 @@
     "https://modal.com/apps/alfio-caprino/main/ap-aYkVIRIanooOEo0DFZDQJQ",
     "https://modal.com/apps/alfio-caprino/main/ap-Ko0xn5WQV0goVrcbIkcvL2",
     "https://modal.com/apps/alfio-caprino/main/ap-jvPdesr0nGECy5u4Cnrh7V",
-    "https://modal.com/apps/alfio-caprino/main/ap-uatqgKIJYtRrKsLNHvWtxI"
+    "https://modal.com/apps/alfio-caprino/main/ap-uatqgKIJYtRrKsLNHvWtxI",
+    "docs/adr/2026-12-22-offer-local-setup-scripts-by-citation-and-content.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-hTHmt8h23ACAXsH6eyX19e",
+    "https://modal.com/apps/alfio-caprino/main/ap-EP7Rhz4miHzbfoEi0nZVxn",
+    "https://modal.com/apps/alfio-caprino/main/ap-oNb61BaynrODsBUyhv0C0L",
+    "https://modal.com/apps/alfio-caprino/main/ap-WBtRM9XFOoeH8xiA4vfTnR",
+    "https://modal.com/apps/alfio-caprino/main/ap-1O1zYqJumF2DIzNwx9aYNQ"
    ],
    "madre": null,
    "storia": [
@@ -2333,6 +2339,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "F11. Due avvii desktop Python prima bloccati diventano pronti. Ubuntu conferma 3 origini su 4, la quarta resta scoperta. Resta da verificare la preparazione dichiarata nei README e in CI."
+    },
+    {
+     "giro": 41,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "F11. I dati e il setup documentati si offrono per cartella con conferma vincolata al contenuto. I servizi restano sotto la gestione di Kiri. Nessuna estensione ai comandi del modello."
     }
    ]
   },
@@ -2684,7 +2696,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 41,
+     "giro": 42,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Due flussi etichettati dal gesto al dato, su Robot Shop e Linkding, ciascuno con un controllo negativo in cui la conferma appare e l’effetto manca. Letti dal sorgente ai commit fissati. Nessuna corsa: le osservazioni sono di D11.3 e D08.3."
@@ -2738,7 +2750,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 41,
+     "giro": 42,
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "22 dicembre 2026. PR #162. Le destinazioni che una chiamata lascia aperte restano nel grafo come candidate. I percorsi che le incontrano non risultano più completi. Sulle 20 chiamate nessuna destinazione persa e 10 siti aperti su 10 segnalati. Un puntatore a funzione di cJSON resta senza segno nel grafo. Mancano il confronto con i grafi di riferimento e le osservazioni di D07.4."
@@ -3040,7 +3052,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 41,
+     "giro": 42,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. I tre formati mancati sono seguiti in ogni canale. Un archivio PKCS#12 si riconosce dai primi byte e resta fuori da revisione, pagina e file di progetto. Restano scoperte e scritte nel README le chiavi PEM in base64 su più righe, i keystore Java e i PKCS#12 in base64 dentro un testo."
@@ -3122,7 +3134,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 41,
+     "giro": 42,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Su due revisioni reali di Actual, Linkding e del viewer nessun oggetto con la riga ancora riconoscibile perde l’identità e nessuna identità passa a un altro oggetto. I flussi conservati passano da 31 a 109 su 117. Le 21 chiamate ambigue restano separate. La misura con gli analizzatori in container è pronta e aspetta una richiesta di corsa."
@@ -3203,7 +3215,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 41,
+     "giro": 42,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Tre compiti su Linkding con soluzione di riferimento, giudice automatico e regola di decisione scritti prima di ogni corsa. Nessuna corsa con un modello: il confronto è D15.3."
@@ -3280,7 +3292,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 41,
+     "giro": 42,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Misura fatta nella sessione cloud, senza corsa a pagamento. Nessun primo grafo dei 238 riferimenti arriva al limite. I quattro con più archi si disegnano entro 2 secondi. Sui grafi sintetici con circa 2,3 archi per nodo si disegnano 315 nodi, e 360 solo in un caricamento su cinque. Il numero di nodi da solo non lo decide: Tududi con tutti i gruppi aperti ha 476 nodi e si disegna. Il tempo che cresce è quello di ELK. L’archivio denso chiede circa un minuto e resta non disegnato."
@@ -3737,7 +3749,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 41,
+     "giro": 42,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Prima dell’apertura di W7, perché non dipende da altro. Risposte del pianificatore riprodotte senza macchine: 97 identificatori su 100 tenuti e tre scartati con la causa. Le 30 risposte del pilota salvato lasciano ogni avvio nativo al suo posto. Senza container Cargo e Compose non sono letti."
@@ -3879,7 +3891,7 @@
    "madre": null,
    "storia": [
     {
-     "giro": 41,
+     "giro": 42,
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. PR #162. Prima dell’apertura di W7, perché non dipende da altro. Il modello ha ricevuto un errore su 132 e nessuna risposta poteva correggerlo. 80 errori senza contesto sufficiente, 34 senza domanda, 17 in un modulo mai chiesto. Prima di D21.2 va deciso se le varianti hanno senso con queste domande."
@@ -5301,8 +5313,8 @@
    "blocca": [
     "D07.8"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Un requisito può preparare anche dati o ambiente. Lo script locale documentato si offre solo alla cartella interessata e richiede una scelta legata al suo contenuto. La CI conserva i passi del test. I servizi Compose restano dichiarazioni selezionabili gestite da Kiri. Il modello non può autorizzare comandi. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
   },
   {
    "sigla": "DR-D10",
@@ -5920,6 +5932,17 @@
    "n": 41,
    "data": "2026-12-22",
    "testa": "b4b8214976187f16a7371f7eb321878ef04a7ac6",
+   "eseguite": [
+    "D07.8"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 42,
+   "data": "2026-12-22",
+   "testa": "c67e4a23cca399ed664875b781efea1ba225232f",
    "eseguite": [
     "D08.1",
     "D08.2",
