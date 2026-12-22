@@ -1357,9 +1357,9 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. PR #155. Risoluzioni npm distinte, fonti private e versioni assenti coperte dai test. Su Bruno le tre firme restano identiche. Il confronto comune perde sette unità in altri due progetti.",
+   "nota": "La misura finale conserva tutti i moduli e i legami già corretti. Su 15 progetti sono confrontabili 44 mappe complete su 45 tentativi e 45 rapide. In Polar due mappe identiche, un tentativo e una ripetizione separata interrotti dal trasporto.",
    "criteri": [
     {
      "testo": "Un test mostra che una dipendenza condivisa da due moduli conserva le due risoluzioni",
@@ -1373,8 +1373,8 @@
     },
     {
      "testo": "La misura di D04.1 non peggiora",
-     "stato": "da-corsa",
-     "prova": "Restano le perdite di Hono e Polar nel confronto comune. Non attribuite al lettore delle versioni. benchmarks/module-discovery/w2/README.md"
+     "stato": "provato",
+     "prova": "Nessun peggioramento di precisione, richiamo e attribuzione dei file in entrambe le modalità. Firma identica fra le ripetizioni complete di ogni progetto."
     }
    ],
    "prove": [
@@ -1382,7 +1382,11 @@
     "https://github.com/acaprino/daodan/actions/runs/50889143825",
     "https://github.com/acaprino/daodan/actions/runs/50889143890",
     "benchmarks/module-discovery/w2/README.md",
-    "benchmarks/module-discovery/w2/comparison.jsonl"
+    "benchmarks/module-discovery/w2/comparison.jsonl",
+    "benchmarks/module-discovery/w2/README.md#full-comparison-after-the-fixes",
+    "benchmarks/module-discovery/w2/final.jsonl",
+    "benchmarks/module-discovery/w2/readers.jsonl",
+    "benchmarks/module-discovery/w2/fast.jsonl"
    ],
    "madre": null,
    "storia": [
@@ -1391,6 +1395,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. PR #155. Risoluzioni npm distinte, fonti private e versioni assenti coperte dai test. Su Bruno le tre firme restano identiche. Il confronto comune perde sette unità in altri due progetti."
+    },
+    {
+     "giro": 34,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "La misura finale conserva tutti i moduli e i legami già corretti. Su 15 progetti sono confrontabili 44 mappe complete su 45 tentativi e 45 rapide. In Polar due mappe identiche, un tentativo e una ripetizione separata interrotti dal trasporto."
     }
    ]
   },
@@ -1408,9 +1418,9 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. PR #155. F12 verde. Su 690 combinazioni lettore e progetto il router ne salta 133. W1 non conserva i conteggi completi. Rimane il vincolo sulle perdite.",
+   "nota": "Ripetuta W1 per i lettori effettivamente eseguiti. Le quindici firme di W1 coincidono con quelle storiche. Restano 4 lettori in errore e 1 in attesa in entrambe le revisioni.",
    "criteri": [
     {
      "testo": "Il test di F12 è verde",
@@ -1419,13 +1429,13 @@
     },
     {
      "testo": "La misura di D04.1 prima e dopo riporta strumenti eseguiti, scansioni evitate, moduli e dipendenze recuperati o persi",
-     "stato": "aperto",
-     "prova": "158 lettori eseguiti con esito positivo. La selezione precedente sugli stessi segnali ne terrebbe 540 contro 557. Mancano le attivazioni storiche di W1. benchmarks/module-discovery/w2/README.md"
+     "stato": "provato",
+     "prova": "Su 690 coppie lettore/progetto i lettori riusciti salgono da 155 a 157 e quelli evitati scendono da 150 a 133. Delle 17 nuove selezioni, 15 risultano non necessarie e 2 eseguite in Bruno. Recuperati 50 moduli e 135 legami."
     },
     {
      "testo": "Nessun caso prima corretto è perso",
-     "stato": "da-corsa",
-     "prova": "Le dipendenze corrette passano da 452 a 542. Sette unità prima corrette mancano in Hono e Polar. benchmarks/module-discovery/w2/README.md"
+     "stato": "provato",
+     "prova": "Nessun lettore riuscito, modulo o legame corretto perso. Su percorsi comuni 3.168 attribuzioni corrette recuperate e nessuna persa. Sei ingressi e due uscite dal conteggio dei file spiegati a parte."
     }
    ],
    "prove": [
@@ -1436,7 +1446,10 @@
     "benchmarks/module-discovery/w2/comparison.jsonl",
     "benchmarks/module-discovery/w2/README.md#fast-scans",
     "benchmarks/module-discovery/w2/fast.jsonl",
-    "benchmarks/module-discovery/compare_waves.py"
+    "benchmarks/module-discovery/compare_waves.py",
+    "benchmarks/module-discovery/w2/README.md#full-comparison-after-the-fixes",
+    "benchmarks/module-discovery/w2/final.jsonl",
+    "benchmarks/module-discovery/w2/readers.jsonl"
    ],
    "madre": null,
    "storia": [
@@ -1451,6 +1464,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. F12 verde. Scansione rapida su 15 progetti con tre ripetizioni identiche per progetto. Da 106 a 123 moduli corretti, invariati i 130 collegamenti. Zero perdite. Modelli in attesa da 81 a 82, si aggiunge uv-pip in Bruno. Nella prima misura completa il router salta 133 lettori su 690. Verificare anche la selezione sul codice W1 e le perdite nelle mappe complete."
+    },
+    {
+     "giro": 34,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Ripetuta W1 per i lettori effettivamente eseguiti. Le quindici firme di W1 coincidono con quelle storiche. Restano 4 lettori in errore e 1 in attesa in entrambe le revisioni."
     }
    ]
   },
@@ -1470,9 +1489,9 @@
     "DR-D7"
    ],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. PR #155. pnpm, Yarn e Bun usano i modelli ufficiali. Il lettore aggiornato ritrova quattro delle sette dichiarazioni perse e 44 legami sui dati salvati. Mancano tre unità di Polar e la conferma sul grafo completo.",
+   "nota": "Il confronto finale sui monorepo conserva le identità tecniche. In Hono tornano i tre moduli mancanti al primo tentativo. Polar supera la misura iniziale.",
    "criteri": [
     {
      "testo": "I test F7 passano senza xfail",
@@ -1481,8 +1500,8 @@
     },
     {
      "testo": "La misura di D04.1 sui monorepo migliora o resta uguale",
-     "stato": "da-corsa",
-     "prova": "Hono passa da 19 a 16 unità attese e Polar da 78 a 77 con tre nuove unità Terraform. Le prove sul lettore successivo restano separate. benchmarks/module-discovery/w2/README.md"
+     "stato": "provato",
+     "prova": "Confronto completo con W1. Hono 19/20 moduli e 16/18 legami. Polar 81/83 moduli e 138/141 legami. Nessuna perdita confermata fra i 15 progetti."
     },
     {
      "testo": "Nessun progetto npm cambia risultato",
@@ -1501,7 +1520,11 @@
     "benchmarks/module-discovery/w2/manager-probes.jsonl",
     "benchmarks/module-discovery/manager_probe.py",
     "tests/test_w2_modules.py",
-    "tests/fixtures/premap/outputs/local_deps.json"
+    "tests/fixtures/premap/outputs/local_deps.json",
+    "benchmarks/module-discovery/w2/README.md#full-comparison-after-the-fixes",
+    "benchmarks/module-discovery/w2/final.jsonl",
+    "benchmarks/module-discovery/w2/readers.jsonl",
+    "benchmarks/module-discovery/w2/fast.jsonl"
    ],
    "madre": null,
    "storia": [
@@ -1522,6 +1545,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. Sui grafi completi di tre progetti tornano quattro delle sette dichiarazioni perse e 44 legami. Su otto progetti il confronto di 18 coppie di risposte di pnpm mostra quando interrogare la sola radice. Verificare su tutte le mappe il nuovo criterio, le tre unità di Polar e la proprietà dei file."
+    },
+    {
+     "giro": 34,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Il confronto finale sui monorepo conserva le identità tecniche. In Hono tornano i tre moduli mancanti al primo tentativo. Polar supera la misura iniziale."
     }
    ]
   },
@@ -1622,9 +1651,9 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. PR #155. C04 elimina due unità spurie. C08 recupera 13 appartenenze. C16 recupera due legami su tre. In Polar l'omonimia del pacchetto SDK lascia un legame irrisolto. Su 75 revisioni manca un secondo caso.",
+   "nota": "Risolte tutte le tre cause. Nessuna modifica alle etichette dei progetti.",
    "criteri": [
     {
      "testo": "Ogni difetto ha un test che prima falliva e ora passa",
@@ -1633,8 +1662,8 @@
     },
     {
      "testo": "La misura di D04.1 rifatta sui casi toccati (kotaemon, polar, bank-of-anthos, spring-boot-admin) migliora su quelle cause e non peggiora altrove",
-     "stato": "aperto",
-     "prova": "Kotaemon recupera i due legami uv. Rimane il collegamento dell'SDK in Polar. Il nuovo confronto rileva anche quattro perdite Node nello stesso progetto. benchmarks/module-discovery/w2/README.md"
+     "stato": "provato",
+     "prova": "Eliminati i due falsi moduli Python, riattribuiti 15 file in Kotaemon e 12 in Polar, recuperati i tre legami uv. Rimossi e recuperati 4 legami Maven in Bank of Anthos e 9 in Spring Boot Admin. Nessuna regressione negli altri progetti."
     },
     {
      "testo": "La documentazione degli strumenti toccati dice il comportamento nuovo",
@@ -1663,7 +1692,11 @@
     "tests/test_uv_local_paths.py",
     "tests/test_module_discovery_readers.py",
     "tests/test_w2_modules.py",
-    "docs/adr/2026-12-21-keep-the-resolved-directory-on-local-dependencies.md"
+    "docs/adr/2026-12-21-keep-the-resolved-directory-on-local-dependencies.md",
+    "benchmarks/module-discovery/w2/README.md#full-comparison-after-the-fixes",
+    "benchmarks/module-discovery/w2/final.jsonl",
+    "benchmarks/module-discovery/w2/readers.jsonl",
+    "benchmarks/module-discovery/w2/fast.jsonl"
    ],
    "madre": null,
    "storia": [
@@ -1696,6 +1729,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. C04 elimina due unità spurie. C08 recupera 13 appartenenze. C16 recupera due link su tre nella prima misura. Tra 58 revisioni aggiuntive, Dagster presenta la stessa omonimia di Polar. Nei due confronti isolati in Kiri i lettori combinati passano da 0 a 2 collegamenti esatti conservando il percorso risolto da uv. Rieseguire la misura comune delle mappe complete."
+    },
+    {
+     "giro": 34,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Risolte tutte le tre cause. Nessuna modifica alle etichette dei progetti."
     }
    ]
   },
@@ -5587,6 +5626,20 @@
    "testa": "cf53565e02c0893884fcaac4b3c99b9c5e18943f",
    "eseguite": [
     "D07.6"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 34,
+   "data": "2026-12-22",
+   "testa": "bf7b52bf8b221f71ac707d978ee31dcfc7c1f916",
+   "eseguite": [
+    "D04.3",
+    "D04.4",
+    "D04.5",
+    "D04.7"
    ],
    "chiuse": [],
    "riparazione": false,
