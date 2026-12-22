@@ -41,9 +41,6 @@ def project(root: Path, files: dict) -> Path:
 
 # ------------------------------------------------------------------------------------- the suite's Python
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A requires-python range above the image's Python 3.12 (`>=3.13`) gives `python_unavailable` and no run, instead "
-    "of a Python of that range installed as a toolchain (C09.7, R1-H.5)"))
 def test_a_suite_whose_range_excludes_the_image_python_runs_on_an_installed_one():
     """A pytest suite in a project without uv, `requires-python >=3.13`. Correct: a run, and no `python_unavailable`."""
     suite = {"root": ".", "runner": "pytest", "declared_in": "pyproject.toml#tool.pytest.ini_options", "args": []}
@@ -53,9 +50,6 @@ def test_a_suite_whose_range_excludes_the_image_python_runs_on_an_installed_one(
     assert found["runs"] and not [gap for gap in found["gaps"] if gap["kind"] == "python_unavailable"], found
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A range that excludes the image's Python 3.12 gives `python_unavailable` even beside a `.python-version` of the "
-    "same folder that names a version inside it to install (C09.7, R4-V6.N1)"))
 @pytest.mark.parametrize("order", ["exact-first", "range-first"])
 def test_a_named_version_inside_a_range_is_the_one_installed(order):
     """`.python-version` says 3.13 and pyproject says `>=3.13`. Correct: no gap, and 3.13 installed."""
@@ -102,9 +96,6 @@ def test_requirements_txt_gives_an_environment():
     assert preparation.python_environments(["setup.py", "setup.cfg", "pkg/__init__.py"]) == {".": "pip"}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The preparation recomputes Python environments from three file names only (pyproject.toml, requirements.txt, "
-    "setup.py), so a project with `requirements-dev.txt` or `requirements/base.txt` gets no environment (C09.8, R3-A.2)"))
 @pytest.mark.parametrize("files", [["requirements-dev.txt", "app.py"], ["requirements/base.txt", "app.py"]],
                          ids=["requirements-dev", "requirements-folder"])
 def test_a_python_project_declared_another_way_gets_an_environment(files):
@@ -176,9 +167,6 @@ def test_a_step_that_writes_github_env_is_told_or_carried():
         "facts": facts, "script": script}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A variable a GitLab job's `before_script` exports (`export KEEP=yes`) is replayed in a step apart from the tests' "
-    "command, so the tests never get it, and nothing says so (C09.2, R3-C.2)"))
 def test_a_variable_exported_by_a_gitlab_before_script_reaches_the_tests_or_is_told():
     """`default.before_script`: `apt-get update`, `apt install -y ffmpeg`, `export KEEP=yes`; job `unit` runs
     `pytest`. Correct: the tests get `KEEP`, or a gap names it."""
@@ -190,9 +178,6 @@ def test_a_variable_exported_by_a_gitlab_before_script_reaches_the_tests_or_is_t
     assert "KEEP" in plan["env"] or "KEEP" in json.dumps(gaps + plan["gaps"]), {"plan": plan, "gaps": gaps}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "An install under a shell guard on `$RUNNER_OS` is not read, and the replayed step, which gets no `RUNNER_OS`, "
-    "skips it and exits 0: the packages are missing with no gap (C08.1, C08.3, R4-H1.2)"))
 def test_an_install_guarded_on_the_runner_os_is_read_or_runs():
     """`if [ "$RUNNER_OS" == "Linux" ]; then … apt-get install -y libegl1 xvfb; fi` (bash), then `pytest`. Correct:
     the packages are read, or the replayed step gets `RUNNER_OS`."""

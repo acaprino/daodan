@@ -55,9 +55,6 @@ def test_an_install_after_a_repository_command_is_not_lifted_ahead_of_it():
     assert "python3.7-dev" not in lifted, {"lifted": lifted, "rest": rest}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The package-name check wants a last character that is a letter or a digit, so `g++` (a valid Debian name) makes "
-    "the whole `apt-get install` that names it unread (C08.4, R1-B.6)"))
 def test_an_install_that_names_g_plus_plus_is_read():
     """`sudo apt-get install -y g++ libboost-dev`. Correct: both names are requested and lifted. This contradicts
     `test_apt_uses_the_same_plain_names_for_discovery_and_installation`, which fixes the refusal of a trailing `+`."""
@@ -83,18 +80,12 @@ def test_a_name_apt_would_read_as_a_pattern_is_refused_or_patterns_are_off():
     "apt-get install -y libpq-dev || true",
     "apt-get -qqy install libpq-dev",
 ], ids=["frontend-variable", "sudo-frontend-variable", "sudo-E", "redirect", "or-true", "combined-flags"])
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The common spellings of `apt-get install` in CI (a variable before it, `sudo -E`, a redirection, `|| true`, "
-    "combined flags) are not read, and leave no fact and no gap (C08.1, R1-B.5, R1-C.4)"))
 def test_a_common_spelling_of_an_apt_install_is_read_or_told(line):
     """A job whose only steps are the install and `./checks`. Correct: `libpq-dev` is offered, or a gap names it."""
     record, gaps = workflow(line, "./checks", tests=())
     assert "libpq-dev" in json.dumps([record, gaps]), {"record": record, "gaps": gaps}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A `${{ … }}` expression anywhere in a step's script gives the Bash tree an error, so the literal `apt-get "
-    "install` on another line of the step is dropped (C08.1, R1-B.8)"))
 def test_an_expression_on_another_line_keeps_the_literal_install():
     """`sudo apt-get install -y libfoo-dev`, then `echo "v=${{ matrix.python }}" >> $GITHUB_OUTPUT`, before
     `pytest`. Correct: `libfoo-dev` is installed for the suite."""
@@ -104,18 +95,11 @@ def test_an_expression_on_another_line_keeps_the_literal_install():
     assert any(step.get("packages") == ["libfoo-dev"] for step in plan["steps"]), plan
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Daodan's APT command always adds `--no-install-recommends`, so a package the CI installs with its recommended "
-    "packages is installed without them (C13.1, R1-C.3)"))
 def test_the_apt_command_installs_what_the_ci_installs():
     """`install(["xvfb"])` for a CI that writes `apt-get install -y xvfb`. Correct: no `--no-install-recommends`."""
     assert "--no-install-recommends" not in system_packages.install(["xvfb"])
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "An offered installer command is joined again with `shlex.join`, which quotes a glob such as "
-    "`requirements/*.txt`, so it reads a file named with an asterisk instead of the files the CI's shell expands "
-    "(C08.13, R1-B.11)"))
 def test_an_offered_install_keeps_its_glob_expandable():
     """`pip install -r requirements/*.txt` offered from a GitLab line. Correct: no offer, or the glob unquoted."""
     step = system_packages.option(".", ["pip", "install", "-r", "requirements/*.txt"], GITLAB + "#t.script.0")
@@ -132,9 +116,6 @@ def test_one_pip_installation_seen_in_two_jobs_is_one():
     assert (len(steps), len(prepares)) == (1, 1), {"steps": steps, "prepares": prepares}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "An `apt install $(cat …)` whose names the shell computes is read neither as an installation nor as a gap: its "
-    "names never reach Daodan's APT phase and the plan says nothing of them (C07.1, R3-F.1)"))
 def test_a_computed_install_is_told():
     """`sudo apt install $(cat .github/linux-deps.txt) git mold clang` before `pytest`. Correct: a gap names the
     step."""
@@ -146,10 +127,6 @@ def test_a_computed_install_is_told():
 @pytest.mark.parametrize("test", ["echo installed\npytest", "PYTHONPATH=src pytest", "pytest | tee log",
                                   "pytest > out.log"],
                          ids=["command-between", "variable-before-runner", "pipe", "redirect"])
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "An install in the same step as the tests is dropped with no gap when another command stands between them or "
-    "the test command is not a plain command (`PYTHONPATH=src pytest`, a pipe, a redirection) (C08.2, R1-A.5, "
-    "R4-V8.N1)"))
 def test_an_install_in_the_test_step_reaches_the_suite(test):
     """One step: `sudo apt-get install -y libgl1`, then the tests. Correct: `libgl1` is installed for the suite, or
     a gap names it."""

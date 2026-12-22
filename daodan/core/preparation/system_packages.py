@@ -13,25 +13,37 @@ import posixpath
 import shlex
 import string
 
+from packaging.requirements import InvalidRequirement, Requirement
+
 from .python import pip_prefix
 
 ALNUM = string.ascii_lowercase + string.digits
-FLAGS = {"-y", "--yes", "--assume-yes", "-q", "-qq", "-qy", "-yq", "--no-install-recommends"}
+FLAGS = {"--yes", "--assume-yes", "--no-install-recommends"}
+SUDO = {"-E", "-H", "-n"}  # sudo's options that change neither the program nor its arguments
+VALUED = {"-t", "--target-release", "-a"}  # APT's options whose value reads as a package's name
 
 
 def _package_name(name: str) -> bool:
-    """Debian Policy 5.6.1, restricted to plain names before APT runs. dpkg also accepts trailing APT actions."""
-    return (isinstance(name, str) and len(name) >= 2 and name[0] in ALNUM and name[-1] in ALNUM
+    """Debian Policy 5.6.1, restricted to plain names before APT runs. A trailing `-` is APT's removal, so it is no
+    name here. A trailing `+` is its install, which APT reads only where no package has the whole name (`g++` has)."""
+    return (isinstance(name, str) and len(name) >= 2 and name[0] in ALNUM and name[-1] in ALNUM + "+"
             and not name.strip(ALNUM + "+.-"))
+
+
+def _plain_flag(word: str) -> bool:
+    """An option that changes no package: a yes or a quiet, `-qqy` together too."""
+    return word in FLAGS or (len(word) > 1 and word[0] == "-" and not word[1:].strip("yq"))
 
 
 def requested(words: list[str]) -> list[str] | None:
     """The names in one plain install. An update requests no name. Never pass through repository or solver flags."""
     if words[:1] == ["sudo"]:
         words = words[1:]
+    while words and (words[0] in SUDO or words[0].startswith("DEBIAN_FRONTEND=")):
+        words = words[1:]
     if not words or words[0] not in ("apt", "apt-get"):
         return None
-    args = [word for word in words[1:] if word not in FLAGS]
+    args = [word for word in words[1:] if not _plain_flag(word)]
     if args == ["update"]:
         return []
     if args[:1] == ["install"] and len(args) > 1 and all(map(_package_name, args[1:])):
@@ -63,11 +75,12 @@ UPDATE = f"{APT} -qq update"
 
 
 def install(names: list[str]) -> str:
-    """Only trusted fixed arguments and package identifiers reach the installer."""
+    """Only trusted fixed arguments and package identifiers reach the installer. It takes the recommended packages, as
+    APT does by default and as a CI's `apt-get install` does; one that writes `--no-install-recommends` gets more."""
     if not names or not all(map(_package_name, names)):
         raise ValueError("Invalid APT package selection")
     words = shlex.join(list(dict.fromkeys(names)))
-    return f"{APT} -o APT::Cmd::Pattern-Only=true -q install -y --no-install-recommends --no-remove {words}"
+    return f"{APT} -o APT::Cmd::Pattern-Only=true -q install -y --no-remove {words}"
 
 
 def checked_install(names: list[str]) -> str:
@@ -119,6 +132,28 @@ def literal(script: str):
                 yield node, argv
 
 
+def leading(script: str):
+    """The installations `script` begins with, up to its first other command: that command with None, the last."""
+    from daodan.core.premap import shell
+    for node, words in itertools.chain.from_iterable(shell.direct_commands(script, prefix=True)):
+        argv = literal_install(words)
+        yield node, argv
+        if argv is None:
+            return
+
+
+def unread(script: str, *, lead: bool = False) -> list[str] | None:
+    """The packages the APT installations of `script` name in a form Daodan does not take (a condition, a
+    redirection, a word the shell or the CI computes): their plain names, never another word of them, or None where
+    there is none. `lead`: Daodan takes only those it begins with (`leading`), as where the tests are in it."""
+    from daodan.core.premap import shell
+    taken = {node.start_byte for node, argv in (leading if lead else literal)(script) if argv}
+    left = [command for node, (_, words, _, _) in shell.command_sites(shell.masked(script)) or ()
+            if node.start_byte not in taken for command in _programs(words) if _apt_install(command)]
+    return list(dict.fromkeys(word for command in left for before, word in itertools.pairwise(command)
+                              if _package_name(word) and word != "install" and before not in VALUED)) if left else None
+
+
 def declared(step: dict):
     if step.get("packages"):
         yield ["apt-get", "install", *step["packages"]]
@@ -139,16 +174,22 @@ def invocation(argv):
     return ["apt-get", "install", *packages] if packages else installer(argv)
 
 
-def installs(words: list[str]) -> bool:
-    """Whether a simple command installs, in any form and not only those Daodan runs (`invocation`): APT's `install`,
-    whatever its options and names, or an installer of `installer`, as its program, by its file's name
-    (`/usr/bin/apt-get`), past the words that run it (`compose.programs`: `sudo -u root`, `env X=1`)."""
+def _programs(words: list[str]) -> list[list[str]]:
+    """The command `words` may run, its program by its file's name (`/usr/bin/apt-get`), past the words that run it
+    (`compose.programs`: `sudo -u root`, `env X=1`)."""
     from daodan.core.premap import compose
-    for start in compose.programs(words):
-        command = [*map(posixpath.basename, words[start:start + 1]), *words[start + 1:]]
-        if command[:1] in (["apt"], ["apt-get"]) and "install" in command[1:] or installer(command) is not None:
-            return True
-    return False
+    return [[*map(posixpath.basename, words[start:start + 1]), *words[start + 1:]] for start in compose.programs(words)]
+
+
+def _apt_install(command: list[str]) -> bool:
+    """Whether a program and its arguments are APT's `install`, whatever its options and names."""
+    return command[:1] in (["apt"], ["apt-get"]) and "install" in command[1:]
+
+
+def installs(words: list[str]) -> bool:
+    """Whether a simple command installs, in any form and not only those Daodan runs (`invocation`): APT's `install`
+    or an installer of `installer`, as its program (`_programs`)."""
+    return any(_apt_install(command) or installer(command) is not None for command in _programs(words))
 
 
 def job_of(site: str) -> str:
@@ -165,6 +206,16 @@ def content_identity(site: str, value) -> tuple[str, str]:
     of `value`, its words, whatever the order of an object's keys (a JSON file written sorted keeps it). A step that
     moves keeps it; one whose words change does not. What names an optional CI offer (`option`)."""
     return job_of(site), hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()[:20]
+
+
+def _quoted(word: str) -> str:
+    """`word` for a shell, its `*` left for the shell to expand where it names files (`requirements/*.txt`), as the
+    CI's shell does. In a requirement (`django==4.*`, PEP 508, read by `packaging`) it is no glob."""
+    try:
+        Requirement(word)
+    except InvalidRequirement:
+        return "*".join(map(shlex.quote, word.split("*"))) if word else shlex.quote(word)
+    return shlex.quote(word)
 
 
 def option(root: str, argv: list[str], place: str, *, assistant=False, source="CI") -> dict | None:
@@ -189,7 +240,7 @@ def _offer(root, words, place, source, assistant, *identity):
             "name": f"{title} · {shlex.join(words)} · {place}", "optional": True}
     if words[:2] == ["apt-get", "install"]:
         return {**step, "packages": words[2:]}
-    return {**step, "run": shlex.join(words)}
+    return {**step, "run": " ".join(map(_quoted, words))}
 
 
 def citation(step: dict) -> str:

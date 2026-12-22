@@ -897,26 +897,27 @@ def _other_commands(script):
     return not commands or any(system_packages.requested(words) is None for words in commands)
 
 
-def _inline_setup(place, script, cwd, entry, read):
-    """Only literal installations preceding the test in the same shell step can prepare that test."""
+def _inline_setup(place, script, cwd, entry):
+    """The literal installations a test's own shell step begins with prepare that test, whatever comes between them."""
     names, commands, ordered = [], [], True
-    for group in shell.direct_commands(script, prefix=True):
-        for node, words in group:
-            argv = system_packages.literal_install(words)
-            if argv is None:
-                if (not names and not commands) or not _tests_of(node.text.decode(), cwd, [entry], read):
-                    return None
-                step = {"declared_in": place, "tests": entry["declared_in"], "cwd": cwd,
-                        "run": "\n".join(commands) or ":"}
-                if not ordered:
-                    return _apt_gap(step, names, None)
-                return _install_step(step, list(dict.fromkeys(names)), step["run"]) if names else step
-            if argv[:2] == ["apt-get", "install"]:
-                ordered = ordered and not commands
-                names.extend(argv[2:])
-            elif argv:
-                commands.append(shlex.join(argv))
-    return None
+    for node, argv in system_packages.leading(script):
+        if argv and argv[:2] == ["apt-get", "install"]:
+            ordered = ordered and not commands
+            names.extend(argv[2:])
+        elif argv:
+            commands.append(node.text.decode())
+    if not names and not commands:
+        return None
+    step = {"declared_in": place, "tests": entry["declared_in"], "cwd": cwd, "run": "\n".join(commands) or ":"}
+    if not ordered:
+        return _apt_gap(step, names, None)
+    return _install_step(step, list(dict.fromkeys(names)), step["run"]) if names else step
+
+
+def _unread_apt(place, script, lead):
+    """The system packages of a shell text Daodan does not take (`system_packages.unread`), as `_workflows` tells them."""
+    names = system_packages.unread(script, lead=lead)
+    return [] if names is None else [{"declared_in": place, "unread": names}]
 
 
 def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict]:
@@ -967,6 +968,8 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
             here = f"{rel}#jobs.{job_id}.steps.{index}"
             # Only the Actions reader can attest to the platform. Older reports carry no assessment.
             eligible = _applies(job) and _applies(steps[index])
+            if eligible and installs[index] != ([], "") and not inside[index]:
+                facts.extend(_unread_apt(here, steps[index]["run"], bool(tested[index])))
             if "daodanUbuntu" in steps[index] and index > last_test:
                 reason = (platform if installs[index][0] else None) if eligible else UNRESOLVED
                 script = steps[index].get("run")
@@ -1039,7 +1042,7 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                                   "job's", "tests": entry["declared_in"]})
                     continue
                 if steps[index].get("daodanUbuntu") is True and installs[index] != ([], ""):
-                    inline = _inline_setup(here, steps[index]["run"], cwds[index], entry, read)
+                    inline = _inline_setup(here, steps[index]["run"], cwds[index], entry)
                     if inline and inline.get("packages") and (platform or index > first_other):
                         inline = _apt_gap(inline, inline["packages"], platform)
                     if inline:
@@ -1254,10 +1257,11 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
     GitLab runs a job's `before_script` (its own, or `default:`'s when it inherits it) and `script` lines in one
     shell in the project's folder, stopping at the first that fails: for each `tests` entry not in `claimed`, the
     first line that runs it (`_tests_of`) is the test step, `{declared_in, tests, name, test, env, computed}` with
-    the job's variables (`_variables`) and those it sets; the lines before it are one step `{declared_in, tests,
-    name, cwd, run, env}` (`<rel>#<job>.<key>.<index>` of its first line), or `{.., cause}` where one starts Docker
-    Compose, which runs on the Docker the job starts: Daodan runs no line of that job. A job Daodan does not run
-    (`_gitlab_runs`) has the cause on its first line and its literal installations offered."""
+    the job's variables (`_variables`), those the lines before it export (`shell.exports`) and those it sets for the
+    tests' command; the lines before it are one step `{declared_in, tests, name, cwd, run, env}`
+    (`<rel>#<job>.<key>.<index>` of its first line), or `{.., cause}` where one starts Docker Compose, which runs on
+    the Docker the job starts: Daodan runs no line of that job. A job Daodan does not run (`_gitlab_runs`) has the
+    cause on its first line and its literal installations offered."""
     if not isinstance(doc, dict):
         return []
     top = doc["variables"] if isinstance(doc.get("variables"), dict) else {}
@@ -1275,6 +1279,8 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
             facts.append({"declared_in": f"{rel}#{job_id}", "wrapped": sorted(
                 {name for _, line in lines for name in system_packages.extract(line)[0]}) if tests else []})
         for number, (here, line) in enumerate(lines):
+            if not guarded:
+                facts.extend(_unread_apt(here, line, bool(tested[number])))
             if unlinked and folders[number] is not None:
                 reason = GITLAB_UNRESOLVED if guarded else platform
                 facts.extend(_unlinked(here, folders[number], system_packages.extract(line), reason))
@@ -1308,14 +1314,17 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
                     setup["declared_in"] = prior[-1][0]
                 if setup:
                     facts.append(setup)
-                if "cause" not in setup and (inline := _inline_setup(here, line, folders[number], entry, read)):
+                if "cause" not in setup and (inline := _inline_setup(here, line, folders[number], entry)):
                     if inline.get("packages") and (platform or any(_other_commands(text) for _, text in prior)):
                         inline = _apt_gap(inline, inline["packages"], platform)
                     facts.append(inline)
-                shell = [key for key, value in sets.items() if "$" in value or "`" in value]
-                env = {**variables, **sets}
+                # what the lines before it export reaches the tests too: one shell runs them all, the last word on a name
+                left = {key: (value, certain) for _, text in prior for key, value, certain in shell.exports(text)}
+                left |= {key: (value, "$" not in value and "`" not in value) for key, value in sets.items()}
+                env = {**variables, **{key: value for key, (value, _) in left.items()}}
+                unsure = [*(key for key in computed if key not in left), *(key for key in left if not left[key][1])]
                 facts.append({"declared_in": here, **name, "test": True, **({"env": env} if env else {}),
-                              **({"computed": [*computed, *shell]} if computed or shell else {})})
+                              **({"computed": unsure} if unsure else {})})
     return facts
 
 
@@ -1458,8 +1467,13 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
     # A setup step without a test binding has no observer to report it.
     gaps.extend({"kind": "model_partial", "path": item["declared_in"], "detail": item["cause"]}
                 for item in before if "cause" in item and not item.get("tests"))
+    gaps.extend({"kind": "model_partial", "path": item["declared_in"], "detail": (
+                    f"Cannot prepare APT packages {' '.join(item['unread']) or 'of this step'} before the restore. It "
+                    "installs them after another command, or with a condition, a redirection or a computed word. Check "
+                    "that they are there when the tests run.")} for item in before if "unread" in item)
     wrapped = [item for item in before if "wrapped" in item]
-    before = [item for item in before if ("cause" not in item or item.get("tests")) and "wrapped" not in item]
+    before = [item for item in before if ("cause" not in item or item.get("tests"))
+              and "wrapped" not in item and "unread" not in item]
     before, prepares = system_packages.installations(before, [*tests, *declared])
     gaps.extend(_wrapped(wrapped, prepares))
     untested = {item["declared_in"] for item in wrapped}

@@ -474,7 +474,7 @@ def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin
 
 def restores(files) -> dict[str, list[str]]:
     """Per manager, the folders among `files` where its dependency restore runs."""
-    return restores_for(RESTORES, files)
+    return restores_for(RESTORES, python.requirements_only(files))
 
 
 def restore(

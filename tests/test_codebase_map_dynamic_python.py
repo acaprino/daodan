@@ -99,7 +99,7 @@ def test_without_a_manifest_the_tests_run_in_an_empty_environment():
 @pytest.mark.parametrize("stated, kind", [
     ("3.11", "python_too_old"), ("3.11.9", "python_too_old"), ("3.11-slim", "python_too_old"),
     (">=3.8,<3.12", "python_too_old"), ("~3.10", "python_too_old"), ("^2.7", "python_too_old"),
-    (">=3.15", "python_unavailable"), (">=3.9", None), ("^3.9", None), ("~=3.12", None), ("3.13", None),
+    (">=3.15", None), (">=3.9", None), ("^3.9", None), ("~=3.12", None), ("3.13", None),
     (">=3.12,<3.14", None), ("==3.12.*", None), ("==3.13.*", None),
     ("~3", None), ("3", None), ("whatever", None)])
 def test_a_python_the_recorder_cannot_run_on_is_a_gap_and_its_tests_do_not_run(stated, kind):
@@ -122,13 +122,32 @@ def test_an_exact_python_the_image_does_not_hold_is_installed_at_that_version():
     assert plan([PYTEST], ["pyproject.toml"], [stated])["toolchains"] == [{**stated, "version": "3.13"}]
 
 
+@pytest.mark.parametrize("stated, installed", [
+    ([">=3.13"], [">=3.13"]), ([">=3.9", ">=3.13", "<3.15"], [">=3.9", ">=3.13", "<3.15"]), ([">=3.13", "3.14"], ["3.14"]),
+    (["3.13", ">=3.12"], ["3.13"]), (["3.12", ">=3.12"], []), (["3.12", ">=3.13"], None), ([">=3.14", "3.13"], None)])
+def test_the_python_installed_is_one_every_statement_of_the_run_admits(stated, installed):
+    """A range the image's Python is outside of is installed at a release in all the run's ranges, or at the version a
+    file names in it. A named version outside the range is a contradiction of the project's: no run on either."""
+    chains = [{"tool": "python", "version": version, "declared_in": f"{number}.toml"}
+              for number, version in enumerate(stated)]
+    found = plan([PYTEST], ["pyproject.toml"], chains)
+    if installed is None:
+        [gap] = found["gaps"]
+        assert gap["kind"] == "python_unavailable" and all(version in gap["detail"] for version in stated)
+        assert found["runs"] == [] == found["toolchains"]
+    else:
+        assert found["gaps"] == [] and len(found["runs"]) == 1
+        assert [item["version"] for item in found["toolchains"]] == installed
+        assert preparation.toolchains(found["toolchains"])["gaps"] == []
+
+
 def test_a_folder_uv_restores_runs_on_the_python_uv_chooses_for_it(tmp_path):
     """full-stack-fastapi: a uv workspace whose backend states >=3.14,<4.0 and whose .python-version
     states 3.14, neither the image's 3.12.3. uv picks the interpreter of a folder it restores as `uv sync` does (a
     version file, else requires-python; downloaded when none installed has it), so its restore may download it from
     uv's host; the run says the version uv chose and the specifier it read (a version file uv sync, run in the
-    workspace's folder, does not see is not it). A folder another manager restores names no version to install
-    from a range."""
+    workspace's folder, does not see is not it). In a folder another manager restores the preparation installs a
+    release of the range."""
     chains = [{"tool": "python", "version": "3.14", "declared_in": "backend/Dockerfile"},
               {"tool": "python", "version": ">=3.14,<4.0", "declared_in": "backend/pyproject.toml"},
               {"tool": "python", "version": "3.14", "declared_in": ".python-version"},
@@ -150,8 +169,8 @@ def test_a_folder_uv_restores_runs_on_the_python_uv_chooses_for_it(tmp_path):
     with mock.patch.object(container, "run_in_container", side_effect=played):
         [run] = observer.observe(tmp_path / "project", planned, tmp_path / "out")["runs"]
     assert (run["python"], run["python_request"]) == ("3.14.6", request)
-    assert kinds(plan(tests, ["backend/pyproject.toml", "backend/tests/conftest.py"], chains[1:2])) == [
-        "python_unavailable"]
+    ranged = plan(tests, ["backend/pyproject.toml", "backend/tests/conftest.py"], chains[1:2])
+    assert ranged["gaps"] == [] and ranged["toolchains"] == chains[1:2]
     # The snapshot keeps no lockfile: the one the checkout holds names the manager all the same.
     unlocked = [rel for rel in files if rel != "uv.lock"]
     found = plan(tests, unlocked, chains, texts={"uv.lock": "version = 1\n"})

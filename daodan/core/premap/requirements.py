@@ -26,7 +26,7 @@ from daodan.core.analysis_services import FactContext, FactResult
 
 from daodan.core.build_units import normalize_pypi_name
 from daodan.core import graph_algorithms, preparation, python_manifests
-from daodan.core.python_manifests import is_requirements
+from daodan.core.python_manifests import is_requirements, requirements_home
 from daodan.core.premap.origins import disk_text, origin
 from daodan.core.paths import inside
 
@@ -168,12 +168,6 @@ def _join(folder: str, name: str) -> str:
     return "." if value in ("", ".") else value
 
 
-def _home(rel: str) -> str:
-    """The folder a requirements file speaks for: its own, or the one above a `requirements/` folder."""
-    folder = _parent(rel)
-    return _parent(folder) if PurePosixPath(folder).name == "requirements" else folder
-
-
 def _parse(text: str) -> dict:
     found = read(text)
     out = {"includes": [], "constraints": [], "origins": set(), "paths": [], "requirements": found.requirements,
@@ -282,10 +276,10 @@ def run(context: FactContext) -> FactResult | None:
     for rel, (_, includer) in graph_algorithms.breadth_first_search(
             [rel for rel in files if rel not in included and rel not in constraints], lambda rel: [
                 target for name in parsed[rel]["includes"] if (target := _join(_parent(rel), name)) in parsed]).items():
-        home[rel] = _home(rel) if includer is None else home[includer]  # a parent comes before its children
+        home[rel] = requirements_home(rel) if includer is None else home[includer]  # a parent comes before its children
     for rel in files:
         if rel not in home and rel not in constraints:
-            home[rel] = _home(rel)
+            home[rel] = requirements_home(rel)
     for rel, source in compiled.items():  # a lock goes with the `.in` it compiles, even when used as a constraint
         if source in home:
             home[rel] = home[source]

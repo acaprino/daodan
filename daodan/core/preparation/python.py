@@ -12,6 +12,7 @@ from packaging.utils import canonicalize_name
 
 from daodan.core import versions
 from daodan.core.paths import inside
+from daodan.core.python_manifests import is_requirements, requirements_home
 from daodan.core.test_runners import PYTHON_RUNNERS
 
 from .base import (
@@ -129,9 +130,11 @@ UV_ENV = "export UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1"
 UV_SYNC = 'UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="$v"'
 UV_CAUSES = "^ *[×│├╰]|^ *Caused by"
 PYTHON_LOCAL = ("pyproject.toml", "uv.lock", "poetry.lock")
+# What a folder's pip environment is restored from: `$r`, the first of these it holds, then every other requirements file.
 PIP_FILES = (
-    'r=requirements.txt; [ -f $r ] || r=pyproject.toml; [ -f $r ] || [ ! -f setup.py ] || r=setup.py; a="-r $r"; for x in *requirements*.txt'
-    ' requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ] && a="$a -r $x"; done'
+    'for r in requirements.txt pyproject.toml setup.py *requirements*.txt requirements/*.txt; do [ ! -f "$r" ] || break;'
+    ' done; a="-r $r"; for x in *requirements*.txt requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ]'
+    ' && a="$a -r $x"; done'
 )
 
 
@@ -278,9 +281,20 @@ def python_environments(files, exists=None) -> dict[str, str]:
     all_files = [*files, *(python_locks(files, exists) if exists else ())]
     return {
         env_folder: manager
-        for manager, folders in restores_for(RESTORES, all_files).items()
+        for manager, folders in restores_for(RESTORES, requirements_only(all_files)).items()
         for env_folder in folders
     }
+
+
+def requirements_only(files) -> list[str]:
+    """`files`; where no folder of theirs has a mark (`PYTHON`), each that a requirements file of another name speaks
+    for (`requirements-dev.txt`, `requirements/base.txt`: `python_manifests.requirements_home`) has one too.
+    shortcut: a project with one marked folder keeps today's environments; read each folder apart when a case has both."""
+    files = list(files)
+    if any(posixpath.basename(rel) in PYTHON for rel in files):
+        return files
+    homes = {requirements_home(rel) for rel in files if rel.endswith(".txt") and is_requirements(rel)}
+    return [*files, *(posixpath.normpath(f"{home}/requirements.txt") for home in sorted(homes))]
 
 
 def python_environment(held, target_folder: str) -> str | None:

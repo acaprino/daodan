@@ -159,7 +159,7 @@ def run(context: FactContext) -> FactResult | None:
         if name in MANIFESTS:
             manifests.add(_folder(rel))
         elif requirements.is_requirements(rel):
-            manifests.add(requirements._home(rel))
+            manifests.add(python_manifests.requirements_home(rel))
         if name == "conftest.py":
             conftests.append(_folder(rel))
             continue
@@ -191,7 +191,7 @@ def run(context: FactContext) -> FactResult | None:
                 gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
                              "detail": parse_error(error),
                              "remedy": "Check the command syntax and use literal arguments."})
-        root = requirements._home(rel) if requirements.is_requirements(rel) else _folder(rel)
+        root = python_manifests.requirements_home(rel) if requirements.is_requirements(rel) else _folder(rel)
         if named:
             listed.setdefault(root, named)
         if declared:

@@ -14,8 +14,17 @@ function's body, which runs only where the script calls it.
 """
 from __future__ import annotations
 
+import re
+
 from daodan.core.languages import _treesitter
 
+# GitHub replaces `${{ … }}` in a step's text before a shell reads it, so no shell grammar has it. A `}}` inside one of
+# its strings ('…') does not close it. Evaluated: `@actions/expressions` (`workflow_linux.mjs`), which parses what the
+# braces hold and not where they stand in a text, and runs in Node. Outside a string it holds no other `${{`, so a
+# text full of open ones is read in one pass.
+EXPRESSION = re.compile(r"\$\{\{(?:[^'$}]|\$(?!\{\{)|'[^']*'|\}(?!\}))*\}\}")
+# Debconf's own variable: how it asks, never what a command installs.
+ASKS = b"DEBIAN_FRONTEND"
 QUOTED = '$`"\\\n'  # what a backslash escapes in double quotes; in a bare word, any character
 
 
@@ -135,16 +144,47 @@ def package_script(text: str, path: str, gaps: list[dict]) -> list[tuple[dict, l
     return parsed
 
 
+def masked(script: str) -> str:
+    """`script` with each GitHub expression as one plain word of the same length in bytes, so every offset stands."""
+    return EXPRESSION.sub(lambda found: "_" * len(found[0].encode("utf-8")), script)
+
+
+def exports(script: str) -> list[tuple[str, str, bool]]:
+    """The variables the `export NAME=value` statements of `script` give what runs after them in its shell, in order,
+    as `(name, value, certain)`: `value` as written, `certain` false where the shell decides the value (an expansion)
+    or whether the statement runs (it is no statement of its own).
+    shortcut: `NAME=value` and a later `export NAME` are not joined; read them when a case has them."""
+    loaded = _treesitter.get_parser("bash")
+    if loaded is None:
+        return []
+    source, found = script.encode("utf-8"), []
+    for node in _treesitter.nodes_of_types("bash", loaded[0].parse(source).root_node, ("declaration_command",)):
+        if node.children[0].type != "export":
+            continue
+        for part in node.named_children:
+            if part.type == "variable_assignment":
+                value = part.child_by_field_name("value")
+                text = "" if value is None else _word(value, source)
+                found.append((_treesitter.node_text(part.child_by_field_name("name"), source), text,
+                              node.parent.type == "program" and "$" not in text and "`" not in text))
+    return found
+
+
 def direct_commands(script: str, *, prefix: bool = False):
-    """Top-level commands grouped by &&. A prefix stops at the first unsupported statement."""
+    """Top-level commands grouped by &&. A prefix stops at the first unsupported statement. Both stop at one that holds
+    a GitHub expression, whose text can change how the shell reads what follows."""
     loaded = _treesitter.get_parser("bash")
     if loaded is None:
         return
-    source = script.encode("utf-8")
+    source = masked(script).encode("utf-8")
     root = loaded[0].parse(source).root_node
     if root.has_error:
         return
+    expression = EXPRESSION.search(script)
+    certain = len(script[:expression.start()].encode("utf-8")) if expression else len(source)
     for node in root.named_children:
+        if node.end_byte > certain:
+            return
         if node.type == "comment":
             continue
         if node.type not in ("command", "list") or (node.next_sibling and node.next_sibling.type == "&"):
@@ -157,7 +197,8 @@ def direct_commands(script: str, *, prefix: bool = False):
                 continue
             if (part.type != "command"
                     or part.child_by_field_name("name") is None
-                    or any(c.type == "variable_assignment" for c in part.named_children)):
+                    or any(c.type == "variable_assignment" and c.child_by_field_name("name").text != ASKS
+                           for c in part.named_children)):
                 if prefix:
                     return
                 break

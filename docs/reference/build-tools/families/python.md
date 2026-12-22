@@ -75,7 +75,9 @@ the tool's own words. The cards give the commands. See [Step 4](../../../archite
 ## Restore (`RESTORES`)
 
 `RESTORES` in `daodan/core/preparation/python.py` has three managers of the family `python`. A folder is a Python
-environment when it holds `pyproject.toml` or `requirements.txt`; the lockfile beside the manifest chooses the manager.
+environment when it holds `pyproject.toml`, `requirements.txt` or `setup.py`; the lockfile beside the manifest chooses
+the manager. In a project where no folder does, each folder another requirements file speaks for is one
+(`requirements-dev.txt`, `requirements/base.txt`: `requirements_only`).
 
 | Manager | Chosen by | Restore line | Hosts beside the registries |
 | --- | --- | --- | --- |
@@ -111,15 +113,15 @@ The image is `buildpack-deps:noble` at a pinned digest (`IMAGE` in `daodan/core/
 | Case | Interpreter |
 | --- | --- |
 | uv folder | uv chooses as `uv sync` does: the nearest `.python-version` or `.python-versions`, else `requires-python`; it downloads one when none installed matches (`UV_PYTHON_DOWNLOADS=automatic`) |
-| pip folder, tests under the recorder | The image's `python3`; an exact stated version the image does not hold is installed by mise before the restore |
+| pip folder, tests under the recorder | The image's `python3`; where the project states another, mise installs the version a file names, else the newest release its ranges admit, before the restore |
 | pip folder of a module the step 7 runner prepares (start, build or test, verified or not) | `UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed` (`project_line`): uv chooses and may download |
 | Poetry folder of a module the step 7 runner prepares | Poetry's own choice where the path holds a Python for the project (`uv python find --no-managed-python`); otherwise the one uv picks for it, downloaded when none is installed, given with `poetry env use` (`project_line`, `POETRY_PYTHON`) |
-| Poetry folder, tests under the recorder | The one of the environment Poetry made (`poetry env info -e`); an exact stated version the image does not hold is installed by mise before the restore |
+| Poetry folder, tests under the recorder | The one of the environment Poetry made (`poetry env info -e`); mise installs a stated Python the image does not hold as for pip |
 | No environment folder | An empty environment `uv venv -q --python python3 /daodan/state/venvs/<key>`, the key of `.daodan-<n>` |
 | Step 5 | The Python the unit's folder states first, as uv reads it (`stated_python`); the image's `python3` when uv cannot provide it |
 
 Gaps: `python_too_old` (the project states a Python below 3.12, which the recorder cannot run on),
-`python_unavailable` (a range that excludes the image's Python and names no version, or in step 5 a stated Python
+`python_unavailable` (one file names a version outside the range another states, or in step 5 a stated Python
 the container could not provide or did not run on).
 
 ## The index (step 5)

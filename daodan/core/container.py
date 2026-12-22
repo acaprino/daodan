@@ -1956,8 +1956,9 @@ def steps_script(steps: list[dict], limit: float, token: str, workers: dict | No
     `GITHUB_OUTPUT`) are empty files of the step's own, made before it runs (GitHub's toolkit, `@actions/core`,
     refuses one that does not exist), so writing one does not fail it; one it leaves written is a
     line `stepped` reads too. What it sets is not carried to the next steps or the tests: GitHub's runner
-    (actions/runner), which reads those files, does not run in Kiri, and Daodan does not imitate it. A GitLab
-    line gets none of them."""
+    (actions/runner), which reads those files, does not run in Kiri, and Daodan does not imitate it. A GitHub step
+    has `RUNNER_OS` too, as the Ubuntu runner whose conditions the pre-map evaluated (`workflow_linux.mjs`), whatever
+    its `env` says: GitHub lets no workflow set it. A GitLab line gets none of them."""
     from daodan.core import preparation
     from daodan.core.premap import renovate
     mark = f"@@daodan-step-{token}"
@@ -1980,7 +1981,8 @@ def steps_script(steps: list[dict], limit: float, token: str, workers: dict | No
         # a GitHub step's command files; a GitLab line has none, as GitLab's runner gives it none
         github = step["declared_in"].startswith(renovate.WORKFLOWS + "/")
         written = " ".join(f"{files}/{number}.{name}" for name in GITHUB_FILES) if github else ""
-        exports += "".join(f"export GITHUB_{name}={files}/{number}.{name}; " for name in GITHUB_FILES) if github else ""
+        exports += "export RUNNER_OS=Linux; " + "".join(
+            f"export GITHUB_{name}={files}/{number}.{name}; " for name in GITHUB_FILES) if github else ""
         lines += [f"s=$(date +%s); l=$((D - s)); "
                   + (f"for f in {written}; do true > \"$f\"; done 2>/dev/null; " if github else "")
                   + f"echo {mark} begin {number}",

@@ -59,9 +59,10 @@ starts with it (`node@24`), and its aliases (`latest`, `lts`); it does not accep
   - Three steps choose a toolchain themselves rather than handing every request to `preparation.toolchains`. The
     TypeScript analyzer installs the project's Node only from a version, because it reads the major of
     `@types/node` from it (`indexers/typescript.py`). The Python observer runs on the image's Python where the stated
-    range admits it, and on uv's choice in a folder uv restores; elsewhere it installs only a version, and a range
-    that excludes the image's Python is `python_unavailable` (`dynamic/python.py`, `_python`). The Python analyzer
-    hands the stated request to uv (`indexers/python_prep.py`).
+    range admits it, and on uv's choice in a folder uv restores; elsewhere it hands `preparation.toolchains` the
+    version a file names, else the ranges, and a named version outside a stated range is `python_unavailable`
+    (`dynamic/python.py`, `_python`). The Python analyzer hands the stated request to uv
+    (`indexers/python_prep.py`).
 
 ## Alternatives considered
 

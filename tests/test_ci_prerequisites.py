@@ -222,13 +222,51 @@ def test_dynamic_or_unsafe_installs_never_become_system_packages(line):
 
 
 def test_apt_uses_the_same_plain_names_for_discovery_and_installation():
-    names = ["libstdc++6", "python3.12-dev", "7z"]
+    names = ["libstdc++6", "g++", "python3.12-dev", "7z"]
     assert system_packages.requested(["apt", "install", *names]) == names
     assert system_packages.install(names).endswith(" ".join(names))
-    for invalid in ("", "a", "+ab", "ab+", "ab-", "ab.", "a_b", "ab\n", "aB", "aé", "a b", "a/b"):
+    for invalid in ("", "a", "+ab", "ab-", "ab.", "a_b", "ab\n", "aB", "aé", "a b", "a/b"):
         assert system_packages.requested(["apt", "install", *names, invalid]) is None
         with pytest.raises(ValueError):
             system_packages.install([*names, invalid])
+
+
+def test_the_apt_installs_daodan_does_not_take_are_named_and_nothing_else_of_them_is():
+    """`unread`: plain package names, never an option's value, an expression, an address or a computed word."""
+    unread = system_packages.unread
+    assert unread("sudo -E apt-get install -y libfoo\npytest") is None and unread("echo 'apt install libfoo'") is None
+    assert unread("sudo -E apt-get install -y libfoo && pytest", lead=True) is None
+    assert unread("echo ready\napt install libfoo", lead=True) == ["libfoo"]  # the tests' step: not run again
+    assert unread("apt-get install -y -t noble-backports libfoo libbar=1.2 $MORE https://key.example/x.deb") == ["libfoo"]
+    assert unread("if [ -n \"$CI\" ]; then sudo -u root /usr/bin/apt-get install -y libfoo g++; fi") == ["libfoo", "g++"]
+    assert unread("apt install lib${{ matrix.v }}-dev ${{ secrets.NAME }}") == []
+    assert unread("apt install libfoo\necho ${{ matrix.v }}\napt install libbar") == ["libbar"]
+    [gap] = workflow([{"daodanUbuntu": True, "run": "apt install $PKG"}, {"daodanUbuntu": True, "run": "pytest"}])["gaps"]
+    assert gap["path"] == WORKFLOW + "#jobs.check.steps.0" and "$PKG" not in gap["detail"]
+
+
+def test_a_github_expression_is_one_word_and_stops_what_is_read_after_it():
+    from daodan.core.premap import shell
+    script = "apt install libfoo\necho ${{ format('}}', matrix.v) }} é\napt install libbar"
+    assert len(shell.masked(script).encode()) == len(script.encode()) and "${{" not in shell.masked(script)
+    assert system_packages.extract(script) == (["libfoo"], script.replace("apt install libfoo", ":"))
+    assert [argv[2:] for _, argv in system_packages.literal(script)] == [["libfoo"]]
+    assert shell.masked("echo ${{ open") == "echo ${{ open"
+
+
+def test_an_offer_keeps_a_glob_open_and_everything_else_quoted():
+    run = lambda *argv: system_packages.option(".", ["pip", "install", *argv], ".gitlab-ci.yml#t.script.0")["run"]  # noqa: E731
+    assert run("-r", "requirements/*.txt") == "uv pip install -r requirements/*.txt"
+    assert run("django==4.*", "demo[web]") == "uv pip install 'django==4.*' 'demo[web]'"
+    assert run("-r", "a b*;id") == "uv pip install -r 'a b'*';id'"
+
+
+def test_the_exports_of_a_gitlab_job_reach_its_tests_the_last_word_winning():
+    doc = {"unit": {"variables": {"MODE": "ci", "LEVEL": "1"}, "script": [
+        "export MODE=fast KEEP='a b'", 'export WHERE="$PWD/x"', "if true; then export LEVEL=2; fi", "MODE=now pytest"]}}
+    [test] = [step for step in renovate._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set()) if step.get("test")]
+    assert test["env"] == {"MODE": "now", "LEVEL": "2", "KEEP": "a b", "WHERE": "$PWD/x"}
+    assert test["computed"] == ["WHERE", "LEVEL"]
 
 
 @pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")

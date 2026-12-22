@@ -12,9 +12,9 @@ sys.monitoring, Python 3.12 or later: a project that states an older Python (a v
 below 3.12) is a `python_too_old` gap and its tests do not run. In a folder uv restores, uv picks the interpreter
 as `uv sync` does (a version file, else requires-python; downloaded when none installed has it), and a run whose
 request excludes the image's Python says it (`python_request`: a version file's, else the pyproject's) beside the
-version it ran on; elsewhere an exact version the image does not hold is installed by the preparation (mise,
-`preparation.toolchains`), and a range that excludes the image's Python and names no version is a
-`python_unavailable` gap.
+version it ran on; elsewhere the preparation installs the stated Python the image does not hold (mise,
+`preparation.toolchains`): the version a file names, else the newest release the stated ranges admit. A version one
+file names outside the range another states is a `python_unavailable` gap.
 
 `observe` is one container run (`container.run_in_container`, `IMAGE`). The preparation, with the registries and
 the hosts the project declares (the plan's `declared`, which `dynamic.run` adds): the toolchain, uv, where the
@@ -116,9 +116,9 @@ def _given(test: dict) -> list[str]:
 
 def _python(stated: list[dict], picked: bool = False) -> tuple[dict | None, dict | None]:
     """`(gap, toolchain)` of the Pythons a run's folders state: the gap that keeps the run from starting, else
-    the exact version the preparation installs when the image's is not it. `picked`: uv picks the interpreter,
-    and only a Python older than the recorder's is a gap."""
-    install = None
+    the statement the preparation installs when the image's Python is not one of it, a named version before a range.
+    `picked`: uv picks the interpreter, and only a Python older than the recorder's is a gap."""
+    named, ranges = [], []
     for item in stated:
         version, where = str(item["version"]), item.get("declared_in")
         # A single PEP 440 equality such as ==3.13.* names a toolchain just like the version file's 3.13.
@@ -126,23 +126,26 @@ def _python(stated: list[dict], picked: bool = False) -> tuple[dict | None, dict
         admitted = admits(version, PYTHON)
         if bare:
             numbers = versions.numeric_release(bare)
-            if numbers is not None and numbers[:2] < MONITORING[:len(numbers[:2])]:
-                admitted = False
-            elif not admitted:
-                install = install or {**item, "version": bare}
+            if numbers is None or numbers[:2] >= MONITORING[:len(numbers[:2])]:
+                named.append({**item, "version": bare})
                 continue
-        if admitted is not False:
+        elif admitted is not False:
             continue
         if bare or versions.python_at_least(version, MONITORING) is False:
             return {"kind": "python_too_old", "path": where,
                     "detail": f"the project states Python {version} ({where}): the recorder needs sys.monitoring, "
                               "Python 3.12 or later, and the tests are not run on a Python the project does not "
                               "state"}, None
-        if not picked:
-            return {"kind": "python_unavailable", "path": where,
-                    "detail": f"the project states Python {version} ({where}): a range that excludes the image's "
-                              f"{'.'.join(map(str, PYTHON))} and names no version to install"}, None
-    return None, None if picked else install
+        ranges.append(item)
+    if picked:
+        return None, None
+    for item in ranges:
+        for one in named:
+            if versions.constrain_tool("python", one["version"], str(item["version"])) == "conflict":
+                return {"kind": "python_unavailable", "path": item["declared_in"],
+                        "detail": f"the project states Python {item['version']} ({item['declared_in']}) and "
+                                  f"{one['version']} ({one['declared_in']}): no Python satisfies both"}, None
+    return None, next((one for one in named if not admits(one["version"], PYTHON)), ranges[0] if ranges else None)
 
 
 def stated_python(stated: list[dict], env: str) -> dict | None:
@@ -232,8 +235,11 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
         if gap and recorder:
             gaps.append(gap)
             continue
-        if install and install not in toolchains:
-            toolchains.append(install)
+        if install:  # one release for the run: a named version, else one in every range its folders state
+            asked = [install] if versions.python_series(install["version"]) else [
+                item for item in stated if not versions.python_series(str(item["version"]))
+                and admits(str(item["version"]), PYTHON) is not None]
+            toolchains += [item for item in asked if item not in toolchains]
         request = _request(stated, env) if picked else None
         deps = test.get("deps")
         if test["runner"] == "tox":
