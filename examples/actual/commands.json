@@ -3333,6 +3333,29 @@
       "why": "The binary is a Node program, and attaching to the inspector is Node's convention.",
       "what": "Runs the command line with the inspector.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "actual",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspace",
+        "docs",
+        "deploy"
+      ],
+      "declared_in": "package.json:48",
+      "has": "yarn workspace docs deploy",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Forward the docs deployment to Docusaurus.",
+      "targets": [
+        "docs"
+      ],
+      "also_in": [
+        "packages/docs/package.json:10"
+      ]
     }
   ],
   "environment": [
@@ -6390,8 +6413,8 @@
     {
       "class": "other_kind",
       "unit": "actual",
-      "what": "lint, lint:fix, knip, constraints, typecheck, check:tsconfig-references, sync:tsconfig-references, generate:release-notes, deploy:docs, playwright.",
-      "why": "Lint, format, type checks and release are none of the five kinds."
+      "what": "lint, lint:fix, knip, constraints, typecheck, check:tsconfig-references, sync:tsconfig-references, generate:release-notes, playwright.",
+      "why": "Checks, formatting and release note generation."
     },
     {
       "class": "other_kind",
@@ -6438,8 +6461,8 @@
     {
       "class": "other_kind",
       "unit": "docs",
-      "what": "docusaurus, swizzle, deploy, clear, write-translations, write-heading-ids.",
-      "why": "Maintenance and release."
+      "what": "docusaurus, swizzle, clear, write-translations, write-heading-ids.",
+      "why": "Documentation maintenance."
     },
     {
       "class": "other_kind",

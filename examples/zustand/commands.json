@@ -240,15 +240,146 @@
       "root": "examples/demo",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "zustand-starter",
+      "root": "examples/starter",
+      "surface": "web",
+      "interface": "Vite starter",
+      "kind": "starts",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "argv": [
+        "pnpm",
+        "run",
+        "preview"
+      ],
+      "declared_in": "examples/starter/package.json:9",
+      "has": "vite preview",
+      "what": "Serve the built example with Vite preview.",
+      "before": [
+        {
+          "root": "examples/starter",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "examples/starter/package.json:8"
+        }
+      ]
+    },
+    {
+      "unit": "zustand-demo",
+      "root": "examples/demo",
+      "surface": "web",
+      "interface": "Vite demo",
+      "kind": "starts",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "argv": [
+        "pnpm",
+        "run",
+        "preview"
+      ],
+      "declared_in": "examples/demo/package.json:10",
+      "has": "vite preview",
+      "what": "Serve the built example with Vite preview.",
+      "before": [
+        {
+          "root": "examples/demo",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "examples/demo/package.json:8"
+        }
+      ]
+    },
+    {
+      "unit": "zustand",
+      "root": "dist",
+      "kind": "deploys",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "argv": [
+        "pnpm",
+        "publish",
+        "--no-git-checks"
+      ],
+      "declared_in": ".github/workflows/publish.yml:28",
+      "has": "pnpm publish --no-git-checks",
+      "what": "Publish the built distribution to npm when a release is published.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/publish.yml:26"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/publish.yml:27"
+        }
+      ]
     }
   ],
-  "environment": [],
+  "environment": [
+    {
+      "name": "NODE_ENV",
+      "units": [
+        "zustand"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "rollup.config.mjs:84"
+      ],
+      "default_in": null,
+      "used_for": [
+        "debug",
+        "builds"
+      ],
+      "what": "Rollup substitutes process.env.NODE_ENV in CommonJS. It governs whether the Redux DevTools extension is used by default (src/middleware/devtools.ts:252)."
+    }
+  ],
   "logins": [],
   "gaps": [
     {
       "class": "outside_repository",
       "what": "Local documentation server",
       "why": "CONTRIBUTING.md:81 delegates docs hosting to the separate pmndrs/docs repository."
+    },
+    {
+      "unit": "zustand-starter",
+      "class": "port_not_declared",
+      "at": "examples/starter/package.json:7",
+      "what": "Vite dev and preview ports",
+      "why": "No port is set by the scripts or the Vite config."
+    },
+    {
+      "unit": "zustand-demo",
+      "class": "port_not_declared",
+      "at": "examples/demo/package.json:7",
+      "what": "Vite dev and preview ports",
+      "why": "No port is set by the scripts or the Vite config."
+    },
+    {
+      "class": "no_debug",
+      "unit": "zustand",
+      "what": "Debugger launch command",
+      "why": "package.json:62 defines build, fix and test scripts. src/middleware/devtools.ts:253 connects to a browser extension without a debug command."
     }
   ]
 }

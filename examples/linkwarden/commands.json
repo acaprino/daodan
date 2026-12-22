@@ -4075,6 +4075,82 @@
       ],
       "what": "Opens the Safari Xcode project so the developer can build and run Linkwarden for Safari.app (Cmd+R) on macOS.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "linkwarden",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8"
+      },
+      "declared_in": ".github/workflows/release-container.yml:55",
+      "has": "docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Build and push the release container image."
+    },
+    {
+      "unit": "linkwarden",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8"
+      },
+      "declared_in": ".github/workflows/release-edge-container.yml:57",
+      "has": "docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Build and push the edge container image."
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "kind": "deploys",
+      "root": "apps/mobile",
+      "argv": [
+        "eas",
+        "submit",
+        "--platform",
+        "ios",
+        "--profile",
+        "production",
+        "--path",
+        "build.ipa",
+        "--non-interactive"
+      ],
+      "declared_in": ".github/workflows/mobile-release.yml:86",
+      "has": "eas submit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Submit the ios build when submission is selected."
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "kind": "deploys",
+      "root": "apps/mobile",
+      "argv": [
+        "eas",
+        "submit",
+        "--platform",
+        "android",
+        "--profile",
+        "production",
+        "--path",
+        "build.aab",
+        "--non-interactive"
+      ],
+      "declared_in": ".github/workflows/mobile-release.yml:149",
+      "has": "eas submit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Submit the android build when submission is selected."
     }
   ],
   "environment": [
@@ -8107,8 +8183,8 @@
     {
       "class": "other_kind",
       "unit": "linkwarden",
-      "what": "format (package.json:24), update:browserslist-db (package.json:14), and CI release/maintenance workflows (release-container.yml, release-edge-container.yml, locale-action.yml, check-branch.yml, close-inactive-issues.yml, reopen-issues-on-comment.yml)",
-      "why": "Formatting, dependency-db upkeep, container publishing, and GitHub issue/PR automation are outside the five command kinds."
+      "what": "format (package.json:24), update:browserslist-db (package.json:14), and CI release/maintenance workflows (locale-action.yml, check-branch.yml, close-inactive-issues.yml, reopen-issues-on-comment.yml)",
+      "why": "Formatting, dependency maintenance and issue management."
     },
     {
       "class": "other_kind",
@@ -8131,8 +8207,8 @@
     {
       "class": "other_kind",
       "unit": "@linkwarden/mobile",
-      "what": "lint (apps/mobile/package.json:15), eas submit (.github/workflows/mobile-release.yml:86,149), and gh release create (.github/workflows/mobile-release.yml:216)",
-      "why": "Linting and app-store / GitHub release publishing are outside the five command kinds."
+      "what": "lint (apps/mobile/package.json:15), and gh release create (.github/workflows/mobile-release.yml:216)",
+      "why": "Lint and creation of a GitHub release."
     },
     {
       "class": "other_kind",

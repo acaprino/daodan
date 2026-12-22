@@ -25,7 +25,7 @@ from pathlib import Path
 from daodan.core import card_store
 
 PRODUCER = "daodan/records@1"
-KINDS = ("card", "flow_card", "map_node", "map_flow", "map_area", "entry_review", "zap")
+KINDS = ("card", "flow_card", "map_node", "map_flow", "map_area", "entry_review", "zap", "reference")
 FLOW_CARDS, SYSTEM_MAP, ENTRY_REVIEWS = "flow-cards.json", "system-map.json", "entry-reviews.sqlite"
 # Who writes each kind: the MCP tool that keeps it, asked by an assistant.
 WRITERS = {"card": "meta_code", "flow_card": "flow_card", "map_node": "system_map", "map_flow": "system_map",
@@ -36,7 +36,7 @@ _CARD_DIGESTS = ("body_hash", "interface_hash", "effects_hash", "callee_digest")
 # and evidence follow.
 EDITABLE = {"card": (*card_store.CARD_TEXT_KEYS, *card_store.CARD_LIST_KEYS), "flow_card": ("name", "type", "text"),
             "map_node": ("name", "type"), "map_flow": ("name", "types", "intent", "outcome"), "map_area": (),
-            "entry_review": ("disposition", "reason"), "zap": ()}
+            "entry_review": ("disposition", "reason"), "zap": (), "reference": ()}
 
 
 def zap(report: dict) -> dict:

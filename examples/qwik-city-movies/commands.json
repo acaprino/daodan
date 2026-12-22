@@ -414,6 +414,22 @@
       },
       "what": "Starts the Vite SSR development server paused under Node.js inspector for debugging.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "deploy"
+      ],
+      "declared_in": "package.json:15",
+      "has": "wrangler pages deploy ./dist",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish dist to Cloudflare Pages via Wrangler."
     }
   ],
   "environment": [
@@ -469,8 +485,8 @@
     {
       "class": "other_kind",
       "unit": "qwik-city-movies",
-      "what": "Declared scripts outside the five command kinds: deploy (wrangler pages deploy ./dist, package.json:15), fmt (prettier --write ., package.json:18), fmt.check (prettier --check ., package.json:19), lint (eslint \"src/**/*.ts*\", package.json:20), and qwik (qwik, package.json:24).",
-      "why": "Deployment, formatting, linting, and generic framework CLI wrapper commands are outside tests, starts, builds, prepares, and debug."
+      "what": "fmt (prettier --write ., package.json:18), fmt.check (prettier --check ., package.json:19), lint (eslint \"src/**/*.ts*\", package.json:20), and qwik (qwik, package.json:24).",
+      "why": "Formatting, linting and a generic framework CLI wrapper."
     },
     {
       "class": "outside_repository",

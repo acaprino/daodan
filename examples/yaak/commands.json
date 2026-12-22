@@ -2312,6 +2312,42 @@
       "what": "Runs the yaak CLI from source.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "@yaakapp/yaak-client",
+      "argv": [
+        "npm",
+        "run",
+        "web:dev:app"
+      ],
+      "declared_in": "package.json:89",
+      "has": "node scripts/run-web.mjs dev",
+      "what": "Start Vite for the browser client with hot reload.",
+      "port": 1420,
+      "port_in": "apps/yaak-client/vite.config.ts:213",
+      "kind": "starts"
+    },
+    {
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "yaak-web",
+      "argv": [
+        "npm",
+        "run",
+        "web:dev:proxy"
+      ],
+      "declared_in": "package.json:90",
+      "has": "node scripts/run-web.mjs proxy",
+      "what": "Build and serve the send API behind the browser client.",
+      "port": 9227,
+      "port_in": "crates-server/yaak-web/src/config.rs:21",
+      "kind": "starts"
     }
   ],
   "environment": [

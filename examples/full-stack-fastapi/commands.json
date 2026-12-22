@@ -2504,6 +2504,23 @@
       ],
       "what": "The local start with synchronisation, written only in the documentation: it uses the develop.watch section of compose.override.yml, which copies the sources of the backend into the container and rebuilds the image when frontend or dependencies change.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": ".@uv",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "fastapi",
+        "deploy"
+      ],
+      "declared_in": ".github/workflows/deploy.yml:51",
+      "has": "uv run fastapi deploy",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish to FastAPI Cloud after the frontend build and database preparation in a derived project."
     }
   ],
   "environment": [
@@ -3534,8 +3551,8 @@
     {
       "class": "other_kind",
       "unit": ".@uv",
-      "what": "Commands of the uv root for checks and release: uv run prek run ... (.github/workflows/pre-commit.yml:62) and the hooks of .pre-commit-config.yaml; uv run python scripts/prepare_release.py prepare, current-version and release-notes (.github/workflows/prepare-release.yml:48, create-draft-release.yml:39-40); uv run python scripts/add_latest_release_date.py (.pre-commit-config.yaml:72); uv run fastapi deploy (.github/workflows/deploy.yml:51); uv run smokeshow upload backend/htmlcov (.github/workflows/smokeshow.yml:40); uv run coverage report --fail-under=90, from the backend folder (.github/workflows/test-backend.yml:44).",
-      "why": "Checks, release and publication of reports: none of the five kinds."
+      "what": "Commands of the uv root for checks and release: uv run prek run ... (.github/workflows/pre-commit.yml:62) and the hooks of .pre-commit-config.yaml; uv run python scripts/prepare_release.py prepare, current-version and release-notes (.github/workflows/prepare-release.yml:48, create-draft-release.yml:39-40); uv run python scripts/add_latest_release_date.py (.pre-commit-config.yaml:72); uv run smokeshow upload backend/htmlcov (.github/workflows/smokeshow.yml:40); uv run coverage report --fail-under=90, from the backend folder (.github/workflows/test-backend.yml:44).",
+      "why": "Checks, release preparation and coverage reporting."
     },
     {
       "class": "environment_file",

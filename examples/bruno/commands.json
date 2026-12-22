@@ -1177,6 +1177,164 @@
       "what": "Runs the bru command line from source on the test collection against the local test server.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@usebruno/app",
+      "interface": "Desktop UI",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "dev:web"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:66",
+      "has": "\"dev:web\":",
+      "also_in": [
+        "packages/bruno-app/package.json:7"
+      ],
+      "port": 3000,
+      "port_in": "packages/bruno-electron/src/utils/trusted-url.js:6",
+      "what": "Run dev:web from the workspace root. Start the Rsbuild development server for the React desktop renderer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "bruno",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "dev:electron"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:68",
+      "has": "\"dev:electron\":",
+      "also_in": [
+        "packages/bruno-electron/package.json:15"
+      ],
+      "port": null,
+      "needs": {
+        "env": [
+          {
+            "name": "BRUNO_DEV_PORT",
+            "at": "packages/bruno-electron/src/utils/trusted-url.js:6"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "packages/bruno-js",
+          "argv": [
+            "node",
+            "./src/sandbox/bundle-libraries.js"
+          ],
+          "declared_in": "packages/bruno-js/package.json:14"
+        },
+        {
+          "root": "packages/bruno-app",
+          "argv": [
+            "rsbuild",
+            "dev"
+          ],
+          "declared_in": "packages/bruno-app/package.json:7"
+        }
+      ],
+      "what": "Run dev:electron from the workspace root. Launch the Electron main process pointing at the local Rsbuild dev server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "bruno",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "dev:electron:debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:69",
+      "has": "\"dev:electron:debug\":",
+      "also_in": [
+        "packages/bruno-electron/package.json:16"
+      ],
+      "port": 9229,
+      "port_in": "packages/bruno-electron/package.json:16",
+      "what": "Run dev:electron:debug from the workspace root. Launch Electron with the Node.js V8 inspector listening on port 9229.",
+      "in_daodan": "not measured"
+    },
+    {
+      "root": "packages/bruno-app",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "@usebruno/app",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "preview"
+      ],
+      "declared_in": "packages/bruno-app/package.json:10",
+      "has": "\"preview\":",
+      "what": "Preview the built renderer with Rsbuild.",
+      "surface": "web",
+      "interface": "Desktop UI",
+      "before": [
+        {
+          "root": "packages/bruno-app",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/bruno-app/package.json:8"
+        }
+      ]
+    },
+    {
+      "root": "packages/bruno-app",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "@usebruno/app",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "storybook"
+      ],
+      "declared_in": "packages/bruno-app/package.json:12",
+      "has": "\"storybook\":",
+      "what": "Serve the renderer component catalogue.",
+      "surface": "web",
+      "port": 6006,
+      "port_in": "packages/bruno-app/package.json:12"
+    },
+    {
+      "root": "packages/bruno-app",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "@usebruno/app",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build-storybook"
+      ],
+      "declared_in": "packages/bruno-app/package.json:13",
+      "has": "\"build-storybook\":",
+      "what": "Build the static component catalogue."
     }
   ],
   "environment": [
@@ -1754,14 +1912,14 @@
     {
       "class": "no_debug",
       "unit": "@usebruno/app",
-      "what": "No dedicated debug script declared outside packages/bruno-electron",
-      "why": "Only packages/bruno-electron declares a debug script (electron . --inspect=9229); @usebruno/app and @usebruno/tests have no dedicated debug scripts."
+      "what": "No dedicated renderer debug script in @usebruno/app",
+      "why": "The root debug script delegates to packages/bruno-electron. The renderer has no dedicated debug script."
     },
     {
       "class": "other_kind",
       "unit": "usebruno",
       "what": "Non-lifecycle scripts in root and workspace package.json manifests",
-      "why": "Scripts such as lint, lint:fix, prepare (husky), watch:*, clean, storybook, build-storybook, test:codegen, test:benchmark, version:bump, version:since:last, migration:new, schema, and migration:verify are linting, watching, formatting, storybook, or release helpers."
+      "why": "Scripts such as lint, lint:fix, prepare (husky), watch:*, clean, test:codegen, test:benchmark, version:bump, version:since:last, migration:new, schema, and migration:verify are linting, watching, formatting, or release helpers."
     }
   ]
 }

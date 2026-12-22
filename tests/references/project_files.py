@@ -12,8 +12,7 @@ file is never edited by hand. `analyses.daodan_version` says `reference`, and `c
 by reading the source and not yet confirmed by the owner.
 
 Aligned with `docs/specs/project-file.md` («Project file») and `docs/architecture/steps/08-assemble-graph.md`:
-- Nodes, edges, flows, variants, steps and gaps are stored; `technical_records` stays empty (reserved for `identity_match`),
-  and `commands`, `environment`, `logins`, `entry_points`, `config`, `areas` and `packages` remain in the JSON references.
+- Reference registers are read-only technical records. A declaration is never a stated command or a choice.
 - No `simbolo` nodes are created outside flow endpoints: symbol citations (`path::Symbol`) attach to their `file` node and
   keep `symbol` in `evidence`.
 - Unconfirmed drafts use node status `dedotto` (`incompleto` for unseen) and edge grade `dichiarato` (never `confermato`).
@@ -253,7 +252,10 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
 
     for flow in system["flows"]:
         ref = f"flow:{flow['name']}"
-        rest = {key: value for key, value in flow.items() if key not in ("name", "arrows", "entries", "effects")}
+        # The envelope selects the first entry. Keep every typed endpoint on the flow.
+        rest = {key: value for key, value in flow.items() if key not in ("name", "arrows")}
+        if flow.get("entries"):
+            rest["entry_kind"] = flow["entries"][0].get("kind")
         rows.add(ref, "flow", {"name": flow["name"], "feature_id": None, "attributes": {"identity": {"producer": PROVENANCE,
                                                                                                   "key": ref}, **rest}})
         endpoints = []
@@ -391,7 +393,7 @@ def _graph(
         ukey = module_taxonomy.unit_key(raw_name, norm_root, module.get("tool"), all_units=all_modules)
         key = f"module:{ukey}"
         reg_ids: list[str] = []
-        libraries: list[str] = []
+        libraries = list(module.get("libraries") or ())
         graph_techs: list[dict] = []
         seen_reg: set[str] = set()
         langs = tuple(module.get("languages") or ())
@@ -404,9 +406,12 @@ def _graph(
                     reg_ids.append(ident)
                     if _tech_category(entry) in GRAPH_TECH_CATEGORIES:
                         graph_techs.append(entry)
-            elif isinstance(technology, str) and technology:
+            elif isinstance(technology, str) and technology and technology not in libraries:
                 libraries.append(technology)
         rest = {k: value for k, value in module.items() if k not in ("name", "technologies", "libraries")}
+        for field in ("category", "kind"):
+            if field in rest:
+                rest[f"module_{field}"] = rest.pop(field)
         if reg_ids:
             rest["technologies"] = reg_ids
         if libraries:
@@ -476,6 +481,11 @@ def _graph(
             catalog=reg,
             attributes={k: value for k, value in external.items() if k not in ("registry", "name")},
             evidence=_as_list(external.get("declared_in")))
+        # The functional map and the technical graph may cite different declarations of one service.
+        service = rows.rows[key]["fields"]
+        if reg and not service["catalog_id"]:
+            service["catalog_id"] = reg
+        rows.add(key, "node", service, _as_list(external.get("declared_in")))
         aliases = [external.get("name"), label]
         if reg and graph_reg_counts[reg] == 1 and sys_reg_counts[reg] <= 1:
             aliases.append(reg)
@@ -507,7 +517,7 @@ def _graph(
                     if not in_tree:
                         source = rows.place(user, folders)
             if source is not None:
-                rows.edge(source, key, "uses", at=[user] if "::" in str(user) else ())
+                rows.edge(source, key, "uses", at=[user] if "::" in str(user) else _as_list(external.get("declared_in")))
 
     for name, store in graph["stores"].items():
         rest = {k: value for k, value in store.items() if k not in ("reads", "writes")}
@@ -600,6 +610,45 @@ def _graph(
     return module_entries
 
 
+def _reference_data(value):
+    """Keep declarations and locations. Omit pasted lines, literal settings and account names at every depth."""
+    if isinstance(value, list):
+        return [_reference_data(item) for item in value]
+    if not isinstance(value, dict):
+        return value
+    return {key: sorted(item) if key == "env" and isinstance(item, dict) else _reference_data(item)
+            for key, item in value.items() if key not in {"has", "value", "default", "user", "password", "secrets"}}
+
+
+def _registers(rows: Rows, system: dict, graph: dict, commands: dict, modules: list) -> None:
+    """One stable record per register, including empty ones. Preserve alternatives and their source order."""
+    from daodan.core import secret_mask
+
+    stack = []
+    for _, key, _ in modules:
+        attrs = rows.rows[key]["fields"]["attributes"]
+        stack.append({"unit": key.removeprefix("module:"),
+                      **{k: attrs[k] for k in ("manifest", "languages", "tool", "toolchains", "technologies", "libraries")
+                         if k in attrs}})
+    registers = {
+        "technologies": stack, "externals": graph.get("externals", []),
+        "entry_points": graph.get("entry_points", {}), "config": graph.get("config", []),
+        "areas": system.get("areas", []), "packages": system.get("packages", []),
+        **{name: commands.get(name, []) for name in ("commands", "environment", "logins", "gaps")},
+    }
+    # The same offline scanner used for data entering the App. Fail closed if it cannot check a register.
+    checked = secret_mask.tool_result({"registers": _reference_data(registers)})
+    if "registers" not in checked:
+        raise ValueError("could not mask the reference registers")
+    for name, items in checked["registers"].items():
+        key = f"reference:{name}"
+        payload = {"identity": {"producer": PROVENANCE, "key": key}, "section": name, "items": items}
+        places = (real_references.COMMAND_PLACES if name in ("commands", "environment", "logins", "gaps")
+                  else {"at", "declared_in", "manifest"})
+        rows.add(key, "record", {"kind": "reference", "payload": payload},
+                 real_references._places(items, places=places))
+
+
 def rows_of(
     source: dict,
     system: dict,
@@ -618,6 +667,7 @@ def rows_of(
     keys = _system(rows, system, graph["stores"], folders, strict=strict)
     module_entries = _graph(rows, graph, system, keys, folders, files=files, strict=strict)
     _assign_root_files(rows, module_entries)
+    _registers(rows, system, graph, commands, module_entries)
     for name, gaps in (("system", system["gaps"]), ("graph", graph["gaps"]), ("commands", commands.get("gaps", []))):
         for number, gap in enumerate(gaps):
             gap = gap if isinstance(gap, dict) else {"what": str(gap)}

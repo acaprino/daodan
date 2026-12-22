@@ -909,6 +909,36 @@
       "what": "Builds the Android shell with the synchronized web bundle.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "ionic-react-conference-app",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "ionic:serve"
+      ],
+      "declared_in": "package.json:31",
+      "has": "\"ionic:serve\": \"vite\"",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Run the Vite development server via the Ionic serve alias.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Ionic conference app",
+      "port": 3000,
+      "port_in": "vite.config.ts:8",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/CI.yml:27"
+        }
+      ]
     }
   ],
   "environment": [

@@ -74,8 +74,46 @@ def test_the_file_opens_and_follows_the_project_file_spec(tmp_path):
     assert [step["fields"]["label"] for step in steps] == ["order", "bill", "card"]
     # Both control step 0 (Shop -> Orders) and legge step 1 (Billing -> Orders) join into step 2 (Orders -> Stripe).
     assert [len(step["transitions"]) for step in steps] == [1, 1, 0]
-    assert of("record") == []
+    registers = {r["fields"]["payload"]["section"]: r["fields"]["payload"]["items"] for r in of("record")}
+    assert set(registers) == {"commands", "environment", "logins", "gaps", "areas", "packages",
+                              "entry_points", "config", "technologies", "externals"}
+    for source, names in ((SYSTEM, ("areas", "packages")), (COMMANDS, ("commands", "environment", "logins", "gaps")),
+                          (GRAPH, ("config", "externals", "entry_points"))):
+        for name in names:
+            assert registers[name] == source[name]
+    assert registers["technologies"][0]["technologies"] == root_attrs["technologies"]
+    attrs = of("flow")[0]["fields"]["attributes"]
+    assert attrs["entry_kind"] == "rotta" and attrs["effects"] == SYSTEM["flows"][0]["effects"]
     assert len(of("gap")) == 3
+
+
+def test_registers_round_trip_without_granting_execution_or_copying_values(tmp_path):
+    from daodan.core import project_records
+
+    command = {"unit": ".", "kind": "deploys", "argv": ["npm", "publish"], "declared_in": "package.json:7",
+               "has": "publish", "env": {"TOKEN": "omitted"}, "source": "project", "grade": "dichiarato"}
+    commands = {**COMMANDS, "commands": [command, {"kind": "debug", "argv": [], "launcher": {"tool": "IDE"}}],
+                "environment": [{"name": "TOKEN", "secret": True, "value": "omitted"}],
+                "logins": [{"method": "form", "account": {"user": "omitted", "from": "seed"}}]}
+    module = {**GRAPH["modules"][0], "category": "module", "kind": "app", "libraries": ["existing"]}
+    graph = {**GRAPH, "modules": [module], "config": [{"key": "TOKEN", "default": "omitted"}]}
+    rows = project_files.rows_of({}, SYSTEM, graph, commands)
+    path = tmp_path / "example.daodan"
+    project_file.create(path, name="Shop", author="reference", rows=project_rows.assign(rows, {}),
+                        source={"git_commit": "a" * 40}, analysis={"daodan_version": "reference", "config": {}})
+    with closing(project_file.open_project(path)) as db:
+        records = project_records.kept(db, kind="reference")
+        assert not project_file.command_log(db) and project_file.choice_kept(db) is None
+        assert project_records.EDITABLE["reference"] == ()
+        assert "omitted" not in str(records)
+        data = {r["key"]: r["payload"]["items"] for r in records}
+        assert data["reference:technologies"][0]["libraries"] == ["existing", "my-helper"]
+        assert data["reference:commands"][0]["env"] == ["TOKEN"]
+        assert data["reference:commands"][0]["argv"] == command["argv"]
+        assert data["reference:commands"][1]["launcher"] == {"tool": "IDE"}
+        assert data["reference:environment"] == [{"name": "TOKEN", "secret": True}]
+        assert data["reference:logins"][0]["account"] == {"from": "seed"}
+        assert data["reference:config"] == [{"key": "TOKEN"}]
 
 
 def test_technology_resolution_guards_ecosystems_and_avoids_redundant_manifest_edges():

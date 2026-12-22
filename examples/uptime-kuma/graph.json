@@ -536,6 +536,14 @@
       "used_by": [
         "extra/release/build-images.mjs"
       ]
+    },
+    {
+      "name": "Demo SSH host",
+      "type": "servizio o API",
+      "declared_in": "extra/deploy-demo-server.js:16",
+      "used_by": [
+        "extra/deploy-demo-server.js"
+      ]
     }
   ],
   "entry_points": {
@@ -1166,6 +1174,11 @@
         "module": "extra/uptime-kuma-push",
         "at": "extra/uptime-kuma-push/uptime-kuma-push.go:34",
         "what": "Standalone Go push monitor agent"
+      },
+      {
+        "module": "uptime-kuma",
+        "at": "extra/deploy-demo-server.js:11",
+        "what": "Interactive deployment of the demo server"
       }
     ],
     "scheduled": [
@@ -1479,6 +1492,21 @@
       "caller": "server/util.ts:124",
       "to": "apache_kafka",
       "what": "Apache Kafka producer monitor check via kafkajs"
+    },
+    {
+      "to": "docker-hub",
+      "caller": "extra/docker-latest-warning/package.json:6",
+      "what": "Push the latest and 1 container tags."
+    },
+    {
+      "to": "docker-hub",
+      "caller": "extra/uptime-kuma-push/package.json:3",
+      "what": "Push the multi-platform push tag."
+    },
+    {
+      "caller": "extra/deploy-demo-server.js:15",
+      "to": "Demo SSH host",
+      "what": "Connect by SSH and update the selected version."
     }
   ],
   "stores": {

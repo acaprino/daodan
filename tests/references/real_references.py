@@ -34,7 +34,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from daodan.core import registry_build, service_registry, system_map  # noqa: E402
-from daodan.core.delegated_tasks.commands import (GAP_CLASSES, KINDS as COMMAND_KINDS,  # noqa: E402 - the box answers in them
+from daodan.core.delegated_tasks.commands import (GAP_CLASSES, KINDS as ANALYSIS_KINDS,  # noqa: E402 - the box answers in them
                                                   LABELLED_GAPS, SOURCES as COMMAND_GRADES, TEST_SCOPES)
 from daodan.core.module_taxonomy import (MODULE_EDGE_KINDS, duplicate_unit_identities,  # noqa: E402
                                          norm_root, unit_key, validate_module_classification)
@@ -55,7 +55,9 @@ RUNNABLE_KINDS = ("starts", "tests")  # Each needs a command or a gap. An instal
 MODULE_KINDS = ("builds", *RUNNABLE_KINDS)  # what an active module that does not run needs one of
 COMMANDS_SCHEMA = "daodan/real-commands-expected/v1"
 COMMANDS_FIELDS = {"schema", "case", "commit", "made", "commands", "environment", "logins", "gaps"}
-USED_FOR = ("tests", "starts", "builds", "prepares", "debug", "release")
+# Deployment is evidence for the corpus only. It never becomes a runnable kind in Daodan.
+COMMAND_KINDS = (*ANALYSIS_KINDS, "deploys")
+USED_FOR = (*ANALYSIS_KINDS, "release")
 SET_IN_WHERE = ("ci", "compose", "dockerfile", "deployment", "template", "env file", "script", "docs")
 SET_IN_HOW = ("literal", "secret", "variable", "reference", "empty")
 # Variables supplied by the container builder, the CI runner or the operating system, not by a person running the project.
@@ -163,6 +165,8 @@ def _command_problems(one: dict, units: set, interfaces: set) -> list[str]:
         problems.append("a proposal has rests_on and why, and no declared_in")
     if source in COMMAND_GRADES and source != "proposal" and not (one.get("declared_in") and one.get("has")):
         problems.append("a declared command has declared_in and has")
+    if one.get("kind") == "deploys" and source == "proposal":
+        problems.append("a deployment needs a declaration in the project")
     if one.get("kind") == "tests" and not one.get("runner"):
         problems.append("tests name their runner")
     if one.get("kind") == "tests" and "scope" in one and one["scope"] not in TEST_SCOPES:
@@ -464,7 +468,8 @@ def secrets_cited(case: str, checkout: Path) -> list[str]:
     return problems
 
 
-REGISTRY_KINDS = {"tests": "Tests", "starts": "Starts", "builds": "Builds", "prepares": "Prepares", "debug": "Debug"}
+REGISTRY_KINDS = {"tests": "Tests", "starts": "Starts", "builds": "Builds", "prepares": "Prepares", "debug": "Debug",
+                  "deploys": "Deploys"}
 
 
 def _table(head: list[str], rows: list[list]) -> list[str]:
@@ -482,7 +487,7 @@ def _platform_env(name: str) -> bool:
 
 def registry() -> str:
     """The register of the corpus, from every `commands.json`: per case what the project declares to test, start,
-    build, prepare and debug, what is proposed where it declares nothing, the variables, the logins and the gaps."""
+    build, prepare, debug and deploy, what is proposed where it declares nothing, the variables, the logins and the gaps."""
     found = {case: commands for case in cases() if (commands := _commands(case))}
     code = lambda text: f"`{text}`" if text else ""
     places = lambda value: ", ".join(map(code, value)) if isinstance(value, list) else code(value)

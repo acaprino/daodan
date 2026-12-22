@@ -23,6 +23,14 @@
     {
       "path": ".github/workflows/test.yml",
       "language": "YAML"
+    },
+    {
+      "path": "src/middleware/devtools.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": ".github/workflows/publish.yml",
+      "language": "YAML"
     }
   ],
   "excluded": [
@@ -140,7 +148,23 @@
       "evidence": "package.json"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "npm registry",
+      "unit": "zustand",
+      "evidence": ".github/workflows/publish.yml:24"
+    },
+    {
+      "name": "Redux DevTools",
+      "unit": "zustand",
+      "evidence": "src/middleware/devtools.ts:253"
+    },
+    {
+      "name": "Tailwind Play CDN",
+      "unit": "zustand-starter",
+      "evidence": "examples/starter/index.html:9"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "The declared workflows use the native package toolchain."

@@ -592,6 +592,37 @@
         ]
       },
       "in_daodan": "not measured"
+    },
+    {
+      "root": "src/Files.App",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "Files.App",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "MsixPackage",
+        "request": "Run"
+      },
+      "interface": "Files desktop app",
+      "surface": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio MSBuild and Windows desktop/C++ tools",
+            "at": "AGENTS.md:71"
+          },
+          {
+            "name": ".NET SDK 10.0.403",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "declared_in": "src/Files.App/Properties/launchSettings.json:3",
+      "has": "\"Run\"",
+      "what": "IDE launch profile Run for Files.App."
     }
   ],
   "environment": [

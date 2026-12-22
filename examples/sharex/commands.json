@@ -406,6 +406,48 @@
       "what": "Runs the Avalonia desktop app from source with the .NET CLI.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "root": "ShareX",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "kind": "debug",
+      "unit": "ShareX",
+      "argv": [],
+      "launcher": {
+        "tool": "vscode",
+        "type": "dotnet",
+        "request": "launch",
+        "name": "C#: ShareX",
+        "projectPath": "${workspaceFolder}/ShareX/ShareX.csproj"
+      },
+      "interface": "Avalonia capture app",
+      "surface": "desktop",
+      "declared_in": ".vscode/launch.json:5",
+      "has": "\"C#: ShareX\"",
+      "what": "Launch ShareX in the VS Code .NET debugger."
+    },
+    {
+      "root": "ShareX.ImageEditor.App",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "kind": "debug",
+      "unit": "ShareX.ImageEditor.App",
+      "argv": [],
+      "launcher": {
+        "tool": "vscode",
+        "type": "dotnet",
+        "request": "launch",
+        "name": "C#: ShareX.ImageEditor.App",
+        "projectPath": "${workspaceFolder}/ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj"
+      },
+      "interface": "Image editing",
+      "surface": "desktop",
+      "declared_in": ".vscode/launch.json:11",
+      "has": "\"C#: ShareX.ImageEditor.App\"",
+      "what": "Launch ShareX.ImageEditor.App in the VS Code .NET debugger."
     }
   ],
   "environment": [
@@ -478,7 +520,7 @@
     {
       "class": "no_debug",
       "what": "Project-declared command-line debugger launch",
-      "why": "The main window provides access to the application debug log, and the solution exposes a Debug build configuration."
+      "why": "The two declared debuggers are VS Code launch profiles (.vscode/launch.json:5 and :11). Neither declares a command-line invocation."
     },
     {
       "class": "outside_repository",

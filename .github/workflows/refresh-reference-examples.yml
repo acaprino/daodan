@@ -1,0 +1,47 @@
+name: Regenerate the reference examples
+on:
+  push:
+    branches: [codex/reference-corpus-d82ba3c8]
+permissions:
+  contents: read
+jobs:
+  generate:
+    if: github.repository == 'acaprino/daodan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -q pytest tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
+      - run: python -m pytest -q tests/references/
+      - run: python tests/references/project_files.py --strict --from-existing
+      - run: python tests/references/verify_corpus.py --all --layers 1,2
+      - run: python tests/references/case_pages.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: daodan-examples
+          path: examples/*/*.daodan
+          if-no-files-found: error
+          retention-days: 7
+  save:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: daodan-examples
+          path: examples
+      - name: Save only the regenerated project files on this working branch
+        run: |
+          git add -u -- 'examples/*/*.daodan'
+          test "$(git diff --cached --name-only | wc -l)" = "$(git ls-files 'examples/*/*.daodan' | wc -l)"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Regenerate all reference projects with the Daodan writer'
+          git push origin HEAD:refs/heads/codex/reference-corpus-d82ba3c8

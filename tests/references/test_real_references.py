@@ -150,7 +150,7 @@ def test_registry_excludes_platform_and_release_only_vars_and_formats_read_in_li
     monkeypatch.setattr(real_references, "cases", lambda: ["x"])
     monkeypatch.setattr(real_references, "_commands", lambda case: commands)
     text = real_references.registry()
-    assert "| x | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 3 | 1 | 0 | 0 |" in text
+    assert "| x | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 3 | 1 | 0 | 0 |" in text
     assert "`a.py:1`, `b.py:2`" in text and "`['a.py:1'" not in text
 
 
