@@ -227,6 +227,10 @@ def restore_line(
     if project_python:
         line = spec.get("project_line", line)
     failed = f" && ! grep -Eq '{spec['failed']}' {target_log}" if spec.get("failed") else ""
+    # A restore that installed a part (`partial`, the line of its log that says which) is said and stays done.
+    if left := spec.get("partial"):
+        said = report_failure(specs, manager, "PARTIAL", target_log, cause=f"grep '^{left}' {target_log}")
+        failed += f" && {{ ! grep -q '^{left}' {target_log} || {said}; }}"
 
     def report(mark: str, log_path: str | None = None) -> str:
         return report_failure(specs, manager, mark, log_path or target_log, scoped=scoped)
@@ -234,7 +238,7 @@ def restore_line(
     attempt = f"( cd \"$f\" && {line} ) > {target_log} 2>&1{failed} || {report('RESTORE')}"
     if spec.get("without"):
         first = f"{target_log}.vcs"
-        attempt = (f"( cd \"$f\" && {line} ) > {target_log} 2>&1 || if [ -s {WITHOUT} ]; then mv {target_log} {first};"
+        attempt = (f"( cd \"$f\" && {line} ) > {target_log} 2>&1{failed} || if [ -s {WITHOUT} ]; then mv {target_log} {first};"
                    f" ( cd \"$f\" && {spec['without']} ) > {target_log} 2>&1 && {report('VCS', first)}"
                    f" || {{ cat {target_log} >> {first}; {report('RESTORE', first)}; }}; else {report('RESTORE')}; fi")
     before = f"{spec['before']}; " if spec.get("before") else ""

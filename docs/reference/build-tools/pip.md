@@ -12,7 +12,7 @@ with pip's own parser and lets uv resolve and install them.
 | Capabilities | Static read, model in the container, restore, index (step 5), tests and starts (step 7); no command nodes |
 | Official site | [pip.pypa.io](https://pip.pypa.io/) |
 | Pinned version | `pip-requirements-parser==32.0.1` (`dependencies` in `pyproject.toml`); resolution and install by uv `0.11.28` (`UV` in `daodan/core/preparation/base.py`) |
-| Trigger files | A `.txt` or `.in` file whose name holds `requirements`, or one in a `requirements/` folder; for the restore, a folder with `requirements.txt` or `pyproject.toml` and no lockfile |
+| Trigger files | A `.txt` or `.in` file whose name holds `requirements`, or one in a `requirements/` folder; for the restore, a folder with `requirements.txt`, `pyproject.toml` or `setup.py` and no lockfile, or, where the project has none, with another requirements file |
 | `build-tools.json` gate | `"pip": ["requirements", "uv-pip"]`, and both among the sources of `"python"` |
 
 ## In the pipeline
@@ -51,13 +51,13 @@ Step 7, in the container's preparation (`RESTORES["pip"]`, after `export UV_PYTH
 in each folder `$f`, with `$v` its environment (`v=/daodan/state/venvs/<key>`, written before each folder):
 
 ```sh
-r=requirements.txt; [ -f $r ] || r=pyproject.toml; a="-r $r"
-for x in *requirements*.txt requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ] && a="$a -r $x"; done
+for r in requirements.txt pyproject.toml setup.py *requirements*.txt requirements/*.txt; do [ ! -f "$r" ] || break; done; set -- -r "$r"
+for x in *requirements*.txt requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ] && set -- "$@" -r "$x"; done
 uv venv -q --python python3 "$v" \
-  && { uv pip install -q --python "$v" $a \
-       || { [ "$a" != "-r $r" ] && uv pip install -q --python "$v" -r "$r"; }; }
+  && { uv pip install -q --python "$v" "$@" \
+       || { [ $# -gt 2 ] && uv pip install -q --python "$v" -r "$r" && echo "DAODAN-ALONE $r is installed alone, ..."; }; }
 # second attempt, when the project declares VCS requirements and the first fails:
-uv pip install -q --python "$v" $a --overrides /daodan/state/without-vcs.txt
+uv pip install -q --python "$v" "$@" --overrides /daodan/state/without-vcs.txt
 ```
 
 For a module the step 7 runner prepares (a start, a build or a test, verified or not), the first command is
@@ -77,9 +77,9 @@ is opened beside the registries only when one of the module's tests is verified.
 
 ## Limits and known gaps
 
-- The restore installs the root file (`requirements.txt`, else `pyproject.toml`) together with every other
-  `*requirements*.txt` and `requirements/*.txt` of the folder. When that one resolution fails it installs the root
-  file alone, and the other files get no gap.
+- The restore installs the root file (`requirements.txt`, else `pyproject.toml`, `setup.py` or the first other
+  requirements file) together with every other `*requirements*.txt` and `requirements/*.txt` of the folder. When that
+  one resolution fails it installs the root file alone, and a `restore_failed` gap names the files left out with uv's words.
 - A graph exists only for a `.txt` root file: a `.in` without its compiled `.txt` has none. A resolution that fails is
   a `model_failed` gap with uv's words.
 - A package `--universal` prints twice, under different markers, is one node per line.

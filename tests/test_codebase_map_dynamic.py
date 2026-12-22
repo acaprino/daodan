@@ -1522,6 +1522,32 @@ def test_yes_keeps_two_independent_scripts_of_the_same_runner_in_one_folder(tmp_
     assert all(test["reused"] for test in again["work"])
 
 
+def test_suites_that_ask_different_pythons_are_all_offered_and_each_runs_in_a_container_with_its_own(tmp_path):
+    from daodan.core import commands, premap
+    from daodan.core.dynamic import python
+
+    project, manifest = write_project(tmp_path, {f"{root}/{name}": text for root in "abc" for name, text in (
+        ("requirements.txt", "pytest\n"), ("lib.py", "def f():\n    return 1\n"))})
+    static_store(manifest)
+    record = {"tests": [{"root": root, "runner": "pytest", "declared_in": f"{root}/requirements.txt"} for root in "abc"],
+              "toolchains": [{"tool": "python", "version": version, "declared_in": f"{root}/.python-version"}
+                             for root, version in (("a", "3.12"), ("b", "3.13"), ("c", "3.13"))]}
+    stub = fake({})
+    stub.plan = python.plan
+    stub.observe = mock.Mock(side_effect=lambda root, batch, out, engine: {
+        "state": "ran", "sites": [], "gaps": [], "runs": [{**run, "state": "ran"} for run in batch["runs"]]})
+    with mock.patch.object(premap, "current", return_value=record), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]):
+        step(manifest, run_commands="none")
+        offered = dynamic.offered_of(manifest)
+        assert [one["root"] for one in offered[stub.NAME]] == ["a", "b", "c"]
+        commands.choose(str(project.resolve()), dynamic.all_commands(offered, offered[stub.NAME]))
+        result, _, _ = step(manifest, run_commands="chosen")
+    assert result["outcome"] == "total"
+    assert [[(run["root"], [item["version"] for item in run.get("toolchains", ())]) for run in call.args[1]["runs"]]
+            for call in stub.observe.call_args_list] == [[("a", [])], [("b", ["3.13"]), ("c", ["3.13"])]]
+
+
 def test_independent_suites_share_neither_custom_values_nor_ci_choices(tmp_path, monkeypatch):
     import json
     from daodan.core import commands

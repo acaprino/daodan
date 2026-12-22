@@ -444,8 +444,8 @@ def test_only_the_command_line_can_set_the_flag():
 
 def test_only_the_app_s_processes_answer_and_there_preflight_waits_for_the_person(monkeypatch):
     """`T1.F.3`: as a PC's firewall, where a person answers (`DAODAN_ANSWERS=app`, set by the app for the analyses it
-    starts) a run does not start without its tool's hosts and does not stop either: it waits, with no time limit,
-    until the user has answered, and then starts; the requests it waits on are `held`. Elsewhere it stops at once."""
+    starts) a run does not start without its tool's hosts and does not stop either: it waits until the user has
+    answered (`ANSWER_TIMEOUT` at most), and then starts; the requests it waits on are `held`. Elsewhere it stops at once."""
     import threading
     monkeypatch.setattr(egress, "resolve", lambda rows, *_: [{**row, "address": None, "network": False} for row in rows])
     monkeypatch.setattr(egress, "POLL", 0.05)
@@ -706,6 +706,74 @@ def test_network_answer_deadline_leaves_the_host_pending_and_denies_no_future_ru
         assert egress.wait(PROJECT, [host])
 
 
+@pytest.fixture
+def held(monkeypatch):
+    """A run's `container.Asked` on a clock the test moves: `ask(second, *hosts)` is one turn that finds `hosts` held."""
+    import time
+    from types import SimpleNamespace
+
+    clock, log = SimpleNamespace(now=0.0), []
+    monkeypatch.setattr(container, "time", SimpleNamespace(monotonic=lambda: clock.now))
+    monkeypatch.setattr(egress, "time", SimpleNamespace(monotonic=lambda: clock.now, time=time.time))
+    monkeypatch.setattr(container, "cli", lambda *_, **__: SimpleNamespace(
+        returncode=0, stdout="".join(f'{egress.ASKED} {{"host": "{host}", "port": "443"}}\n' for host in log).encode()))
+    asked = container.Asked(None, "unused", PROJECT)
+
+    def ask(second, *hosts):
+        clock.now = float(second)
+        log.extend(hosts)
+        asked.turn()
+        return asked
+    return ask
+
+
+def test_each_held_host_has_the_whole_time_from_its_own_request(held):
+    """The first host is answered, the second is asked eleven minutes later. The second waits ten minutes of its own."""
+    first, second = "first.example.org", "second.example.org"
+    assert held(0, first).waiting()
+    egress.reply(PROJECT, [first], "once")
+    assert held(20).said == {first: "allow"}
+    late = egress.ANSWER_TIMEOUT + 60
+    asked = held(late, second)
+    assert asked.waiting() and second not in asked.said
+    asked = held(late + egress.ANSWER_TIMEOUT - 1)
+    assert asked.waiting() and second not in asked.said
+    asked = held(late + egress.ANSWER_TIMEOUT)
+    assert asked.said[second] == "deny" and not asked.waiting()
+    assert [row["host"] for row in egress.pending(PROJECT)] == [second]  # refused here, still the person's to decide
+
+
+def test_hosts_asked_together_end_each_at_its_own_time(held):
+    held(0, "first.example.org")
+    held(60, "second.example.org")
+    asked = held(egress.ANSWER_TIMEOUT)
+    assert asked.said == {"first.example.org": "deny"} and asked.waiting()
+    assert held(egress.ANSWER_TIMEOUT + 60).said["second.example.org"] == "deny"
+
+
+def test_a_host_asked_while_nobody_answers_does_not_wait_again(held):
+    """A project cannot hold a run for ever with one new host after another. One answer opens the wait again, though a
+    request the person did not see yet is still pending, and only for as long as an answer is waited for."""
+    first = "first.example.org"
+    held(0, first)
+    held(egress.ANSWER_TIMEOUT)
+    asked = held(egress.ANSWER_TIMEOUT + 1, "second.example.org")
+    assert asked.said["second.example.org"] == "deny" and not asked.waiting()
+    egress.reply(PROJECT, [first], "no")
+    answered = egress.ANSWER_TIMEOUT + 2
+    assert held(answered, "third.example.org").waiting()
+    asked = held(answered + egress.ANSWER_TIMEOUT, "fourth.example.org")
+    assert asked.said["third.example.org"] == asked.said["fourth.example.org"] == "deny" and not asked.waiting()
+
+
+def test_the_cleanup_waits_what_is_left_of_each_host(held, monkeypatch):
+    held(0, "first.example.org")
+    asked, waited = held(60, "second.example.org"), []
+    monkeypatch.setattr(egress, "wait", lambda _project, hosts, deadline: waited.append((*hosts, deadline)))
+    asked.settle()
+    assert waited == [("first.example.org", egress.ANSWER_TIMEOUT), ("second.example.org", egress.ANSWER_TIMEOUT + 60)]
+
+
 def test_a_closed_app_cannot_keep_the_proxy_or_its_cleanup_waiting(monkeypatch):
     import time
 
@@ -713,7 +781,7 @@ def test_a_closed_app_cannot_keep_the_proxy_or_its_cleanup_waiting(monkeypatch):
     waiting = container.Asked(None, "unused", PROJECT)
     row = {"host": "fetch.example.org", "port": "443"}
     waiting.rows[row["host"]] = row
-    waiting.deadline = time.monotonic()
+    waiting.deadlines[row["host"]] = time.monotonic()
     assert not waiting.waiting()
     assert waiting.settle() == ([row], False)
     assert not egress.session(PROJECT)["deny"]

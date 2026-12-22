@@ -70,12 +70,17 @@ Una risposta non valida del modello lascia aperta la sua domanda e la [mappa pro
 
 **W4, W5 e W7 · 22 dicembre · [PR #162](https://github.com/acaprino/daodan/pull/162).** Otto attività che non aspettano W3.
 D08.1 etichetta [due flussi](../../../benchmarks/minimum-product/README.md#d081--two-flows-from-the-gesture-to-the-effect) dal gesto al dato.
-D08.2 tiene nel grafo le [destinazioni che una chiamata lascia aperte](../../../benchmarks/minimum-product/w4.md). Resta in corso: mancano il confronto con i grafi di riferimento e le osservazioni di D07.4.
+D08.2 tiene nel grafo le [destinazioni che una chiamata lascia aperte](../../../benchmarks/minimum-product/w4.md).
 D13.1 misura la [pagina sui grafi reali](../../../benchmarks/codebase-explorer/README.md#real-graphs-on-the-page). Nessun primo grafo dei 238 riferimenti arriva al limite.
 D14.1 conserva l’[identità degli oggetti](../../../benchmarks/project-history/README.md#identities-on-real-revisions) quando la loro riga si sposta.
 D15.1 prepara [tre compiti](../../../benchmarks/map-tasks/README.md) per confrontare un agente con e senza mappa.
 D16.2 segue i [tre formati di segreti mancati](../../../benchmarks/secret-detection/README.md#each-format-at-each-channel-21-december-2026) in ogni canale.
 D19.1 e D21.1 anticipano W7 con due misure sui dati salvati. D21.1 trova che [un solo errore su 132](../../../benchmarks/stack-review/README.md#which-errors-reach-the-model) arriva al modello, quindi D21.2 va ripensata prima di partire.
+
+**W3 · 22 dicembre.** Undici attività su 13. D10.2 aspetta le prove su Windows.
+D07.4 è riaperta: il [pilota](../../../benchmarks/minimum-product/pilot.md#still-open-for-d074) ha due suite su 15 e un avvio su 6, come alla base.
+La finestra di Alacritty si apre, ma manca l’interazione riuscita che D07.1 chiede. La misura successiva è una corsa a pagamento.
+Delle prime 60 attività ne sono chiuse 47.
 
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate
 (W0–W5), le altre 50 vengono dopo (W6–W11).
@@ -96,7 +101,7 @@ Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo s
 
 ## Limiti
 
-- Restano al proprietario l'ordine delle wave e le 18 decisioni aperte.
+- Restano al proprietario l'ordine delle wave e quattro decisioni aperte (DR-D11, DR-D13, DR-D19 e DR-D23). Quattordici sono state prese su sua delega il 21 e 22 dicembre.
 - Le 23 attività aggiunte il 20 dicembre (sicurezza, esploratori UI e intake degli strumenti, metagrafo e mappa del
   flusso, guida finale, analisi white-hat) hanno lavoro e criteri proposti, senza una specifica. D04.7 e D04.8 sono proposte nate dalla misura del
   passo 4 in `benchmarks/module-discovery/`.

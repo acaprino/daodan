@@ -47,7 +47,8 @@ hosts are open without a question
 one of four answers: `once` and `no` last for the analysis, `always` and `block` are kept for the project.
 
 - **The App and the window.** The proxy holds the connection, the App shows the request, and the run waits for the
-  person with no time limit. `always` and `block` are written to the repository's project file, and only the rows
+  person up to ten minutes for each host
+  ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)). `always` and `block` are written to the repository's project file, and only the rows
   written by the person running Daodan apply
   ([ADR](../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md)).
 - **MCP, the plugins and the CLI.** Nobody can answer, so the proxy refuses at once and the step records the gap

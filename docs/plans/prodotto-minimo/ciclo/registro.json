@@ -2137,12 +2137,12 @@
    "corsa": "su-richiesta",
    "stato": "fatta",
    "attende": null,
-   "nota": "Un solo calcolo dell’ambiente di esecuzione per suite selezionate, CI collegata e avvii. Resta separata la preparazione con sole wheel per l’indice. Restano visibili sette casi su intervalli Python, manifesti e condizioni CI.",
+   "nota": "Un solo calcolo dell’ambiente di esecuzione per suite selezionate, CI collegata e avvii. Resta separata la preparazione con sole wheel per l’indice. Chiusi anche i casi su intervalli Python, manifesti e condizioni CI.",
    "criteri": [
     {
      "testo": "I test F4 passano senza xfail",
      "stato": "provato",
-     "prova": "Tre regressioni F4 riprodotte e poi superate in Kiri senza xfail. Con i casi vicini passano 18 verifiche, altre 16 restano xfail."
+     "prova": "Tutti i test F4 passano senza xfail. Tre regressioni riprodotte e superate in Kiri, le altre con i test di test_findings_environment.py nella sessione cloud, senza Kiri."
     },
     {
      "testo": "Lo stesso calcolo serve i tre usi",
@@ -2172,6 +2172,12 @@
      "data": "2026-12-21",
      "stato": "fatta",
      "riga": "Un solo calcolo dell’ambiente di esecuzione per suite selezionate, CI collegata e avvii. Resta separata la preparazione con sole wheel per l’indice. Restano visibili sette casi su intervalli Python, manifesti e condizioni CI."
+    },
+    {
+     "giro": 67,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Passano senza xfail anche i casi F4 rimasti. La versione Python è quella scritta dal progetto, altrimenti una dentro tutti gli intervalli dichiarati. Un progetto con soli file requirements di altro nome viene ripristinato da quelli. Prove senza Kiri."
     }
    ]
   },
@@ -2241,6 +2247,12 @@
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "Chiusi gli otto casi F2. Su Ubuntu 24.04 la fase di preparazione verifica i nomi richiesti con dpkg-query. Se la release è incompatibile o l'ordine della CI conta, la causa resta accanto alla richiesta. Un errore non impedisce i controlli indipendenti. Rimangono visibili le offerte Dockerfile, solo su scelta."
+    },
+    {
+     "giro": 67,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Letti sudo -E, DEBIAN_FRONTEND, i nomi che finiscono con + e le installazioni nel passo stesso dei test. Una richiesta non letta diventa una causa con i nomi che mostra. I pacchetti raccomandati si installano, come fa APT nella CI. Prove senza Kiri."
     }
    ]
   },
@@ -2458,6 +2470,12 @@
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "Kiri usa il limite del progetto anche nel percorso generico e nella build. Una fase fallita legge la segnalazione OOM del motore prima della rimozione. Un comando nel runner conserva il confronto dei contatori del kernel. Il codice 137 da solo resta senza attribuzione."
+    },
+    {
+     "giro": 67,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Ogni host chiesto da un’analisi ha dieci minuti propri per la risposta. Prima il primo host fissava la scadenza di tutti e uno chiesto più tardi veniva rifiutato in pochi secondi."
     }
    ]
   },
@@ -2744,14 +2762,14 @@
    ],
    "decisioni": [],
    "corsa": "si",
-   "stato": "fatta",
+   "stato": "in-corso",
    "attende": null,
-   "nota": "Confronto completato. Due suite su 15 e due avvii su 6, entrambi da uno. Tracce per 9 chiamate su 20. I nuovi tentativi di Atuin e GeoLibre non forniscono una ricevuta utilizzabile. La copertura del pilota resta insufficiente per W3.",
+   "nota": "22 dicembre 2026. Riaperta. Due suite su 15, da una, e nessuna persa. Un avvio su 6, come alla base: di Alacritty è provata solo l’apertura della finestra, senza l’interazione riuscita che D07.1 chiede. Tracce per 9 chiamate su 20. pilot.md elenca gli obiettivi mancanti con la loro causa. La misura successiva è una corsa a pagamento, che parte su richiesta del proprietario.",
    "criteri": [
     {
      "testo": "Il confronto con la base mostra avvii recuperati e nessuna suite o modulo pronto perso",
-     "stato": "provato",
-     "prova": "Confronto pilot-base.jsonl e pilot-final.jsonl. Rimangono Angular e la risposta di Healthchecks. Si aggiungono la suite del workspace e la finestra di Alacritty."
+     "stato": "aperto",
+     "prova": "Confronto pilot-base.jsonl e pilot-final.jsonl. Rimangono Angular e la risposta di Healthchecks, si aggiunge la suite del workspace di Alacritty. Nessun avvio recuperato: la finestra di Alacritty si apre, senza controlli letti né interazioni."
     },
     {
      "testo": "Ogni obiettivo di D07.1 ha esito o causa",
@@ -2781,7 +2799,8 @@
     "benchmarks/minimum-product/results/pilot-final.jsonl",
     "https://modal.com/apps/alfio-caprino/main/ap-GavfvXsE4UfU97x1XPPCfv",
     "https://modal.com/apps/alfio-caprino/main/ap-sEOMoW4d0d2aEVN3UVeFwZ",
-    "https://modal.com/apps/alfio-caprino/main/ap-WNABHWTJMjIHgKoQMePQbS"
+    "https://modal.com/apps/alfio-caprino/main/ap-WNABHWTJMjIHgKoQMePQbS",
+    "benchmarks/minimum-product/pilot.md#still-open-for-d074"
    ],
    "madre": null,
    "storia": [
@@ -2820,6 +2839,12 @@
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "Confronto completato. Due suite su 15 e due avvii su 6, entrambi da uno. Tracce per 9 chiamate su 20. I nuovi tentativi di Atuin e GeoLibre non forniscono una ricevuta utilizzabile. La copertura del pilota resta insufficiente per W3."
+    },
+    {
+     "giro": 67,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "Conteggio degli avvii corretto da due a uno su 6. La finestra di Alacritty si apre, ma manca l’interazione riuscita che D07.1 chiede. Il primo criterio torna aperto e l’attività con lui."
     }
    ]
   },
@@ -6546,6 +6571,20 @@
    "chiuse": [],
    "riparazione": false,
    "nota": ""
+  },
+  {
+   "n": 67,
+   "data": "2026-12-22",
+   "testa": "9be829ecace895ade279ebd681edbf9c26703287",
+   "eseguite": [
+    "D07.4",
+    "D07.5",
+    "D07.6",
+    "D10.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": "Correzioni dopo la revisione dei giri 21-65."
   }
  ]
 }

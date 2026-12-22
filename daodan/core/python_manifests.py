@@ -15,6 +15,12 @@ def is_requirements(rel: str) -> bool:
     return path.suffix in (".txt", ".in") and ("requirements" in path.name or path.parent.name == "requirements")
 
 
+def requirements_home(rel: str) -> str:
+    """The folder a requirements file speaks for: its own, or the one above a `requirements/` folder."""
+    folder = PurePosixPath(rel).parent
+    return str(folder.parent if folder.name == "requirements" else folder)
+
+
 def uv_projects(files, headers) -> list[str]:
     """Return manifest folders with a sibling lock, also usable on the files of an individual module."""
     return [str(PurePosixPath(rel).parent) for rel in files

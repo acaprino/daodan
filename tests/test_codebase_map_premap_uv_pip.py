@@ -238,7 +238,7 @@ def test_every_requirements_file_the_pre_map_names_is_read_and_restored(tmp_path
                                                                "setup.py"]
     line = preparation.restore("pip", ["."])
     # the root file, the project's own dependencies, always; every other requirements file beside it
-    assert 'a="-r $r"; for x in *requirements*.txt requirements/*.txt' in line and "$a --overrides" in line
+    assert 'set -- -r "$r"; for x in *requirements*.txt requirements/*.txt' in line and '"$@" --overrides' in line
 
 
 def test_python_index_uses_pips_parsed_requirements_without_reading_the_files_again(tmp_path, monkeypatch):

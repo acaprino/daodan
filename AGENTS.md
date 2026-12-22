@@ -8,6 +8,18 @@ Il codice del progetto analizzato gira solo nel container di Daodan, mai sull'ho
 
 Per ogni framework, libreria o strumento che il progetto analizzato usa, Daodan usa il più possibile il materiale ufficiale di quello: il suo parser, il suo compilatore, il suo controllore dei tipi, il suo comando. Prima di scrivere un lettore o una regola si cerca lo strumento ufficiale e lo si prova nel container. Una regola scritta a mano sulla forma di un caso (un `if` per un componente, per un modo di scrivere un gestore, per una libreria) non entra: vale per il progetto su cui è nata, e ogni progetto diverso è manutenzione e una regressione possibile. Un lettore scritto a mano resta solo dove nessuno strumento ufficiale dà il dato, con scritto accanto quale è stato valutato e perché non si presta.
 
+## Collaborazione tra strumenti e IA
+
+**[Strumenti e IA lavorano insieme](docs/product-brief.md#strumenti-e-ia-lavorano-insieme)**
+(decisione del proprietario, 22 dicembre 2026). Raccogli i fatti con gli strumenti ufficiali.
+Il modello può interpretarli alla luce del contesto. In review valuta quali risultati in più
+si riescono a verificare e quali si sono persi.
+
+È normale che senza IA Daodan trovi meno comandi di build, test e avvio. Non aggiungere euristiche,
+eccezioni per progetto o nuovi livelli di analisi per pareggiare i conteggi. Se il motore smette di leggere
+una dichiarazione dalle [fonti previste](docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md),
+indaga la regressione anche se il modello recupera il comando.
+
 ## Analisi del sorgente e costruzione dei grafi
 
 Prima di creare o modificare qualsiasi componente della pipeline, **leggi e segui il

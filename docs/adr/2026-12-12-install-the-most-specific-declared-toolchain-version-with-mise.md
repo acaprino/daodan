@@ -58,10 +58,12 @@ starts with it (`node@24`), and its aliases (`latest`, `lts`); it does not accep
     Under the rule above it is the newest release.
   - Three steps choose a toolchain themselves rather than handing every request to `preparation.toolchains`. The
     TypeScript analyzer installs the project's Node only from a version, because it reads the major of
-    `@types/node` from it (`indexers/typescript.py`). The Python observer runs on the image's Python where the stated
-    range admits it, and on uv's choice in a folder uv restores; elsewhere it installs only a version, and a range
-    that excludes the image's Python is `python_unavailable` (`dynamic/python.py`, `_python`). The Python analyzer
-    hands the stated request to uv (`indexers/python_prep.py`).
+    `@types/node` from it (`indexers/typescript.py`). The Python observer runs on uv's choice in a folder uv restores and
+    elsewhere on the image's Python where every statement admits it; otherwise it hands `preparation.toolchains` the
+    version a file names with the ranges. A suite's statements no release satisfies together are `python_unavailable`,
+    suites that ask different Pythons run in containers of their own (`dynamic.run`), and a suite whose Python was not
+    installed does not start on the image's (`dynamic/python.py`, `_python`). The Python analyzer hands the stated
+    request to uv (`indexers/python_prep.py`).
 
 ## Alternatives considered
 
