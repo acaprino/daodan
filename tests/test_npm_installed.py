@@ -77,17 +77,20 @@ def test_public_dist_tag_is_independent_of_installed_version(tmp_path):
     assert not (fresh / "executed").exists()
 
 
-def test_a_package_that_no_registry_request_selects_is_counted_as_missing_with_what_it_brings(tmp_path):
-    """npm's parser refuses pnpm's `catalog:`, and a Git package is no release. A linked folder is no package."""
+def test_a_catalog_gives_the_package_that_stands_there_and_a_git_package_is_counted_as_missing(tmp_path):
+    """npm's parser refuses `catalog:` and `workspace:`. Neither a linked folder nor pnpm's copy of a member is missing."""
     write(tmp_path, ".", name="project", dependencies={
-        "kit": "catalog:", "fork": "git+https://git.example/fork.git", "local": "file:lib", "plain": "^1"})
+        "kit": "catalog:", "pretty": "catalog:tools", "absent": "catalog:", "fork": "git+https://git.example/fork.git",
+        "local": "file:lib", "member": "workspace:*", "plain": "^1"})
     write(tmp_path, "lib", name="local", version="1.0.0")
-    for name in ("kit", "fork", "plain"):
-        write(tmp_path, f"node_modules/{name}", name=name, version="1.0.0", dependencies={"helper": "^2"} if name == "kit" else {})
-    write(tmp_path, "node_modules/helper", name="helper", version="2.1.0")
+    for place, name, asks in (("kit", "kit", {"helper": "^2"}), ("pretty", "plain", {}), ("fork", "fork", {"hidden": "^1"}),
+                              ("member", "member", {}), ("plain", "plain", {}), ("helper", "helper", {}), ("hidden", "hidden", {})):
+        write(tmp_path, f"node_modules/{place}", name=name, version="1.0.0" if name != "helper" else "2.1.0", dependencies=asks)
     (tmp_path / "node_modules/local").symlink_to(tmp_path / "lib", target_is_directory=True)
     result = observe(tmp_path, ["."])["."]
-    assert [item["name"] for item in result["installed"]] == ["plain"] and result["missing"] == 2
+    assert {(item["name"], item.get("alias"), item["direct"]) for item in result["installed"]} == {
+        ("kit", None, True), ("helper", None, False), ("plain", "pretty", True), ("plain", None, True)}
+    assert result["missing"] == 2  # `absent` and `fork`
 
 
 def test_reader_rejects_bad_rows_and_keeps_actual_when_registry_fails():
