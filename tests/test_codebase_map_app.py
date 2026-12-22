@@ -166,6 +166,21 @@ def test_a_checkout_runs_nothing_the_user_s_configuration_or_the_repository_name
         repository._clone(origin.as_uri(), "--upload-pack=x", work / "r", work, transports=("file",))
 
 
+def test_clearing_a_checkout_frees_a_read_only_file_and_never_what_a_link_points_to(tmp_path):
+    held, outside, link = tmp_path / "pack", tmp_path / "outside", tmp_path / "link"
+    for file in (held, outside):
+        file.write_text("x", encoding="utf-8")
+        file.chmod(0o444)
+    mode = outside.stat().st_mode
+    try:
+        link.symlink_to(outside)
+    except OSError:
+        pytest.skip("this account cannot make symbolic links")
+    repository._unlock(None, str(held), PermissionError())
+    repository._unlock(None, str(link), PermissionError())
+    assert not held.exists() and outside.stat().st_mode == mode
+
+
 def _fake_mukade(tmp_path: Path, body: str, name: str = "mukade") -> Path:
     """Create a cross-platform fake `mukade` CLI script runnable on POSIX and Windows."""
     script = tmp_path / f"{name}_impl.py"

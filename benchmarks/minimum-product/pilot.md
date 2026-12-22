@@ -294,9 +294,19 @@ interaction. The recovered launch criterion stays open and D07.4 with it.
 | --- | --- | --- |
 | NormCap | Suite 10 or 5, launch 2 or 4 | The desktop portal has no screenshot interface. The window opens, with no successful interaction |
 | Healthchecks | Suite 1 or 2 | The Django suite is not in the plan |
-| Paperless | Suites 3 or 4 and 17 or 29, backend 40, frontend 21 | 142 backend tests and one error. The second pnpm install fails with EPERM. The backend, consumer 41 and workers are not observed |
+| Paperless | Suites 3 or 4 and 17 or 29, backend 40, frontend 21 | 142 backend tests and one error. The second pnpm install failed with EPERM, [explained and corrected below](#why-pnpm-installed-again). The browser suite now stops because its web server needs `uv` and the Python backend. The backend, consumer 41 and workers are not observed |
 | Alacritty | Suites 4, 5 and 6, launch 7 or 33 | The three suites are not in the plan. The launch has no recorded interaction, and the probe reads no control |
 | LLDAP | Suites 3 with 4–11 and 12–16, launch 17 or 18 | Five failed tests, a start without its subcommand and an image that stops at Dockerfile line 48 |
+
+### Why pnpm installed again
+
+Daodan restored the packages without `CI` and ran the project's commands with `CI=true`. From 11.5.3 to 11.28.0
+pnpm reads that difference as a changed setting and installs again before `pnpm run`
+([issue 12337](https://github.com/pnpm/pnpm/issues/12337), fixed in 11.28.1). Paperless pins 11.15.1. In Kiri the second
+install cannot change the owner of a file, so the UI start, the e2e script and the pnpm test script stopped there.
+The restore now runs with `CI=true`. `test_pnpm_runs_a_script_on_what_the_restore_installed_without_installing_again`
+fails without the change at 11.15.1 and 11.28.0 and passes with it, with a real pnpm outside Kiri. In Kiri the UI now
+starts ([repetition on WSL 2](#repetition-on-wsl-2-at-d65cf24f-on-22-december-2026)).
 
 ## Paired pilot at 7c1df4cbe on 22 December 2026
 
@@ -370,3 +380,34 @@ of a proposed command.
 
 The [same-day comparison of two effort settings](../module-runtime/README.md#janura-output-limits-on-two-planning-requests)
 recovered a reply matching the schema on Healthchecks alone. Changing effort did not resolve both failures.
+
+## Repetition on WSL 2 at d65cf24f on 22 December 2026
+
+[Run](https://github.com/acaprino/daodan/actions/runs/51055186000) · [Five public records](results/pilot-2026-12-22-wsl.jsonl)
+
+The control without a model again, after the [pnpm correction](#why-pnpm-installed-again). Same five revisions, driver,
+settings and planned commands as at `7c1df4cbe`, exploration off, each container again with 4 CPUs and 10 GiB. Each
+project ran in a WSL 2 distribution (kernel 6.18.58.1) on its own hosted `windows-2025` runner, at no cost. The owner
+approved this run once. [Its workflow](https://github.com/acaprino/daodan/blob/d65cf24f/.github/workflows/wsl-pilot-case.yml)
+does not stay in the repository. The later repetitions go back to Modal.
+
+| Project | Tests run | Launch evidence | Against the control |
+| --- | --- | --- | --- |
+| Alacritty | Workspace passed 267 tests | Window opened, zero controls read | Same |
+| Healthchecks | No Django suite in the plan | Local web service answered HTTP 400 | Same |
+| LLDAP | Workspace passed 170 and failed 5 | Server printed usage. The image build failed at Dockerfile line 48 | Same |
+| NormCap | 398 passed, 3 failed, 13 skipped | Two controls visible, no interaction recorded | Same |
+| Paperless | Angular passed 1,785 tests, through `ng` and now through the pnpm script too. Backend passed 3,995 with 142 failures, 13 skips and one error. The browser suite stopped before its tests | **UI 21 answered HTTP 200 on port 4200 after 21 s.** No backend response | Start and pnpm test script recovered |
+
+**2/15 suites passed, as before. 2/6 launch objectives answered, up from 1/6.** No passing suite or ready module was
+lost. Daodan keeps the Paperless UI `not_verified`, because a required suite of the module fails. `ready` launches with
+their evidence stay 1/6.
+
+**What stops the rest.** Playwright's web server runs `uv` and the Python backend, which the UI's Node container does
+not hold. LLDAP's image downloads `gosu` with the `wget` of Alpine. BusyBox's `wget` asks a proxy for `GET https://…`
+instead of a CONNECT tunnel, and Daodan's proxy refuses it. That gives the gap in the record, `github.com` allowed and
+then refused. The saved build log is cut before `wget`'s own line, so this cause is inferred. Two more `wget` steps follow
+in the same Dockerfile. Opening TLS in the proxy would change the
+[relay decision](../../docs/adr/2026-12-09-relay-tls-tunnels-without-interception.md): count the projects affected first.
+
+**Timing.** `seconds` is the driver's own time and has no `kiri_seconds`. It does not compare with the Modal records.

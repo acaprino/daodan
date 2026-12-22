@@ -2456,46 +2456,49 @@ class RealEngineSmokeTest(unittest.TestCase):
                         self.assertIn(name, gaps[0]["detail"])
                         self.assertIn("memory", seen.get("cause", ""))
 
-    @unittest.skipUnless(sys.platform == "linux", "the VM observes the running child through procfs")
     def test_prepare_timeout_releases_the_project_and_its_one_time_permission(self):
-        """Stop an active preparation, then use the same lease for a fresh analysis."""
+        """Stop an active preparation, then use the same lease for a fresh analysis. The processes are read from
+        procfs: the host's on Linux, the distribution's on Windows, which sees those of its containers."""
         import contextlib
 
         with tempfile.TemporaryDirectory() as scratch, contextlib.ExitStack() as stack:
             project = Path(scratch) / "project"
             project.mkdir()
             ran = Path(scratch) / "host-marker"
-            for name in ("unshare", "nsenter", "kiri", "docker", "pasta"):
-                program = project / name
+            traps = ("unshare", "nsenter", "kiri", "docker", "pasta", "wsl")
+            for name in traps:  # one started leaves the marker, or on Windows is refused: either fails the test
+                program = project / (f"{name}.exe" if os.name == "nt" else name)
                 program.write_text(f'#!/bin/sh\n: > "{ran}"\nexit 1\n')
                 program.chmod(0o755)
             stack.enter_context(contextlib.chdir(project))
-            stack.enter_context(mock.patch.dict(os.environ, {"PATH": ".:" + os.environ["PATH"]}))
+            stack.enter_context(mock.patch.dict(os.environ, {"PATH": "." + os.pathsep + os.environ["PATH"]}))
+            self.assertEqual({Path(shutil.which(name)).resolve().parent for name in traps}, {project.resolve()})
             engine = stack.enter_context(container.lease())
             name, host = str(project.resolve()), "once.example.com"
             marker = "preparing-" + project.parent.name
-            (project / "prepare.sh").write_text("set -e\ntouch preparing\nsleep 60 &\necho ready\nwait\n")
-            (project / "execute.sh").write_text("test ! -e preparing && touch started && echo started\n")
+            (project / "prepare.sh").write_text("set -e\ntouch preparing\nsleep 3600 &\necho ready\nwait\n", newline="\n")
+            (project / "execute.sh").write_text("test ! -e preparing && touch started && echo started\n", newline="\n")
             original = tree_digest(project)
             receipts = set(container.volume_registry().glob("*.json"))
             observed = set()
             workers = set()
+            shell = container.distro_argv() if os.name == "nt" else ()
+            table = ("for p in /proc/[0-9]*; do printf '%s\\t%s\\t%s\\n' \"${p#/proc/}\" "
+                     "\"$(tr '\\000\\n' '\\037 ' < $p/cmdline)\" \"$(cat $p/task/*/children)\"; done 2>/dev/null")
 
-            def children():
-                found = set()
-                for path in Path("/proc").glob("[0-9]*/cmdline"):
-                    try:
-                        if marker.encode() in path.read_bytes().split(b"\0"):
-                            found.add(path.parent.name)
-                    except (FileNotFoundError, ProcessLookupError, PermissionError):
-                        continue
-                return found
+            def processes():
+                """Every process by its number: its arguments and its children's numbers."""
+                said = subprocess.run([*shell, "/bin/sh", "-c", table], stdin=subprocess.DEVNULL, capture_output=True,
+                                      timeout=60, check=False).stdout.decode("utf-8", "replace")
+                rows = (line.split("\t") for line in said.splitlines() if line.count("\t") == 2)
+                return {pid: (argv.split("\037"), children.split()) for pid, argv, children in rows}
 
             def progress(phase, chunk):
                 if phase == "prepare" and chunk:
-                    observed.update(children())
+                    running = processes()
+                    observed.update(pid for pid, (argv, _) in running.items() if marker in argv)
                     for pid in observed:
-                        workers.update(Path(f"/proc/{pid}/task/{pid}/children").read_text().split())
+                        workers.update(running.get(pid, ((), ()))[1])
 
             options = dict(image=ALPINE, engine=engine, keep_engine=True, memory=256 * 2**20, timeout=30)
             out = Path(scratch) / "first"
@@ -2512,7 +2515,9 @@ class RealEngineSmokeTest(unittest.TestCase):
             self.assertFalse(any(row["phase"] == "execute" for row in rows))
             self.assertTrue(observed, "preparation process never observed")
             self.assertTrue(workers, "background job never observed")
-            self.assertFalse(any(Path("/proc", pid).exists() for pid in observed | workers))
+            left = processes()
+            self.assertTrue(left, "the processes could not be read after the stop")
+            self.assertFalse((observed | workers) & set(left), left)
             self.assertEqual(set(container.volume_registry().glob("*.json")), receipts)
             self.assertEqual(tree_digest(project), original)
 
@@ -2525,6 +2530,9 @@ class RealEngineSmokeTest(unittest.TestCase):
             self.assertEqual(tree_digest(project), original)
             stack.close()
             self.assertFalse(ran.exists())
+            if os.name == "nt":  # nor the engine: its distribution is stopped
+                running = container.wsl("--list", "--running", "--quiet").stdout.decode("utf-8", "replace").split()
+                self.assertNotIn(container.DISTRO, running)
 
     def test_kiri_named_outputs_on_interruption_and_substitution(self):
         with tempfile.TemporaryDirectory() as scratch, container.lease() as engine:

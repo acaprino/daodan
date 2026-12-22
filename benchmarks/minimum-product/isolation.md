@@ -84,8 +84,40 @@ modal run tests/modal_engine_pytest.py --smoke CONTAINER --args "tests/test_code
 The [host tests](../../tests/test_codebase_map_host_programs.py) include controlled
 executables. The [real lifecycle test](../../tests/test_codebase_map_container.py)
 observes the marked processes on Linux. A preparation deadline exercises a live
-stop, without simulating a host crash. Windows program selection is covered by
-stand-ins. The Windows junction and real WSL lifecycle still need Windows evidence.
+stop, without simulating a host crash.
+
+## D10.2 results on Windows
+
+On 22 December 2026 the same proofs ran on a hosted `windows-2025` runner with WSL 3.0.5.0, kernel 6.18.58.1-1.
+Modal has no Windows. Where a stand-in for Git, Docker, npm or WSL is needed the tests make a real `.exe`, because
+Windows does not start a script by name.
+
+| Test group | Positive control | Result |
+| --- | --- | --- |
+| Git, inventory, copy, history and junctions | Git asked plainly runs the project's hook, filter and monitor and leaves their marks | No project marker with Daodan's options. A junction is recorded as a link. |
+| Host programs, npm, newer Python, App and MCP | The same npm without `--prefix` reads the project's `.npmrc`. The project's file, run on purpose, leaves its mark | No project marker. |
+| Daodan's Kiri in WSL 2, with a Debian distribution of the user's | See the marked shell and its background job in the VM before the deadline | The active preparation is stopped. No project process, receipt, execution phase or host marker remains and Daodan's distribution is stopped. The user's distribution, network and environment are as they were. |
+
+Two defects of Daodan came out and were corrected. The review guard looked for `rg` with `shutil.which`, so the
+project's own `rg` could run on the host where the PATH holds the current folder. Windows looks there first. Checking
+out a commit already there left the clone's read-only packs behind on Windows.
+
+### Replay on Windows
+
+[The run at 8f59dd5d](https://github.com/acaprino/daodan/actions/runs/51054975982) passed 221 host tests with 50
+subtests and five skips, then eight engine tests with two Linux-only skips. [The first run](https://github.com/acaprino/daodan/actions/runs/51050342903)
+stopped the same preparation with no distribution of the user's on the machine. The owner approved these runs once.
+[Their workflow](https://github.com/acaprino/daodan/blob/8f59dd5d/.github/workflows/windows-isolation.yml) holds the
+list of the host tests and does not stay in the repository. On a Windows machine with WSL 2 and a distribution, the
+engine tests are:
+
+```powershell
+$env:DAODAN_CONTAINER_SMOKE = '1'
+python -B -m pytest tests/test_codebase_map_container.py -k RealEngineSmokeTest -q --tb=short -rs
+```
+
+Not run on Windows: the real Stack Analyzer in the trap project, the fake Vago and Mukade that answer with POSIX
+paths, and the memory probe, which wraps a process on POSIX only. The runner is Windows Server 2025, not Windows 11.
 
 ## Refusals, masked probes and temporary images
 

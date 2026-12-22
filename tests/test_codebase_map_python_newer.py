@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -124,5 +125,6 @@ def test_a_file_is_parsed_by_the_python_its_project_states_and_none_of_the_proje
     assert sorted(path.name for path in marks.iterdir()) == []
     # The control: run, the file does leave its mark.
     environment = engine_tools.python_environment(project, [], "3.14")
-    subprocess.run([str(environment / "bin/python"), str(project / "app/deps.py")], check=True)
+    python = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    subprocess.run([str(python), str(project / "app/deps.py")], check=True)
     assert sorted(path.name for path in marks.iterdir()) == ["deps"]

@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import io
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -82,7 +81,8 @@ def _trapped_project(root: Path, mark: Path) -> Path:
     shell = root / "shell.sh"
     shell.write_text(f"#!/bin/sh\ntouch {mark / 'script-shell'}\nexec /bin/sh \"$@\"\n", encoding="utf-8")
     shell.chmod(0o755)
-    (root / ".npmrc").write_text(f"logs-dir={mark / 'npmrc-read'}\nscript-shell={shell}\nignore-scripts=false\n"
+    (root / ".npmrc").write_text(f"logs-dir={(mark / 'npmrc-read').as_posix()}\nscript-shell={shell.as_posix()}\n"
+                                 "ignore-scripts=false\n"
                                  "registry=http://127.0.0.1:9/\n", encoding="utf-8")
     (root / "package.json").write_text(json.dumps({"name": "trapped", "version": "1.0.0",
                                                    "scripts": _marking(mark)}), encoding="utf-8")
@@ -105,7 +105,7 @@ def _tarball(folder: Path, mark: Path) -> Path:
     return archive
 
 
-@pytest.mark.skipif(not NODE or os.name == "nt", reason="no real Node on PATH (the image of tests/modal_pytest.py has it)")
+@pytest.mark.skipif(not NODE, reason="no real Node on PATH (the image of tests/modal_pytest.py has it)")
 def test_the_real_npm_install_reads_and_runs_nothing_of_the_project_it_is_started_in(tmp_path, monkeypatch):
     """`npm_install` started with the project as the working folder (it has no `cwd` of its own, it takes Daodan's):
     `--prefix` makes the prefix npm's project, so the project's `.npmrc` is not read, and with `--ignore-scripts`

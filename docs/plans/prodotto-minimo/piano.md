@@ -193,7 +193,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 26 | D04.8 Contratto del passo 4: cinque domande | W2 | decisione | D04.1 |  | Fatta · #155 |
 | 27 | D05.2 Risoluzione delle chiamate e indici parziali | W2 | correzione | D05.1, D02.2 |  | Fatta · PR #159 |
 | 28 | D06.2 Ingressi riuniti nel passo 6 | W2 | correzione | D06.1, D04.2 |  | Fatta · #155 |
-| 29 | D10.2 Rifiuto sicuro e ripristino del container | W3 | verifica | D10.1 | Su richiesta | In corso · prove Windows |
+| 29 | D10.2 Rifiuto sicuro e ripristino del container | W3 | verifica | D10.1 | Su richiesta | Fatta · PR #170 |
 | 30 | D07.2 Gira solo ciò che è approvato | W3 | correzione | D28.2, DR-D3, DR-D14 | Su richiesta | Fatta |
 | 31 | D07.5 Un solo ambiente per modulo | W3 | correzione | D28.2, DR-D21 | Su richiesta | Fatta |
 | 32 | D07.6 Pacchetti di sistema verificati | W3 | correzione | D04.6, DR-D1 | Su richiesta | Fatta |
@@ -205,7 +205,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 38 | D11.2 Controlli di Chromium, Electron e Tauri | W3 | verifica | Nessuna |  | Fatta |
 | 39 | D12.1 Lettori Tk e AT-SPI dopo il primo gesto | W3 | verifica | Nessuna |  | Fatta |
 | 40 | D12.2 Finestre cambiate e controlli assenti | W3 | correzione | D12.1 |  | Fatta |
-| 41 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | Sì | In corso · 1 avvio su 6 |
+| 41 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | Sì | In corso · 2 avvii su 6, 1 verificato |
 | 42 | D08.1 Effetti attesi di due flussi reali | W4 | misura | Nessuna |  | Fatta · PR #162 |
 | 43 | D08.2 Ingressi e chiamate uniti con la provenienza | W4 | correzione | D05.2, D06.2 |  | Fatta |
 | 44 | D11.3 Gesti e risposte nei due flussi web | W4 | correzione | D11.1, D08.1, DR-D16 |  | In corso · due gesti da osservare |
@@ -380,7 +380,7 @@ Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo
 | 33 | D07.7 Prontezza ed esito dell’avvio (nuova) | W3 | correzione | D28.2, DR-D2, DR-D5, DR-D6 | Fatta |
 | 34 | D07.8 Requisiti di esecuzione in un solo modello (nuova) | W3 | correzione | D28.2, DR-D9 | Fatta |
 | 36 | D07.3 Corsa di base del pilota | W3 | misura | D07.1, D10.2, D04.5 | Fatta |
-| 41 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | In corso · 1 avvio su 6 |
+| 41 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | In corso · 2 avvii su 6, 1 verificato |
 
 ### 08 Grafo e flussi · `daodan-grafo-flussi`
 
@@ -412,7 +412,7 @@ Stato dell'area nel foglio: Operativo. Attività: 3, di cui 3 nel prodotto minim
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 15 | D10.1 Prove di isolamento e autorizzazione | W1 | misura | Nessuna | Fatta |
-| 29 | D10.2 Rifiuto sicuro e ripristino del container | W3 | verifica | D10.1 | In corso · prove Windows |
+| 29 | D10.2 Rifiuto sicuro e ripristino del container | W3 | verifica | D10.1 | Fatta · PR #170 |
 | 35 | D10.3 Kiri: memoria e ciclo di vita (nuova) | W3 | correzione | D10.2, DR-D4 | Fatta |
 
 ### 11 Web e webview · `daodan-web-webview`
@@ -2431,7 +2431,7 @@ Le schede seguono l'ordine della sequenza unica.
 | Sblocca | D07.3, D30.2 (dopo il prodotto minimo) |
 | Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
 | Stato al 20 dicembre | Da fare. |
-| Esito | In corso al 22 dicembre 2026. Su Linux provati rifiuto, ripristino e percorsi di avvio. Il generatore delle tabelle di sistema cerca Docker solo nei percorsi assoluti. Restano da verificare su Windows il ciclo WSL e le giunzioni. [Prove](../../../benchmarks/minimum-product/isolation.md#d102-results-on-linux) |
+| Esito | Fatta il 22 dicembre 2026. [PR #170](https://github.com/acaprino/daodan/pull/170). Rifiuto, arresto e ripristino provati su Linux e su Windows con WSL 2, accanto a una distribuzione dell’utente. Corretti due difetti: il controllo della revisione poteva avviare sull’host un `rg` del progetto e su Windows restavano sul disco le copie di Git già scaricate. Non provati su Windows lo Stack Analyzer reale e Windows 11. [Prove su Linux](../../../benchmarks/minimum-product/isolation.md#d102-results-on-linux) e [su Windows](../../../benchmarks/minimum-product/isolation.md#d102-results-on-windows) |
 | Nel foglio Jira | Sì: livello 2, priorità High |
 
 **Obiettivo.** Ogni riga della matrice di D10.1 ha un test che passa.
@@ -2463,9 +2463,9 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Nessun file sentinella viene eseguito sull'host
+- [x] Nessun file sentinella viene eseguito sull'host
 - [x] Senza Kiri il passo registra la causa
-- [ ] Dopo un arresto non restano processi del progetto né permessi aggiunti
+- [x] Dopo un arresto non restano processi del progetto né permessi aggiunti
 - [x] Ogni esito ha il comando e il log
 
 **Scheda originale del foglio Jira.** Titolo: Verificare il rifiuto sicuro e il ripristino del container. Bloccata da: D10.1. Sblocca: D07.3, D24.2, D25.2.
@@ -3046,7 +3046,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Sblocca | Cancello W3 |
 | Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
 | Stato al 20 dicembre | Da fare. |
-| Esito | In corso al 22 dicembre 2026. La [ripetizione a 7c1df4cbe](../../../benchmarks/minimum-product/pilot.md#d074--control-without-a-model) conserva le due suite su 15 e l’avvio di Healthchecks su 6. Nessun avvio recuperato. Di Alacritty è provata l’apertura della finestra, manca l’interazione. Il confronto separato conserva tracce per 9 chiamate su 20. |
+| Esito | In corso al 22 dicembre 2026. La [ripetizione a 7c1df4cbe](../../../benchmarks/minimum-product/pilot.md#d074--control-without-a-model) conserva le due suite su 15 e l’avvio di Healthchecks su 6. La [ripetizione a d65cf24f](../../../benchmarks/minimum-product/pilot.md#repetition-on-wsl-2-at-d65cf24f-on-22-december-2026), dopo la [PR #170](https://github.com/acaprino/daodan/pull/170), aggiunge l’interfaccia di Paperless, che risponde con HTTP 200, e non perde nulla. Il suo modulo resta non verificato perché la suite e2e chiede `uv` e il backend Python. Resta da decidere se questo avvio basta a chiudere l’attività. Di Alacritty è provata l’apertura della finestra, manca l’interazione. Il confronto separato conserva tracce per 9 chiamate su 20. |
 | Nel foglio Jira | Sì: livello 4, priorità High |
 
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.

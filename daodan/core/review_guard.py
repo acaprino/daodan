@@ -19,12 +19,11 @@ import fnmatch
 import functools
 import json
 import os
-import shutil
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 
-from daodan.core import confinement, secret_mask, source_files
+from daodan.core import confinement, secret_mask, source_files, tree_scope
 from daodan.core.container import Gap
 
 SCHEMA = "daodan/review-guard/v1"
@@ -240,7 +239,7 @@ def _grep_reads(target: Path) -> list[Path]:
     """The files a Grep on `target` reads. Claude Code's Grep is ripgrep with `--hidden`: hidden files and an explicit
     path that Git ignores are read too, which Daodan's Perimeter leaves out. Listed by ripgrep itself; without it, every
     file under `target` but `.git`, a superset."""
-    rg = shutil.which("rg")
+    rg = tree_scope.program("rg")
     if rg is not None:
         try:
             done = subprocess.run([rg, "--files", "--hidden", "--no-config", "--no-messages", "--null", "--", str(target)],
