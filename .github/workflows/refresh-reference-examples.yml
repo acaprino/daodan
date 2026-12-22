@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 jobs:
-  generate:
+  audit:
     if: github.repository == 'acaprino/daodan'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -17,31 +17,54 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m pip install -q pytest tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
-      - run: python -m pytest -q tests/references/
-      - run: python tests/references/project_files.py --strict --from-existing
-      - run: python tests/references/verify_corpus.py --all --layers 1,2
-      - run: python tests/references/case_pages.py
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: daodan-examples
-          path: examples/*/*.daodan
-          if-no-files-found: error
-          retention-days: 7
-  save:
-    needs: generate
+      - name: Check all existing source references and collect every generator failure
+        run: |
+          PYTHONPATH=tests/references python -u - <<'PY'
+          import verify_corpus as v, project_files as p, real_references as r
+          from collections import Counter
+          for case in r.cases():
+              folder, source, system, graph, commands, expected = v._case_files(case)
+              try:
+                  files, dirs, when = p.existing_tree(folder / f'{case}.daodan')
+                  p.write_from_tree(case, files, when, trees=dirs, strict=True)
+              except Exception as exc:
+                  print('GEN', case, type(exc).__name__, str(exc)[:160])
+                  continue
+              for error in v.check_l2_coherence(case):
+                  print('VIEW',case,error[:195])
+          PY
+  sources:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: daodan-examples
-          path: examples
-      - name: Save only the regenerated project files on this working branch
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -q -r daodan/core/requirements.txt
+      - name: Check the project trees and citations against the pinned revisions
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git add -u -- 'examples/*/*.daodan'
-          test "$(git diff --cached --name-only | wc -l)" = "$(git ls-files 'examples/*/*.daodan' | wc -l)"
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Regenerate all reference projects with the Daodan writer'
-          git push origin HEAD:refs/heads/codex/reference-corpus-d82ba3c8
+          PYTHONPATH=tests/references python -u - <<'PY'
+          import verify_corpus as v, real_references as r
+          import functools, os, time, urllib.error
+          api = v.GitHubBlobFetcher(token=os.environ['GH_TOKEN'])
+          api.tree = functools.lru_cache(maxsize=1)(api.tree)
+          for case in r.cases():
+              folder, source, system, graph, commands, expected = v._case_files(case)
+              try:
+                  files, dirs, _ = api.tree(source['repo'],source['commit'],case=case)
+                  third = v.check_l3_completeness(case,files,dirs)
+                  print('TREE',case,len(third),*third[:3])
+                  fourth = v.check_l4_veracity(case,api)
+                  print('CITES',case,len(fourth))
+                  for error in fourth[:10]:
+                      print('SITE',case,error.split(': ')[0][:160])
+              except Exception as exc:
+                  print('UNREAD',case,type(exc).__name__,getattr(exc,'code',None))
+                  if isinstance(exc, urllib.error.HTTPError) and exc.code in (403,429):
+                      break
+          PY
