@@ -60,6 +60,7 @@ def main(record: str, argv: list[str]) -> int:
         print("Error: the fake failed", file=sys.stderr)
         return 1
     if mode == "sleep":
+        os.chdir(Path(record).parent)  # on Windows it outlives the killed `node.bat` and would hold the run's folder
         time.sleep(3)
     answer = CATALOGUE if "--catalogue" in argv else ANSWER
     Path(_after(argv, "--catalogue") or _after(argv, "--output")).write_text(

@@ -411,6 +411,7 @@ def test_a_first_install_writes_nothing_on_stdout(tmp_path, monkeypatch, install
         return program.parent
 
     monkeypatch.setattr(runtime, "node", first_node)
+    monkeypatch.setattr(engine_tools, "executable_name", lambda _name: program.name)  # `node.bat` on Windows
     project = tmp_path / "project"
     project.mkdir()
     stack_analyser.run(project)
