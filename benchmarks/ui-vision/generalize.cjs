@@ -79,19 +79,18 @@ function windowAdapter(first, read, invoke, pause = sleep, gap = () => {}) {
     current = null;
     const target = before?.targets.find((_, i) => command.ref === 'r' + i);
     if (!target || command.snapshot_id !== before.snapshot_id) return { status: 'denied' };
-    let after, stale = false;
+    let after, status = 'blocked'; // as in convertx.cjs: only from the check that lets the press go can it have arrived
     const pressed = await invoke(target, {
       async current() {
-        stale = !same(before.view, await read());
-        return !stale;
+        status = same(before.view, await read()) ? 'unknown' : 'stale';
+        return status === 'unknown';
       },
       async delivered() {
         after = await read();
         return usable(after) && !same(before.view, after);
       },
     });
-    if (stale) return { status: 'stale' };
-    if (!pressed || !after) return { status: 'unknown' };
+    if (!pressed || !after) return { status };
     // The effect can still be populating the window. Wait outside the recorded interval,
     // without replaying the action, and re-check the entire reading again before dispatch.
     for (let attempt = 0; attempt < 4; attempt++) {
