@@ -94,11 +94,11 @@ Read the first column for the facts and the other two to find out how Daodan est
 
 | Fact | Established by | Step |
 |---|---|---|
-| `POST /api/orders` enters at `web/app/api/orders/route.ts::POST` | Next.js's own `next typegen`, then the binder | 5 |
-| At line 11, `POST` calls `fetch("/orders", {method: "POST"})`, an HTTP call | The TypeScript compiler's SCIP indexer, and the table `daodan/data/http-clients.json` | 6 |
-| `POST /orders` is answered by `api/orders/service.py::create_order` | OWASP Noir, then the binder | 5 |
+| `POST /api/orders` enters at `web/app/api/orders/route.ts::POST` | Next.js's own `next typegen`, then the binder | 6 |
+| At line 11, `POST` calls `fetch("/orders", {method: "POST"})`, an HTTP call | The TypeScript compiler's SCIP indexer, and the table `daodan/data/http-clients.json` | 5 |
+| `POST /orders` is answered by `api/orders/service.py::create_order` | OWASP Noir, then the binder | 6 |
 | The call and the route form one link, joined on method and path | The link join | 8 |
-| `create_order` calls `session.add` and `session.commit` of SQLAlchemy | The Python SCIP indexer | 6 |
+| `create_order` calls `session.add` and `session.commit` of SQLAlchemy | The Python SCIP indexer | 5 |
 | The project uses PostgreSQL | stack-analyser, from `docker-compose.yml` | 3 |
 | `pytest` in `api/` and `pnpm run dev` in `web/` can run | The build tools; offered by step 7, not run until asked | 4, 7 |
 

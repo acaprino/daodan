@@ -11,6 +11,10 @@ Compare the releases collected across the project with a single local catalog ed
 even if no test imports it. The check runs on the host without starting the project, querying a registry,
 rebuilding a graph or depending on HTTP routes.
 
+**Example.** You analyse the shop with its tests turned off. Its npm lockfile holds `widget` 2.1.0, and an advisory
+names that release. The report has the alert all the same, because this step compares the versions that earlier steps
+wrote down and starts nothing.
+
 ## Contract
 
 | Property | Behavior |
@@ -51,6 +55,10 @@ an installed package version.
 coverage has gaps. `unavailable` means the check could not establish a result. An absent catalog replaces
 any previous findings with that state. A failed write is reported in the journal and can leave an older
 file on disk. A matching advisory establishes neither execution nor exploitation.
+
+**Example.** A small project has only npm packages, all in one npm lockfile, and you refreshed the catalog today. One
+advisory names its `widget` 2.1.0. The state is `ready` and there is one finding. `ready` says that the check is
+complete, not that all is well.
 
 ## Handoffs
 

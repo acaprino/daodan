@@ -37,6 +37,10 @@ call can reach a callee, never that it reaches only that one. A call no test exe
 gave it. How one module is prepared, built, tested and started is the contract of
 [`module-preparation-and-start.md`](../../specs/module-preparation-and-start.md).
 
+**Example.** In a test, `gateway.charge(order)` reaches the cash gateway, and the map gets that arrow as observed. It
+does not say that the shop never charges a card: the test paid in cash. A run adds what it saw and never removes what
+the earlier steps found.
+
 ### Contract departures
 
 Where the code departs from [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-nine-steps):
@@ -108,6 +112,10 @@ no call site
    - A proposal (grade `proposto`, proposed: the assistant's, or a command the person did not approve on this computer) is offered and never
      preselected. It becomes the person's (`confermato`, confirmed) only through `commands.confirm`
      ([Keep each stated command as a log, with its source and author, and trust only what the person approved](../../adr/2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md)).
+
+     **Example.** The project declares no start command, and the model proposes `npm run demo`. You find it in the
+     list as `proposto`, and with the preselected commands nothing starts. It runs only if you choose it.
+
    - A command whose runner no observer declares goes to the observers of the units of its folder, where the
      recorder enters it from its environment (`dynamic.scripted`). .NET's recorder does not follow such a command.
 3. **Pick** (`dynamic.picked`). The App asks once for the whole step. On Yes, `dynamic.all_commands` includes
@@ -146,6 +154,10 @@ no call site
    is seeded with the static page routes of Step 6. What a press ran is kept in `observed-controls.json`
    ([Explore programmatically first](../../adr/2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)).
 
+   **Example.** Daodan opens the shop, presses the button Add to cart and records which functions ran. The page also
+   has a price slider, outside any form. Daodan does not move it, because somebody has to choose a value. What only
+   the slider changes was never tried, which does not mean that it is broken.
+
 **Lifetime of passive results.** `observed_entries.expire_passive` removes the
 previous step's `passive` and `passive_gap` from the working observations before
 planning. This also covers skipped steps and launcher exceptions. Other controls
@@ -166,6 +178,10 @@ other outcome, and a run with an unplanned gap of `execution_cache.RETRIED` (`se
 `memory_limit_reached`, `passive_scan_not_started`, `passive_scan_not_finished`),
 runs again at the next analysis where its slot is picked. So does a run
 whose observed rows a rebuild of the static graph replaced.
+
+**Example.** One test of the shop fails. The suite still ran to its end, so the next analysis of the same code does
+not run it again: Daodan expects the same result. A suite stopped by the time limit or by lack of memory does run
+again, because the next try can end differently.
 
 **Memory** (`runner.shape`,
 [Size project containers like a CI runner](../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)).
@@ -306,6 +322,17 @@ says none of them.
 | `window_not_explored` | A native window opened: its controls were read by its toolkit's reader (`window_tk.py`, `window_reader.py`; the app's `read` and `controls`) and none was pressed (its toolkit gave none, or no call recorder ran), or a press ended the app before the others |
 | `login_not_passed` | Pages of the exploration show a login; the gap counts them |
 | `frontiers_not_observed` | An explored app runs beside non-HTTP services (a database, a cache, a queue), whose calls are not instrumented ([Reject OpenTelemetry auto-instrumentation for runtime frontiers](../../adr/2026-12-01-reject-opentelemetry-for-runtime-frontiers.md)) |
+
+**Example.** Daodan starts the shop's web app and its server, but never both at the same time. It presses Order in the
+web app, and `POST /orders` finds nobody to answer. `sequential_starts` names the two folders. The request can have
+failed for this reason alone, so do not read it as a defect of the shop.
+
+**Example.** The shop also has an Android app in `mobile/`. Daodan starts the web page and not the phone app, because
+it runs no emulator. The gap `ui_execution_deferred:android` names the folder and the file that declares the app. The
+phone app was not tried, so the map says nothing about whether it works.
+
+[Gap kinds](../../reference/gap-kinds.md#run_and_observe) has more examples: a test that fails, a missing service, a
+page behind a login.
 
 Observers and `explore.cjs` add gaps of their own tool (`recorder_failed`, `explore_cap`, `page_without_controls`
 among them). The gaps of one module's preparation, build, tests and start (`not_ready`, `port_not_declared`,

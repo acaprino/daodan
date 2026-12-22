@@ -44,6 +44,10 @@ of the catalog. The catalog also exports the contracts of `daodan/review/contrac
 | Code floor | `CODE_FLOOR` | Required beside `code-auditor` unless preparation excludes it with evidence bound to the candidate and the scope |
 | Support | `SUPPORT` | Dispatched by the procedure itself, beside the roster: `premise-auditor`, and the plugin's `isolated-worker` and `isolated-worker-map`, which are not identities of the catalog |
 
+**Example.** The Technology row. The shop's server declares the `stripe` package, and the change touches only
+`api/addresses.py`. If the map proves that neither this file nor the code directly linked to it imports the package,
+`stripe-auditor` stays out. Without that proof it joins, and a gap says why.
+
 In a light changeset review, the single job retains signal, language, technology and
 sensitive-path obligations even when the caller supplied no context. The `trust`
 word pattern applies only to claims. Sensitive paths force deep rigor on a branch.
@@ -63,6 +67,10 @@ An exact passive alert requires security review without changing the rigor.
 | `cleanup-auditor` | `application-reachability-auditor`, `dependency-usage-auditor`, `artifact-lifecycle-auditor`, `asset-delivery-auditor`, `secret-exposure-auditor`, `workspace-hygiene-auditor` | Deep roster |
 | `dependency-auditor` | `dependency-usage-auditor`, `dependency-provenance-auditor` | Signal `manifest`: a changed manifest or lockfile |
 | `tauri-auditor` | `tauri-ipc-auditor`, `tauri-hardening-auditor`, `tauri-sync-auditor`, `tauri-reliability-auditor`, `build-pruning-auditor` | Technology `tauri`; signal `tauri` |
+
+**Example.** You choose `security-auditor` and `cleanup-auditor`. Both contain `secret-exposure-auditor`, the role
+that looks for keys left in the code. Only the cleanup job receives it, because that job has fewer roles, so the
+same check is not paid for twice.
 
 ## Atomic roles
 
@@ -85,6 +93,10 @@ enters a review through its compositions or through the coordinator's choice.
 | `prior-art-auditor` | New code that re-implements what the codebase already has, knowledge encoded twice, competing owners of one concept, a check repeated along one path, handling for cases no producer writes and stored state that is derivable | standalone | Deep roster |
 | `premise-auditor` | Independent derivation of code claims, a standalone premise challenge, and the check of what a plan, record or document claims about the code | standalone | Light roster and kind roster of a `plan`, `spec` or `doc`; deep roster; support |
 
+**Example.** The shop gains a function that rounds prices, and an equal one already exists in another file. Both
+give the right result, so this is not a case for `local-correctness-auditor`. `prior-art-auditor` reports the second
+copy: one day somebody corrects one and forgets the other.
+
 ### Security
 
 | Role | Owns | Included in | Own trigger |
@@ -99,6 +111,10 @@ enters a review through its compositions or through the coordinator's choice.
 | `ai-boundary-auditor` | Untrusted AI context or model output acquiring unauthorized authority | `security-auditor` | none |
 | `audit-trail-auditor` | Missing attribution or tampering in required audit records | `security-auditor` | none |
 | `capacity-quota-auditor` | Admission, aggregate limits and backpressure under legitimate or adversarial workloads | `security-auditor`, `performance-auditor` | none |
+
+**Example.** A customer with a valid login changes the number in the address of the order page and reads somebody
+else's order. The login is real, so this is not a case for `session-delegation-auditor`. `authorization-auditor`
+reports that nobody checks whose order it is.
 
 The eight roles below stay outside `security-auditor`. Their own paths can require
 them, including in the single light job. The examples illustrate the path rules.
@@ -116,6 +132,10 @@ See the [selection decision](../../adr/2026-11-28-import-security-attack-classes
 | `local-ipc-auditor` | Another app, page, local user or process invoking a native app, helper or daemon with the app's own authority | standalone | `local-ipc`, e.g. `ipc/`, `dbus/` or `named-pipe.ts` |
 | `memory-safety-auditor` | Untrusted input that breaks a bound, lifetime, type or ABI contract in native code | standalone | `memory-safety`, e.g. `*.c`, `*.cpp` or `ffi/` |
 
+**Example.** A message in the `refunds` queue says which customer gets the money back. It arrives once and intact,
+so this is not a case for `message-delivery-auditor`. `message-authority-auditor` reports that the server never
+checks whether the sender may ask for that refund.
+
 Five more roles stand outside in the same way, each with its own path rule. The first three are lenses: each
 follows one mechanism across every domain instead of owning a domain, so its path names where a shared control,
 a default or a price is written. All five load only their category of the taxonomy reference
@@ -130,6 +150,10 @@ a default or a price is written. All five load only their category of the taxono
 | `execution-containment-auditor` | Code the program runs without having written it reaching the host, the network or another run beyond its containment | standalone | `execution-containment`, e.g. `sandbox/`, `seccomp/` or `plugin-host/` |
 | `agent-harness-auditor` | Text from a workspace, a tool or a model run taking the authority of the person or pipeline that operates an agent | standalone | `agent-harness`, e.g. `mcp/`, `agent-hooks/` or `permission-rules.ts` |
 
+**Example.** The page sends the total together with the order, and a customer changes it to 1 euro. The order is
+their own, so this is not a case for `authorization-auditor`. `value-abuse-auditor` reports that the server charges
+the number it received instead of working out the price again.
+
 ### Data integrity and persistence
 
 | Role | Owns | Included in | Own trigger |
@@ -141,6 +165,10 @@ a default or a price is written. All five load only their category of the taxono
 | `data-retention-auditor` | Deletion and expiry paths that violate approved retention obligations | `data-integrity-auditor` | none |
 | `storage-durability-auditor` | File writes that lose or corrupt data on crash, full disk, write error or concurrent access | standalone | Signal `storage` |
 
+**Example.** A customer cancels an order, but the order page still shows it as on its way, because it reads a copy
+that nobody renewed. The database is right, so this is not a case for `transaction-integrity-auditor`.
+`cache-consistency-auditor` reports the old copy.
+
 ### Distributed systems
 
 | Role | Owns | Included in | Own trigger |
@@ -148,6 +176,10 @@ a default or a price is written. All five load only their category of the taxono
 | `message-delivery-auditor` | Broker work lost, duplicated or misordered against its delivery contract | `distributed-flow-auditor` | none |
 | `remote-effect-auditor` | Remote effects repeated, falsely acknowledged or left unreconciled after failures | `distributed-flow-auditor` | none |
 | `service-resilience-auditor` | Cross-service failures that violate deadlines, retry budgets or recovery isolation | `distributed-flow-auditor` | none |
+
+**Example.** The server asks a payment service for 20 euros, the answer gets lost and the server asks again. The
+customer pays twice. `service-resilience-auditor` judges how often and for how long the server may try again.
+`remote-effect-auditor` reports that the second request is not recognised as the same payment.
 
 ### Performance, resources and cost
 
@@ -160,6 +192,10 @@ a default or a price is written. All five load only their category of the taxono
 | `resource-lifecycle-auditor` | Acquisition, ownership and release across success, error and cancellation, including pools and task lifetimes | `performance-auditor`, `code-auditor` | Signal `resources`; code floor |
 | `responsiveness-auditor` | User-facing work that blocks the main or UI thread beyond its declared budget without progress or cancellation | `performance-auditor` | none |
 
+**Example.** A page lists fifty orders and asks the database for the customer of each one, so it makes fifty-one
+trips where one or two would do. `sql-efficiency-auditor` counts the trips and reports them.
+`algorithmic-cost-auditor` looks at the computation and the memory of the code itself.
+
 ### Operability and release
 
 | Role | Owns | Included in | Own trigger |
@@ -171,6 +207,10 @@ a default or a price is written. All five load only their category of the taxono
 | `feature-flag-auditor` | Flag state transitions, fallback and coexistence across supported configurations | `operability-auditor` | none |
 | `recovery-auditor` | Recoverable assets and restoration into usable service after the declared disaster | `operability-auditor` | none |
 | `build-pruning-auditor` | Whether what the code reaches only by name survives the optimizer of the shipped build | `operability-auditor`, `tauri-auditor` | none |
+
+**Example.** The database is down, yet the server's health page still answers `ok`, so customers keep arriving and
+every order fails. `service-health-auditor` reports that answer. `observability-auditor` asks another question: does
+anybody receive an alert when orders fail?
 
 ### Frontend, UI and accessibility
 
@@ -196,6 +236,10 @@ a default or a price is written. All five load only their category of the taxono
 | `tauri-sync-auditor` | Tauri state that diverges between backend, windows and frontend copies | `tauri-auditor` | none |
 | `tauri-reliability-auditor` | Tauri paths that freeze, crash, leak or fail on one platform | `tauri-auditor` | none |
 
+**Example.** The page loads a saved cart and writes `as Cart`, which tells TypeScript to trust it. An old cart
+without prices passes, and the total becomes `NaN`. `typescript-auditor` reports the type that promises more than
+the value holds. No request between two programs is involved, so this is not a case for `api-contract-auditor`.
+
 ### Tests, cleanup, dependencies and hygiene
 
 | Role | Owns | Included in | Own trigger |
@@ -206,3 +250,7 @@ a default or a price is written. All five load only their category of the taxono
 | `dependency-usage-auditor` | Actual dependency consumers and declaration ownership per package | `dependency-auditor`, `cleanup-auditor` | none |
 | `dependency-provenance-auditor` | Installed or declared packages whose origin or version carries a known, reachable risk | `dependency-auditor` | none |
 | `workspace-hygiene-auditor` | Tracked files that the build regenerates, ignore rules that hide needed sources, scratch and merge residue, and unintended git state | `cleanup-auditor` | Signal `workspace` |
+
+**Example.** The shop installs `widgett`, whose name is almost that of the known package `widget`. The code uses it,
+so this is not a case for `dependency-usage-auditor`. `dependency-provenance-auditor` asks whether it is the package
+the team wanted, and marks the name as one to check.

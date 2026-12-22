@@ -43,6 +43,10 @@ set of files. A general scan before text enters the graph is still pending.
 
 ### Environment files by name
 
+**Example.** The repository holds `.env`, with the database address, and `.env.example`, with `PORT=8000`. An
+assistant that asks Daodan for them reads the example as it is, and of `.env` only the line numbers. If the secret
+check finds a key in the example, Daodan withholds that whole file, the port too.
+
 `daodan/secrets/__init__.py` classifies a bare file name (`classify`, `is_env_file`, `is_env_example`,
 `filter_env_paths`, `find_env_shell`). `ENV_PATTERNS` is the list in `daodan/secrets/data/secret-files.json` (`.env`,
 `.env.*`, `.env-*`, `.env_*`, `.flaskenv`, `.flaskenv.*`) plus the names and extensions of Linguist's `Dotenv` entry
@@ -62,6 +66,14 @@ withholds the text and adds a note. This also applies to the CLI, MCP and source
 Search rebuilds older indexes on refresh. A file that fails verification leaves other files searchable.
 
 ### Container environment protection and output masking
+
+**Example.** Git tracks the shop's `.env`, and a build script prints its `DATABASE_URL`. It prints `./daodan-dotenv-…`
+instead of the address, because the copy in the container holds a placeholder. The file on your disk does not change.
+The app gets the real address only when you choose that key for its start.
+
+**Example.** Git ignores the shop's `.env`, so the container does not get that file. An app that reads it can fail to
+start there, although it starts on your computer. In the App you can type the variables it needs beside its start
+command, and their values stay on this computer.
 
 1. **Copy.** `container.copy_perimeter` (`carried`) tars every file the perimeter walks and every file Git tracks,
    whatever its name. What Git ignores stays out. A failed check of a private environment file stops the copy.
@@ -131,6 +143,10 @@ inputs, so it stops the affected module with a cause. BuildKit test stages rejec
 
 ### How Daodan checks a run's output
 
+**Example.** The shop's tracked `.env` holds `PIN=4821`, and a test prints `order 4821 saved`. The log keeps
+`order [.env:PIN] saved`. Daodan replaces the value wherever it appears, so here it also hides an order number that
+has nothing to do with the PIN.
+
 1. **Keep unfinished output private.** During a run with private values, Kiri's phase logs and extracted files
    stay in a temporary directory. Progress listeners receive the phase name immediately and the checked text
    when the phase finishes. Stopping a phase cannot publish its unfinished log. A run with no private value
@@ -177,6 +193,10 @@ MCP client, not where the graph or `.daodan` keeps it. Other data entering those
 Export copies the current project file without rescanning earlier analyses.
 
 ### Secret check boundary
+
+**Example.** `config.yml` holds a key that the check recognises. An assistant asks Daodan for those lines and gets
+them with asterisks in place of the key, and `masked_secrets: 1` says that one value is hidden. The file on your disk
+still holds the key.
 
 [Daodan's Python engine](../../../daodan/secrets/engine.py) loads the single
 [secret catalog](../../../daodan/data/secret-patterns.json) offline. Each identity, such as `github.pat`,
@@ -273,6 +293,14 @@ Betterleaks's rule for `password = value`, with its own filters, reports 1,865 t
 | `codebase-map` has no read guard: its confinement is prompt-level ([decision](../../adr/2026-09-03-confine-map-writes-through-prompts-and-role-contracts-not-hooks.md)) | medium | `plugins/codebase-map/policies/write-confinement.toml` | none while the decision stands |
 | `daodan-dockerfile` holds every tracked value in a proxied container | low | `container.dotenv_copy`, `DOTENV_VALUES` | run the helper with `--network none` |
 | Private input references reveal paths and key names | low | `dynamic.variables_of` | intended for local selection |
+
+**Example.** The row on a short chosen password. `compose.yaml` sets `POSTGRES_PASSWORD` to a word of eight letters.
+The check reads a password at that name only from 20 characters, so a model gets the word as you wrote it. Use a
+password that opens nothing but a test database.
+
+**Example.** The row on an application that encodes a value. A test prints the database password in base64. Daodan
+looks for the password as `.env` writes it and does not find it, so the encoded one stays in the log, and anybody can
+turn it back.
 
 ## Handoffs
 

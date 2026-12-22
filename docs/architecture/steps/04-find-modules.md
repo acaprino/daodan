@@ -16,6 +16,10 @@ Derive the modules from that model
 and give each module the technologies its files declare. What a module is, its identity, classification, provenance
 and edges are defined in [Modules](../../concepts/modules.md).
 
+**Example.** `api/` has a `pyproject.toml` with the name `shop-api`, so it is a module with that name. `scripts/`
+holds two Python files and no build file, so it is not a module, however tidy the folder looks. The map still has the
+two files, and the gap `code_outside_units` counts them.
+
 Keep the constraints the project declares in `packages` and each native resolution in `package_graphs`.
 For example, Cargo can describe the workspace with `--no-deps` even if `cargo metadata --locked` fails.
 The map keeps the available declarations and the reason the graph is missing. A complete graph here still
@@ -128,6 +132,11 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    there: their units of that kind become `superseded` gaps and their gaps of that kind go (Gradle's model: the Java
    version of each build it configured); a `model_unit_missing` cover means the module graph asks that source for no
    unit there (Gradle: a TestKit fixture among a configured project's resources).
+
+   **Example.** Daodan's own reader finds the name `shop` in a build file, and the build tool, asked in the
+   container, answers `shop-api`. The module is called `shop-api`, because the tool knows what the build really
+   makes. The record keeps `shop` too, under `conflicts`, with the source that said it.
+
 6. **Per-unit `run`.** `_run_facts` marks each unit whose model or index exists only when the build runs project code
    (`EXECUTES` by unit kind).
 7. **Sync.** `modules.ensure_structure` takes the pre-map just obtained and publishes the enriched graph once.
@@ -176,6 +185,10 @@ In a full pass (`resolve_edges.py --pass`), Step 4 uses the runner to retry `not
 container remains switched off (`DAODAN_CONTAINER=off`) and that is the recorded cause. A run starting
 after Step 4 reads the available facts and keeps the pending work visible.
 
+**Example.** You open the shop for the first time, and `web/` is not a module yet. Daodan lets npm itself say what
+`web/package.json` describes, and npm has not run so far. The gap `model_unit_missing` names the file and tells you to
+complete the scan with the container enabled.
+
 A file outside every build unit can appear under a virtual source tree. When assigning technologies,
 `technologies.owned_files` keeps a nested `pyproject.toml` and its sibling `uv.lock` together and respects
 the pre-map's groups of requirements files. The virtual root cannot claim another folder's Python
@@ -218,6 +231,11 @@ A dependency taken from a repository or a URL (an npm Git URL or hosted shorthan
 The graph skips local name matching for remote PEP 508 references in `pyproject.toml`, `setup.cfg` and `setup.py`,
 Poetry `git` and `url` tables, uv repository sources, pub `git` and `hosted` sources, SwiftPM `.package(url:)`,
 Bundler and Mix git sources and Zig URLs.
+
+**Example.** `api/pyproject.toml` takes `widget` from a Git address, and the project also has a package of its own
+called `widget`, in `libs/widget`. The same name does not make them the same code, so that line gives no arrow from
+`api` to `libs/widget`. If the file asked for plain `widget`, the arrow would be there.
+
 The Python reader requires a `setup()` call in the syntax tree before `setup.py` can declare a unit or
 set the working directory for a nested `conftest.py`. A call with no static name still declares a unit
 with a gap. The reader takes literal `install_requires` and `extras_require` from the same tree.
@@ -250,8 +268,13 @@ leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manif
 - Ruby uses the arguments to `gem` in a Gemfile and the block parameter of `Gem::Specification.new` in a
   gemspec. The module gets the specification name, literal dependency names and requirements, and local paths.
   A declaration under a condition or a loop, or one dependency declared with different requirements, keeps its
-  name without a version and leaves a gap. A Bundler git source (`git:`, `github:`, `gist:`, `bitbucket:`) marks
-  the dependency as a repository: no unit of the project takes it by its name, and it stays a `rubygems` package.
+  name without a version and leaves a gap. Step 3 can still have read a version for it. A Bundler
+  git source (`git:`, `github:`, `gist:`, `bitbucket:`) marks the dependency as a repository: no unit of the project
+  takes it by its name, and it stays a `rubygems` package.
+
+  **Example.** A Gemfile asks for `widget` 1.2, and for `gadget` 2.0 only when the variable `CI` is set. The module
+  lists both. For `gadget`, `manifest_partial` says that only Ruby can tell whether the line applies: Daodan reads the
+  Gemfile and does not run it.
 
 - SwiftPM uses the `Package` declaration and the `.package` calls in its dependency array. A path links a
   local module. A URL identifies a package, with its version requirement when present (`from`, `exact`, a
@@ -345,6 +368,13 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | `technologies.json` | `signs_kept` | The scanner failed. Retained signs require an existing file in scope. A host mention also requires the same stack input digest and a matching version and catalogue pair |
 | `ui.json` | `ui_model_unavailable`, `ui_runtime_error` | No model is configured (`stub`, no targets); the configured engine could not be built |
 | | `ui_model_error`, `ui_model_malformed`, `ui_command_rejected` | The model call failed; its answer, or one target of it, is not of the expected shape; a target's start command was refused and the target is kept without it |
+
+**Example.** One folder holds a `composer.json` and a `pyproject.toml`, so two modules start in the same place. Daodan
+gives files to modules by folder, so it lists `main.py` under both, and `ownership_ambiguous` gives the two names. A
+file in `lib/`, which has a `pyproject.toml` of its own, belongs to `lib` alone.
+
+[Gap kinds](../../reference/gap-kinds.md#find_modules) has more examples: a build tool that never started and one that
+failed, a listed folder that is not there, a shop with no UI model.
 
 Without a container no model command falls back to the host. `premap.json` holds build facts only: routes, pages and
 UI events belong to Step 6.

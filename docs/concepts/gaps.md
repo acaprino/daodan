@@ -28,10 +28,10 @@ Check three things independently before relying on a path.
    A captured request shows that the client sent it. Even observations on every step can come from
    different runs. To claim an end-to-end execution, correlate the request and its effects in one run.
 
-For example, after a dependency update, a reviewer can establish from source that a fallback renders
-outside a provider. To establish a regression, check the installed version's default behaviour and
-the fallback's actual imports. To claim the fallback worked in a run, exercise that error path in the
-container on the same revision. A successful visit to the ordinary screen leaves that question open.
+**Example.** After a library update, a reviewer reads in the source that the shop's error message is
+drawn outside the part that gives it colours. That alone does not mean the update broke it: check what
+the installed version does. To say it works, cause that error in the container on the same revision.
+Opening the ordinary page leaves that open.
 
 In Senior Review, leave a required check open when its evidence is missing. Name the affected
 file or job, the conclusion that must wait and the evidence that would close it. A limitation outside
@@ -46,7 +46,8 @@ Three design decisions explain when Daodan records a gap.
 - Project code runs only in Daodan's container. Without a container, the step is a gap with its cause, never a run on
   the host ([ADR](../adr/2026-12-11-run-project-code-only-in-daodans-container.md)).
 - A link joins two ends only on a shared literal key. A computed key is a gap, never a guess
-  ([ADR](../adr/2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)).
+  ([ADR](../adr/2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)). The
+  [worked example](flows-and-links.md#a-worked-example) shows one.
 - An official tool with a measured defect is not rebuilt by hand: the missing fact is declared
   ([ADR](../adr/2026-11-16-declare-the-scip-clang-extern-c-gap-instead-of-building-a-patched-indexer.md)).
 
@@ -89,6 +90,9 @@ remedy)`: for example "WSL is not installed" with the command that enables it. T
 A flow and each deployment variant carry the gaps reached from that entry, with the site when known.
 The same unresolved call can affect several flows. Adding those lists together would overcount it.
 
+**Example.** The cart and the checkout both call `sendOrder`, and no route of the server answers its request. The
+flow that starts at each screen lists that gap, so you meet it twice. It is one request to fix, not two.
+
 **In a saved project.** [Gap rows](../specs/project-file.md#gaps) retain their subject, description,
 cause and remedy. Reopening restores typed context, route candidates, sites, mixed grades and profile
 coverage where stored. An older file can only return what its writer kept. Analyse the revision again
@@ -108,8 +112,10 @@ interpreting the returned page.
 | `uncertain_steps` | Steps shown as barriers. Unresolved calls without an edge appear only in the gaps |
 | `gap_count` | Gap records on this trace. `gaps` lists the first ones up to `limit`. Check `stopped` and `outside_boundary` separately |
 
-For example, `complete: true` with 4 steps and 0 observed steps means that all four links were
-searched and none carries an observation. `complete` also does not count a [hole](#gap-and-hole): a call no
+**Example.** `complete: true` with 4 steps and 0 observed steps means that all four links were
+searched and none carries an observation. The path is in the code, and no run has shown it.
+
+`complete` also does not count a [hole](#gap-and-hole): a call no
 analyzer answers gives no gap on the trace, and only the coverage of its language shows it. A call that builds a Python
 or TypeScript class ends at the class: the trace does not enter its `__init__` or `constructor`. `edge_count` is the size of the selected view before
 paging. When the list is cut, the budget stop and the conflicts come first. In the links overview, compare
@@ -145,6 +151,10 @@ engine does not run, or Linux without root. Other causes come up while starting:
 the disk or the memory is too small, the engine is busy. Tests that start their own services as containers do not
 run, because a run is given no container engine: `tests_need_container_engine`.
 
+**Example.** You analyse the shop on a Mac, where Daodan's container engine does not run. The tests never start, and
+Daodan does not run them on the Mac itself instead. The map still has the files, their functions and the
+technologies. The gap says where a run is possible: Windows with WSL 2, or Linux as root.
+
 ### Network refusals
 
 The container reaches the network only through the egress proxy.
@@ -152,10 +162,15 @@ The container reaches the network only through the egress proxy.
 - `approval_required`: a host nobody has decided about, where no person can answer (MCP, the command line). The step
   does not start and the request stays pending. In the App the run waits for the answer instead. An analysis started
   with `--dangerously-allow-all-hosts` does not record it: the flag answers each request.
-- `host_denied`: a host the person refused, or an allowed host asked at a port the proxy does not open.
+- `host_denied`: a host the person refused, or an allowed host whose connection the proxy refused, for example at a
+  port it does not open.
 - `host_unreachable`: a host the preparation was allowed to open and could not reach.
 - `proxy_connections_full`: the proxy closed connections beyond its limit, so a download may be incomplete.
 - `download_size_unknown`: stated by every plan; no source gives a run's download size in advance.
+
+**Example.** The shop takes `widget` from `packages.example.org`, a host nobody has decided about. A coding agent
+starts the analysis, so nobody can answer: the packages are not installed and the gap is `approval_required`. In the
+App the same install waits for you and goes on with a yes. With a no, the gap is `host_denied`.
 
 See [Container and egress](../architecture/services/container-and-egress.md).
 
@@ -168,6 +183,10 @@ See [Container and egress](../architecture/services/container-and-egress.md).
 - The environment could not be prepared: `toolchain_unavailable`, `toolchain_undeclared`, `restore_failed`.
 - The run started and the recorder did not hold: `recorder_failed`, `app_not_started`, `explore_failed`.
 
+**Example.** The shop keeps its database procedures in three SQL files. No tool of Daodan follows calls in SQL, so
+the map lists the procedures and no call between them, with the gap `no-analyzer`. It does not mean that they are
+never used.
+
 ### Unresolved references
 
 The tools ran and one fact could not be tied to another.
@@ -177,6 +196,10 @@ The tools ran and one fact could not be tied to another.
 - A dependency or reference that names nothing known: `dependency_unresolved`, `reference_not_found`.
 - A call site no engine answers: a *hole*, below.
 
+**Example.** One part of the server is written in Java and another in Kotlin. Daodan reads each language apart, so a
+call from the first to the second can look like a call to an outside library. `not-joined` names the two languages,
+not the calls. Look for those in the source.
+
 ### Not run because not asked or not declared
 
 - `model_not_run`: a source's command waits for a runner and has not run.
@@ -185,12 +208,20 @@ The tools ran and one fact could not be tied to another.
 - `ui_model_unavailable`: UI detection is a stub until a person configures an engine
   ([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
 
+**Example.** The web app's `package.json` has no script that runs tests. Daodan does not make one up, so none of its
+tests run and the gap is `no_test_command`. It does not mean that a test failed. Add the script, or state the command
+in the App.
+
 ### Limits and timeouts
 
 - `tests_timeout`, `tests_killed`, `memory_limit_reached`: a run stopped at its time or memory limit; what ran until
   then is kept.
 - `file_too_large`: a file over the inventory's size limit has no row.
 - `limit`: an answer was cut at its limit and says how much was omitted.
+
+**Example.** The shop's Python tests are still running after one hour, the limit of a run. Daodan stops them and
+keeps the calls it saw in that hour. `tests_timeout` says that the rest was not seen. It does not say that a test
+failed.
 
 ### Perimeter and safety
 
@@ -199,11 +230,24 @@ The tools ran and one fact could not be tied to another.
 - `output_withheld` means Daodan could not verify the text or safely remove a secret. The affected content
   stays out of the results. Check the command's exit code separately.
 
+**Example.** `web/theme` is a symbolic link, committed in Git, to a folder beside the project. The container gets a
+copy of the project without that link, and a build that reads `web/theme` there finds nothing. `link_outside` names
+the link and its target. Keep that folder inside the project.
+
+**Example.** A run gets a password from a settings file and prints more than Daodan keeps of one log. The cut could
+leave half of the password, which no check would recognise. You read `output withheld` instead of the log. The exit
+code still says how the command ended.
+
 ### Coverage of the observation
 
 Step 8 states, per language, what the run did not show: `no-graph`, `files-missing`, `tests-not-run`,
-`files-not-executed`, `not-observed`, and `observed-conflict` where an observed edge contradicts a proven one. The
-last four are the runtime coverage (`RUNTIME_GAPS`).
+`files-not-executed`, `not-observed`, `observed-earlier` where the calls were seen in an earlier analysis, and
+`observed-conflict` where an observed edge contradicts a proven one. The last five are the runtime coverage
+(`RUNTIME_GAPS`).
+
+**Example.** The shop's tests place orders and never refund one. No test goes through `api/refunds.py`, so
+`files-not-executed` lists it and its links stay as the source gives them. That does not make the file dead code: a
+customer may ask for a refund today.
 
 ## Gap and hole
 
@@ -211,6 +255,10 @@ A hole is the narrower record of step 5. It is one reference of the code, a call
 call-resolution engine does not answer. Holes are rows of the `holes` table of `engine-edges.sqlite`, each with its
 file, position, `class` and `reason`. The classes are listed in `code_graph.HOLES`, such as `no-occurrence`,
 `computed-callee` or `dynamic-import`; an engine's adapter may name its own cause for a position it does not answer.
+
+**Example.** The line `handlers[kind](order)` calls a function that the value of `kind` picks while the app runs.
+No tool can name it from the source. The call is one hole of class `element`, counted in the coverage of its
+language. A test that goes through it can show which function it called.
 
 | | Gap | Hole |
 | --- | --- | --- |

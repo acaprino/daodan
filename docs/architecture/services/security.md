@@ -153,6 +153,11 @@ WantedBy=default.target
 
 ## Before an npm restore
 
+**Example.** The npm lockfile in `web/` takes `widget` 3.0.1 from the public registry, and an advisory names that
+release as malware. Daodan installs no package of `web/`, because an install script can do harm before any report
+exists. The gap `malicious_dependency_refused` names the file, the release and the advisory. The other folders install
+as usual.
+
 Kiri's Node preparation reads the effective npm lockfile of each npm root before scheduling its restore and
 lifecycle scripts (`preparation/node.py`, `npm_refusal`). It passes the exact releases resolved from the public npm
 registry to [`refuse`](../../../daodan/security/preflight.py), which decides on the local catalog alone and reads
@@ -168,6 +173,10 @@ gap whose `reason_code` names the cause: `catalog_missing`, `catalog_unreadable`
 read). A refused member of a legacy Lerna monorepo is still installed by the root's `lerna bootstrap`. Keep the updater running and inspect `daodan security status` before
 relying on coverage. No new Kiri egress permission is needed. See the
 [decision](../../adr/2026-12-19-refuse-known-malicious-releases-through-the-producer-before-dependency-code-runs.md).
+
+**Example.** Nobody has downloaded the catalog of advisories on this computer. Daodan cannot tell whether `widget` 3.0.1
+is malware, so it installs it in the container all the same. The gap `dependency_check_unavailable` with
+`catalog_missing` means that nobody checked the package, not that it is safe.
 
 ## What the inventory covers
 
@@ -192,6 +201,10 @@ The four disjoint buckets in `coverage` sum to `total`.
 | `uncertain` | An unresolved request or unreadable release in a supported ecosystem |
 | `unsupported` | No advisory adapter, including unknown namespaces and toolchain requests |
 | `incomplete` | A missing or degraded feed, an advisory the matcher could not compare or a package from another source |
+
+**Example.** The npm lockfile holds `widget` 2.1.0, so it is `checked`. `gadget` stands only in a `package.json`, as
+`^1.0`, so it is `uncertain`. A Maven library is `unsupported`. If you last downloaded the npm advisories two days ago,
+`widget` becomes `incomplete`, even when an advisory names it.
 
 `coverage.affected` counts components with at least one match, including matches from older data.
 `coverage.malware` counts those with a malware advisory. The top-level `checked` remains the number
@@ -268,6 +281,10 @@ The rule prefers a gap to a wrong verdict, so it also withholds these:
 - a package that a requirements file asks without an index, when the uv or Poetry project of a folder above takes that
   name from another source and uv did not resolve the file.
 
+**Example.** A `requirements.txt` adds the company's index for its own `widget` and also asks for the public `gadget`.
+When uv can read both indexes, it says where each package comes from, and `gadget` is checked. When the company's index
+refuses Daodan, the two cannot be told apart, and the report says that neither was checked.
+
 A source that nothing records leaves its packages public. These are not recorded:
 
 - an index or a registry set outside the project, in the user's or the system's configuration, or only by an
@@ -284,16 +301,28 @@ A source that nothing records leaves its packages public. These are not recorded
 - the index of the `.in` file behind a compiled file that was moved to another folder afterwards: the header still names
   the place where it was, which is a gap when no file is there.
 
+**Example.** The address of the company's index stands only in a developer's own pip configuration, not in the
+project. Daodan takes the company's `widget` 1.2 for the public package of that name. It can then report a flaw that
+the company has already fixed.
+
 ## How to read an alert
 
 Version matching currently covers npm, PyPI and crates.io. A declaration from another ecosystem contributes
 to `gaps.unsupported_ecosystem` even if a build module has yet to claim it. This makes coverage partial.
 A zero finding count with partial coverage leaves those dependencies unverified.
 
+**Example.** A project has npm packages and one Maven library, and the report has no alert. The state is `partial` and
+`daodan security scan` exits with 2. Zero alerts means that nothing was found among the npm packages. It says nothing
+about the Maven library.
+
 A match describes a package name, ecosystem and selected version. Verify the origin where the project does not
 state it, as with a registry set on the machine. Review the condition and the referenced code before concluding that a vulnerability is
 reachable. A malicious dependency can have effects during installation. A matching version alone cannot
 establish whether an incident occurred. Check the original advisory before choosing an upgrade.
+
+**Example.** An advisory says that one function of `widget` 2.1.0 is unsafe, and the shop never calls that function.
+Daodan reports the package all the same, because it compares names and versions, not calls. The alert says that the
+release is affected, not that somebody can attack the shop.
 
 | Evidence | Coverage |
 | --- | --- |
@@ -303,6 +332,10 @@ establish whether an incident occurred. Check the original advisory before choos
 | `tags` | The npm registry response at observation time. For a different target, `tags[].findings` gives its advisories separately. |
 | `locked` | npm v2/v3 packages table in npm-shrinkwrap.json or package-lock.json, in that order. An entry from [another source](#packages-from-another-source) stays in the inventory with its origin. Linked workspaces are skipped. A missing registry URL leaves origin unverified. |
 | `releases` | Numeric support cycles for exact package URLs and exact three-part Node and Python toolchain declarations. A newer release need not be a security fix. |
+
+**Example.** The `releases` row. The project asks for Node 18.20.4, whose support has ended. The report lists it among
+the releases and not among the findings, because the end of support is not a vulnerability. A project that asks only
+for `18` gets no such notice.
 
 Suppose the only affected release is `lib-ciao@20.1.7` on npm.
 
@@ -340,6 +373,10 @@ translates OSV events into these bounds. `tool_request` classifies mise inputs f
 
 ### Installed versions and moving tags
 
+**Example.** There is no lockfile, and `package.json` asks for `widget` `^2.1.0`. In the container npm installs 2.1.4,
+the newest release that fits, while the server in production still runs 2.1.0 from last month. The report speaks of
+2.1.4, because Daodan does not see the server.
+
 During a full analysis Kiri restores Node dependencies using the project's manager and lockfiles.
 The `npm-installed` reader uses npm's Arborist to read the actual package files, ignoring the hidden lockfile.
 It follows direct and transitive dependencies per workspace. The module's `libraries` retain the request and
@@ -366,6 +403,10 @@ analyses. Moving a tag alone cannot change a recorded installation. Registry-onl
 from the scan exit code for affected versions.
 
 ### Toolchains
+
+**Example.** `.nvmrc` asks for Node 20 and `package.json` asks for `>=22`. No release satisfies both, and Daodan does
+not pick one of the two. It installs nothing for that project, and the gap says that Node 20 is incompatible with
+`>=22`. Make the two files agree.
 
 Kiri preparation uses the same comparisons for Node, Bun and Python toolchain requests. A narrower range
 can constrain a series. A conflicting pin produces a toolchain gap. In the container, npm's semver and uv
