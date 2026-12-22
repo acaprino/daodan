@@ -44,5 +44,5 @@ entries after them.
 
 ## Related
 
-- [Let code gather facts, the model judge and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
+- [Let code gather facts, the model judge and only a person confirm](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
 - [Keep cards, the system map and entry decisions as versioned records of the .daodan](2026-12-12-keep-cards-the-system-map-and-entry-decisions-as-versioned-records-of-the-daodan.md)

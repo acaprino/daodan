@@ -61,4 +61,4 @@ gaps remained:
 
 - [Record a confirmation as its own edit that holds, and never let it replace who wrote the value](2026-12-12-record-a-confirmation-as-its-own-edit-that-holds-and-never-replaces-who-wrote-the-value.md)
 - [Name the producer of each field once, and keep an object's origin under manual edits](2026-12-12-name-the-producer-of-each-field-once-and-keep-an-objects-origin-under-manual-edits.md)
-- [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
+- [Let code gather the facts, the model judge, and only a person confirm](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)

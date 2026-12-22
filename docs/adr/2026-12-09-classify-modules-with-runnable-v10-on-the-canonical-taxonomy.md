@@ -53,6 +53,6 @@ version (81 of 104 with Sonnet). No further instruction tuning on these 13 stati
 
 ## Related
 
-- [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
+- [Let code gather the facts, the model judge, and only a person confirm](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
 - [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)
 - [Preserve technical module identity across nested builds](2026-12-21-preserve-technical-module-identity-across-nested-builds.md)

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import sys
 import time
+import urllib.error
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -117,25 +118,13 @@ def test_app_project_save_rejects_non_daodan_and_chosen_clears_key_on_origin_cha
     assert other_origin["api_key"] == ""
 
 
-def test_docker_build_pinned_rejects_non_https_or_private_realm(monkeypatch):
-    class FakeResp:
-        def __init__(self, headers):
-            self.headers = headers
-        def __enter__(self):
-            return self
-        def __exit__(self, *a):
-            return False
+@pytest.mark.parametrize("registry", ["localhost:5000", "127.0.0.1", "[::1]:5000", "192.168.1.1"])
+def test_docker_build_rejects_local_registries_before_asking_the_engine(monkeypatch, registry):
+    from daodan.core import container
 
-    class FakeError(docker_build.urllib.error.HTTPError):
-        def __init__(self, headers):
-            super().__init__("https://registry-1.docker.io/v2/", 401, "Unauthorized", headers, None)
-
-    for bad_realm in ("http://evil.example/token", "file:///etc/passwd", "https://127.0.0.1/token"):
-        def fake_open(_req, timeout=30, _realm=bad_realm):
-            raise FakeError({"WWW-Authenticate": f'Bearer realm="{_realm}",service="s"'})
-        monkeypatch.setattr(network_guard, "safe_opener", lambda **kw: SimpleNamespace(open=fake_open))
-        with pytest.raises((ValueError, RuntimeError)):
-            docker_build.pinned("alpine:3.20")
+    monkeypatch.setattr(container, "find_engine", lambda: pytest.fail("asked for an engine"))
+    with pytest.raises(RuntimeError, match="cannot pin"):
+        docker_build.pinned(f"{registry}/project:1")
 
 
 def test_safe_opener_blocks_dns_rebinding_to_nonpublic_ip_at_connect_time(monkeypatch):
@@ -143,7 +132,7 @@ def test_safe_opener_blocks_dns_rebinding_to_nonpublic_ip_at_connect_time(monkey
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setattr(network_guard, "connect_public", lambda *args, **kw: None)
     opener = network_guard.safe_opener(allow_http=False, allow_local=False)
-    with pytest.raises(docker_build.urllib.error.URLError, match="public address"):
+    with pytest.raises(urllib.error.URLError, match="public address"):
         opener.open("https://rebind.example/v2/app/manifests/latest", timeout=2)
 
 

@@ -4,7 +4,7 @@ A delegated task is a question Daodan gives to a tool the person chose, an engin
 agent, always called through Mukade). Daodan builds the input from the analysis records, fixes the JSON schema of the
 answer, checks the answer against the project and keeps the result as a record beside the snapshot. The code gathers
 facts, the model judges, and only a person confirms
-([ADR](../../../docs/adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)). `TASKS` lists `commands`, `runnable`, `hosts` and `stack_review`.
+([ADR](../../../docs/adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)). `TASKS` lists `commands`, `runnable`, `hosts` and `stack_review`.
 
 ## The record
 

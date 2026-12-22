@@ -125,7 +125,7 @@ services that call each other over HTTP with a signed token, two databases and a
   ([ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md); the two cases where
   its output decides an edge, and how the edge says so, are in the [safety model](safety-model.md)). A command a model
   proposes runs only after a person confirms it
-  ([ADR](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)).
+  ([ADR](../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)).
 - **Not a proof of runtime behavior.** Static analysis does not prove what runs. Observed calls exist only where the
   project's tests or app ran in the container. Code that no test executed keeps its static status: it is not read as
   never called.

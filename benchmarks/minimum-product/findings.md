@@ -172,8 +172,8 @@ the decisions by the first wave that needs them.
 | W4 | D16 | Webview status and consumers of DOM and ZAP records |
 | W5 | D12 | **Decided.** [Accepted 14 December](../../docs/adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md). Daodan owns the recognizer. |
 | W5 | D17 | Offline OSV comparison |
-| W5 | D22 | Ownership of Docker image pinning |
-| W7 | D11 | Reconcile model-created links with [human confirmation](../../docs/adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md). The ADR explicitly records implementation departures. |
+| W5 | D22 | **Decided.** The [engine resolves stage tags](../../docs/architecture/services/container-and-egress.md#contract-departures) using the same pull and inspect path as service images. |
+| W7 | D11 | Reconcile model-created links with [human confirmation](../../docs/adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md). The ADR explicitly records implementation departures. |
 | W7 | D13 | Placement and measurement of host and runnable tasks |
 | W7 | D20 | **Decided.** [Gateway access verified on 21 December](https://github.com/acaprino/daodan/commit/bc142f78b). The three model checks and token costs remain W7 work. |
 | W7 | D23 | Authority to reject a UI target |

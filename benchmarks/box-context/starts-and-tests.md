@@ -31,7 +31,7 @@ with fewer stray starts and no more characters, with a large model and with a sm
   its instruction is measured in [runnable-taxonomy.md](runnable-taxonomy.md)).
 
 The code gathers facts, the model judges, and only a person confirms
-([ADR](../../docs/adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)).
+([ADR](../../docs/adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)).
 
 ## Method
 

@@ -4,7 +4,7 @@
 
 > **Contract:** [Pipeline contract](../../specs/pipeline-contract.md) ·
 > **Decisions:** [every model through Mukade, harnesses through Vago](../../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md),
-> [code gathers, the model judges, a person confirms](../../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md),
+> [code gathers, the model judges, a person confirms](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md),
 > [no edge from a model](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) ·
 > **Related:** [Secrets and masking](secrets-and-masking.md) · [`daodan.core.delegated_tasks`](../../../daodan/core/delegated_tasks/README.md) ·
 > [`daodan.ui`](../../../daodan/ui/README.md) · [Glossary](../../concepts/glossary.md)

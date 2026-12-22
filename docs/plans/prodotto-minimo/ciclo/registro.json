@@ -3589,9 +3589,9 @@
     "DR-D22"
    ],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "Daodan esegue il controllo delle dipendenze una sola volta se selezionato anche dopo un errore dei passi 5–8. Il passo 6 resta indipendente dal 5. Stop e interruzioni rispettati. Contratto v1 mantenuto e ADR unificato. Verifica Modal su 299 test, uno saltato, 3 xfail fuori da F16. Restano l’applicazione di DR-D22, la revisione delle approvazioni e il registro del riconoscitore.",
+   "nota": "Le immagini degli stage passano per il motore come quelle dei servizi. Via la duplicazione HTTP e la gestione dei token nell’host. Kiri ha risolto e ispezionato due tag reali. Resta documentato il limite del proxy sui pull del motore. Scelta del comando, conferma e autorizzazione di rete distinte. Verificati anche l’isolamento e il limite di attesa di D10.3.",
    "criteri": [
     {
      "testo": "I test di F16 passano senza xfail",
@@ -3605,13 +3605,13 @@
     },
     {
      "testo": "Gli ADR non si contraddicono",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "L’ADR del 22 dicembre separa proposta, esecuzione esatta scelta localmente e conferma. Allineato con gli ADR del 12 e 21 e con dynamic.picked. Verificati i collegamenti agli ADR, 34 test sulle scelte superati e 1 saltato."
     },
     {
      "testo": "Il registro è aggiornato con la data",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Il registro docs/upstream-gaps.md attesta il 22 dicembre la proprietà interna di 1.27.6-daodan.26 e conserva le date delle verifiche storiche a monte."
     }
    ],
    "prove": [
@@ -3619,7 +3619,15 @@
     "tests/test_findings_pipeline.py",
     "tests/test_analysis_contracts.py",
     "tests/test_codebase_map_egress.py",
-    "https://modal.com/apps/alfio-caprino/main/ap-2WWBhfwan0qxeWh2SkVWSL"
+    "https://modal.com/apps/alfio-caprino/main/ap-2WWBhfwan0qxeWh2SkVWSL",
+    "docs/upstream-gaps.md",
+    "docs/architecture/services/container-and-egress.md",
+    "docs/adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md",
+    "docs/adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md",
+    "tests/test_codebase_map_docker_build.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-HfMP1HkfKXN08vWUy8EK39",
+    "https://modal.com/apps/alfio-caprino/main/ap-wU3sN3s7oCWHJIsdPcc6Y2",
+    "https://modal.com/apps/alfio-caprino/main/ap-wjfZvnhgfWV9hX5c1U29PN"
    ],
    "madre": null,
    "storia": [
@@ -3628,6 +3636,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Daodan esegue il controllo delle dipendenze una sola volta se selezionato anche dopo un errore dei passi 5–8. Il passo 6 resta indipendente dal 5. Stop e interruzioni rispettati. Contratto v1 mantenuto e ADR unificato. Verifica Modal su 299 test, uno saltato, 3 xfail fuori da F16. Restano l’applicazione di DR-D22, la revisione delle approvazioni e il registro del riconoscitore."
+    },
+    {
+     "giro": 58,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Le immagini degli stage passano per il motore come quelle dei servizi. Via la duplicazione HTTP e la gestione dei token nell’host. Kiri ha risolto e ispezionato due tag reali. Resta documentato il limite del proxy sui pull del motore. Scelta del comando, conferma e autorizzazione di rete distinte. Verificati anche l’isolamento e il limite di attesa di D10.3."
     }
    ]
   },
@@ -6296,6 +6310,17 @@
    "n": 57,
    "data": "2026-12-22",
    "testa": "b06e57b4d313a5dd44a00a5d29512d4e2413bee0",
+   "eseguite": [
+    "D28.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 58,
+   "data": "2026-12-22",
+   "testa": "af603aa175babce4e1b2aebcc6b7e4b802b9c4b6",
    "eseguite": [
     "D28.4"
    ],

@@ -404,7 +404,7 @@ Running the declared tests and pressing the app's controls in the container reco
 
 | Substep | Where | What it does |
 |---|---|---|
-| **7.1 · Propose commands** | Host | Runs the `commands` task (`commands-box.json`), which checks, corrects or adds start and test commands; a stub record when no engine is set. A proposed command (`proposto`, proposed) is never preselected: it runs only when the person picks or confirms it in the App ([ADR](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)). |
+| **7.1 · Propose commands** | Host | Runs the `commands` task (`commands-box.json`), which checks, corrects or adds start and test commands; a stub record when no engine is set. A proposed command (`proposto`, proposed) is never preselected: it runs only when the person picks or confirms it in the App ([ADR](../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)). |
 | **7.2 · List the offers** | Host | Writes every test and start option to `offered.json`, and what the project's declarations preselect as a plan to `base.json`, without starting a container. Stops here (`step.skipped`) with `run_commands="none"`. |
 | **7.3 · Preflight and services** | Host and container | Checks the execution cache and the network approvals, starts the services the CI declares beside its tests (service containers, or the Compose services a CI step starts, such as `postgres:16`) in a shared pod, and runs the CI steps that come before the tests. |
 | **7.4 · Run the tests** | Container | Runs the picked test commands under each language's call recorder and stores the observed calls in `engine-edges.sqlite`. |

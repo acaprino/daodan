@@ -1,7 +1,7 @@
-# Let code gather the facts, the model judge, and only a person confirm
+# Separate a model proposal from permission to run it
 
 - **Status:** Accepted
-- **Date:** 2026-12-05
+- **Date:** 2026-12-22
 
 ## Context
 
@@ -24,10 +24,18 @@ The owner's rule: the code decides nothing it asks the model; the model's word s
    answer that contradicts the module taxonomy keeps its words and raises the gap `box_module_inconsistent`
    (`runnable.check`, `module_taxonomy.validate_module_classification`). Where there is no verdict, the module stays in
    (`runnable.units`).
-3. **Only a person confirms.** A model's output enters as a proposal: its commands are `proposto`, never preselected
-   and never run from MCP or the command line until the person confirms them in the App (`commands.merged`,
-   `dynamic.preselected`, `commands.confirm`); module proposals stay `proposed` and `inferred`, never `confirmed`
-   (`module_records.validate_modules`); UI targets become start proposals that are not preselected.
+3. **Only a person confirms.** A proposed module stays `proposed` and `inferred`
+   (`module_records.validate_modules`). UI targets can yield proposed starts.
+   Commands from the model enter as `proposto` and stay out of `dynamic.preselected`.
+   Neither a successful check nor a successful run changes the grade.
+4. **A selection governs execution.** A person can select the exact proposal in the App.
+   The selected pass in Kiri can run it. A local retry can reuse the matching choice
+   (`commands.chosen`, `dynamic.picked`, `dynamic._same`). A replacement with different
+   arguments needs a fresh selection. The default plans for MCP and `snapshot.py write`
+   exclude unconfirmed proposals. Only explicit confirmation (`commands.confirm`)
+   adds a statement by the person with the original proposer preserved. Confirmation
+   alone starts no pass and grants no network permission.
+
 
 ## Alternatives considered
 
@@ -54,6 +62,7 @@ The owner's rule: the code decides nothing it asks the model; the model's word s
 
 ## Related
 
+- [Verify only selected suites before application starts](2026-12-21-verify-only-selected-suites-before-application-starts.md)
 - [Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)
 - [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)
 - [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md)

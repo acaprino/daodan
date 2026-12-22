@@ -53,9 +53,13 @@ outputs; in Daodan's per-user shared folder, the run registry (`container-volume
 
 ### Contract departures
 
-The contract and the safety rule say project code is confined behind the proxy. Two things that are not project code
-leave outside it: the engine's image pulls, and the manifest `HEAD` of `docker_build.pinned`. Most phases also run as
-the image's default user. Each is a row of [Hardening gaps](#hardening-gaps).
+Project code runs behind the proxy. Image pulls use the engine's own network.
+For a Dockerfile stage, `docker_build.pinned` screens the registry address and
+delegates tag resolution to `container.pin`. The engine pulls and inspects the
+image, including registry authentication. This can transfer layers even when
+only the digest is needed. The address check cannot constrain the engine's DNS,
+redirects or authentication endpoints. Most phases also run as the image's
+default user. See [Hardening gaps](#hardening-gaps).
 
 ## Mechanics
 
@@ -298,7 +302,7 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 | Gap | Severity | Where | Smallest fix | Accepted |
 |---|---|---|---|---|
 | TLS tunnels are relayed blind, and canonical hosts such as `registry.npmjs.org` also accept uploads | high | `egress_proxy.relay`; `package-managers.json` | TLS interception with a CA in the container, or a read-only registry mirror | Yes ([ADR][tls]) |
-| Image pulls leave outside the proxy with no approval: service images, the base image at `create`, the BuildKit image, and the host's manifest `HEAD` in `docker_build.pinned`, which refuses only non-`https` and non-public addresses | medium | `container.pin`, `phase`; `docker_build.pinned`; `network_guard` | Check each image's registry host with `egress.decide` | Yes ([ADR][perimeter]) |
+| The engine pulls service images, base images, BuildKit and Dockerfile stage images outside the project proxy without a separate host decision | medium | `container.pin`, `phase`, `docker_build.pinned`, `network_guard` | Check each image's registry host with `egress.decide` | Yes ([ADR][perimeter]) |
 | No `--dns` is set, and DNS, UDP, ICMP and gateway isolation from inside a run have no test | medium | `INTERNAL_NETWORK`, `NO_HOST_ON_BRIDGE` | A Modal probe from a prepare phase | Yes ([ADR][perimeter]) |
 | Execution, a preparation that is not a restore as `65532` (with its `generate` and `steps`), `own`, `tools`, `clone-node` and services run as the image's default user | medium | `ROOT_PREPARE`, `OWN`, `SERVICE`, `run_once` | Pass `--user` on execution where the image allows | Yes ([ADR][perimeter]) |
 | Tools installed inside the container are pinned by version, not by SHA-256: the npm packages of the indexers and observers (`scip-typescript`, `scip-python` with `pyright`, `@vue/language-core`), and `conan`, `poetry` and `tox` from `uv pip`. The `vcpkg` repository is cloned at its default branch (its tool binary is hash-checked), and `passt` comes from Alpine's `apk` | medium | `indexers/typescript.py`, `python.py`, `components.py`; `preparation/cmake.py`, `python.py`, `tox.py`; `INSTALL_PASTA` | Install from a lockfile with integrity hashes; clone `vcpkg` at a commit | Yes ([ADR][perimeter]) |

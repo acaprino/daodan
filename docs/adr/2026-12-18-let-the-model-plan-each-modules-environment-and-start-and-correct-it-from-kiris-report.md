@@ -292,7 +292,7 @@ Three invariants hold over every part below (the owner, 13 December 2026):
 - The phases replace these clauses when they land, and until then they hold. The benchmark's correction changes none of
   them: it runs only in `benchmarks/module-runtime`, behind a flag that stands for the person.
   - F3 and F4, since revisions run inside the perimeter of an approved plan: rule 3 of
-    [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md),
+    [Let code gather the facts, the model judge, and only a person confirm](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md),
     the re-selection clauses of
     [Verify only selected suites before application starts](2026-12-21-verify-only-selected-suites-before-application-starts.md)
     and [Keep each stated command as a log](2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md).
@@ -322,7 +322,7 @@ Three invariants hold over every part below (the owner, 13 December 2026):
 
 ## Related
 
-- [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
+- [Let code gather the facts, the model judge, and only a person confirm](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
 - [Explore programmatically first, and let a model act only on the gaps through a closed-schema channel](2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)
 - [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md)
 - [Run a selected Codex in a read-only sandbox](2026-12-14-run-a-selected-codex-in-a-read-only-sandbox.md)

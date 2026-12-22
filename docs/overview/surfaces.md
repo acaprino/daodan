@@ -246,7 +246,7 @@ Each of these runs one module alone, without an analysis.
   and `runnable` (which modules start and can be observed). `SOURCE` is a snapshot's `manifest.sqlite` or a JSON
   input file. `--input` and `--prompt` print what would be sent and ask nothing; `--engine` replaces the environment
   setting. With no engine the record is a stub. The division of work between code, model and person:
-  [ADR](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md). Every place a model
+  [ADR](../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md). Every place a model
   enters: [AI touchpoints](../architecture/services/ai-touchpoints.md).
 
 ---

@@ -42,7 +42,7 @@ logic of Daodan's; the model is limited upstream; a later phase's work is done e
 ## Decision
 
 One owner in Daodan holds the fact «this code talks to this address», under the owner's rule that
-[code gathers the facts, the model judges and only a person confirms](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md).
+[code gathers the facts, the model judges and only a person confirms](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md).
 The stack recognizer returns to declarations.
 
 ### Prerequisite and disclosure

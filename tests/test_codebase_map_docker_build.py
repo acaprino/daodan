@@ -80,7 +80,7 @@ def probed(command, out_dir, sources=""):
     return {"state": "done", "exit_code": 0, "outputs": []}
 
 
-def pin(image, timeout=60):
+def pin(image, timeout=60, *, engine=None):
     """`docker_build.pinned` without a registry: a reference by digest stays as it is."""
     return image if "@sha256:" in image else f"docker.io/library/{image}@sha256:{'c' * 64}"
 
@@ -233,38 +233,34 @@ def test_each_instruction_it_cannot_reproduce_is_a_gap_naming_its_line(tmp_path)
 
 
 def test_the_base_image_is_named_by_the_digest_its_registry_gives(monkeypatch):
-    """The registry's own answer (the OCI distribution API: a manifest HEAD, after the anonymous token Docker Hub
-    asks for): the image runs by that digest, whatever the tag names later. One named by its digest is kept."""
-    import io
-    import urllib.error
-    asked = []
+    asks, stops = [], []
+    engine = container.Engine("kiri", ("kiri",), stop=lambda: stops.append(True))
+    digest = "docker.io/library/golang@sha256:" + "a" * 64
 
-    class Answer(io.BytesIO):
-        def __init__(self, body=b"", headers=None):
-            super().__init__(body)
-            self.headers = headers or {}
+    def cli(found, *argv, timeout):
+        assert found is engine
+        asks.append((argv, timeout))
+        return subprocess.CompletedProcess(argv, 0, json.dumps([digest]).encode())
 
-    def urlopen(request, timeout):
-        url = request.full_url if hasattr(request, "full_url") else request
-        asked.append((getattr(request, "method", "GET"), url, dict(getattr(request, "headers", {}))))
-        if url.startswith("https://auth.docker.io/token"):
-            return Answer(b'{"token": "t0"}')
-        if "Authorization" not in getattr(request, "headers", {}):
-            raise urllib.error.HTTPError(url, 401, "Unauthorized", {
-                "WWW-Authenticate": 'Bearer realm="https://auth.docker.io/token",service="registry.docker.io",'
-                                    'scope="repository:library/golang:pull"'}, None)
-        return Answer(headers={"Docker-Content-Digest": "sha256:" + "a" * 64})
+    monkeypatch.setattr(container, "cli", cli)
+    monkeypatch.setattr(container, "find_engine", lambda: engine)
+    assert docker_build.pinned("golang:1.17") == digest
+    assert asks == [(("pull", "docker.io/library/golang:1.17"), 60),
+                    (("image", "inspect", "--format", "{{json .RepoDigests}}", "docker.io/library/golang:1.17"), 120)]
+    assert docker_build.pinned(digest) == digest and len(asks) == 2
+    assert stops == [True]
+    assert docker_build.pinned("golang:1.17", engine=engine) == digest
+    assert stops == [True]  # the caller still owns its engine
 
-    monkeypatch.setattr(docker_build.urllib.request, "urlopen", urlopen)
-    assert docker_build.pinned("golang:1.17") == "docker.io/library/golang:1.17@sha256:" + "a" * 64
-    assert [(method, url.split("?")[0]) for method, url, _ in asked] == [
-        ("HEAD", "https://registry-1.docker.io/v2/library/golang/manifests/1.17"),
-        ("GET", "https://auth.docker.io/token"),
-        ("HEAD", "https://registry-1.docker.io/v2/library/golang/manifests/1.17")]
-    assert "scope=repository%3Alibrary%2Fgolang%3Apull" in asked[1][1]
-    assert "application/vnd.oci.image.index.v1+json" in asked[0][2]["Accept"]
-    kept = "docker.io/library/alpine:3.24.3@sha256:" + "b" * 64
-    assert docker_build.pinned(kept) == kept
+
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_kiri_pins_the_stage_through_its_image_store():
+    with container.lease() as engine:
+        for tag in ("alpine:3.20", "busybox:1.37"):
+            ref = docker_build.pinned(tag, engine=engine)
+            assert "@sha256:" in ref and len(ref.rsplit(":", 1)[1]) == 64
+            assert docker_build.pinned(ref, engine=engine) == ref
+            assert container.cli(engine, "image", "inspect", ref).returncode == 0
 
 
 CURRENCY_FILES = {"src/currency/src/main.cpp": "int main(){}\n", "src/currency/CMakeLists.txt": "",
@@ -734,7 +730,7 @@ def clang_runs(monkeypatch, docker, roots=("src/currency",)):
 
     monkeypatch.setattr(container, "run_in_container", run_in_container)
     monkeypatch.setattr(container, "architecture", lambda: "x64")
-    monkeypatch.setattr(docker_build, "pinned", lambda image, timeout=60: image)
+    monkeypatch.setattr(docker_build, "pinned", lambda image, timeout=60, *, engine=None: image)
     return calls
 
 

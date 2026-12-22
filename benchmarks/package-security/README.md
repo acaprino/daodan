@@ -12,9 +12,9 @@ The example project files `examples/<case>/<case>.daodan` with their JSON refere
 (`daodan/core/project_file.py`) and rebuilt by `tests/references/project_files.py`. The format is decided in
 [Keep each repository's map and history in one SQLite `.daodan` file](../../docs/adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md);
 what an opened file may carry as trusted is decided in
-[Keep each stated command with its author](../../docs/adr/2026-11-28-keep-each-stated-command-with-its-author-and-trust-only-the-persons-own.md)
+[Keep each stated command with its author](../../docs/adr/2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md)
 and
-[Keep network answers in the project file](../../docs/adr/2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md).
+[Keep network answers in the project file](../../docs/adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md).
 
 ## Method
 
