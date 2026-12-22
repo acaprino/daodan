@@ -1,4 +1,4 @@
-name: Pages (temporary)
+name: Pages (temporary, again)
 on:
   push:
     branches: [claude/project-thread-9btll9]
