@@ -1,8 +1,8 @@
 name: Windows isolation
 
 # D10.2 on a real Windows with WSL 2: the host runs none of the project's programs, and Daodan's own Kiri starts,
-# stops and cleans up in its distribution. By hand only (`gh workflow run windows-isolation.yml --ref develop`):
-# Verify stays minimal, and Modal has no Windows. The results are in benchmarks/minimum-product/isolation.md.
+# stops and cleans up in its distribution. By hand only, on a public repository at no cost: Verify stays minimal, and
+# Modal has no Windows. The results are in benchmarks/minimum-product/isolation.md.
 
 on:
   workflow_dispatch:
@@ -40,7 +40,7 @@ jobs:
           wsl --version
           wsl --list --verbose
       - name: The host reads the project and runs none of its programs
-        if: always()
+        if: ${{ !cancelled() }}
         run: >
           python -B -m pytest -p no:cacheprovider -q --tb=short -rs
           tests/test_codebase_map_host_programs.py tests/test_codebase_map_host_tools.py
@@ -54,20 +54,9 @@ jobs:
           tests/test_ui_pipeline_and_runner.py::test_ui_runtime_downloads_verified_binary_and_gguf_and_runs_managed_server
           tests/test_ui_pipeline_and_runner.py::test_ui_runtime_pins_official_llama_assets_and_never_runs_project_trap
       - name: Daodan's Kiri in WSL 2 starts, stops and cleans up
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           DAODAN_CONTAINER_SMOKE: '1'
         run: >
           python -B -m pytest -p no:cacheprovider -q --tb=short -rs
           tests/test_codebase_map_container.py -k RealEngineSmokeTest
-
-  controls: # temporary: the Git controls on Linux, before the pull request
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: |
-          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q uv
-          "$RUNNER_TEMP/venv/bin/uv" pip install -q --python "$RUNNER_TEMP/venv/bin/python" -r pyproject.toml pytest hypothesis==6.177.1
-          "$RUNNER_TEMP/venv/bin/python" -B -m pytest -p no:cacheprovider -q --tb=short -rs tests/test_xray_snapshot.py tests/test_codebase_map_host_programs.py

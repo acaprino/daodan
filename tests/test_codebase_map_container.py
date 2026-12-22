@@ -2465,19 +2465,18 @@ class RealEngineSmokeTest(unittest.TestCase):
             project = Path(scratch) / "project"
             project.mkdir()
             ran = Path(scratch) / "host-marker"
-            for name in ("unshare", "nsenter", "kiri", "docker", "pasta"):
-                program = project / name
+            traps = ("unshare", "nsenter", "kiri", "docker", "pasta", "wsl")
+            for name in traps:  # one started leaves the marker, or on Windows is refused: either fails the test
+                program = project / (f"{name}.exe" if os.name == "nt" else name)
                 program.write_text(f'#!/bin/sh\n: > "{ran}"\nexit 1\n')
                 program.chmod(0o755)
-                (project / f"{name}.cmd").write_text(f'@type nul > "{ran}"\n@exit /b 1\n')
-            (project / "wsl.cmd").write_text(f'@type nul > "{ran}"\n@exit /b 1\n')
-            (project / "wsl.exe").write_text("no program: Windows refuses to start it, and the run fails\n")
             stack.enter_context(contextlib.chdir(project))
             stack.enter_context(mock.patch.dict(os.environ, {"PATH": "." + os.pathsep + os.environ["PATH"]}))
+            self.assertEqual({Path(shutil.which(name)).resolve().parent for name in traps}, {project.resolve()})
             engine = stack.enter_context(container.lease())
             name, host = str(project.resolve()), "once.example.com"
             marker = "preparing-" + project.parent.name
-            (project / "prepare.sh").write_text("set -e\ntouch preparing\nsleep 60 &\necho ready\nwait\n", newline="\n")
+            (project / "prepare.sh").write_text("set -e\ntouch preparing\nsleep 3600 &\necho ready\nwait\n", newline="\n")
             (project / "execute.sh").write_text("test ! -e preparing && touch started && echo started\n", newline="\n")
             original = tree_digest(project)
             receipts = set(container.volume_registry().glob("*.json"))
@@ -2531,6 +2530,9 @@ class RealEngineSmokeTest(unittest.TestCase):
             self.assertEqual(tree_digest(project), original)
             stack.close()
             self.assertFalse(ran.exists())
+            if os.name == "nt":  # nor the engine: its distribution is stopped
+                running = container.wsl("--list", "--running", "--quiet").stdout.decode("utf-8", "replace").split()
+                self.assertNotIn(container.DISTRO, running)
 
     def test_kiri_named_outputs_on_interruption_and_substitution(self):
         with tempfile.TemporaryDirectory() as scratch, container.lease() as engine:
