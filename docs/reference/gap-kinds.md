@@ -266,7 +266,7 @@ Each observer names the outcome of a run through its own `gap` function, with th
 | `python_too_old`, `python_unavailable` | `python.py` | the stated Python is older than the recorder needs, or cannot be installed |
 | `project_not_installed`, `test_dependencies_not_installed`, `runner_brought` | `python.py` | the project or its test dependencies were not installed, or Daodan's own pytest ran the tests |
 | `browser_unavailable`, `ui_controls_unobserved`, `ui_controls_partial` | `javascript.py` | Playwright's browsers were not prepared, or the control observations are missing or incomplete |
-| `memory_limit_reached` | `runner.py` | the kernel killed a process at the container's memory limit. Remedy: give the containers more memory, or free some |
+| `memory_limit_reached` | `runner.py`, `container.py` | the kernel killed a process at the container's memory limit. Remedy: give the containers more memory, or free some |
 
 `daodan/core/dynamic/playwright_controls.cjs` writes its own codes in the `gaps` of its report, which
 `ui_controls_partial` names: `invalid_report`, `report_limit`, `reader_unavailable`, `page_unreadable`,

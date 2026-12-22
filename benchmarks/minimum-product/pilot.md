@@ -94,3 +94,20 @@ The five startup results above contribute no automatic call credit.
 | Chi | Go | Look up a route via `Find` | Dispatch an in-memory request and locate the handler's `ServeHTTP` |
 | cJSON | Clang Callgrind | Parse JSON via `cJSON_ParseWithOpts` | Allocate with a test hook. A libc allocation does not prove an internal target |
 | TinyXML2 | Clang Callgrind | Compare XML names via `StringEqual` | Visit a child and identify its concrete `Accept`. Inlining can remove a frame |
+
+### Counting observed calls (D07.4)
+
+Run `modal run benchmarks/minimum-product/modal_gate.py --observed --out /path/to/results`
+on a clean revision. Each of the ten pinned projects gets a fresh Kiri VM.
+Use the production observer plans for the labelled languages, including conventional
+test commands, with the default CI steps. Record the batch, observer, execution
+status, exit codes, gaps and number of recorded sites. A failed suite may still
+supply valid events. A green suite alone supplies no evidence about any call.
+
+Keep all twenty labels, including projects with no suite. For a confirmation require
+a unique labelled call, a recorded event at its exact file, one-based callee line
+and zero-based byte column, and a production join to a project declaration listed in
+`calls.tsv`. Review any additional target independently before giving credit.
+Report missing or ambiguous sites, absent recorders, external targets and unexercised
+paths separately from wrong destinations. Count a label at most once across batches.
+Report direct and dispatch results separately, including overlap with the static baseline.

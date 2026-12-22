@@ -55,7 +55,12 @@ on those projects with its threshold written before the measurement.
   Every expert or launcher states how its tool counts CPUs and memory and which parameter receives
   `container.shape`.
 - A memory kill is the gap `memory_limit_reached`, with the CPUs the step had and those the machine shows when they
-  differ (`module_runtime.CPUS_LINE`, `runner.memory_gap`).
+  differ (`module_runtime.CPUS_LINE`, `runner.memory_gap`). Use the cgroup event
+  count for individual checks in a shared process. A preparation or observer
+  may die before emitting its marks. On a nonzero exit read the engine's
+  `State.OOMKilled` before removing the phase container (`container._memory_kill`).
+  Exit code 137 alone cannot establish a memory kill. See the
+  [Kiri controls](../../benchmarks/minimum-product/w3.md#container-memory).
 
 ## Evidence
 

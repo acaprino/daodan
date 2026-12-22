@@ -526,11 +526,11 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
     for phase in ("prepare", "execute"):
         (out_dir / f"{phase}.log").unlink(missing_ok=True)
     free = container.free_memory()
-    fits = container.configured(project) or container.shape(free)
+    fits = container.allocation(project, free, container.WORKER)
     unrun = list(planned.get("unrun") or ())
-    if fits is None:
+    if free is not None and free < fits[1]:
         return {"state": "gap", "cause": f"{free / 2**30:.1f} GB of memory free; one process of the tests under the "
-                                         f"recorder needs {container.WORKER / 2**30:.1f} GB", "remedy": "close programs to "
+                                         f"recorder has a {fits[1] / 2**30:.1f} GB budget", "remedy": "close programs to "
                                          "free memory", "sites": [], "runs": [], "gaps": unrun}
     cpus, memory = fits
     from daodan.core import node_preparation

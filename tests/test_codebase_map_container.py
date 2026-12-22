@@ -1826,6 +1826,18 @@ class FakeEngineTest(unittest.TestCase):
         self.assertIn(["rm", "-f", name], self.calls())
         self.assertFalse(entry.exists())
 
+    def test_a_project_limit_reaches_both_container_entry_points_and_exact_limits_still_win(self):
+        limit = 2 * 2**30
+        with mock.patch.object(container, "configured", side_effect=lambda p: (4, limit) if p == self.project else None), \
+                mock.patch.object(container, "run_once", return_value={}) as run, \
+                mock.patch.object(container, "_build_image_once", return_value={}) as build:
+            for operation, args, observed in ((container.run_in_container, ["check"], run),
+                                              (container.build_image, {}, build)):
+                operation(self.project, args)
+                self.assertEqual(observed.call_args.kwargs["memory"], limit)
+                operation(self.project, args, memory=3 * 2**30, memory_exact=True)
+                self.assertEqual(observed.call_args.kwargs["memory"], 3 * 2**30)
+
     def test_free_memory_below_the_limit_is_a_gap(self):
         with mock.patch.object(container, "free_memory", return_value=2**30):
             result = container.run_in_container(self.project, ["exit", "0"], image="fake/runtime:1",
@@ -2421,6 +2433,29 @@ def user_settings() -> dict:
 
 @unittest.skipUnless(SMOKE, "set DAODAN_CONTAINER_SMOKE=1 to run a real container")
 class RealEngineSmokeTest(unittest.TestCase):
+    def test_memory_kills_are_reported_in_preparation_and_execution_but_an_exit_code_alone_is_not_proof(self):
+        from daodan.core import preparation
+
+        with tempfile.TemporaryDirectory() as scratch, container.lease() as engine:
+            project = Path(scratch) / "project"
+            project.mkdir()
+            (project / "eat.py").write_text("held = []\nwhile True:\n    held.append(b'x' * 2**24)\n")
+            eat = ["/usr/bin/python3", "eat.py"]
+            for name, prepare, command in (("prepare", eat, ["true"]), ("execute", None, eat),
+                                           ("ordinary", None, ["sh", "-c", "exit 137"])):
+                with self.subTest(name=name):
+                    seen = container.run_in_container(project, command, prepare=prepare, engine=engine, keep_engine=True,
+                                                      image=preparation.IMAGE, out_dir=Path(scratch) / name,
+                                                      memory=256 * 2**20, memory_exact=True, timeout=45, prepare_timeout=45)
+                    gaps = [g for g in seen.get("gaps", []) if g["kind"] == "memory_limit_reached"]
+                    if name == "ordinary":
+                        self.assertEqual(seen.get("exit_code"), 137)
+                        self.assertFalse(gaps)
+                    else:
+                        self.assertTrue(gaps, seen)
+                        self.assertIn(name, gaps[0]["detail"])
+                        self.assertIn("memory", seen.get("cause", ""))
+
     @unittest.skipUnless(sys.platform == "linux", "the VM observes the running child through procfs")
     def test_prepare_timeout_releases_the_project_and_its_one_time_permission(self):
         """Stop an active preparation, then use the same lease for a fresh analysis."""
