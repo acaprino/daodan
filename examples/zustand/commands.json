@@ -333,6 +333,189 @@
           "declared_in": ".github/workflows/publish.yml:27"
         }
       ]
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:base"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:66",
+      "has": "\"build:base\":",
+      "what": "Builds the base bundle with Rollup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:vanilla"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:67",
+      "has": "\"build:vanilla\":",
+      "what": "Builds the vanilla bundle with Rollup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:react"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:68",
+      "has": "\"build:react\":",
+      "what": "Builds the react bundle with Rollup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:middleware"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:69",
+      "has": "\"build:middleware\":",
+      "what": "Builds the middleware bundle with Rollup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:middleware:immer"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:70",
+      "has": "\"build:middleware:immer\":",
+      "what": "Builds the middleware/immer bundle with Rollup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:shallow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:71",
+      "has": "\"build:shallow\":",
+      "what": "Builds the shallow bundle with Rollup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:vanilla:shallow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:72",
+      "has": "\"build:vanilla:shallow\":",
+      "what": "Builds the vanilla/shallow bundle with Rollup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:react:shallow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:73",
+      "has": "\"build:react:shallow\":",
+      "what": "Builds the react/shallow bundle with Rollup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:traditional"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:74",
+      "has": "\"build:traditional\":",
+      "what": "Builds the traditional bundle with Rollup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128",
+        "job": "deploy",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:43",
+      "has": "actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128",
+      "what": "Deploy the Pages artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm dlx pkg-pr-new publish",
+        "job": "preview_release",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/preview-release.yml:29",
+      "has": "pnpm dlx pkg-pr-new publish",
+      "what": "Publish the pull request package preview.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

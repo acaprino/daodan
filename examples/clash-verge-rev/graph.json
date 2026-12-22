@@ -20,7 +20,18 @@
     "Vite",
     "Vitest",
     "TypeScript",
-    "Material UI"
+    "Material UI",
+    "muiicons",
+    "tauri",
+    "i18next",
+    "react-dom",
+    "react-hook-form",
+    "biomejs",
+    "axios",
+    "eslint",
+    "husky",
+    "lint-staged",
+    "sass"
    ],
    "toolchains": [
     {
@@ -56,7 +67,12 @@
     "Cargo",
     "Tauri",
     "Tokio",
-    "Serde"
+    "Serde",
+    "serde-json",
+    "warp",
+    "reqwest",
+    "tracing",
+    "rustls"
    ],
    "toolchains": [
     {
@@ -316,13 +332,31 @@
    "category": "module",
    "kind": "library",
    "surfaces": []
+  },
+  {
+   "name": null,
+   "root": ".",
+   "tool": "cargo",
+   "manifest": "Cargo.toml",
+   "lockfile": "Cargo.lock",
+   "languages": [
+    "rust"
+   ],
+   "technologies": [
+    "cargo"
+   ],
+   "runnable": false,
+   "description": "Cargo workspace for the Tauri backend and its local crates. It shares dependency versions and lint settings.",
+   "category": "support",
+   "kind": "workspace",
+   "surfaces": []
   }
  ],
  "module_edges": [
   {
-   "from": ".",
-   "to": "src-tauri",
-   "kind": "dependency",
+   "from": "clash-verge@.",
+   "to": "clash-verge@src-tauri",
+   "kind": "ipc",
    "at": "src/services/bindings.ts:136",
    "what": "Frontend commands call the desktop Rust backend through generated Tauri bindings.",
    "via": "invoke"
@@ -406,6 +440,60 @@
    "at": "crates/clash-verge-signal/Cargo.toml",
    "target_platform": null,
    "via": "uses"
+  },
+  {
+   "from": ".@cargo",
+   "to": "clash-verge@src-tauri",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:3"
+  },
+  {
+   "from": ".@cargo",
+   "to": "clash-verge-draft",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:4"
+  },
+  {
+   "from": ".@cargo",
+   "to": "clash-verge-task",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:5"
+  },
+  {
+   "from": ".@cargo",
+   "to": "clash-verge-media-unlock",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:6"
+  },
+  {
+   "from": ".@cargo",
+   "to": "clash-verge-logging",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:7"
+  },
+  {
+   "from": ".@cargo",
+   "to": "clash-verge-signal",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:8"
+  },
+  {
+   "from": ".@cargo",
+   "to": "tauri-plugin-clash-verge-sysinfo",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:9"
+  },
+  {
+   "from": ".@cargo",
+   "to": "clash-verge-i18n",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:10"
+  },
+  {
+   "from": ".@cargo",
+   "to": "clash-verge-limiter",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:11"
   }
  ],
  "externals": [
@@ -441,6 +529,91 @@
     ".github/workflows/frontend-check.yml:33"
    ],
    "used_by": []
+  },
+  {
+   "name": "Bahamut Anime",
+   "type": "servizio o API",
+   "declared_in": [
+    "crates/clash-verge-media-unlock/src/bahamut.rs:17"
+   ],
+   "used_by": [
+    "crates/clash-verge-media-unlock/src/bahamut.rs:17",
+    "crates/clash-verge-media-unlock/src/bahamut.rs:42"
+   ]
+  },
+  {
+   "name": "Disney+",
+   "type": "servizio o API",
+   "declared_in": [
+    "crates/clash-verge-media-unlock/src/disney_plus.rs:157"
+   ],
+   "used_by": [
+    "crates/clash-verge-media-unlock/src/disney_plus.rs:157",
+    "crates/clash-verge-media-unlock/src/disney_plus.rs:168"
+   ]
+  },
+  {
+   "name": "Gemini",
+   "registry": "geminiai",
+   "type": "servizio o API",
+   "declared_in": [
+    "crates/clash-verge-media-unlock/src/gemini.rs:10"
+   ],
+   "used_by": [
+    "crates/clash-verge-media-unlock/src/gemini.rs:10"
+   ]
+  },
+  {
+   "name": "Netflix",
+   "type": "servizio o API",
+   "declared_in": [
+    "crates/clash-verge-media-unlock/src/netflix.rs:74"
+   ],
+   "used_by": [
+    "crates/clash-verge-media-unlock/src/netflix.rs:74"
+   ]
+  },
+  {
+   "name": "Fast.com",
+   "type": "servizio o API",
+   "declared_in": [
+    "crates/clash-verge-media-unlock/src/netflix.rs:100"
+   ],
+   "used_by": [
+    "crates/clash-verge-media-unlock/src/netflix.rs:100"
+   ]
+  },
+  {
+   "name": "Prime Video",
+   "type": "servizio o API",
+   "declared_in": [
+    "crates/clash-verge-media-unlock/src/prime_video.rs:8"
+   ],
+   "used_by": [
+    "crates/clash-verge-media-unlock/src/prime_video.rs:8"
+   ]
+  },
+  {
+   "name": "Spotify",
+   "registry": "spotify",
+   "type": "servizio o API",
+   "declared_in": [
+    "crates/clash-verge-media-unlock/src/spotify.rs:11"
+   ],
+   "used_by": [
+    "crates/clash-verge-media-unlock/src/spotify.rs:11"
+   ]
+  },
+  {
+   "name": "YouTube",
+   "registry": "youtube",
+   "type": "servizio o API",
+   "declared_in": [
+    "crates/clash-verge-media-unlock/src/youtube.rs:10"
+   ],
+   "used_by": [
+    "crates/clash-verge-media-unlock/src/youtube.rs:10"
+   ]
   }
  ],
  "entry_points": {
@@ -571,6 +744,66 @@
    "method": "PUT",
    "at": "src-tauri/src/core/backup.rs:197",
    "what": "Uploads the generated backup archive to a user-configured server."
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/bahamut.rs:17",
+   "to": "Bahamut Anime",
+   "kind": "http",
+   "what": "Check regional access to Bahamut anime"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/bahamut.rs:42",
+   "to": "Bahamut Anime",
+   "kind": "http",
+   "what": "Check regional access to Bahamut anime"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/disney_plus.rs:157",
+   "to": "Disney+",
+   "kind": "http",
+   "what": "Check whether Disney+ is unavailable"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/disney_plus.rs:168",
+   "to": "Disney+",
+   "kind": "http",
+   "what": "Look up a fallback region"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/gemini.rs:10",
+   "to": "Gemini",
+   "kind": "http",
+   "what": "Check access to the Gemini site"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/netflix.rs:74",
+   "to": "Netflix",
+   "kind": "http",
+   "what": "Check Netflix region"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/netflix.rs:100",
+   "to": "Fast.com",
+   "kind": "http",
+   "what": "Check the Netflix content delivery network"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/prime_video.rs:8",
+   "to": "Prime Video",
+   "kind": "http",
+   "what": "Check Prime Video availability"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/spotify.rs:11",
+   "to": "Spotify",
+   "kind": "http",
+   "what": "Check Spotify availability"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/youtube.rs:10",
+   "to": "YouTube",
+   "kind": "http",
+   "what": "Check YouTube Premium availability"
   }
  ],
  "stores": {

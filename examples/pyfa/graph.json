@@ -19,7 +19,10 @@
         "sqlite",
         "matplotlib",
         "pyinstaller",
-        "pytest"
+        "pytest",
+        "numpy",
+        "requests",
+        "pyyaml"
       ],
       "runnable": true,
       "description": "Pyfa, a cross-platform wxPython ship fitting simulator for EVE Online with local SQLite game and user data.",

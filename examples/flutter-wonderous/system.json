@@ -684,7 +684,7 @@
    "what": "Celebratory fullscreen dialog triggered on finding a hidden collectible, showing its preview image and linking to the Collection screen.",
    "proof": [
     {
-     "at": "lib/ui/screens/collectible_found/collectible_found_screen.dart:16",
+     "at": "lib/ui/screens/collectible_found/collectible_found_screen.dart:14",
      "has": "class CollectibleFoundScreen"
     },
     {
@@ -1866,7 +1866,7 @@
      "to": "Global Timeline",
      "data": "merged global history events and wonder construction dates",
      "kind": "legge",
-     "cite": "lib/logic/timeline_logic.dart:9",
+     "cite": "lib/logic/timeline_logic.dart:10",
      "has": "GlobalEventsData().globalEvents"
     },
     {

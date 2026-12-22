@@ -936,6 +936,43 @@
       "why": "No debug configuration is declared in the repository; bun --inspect is Bun's documented WebKit Inspector flag applied to the server entry point.",
       "what": "Starts the ConvertX server with Bun's built-in inspector attached.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "bun",
+        "run",
+        "test:integration:update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:32",
+      "has": "\"test:integration:update\":",
+      "what": "Runs the converter integration suite inside convertx:test and updates its snapshots.",
+      "in_daodan": "not measured",
+      "note": "Uses the prebuilt test image and bind mounts the source and tests.",
+      "runner": "bun test",
+      "scope": "integration"
+    },
+    {
+      "kind": "deploys",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "build",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-publish.yml:95",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

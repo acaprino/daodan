@@ -366,7 +366,18 @@
       {"from": "Github Actions", "to": "Repository automation", "data": "workflow run on a pull request or a push to main that touches supplemental/helm", "kind": "attiva", "cite": ".github/workflows/helm-charts.yml:11", "has": "supplemental/helm/**"},
       {"from": "Repository automation", "to": "Helm charts", "data": "helm package of each changed chart", "kind": "chiama", "cite": ".github/workflows/helm-charts.yml:84", "has": "helm package \"$CHART_PATH\""},
       {"from": "Helm charts", "to": "GitHub Container Registry", "data": "packaged chart pushed to oci://ghcr.io/henrygd/beszel-charts on push events", "kind": "trasferisce", "cite": ".github/workflows/helm-charts.yml:109", "has": "helm push"}
-    ], "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "pull request or push to main touching supplemental/helm/**"}], "effects": [{"node": "GitHub Container Registry", "kind": "state change", "what": "new chart version published"}]}
+    ], "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "pull request or push to main touching supplemental/helm/**"}], "effects": [{"node": "GitHub Container Registry", "kind": "state change", "what": "new chart version published"}]},
+    {"name": "Collect container health from Podman", "area": "integrazioni esterne", "types": ["tecnico", "dati"],
+     "nodes": ["Host metrics collectors", "Container monitoring", "Podman"],
+     "entries": [{"node": "Host metrics collectors", "kind": "messaggio", "what": "A statistics request reaches an agent connected to Podman."}],
+     "effects": [{"node": "Container monitoring", "what": "The agent includes the available health state in its container metrics."}],
+     "arrows": [
+       {"from": "Host metrics collectors", "to": "Container monitoring", "kind": "chiama", "data": "Collect container metrics when a container manager is available", "cite": "agent/agent.go:230", "has": "dockerManager.getDockerStats"},
+       {"from": "Container monitoring", "to": "Podman", "kind": "chiama", "data": "List containers on the configured engine", "cite": "agent/docker.go:143", "has": "dm.client.Get"},
+       {"from": "Podman", "to": "Container monitoring", "kind": "trasferisce", "data": "Identify Podman from the response header", "cite": "agent/docker.go:154", "has": "detectPodmanFromHeader"},
+       {"from": "Container monitoring", "to": "Podman", "kind": "chiama", "data": "Request the health of an individual container when needed", "cite": "agent/docker.go:530", "has": "getPodmanContainerHealth"},
+       {"from": "Podman", "to": "Container monitoring", "kind": "trasferisce", "data": "Use the health result on successful lookup", "cite": "agent/docker.go:531", "has": "health = podmanHealth"}
+     ]}
   ],
   "areas": [
     {"name": "accesso e identità", "present": true},

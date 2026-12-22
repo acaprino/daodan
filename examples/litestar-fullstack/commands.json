@@ -2373,6 +2373,22 @@
       "has": "JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445",
       "what": "Publish the generated site to GitHub Pages.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@litestar-spa/email-templates",
+      "root": "src/js/templates",
+      "argv": [
+        "bun",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/js/templates/package.json:8",
+      "has": "\"dev\":",
+      "what": "Rebuilds email templates on changes with Bun.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

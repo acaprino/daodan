@@ -64,7 +64,8 @@
       "members": [
         "src-tauri/src/cmd.rs",
         "src-tauri/src/screenshot.rs",
-        "src-tauri/src/system_ocr.rs"
+        "src-tauri/src/system_ocr.rs",
+        "src-tauri/src/backup.rs"
       ]
     },
     {
@@ -135,6 +136,186 @@
       "family": "provider",
       "role": "native OCR",
       "mode": "platform API"
+    },
+    {
+      "name": "Source language detection",
+      "type": "funzionalità",
+      "inside": "Pot desktop",
+      "members": [
+        "src/utils/lang_detect.js"
+      ],
+      "what": "Selects a local or remote detector and maps the returned code to a language.",
+      "proof": [
+        {
+          "at": "src/utils/lang_detect.js:314",
+          "has": "langDetectEngine"
+        }
+      ]
+    },
+    {
+      "name": "Baidu Translate",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "language identification",
+      "mode": "HTTP request",
+      "what": "Detects the language of submitted text when selected.",
+      "proof": [
+        {
+          "at": "src/utils/lang_detect.js:32",
+          "has": "fanyi.baidu.com"
+        }
+      ]
+    },
+    {
+      "name": "Tencent Translate",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "language identification",
+      "mode": "HTTP request",
+      "what": "Detects the language of submitted text when selected.",
+      "proof": [
+        {
+          "at": "src/utils/lang_detect.js:72",
+          "has": "fanyi.qq.com"
+        }
+      ]
+    },
+    {
+      "name": "Google Translate",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "language identification",
+      "mode": "HTTP request",
+      "what": "Detects the language of submitted text when selected.",
+      "proof": [
+        {
+          "at": "src/utils/lang_detect.js:117",
+          "has": "translate.google.com"
+        }
+      ]
+    },
+    {
+      "name": "NiuTrans",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "language identification",
+      "mode": "HTTP request",
+      "what": "Detects the language of submitted text when selected.",
+      "proof": [
+        {
+          "at": "src/utils/lang_detect.js:173",
+          "has": "test.niutrans.com"
+        }
+      ]
+    },
+    {
+      "name": "Yandex Translate",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "language identification",
+      "mode": "HTTP request",
+      "what": "Detects the language of submitted text when selected.",
+      "proof": [
+        {
+          "at": "src/utils/lang_detect.js:215",
+          "has": "translate.yandex.net"
+        }
+      ]
+    },
+    {
+      "name": "Backup settings",
+      "type": "funzionalità",
+      "inside": "Pot desktop",
+      "members": [
+        "src/window/Config/pages/Backup"
+      ],
+      "what": "Creates and lists backups in the configured drive.",
+      "proof": [
+        {
+          "at": "src/window/Config/pages/Backup/index.jsx:70",
+          "has": "aliyun.backup"
+        }
+      ]
+    },
+    {
+      "name": "Aliyun Drive",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "remote backup storage",
+      "mode": "Aliyun Drive API",
+      "what": "Receives backup archives and lists the available remote files.",
+      "proof": [
+        {
+          "at": "src/window/Config/pages/Backup/utils/aliyun.jsx:16",
+          "has": "openapi.alipan.com"
+        }
+      ]
+    },
+    {
+      "name": "Bing Dictionary",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "dictionary lookup",
+      "mode": "HTTP request",
+      "what": "Look up a term in the bilingual dictionary.",
+      "proof": [
+        {
+          "at": "src/services/translate/bing_dict/index.jsx:21",
+          "has": "www.bing.com"
+        }
+      ]
+    },
+    {
+      "name": "ChatGLM",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "translation",
+      "mode": "HTTP request",
+      "what": "Send the translation prompt to the selected model.",
+      "proof": [
+        {
+          "at": "src/services/translate/chatglm/index.jsx:52",
+          "has": "open.bigmodel.cn"
+        }
+      ]
+    },
+    {
+      "name": "Pot API",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "dictionary lookup",
+      "mode": "HTTP request",
+      "what": "Request the ECDICT entry for a term.",
+      "proof": [
+        {
+          "at": "src/services/translate/ecdict/index.jsx:4",
+          "has": "pot-app.com"
+        }
+      ]
+    },
+    {
+      "name": "Eudic",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "vocabulary collection",
+      "mode": "HTTP requests",
+      "what": "Stores words in the selected vocabulary group.",
+      "proof": [
+        {
+          "at": "src/services/collection/eudic/index.jsx:13",
+          "has": "api.frdic.com"
+        }
+      ]
     }
   ],
   "flows": [
@@ -329,8 +510,8 @@
       ],
       "effects": [
         {
-          "node": "Lingva translation",
-          "what": "Submits input text and language codes through the provider adapter."
+          "node": "Translation window",
+          "what": "Receives the text returned by the Lingva adapter."
         }
       ],
       "arrows": [
@@ -341,6 +522,420 @@
           "data": "Request translation using the encoded text",
           "cite": "src/services/translate/lingva/index.jsx:6",
           "has": "await fetch("
+        },
+        {
+          "from": "Lingva translation",
+          "to": "Translation window",
+          "kind": "trasferisce",
+          "data": "Return translated text after restoring slashes",
+          "cite": "src/services/translate/lingva/index.jsx:14",
+          "has": "translation.replaceAll"
+        }
+      ]
+    },
+    {
+      "name": "Detect the source language with a selected remote engine",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Translation window",
+        "Source language detection",
+        "Baidu Translate",
+        "Tencent Translate",
+        "Google Translate",
+        "NiuTrans",
+        "Yandex Translate"
+      ],
+      "entries": [
+        {
+          "node": "Translation window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Enter or replace source text with a remote detection engine selected."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation window",
+          "what": "The source area receives the detected language code when the provider recognizes it."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Translation window",
+          "to": "Source language detection",
+          "kind": "chiama",
+          "data": "Detect the language of the source text",
+          "cite": "src/window/Translate/components/SourceArea/index.jsx:258",
+          "has": "detect(text)"
+        },
+        {
+          "from": "Source language detection",
+          "to": "Baidu Translate",
+          "kind": "chiama",
+          "data": "Submit the text when Baidu Translate is selected",
+          "cite": "src/utils/lang_detect.js:32",
+          "has": "fanyi.baidu.com"
+        },
+        {
+          "from": "Baidu Translate",
+          "to": "Source language detection",
+          "kind": "trasferisce",
+          "data": "Provider language code mapped to the application code",
+          "cite": "src/utils/lang_detect.js:44",
+          "has": "lang_map[result.lan]"
+        },
+        {
+          "from": "Source language detection",
+          "to": "Tencent Translate",
+          "kind": "chiama",
+          "data": "Submit the text when Tencent Translate is selected",
+          "cite": "src/utils/lang_detect.js:72",
+          "has": "fanyi.qq.com"
+        },
+        {
+          "from": "Tencent Translate",
+          "to": "Source language detection",
+          "kind": "trasferisce",
+          "data": "Provider language code mapped to the application code",
+          "cite": "src/utils/lang_detect.js:84",
+          "has": "lang_map[result.translate.source]"
+        },
+        {
+          "from": "Source language detection",
+          "to": "Google Translate",
+          "kind": "chiama",
+          "data": "Submit the text when Google Translate is selected",
+          "cite": "src/utils/lang_detect.js:117",
+          "has": "translate.google.com"
+        },
+        {
+          "from": "Google Translate",
+          "to": "Source language detection",
+          "kind": "trasferisce",
+          "data": "Provider language code mapped to the application code",
+          "cite": "src/utils/lang_detect.js:139",
+          "has": "lang_map[result[2]]"
+        },
+        {
+          "from": "Source language detection",
+          "to": "NiuTrans",
+          "kind": "chiama",
+          "data": "Submit the text when NiuTrans is selected",
+          "cite": "src/utils/lang_detect.js:173",
+          "has": "test.niutrans.com"
+        },
+        {
+          "from": "NiuTrans",
+          "to": "Source language detection",
+          "kind": "trasferisce",
+          "data": "Provider language code mapped to the application code",
+          "cite": "src/utils/lang_detect.js:185",
+          "has": "lang_map[result['language']]"
+        },
+        {
+          "from": "Source language detection",
+          "to": "Yandex Translate",
+          "kind": "chiama",
+          "data": "Submit the text when Yandex Translate is selected",
+          "cite": "src/utils/lang_detect.js:215",
+          "has": "translate.yandex.net"
+        },
+        {
+          "from": "Yandex Translate",
+          "to": "Source language detection",
+          "kind": "trasferisce",
+          "data": "Provider language code mapped to the application code",
+          "cite": "src/utils/lang_detect.js:226",
+          "has": "lang_map[result['lang']]"
+        },
+        {
+          "from": "Source language detection",
+          "to": "Translation window",
+          "kind": "trasferisce",
+          "data": "Set the detected language in the source area",
+          "cite": "src/window/Translate/components/SourceArea/index.jsx:258",
+          "has": "setDetectLanguage"
+        }
+      ]
+    },
+    {
+      "name": "Back up the application to Aliyun Drive",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Backup settings",
+        "Native commands",
+        "Aliyun Drive"
+      ],
+      "entries": [
+        {
+          "node": "Backup settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "Start an Aliyun backup with a linked account."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Aliyun Drive",
+          "what": "The app requests completion of the uploaded archive."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Backup settings",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Create a backup archive in the application configuration directory",
+          "cite": "src/window/Config/pages/Backup/utils/aliyun.jsx:8",
+          "has": "invoke("
+        },
+        {
+          "from": "Backup settings",
+          "to": "Aliyun Drive",
+          "kind": "chiama",
+          "data": "Request upload details for the archive",
+          "cite": "src/window/Config/pages/Backup/utils/aliyun.jsx:14",
+          "has": "createFile("
+        },
+        {
+          "from": "Native commands",
+          "to": "Aliyun Drive",
+          "kind": "trasferisce",
+          "data": "Upload the archive to the supplied URL",
+          "cite": "src/window/Config/pages/Backup/utils/aliyun.jsx:15",
+          "has": "upload_url"
+        },
+        {
+          "from": "Backup settings",
+          "to": "Aliyun Drive",
+          "kind": "chiama",
+          "data": "Complete the upload",
+          "cite": "src/window/Config/pages/Backup/utils/aliyun.jsx:16",
+          "has": "openapi.alipan.com"
+        }
+      ]
+    },
+    {
+      "name": "List available Aliyun backups",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Backup settings",
+        "Aliyun Drive"
+      ],
+      "entries": [
+        {
+          "node": "Backup settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "Open the Aliyun backup list."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Backup settings",
+          "what": "Displays the returned backup filenames."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Backup settings",
+          "to": "Aliyun Drive",
+          "kind": "chiama",
+          "data": "Request the files in the backup directory",
+          "cite": "src/window/Config/pages/Backup/utils/aliyun.jsx:32",
+          "has": "openapi.alipan.com"
+        },
+        {
+          "from": "Aliyun Drive",
+          "to": "Backup settings",
+          "kind": "trasferisce",
+          "data": "File list for the backup dialog",
+          "cite": "src/window/Config/pages/Backup/AliyunModal/index.jsx:24",
+          "has": "setFileList(v)"
+        }
+      ]
+    },
+    {
+      "name": "Look up a term in the bilingual dictionary",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Translation window",
+        "Bing Dictionary"
+      ],
+      "entries": [
+        {
+          "node": "Translation window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Select Bing Dictionary as the provider."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation window",
+          "what": "Receives the result from the selected provider."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Translation window",
+          "to": "Bing Dictionary",
+          "kind": "chiama",
+          "data": "Look up a term in the bilingual dictionary",
+          "cite": "src/services/translate/bing_dict/index.jsx:21",
+          "has": "www.bing.com"
+        },
+        {
+          "from": "Bing Dictionary",
+          "to": "Translation window",
+          "kind": "trasferisce",
+          "data": "Dictionary response",
+          "cite": "src/services/translate/bing_dict/index.jsx:25",
+          "has": "meaningGroups"
+        }
+      ]
+    },
+    {
+      "name": "Send the translation prompt to the selected model",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Translation window",
+        "ChatGLM"
+      ],
+      "entries": [
+        {
+          "node": "Translation window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Select ChatGLM as the provider."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation window",
+          "what": "Receives the result from the selected provider."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Translation window",
+          "to": "ChatGLM",
+          "kind": "chiama",
+          "data": "Send the translation prompt to the selected model",
+          "cite": "src/services/translate/chatglm/index.jsx:52",
+          "has": "open.bigmodel.cn"
+        },
+        {
+          "from": "ChatGLM",
+          "to": "Translation window",
+          "kind": "trasferisce",
+          "data": "Stream translated text",
+          "cite": "src/services/translate/chatglm/index.jsx:86",
+          "has": "setResult(result"
+        }
+      ]
+    },
+    {
+      "name": "Request the ECDICT entry for a term",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Translation window",
+        "Pot API"
+      ],
+      "entries": [
+        {
+          "node": "Translation window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Select ECDICT as the provider."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation window",
+          "what": "Receives the result from the selected provider."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Translation window",
+          "to": "Pot API",
+          "kind": "chiama",
+          "data": "Request the ECDICT entry for a term",
+          "cite": "src/services/translate/ecdict/index.jsx:4",
+          "has": "pot-app.com"
+        },
+        {
+          "from": "Pot API",
+          "to": "Translation window",
+          "kind": "trasferisce",
+          "data": "Dictionary response",
+          "cite": "src/services/translate/ecdict/index.jsx:10",
+          "has": "res.data"
+        }
+      ]
+    },
+    {
+      "name": "Save a word to an Eudic collection",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Translation window",
+        "Eudic"
+      ],
+      "entries": [
+        {
+          "node": "Translation window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Save the source word with the Eudic adapter."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Eudic",
+          "what": "Receives the word and the target group identifier."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Translation window",
+          "to": "Eudic",
+          "kind": "chiama",
+          "data": "Find the configured group",
+          "cite": "src/services/collection/eudic/index.jsx:13",
+          "has": "api.frdic.com"
+        },
+        {
+          "from": "Translation window",
+          "to": "Eudic",
+          "kind": "scrive",
+          "data": "Create the group if the lookup finds no match",
+          "cite": "src/services/collection/eudic/index.jsx:32",
+          "has": "fetch("
+        },
+        {
+          "from": "Translation window",
+          "to": "Eudic",
+          "kind": "scrive",
+          "data": "Add the source word to that group",
+          "cite": "src/services/collection/eudic/index.jsx:55",
+          "has": "fetch("
         }
       ]
     }

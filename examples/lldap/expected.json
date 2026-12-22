@@ -389,5 +389,28 @@
    ],
    "depends_on": []
   }
- ]
+ ],
+ "workspace": {
+  "tool": "cargo",
+  "root": ".",
+  "manifest": "Cargo.toml",
+  "members": [
+   "server",
+   "app",
+   "migration-tool",
+   "set-password",
+   "crates/access-control",
+   "crates/auth",
+   "crates/domain",
+   "crates/domain-handlers",
+   "crates/domain-model",
+   "crates/frontend-options",
+   "crates/graphql-server",
+   "crates/ldap",
+   "crates/opaque-handler",
+   "crates/sql-backend-handler",
+   "crates/test-utils",
+   "crates/validation"
+  ]
+ }
 }

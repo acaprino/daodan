@@ -31,6 +31,14 @@
         {
           "at": "src/main.tsx:40",
           "has": "createRoot"
+        },
+        {
+          "at": "src/pages/unlock.tsx:161",
+          "has": "saveResultsToStorage(sortedItems)"
+        },
+        {
+          "at": "src/pages/unlock.tsx:103",
+          "has": "localStorage.setItem"
         }
       ],
       "inside": "Clash Verge Rev"
@@ -292,6 +300,144 @@
       "family": "provider",
       "role": "Continuous integration",
       "mode": "CI workflows"
+    },
+    {
+      "name": "Service availability checks",
+      "type": "funzionalità",
+      "inside": "Clash Verge Rev",
+      "members": [
+        "crates/clash-verge-media-unlock/src"
+      ],
+      "what": "Checks service availability and region through the configured proxy.",
+      "proof": [
+        {
+          "at": "crates/clash-verge-media-unlock/src/lib.rs:115",
+          "has": "check_media_unlock"
+        }
+      ]
+    },
+    {
+      "name": "Bahamut Anime",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "regional availability probe",
+      "mode": "HTTP request",
+      "what": "Endpoint used to check availability or region through the proxy.",
+      "proof": [
+        {
+          "at": "crates/clash-verge-media-unlock/src/bahamut.rs:17",
+          "has": "ani.gamer.com.tw"
+        }
+      ]
+    },
+    {
+      "name": "Disney+",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "regional availability probe",
+      "mode": "HTTP request",
+      "what": "Endpoint used to check availability or region through the proxy.",
+      "proof": [
+        {
+          "at": "crates/clash-verge-media-unlock/src/disney_plus.rs:157",
+          "has": "disneyplus.com"
+        }
+      ]
+    },
+    {
+      "name": "Gemini",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "regional availability probe",
+      "mode": "HTTP request",
+      "what": "Endpoint used to check availability or region through the proxy.",
+      "proof": [
+        {
+          "at": "crates/clash-verge-media-unlock/src/gemini.rs:10",
+          "has": "gemini.google.com"
+        }
+      ],
+      "registry": "geminiai"
+    },
+    {
+      "name": "Netflix",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "regional availability probe",
+      "mode": "HTTP request",
+      "what": "Endpoint used to check availability or region through the proxy.",
+      "proof": [
+        {
+          "at": "crates/clash-verge-media-unlock/src/netflix.rs:74",
+          "has": "www.netflix.com"
+        }
+      ]
+    },
+    {
+      "name": "Fast.com",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "regional availability probe",
+      "mode": "HTTP request",
+      "what": "Endpoint used to check availability or region through the proxy.",
+      "proof": [
+        {
+          "at": "crates/clash-verge-media-unlock/src/netflix.rs:100",
+          "has": "api.fast.com"
+        }
+      ]
+    },
+    {
+      "name": "Prime Video",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "regional availability probe",
+      "mode": "HTTP request",
+      "what": "Endpoint used to check availability or region through the proxy.",
+      "proof": [
+        {
+          "at": "crates/clash-verge-media-unlock/src/prime_video.rs:8",
+          "has": "www.primevideo.com"
+        }
+      ]
+    },
+    {
+      "name": "Spotify",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "regional availability probe",
+      "mode": "HTTP request",
+      "what": "Endpoint used to check availability or region through the proxy.",
+      "proof": [
+        {
+          "at": "crates/clash-verge-media-unlock/src/spotify.rs:11",
+          "has": "www.spotify.com"
+        }
+      ],
+      "registry": "spotify"
+    },
+    {
+      "name": "YouTube",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "regional availability probe",
+      "mode": "HTTP request",
+      "what": "Endpoint used to check availability or region through the proxy.",
+      "proof": [
+        {
+          "at": "crates/clash-verge-media-unlock/src/youtube.rs:10",
+          "has": "www.youtube.com"
+        }
+      ],
+      "registry": "youtube"
     }
   ],
   "flows": [
@@ -723,6 +869,137 @@
           "has": "pnpm build --target"
         }
       ]
+    },
+    {
+      "name": "Check regional service availability",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "React webview",
+        "Tauri command bridge",
+        "Service availability checks",
+        "Bahamut Anime",
+        "Disney+",
+        "Gemini",
+        "Netflix",
+        "Fast.com",
+        "Prime Video",
+        "Spotify",
+        "YouTube"
+      ],
+      "entries": [
+        {
+          "node": "React webview",
+          "kind": "controllo dell'interfaccia",
+          "what": "Start the full set of service checks from the unlock page."
+        }
+      ],
+      "effects": [
+        {
+          "node": "React webview",
+          "what": "Shows the reported availability and region when present and keeps the sorted results in local storage."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "Request the service checks and supply a completion channel",
+          "cite": "src/pages/unlock.tsx:156",
+          "has": "checkMediaUnlock(onComplete)"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Service availability checks",
+          "kind": "chiama",
+          "data": "Launch the checks through the proxy client",
+          "cite": "src-tauri/src/cmd/media_unlock_checker/mod.rs:33",
+          "has": "clash_verge_media_unlock::check_media_unlock"
+        },
+        {
+          "from": "Service availability checks",
+          "to": "Bahamut Anime",
+          "kind": "chiama",
+          "data": "Check Bahamut Anime availability or region when the probe reaches this endpoint",
+          "cite": "crates/clash-verge-media-unlock/src/bahamut.rs:17",
+          "has": "ani.gamer.com.tw"
+        },
+        {
+          "from": "Service availability checks",
+          "to": "Disney+",
+          "kind": "chiama",
+          "data": "Check Disney+ availability or region when the probe reaches this endpoint",
+          "cite": "crates/clash-verge-media-unlock/src/disney_plus.rs:157",
+          "has": "disneyplus.com"
+        },
+        {
+          "from": "Service availability checks",
+          "to": "Gemini",
+          "kind": "chiama",
+          "data": "Check Gemini availability or region when the probe reaches this endpoint",
+          "cite": "crates/clash-verge-media-unlock/src/gemini.rs:10",
+          "has": "gemini.google.com"
+        },
+        {
+          "from": "Service availability checks",
+          "to": "Netflix",
+          "kind": "chiama",
+          "data": "Check Netflix availability or region when the probe reaches this endpoint",
+          "cite": "crates/clash-verge-media-unlock/src/netflix.rs:74",
+          "has": "www.netflix.com"
+        },
+        {
+          "from": "Service availability checks",
+          "to": "Fast.com",
+          "kind": "chiama",
+          "data": "Check the Netflix CDN region when the probe reaches this endpoint",
+          "cite": "crates/clash-verge-media-unlock/src/netflix.rs:100",
+          "has": "api.fast.com"
+        },
+        {
+          "from": "Service availability checks",
+          "to": "Prime Video",
+          "kind": "chiama",
+          "data": "Check Prime Video availability or region when the probe reaches this endpoint",
+          "cite": "crates/clash-verge-media-unlock/src/prime_video.rs:8",
+          "has": "www.primevideo.com"
+        },
+        {
+          "from": "Service availability checks",
+          "to": "Spotify",
+          "kind": "chiama",
+          "data": "Check Spotify availability or region when the probe reaches this endpoint",
+          "cite": "crates/clash-verge-media-unlock/src/spotify.rs:11",
+          "has": "www.spotify.com"
+        },
+        {
+          "from": "Service availability checks",
+          "to": "YouTube",
+          "kind": "chiama",
+          "data": "Check YouTube availability or region when the probe reaches this endpoint",
+          "cite": "crates/clash-verge-media-unlock/src/youtube.rs:10",
+          "has": "www.youtube.com"
+        },
+        {
+          "from": "Service availability checks",
+          "to": "Tauri command bridge",
+          "kind": "trasferisce",
+          "data": "Report each completed check",
+          "cite": "src-tauri/src/cmd/media_unlock_checker/mod.rs:34",
+          "has": "on_complete.send"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "React webview",
+          "kind": "trasferisce",
+          "data": "Update the list as results arrive",
+          "cite": "src/pages/unlock.tsx:149",
+          "has": "setUnlockItems(updatedItems)"
+        }
+      ]
     }
   ],
   "areas": [
@@ -772,6 +1049,10 @@
     {
       "what": "Platform installer, window, and OS service behavior",
       "why": "Only source contracts and declared commands are checked; platform execution is not measured."
+    },
+    {
+      "what": "Other availability probes and live results",
+      "why": "The service checks are representative. The region, network responses and availability depend on the selected proxy at runtime."
     }
   ]
 }

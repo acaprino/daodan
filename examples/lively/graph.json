@@ -250,7 +250,8 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "wpf"
+        "wpf",
+        "json-net"
       ],
       "target_framework": "v4.7.2",
       "runnable": true,

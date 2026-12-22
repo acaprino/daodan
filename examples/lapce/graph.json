@@ -97,7 +97,11 @@
         "nucleo",
         "pulldown-cmark",
         "zip",
-        "criterion"
+        "criterion",
+        "clap",
+        "serde",
+        "serde-json",
+        "tempfile-rust"
       ],
       "start": {
         "command": "cargo run --profile fastdev --bin lapce",
@@ -151,7 +155,11 @@
         "grep-regex",
         "trash",
         "reqwest",
-        "floem-editor-core"
+        "floem-editor-core",
+        "clap",
+        "serde",
+        "serde-json",
+        "tracing"
       ],
       "start": null,
       "test": {
@@ -188,7 +196,8 @@
         "serde_json",
         "lsp-types",
         "crossbeam-channel",
-        "lapce-xi-rope"
+        "lapce-xi-rope",
+        "tracing"
       ],
       "start": null,
       "test": {
@@ -226,7 +235,8 @@
         "directories",
         "floem-editor-core",
         "lapce-xi-rope",
-        "git2"
+        "git2",
+        "tracing"
       ],
       "start": null,
       "test": {
@@ -298,6 +308,30 @@
       "declared_in": "lapce-core/Cargo.toml:22",
       "kind": "dependency",
       "via": "workspace_dependency"
+    },
+    {
+      "from": "lapce",
+      "to": "lapce-app",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:26"
+    },
+    {
+      "from": "lapce",
+      "to": "lapce-proxy",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:26"
+    },
+    {
+      "from": "lapce",
+      "to": "lapce-rpc",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:26"
+    },
+    {
+      "from": "lapce",
+      "to": "lapce-core",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:26"
     }
   ],
   "externals": [

@@ -208,6 +208,41 @@
       "why": "Runs the declared main package from the pinned checkout.",
       "what": "Renders the pinned local README without relying on an installed binary.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "/usr/local/bin/glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:3",
+      "has": "ENTRYPOINT",
+      "what": "Runs the Glow Markdown viewer inside the container.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "port": null
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/goreleaser.yml:16",
+      "has": "charmbracelet/meta/.github/workflows/goreleaser.yml@main",
+      "what": "Delegate the tagged release to the shared GoReleaser workflow.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/goreleaser.yml@main",
+        "job": "goreleaser"
+      }
     }
   ],
   "environment": [

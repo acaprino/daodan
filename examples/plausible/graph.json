@@ -132,7 +132,8 @@
         "typescript",
         "eslint",
         "prettier",
-        "stylelint"
+        "stylelint",
+        "react-dom"
       ],
       "start": null,
       "test": {

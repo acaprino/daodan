@@ -110,7 +110,15 @@
     "google-auth-library",
     "apple-app-store-server-library",
     "eslint",
-    "prettier"
+    "prettier",
+    "axios",
+    "dompurify",
+    "handlebars",
+    "i18next",
+    "jsdom",
+    "react-dom",
+    "postcss",
+    "typescript"
    ],
    "start": {
     "command": "next dev",
@@ -173,7 +181,8 @@
     "rss-parser",
     "axios",
     "zod",
-    "monolith"
+    "monolith",
+    "typescript"
    ],
    "start": {
     "command": "tsx watch index.ts",
@@ -221,7 +230,10 @@
     "web-ext",
     "playwright",
     "vitest",
-    "eslint"
+    "eslint",
+    "react-dom",
+    "postcss",
+    "typescript"
    ],
    "start": {
     "command": "vite build --watch",
@@ -296,7 +308,10 @@
     "posthog",
     "jest",
     "vitest",
-    "maestro"
+    "maestro",
+    "react-dom",
+    "babel",
+    "typescript"
    ],
    "start": {
     "command": "expo start",
@@ -395,7 +410,8 @@
    ],
    "technologies": [
     "prisma",
-    "postgresql"
+    "postgresql",
+    "typescript"
    ],
    "start": {
     "command": "prisma studio",
@@ -430,7 +446,8 @@
     "next-auth",
     "next-i18next",
     "react-hot-toast",
-    "vitest"
+    "vitest",
+    "nextjs"
    ],
    "start": null,
    "build": null,
@@ -684,6 +701,60 @@
    "kind": "http",
    "declared_in": "apps/extension/src/@/lib/actions/links.ts:13",
    "via": "http_api"
+  },
+  {
+   "from": "linkwarden",
+   "to": "@linkwarden/web",
+   "kind": "workspace-member",
+   "at": "package.json:7"
+  },
+  {
+   "from": "linkwarden",
+   "to": "@linkwarden/worker",
+   "kind": "workspace-member",
+   "at": "package.json:7"
+  },
+  {
+   "from": "linkwarden",
+   "to": "@linkwarden/extension",
+   "kind": "workspace-member",
+   "at": "package.json:7"
+  },
+  {
+   "from": "linkwarden",
+   "to": "@linkwarden/mobile",
+   "kind": "workspace-member",
+   "at": "package.json:7"
+  },
+  {
+   "from": "linkwarden",
+   "to": "@linkwarden/filesystem",
+   "kind": "workspace-member",
+   "at": "package.json:8"
+  },
+  {
+   "from": "linkwarden",
+   "to": "@linkwarden/lib",
+   "kind": "workspace-member",
+   "at": "package.json:8"
+  },
+  {
+   "from": "linkwarden",
+   "to": "@linkwarden/prisma",
+   "kind": "workspace-member",
+   "at": "package.json:8"
+  },
+  {
+   "from": "linkwarden",
+   "to": "@linkwarden/router",
+   "kind": "workspace-member",
+   "at": "package.json:8"
+  },
+  {
+   "from": "linkwarden",
+   "to": "@linkwarden/types",
+   "kind": "workspace-member",
+   "at": "package.json:8"
   }
  ],
  "externals": [

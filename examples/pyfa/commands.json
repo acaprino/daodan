@@ -787,6 +787,46 @@
           }
         ]
       }
+    },
+    {
+      "kind": "deploys",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "release",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:261",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "release",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:263",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

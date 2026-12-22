@@ -427,7 +427,7 @@
    "arrows": [
     {"from": "Recipe page", "to": "Recipe editing API", "data": "recipe asked for", "kind": "chiama", "cite": "frontend/app/composables/recipes/use-recipe.ts:12", "has": "recipes.getOne"},
     {"from": "Recipe", "to": "Recipe editing API", "data": "recipe", "kind": "legge", "cite": "mealie/routes/recipe/recipe_crud_routes.py:653", "has": "service.get_one"},
-    {"from": "Recipe", "to": "Recipe page", "data": "recipe shown", "kind": "trasferisce", "cite": "frontend/app/pages/g/[groupSlug]/r/[slug]/index.vue:29", "has": "recipe.value = value"}
+    {"from": "Recipe", "to": "Recipe page", "data": "recipe shown", "kind": "trasferisce", "cite": "frontend/app/pages/g/[groupSlug]/r/[slug]/index.vue:32", "has": "recipe.value = value"}
    ]},
   {"name": "Public recipe reading", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Visitor", "Recipe page", "Public explore API", "Recipe"], "entries": [{"node": "Recipe page", "kind": "controllo dell'interfaccia", "what": "a public recipe is opened"}], "effects": [{"node": "Recipe page", "what": "the recipe is shown"}],
    "arrows": [

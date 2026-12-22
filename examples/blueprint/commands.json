@@ -2614,6 +2614,23 @@
       },
       "what": "Runs the docs data compiler under the VS Code Node debugger.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "deploy:site"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "\"deploy:site\"",
+      "what": "Publish the site directory with gh-pages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

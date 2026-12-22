@@ -59,7 +59,10 @@
     "http-server",
     "circleci",
     "github.actions",
-    "dependabot"
+    "dependabot",
+    "typescript",
+    "react",
+    "react-dom"
    ],
    "note": "the private root of the workspace: Nx scripts that run a target over every package, the Storybook, the root Vitest projects file, lint-staged, the site staging and the release scripts of scripts/",
    "runnable": false,
@@ -113,7 +116,9 @@
     "vitest",
     "jsdom",
     "testing-library",
-    "enzyme"
+    "enzyme",
+    "react-dom",
+    "typescript"
    ],
    "runnable": false,
    "description": "Core styles and React components of Blueprint, published with two upgrade-blueprint rename scripts as binaries.",
@@ -143,7 +148,9 @@
     "vitest",
     "jsdom",
     "testing-library",
-    "enzyme"
+    "enzyme",
+    "react-dom",
+    "typescript"
    ],
    "runnable": false,
    "description": "React components for interacting with dates and times.",
@@ -166,7 +173,9 @@
     "react",
     "react-day-picker",
     "date-fns",
-    "sass"
+    "sass",
+    "react-dom",
+    "typescript"
    ],
    "runnable": false,
    "description": "Re-exports of the @blueprintjs/datetime APIs.",
@@ -190,7 +199,8 @@
    "technologies": [
     "react",
     "webpack",
-    "webpack-dev-server"
+    "webpack-dev-server",
+    "react-dom"
    ],
    "runnable": false,
    "description": "Demo web app that renders the Blueprint components, bundled and served by webpack.",
@@ -222,7 +232,8 @@
     "chroma-js",
     "popper.js",
     "react-transition-group",
-    "downloadjs"
+    "downloadjs",
+    "react-dom"
    ],
    "runnable": false,
    "description": "The Blueprint documentation site, a webpack React app fed by the docs data.",
@@ -273,7 +284,9 @@
     "documentalist",
     "lz-string",
     "fuzzaldrin-plus",
-    "sass"
+    "sass",
+    "react-dom",
+    "typescript"
    ],
    "runnable": false,
    "description": "Blueprint theme for documentalist: the React components that render the documentation.",
@@ -297,7 +310,8 @@
     "eslint-plugin-react",
     "eslint-plugin-import",
     "eslint-plugin-jsdoc",
-    "eslint-plugin-jsx-a11y"
+    "eslint-plugin-jsx-a11y",
+    "typescript"
    ],
    "runnable": false,
    "description": "ESLint configuration for @blueprintjs packages.",
@@ -318,7 +332,8 @@
    "technologies": [
     "eslint",
     "typescript-eslint",
-    "vitest"
+    "vitest",
+    "typescript"
    ],
    "runnable": false,
    "description": "ESLint rules for use with @blueprintjs packages.",
@@ -349,7 +364,10 @@
     "svgo",
     "sass",
     "vitest",
-    "jsdom"
+    "jsdom",
+    "react-dom",
+    "testinglibrary",
+    "typescript"
    ],
    "runnable": false,
    "description": "Components, fonts, icons and CSS files for creating and displaying icons.",
@@ -375,7 +393,9 @@
     "sass",
     "vitest",
     "jsdom",
-    "testing-library"
+    "testing-library",
+    "react-dom",
+    "typescript"
    ],
    "runnable": false,
    "description": "Incubator for unstable and in-development Blueprint components.",
@@ -400,7 +420,8 @@
    "technologies": [
     "react",
     "webpack",
-    "webpack-dev-server"
+    "webpack-dev-server",
+    "react-dom"
    ],
    "runnable": false,
    "description": "The Blueprint landing page, a webpack React app.",
@@ -435,7 +456,9 @@
     "svgo",
     "chokidar",
     "yargs",
-    "vitest"
+    "vitest",
+    "prettier",
+    "typescript"
    ],
    "runnable": false,
    "description": "Node.js build scripts for @blueprintjs packages: bins that compile and lint Sass, run ESLint, generate CSS variables and check package layout, called by the other packages' scripts.",
@@ -462,7 +485,9 @@
     "vitest",
     "jsdom",
     "testing-library",
-    "enzyme"
+    "enzyme",
+    "react-dom",
+    "typescript"
    ],
    "runnable": false,
    "description": "React components related to selecting items from a list.",
@@ -484,7 +509,8 @@
    "technologies": [
     "stylelint",
     "postcss",
-    "vitest"
+    "vitest",
+    "typescript"
    ],
    "runnable": false,
    "description": "Stylelint rules for use with @blueprintjs packages.",
@@ -511,7 +537,10 @@
     "vitest",
     "jsdom",
     "testing-library",
-    "enzyme"
+    "enzyme",
+    "react-dom",
+    "typescript",
+    "webpack"
    ],
    "runnable": false,
    "description": "Scalable interactive table component for React.",
@@ -535,7 +564,8 @@
    "technologies": [
     "react",
     "webpack",
-    "webpack-dev-server"
+    "webpack-dev-server",
+    "react-dom"
    ],
    "runnable": false,
    "description": "Dev web application for @blueprintjs/table, served by webpack.",
@@ -558,7 +588,10 @@
     "vitest",
     "jsdom",
     "testing-library",
-    "enzyme"
+    "enzyme",
+    "react",
+    "react-dom",
+    "typescript"
    ],
    "runnable": false,
    "description": "Common utilities and Vitest setup files for tests in @blueprintjs packages.",
@@ -579,7 +612,8 @@
    "toolchains": [],
    "technologies": [
     "tslint",
-    "tslint-react"
+    "tslint-react",
+    "typescript"
    ],
    "runnable": false,
    "description": "TSLint configuration and custom rules for @blueprintjs packages.",
@@ -613,7 +647,8 @@
     "css-loader",
     "mini-css-extract-plugin",
     "terser",
-    "fork-ts-checker"
+    "fork-ts-checker",
+    "typescript"
    ],
    "runnable": false,
    "description": "Base webpack configuration imported by the webpack configs of the Blueprint apps.",

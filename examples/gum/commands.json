@@ -169,6 +169,41 @@
       "what": "Compiles every package of the module, including the gum binary.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "/usr/local/bin/gum"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:3",
+      "has": "ENTRYPOINT",
+      "what": "Uses Gum as the container entry point. The caller supplies the desired terminal subcommand.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "port": null
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/goreleaser.yml:16",
+      "has": "charmbracelet/meta/.github/workflows/goreleaser.yml@main",
+      "what": "Delegate the tagged release to the shared GoReleaser workflow.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/goreleaser.yml@main",
+        "job": "goreleaser"
+      }
     }
   ],
   "environment": [

@@ -197,7 +197,8 @@
     "react",
     "graphiql",
     "graphql",
-    "js-cookie"
+    "js-cookie",
+    "react-dom"
    ],
    "start": null,
    "test": null,

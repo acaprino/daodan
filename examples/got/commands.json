@@ -235,6 +235,22 @@
       "what": "Starts the HTTPS server with a self-signed localhost certificate that the benchmark requests.",
       "note": "Written only in the comment at the top of benchmark/index.ts; test/benchmark-server.ts:54 starts the same file with process.execPath and --import=tsx/esm.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "got",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "\"release\"",
+      "what": "Run the package release through np.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

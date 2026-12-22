@@ -2563,6 +2563,51 @@
       "name": "Hugging Face",
       "kind": "hosting",
       "evidence": "cloud-deployments/huggingface-spaces/Dockerfile#L21"
+    },
+    {
+      "name": "APIpie",
+      "kind": "http",
+      "evidence": "server/utils/AiProviders/apipie/index.js#L346"
+    },
+    {
+      "name": "Cerebras",
+      "kind": "http",
+      "evidence": "server/utils/AiProviders/cerebras/index.js#L57"
+    },
+    {
+      "name": "CometAPI",
+      "kind": "http",
+      "evidence": "server/utils/AiProviders/cometapi/index.js#L397"
+    },
+    {
+      "name": "Novita AI",
+      "kind": "http",
+      "evidence": "server/utils/AiProviders/novita/index.js#L419"
+    },
+    {
+      "name": "PPIO",
+      "kind": "http",
+      "evidence": "server/utils/AiProviders/ppio/index.js#L249"
+    },
+    {
+      "name": "Serper",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L674"
+    },
+    {
+      "name": "Baidu Qianfan",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L794"
+    },
+    {
+      "name": "AnySearch",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L1751"
+    },
+    {
+      "name": "Firecrawl",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L1834"
     }
   ],
   "needs": {

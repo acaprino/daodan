@@ -654,9 +654,12 @@
           }
         ]
       },
-      "note": "In development the server does not serve the UI (server/index.js:132), the Vite dev server of the frontend does.",
+      "note": "In development the server does not serve the UI (server/index.js:132), the Vite dev server of the frontend does. The VS Code server task also makes port 3001 public in Codespaces.",
       "what": "Starts the Express server under nodemon with NODE_ENV=development.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".vscode/tasks.json:49"
+      ]
     },
     {
       "kind": "starts",
@@ -800,7 +803,10 @@
       },
       "note": "Without VITE_API_BASE the frontend calls /api on its own origin, which the dev server does not proxy.",
       "what": "Starts the Vite dev server on all interfaces with NODE_ENV=development.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".vscode/tasks.json:78"
+      ]
     },
     {
       "kind": "starts",
@@ -947,7 +953,7 @@
       },
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": ".vscode/launch.json:68",
+      "declared_in": ".vscode/launch.json:69",
       "has": "Launch Chrome against localhost",
       "surface": "web",
       "port": 3000,
@@ -971,7 +977,10 @@
       "port_in": "collector/utils/http/index.js:4",
       "note": "In development the collector skips the X-Integrity check of the server requests (collector/middleware/verifyIntegrity.js:7).",
       "what": "Starts the document collector under nodemon with NODE_ENV=development.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".vscode/tasks.json:20"
+      ]
     },
     {
       "kind": "starts",
@@ -1436,6 +1445,64 @@
       },
       "note": "Needs a DigitalOcean account; the person writes the API token into main.tf by hand (DEPLOY.md:18).",
       "what": "Creates a DigitalOcean droplet that installs Docker and runs the AnythingLLM image on port 3001.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v6",
+        "job": "push_multi_platform_to_registries",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-and-push-image-semver.yaml:67",
+      "has": "docker/build-push-action@v6",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v6",
+        "job": "push_multi_platform_to_registries",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-and-push-image.yaml:88",
+      "has": "docker/build-push-action@v6",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v6",
+        "job": "build",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-qa-tag.yaml:59",
+      "has": "docker/build-push-action@v6",
+      "what": "Build and push the container image.",
       "in_daodan": "not measured"
     }
   ],
@@ -9544,6 +9611,36 @@
       "default_in": null,
       "set_in": [],
       "what": "Development flag supplied by Vite through import.meta.env."
+    },
+    {
+      "name": "CODESPACES",
+      "secret": false,
+      "units": [
+        "anything-llm-server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": ".vscode/tasks.json:49",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The VS Code task checks whether it runs in GitHub Codespaces before changing port visibility."
+    },
+    {
+      "name": "CODESPACE_NAME",
+      "secret": false,
+      "units": [
+        "anything-llm-server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": ".vscode/tasks.json:49",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Identifies the codespace when the VS Code task checks and publishes port 3001."
     }
   ],
   "logins": [

@@ -44,7 +44,8 @@
         "js-green-licenses",
         "wgutils",
         "netlify",
-        "github actions"
+        "github actions",
+        "jsdom"
       ],
       "note": "the private root of the pnpm workspace: Turbo scripts that forward to the members, the repository scripts under scripts/ with their node:test specs, and the shared configuration under resources/",
       "runnable": false,
@@ -92,7 +93,8 @@
         "codemirror 6",
         "vitest",
         "jsdom",
-        "typescript"
+        "typescript",
+        "codemirror"
       ],
       "runnable": false,
       "description": "GraphQL mode and helpers for CodeMirror 5 and 6: hinting, linting, info and jump to definition.",
@@ -120,7 +122,9 @@
         "cypress-axe",
         "start-server-and-test",
         "concurrently",
-        "typescript"
+        "typescript",
+        "react-dom",
+        "babel"
       ],
       "runnable": false,
       "description": "The GraphiQL demo page built with Vite and its Cypress end-to-end and accessibility suite against GraphiQL.",
@@ -142,7 +146,9 @@
       "technologies": [
         "react",
         "vite",
-        "graphiql-code-exporter"
+        "graphiql-code-exporter",
+        "react-dom",
+        "typescript"
       ],
       "runnable": false,
       "description": "GraphiQL plugin that exports the current operation as code snippets.",
@@ -168,7 +174,11 @@
         "zustand",
         "zod",
         "vitest",
-        "jsdom"
+        "jsdom",
+        "react-dom",
+        "storybook",
+        "testinglibrary",
+        "typescript"
       ],
       "runnable": false,
       "description": "First-party GraphiQL plugin that keeps collections of saved operations.",
@@ -194,7 +204,11 @@
         "headless ui",
         "storybook",
         "vitest",
-        "jsdom"
+        "jsdom",
+        "react-dom",
+        "babel",
+        "testinglibrary",
+        "typescript"
       ],
       "runnable": false,
       "description": "GraphiQL plugin that browses the schema documentation.",
@@ -218,7 +232,12 @@
         "vite",
         "zustand",
         "vitest",
-        "jsdom"
+        "jsdom",
+        "react-dom",
+        "babel",
+        "storybook",
+        "testinglibrary",
+        "typescript"
       ],
       "runnable": false,
       "description": "GraphiQL plugin that lists and restores past operations.",
@@ -242,7 +261,11 @@
         "vite",
         "storybook",
         "vitest",
-        "jsdom"
+        "jsdom",
+        "react-dom",
+        "babel",
+        "testinglibrary",
+        "typescript"
       ],
       "runnable": false,
       "description": "First-party GraphiQL plugin with a visual query builder.",
@@ -276,7 +299,11 @@
         "storybook",
         "vitest",
         "playwright",
-        "jsdom"
+        "jsdom",
+        "react-dom",
+        "babel",
+        "testinglibrary",
+        "typescript"
       ],
       "runnable": false,
       "description": "React SDK of GraphiQL: editors, stores, providers and UI components to build GraphiQL-like IDEs.",
@@ -299,7 +326,8 @@
         "meros",
         "graphql-ws",
         "vitest",
-        "jsdom"
+        "jsdom",
+        "typescript"
       ],
       "runnable": false,
       "description": "Utilities of GraphiQL: fetchers over HTTP, multipart and graphql-ws, and storage helpers.",
@@ -322,7 +350,12 @@
         "react",
         "vite",
         "vitest",
-        "jsdom"
+        "jsdom",
+        "react-dom",
+        "babel",
+        "testinglibrary",
+        "typescript",
+        "zustand"
       ],
       "runnable": false,
       "description": "GraphiQL, the in-browser GraphQL IDE as a React component.",
@@ -372,7 +405,8 @@
         "astro compiler",
         "dotenv",
         "vitest",
-        "msw"
+        "msw",
+        "typescript"
       ],
       "runnable": false,
       "description": "The GraphQL language server process logic over the Language Server Protocol, used by the CLI and the VS Code extension.",
@@ -394,7 +428,9 @@
       "technologies": [
         "graphql",
         "vitest",
-        "benchmark"
+        "benchmark",
+        "lodash",
+        "typescript"
       ],
       "runnable": false,
       "description": "Runtime independent GraphQL language service: parser, autocompletion, diagnostics and hover.",
@@ -416,7 +452,9 @@
         "monaco-editor",
         "web workers",
         "minimatch",
-        "vitest"
+        "vitest",
+        "prettier",
+        "vite"
       ],
       "runnable": false,
       "description": "GraphQL language mode for the Monaco editor, with a web worker running the language service.",
@@ -449,7 +487,10 @@
         "node-fetch",
         "esbuild",
         "vsce",
-        "ovsx"
+        "ovsx",
+        "dotenv",
+        "sveltejs",
+        "typescript"
       ],
       "runnable": false,
       "description": "VS Code extension that executes GraphQL operations embedded in source code.",
@@ -509,7 +550,8 @@
         "vscode-languageclient",
         "esbuild",
         "vsce",
-        "ovsx"
+        "ovsx",
+        "typescript"
       ],
       "runnable": false,
       "description": "VS Code extension that runs the GraphQL language server for completion, validation, definitions and hover.",
@@ -576,7 +618,9 @@
       "technologies": [
         "parcel",
         "codemirror 6",
-        "codemirror-graphql"
+        "codemirror-graphql",
+        "codemirror",
+        "typescript"
       ],
       "note": "outside the workspace; its README installs it with pnpm --ignore-workspace install",
       "runnable": false,
@@ -599,7 +643,8 @@
       "technologies": [
         "parcel",
         "codemirror 6",
-        "cm6-graphql"
+        "cm6-graphql",
+        "typescript"
       ],
       "note": "outside the workspace; its README installs it with pnpm --ignore-workspace install",
       "runnable": false,
@@ -652,7 +697,9 @@
         "next.js",
         "react",
         "graphiql",
-        "graphql-ws"
+        "graphql-ws",
+        "react-dom",
+        "typescript"
       ],
       "note": "outside the workspace; its README installs it with npm install",
       "runnable": false,
@@ -676,7 +723,9 @@
         "react router",
         "vite",
         "react",
-        "graphiql"
+        "graphiql",
+        "react-dom",
+        "typescript"
       ],
       "runnable": false,
       "description": "React Router and Vite example that renders GraphiQL.",
@@ -698,7 +747,8 @@
       "technologies": [
         "vite",
         "react",
-        "graphiql"
+        "graphiql",
+        "react-dom"
       ],
       "runnable": false,
       "description": "Vite example that renders GraphiQL.",
@@ -724,7 +774,9 @@
         "react",
         "react-hot-loader",
         "workbox",
-        "graphiql"
+        "graphiql",
+        "react-dom",
+        "postcss"
       ],
       "runnable": false,
       "description": "Webpack example that renders GraphiQL with plugins.",
@@ -753,7 +805,9 @@
         "next.js",
         "react",
         "monaco-editor",
-        "monaco-graphql"
+        "monaco-graphql",
+        "react-dom",
+        "typescript"
       ],
       "runnable": false,
       "description": "Next.js example of monaco-graphql.",
@@ -777,7 +831,8 @@
         "vite",
         "react",
         "monaco-editor",
-        "monaco-graphql"
+        "monaco-graphql",
+        "react-dom"
       ],
       "note": "src/editor.tsx, src/constants.ts and src/globals.css are symbolic links into examples/monaco-graphql-nextjs/src",
       "runnable": false,
@@ -803,7 +858,10 @@
         "babel",
         "monaco-editor",
         "monaco-graphql",
-        "fork-ts-checker"
+        "fork-ts-checker",
+        "prettier",
+        "postcss",
+        "typescript"
       ],
       "runnable": false,
       "description": "Webpack example of monaco-graphql that queries the GitHub GraphQL API.",
@@ -1277,6 +1335,162 @@
       ],
       "at": "scripts/stage-demo.mts:20",
       "via": "build output copied into the module's folder"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "cm6-graphql",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "codemirror-graphql",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "graphiql-e2e",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "@graphiql/plugin-code-exporter",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "@graphiql/plugin-collections",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "@graphiql/plugin-doc-explorer",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "@graphiql/plugin-history",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "@graphiql/plugin-query-builder",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "@graphiql/react",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "@graphiql/toolkit",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "graphiql",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "graphql-language-service-cli",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "graphql-language-service-server",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "graphql-language-service",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "monaco-graphql",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "vscode-graphql-execution",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "vscode-graphql-syntax",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "vscode-graphql",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "netlify-function",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "test-server",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:4"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "example-monaco-graphql-webpack",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:5"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "example-monaco-graphql-nextjs",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:6"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "example-monaco-graphql-react-vite",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:7"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "example-graphiql-vite",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:8"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "example-graphiql-vite-react-router",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:9"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "example-graphiql-webpack",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:10"
     }
   ],
   "externals": [

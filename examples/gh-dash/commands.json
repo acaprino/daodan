@@ -1230,6 +1230,25 @@
           }
         ]
       }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v4",
+        "job": "build-and-push-dockerfile-image",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-docs.yaml:24",
+      "has": "docker/build-push-action@v4",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

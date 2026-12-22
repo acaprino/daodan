@@ -104,7 +104,8 @@
         "javascript",
         "scss",
         "eslint",
-        "stylelint"
+        "stylelint",
+        "postcss"
       ],
       "start": null,
       "test": null,

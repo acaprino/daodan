@@ -2270,6 +2270,60 @@
       "has": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
       "what": "Publish the generated site to GitHub Pages.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        "job": "build",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-publish.yml:104",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "opengym-frontend",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".gitlab-ci.yml:801",
+      "has": "pages:",
+      "what": "Publish the demo site through GitLab Pages.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "gitlab-ci",
+        "type": "job",
+        "job": "pages"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".gitlab-ci.yml:883",
+      "has": "release:",
+      "what": "Create a GitLab release with the tag, release notes and artifact links.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "gitlab-ci",
+        "type": "job",
+        "job": "release"
+      }
     }
   ],
   "environment": [
@@ -5247,10 +5301,10 @@
       "why": "Synchronizes Zepp OS watch translation strings."
     },
     {
-      "class": "other_kind",
+      "class": "not_established",
       "unit": "cloudflare",
-      "what": "Deployment command outside the five command kinds: npx wrangler deploy -c cloudflare/wrangler.jsonc.",
-      "why": "Deploys the failover Worker to Cloudflare Workers production."
+      "what": "The deployment invocation for the Cloudflare failover worker.",
+      "why": "cloudflare/build.sh prepares assets and cloudflare/wrangler.jsonc configures the worker. No matching deployment invocation was confirmed."
     },
     {
       "class": "external_account_required",

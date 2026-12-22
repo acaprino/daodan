@@ -1823,6 +1823,64 @@
       "why": "Nothing declares a debug command; the start command is a Node.js program and the inspector flag is its documented convention.",
       "in_daodan": "not measured",
       "what": "Starts the MCP server with the Node.js inspector."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "mr-smithers-excellent/docker-build-push@v6",
+        "job": "build",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-cloud.yml:21",
+      "has": "mr-smithers-excellent/docker-build-push@v6",
+      "what": "Build and publish the Docker image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v5",
+        "job": "build",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:109",
+      "has": "docker/build-push-action@v5",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v5",
+        "job": "build",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:120",
+      "has": "docker/build-push-action@v5",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

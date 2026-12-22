@@ -1178,6 +1178,154 @@
       "what": "Dev container post-create step: downloads the Go modules of the backend.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:32",
+      "has": "Development",
+      "what": "Starts the Go backend and Node frontend debug sessions together.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "compound",
+        "name": "Development",
+        "configurations": [
+          "Backend",
+          "Frontend"
+        ]
+      },
+      "targets": [
+        "pocket-id-frontend",
+        "github.com/pocket-id/pocket-id/backend"
+      ],
+      "interface": "Web interface",
+      "surface": "web",
+      "whole_system": true
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de",
+        "job": "build-next",
+        "step": 8
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-next.yml:73",
+      "has": "goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de",
+      "what": "Publish the GoReleaser distribution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "build",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:213",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de",
+        "job": "build",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:253",
+      "has": "goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de",
+      "what": "Publish the GoReleaser distribution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish-ui",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:335",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "helm push",
+        "job": "publish-chart",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:360",
+      "has": "helm push",
+      "what": "Push the Helm chart.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "scripts/development/deploy-development-image.sh",
+        "command": "docker buildx build"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/development/deploy-development-image.sh:3",
+      "has": "docker buildx build",
+      "what": "Build and push the container image with Buildx from the script.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

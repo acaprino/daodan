@@ -349,6 +349,41 @@
       "has": "kotlin(\"jvm\")",
       "what": "Compiles and packages the :klaxon-jackson JAR depending on :klaxon and jackson-databind.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "klaxon-root",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "./gradlew",
+        "job": "build",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-maven-central.yml:40",
+      "has": "./gradlew",
+      "what": "Publish the signed artifacts to the Maven Central staging repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "klaxon-root",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "publish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.publish:4",
+      "has": "./gradlew publish",
+      "what": "Publish to the Maven staging repository before manual promotion.",
+      "in_daodan": "not measured",
+      "from_docs": true
     }
   ],
   "environment": [

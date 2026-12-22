@@ -1481,7 +1481,7 @@
      "to": "Request context",
      "data": "rest of the handler chain",
      "kind": "chiama",
-     "cite": "logger.go:279",
+     "cite": "logger.go:282",
      "has": "c.Next()"
     },
     {
@@ -1489,7 +1489,7 @@
      "to": "Request logger",
      "data": "status, size, client IP and private errors",
      "kind": "legge",
-     "cite": "logger.go:299",
+     "cite": "logger.go:301",
      "has": "c.Writer.Status()"
     }
    ],

@@ -1923,6 +1923,48 @@
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "what": "Deploy the image for the pushed commit on dev to staging."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "flyctl deploy",
+        "job": "container",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:170",
+      "has": "flyctl deploy",
+      "what": "Deploy the application to Fly.io.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "flyctl deploy",
+        "job": "container",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:182",
+      "has": "flyctl deploy",
+      "what": "Deploy the application to Fly.io.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

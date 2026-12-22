@@ -19,7 +19,7 @@
       "name": "Navidrome server",
       "type": "applicazione",
       "inside": "Navidrome",
-      "members": ["main.go", "cmd", "server/server.go", "server/middlewares.go", "server/serve_index.go", "conf", "consts"],
+      "members": ["main.go", "cmd", "server/server.go", "server/middlewares.go", "server/serve_index.go", "conf", "consts", "server/backgrounds"],
       "what": "The navidrome process: loads configuration, migrates the database, mounts every HTTP router and starts the scanner, scheduler, watcher, jukebox, artwork worker, insights collector and plugin manager.",
       "proof": [
         {"at": "cmd/root.go:128", "has": "a.MountRouter(\"Native API\", consts.URLPathNativeAPI, CreateNativeAPIRouter(ctx))"},
@@ -1424,6 +1424,178 @@
       ],
       "effects": [
         {"node": "UI translations", "kind": "state change", "what": "translation files updated through a pull request"}
+      ]
+    },
+    {
+      "name": "Report page views when analytics is enabled",
+      "area": "integrazioni esterne",
+      "types": [
+        "tecnico",
+        "dati"
+      ],
+      "nodes": [
+        "Web UI",
+        "Google Analytics"
+      ],
+      "entries": [
+        {
+          "node": "Web UI",
+          "kind": "avvio di un processo",
+          "what": "The browser initializes the UI with a tracking ID configured."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Google Analytics",
+          "what": "Receives page views for the initial page and subsequent navigation."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Web UI",
+          "to": "Google Analytics",
+          "kind": "chiama",
+          "data": "Initialize tracking only with a configured ID",
+          "cite": "ui/src/App.jsx:57",
+          "has": "ReactGA.initialize(config.gaTrackingId)"
+        },
+        {
+          "from": "Web UI",
+          "to": "Google Analytics",
+          "kind": "trasferisce",
+          "data": "Current path on initial load",
+          "cite": "ui/src/App.jsx:61",
+          "has": "ReactGA.pageview(window.location.pathname)"
+        },
+        {
+          "from": "Web UI",
+          "to": "Google Analytics",
+          "kind": "trasferisce",
+          "data": "Next path on navigation",
+          "cite": "ui/src/App.jsx:59",
+          "has": "ReactGA.pageview(location.pathname)"
+        }
+      ]
+    },
+    {
+      "name": "Display a Gravatar in the user menu",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Authentication endpoints",
+        "Browser",
+        "Web UI",
+        "Gravatar"
+      ],
+      "entries": [
+        {
+          "node": "Authentication endpoints",
+          "kind": "rotta",
+          "what": "Sign in with Gravatar enabled and an email on the account."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Web UI",
+          "what": "Shows the user avatar when available."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Authentication endpoints",
+          "to": "Browser",
+          "kind": "trasferisce",
+          "data": "Avatar URL when Gravatar is enabled and the user has an email address",
+          "cite": "server/auth.go:77",
+          "has": "gravatar.Url(user.Email, 50)"
+        },
+        {
+          "from": "Browser",
+          "to": "Web UI",
+          "kind": "legge",
+          "data": "Read the stored avatar URL for the signed-in user",
+          "cite": "ui/src/authProvider.js:97",
+          "has": "avatar: localStorage.getItem"
+        },
+        {
+          "from": "Web UI",
+          "to": "Gravatar",
+          "kind": "chiama",
+          "data": "Load the avatar URL as an image for the menu",
+          "cite": "ui/src/layout/UserMenu.jsx:87",
+          "has": "src={identity.avatar}"
+        }
+      ]
+    },
+    {
+      "name": "Load a login background from the image collection",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Login screen",
+        "Navidrome server",
+        "Navidrome background images",
+        "Cache folder"
+      ],
+      "entries": [
+        {
+          "node": "Login screen",
+          "kind": "controllo dell'interfaccia",
+          "what": "Open the login page with the local background handler configured."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Login screen",
+          "what": "Displays the selected image or the built-in fallback if retrieval fails."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Login screen",
+          "to": "Navidrome server",
+          "kind": "chiama",
+          "data": "Request the configured local background endpoint",
+          "cite": "ui/src/layout/Login.jsx:37",
+          "has": "config.loginBackgroundURL"
+        },
+        {
+          "from": "Navidrome server",
+          "to": "Navidrome background images",
+          "kind": "chiama",
+          "data": "Fetch the image index through the HTTP cache",
+          "cite": "server/backgrounds/handler.go:116",
+          "has": "http.MethodGet, imageListURL"
+        },
+        {
+          "from": "Cache folder",
+          "to": "Navidrome server",
+          "kind": "legge",
+          "data": "Look up a randomly selected background",
+          "cite": "server/backgrounds/handler.go:59",
+          "has": "h.cache.Get"
+        },
+        {
+          "from": "Navidrome server",
+          "to": "Navidrome background images",
+          "kind": "chiama",
+          "data": "Fetch an uncached background image",
+          "cite": "server/backgrounds/handler.go:83",
+          "has": "http.MethodGet, imageURL(image)"
+        },
+        {
+          "from": "Navidrome server",
+          "to": "Login screen",
+          "kind": "trasferisce",
+          "data": "Serve the image bytes",
+          "cite": "server/backgrounds/handler.go:67",
+          "has": "io.Copy(w, s.Reader)"
+        }
       ]
     }
   ],

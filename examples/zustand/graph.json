@@ -22,7 +22,9 @@
         "prettier",
         "jsdom",
         "redux",
-        "esbuild"
+        "esbuild",
+        "testinglibrary",
+        "react-dom"
       ],
       "runnable": false,
       "description": "State management library for React, with a vanilla store and optional middleware such as persistence.",
@@ -45,7 +47,8 @@
         "vite",
         "swc",
         "eslint",
-        "zustand"
+        "zustand",
+        "react-dom"
       ],
       "runnable": false,
       "description": "Vite and React demo page of Zustand, with a 3D scene and the code snippets.",
@@ -69,7 +72,8 @@
         "typescript",
         "swc",
         "tailwind",
-        "zustand"
+        "zustand",
+        "react-dom"
       ],
       "runnable": false,
       "description": "Vite and React starter example: a counter kept in a Zustand store.",

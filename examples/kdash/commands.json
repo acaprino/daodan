@@ -1001,6 +1001,98 @@
       },
       "what": "Runs kdash with a 100 ms tick and debug logging to ./kdash-debug-<timestamp>.log (src/main.rs:592).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-release-artifacts",
+        "step": 16
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:155",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v5",
+        "job": "publish-docker-image",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:333",
+      "has": "docker/build-push-action@v5",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "cargo publish",
+        "job": "publish-cargo",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:354",
+      "has": "cargo publish",
+      "what": "Publish the Rust crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "publish-install-scripts",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:372",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "upload",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-install-scripts-manual.yml:53",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1782,6 +1874,16 @@
         {
           "where": "ci",
           "at": ".github/workflows/cd.yml:161",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:380",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-install-scripts-manual.yml:50",
           "how": "secret"
         }
       ],

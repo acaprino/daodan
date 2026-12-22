@@ -1196,6 +1196,49 @@
       "why": "Node --inspect is the standard runtime debugger attach flag for the Vite dev server; Tauri windows also enable webview devtools in src-tauri/tauri.conf.json:29.",
       "what": "Starts the Vite dev server with Node inspector debugging enabled.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "codex-monitor_iOS",
+      "root": "src-tauri/gen/apple",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src-tauri/gen/apple/codex-monitor.xcodeproj/xcshareddata/xcschemes/codex-monitor_iOS.xcscheme:56",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches codex-monitor_iOS for iOS under LLDB with the codex-monitor_iOS scheme and debug configuration.",
+      "in_daodan": "not measured",
+      "interface": "Tauri shell",
+      "surface": "ios",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "codex-monitor.xcodeproj",
+        "scheme": "codex-monitor_iOS",
+        "configuration": "debug",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "release",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:587",
+      "has": "gh release create",
+      "what": "Create the GitHub release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1504,6 +1547,11 @@
           "where": "script",
           "at": "src-tauri/gen/apple/project.yml:22",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src-tauri/gen/apple/codex-monitor.xcodeproj/xcshareddata/xcschemes/codex-monitor_iOS.xcscheme:76",
+          "how": "literal"
         }
       ],
       "what": "Enables full Rust panic backtraces in the iOS Xcode run scheme."
@@ -1525,6 +1573,11 @@
         {
           "where": "script",
           "at": "src-tauri/gen/apple/project.yml:23",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src-tauri/gen/apple/codex-monitor.xcodeproj/xcshareddata/xcschemes/codex-monitor_iOS.xcscheme:81",
           "how": "literal"
         }
       ],
@@ -2163,6 +2216,25 @@
       "default_in": "scripts/release_testflight_ios.sh:269",
       "set_in": [],
       "what": "Override path to the exported iOS .ipa archive uploaded to App Store Connect."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yml:554",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:554",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [
@@ -2242,12 +2314,6 @@
       "unit": "codex-monitor@.",
       "what": "no declared debug launch configuration for the Rust Tauri host, daemon, or daemonctl",
       "why": "the repository has no .vscode/launch.json or cargo/lldb debug script; webview devtools are enabled in src-tauri/tauri.conf.json:29"
-    },
-    {
-      "class": "no_debug",
-      "unit": "codex-monitor_iOS",
-      "what": "no declared CLI debug command for the iOS target",
-      "why": "iOS debugging is performed interactively inside Xcode (opened via scripts/build_run_ios_device.sh --open-xcode)"
     },
     {
       "class": "port_not_declared",

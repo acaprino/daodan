@@ -2022,6 +2022,273 @@
       "note": "no Gemfile.lock; .bundle/config installs into vendor/bundle",
       "what": "Installs CocoaPods for the generated iOS project.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build-ios"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:64",
+      "has": "\"build-ios\":",
+      "what": "Builds the iOS app through EAS with a bumped build number.",
+      "in_daodan": "not measured",
+      "interface": "App"
+    },
+    {
+      "kind": "builds",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build-android"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:65",
+      "has": "\"build-android\":",
+      "what": "Builds the Android app through EAS with a bumped build number.",
+      "in_daodan": "not measured",
+      "interface": "App"
+    },
+    {
+      "kind": "builds",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build-all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:63",
+      "has": "\"build-all\":",
+      "what": "Builds the translations and requests an EAS build for both platforms.",
+      "in_daodan": "not measured",
+      "interface": "App"
+    },
+    {
+      "kind": "starts",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "android:profile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:56",
+      "has": "\"android:profile\":",
+      "what": "Runs the release variant of the Android app with profiling enabled.",
+      "in_daodan": "not measured",
+      "interface": "App",
+      "surface": "android",
+      "port": null
+    },
+    {
+      "kind": "tests",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "perf:test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:90",
+      "has": "\"perf:test\":",
+      "what": "Invokes Maestro in the test environment for performance checks.",
+      "in_daodan": "not measured",
+      "interface": "App",
+      "runner": "maestro",
+      "scope": "ui"
+    },
+    {
+      "kind": "tests",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "perf:test:run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:91",
+      "has": "\"perf:test:run\":",
+      "what": "Runs the Maestro performance flow.",
+      "in_daodan": "not measured",
+      "interface": "App",
+      "runner": "maestro",
+      "scope": "ui"
+    },
+    {
+      "kind": "tests",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "perf:test:measure"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:92",
+      "has": "\"perf:test:measure\":",
+      "what": "Measures the mobile test with Flashlight.",
+      "in_daodan": "not measured",
+      "interface": "App",
+      "runner": "flashlight",
+      "scope": "ui"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        "job": "bskyweb-container-aws",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-and-push-bskyweb-aws.yaml:79",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        "job": "bskyweb-container-ghcr",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-and-push-bskyweb-ghcr.yaml:102",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        "job": "embedr-container-aws",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-and-push-embedr-aws.yaml:55",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        "job": "link-container-aws",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-and-push-link-aws.yaml:55",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        "job": "ogcard-container-aws",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-and-push-ogcard-aws.yaml:55",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "attachToRelease",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-submit-android.yml:400",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "scripts/release/run.sh",
+        "command": "gh release create"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release/run.sh:26",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft from the script.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2051,6 +2318,21 @@
         {
           "where": "dockerfile",
           "at": "Dockerfile.bskylink:37",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:90",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:91",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:92",
           "how": "literal"
         }
       ],
@@ -4340,7 +4622,7 @@
     {
       "class": "other_kind",
       "unit": "bsky.app",
-      "what": "lint, lint-native, lint-native:fix, prettier, typecheck, typecheck:ios, typecheck:android, typecheck:web, intl:lint, intl:extract, intl:pull, intl:push-sources, intl:dangerously-push-translations, intl:release, lexicons:install, lexicons:update, lexicons:verify, check-web-browser-support, icons:check, nuke, update-extensions, patch:react-native, upload-native-sourcemaps, generate-web-stats, open-analyzer, perf:test, perf:test:run, perf:test:measure, perf:test:results, perf:measure, use-build-number, use-build-number-with-bump",
+      "what": "lint, lint-native, lint-native:fix, prettier, typecheck, typecheck:ios, typecheck:android, typecheck:web, intl:lint, intl:extract, intl:pull, intl:push-sources, intl:dangerously-push-translations, intl:release, lexicons:install, lexicons:update, lexicons:verify, check-web-browser-support, icons:check, nuke, update-extensions, patch:react-native, upload-native-sourcemaps, generate-web-stats, open-analyzer, perf:test:results, perf:measure, use-build-number, use-build-number-with-bump",
       "why": "declared in package.json:53-114 and run by .github/workflows/lint.yml:100; they lint, format, typecheck, sync translations, release or measure performance"
     },
     {

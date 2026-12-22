@@ -3582,7 +3582,7 @@
      "to": "Collection API",
      "data": "list of events",
      "kind": "chiama",
-     "cite": "packages/api-client/src/generated/operations.ts:25",
+     "cite": "packages/api-client/src/generated/operations.ts:24",
      "has": "/api/batch"
     },
     {

@@ -420,6 +420,252 @@
       "what": "Runs the stdio MCP bootstrap from the checkout.",
       "grade": "proposto",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "build:main"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:28",
+      "has": "\"build:main\":",
+      "what": "Bundles the Electron main process for production.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "build:renderer"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:29",
+      "has": "\"build:renderer\":",
+      "what": "Bundles the production renderer with webpack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "build:mcp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:30",
+      "has": "\"build:mcp\":",
+      "what": "Bundles the MCP CLI and generates the MCP manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "start:preload"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:39",
+      "has": "\"start:preload\":",
+      "what": "Builds the Electron preload script with the development webpack configuration.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "start:preloadWebview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:40",
+      "has": "\"start:preloadWebview\":",
+      "what": "Builds the webview preload script with the development webpack configuration.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "rebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:35",
+      "has": "\"rebuild\":",
+      "what": "Rebuilds native dependencies for Electron in the release directory.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:37",
+      "has": "\"start\":",
+      "what": "Checks the development port and starts the renderer.",
+      "in_daodan": "not measured",
+      "interface": "Responsively desktop app",
+      "surface": "desktop",
+      "port": 1212,
+      "port_in": "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:20"
+    },
+    {
+      "kind": "starts",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "start:main"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:38",
+      "has": "\"start:main\":",
+      "what": "Launches the Electron development entry point with electronmon.",
+      "in_daodan": "not measured",
+      "interface": "Responsively desktop app",
+      "surface": "desktop",
+      "port": null
+    },
+    {
+      "kind": "tests",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:43",
+      "has": "\"test:watch\":",
+      "what": "Runs Vitest in watch mode.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "test:coverage"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:44",
+      "has": "\"test:coverage\":",
+      "what": "Runs Vitest with coverage reporting.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "test:e2e:headless"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:46",
+      "has": "\"test:e2e:headless\":",
+      "what": "Runs the Electron Playwright suite in headless mode.",
+      "in_daodan": "not measured",
+      "runner": "playwright",
+      "scope": "ui"
+    },
+    {
+      "kind": "tests",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "test:e2e:headed"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:47",
+      "has": "\"test:e2e:headed\":",
+      "what": "Runs the Electron Playwright suite with a visible browser.",
+      "in_daodan": "not measured",
+      "runner": "playwright",
+      "scope": "ui"
+    },
+    {
+      "kind": "deploys",
+      "unit": "Responsively-Helper",
+      "root": "browser-extension",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npx chrome-webstore-upload-cli@3 upload",
+        "job": "publish",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-extension.yml:45",
+      "has": "npx chrome-webstore-upload-cli@3 upload",
+      "what": "Upload the extension to the Chrome Web Store.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@responsively/mcp",
+      "root": "responsively-mcp",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-mcp-cli.yml:38",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -462,6 +708,191 @@
           "at": "responsively-mcp/README.md:115"
         }
       ]
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": "desktop-app/package.json:28",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:28",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:29",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:30",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:39",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:40",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:38",
+          "how": "literal"
+        }
+      ],
+      "what": "Selects the environment for the desktop webpack and Electron scripts."
+    },
+    {
+      "name": "TS_NODE_TRANSPILE_ONLY",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "desktop-app/package.json:28",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:28",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:29",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:30",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:39",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:40",
+          "how": "literal"
+        }
+      ],
+      "what": "Controls TypeScript transpilation when webpack loads its configuration."
+    },
+    {
+      "name": "E2E_HEADLESS",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "desktop-app/package.json:46",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:46",
+          "how": "literal"
+        }
+      ],
+      "what": "Selects headless mode for the desktop Playwright suite."
+    },
+    {
+      "name": "CWS_EXTENSION_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/publish-extension.yml:47",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-extension.yml:47",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "CWS_CLIENT_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/publish-extension.yml:48",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-extension.yml:48",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "CWS_CLIENT_SECRET",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/publish-extension.yml:49",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-extension.yml:49",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "CWS_REFRESH_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/publish-extension.yml:50",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-extension.yml:50",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],

@@ -674,7 +674,7 @@
    "arrows": [
     {"from": "Browser", "to": "Service worker", "data": "request of a script, style or image", "kind": "attiva", "cite": "resources/assets/js/service-worker.ts:49", "has": "addEventListener('fetch'"},
     {"from": "Service worker", "to": "App pages", "data": "request from the network", "kind": "chiama", "cite": "resources/assets/js/service-worker.ts:132", "has": "await fetch(request)"},
-    {"from": "Service worker", "to": "Browser", "data": "cached file", "kind": "trasferisce", "cite": "resources/assets/js/service-worker.ts:161", "has": "return cached"}
+    {"from": "Service worker", "to": "Browser", "data": "cached file", "kind": "trasferisce", "cite": "resources/assets/js/service-worker.ts:162", "has": "return cached"}
    ]},
   {"name": "Artist and album information", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["Album", "Artist", "Side panel", "Integrations API", "Encyclopedia", "Encyclopedia cache", "Encyclopedia jobs", "Last.fm", "MusicBrainz", "Wikidata", "Wikipedia"], "entries": [{"node": "Album", "kind": "controllo dell'interfaccia", "what": "opening of the information"}, {"node": "Artist", "kind": "controllo dell'interfaccia", "what": "opening of the information"}], "effects": [{"node": "Side panel", "what": "the information is shown"}, {"node": "Encyclopedia cache", "what": "the answer is kept"}, {"node": "Encyclopedia jobs", "what": "a later fetch"}, {"node": "MusicBrainz", "what": "answers"}, {"node": "Wikidata", "what": "answers"}, {"node": "Wikipedia", "what": "answers"}, {"node": "Last.fm", "what": "answers"}],
    "arrows": [
@@ -819,7 +819,7 @@
     {"from": "Remote control", "to": "Sign-in API", "data": "credentials, when not signed in", "kind": "chiama", "cite": "resources/assets/js/remote/App.vue:20", "has": "<Auth"},
     {"from": "Live connection", "to": "Channel authorization", "data": "channel", "kind": "chiama", "cite": "resources/assets/js/services/socketService.ts:25", "has": "api/broadcasting/auth"},
     {"from": "Remote control", "to": "Pusher", "data": "play, next, volume and favourite messages", "kind": "trasferisce", "cite": "resources/assets/js/remote/components/RemoteFooter.vue:63", "has": "SOCKET_TOGGLE_PLAYBACK"},
-    {"from": "Remote control", "to": "WebSocket server", "data": "the same messages, with Reverb", "kind": "trasferisce", "cite": "resources/assets/js/services/socketService.ts:19", "has": "makeReverbConnectionOptions"},
+    {"from": "Remote control", "to": "WebSocket server", "data": "the same messages, with Reverb", "kind": "trasferisce", "cite": "resources/assets/js/services/socketService.ts:20", "has": "makeReverbConnectionOptions"},
     {"from": "Pusher", "to": "Live connection", "data": "messages", "kind": "trasferisce", "cite": "resources/assets/js/services/socketService.ts:45", "has": "bind("},
     {"from": "WebSocket server", "to": "Live connection", "data": "messages", "kind": "trasferisce", "cite": "resources/assets/js/services/socketService.ts:45", "has": "bind("},
     {"from": "Live connection", "to": "Player bar", "data": "command", "kind": "attiva", "cite": "resources/assets/js/services/socketListener.ts:14", "has": "toggle()"},

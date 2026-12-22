@@ -273,6 +273,30 @@
       "at": "alacritty_config_derive/Cargo.toml:20",
       "note": "only for alacritty_config_derive/tests/config.rs",
       "via": "dev_dependency"
+    },
+    {
+      "from": ".",
+      "to": "alacritty",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "alacritty_terminal",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:4"
+    },
+    {
+      "from": ".",
+      "to": "alacritty_config",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:5"
+    },
+    {
+      "from": ".",
+      "to": "alacritty_config_derive",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:6"
     }
   ],
   "externals": [

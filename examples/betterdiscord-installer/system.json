@@ -648,7 +648,7 @@
         {"from": "BetterDiscord downloader and data manager", "to": "BetterDiscord data folder", "data": "timestamped backup copy under backup/repair-* and deletion of selected originals", "kind": "scrive", "cite": "betterdiscord/setup.go:146", "has": "os.WriteFile(backupPath, contents, 0644)"},
         {"from": "Discord injection engine", "to": "Discord discovery and process backend", "data": "relaunch of vanilla Discord when it was running", "kind": "chiama", "cite": "discord/install.go:159", "has": "discord.start(exe)"},
         {"from": "Discord discovery and process backend", "to": "Discord desktop client", "data": "relaunch of Discord client", "kind": "attiva", "cite": "discord/process.go:68", "has": "cmd = exec.Command(exe)"},
-        {"from": "Installer controller", "to": "Desktop computer", "data": "Repair Complete native dialog offering immediate reinstall", "kind": "chiama", "cite": "api/controller.go:89", "has": "Title:   \"Repair Complete\""},
+        {"from": "Installer controller", "to": "Desktop computer", "data": "Repair Complete native dialog offering immediate reinstall", "kind": "chiama", "cite": "api/controller.go:91", "has": "Title:   \"Repair Complete\""},
         {"from": "Installer controller", "to": "Perform Action", "data": "reset and navigate events (on Yes) or success event (on No)", "kind": "trasferisce", "cite": "api/controller.go:108", "has": "runtime.EventsEmit(action.ctx, \"navigate\""},
         {"from": "Perform Action", "to": "Configure Action", "data": "redirect to /actions/configure/install when user chooses reinstall", "kind": "chiama", "cite": "frontend/src/routes/actions/perform/[action]/+page.svelte:44", "has": "goto(`/actions/configure/${payload.action}`)"}
       ],

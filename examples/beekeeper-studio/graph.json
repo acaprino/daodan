@@ -130,7 +130,16 @@
         "vitest",
         "playwright",
         "testcontainers",
-        "eslint"
+        "eslint",
+        "class-validator",
+        "dompurify",
+        "jquery",
+        "lodash",
+        "marked",
+        "postcss",
+        "vue",
+        "jsdom",
+        "sass"
       ],
       "runnable": true,
       "description": "An easy-to-use SQL query editor and database UI for Mac, Windows and Linux, an Electron app with a Vue renderer and a utility process for the database engines.",
@@ -178,7 +187,10 @@
         "highlight.js",
         "sass",
         "vitest",
-        "happy-dom"
+        "happy-dom",
+        "vue",
+        "codemirror",
+        "lodash"
       ],
       "runnable": false,
       "description": "UI components library for Beekeeper Studio, as Vue components and web components.",
@@ -242,7 +254,8 @@
         "typescript",
         "vite",
         "eslint",
-        "web-components"
+        "web-components",
+        "react-dom"
       ],
       "runnable": false,
       "description": "Vite and React example app that uses the UI kit's web components.",
@@ -280,6 +293,18 @@
       "kind": "dependency",
       "at": "apps/ui-kit/examples/react/package.json:13",
       "note": "link:../.. local filesystem dependency"
+    },
+    {
+      "from": "bks-root",
+      "to": "beekeeper-studio",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "bks-root",
+      "to": "@beekeeperstudio/ui-kit",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
     }
   ],
   "externals": [

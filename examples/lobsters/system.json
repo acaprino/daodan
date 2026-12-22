@@ -1672,8 +1672,8 @@
       ],
       "proof": [
         {
-          "at": "script/ban-asn:17",
-          "has": "/etc/iptables"
+          "at": "script/ban-asn:14",
+          "has": "dir: \"/etc/iptables\""
         }
       ]
     },

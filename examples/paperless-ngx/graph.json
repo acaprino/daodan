@@ -59,7 +59,8 @@
     "pytest",
     "ruff",
     "uv",
-    "docker"
+    "docker",
+    "jinja"
    ],
    "code": [
     "src",
@@ -121,7 +122,8 @@
     "playwright",
     "eslint",
     "prettier",
-    "typescript"
+    "typescript",
+    "marked"
    ],
    "start": {
     "command": "ng serve",

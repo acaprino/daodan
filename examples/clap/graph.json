@@ -427,6 +427,48 @@
       "kind": "dependency",
       "declared_in": "clap_bench/Cargo.toml:16",
       "via": "dev_path_dependency"
+    },
+    {
+      "from": "clap",
+      "to": "clap_bench",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:4"
+    },
+    {
+      "from": "clap",
+      "to": "clap_builder",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:5"
+    },
+    {
+      "from": "clap",
+      "to": "clap_derive",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:6"
+    },
+    {
+      "from": "clap",
+      "to": "clap_lex",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": "clap",
+      "to": "clap_complete",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:8"
+    },
+    {
+      "from": "clap",
+      "to": "clap_complete_nushell",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:9"
+    },
+    {
+      "from": "clap",
+      "to": "clap_mangen",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:10"
     }
   ],
   "externals": [

@@ -123,7 +123,14 @@
       "surfaces": []
     }
   ],
-  "module_edges": [],
+  "module_edges": [
+    {
+      "from": ".",
+      "to": "spotify_player",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:2"
+    }
+  ],
   "externals": [
     {
       "registry": "spotify",

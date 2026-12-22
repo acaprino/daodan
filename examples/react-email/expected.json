@@ -238,7 +238,33 @@
       "evidence": "packages/render/package.json"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "GitHub",
+      "kind": "http",
+      "evidence": "apps/web/src/components/topbar.tsx#L8"
+    },
+    {
+      "name": "npm registry",
+      "kind": "http",
+      "evidence": "packages/create-email/src/index.js#L19"
+    },
+    {
+      "name": "Resend",
+      "kind": "http",
+      "evidence": "apps/web/src/app/api/send/test/route.ts#L89"
+    },
+    {
+      "name": "Supabase",
+      "kind": "http",
+      "evidence": "apps/web/src/app/api/send/test/route.ts#L77"
+    },
+    {
+      "name": "SpamAssassin daemon",
+      "kind": "tcp",
+      "evidence": "apps/web/src/utils/spam-assassin/send-to-spamd.ts#L24"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "The declared workflows use the native package toolchain."

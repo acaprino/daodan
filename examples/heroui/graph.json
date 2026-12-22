@@ -54,7 +54,13 @@
         "github.actions",
         "pkg-pr-new",
         "changelogithub",
-        "vercel"
+        "vercel",
+        "babel",
+        "dotenv",
+        "postcss",
+        "rollup",
+        "typescript",
+        "vitest"
       ],
       "note": "the private root of the workspace: it forwards dev, build, lint, typecheck and test to Turborepo filtered to members, and holds the Git hooks and the workflows",
       "runnable": false,
@@ -91,7 +97,10 @@
         "vitest",
         "jsdom",
         "playwright",
-        "testing-library"
+        "testing-library",
+        "storybook",
+        "react-dom",
+        "typescript"
       ],
       "note": "published; exports point at src/index.ts until clean-package rewrites them at pack",
       "runnable": false,
@@ -118,7 +127,8 @@
         "tw-animate-css",
         "rollup",
         "tailwindcss cli",
-        "clean-package"
+        "clean-package",
+        "typescript"
       ],
       "note": "published; CSS layers, the default theme and one tailwind-variants recipe per component",
       "runnable": false,
@@ -148,7 +158,10 @@
         "tailwind",
         "react-scan",
         "culori",
-        "apcach"
+        "apcach",
+        "react-dom",
+        "postcss",
+        "typescript"
       ],
       "start": {
         "command": "storybook dev --host 127.0.0.1 --port 6006 --no-open",
@@ -177,7 +190,10 @@
         "jsdom",
         "playwright",
         "testing-library",
-        "react-aria test-utils"
+        "react-aria test-utils",
+        "react",
+        "react-dom",
+        "typescript"
       ],
       "note": "private: Vitest configurations, setup files and helpers that @heroui/react's tests import",
       "runnable": false,
@@ -239,7 +255,10 @@
         "plausible",
         "vercel-analytics",
         "heroui-agent",
-        "vitest"
+        "vitest",
+        "react-dom",
+        "postcss",
+        "typescript"
       ],
       "start": {
         "command": "next dev",
@@ -394,6 +413,42 @@
       ],
       "at": "apps/docs/tsconfig.json:3",
       "via": "workspace dependency"
+    },
+    {
+      "from": "heroui",
+      "to": "@heroui/docs",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "heroui",
+      "to": "@heroui/react",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "heroui",
+      "to": "@heroui/styles",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "heroui",
+      "to": "@heroui/storybook",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "heroui",
+      "to": "@heroui/testing",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "heroui",
+      "to": "@heroui/standard",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
     }
   ],
   "externals": [
@@ -596,7 +651,8 @@
         "apps/docs/src/demos/en/autocomplete/asynchronous-filtering.tsx:14",
         "apps/docs/src/demos/en/combo-box/asynchronous-loading.tsx:26",
         "apps/docs/src/demos/cn/autocomplete/asynchronous-filtering.tsx:14",
-        "apps/docs/src/demos/cn/combo-box/asynchronous-loading.tsx:26"
+        "apps/docs/src/demos/cn/combo-box/asynchronous-loading.tsx:26",
+        "packages/react/src/components/autocomplete/autocomplete.stories.tsx:1112"
       ]
     },
     {
@@ -1680,6 +1736,12 @@
       "caller": ".github/workflows/trigger-mcp-extraction.yml:37",
       "to": "GitHub",
       "what": "repository_dispatch react-docs-deployed to heroui-inc/heroui-mcp"
+    },
+    {
+      "caller": "packages/react/src/components/autocomplete/autocomplete.stories.tsx:1112",
+      "to": "SWAPI",
+      "kind": "http",
+      "what": "Load data in the asynchronous filtering story for the autocomplete component"
     }
   ],
   "stores": {

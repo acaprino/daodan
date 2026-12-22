@@ -623,6 +623,153 @@
       "declared_in": "src/Files.App/Properties/launchSettings.json:3",
       "has": "\"Run\"",
       "what": "IDE launch profile Run for Files.App."
+    },
+    {
+      "kind": "debug",
+      "unit": "Files.SourceGenerators",
+      "root": "src/Files.SourceGenerators",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Files.SourceGenerators/Properties/launchSettings.json:3",
+      "has": "\"Files.App.CsWin32\"",
+      "what": "Debugs the Roslyn source generator while compiling Files.Storage.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "DebugRoslynComponent",
+        "request": "Files.App.CsWin32",
+        "targetProject": "..\\Files.Storage\\Files.Storage.csproj"
+      },
+      "note": "The profile is named Files.App.CsWin32. Its targetProject points to Files.Storage."
+    },
+    {
+      "kind": "debug",
+      "unit": "Files.SourceGenerators",
+      "root": "src/Files.SourceGenerators",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Files.SourceGenerators/Properties/launchSettings.json:7",
+      "has": "\"Files.App.Controls\"",
+      "what": "Debugs the Roslyn source generator while compiling Files.App.Controls.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "DebugRoslynComponent",
+        "request": "Files.App.Controls",
+        "targetProject": "..\\Files.App.Controls\\Files.App.Controls.csproj"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "Files.SourceGenerators",
+      "root": "src/Files.SourceGenerators",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Files.SourceGenerators/Properties/launchSettings.json:11",
+      "has": "\"Files.App.Server\"",
+      "what": "Debugs the Roslyn source generator while compiling Files.App.Server.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "DebugRoslynComponent",
+        "request": "Files.App.Server",
+        "targetProject": "..\\Files.App.Server\\Files.App.Server.csproj"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "Files.SourceGenerators",
+      "root": "src/Files.SourceGenerators",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Files.SourceGenerators/Properties/launchSettings.json:15",
+      "has": "\"Files.App\"",
+      "what": "Debugs the Roslyn source generator while compiling Files.App.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "DebugRoslynComponent",
+        "request": "Files.App",
+        "targetProject": "..\\Files.App\\Files.App.csproj"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "Files.App.UITests",
+      "root": "tests/Files.App.UITests",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/Files.App.UITests/Properties/launchSettings.json:3",
+      "has": "\"Files.App.UITests (Package)\"",
+      "what": "Launches the packaged Files controls showcase.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "MsixPackage",
+        "request": "Files.App.UITests (Package)"
+      },
+      "surface": "windows"
+    },
+    {
+      "kind": "debug",
+      "unit": "Files.App.UITests",
+      "root": "tests/Files.App.UITests",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/Files.App.UITests/Properties/launchSettings.json:6",
+      "has": "\"Files.App.UITests (Unpackaged)\"",
+      "what": "Launches the unpackaged Files controls showcase.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "Files.App.UITests (Unpackaged)"
+      },
+      "surface": "windows"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ryand56/r2-upload-action@latest",
+        "job": "build",
+        "step": 19
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-sideload-preview.yml:199",
+      "has": "ryand56/r2-upload-action@latest",
+      "what": "Upload the sideload distribution to R2.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ryand56/r2-upload-action@latest",
+        "job": "build",
+        "step": 19
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-sideload-stable.yml:199",
+      "has": "ryand56/r2-upload-action@latest",
+      "what": "Upload the sideload distribution to R2.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -833,16 +980,106 @@
           "how": "variable"
         }
       ]
+    },
+    {
+      "name": "R2_ACCOUNT_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/cd-sideload-preview.yml:201",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:201",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:201",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "R2_ACCESS_KEY_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/cd-sideload-preview.yml:202",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:202",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:202",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "R2_SECRET_ACCESS_KEY",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/cd-sideload-preview.yml:203",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:203",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:203",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "R2_BUCKET",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/cd-sideload-preview.yml:204",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:204",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:204",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],
   "gaps": [
-    {
-      "class": "no_debug",
-      "unit": "Files.App",
-      "what": "No standalone debugger launcher is pinned.",
-      "why": "The Visual Studio solution has a debug build command. Local deployment is documented against an older package project name."
-    },
     {
       "class": "outside_repository",
       "unit": null,

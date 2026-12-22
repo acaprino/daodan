@@ -684,7 +684,23 @@
       "evidence": "tests/seconv/SeConvTests.csproj"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "Mistral OCR",
+      "kind": "http",
+      "evidence": "src/ui/Features/Ocr/Engines/MistralOcr.cs#L55"
+    },
+    {
+      "name": "Crisp Embed OCR",
+      "kind": "http",
+      "evidence": "src/ui/Features/Ocr/Engines/CrispEmbedOcr.cs#L201"
+    },
+    {
+      "name": "llama.cpp server",
+      "kind": "http",
+      "evidence": "src/libuilogic/LlamaCpp/LlamaCppServerManager.cs#L1283"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "The model is static. Desktop verification needs an interactive session, while the declared headless UI tests use Avalonia Headless. Native media features may need platform media libraries."

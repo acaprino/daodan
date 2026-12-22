@@ -1705,6 +1705,162 @@
       ],
       "what": "Runs the Spring Boot smoke test for the ZooKeeper sample.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4.9.0",
+        "job": "publish-snapshot",
+        "step": 8
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-main.yml:102",
+      "has": "JamesIves/github-pages-deploy-action@v4.9.0",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4.9.0",
+        "job": "deploy-documentation",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-documentation.yml:59",
+      "has": "JamesIves/github-pages-deploy-action@v4.9.0",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4.9.0",
+        "job": "deploy-documentation",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-documentation.yml:67",
+      "has": "JamesIves/github-pages-deploy-action@v4.9.0",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4.9.0",
+        "job": "deploy-documentation",
+        "step": 9,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-documentation.yml:76",
+      "has": "JamesIves/github-pages-deploy-action@v4.9.0",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4.9.0",
+        "job": "publish-central-and-pages",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-to-maven-central.yml:83",
+      "has": "JamesIves/github-pages-deploy-action@v4.9.0",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4.9.0",
+        "job": "publish-central-and-pages",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-to-maven-central.yml:91",
+      "has": "JamesIves/github-pages-deploy-action@v4.9.0",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4.9.0",
+        "job": "publish-central-and-pages",
+        "step": 11,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-to-maven-central.yml:100",
+      "has": "JamesIves/github-pages-deploy-action@v4.9.0",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3.0.4",
+        "job": "publish-github-release",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-to-maven-central.yml:117",
+      "has": "softprops/action-gh-release@v3.0.4",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

@@ -28,7 +28,10 @@
         "winit",
         "Skia",
         "Tokio",
-        "nvim-rs"
+        "nvim-rs",
+        "clap",
+        "serde",
+        "serde-json"
       ],
       "runnable": true,
       "description": "Neovide, a graphical user interface for Neovim rendered with Skia in a winit window.",
@@ -66,6 +69,12 @@
       "kind": "dependency",
       "at": "Cargo.toml:69",
       "via": "depends_on"
+    },
+    {
+      "from": "neovide",
+      "to": "neovide-derive",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:45"
     }
   ],
   "externals": [

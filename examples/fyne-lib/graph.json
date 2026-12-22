@@ -25,7 +25,9 @@
         "Fyne",
         "GLFW",
         "OpenGL",
-        "CGO"
+        "CGO",
+        "testify",
+        "urfave-cli"
       ],
       "runnable": false,
       "description": "Fyne, a cross-platform Go GUI toolkit with desktop, mobile and browser drivers, widgets, themes and a test driver.",

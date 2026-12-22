@@ -330,7 +330,25 @@
     { "name": "PagerDuty", "kind": "notification", "evidence": "server/notification-providers/pagerduty.js#L104" },
     { "name": "Pushover", "kind": "notification", "evidence": "server/notification-providers/pushover.js#L46" },
     { "name": "Have I Been Pwned", "kind": "security", "evidence": "server/better-auth.ts#L11" },
-    { "name": "IANA RDAP", "kind": "dns", "evidence": "server/model/domain_expiry.js#L54" }
+    { "name": "IANA RDAP", "kind": "dns", "evidence": "server/model/domain_expiry.js#L54" },
+    {"name": "360Messenger", "kind": "http", "evidence": "server/notification-providers/360messenger.js#L76"},
+    {"name": "AmootSMS", "kind": "http", "evidence": "server/notification-providers/amootsms.js#L141"},
+    {"name": "Brevo", "kind": "http", "evidence": "server/notification-providers/brevo.js#L43"},
+    {"name": "Cellsynt", "kind": "http", "evidence": "server/notification-providers/cellsynt.js#L26"},
+    {"name": "Free Mobile", "kind": "http", "evidence": "server/notification-providers/freemobile.js#L16"},
+    {"name": "Microsoft Graph", "kind": "http", "evidence": "server/notification-providers/microsoft-graph.js#L69"},
+    {"name": "Pushy", "kind": "http", "evidence": "server/notification-providers/pushy.js#L16"},
+    {"name": "Resend", "kind": "http", "evidence": "server/notification-providers/resend.js#L32"},
+    {"name": "SendGrid", "kind": "http", "evidence": "server/notification-providers/send-grid.js#L49"},
+    {"name": "SignalGrid", "kind": "http", "evidence": "server/notification-providers/signalgrid.js#L38"},
+    {"name": "Techulus Push", "kind": "http", "evidence": "server/notification-providers/techulus-push.js#L29"},
+    {"name": "Telnyx", "kind": "http", "evidence": "server/notification-providers/telnyx.js#L32"},
+    {"name": "Trigv", "kind": "http", "evidence": "server/notification-providers/trigv.js#L51"},
+    {"name": "Twilio", "kind": "http", "evidence": "server/notification-providers/twilio.js#L34"},
+    {"name": "WeCom", "kind": "http", "evidence": "server/notification-providers/wecom.js#L23"},
+    {"name": "WPush", "kind": "http", "evidence": "server/notification-providers/wpush.js#L22"},
+    {"name": "WxPusher", "kind": "http", "evidence": "server/notification-providers/wxpusher.js#L40"},
+    {"name": "Microsoft OAuth", "kind": "http", "evidence": "server/notification-providers/microsoft-graph.js#L99"}
   ],
   "connections": [
     {

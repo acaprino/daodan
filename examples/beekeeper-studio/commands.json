@@ -1610,6 +1610,311 @@
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "what": "Publish the public UI Kit package after its tests and build."
+    },
+    {
+      "kind": "debug",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:5",
+      "has": "Electron: Main",
+      "what": "Requests the legacy dist_electron main process with remote debugging enabled on port 9223.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "node",
+        "name": "Electron: Main",
+        "request": "launch",
+        "cwd": "${workspaceFolder}/apps/studio",
+        "runtimeExecutable": "${workspaceFolder}/apps/studio/node_modules/.bin/electron",
+        "preLaunchTask": "electron-debug",
+        "args": [
+          "--remote-debugging-port=9223",
+          "./dist_electron",
+          "--enable-logging"
+        ]
+      },
+      "interface": "Desktop shell",
+      "surface": "desktop",
+      "note": "The electron-debug task uses Vue CLI and the main profile targets dist_electron. The current studio scripts use Vite and esbuild."
+    },
+    {
+      "kind": "debug",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:23",
+      "has": "Electron: Renderer",
+      "what": "Attaches Chrome to an Electron renderer exposing a debugger on port 9223.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "chrome",
+        "name": "Electron: Renderer",
+        "request": "attach",
+        "port": 9223
+      },
+      "interface": "Renderer UI",
+      "surface": "desktop",
+      "note": "The electron-debug task uses Vue CLI and the main profile targets dist_electron. The current studio scripts use Vite and esbuild."
+    },
+    {
+      "kind": "debug",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:38",
+      "has": "Electron: All",
+      "what": "Combines the legacy Electron main process launch and Chrome renderer attachment.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "compound",
+        "name": "Electron: All",
+        "configurations": [
+          "Electron: Main",
+          "Electron: Renderer"
+        ]
+      },
+      "interface": "Desktop shell",
+      "surface": "desktop",
+      "note": "The electron-debug task uses Vue CLI and the main profile targets dist_electron. The current studio scripts use Vite and esbuild."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": ".github/scripts/publish_rpm.sh",
+        "command": "aws s3 sync"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/scripts/publish_rpm.sh:35",
+      "has": "aws s3 sync",
+      "what": "Sync deployment files to S3 from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": ".github/scripts/publish_rpm.sh",
+        "command": "aws s3 sync"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/scripts/publish_rpm.sh:47",
+      "has": "aws s3 sync",
+      "what": "Sync deployment files to S3 from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": ".github/scripts/publish_rpm.sh",
+        "command": "aws s3 sync"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/scripts/publish_rpm.sh:53",
+      "has": "aws s3 sync",
+      "what": "Sync deployment files to S3 from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "samuelmeuli/action-snapcraft@v3",
+        "job": "publish_snapcraft",
+        "step": 1,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-published.yml:202",
+      "has": "samuelmeuli/action-snapcraft@v3",
+      "what": "Publish the snap to the specified channel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "snapcraft upload",
+        "job": "publish_snapcraft",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-published.yml:225",
+      "has": "snapcraft upload",
+      "what": "Upload the Snap build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "snapcraft promote",
+        "job": "publish_snapcraft",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-published.yml:232",
+      "has": "snapcraft promote",
+      "what": "Promote the Snap release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "create_draft_release",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-publish.yml:23",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "electron:build",
+        "--publish",
+        "always"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm run electron:build --publish always",
+        "job": "release",
+        "step": 24,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-publish.yml:288",
+      "has": "pnpm run electron:build --publish always",
+      "what": "Publish the Electron application packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "electron:build",
+        "--publish",
+        "always"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm run electron:build --publish always",
+        "job": "release",
+        "step": 25,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-publish.yml:302",
+      "has": "pnpm run electron:build --publish always",
+      "what": "Publish the Electron application packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "bin/sync-release.sh",
+        "command": "gh release create"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/sync-release.sh:41",
+      "has": "gh release create",
+      "what": "Create the GitHub release from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "bin/sync-release.sh",
+        "command": "gh release upload"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/sync-release.sh:66",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release from the script.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -4137,6 +4442,30 @@
         }
       ],
       "what": "Password used by the database test harness."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/studio-publish.yml:285",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:285",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:299",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [

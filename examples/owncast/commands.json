@@ -1728,7 +1728,7 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "build/web/bundleWeb.sh:28",
+      "declared_in": "build/web/bundleWeb.sh:27",
       "has": "npm --silent install",
       "inside": "build/web/bundleWeb.sh",
       "what": "Installs the web dependencies before a bundle.",

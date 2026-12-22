@@ -505,7 +505,7 @@
    "what": "Initializes the Lua 5.5 VM, registers ui/ya/fs/vf/ps/rt/km/th globals and HTTP client bindings, executes user init.lua, and runs isolated Lua worker coroutines.",
    "proof": [
     {
-     "at": "yazi-plugin/src/standard.rs:22",
+     "at": "yazi-plugin/src/standard.rs:21",
      "has": "fn stage_1(lua: &Lua)"
     },
     {

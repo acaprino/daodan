@@ -211,6 +211,24 @@
       "what": "Compiles every package of the library with the default encoding/json codec and MsgPack support.",
       "note": "The library has no binary: .goreleaser.yaml:7 skips the build, and no workflow runs go build.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/gin-gonic/gin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@v7",
+        "job": "goreleaser",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/goreleaser.yml:24",
+      "has": "goreleaser/goreleaser-action@v7",
+      "what": "Publish the GoReleaser distribution.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

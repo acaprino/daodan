@@ -126,7 +126,8 @@
         "nucleo-matcher",
         "display-info",
         "xdg",
-        "dirs"
+        "dirs",
+        "tempfile-rust"
       ],
       "test": {
         "command": "cargo nextest run --locked --profile ci --workspace --all-targets",
@@ -332,6 +333,30 @@
       "declared_in": "irc/Cargo.toml:41",
       "kind": "dependency",
       "via": "workspace_dependency"
+    },
+    {
+      "from": "halloy",
+      "to": "data",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:16"
+    },
+    {
+      "from": "halloy",
+      "to": "ipc",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:16"
+    },
+    {
+      "from": "halloy",
+      "to": "irc",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:16"
+    },
+    {
+      "from": "halloy",
+      "to": "irc_proto",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:16"
     }
   ],
   "externals": [

@@ -154,7 +154,7 @@
    "what": "Caller-configured SQL database behind the dialect and connection interface.",
    "proof": [
     {
-     "at": "interfaces.go:34",
+     "at": "interfaces.go:36",
      "has": "ExecContext"
     }
    ],

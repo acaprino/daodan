@@ -30,7 +30,8 @@
         "azure-blob-storage",
         "azurite",
         "ollama",
-        "uvicorn"
+        "uvicorn",
+        "dotnet-aspire"
       ],
       "start": {
         "command": "dotnet run --project src/AppHost",
@@ -274,7 +275,8 @@
         "pdfpig",
         "semantic-kernel",
         "smart-components",
-        "aspire"
+        "aspire",
+        "dotnet-aspire"
       ],
       "runnable": false,
       "description": "Offline pipeline that turns the generated sample data into the seed JSON files the backend imports.",

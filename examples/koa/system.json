@@ -56,7 +56,7 @@
    "what": "Runs middleware selected by the consuming application.",
    "proof": [
     {
-     "at": "lib/application.js:224",
+     "at": "lib/application.js:225",
      "has": "fnMiddleware(ctx)"
     }
    ],
@@ -231,7 +231,7 @@
      "to": "Application middleware",
      "kind": "trasferisce",
      "data": "Per-request context and state",
-     "cite": "lib/application.js:224",
+     "cite": "lib/application.js:225",
      "has": "fnMiddleware(ctx)"
     },
     {
@@ -291,7 +291,7 @@
      "to": "Application middleware",
      "kind": "chiama",
      "data": "Middleware invocation",
-     "cite": "lib/application.js:224",
+     "cite": "lib/application.js:225",
      "has": "fnMiddleware(ctx)"
     },
     {

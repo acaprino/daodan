@@ -48,7 +48,12 @@
         "tsx",
         "typescript-native-preview",
         "github.actions",
-        "renovate"
+        "renovate",
+        "dotenv",
+        "react",
+        "react-dom",
+        "typescript",
+        "vite"
       ],
       "note": "the private root of the workspace: it forwards build, dev and filter scripts to the members, runs the single Vitest configuration over every *test.ts(x) and hosts Storybook and the release scripts",
       "runnable": false,
@@ -74,7 +79,8 @@
         "ark-ui",
         "zag-js",
         "pandacss is-valid-prop",
-        "rollup"
+        "rollup",
+        "react-dom"
       ],
       "runnable": false,
       "description": "Responsive and accessible React UI components built with React and Emotion, with the styled system and the default theme.",
@@ -96,7 +102,8 @@
       "technologies": [
         "react",
         "recharts",
-        "chakra-ui"
+        "chakra-ui",
+        "react-dom"
       ],
       "runnable": false,
       "description": "Data visualization components for Chakra UI, built on Recharts.",
@@ -214,7 +221,10 @@
         "octokit",
         "ts-morph",
         "plausible",
-        "vercel"
+        "vercel",
+        "react-dom",
+        "eslint",
+        "typescript"
       ],
       "runnable": false,
       "description": "The Chakra UI documentation site, a Next.js app whose JSON API feeds the CLI and the MCP server.",
@@ -240,7 +250,9 @@
         "tanstack table",
         "recharts",
         "shiki",
-        "next-themes"
+        "next-themes",
+        "react-dom",
+        "zod"
       ],
       "runnable": false,
       "description": "Registry of component compositions and examples, source files imported by the docs site and the Storybook.",
@@ -265,7 +277,8 @@
         "zod",
         "tsup",
         "release-it",
-        "vercel"
+        "vercel",
+        "typescript"
       ],
       "runnable": true,
       "description": "The official MCP server for Chakra UI, over stdio and over HTTP with Express.",
@@ -289,7 +302,10 @@
         "vite",
         "react",
         "emotion cache",
-        "react-frame-component"
+        "react-frame-component",
+        "react-dom",
+        "eslint",
+        "typescript"
       ],
       "runnable": false,
       "description": "Vite sandbox that renders Chakra UI inside an iframe with its own Emotion cache.",
@@ -311,7 +327,9 @@
       "technologies": [
         "next.js",
         "react",
-        "emotion cache"
+        "emotion cache",
+        "react-dom",
+        "typescript"
       ],
       "runnable": false,
       "description": "Next.js App Router sandbox of Chakra UI with streamed Emotion styles.",
@@ -332,7 +350,9 @@
       "toolchains": [],
       "technologies": [
         "next.js",
-        "react"
+        "react",
+        "react-dom",
+        "typescript"
       ],
       "runnable": false,
       "description": "Next.js App Router sandbox of Chakra UI.",
@@ -353,7 +373,9 @@
       "toolchains": [],
       "technologies": [
         "next.js",
-        "react"
+        "react",
+        "react-dom",
+        "typescript"
       ],
       "runnable": false,
       "description": "Next.js Pages Router sandbox of Chakra UI.",
@@ -378,7 +400,10 @@
         "vite",
         "react",
         "panda css",
-        "postcss"
+        "postcss",
+        "react-dom",
+        "eslint",
+        "typescript"
       ],
       "runnable": false,
       "description": "Vite sandbox that uses the Chakra UI Panda preset with Panda CSS.",
@@ -409,7 +434,9 @@
         "vite",
         "react",
         "emotion server",
-        "docker"
+        "docker",
+        "react-dom",
+        "typescript"
       ],
       "runnable": false,
       "description": "React Router sandbox of Chakra UI with server rendering.",
@@ -432,7 +459,11 @@
         "remix",
         "vite",
         "react",
-        "emotion server"
+        "emotion server",
+        "react-dom",
+        "eslint",
+        "postcss",
+        "typescript"
       ],
       "runnable": false,
       "description": "Remix sandbox of Chakra UI with server rendering.",
@@ -456,7 +487,10 @@
         "vite",
         "react",
         "react-shadow",
-        "emotion cache"
+        "emotion cache",
+        "react-dom",
+        "eslint",
+        "typescript"
       ],
       "runnable": false,
       "description": "Vite sandbox that renders Chakra UI inside a shadow DOM.",
@@ -477,7 +511,8 @@
       "toolchains": [],
       "technologies": [
         "storybook",
-        "react"
+        "react",
+        "react-dom"
       ],
       "runnable": false,
       "description": "Storybook sandbox of Chakra UI components.",
@@ -500,7 +535,9 @@
       "technologies": [
         "tanstack router",
         "vite",
-        "react"
+        "react",
+        "react-dom",
+        "typescript"
       ],
       "runnable": false,
       "description": "TanStack Router sandbox of Chakra UI on Vite.",
@@ -521,7 +558,9 @@
       "toolchains": [],
       "technologies": [
         "vite",
-        "react"
+        "react",
+        "react-dom",
+        "eslint"
       ],
       "runnable": false,
       "description": "Vite and React sandbox of Chakra UI in JavaScript.",
@@ -543,7 +582,9 @@
       "toolchains": [],
       "technologies": [
         "vite",
-        "react"
+        "react",
+        "react-dom",
+        "typescript"
       ],
       "runnable": false,
       "description": "Vite and React sandbox of Chakra UI in TypeScript.",
@@ -846,6 +887,126 @@
         "sandbox/vite-ts/package.json:11"
       ],
       "via": "workspace dependency"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "@chakra-ui/react",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "@chakra-ui/charts",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "@chakra-ui/cli",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "@chakra-ui/codemod",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "@chakra-ui/panda-preset",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "sandbox-iframe",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "next-app-streaming",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "next-app",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "next-pages",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "panda-preset",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "react-router-ts",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "remix-ts",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "shadow-dom",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "storybook-ts",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "tanstack-router-ts",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "vite-jsx",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "vite-ts",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "@chakra-ui/www",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:4"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "@chakra-ui/compositions",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:4"
+    },
+    {
+      "from": "chakra-ui",
+      "to": "@chakra-ui/react-mcp",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:4"
     }
   ],
   "externals": [

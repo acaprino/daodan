@@ -4006,6 +4006,1038 @@
       "has": "actions/deploy-pages@v5",
       "what": "Publish the generated site to GitHub Pages.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "Azure/static-web-apps-deploy@v1",
+        "job": "build_and_deploy_job",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/azure-static-web-apps-orange-rock-0d20a680f.yml:17",
+      "has": "Azure/static-web-apps-deploy@v1",
+      "what": "Deploy the Azure Static Web App.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker push",
+        "job": "push-app-images",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-push-container-images.yml:286",
+      "has": "docker push",
+      "what": "Push the container image using the working directory selected by the workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "deploy/k8s/java25-minikube.yml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/deploying.md:26",
+      "has": "kubectl apply -f deploy/k8s/java25-minikube.yml",
+      "what": "Apply the Java 25 deployment to Minikube.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:event-statistics",
+      "root": "event-statistics",
+      "argv": [
+        "helm",
+        "install",
+        "event-statistics",
+        "deploy/helm/kubernetes/",
+        "-f",
+        "deploy/helm/kubernetes/values-java25.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/event-statistics.md:128",
+      "has": "helm install event-statistics deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-java25.yaml",
+      "what": "Install the event-statistics Helm release with deploy/helm/kubernetes/values-java25.yaml.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:event-statistics",
+      "root": "event-statistics",
+      "argv": [
+        "helm",
+        "install",
+        "event-statistics",
+        "deploy/helm/kubernetes/",
+        "-f",
+        "deploy/helm/kubernetes/values-native.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/event-statistics.md:134",
+      "has": "helm install event-statistics deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-native.yaml",
+      "what": "Install the event-statistics Helm release with deploy/helm/kubernetes/values-native.yaml.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:event-statistics",
+      "root": "event-statistics",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=kubernetes",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/event-statistics.md:145",
+      "has": "./mvnw clean package -Dquarkus.profile=kubernetes -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy event-statistics with the kubernetes profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:event-statistics",
+      "root": "event-statistics",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/event-statistics.md:146",
+      "has": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy event-statistics with the openshift profile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "command",
+        "command": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:event-statistics",
+      "root": "event-statistics",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=minikube",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/event-statistics.md:147",
+      "has": "./mvnw clean package -Dquarkus.profile=minikube -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy event-statistics with the minikube profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:event-statistics",
+      "root": "event-statistics",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=knative",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/event-statistics.md:148",
+      "has": "./mvnw clean package -Dquarkus.profile=knative -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy event-statistics with the knative profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:event-statistics",
+      "root": "event-statistics",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/event-statistics.md:149",
+      "has": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy event-statistics with the knative-openshift profile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "command",
+        "command": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:grpc-locations",
+      "root": "grpc-locations",
+      "argv": [
+        "helm",
+        "install",
+        "grpc-locations",
+        "deploy/helm/kubernetes/",
+        "-f",
+        "deploy/helm/kubernetes/values-java25.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/grpc-locations.md:99",
+      "has": "helm install grpc-locations deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-java25.yaml",
+      "what": "Install the grpc-locations Helm release with deploy/helm/kubernetes/values-java25.yaml.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:grpc-locations",
+      "root": "grpc-locations",
+      "argv": [
+        "helm",
+        "install",
+        "grpc-locations",
+        "deploy/helm/kubernetes/",
+        "-f",
+        "deploy/helm/kubernetes/values-native.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/grpc-locations.md:105",
+      "has": "helm install grpc-locations deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-native.yaml",
+      "what": "Install the grpc-locations Helm release with deploy/helm/kubernetes/values-native.yaml.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:grpc-locations",
+      "root": "grpc-locations",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=kubernetes",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/grpc-locations.md:116",
+      "has": "./mvnw clean package -Dquarkus.profile=kubernetes -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy grpc-locations with the kubernetes profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:grpc-locations",
+      "root": "grpc-locations",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/grpc-locations.md:117",
+      "has": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy grpc-locations with the openshift profile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "command",
+        "command": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:grpc-locations",
+      "root": "grpc-locations",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=minikube",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/grpc-locations.md:118",
+      "has": "./mvnw clean package -Dquarkus.profile=minikube -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy grpc-locations with the minikube profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:grpc-locations",
+      "root": "grpc-locations",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=knative",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/grpc-locations.md:119",
+      "has": "./mvnw clean package -Dquarkus.profile=knative -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy grpc-locations with the knative profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:grpc-locations",
+      "root": "grpc-locations",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/grpc-locations.md:120",
+      "has": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy grpc-locations with the knative-openshift profile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "command",
+        "command": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [
+        "helm",
+        "install",
+        "rest-fights",
+        "deploy/helm/kubernetes/",
+        "-f",
+        "deploy/helm/kubernetes/values-java25.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-fights.md:249",
+      "has": "helm install rest-fights deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-java25.yaml",
+      "what": "Install the rest-fights Helm release with deploy/helm/kubernetes/values-java25.yaml.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [
+        "helm",
+        "install",
+        "rest-fights",
+        "deploy/helm/kubernetes/",
+        "-f",
+        "deploy/helm/kubernetes/values-native.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-fights.md:255",
+      "has": "helm install rest-fights deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-native.yaml",
+      "what": "Install the rest-fights Helm release with deploy/helm/kubernetes/values-native.yaml.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [
+        "helm",
+        "install",
+        "super-heroes-fights",
+        "deploy/helm/kubernetes-all-downstream/",
+        "-f",
+        "deploy/helm/kubernetes-all-downstream/values-java25.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-fights.md:262",
+      "has": "helm install super-heroes-fights deploy/helm/kubernetes-all-downstream/ -f deploy/helm/kubernetes-all-downstream/values-java25.yaml",
+      "what": "Install the super-heroes-fights Helm release with deploy/helm/kubernetes-all-downstream/values-java25.yaml.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=kubernetes",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-fights.md:273",
+      "has": "./mvnw clean package -Dquarkus.profile=kubernetes -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-fights with the kubernetes profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-fights.md:274",
+      "has": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-fights with the openshift profile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "command",
+        "command": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=minikube",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-fights.md:275",
+      "has": "./mvnw clean package -Dquarkus.profile=minikube -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-fights with the minikube profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=knative",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-fights.md:276",
+      "has": "./mvnw clean package -Dquarkus.profile=knative -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-fights with the knative profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-fights.md:277",
+      "has": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-fights with the knative-openshift profile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "command",
+        "command": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-heroes",
+      "root": "rest-heroes",
+      "argv": [
+        "helm",
+        "install",
+        "rest-heroes",
+        "deploy/helm/kubernetes/",
+        "-f",
+        "deploy/helm/kubernetes/values-java25.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-heroes.md:130",
+      "has": "helm install rest-heroes deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-java25.yaml",
+      "what": "Install the rest-heroes Helm release with deploy/helm/kubernetes/values-java25.yaml.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-heroes",
+      "root": "rest-heroes",
+      "argv": [
+        "helm",
+        "install",
+        "rest-heroes",
+        "deploy/helm/kubernetes/",
+        "-f",
+        "deploy/helm/kubernetes/values-native.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-heroes.md:136",
+      "has": "helm install rest-heroes deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-native.yaml",
+      "what": "Install the rest-heroes Helm release with deploy/helm/kubernetes/values-native.yaml.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-heroes",
+      "root": "rest-heroes",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=kubernetes",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-heroes.md:147",
+      "has": "./mvnw clean package -Dquarkus.profile=kubernetes -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-heroes with the kubernetes profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-heroes",
+      "root": "rest-heroes",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-heroes.md:148",
+      "has": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-heroes with the openshift profile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "command",
+        "command": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-heroes",
+      "root": "rest-heroes",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=minikube",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-heroes.md:149",
+      "has": "./mvnw clean package -Dquarkus.profile=minikube -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-heroes with the minikube profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-heroes",
+      "root": "rest-heroes",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=knative",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-heroes.md:150",
+      "has": "./mvnw clean package -Dquarkus.profile=knative -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-heroes with the knative profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-heroes",
+      "root": "rest-heroes",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-heroes.md:151",
+      "has": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-heroes with the knative-openshift profile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "command",
+        "command": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-narration",
+      "root": "rest-narration",
+      "argv": [
+        "helm",
+        "install",
+        "rest-narration",
+        "deploy/helm/kubernetes/",
+        "-f",
+        "deploy/helm/kubernetes/values-java25.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-narration.md:137",
+      "has": "helm install rest-narration deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-java25.yaml",
+      "what": "Install the rest-narration Helm release with deploy/helm/kubernetes/values-java25.yaml.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-narration",
+      "root": "rest-narration",
+      "argv": [
+        "helm",
+        "install",
+        "rest-narration",
+        "deploy/helm/kubernetes/",
+        "-f",
+        "deploy/helm/kubernetes/values-native.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-narration.md:143",
+      "has": "helm install rest-narration deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-native.yaml",
+      "what": "Install the rest-narration Helm release with deploy/helm/kubernetes/values-native.yaml.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-narration",
+      "root": "rest-narration",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=kubernetes",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-narration.md:154",
+      "has": "./mvnw clean package -Dquarkus.profile=kubernetes -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-narration with the kubernetes profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-narration",
+      "root": "rest-narration",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-narration.md:155",
+      "has": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-narration with the openshift profile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "command",
+        "command": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-narration",
+      "root": "rest-narration",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=minikube",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-narration.md:156",
+      "has": "./mvnw clean package -Dquarkus.profile=minikube -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-narration with the minikube profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-narration",
+      "root": "rest-narration",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=knative",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-narration.md:157",
+      "has": "./mvnw clean package -Dquarkus.profile=knative -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-narration with the knative profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-narration",
+      "root": "rest-narration",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-narration.md:158",
+      "has": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-narration with the knative-openshift profile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "command",
+        "command": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-villains",
+      "root": "rest-villains",
+      "argv": [
+        "helm",
+        "install",
+        "rest-villains",
+        "deploy/helm/kubernetes/",
+        "-f",
+        "deploy/helm/kubernetes/values-java25.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-villains.md:130",
+      "has": "helm install rest-villains deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-java25.yaml",
+      "what": "Install the rest-villains Helm release with deploy/helm/kubernetes/values-java25.yaml.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-villains",
+      "root": "rest-villains",
+      "argv": [
+        "helm",
+        "install",
+        "rest-villains",
+        "deploy/helm/kubernetes/",
+        "-f",
+        "deploy/helm/kubernetes/values-native.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-villains.md:136",
+      "has": "helm install rest-villains deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-native.yaml",
+      "what": "Install the rest-villains Helm release with deploy/helm/kubernetes/values-native.yaml.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-villains",
+      "root": "rest-villains",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=kubernetes",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-villains.md:147",
+      "has": "./mvnw clean package -Dquarkus.profile=kubernetes -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-villains with the kubernetes profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-villains",
+      "root": "rest-villains",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-villains.md:148",
+      "has": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-villains with the openshift profile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "command",
+        "command": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-villains",
+      "root": "rest-villains",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=minikube",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-villains.md:149",
+      "has": "./mvnw clean package -Dquarkus.profile=minikube -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-villains with the minikube profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-villains",
+      "root": "rest-villains",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=knative",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-villains.md:150",
+      "has": "./mvnw clean package -Dquarkus.profile=knative -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-villains with the knative profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-villains",
+      "root": "rest-villains",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-villains.md:151",
+      "has": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy rest-villains with the knative-openshift profile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "command",
+        "command": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "root": "ui-super-heroes",
+      "argv": [
+        "helm",
+        "install",
+        "ui-super-heroes",
+        "deploy/helm/kubernetes/",
+        "-f",
+        "deploy/helm/kubernetes/values-java25.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/ui-super-heroes.md:130",
+      "has": "helm install ui-super-heroes deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-java25.yaml",
+      "what": "Install the ui-super-heroes Helm release with deploy/helm/kubernetes/values-java25.yaml.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "root": "ui-super-heroes",
+      "argv": [
+        "helm",
+        "install",
+        "ui-super-heroes",
+        "deploy/helm/kubernetes/",
+        "-f",
+        "deploy/helm/kubernetes/values-native.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/ui-super-heroes.md:136",
+      "has": "helm install ui-super-heroes deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-native.yaml",
+      "what": "Install the ui-super-heroes Helm release with deploy/helm/kubernetes/values-native.yaml.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "root": "ui-super-heroes",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=kubernetes",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/ui-super-heroes.md:147",
+      "has": "./mvnw clean package -Dquarkus.profile=kubernetes -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy ui-super-heroes with the kubernetes profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "root": "ui-super-heroes",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/ui-super-heroes.md:148",
+      "has": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy ui-super-heroes with the openshift profile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "command",
+        "command": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "root": "ui-super-heroes",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=minikube",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/ui-super-heroes.md:149",
+      "has": "./mvnw clean package -Dquarkus.profile=minikube -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy ui-super-heroes with the minikube profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "root": "ui-super-heroes",
+      "argv": [
+        "./mvnw",
+        "clean",
+        "package",
+        "-Dquarkus.profile=knative",
+        "-Dquarkus.kubernetes.deploy=true",
+        "-DskipTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/ui-super-heroes.md:150",
+      "has": "./mvnw clean package -Dquarkus.profile=knative -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy ui-super-heroes with the knative profile.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "root": "ui-super-heroes",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/ui-super-heroes.md:151",
+      "has": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests",
+      "what": "Build and deploy ui-super-heroes with the knative-openshift profile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "command",
+        "command": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      }
     }
   ],
   "environment": [
@@ -6217,38 +7249,20 @@
     {
       "class": "other_kind",
       "unit": "io.quarkus.sample.super-heroes:rest-narration",
-      "what": "rest-narration/deploy-openai-key.sh, helm install of the service and the mvnw deployments to a cluster (rest-narration.md:137 to 158).",
-      "why": "They deploy to a cluster."
+      "what": "Provisioning the OpenAI key with rest-narration/deploy-openai-key.sh.",
+      "why": "Configuring a cluster credential is separate from application deployment."
     },
     {
-      "class": "other_kind",
+      "class": "not_established",
       "unit": "io.quarkus.sample.super-heroes:rest-heroes",
-      "what": "helm install of the service and the mvnw deployments to a cluster (rest-heroes.md:130 to 151), the two Hyperfoil files.",
-      "why": "They deploy to a cluster, or no file writes the command that runs them."
+      "what": "Invocation of the two Hyperfoil files.",
+      "why": "No invocation was established for these load profiles."
     },
     {
-      "class": "other_kind",
+      "class": "not_established",
       "unit": "io.quarkus.sample.super-heroes:rest-villains",
-      "what": "helm install of the service and the mvnw deployments to a cluster (rest-villains.md:130 to 151), the two Hyperfoil files.",
-      "why": "They deploy to a cluster, or no file writes the command that runs them."
-    },
-    {
-      "class": "other_kind",
-      "unit": "io.quarkus.sample.super-heroes:grpc-locations",
-      "what": "helm install of the service and the mvnw deployments to a cluster (grpc-locations.md:99 to 120).",
-      "why": "They deploy to a cluster."
-    },
-    {
-      "class": "other_kind",
-      "unit": "io.quarkus.sample.super-heroes:event-statistics",
-      "what": "helm install of the service and the mvnw deployments to a cluster (event-statistics.md:128 to 149).",
-      "why": "They deploy to a cluster."
-    },
-    {
-      "class": "other_kind",
-      "unit": "io.quarkus.sample.super-heroes:ui-super-heroes",
-      "what": "helm install of the service and the mvnw deployments to a cluster (ui-super-heroes.md:130 to 151).",
-      "why": "They deploy to a cluster."
+      "what": "Invocation of the two Hyperfoil files.",
+      "why": "No invocation was established for these load profiles."
     },
     {
       "class": "port_not_declared",

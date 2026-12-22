@@ -116,6 +116,10 @@
     {
      "at": ".github/workflows/test.yml:37",
      "has": "test:exports"
+    },
+    {
+      "at": ".github/workflows/test.yml:3",
+      "has": "on:"
     }
    ],
    "position": "external",
@@ -194,6 +198,140 @@
      "what": "Returns the surviving class string, for example h-min from h-10 h-min."
     }
    ]
+  },
+  {
+    "name": "Check built package exports",
+    "area": "esercizio",
+    "types": [
+      "devops"
+    ],
+    "nodes": [
+      "Github Actions",
+      "Built package checks"
+    ],
+    "entries": [
+      {
+        "node": "Github Actions",
+        "kind": "evento del repository",
+        "what": "A push or pull request starts the test workflow."
+      }
+    ],
+    "effects": [
+      {
+        "node": "Built package checks",
+        "what": "Checks the exports of the built packages."
+      }
+    ],
+    "arrows": [
+      {
+        "from": "Github Actions",
+        "to": "Built package checks",
+        "kind": "attiva",
+        "data": "Check the library exports in the CI workspace",
+        "cite": ".github/workflows/test.yml:34",
+        "has": "pnpm --filter tailwind-merge test:exports"
+      },
+      {
+        "from": "Github Actions",
+        "to": "Built package checks",
+        "kind": "attiva",
+        "data": "Check the vite plugin exports after the build",
+        "cite": ".github/workflows/test.yml:37",
+        "has": "@tailwind-merge/vite test:exports"
+      },
+      {
+        "from": "Github Actions",
+        "to": "Built package checks",
+        "kind": "attiva",
+        "data": "Check the next plugin exports after the build",
+        "cite": ".github/workflows/test.yml:40",
+        "has": "@tailwind-merge/next test:exports"
+      }
+    ]
+  },
+  {
+    "name": "Load the generated merge runtime in Vite",
+    "area": "funzioni principali",
+    "types": [
+      "tecnico"
+    ],
+    "nodes": [
+      "Vite integration",
+      "Plugin runtime generation"
+    ],
+    "entries": [
+      {
+        "node": "Vite integration",
+        "kind": "comando",
+        "what": "Vite loads a resolved runtime import for a project with a CSS root."
+      }
+    ],
+    "effects": [
+      {
+        "node": "Vite integration",
+        "what": "Vite gets the generated module or the fallback implementation."
+      }
+    ],
+    "arrows": [
+      {
+        "from": "Vite integration",
+        "to": "Plugin runtime generation",
+        "kind": "chiama",
+        "data": "Request generation for the virtual runtime module",
+        "cite": "packages/vite/src/index.ts:355",
+        "has": "session.generation"
+      },
+      {
+        "from": "Plugin runtime generation",
+        "to": "Vite integration",
+        "kind": "trasferisce",
+        "data": "Generated module source when generation succeeds",
+        "cite": "packages/vite/src/index.ts:359",
+        "has": "generated.code"
+      }
+    ]
+  },
+  {
+    "name": "Generate the merge runtime in the Next.js loader",
+    "area": "funzioni principali",
+    "types": [
+      "tecnico"
+    ],
+    "nodes": [
+      "Next.js integration",
+      "Plugin runtime generation"
+    ],
+    "entries": [
+      {
+        "node": "Next.js integration",
+        "kind": "comando",
+        "what": "The Next.js build invokes the runtime loader."
+      }
+    ],
+    "effects": [
+      {
+        "node": "Next.js integration",
+        "what": "The loader returns code and registers dependencies for subsequent builds."
+      }
+    ],
+    "arrows": [
+      {
+        "from": "Next.js integration",
+        "to": "Plugin runtime generation",
+        "kind": "chiama",
+        "data": "Generate the runtime or refresh the existing session",
+        "cite": "packages/next/src/loader.ts:102",
+        "has": "session.refresh()"
+      },
+      {
+        "from": "Plugin runtime generation",
+        "to": "Next.js integration",
+        "kind": "trasferisce",
+        "data": "Module source or fallback code",
+        "cite": "packages/next/src/loader.ts:38",
+        "has": "fallbackModuleCode"
+      }
+    ]
   }
  ],
  "areas": [

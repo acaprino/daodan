@@ -72,7 +72,16 @@
         "codemirror",
         "storybook",
         "jest",
-        "posthog-node"
+        "posthog-node",
+        "dompurify",
+        "i18next",
+        "lodash",
+        "prettier",
+        "react-dom",
+        "sass",
+        "babel",
+        "testinglibrary",
+        "postcss"
       ],
       "start": {
         "command": "rsbuild dev",
@@ -120,7 +129,10 @@
         "node-pty",
         "vercel-ai-sdk",
         "axios",
-        "jest"
+        "jest",
+        "dotenv",
+        "lodash",
+        "zod"
       ],
       "start": {
         "command": "electron .",
@@ -174,7 +186,9 @@
         "yargs",
         "axios",
         "jest",
-        "docker"
+        "docker",
+        "chai",
+        "lodash"
       ],
       "start": null,
       "test": {
@@ -233,7 +247,9 @@
         "typescript",
         "rollup",
         "jest",
-        "js-yaml"
+        "js-yaml",
+        "lodash",
+        "babel"
       ],
       "start": null,
       "test": {
@@ -262,7 +278,8 @@
       "technologies": [
         "typescript",
         "rollup",
-        "jest"
+        "jest",
+        "lodash"
       ],
       "start": null,
       "test": {
@@ -293,7 +310,9 @@
         "graphql",
         "typescript",
         "rollup",
-        "jest"
+        "jest",
+        "postcss",
+        "react-dom"
       ],
       "start": null,
       "test": {
@@ -353,7 +372,10 @@
         "quickjs",
         "rollup",
         "typescript",
-        "jest"
+        "jest",
+        "axios",
+        "chai",
+        "lodash"
       ],
       "start": null,
       "test": {
@@ -380,7 +402,9 @@
       "toolchains": [],
       "technologies": [
         "ohm-js",
-        "jest"
+        "jest",
+        "dotenv",
+        "lodash"
       ],
       "start": null,
       "test": {
@@ -584,7 +608,9 @@
         "express",
         "graphql",
         "grpc",
-        "ws"
+        "ws",
+        "axios",
+        "lodash"
       ],
       "start": {
         "command": "node .",
@@ -610,7 +636,8 @@
       "toolchains": [],
       "technologies": [
         "nodejs",
-        "jest"
+        "jest",
+        "lodash"
       ],
       "start": null,
       "test": {

@@ -163,7 +163,7 @@
       "inside": "Web & Realtime Framework",
       "members": ["libs/ring/src/com/biffweb/ring/impl/server.clj", "libs/ring/src/com/biffweb/ring/impl/middleware.clj", "libs/ring/src/com/biffweb/ring/impl/path.clj"],
       "what": "Jetty virtual-thread server and Reitit router with Fetch-Metadata CSRF protection, encrypted cookie/memory sessions, SSL/HSTS, Muuntaja negotiation, and static resources.",
-      "proof": [{"at": "libs/ring/src/com/biffweb/ring/impl/server.clj:60", "has": "VirtualThreadPool"}, {"at": "libs/ring/src/com/biffweb/ring/impl/middleware.clj:48", "has": "(defn wrap-csrf-protection"}]
+      "proof": [{"at": "libs/ring/src/com/biffweb/ring/impl/server.clj:62", "has": "VirtualThreadPool"}, {"at": "libs/ring/src/com/biffweb/ring/impl/middleware.clj:48", "has": "(defn wrap-csrf-protection"}]
     },
     {
       "name": "Datastar SSE middleware",
@@ -922,7 +922,7 @@
         {"from": "End user", "to": "Chat room page", "data": "page open and message submission", "kind": "attiva", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:220", "has": "@post(el.dataset.action)"},
         {"from": "Chat room page", "to": "jsDelivr", "data": "Datastar client bundle script load", "kind": "usa", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:58", "has": "datastar-script-url"},
         {"from": "Chat room page", "to": "Chat action endpoints", "data": "POST /messages with display name, channel ID, and message text signals", "kind": "chiama", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:342", "has": "send-message-path"},
-        {"from": "Chat action endpoints", "to": "Chat state store", "data": "new message map appended to channel", "kind": "scrive", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:322", "has": "[:channels channel-id :messages]"},
+        {"from": "Chat action endpoints", "to": "Chat state store", "data": "new message map appended to channel", "kind": "scrive", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:323", "has": "[:channels channel-id :messages]"},
         {"from": "Chat state store", "to": "Datastar SSE middleware", "data": "state watch refresh notification", "kind": "attiva", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:410", "has": "(biff.datastar/refresh ctx)"},
         {"from": "Chat state store", "to": "Chat room page", "data": "updated channel messages rendered on SSE re-render", "kind": "legge", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:353", "has": "::state-value @(::state request)"},
         {"from": "Datastar SSE middleware", "to": "Chat room page", "data": "Brotli-compressed datastar-patch-elements HTML fragment", "kind": "trasferisce", "cite": "libs/datastar/src/com/biffweb/datastar/impl.clj:303", "has": "patch-elements-event"},

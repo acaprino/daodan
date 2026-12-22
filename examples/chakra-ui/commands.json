@@ -1935,6 +1935,25 @@
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "what": "Publish packages with Changesets with the dev tag."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "changesets/action@v1",
+        "job": "release",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:46",
+      "has": "changesets/action@v1",
+      "what": "Delegate package publishing to the configured Changesets release command when ready.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2270,6 +2289,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/release.yml:53",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:52",
           "how": "secret"
         }
       ],

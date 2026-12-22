@@ -1104,6 +1104,46 @@
       "has": "snapcraft promote yazi --from-channel latest/candidate --to-channel latest/stable --yes",
       "what": "Promote the candidate snap to stable on full releases.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "draft",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/draft.yml:236",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "nightly",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/draft.yml:272",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release (prerelease).",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2076,6 +2116,25 @@
         }
       ],
       "what": "GitHub Actions token passed to stylua-action for downloading the StyLua binary."
+    },
+    {
+      "name": "SNAPCRAFT_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/publish.yml:60",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:60",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],

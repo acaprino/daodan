@@ -1057,7 +1057,7 @@
      "to": "Custom keyboard shortcuts",
      "data": "stored shortcut",
      "kind": "legge",
-     "cite": "MonitorControl/Support/KeyboardShortcuts.swift:183",
+     "cite": "MonitorControl/Support/KeyboardShortcuts.swift:184",
      "has": "UserDefaults.standard.string(forKey: userDefaultsKey(for: name))"
     },
     {

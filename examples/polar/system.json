@@ -4885,7 +4885,7 @@
      "to": "E-mail templates",
      "data": "template name and values",
      "kind": "chiama",
-     "cite": "server/polar/email/tasks.py:47",
+     "cite": "server/polar/email/tasks.py:48",
      "has": "render_from_json"
     },
     {
@@ -6048,7 +6048,7 @@
      "to": "Stripe jobs",
      "data": "event to handle",
      "kind": "legge",
-     "cite": "server/polar/integrations/stripe/tasks.py:118",
+     "cite": "server/polar/integrations/stripe/tasks.py:119",
      "has": "handle_stripe"
     },
     {

@@ -1059,7 +1059,7 @@
     },
     {
       "kind": "tests",
-      "unit": "yaak-monorepo",
+      "unit": ".@cargo",
       "root": ".",
       "argv": [
         "cargo",
@@ -1119,12 +1119,27 @@
         "yaak-sync",
         "yaak-templates",
         "yaak-tls",
-        "yaak"
+        "yaak",
+        "yaak-rpc",
+        "yaak-rpc-schema",
+        "yaak-core",
+        "yaak-common",
+        "yaak-sse",
+        "yaak-ws",
+        "yaak-wasm",
+        "yaak-api",
+        "yaak-playground",
+        "yaak-fonts",
+        "yaak-license",
+        "yaak-mac-window",
+        "yaak-system-appearance",
+        "yaak-tauri-utils",
+        "yaak-window"
       ]
     },
     {
       "kind": "tests",
-      "unit": "yaak-monorepo",
+      "unit": ".@cargo",
       "root": ".",
       "argv": [
         "cargo",
@@ -1161,16 +1176,50 @@
             "name": "protoc",
             "at": ".github/workflows/ci.yml:54"
           }
-        ],
-        "env": [
-          {
-            "name": "YAAK_TARGET_ARCH",
-            "at": ".github/workflows/ci.yml:61"
-          }
         ]
       },
       "what": "Runs the Rust tests on Windows, without the CLI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "yaak",
+        "yaak-commands",
+        "yaak-database",
+        "yaak-rpc",
+        "yaak-rpc-schema",
+        "yaak-core",
+        "yaak-common",
+        "yaak-crypto",
+        "yaak-filter",
+        "yaak-git",
+        "yaak-grpc",
+        "yaak-http",
+        "yaak-lifecycle",
+        "yaak-mcp",
+        "yaak-models",
+        "yaak-plugins",
+        "yaak-query",
+        "yaak-sse",
+        "yaak-sync",
+        "yaak-templates",
+        "yaak-tls",
+        "yaak-ws",
+        "yaak-wasm",
+        "yaak-api",
+        "yaak-proxy",
+        "yaak-proxy-lib",
+        "yaak-web",
+        "yaak-playground",
+        "yaak-app-client",
+        "yaak-app-proxy",
+        "yaak-fonts",
+        "yaak-license",
+        "yaak-mac-window",
+        "yaak-proxy-helper",
+        "yaak-system-appearance",
+        "yaak-tauri-utils",
+        "yaak-updater",
+        "yaak-window"
+      ]
     },
     {
       "kind": "tests",
@@ -2348,6 +2397,1550 @@
       "port": 9227,
       "port_in": "crates-server/yaak-web/src/config.rs:21",
       "kind": "starts"
+    },
+    {
+      "kind": "debug",
+      "unit": "yaak-monorepo",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "bootstrap"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:21",
+      "has": "Bootstrap",
+      "what": "Runs bootstrap under the VS Code Node debugger to prepare the workspace.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "node",
+        "request": "launch",
+        "name": "Bootstrap",
+        "runtimeExecutable": "npm",
+        "runtimeArgs": [
+          "run",
+          "bootstrap"
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/faker",
+      "root": "plugins-external/faker",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins-external/faker/package.json:13",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/faker plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/faker",
+      "root": "plugins-external/faker",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins-external/faker/package.json:14",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/faker and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/httpsnippet",
+      "root": "plugins-external/httpsnippet",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins-external/httpsnippet/package.json:14",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/httpsnippet and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/mcp-server",
+      "root": "plugins-external/mcp-server",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins-external/mcp-server/package.json:14",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/mcp-server plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/mcp-server",
+      "root": "plugins-external/mcp-server",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins-external/mcp-server/package.json:15",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/mcp-server and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/action-copy-curl",
+      "root": "plugins/action-copy-curl",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/action-copy-curl/package.json:13",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/action-copy-curl plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/action-copy-curl",
+      "root": "plugins/action-copy-curl",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/action-copy-curl/package.json:14",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/action-copy-curl and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/action-copy-grpcurl",
+      "root": "plugins/action-copy-grpcurl",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/action-copy-grpcurl/package.json:13",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/action-copy-grpcurl plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/action-copy-grpcurl",
+      "root": "plugins/action-copy-grpcurl",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/action-copy-grpcurl/package.json:14",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/action-copy-grpcurl and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/action-send-folder",
+      "root": "plugins/action-send-folder",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/action-send-folder/package.json:14",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/action-send-folder and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-apikey",
+      "root": "plugins/auth-apikey",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/auth-apikey/package.json:14",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/auth-apikey and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-aws",
+      "root": "plugins/auth-aws",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/auth-aws/package.json:14",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/auth-aws and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-basic",
+      "root": "plugins/auth-basic",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/auth-basic/package.json:13",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/auth-basic plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-basic",
+      "root": "plugins/auth-basic",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/auth-basic/package.json:14",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/auth-basic and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-bearer",
+      "root": "plugins/auth-bearer",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/auth-bearer/package.json:13",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/auth-bearer plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-bearer",
+      "root": "plugins/auth-bearer",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/auth-bearer/package.json:14",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/auth-bearer and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-digest",
+      "root": "plugins/auth-digest",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/auth-digest/package.json:13",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/auth-digest plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-digest",
+      "root": "plugins/auth-digest",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/auth-digest/package.json:14",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/auth-digest and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-jwt",
+      "root": "plugins/auth-jwt",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/auth-jwt/package.json:14",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/auth-jwt and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-ntlm",
+      "root": "plugins/auth-ntlm",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/auth-ntlm/package.json:13",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/auth-ntlm plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-ntlm",
+      "root": "plugins/auth-ntlm",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/auth-ntlm/package.json:14",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/auth-ntlm and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-oauth1",
+      "root": "plugins/auth-oauth1",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/auth-oauth1/package.json:13",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/auth-oauth1 plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-oauth1",
+      "root": "plugins/auth-oauth1",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/auth-oauth1/package.json:14",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/auth-oauth1 and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-oauth2",
+      "root": "plugins/auth-oauth2",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/auth-oauth2/package.json:13",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/auth-oauth2 plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-oauth2",
+      "root": "plugins/auth-oauth2",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/auth-oauth2/package.json:14",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/auth-oauth2 and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/importer-bruno",
+      "root": "plugins/importer-bruno",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/importer-bruno/package.json:8",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/importer-bruno plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/importer-bruno",
+      "root": "plugins/importer-bruno",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/importer-bruno/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/importer-bruno and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/importer-curl",
+      "root": "plugins/importer-curl",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/importer-curl/package.json:8",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/importer-curl plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/importer-curl",
+      "root": "plugins/importer-curl",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/importer-curl/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/importer-curl and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/importer-insomnia",
+      "root": "plugins/importer-insomnia",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/importer-insomnia/package.json:8",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/importer-insomnia plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/importer-insomnia",
+      "root": "plugins/importer-insomnia",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/importer-insomnia/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/importer-insomnia and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/importer-openapi",
+      "root": "plugins/importer-openapi",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/importer-openapi/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/importer-openapi and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/importer-postman",
+      "root": "plugins/importer-postman",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/importer-postman/package.json:9",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/importer-postman plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/importer-postman",
+      "root": "plugins/importer-postman",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/importer-postman/package.json:10",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/importer-postman and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/importer-postman-environment",
+      "root": "plugins/importer-postman-environment",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/importer-postman-environment/package.json:9",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/importer-postman-environment plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/importer-postman-environment",
+      "root": "plugins/importer-postman-environment",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/importer-postman-environment/package.json:10",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/importer-postman-environment and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/importer-yaak",
+      "root": "plugins/importer-yaak",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/importer-yaak/package.json:8",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/importer-yaak plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/importer-yaak",
+      "root": "plugins/importer-yaak",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/importer-yaak/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/importer-yaak and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-1password",
+      "root": "plugins/template-function-1password",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-1password/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/template-function-1password and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-cookie",
+      "root": "plugins/template-function-cookie",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-cookie/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/template-function-cookie and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-ctx",
+      "root": "plugins/template-function-ctx",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-ctx/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/template-function-ctx and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-encode",
+      "root": "plugins/template-function-encode",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-encode/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/template-function-encode and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-fs",
+      "root": "plugins/template-function-fs",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-fs/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/template-function-fs and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-hash",
+      "root": "plugins/template-function-hash",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-hash/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/template-function-hash and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-json",
+      "root": "plugins/template-function-json",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-json/package.json:10",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/template-function-json plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-json",
+      "root": "plugins/template-function-json",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-json/package.json:11",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/template-function-json and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-prompt",
+      "root": "plugins/template-function-prompt",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-prompt/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/template-function-prompt and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-random",
+      "root": "plugins/template-function-random",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-random/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/template-function-random and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-regex",
+      "root": "plugins/template-function-regex",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-regex/package.json:8",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/template-function-regex plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-regex",
+      "root": "plugins/template-function-regex",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-regex/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/template-function-regex and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-request",
+      "root": "plugins/template-function-request",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-request/package.json:8",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/template-function-request plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-request",
+      "root": "plugins/template-function-request",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-request/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/template-function-request and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-response",
+      "root": "plugins/template-function-response",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-response/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/template-function-response and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-timestamp",
+      "root": "plugins/template-function-timestamp",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-timestamp/package.json:8",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/template-function-timestamp plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-timestamp",
+      "root": "plugins/template-function-timestamp",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-timestamp/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/template-function-timestamp and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-uuid",
+      "root": "plugins/template-function-uuid",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-uuid/package.json:8",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/template-function-uuid plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-uuid",
+      "root": "plugins/template-function-uuid",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-uuid/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/template-function-uuid and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-xml",
+      "root": "plugins/template-function-xml",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-xml/package.json:10",
+      "has": "\"build\":",
+      "what": "Builds the @yaak/template-function-xml plugin with yaakcli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-xml",
+      "root": "plugins/template-function-xml",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/template-function-xml/package.json:11",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/template-function-xml and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/themes-yaak",
+      "root": "plugins/themes-yaak",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/themes-yaak/package.json:9",
+      "has": "\"dev\":",
+      "what": "Watches the sources of @yaak/themes-yaak and rebuilds its bundle and metadata.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates-cli/yaak-cli/src/commands/plugin.rs:146",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:154"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/importer-openapi",
+      "root": "plugins/importer-openapi",
+      "argv": [
+        "npm",
+        "run",
+        "test:roundtrip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/importer-openapi/package.json:11",
+      "has": "\"test:roundtrip\":",
+      "what": "Runs the OpenAPI importer round-trip checks in Node.",
+      "in_daodan": "not measured",
+      "runner": "node"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaakapp-internal/query",
+      "root": "crates/yaak-query",
+      "argv": [
+        "npm",
+        "run",
+        "build:pack"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "crates/yaak-query/package.json:9",
+      "has": "\"build:pack\":",
+      "what": "Runs build-wasm.cjs to package the yaak-query WebAssembly module.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaakapp-internal/templates",
+      "root": "crates/yaak-templates",
+      "argv": [
+        "npm",
+        "run",
+        "build:pack"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "crates/yaak-templates/package.json:9",
+      "has": "\"build:pack\":",
+      "what": "Runs build-wasm.cjs to package the yaak-templates WebAssembly module.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaakapp-internal/wasm",
+      "root": "crates/yaak-wasm",
+      "argv": [
+        "npm",
+        "run",
+        "build:pack"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "crates/yaak-wasm/package.json:9",
+      "has": "\"build:pack\":",
+      "what": "Runs build-wasm.cjs to package the yaak-wasm WebAssembly module.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaakapp-internal/plugin-runtime",
+      "root": "packages/plugin-runtime",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/plugin-runtime/package.json:5",
+      "has": "\"build\":",
+      "what": "Builds the plugin runtime through its parallel build tasks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaakapp-internal/plugin-runtime",
+      "root": "packages/plugin-runtime",
+      "argv": [
+        "npm",
+        "run",
+        "build:main"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/plugin-runtime/package.json:6",
+      "has": "\"build:main\":",
+      "what": "Bundles the plugin runtime entry point with esbuild.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaakapp/api",
+      "root": "packages/plugin-runtime-types",
+      "argv": [
+        "npm",
+        "run",
+        "build:tsc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/plugin-runtime-types/package.json:26",
+      "has": "\"build:tsc\":",
+      "what": "Compiles the runtime types with TypeScript.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaakapp/api",
+      "root": "packages/plugin-runtime-types",
+      "argv": [
+        "npm",
+        "run",
+        "build:copy-types"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/plugin-runtime-types/package.json:27",
+      "has": "\"build:copy-types\":",
+      "what": "Copies the generated plugin and serialization bindings into the types package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@yaakapp/api",
+      "root": "packages/plugin-runtime-types",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish-npm",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-api-npm.yml:60",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "tauri-apps/tauri-action@v0",
+        "job": "build-artifacts",
+        "step": 16,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-app.yml:190",
+      "has": "tauri-apps/tauri-action@v0",
+      "what": "Attach Tauri builds to the GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "build-artifacts",
+        "step": 18,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-app.yml:249",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "build-artifacts",
+        "step": 19,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-app.yml:282",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "build-proxy",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-app.yml:475",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@yaakapp/cli-darwin-arm64",
+      "root": "npm/cli-darwin-arm64",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish-npm",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-cli-npm.yml:194",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@yaakapp/cli-darwin-x64",
+      "root": "npm/cli-darwin-x64",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish-npm",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-cli-npm.yml:198",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@yaakapp/cli-linux-arm64",
+      "root": "npm/cli-linux-arm64",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish-npm",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-cli-npm.yml:202",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@yaakapp/cli-linux-x64",
+      "root": "npm/cli-linux-x64",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish-npm",
+        "step": 8
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-cli-npm.yml:206",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@yaakapp/cli-win32-arm64",
+      "root": "npm/cli-win32-arm64",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish-npm",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-cli-npm.yml:210",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@yaakapp/cli-win32-x64",
+      "root": "npm/cli-win32-x64",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish-npm",
+        "step": 10
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-cli-npm.yml:214",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@yaakapp/cli",
+      "root": "npm/cli",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish-npm",
+        "step": 11
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-cli-npm.yml:218",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v6",
+        "job": "build",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-web-image.yml:56",
+      "has": "docker/build-push-action@v6",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4",
+        "job": "deploy",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sponsors.yml:41",
+      "has": "JamesIves/github-pages-deploy-action@v4",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2387,6 +3980,21 @@
           "where": "ci",
           "at": ".github/workflows/release-web-image.yml:52",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:237",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:262",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:463",
+          "how": "secret"
         }
       ],
       "what": "Token given to the setup-protoc action, to the Tauri release action, to `gh release upload` and to the registry login of the web image."
@@ -2399,7 +4007,6 @@
       ],
       "used_for": [
         "prepares",
-        "tests",
         "release"
       ],
       "read_in": [
@@ -2979,6 +4586,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/release-app.yml:380",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:194",
           "how": "secret"
         }
       ],
@@ -3963,6 +5575,54 @@
         }
       ],
       "what": "Personal access token used by the scheduled sponsors workflow to fetch GitHub Sponsors and update README.md."
+    },
+    {
+      "name": "TAURI_PRIVATE_KEY",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release-app.yml:196",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:196",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:266",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "TAURI_KEY_PASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release-app.yml:197",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:197",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:267",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [

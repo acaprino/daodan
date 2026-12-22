@@ -626,6 +626,44 @@
       "why": "No debug launcher is declared; Python's documented debugpy attachment runs src/backend/main.py under a debugger.",
       "what": "Start the Flask desktop example app with Python debugpy listening on port 5678.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pypa/gh-action-pypi-publish@release/v1",
+        "job": "publish",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:72",
+      "has": "pypa/gh-action-pypi-publish@release/v1",
+      "what": "Publish the Python distributions to a package index.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "twine",
+        "upload",
+        "dist/*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/contributing/release.md:79",
+      "has": "twine upload dist/*",
+      "what": "Upload the release distributions.",
+      "in_daodan": "not measured",
+      "from_docs": true
     }
   ],
   "environment": [

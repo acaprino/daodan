@@ -22,7 +22,9 @@
         "rust",
         "cargo",
         "tokio",
-        "rusqlite"
+        "rusqlite",
+        "serde-json",
+        "tempfile-rust"
       ],
       "runnable": false,
       "description": "Orchestrates sending, importing and plugin events on top of the models, templates and HTTP engine.",
@@ -77,7 +79,9 @@
         "rust",
         "cargo",
         "tokio",
-        "rusqlite"
+        "rusqlite",
+        "serde-json",
+        "tempfile-rust"
       ],
       "runnable": false,
       "description": "Command handlers of the RPC surface, written against a host trait instead of a particular host.",
@@ -104,7 +108,8 @@
       "technologies": [
         "rust",
         "cargo",
-        "tokio"
+        "tokio",
+        "serde-json"
       ],
       "runnable": false,
       "description": "Shared helpers: subprocess commands, data directories, platform detection and serde utilities.",
@@ -159,7 +164,9 @@
         "rust",
         "cargo",
         "chacha20poly1305",
-        "keyring"
+        "keyring",
+        "serde",
+        "tempfile-rust"
       ],
       "runnable": false,
       "description": "Encryption of workspace secrets with master and per-workspace keys.",
@@ -185,7 +192,8 @@
       ],
       "technologies": [
         "rust",
-        "cargo"
+        "cargo",
+        "serde-json"
       ],
       "runnable": false,
       "description": "JSONPath and XPath filtering of response text.",
@@ -215,7 +223,10 @@
         "cargo",
         "git2",
         "tokio",
-        "ts-rs"
+        "ts-rs",
+        "serde",
+        "serde-json",
+        "tempfile-rust"
       ],
       "runnable": false,
       "description": "Git operations (clone, commit, branch, push, pull) for synced workspaces.",
@@ -245,7 +256,9 @@
         "tonic",
         "prost",
         "tokio",
-        "ts-rs"
+        "ts-rs",
+        "serde",
+        "serde-json"
       ],
       "runnable": false,
       "description": "gRPC client with reflection and dynamic messages.",
@@ -273,7 +286,10 @@
         "rust",
         "cargo",
         "reqwest",
-        "tokio"
+        "tokio",
+        "serde",
+        "serde-json",
+        "tempfile-rust"
       ],
       "runnable": false,
       "description": "The HTTP send engine: client, cookies, DNS and decompression.",
@@ -328,7 +344,10 @@
         "cargo",
         "rmcp",
         "hyper",
-        "tokio"
+        "tokio",
+        "serde",
+        "serde-json",
+        "reqwest"
       ],
       "runnable": false,
       "description": "Yaak's MCP server tools and their stdio and streamable HTTP transports, served by the CLI.",
@@ -360,7 +379,9 @@
         "rusqlite",
         "r2d2",
         "sqlite",
-        "ts-rs"
+        "ts-rs",
+        "serde",
+        "serde-json"
       ],
       "runnable": false,
       "description": "The SQLite data model of Yaak: migrations, queries and blob storage.",
@@ -391,7 +412,10 @@
         "tokio",
         "tokio-tungstenite",
         "reqwest",
-        "ts-rs"
+        "ts-rs",
+        "keyring",
+        "serde",
+        "serde-json"
       ],
       "runnable": false,
       "description": "Plugin manager that starts the Node plugin runtime and exchanges events with plugins.",
@@ -420,7 +444,9 @@
         "cargo",
         "hyper",
         "rustls",
-        "tokio"
+        "tokio",
+        "reqwest",
+        "tempfile-rust"
       ],
       "runnable": false,
       "description": "The intercepting HTTP/HTTPS proxy engine with certificate generation and body decoding.",
@@ -449,7 +475,9 @@
         "cargo",
         "wasm-bindgen",
         "wasm-pack",
-        "ts-rs"
+        "ts-rs",
+        "serde",
+        "serde-json"
       ],
       "runnable": false,
       "description": "The search query language of Yaak and Yaak Proxy, also compiled to wasm.",
@@ -477,7 +505,8 @@
       "technologies": [
         "rust",
         "cargo",
-        "ts-rs"
+        "ts-rs",
+        "serde"
       ],
       "runnable": false,
       "description": "Server-sent events parsing.",
@@ -507,7 +536,10 @@
         "cargo",
         "notify",
         "tokio",
-        "ts-rs"
+        "ts-rs",
+        "serde",
+        "serde-json",
+        "tempfile-rust"
       ],
       "runnable": false,
       "description": "Synchronises workspaces with a directory on disk and watches it for changes.",
@@ -537,7 +569,9 @@
         "wasm-bindgen",
         "wasm-pack",
         "tokio",
-        "ts-rs"
+        "ts-rs",
+        "serde",
+        "serde-json"
       ],
       "runnable": false,
       "description": "Parser and renderer of Yaak's template language, also compiled to wasm.",
@@ -564,7 +598,8 @@
       "technologies": [
         "rust",
         "cargo",
-        "rustls"
+        "rustls",
+        "serde"
       ],
       "runnable": false,
       "description": "TLS configuration: certificate verification and client certificates.",
@@ -593,7 +628,9 @@
         "cargo",
         "wasm-bindgen",
         "wasm-pack",
-        "sqlite"
+        "sqlite",
+        "serde",
+        "serde-json"
       ],
       "runnable": false,
       "description": "The desktop's model layer compiled to wasm for a browser tab, over SQLite in IndexedDB.",
@@ -622,7 +659,9 @@
         "rust",
         "cargo",
         "tokio-tungstenite",
-        "tokio"
+        "tokio",
+        "serde",
+        "serde-json"
       ],
       "runnable": false,
       "description": "WebSocket connections and their rendering.",
@@ -651,7 +690,10 @@
         "cargo",
         "rusqlite",
         "r2d2",
-        "sqlcipher"
+        "sqlcipher",
+        "serde",
+        "serde-json",
+        "tempfile-rust"
       ],
       "runnable": false,
       "description": "SQLite connection pool, migrations and database encryption shared by the stores.",
@@ -678,7 +720,9 @@
       "technologies": [
         "rust",
         "cargo",
-        "ts-rs"
+        "ts-rs",
+        "serde",
+        "serde-json"
       ],
       "runnable": false,
       "description": "The RPC envelope and router the hosts use to dispatch app commands.",
@@ -706,7 +750,8 @@
       "technologies": [
         "rust",
         "cargo",
-        "ts-rs"
+        "ts-rs",
+        "serde"
       ],
       "runnable": false,
       "description": "The wire schema of the app's RPC surface: command names, requests and responses.",
@@ -741,7 +786,11 @@
         "rustls",
         "tonic",
         "tokio",
-        "ts-rs"
+        "ts-rs",
+        "reqwest",
+        "serde",
+        "serde-json",
+        "tempfile-rust"
       ],
       "runnable": false,
       "description": "The engine of Yaak Proxy: flow capture, storage, control and its RPC commands.",
@@ -773,7 +822,10 @@
         "clap",
         "tokio",
         "tower-http",
-        "ts-rs"
+        "ts-rs",
+        "serde",
+        "serde-json",
+        "tempfile-rust"
       ],
       "start": {
         "command": "yaak-web --serve /srv",
@@ -810,7 +862,9 @@
         "axum",
         "clap",
         "tokio",
-        "tower-http"
+        "tower-http",
+        "serde",
+        "serde-json"
       ],
       "runnable": false,
       "description": "A small disposable demo API (yaak.run) for trying Yaak against.",
@@ -841,7 +895,10 @@
         "keyring",
         "reqwest",
         "rmcp",
-        "tokio"
+        "tokio",
+        "serde",
+        "serde-json",
+        "tempfile-rust"
       ],
       "runnable": true,
       "description": "The yaak command line: sends requests, manages workspaces and plugins, and serves MCP.",
@@ -883,7 +940,10 @@
         "tokio",
         "tokio-tungstenite",
         "notify",
-        "ts-rs"
+        "ts-rs",
+        "reqwest",
+        "serde",
+        "serde-json"
       ],
       "start": {
         "command": "npm run client:dev",
@@ -926,7 +986,8 @@
         "tauri",
         "tauri-plugin-updater",
         "tauri-plugin-dialog",
-        "tokio"
+        "tokio",
+        "serde-json"
       ],
       "start": {
         "command": "npm run proxy:dev",
@@ -962,7 +1023,8 @@
         "rust",
         "cargo",
         "tauri",
-        "ts-rs"
+        "ts-rs",
+        "serde"
       ],
       "runnable": false,
       "description": "Tauri plugin that lists the system fonts.",
@@ -992,7 +1054,9 @@
         "cargo",
         "tauri",
         "reqwest",
-        "ts-rs"
+        "ts-rs",
+        "serde",
+        "serde-json"
       ],
       "runnable": false,
       "description": "Tauri plugin that checks, activates and deactivates the Yaak licence.",
@@ -1048,7 +1112,10 @@
       "technologies": [
         "rust",
         "cargo",
-        "ts-rs"
+        "ts-rs",
+        "serde",
+        "serde-json",
+        "tempfile-rust"
       ],
       "runnable": true,
       "description": "Yaak Proxy's privileged macOS launchd daemon that sets the system web proxy, plus its protocol library.",
@@ -1133,7 +1200,9 @@
         "tauri",
         "tauri-plugin-updater",
         "tokio",
-        "ts-rs"
+        "ts-rs",
+        "serde",
+        "serde-json"
       ],
       "runnable": false,
       "description": "The update flow shared by Yaak and Yaak Proxy.",
@@ -1161,7 +1230,9 @@
         "rust",
         "cargo",
         "tauri",
-        "tokio"
+        "tokio",
+        "serde",
+        "serde-json"
       ],
       "runnable": false,
       "description": "Window creation and window state persistence for the Tauri apps.",
@@ -1206,7 +1277,9 @@
         "tailwind",
         "tauri-cli",
         "npm-run-all",
-        "wasm-pack"
+        "wasm-pack",
+        "postcss",
+        "vite"
       ],
       "start": {
         "command": "npm run start",
@@ -1252,7 +1325,11 @@
         "codemirror",
         "tailwind",
         "tauri-api",
-        "motion"
+        "motion",
+        "tauri",
+        "react-dom",
+        "rollup",
+        "vite"
       ],
       "start": {
         "command": "vp dev --force",
@@ -1296,7 +1373,11 @@
         "jotai",
         "tailwind",
         "tauri-api",
-        "motion"
+        "motion",
+        "tauri",
+        "react-dom",
+        "typescript",
+        "vite"
       ],
       "start": {
         "command": "vp dev --force",
@@ -1386,7 +1467,8 @@
         "typescript",
         "tauri-api",
         "shared-worker",
-        "indexeddb"
+        "indexeddb",
+        "tauri"
       ],
       "runnable": false,
       "description": "Platform host for the frontend: Tauri on desktop, an IndexedDB worker host in the browser.",
@@ -1499,7 +1581,8 @@
       ],
       "technologies": [
         "typescript",
-        "tauri-api"
+        "tauri-api",
+        "tauri"
       ],
       "runnable": false,
       "description": "Theme and appearance handling for the frontends.",
@@ -1613,7 +1696,8 @@
         "typescript",
         "yaakcli",
         "modelcontextprotocol-sdk",
-        "zod"
+        "zod",
+        "honojs"
       ],
       "runnable": false,
       "description": "Exposes Yaak functionality via Model Context Protocol.",
@@ -3287,6 +3371,24 @@
       "category": "support",
       "kind": "config",
       "surfaces": []
+    },
+    {
+      "name": null,
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo"
+      ],
+      "runnable": false,
+      "description": "Cargo workspace for Yaak libraries, server, CLI and desktop crates. It declares shared dependencies and build profiles.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -4276,6 +4378,642 @@
       ],
       "note": "Rust spawns the bundled Node runtime with HOST and PORT; it connects back to the plugin websocket server",
       "via": "child process over websocket"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:4"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-commands",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:5"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-database",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-rpc",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:8"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-rpc-schema",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:9"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-core",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:11"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-common",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:12"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-crypto",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:13"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-filter",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:14"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-git",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:15"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-grpc",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:16"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-http",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:17"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-lifecycle",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:18"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-mcp",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:19"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-models",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:20"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-plugins",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:21"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-query",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:22"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-sse",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:23"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-sync",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:24"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-templates",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:25"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-tls",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:26"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-ws",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:27"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-wasm",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:28"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-api",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:29"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-proxy",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:30"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-proxy-lib",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:32"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-web",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:34"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-playground",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:35"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-cli",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:37"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-app-client",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:39"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-app-proxy",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:40"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-fonts",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:41"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-license",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:42"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-mac-window",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:43"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-proxy-helper",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:44"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-system-appearance",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:45"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-tauri-utils",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:46"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-updater",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:47"
+    },
+    {
+      "from": ".@cargo",
+      "to": "yaak-window",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:48"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/ui",
+      "kind": "workspace-member",
+      "at": "package.json:10"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/theme",
+      "kind": "workspace-member",
+      "at": "package.json:11"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/tailwind-config",
+      "kind": "workspace-member",
+      "at": "package.json:12"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/model-store",
+      "kind": "workspace-member",
+      "at": "package.json:13"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/lib",
+      "kind": "workspace-member",
+      "at": "package.json:14"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/platform",
+      "kind": "workspace-member",
+      "at": "package.json:15"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/plugin-runtime",
+      "kind": "workspace-member",
+      "at": "package.json:16"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp/api",
+      "kind": "workspace-member",
+      "at": "package.json:17"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/mcp-server",
+      "kind": "workspace-member",
+      "at": "package.json:18"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/faker",
+      "kind": "workspace-member",
+      "at": "package.json:19"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/httpsnippet",
+      "kind": "workspace-member",
+      "at": "package.json:20"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/action-copy-curl",
+      "kind": "workspace-member",
+      "at": "package.json:21"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/action-copy-grpcurl",
+      "kind": "workspace-member",
+      "at": "package.json:22"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/action-send-folder",
+      "kind": "workspace-member",
+      "at": "package.json:23"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/auth-apikey",
+      "kind": "workspace-member",
+      "at": "package.json:24"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/auth-aws",
+      "kind": "workspace-member",
+      "at": "package.json:25"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/auth-basic",
+      "kind": "workspace-member",
+      "at": "package.json:26"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/auth-bearer",
+      "kind": "workspace-member",
+      "at": "package.json:27"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/auth-digest",
+      "kind": "workspace-member",
+      "at": "package.json:28"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/auth-jwt",
+      "kind": "workspace-member",
+      "at": "package.json:29"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/auth-ntlm",
+      "kind": "workspace-member",
+      "at": "package.json:30"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/auth-oauth2",
+      "kind": "workspace-member",
+      "at": "package.json:31"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/auth-oauth1",
+      "kind": "workspace-member",
+      "at": "package.json:32"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/importer-bruno",
+      "kind": "workspace-member",
+      "at": "package.json:33"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/importer-curl",
+      "kind": "workspace-member",
+      "at": "package.json:34"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/importer-insomnia",
+      "kind": "workspace-member",
+      "at": "package.json:35"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/importer-openapi",
+      "kind": "workspace-member",
+      "at": "package.json:36"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/importer-postman",
+      "kind": "workspace-member",
+      "at": "package.json:37"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/importer-postman-environment",
+      "kind": "workspace-member",
+      "at": "package.json:38"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/importer-yaak",
+      "kind": "workspace-member",
+      "at": "package.json:39"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/template-function-1password",
+      "kind": "workspace-member",
+      "at": "package.json:40"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/template-function-cookie",
+      "kind": "workspace-member",
+      "at": "package.json:41"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/template-function-ctx",
+      "kind": "workspace-member",
+      "at": "package.json:42"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/template-function-encode",
+      "kind": "workspace-member",
+      "at": "package.json:43"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/template-function-fs",
+      "kind": "workspace-member",
+      "at": "package.json:44"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/template-function-hash",
+      "kind": "workspace-member",
+      "at": "package.json:45"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/template-function-json",
+      "kind": "workspace-member",
+      "at": "package.json:46"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/template-function-prompt",
+      "kind": "workspace-member",
+      "at": "package.json:47"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/template-function-random",
+      "kind": "workspace-member",
+      "at": "package.json:48"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/template-function-regex",
+      "kind": "workspace-member",
+      "at": "package.json:49"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/template-function-timestamp",
+      "kind": "workspace-member",
+      "at": "package.json:50"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/template-function-uuid",
+      "kind": "workspace-member",
+      "at": "package.json:51"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/template-function-xml",
+      "kind": "workspace-member",
+      "at": "package.json:52"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/template-function-request",
+      "kind": "workspace-member",
+      "at": "package.json:53"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/template-function-response",
+      "kind": "workspace-member",
+      "at": "package.json:54"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaak/themes-yaak",
+      "kind": "workspace-member",
+      "at": "package.json:55"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/tauri-client",
+      "kind": "workspace-member",
+      "at": "package.json:56"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/tauri-proxy",
+      "kind": "workspace-member",
+      "at": "package.json:57"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/fonts",
+      "kind": "workspace-member",
+      "at": "package.json:58"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/license",
+      "kind": "workspace-member",
+      "at": "package.json:59"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/mac-window",
+      "kind": "workspace-member",
+      "at": "package.json:60"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/tauri-updater",
+      "kind": "workspace-member",
+      "at": "package.json:61"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/rpc-schema",
+      "kind": "workspace-member",
+      "at": "package.json:62"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/crypto",
+      "kind": "workspace-member",
+      "at": "package.json:63"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/git",
+      "kind": "workspace-member",
+      "at": "package.json:64"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/models",
+      "kind": "workspace-member",
+      "at": "package.json:65"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/plugins",
+      "kind": "workspace-member",
+      "at": "package.json:66"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/query",
+      "kind": "workspace-member",
+      "at": "package.json:67"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/sse",
+      "kind": "workspace-member",
+      "at": "package.json:68"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/sync",
+      "kind": "workspace-member",
+      "at": "package.json:69"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/templates",
+      "kind": "workspace-member",
+      "at": "package.json:70"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/wasm",
+      "kind": "workspace-member",
+      "at": "package.json:71"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/ws",
+      "kind": "workspace-member",
+      "at": "package.json:72"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/proxy-lib",
+      "kind": "workspace-member",
+      "at": "package.json:73"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp-internal/web",
+      "kind": "workspace-member",
+      "at": "package.json:74"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp/yaak-client",
+      "kind": "workspace-member",
+      "at": "package.json:75"
+    },
+    {
+      "from": "yaak-monorepo",
+      "to": "@yaakapp/yaak-proxy",
+      "kind": "workspace-member",
+      "at": "package.json:76"
     }
   ],
   "externals": [

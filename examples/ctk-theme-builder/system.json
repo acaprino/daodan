@@ -458,7 +458,7 @@
    "what": "Theme JSON files in ~/CTkThemeBuilder/themes (the theme_json_dir preference), seeded from user_themes/ and assets/themes/.",
    "proof": [
     {
-     "at": "ctk_tb/paths.py:23",
+     "at": "ctk_tb/paths.py:24",
      "has": "THEMES_DIR = USER_DATA_HOME / \"themes\""
     }
    ]
@@ -474,7 +474,7 @@
    "what": "Per-theme palette JSON files in ~/CTkThemeBuilder/palettes, seeded from assets/palettes/.",
    "proof": [
     {
-     "at": "ctk_tb/paths.py:24",
+     "at": "ctk_tb/paths.py:25",
      "has": "PALETTES_DIR = USER_DATA_HOME / \"palettes\""
     }
    ]
@@ -491,7 +491,7 @@
    "what": "~/CTkThemeBuilder/tmp: the working copy of the open theme and palette, and the QA app started and stop marker files.",
    "proof": [
     {
-     "at": "ctk_tb/paths.py:26",
+     "at": "ctk_tb/paths.py:27",
      "has": "TMP_DIR = USER_DATA_HOME / \"tmp\""
     },
     {

@@ -32,7 +32,8 @@
         "shoutrrr",
         "mcp-go-sdk",
         "goreleaser",
-        "docker"
+        "docker",
+        "testify"
       ],
       "start": {
         "command": "go run -tags development . serve --http 0.0.0.0:8090",
@@ -75,7 +76,11 @@
         "nanostores",
         "pocketbase-js-sdk",
         "biome",
-        "bun"
+        "bun",
+        "react-dom",
+        "valibot",
+        "biomejs",
+        "typescript"
       ],
       "start": {
         "command": "bun run dev --host 0.0.0.0",

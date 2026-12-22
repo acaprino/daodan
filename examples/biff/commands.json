@@ -900,6 +900,22 @@
       "configured_in": "libs/xtdb/tests.edn:1",
       "what": "Runs the 8 Kaocha unit tests of com.biffweb/xtdb.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "publish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/tasks.clj:20",
+      "has": "\"publish\"",
+      "what": "Publish all libraries to Clojars with the root task. The local-only build uses a different option.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

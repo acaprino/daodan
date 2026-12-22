@@ -2062,7 +2062,7 @@
      "to": "Subsonic-compatible server",
      "data": "star or unstar request",
      "kind": "chiama",
-     "cite": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:347",
+     "cite": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:346",
      "has": "s.client.Star(subParams)"
     }
    ],

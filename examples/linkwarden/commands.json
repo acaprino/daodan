@@ -4151,6 +4151,49 @@
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "what": "Submit the android build when submission is selected."
+    },
+    {
+      "kind": "debug",
+      "unit": "Linkwarden for Safari",
+      "root": "apps/extension/safari/Linkwarden",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/extension/safari/Linkwarden/Linkwarden.xcodeproj/xcshareddata/xcschemes/Linkwarden.xcscheme:35",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches Linkwarden for Safari for macOS under LLDB with the Linkwarden scheme and Release configuration.",
+      "in_daodan": "not measured",
+      "interface": "Safari macOS wrapper",
+      "surface": "desktop",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Linkwarden.xcodeproj",
+        "scheme": "Linkwarden",
+        "configuration": "Release",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "@linkwarden/mobile",
+      "root": "apps/mobile",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "apk",
+        "step": 9,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mobile-release.yml:216",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -7793,6 +7836,25 @@
         }
       ],
       "what": "App Store Connect API issuer UUID passed to xcodebuild archive and exportArchive."
+    },
+    {
+      "name": "BUILDS_RELEASE_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/mobile-release.yml:212",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/mobile-release.yml:212",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [
@@ -8158,12 +8220,6 @@
     },
     {
       "class": "no_debug",
-      "unit": "Linkwarden for Safari",
-      "what": "No CLI debug command for Linkwarden for Safari",
-      "why": "Debugging is launched interactively in Xcode on macOS."
-    },
-    {
-      "class": "no_debug",
       "unit": "Linkwarden Extension",
       "what": "No CLI debug command for Linkwarden Extension",
       "why": "Safari Web Extensions are debugged interactively via Safari Web Inspector and Xcode."
@@ -8207,8 +8263,8 @@
     {
       "class": "other_kind",
       "unit": "@linkwarden/mobile",
-      "what": "lint (apps/mobile/package.json:15), and gh release create (.github/workflows/mobile-release.yml:216)",
-      "why": "Lint and creation of a GitHub release."
+      "what": "lint (apps/mobile/package.json:15)",
+      "why": "Linting is a static check."
     },
     {
       "class": "other_kind",

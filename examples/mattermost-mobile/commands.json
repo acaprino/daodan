@@ -2206,6 +2206,127 @@
         "Mattermost",
         "mattermost-mobile"
       ]
+    },
+    {
+      "kind": "debug",
+      "unit": "Mattermost",
+      "root": "ios",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ios/Mattermost.xcodeproj/xcshareddata/xcschemes/Mattermost.xcscheme:82",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches Mattermost for iOS under LLDB with the Mattermost scheme and Debug configuration.",
+      "in_daodan": "not measured",
+      "interface": "Mobile app",
+      "surface": "ios",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Mattermost.xcodeproj",
+        "scheme": "Mattermost",
+        "configuration": "Debug",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "fastlane",
+      "root": "fastlane",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "bundle exec fastlane android deploy",
+        "job": "build-and-deploy-android-beta",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-android-beta.yml:60",
+      "has": "bundle exec fastlane android deploy",
+      "what": "Deploy the Android distribution via Fastlane.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "fastlane",
+      "root": "fastlane",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "bundle exec fastlane android deploy",
+        "job": "build-and-deploy-android-release",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-android-release.yml:59",
+      "has": "bundle exec fastlane android deploy",
+      "what": "Deploy the Android distribution via Fastlane.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "fastlane",
+      "root": "fastlane",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "bundle exec fastlane ios deploy",
+        "job": "build-and-deploy-ios-beta",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ios-beta.yml:118",
+      "has": "bundle exec fastlane ios deploy",
+      "what": "Deploy the iOS distribution via Fastlane.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "fastlane",
+      "root": "fastlane",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "bundle exec fastlane ios deploy",
+        "job": "build-and-deploy-ios-release",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ios-release.yml:70",
+      "has": "bundle exec fastlane ios deploy",
+      "what": "Deploy the iOS distribution via Fastlane.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "release",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/github-release.yml:234",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -7467,6 +7588,327 @@
         }
       ],
       "what": "Named by the template and read by no file."
+    },
+    {
+      "name": "MM_MOBILE_BETA_MATTERMOST_WEBHOOK_URL",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build-android-beta.yml:51",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-android-beta.yml:51",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-beta.yml:104",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "MM_MOBILE_SENTRY_AUTH_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build-android-beta.yml:52",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-android-beta.yml:52",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-android-release.yml:51",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-beta.yml:111",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-release.yml:63",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "MM_MOBILE_BETA_SENTRY_DSN_ANDROID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build-android-beta.yml:53",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-android-beta.yml:53",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "MM_MOBILE_RELEASE_MATTERMOST_WEBHOOK_URL",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build-android-release.yml:50",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-android-release.yml:50",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-release.yml:56",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "MM_MOBILE_RELEASE_SENTRY_DSN_ANDROID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build-android-release.yml:52",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-android-release.yml:52",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "MM_MOBILE_FASTLANE_TEAM_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build-ios-beta.yml:105",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-beta.yml:105",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-release.yml:57",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "MM_MOBILE_IOS_API_ISSUER_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build-ios-beta.yml:106",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-beta.yml:106",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-release.yml:58",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "MM_MOBILE_IOS_API_KEY",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build-ios-beta.yml:107",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-beta.yml:107",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-release.yml:59",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "MM_MOBILE_IOS_API_KEY_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build-ios-beta.yml:108",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-beta.yml:108",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-release.yml:60",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "MM_MOBILE_MATCH_GIT_URL",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build-ios-beta.yml:109",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-beta.yml:109",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-release.yml:61",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "MM_MOBILE_MATCH_PASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build-ios-beta.yml:110",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-beta.yml:110",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-release.yml:62",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "MM_MOBILE_BETA_SENTRY_DSN_IOS",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build-ios-beta.yml:112",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-beta.yml:112",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "MM_MOBILE_RELEASE_SENTRY_DSN_IOS",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build-ios-release.yml:64",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ios-release.yml:64",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "MM_MOBILE_GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/github-release.yml:232",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/github-release.yml:232",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [
@@ -7705,20 +8147,14 @@
     {
       "class": "no_debug",
       "unit": "mattermost-mobile",
-      "what": "no debug configuration",
-      "why": "nothing declares one, and the debugger of React Native opens from the running app"
+      "what": "No separate React Native debugger profile.",
+      "why": "The Xcode scheme debugs the native iOS target. The React Native debugger opens from the running app."
     },
     {
       "class": "no_debug",
       "unit": ":app",
       "what": "no debug configuration",
       "why": "nothing declares one; Android Studio attaches from its own window"
-    },
-    {
-      "class": "no_debug",
-      "unit": "Mattermost",
-      "what": "no debug configuration",
-      "why": "nothing declares one besides the Xcode schemes, which have no command words"
     },
     {
       "class": "other_kind",

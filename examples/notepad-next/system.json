@@ -1265,7 +1265,7 @@
      "to": "Session manager",
      "data": "content of a saved file still on disk",
      "kind": "legge",
-     "cite": "src/SessionManager.cpp:267",
+     "cite": "src/SessionManager.cpp:268",
      "has": "ScintillaNext::fromFile(filePath)"
     },
     {

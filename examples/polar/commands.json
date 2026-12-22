@@ -1298,7 +1298,7 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "dev/docker/docker-compose.dev.yml:7",
+      "declared_in": "dev/docker/docker-compose.dev.yml:5",
       "has": "dev docker up",
       "ports": [
         {
@@ -4503,7 +4503,7 @@
       },
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": ".zed/debug.json:20",
+      "declared_in": ".zed/debug.json:19",
       "has": "pytest: All Tests",
       "what": "Debugs all the tests in Zed.",
       "in_daodan": "not measured"
@@ -4540,6 +4540,707 @@
       "why": "The start runs Next.js on Node, and node --inspect opens the debug port of that process.",
       "what": "Starts the web app with the Node debugger.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "polar@server",
+      "root": "server",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/.vscode/launch.json:8",
+      "has": "Polar (Server)",
+      "what": "Requests both the API and Worker sessions in a VS Code compound profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "compound",
+        "name": "Polar (Server)",
+        "configurations": [
+          "API",
+          "Worker"
+        ],
+        "stopAll": true
+      },
+      "note": "The launch file defines API only. The Worker configuration referenced by this compound is missing."
+    },
+    {
+      "kind": "builds",
+      "unit": "@polar-sh/cli",
+      "root": "clients/packages/cli",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:binary:darwin-arm64"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/cli/package.json:24",
+      "has": "\"build:binary:darwin-arm64\":",
+      "what": "Compiles the Polar CLI as a standalone darwin-arm64 executable with Bun.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@polar-sh/cli",
+      "root": "clients/packages/cli",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:binary:darwin-x64"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/cli/package.json:25",
+      "has": "\"build:binary:darwin-x64\":",
+      "what": "Compiles the Polar CLI as a standalone darwin-x64 executable with Bun.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@polar-sh/cli",
+      "root": "clients/packages/cli",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:binary:linux-x64"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/cli/package.json:26",
+      "has": "\"build:binary:linux-x64\":",
+      "what": "Compiles the Polar CLI as a standalone linux-x64 executable with Bun.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@polar-sh/cli",
+      "root": "clients/packages/cli",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:binary:linux-arm64"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/cli/package.json:27",
+      "has": "\"build:binary:linux-arm64\":",
+      "what": "Compiles the Polar CLI as a standalone linux-arm64 executable with Bun.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@polar-sh/cli",
+      "root": "clients/packages/cli",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:binary:windows-x64"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/cli/package.json:28",
+      "has": "\"build:binary:windows-x64\":",
+      "what": "Compiles the Polar CLI as a standalone windows-x64 executable with Bun.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@polar-sh/better-auth",
+      "root": "clients/adapters/better-auth",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/better-auth/package.json:41",
+      "has": "\"test:watch\":",
+      "what": "Watches the tests of @polar-sh/better-auth with Vitest.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "tests",
+      "unit": "@polar-sh/nuxt",
+      "root": "clients/adapters/nuxt",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/nuxt/package.json:44",
+      "has": "\"test:watch\":",
+      "what": "Watches the tests of @polar-sh/nuxt with Vitest.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "tests",
+      "unit": "@polar-sh/currency",
+      "root": "clients/packages/currency",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/currency/package.json:22",
+      "has": "\"test:watch\":",
+      "what": "Watches the tests of @polar-sh/currency with Vitest.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "tests",
+      "unit": "@polar-sh/i18n",
+      "root": "clients/packages/i18n",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/i18n/package.json:20",
+      "has": "\"test:watch\":",
+      "what": "Watches the tests of @polar-sh/i18n with Vitest.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "tests",
+      "unit": "@polar-sh/app",
+      "root": "clients/apps/app",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/app/package.json:13",
+      "has": "\"test:watch\":",
+      "what": "Runs the Oxlint plugin checks and watches the mobile Jest suite.",
+      "in_daodan": "not measured",
+      "runner": "jest"
+    },
+    {
+      "kind": "tests",
+      "unit": "@polar-sh/better-auth",
+      "root": "clients/adapters/better-auth",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:coverage"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/better-auth/package.json:42",
+      "has": "\"test:coverage\":",
+      "what": "Runs the Better Auth adapter tests with Vitest coverage enabled.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "builds",
+      "unit": "@polar-sh/better-auth",
+      "root": "clients/adapters/better-auth",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/better-auth/package.json:44",
+      "has": "\"dev\":",
+      "what": "Rebuilds @polar-sh/better-auth in watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@polar-sh/nextjs",
+      "root": "clients/adapters/nextjs",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/nextjs/package.json:28",
+      "has": "\"dev\":",
+      "what": "Rebuilds @polar-sh/nextjs in watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@polar-sh/tanstack-start",
+      "root": "clients/adapters/tanstack-start",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/tanstack-start/package.json:28",
+      "has": "\"dev\":",
+      "what": "Rebuilds @polar-sh/tanstack-start in watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@polar-sh/cli",
+      "root": "clients/packages/cli",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/cli/package.json:16",
+      "has": "\"dev\":",
+      "what": "Rebuilds @polar-sh/cli in watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "polar@server",
+      "root": ".",
+      "argv": [
+        "/app/dev/docker/scripts/startup.sh",
+        "api"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docker/Dockerfile.api.dev:45",
+      "has": "ENTRYPOINT",
+      "what": "Combines the development image entry point with its default argument to launch the API.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "dev/docker/Dockerfile.api.dev:46"
+      ],
+      "port": 8000,
+      "port_in": "dev/docker/scripts/startup.sh:239"
+    },
+    {
+      "kind": "starts",
+      "unit": "web",
+      "root": ".",
+      "argv": [
+        "/app/dev/docker/scripts/startup-web.sh",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docker/Dockerfile.web.dev:18",
+      "has": "ENTRYPOINT",
+      "what": "Combines the development image entry point with its default argument to launch the Next.js development server.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "dev/docker/Dockerfile.web.dev:19"
+      ],
+      "port": 3000,
+      "port_in": "dev/docker/scripts/startup-web.sh:57",
+      "surface": "web",
+      "interface": "Web app"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "vercel deploy",
+        "job": "runs",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/vercel-build/action.yml:32",
+      "has": "vercel deploy",
+      "what": "Deploy the application on Vercel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "useblacksmith/build-push-action@v2",
+        "job": "build",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_infra_images.yml:78",
+      "has": "useblacksmith/build-push-action@v2",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "useblacksmith/build-push-action@v2",
+        "job": "build",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:251",
+      "has": "useblacksmith/build-push-action@v2",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "useblacksmith/build-push-action@v2",
+        "job": "build-lambda-worker",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:318",
+      "has": "useblacksmith/build-push-action@v2",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "aws lambda update-function-code",
+        "job": "deploy-lambda-test",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:360",
+      "has": "aws lambda update-function-code",
+      "what": "Update the Lambda deployment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "aws lambda update-function-code",
+        "job": "deploy-lambda-sandbox",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:386",
+      "has": "aws lambda update-function-code",
+      "what": "Update the Lambda deployment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "aws lambda update-function-code",
+        "job": "deploy-lambda-production",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:412",
+      "has": "aws lambda update-function-code",
+      "what": "Update the Lambda deployment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "mcp",
+      "root": "clients/apps/mcp",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm exec cf deploy",
+        "job": "deploy-mcp",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:552",
+      "has": "pnpm exec cf deploy",
+      "what": "Deploy the prebuilt application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "image-resizer",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "aws lambda update-function-code",
+        "job": "deploy",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy_image_resizer.yml:59",
+      "has": "aws lambda update-function-code",
+      "what": "Update the Lambda deployment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "release-assets",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "release",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release_cli.yml:281",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@polar-sh/cli",
+      "root": "clients/packages/cli",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "bun scripts/npm-publish.ts",
+        "job": "npm",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release_cli.yml:348",
+      "has": "bun scripts/npm-publish.ts",
+      "what": "Publish the CLI package through its Bun script. The workflow can select a dry run instead.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "changesets/action@v1.9.0",
+        "job": "release",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release_packages.yml:47",
+      "has": "changesets/action@v1.9.0",
+      "what": "Delegate package publishing to the configured Changesets release command when ready.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "polar-sdk",
+      "root": "sdk/python",
+      "argv": [
+        "uv",
+        "publish"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "uv publish",
+        "job": "publish-python",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sdk-release.yml:80",
+      "has": "uv publish",
+      "what": "Publish the Python distributions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@polar-sh/sdk",
+      "root": "sdk/typescript",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish-typescript",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sdk-release.yml:129",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3.0.3",
+        "job": "create-github-release",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sdk-release.yml:238",
+      "has": "softprops/action-gh-release@v3.0.3",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "clients",
+      "root": "clients",
+      "argv": [
+        "pnpm",
+        "run",
+        "release-packages"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/package.json:19",
+      "has": "\"release-packages\"",
+      "what": "Build and lint the client packages and publish with Changesets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@polar-sh/cli",
+      "root": "clients/packages/cli",
+      "argv": [
+        "pnpm",
+        "run",
+        "npm:publish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/cli/package.json:30",
+      "has": "\"npm:publish\"",
+      "what": "Run the CLI package publication script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:449",
+      "has": "./.github/workflows/deploy-environment.yml",
+      "what": "Invoke the environment deployment workflow.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/workflows/deploy-environment.yml",
+        "job": "deploy-sandbox"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:473",
+      "has": "./.github/workflows/deploy-environment.yml",
+      "what": "Invoke the environment deployment workflow.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/workflows/deploy-environment.yml",
+        "job": "deploy-test"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:493",
+      "has": "./.github/workflows/deploy-environment.yml",
+      "what": "Invoke the environment deployment workflow.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/workflows/deploy-environment.yml",
+        "job": "deploy-production"
+      }
     }
   ],
   "environment": [
@@ -11749,6 +12450,101 @@
         }
       ],
       "what": "Issuer of that key."
+    },
+    {
+      "name": "MCP_CLOUDFLARE_API_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/deploy.yml:543",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy.yml:543",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "MCP_CLOUDFLARE_ACCOUNT_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/deploy.yml:544",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy.yml:544",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "MCP_MINTLIFY_SEARCH_KEY",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/deploy.yml:545",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy.yml:545",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "MCP_ANALYTICS_SECRET",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/deploy.yml:546",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy.yml:546",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release_packages.yml:53",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release_packages.yml:53",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [
@@ -12262,8 +13058,8 @@
     {
       "class": "other_kind",
       "unit": "image-resizer",
-      "what": "lint, lint_check, lint_types; the deployment with aws lambda update-function-code",
-      "why": "lint and release"
+      "what": "lint, lint_check, lint_types",
+      "why": "Lint checks."
     },
     {
       "class": "other_kind",
@@ -12280,8 +13076,8 @@
     {
       "class": "other_kind",
       "unit": "@polar-sh/cli",
-      "what": "docs:generate, docs:check, dev, typecheck, check, format, format:check, lint, npm:package, npm:publish",
-      "why": "documentation, watch, lint and release"
+      "what": "docs:generate, docs:check, dev, typecheck, check, format, format:check, lint, npm:package",
+      "why": "Documentation, package assembly and developer checks."
     },
     {
       "class": "other_kind",
@@ -12292,8 +13088,8 @@
     {
       "class": "other_kind",
       "unit": "@polar-sh/sdk",
-      "what": "fmt, fmt:check, lint, lint:fix, typecheck, prepare (which builds), npm publish",
-      "why": "lint and release"
+      "what": "fmt, fmt:check, lint, lint:fix, typecheck, prepare (which builds)",
+      "why": "Formatting, type checks and package preparation."
     },
     {
       "class": "other_kind",
@@ -12328,8 +13124,8 @@
     {
       "class": "other_kind",
       "unit": "mcp",
-      "what": "typecheck and the deployment to Cloudflare",
-      "why": "check and release"
+      "what": "typecheck",
+      "why": "Static type checks."
     },
     {
       "class": "not_established",

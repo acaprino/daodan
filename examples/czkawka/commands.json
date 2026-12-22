@@ -1528,6 +1528,163 @@
       },
       "what": "Builds an AddressSanitizer-instrumented debug APK of Cedinia, launches it via adb, and streams symbolized ndk-stack logcat output.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "build-apk",
+        "step": 11,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/android.yml:121",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "linux-all",
+        "step": 11,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:111",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "linux-cli-musl",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:175",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "macos",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mac.yml:98",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "krokiet-windows",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:94",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "misc/cargo/PublishCore.sh",
+        "command": "cargo publish"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "misc/cargo/PublishCore.sh:22",
+      "has": "cargo publish",
+      "what": "Publish the Rust crate from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "misc/cargo/PublishOther.sh",
+        "command": "cargo publish"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "misc/cargo/PublishOther.sh:37",
+      "has": "cargo publish",
+      "what": "Publish the Rust crate from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "misc/cargo/PublishOther.sh",
+        "command": "cargo publish"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "misc/cargo/PublishOther.sh:42",
+      "has": "cargo publish",
+      "what": "Publish the Rust crate from the script.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2211,6 +2368,26 @@
         {
           "where": "ci",
           "at": ".github/workflows/linux.yml:121",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/android.yml:127",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/linux.yml:181",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/mac.yml:109",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/windows.yml:105",
           "how": "secret"
         }
       ],

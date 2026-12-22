@@ -687,6 +687,38 @@
       },
       "what": "Builds the wheel and sdist.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "utils/publish.sh:233",
+      "has": "upload",
+      "what": "Upload the wheel and source distribution to PyPI through the configured Twine command.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "shell",
+        "type": "script"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "utils/publish.sh:235",
+      "has": "upload --repository testpypi",
+      "what": "Upload the wheel and source distribution to TestPyPI through the configured Twine command.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "shell",
+        "type": "script"
+      }
     }
   ],
   "environment": [

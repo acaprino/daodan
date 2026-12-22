@@ -137,6 +137,28 @@
         }
       ],
       "runner": "Node benchmark harness"
+    },
+    {
+      "kind": "deploys",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "npm",
+        "publish"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:50",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [],
@@ -151,8 +173,8 @@
     {
       "class": "other_kind",
       "unit": "koa",
-      "what": "Full performance comparisons, linting and publishing use separate CI steps.",
-      "why": "The benchmark workflow fetches comparison baselines; publishing needs registry authorization."
+      "what": "Full performance comparisons and linting.",
+      "why": "These run separately from the functional tests."
     }
   ]
 }

@@ -4824,7 +4824,7 @@
      "to": "Name change dialog",
      "data": "new name",
      "kind": "usa",
-     "cite": "web/components/modals/NameChangeModal/NameChangeModal.tsx:56",
+     "cite": "web/components/modals/NameChangeModal/NameChangeModal.tsx:55",
      "has": "handleNameChange"
     },
     {

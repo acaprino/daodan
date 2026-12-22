@@ -264,7 +264,7 @@
           "to": "Terminal",
           "kind": "scrive",
           "data": "Formatted output",
-          "cite": "main.go:385",
+          "cite": "main.go:386",
           "has": "fmt.Fprint(w, out)"
         }
       ],
@@ -386,7 +386,7 @@
           "to": "Terminal",
           "kind": "scrive",
           "data": "Formatted terminal text",
-          "cite": "main.go:385",
+          "cite": "main.go:386",
           "has": "fmt.Fprint(w, out)"
         }
       ],
@@ -437,7 +437,7 @@
           "to": "YAML configuration",
           "kind": "scrive",
           "data": "Initial YAML settings",
-          "cite": "config_cmd.go:86",
+          "cite": "config_cmd.go:85",
           "has": "f.WriteString(defaultConfig)"
         }
       ],
@@ -488,6 +488,75 @@
         {
           "node": "Glow",
           "what": "Produces Go test results and a coverage report."
+        }
+      ]
+    },
+    {
+      "name": "Render a Markdown document from a URL",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Source selection",
+        "Requested Markdown host",
+        "Markdown rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Supply the HTTP or HTTPS URL of a document."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Displays the formatted document."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Source selection",
+          "kind": "attiva",
+          "data": "Document URL supplied to the CLI",
+          "cite": "main.go:279",
+          "has": "sourceFromArg(arg)"
+        },
+        {
+          "from": "Source selection",
+          "to": "Requested Markdown host",
+          "kind": "chiama",
+          "data": "HTTP GET for a URL that is not a repository shortcut",
+          "cite": "main.go:104",
+          "has": "http.Get(u.String())"
+        },
+        {
+          "from": "Requested Markdown host",
+          "to": "Source selection",
+          "kind": "trasferisce",
+          "data": "Response body after a successful status check",
+          "cite": "main.go:111",
+          "has": "resp.Body"
+        },
+        {
+          "from": "Source selection",
+          "to": "Markdown rendering",
+          "kind": "chiama",
+          "data": "Render the downloaded Markdown",
+          "cite": "main.go:353",
+          "has": "r.Render(content)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Formatted output",
+          "cite": "main.go:386",
+          "has": "fmt.Fprint(w, out)"
         }
       ]
     }

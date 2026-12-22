@@ -2045,6 +2045,25 @@
       "has": "if [ \"$1\" = \"push\" ]",
       "what": "Build and push both tags of the load generator image.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "fluentd/build.sh",
+        "command": "docker push"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fluentd/build.sh:10",
+      "has": "docker push",
+      "what": "Push the container image from the script.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

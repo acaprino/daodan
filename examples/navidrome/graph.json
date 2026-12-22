@@ -45,7 +45,10 @@
     "prometheus-client",
     "jwtauth",
     "oapi-codegen",
-    "reflex"
+    "reflex",
+    "chi",
+    "cobra",
+    "testify"
    ],
    "start": {
     "command": "go tool reflex -d none -c reflex.conf",
@@ -97,7 +100,12 @@
     "testing-library",
     "eslint",
     "prettier",
-    "react-ga"
+    "react-ga",
+    "dompurify",
+    "react-dom",
+    "reactrouterdom",
+    "jsdom",
+    "typescript"
    ],
    "start": {
     "command": "npm start",
@@ -163,7 +171,8 @@
     }
    ],
    "technologies": [
-    "extism-go-pdk"
+    "extism-go-pdk",
+    "testify"
    ],
    "start": null,
    "test": null,
@@ -331,7 +340,9 @@
     }
    ],
    "technologies": [
-    "nd-pdk"
+    "nd-pdk",
+    "serde",
+    "serde-json"
    ],
    "start": null,
    "test": null,
@@ -358,7 +369,9 @@
     }
    ],
    "technologies": [
-    "nd-pdk"
+    "nd-pdk",
+    "serde",
+    "serde-json"
    ],
    "start": null,
    "test": null,
@@ -385,7 +398,9 @@
     }
    ],
    "technologies": [
-    "nd-pdk"
+    "nd-pdk",
+    "serde",
+    "serde-json"
    ],
    "start": null,
    "test": null,
@@ -454,7 +469,9 @@
     }
    ],
    "technologies": [
-    "extism-pdk"
+    "extism-pdk",
+    "serde",
+    "serde-json"
    ],
    "start": null,
    "test": null,
@@ -481,7 +498,9 @@
     }
    ],
    "technologies": [
-    "extism-pdk"
+    "extism-pdk",
+    "serde",
+    "serde-json"
    ],
    "start": null,
    "test": null,
@@ -508,7 +527,8 @@
     }
    ],
    "technologies": [
-    "serde"
+    "serde",
+    "serde-json"
    ],
    "start": null,
    "test": null,
@@ -535,7 +555,9 @@
     }
    ],
    "technologies": [
-    "extism-pdk"
+    "extism-pdk",
+    "serde",
+    "serde-json"
    ],
    "start": null,
    "test": null,
@@ -562,7 +584,9 @@
     }
    ],
    "technologies": [
-    "nd-pdk"
+    "nd-pdk",
+    "serde",
+    "serde-json"
    ],
    "start": null,
    "test": null,

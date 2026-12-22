@@ -2255,6 +2255,359 @@
           }
         ]
       }
+    },
+    {
+      "kind": "debug",
+      "unit": "primer",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:10",
+      "has": "Jest Current File",
+      "what": "Targets the current test file under the VS Code Node debugger using Jest.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "node",
+        "request": "launch",
+        "name": "Jest Current File",
+        "program": "${workspaceFolder}/node_modules/.bin/jest",
+        "args": [
+          "${fileBasenameNoExtension}",
+          "--config",
+          "jest.config.js"
+        ]
+      },
+      "note": "The profile expects jest.config.js at the workspace root. That file is absent and the package uses Vitest."
+    },
+    {
+      "kind": "tests",
+      "unit": "primer",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/tasks.json:5",
+      "has": "Run e2e tests",
+      "what": "Builds Storybook and runs the full end-to-end suite with Docker.",
+      "in_daodan": "not measured",
+      "runner": "Playwright",
+      "scope": "ui",
+      "launcher": {
+        "tool": "vscode",
+        "type": "task",
+        "name": "Run e2e tests"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "primer",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/tasks.json:25",
+      "has": "Run e2e tests (specific file)",
+      "what": "Runs the selected component test file with the Docker-based Playwright runner.",
+      "in_daodan": "not measured",
+      "runner": "Playwright",
+      "scope": "ui",
+      "launcher": {
+        "tool": "vscode",
+        "type": "task",
+        "name": "Run e2e tests (specific file)"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "primer",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/tasks.json:45",
+      "has": "Update e2e snapshots (specific file)",
+      "what": "Runs the selected component test with snapshot updates enabled.",
+      "in_daodan": "not measured",
+      "runner": "Playwright",
+      "scope": "ui",
+      "launcher": {
+        "tool": "vscode",
+        "type": "task",
+        "name": "Update e2e snapshots (specific file)"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:32",
+      "has": "\"test:update\":",
+      "what": "Runs the test suite with snapshot updates enabled.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "tests",
+      "unit": "@primer/doc-gen",
+      "root": "packages/doc-gen",
+      "argv": [
+        "npm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/doc-gen/package.json:28",
+      "has": "\"test:watch\":",
+      "what": "Runs the documentation generator tests in watch mode.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/doc-gen",
+      "root": "packages/doc-gen",
+      "argv": [
+        "npm",
+        "run",
+        "watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/doc-gen/package.json:26",
+      "has": "\"watch\":",
+      "what": "Rebuilds @primer/doc-gen in Rolldown watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/mcp",
+      "root": "packages/mcp",
+      "argv": [
+        "npm",
+        "run",
+        "watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/mcp/package.json:37",
+      "has": "\"watch\":",
+      "what": "Rebuilds @primer/mcp in Rolldown watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "npm",
+        "run",
+        "build:docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:44",
+      "has": "\"build:docs\":",
+      "what": "Builds the documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "npm",
+        "run",
+        "build:docs:preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:45",
+      "has": "\"build:docs:preview\":",
+      "what": "Builds the documentation in preview mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/styled-react",
+      "root": "packages/styled-react",
+      "argv": [
+        "npm",
+        "run",
+        "build:precompile-color-schemes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styled-react/package.json:23",
+      "has": "\"build:precompile-color-schemes\":",
+      "what": "Precompiles the styled React color schemes with tsx.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+        "job": "deploy-preview",
+        "step": 1,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy_preview.yml:65",
+      "has": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+      "what": "Deploy the Pages artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+        "job": "deploy-preview",
+        "step": 1,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy_preview_forks.yml:65",
+      "has": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+      "what": "Deploy the Pages artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npx figma connect publish",
+        "job": "code-connect",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/figma_connect_publish.yml:34",
+      "has": "npx figma connect publish",
+      "what": "Publish the Figma Code Connect mappings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51",
+        "job": "release-main",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:57",
+      "has": "changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51",
+      "what": "Delegate package publishing to the configured Changesets release command when ready.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npx changeset publish",
+        "job": "release-candidate",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:104",
+      "has": "npx changeset publish",
+      "what": "Publish the versioned packages with Changesets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npx changeset publish",
+        "job": "release-canary",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:148",
+      "has": "npx changeset publish",
+      "what": "Publish the versioned packages with Changesets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:36",
+      "has": "\"release\"",
+      "what": "Build and publish the packages using Changesets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy_production.yml:60",
+      "has": "primer/.github/.github/workflows/deploy.yml@2bbbbf004e8281856e08f6607eb46a7ee59e65ed",
+      "what": "Delegate production deployment to the shared workflow.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "primer/.github/.github/workflows/deploy.yml@2bbbbf004e8281856e08f6607eb46a7ee59e65ed",
+        "job": "deploy"
+      }
     }
   ],
   "environment": [
@@ -2294,7 +2647,8 @@
     {
       "name": "NODE_OPTIONS",
       "units": [
-        "primer"
+        "primer",
+        "@primer/react"
       ],
       "secret": false,
       "required": false,
@@ -2306,7 +2660,19 @@
         "package.json:22"
       ],
       "default_in": null,
-      "what": "Root docs wrappers enable the OpenSSL legacy provider for their Node child process."
+      "what": "Root docs wrappers enable the OpenSSL legacy provider for their Node child process.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/react/package.json:44",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/react/package.json:45",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "STORYBOOK_URL",
@@ -2362,6 +2728,49 @@
       ],
       "default_in": null,
       "what": "Playwright changes retries and focused-test handling on CI."
+    },
+    {
+      "name": "FIGMA_ACCESS_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/figma_connect_publish.yml:36",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/figma_connect_publish.yml:36",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yml:106",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:106",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:150",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],

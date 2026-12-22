@@ -1104,6 +1104,25 @@
       "why": "No debug configuration is declared; Bun's --inspect flag attaches a debugger to the Vite frontend dev server.",
       "what": "Starts the SvelteKit Vite dev server with Bun's inspector enabled.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@v7",
+        "job": "release",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:109",
+      "has": "goreleaser/goreleaser-action@v7",
+      "what": "Publish the GoReleaser distribution.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1309,6 +1328,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/release.yml:117",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:124",
           "how": "secret"
         }
       ],

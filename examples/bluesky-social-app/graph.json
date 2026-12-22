@@ -70,7 +70,10 @@
     "metro",
     "eas",
     "crowdin",
-    "pnpm"
+    "pnpm",
+    "react-dom",
+    "husky",
+    "lint-staged"
    ],
    "runnable": true,
    "description": "The Bluesky social client, one Expo React Native app for Android, iOS and the web.",
@@ -951,6 +954,16 @@
     ".github/workflows/lint.yml:1"
    ],
    "used_by": []
+  },
+  {
+   "name": "PLC Directory",
+   "type": "servizio o API",
+   "declared_in": [
+    "src/state/queries/pds-detection.ts:88"
+   ],
+   "used_by": [
+    "src/state/queries/pds-detection.ts:88"
+   ]
   }
  ],
  "entry_points": {
@@ -2630,6 +2643,12 @@
    "caller": "bskyembed/src/screens/landing.tsx:94",
    "to": "Bluesky AppView",
    "what": "public AppView getPosts"
+  },
+  {
+   "caller": "src/state/queries/pds-detection.ts:88",
+   "to": "PLC Directory",
+   "kind": "http",
+   "what": "Resolve a PLC identifier to its DID document during PDS detection"
   }
  ],
  "stores": {
