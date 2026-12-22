@@ -715,7 +715,7 @@ uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.
 planner, skills and corrections off. [The runner](modal_corpus.py) limits the group to five project VMs,
 four CPUs and 16,384 MiB each, 1,800 seconds per invocation and 1,860 seconds per VM. Leave
 `KIRI_MEMORY_GB` unset for automatic sizing. Stop at these limits. Report suite and launch ratios separately,
-plus the count of distinct causes and missing references. No baseline is recorded here.
+plus the count of distinct causes and missing references. See [the D07.3 baseline](../minimum-product/pilot.md).
 
 ### Planning failures exposed by the base pilot
 

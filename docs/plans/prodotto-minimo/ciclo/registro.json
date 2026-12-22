@@ -2373,36 +2373,40 @@
    ],
    "decisioni": [],
    "corsa": "si",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "Pilota Linux base-1 avviato sul commit W2 a6e1af6b8, precedente a W3. Alacritty si ferma nella pianificazione. Corretto l’uso della grammatica condivisa in Rust, Go e CSS. Resta da pubblicare la misura dei cinque progetti e il piano delle venti chiamate. Il pilota Linux non copre la prova Windows di D10.2.",
+   "nota": "Misura Linux base-1 a6e1af6b8. Risponde solo Healthchecks, passa solo la suite Angular completa di Paperless. Ripetuta per perdita del flusso solo la riga Paperless. Restano separati i limiti Windows di D10.2 e gli scenari delle 20 chiamate da esercitare in D07.4.",
    "criteri": [
     {
      "testo": "Ogni obiettivo di D07.1 ha un esito o una causa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Confronto con i comandi D07.1 in pilot.md. 1/15 obiettivi di test e 1/6 avvii, un caso Darwin fuori Linux. Dieci cause distinte includendo l’eccezione nel lettore Rust. 29 riferimenti assenti invariati."
     },
     {
      "testo": "Un processo partito con i test falliti non conta come verificato",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "NormCap apre una finestra. I tre test falliti lasciano l'esito not_verified, senza azione verificata."
     },
     {
      "testo": "I risultati sono nel repository con il commit di Daodan usato",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Cinque righe con le revisioni e i tempi in results/pilot-base.jsonl, 2.292,1 secondi più il tentativo interrotto. Prezzo effettivo non disponibile."
     },
     {
      "testo": "Il piano delle 20 chiamate indica per ciascuna scenario, osservatore e prova attesa o impedimento, separatamente dal pilota di avvio",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "pilot.md#call-plan indica scenario e obiettivo per ogni coppia diretta e dispatch su dieci progetti al pin W2. Nessuna traccia presunta dal pilota."
     }
    ],
    "prove": [
     "benchmarks/module-runtime/README.md#planning-failures-exposed-by-the-base-pilot",
     "https://modal.com/apps/alfio-caprino/main/ap-oxq4MoDbeg4h0lDpVXHVxp",
     "https://modal.com/apps/alfio-caprino/main/ap-Ni9VbO0wCWNJ30qizcFcEj",
-    "https://modal.com/apps/alfio-caprino/main/ap-RmgslQ3jSFiZa2TvyNwwW9"
+    "https://modal.com/apps/alfio-caprino/main/ap-RmgslQ3jSFiZa2TvyNwwW9",
+    "benchmarks/minimum-product/pilot.md",
+    "benchmarks/minimum-product/results/pilot-base.jsonl",
+    "benchmarks/module-runtime/pilot_evidence.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-U6v7ZqoA6gHaYvOZJLGCN2"
    ],
    "madre": null,
    "storia": [
@@ -2411,6 +2415,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Pilota Linux base-1 avviato sul commit W2 a6e1af6b8, precedente a W3. Alacritty si ferma nella pianificazione. Corretto l’uso della grammatica condivisa in Rust, Go e CSS. Resta da pubblicare la misura dei cinque progetti e il piano delle venti chiamate. Il pilota Linux non copre la prova Windows di D10.2."
+    },
+    {
+     "giro": 39,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Misura Linux base-1 a6e1af6b8. Risponde solo Healthchecks, passa solo la suite Angular completa di Paperless. Ripetuta per perdita del flusso solo la riga Paperless. Restano separati i limiti Windows di D10.2 e gli scenari delle 20 chiamate da esercitare in D07.4."
     }
    ]
   },
@@ -5767,6 +5777,17 @@
    "testa": "eac6e4fcbf5b0b86d9f59b112e22bad89c96f63b",
    "eseguite": [
     "D07.7"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 39,
+   "data": "2026-12-22",
+   "testa": "045bce44c23726a3c2cab815929ad79446315be6",
+   "eseguite": [
+    "D07.3"
    ],
    "chiuse": [],
    "riparazione": false,
