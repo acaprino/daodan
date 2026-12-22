@@ -9,11 +9,12 @@ mkdirSync(out, { recursive: true });
 const say = (...words) => console.log(new Date().toISOString().slice(11, 19), ...words);
 const pause = ms => new Promise(done => setTimeout(done, ms));
 const until = async (what, limit, read) => {
+  let why;
   for (const end = Date.now() + limit; Date.now() < end; await pause(1000)) {
-    const found = await read().catch(() => null);
+    const found = await read().catch(error => { why = error.message; });
     if (found) return found;
   }
-  throw new Error(`${what}: not within ${limit / 1000} s`);
+  throw new Error(`${what}: not within ${limit / 1000} s${why ? `, ${why}` : ''}`);
 };
 // The whole desktop, for the frame of the window and what Windows shows over it.
 const desktop = name => execFileSync('powershell.exe', ['-NoProfile', '-Command',
