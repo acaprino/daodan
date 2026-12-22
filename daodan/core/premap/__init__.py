@@ -284,7 +284,9 @@ def _package_matcher(entries: list[dict], source: str):
         found = index.get((base, variant, ...))
         if found:
             if len(found) > 1:  # an unrestricted request can coexist with a pin in a different group
-                found = index.get((base, variant, version))
+                # Two groups can take the package from a catalog, whose version only one of the two sources reads.
+                found = index.get((base, variant, version)) or {
+                    i for i in found if entries[i].get("group") == item.get("group") and not (version and entries[i].get("version"))}
         else:
             # Only an unmarked declaration can corroborate a different condition.
             fallback = None if variant else ...

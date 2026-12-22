@@ -211,8 +211,9 @@ The scanner takes the origin from step 4's `package_origins`. It looks in the fi
 and in the folders above it, nearest first. In each place, the first of these that is there answers:
 
 1. the origin of the package itself. For a `catalog:` request, the one that the entry of that catalog asks for. The
-   catalog is the one of the manager that `packageManager` names, else of the manager that the lockfile shows, in the
-   nearest folder where it has the package. Another manager's is read only when that one has no entry;
+   nearest folder that shows a manager says whose catalog it is: `packageManager` comes before the lockfile, and an npm
+   lockfile does not count, because npm has no catalogs. The entry is the nearest one that this manager has. Another
+   manager's is read only when it has none;
 2. the word of a lockfile that writes where its packages come from: the public registry gives every one it does not name
    (`==`). For a package that an npm lockfile holds without an address (`?`) the settings answer;
 3. the registry of the package's npm scope, then the one of every package (`*`), if it is not public. A public one only
@@ -238,8 +239,14 @@ such as a linked folder, and the files of any project that select it decide. A l
 complete does not show this.
 
 The line of a pnpm or Yarn catalog asks for nothing by itself: the `package.json` files that take their version from it
-ask for the package, and only they are among its sites. A package installed under another name comes from where the
-request with that name takes it.
+ask for the package, and only they are among its sites. The catalog's own file is one too when its `overrides` take the
+version. When a folder above has another catalog with the same package, Renovate can tie the request to that one as
+well: its range is then one more uncertain request. A package installed under another name comes from where the request
+with that name takes it.
+
+**Example.** The project uses pnpm, and its catalog takes `widget` from a fork. The folder `tools/` is a Bun project of
+its own, with a `bun.lock` and a catalog that asks for `widget` 2.1.0. The `widget` of `tools/` is the public one, so it
+is checked. The one of the other folders is the fork, so it is not.
 
 With another origin the component has the state `unsupported_source` and the `origin`, without credentials or path.
 It has no finding, candidate or support cycle, and each site is in `coverage_gaps`. The same release taken from the
@@ -272,6 +279,8 @@ A source that nothing records leaves its packages public. These are not recorded
 - the package that a requirement gives only as a URL, when uv did not resolve the file, and an npm package that Git
   gives under another key, without an npm lockfile, or that a catalog asks only as `owner/repository`;
 - the entry that a catalog takes from another one with YAML's merge key (`<<`);
+- what a `package.yaml` or a `package.json5` asks for: pnpm accepts them in place of `package.json`, and Daodan does not
+  read them;
 - the index of a requirements file for what the project beside it requests, when one pip run installs both;
 - the index of the `.in` file behind a compiled file that was moved to another folder afterwards: the header still names
   the place where it was, which is a gap when no file is there.

@@ -31,8 +31,14 @@ def _request(row, **site):
 
 
 def _asks(row, path):
-    """The line of a pnpm or Yarn catalog asks for nothing: the package.json files that take their version from it do."""
-    return not row.get("catalog") or PurePosixPath(path or "").name == "package.json"
+    """The line of a pnpm or Yarn catalog asks for nothing: the files that take their version from it do, each
+    package.json and the catalog's own file when its `overrides` do."""
+    return not row.get("catalog") or PurePosixPath(path or "").name == "package.json" or path in row.get("used_in", ())
+
+
+def _place(site):
+    """Where a request stands. The file of its catalog can be above the project, and says nothing of its registries."""
+    return site.get("path"), None if site.get("catalog") else site.get("declared_in"), site.get("alias")
 
 
 def _remaining(facts, projected, represented, observed):
@@ -140,8 +146,10 @@ def inventory(stack, facts, environment, gaps, references=()):
                 "kind": "resolved", "module": module["id"],
                 **{k: row[k] for k in ("path", "direct") if k in row}, **_site(row)}
         for row in module.get("libraries", ()):
+            if not _asks(row, row.get("path")):
+                continue
             represented.add(_declaration(row, row.get("path")))
-            if not _asks(row, row.get("path")) or observed(row["ecosystem"], row["name"], row.get("path"), row):
+            if observed(row["ecosystem"], row["name"], row.get("path"), row):
                 continue
             if not any(versions.library_match(row, choice) is True for choice in seen[versions.library_key(row)]):
                 yield _request(row, module=module["id"], **{k: row[k] for k in ("path", "line") if k in row})
@@ -216,7 +224,7 @@ class Origins:
         for manager, name, _, site in [*declared, *sites]:
             if site["kind"] not in OBSERVED:
                 eco = ecosystems.canonical(manager)
-                package, row = (eco, ecosystems.key(eco, name)), (site.get("path"), site.get("declared_in"), site.get("alias"))
+                package, row = (eco, ecosystems.key(eco, name)), _place(site)
                 for path in filter(None, row[:2]):
                     folder = PurePosixPath(path).parent.as_posix()
                     self.selections[package][folder].add(row)
@@ -259,7 +267,7 @@ class Origins:
         if not self.stated:
             return None
         if site["kind"] not in OBSERVED:
-            return self._first(eco, name, [(site.get("path"), site.get("declared_in"), site.get("alias"))])
+            return self._first(eco, name, [_place(site)])
         if site.get("direct") and site.get("alias"):  # the package.json that gives it this other name asks for it
             return self._first(eco, name, [((PurePosixPath(site["root"]) / "package.json").as_posix(), None, site["alias"])])
         # Installed and imported packages do not say which file selects them. A Python environment's: one of its files.

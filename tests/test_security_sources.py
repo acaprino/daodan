@@ -253,13 +253,19 @@ def deep_lock(depth=1200):
     # `bun install --yarn` writes a yarn.lock too, and the lockfile says the manager.
     ({"package.json": {"workspaces": {"packages": ["web"], "catalog": {NAME: "github:o/fork"}}}, "yarn.lock": "",
       "web/package.json": FROM_CATALOG}, {}, "https://github.com"),
+    ({"package.json": {"workspaces": {"packages": ["web"], "catalog": {NAME: "^2.1.0"}}, "catalog": {NAME: "github:o/fork"}},
+      "web/package.json": FROM_CATALOG, "bun.lockb": "x"}, {}, None),
+    # A lockfile that npm left in a member does not say who reads the workspace.
+    ({"package.json": {"workspaces": ["web"], "packageManager": "yarn@4.12.0"}, ".yarnrc.yml": f"catalog:\n  '{NAME}': ^2.1.0\n",
+      "pnpm-workspace.yaml": f"catalog:\n  '{NAME}': github:o/fork\n", "web/package.json": FROM_CATALOG,
+      "web/package-lock.json": {"lockfileVersion": 3, "packages": {}}}, {}, None),
 ], ids=["member", "yarn beside npmrc", "yarn variable", "yarn private variable", "pnpm workspace", "pnpm default",
         "pnpm folder", "bun git", "bun github", "bun folder", "fork", "npm 6 github", "npm 6 no address",
         "npm 6 alias", "no address", "bundled", "npm 6 bundled", "yarn above", "pnpm root", "pnpm 7 address", "lock name", "deep lock",
         "npmrc above pnpm", "npmrc above Bun", "npmrc above npm", "npmrc above a member", "npmrc above yarn",
         "pnpm catalog", "pnpm named catalog", "yarn catalog", "bun catalog", "bun top catalog", "another catalog", "named, not default", "unused catalog",
         "the root's own catalog", "nearer catalog", "yarn catalogs joined", "left beside pnpm", "left beside yarn",
-        "left beside packageManager", "yarn.lock beside Bun"])
+        "left beside packageManager", "yarn.lock beside Bun", "two places of Bun", "npm lock in a member"])
 def test_an_npm_package_comes_from_where_its_lock_or_its_settings_take_it(database, tmp_path, files, npmrc, origin):
     def replay(commands, **_):
         return [{"returncode": 0, "stderr": "", "stdout": json.dumps(npmrc[command["cwd"]])}
@@ -379,6 +385,8 @@ def test_the_line_of_a_catalog_asks_for_nothing_by_itself(
     held = [{**{key: row[key] for key in ("ecosystem", "name", "version", "catalog") if key in row}, "path": row["declared_in"]}
             for row in facts["packages"] if row["declared_in"] == "pnpm-workspace.yaml"]
     assert len(held) == 2
+    assert {row.get("version_from") for row in facts["packages"] if row["declared_in"].startswith("web/")} == (
+        set() if seen else {"pnpm-workspace.yaml"})
     report = scan.report(database, {"modules": [{"id": "root", "libraries": held[:1]}]}, facts, references=[
         {"manager": "npm", "package": NAME, "version": installed, "path": importing, "source": "scip-typescript",
          "language": "javascript"}] if importing else [])
@@ -386,6 +394,60 @@ def test_the_line_of_a_catalog_asks_for_nothing_by_itself(
     assert {found for found, site in sites if site["kind"] != "declared" or not installed} == {origin} and not report["findings"]
     assert not any(site.get("path") == "pnpm-workspace.yaml" for _, site in sites)
     assert sum(len(row["candidates"]) for row in report["unresolved"]) == candidates
+
+
+def renovated(files):
+    """Renovate's answer for the npm files of a project: every entry of a catalog and every request, as they are written."""
+    rows = [{"packageFile": path, "deps": [{"depName": name, "currentValue": text, "depType": kind,
+                                            **({"skipReason": "unspecified-version"} if text.startswith("catalog:") else {})}
+                                           for kind, name, text in deps]} for path, deps in files.items()]
+    answer = json.dumps({"repositories": {"local": {"packageFiles": {"npm": rows}}}})
+    return lambda commands, **_: [{"returncode": 0, "stderr": "", "stdout": answer} for _ in commands]
+
+
+@pytest.mark.parametrize("installed", [True, False], ids=["installed", "not installed"])
+@pytest.mark.parametrize("manager,settings,entry,below,origin", [
+    ("pnpm", "packages: [web]", "github:o/fork", {
+        "tools/package.json": {**FROM_CATALOG, "workspaces": {"catalog": {NAME: "2.1.0"}}}, "tools/bun.lock": "{}"}, None),
+    ("pnpm", "packages: [web]", "2.1.0", {
+        "tools/package.json": {**FROM_CATALOG, "packageManager": "yarn@4.12.0"},
+        "tools/.yarnrc.yml": f"catalog:\n  '{NAME}': github:o/fork\n"}, "https://github.com"),
+    ("yarn", f'npmRegistryServer: "{CORP}"', "^3.0.0", {
+        "tools/package.json": {**FROM_CATALOG, "catalog": {NAME: "2.1.0"}}, "tools/bun.lock": "{}"}, None),
+], ids=["Bun below pnpm", "a fork below pnpm", "Bun below Yarn's registry"])
+def test_a_project_inside_another_reads_the_catalog_of_its_own_manager(
+        database, tmp_path, manager, settings, entry, below, origin, installed):
+    """Renovate ties the request of `tools` to the catalog above, whose file says nothing of who serves it."""
+    held = {"pnpm": "pnpm-workspace.yaml", "yarn": ".yarnrc.yml"}[manager]
+    _, facts = record(tmp_path, {
+        "package.json": {"packageManager": f"{manager}@10.28.0"}, held: f"{settings}\ncatalog:\n  '{NAME}': {entry}\n",
+        "web/package.json": FROM_CATALOG, **below}, (npm_lock, renovate), renovated({
+            held: [(f"{manager}.catalog.default", NAME, entry)],
+            **{f"{member}/package.json": [("dependencies", NAME, "catalog:")] for member in ("web", "tools")}}))
+    facts["node_installations"] = [{"root": "tools", "observed_at": 1, "installed": [
+        {"name": NAME, "version": "2.1.0", "direct": True, "location": f"tools/node_modules/{NAME}"}]}] if installed else []
+    report = scan.report(database, {"modules": []}, facts)
+    mine = {(site["kind"], row.get("version") or row.get("requirement"), row.get("origin")) for row in report["components"]
+            for site in row["evidence"] if (site.get("root") or site["path"]).startswith("tools")}
+    assert ("installed" if installed else "declared", "2.1.0", origin) in mine and {found for *_, found in mine} == {origin}
+    assert bool(report["findings"]) == (installed and not origin)
+
+
+def test_an_override_asks_the_catalog_of_its_own_file(database, tmp_path):
+    """pnpm's `overrides` stand in the file of the catalog. The entry is one request, read by the module that holds the file."""
+    _, facts = record(tmp_path, {
+        "package.json": {}, "web/package.json": CONSUMER, "pnpm-workspace.yaml":
+        f"packages: [web]\ncatalog:\n  '{NAME}': 2.1.0\n  unused: 1.0.0\noverrides:\n  '{NAME}': 'catalog:'\n"},
+        (npm_lock, renovate), renovated({"pnpm-workspace.yaml": [
+            ("pnpm.catalog.default", NAME, "2.1.0"), ("pnpm.catalog.default", "unused", "1.0.0"),
+            ("pnpm-workspace.overrides", NAME, "catalog:")]}))
+    libraries = [{key: row[key] for key in ("ecosystem", "name", "version", "catalog")} | {"path": "pnpm-workspace.yaml"}
+                 for row in facts["packages"] if row.get("catalog")]
+    assert len(libraries) == 2
+    report = scan.report(database, {"modules": [{"id": "root", "libraries": libraries}]}, facts)
+    assert [(row["name"], site["path"]) for row in report["components"] for site in row["evidence"]
+            if site.get("catalog")] == [(NAME, "pnpm-workspace.yaml")]
+    assert [len(row["candidates"]) for row in report["unresolved"] if row["name"] == NAME] == [1]
 
 
 @pytest.mark.parametrize("held", ["pnpm-workspace.yaml", "pnpm-lock.yaml"])

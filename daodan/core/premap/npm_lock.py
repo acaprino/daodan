@@ -163,13 +163,15 @@ def _first_format(dependencies):
 
 
 def _catalogs(inventory, root: str, manager: str, manifest: dict) -> list[tuple[str, str, dict]]:
-    """The catalogs of a folder: file, name and entries. Each manager has its own file: Bun's is package.json, beside
-    `workspaces` or in it. npm has none: it stands for a project that shows no manager, whose catalog can be in any."""
+    """The catalogs of a folder: file, name and entries. Each manager has its own file: Bun's is package.json, in
+    `workspaces` or, when that has none, beside it. npm has none: it stands for a project that shows no manager, whose
+    catalog can be in any."""
     files = {"pnpm": "pnpm-workspace.yaml", "yarn": ".yarnrc.yml"}
     holders = [(path, _document(inventory, path, [], _yaml)) for name, file in files.items()
                if manager in (name, "npm") for path in [_join(root, file)]]
     if manager in ("bun", "npm"):
-        holders += [(_join(root, "package.json"), holder) for holder in (manifest, _table(manifest.get("workspaces")))]
+        spaces = _table(manifest.get("workspaces"))
+        holders.append((_join(root, "package.json"), spaces if {"catalog", "catalogs"} & spaces.keys() else manifest))
     return [(path, name, table) for path, holder in holders
             for name, table in (("default", holder.get("catalog")), *_table(holder.get("catalogs")).items())
             if isinstance(table, dict)]
@@ -314,12 +316,13 @@ def run(context: FactContext) -> FactResult | None:
 
     @cache
     def catalogs(root: str) -> list[tuple[str, str, dict]]:
-        """Those that a package can ask, nearest first. The manager's own come before what another one left behind: the
-        others refuse a project whose `packageManager` names it."""
+        """Those that a package can ask, nearest first. The manager's own come before what another one left behind. It is
+        the one that the nearest folder shows, where `packageManager` comes before a lockfile: the others refuse a project
+        that names it. An npm lockfile shows none, because npm refuses `catalog:`."""
         folders = [str(folder) for folder in (PurePosixPath(root), *PurePosixPath(root).parents)]
-        own = next((managers[folder] for folder in folders if folder in managers), None)
-        return [catalog for manager in (own or npm_start.runner(root, inventory, managers), "npm") for folder in folders
-                for catalog in held(folder, manager)]
+        shown = (npm_start.scope(folder, inventory, managers) for folder in folders)
+        own = next((name for name in (managers.get(folder, found) for folder, found in shown) if name != "npm"), "npm")
+        return [catalog for manager in dict.fromkeys((own, "npm")) for folder in folders for catalog in held(folder, manager)]
 
     def of_catalog(root: str, name: str, spec: str) -> tuple[str, dict]:
         """What a `catalog:` request asks for, as if it were written in its place, and the catalog that says it."""
