@@ -1999,14 +1999,14 @@
    ],
    "decisioni": [],
    "corsa": "su-richiesta",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "21 dicembre 2026. Su Linux provati rifiuto, ripristino e percorsi di avvio. Il generatore delle tabelle di sistema cerca Docker solo nei percorsi assoluti. Restano da verificare su Windows il ciclo WSL e le giunzioni.",
+   "nota": "22 dicembre 2026. PR #170. Provata su Windows con WSL 2: 221 prove sull’host e 8 con il motore reale, accanto a una distribuzione dell’utente. Corretti due difetti: il controllo della revisione poteva avviare sull’host un `rg` del progetto e su Windows restavano sul disco le copie di Git già scaricate. Non provati su Windows lo Stack Analyzer reale e Windows 11.",
    "criteri": [
     {
      "testo": "Nessun file sentinella viene eseguito sull'host",
-     "stato": "da-corsa",
-     "prova": "Marcatori assenti su Linux. Per Windows è provata la selezione del programma, resta da provare il ciclo reale con WSL."
+     "stato": "provato",
+     "prova": "Marcatori assenti su Linux e su Windows, con programmi reali e un controllo che lascia il segno. In WSL il motore gira accanto a una distribuzione dell’utente. benchmarks/minimum-product/isolation.md#d102-results-on-windows"
     },
     {
      "testo": "Senza Kiri il passo registra la causa",
@@ -2015,8 +2015,8 @@
     },
     {
      "testo": "Dopo un arresto non restano processi del progetto né permessi aggiunti",
-     "stato": "da-corsa",
-     "prova": "In Kiri su Linux scadono i permessi temporanei, scompaiono il processo attivo e il figlio, il progetto non cambia e il secondo avvio riesce. Da verificare il ciclo WSL."
+     "stato": "provato",
+     "prova": "In Kiri su Linux e in WSL 2 scompaiono il processo attivo e il figlio, scadono i permessi temporanei, il progetto non cambia e il secondo avvio riesce. Su Windows si ferma anche la distribuzione di Daodan. benchmarks/minimum-product/isolation.md#d102-results-on-windows"
     },
     {
      "testo": "Ogni esito ha il comando e il log",
@@ -2035,7 +2035,13 @@
     "https://modal.com/apps/alfio-caprino/main/ap-1XhXXb8CCncdMcmvKbV16p",
     "benchmarks/minimum-product/isolation.md",
     "https://modal.com/apps/alfio-caprino/main/ap-35qaqgMg2Y7uQWe71w7oMC",
-    "https://modal.com/apps/alfio-caprino/main/ap-Hp6M4pJTuNgmVAiSs2WLZo"
+    "https://modal.com/apps/alfio-caprino/main/ap-Hp6M4pJTuNgmVAiSs2WLZo",
+    "benchmarks/minimum-product/isolation.md#d102-results-on-windows",
+    "https://github.com/acaprino/daodan/actions/runs/51054975982",
+    "https://github.com/acaprino/daodan/actions/runs/51050342903",
+    "https://github.com/acaprino/daodan/pull/170",
+    "tests/test_xray_snapshot.py",
+    "tests/test_senior_review_guard.py"
    ],
    "madre": null,
    "storia": [
@@ -2050,6 +2056,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "F15. Il rifiuto effettivo del proxy resta visibile anche con permesso. Nominate e rimosse entrambe le immagini di preparazione. Kiri conserva due avvii con impostazioni separate e segnala l’eventuale stato HTTP oscurato. Prove Windows e WSL ancora assenti."
+    },
+    {
+     "giro": 70,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "22 dicembre 2026. PR #170. Provata su Windows con WSL 2: 221 prove sull’host e 8 con il motore reale, accanto a una distribuzione dell’utente. Corretti due difetti: il controllo della revisione poteva avviare sull’host un `rg` del progetto e su Windows restavano sul disco le copie di Git già scaricate. Non provati su Windows lo Stack Analyzer reale e Windows 11."
     }
    ]
   },
@@ -2764,12 +2776,12 @@
    "corsa": "si",
    "stato": "in-corso",
    "attende": null,
-   "nota": "22 dicembre 2026. A 7c1df4cbe la nuova prova conserva due suite su 15 e un avvio su 6. Manca ancora un avvio recuperato. Il confronto separato conserva tracce per 9 chiamate su 20. Fuori dal pilota, 73680a2c2 avvia gli script di test con il gestore del pacchetto in Elk, Zustand e GraphiQL.",
+   "nota": "22 dicembre 2026. PR #170. Il ripristino dei pacchetti pnpm usa la stessa impostazione `CI` delle esecuzioni e l’interfaccia di Paperless ora risponde con HTTP 200. Rispondono 2 avvii su 6, uno in più della base. Restano 2 suite su 15 e nessuna suite o modulo pronto è perso. Il modulo di Paperless resta non verificato, perché la sua suite e2e chiede `uv` e il backend Python. Gli avvii verificati restano 1 su 6. Resta da decidere se questo avvio basta a chiudere l’attività.",
    "criteri": [
     {
      "testo": "Il confronto con la base mostra avvii recuperati e nessuna suite o modulo pronto perso",
      "stato": "aperto",
-     "prova": "Il confronto con f1031d31b conserva Angular, i 267 test di Alacritty e la risposta di Healthchecks. Alacritty apre la finestra, manca ancora una prova di interazione. Nessun avvio recuperato rispetto alla base."
+     "prova": "Avvio recuperato ma non verificato. Nel confronto con la base a 7c1df4cbe l’interfaccia di Paperless passa da avvio fallito a HTTP 200 sulla porta 4200. Conservati Angular, i 267 test di Alacritty e la risposta di Healthchecks. benchmarks/minimum-product/pilot.md#repetition-on-wsl-2-at-d65cf24f-on-22-december-2026"
     },
     {
      "testo": "Ogni obiettivo di D07.1 ha esito o causa",
@@ -2806,7 +2818,11 @@
     "benchmarks/module-runtime/README.md",
     "docs/adr/2026-12-22-run-recorded-package-tests-with-the-restore-manager.md",
     "73680a2c2",
-    "4a02d4976"
+    "4a02d4976",
+    "benchmarks/minimum-product/pilot.md#repetition-on-wsl-2-at-d65cf24f-on-22-december-2026",
+    "benchmarks/minimum-product/results/pilot-2026-12-22-wsl.jsonl",
+    "https://github.com/acaprino/daodan/actions/runs/51055186000",
+    "https://github.com/acaprino/daodan/pull/170"
    ],
    "madre": null,
    "storia": [
@@ -2857,6 +2873,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "22 dicembre 2026. A 7c1df4cbe la nuova prova conserva due suite su 15 e un avvio su 6. Manca ancora un avvio recuperato. Il confronto separato conserva tracce per 9 chiamate su 20. Fuori dal pilota, 73680a2c2 avvia gli script di test con il gestore del pacchetto in Elk, Zustand e GraphiQL."
+    },
+    {
+     "giro": 70,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "22 dicembre 2026. PR #170. Il ripristino dei pacchetti pnpm usa la stessa impostazione `CI` delle esecuzioni e l’interfaccia di Paperless ora risponde con HTTP 200. Rispondono 2 avvii su 6, uno in più della base. Restano 2 suite su 15 e nessuna suite o modulo pronto è perso. Il modulo di Paperless resta non verificato, perché la sua suite e2e chiede `uv` e il backend Python. Gli avvii verificati restano 1 su 6. Resta da decidere se questo avvio basta a chiudere l’attività."
     }
    ]
   },
@@ -6658,6 +6680,18 @@
    "eseguite": [
     "D09.2",
     "D13.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 70,
+   "data": "2026-12-22",
+   "testa": "517262da0716ebdb6412ba20ec1a3e5301cb76d5",
+   "eseguite": [
+    "D10.2",
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,
