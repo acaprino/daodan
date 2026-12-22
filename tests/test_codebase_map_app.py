@@ -2315,6 +2315,8 @@ def test_the_app_classifies_one_form_once_for_two_callbacks_and_keeps_the_rule(t
         def run(self, task, say, cancelled):
             if "Classify this code shape" in task["prompt"]:
                 decision = {"kind": "controllo dell'interfaccia"}
+            elif "whole-system structure" in task["prompt"]:
+                decision = {"parts": "asked last"}
             else:
                 decision = {"disposition": "unresolved", "reason": "handler has no outgoing evidence"}
             decisions.append(decision)
@@ -2325,7 +2327,7 @@ def test_the_app_classifies_one_form_once_for_two_callbacks_and_keeps_the_rule(t
         app.map({})
         state = settled(app, "mapped")
         assert state["discovery"]["reviewed"]["unresolved"] == 2
-        assert [list(item)[0] for item in decisions] == ["kind", "disposition", "disposition"]
+        assert [list(item)[0] for item in decisions] == ["kind", "disposition", "disposition", "parts"]
         service.flows("panel", rules=[])
         restored = mcp_service.MapService(project)
         assert restored.flows("panel", shape_offset=0)["count"] == 0

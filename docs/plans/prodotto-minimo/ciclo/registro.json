@@ -4356,23 +4356,36 @@
    ],
    "decisioni": [],
    "corsa": "si",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "22 dicembre 2026. Una corsa per progetto, preparata su Modal e disegnata con openrouter-mistral-5-nano. Bank of Anthos: 11 nodi su 47 e 0 flussi su 26. Linkding: 0 su 55 e 0 su 26, perché Daodan non chiedeva le parti quando nessun flusso era provato. Ora le chiede sempre, ma le due mappe non sono state rifatte. Restano quattro correzioni: le regole che non trovano chiamate, «in» scritto come testo, le rotte lette due volte e il punteggio dei flussi.",
    "criteri": [
     {
      "testo": "Per ogni prova registrare nodi e flussi trovati, precisione, effetti raggiunti, arresti e costo",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Tabella «Two references on one day» in benchmarks/blind-discovery/README.md, con i due file dei risultati."
     },
     {
      "testo": "Confrontare Bank of Anthos con i precedenti 0 su 47 e 0 su 26",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Stessa pagina: 11 su 47 e 0 su 26, contro 0 e 0 delle corse 1–8 e 12 e 0 della corsa 9."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/blind-discovery/README.md",
+    "benchmarks/blind-discovery/results/bank-of-anthos-mistral-5-nano.json",
+    "benchmarks/blind-discovery/results/linkding-mistral-5-nano.json",
+    "tests/test_map_refused_answers.py"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 76,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "22 dicembre 2026. Una corsa per progetto, preparata su Modal e disegnata con openrouter-mistral-5-nano. Bank of Anthos: 11 nodi su 47 e 0 flussi su 26. Linkding: 0 su 55 e 0 su 26, perché Daodan non chiedeva le parti quando nessun flusso era provato. Ora le chiede sempre, ma le due mappe non sono state rifatte. Restano quattro correzioni: le regole che non trovano chiamate, «in» scritto come testo, le rotte lette due volte e il punteggio dei flussi."
+    }
+   ]
   },
   {
    "codice": "D21.1",
@@ -6859,6 +6872,19 @@
     "D19.2"
    ],
    "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 76,
+   "data": "2026-12-22",
+   "testa": "caf3f3c97c00bf5351ce0e3867ddfa504585f8cf",
+   "eseguite": [
+    "D20.3"
+   ],
+   "chiuse": [
+    "D20.3"
+   ],
    "riparazione": false,
    "nota": ""
   }

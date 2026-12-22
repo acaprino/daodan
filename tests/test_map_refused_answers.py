@@ -19,6 +19,7 @@ CONTROL = {"kind": "controllo dell'interfaccia"}
 OPEN = {"disposition": "unresolved", "reason": "no write is proved"}
 EXCLUDED = {"disposition": "excluded", "reason": "it starts nothing"}
 NO_STORE = "no entry can be followed to a store: the links prove no write to one"
+NO_PARTS = "the product node still needs to be recorded"  # the engines here that answer every question but the parts'
 
 
 def session(run: int) -> dict:
@@ -126,7 +127,7 @@ def test_an_answer_refused_twice_leaves_its_question_open_and_the_map_goes_on(tm
         # the entries behind a shape left open are not known yet: the cause never says that every entry is answered
         assert state["cause"].split("; ") == [
             *(["entry forms still pending", "0 entries pending"] if "shape" in on else ["1 entries pending"]),
-            "1 unresolved", "1 question left without an answer that could be taken", NO_STORE]
+            "1 unresolved", "1 question left without an answer that could be taken", NO_PARTS, NO_STORE]
         assert state["discovery"].get("remaining_shapes") == (1 if "shape" in on else None)
         # the valid answer after it is kept, and nothing is recorded for the refused one
         assert state["discovery"]["reviewed"] == {"accepted": 0, "excluded": 0, "unresolved": 1}
@@ -134,7 +135,7 @@ def test_an_answer_refused_twice_leaves_its_question_open_and_the_map_goes_on(tm
         # asked again only by another map, which asks nothing already answered
         state, later = mapped(app, monkeypatch, refusing("", on, times=0))
         assert state["discovery"]["reviewed"]["unresolved"] == 2 and "unanswered" not in state["discovery"]
-        assert len(later) == (2 if "shape" in on else 1)
+        assert len(later) == (3 if "shape" in on else 2)  # what was left open, then the parts
     finally:
         app.close()
 
@@ -174,7 +175,7 @@ def test_questions_left_open_between_valid_answers_do_not_end_the_map(tmp_path, 
     assert (state["discovery"]["reviewed"]["accepted"], state["discovery"]["remaining"]) == (4, 4)
     assert (left["count"], len(left["questions"])) == (4, 3)
     assert left["questions"][0]["cause"] == "the disposition 'maybe' is neither excluded nor unresolved"
-    assert state["cause"].endswith("; 4 questions left without an answer that could be taken")
+    assert "4 questions left without an answer that could be taken" in state["cause"].split("; ")
 
 
 def test_the_fifth_run_had_no_store_rule_and_the_map_says_so(tmp_path, monkeypatch):
@@ -195,6 +196,25 @@ def test_the_fifth_run_had_no_store_rule_and_the_map_says_so(tmp_path, monkeypat
     assert NO_STORE in state["cause"]
 
 
+def test_the_parts_are_asked_when_no_entry_proves_a_flow(tmp_path, monkeypatch):
+    """Linkding, 2026-12-22: 154 of 155 entries unresolved, no write in the links, and an empty map."""
+    app, service = project(tmp_path, ENTRIES)
+
+    def answer(prompt):
+        if "whole-system structure" in prompt:
+            part = {"name": "Pannello", "type": "applicazione", "members": ["panel.py"], "inside": "Prodotto"}
+            return service.flows("map", map={**drawn(), "nodes": [PRODUCT, part]}) and "recorded"
+        return CONTROL if "Classify this code shape" in prompt else OPEN
+    try:
+        state, prompts = mapped(app, monkeypatch, answer)
+        assert service.system_map("map")["nodes"] == {"accepted": 2}
+        _, later = mapped(app, monkeypatch, answer)
+    finally:
+        app.close()
+    assert sum("whole-system structure" in prompt for prompt in prompts) == 1 and later == []
+    assert state["cause"] == f"every entry is answered and no flow is proved: 2 unresolved, 0 excluded; {NO_STORE}"
+
+
 def test_with_a_store_rule_a_map_without_flows_does_not_blame_the_links(tmp_path, monkeypatch):
     app, _ = project(tmp_path, "def write(key): pass\n" + ENTRIES.replace("save(): pass", "save(): write('orders')"),
                      rules=WRITES)
@@ -203,7 +223,7 @@ def test_with_a_store_rule_a_map_without_flows_does_not_blame_the_links(tmp_path
     finally:
         app.close()
     assert state["discovery"]["effect_coverage"]["writes"] == 1
-    assert state["cause"] == "every entry is answered and no flow is proved: 2 unresolved, 0 excluded"
+    assert state["cause"] == f"every entry is answered and no flow is proved: 2 unresolved, 0 excluded; {NO_PARTS}"
 
 
 def test_a_link_session_whose_engine_failed_keeps_the_cause_beside_its_links(tmp_path, monkeypatch):
