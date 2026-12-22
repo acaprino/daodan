@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 from daodan.core import code_graph  # noqa: E402
 from daodan.core import container  # noqa: E402
 from daodan.core import engine_pass  # noqa: E402
+from daodan.core import engine_tools  # noqa: E402
 from daodan.core import tree_scope  # noqa: E402
 from daodan.core import usage_finder  # noqa: E402
 
@@ -265,6 +266,20 @@ def test_a_pass_is_ended_by_the_taskkill_of_the_path_never_by_the_project_s(sear
             engine_pass._terminate_tree(4242)
     assert not ran.exists(), ran.read_text(encoding="utf-8")
     assert own.read_text(encoding="utf-8").split() == [str(tools / "taskkill.exe"), "/PID", "4242", "/T", "/F"]
+
+
+def test_the_memory_of_wsl_is_read_by_the_tasklist_of_the_path_never_by_the_project_s(searched, monkeypatch):
+    project, tools, ran, own = searched
+    for name in ("tasklist", "tasklist.exe"):
+        _marked(project, name, ran)
+    _marked(tools, "tasklist.exe", own)
+    with monkeypatch.context() as windows:
+        windows.setattr(os, "name", "nt")  # the branch of Windows, on the programs above
+        assert engine_tools._wsl_machine() == 0  # it printed no row
+        (tools / "tasklist.exe").unlink()
+        assert engine_tools._wsl_machine() == 0  # no name without a folder is tried instead
+    assert not ran.exists(), ran.read_text(encoding="utf-8")
+    assert own.read_text(encoding="utf-8").split()[0] == str(tools / "tasklist.exe")
 
 
 def test_without_wsl_nothing_named_wsl_is_started(searched, monkeypatch):

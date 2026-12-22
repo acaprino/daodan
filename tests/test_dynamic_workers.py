@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from daodan.core import container, node_preparation, preparation
+from daodan.core import container, engine_tools, node_preparation, preparation
 from daodan.core.dynamic import module_runtime, runner
 
 GIB = 2**30
@@ -23,32 +23,43 @@ def test_workers_follow_free_memory_even_if_the_tool_needs_more(monkeypatch, fre
         "workers": {"count": workers, "variables": ("GOMAXPROCS",)}}
 
 
-@pytest.mark.parametrize("running,answer,free,workers,limit", [
-    (True, "cache", 13, 4, 10), (False, "cache", 7, 2, 5), (True, "silent", 7, 2, 5)])
-def test_windows_counts_the_file_cache_of_the_running_engine_as_free(monkeypatch, running, answer, free, workers, limit):
-    """Windows counts as used the memory where the WSL 2 machine only caches files, 6 GB of it after an analysis's
-    installs, and a container started then got one worker's 2.5 GB. Only the engine this analysis runs is asked: a
-    reading alone never starts a WSL machine."""
+GIVEN = '"vmmemWSL","7976","Services","0","7.340.032 K"\r\n'  # 7 GB, the machine of 8 GB uses 1
+
+
+@pytest.mark.parametrize("running,machine_free,tasklist,free,workers,limit", [
+    (True, 1, GIVEN, 13, 4, 10),  # 6 GB of cached files
+    (True, 7, GIVEN, 13, 4, 10),  # the same files, removed a moment ago
+    (True, 1, "INFO: No tasks are running which match the specified criteria.\r\n", 13, 4, 10),  # the cache alone
+    (True, None, GIVEN, 7, 2, 5),  # WSL does not answer
+    (False, 1, GIVEN, 7, 2, 5)])  # a reading never starts a WSL machine
+def test_on_windows_what_the_running_engine_does_not_use_is_free(monkeypatch, running, machine_free, tasklist, free,
+                                                                 workers, limit):
+    """Windows counts as used all it gave the WSL 2 machine: the files it caches and, for seconds, what was just freed.
+    After an analysis's installs that was 6 GB, and a container started then got one worker's 2.5 GB."""
     def status(reference):
         reference._obj.available, reference._obj.page_free = 7 * GIB, 20 * GIB
         return 1
 
     def wsl(*args, timeout):
-        assert args == ("-d", container.DISTRO, "--cd", "/", "--exec", "cat", "/proc/meminfo")
-        if answer == "silent":
+        assert running and args == ("-d", container.DISTRO, "--cd", "/", "--exec", "cat", "/proc/meminfo")
+        if machine_free is None:
             raise subprocess.TimeoutExpired(args, timeout)
-        kib = {"MemTotal": 8, "MemFree": 1, "MemAvailable": 7}
-        return subprocess.CompletedProcess(args, 0, "".join(f"{key}: {size * 2**20} kB\n" for key, size in kib.items()).encode())
+        sizes = {"MemTotal": 8, "MemFree": machine_free, "MemAvailable": 7}
+        said = "".join(f"{key}:  {size * 2**20} kB\n" for key, size in sizes.items()) + "HugePages_Total:  0\n"
+        return subprocess.CompletedProcess(args, 0, said.encode())
 
-    engine = container.Engine("kiri-test", ("wsl", "engine"))
-    monkeypatch.setattr(ctypes, "windll", SimpleNamespace(kernel32=SimpleNamespace(GlobalMemoryStatusEx=status)), raising=False)
+    monkeypatch.setattr(ctypes, "windll", SimpleNamespace(kernel32=SimpleNamespace(GlobalMemoryStatusEx=status)),
+                        raising=False)
     monkeypatch.setattr(container, "wsl_program", lambda: "wsl.exe")
     monkeypatch.setattr(container, "wsl", wsl)
+    monkeypatch.setattr(engine_tools, "program", {"tasklist": "tasklist.exe"}.get)
     with node_preparation.analysis():
         if running:
-            node_preparation.windows_engine(lambda: engine)
+            node_preparation.windows_engine(lambda: container.Engine("kiri-test", ("wsl", "engine")))
         with monkeypatch.context() as windows:
             windows.setattr(os, "name", "nt")
+            windows.setattr(engine_tools.subprocess, "run",
+                            lambda argv, **_: subprocess.CompletedProcess(argv, 0, tasklist.encode()))
             read, granted = container.free_memory(), container.granted(container.WORKER)
     assert (read, granted) == (free * GIB, (workers, limit * GIB))
 

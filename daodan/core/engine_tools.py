@@ -4,6 +4,7 @@
 and free memory, which decide what runs."""
 from __future__ import annotations
 
+import csv
 import hashlib
 import http.client
 import json
@@ -17,6 +18,7 @@ from pathlib import Path, PurePosixPath
 
 from daodan.core.embedding_worker import shared_cache_dir
 from daodan.core.indexers import python_prep
+from daodan.core.tree_scope import program
 
 
 def shared_engine_dir(name: str) -> Path:
@@ -28,8 +30,8 @@ def free_memory() -> int | None:
     """Bytes of memory available to a new process, or None when the system does not say (macOS).
 
     On Windows the smaller of free physical memory and free commit, since a process gets only what the page file
-    can still back, plus what the running engine only caches (`_engine_cache`). On Linux `MemAvailable`, which
-    counts its own cache as available.
+    can still back, plus what the running engine's machine holds and does not use (`_engine_spare`). On Linux
+    `MemAvailable`, which counts the file cache as available.
     """
     if os.name == "nt":
         import ctypes
@@ -45,7 +47,7 @@ def free_memory() -> int | None:
         status.length = ctypes.sizeof(Status)
         if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
             return None
-        return min(status.available, status.page_free) + _engine_cache()
+        return min(status.available, status.page_free) + _engine_spare()
     try:
         with open("/proc/meminfo", encoding="ascii") as meminfo:
             return _meminfo(meminfo.read())["MemAvailable"]
@@ -59,19 +61,33 @@ def _meminfo(text: str) -> dict[str, int]:
     return {row[0].rstrip(":"): int(row[1]) * 1024 for row in rows if row[2:] == ["kB"]}
 
 
-def _engine_cache() -> int:
-    """Bytes the WSL 2 machine of this analysis's engine uses only to cache files. Windows counts them as used, for
-    minutes after the last read, and a container gets them at once. 0 where the engine is not running, since asking
-    would start the machine, or where it does not answer."""
+def _engine_spare() -> int:
+    """Bytes Windows gave the WSL 2 machine of this analysis's engine that the machine does not use: the files it
+    caches and, for seconds, what was just freed. Windows counts them as used, and a container gets them at once. 0
+    where the engine is not running, since asking would start the machine, or where it does not answer."""
     from daodan.core import container, node_preparation
     if not node_preparation.engine_running():
         return 0
     try:
         answer = container.wsl(*container.distro_argv()[1:], "cat", "/proc/meminfo", timeout=10)
-        held = _meminfo(answer.stdout.decode("ascii"))
-        return max(0, held["MemAvailable"] - held["MemFree"])
+        machine = _meminfo(answer.stdout.decode("ascii"))
+        cached = machine["MemAvailable"] - machine["MemFree"]
+        given = _wsl_machine() - (machine["MemTotal"] - machine["MemAvailable"])
+        return max(0, cached, given)
     except (container.Gap, OSError, subprocess.TimeoutExpired, ValueError, KeyError):
         return 0
+
+
+def _wsl_machine() -> int:
+    """Bytes of the PC's memory the WSL 2 machine holds, from the last column of `tasklist`, in KB with the separators
+    of the person's language; 0 on a Windows that gives its process the name of every other virtual machine (`vmmem`)."""
+    tasklist = program("tasklist")  # never the name alone: Windows looks for it in the working directory first
+    if tasklist is None:
+        return 0
+    listed = subprocess.run([tasklist, "/FI", "IMAGENAME eq vmmemWSL", "/FO", "CSV", "/NH"], stdin=subprocess.DEVNULL,
+                            capture_output=True, timeout=10).stdout.decode("ascii", "ignore")
+    rows = [row for row in csv.reader(listed.splitlines()) if len(row) == 5]
+    return sum(int("".join(filter(str.isdigit, row[-1])) or 0) for row in rows) * 1024
 
 
 def _platform() -> str:

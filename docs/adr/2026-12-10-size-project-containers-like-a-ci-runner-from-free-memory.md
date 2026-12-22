@@ -24,7 +24,7 @@ on those projects with its threshold written before the measurement.
    (`container.granted`). With `memory_gb`, it gets up to four CPUs and that memory. A change to this setting
    invalidates cached test results. Where not even one worker fits, the run is the
    gap that says the free memory. On Windows the free memory is what Windows reports plus what the WSL 2 machine of
-   the analysis's running engine only caches (`engine_tools.free_memory`, 22 December 2026). Kept: in a 16 GB machine (shape: four CPUs, 10 GB) two of the three builds still
+   the analysis's running engine holds and does not use (`engine_tools.free_memory`, 22 December 2026). Kept: in a 16 GB machine (shape: four CPUs, 10 GB) two of the three builds still
    killed at 4 GB were no longer killed and no project lost a ready module or a passed test (threshold: two of three,
    no loss).
 3. **Each specialist owns its tool's parallelism.** `preparation.resources` takes one reading of CPU and
@@ -40,9 +40,10 @@ on those projects with its threshold written before the measurement.
 ## Alternatives considered
 
 - Every CPU the machine shows, the earlier behaviour: tools started more workers than the memory held.
-- On Windows, only what Windows reports: it counts the machine's file cache as used. On a PC with 16 GB, writing 6 GB
-  of files moved the report from 12.1 to 6.4 GB while the machine still had 7.2 GB available, and Paperless's start got
-  one CPU and 2.5 GB, where the kernel killed it.
+- On Windows, only what Windows reports: it counts as used the files the machine caches and, for seconds, what was
+  just freed. On a PC with 16 GB, writing 6 GB of files moved the report from 12.1 to 6.1 GB while the machine still
+  had 7.3 GB available, and it took 13 seconds to come back after the files were removed. Paperless's start got one CPU
+  and 2.5 GB, where the kernel killed it.
 - Emptying that cache before each reading: Windows gets the memory back only seconds later, and the next step reads
   its files from the disk again.
 - A fixed 4 GB per container, the earlier behaviour: three single-process builds (two Next.js builds and a `rustc`)
