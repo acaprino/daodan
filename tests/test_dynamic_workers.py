@@ -1,11 +1,13 @@
 """Worker limits in both phases. Run the native probes on Modal with modal_engine_pytest.py --smoke WORKERS."""
+import ctypes
 import os
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 
-from daodan.core import container, preparation
+from daodan.core import container, node_preparation, preparation
 from daodan.core.dynamic import module_runtime, runner
 
 GIB = 2**30
@@ -19,6 +21,36 @@ def test_workers_follow_free_memory_even_if_the_tool_needs_more(monkeypatch, fre
     assert preparation.resources(preparation.go, least=least * 2**30, env={"CI": "true"}) == {
         "env": {"CI": "true", "DAODAN_CPUS": str(workers)}, "memory": limit * 2**30, "memory_exact": True,
         "workers": {"count": workers, "variables": ("GOMAXPROCS",)}}
+
+
+@pytest.mark.parametrize("running,answer,free,workers,limit", [
+    (True, "cache", 13, 4, 10), (False, "cache", 7, 2, 5), (True, "silent", 7, 2, 5)])
+def test_windows_counts_the_file_cache_of_the_running_engine_as_free(monkeypatch, running, answer, free, workers, limit):
+    """Windows counts as used the memory where the WSL 2 machine only caches files, 6 GB of it after an analysis's
+    installs, and a container started then got one worker's 2.5 GB. Only the engine this analysis runs is asked: a
+    reading alone never starts a WSL machine."""
+    def status(reference):
+        reference._obj.available, reference._obj.page_free = 7 * GIB, 20 * GIB
+        return 1
+
+    def wsl(*args, timeout):
+        assert args == ("-d", container.DISTRO, "--cd", "/", "--exec", "cat", "/proc/meminfo")
+        if answer == "silent":
+            raise subprocess.TimeoutExpired(args, timeout)
+        kib = {"MemTotal": 8, "MemFree": 1, "MemAvailable": 7}
+        return subprocess.CompletedProcess(args, 0, "".join(f"{key}: {size * 2**20} kB\n" for key, size in kib.items()).encode())
+
+    engine = container.Engine("kiri-test", ("wsl", "engine"))
+    monkeypatch.setattr(ctypes, "windll", SimpleNamespace(kernel32=SimpleNamespace(GlobalMemoryStatusEx=status)), raising=False)
+    monkeypatch.setattr(container, "wsl_program", lambda: "wsl.exe")
+    monkeypatch.setattr(container, "wsl", wsl)
+    with node_preparation.analysis():
+        if running:
+            node_preparation.windows_engine(lambda: engine)
+        with monkeypatch.context() as windows:
+            windows.setattr(os, "name", "nt")
+            read, granted = container.free_memory(), container.granted(container.WORKER)
+    assert (read, granted) == (free * GIB, (workers, limit * GIB))
 
 
 def test_a_control_two_experts_share_is_capped_once():

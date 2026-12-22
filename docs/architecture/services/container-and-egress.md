@@ -90,7 +90,8 @@ Symbols are in `container.py` unless another module is named.
    by each analyzer stage (`engine_pass`, `SandboxSession.preflight`) and by `dynamic` for step 7. A declared host
    nobody decided gives `approval_required`. In the App, wait up to ten minutes for an answer first.
 2. **Size and engine.** `_sized` preserves an explicit shape and otherwise uses the project's memory setting
-   for runs and image builds. Without a setting `allocation` uses the host's free memory and the tool minimum
+   for runs and image builds. Without a setting `allocation` uses the host's free memory (on Windows with what the
+   running engine's WSL 2 machine only caches, `engine_tools.free_memory`) and the tool minimum
    (up to four CPUs and 16 GiB by default,
    [ADR](../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)). Less free memory than
    the limit, or no engine, is a gap row written by `declared`.

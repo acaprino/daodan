@@ -27,8 +27,9 @@ def shared_engine_dir(name: str) -> Path:
 def free_memory() -> int | None:
     """Bytes of memory available to a new process, or None when the system does not say (macOS).
 
-    On Windows the smaller of free physical memory and free commit: a process gets only what the page file
-    can still back, which can be far less than the free physical memory. On Linux `MemAvailable`.
+    On Windows the smaller of free physical memory and free commit, since a process gets only what the page file
+    can still back, plus what the running engine only caches (`_engine_cache`). On Linux `MemAvailable`, which
+    counts its own cache as available.
     """
     if os.name == "nt":
         import ctypes
@@ -44,15 +45,33 @@ def free_memory() -> int | None:
         status.length = ctypes.sizeof(Status)
         if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
             return None
-        return min(status.available, status.page_free)
+        return min(status.available, status.page_free) + _engine_cache()
     try:
         with open("/proc/meminfo", encoding="ascii") as meminfo:
-            for row in meminfo:
-                if row.startswith("MemAvailable:"):
-                    return int(row.split()[1]) * 1024
-    except (OSError, ValueError):
-        pass
-    return None
+            return _meminfo(meminfo.read())["MemAvailable"]
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def _meminfo(text: str) -> dict[str, int]:
+    """The rows of Linux's `/proc/meminfo` that give a size, in bytes."""
+    rows = (row.split() for row in text.splitlines())
+    return {row[0].rstrip(":"): int(row[1]) * 1024 for row in rows if row[2:] == ["kB"]}
+
+
+def _engine_cache() -> int:
+    """Bytes the WSL 2 machine of this analysis's engine uses only to cache files. Windows counts them as used, for
+    minutes after the last read, and a container gets them at once. 0 where the engine is not running, since asking
+    would start the machine, or where it does not answer."""
+    from daodan.core import container, node_preparation
+    if not node_preparation.engine_running():
+        return 0
+    try:
+        answer = container.wsl(*container.distro_argv()[1:], "cat", "/proc/meminfo", timeout=10)
+        held = _meminfo(answer.stdout.decode("ascii"))
+        return max(0, held["MemAvailable"] - held["MemFree"])
+    except (container.Gap, OSError, subprocess.TimeoutExpired, ValueError, KeyError):
+        return 0
 
 
 def _platform() -> str:
