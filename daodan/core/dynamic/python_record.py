@@ -203,13 +203,6 @@ def install(root: str, out: str) -> None:
         import threading
         if hasattr(signal, "SIGUSR2") and threading.current_thread() is threading.main_thread():
             local_seq = [0]
-            try:
-                os.makedirs(interval_dir, exist_ok=True)
-                with open(os.path.join(interval_dir, f"ready-{os.getpid()}"), "w", encoding="utf-8") as stream:
-                    stream.write(str(os.getpid()))
-            except OSError:
-                pass
-
             answering = threading.Lock()  # the wakeup thread and the handler: one interval at a time
             written = [None]  # the last `seq` answered: the other of the two finds it written
             pending = [False]  # a signal came while the other held the lock: its holder answers once more
@@ -260,6 +253,13 @@ def install(root: str, out: str) -> None:
                     monitoring.set_events(tool, events.CALL | events.PY_START)
 
             signal.signal(signal.SIGUSR2, on_signal)
+            try:
+                os.makedirs(interval_dir, exist_ok=True)
+                with open(os.path.join(interval_dir, f"ready-{os.getpid()}"), "w", encoding="utf-8") as stream:
+                    stream.write(str(os.getpid()))
+            except OSError:
+                pass
+
             try:
                 wake, wakes = os.pipe()
                 os.set_blocking(wakes, False)

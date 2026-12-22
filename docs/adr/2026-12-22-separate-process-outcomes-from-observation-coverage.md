@@ -13,6 +13,10 @@ Treating these as the same outcome loses evidence for the next analysis.
 ## Decision
 
 Keep the ownership checks and two HTTP probes in `dynamic/app.cjs`.
+For a plain TCP check, use the same session and socket ownership checks.
+One unambiguous listener can supply a missing port. A connection alone
+does not supply an HTTP response code. Record the default web surface
+as a fallback. Keep a driver timeout distinct from an application exit.
 Record the final probe path and response status, excluding query data.
 If output masking covers part of the probe, discard the probe and report
 `output_withheld`. Preserve independent evidence of the start and mark the
@@ -22,6 +26,12 @@ gateway exceptions. Preserve the exploration of other paths. In
 `dynamic._app`, issue a partial observation receipt when the probe
 reports an error or exploration failed, including an unread window. Treat an initial X11 dialog or transient window
 as partial even when the reader can dismiss it.
+
+When Chromium reports a main-document response, preserve its status.
+A failed page or an HTTP error makes that launch's exploration partial.
+Retain the error on the observed screen. An interval marker can signal
+only a recorder that announced readiness after installing its handler.
+Without one, report missing call evidence and leave the server running.
 
 For process launches with no declared surface, port, pod or observed
 listener, `dynamic.runner.outcome` records `completed` after exit zero

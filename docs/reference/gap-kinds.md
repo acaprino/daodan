@@ -297,7 +297,7 @@ Each observer names the outcome of a run through its own `gap` function, with th
 | `module_test_failed` | `runner.py` | a required test failed or did not end; the start is tried all the same. Remedy: choose a test command that ends |
 | `module_verification_incomplete` | `runner.py` | the launch did not record every required test result |
 | `page_without_controls` | `explore.cjs` | a page shows no control to press |
-| `explore_page_failed` | `explore.cjs` | a page did not load |
+| `explore_page_failed` | `explore.cjs` | a page did not load or the document returned HTTP 4xx or 5xx. Its launch has partial coverage |
 | `calls_unmapped` | `explore.cjs` | scripts of the app ran with no source map: their functions are named by script, not by file |
 | `explore_cap` | `explore.cjs` | the exploration stopped at a cap |
 | `login_not_passed` | `explore.cjs` | pages behind a login the exploration did not pass |

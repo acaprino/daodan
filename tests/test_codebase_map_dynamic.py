@@ -9,6 +9,7 @@ handwritten static rows. Tests of synthetic records need no container.
 """
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import sys
@@ -630,6 +631,22 @@ def test_a_ready_app_whose_exploration_failed_is_partial(tmp_path):
     with mock.patch.object(app, "explore", return_value=seen):
         result, _, _ = step(manifest)
     assert result["outcome"] == result["work"][0]["outcome"] == "partial"
+
+
+def test_an_unread_page_marks_its_own_start_partial_even_when_the_listener_is_ready(tmp_path):
+    from daodan.core.dynamic import app
+    _, manifest = write_project(tmp_path, APP_FILES)
+    one = {"root": ".", "state": "ready", "declared_in": "package.json", "argv": ["npm", "start"]}
+    failed = {"kind": "explore_page_failed", "path": "http://localhost:3000/", "detail": "navigation failed"}
+    for page, issues in (({"url": "/"}, [failed]), ({"url": "/", "status": "[secret:hidden]"}, [])):
+        report = {"pages": [page], "totals": {"pages": 1}, "gaps": issues}
+        (tmp_path / "explore-0.json").write_text(json.dumps(report))
+        receipt, gaps = app._explore_extra_outcome(one, 0, {}, tmp_path)
+        assert receipt["exploration_incomplete"] and "hidden" not in json.dumps(gaps)
+        seen = {"state": "ran", "apps": [{**one, **receipt}], "kept": 1, "gaps": gaps}
+        with mock.patch.object(app, "explore", return_value=seen):
+            result, _, _ = step(manifest)
+        assert result["work"][0]["outcome"] == "partial"
 
 
 def test_an_app_that_cannot_run_for_want_of_an_engine_is_unavailable_with_its_cause_and_remedy(tmp_path):

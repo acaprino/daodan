@@ -494,7 +494,7 @@ def plan(
             planned_entry = {
                 **entry, "surface": on, "family": kind, **({"build": build} if build else {}),
                 # A web probe is the default even for an unknown CLI. Only an actual web target requires HTTP.
-                **({"requires_http": True} if on == WEB and (own or held.get(norm_root)) else {}),
+                **({("requires_http" if own or held.get(norm_root) else "surface_defaulted"): True} if on == WEB else {}),
                 "seeds": _pages(pages, root),
                 **({"services": unit_services[norm_root]} if norm_root in unit_services else {}),
                 **({"jvm": _jvm(record, root, kind)} if kind in JVM.values() else {}),
@@ -783,7 +783,15 @@ EXPLORATION = {
 
 def _exploration(back: Path, number: int) -> dict | None:
     """A missing, partial or malformed browser result is no result: it must not erase a separate planning gap."""
-    return runner.checked_json(back / f"explore-{number}.json", EXPLORATION)
+    explored = runner.checked_json(back / f"explore-{number}.json", EXPLORATION)
+    if explored:
+        for page in explored["pages"]:
+            code = page.get("status")
+            if "status" in page and not (isinstance(code, int) and 100 <= code <= 599):
+                del page["status"]
+                explored.setdefault("gaps", []).append({
+                    "kind": "output_withheld", "detail": "The page response code is unavailable."})
+    return explored
 
 
 def _explore_extra_outcome(one: dict, number: int, found: dict, back: Path) -> tuple[dict, list[dict]]:
@@ -798,10 +806,12 @@ def _explore_extra_outcome(one: dict, number: int, found: dict, back: Path) -> t
                 f"{found.get('between_error') or _tail(_text(back / f'driver-{number}.log'))}"
             ),
         }]
-    return (
-        {"explored": explored["totals"]},
-        [{"path": one["declared_in"], **item} for item in explored.get("gaps", [])],
-    )
+    gaps = [{"path": one["declared_in"], **item} for item in explored.get("gaps", [])]
+    receipt = {"explored": explored["totals"]}
+    # A page gap names its URL. Associate it with the launch here, before merging gaps across modules.
+    if any(item["kind"] in ("explore_page_failed", "output_withheld") for item in gaps):
+        receipt["exploration_incomplete"] = True
+    return receipt, gaps
 
 
 def _outcome(

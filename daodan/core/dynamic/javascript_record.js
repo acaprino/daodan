@@ -470,7 +470,6 @@ function install(outFile) {
   if (intervalDir && isMainThread) {
     let localSeq = 0;
     try { fs.mkdirSync(intervalDir, { recursive: true }); } catch (error) { /* exists */ }
-    try { fs.writeFileSync(path.join(intervalDir, `ready-${process.pid}-${threadId}`), String(process.pid)); } catch (error) { /* ignored */ }
     process.on('SIGUSR2', () => {
       let seq = '';
       try { seq = fs.readFileSync(path.join(intervalDir, 'seq'), 'utf8').trim(); } catch (error) { /* fallback */ }
@@ -483,6 +482,7 @@ function install(outFile) {
         fs.renameSync(`${dest}.tmp`, dest);
       } catch (error) { /* leave interval unrecorded */ }
     });
+    try { fs.writeFileSync(path.join(intervalDir, `ready-${process.pid}-${threadId}`), String(process.pid)); } catch (error) { /* ignored */ }
   }
   if (!isMainThread) {
     const channel = new BroadcastChannel('daodan.dynamic');

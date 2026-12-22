@@ -216,6 +216,14 @@ ones in `ACTIVE` and records a gap for the others.
   command completion, worker liveness and partial observations distinct.
   A private setting can mask even one digit of an HTTP status. In that case the runner
   drops the probe, keeps the independent start state and reports `output_withheld`.
+  A plain TCP check requires an owned listener too. The fallback probe for a command
+  with no stated interface carries `surface_defaulted`. If the driver times out
+  before writing a receipt, the launch gap retains the timeout exit code.
+- **Page results.** Chromium records the main document response when available.
+  A navigation failure or HTTP error sets `exploration_incomplete` on the affected
+  launch. The map retains `http_error` on its screen, the highest observed error
+  code when visits share a route. Recording a server interval signals only processes
+  in the launch session that report an installed handler. An unrecorded app keeps running.
 - **Addresses in the exploration report.** `explore.cjs` uses the full URL for navigation,
   source lookup and login detection. The WHATWG URL parser removes credentials, queries and
   fragments from the HTTP addresses written for pages, links, requests, destinations,

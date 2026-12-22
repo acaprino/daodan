@@ -368,6 +368,15 @@ def test_a_vite_apps_functions_are_named_by_the_file_and_line_its_source_map_say
     assert "calls_unmapped" not in {gap["kind"] for gap in found["gaps"]}
 
 
+def test_navigation_keeps_the_response_status_on_the_page_that_failed(tmp_path, browser):
+    broken = SERVER.replace("if (req.url === '/api/save')",
+                            "if (req.url === '/details') res.statusCode = 500; if (req.url === '/api/save')")
+    found = explore(tmp_path, browser, {**APP_FILES, "server.js": broken}, seeds=["/details"])
+    statuses = {p["url"].rsplit("/", 1)[-1]: p.get("status") for p in found["pages"]}
+    assert statuses[""] == 200 and statuses["details"] == 500
+    assert any(g["kind"] == "explore_page_failed" and "HTTP 500" in g["detail"] for g in found["gaps"])
+
+
 def test_a_page_with_no_control_is_a_gap_with_its_error_and_what_it_shows(tmp_path, browser):
     """A page that renders nothing to press says why: its first error and the start of its accessibility tree."""
     broken = SERVER.replace("'/details':", "'/broken': `<!doctype html><title>blank</title><p>loading</p>"

@@ -54,9 +54,6 @@ def test_the_driver_finds_the_port_of_a_silent_server_when_it_verifies_http(tmp_
     assert verified["state"] == "ready" and verified.get("port_source") == "process", verified
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The driver looks for the port a start listens on only when it verifies HTTP, so a live backend that prints "
-    "nothing and declares no port is `no_address` and reported as not started (C10.3, R3-E.3)"))
 def test_the_driver_finds_the_port_of_a_silent_server(tmp_path):
     """The same server without `DAODAN_VERIFY_HTTP`. Correct: `ready`, with the port found."""
     plain = drive(tmp_path, "plain", "10")
@@ -131,9 +128,6 @@ def test_a_wrapper_exit_code_does_not_erase_tests_that_ran(argv):
 
 # ------------------------------------------------------------------------------- what the map shows of it
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "An observed page that answered HTTP 500 becomes a screen of the map like any other, and no field keeps its "
-    "status (C10.9, R3-E.9)"))
 def test_an_error_page_is_not_an_ordinary_screen():
     """The exploration saw `/broken` answer 500 («500 Internal Server Error»). Correct: no screen for it, or the
     screen keeps the status 500."""
@@ -141,19 +135,20 @@ def test_an_error_page_is_not_an_ordinary_screen():
     observed = [{"root": ".", "pages": [{"url": "/broken", "title": "500 Internal Server Error", "status": 500,
                                          "controls": []}]}]
     screens = visual._collect_screens(".", {}, [], [], observed, {"/broken": "route:/broken"})
-    screen = screens.get("route:/broken")
-    assert screen is None or 500 in screen.values(), screen
+    assert screens["route:/broken"]["http_error"] == 500
+    observed[0]["pages"].extend({"url": "/broken", "status": code} for code in (200, 404, 999, "599"))
+    screens = visual._collect_screens(".", {}, [], [], observed, {"/broken": "route:/broken"})
+    assert screens["route:/broken"]["http_error"] == 500
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A start with no declared surface and no UI target is planned as `web`, and nothing says the surface is a "
-    "default (C10.10, R3-E.10)"))
 def test_a_start_with_no_declared_surface_says_so():
     """`npm run start` with no surface stated. Correct: the planned start is not `web`, or it says the surface is a
     default."""
     start = {**START, "runner": "npm", "port": None, "needs_build": False}
     [planned] = app.plan({"starts": [start]})["apps"]
-    assert planned["surface"] != app.WEB or "surface_defaulted" in planned, planned
+    assert planned["surface"] == app.WEB and planned["surface_defaulted"] and not planned.get("requires_http")
+    [explicit] = app.plan({"starts": [{**start, "surface": app.WEB}]})["apps"]
+    assert explicit["requires_http"] and "surface_defaulted" not in explicit
 
 
 # ---------------------------------------------------------------------------- the image a preparation commits

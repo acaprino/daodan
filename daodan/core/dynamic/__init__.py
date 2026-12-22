@@ -1983,7 +1983,7 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
         roots.discard(root)
         probe = one.get("probe")
         window = one.get("window")
-        partial = (one["state"] != "ready" or one.get("declared_in") in unexplored
+        partial = (one["state"] != "ready" or one.get("declared_in") in unexplored or one.get("exploration_incomplete")
                    or (window and (window.get("dialog") or not one.get("explored")))
                    or (probe and probe["status"] >= 400))
         outcome = "none" if one["state"] not in module_runtime.STARTED else "partial" if partial else "total"

@@ -530,9 +530,11 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
     tab.load = async url => {
       sent(url);
       await tab.open();
-      if (where(tab.page.url(), origin) !== url) await tab.page.goto(url, { waitUntil: 'load', timeout: 15000 });
+      const response = where(tab.page.url(), origin) === url ? null
+        : await tab.page.goto(url, { waitUntil: 'load', timeout: 15000 });
       await tab.page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
       await tab.cdp.send('Profiler.startPreciseCoverage', { callCount: true, detailed: true });
+      return typeof response?.status === 'function' ? response.status() : null;
     };
     tab.close = async () => {
       if (ZAP && tab.session && tab.exchanges) ZAP.seen.push(...tab.exchanges().digest);
@@ -559,7 +561,10 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
     pages.push(record);
     const main = makeTab();
     try {
-      await main.load(url);
+      const status = await main.load(url);
+      if (Number.isInteger(status)) record.status = status;
+      if (status >= 400) gaps.push({ kind: 'explore_page_failed', path: record.url,
+        detail: `${record.url} returned HTTP ${status}` });
       await main.cdp.send('Profiler.takePreciseCoverage'); await sleep(LIMITS.settle); // a still page's own runs
       const idle = await ran(main.cdp, read, origin, unmapped);
       const controls = await controlsAfter(main.page, still);

@@ -1039,7 +1039,7 @@ def _node(item: dict, name: str, status: str | None = None) -> dict:
             "evidence": item.get("evidence", []), "files": [],
             **{key: item[key] for key in ("surface", "ui_kind", "technology", "root", "analysis_name",
                                           "module_category", "module_kind", "surfaces", "runnable",
-                                          "generators", "field_provenance")
+                                          "generators", "field_provenance", "http_error")
                if item.get(key) is not None},
             # a name or a description chosen by hand (`project_file.applied`), and an open conflict on it
             **{key: True for key in ("manual", "conflict") if item.get(key)}}

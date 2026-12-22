@@ -824,6 +824,10 @@ def _collect_screens(
             key = page_keys[str(page.get("url") or "/")]
             page_path = key.removeprefix("route:")
             scr = bucket(key, str(page.get("title") or page_path), "observed")
+            code = page.get("status")
+            if isinstance(code, int) and 400 <= code <= 599:
+                # Multiple visits can share a route. Keep a failure visible even after a successful retry.
+                scr["http_error"] = max(code, scr.get("http_error", 0))
             for control in observed_entries._walk(page.get("controls") or []):
                 handler_id = control.get("handler_id")
                 if isinstance(handler_id, str) and handler_id:
@@ -959,6 +963,7 @@ def _ui_nodes(
             screen_source = source if fallback else (observed if scr["generators"] == ["run"] else {"producer": "visual"})
             # a page the browser opened is there: `observed` is the grade of its relations, no state of a node
             entity(scr_ref, "schermata", scr["name"], location="internal", node_type="schermata",
+                   http_error=scr.get("http_error"),
                    provenance="ui", version_producer=screen_source, generators=scr["generators"],
                    status="confirmed" if scr["status"] == "observed" else scr["status"], root=root,
                    evidence=scr["evidence"][:20], flows=sorted(scr["flows"]) if scr["flows"] else None)

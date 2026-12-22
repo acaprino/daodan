@@ -315,7 +315,7 @@ async function waitReady(app, declared, limit, requireHttp = false) {
     const reportedPort = printed && Number(printed.url.port || (printed.url.protocol === 'https:' ? 443 : 80));
     const selected = declared || reportedPort;
     // Image starts (--pod) have no process here. Kiri owns their lifecycle.
-    const verifyOwner = requireHttp && app.child !== null;
+    const verifyOwner = app.child !== null;
     const owned = verifyOwner && listenerPort(app.child?.pid, selected);
     const port = selected || owned;
     if (port) {
@@ -408,7 +408,7 @@ function failureDetail(text) {
   return error && !end.includes(error.trim()) ? `${error.trim()} | ${end}` : end;
 }
 
-// Signals the app's processes (SIGUSR2) before and after each press so its recorder writes that interval's sites
+// Signals the app's registered recorders (SIGUSR2) before and after each press so its recorder writes that interval's sites
 // to a numbered file (`interval-<seq>-<pid>*.json`). A recorder that fails to answer leaves `call_tree_not_recorded`;
 // a recorded process that does not answer while another does is counted (`unanswered`).
 function makeRecorder(running, dir) {
@@ -465,28 +465,21 @@ function makeRecorder(running, dir) {
         fs.renameSync(path.join(dir, 'seq.tmp'), path.join(dir, 'seq'));
       } catch (error) { missed += 1; return { ok: false, sites: [] }; }
       const expected = [...new Set(liveReady())];
-      if (expected.length) {
-        // Signal only the live recorded PIDs of the session so intermediate shells (`sh -c vite`) are never killed.
-        let sent = 0;
-        for (const target of expected) {
-          try { process.kill(Number(target), 'SIGUSR2'); sent += 1; } catch (error) { /* ended */ }
-        }
-        if (!sent) { missed += 1; return { ok: false, sites: [] }; }
-      } else {
-        if (!signal(pid, 'SIGUSR2')) { missed += 1; return { ok: false, sites: [] }; }
+      // SIGUSR2 terminates an uninstrumented server. Never broadcast to the process group.
+      let sent = 0;
+      for (const target of expected) {
+        try { process.kill(Number(target), 'SIGUSR2'); sent += 1; } catch (error) { /* ended */ }
       }
-      // the long `wait` only where a recorder said it was ready; none answers once its processes are gone
-      const until = Date.now() + (expected.length ? (wait || 2000) : 500);
+      if (!sent) { missed += 1; return { ok: false, sites: [] }; }
+      const until = Date.now() + (wait || 2000);
       let files = [], got = new Set();
       for (;;) {
         files = readInterval(id);
         got = new Set(files.map(name => name.slice(`interval-${id}-`.length).split(/[-.]/)[0]));
-        if (expected.length ? expected.every(one => got.has(one)) : files.length > 0) break;
+        if (expected.every(one => got.has(one))) break;
         if (Date.now() >= until || running.ended) break;
-        if (expected.length) {
-          const group = new Set(members(pid, entry => entry));
-          if (!expected.some(one => group.has(one) && !got.has(one))) break;
-        }
+        const group = new Set(members(pid, entry => entry));
+        if (!expected.some(one => group.has(one) && !got.has(one))) break;
         await sleep(25);
       }
       if (!files.length) { missed += 1; return { ok: false, sites: [] }; }

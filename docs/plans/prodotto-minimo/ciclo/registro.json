@@ -2290,7 +2290,11 @@
     "https://modal.com/apps/alfio-caprino/main/ap-tfsnVS9BgzJofjcGXgF9y7",
     "https://modal.com/apps/alfio-caprino/main/ap-IJaHDvIvvhLGmkAPLz8Fno",
     "https://modal.com/apps/alfio-caprino/main/ap-9oxNrGvX86kJAy81XVVac1",
-    "https://modal.com/apps/alfio-caprino/main/ap-nT4IGIhBRkZFddKEjcJ5GH"
+    "https://modal.com/apps/alfio-caprino/main/ap-nT4IGIhBRkZFddKEjcJ5GH",
+    "benchmarks/minimum-product/web-starts.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-mIWpwdjLiHgXTL3FFbqSzY",
+    "https://modal.com/apps/alfio-caprino/main/ap-kpaM4lRErQv3CkxAZqzkS6",
+    "https://modal.com/apps/alfio-caprino/main/ap-f9JlHnI3pf5IA7AxhvTYT6"
    ],
    "madre": null,
    "storia": [
@@ -2299,6 +2303,12 @@
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "Distinti risposta del processo, copertura dell'osservazione e verifica dei test. Resta esplicito quando più avvii non girano insieme. Un wrapper fallito conserva le chiamate se vi sono una registrazione e una prova che i test sono partiti."
+    },
+    {
+     "giro": 51,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Risolti anche i tre rilievi collegati a F5. La superficie predefinita è esplicita, i processi non possono usare porte altrui neppure senza HTTP e le schermate mantengono la risposta di errore. Tutti i test di avvio passati."
     }
    ]
   },
@@ -2530,9 +2540,9 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "Otto revisioni originali. Due applicazioni raggiungono controlli, due servizi di riferimento non avviano l’interfaccia. Corretti i segnali ai processi senza registratore, il controllo delle porte silenziose, le pagine di errore e la causa del timeout. Segue la ripetizione per classificare gli esiti dopo la correzione.",
    "criteri": [
     {
      "testo": "Ogni caso ha una causa o una pagina iniziale raggiunta",
@@ -2545,8 +2555,20 @@
      "prova": null
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/web-starts.md",
+    "benchmarks/minimum-product/results/web-starts.jsonl",
+    "https://modal.com/apps/alfio-caprino/main/ap-VratX0gz6LoSzW0xQ6HGRc"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 51,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "Otto revisioni originali. Due applicazioni raggiungono controlli, due servizi di riferimento non avviano l’interfaccia. Corretti i segnali ai processi senza registratore, il controllo delle porte silenziose, le pagine di errore e la causa del timeout. Segue la ripetizione per classificare gli esiti dopo la correzione."
+    }
+   ]
   },
   {
    "codice": "D11.2",
@@ -6132,6 +6154,18 @@
    "testa": "f95942172b67ca62d1b15c2dac2ca53d51eec426",
    "eseguite": [
     "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 51,
+   "data": "2026-12-22",
+   "testa": "041fab95cf69e1907ad419709c91b1ebc067e047",
+   "eseguite": [
+    "D11.1",
+    "D07.7"
    ],
    "chiuse": [],
    "riparazione": false,

@@ -587,6 +587,7 @@ def outcome(
     ended: str,
     back: Path,
     *,
+    driver_exit: str | None = None,
     extra_outcome: Callable[[dict, int, dict, Path], tuple[dict, list[dict]]] | None = None,
 ) -> tuple[dict, list[dict]]:
     """Build one process's outcome entry and gaps from its build mark and `app-<n>.json`."""
@@ -604,6 +605,10 @@ def outcome(
         )
     found = checked_json(back / f"app-{number}.json", RECORD)
     if found is None:
+        if driver_exit == "124":
+            ended = "driver timeout, exit 124"
+        elif driver_exit:
+            ended = f"driver exit {driver_exit}"
         return {**entry, "state": "not_started"}, gap(
             "app_not_started",
             f"{command}: the driver wrote nothing ({ended}): {tail(read_text(back / f'driver-{number}.log'))}",
@@ -1190,7 +1195,7 @@ def run_processes(
                 entry, own_gaps = outcome(
                     one, number, exec_marks.get((number, "build")), result["state"],
                     checks_back if exec_marks.get((number, "build")) not in (None, "0") else back,
-                    extra_outcome=bound_extra,
+                    driver_exit=exec_marks.get((number, "exit")), extra_outcome=bound_extra,
                 )
                 step = "build" if exec_marks.get((number, "build")) not in (None, "0") else "start"
                 if entry["state"] == "not_started" and (number, step, None) in killed:

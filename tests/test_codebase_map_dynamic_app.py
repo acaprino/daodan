@@ -1682,19 +1682,20 @@ child.on('exit', (code, signal) => { app.ended = { code, signal }; });
 setTimeout(async () => {
   const started = Date.now();
   const marked = await makeRecorder(app, dir).mark(20000);
+  await new Promise(resolve => setTimeout(resolve, 100));
   console.log(JSON.stringify({ ok: marked.ok, ms: Date.now() - started, ended: app.ended }));
+  child.kill();
 }, 300);
 """
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_long_mark_gives_up_at_once_where_no_recorder_said_it_was_ready(tmp_path):
-    """The start's mark may wait as long as the window (`app.cjs`), only for a recorder that said it was ready: a
-    process with none is ended by the signal, and the mark does not wait for an interval that cannot come."""
+    """Without a recorder, return immediately and leave the application alive."""
     done = subprocess.run(["node", "-e", MARK, "--", str(app.DRIVER), str(tmp_path)], capture_output=True, text=True,
                           timeout=30, check=True)
     said = json.loads(done.stdout.strip().splitlines()[-1])
-    assert not said["ok"] and said["ms"] < 2000 and said["ended"]["signal"] == "SIGUSR2"
+    assert not said["ok"] and said["ms"] < 2000 and said["ended"] is None
 
 
 PRESSES = """const { pressWindow, readWindow } = require(process.argv.at(-1));
@@ -2389,6 +2390,8 @@ def test_the_app_s_run_starts_within_what_the_ci_gives_and_says_a_service_and_a_
 def test_a_driver_that_wrote_nothing_is_a_gap_not_a_silence(tmp_path):
     seen = observe(tmp_path, Played({}, {"execute.log": ""}))
     assert [gap["kind"] for gap in seen["gaps"]] == ["app_not_started"]
+    timed = observe(tmp_path / "timeout", Played({}, {"execute.log": "DAODAN-APP 0 exit 124 1050\n"}))
+    assert "driver timeout, exit 124" in timed["gaps"][0]["detail"]
 
 
 # --- the exploration: the browser in the preparation, the exploring driver in the execution ---------------------
@@ -2519,16 +2522,18 @@ def test_on_modal_the_address_the_app_prints_is_used_verbatim_when_no_port_is_de
 
 
 @MODAL
-def test_on_modal_an_app_that_prints_no_address_and_declares_no_port_is_never_scanned(tmp_path):
-    port = free_port()  # listening, but nobody says where: the driver does not look
+def test_on_modal_an_unannounced_socket_is_checked_by_owner_without_scanning_ports(tmp_path):
+    port = free_port()
     found = drive(tmp_path, {"server.js": LISTEN.format(port=port, announce="{}")}, limit=6)
-    assert found["state"] == "no_address" and found["address"] is None
+    assert found["state"] == "ready" and found["port"] == port and found["port_source"] == "process"
+    assert "probe" not in found
     assert closed(port)
 
 
 @MODAL
 @pytest.mark.parametrize("command", ["node app.js", "python3 app.py"])
-def test_verified_web_module_cannot_select_another_service_by_printing_its_address(tmp_path, command):
+@pytest.mark.parametrize("verify_http", [False, True])
+def test_verified_web_module_cannot_select_another_service_by_printing_its_address(tmp_path, command, verify_http):
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
     from threading import Thread
 
@@ -2547,7 +2552,7 @@ def test_verified_web_module_cannot_select_another_service_by_printing_its_addre
             address = f"http://127.0.0.1:{sidecar.server_port}/"
             files = {"app.js": f"console.log('{address}'); setInterval(() => {{}}, 1000)",
                      "app.py": f"import time\nprint('{address}', flush=True)\ntime.sleep(30)"}
-            found = drive(tmp_path, files, command=command, limit=3, verify_http=True)
+            found = drive(tmp_path, files, command=command, limit=3, verify_http=verify_http)
             assert requests == []
             assert found["state"] == "not_ready" and found["port"] == sidecar.server_port
             assert found["stopped"] == "term" and not found["left"]
