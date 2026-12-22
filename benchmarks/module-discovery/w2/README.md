@@ -2,7 +2,68 @@
 
 21 December 2026 · [PR 155](https://github.com/acaprino/daodan/pull/155) · [CI, calls and entries](../../minimum-product/w2.md)
 
-## Full scans
+## Full comparison after the fixes
+
+Use [the 45 original observations](final.jsonl) at `a6e1af6b8` for the W2 verdict.
+The earlier comparisons below explain the interventions. Each project counts once,
+using its first complete map against the same W1 labels. All completed repeats agree
+on units, file owners and links within each project.
+
+| Measure | W1 | W2 |
+| --- | ---: | ---: |
+| Completed full runs | 43/45 | 44/45 |
+| Unit precision | 261/353 | 311/398 |
+| Unit recall | 261/321 | 311/321 |
+| Link precision | 452/579 | 587/701 |
+| Link recall | 452/763 | 587/763 |
+| Correct file assignments | 18,281/21,798 | 21,450/21,802 |
+| Successful readers | 155 | 157 |
+| Reader selections avoided | 150 | 133 |
+
+No matched unit or link was lost. Hono recovered the three previously lost units
+and gained eight links. Polar now matches 81 of 83 units, up from 78 in W1. File accuracy,
+precision and recall hold or improve in each case with a comparable denominator.
+The [path comparison](readers.jsonl) counts 3,168 corrected assignments and no
+correct assignment turning wrong among common paths. Six new paths join the file
+denominator. Actual's three iOS files are still assigned to the enclosing module.
+In Reflex, the README and export workflow leave the ownership count along with
+the former virtual source tree. Neither belongs to the 13 apps. The inventory
+retains them. The 352 remaining disagreements stay in the score.
+
+Both spurious Python units disappear. In Kotaemon 15 files move from
+`libs/ktem/ktem/pages` and in Polar 12 from `server/polar/organization_review/collectors`
+to their expected owners. Two local uv links return in Kotaemon and one in Polar.
+Four Maven memberships in Bank of Anthos and nine in Spring Boot Admin return,
+with the corresponding 13 spurious memberships removed.
+
+W1 saved only exceptional reader states. A [replay](https://modal.com/apps/alfio-caprino/main/ap-bvg4dOegv1WSIkNIZWU2Ut)
+at `5c46b2bfe` with the same observation driver and a [Polar retry](https://modal.com/apps/alfio-caprino/main/ap-KMFf8yT1BQlepBHZwxzRl9)
+reproduce the original 15 signatures. Of 690 reader/project pairs (46 × 15),
+W2 selects 17 more. Two run in Bruno (requirements and uv-pip), 15 report
+`not_needed`. No successful reader drops out. Both versions have four failures
+(three in Nx Examples and uv-pip in Reflex) and one pending tsc in Polar. These
+are reported separately from successful graph production.
+
+The [first](https://modal.com/apps/alfio-caprino/main/ap-WR87Ic0WRqWilhQHAjrgma),
+[second](https://modal.com/apps/alfio-caprino/main/ap-sNZXvqOiIOlb038Qx3aD0B)
+and [third](https://modal.com/apps/alfio-caprino/main/ap-7kXxqOn1wAzBNd72pNsH0F)
+batches used 14,490 VM seconds. The first Polar stream reset at 3,400 seconds.
+The separate [retry](https://modal.com/apps/alfio-caprino/main/ap-tk03g1o6o0HgmimeXLXcxX)
+also lost its stream at 3,151 seconds. It supplies no map and stays outside
+the original 45 attempts. Both successful Polar runs have identical signatures.
+
+Reproduce each wave with the corresponding checkout, using the W2 driver
+(`cases.json`, `discovery.py`, `modal_discovery.py`) also on W1. Use one W1
+replay and three W2 runs. Keep retries in separate output directories and add
+`--only polar --repeat 1` for that case. Omit retry options when unnecessary.
+
+```sh
+modal run benchmarks/module-discovery/modal_discovery.py --out <wave> --repeat 3 --parallel 4
+python -I -B benchmarks/module-discovery/compare_waves.py <w2>
+python -I -B benchmarks/module-discovery/reader_comparison.py <w1> <w2> --readers 46 --w1-retry <retry1> --w2-retry <retry2>
+```
+
+## Earlier full scans
 
 Compare [W1](../results/report.json) at `5c46b2bfe` with `2c0c841a6` using the same
 [15 project revisions](../cases.json), reference files and matcher. No edits to labels.

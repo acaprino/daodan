@@ -210,13 +210,11 @@ def test_real_kiri_a_ci_apt_install_behind_a_make_wrapper_is_preselected_for_the
     assert default == ["libzbar0"] or told, {"default": default, "offered": offered, "told": told}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "An APT install declared only in the Dockerfile reaches neither the found preparations nor the offered steps "
-    "(F2, R4-GEN-5)"))
 def test_real_kiri_an_apt_install_declared_only_in_the_dockerfile_reaches_the_plan(world):
     """b3_zbar_docker: the only declaration of `libzbar0` is a `RUN apt-get install` of the Dockerfile. Correct: Daodan
     finds it and offers it, at least as a proposed installation (as it does for a CI step not linked to the suite)."""
     found = need(world, "b3_zbar_docker")
+    assert "libzbar0" not in apt(s for d in found["defaults"] for s in d["steps"])
     offered = apt(s for d in found["defaults"] for s in d["offered"])
     declared = sorted({word for p in found["found_prepares"] for word in p.get("argv", [])[2:]
                        if p.get("argv", [])[:2] == ["apt-get", "install"]})
@@ -245,9 +243,6 @@ def test_real_kiri_a_data_package_in_a_script_cited_by_the_readme_is_offered(wor
                                                 "observed": (found.get("observed") or {}).get("gaps")}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A CI step `python -m nltk.downloader` before `pytest` runs without the module's Python environment (`python: "
-    "command not found`), so the data are missing and the suite fails (F4, R4-GEN-1)"))
 def test_real_kiri_a_data_download_in_ci_before_pytest_is_replayed_and_the_suite_passes(world):
     """c2_nltk_ci: the CI runs `python -m nltk.downloader stopwords` before `pytest`. Correct: the step is linked to the
     suite, taken by default, run in the preparation (its network allowed once) with the module's Python, and the data

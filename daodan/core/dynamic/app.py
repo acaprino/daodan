@@ -703,10 +703,10 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
     need_browser = _needs_browser(planned)
     recorders = {_recorded(one) for one in planned["apps"] if _app_explore(planned, one)} - {None}
 
-    def per_process(_idx: int, number: int, one: dict, _own: dict, path_prefix: str) -> dict:
+    def per_process(_idx: int, number: int, one: dict, _own: dict) -> dict:
         rec = _recorded(one)
         pre_lines = (
-            [f"{path_prefix}python3 {IN}/{python_tests.RECORDER.name} site {PY_SITE} >/dev/null 2>&1 || true"]
+            [f"python3 {IN}/{python_tests.RECORDER.name} site {PY_SITE} >/dev/null 2>&1 || true"]
             if rec == "python" else []
         )
         app_env = f"DAODAN_APP_ENV={shlex.quote(json.dumps(_recorder_env(rec, number)))} " if rec else ""

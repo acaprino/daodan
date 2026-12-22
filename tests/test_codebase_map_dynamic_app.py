@@ -918,7 +918,8 @@ def test_a_python_app_runs_in_the_environment_of_its_folder_with_the_project_ins
     prepare, execute = played.given["prepare"][2], played.given["command"][2]
     venv = f"{preparation.python.venv('py')}/bin/python"
     assert preparation.restore("uv", ["py"]) in prepare and f"uv pip install -q --python {venv} --no-deps -e /work/py" in prepare
-    assert f'PATH="$(dirname {venv})":"$PATH" timeout' in execute and " serve > " in execute
+    assert f'_daodan_py={venv}' in execute and 'export PATH="$VIRTUAL_ENV/bin:$PATH"' in execute
+    assert 'export UV_PROJECT_ENVIRONMENT="$VIRTUAL_ENV"' in execute and " serve > " in execute
     assert f"{app.IN}/uv.tar.gz" in inputs and f"{app.IN}/node.tar.gz" in inputs  # uv for the restore, Node for the driver
     assert set(container.REGISTRIES) <= set(played.given["registries"])
     assert "npm ci" not in prepare and "npm install --ignore-scripts" not in prepare  # no Node restore of the project

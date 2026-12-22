@@ -126,6 +126,7 @@ reasons live here.
 | 2026-12-21 | [Leave a refused answer open and go on with the map](2026-12-21-leave-a-refused-answer-open-and-go-on-with-the-map.md) | Accepted |
 | 2026-12-21 | [Preserve technical module identity across nested builds](2026-12-21-preserve-technical-module-identity-across-nested-builds.md) | Accepted |
 | 2026-12-21 | [Separate call declarations from implementation evidence](2026-12-21-separate-call-declarations-from-implementation-evidence.md) | Accepted |
+| 2026-12-21 | [Share the prepared Python environment within each module](2026-12-21-share-the-prepared-python-environment-within-each-module.md) | Accepted |
 | 2026-12-21 | [Stop native actions when the window changes](2026-12-21-stop-native-actions-when-the-window-changes.md) | Accepted |
 
 ### Build tools
@@ -154,6 +155,7 @@ reasons live here.
 | 2026-12-18 | [Take programmatic commands from four sources, and give launch files to the model as command nodes](2026-12-18-take-programmatic-commands-from-four-sources.md) | Accepted |
 | 2026-12-21 | [Preserve CI alternatives and report unread configuration](2026-12-21-preserve-ci-alternatives-and-report-unread-configuration.md) | Accepted |
 | 2026-12-21 | [Query Node projects at their declared workspace scope](2026-12-21-query-node-projects-at-their-declared-workspace-scope.md) | Accepted |
+| 2026-12-22 | [Offer Dockerfile packages only by explicit selection](2026-12-22-offer-dockerfile-packages-only-by-explicit-selection.md) | Accepted |
 
 ### Models
 

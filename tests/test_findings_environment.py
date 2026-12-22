@@ -65,9 +65,6 @@ def test_a_named_version_inside_a_range_is_the_one_installed(order):
     assert observer._python(stated) == (None, exact)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A CI step that installs into the suite's environment and then runs a tool of it (`tox`) gets `VIRTUAL_ENV` but "
-    "not that environment on its PATH, so the tool runs from elsewhere or is not found (C09.3, R1-C.5)"))
 def test_a_ci_step_bound_to_an_environment_runs_its_tools():
     """`pip install -r backend/requirements-dev.txt`, then `tox`, with one restored environment. Correct: the step
     puts the environment on its PATH (or activates it)."""
@@ -76,6 +73,15 @@ def test_a_ci_step_bound_to_an_environment_runs_its_tools():
     if "uv pip install" not in bound["run"]:
         pytest.fail(f"setup: the step is not bound to the environment: {bound}")
     assert "PATH=" in bound["run"] or "activate" in bound["run"], bound["run"]
+
+
+def test_ci_activation_keeps_python_and_uv_in_the_selected_environment():
+    step = {"cwd": "service", "run": "python -m example.prepare"}
+    [bound] = install_steps([step], {"service": "/env/api/bin/python", "worker": "/env/job/bin/python"})
+    assert bound["run"].endswith(step["run"])
+    assert "/env/api/bin/python" in bound["run"] and "/env/job" not in bound["run"]
+    for name in ("PATH", "VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT", "UV_FROZEN"):
+        assert f"export {name}=" in bound["run"]
 
 
 def test_documents_that_a_root_step_is_left_as_written_with_two_environments():
@@ -114,9 +120,6 @@ def test_documents_that_a_pipfile_gives_no_environment():
 
 # ------------------------------------------------------------------------- the gate before a module's start
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The test gate before a module's start rebuilds the suite's line without its `deps`, so the `test` dependency "
-    "group the observer installs is not installed for the gate (C09.6, R3-B.1)"))
 def test_the_gate_before_a_start_installs_the_suite_s_dependency_group(tmp_path):
     """A pytest suite whose dependencies are the `test` group of pyproject.toml. Correct: the gate's line carries the
     same `deps` the observer's run does."""

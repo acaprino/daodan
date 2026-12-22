@@ -313,7 +313,7 @@ class PreparationPlan(TypedDict, total=False):
     setup: Sequence[str]
     files: Sequence[tuple]
     inputs: dict[str, Path]
-    paths: dict[str, str]
+    module_setup: dict[str, str]
     checks: dict[str, str]
     interpreters: dict[str, str]
     env: dict[str, str]
