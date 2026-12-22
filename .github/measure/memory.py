@@ -9,7 +9,7 @@ began = time.monotonic()
 
 
 def look(what):
-    with mock.patch.object(engine_tools, "_engine_cache", return_value=0):
+    with mock.patch.object(engine_tools, "_engine_spare", return_value=0):
         windows = engine_tools.free_memory()
         before = container.granted(container.WORKER)
     started = time.monotonic()
@@ -48,11 +48,11 @@ with node_preparation.analysis():
     full = look("a file of 6 GB written")
     machine("a file of 6 GB written")
     inside("rm /root/fill")
-    look("the file removed")
+    removed = look("the file removed")
     machine("the file removed")
     for _ in range(4):
         time.sleep(3)
         look("the file removed, 3 s more")
     machine("later")
 look("engine stopped")
-assert full == cold, (cold, full)
+assert full == removed == cold, (cold, full, removed)

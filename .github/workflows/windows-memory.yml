@@ -30,3 +30,8 @@ jobs:
           wsl --install --no-distribution
           wsl --version
       - run: python -B .github/measure/memory.py
+      - if: always()
+        run: |
+          python -B -m pytest -q -p no:cacheprovider tests/test_dynamic_workers.py -k does_not_use
+          python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_host_programs.py -k "tasklist or taskkill"
+          python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_resolve_edges.py -k FreeMemoryTests
