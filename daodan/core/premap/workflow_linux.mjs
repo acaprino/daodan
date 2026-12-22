@@ -92,8 +92,8 @@ function ubuntu(job, eligible) {
     } catch { continue; }
     if (typeof os !== 'string' || !os.startsWith('ubuntu-')) continue;
     if (row && Object.values(row).every(literal)) eligible.set(index, row);
-    if (os === 'ubuntu-24.04') preferred ??= {matrix: row};
-    if (!choice || os === 'ubuntu-latest') choice = {matrix: row};
+    if (os === 'ubuntu-24.04') preferred ??= {matrix: row, os};
+    if (!choice || os === 'ubuntu-latest') choice = {matrix: row, os};
   }
   return preferred ?? choice;
 }
@@ -104,6 +104,7 @@ for (const job of Object.values(doc?.jobs ?? {})) {
   const eligible = new Map();
   const matrix = ubuntu(job, eligible);
   job.daodanUbuntu = matrix ? true : (matrix ?? null);
+  job.daodanRunner = matrix?.os ?? null;
   if (!Array.isArray(job.steps)) continue;
   for (const step of job.steps) {
     if (!step || typeof step !== 'object') continue;

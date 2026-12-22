@@ -2659,7 +2659,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 # One call a step: a name APT refuses fails its own step (`ci_step_failed`), whose cause is APT's
                 # output before its line; the other steps' names are installed and the preparation goes on.
                 apt = [system_packages.UPDATE + f' || echo "{failed} update $?" >&2']
-                apt += [f'{system_packages.install(item["packages"])} || echo "{failed} {number} $?" >&2'
+                apt += [f'{system_packages.checked_install(item["packages"])} || echo "{failed} {number} $?" >&2'
                         for number, item in enumerate(steps) if item.get("packages")]
                 prepare = ["sh", "-c", "(export DEBIAN_FRONTEND=noninteractive\n" + "\n".join(apt) + ')\nexec "$@"',
                            "sh", *prepare]

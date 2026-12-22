@@ -59,8 +59,8 @@ def test_c02_1_a_refused_apt_name_fails_its_step_and_the_run_goes_on():
     assert any(call[-2:] == ["sleep", "0"] for call in created)  # the execution ran
     # each step's names in a call of their own, so a refused name leaves the others installed
     [script] = [word for call in created for word in call if "@@daodan-apt-" in word]
-    assert "install -y --no-install-recommends --no-remove libgood ||" in script
-    assert "install -y --no-install-recommends --no-remove libgl1-mesa-glx ||" in script
+    for name in ("libgood", "libgl1-mesa-glx"):
+        assert f"{system_packages.checked_install([name])} ||" in script
     # the fake engine runs no step: step 0 ran nothing, and only step 1, whose name APT refused, failed
     [gap] = [one for one in dynamic._step_gaps(said.ci_steps) if one["kind"] == "ci_step_failed"]
     assert gap["path"] == "w.yml#jobs.t.steps.1" and gap["exit_code"] == 100
