@@ -4481,6 +4481,14 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 
 Leggi gli esiti con il [criterio comune a W3 e W7](#scoperta-dei-comandi-e-verifica-degli-esiti).
 
+**Esempio.** Il negozio Cedar può aprire la cassa con un secondo comando suggerito dal modello.
+Durante la prova la finestra compare ma la suite fallisce. La persona guadagna una scelta, la verifica resta aperta.
+
+**Controllo del 23 dicembre, giro 83.** Nella [prova a ordine inverso](../../../benchmarks/minimum-product/pilot.md#command-retention-on-2223-december-2026)
+sette comandi su otto erano già disponibili. La nuova variante di NormCap apre la finestra e lascia tre test falliti.
+Koa perde un comando con il limite doppio. Manca il secondo esito di Requests dopo l’interruzione del client.
+Il [protocollo di D19.3](../../../benchmarks/module-runtime/README.md#d193--repeating-the-paired-pilot) mantiene 16.384 token.
+
 **Scheda originale del foglio Jira.** Titolo: Confrontare piano nativo, piano IA e correzioni. Bloccata da: D19.1, D07.3, D07.2. Sblocca: D19.3.
 
 - Lavoro richiesto: Ripetere il pilota sugli stessi cinque progetti. Fissare obiettivi e ripetizioni prima delle prove e conteggiare le correzioni senza sommare due volte la stessa sessione.

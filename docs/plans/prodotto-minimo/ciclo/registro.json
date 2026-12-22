@@ -4354,7 +4354,11 @@
     "benchmarks/minimum-product/results/pilot-2026-12-22-output.jsonl",
     "benchmarks/module-runtime/README.md#live-results-on-22-december-2026",
     "https://modal.com/apps/alfio-caprino/main/ap-bm4Bx6B5gOQ0ygbhtDYul8",
-    "4adf96975"
+    "4adf96975",
+    "benchmarks/minimum-product/test_pilot_comparison.py",
+    "benchmarks/minimum-product/results/pilot-2026-12-22-output-reverse.jsonl",
+    "benchmarks/minimum-product/results/pilot-2026-12-23-control-fwd.jsonl",
+    "benchmarks/minimum-product/results/pilot-2026-12-23-control-reverse.jsonl"
    ],
    "madre": null,
    "storia": [
@@ -4375,6 +4379,12 @@
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. A 4adf96975 il confronto su cinque moduli ha dato 0 comandi dichiarati a 16.384 token e 13 a 32.768. Tre moduli hanno completato le richieste senza ripetizioni. Healthchecks conserva il primo piano, Alacritty ha riprovato dopo un timeout. Tempo delle richieste da 728,14 a 1.785,44 secondi. Nessun comando di controllo permette di misurare le perdite. Limite invariato, nessun avvio o test eseguito dalle proposte. D19.3 resta aperta."
+    },
+    {
+     "giro": 83,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Ordine inverso su cinque moduli, 8 dichiarazioni a 32.768 di cui 5 già selezionate, 2 note e una nuova variante per NormCap. Una perdita su Koa e un controllo incompleto su Requests. Resta 16.384 per le ripetizioni."
     }
    ]
   },
@@ -7022,6 +7032,17 @@
    "eseguite": [
     "D07.2",
     "D07.5"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 83,
+   "data": "2026-12-23",
+   "testa": "703b03b390e101222567e397b7cc07a3fe99fb7a",
+   "eseguite": [
+    "D19.2"
    ],
    "chiuse": [],
    "riparazione": false,

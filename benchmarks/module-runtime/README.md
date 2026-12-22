@@ -1020,6 +1020,58 @@ The [client check](https://modal.com/apps/alfio-caprino/main/ap-SwAnTdzKByTiYBZt
 The [four suites below](https://modal.com/apps/alfio-caprino/main/ap-HuBQXxkyTz1H6vu6bOAiHc) passed
 128 tests with 11 skips and 8 live tests excluded.
 
+#### Reversing the order on 22–23 December 2026
+
+**Example.** The reader names a test already selected for Cedar. It also names
+a second way to open the cart. Only the second invocation adds a choice. A reviewer
+still has to select it and verify the outcome in Kiri.
+
+[Janura](https://modal.com/apps/alfio-caprino/main/ap-4EVYcS3XSCQWpwR69ko2kY)
+ran the [same five units](../minimum-product/results/pilot-2026-12-22-output-reverse.jsonl)
+at `e893c0cde`, from 23:03:34 to 00:02:02 Rome time. The first input lengths
+match in both orders for every module. No request was retried.
+
+| Project | Replies at 32,768 | Already selected | Known alternative | New | Replies at 16,384 | Declarations at 16,384 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| NormCap | 2/2 | 1 | 0 | 1 | 0/1 | 0 |
+| Healthchecks | 0/1 | 0 | 0 | 0 | 0/1 | 0 |
+| Paperless | 2/2 | 2 | 1 | 0 | 0/1 | 0 |
+| Alacritty | 0/1 | 0 | 0 | 0 | 0/1 | 0 |
+| LLDAP | 2/2 | 2 | 1 | 0 | 2/2 | 3 |
+| Total | 6/8 | 5 | 2 | 1 | 2/6 | 3 |
+
+The larger cap used 327,051 input characters and 1,435.77 s. The smaller used 216,200
+and 766.45 s. Every unanswered request exhausted its output allowance. Two modules
+recovered, NormCap and Paperless. LLDAP retained all three declarations. It was the
+only module with declarations at 16,384. NormCap's new invocation matched reference 2.
+The [Kiri check](../minimum-product/pilot.md#evening-control-on-22-december-2026)
+opened the window. Three tests failed and no interaction was recorded. No new verified launch.
+
+**Retention controls on 23 December 2026.** At `b71570206`, use the same two orders
+with `--only koa:koa,requests:requests`. Require the smaller cap's declared commands
+to survive in the larger plan. These two extra projects stay outside the pilot.
+
+| Checkout and order | First input characters | Declarations at 16,384 | At 32,768 | Lost at 32,768 |
+| --- | ---: | ---: | ---: | ---: |
+| Koa, smaller first | 35,921 | 0 | 1 | 0 |
+| Requests, smaller first | 38,715 | 1 | 1 | 0 |
+| Koa, larger first | 35,921 | 1 | 0 | 1 |
+| Requests, larger first | Unknown | Unknown | Unknown | Unknown |
+
+The [first order](https://modal.com/apps/alfio-caprino/main/ap-3Vtdspn1ajO8yWEZxLJr9l)
+has [two complete records](../minimum-product/results/pilot-2026-12-23-control-fwd.jsonl).
+The [reverse run](https://modal.com/apps/alfio-caprino/main/ap-mV03EYQBdBA8XNhtKIOwaI)
+has [one complete record](../minimum-product/results/pilot-2026-12-23-control-reverse.jsonl).
+The client stopped during Requests. Its missing result stays outside the totals.
+All retained controls were already selected by the tools. Koa exhausted the first
+budget in each order, including 32,768. This shows a real loss in that pair.
+It cannot separate order effects from variation across responses.
+
+**Decision.** Keep 16,384. The lost Koa command, incomplete control and earlier timeout
+each prevent the larger pilot under the original rule. The [regression
+checks](../minimum-product/test_pilot_comparison.py) read the saved observations
+without calling Janura.
+
 #### Reproducing the client checks
 
 [Regression checks on Modal](https://modal.com/apps/alfio-caprino/main/ap-n3dMYvCKhy14p0huk5gYxs)

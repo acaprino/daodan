@@ -1,5 +1,6 @@
 """D07.4. Compare the saved runs to D07.1, without starting a project."""
 import csv
+from collections import Counter
 import json
 import subprocess
 import sys
@@ -40,6 +41,49 @@ def observations(name):
               for row in rows for observer in row["other_tests"] for run in observer["runs"]
               if run.get("exit_code") == 0 and run.get("tests", {}).get("passed") and not run["tests"]["failed"]}
     return apps, ready, passed, suites
+
+
+def test_reverse_output_trial_keeps_the_pins_and_counts_only_one_new_invocation():
+    def trial(suffix):
+        path = HERE / "results" / f"pilot-2026-12-22-output{suffix}.jsonl"
+        return [json.loads(row) for row in path.read_bytes().splitlines()]
+
+    forward, reverse = trial(""), trial("-reverse")
+    assert len(reverse) == len(forward) == 5
+    counts = {16384: Counter(), 32768: Counter()}
+    matches = set()
+    for before, after in zip(forward, reverse, strict=True):
+        assert all(before[k] == after[k] for k in ("project", "commit", "module"))
+        assert [row["max_output"] for row in after["results"]] == [32768, 16384]
+        assert len({row["calls"][0]["sent_chars"] for row in before["results"] + after["results"]}) == 1
+        assert after["lost"] == 0
+        for result in after["results"]:
+            assert len(result["commands"]) == result["declared"]
+            for command in result["commands"]:
+                assert set(command) == {"type", "origin", "references"}
+                counts[result["max_output"]][command["origin"]] += 1
+                for number in command["references"]:
+                    matches.add((after["project"], number, command["origin"], result["max_output"]))
+    assert counts == {16384: {"base": 2, "found": 1}, 32768: {"base": 5, "found": 2, "new": 1}}
+    assert matches == {("normcap", 2, "new", 32768), ("lldap", 3, "found", 32768), ("lldap", 3, "found", 16384)}
+
+
+def test_retention_controls_count_an_actual_loss_and_keep_missing_pairs_out():
+    def controls(order):
+        path = HERE / "results" / f"pilot-2026-12-23-control-{order}.jsonl"
+        return [json.loads(line) for line in path.read_bytes().splitlines()]
+
+    first, second = controls("fwd"), controls("reverse")
+    assert [row["project"] for row in first] == ["koa", "requests"]
+    assert [row["project"] for row in second] == ["koa"]
+    assert all(first[0][k] == second[0][k] for k in ("module", "commit", "daodan"))
+    assert {r["calls"][0]["sent_chars"] for row in (first[0], second[0]) for r in row["results"]} == {35921}
+    assert [[r["max_output"] for r in row["results"]] for row in (first[0], second[0])] == [
+        [16384, 32768], [32768, 16384]]
+    assert [[r["declared"] for r in row["results"]] for row in first + second] == [[0, 1], [1, 1], [0, 1]]
+    assert [row["lost"] for row in first + second] == [0, 0, 1]
+    assert all(command["origin"] == "base" for row in first + second
+               for result in row["results"] for command in result["commands"])
 
 
 @pytest.mark.parametrize("repeat", ["2026-12-22-modal", "2026-12-22-wsl", "2026-12-22-evening"])

@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 82.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 83.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -119,7 +119,12 @@ D16.3 ripete la [misura sugli 80 progetti](../../../benchmarks/secret-detection/
 nessun obiettivo guadagnato o perso. Tre piani incompleti su cinque hanno lasciato in uso i comandi della base.
 Dieci richieste di pianificazione su 13 sono rimaste senza risposta. Nel [confronto separato su cinque moduli](../../../benchmarks/module-runtime/README.md#live-results-on-22-december-2026)
 il limite doppio ha dato 13 comandi verificati sui file. Un timeout e l’assenza di comandi nel gruppo di controllo
-impediscono di promuoverlo. Il limite resta a 16.384 token. Per D19.3 mancano le ripetizioni con avvii e suite.
+impediscono di promuoverlo.
+
+**23 dicembre.** Con [l’ordine invertito](../../../benchmarks/module-runtime/README.md#reversing-the-order-on-2223-december-2026)
+il limite doppio restituisce otto comandi. Cinque erano già selezionati, due erano alternative note
+e uno aggiunge una variante di avvio di NormCap. Nessun nuovo avvio verificato. Nel controllo
+su Koa si perde una suite. Il limite resta a 16.384 token. Per D19.3 servono le ripetizioni con avvii e suite.
 
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate
 (W0–W5), le altre 50 vengono dopo (W6–W11).

@@ -532,6 +532,22 @@ The [smoke test](../../tests/test_ci_prerequisites.py) now checks the selected s
 the window independently. The [earlier interaction](#supplementary-desktop-check) belongs to its own visit.
 This additional selection leaves the five-project totals unchanged.
 
+## Command retention on 22–23 December 2026
+
+**Example.** Cedar has already selected a test suite and found a second start command.
+The model proposes both along with a new invocation. Only the third suggestion adds a choice.
+Its value still depends on what happens when the user selects it.
+
+With [the larger reply allowance first](../module-runtime/README.md#reversing-the-order-on-2223-december-2026),
+Janura returned eight checked commands. Five were already selected, two were available
+alternatives and one was a new way to start NormCap. The [separate window
+check](#evening-control-on-22-december-2026) leaves the verified count unchanged.
+At both limits LLDAP also had reference 3 among the known alternatives.
+In the [separate run](https://modal.com/apps/alfio-caprino/main/ap-jtgsXahw28RhlH49Ofqmu4),
+`cargo test --workspace` recorded 10 passing tests and two timeouts before stopping.
+The larger limit lost a command on Koa outside the pilot. Keep the existing 16,384-token
+limit and the [paired protocol](../module-runtime/README.md#d193--repeating-the-paired-pilot).
+
 ## Two of the projects in `Daodan.exe` on Windows
 
 [Healthchecks](https://github.com/acaprino/daodan/actions/runs/51100994878) ·
