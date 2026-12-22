@@ -14,6 +14,10 @@ typed holes under one evidence model that knows no language
 ([Resolve calls through one evidence model over SCIP indexes from the official compilers](../../adr/2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md)).
 The difference between a gap and a hole is in [Gaps](../../concepts/gaps.md#gap-and-hole).
 
+**Example.** Step 2 left `order.save()` open. The type checker finds that `order` is an `Order`, so the call gets its
+arrow to `Order.save`. In another function nothing gives `order` a type. That call stays without an arrow, even if
+only one class of the project has a `save`: a matching name proves nothing.
+
 Dependency discovery continues even when [Step 4](04-find-modules.md) returned a full graph. For example,
 `indexers.jvm` runs Maven or Gradle with the compiler plugins for `scip-java`. A dependency selected by that
 build can appear as an external target even if no manifest named it directly. The edge records the site,
@@ -100,6 +104,11 @@ runs in Daodan's container, never on the host.
      later stages still try.
    - A stage whose log holds a word of `MEMORY_EXHAUSTED` ran out of memory: every stage after it is `failed`,
      «not started», with `MEMORY_REMEDY`. The stages already done stay in the store.
+
+   **Example.** The Python analyzer finishes, then the TypeScript one runs out of memory. The Python arrows stay. The
+   Go analyzer, which needs even more memory, is not started. You see TypeScript and Go as `failed`, with the advice
+   to close programs, instead of a map that looks complete and has no Go calls.
+
 3. **One stage** (`index_stage`). The adapter takes the project's structure from the pre-map (`module.structure`).
    Before an indexer that builds starts, every host the project declares passes `egress.preflight`; then the stage
    acquires the container engine and runs `module.index`. Both TypeScript and Python require a successful
@@ -119,12 +128,20 @@ runs in Daodan's container, never on the host.
 5. **Coverage** (`edge_store.language_coverage`). A language is `complete` when no file is missing or unread, no
    site is a hole and no call ends only in a value; otherwise it is `lower-bound`.
 
+   **Example.** The report says `lower-bound` for Python: the map has at least these arrows, and there may be others,
+   because a call was left open or a file could not be read. A function that no arrow reaches may still have a caller.
+   `complete` appears only when nothing was left open.
+
 The [implementation decision](../../adr/2026-12-21-separate-call-declarations-from-implementation-evidence.md)
 uses the coverage of the language that supplied the static edges. For a known contract,
 `declaration_id` keeps the definition. An unresolved choice preserves the supported
 `implementation_candidates` and the reason in `implementation_gap`. A single remaining
 implementation in a partial index cannot settle the choice. Nor can one of a contract that belongs to a package:
 the call stays `external`, with that implementation as its candidate.
+
+**Example.** The shop calls `gateway.charge(order)` on the interface `PaymentGateway`, and the project has a card
+gateway and a cash gateway. The arrow goes to the interface, with the two as candidates. If Daodan could read only the
+card gateway, it would still not say that every payment goes by card.
 
 What each adapter adds:
 
@@ -183,6 +200,9 @@ The pass emits each gap as a `gap` event of `link_calls` and keeps it in the sta
 | `build_not_indexed` | A build, unit or run of the indexer gave no index while another kept the language fresh |
 | `language_not_indexed` | The index holds none of a language's files while another language of the same analyzer is fresh |
 | `build_edited` | The index was made on a build Daodan edited: a raised Java level or a root pom without its compiler plugin's settings (`jvm.edited`), a Yarn Plug'n'Play project laid out in `node_modules` |
+
+Examples are in [Gap kinds](../../reference/gap-kinds.md#link_calls) (`build_not_indexed`, `language_not_indexed`) and
+in [Gaps](../../concepts/gaps.md#network-refusals) (`approval_required`, `host_denied`).
 
 The holes are rows of the `holes` table, not gaps. Their classes are `code_graph.HOLES`: `no-position`,
 `no-document`, `no-occurrence`, `dangling-local`, `undefined-project-symbol`, `cycle` for a named site, and

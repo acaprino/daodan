@@ -59,7 +59,16 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
      `linguist-vendored`. Otherwise Linguist's expressions apply from the work tree's top. Without Git the
      name prunes. The walk allows `vendor/` even without Git so bundled sources can supply evidence.
      The format register still identifies it as a dependency location for attribution.
+
+     **Example.** The project commits `src/build/pack.py`, a script its authors wrote, so Daodan lists it and later
+     steps read it. The `build/` folder at the top holds compiled output that nobody committed, and its files are left
+     out. If the name alone decided, the script would vanish from the map with them.
+
    - a symbolic link or a Windows junction, whether or not its target exists.
+
+     **Example.** The project commits `.storybook/main.ts`, and `docs/orders.py`, a link to `api/orders.py`. Neither
+     gets a row: the first is in a folder that begins with a dot and is not in the list above, the second would show
+     the same functions twice. The header names the folder and the link, so you can see what is missing.
 
    `source_files.scope_record` writes what was pruned into the header's `scope`: the dot directories, the dependency
    and build folders Git does not ignore, the links and the count of ignored paths.
@@ -79,6 +88,11 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    structured rules of `formats/rules/` (`sql_rowtype.py` for `%TYPE` and `%ROWTYPE`; `header.py`, which reads a `.h`
    file with the C and C++ tree-sitter grammars and Objective-C directives), then the extension's own language:
    63 extensions over 17 languages (`SOURCES`). A row with `language: null` is hashed and never parsed.
+
+   **Example.** `web/shop_it.ts` has the ending of a TypeScript file, and it holds the shop's Italian texts in XML.
+   Daodan looks at how the file begins, gives it no language and does not parse it. Going by the ending alone, you
+   would read about a broken TypeScript file that is not TypeScript at all.
+
 6. **`excluded`.** `file_inventory.excluded` gives each walked path the first applicable reason in the order
    `binary`, `generated`, `documentation`, `vendored`. A reason holds when `.gitattributes` sets `linguist-vendored`,
    `linguist-generated` or `linguist-documentation` (`git check-attr`), or when Linguist's static path expressions
@@ -88,6 +102,11 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    [ADR](../../adr/2026-11-27-use-github-linguist-only-as-pinned-static-data.md)). `binary` is what `git grep -I`
    tells. A dependency folder the walk pruned and Git does not ignore is named by the same rules. A folder whose
    files all share one reason collapses into one `folder/` entry (`grouped`).
+
+   **Example.** A comment at the top of `api/orders_pb2.py` says that a tool wrote it, and Daodan still counts it as
+   the project's own code. `web/client.ts` counts as generated, because `.gitattributes` says so. To give the first
+   file the same label, mark it there too.
+
    The path-based documentation label exempts Python dependency inputs directly under a top-level
    `doc/`, `docs/` or `documentation/` folder. This covers `pyproject.toml`, `uv.lock` and pip requirements
    files. Explicit attributes and binary detection still apply. Prose and examples below the folder
@@ -103,6 +122,10 @@ origin in [the stylesheet graph](05-link-calls.md). The file still supplies decl
 Steps 3 and 9 retain evidence from these files, including JavaScript and CSS in `vendor/` and manifests under
 `cache/`. The usual ignore, link, format, size and readability checks still apply.
 
+**Example.** The shop keeps a copy of a library in `vendor/widget/widget.js`. The label `vendored` says that somebody
+else wrote it. The label hides nothing: Daodan still reads the function `draw` in that file, so a call from the shop
+into the copy has somewhere to arrive.
+
 Every reader that holds the inventory against the tree (`snapshot.compare_files`, the lexical index, scope selection,
 the semantic map, the scope confirmation) asks `file_inventory.inventoried_paths`: the walk less what this step leaves
 out as a gap. A file over the size limit is a gap, never a change of the tree.
@@ -117,6 +140,9 @@ The gaps are in the header's `gaps`; the record of a gap is described in [Gaps](
 | `file_unreadable` | The file could not be read, or is not a regular file: no row |
 | `file_name_not_utf8` | The file's name is not UTF-8: no row, the name is written with escapes |
 | `directory_unreadable` | A directory could not be listed: its files are not inventoried |
+
+[Gap kinds](../../reference/gap-kinds.md#before-the-pipeline-list_files-and-read_code) has the example of a file over
+the size limit.
 
 Not a gap record, but said in the header: `excluded_unknown` gives the cause when Git could not read the attributes or
 tell binary files apart.

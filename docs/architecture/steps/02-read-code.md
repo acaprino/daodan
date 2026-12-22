@@ -87,6 +87,10 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    external definition (`included_definition`). No rule infers a type; the rest stays unresolved with a reason
    ([ADR](../../adr/2026-12-11-resolve-references-lexically-only-when-unambiguous.md)).
 
+   **Example.** `api/orders.py` imports `save_order` and calls it. The import leads to one function, so this step
+   links the call. The next line calls `order.save()`. This step does not work out what `order` is, so it leaves that
+   call open, with the reason, and step 5 asks the type checker.
+
 ## Gaps
 
 Header gaps (the header's `gaps`, added to those of Step 1); the record of a gap is in
@@ -107,7 +111,15 @@ What a file's reading could not do is not a gap record: it is the entry's `statu
 | Parser exception, or bytes that are not UTF-8 | `parse-error` | `lexical` |
 | Python syntax error: the definitions closed before the error are kept as symbols, no semantic fact | `parse-error` | `lexical` |
 | Tree-sitter syntax error: every fact outside the `ERROR` nodes is kept, with the unread line ranges | `parse-error` | `partial` (`syntax-error`) |
-| Stylesheet with a line over `MAX_STYLESHEET_LINE` (10,000 characters): no rule symbols | `file-level` | |
+| Stylesheet with a line over `MAX_STYLESHEET_LINE` (10,000 characters): no rule symbols | `file-level` | `lexical` |
+
+**Example.** In `web/cart.ts` and in `api/cart.py` somebody left a line `total =` with nothing after the sign. From
+the TypeScript file Daodan keeps the functions above and below that line, and gives its number. From the Python file
+it keeps only functions that surely ended above it, and nothing below.
+
+**Example.** `web/catalog.ts` is a list of products, 2.5 MB of code. Daodan records the file and does not parse it, so
+its status is `parse-skipped`. You see a file with no functions, which does not mean that it has none. In the same
+way, a stylesheet squeezed into one very long line shows no rules.
 
 A reference with no lexical caller never proves dead code: Steps 5 and 7 supply compiler and runtime evidence.
 

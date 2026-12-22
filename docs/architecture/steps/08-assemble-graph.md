@@ -63,9 +63,10 @@ included.
    the `commands` task of Step 7, `flows.cached_links`, `visual`, `system_map`, `system_brief` and `mcp_service`
    make it too, and the first one completes the file. The edge kinds are defined in
    [Modules](../../concepts/modules.md).
-2. **Report each language** of the edge store (`resolve_edges.edge_state`). A language whose entry is not fresh is
-   a `no-graph` gap. For a fresh one, `AssembleGraph.observed` reads the coverage's `observed` part: it logs the
-   sites observed and the holes closed, and says what stayed unobserved (see [Gaps](#gaps)).
+2. **Report each language** of the edge store (`resolve_edges.edge_state`). A `partial` entry leaves a
+   `partial-graph` gap, any other that is not fresh a `no-graph` one. For a fresh or a partial one,
+   `AssembleGraph.observed` reads the coverage's `observed` part: it logs the sites observed and the holes closed,
+   and says what stayed unobserved (see [Gaps](#gaps)).
 3. **Report the seams.** The languages no analyzer lists, and the pairs of `AssembleGraph.APART` both present in
    the store: `java`/`kotlin`, `go`/`c`, `python`/`c`, `python`/`cpp`, `java`/`c`, `java`/`cpp`
    ([Report calls between separately indexed languages as `not-joined`](../../adr/2026-12-11-report-separately-indexed-language-pairs-as-not-joined.md)).
@@ -81,6 +82,16 @@ included.
      literal segments. No route, or several best, leaves no edge and a gap inside the links (`no handler`,
      `several handlers`). Where several are best and the pre-map declares deployment profiles that choose among
      them, the call gets one edge per profile instead (`profile_flows.resolve_route_by_profiles`).
+
+     [Gaps](../../concepts/gaps.md) starts from an order request that meets no handler, or several.
+
+     **Example.** The web app calls `GET /orders/latest`, and the server has both `/orders/latest` and `/orders/{id}`.
+     Both fit. The arrow goes to the first, because it has the same words and the second accepts any.
+
+     **Example.** The web app calls `https://api.example.com/orders`, and the shop's own server has a route `/orders`.
+     Daodan draws no arrow: the path is the same, the server is another. The call is listed with `no handler`, which
+     here only says that the shop does not answer it itself.
+
    - The same pass joins Tauri `invoke` calls to their commands through `link_strategies.default_link_router()`.
    - An edge that exists through a rule of `flow-rules.json`, or through a classification a model supplied, carries
      `rule: true`: the map reads its generators from it
@@ -95,6 +106,10 @@ included.
    Step 7 reported `ui_gaps`; else `ready`. When observation was switched off, Step 8 skips its coverage checks.
    The event carries `assembly`, each language's `{state, engine}` and Step 7's `ui_controls` and
    `ui_gaps`.
+
+   **Example.** Only the call to `POST /refunds` has no route. The verdict is `partial`: you can use the map, and a
+   gap says what is missing. `failed` is another matter: the list of modules is missing or no longer matches the
+   files, so analyse again before you use the map.
 
 What a link, a connection point and a rule are, and how a flow is traced over the links, is in
 [Flows and links](../../concepts/flows-and-links.md); the decisions are
@@ -122,6 +137,7 @@ Every gap is a `gap` event of the step and a row of `assembly.gaps`.
 | `module-graph-unavailable` | The module graph is not fresh after `ensure_graph`; the verdict is `failed` |
 | `stage-failed` | A step before this one returned `failed` |
 | `no-graph` | An analyzer lists the language and the store holds no fresh graph of it; the gap carries the stage's state and reason |
+| `partial-graph` | The store holds a graph of the language with a part missing; the gap carries the reason |
 | `files-unread` | The snapshot could only read part of a file or could not read it at all. The assembly is partial even when the index is fresh. |
 | `files-missing` | Files of a language are not in its index; the gap counts them with the three commonest reasons |
 | `unreadable-language-report` | A language's coverage could not be read |
@@ -139,6 +155,10 @@ The last five are `pipeline.RUNTIME_GAPS`. The gaps of the entry sources that th
 `flow-links.json`, see [06 · `find_entry_points`](06-find-entry-points.md#gaps)) are emitted here with their own
 kinds. `module_derive` adds `calls_unavailable` to the module graph's own gaps when the resolved calls cannot be
 read.
+
+Examples of these gaps are in [Gap kinds](../../reference/gap-kinds.md#assemble_graph) (`observed-earlier`,
+`observed-conflict`) and in [Gaps](../../concepts/gaps.md#classes-of-gap) (`not-joined`, `no-analyzer`,
+`files-not-executed`).
 
 ## Handoffs
 

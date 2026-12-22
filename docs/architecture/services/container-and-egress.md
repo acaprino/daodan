@@ -163,6 +163,10 @@ Symbols are in `container.py` unless another module is named.
     ended before entering `execute` can be repeated. Otherwise Daodan keeps the first
     output and reports `execution_not_repeated`.
 
+**Example.** The time limit of step 12. A run may last ten minutes. After two it asks for a host that nobody has
+decided about, and you answer in the App five minutes later. The five minutes of waiting do not count, so the run
+still has eight.
+
 `run_commands` runs several commands as data in one run; a script longer than `SCRIPT_ARG_CAP` is staged as a file and
 verified by SHA-256 before it runs
 ([ADR](../../adr/2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md)). `build_image` builds a project
@@ -280,9 +284,20 @@ inside the perimeter is listed under [Hardening gaps](#hardening-gaps) ([ADR][pe
 | `proxy_connections_full` | `egress.full` | The proxy closed connections beyond 256 at once |
 | `local_dependency_refused` | `preparation.base.refusal` | A dependency at an absolute path or outside the copy |
 
+**Example.** The first two rows. You set 8 GB for a run and 5 GB are free. The run does not start, and its gap says
+how much is free. With 8 GB free it starts, but if the build then needs more, the system stops it and the gap is
+`memory_limit_reached`.
+
+[Gaps](../../concepts/gaps.md#perimeter-and-safety) has an example of `link_outside`, and
+[Gap kinds](../../reference/gap-kinds.md#cross-cutting-services) one of `host_denied` for a host the person allowed.
+
 The gap record is defined in [Gaps](../../concepts/gaps.md).
 
 ### Platforms without a container
+
+**Example.** Docker is installed on your Linux computer, and you start Daodan as a normal user. Daodan does not use
+your Docker. Each step that needs a container ends in a gap that asks you to run the analysis as root, and the map
+holds what can be read from the files.
 
 Each case ends every container run in `container.Gap` with its cause and remedy, never on another engine.
 

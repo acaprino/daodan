@@ -251,7 +251,7 @@ Outside a review the hook allows everything; `daodan review_guard close` deactiv
   runs in Daodan's container.
 - Reviewers do not run the tests: `testing-auditor` reads tests, fixtures and recorded results. In the light review
   the coordinator runs the project's tests and linters only in Daodan's container; without a container each is a gap.
-- Stack reviewers exist for TypeScript, React, Python, Tauri and Stripe. A browser, PWA or mobile platform has no
+- Stack reviewers exist for TypeScript, React, Python, Rust, Tauri and Stripe. A browser, PWA or mobile platform has no
   specialist: the review declares the gap.
 - A `covered` cell means the check concluded, not that the file is free of defects.
 - Findings left out by the rigor or the budget are reported as unverified, never dropped.

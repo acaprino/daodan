@@ -51,8 +51,8 @@ one of four answers: `once` and `no` last for the analysis, `always` and `block`
   ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)). `always` and `block` are written to the repository's project file, and only the rows
   written by the person running Daodan apply
   ([ADR](../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md)).
-- **MCP, the plugins and the CLI.** Nobody can answer, so the proxy refuses at once and the step records the gap
-  `approval_required` with the host. A local folder has no project file, so it has no kept answers either.
+- **MCP, the plugins and the CLI.** Nobody can answer, so the proxy refuses at once and a step that fails for it records
+  the gap `approval_required` with the host. A local folder has no project file, so it has no kept answers either.
   `codebase_map_status` and `daodan egress PROJECT…` list the waiting requests; neither can answer one.
 
 - **The CLI with `--dangerously-allow-all-hosts`** (`daodan snapshot write`, `daodan resolve_edges MANIFEST --pass`).

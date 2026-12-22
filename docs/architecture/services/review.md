@@ -97,6 +97,10 @@ Glob, Grep and NotebookEdit. Bash is not matched.
 `doc`) and a review basis (`changeset`, `content` or `claims`). The rules a person sees are in the README
 ([scope and rigor](../../../plugins/senior-review/README.md#step-1-scope-and-rigor-phases-0-and-0b)).
 
+**Example.** You ask for a `quick` review, before a merge, of one changed line in `api/payments/refund.py`. The path
+says `payments`, so Daodan makes the review `deep`, the most careful level, and gives `sensitive paths` as the
+reason. Without this rule, a request made in a hurry would decide how carefully code that moves money is read.
+
 - **Signals.** All mechanical: the numstat and the diff (changed files and lines, changed public interfaces,
   touched symbols); the path of each file, classified as production, test, manifest, contract or document; content
   patterns over the diff and the supplied texts (`SIGNAL_PATTERNS`) and path patterns (`SIGNAL_PATHS`); the map's
@@ -132,6 +136,10 @@ can enter from a relevant production path. Deployment also considers deployment
 manifests outside test paths. Each `boundary-path` obligation survives team
 selection. A matched path points to a contract to inspect. A file with a neutral
 name can still require the specialist by source or coordinator decision.
+
+**Example.** An earlier scan with ZAP, a web security scanner, left an alert on `POST /orders`, and on the map only
+`create_order` answers that request. Your change edits that function's file, so a security reviewer joins and gets
+the alert as a lead to check. If two functions could answer, no reviewer gets it and the review lists a gap.
 
 For changesets, `--passive-map CANDIDATE` reuses stored passive ZAP alerts. The
 candidate locator and current sources must match. Only a uniquely bound exact
@@ -209,7 +217,9 @@ between two third-party packages in a lockfile.
 `web/Screen.tsx` imports the index. The last row has depth 2, seed
 `lib/colors.ts` and via `lib/index.ts`. The TSX file activates React,
 TypeScript, UI coherence and accessibility. An unrelated desktop unit adds no
-reviewer. Check the effective build configuration, the normal view and the recovery
+reviewer.
+
+Check the effective build configuration, the normal view and the recovery
 view, including the providers available when normal children are replaced. Explain
 how the dependency change exposes a failure before attributing it to the candidate.
 
@@ -222,6 +232,10 @@ a reached file with complete evidence needs an import to trigger its unit's chec
 For ordinary changes, suppress the declared specialist only when bound neighbours
 and their import inventories support that conclusion. Omitted neighbours, unknown
 languages and unresolved loaders keep the check.
+
+**Example.** A change moves `widget` from 1.2 to 2.0 in `web/package.json`, and the project has no map from before
+the change. Daodan cannot tell which files use `widget`. It adds the reviewers that fit `web/`, such as the React
+one, and writes the gap `production consumers unknown`. Their presence is a place to look, not a problem found.
 
 See the [selection decision](../../adr/2026-12-19-select-reviewers-from-dependency-consumers.md)
 and [replay](../../../benchmarks/review-dependencies/README.md).
@@ -254,12 +268,20 @@ and [replay](../../../benchmarks/review-dependencies/README.md).
    oversized context file gets its own batch and a gap. `estimate_tokens` includes
    these reads for each job that receives them.
 
+**Example.** The plan gives work to three reviewers, and the session queues only two of them. The check answers
+`conforms: false` with `missing job: job-03`. Without it, the reviewer that never started would look like one that
+found nothing.
+
 `review_roster check` compares a prepared review with the queued assignments by
 job ID. Each bound job must occur exactly once with its entire record unchanged.
 The critic must match. A raw roster only supports role preflight and returns
 `dispatch_checked: false`. Checking a queue cannot establish that workers finished.
 An evidenced exclusion applies during composition too. Explicit source and
 required obligations still receive a job.
+
+**Example.** A reviewer reads `api/orders/service.py` and finds nothing. Before the results are counted, somebody
+edits the file. Its check goes back to `open` with the note `source changed or unavailable`, because the verdict was
+about code that is no longer there.
 
 For content coverage, `bind` compares the SHA-256 digest of each present inventory
 file in scope with its current source. A mismatch requires a refresh. `account`
@@ -274,6 +296,10 @@ arguments and exit codes of each command are in the [CLI reference](../../refere
 `composition bind` exits 1 when a job is `unbound`, with the prepared review written all the same.
 
 ### Guard (`review_guard.py`)
+
+**Example.** A key is written in `api/settings.py`. A reviewer that opens the file is refused, and so is a search
+through the whole `api/` folder, because its results could show the key. The refusal names the file and how to leave
+it out of the search. An `.env` that holds only a port number is read like any other file.
 
 `review_guard write` walks the target under Daodan's perimeter, scans its text files with the secret check
 (`scan_target`) and writes the guard file: `active`, the root, the writable roots, the flagged files as
@@ -291,7 +317,7 @@ standard error to refuse, 0 to allow. It acts when a guard file is found and act
 | Write, Edit, NotebookEdit | the target is the guard file; or it lies outside the writable roots (unless the policy says `allow_writes`) |
 | Read | the file is not known clean and a live secret check finds a secret, cannot run, or the file is a PKCS#12 key store or exceeds the scan limit |
 | Grep, Glob | the search path is forbidden |
-| Grep | the path is outside the reviewed root and the writable roots; the scan at the review's start did not complete; or the folder holds a forbidden file the `glob` or `type` does not exclude |
+| Grep | the path is outside the reviewed root and the writable roots; the scan at the review's start did not complete; the folder holds a forbidden file the `glob` or `type` does not exclude; or the search reaches more than 500 files that scan did not verify |
 
 The writable roots are the policy's `writable_roots`; for an isolated worker with no policy they are
 `.team-review/` and `.daodan/` under its working folder. A file is known clean when it lies in a writable root,
@@ -310,6 +336,10 @@ in one of the six (`mremoteng`, a 7.8 MB C# file) it refuses a Grep of a folder 
 leaves it out.
 
 ### Learned facts (`review_experience.py`)
+
+**Example.** In three reviews of a branch, the same reviewer says that `create_order` accepts a negative quantity,
+and a second one, the verifier, finds the line that stops it. In the fourth, that reviewer is told so and leaves the
+claim out, and the report says it did. If `create_order` was edited in between, the old verdicts no longer count.
 
 The ledger is one append-only file of outcome rows in the project home, which must hold `.daodan/.daodan-root`; a
 linked worktree shares the ledger of its main checkout (`checkout_home`).
@@ -350,7 +380,12 @@ are displayed separately and pass through the same masking and escaping as the g
 The session reads the map through the MCP server of `codebase-map` ([MCP tools](../../reference/mcp-tools.md)), as
 the plugin's preparation texts direct. The code takes four of those answers as files: the impact packet, the
 stale-callers delta inside the context file, the technologies record (all `review_roster`) and the file inventory
-(`review_roster`, and `composition` for coverage and the stack filter). The isolated worker calls no map tool.
+(`review_roster`, and `composition` for coverage and the stack filter). `isolated-worker` calls no map tool, and
+`isolated-worker-map` can query the review's map.
+
+**Example.** The map of a shop is a month old, and so much code has changed that the map's own check asks for a
+`full` new one. A review of the whole code refuses to start on that map. You refresh it, or you go on without it and
+the review lists the gap `map withheld`.
 
 With coverage, `composition bind` also binds the map run's code-review documents, read as files and not through the
 MCP server. Its bindings must name `map`: the `changes.json` that the map's freshness gate writes
@@ -390,6 +425,14 @@ What the panel and the cost guard are is in the plugin's
 | Dispatching the verifier and the critic, the order by severity, batching | prompts: `skills/review-quality-gates/references/verification-panel.md`, `skills/review-consolidation/references/team-review.md` |
 | The budget during a review and stopping at it; labelling what was not verified | prompts: the same texts |
 
+**Example.** A reviewer reports that `create_order` accepts a negative quantity. The verifier, which tries to prove
+it wrong, answers that it is a false alarm but names no line that stops it. The finding stays in the report as
+`contested`. With that line, it would be filtered out and only counted.
+
+**Example.** A deep review ran six jobs, and the session cannot see how many tokens they used, so it may verify ten
+findings. It has 3 `High` and 12 `Medium`. The 3 `High` go first, then 7 `Medium`. The last 5 stay in the report as
+`unverified (cost-guard)`, which means that nobody checked them, not that they are wrong.
+
 No code counts the tokens a review spends or stops a verifier: the cost guard is a rule the coordinator follows.
 
 ## Gaps
@@ -411,9 +454,13 @@ The review emits no gap kind of the pipeline. It reports its own, as text:
 | The secret check did not scan at the review's start | Grep is refused until the guard is written again | guard file `secretlint.status` |
 | No project home, no ledger, unreadable ledger lines | no facts offered | facts `gaps` |
 
-Limits of the guard: it does not match Bash, and a Grep reads the list of flagged files made at the review's start,
-so a file changed after it is not scanned again. The first is listed with the other
-[known secret holes](secrets-and-masking.md#known-secret-holes).
+**Example.** The row on unmatched content signals. A change to `api/orders.py` holds none of the words that call the
+performance reviewer. Daodan records `performance` as `unknown`, not as `no`, because slow code can lack a telling
+word. Somebody has to look at the code before the review leaves that check out.
+
+The guard does not match Bash, a limit listed with the other
+[known secret holes](secrets-and-masking.md#known-secret-holes). A file that changed after the review's start is
+checked again when a Grep reaches it.
 
 ## Handoffs
 

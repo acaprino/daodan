@@ -46,6 +46,10 @@ the expected action when the input is missing. Test the final member and scope. 
 an explicit team and the single `light` job wherever they apply. A coordinator can still require a specialist
 when a neutral path hides the risk. Record why the member is needed.
 
+**Example.** A change to `api/queues/orders.py` brings in `message-authority-auditor`. The same change in
+`tests/queues/orders.py` does not. If the file is called `api/jobs.py`, its name says nothing, and the coordinator
+has to ask for the role and write why. Test all three cases.
+
 ### 3. Follow the effect into unchanged code
 
 For a changeset, keep `conclusion_paths` tied to the requested change. Use `read_scope` to reach the
@@ -73,6 +77,10 @@ Bind a `not-applicable` decision to the exact candidate, scope and specialist wi
 reason. Inspect that reason against the source. Conflicting, stale or missing decisions leave the check
 required. Apply valid exclusions when expanding compositions. Preserve explicit source obligations and the
 protected core checks. Reassess the decision when its evidence changes.
+
+**Example.** A change only rewords a message, and the coordinator marks the data reviewer `not-applicable`. With the
+path of the file and the reason, that reviewer is left out. Without them it stays in the review, because nobody has
+shown why it can be skipped.
 
 ### 7. Check each handoff separately
 
@@ -105,6 +113,10 @@ Name the proof still needed and the conclusion it limits.
 | An optional runtime observation | Keep an `advisory` gap when the required claim is fully established from source. Preserve the limit on execution claims. |
 | An alert from passive ZAP | Cite the tool and revision, locate the handler and verify independently. A missing binding or stale report cannot establish a clean result. |
 | New evidence | Rebind changed inputs, repeat the affected check and cite the evidence that closed the gap. |
+
+**Example.** The first row. The reviewer reads every line of `api/orders/service.py`, but whether an order can be
+sent twice depends on a setting kept outside the project. It reports a `required` gap that says what is missing. The
+file stays `open`, and the review cannot end with `PASS` even with no findings.
 
 Carry unresolved checks through consolidation. A mandatory gap prevents `PASS` even with no findings.
 Count an issue repeated by a member and its parent once for the same scope. Keep totals and filtered

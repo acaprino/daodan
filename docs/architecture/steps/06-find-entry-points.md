@@ -81,6 +81,12 @@ The package is `daodan/core/entry_points/`. `entry_points.write` uses the suppli
      the line. For Noir's rows only, failing that, the one function that starts at the line when Noir's name agrees
      with it (`binder._agrees`: the same name or qualified name, the same last segment, the owning class, a factory;
      a function written with no name takes any).
+
+     **Example.** Noir reads the routes from the source and says that `create_order`, at line 12 of `api/orders.py`,
+     answers `POST /orders`. A function with that name starts there, so the route gets it. If `register_routes`
+     started at line 12 instead, the route would get neither, and the gap would give both names: a line number alone
+     does not prove who answers.
+
    - A row with no unique function carries a `gap` string. An export the module does not make is no gap when
      another export of the row is bound or the row's exports are optional (`exports_optional`, a layout's data
      functions).
@@ -93,6 +99,11 @@ The record is not the last word on the entries. When the links are made (`flows.
   schema in the same file or on the same function, with a compatible method. Another path, or a method no framework
   row of that file and path carries, stays a route of its own. The key holds no mount prefix or router, and no
   diagnostic records the dropped row.
+
+  **Example.** In the same file Next.js finds `GET /api/orders/[id]` and Noir finds `GET /api/orders/:id`. These are
+  two spellings of one route, so you see one entry, the one from Next.js. If Noir also finds a `DELETE` there, that
+  is a second entry, because Next.js did not report it.
+
 - `entries.compiled` puts the rows of Angular's compiler in place of the tree reader's at the same events and binds
   them (`angular.bind`). Astro's rows are added as they are: each carries a gap and is bound to no function.
 - `flow_entries.evidence` reads the declarations saved by `flow_entries.from_premap` in Step 6. They include Cargo binaries,
@@ -137,12 +148,18 @@ the `source` that said it, and emits each one as a `gap` event.
 | `model_partial` | The tool answered in part: no route or no block of the known layout (Next.js, React Router, Nuxt), scan errors or an absent line (Noir), a template or component the compiler could not read (Angular, Astro) | `ran` |
 | `outside_snapshot` | The tool cites a file that is not in the snapshot | `ran` |
 
+[Gap kinds](../../reference/gap-kinds.md#find_entry_points) has the example of `outside_snapshot`.
+
 A successful run that returns no entry is not a failure: the source ends `ran`. Because a `model_failed` gap leaves
 its source `ran`, it does not make the record stale. Gaps of the container's preparation (a restore, a toolchain)
 pass through with the source's name.
 
 A row that cannot be bound has no gap kind: it keeps a `gap` string in `bound.rows`, for example an anonymous
 default export (`ANONYMOUS_DEFAULT`) or several functions starting at the line Noir cites.
+
+**Example.** The page `/orders` is a file that ends with `export default () => ...`, a function without a name.
+Daodan knows that the page exists and has no function to start its flow from. The gap says that the default export is
+anonymous. Give the function a name and Daodan can bind the page to it.
 
 When the links read the records, `flow_entries.evidence` adds `noir_unavailable` (no readable record, or no Noir
 run in it) and `declared_entries_unavailable` (no pre-map of this snapshot); they reach the journal as gaps of

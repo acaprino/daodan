@@ -60,6 +60,10 @@ Everything that executes the project runs through Daodan's container module (`co
 `container.build_image` for a project's Dockerfile): the build tools' own commands, dependency restores, route
 scanners, the SCIP indexers, and the project's tests and app.
 
+**Example.** A test deletes the whole folder of the shop and looks for the `API_TOKEN` that you set on your computer.
+It deletes only the copy, and your files stay as they are. It finds no token, because Daodan does not pass the
+variables of your computer to the container.
+
 - **Daodan's own engine.** The engine is always Daodan's pinned Kiri, never the user's Docker, Podman or Kiri
   ([ADR](../adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)).
 - **A copy, no host folder.** The container gets a copy of the files Git tracks and the perimeter walks. The project
@@ -101,6 +105,9 @@ Every phase that runs project code sits on an internal network whose only way ou
 allowed hosts, and only when the host resolves to a public address, so a name cannot lead to the local network. A
 refused request gets `403 Forbidden` and its host name is not resolved.
 
+**Example.** A test calls `192.168.1.10`, a printer in your office. The proxy connects only to public addresses, so
+the test does not reach the printer. Even if you allow that address, it stays closed.
+
 **Open without asking.** One catalogue, [`daodan/data/package-managers.json`](../../daodan/data/package-managers.json),
 is the only fixed allowlist ([ADR](../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)):
 
@@ -115,10 +122,14 @@ are not in the catalogue. They ask like any other host.
 **Any other host needs an answer.** The four answers are `always` and `block`, kept for the project, and `once` and
 `no`, which last for one analysis.
 
+**Example.** The build of the shop downloads a font from `fonts.example.org`. In the App the connection waits up to
+ten minutes for your answer, and with `once` it goes on. When you start the analysis from the command line, nobody can
+answer. The host is refused at once, and `daodan egress` lists the request.
+
 | Surface | Who answers | An unanswered host |
 |---|---|---|
 | The App | The person, in the App. Each host waits up to ten minutes from its own first request, in this analysis. An unanswered request grants no access ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)) | Waits |
-| The MCP server and the command line | Nobody | Refused at once. The step records an `approval_required` gap and the request stays pending for the App |
+| The MCP server and the command line | Nobody | Refused at once, and `daodan egress` lists the request. A step that fails without the host records an `approval_required` gap |
 | The command line with `--dangerously-allow-all-hosts` | The flag, for that one analysis: `once` for every public host, `no` for a literal private, loopback, link-local or cloud-metadata address, and the proxy refuses a name that resolves to one ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)) | Does not occur: each request is answered at once |
 
 The flag exists on `daodan snapshot write` and `daodan resolve_edges MANIFEST --pass` only. No App setting, MCP tool
@@ -146,6 +157,10 @@ explains the default.
 This skips observation. [Command discovery](../architecture/steps/07-run-and-observe.md#contract-departures)
 can still use a configured model. Other steps can still run builds, restores, route scanners and indexers in Kiri.
 On the CLI and over MCP, `preselected` overrides saved choices for that pass.
+
+**Example.** You turn off the tests and the app of the shop. Daodan still installs the packages and runs the build
+tools in the container, because it reads the code with their help. No test starts, but code of the project can still
+run there.
 
 ## What runs only when asked
 
@@ -193,6 +208,10 @@ Daodan treats the two uses separately.
 - The local embedding model, explorer HTTP routes, some command-line outputs, on-disk journals and exported
   `.daodan` files lack a complete secret check.
 - A coding assistant's own file tools are outside Daodan.
+
+**Example.** The last risk. `config.yml` holds a key. When an assistant asks Daodan for that file, the key comes back
+as asterisks. When it opens the same file with its own tool, outside a `senior-review` session, it reads the whole
+key.
 
 The full list is in [Known secret holes](../architecture/services/secrets-and-masking.md#known-secret-holes).
 
@@ -266,6 +285,13 @@ container is a gap, recorded with its smallest fix and reopened on a concrete ca
   the preselected tests and starts. Daodan does not check that a person was asked.
 - **Not measured.** DNS, UDP and ICMP from inside a run, Linux without root, and Linux with AppArmor enabled or SELinux
   enforcing.
+
+**Example.** The first limit. A hostile test packs the files of the shop and publishes them as a package on a registry
+that is open without asking. Daodan sees only an encrypted connection to an allowed host, and lets it pass.
+
+**Example.** The second limit. The shop's tests need a database, and `compose.yaml` takes its image from
+`images.example.org`. The engine downloads the image without asking you. If a test calls that same host, the call needs
+your answer.
 
 The complete tables, with severity and the smallest fix for each gap, are
 [Isolation gaps and limits](../architecture/services/container-and-egress.md#isolation-gaps-and-limits) and
