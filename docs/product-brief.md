@@ -7,6 +7,20 @@
 Daodan collega il codice alle azioni dell'utente e alle chiamate registrate. La stessa mappa aiuta
 le persone a capire il progetto e gli agenti AI a risparmiare token.
 
+## Strumenti e IA lavorano insieme
+
+Daodan raccoglie i comandi di build, test e avvio dalle dichiarazioni del progetto e dai suoi
+strumenti ufficiali. Se attivi l’IA, il modello parte da questi dati e usa il contesto per
+proporre altri comandi o completare quelli trovati.
+
+Per esempio, Daodan può trovare uno script di avvio. Solo il README spiega quale parametro
+passargli per avviare il servizio che ti interessa. L’IA può proporti il comando completo
+citando quel passaggio. Tu scegli se eseguirlo in Kiri e puoi verificare se il servizio risponde.
+
+**È normale che senza IA Daodan trovi meno comandi.** Il valore della collaborazione si misura
+su ciò che riesci a verificare nel progetto. Se tre comandi avviano tutti lo stesso servizio,
+hai verificato un solo obiettivo.
+
 ## Per chi
 
 | Chi | Domanda | Da dove parte |

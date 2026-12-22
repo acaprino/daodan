@@ -28,6 +28,7 @@ by reusing the map.
 | **Project history** | Reopen a `.daodan` file to see [what changed and why](docs/overview/surfaces.md#read-a-projects-history). |
 | **Change impact** | [Compare snapshots](docs/reference/mcp-tools.md#before-and-after-an-edit) to find callers to update and paths to retest. |
 | **Static analysis** | Trace calls and match HTTP requests to routes [before launching the app](docs/overview/how-daodan-works.md). |
+| **Command discovery** | Find build, test and start commands with the project's own tools. [Optional AI](docs/overview/what-is-daodan.md#what-daodan-does) can use those findings and the docs to suggest more. |
 | **Runtime analysis** | Run tests and apps in a [Kiri container](#install) and see which functions ran. |
 | **UI exploration** | Trace controls to code in [web, Electron, Tauri and supported Linux desktop apps](docs/technology-support.md#interfaces-and-devices). |
 | **Mobile web testing** | Run Playwright tests with [phone and tablet emulation](docs/architecture/steps/07-run-and-observe.md#mobile-web-testing). Native Android and iOS apps still need separate tests. |

@@ -37,7 +37,13 @@ from a starting point gives you a **flow**. The map cites the file and, when kno
 If two handlers match equally well and Daodan cannot tell them apart, it records a **gap**. You can inspect
 both candidates. The trace stops at that choice and can continue along other branches.
 
-You can also ask Daodan to run tests or the app in its [container](safety-model.md) and record what happens.
+Daodan looks for build, test and start commands in the project and its tools. With AI enabled, the model
+can build on those findings. For example, it can pair a launch script with an argument documented only in
+the README. You may see fewer commands with AI off.
+
+You can run tests or the app in Daodan's [container](safety-model.md). You choose which AI suggestions
+to run. Daodan records what happened, such as whether the intended service answered a request.
+
 The [dependency check](../architecture/steps/09-check-dependencies.md) also works without running tests or the app.
 
 ## Who uses it

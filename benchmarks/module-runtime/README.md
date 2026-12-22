@@ -743,6 +743,18 @@ Use `--smoke NORMCAP` for the desktop suite and `--smoke NORMCAP_DBUS` to includ
 - Run `ap-5oODVwHg8U1QldI5hsCcDH` added both proposed D-Bus packages. The portal answered without the
   `org.freedesktop.portal.Screenshot` interface. The same three tests failed and the app stayed blocked.
 
+## What AI adds to command discovery
+
+The [W3 and W7 comparison](../../docs/plans/prodotto-minimo/piano.md#scoperta-dei-comandi-e-verifica-degli-esiti)
+uses the same revisions and objectives. W3 repeats `base-1` to catch regressions without a model.
+W7 measures which objectives the model helps reach and which its corrections recover after a Kiri report.
+For each step, list gains and losses separately. Keep incomplete runs visible.
+
+Finding fewer build, test or start commands without AI is expected. Investigate a lost declaration even
+if the model recovers it. A useful suggestion based on the README alone gives no reason to add a parser.
+Count each objective once per variant and repetition, only with the evidence below. A proposed command,
+its selection and its execution are distinct events.
+
 ## D07.1 · Base pilot targets before execution
 
 Freeze the five [W1 revisions](../minimum-product/cases.tsv) and the [module targets](pilot-targets.tsv)

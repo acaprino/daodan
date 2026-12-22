@@ -70,6 +70,24 @@ Ogni wave parte solo quando il cancello della precedente è passato, tranne W0 e
 | W4 | Grafo e flussi, web, mappa finale | Due flussi provati con controllo negativo, mappa finale conforme e test F8 e F9 verdi. Sulle stesse 20 chiamate, zero false certezze nel grafo finale | Una |
 | W5 | Avvisi, segreti, cronologia, CLI e MCP, App, qualità | Scheda tutta verde; App, CLI e MCP concordi; nessun segreto di prova in chiaro; release del prodotto minimo | Una |
 
+#### Scoperta dei comandi e verifica degli esiti
+
+**Decisione del 22 dicembre 2026.** [Strumenti e IA lavorano insieme](../../product-brief.md#strumenti-e-ia-lavorano-insieme).
+È normale trovare meno comandi di build, test e avvio senza IA. La parità dei conteggi non è un obiettivo.
+
+- **W3 · D07.3 e D07.4.** Ripeti il profilo `base-1` senza modello per isolare le regressioni.
+  Se manca un comando dichiarato da una [fonte supportata](../../adr/2026-12-18-take-programmatic-commands-from-four-sources.md),
+  verifica il lettore. Se occorre interpretare il README per scegliere gli argomenti, conserva il caso per il modello.
+  Se il comando è corretto e si ferma, individua la causa nella preparazione o nell’esecuzione.
+- **W7 · D19.2.** Mantieni fissi i progetti, le revisioni e gli [obiettivi del pilota](../../../benchmarks/module-runtime/README.md#d071--base-pilot-targets-before-execution).
+  Misura cosa aggiungono prima le proposte del modello e poi le correzioni basate sui risultati di Kiri.
+  Riporta separatamente obiettivi recuperati e persi, prove incomplete, minuti Kiri e caratteri inviati.
+  Un recupero con IA lascia visibile l’eventuale regressione nella base.
+
+Ogni obiettivo conta una volta per variante e ripetizione, anche quando più comandi lo raggiungono.
+Una proposta [richiede una scelta esplicita](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
+per essere eseguita. Per attribuire un successo serve la prova prevista da D07.1.
+
 #### Confronto delle 20 chiamate
 
 **Decisione del 21 dicembre 2026.** In W2, W3 e W4 la soglia è **zero false certezze per fase**.
@@ -3034,6 +3052,8 @@ Contesto: base in benchmarks/module-runtime (D07.3). Correzioni: D07.2, D07.5, D
 
 Lavoro: ripeti il pilota sugli stessi cinque progetti alle stesse revisioni. Raggruppa gli arresti rimasti per fase. Intervieni solo sui difetti comuni a più progetti, con lo strumento ufficiale; una regola per versione entra in `VERSION_RULES` solo con le quattro prove chieste da AGENTS.md e la sua riga in docs/upstream-gaps.md. I problemi di un solo progetto restano classificati con la causa.
 
+Segui «Scoperta dei comandi e verifica degli esiti». Un comando ricavato dal modello grazie al contesto non giustifica da solo una nuova regola nel motore.
+
 Per il confronto delle 20 chiamate usa gli scenari di D07.3 e il risultato statico di D05.2. Registra il sito eseguito e la destinazione osservata con la traccia della stessa corsa. Conta i recuperi tra i siti rimasti aperti in W2. Se manca la traccia, indica se il sito è rimasto fuori dal percorso, manca lo strumento o la prova non è partita.
 
 Per chiudere dimostra gli avvii recuperati e conserva tutte le suite e i moduli già pronti. Riporta ogni esito o causa di D07.1, la copertura dinamica delle 20 chiamate e zero false certezze. Committa le prove.
@@ -4394,6 +4414,8 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 
 - [ ] Per ciascuna variante sono riportati moduli pronti, suite eseguite, obiettivi persi, minuti Kiri e caratteri inviati
 - [ ] Le prove incomplete sono separate
+
+Leggi gli esiti con il [criterio comune a W3 e W7](#scoperta-dei-comandi-e-verifica-degli-esiti).
 
 **Scheda originale del foglio Jira.** Titolo: Confrontare piano nativo, piano IA e correzioni. Bloccata da: D19.1, D07.3, D07.2. Sblocca: D19.3.
 
