@@ -228,7 +228,7 @@ export function planPercent(s: Run): number {
 }
 
 const PHASE: Record<string, string> = {
-  fresh: 'Analisi completata', unavailable: 'Analisi completata in parte',
+  fresh: 'Analisi completata', partial: 'Analisi completata in parte', unavailable: 'Analisi completata in parte',
   failed: 'Grafo delle chiamate non rifinito', off: 'Passaggio del grafo spento',
 };
 // The step under way by its title, else how the run ended.
@@ -245,7 +245,7 @@ function outcome(s: Run & Partial<Pick<Snapshot, 'graph'>>) {
   if ((passAlert(s) !== null && pass(s).state !== 'off') || planSteps(s).some(row => row.status === 'error')) return 'Analisi incompleta';
   if (planOf(s)?.steps.some(step => step.state === 'done' && (step.security?.findings || step.security?.registry)))
     return 'Analisi completata con avvisi sulle dipendenze';
-  return gapRows({ server: s.server, graph: s.graph ?? null }).length ? 'Analisi completata con lacune' : 'Analisi completata';
+  return pass(s).state === 'partial' || gapRows({ server: s.server, graph: s.graph ?? null }).length ? 'Analisi completata con lacune' : 'Analisi completata';
 }
 
 // Windows announces the result only once the work has ended.
