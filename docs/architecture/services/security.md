@@ -202,6 +202,11 @@ still supplies inventory rows. A stale snapshot requires a new analysis.
 ### Packages from another source
 
 A private package can have the name and the version of a public one, and an advisory speaks of the public one.
+
+**Example.** An advisory says that `widget` 1.2 has a flaw, and the project uses `widget` 1.2 from its own fork, where
+the flaw is fixed. A match by name and version alone would raise a false alarm, so the report says that the package
+comes from another source and was not checked. It does not say that the package is safe.
+
 The scanner takes the origin from step 4's `package_origins`. It looks in the file of each evidence site, in its folder
 and in the folders above it, nearest first. In each place, the first of these that is there answers:
 
