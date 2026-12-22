@@ -6,6 +6,8 @@ runs.
     python benchmarks/codebase-explorer/page_real.py --rank 5
     python benchmarks/codebase-explorer/page_real.py --part scale:400 dense \\
         [--out benchmarks/codebase-explorer/results/part.json]
+    NODE_PATH=<the same folder> python benchmarks/codebase-explorer/page_real.py --press scale:400 "dense+componente 1" \\
+        [--out benchmarks/codebase-explorer/results/part-page.json]
 
 A graph is a case of `examples/` (its `.daodan`, read as the App opens it), a `.daodan` or `visual.json` file,
 `scale:<n>`, the synthetic export of `scale.py`, whose first graph shows 0.9 n nodes, or `dense`, the archive of
@@ -13,7 +15,8 @@ A graph is a case of `examples/` (its `.daodan`, read as the App opens it), a `.
 graph with every group of it already open. The page's times and the p95 of its selections are the medians of `--repeat`
 loads, the service's time that of as many calls. `--rank` measures nothing: it counts the first graph of every case and
 prints the densest. `--part` measures without a browser how long ELK takes for the parts the page draws in place of a
-graph too large to lay out (`part.mjs`, with the packages of `viewer`).
+graph too large to lay out (`part.mjs`, with the packages of `viewer`). `--press` draws them in the page: it opens the
+groups, presses «Mostra una parte del grafo» and goes on from thing to thing.
 """
 from __future__ import annotations
 
@@ -83,6 +86,30 @@ def measured(case: dict) -> dict:
             "unbounded_ms": alone.get("ms") or alone.get("over_ms")}
 
 
+def loads_of(data: dict, opened: tuple[str, ...], mode: str, groups: list[str], repeat: int) -> list[dict]:
+    """What `measure.js` reads in `repeat` loads of the committed page on `data`."""
+    marks = service_registry.Marks()
+    with tempfile.TemporaryDirectory(prefix="daodan-page-real-") as folder:
+        (Path(folder) / "visual.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        routes = visual.export_routes(Path(folder))
+        if opened:
+            routes["/api/view"] = lambda query: app_view.view(data, opened)
+        server = visual.make_server(Path(folder), ROOT / "daodan" / "assets" / "viewer", port=0, routes=routes,
+                                    files=visual.mark_files(marks))
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            return [json.loads(subprocess.run(
+                ["node", str(HERE / "measure.js"), f"http://127.0.0.1:{server.server_address[1]}/", mode, *groups],
+                check=True, stdout=subprocess.PIPE, text=True, encoding="utf-8", timeout=600, env=os.environ).stdout)
+                for _ in range(repeat)]
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+            marks.close()
+
+
 def measure(graph: str, groups: list[str], repeat: int) -> dict:
     data = envelope(graph)
     opened = opening(data) if groups == ["all"] else ()
@@ -91,27 +118,7 @@ def measure(graph: str, groups: list[str], repeat: int) -> dict:
         started = time.perf_counter()
         app_view.view(data, opened)
         service.append((time.perf_counter() - started) * 1000)
-    marks = service_registry.Marks()
-    with tempfile.TemporaryDirectory(prefix="daodan-page-real-") as folder:
-        (Path(folder) / "visual.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-        routes = visual.export_routes(Path(folder))
-        if opened:
-            groups = []
-            routes["/api/view"] = lambda query: app_view.view(data, opened)
-        server = visual.make_server(Path(folder), ROOT / "daodan" / "assets" / "viewer", port=0, routes=routes,
-                                    files=visual.mark_files(marks))
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        try:
-            loads = [json.loads(subprocess.run(
-                ["node", str(HERE / "measure.js"), f"http://127.0.0.1:{server.server_address[1]}/", "graph", *groups],
-                check=True, stdout=subprocess.PIPE, text=True, encoding="utf-8", timeout=600, env=os.environ).stdout)
-                for _ in range(repeat)]
-        finally:
-            server.shutdown()
-            server.server_close()
-            thread.join(timeout=5)
-            marks.close()
+    loads = loads_of(data, opened, "graph", [] if opened else groups, repeat)
     cases = {}
     for name in loads[-1]["cases"]:
         every = [measured(load["cases"][name]) for load in loads]
@@ -133,11 +140,16 @@ def part(graph: str, groups: list[str]) -> dict:
     return {"graph": "+".join([graph, *groups]), **json.loads(done.stdout)}
 
 
+def pressed(graph: str, groups: list[str]) -> dict:
+    return {"graph": "+".join([graph, *groups]), **loads_of(envelope(graph), (), "part", groups, 1)[0]}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("graphs", nargs="*", metavar="graph[+group...]")
     parser.add_argument("--rank", type=int, default=0)
     parser.add_argument("--part", action="store_true")
+    parser.add_argument("--press", action="store_true")
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--out", type=Path)
     asked = parser.parse_args()
@@ -145,8 +157,9 @@ def main() -> None:
         rank(asked.rank)
     results = []
     for graph, *groups in (spec.split("+") for spec in asked.graphs):
-        results.append(part(graph, groups) if asked.part else measure(graph, groups, asked.repeat))
-        if asked.part:
+        results.append(part(graph, groups) if asked.part else pressed(graph, groups) if asked.press
+                       else measure(graph, groups, asked.repeat))
+        if asked.part or asked.press:
             print(json.dumps(results[-1]), flush=True)
         for name, case in results[-1].get("cases", {}).items():
             print(graph, name, f"opened={results[-1]['opened']}", f"drawn={sum(load['status'] == 'painted' for load in case['loads'])}/{asked.repeat}",

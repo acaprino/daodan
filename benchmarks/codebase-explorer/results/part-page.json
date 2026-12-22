@@ -1,0 +1,567 @@
+[
+  {
+    "graph": "scale:400",
+    "browser": "159.0.8154.112 headless",
+    "fps": 61,
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36",
+    "cores": 4,
+    "whole": "layout_timeout",
+    "nodes": 360,
+    "edges": 851,
+    "documents": 1,
+    "page_errors": [],
+    "first": {
+      "status": "painted",
+      "error": null,
+      "ms": 1354,
+      "layout_ms": 734,
+      "nodes": 150,
+      "edges": 268,
+      "around": "componente 59"
+    },
+    "walk": [
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 1578,
+        "layout_ms": 1320,
+        "nodes": 150,
+        "edges": 267,
+        "around": "componente 11"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 538,
+        "layout_ms": 366,
+        "nodes": 150,
+        "edges": 271,
+        "around": "componente 286"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 454,
+        "layout_ms": 272,
+        "nodes": 150,
+        "edges": 267,
+        "around": "componente 248"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 492,
+        "layout_ms": 335,
+        "nodes": 150,
+        "edges": 273,
+        "around": "componente 12"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 503,
+        "layout_ms": 328,
+        "nodes": 150,
+        "edges": 270,
+        "around": "componente 206"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 440,
+        "layout_ms": 295,
+        "nodes": 150,
+        "edges": 271,
+        "around": "componente 20"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 638,
+        "layout_ms": 445,
+        "nodes": 150,
+        "edges": 269,
+        "around": "servizio 22"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 684,
+        "layout_ms": 483,
+        "nodes": 150,
+        "edges": 276,
+        "around": "componente 23"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 670,
+        "layout_ms": 439,
+        "nodes": 150,
+        "edges": 263,
+        "around": "componente 1"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 518,
+        "layout_ms": 305,
+        "nodes": 150,
+        "edges": 269,
+        "around": "componente 187"
+      }
+    ]
+  },
+  {
+    "graph": "scale:450",
+    "browser": "159.0.8154.112 headless",
+    "fps": 61,
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36",
+    "cores": 4,
+    "whole": "layout_timeout",
+    "nodes": 405,
+    "edges": 933,
+    "documents": 1,
+    "page_errors": [],
+    "first": {
+      "status": "painted",
+      "error": null,
+      "ms": 1247,
+      "layout_ms": 594,
+      "nodes": 150,
+      "edges": 258,
+      "around": "componente 274"
+    },
+    "walk": [
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 720,
+        "layout_ms": 516,
+        "nodes": 150,
+        "edges": 259,
+        "around": "componente 253"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 783,
+        "layout_ms": 591,
+        "nodes": 150,
+        "edges": 262,
+        "around": "componente 256"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 507,
+        "layout_ms": 315,
+        "nodes": 150,
+        "edges": 248,
+        "around": "componente 233"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 535,
+        "layout_ms": 240,
+        "nodes": 150,
+        "edges": 250,
+        "around": "componente 102"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 522,
+        "layout_ms": 305,
+        "nodes": 150,
+        "edges": 268,
+        "around": "servizio 24"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 520,
+        "layout_ms": 271,
+        "nodes": 150,
+        "edges": 247,
+        "around": "componente 357"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 655,
+        "layout_ms": 457,
+        "nodes": 150,
+        "edges": 250,
+        "around": "componente 227"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 420,
+        "layout_ms": 275,
+        "nodes": 150,
+        "edges": 258,
+        "around": "componente 222"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 568,
+        "layout_ms": 408,
+        "nodes": 150,
+        "edges": 258,
+        "around": "componente 151"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 556,
+        "layout_ms": 379,
+        "nodes": 150,
+        "edges": 263,
+        "around": "componente 221"
+      }
+    ]
+  },
+  {
+    "graph": "dense",
+    "browser": "159.0.8154.112 headless",
+    "fps": 62,
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36",
+    "cores": 4,
+    "whole": "layout_timeout",
+    "nodes": 300,
+    "edges": 3643,
+    "documents": 1,
+    "page_errors": [],
+    "first": {
+      "status": "painted",
+      "error": null,
+      "ms": 1154,
+      "layout_ms": 678,
+      "nodes": 53,
+      "edges": 349,
+      "around": "componente 0"
+    },
+    "walk": [
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 582,
+        "layout_ms": 407,
+        "nodes": 54,
+        "edges": 350,
+        "around": "componente 120"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 569,
+        "layout_ms": 415,
+        "nodes": 54,
+        "edges": 350,
+        "around": "componente 45"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 544,
+        "layout_ms": 406,
+        "nodes": 53,
+        "edges": 350,
+        "around": "componente 82"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 1204,
+        "layout_ms": 728,
+        "nodes": 105,
+        "edges": 350,
+        "around": "servizio 3"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 501,
+        "layout_ms": 283,
+        "nodes": 53,
+        "edges": 350,
+        "around": "componente 205"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 317,
+        "layout_ms": 178,
+        "nodes": 52,
+        "edges": 347,
+        "around": "componente 155"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 403,
+        "layout_ms": 308,
+        "nodes": 53,
+        "edges": 349,
+        "around": "componente 206"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 288,
+        "layout_ms": 192,
+        "nodes": 53,
+        "edges": 349,
+        "around": "componente 0"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 955,
+        "layout_ms": 709,
+        "nodes": 108,
+        "edges": 350,
+        "around": "servizio 11"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 470,
+        "layout_ms": 305,
+        "nodes": 53,
+        "edges": 350,
+        "around": "componente 66"
+      }
+    ]
+  },
+  {
+    "graph": "dense+componente 1",
+    "browser": "159.0.8154.112 headless",
+    "fps": 61,
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36",
+    "cores": 4,
+    "whole": "layout_timeout",
+    "nodes": 372,
+    "edges": 3718,
+    "documents": 1,
+    "page_errors": [],
+    "first": {
+      "status": "painted",
+      "error": null,
+      "ms": 1594,
+      "layout_ms": 981,
+      "nodes": 121,
+      "edges": 350,
+      "around": "componente 1"
+    },
+    "walk": [
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 230,
+        "layout_ms": null,
+        "nodes": 121,
+        "edges": 350,
+        "around": "componente 1"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 136,
+        "layout_ms": null,
+        "nodes": 121,
+        "edges": 350,
+        "around": "f8.ts"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 121,
+        "layout_ms": null,
+        "nodes": 121,
+        "edges": 350,
+        "around": "componente 1"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 105,
+        "layout_ms": null,
+        "nodes": 121,
+        "edges": 350,
+        "around": "f8.ts"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 106,
+        "layout_ms": null,
+        "nodes": 121,
+        "edges": 350,
+        "around": "f9.ts"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 107,
+        "layout_ms": null,
+        "nodes": 121,
+        "edges": 350,
+        "around": "componente 1"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 107,
+        "layout_ms": null,
+        "nodes": 121,
+        "edges": 350,
+        "around": "f8.ts"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 105,
+        "layout_ms": null,
+        "nodes": 121,
+        "edges": 350,
+        "around": "f9.ts"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 91,
+        "layout_ms": null,
+        "nodes": 121,
+        "edges": 350,
+        "around": "componente 1"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 120,
+        "layout_ms": null,
+        "nodes": 121,
+        "edges": 350,
+        "around": "f8.ts"
+      }
+    ]
+  },
+  {
+    "graph": "dense+componente 0",
+    "browser": "159.0.8154.112 headless",
+    "fps": 62,
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36",
+    "cores": 4,
+    "whole": "layout_timeout",
+    "nodes": 600,
+    "edges": 3997,
+    "documents": 1,
+    "page_errors": [],
+    "first": {
+      "status": "painted",
+      "error": null,
+      "ms": 959,
+      "layout_ms": 337,
+      "nodes": 149,
+      "edges": 115,
+      "around": "componente 0"
+    },
+    "walk": [
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 801,
+        "layout_ms": 496,
+        "nodes": 149,
+        "edges": 183,
+        "around": "f212.ts"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 394,
+        "layout_ms": 191,
+        "nodes": 149,
+        "edges": 116,
+        "around": "f213.ts"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 636,
+        "layout_ms": 372,
+        "nodes": 149,
+        "edges": 235,
+        "around": "f355.ts"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 374,
+        "layout_ms": 158,
+        "nodes": 149,
+        "edges": 115,
+        "around": "componente 0"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 720,
+        "layout_ms": 488,
+        "nodes": 149,
+        "edges": 194,
+        "around": "f333.ts"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 421,
+        "layout_ms": 214,
+        "nodes": 149,
+        "edges": 220,
+        "around": "f275.ts"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 304,
+        "layout_ms": 98,
+        "nodes": 149,
+        "edges": 115,
+        "around": "f276.ts"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 175,
+        "layout_ms": 97,
+        "nodes": 149,
+        "edges": 115,
+        "around": "componente 0"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 223,
+        "layout_ms": 132,
+        "nodes": 149,
+        "edges": 123,
+        "around": "f149.ts"
+      },
+      {
+        "status": "painted",
+        "error": null,
+        "ms": 360,
+        "layout_ms": 141,
+        "nodes": 149,
+        "edges": 150,
+        "around": "f286.ts"
+      }
+    ]
+  }
+]
