@@ -3578,9 +3578,9 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "22 dicembre 2026. PR #163. Quando la disposizione supera i 5 secondi, la mappa e l’App offrono «Mostra una parte del grafo»: al massimo 150 oggetti e 350 archi, i più vicini a quello scelto. Sui cinque grafi critici ELK dispone ogni parte in meno di 0,9 secondi. Manca la prova nel browser, che aspetta le pagine ricostruite su develop.",
    "criteri": [
     {
      "testo": "Sui casi critici di D13.1 si prosegue senza ricaricare",
@@ -3589,22 +3589,36 @@
     },
     {
      "testo": "Espandendo un gruppo le prove conservano i riferimenti originari",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "part.test.ts controlla che nodi, gruppi e archi della parte siano gli stessi oggetti del grafo intero, con i loro id e le loro prove."
     },
     {
      "testo": "Sigrid-check è pulito su src, app, start e pipeline",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Verify sulla PR #163: sigrid-check pulito su src, app, start e pipeline."
     },
     {
      "testo": "Verify è verde",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Verify verde sulla PR #163, commit fd341f29."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/163",
+    "viewer/src/part.ts",
+    "viewer/test/part.test.ts",
+    "benchmarks/codebase-explorer/results/part.json",
+    "benchmarks/codebase-explorer/README.md"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 66,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "22 dicembre 2026. PR #163. Quando la disposizione supera i 5 secondi, la mappa e l’App offrono «Mostra una parte del grafo»: al massimo 150 oggetti e 350 archi, i più vicini a quello scelto. Sui cinque grafi critici ELK dispone ogni parte in meno di 0,9 secondi. Manca la prova nel browser, che aspetta le pagine ricostruite su develop."
+    }
+   ]
   },
   {
    "codice": "D28.3",
@@ -4234,23 +4248,36 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "22 dicembre 2026. PR #163. Il protocollo separa lettura, ritaglio, scelta e permesso di agire, e dice per ogni cambiamento se il gesto è arrivato all’app. Nessuna corsa a pagamento. Corretti due adattatori del benchmark che scambiavano «non inviato» e «incerto». Prima di D22.2 restano da rivedere il ritaglio di ConvertX e la ripresa dopo un riferimento scaduto.",
    "criteri": [
     {
      "testo": "Il protocollo include rifiuto del permesso, schermata cambiata, bersaglio ambiguo e arresto sicuro",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Tabella «Che cosa succede quando qualcosa cambia» e sezione «Arresto sicuro» di gesto-autorizzato.md. Ogni riga nomina il test che la prova."
     },
     {
      "testo": "La condivisione delle immagini resta disattivata di default",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "test_a_session_opened_with_no_permission_offers_neither_pixels_nor_points. Nessuna chiamata delle analisi passa --vision a Mukade: test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/pull/163",
+    "docs/architecture/services/ui-agent/gesto-autorizzato.md",
+    "tests/test_ui_agent.py",
+    "benchmarks/ui-vision/generalize.test.cjs"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 66,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "22 dicembre 2026. PR #163. Il protocollo separa lettura, ritaglio, scelta e permesso di agire, e dice per ogni cambiamento se il gesto è arrivato all’app. Nessuna corsa a pagamento. Corretti due adattatori del benchmark che scambiavano «non inviato» e «incerto». Prima di D22.2 restano da rivedere il ritaglio di ConvertX e la ripresa dopo un riferimento scaduto."
+    }
+   ]
   },
   {
    "codice": "D22.2",
@@ -6503,6 +6530,18 @@
    "eseguite": [
     "D07.4",
     "D08.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 66,
+   "data": "2026-12-22",
+   "testa": "b28e758897f1358753f3e7e0b99a938894e3dfab",
+   "eseguite": [
+    "D13.2",
+    "D22.1"
    ],
    "chiuse": [],
    "riparazione": false,

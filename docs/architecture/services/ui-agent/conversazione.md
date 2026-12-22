@@ -49,4 +49,4 @@ Dove nessuno risponde (MCP, riga di comando) torna subito `unanswerable` e resta
 | **Da collegare** | Nessuna sonda del benchmark passa ancora `dialogue=`. Il passo 7 ordinario usa il giro scritto e non chiede nulla. |
 | **Lacune** | `ui_need` non chiede segreti: il modello leggerebbe la risposta e manca un verbo che scriva in un campo (`ui_fill`). Caricamento di un file, pausa del giro scritto al muro di login (`login_not_passed`), valori di prova nel keyring. Il campo riservato di `Inquiry` manca in Sigrid: il segreto ha un riquadro proprio sotto il campo della chat. |
 
-[← Risultati e diagnosi](verifica.md) · [↑ Agente UI](README.md)
+[← Risultati e diagnosi](verifica.md) · [↑ Agente UI](README.md) · **[Quando un gesto è autorizzato →](gesto-autorizzato.md)**

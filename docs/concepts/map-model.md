@@ -373,6 +373,9 @@ The map has no minimum and no maximum number of nodes. Nothing is cut in silence
   again when a group opens.
 - A group that holds more than 300 children (`app_view.BLOCK`) opens in blocks: the first 300 by name and a node
   «altri N» («N more») that holds the rest and opens into the next block in its place. No child is lost.
+- A view too large for the page to [lay out in time](../../benchmarks/codebase-explorer/README.md#component) can be drawn
+  in part, on request: what is nearest to the thing the person looks at, with the number of nodes left out in view.
+  Choosing another thing moves the part. Its arrows keep their grade and evidence.
 
 ---
 

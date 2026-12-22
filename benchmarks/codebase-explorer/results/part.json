@@ -1,0 +1,97 @@
+[
+  {
+    "graph": "scale:400",
+    "nodes": 360,
+    "open": 0,
+    "edges": 851,
+    "parts": 40,
+    "nodes_reached": 357,
+    "part_nodes": [
+      150,
+      150
+    ],
+    "part_edges": [
+      258,
+      285
+    ],
+    "cut_ms_max": 8,
+    "layout_ms_median": 290,
+    "layout_ms_max": 626
+  },
+  {
+    "graph": "scale:450",
+    "nodes": 405,
+    "open": 0,
+    "edges": 933,
+    "parts": 40,
+    "nodes_reached": 403,
+    "part_nodes": [
+      150,
+      150
+    ],
+    "part_edges": [
+      236,
+      274
+    ],
+    "cut_ms_max": 8,
+    "layout_ms_median": 260,
+    "layout_ms_max": 621
+  },
+  {
+    "graph": "dense",
+    "nodes": 300,
+    "open": 0,
+    "edges": 3643,
+    "parts": 40,
+    "nodes_reached": 300,
+    "part_nodes": [
+      51,
+      115
+    ],
+    "part_edges": [
+      349,
+      350
+    ],
+    "cut_ms_max": 9,
+    "layout_ms_median": 320,
+    "layout_ms_max": 893
+  },
+  {
+    "graph": "dense+component:c0001",
+    "nodes": 372,
+    "open": 1,
+    "edges": 3718,
+    "parts": 40,
+    "nodes_reached": 309,
+    "part_nodes": [
+      51,
+      116
+    ],
+    "part_edges": [
+      350,
+      350
+    ],
+    "cut_ms_max": 13,
+    "layout_ms_median": 270,
+    "layout_ms_max": 875
+  },
+  {
+    "graph": "dense+component:c0000",
+    "nodes": 600,
+    "open": 1,
+    "edges": 3997,
+    "parts": 40,
+    "nodes_reached": 495,
+    "part_nodes": [
+      53,
+      149
+    ],
+    "part_edges": [
+      114,
+      350
+    ],
+    "cut_ms_max": 12,
+    "layout_ms_median": 288,
+    "layout_ms_max": 821
+  }
+]

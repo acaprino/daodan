@@ -22,7 +22,9 @@ export type Kept = {
   graphSearch: string; graphRoot: string; graphOpen: string[];
   natures: Nature[]; natureMode: NatureMode;
   graphProfile: string | null;
-  graphDirection: 'out' | 'in' | 'both'; graphDepth: '1' | '2' | 'all'; graphKind: 'all' | 'calls' | 'imports' | 'uses';
+  graphDepth: '1' | '2' | 'near' | 'all';  // `near`: as much around `graphAround` as can be laid out
+  graphAround: string[];  // what the person chose, opened or closed last: an open group too, which `graphRoot` never is
+  graphDirection: 'out' | 'in' | 'both'; graphKind: 'all' | 'calls' | 'imports' | 'uses';
   graphMinimap: boolean;  // the small map of the whole graph, in a corner of the canvas
   codeFile: string; codeLine: number;  // the file read on the code screen, and the line it is read at (0: none)
 };
@@ -31,7 +33,7 @@ const PLACES: readonly string[] = ['overview', 'analysis', 'graph', 'code', 'exp
 export const DEFAULTS: Kept = {
   screen: 'analysis', analysisStage: 'repository', repositoryUrl: '', runId: '',
   treeSelected: '', treeOpen: {}, chosen: {}, technologyLayout: 'grid', graphList: false, graphWhole: false, graphCompact: false, requestsClosed: [], desktopNotices: true, dynamicStep: true,
-  graphSearch: '', graphRoot: '', graphOpen: [], natures: [], natureMode: 'highlight', graphProfile: null, graphDirection: 'both', graphDepth: 'all', graphKind: 'all',
+  graphSearch: '', graphRoot: '', graphOpen: [], natures: [], natureMode: 'highlight', graphProfile: null, graphDirection: 'both', graphDepth: 'all', graphAround: [], graphKind: 'all',
   graphMinimap: true, codeFile: '', codeLine: 0,
 };
 
@@ -49,6 +51,7 @@ export function readKept(storage: Host['storage']): { kept: Kept; available: boo
   if (!PLACES.includes(kept.screen)) kept.screen = 'analysis';
   if (typeof kept.analysisStage !== 'string' || !kept.analysisStage) kept.analysisStage = 'repository';
   if (!Array.isArray(kept.graphOpen) || kept.graphOpen.some(id => typeof id !== 'string')) kept.graphOpen = [];
+  if (!Array.isArray(kept.graphAround) || kept.graphAround.some(id => typeof id !== 'string')) kept.graphAround = [];
   kept.natures = normalizeNatures(kept.natures);
   kept.natureMode = normalizeNatureMode(kept.natureMode);
   kept.graphProfile = normalizeProfile(kept.graphProfile);

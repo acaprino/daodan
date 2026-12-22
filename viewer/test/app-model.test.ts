@@ -379,11 +379,12 @@ test('an answer for a run no longer in view changes nothing of the one that is',
 });
 
 test('what was kept of another run is dropped; without a context the analysis is the repository alone', () => {
-  const { model, sources, now } = setup({}, { ...DEFAULTS, analysisStage: 'assemble_graph', runId: 'r0', chosen: { list_files: { query: 'x' } }, graphOpen: ['a'], graphRoot: 'a' });
+  const { model, sources, now } = setup({}, { ...DEFAULTS, analysisStage: 'assemble_graph', runId: 'r0', chosen: { list_files: { query: 'x' } }, graphOpen: ['a'], graphRoot: 'a', graphAround: ['a'], graphDepth: 'near' });
   model.start();
   sources[0].send('app', ready);
-  const { analysisStage, runId, chosen, graphOpen, graphRoot } = now().kept;
+  const { analysisStage, runId, chosen, graphOpen, graphRoot, graphAround, graphDepth } = now().kept;
   assert.deepEqual([analysisStage, runId, chosen, graphOpen, graphRoot], ['list_files', 'r1', {}, [], '']);  // the first step of the plan
+  assert.deepEqual([graphAround, graphDepth], [[], 'all']);  // no part of a graph nobody asked it of
   sources[0].send('app', none);
   assert.deepEqual([now().kept.analysisStage, now().kept.runId], ['repository', '']);
 });
@@ -638,7 +639,11 @@ test('the graph is asked with the groups open on its own screen, and a group the
   assert.deepEqual([openAsked(), now().graph!.nodes.map(n => n.id), now().kept.graphRoot], [null, ['a', 'b'], 'a']);
   model.openGroup('a');
   await turn();
-  assert.deepEqual([openAsked(), now().kept.graphRoot], ['["a"]', 'a/x']);  // the focus stays inside the group
+  assert.deepEqual([openAsked(), now().kept.graphRoot, now().kept.graphAround], ['["a"]', 'a/x', ['a']]);  // the focus stays inside the group, and a part is drawn around it
+  model.openGroup('more:a#1');
+  assert.deepEqual([now().kept.graphRoot, now().kept.graphAround], ['a/x', ['a', 'more:a#1']]);
+  model.keep({ graphOpen: ['a'] });
+  await turn();
   model.openGroup('gone');
   await turn();
   assert.deepEqual(notices.at(-1), { text: 'Il gruppo «gone» non si può più aprire nel grafo di questo run.', kind: 'error' });
@@ -648,10 +653,11 @@ test('the graph is asked with the groups open on its own screen, and a group the
   assert.deepEqual([openAsked(), now().graph!.open], [null, []]);
   model.navigate('graph');
   await turn();
+  model.selectNode('b');
   model.closeGroup('a');
   assert.deepEqual([now().graph!.open.length, now().graphLoading], [1, true]);  // what is drawn stays until the answer
   await turn();
-  assert.deepEqual([now().kept.graphOpen, now().kept.graphRoot, now().graphLoading, now().graph!.open], [[], 'a', false, []]);
+  assert.deepEqual([now().kept.graphOpen, now().kept.graphRoot, now().kept.graphAround, now().graphLoading, now().graph!.open], [[], 'a', ['a'], false, []]);
   model.toggleGroup('a');  // by what is drawn, not by what is asked
   model.toggleGroup('a');
   await turn();
@@ -700,7 +706,7 @@ test('the graph screen is to show the details of the group the person chose, ope
     assert.equal(wanted(), true);
     model.groupShown();
   }
-  assert.deepEqual([now().kept.graphRoot, now().kept.graphOpen], ['a', []]);
+  assert.deepEqual([now().kept.graphRoot, now().kept.graphAround, now().kept.graphOpen], ['a', ['a'], []]);
   model.navigate('graph');  // who comes to the screen finds the graph alone
   assert.equal(wanted(), false);
   model.showNode('b');

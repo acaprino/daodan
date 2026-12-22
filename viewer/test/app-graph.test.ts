@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildCounts, endName, filtersOn, graphKey, graphQuery, graphVerdict, isOpenGroup, isUncertain, proofName, levelsName, nodeById, nodeFacts, nodeName, opens, openWithout, relationWords, rootOf,
+  buildCounts, endName, filtersOn, aroundOf, graphKey, graphQuery, graphVerdict, isOpenGroup, isUncertain, proofName, levelsName, nodeById, nodeFacts, nodeName, opens, openWithout, relationWords, rootOf,
   shownNatures, shownOpen, thingById, toggledGroup, visibleGraph,
 } from '../app/graph.ts';
 import type { Graph, GraphNode } from '../app/graph.ts';
@@ -28,6 +28,31 @@ test('the graph in view follows the direction, the depth, the kind and the searc
   assert.deepEqual(seen({ graphKind: 'imports' }), ['abcd', 1]);
   assert.deepEqual(seen({ graphKind: 'uses', graphRoot: 'a', graphDepth: '2' }), ['a', 0]);
   assert.deepEqual(seen({ graphSearch: ' B/A ' }), ['b', 0]);
+});
+
+test('a part of a graph too large to lay out is what is nearest to the group chosen, among what the filters leave', () => {
+  const many = Array.from({ length: 400 }, (_, n) => `g${n}`);
+  const large: Graph = { ...graph, nodes: many.map(id => node(id)), open: [{ id: 'closed', name: 'closed', parent: null }],
+    edges: many.slice(1).map((id, n) => edge(many[n], id, n % 2 ? { calls: 1 } : { imports: 1 })) };
+  const near = visibleGraph(large, { ...DEFAULTS, graphDepth: 'near', graphAround: ['g200'] });
+  assert.deepEqual([near.nodes.length, near.edges.length, near.open, near.around], [150, 149, [], 'g200']);
+  assert.ok(near.edges.every(line => large.edges.includes(line)));
+  const following = visibleGraph(large, { ...DEFAULTS, graphDepth: 'near', graphAround: ['g200'] }, null, ['g399']);
+  assert.ok(following.nodes.some(n => n.id === 'g399'));
+  const found = visibleGraph(large, { ...DEFAULTS, graphDepth: 'near', graphAround: ['g200'], graphSearch: 'g39' });
+  assert.deepEqual([found.nodes.length, found.around], [11, undefined]);  // the search leaves a graph that can be laid out
+  const onward = visibleGraph(large, { ...DEFAULTS, graphDepth: 'near', graphAround: ['g200'], graphDirection: 'out' });
+  assert.deepEqual([onward.nodes[0].id, onward.nodes.length], ['g200', 150]);
+  assert.deepEqual([filtersOn({ ...DEFAULTS, graphDepth: 'near' }), visibleGraph(graph, { ...DEFAULTS, graphDepth: 'near' }).nodes.length], [true, 4]);
+});
+
+test('a part drawn around a group just opened holds what is in it, more than what uses its busiest file', () => {
+  const files = Array.from({ length: 40 }, (_, n) => `g/f${n}`), others = Array.from({ length: 160 }, (_, n) => `o${n}`);
+  const opened: Graph = { ...graph, open: [{ id: 'g', name: 'g', parent: null }], nodes: [...others.map(id => node(id)), ...files.map(id => node(id, { group: 'g' }))],
+    edges: [...others.map(id => edge(id, 'g/f0')), ...files.slice(1).map(id => edge(id, 'o0'))] };
+  const held = (graphAround: string[]) => visibleGraph(opened, { ...DEFAULTS, graphDepth: 'near', graphAround }).nodes.filter(n => n.group === 'g').length;
+  assert.deepEqual([held(['g']), held(['g', 'more:g#1'])], [40, 40]);  // the block just opened is gone
+  assert.deepEqual([aroundOf('g'), aroundOf('more:g#1')], [['g'], ['g', 'more:g#1']]);
 });
 
 test('a line that ends on an open group is in view with it', () => {
@@ -67,6 +92,7 @@ test('the node the graph is read from is the one kept, else the one with most re
   assert.equal(rootOf(graph, 'c'), 'c');
   assert.equal(rootOf(graph, 'gone'), 'b');
   assert.equal(rootOf({ ...graph, nodes: [node('b/x', { group: 'b' }), node('a')] }, 'b'), 'b/x');
+  assert.equal(rootOf({ ...graph, nodes: [node('b/x', { group: 'b' }), node('a')] }, 'more:b#1'), 'b/x');  // the block opened in it
   assert.equal(rootOf({ ...graph, nodes: [] }, 'b'), '');
   assert.equal(nodeById(graph, 'gone')!.id, 'a');
 });

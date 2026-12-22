@@ -44,7 +44,7 @@ The catalogue comparison uses `host` and `truth`. All 20 inspected targets are e
 a complete result would leave internal routes untested. Proof retrieval was supplied for this experiment.
 
 At 10:11:47 UTC the guard recorded one Mukade invocation with 20 rows (8,695 masked bytes),
-`janura-bench` / `janura-qwen`, tools off. The task returned `box_engine_failed` in 639 ms
+`janura-bench`, tools off. The task returned `box_engine_failed` in 639 ms
 with no timeout, retry, token count or provider price. The private task withholds provider messages.
 The cause upstream of that error is unknown. The 20 unanswered sites reflect one batch failure.
 There is no host, catalogue or target accuracy to report against the 20/20 threshold.
