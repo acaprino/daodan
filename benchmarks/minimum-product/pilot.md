@@ -411,3 +411,21 @@ in the same Dockerfile. Opening TLS in the proxy would change the
 [relay decision](../../docs/adr/2026-12-09-relay-tls-tunnels-without-interception.md): count the projects affected first.
 
 **Timing.** `seconds` is the driver's own time and has no `kiri_seconds`. It does not compare with the Modal records.
+
+## Repetition on Modal at 2134b6c2 on 22 December 2026
+
+[Run](https://modal.com/apps/alfio-caprino/main/ap-Yi0ONMlx3AV5GmRHkp6yl7) · [Five public records](results/pilot-2026-12-22-modal.jsonl)
+
+The same control without a model on the Modal VMs of the baseline, after [PR #170](https://github.com/acaprino/daodan/pull/170)
+was merged. The owner asked for this run. Revisions, settings and planned commands are those of the two runs above.
+
+**Every start and suite ends as [on WSL 2](#repetition-on-wsl-2-at-d65cf24f-on-22-december-2026): 2/15 suites passed, 2/6
+launch objectives answered, 1/6 `ready` with its evidence.** The Paperless UI answered HTTP 200 on port 4200 after 12 s, and
+at `7c1df4cbe` it did not start. The counts of the tests that ran are the same too.
+
+The five VMs took 2,892.2 seconds, 2,772.6 of them in Kiri, against 2,959.8 and 2,711.6 of the
+[control](#d074--control-without-a-model). One run per project gives no speed trend, and no invoice was available.
+
+```sh
+uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --out <folder> --groups base-1
+```
