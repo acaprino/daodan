@@ -79,7 +79,9 @@ Written on 22 December 2026, before any case of this trial was drawn or opened. 
 `ui-layering-auditor` changed in six places after the first trial, so the results below belong to the text before them.
 
 **Groups.** The same job of `accessibility-auditor`, three times: without `ui-layering-auditor`, with its text of the
-first trial (the old one) and with the changed text (the new one). Nothing else differs.
+first trial (the old one) and with the changed text (the new one). The job without it uses the text its two members had
+before `ui-layering-auditor`, because today's hands displaced and hidden content over to that reviewer. Nothing else
+differs.
 
 **Cases.**
 
