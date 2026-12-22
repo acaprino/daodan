@@ -48,6 +48,8 @@ padding, and a list drawn again is an assignment like any other.
 - In all these files a changed line that names a control, the keyboard or the focus still brings in the job.
 - One review gets a further job: a dependency update that a view uses, given to a team without `accessibility-auditor`.
   Each of its three members then has a job of its own.
+- A review without findings does not show that a view is free of these defects. On fourteen further repairs, with more
+  files to read, the shared job found three, and one without this reviewer.
 - The reviewer reads source. Distances and the winning layer stay `derived` until step 7 records the geometry of the
   controls around a press, which is in the [backlog](../backlog.md).
 
