@@ -4,7 +4,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json), i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). La [verifica D03.2b](../../../benchmarks/stack-coverage/ownership.md) distingue i moduli osservati in Kiri dalle attribuzioni della scansione rapida. La sezione 3 riporta la sequenza delle attività principali.
 
-**Avanzamento al 22 dicembre 2026.** Il [registro](ciclo/registro.json) conta 53 attività principali completate su 60. W1, W2 e W4 hanno superato le verifiche di uscita. W4 ha verificato in anticipo i [due flussi guidati](../../../benchmarks/minimum-product/web-flows.md) e il [confronto delle 20 chiamate](../../../benchmarks/minimum-product/w4-calls.md). Restano quattro attività di pubblicazione in W0, il pilota degli avvii D07.4 in W3 e due attività in W5.
+**Avanzamento al 22 dicembre 2026.** Il [registro](ciclo/registro.json) conta 54 attività principali completate su 60. W1, W2 e W4 hanno superato le verifiche di uscita. W4 ha verificato in anticipo i [due flussi guidati](../../../benchmarks/minimum-product/web-flows.md) e il [confronto delle 20 chiamate](../../../benchmarks/minimum-product/w4-calls.md). W3 ha completato le sue 13 attività, ma il suo cancello resta aperto: ai cinque progetti del pilota [mancano ancora obiettivi di D07.1](../../../benchmarks/minimum-product/pilot.md#still-open-for-d074). Restano quattro attività di pubblicazione in W0 e due attività in W5.
 
 **Riepilogo storico del 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 8 attività principali su 12. La [PR #155](https://github.com/acaprino/daodan/pull/155) documenta i [risultati sui moduli](../../../benchmarks/module-discovery/w2/README.md) e le [prove sui passi 4–6](../../../benchmarks/minimum-product/w2.md). La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. La [PR #159](https://github.com/acaprino/daodan/pull/159) completa D05.2. Restano quattro verifiche sui moduli. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
 
@@ -207,7 +207,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 38 | D11.2 Controlli di Chromium, Electron e Tauri | W3 | verifica | Nessuna |  | Fatta |
 | 39 | D12.1 Lettori Tk e AT-SPI dopo il primo gesto | W3 | verifica | Nessuna |  | Fatta |
 | 40 | D12.2 Finestre cambiate e controlli assenti | W3 | correzione | D12.1 |  | Fatta |
-| 41 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | Sì | In corso · 2 avvii su 6, 1 verificato |
+| 41 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | Sì | Fatta · 2 avvii su 6, 1 verificato |
 | 42 | D08.1 Effetti attesi di due flussi reali | W4 | misura | Nessuna |  | Fatta · PR #162 |
 | 43 | D08.2 Ingressi e chiamate uniti con la provenienza | W4 | correzione | D05.2, D06.2 |  | Fatta |
 | 44 | D11.3 Gesti e risposte nei due flussi web | W4 | correzione | D11.1, D08.1, DR-D16 |  | Fatta · 2/2 flussi guidati |
@@ -382,7 +382,7 @@ Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo
 | 33 | D07.7 Prontezza ed esito dell’avvio (nuova) | W3 | correzione | D28.2, DR-D2, DR-D5, DR-D6 | Fatta |
 | 34 | D07.8 Requisiti di esecuzione in un solo modello (nuova) | W3 | correzione | D28.2, DR-D9 | Fatta |
 | 36 | D07.3 Corsa di base del pilota | W3 | misura | D07.1, D10.2, D04.5 | Fatta |
-| 41 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | In corso · 2 avvii su 6, 1 verificato |
+| 41 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | Fatta · 2 avvii su 6, 1 verificato |
 
 ### 08 Grafo e flussi · `daodan-grafo-flussi`
 
@@ -3048,7 +3048,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Sblocca | Cancello W3 |
 | Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
 | Stato al 20 dicembre | Da fare. |
-| Esito | In corso al 22 dicembre 2026. Il [confronto delle quattro prove](../../../benchmarks/minimum-product/pilot.md#d074--independent-comparison-of-the-saved-starts) conferma il recupero della risposta HTTP di Paperless nella [PR #170](https://github.com/acaprino/daodan/pull/170). Due suite su 15 e due risposte su 6, senza perdite. Solo Healthchecks ha anche lo stato `ready`. La suite browser di Paperless richiede `uv` e il backend Python. La [prova desktop separata](../../../benchmarks/minimum-product/pilot.md#supplementary-desktop-check) mostra una pressione registrata per NormCap e nessuna per Alacritty. Rimane da provare un avvio verificato in più nel profilo originale. Tracce per 9 chiamate su 20, zero false certezze. |
+| Esito | Fatta il 22 dicembre 2026. Il proprietario conta l’interfaccia di Paperless come [avvio recuperato](../../../benchmarks/minimum-product/pilot.md#the-recovered-start), anche se non verificata. Il [confronto delle quattro prove](../../../benchmarks/minimum-product/pilot.md#d074--independent-comparison-of-the-saved-starts) conferma il recupero della risposta HTTP di Paperless nella [PR #170](https://github.com/acaprino/daodan/pull/170). Due suite su 15 e due risposte su 6, senza perdite. Solo Healthchecks ha anche lo stato `ready`. La suite browser di Paperless richiede `uv` e il backend Python. La [prova desktop separata](../../../benchmarks/minimum-product/pilot.md#supplementary-desktop-check) mostra una pressione registrata per NormCap e nessuna per Alacritty. Gli avvii verificati restano 1 su 6 e gli obiettivi mancanti passano al cancello di W3. I due progetti partono anche nel [`Daodan.exe` su Windows](../../../benchmarks/minimum-product/pilot.md#two-of-the-projects-in-daodanexe-on-windows). Tracce per 9 chiamate su 20, zero false certezze. |
 | Nel foglio Jira | Sì: livello 4, priorità High |
 
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
@@ -3082,7 +3082,7 @@ Chiudi con: modifiche, corse ed esiti, costo, ciò che non hai verificato, stato
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Il confronto con la base mostra avvii recuperati e nessuna suite o modulo pronto perso
+- [x] Il confronto con la base mostra avvii recuperati e nessuna suite o modulo pronto perso
 - [x] Ogni obiettivo di D07.1 ha esito o causa
 - [x] I risultati sono committati
 - [x] Per le 20 chiamate sono pubblicati copertura, recuperi rispetto a W2 e cause delle mancate osservazioni. Zero false certezze nelle tracce
