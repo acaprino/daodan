@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**22 dicembre 2026 · giro 77.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**22 dicembre 2026 · giro 78.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -85,6 +85,8 @@ Prima di rifare le due mappe servono [quattro correzioni](../../../benchmarks/bl
 D07.4 si chiude con un [avvio recuperato ma non verificato](../../../benchmarks/minimum-product/pilot.md#the-recovered-start), l’interfaccia di Paperless, per decisione del proprietario. Il [confronto delle quattro prove](../../../benchmarks/minimum-product/pilot.md#d074--independent-comparison-of-the-saved-starts)
 conserva le suite e i moduli pronti. Paperless risponde con HTTP 200 su Modal e WSL 2, ma fallisce il test del browser.
 Rispondono due avvii su sei. Solo Healthchecks ha sia risposta sia stato `ready`.
+La [ripetizione serale](../../../benchmarks/minimum-product/pilot.md#evening-control-on-22-december-2026)
+conferma gli stessi risultati. Le due esecuzioni dei 1.785 test di Angular valgono una suite.
 Nella [prova desktop separata](../../../benchmarks/minimum-product/pilot.md#supplementary-desktop-check) NormCap registra una pressione con chiamate collegate.
 Alacritty supera 267 test e apre la finestra, ma manca la prova di interazione.
 Paperless e Healthchecks partono anche nel [`Daodan.exe` su Windows](../../../benchmarks/minimum-product/pilot.md#two-of-the-projects-in-daodanexe-on-windows).

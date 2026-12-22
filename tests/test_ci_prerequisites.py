@@ -627,7 +627,10 @@ def test_normcap_desktop(tmp_path):
             step = next(s for s in record["ci_steps"] if "tesseract-ocr" in s.get("packages", ()))
             choice = {**picked, "ci_steps": [step["declared_in"], *(s["declared_in"] for s in record["ci_steps"]
                                                                    if s.get("proposed_by") == commands.PROPOSED_BY)]}
-            plan = app.plan(record, picked=[picked], project=project, choices=[choice], verify=True)
+            [suite] = [test for test in native["tests"] if dynamic.slot(test) == (".", "pytest")]
+            check = {**suite, "kind": "tests", "source": dynamic.source(suite)}
+            plan = app.plan(record, picked=[picked], project=project, choices=[choice, check], verify=True)
+            assert [test["path"] for test in plan["apps"][0]["verify"]] == [suite["declared_in"]]
             print("verification", [one.get("verify") for one in plan["apps"]], plan["gaps"][:2], flush=True)
             assert sorted(s["declared_in"] for s in plan["beside"]["steps"]) == sorted(choice["ci_steps"])
             with egress.asking("app"):
@@ -638,10 +641,14 @@ def test_normcap_desktop(tmp_path):
             print(report[-2200:], flush=True)
             assert "No Tesseract binary found!" not in report and "passed" in report
             [observed] = result["apps"]
-            if any(test["state"] == "failed" for test in observed["tests"]):
-                assert observed["state"] == "not_started" and any(g["kind"] == "module_test_failed" for g in result["gaps"])
+            [verified] = observed["tests"]
+            assert any(v["voice"] == "start" and v["state"] == "passed" for v in observed["voices"])
+            assert observed.get("window") and observed["read"] > 0
+            if verified["state"] == "failed":
+                assert observed["state"] == "not_verified"
+                assert any(g["kind"] == "module_test_failed" for g in result["gaps"])
             else:
-                assert observed["state"] == "ready"
+                assert verified["state"] == "passed" and observed["state"] == "ready"
         finally:
             print("network_decisions", egress.answered(str(project)), flush=True)
 

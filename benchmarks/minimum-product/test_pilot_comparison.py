@@ -42,7 +42,7 @@ def observations(name):
     return apps, ready, passed, suites
 
 
-@pytest.mark.parametrize("repeat", ["2026-12-22-modal", "2026-12-22-wsl"])
+@pytest.mark.parametrize("repeat", ["2026-12-22-modal", "2026-12-22-wsl", "2026-12-22-evening"])
 def test_one_more_http_response_with_no_lost_ready_module_or_passing_suite(repeat):
     ui = ("paperless-ngx", "src-ui", "src-ui/package.json#scripts.start")
     web = ("healthchecks", ".", "docker/docker-compose.yml#services.web")

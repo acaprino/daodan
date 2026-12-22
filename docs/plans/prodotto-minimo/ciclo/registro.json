@@ -2867,7 +2867,11 @@
     "https://github.com/acaprino/daodan/actions/runs/51110896817",
     "https://github.com/acaprino/daodan/pull/177",
     "https://github.com/acaprino/daodan/pull/179",
-    "https://github.com/acaprino/daodan/pull/181"
+    "https://github.com/acaprino/daodan/pull/181",
+    "benchmarks/minimum-product/pilot.md#evening-control-on-22-december-2026",
+    "benchmarks/minimum-product/results/pilot-2026-12-22-evening.jsonl",
+    "https://modal.com/apps/alfio-caprino/main/ap-VkWavzSxEt2Ugb0QpL3TLi",
+    "https://modal.com/apps/alfio-caprino/main/ap-8hYsyxzpdx5w6fso3eppII"
    ],
    "madre": null,
    "storia": [
@@ -2936,6 +2940,12 @@
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. Il proprietario conta l’interfaccia di Paperless come avvio recuperato: nella base non partiva, ora risponde con HTTP 200 su Modal e su WSL 2, senza suite o moduli pronti persi. Resta non verificata, perché la sua suite browser chiede `uv`. Rispondono 2 avvii su 6 e ne resta verificato 1. Paperless e Healthchecks partono anche nel `Daodan.exe` su Windows, fuori dal conteggio. Gli obiettivi di D07.1 ancora mancanti restano al cancello di W3."
+    },
+    {
+     "giro": 78,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Sul pilota serale ed66600d3 si confermano 2 suite su 15, 2 risposte su 6 e 1 avvio verificato. Nessun obiettivo guadagnato o perso. La prova separata di NormCap 2 conserva la suite e apre la finestra, restano tre fallimenti e manca una pressione nella stessa prova."
     }
    ]
   },
@@ -6904,6 +6914,17 @@
    "testa": "ab41d2b2c1dbf9d8f06797cd84eff6a838973ca8",
    "eseguite": [
     "D19.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 78,
+   "data": "2026-12-22",
+   "testa": "ed66600d3602167b2501a2c5c93ae7e5f39d3dfc",
+   "eseguite": [
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,

@@ -504,6 +504,34 @@ kept all 101 numbered target rows, including the proposal. Each number still ref
 case, commit, module, root, kind, program, source and grade. The same run checked the saved W4
 flows against the reference routes and the D16.3 sample against its original totals.
 
+## Evening control on 22 December 2026
+
+[Modal run at `ed66600d3`](https://modal.com/apps/alfio-caprino/main/ap-VkWavzSxEt2Ugb0QpL3TLi) ·
+[Five records](results/pilot-2026-12-22-evening.jsonl) ·
+[Replay](https://modal.com/apps/alfio-caprino/main/ap-C0eH6UTSLYx2bbsFBJLEVP)
+
+The `base-1` profile with exploration off reached the same objectives as the previous Modal repeat.
+Two of 15 suites passed, two of six starts answered and only Healthchecks also had a verified module.
+The five VMs used 3,178 seconds in aggregate, including 3,083.5 in Kiri.
+
+| Project | Suite evidence | Start evidence |
+| --- | --- | --- |
+| Alacritty | 267 workspace tests passed | Window open without an interaction |
+| Healthchecks | Django suite absent from the plan | HTTP 400 on port 8000 |
+| LLDAP | 170 passed, 5 failed | The server printed usage. The image failed to build |
+| NormCap | 398 passed, 3 failed, 13 skipped | Five elements, two controls, no interaction |
+| Paperless | Two invocations of the same 1,785 Angular tests passed. The Python suite is now visible in the plan as well as the observer. It had 3,994 passes, 143 failures, 13 skips and one error | HTTP 200 on port 4200. Playwright's server exited 127 because `uv` was missing |
+
+**Example.** Cedar offers two ways to open the same window. A reviewer selects the documented start and
+the project's test suite together. The window appears after a failed test, so the launch remains unverified.
+
+The [separate NormCap check](https://modal.com/apps/alfio-caprino/main/ap-8hYsyxzpdx5w6fso3eppII)
+selected command 2 from the README and retained the same pytest suite. Kiri opened the window in two
+seconds. The two screenshot portal failures and the missing-binary test for Tesseract persisted.
+The [smoke test](../../tests/test_ci_prerequisites.py) now checks the selected suite, the start voice and
+the window independently. The [earlier interaction](#supplementary-desktop-check) belongs to its own visit.
+This additional selection leaves the five-project totals unchanged.
+
 ## Two of the projects in `Daodan.exe` on Windows
 
 [Healthchecks](https://github.com/acaprino/daodan/actions/runs/51100994878) ·
