@@ -1,0 +1,37 @@
+name: Viewer pages
+# Temporary: builds the committed pages of the viewer for this branch and tries them in a browser. Removed before the merge.
+on:
+  push:
+    branches: [claude/project-thread-b5tssn]
+permissions:
+  contents: read
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: viewer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: npm ci && npm run build
+      - run: git status --short -- ../daodan/assets ../docs/pipeline
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: viewer-pages
+          path: |
+            daodan/assets
+            docs/pipeline
+          retention-days: 1
+      - run: npm run typecheck
+      - run: npm test
+        if: always()
+      - run: for part in src app start pipeline; do npx --no sigrid-check $part || exit 1; done
+        if: always()
+      - run: npx playwright install --with-deps chromium && npm run test:ui
+        if: always()
