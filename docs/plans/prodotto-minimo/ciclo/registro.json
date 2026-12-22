@@ -2091,9 +2091,9 @@
     "DR-D1"
    ],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "I Dockerfile ora offrono i pacchetti dichiarati senza selezione automatica. Confronto sui cinque progetti da 0 a 9 offerte su 10 siti. Resta fuori una sequenza con più pipe e aggiunta di un archivio. Restano da verificare i passi CI e l’esito di dpkg.",
    "criteri": [
     {
      "testo": "I test F2 passano senza xfail",
@@ -2111,8 +2111,25 @@
      "prova": null
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/w3.md#dockerfile-package-declarations",
+    "docs/adr/2026-12-22-offer-dockerfile-packages-only-by-explicit-selection.md",
+    "tests/test_codebase_map_premap_dockerfile.py",
+    "tests/test_findings_requirements.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-NrcxGQgnIrNaveWrusbFSv",
+    "https://modal.com/apps/alfio-caprino/main/ap-kIWFTmG7ub7OFZo4dbrjvf",
+    "https://modal.com/apps/alfio-caprino/main/ap-08CuSsqyp5hhFARCEGqakZ",
+    "https://modal.com/apps/alfio-caprino/main/ap-JWkz63o173BVJHJ9gOxwLL"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 33,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "I Dockerfile ora offrono i pacchetti dichiarati senza selezione automatica. Confronto sui cinque progetti da 0 a 9 offerte su 10 siti. Resta fuori una sequenza con più pipe e aggiunta di un archivio. Restano da verificare i passi CI e l’esito di dpkg."
+    }
+   ]
   },
   {
    "codice": "D07.7",
@@ -4950,8 +4967,8 @@
    "blocca": [
     "D07.6"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Mantenere l’immagine Ubuntu fissata da Kiri. Identificare i job con distribuzione o versione diversa e segnalare l’incompatibilità. Richiedere prova dell’installazione con dpkg-query, conservare l’ordine dei comandi e isolare il fallimento nel passo interessato. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
   },
   {
    "sigla": "DR-D2",
@@ -5559,6 +5576,17 @@
    "testa": "c26aded7d681119f81d9eeafc00b488a007653e8",
    "eseguite": [
     "D07.5"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 33,
+   "data": "2026-12-22",
+   "testa": "cf53565e02c0893884fcaac4b3c99b9c5e18943f",
+   "eseguite": [
+    "D07.6"
    ],
    "chiuse": [],
    "riparazione": false,

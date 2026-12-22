@@ -182,6 +182,27 @@ def test_a_build_s_values_from_a_tracked_env_file_are_named_never_given():
     assert failed["gaps"][0]["detail"] == "buildkit: docker compose config: invalid proto: ${VALKEY_PORT}"
 
 
+def test_apt_in_buildkit_run_is_an_offer_only_at_the_build_context():
+    answer = json.loads((FIXTURES / "robot-shop-dispatch.json").read_bytes())
+    answer["stages"][0]["commands"] = [
+        {"kind": "RUN", "line": 2, "shell": True, "cmd": ["apt-get update && apt-get install -y cmake"]},
+        {"kind": "RUN", "line": 3, "shell": False, "cmd": ["apt-get", "install", "libpq-dev"]},
+        {"kind": "RUN", "line": 4, "shell": True, "cmd": ["apt-get install $PACKAGES"]},
+        {"kind": "RUN", "line": 5, "shell": True, "cmd": ["if test -f flag; then apt install other; fi"]},
+        {"kind": "CMD", "line": 6, "shell": True, "cmd": ["apt install unrelated"]},
+    ]
+    path = "service/Dockerfile"
+    facts = dockerfile.read(context(path), [command(path)], [{"returncode": 0, "stdout": json.dumps(answer)}])["facts"]
+    assert [(row["root"], row["declared_in"], row["argv"]) for row in facts.get("prepares", [])] == [
+        ("service", f"{path}#L2", ["apt-get", "install", "cmake"]),
+        ("service", f"{path}#L3", ["apt-get", "install", "libpq-dev"])]
+    assert len(facts["ci_steps"]) == 2
+    for step in facts["ci_steps"]:
+        assert step["optional"] and step["cwd"] == "service"
+        assert "project" not in step and "run" not in step and "tests" not in step
+    assert all(row["optional"] for row in facts["prepares"])
+
+
 def test_buildkit_s_stages_of_a_dockerfile_are_its_build_fact():
     answer = (FIXTURES / "robot-shop-dispatch.json").read_text(encoding="utf-8")
     out = dockerfile.read(context("dispatch/Dockerfile", "dispatch/main.go"), [command("dispatch/Dockerfile")],

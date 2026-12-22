@@ -159,14 +159,14 @@ def content_identity(site: str, value) -> tuple[str, str]:
     return job_of(site), hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()[:20]
 
 
-def option(root: str, argv: list[str], place: str, *, assistant=False) -> dict | None:
+def option(root: str, argv: list[str], place: str, *, assistant=False, source="CI") -> dict | None:
     """Bind the person's selection to the cited command, by its content (`content_identity`): a changed proposal
     requires a new selection, a moved one keeps it. `site` keeps the exact place it was read at."""
     words = invocation(argv)
     if not words or any(word in (";", "&&", "||", "|", "&", ">", ">>", "<") for word in words):
         return None
     job, key = content_identity(place, [root, words, assistant])
-    title = "Proposta" if assistant else "CI"
+    title = "Proposta" if assistant else source
     step = {"declared_in": f"{job}#install-{key}", "site": place, "cwd": root,
             "name": f"{title} · {shlex.join(words)} · {place}", "optional": True}
     if words[:2] == ["apt-get", "install"]:

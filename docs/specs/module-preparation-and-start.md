@@ -36,6 +36,8 @@ A run has two scripts in one container: `prepare`, which has the network behind 
   GitHub Actions and GitLab CI. A linked setup step follows its test. Unlinked installations and model proposals
   require selection for the module. Kiri installs literal Ubuntu packages before the restore and retains the
   prepared image for execution. Other selected commands run with the CI steps after the restore.
+  BuildKit can also [offer literal APT requests](../adr/2026-12-22-offer-dockerfile-packages-only-by-explicit-selection.md)
+  from a Dockerfile `RUN` instruction at its build context. These always require selection.
   The Python specialist targets the interpreter of the selected suite or app, including inherited environments
   and isolated environments created for scripts with no manifest.
   Checks, linked CI steps and starts use the [same prepared interpreter](../adr/2026-12-21-share-the-prepared-python-environment-within-each-module.md).

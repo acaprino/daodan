@@ -47,7 +47,8 @@ from pathlib import PurePosixPath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import docker_build
-from daodan.core.premap import command_nodes, compose
+from daodan.core.premap import command_nodes, compose, shell
+from daodan.core.preparation import system_packages
 from daodan.formats import detection
 
 NAME, VERSION, RANK = "buildkit", "v0.35.1", "model"  # github.com/moby/buildkit, released 2026-11-19: the one Buildx needs
@@ -125,6 +126,26 @@ def external_stages(build: dict):
     for stage in build.get("stages") or ():
         if stage.get("base_stage") is None and (stage.get("base") or "").lower() != "scratch":
             yield stage
+
+
+def _apt_offers(build: dict):
+    """Offer literal RUN installs at the build context. A build stage proves no host requirement."""
+    for stage in build["stages"]:
+        for item in stage.get("commands", ()):
+            if item["kind"] != "RUN" or not item.get("cmd"):
+                continue
+            args = item["cmd"]
+            if item.get("shell"):
+                if len(args) != 1:
+                    continue
+                commands = (words for group in shell.direct_commands(args[0]) for _, words in group)
+            else:
+                commands = [args]
+            site = f"{build['dockerfile']}#L{item['line']}"
+            for words in commands:
+                if packages := system_packages.requested(words):
+                    yield system_packages.option(build["context"], ["apt-get", "install", *packages],
+                                                 site, source="Dockerfile")
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
@@ -279,7 +300,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                              "detail": f"BuildKit left the base image unresolved{said}",
                              "remedy": "Supply the missing build arguments in the build configuration; a platform "
                                        "argument (TARGETARCH and the like) takes its value from the machine that builds."})
+    offers, prepares = system_packages.installations([step for build in facts for step in _apt_offers(build) if step], [])
     out_facts = {**({"packages": list(packages.values())} if packages else {}),
+                 **({"ci_steps": offers, "prepares": prepares} if prepares else {}),
                  **({"docker_builds": facts} if facts else {}), **({"starts": starts} if starts else {}),
                  **({"tests": tests} if tests else {}),
                  **({"command_files": [{"path": path, "nodes": nodes, "partial": False}
