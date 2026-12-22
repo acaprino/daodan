@@ -8,13 +8,16 @@ real release runs nothing of a project is proved on the real tool, not here.
 """
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import http.client
 import io
 import json
+import os
 import shutil
 import sys
 import tarfile
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -152,6 +155,24 @@ def test_nothing_is_left_in_the_temporary_folder(started, monkeypatch):
         stack_analyser.run(project, declarations=[DECLARATION])
     folders = [Path(call["cwd"]) for call in fake_stack_analyser.calls(program)]
     assert len(folders) == 2 and not any(folder.exists() for folder in folders)
+
+
+def test_a_temporary_folder_under_another_name_gives_the_same_answer(started, tmp_path, monkeypatch):
+    """Windows writes TEMP with the short name of a long or spaced user (`C:\\Users\\RUNNER~1`), and TMPDIR may go through
+    a link: the answer is read at the folder's own name, as `confinement.read_source` asks."""
+    project, _program, _cli = started
+    folder = tmp_path / "a long temporary folder"
+    folder.mkdir()
+    if os.name == "nt":
+        short = ctypes.create_unicode_buffer(32768)
+        assert ctypes.windll.kernel32.GetShortPathNameW(str(folder), short, len(short))
+        named = short.value
+    else:
+        named = str(tmp_path / "link")
+        os.symlink(folder, named)
+    monkeypatch.setattr(tempfile, "tempdir", named)
+    assert stack_analyser.run(project, declarations=[DECLARATION])["evidence"][0]["tech"] == "react"
+    assert not list(folder.iterdir())
 
 
 def test_failed_cleanup_is_visible_in_the_gap(started, monkeypatch):
