@@ -875,6 +875,71 @@ Keep the current setting. One pair recovered a complete reply. NormCap still hit
 This comparison checked structure only. It skipped citation checks, test execution and app starts.
 Its four requests are separate from the 20 in D19.2.
 
+### Planning reply limits and command retention
+
+**Example.** The Cedar shop has a Makefile with a start and a build. A reader can send a complete plan on its
+last token, stop halfway through the plan or send no answer at all. Daodan checks a complete reply even at
+the limit. If a follow-up read fails, the first usable plan stays visible alongside the failure.
+
+On 22 December 2026 the [pilot at `7c1df4cbe`](../minimum-product/pilot.md#d192--what-janura-added)
+recorded [13 module requests](../minimum-product/results/pilot-2026-12-22-planning.tsv), excluding selection
+and corrections. Ten went unanswered in 143.55–144.33 seconds each, one attempt each, under a 300 s timeout.
+The longest input (59,590 characters) received an answer. Character counts alone do not explain the failures.
+
+| Project | Answered | Limit before an answer | Limit during JSON |
+| --- | ---: | --- | --- |
+| Alacritty | 1/2 | Yes | |
+| Healthchecks | 0/3 | Yes | Yes |
+| LLDAP | 2/5 | Yes | |
+| NormCap | 0/1 | | Yes |
+| Paperless | 0/2 | Yes | |
+
+The original report grouped diagnostics by project. The two columns mark the presence of a diagnostic,
+so Healthchecks appears in both. The TSV keeps the order within each module. A second request is a read
+requested by the first reply. No cause has been assigned retrospectively to individual requests.
+
+The [Modal check on 22 December](https://modal.com/apps/alfio-caprino/main/ap-R3b4GpeAPqdoLfVk29M0ov)
+used [Mukade v0.1.22](https://github.com/acaprino/mukade/blob/v0.1.22/src/ask.rs) and a loopback server
+with synthetic replies. A complete plan passed with either `stop` or `length`. At `length`, empty content
+gave `before_answer` and incomplete JSON gave `partial_json`. The client sent 16,384 tokens as its cap
+at both effort settings. The last two requests differed only in `max_tokens` (16,384 and 32,768).
+This checks the client. Whether Janura accepts or uses the larger allowance remains open.
+
+**Example.** In Cedar, the first answer names the start target. The second replaces it with the build target
+and mentions a nonexistent target. The report shows one checked command in each plan, one lost start and a
+rejected item. Nothing in either plan runs.
+
+**Next live comparison, fixed before running.** Use one unit for each of the three projects that fell back
+and one previously answered unit from each other project. Prepare each checkout once, skip module selection
+and compare default effort at both caps on the same initial input, with a temporary profile for the second
+arm. Allow the usual follow-up read in each arm. Keep network decisions in the private run file.
+
+```sh
+KIRI_COMPARE_OUTPUT=1 KIRI_CORPUS_LLM=1 KIRI_PLANNER=1 KIRI_SKILLS=both KIRI_READERS=1 \
+  uv run --no-project --with 'modal[api-proxy-support]' python -m modal run benchmarks/module-runtime/modal_corpus.py \
+  --only normcap:normcap,healthchecks:project,paperless-ngx:paperless-ui,alacritty:alacritty,lldap:lldap_set_password \
+  --out runs/planning-output.json
+```
+
+Record date, revision, request times, extra reads and any loss of declared commands. Count only checked
+build, test and start items with a declaration, by the planner's existing item IDs. A schema-valid empty
+reply earns zero. A recovery requires a limit in the first arm, all requested replies in the second and
+at least one such command. Try the larger cap in a full pilot only with recoveries on two independent
+projects, no lost commands or answered units, and no timeout, unavailable service or rejected request.
+A missing pair or an unexplained failure leaves the comparison open. Keep the product setting unchanged.
+D19.3 still requires repeated runs with actual suite and launch observations.
+
+[Regression checks on Modal](https://modal.com/apps/alfio-caprino/main/ap-n3dMYvCKhy14p0huk5gYxs)
+on 22 December 2026 passed 126 tests. Ten required separate source samples or archived runs. The client
+test ran separately with the pinned CLI. Eight live tests were excluded. Reproduce the offline checks with
+
+```sh
+uv run --no-project --with 'modal[api-proxy-support]' python -m modal run tests/modal_pytest.py \
+  --args 'tests/test_llm_gateway.py tests/test_module_commands.py tests/test_planner_context.py tests/test_module_runtime_report.py -m "not live_llm" -q'
+uv run --no-project --with 'modal[api-proxy-support]' python -m modal run tests/modal_live_llm.py \
+  --args 'tests/test_llm_gateway.py::test_planning_output_budget_on_the_wire -q'
+```
+
 ## D07.1 · Base pilot targets before execution
 
 Freeze the five [W1 revisions](../minimum-product/cases.tsv) and the [module targets](pilot-targets.tsv)

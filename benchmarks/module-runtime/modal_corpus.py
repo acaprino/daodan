@@ -419,8 +419,14 @@ else:
              .add_local_file(Path(__file__).with_name("observer_suites.py"),
                              "/repo/benchmarks/module-runtime/observer_suites.py", copy=True)
              .add_local_file(Path(__file__), DRIVER, copy=True))
-    app = modal.App("daodan-corpus-effort-comparison" if os.environ.get("KIRI_COMPARE_EFFORT") == "1"
-                    else "daodan-module-corpus", image=image)
+    compare_output = os.environ.get("KIRI_COMPARE_OUTPUT") == "1"
+    compare_effort = os.environ.get("KIRI_COMPARE_EFFORT") == "1"
+    if compare_output and compare_effort:
+        raise ValueError("compare either output or effort at a time")
+    if compare_output and not (planner() and os.environ.get("KIRI_CORPUS_LLM") == "1"):
+        raise ValueError("KIRI_COMPARE_OUTPUT needs KIRI_PLANNER=1 and KIRI_CORPUS_LLM=1")
+    app = modal.App("daodan-corpus-output-comparison" if compare_output else
+                    "daodan-corpus-effort-comparison" if compare_effort else "daodan-module-corpus", image=image)
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import correction
@@ -557,9 +563,9 @@ else:
         boxes = modal.App.lookup("daodan-module-corpus-vms", create_if_missing=True)
         measurements = []
         for sample in only.split(","):
-            name, marker, number = sample.rpartition(":")
-            if not marker or not name or not number.isdigit() or int(number) < 1:
-                raise ValueError("use project:call for each sample")
+            name, marker, selection = sample.partition(":")
+            if not marker or not name or (compare_effort and (not selection.isdecimal() or int(selection) < 1)):
+                raise ValueError("use project:module" if compare_output else "use project:call for each sample")
             [(_, source)] = cases(REPO, name, 0, 1)
             box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=LIMIT + 60)
             try:
@@ -568,14 +574,25 @@ else:
                     raise RuntimeError(f"discovery failed for {name} at {prepared.get('phase')}")
             finally:
                 box.terminate()
-            measured = infer_commands.remote(source, prepared["given"], compare_call=int(number))
-            measurements.append({"project": name, **measured})
-            print("KIRI_EFFORT_COMPARISON " + json.dumps(measurements[-1]), flush=True)
+            given = prepared["given"]
+            if compare_output:
+                if selection not in given["modules"]:
+                    raise ValueError(f"{name}: no planning unit {selection!r}")
+                unit = given["modules"][selection]
+                measured = infer_commands.remote(source, {**given, "modules": {selection: unit}}, compare_output=True)
+            else:
+                measured = infer_commands.remote(source, given, compare_call=int(selection))
+            row = {"project": name, **measured}
+            label = "KIRI_OUTPUT_COMPARISON " if compare_output else "KIRI_EFFORT_COMPARISON "
+            print(label + json.dumps(row), flush=True)
+            if compare_output:
+                row["network_decisions"] = prepared["network_decisions"]
+            measurements.append(row)
         return measurements
 
     @app.local_entrypoint()
     def main(out: str, only: str = "", shard: int = 0, shards: int = 1, parallel: int = 3):
-        if os.environ.get("KIRI_COMPARE_EFFORT") == "1":
+        if compare_effort or compare_output:
             target = Path(out)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(json.dumps(compare(only)), encoding="utf-8")

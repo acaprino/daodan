@@ -4284,7 +4284,11 @@
     "https://modal.com/apps/alfio-caprino/main/ap-xajgGXKLrY3Xm6zPmFkRfh",
     "https://modal.com/apps/alfio-caprino/main/ap-IVmhrDP0d8XMMg8vLgDNVa",
     "3831bc385",
-    "977489896"
+    "977489896",
+    "benchmarks/minimum-product/results/pilot-2026-12-22-planning.tsv",
+    "benchmarks/module-runtime/README.md#planning-reply-limits-and-command-retention",
+    "https://modal.com/apps/alfio-caprino/main/ap-n3dMYvCKhy14p0huk5gYxs",
+    "https://modal.com/apps/alfio-caprino/main/ap-R3b4GpeAPqdoLfVk29M0ov"
    ],
    "madre": null,
    "storia": [
@@ -4293,6 +4297,12 @@
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. Una ripetizione sulle stesse cinque revisioni. Tre piani incompleti con ritorno alla base e due parziali. Nessun obiettivo guadagnato o perso. La correzione eseguita su LLDAP lascia il server senza risposta. Mancano le mediane per D19.3."
+    },
+    {
+     "giro": 75,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "22 dicembre 2026. Su 13 richieste di pianificazione, 10 senza risposta in 143,55–144,33 secondi. Il client distingue il limite prima della risposta e durante il JSON. Prova simulata superata, profilo invariato. Il confronto su Janura di 16.384 e 32.768 token resta da eseguire su cinque moduli, uno per progetto. D19.3 resta aperta."
     }
    ]
   },
@@ -6836,6 +6846,17 @@
    "testa": "f8c347c616344f389549bbfab4302c75d7bef9e7",
    "eseguite": [
     "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 75,
+   "data": "2026-12-22",
+   "testa": "d835d7767512cfab484d537b5bcb05e352095ffd",
+   "eseguite": [
+    "D19.2"
    ],
    "chiuse": [],
    "riparazione": false,

@@ -316,6 +316,36 @@ def test_repository_preparation_keeps_the_workspace_lock_at_the_workspace_root(t
         assert '"manager":"npm","root":"apps/web"' not in text
 
 
+def test_output_comparison_closes_discovery_before_sending_only_the_named_unit(monkeypatch, capsys):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
+    import modal_corpus as corpus
+
+    closed = []
+    sandbox = SimpleNamespace(terminate=lambda: closed.append(True))
+    monkeypatch.setattr(corpus, "modal", SimpleNamespace(App=SimpleNamespace(lookup=lambda *a, **kw: None),
+                                                         Sandbox=SimpleNamespace(create=lambda **kw: sandbox)))
+    monkeypatch.setattr(corpus, "compare_output", True)
+    monkeypatch.setattr(corpus, "cases", lambda *args: [("shop", {"commit": "pin"})])
+    given = {"modules": {"web": {"text": "web"}, "api": {"text": "api"}}, "services": [{"name": "db"}]}
+
+    def discover(box, source, phase):
+        assert box is sandbox and phase == "discovery"
+        return {"state": "prepared", "given": given, "network_decisions": [{"host": "private"}]}
+
+    def infer(source, selected, **options):
+        assert closed == [True] and source == {"commit": "pin"} and options == {"compare_output": True}
+        assert selected == {"modules": {"web": given["modules"]["web"]}, "services": given["services"]}
+        return {"lost": 0}
+
+    monkeypatch.setattr(corpus, "_invoke", discover)
+    monkeypatch.setattr(corpus, "infer_commands", SimpleNamespace(remote=infer), raising=False)
+    assert corpus.compare("shop:web") == [{"project": "shop", "lost": 0, "network_decisions": [{"host": "private"}]}]
+    assert "private" not in capsys.readouterr().out
+    with pytest.raises(ValueError, match="no planning unit"):
+        corpus.compare("shop:missing")
+    assert len(closed) == 2
+
+
 def test_all_guidance_is_the_default_of_the_planner_only(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
     import modal_corpus
