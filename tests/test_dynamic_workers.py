@@ -29,18 +29,19 @@ def _held(name, kib="7.340.032 K"):  # 7 GB, where the machine of 8 GB uses 1
 
 
 @pytest.mark.parametrize("running,machine_free,tasklist,free,workers,limit", [
-    (True, 1, _held("vmmemWSL"), 13, 4, 10),  # 6 GB of cached files
-    (True, 7, _held("vmmem", "5,242,880 K") + _held("vmmemWSL"), 13, 4, 10),  # the same files, removed a moment ago
-    (True, 7, _held("vmmem"), 13, 4, 10),  # the name an older Windows gives it
-    (True, 1, _held("vmmem") * 2, 13, 4, 10),  # beside another virtual machine of that name: the cache alone
-    (True, 1, "INFO: No tasks are running which match the specified criteria.\r\n", 13, 4, 10),
-    (True, 1, None, 13, 4, 10),  # `tasklist` does not answer
+    (True, 1, _held("vmmemWSL"), 13, 2, 7),  # 6 GB of cached files
+    (True, 7, _held("vmmem", "5,242,880 K") + _held("vmmemWSL"), 13, 2, 7),  # the same files, removed a moment ago
+    (True, 7, _held("vmmem"), 13, 2, 7),  # the name an older Windows gives it
+    (True, 1, _held("vmmem") * 2, 13, 2, 7),  # beside another virtual machine of that name: the cache alone
+    (True, 1, "INFO: No tasks are running which match the specified criteria.\r\n", 13, 2, 7),
+    (True, 1, None, 13, 2, 7),  # `tasklist` does not answer
     (True, None, _held("vmmemWSL"), 7, 2, 5),  # WSL does not answer
     (False, 1, _held("vmmemWSL"), 7, 2, 5)])  # a reading never starts a WSL machine
 def test_on_windows_what_the_running_engine_does_not_use_is_free(monkeypatch, running, machine_free, tasklist, free,
                                                                  workers, limit):
     """Windows counts as used all it gave the WSL 2 machine: the files it caches and, for seconds, what was just freed.
-    After an analysis's installs that was 6 GB, and a container started then got one worker's 2.5 GB."""
+    After an analysis's installs that was 6 GB, and a container started then got one worker's 2.5 GB. The machine has
+    less than the PC: a container gets no more than the 7 GB it has."""
     def status(reference):
         reference._obj.available, reference._obj.page_free = 7 * GIB, 20 * GIB
         return 1
@@ -76,6 +77,18 @@ def test_on_windows_what_the_running_engine_does_not_use_is_free(monkeypatch, ru
             windows.setenv(node_preparation.CHILD_ENV, handed[node_preparation.CHILD_ENV])
             assert container.free_memory() == read
     assert (read, granted) == (free * GIB, (workers, limit * GIB))
+
+
+@pytest.mark.parametrize("free,room,least,shape", [
+    (13, 7.2, 2, (2, 7)),  # the limit is the machine's, and so is the memory a killed process names
+    (13, 1.9, 2, (1, 2)),  # never under what the tool starts with
+    (13, 7.2, 8, (2, 8)),
+    (6, 7.2, 2, (2, 5)),  # the PC has less than the machine
+    (24, 15.4, 2, (4, 15)),
+    (13, None, 2, (4, 10))])  # Linux, or an engine that does not run yet
+def test_a_container_gets_no_more_than_the_machine_of_its_engine_has(monkeypatch, free, room, least, shape):
+    monkeypatch.setattr(container, "engine_room", lambda: None if room is None else int(room * GIB))
+    assert container.allocation(None, free * GIB, least * GIB) == (shape[0], shape[1] * GIB)
 
 
 def test_a_control_two_experts_share_is_capped_once():

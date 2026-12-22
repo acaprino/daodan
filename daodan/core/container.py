@@ -88,6 +88,7 @@ from daodan.core import egress  # noqa: E402
 from daodan.core import egress_proxy  # noqa: E402
 from daodan.core import run_store  # noqa: E402
 from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
+from daodan.core.engine_tools import engine_room  # noqa: E402
 from daodan.core.paths import inside  # noqa: E402
 from daodan.core import engine_pass  # noqa: E402
 from daodan.core.resolve_edges import _platform, download, free_memory, shared_engine_dir  # noqa: E402
@@ -2353,10 +2354,15 @@ def granted(least: int, project: Path | None = None) -> tuple[int, int]:
 
 
 def allocation(project: Path | None, free: int | None, least: int) -> tuple[int, int]:
-    """Use one free-memory reading for the worker budget and for the caller's low-memory diagnostic."""
+    """Use one free-memory reading for the worker budget and for the caller's low-memory diagnostic. On Windows a
+    container gets no more than its engine's machine has (`engine_room`): over it WSL ends the process before the
+    container's limit, and the cause would name a limit that was never reached."""
     if kept := configured(project):
         return kept
-    fits = shape(free)
+    fits, room = shape(free), engine_room()
+    if fits and room is not None and room < fits[1]:
+        room -= room % 2**29  # whole half GB: the rest stays to the machine
+        fits = max(1, min(fits[0], room // WORKER)), room
     return (fits[0], max(int(least), fits[1])) if fits else (1, int(least))
 
 
