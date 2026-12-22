@@ -177,6 +177,7 @@ a default or a price is written. All five load only their category of the taxono
 | Role | Owns | Included in | Own trigger |
 |---|---|---|---|
 | `ui-coherence-auditor` | Labels, status and actions that do not match what the system knows and does, traced from backend producers through state models to UI projections and commands | standalone | Signal `ui_coherence`: the `ui` or `tauri` signal, a changed view file (`.html`, `.htm`, `.xhtml`, `.jsx`, `.tsx`, `.vue`, `.svelte`), or a build unit with `react` or `tauri` |
+| `ui-layering-auditor` | What the rest of the screen does when an element appears, resizes or leaves: who stands in front, who gives up room and how much is redrawn | standalone | Signal `ui_layering`: a changed line that sets a layer, a position or room computed from another element |
 | `ui-race-auditor` | Observable timing failures between asynchronous data, rendering, layout and user interaction | standalone | Signal `ui` |
 | `accessible-navigation-auditor` | Semantic and keyboard access to required interactive journeys | `accessibility-auditor` | none |
 | `accessible-perception-auditor` | Perceptible information, feedback and effective layout on required UI journeys | `accessibility-auditor` | none |

@@ -56,7 +56,8 @@ action are coherent.
 
 ## Boundaries and output
 
-Async/layout timing races belong to `ui-race-auditor`; ARIA, contrast, reflow
+Async/layout timing races belong to `ui-race-auditor`; layers and displaced
+content to `ui-layering-auditor`; ARIA, contrast, reflow
 and CSS obstruction to `accessible-perception-auditor`; keyboard/focus order to
 `accessible-navigation-auditor`; React render/effect mechanics to
 `react-auditor`; Tauri IPC security and state synchronization to
