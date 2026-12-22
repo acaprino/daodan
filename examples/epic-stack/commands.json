@@ -1887,6 +1887,42 @@
       },
       "what": "Starts the development server with Node's inspector open.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "epic-stack-template",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "flyctl",
+        "deploy",
+        "--image",
+        "registry.fly.io/${{ steps.app_name.outputs.value }}:${{ github.sha }}"
+      ],
+      "declared_in": ".github/workflows/deploy.yml:226",
+      "has": "flyctl deploy",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Deploy the image for the pushed commit on main to production."
+    },
+    {
+      "unit": "epic-stack-template",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "flyctl",
+        "deploy",
+        "--image",
+        "registry.fly.io/${{ steps.app_name.outputs.value }}-staging:${{ github.sha }}",
+        "--app",
+        "${{ steps.app_name.outputs.value }}-staging"
+      ],
+      "declared_in": ".github/workflows/deploy.yml:217",
+      "has": "flyctl deploy",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Deploy the image for the pushed commit on dev to staging."
     }
   ],
   "environment": [
@@ -3364,8 +3400,8 @@
     {
       "class": "other_kind",
       "unit": "epic-stack-template",
-      "what": "npm run lint (package.json:17), npm run typecheck (package.json:28, in CI with --if-present), npm run format (package.json:16), npm run validate (package.json:29, which runs together the Vitest script, lint, typecheck and test:e2e:run), flyctl deploy --image for staging and production (.github/workflows/deploy.yml:217 and 226).",
-      "why": "Lint, type check, format and release are none of the five kinds; validate mixes them with tests that have their own entries."
+      "what": "npm run lint (package.json:17), npm run typecheck (package.json:28, in CI with --if-present), npm run format (package.json:16), npm run validate (package.json:29, which runs together the Vitest script, lint, typecheck and test:e2e:run).",
+      "why": "Linting, type checks and formatting. The validate script also runs the test suites listed separately."
     },
     {
       "class": "other_kind",

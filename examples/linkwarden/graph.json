@@ -3262,6 +3262,16 @@
    "caller": "packages/lib/safeFetch.ts:108",
    "to": "Target websites and RSS feeds",
    "what": "SSRF-checked outbound HTTP fetch for feeds and headers"
+  },
+  {
+   "to": "GitHub Container Registry",
+   "caller": ".github/workflows/release-container.yml:55",
+   "what": "Push release images by digest to ghcr.io."
+  },
+  {
+   "to": "GitHub Container Registry",
+   "caller": ".github/workflows/release-edge-container.yml:57",
+   "what": "Push the edge image to ghcr.io."
   }
  ],
  "stores": {

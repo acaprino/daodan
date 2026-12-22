@@ -1645,6 +1645,22 @@
       "why": "The harness is a Python module started with python -m, and debugpy attaches to it in that form; it is not a dependency, so uv adds it for the run.",
       "what": "Starts the benchmark runner waiting for a Python debugger.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "docs",
+      "root": "docs",
+      "argv": [
+        "mkdocs",
+        "gh-deploy",
+        "--force"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs-deploy.yml:34",
+      "has": "mkdocs gh-deploy --force",
+      "what": "Publish the generated site to GitHub Pages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -4563,12 +4579,6 @@
       "unit": ":shared",
       "what": "./gradlew :shared:validateI18n.",
       "why": "A check of the translations."
-    },
-    {
-      "class": "other_kind",
-      "unit": "docs",
-      "what": "mkdocs gh-deploy --force.",
-      "why": "The release of the site."
     },
     {
       "class": "other_kind",

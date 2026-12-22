@@ -2013,6 +2013,38 @@
       "what": "Installs the shop on OpenShift 3 or Minishift with Helm 3.",
       "note": "It installs the published images, not this checkout. For OpenShift 4 the README gives other steps (OpenShift/README.md:39).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker-compose",
+        "push"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:42",
+      "has": "docker-compose push",
+      "from_docs": true,
+      "what": "Publish the service images before deployment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "load-gen",
+      "root": "load-gen",
+      "argv": [
+        "./build.sh",
+        "push"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "load-gen/build.sh:11",
+      "has": "if [ \"$1\" = \"push\" ]",
+      "what": "Build and push both tags of the load generator image.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3143,14 +3175,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "docker-compose push (README.md:42); Swarm/create-swarm.sh, Swarm/deploy.sh and Swarm/instana-agent.sh; DCOS/deploy.sh and DCOS/destroy.sh; kubectl apply of K8s/resource-quota.yaml (K8s/README.md:19), K8s/Istio/gateway.yaml (K8s/README.md:31) and K8s/load-deployment.yaml (load-gen/README.md:46); K8s/autoscale.sh",
-      "why": "they publish images, create machines or deploy published images to a remote cluster: releases and deployments, none of the five kinds. Only the Helm installs are written, as the start of the chart."
-    },
-    {
-      "class": "other_kind",
-      "unit": "load-gen",
-      "what": "./build.sh push (load-gen/build.sh:11 to 15)",
-      "why": "it pushes the image to the registry of REPO, with and without the tag: a release."
+      "what": "Swarm/create-swarm.sh, Swarm/deploy.sh and Swarm/instana-agent.sh; DCOS/deploy.sh and DCOS/destroy.sh; kubectl apply of K8s/resource-quota.yaml (K8s/README.md:19), K8s/Istio/gateway.yaml (K8s/README.md:31) and K8s/load-deployment.yaml (load-gen/README.md:46); K8s/autoscale.sh",
+      "why": "Remote infrastructure scripts need cluster configuration and distinct targets."
     },
     {
       "class": "outside_repository",

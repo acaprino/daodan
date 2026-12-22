@@ -1607,6 +1607,20 @@
       "declared_in": [
         "src/WebApp/Properties/launchSettings.json:8"
       ]
+    },
+    {
+      "from": "ClientApp",
+      "to": "Identity.API",
+      "kind": "http",
+      "at": "src/ClientApp/Views/MauiAuthenticationBrowser.cs:13",
+      "via": "the login page opened in the system browser with WebAuthenticator, back through maui://authcallback"
+    },
+    {
+      "from": "eShop.ServiceDefaults",
+      "to": "Identity.API",
+      "kind": "http",
+      "at": "src/eShop.ServiceDefaults/AuthenticationExtensions.cs:38",
+      "via": "OpenID Connect metadata and signing keys of the authority, to validate bearer tokens in Basket.API, Ordering.API and Webhooks.API"
     }
   ],
   "externals": [
@@ -3861,19 +3875,9 @@
       "what": "traces, metrics and logs, when OTEL_EXPORTER_OTLP_ENDPOINT is set"
     },
     {
-      "caller": "src/eShop.ServiceDefaults/AuthenticationExtensions.cs:38",
-      "to": "Identity.API",
-      "what": "OpenID Connect metadata and signing keys of the authority, to validate bearer tokens in Basket.API, Ordering.API and Webhooks.API"
-    },
-    {
       "caller": "src/ClientApp/MauiProgram.cs:50",
       "to": "Google Maps",
       "what": "the map control of the MAP tab, on every target but Windows"
-    },
-    {
-      "caller": "src/ClientApp/Views/MauiAuthenticationBrowser.cs:13",
-      "to": "Identity.API",
-      "what": "the login page opened in the system browser with WebAuthenticator, back through maui://authcallback"
     },
     {
       "caller": "src/eShop.AppHost/AppHost.cs:7",

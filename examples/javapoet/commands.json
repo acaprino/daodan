@@ -171,6 +171,38 @@
       "what": "Cleans target output, compiles Java 1.8 bytecode with Error Prone, runs tests, packages the JAR with Automatic-Module-Name, and runs Checkstyle.",
       "note": "Requires JDK 8 because Error Prone 2.3.1 (pom.xml:113) fails on newer JDKs.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "com.squareup:javapoet",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "mvn",
+        "--no-transfer-progress",
+        "deploy",
+        "--settings=.github/workflows/settings.xml",
+        "-Dmaven.test.skip=true"
+      ],
+      "declared_in": ".github/workflows/build.yml:18",
+      "has": "deploy --settings=",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Deploy the Maven snapshot only on master in square/javapoet."
+    },
+    {
+      "unit": "com.squareup:javapoet",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "mvn-release"
+      ],
+      "declared_in": "RELEASING.md:42",
+      "has": "alias mvn-release=",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Verify, clean, prepare and publish through the documented local shell alias."
     }
   ],
   "environment": [
@@ -222,8 +254,8 @@
     {
       "class": "other_kind",
       "unit": "com.squareup:javapoet",
-      "what": "CI snapshot deploy `mvn --no-transfer-progress deploy --settings=\".github/workflows/settings.xml\" -Dmaven.test.skip=true` (.github/workflows/build.yml:18), documented release alias `mvn clean source:jar javadoc:jar verify && mvn clean release:clean && mvn release:prepare release:perform` (RELEASING.md:42), and Checkstyle lint goal `checkstyle` bound to verify (pom.xml:136-139)",
-      "why": "Artifact deployment, release automation, and style linting are outside the five command kinds (tests, starts, builds, prepares, debug)."
+      "what": "Checkstyle goal bound to verify (pom.xml:136-139)",
+      "why": "The goal checks code style."
     },
     {
       "class": "outside_repository",

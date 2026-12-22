@@ -1776,6 +1776,41 @@
       "why": "The fat jar is started by java in app.yaml and JDWP is the JVM's documented way to attach a debugger.",
       "what": "Starts the backend's fat jar with a JDWP port.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ":compose-web",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4.9.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-and-publish-web.yml:38",
+      "has": "JamesIves/github-pages-deploy-action@v4.9.0",
+      "what": "Publish the Wasm web distribution to gh-pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ":backend",
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "app",
+        "deploy",
+        "backend/build/libs/backend-all.jar",
+        "--appyaml=backend/src/jvmMain/appengine/app.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:137",
+      "has": "gcloud app deploy backend/build/libs/backend-all.jar --appyaml=backend/src/jvmMain/appengine/app.yaml",
+      "from_docs": true,
+      "what": "Deploy the backend shadow JAR to App Engine.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2074,15 +2109,9 @@
     },
     {
       "class": "other_kind",
-      "unit": ":backend",
-      "what": "gcloud app deploy backend/build/libs/backend-all.jar --appyaml=backend/src/jvmMain/appengine/app.yaml (README.md:137).",
-      "why": "A release."
-    },
-    {
-      "class": "other_kind",
       "unit": ":compose-web",
-      "what": "The sed that rewrites /sql-wasm.wasm in the built files (build-and-publish-web.yml:35) and the deploy to GitHub Pages (line 38).",
-      "why": "Steps of a release."
+      "what": "The sed rewrite of /sql-wasm.wasm in the built files (build-and-publish-web.yml:35).",
+      "why": "Post-processing before deployment."
     },
     {
       "class": "other_kind",

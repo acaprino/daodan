@@ -747,6 +747,20 @@
     {
       "name": "Optional upload confirmation",
       "at": "ShareX/WorkerTask.cs:395"
+    },
+    {
+      "name": "C#: ShareX",
+      "at": ".vscode/launch.json:8",
+      "keys": [
+        "projectPath"
+      ]
+    },
+    {
+      "name": "C#: ShareX.ImageEditor.App",
+      "at": ".vscode/launch.json:14",
+      "keys": [
+        "projectPath"
+      ]
     }
   ],
   "gaps": [

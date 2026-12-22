@@ -3990,6 +3990,22 @@
       "why": "The packaged server is the jar that the image copies from target/quarkus-app, and JDWP is the way to attach to a JVM; the Dockerfile names 5005 as the debug port.",
       "what": "Starts the packaged server with the debug port open.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:docs",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-docs-site.yml:67",
+      "has": "actions/deploy-pages@v5",
+      "what": "Publish the generated site to GitHub Pages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

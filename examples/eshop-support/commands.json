@@ -956,6 +956,368 @@
       "targets": [
         "Backend"
       ]
+    },
+    {
+      "root": "src/AppHost",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "AppHost",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "https"
+      },
+      "interface": "Aspire Dashboard",
+      "surface": "web",
+      "needs": {
+        "services": [
+          {
+            "name": "docker",
+            "at": "README.md:32"
+          }
+        ],
+        "env": [
+          {
+            "name": "Parameters__PostgresPassword",
+            "at": "src/AppHost/Program.cs:10"
+          },
+          {
+            "name": "OllamaModel",
+            "at": "src/AppHost/Ollama/OllamaResourceExtensions.cs:13"
+          }
+        ]
+      },
+      "port": 17191,
+      "port_in": "src/AppHost/Properties/launchSettings.json:8",
+      "declared_in": "src/AppHost/Properties/launchSettings.json:4",
+      "has": "\"https\"",
+      "what": "IDE launch profile https for AppHost."
+    },
+    {
+      "root": "src/AppHost",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "AppHost",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "http"
+      },
+      "interface": "Aspire Dashboard",
+      "surface": "web",
+      "needs": {
+        "services": [
+          {
+            "name": "docker",
+            "at": "README.md:32"
+          }
+        ],
+        "env": [
+          {
+            "name": "Parameters__PostgresPassword",
+            "at": "src/AppHost/Program.cs:10"
+          },
+          {
+            "name": "OllamaModel",
+            "at": "src/AppHost/Ollama/OllamaResourceExtensions.cs:13"
+          }
+        ]
+      },
+      "port": 15202,
+      "port_in": "src/AppHost/Properties/launchSettings.json:20",
+      "declared_in": "src/AppHost/Properties/launchSettings.json:16",
+      "has": "\"http\"",
+      "what": "IDE launch profile http for AppHost."
+    },
+    {
+      "root": "src/Backend",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "Backend",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "http"
+      },
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "src/Backend/Program.cs:16"
+          },
+          {
+            "name": "qdrant",
+            "at": "src/Backend/Program.cs:18"
+          },
+          {
+            "name": "azure.blobstorage",
+            "at": "src/Backend/Program.cs:29"
+          },
+          {
+            "name": "redis",
+            "at": "src/Backend/Program.cs:32"
+          }
+        ],
+        "env": [
+          {
+            "name": "ConnectionStrings__backenddb",
+            "at": "src/Backend/Program.cs:16"
+          },
+          {
+            "name": "ConnectionStrings__vector-db_http",
+            "at": "src/ServiceDefaults/Clients/QdrantHttpClientExtensions.cs:18"
+          },
+          {
+            "name": "ConnectionStrings__eshopsupport-blobs",
+            "at": "src/Backend/Program.cs:29"
+          },
+          {
+            "name": "ConnectionStrings__redis",
+            "at": "src/Backend/Program.cs:32"
+          },
+          {
+            "name": "IdentityUrl",
+            "at": "src/Backend/Program.cs:38"
+          }
+        ]
+      },
+      "port": 5165,
+      "port_in": "src/Backend/Properties/launchSettings.json:16",
+      "declared_in": "src/Backend/Properties/launchSettings.json:12",
+      "has": "\"http\"",
+      "what": "IDE launch profile http for Backend."
+    },
+    {
+      "root": "src/Backend",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "Backend",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "https"
+      },
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "src/Backend/Program.cs:16"
+          },
+          {
+            "name": "qdrant",
+            "at": "src/Backend/Program.cs:18"
+          },
+          {
+            "name": "azure.blobstorage",
+            "at": "src/Backend/Program.cs:29"
+          },
+          {
+            "name": "redis",
+            "at": "src/Backend/Program.cs:32"
+          }
+        ],
+        "env": [
+          {
+            "name": "ConnectionStrings__backenddb",
+            "at": "src/Backend/Program.cs:16"
+          },
+          {
+            "name": "ConnectionStrings__vector-db_http",
+            "at": "src/ServiceDefaults/Clients/QdrantHttpClientExtensions.cs:18"
+          },
+          {
+            "name": "ConnectionStrings__eshopsupport-blobs",
+            "at": "src/Backend/Program.cs:29"
+          },
+          {
+            "name": "ConnectionStrings__redis",
+            "at": "src/Backend/Program.cs:32"
+          },
+          {
+            "name": "IdentityUrl",
+            "at": "src/Backend/Program.cs:38"
+          }
+        ]
+      },
+      "port": 7223,
+      "port_in": "src/Backend/Properties/launchSettings.json:25",
+      "declared_in": "src/Backend/Properties/launchSettings.json:21",
+      "has": "\"https\"",
+      "what": "IDE launch profile https for Backend."
+    },
+    {
+      "root": "src/Backend",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "Backend",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "IISExpress",
+        "request": "IIS Express"
+      },
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "src/Backend/Program.cs:16"
+          },
+          {
+            "name": "qdrant",
+            "at": "src/Backend/Program.cs:18"
+          },
+          {
+            "name": "azure.blobstorage",
+            "at": "src/Backend/Program.cs:29"
+          },
+          {
+            "name": "redis",
+            "at": "src/Backend/Program.cs:32"
+          }
+        ],
+        "env": [
+          {
+            "name": "ConnectionStrings__backenddb",
+            "at": "src/Backend/Program.cs:16"
+          },
+          {
+            "name": "ConnectionStrings__vector-db_http",
+            "at": "src/ServiceDefaults/Clients/QdrantHttpClientExtensions.cs:18"
+          },
+          {
+            "name": "ConnectionStrings__eshopsupport-blobs",
+            "at": "src/Backend/Program.cs:29"
+          },
+          {
+            "name": "ConnectionStrings__redis",
+            "at": "src/Backend/Program.cs:32"
+          },
+          {
+            "name": "IdentityUrl",
+            "at": "src/Backend/Program.cs:38"
+          }
+        ]
+      },
+      "port": 52822,
+      "port_in": "src/Backend/Properties/launchSettings.json:7",
+      "declared_in": "src/Backend/Properties/launchSettings.json:30",
+      "has": "\"IIS Express\"",
+      "what": "IDE launch profile IIS Express for Backend."
+    },
+    {
+      "root": "src/CustomerWebUI",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "CustomerWebUI",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "https"
+      },
+      "interface": "Customer Web UI",
+      "surface": "web",
+      "needs": {
+        "env": [
+          {
+            "name": "IdentityUrl",
+            "at": "src/CustomerWebUI/Program.cs:36"
+          }
+        ]
+      },
+      "port": 7220,
+      "port_in": "src/CustomerWebUI/Properties/launchSettings.json:8",
+      "declared_in": "src/CustomerWebUI/Properties/launchSettings.json:4",
+      "has": "\"https\"",
+      "what": "IDE launch profile https for CustomerWebUI."
+    },
+    {
+      "root": "src/StaffWebUI",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "StaffWebUI",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "https"
+      },
+      "interface": "Staff Web UI",
+      "surface": "web",
+      "needs": {
+        "services": [
+          {
+            "name": "redis",
+            "at": "src/StaffWebUI/Program.cs:51"
+          }
+        ],
+        "env": [
+          {
+            "name": "IdentityUrl",
+            "at": "src/StaffWebUI/Program.cs:34"
+          },
+          {
+            "name": "ConnectionStrings__redis",
+            "at": "src/StaffWebUI/Program.cs:51"
+          }
+        ]
+      },
+      "port": 7273,
+      "port_in": "src/StaffWebUI/Properties/launchSettings.json:8",
+      "declared_in": "src/StaffWebUI/Properties/launchSettings.json:4",
+      "has": "\"https\"",
+      "what": "IDE launch profile https for StaffWebUI."
+    },
+    {
+      "root": "src/IdentityServer",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "IdentityServer",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "SelfHost"
+      },
+      "interface": "Login screen",
+      "surface": "web",
+      "needs": {
+        "env": [
+          {
+            "name": "CustomerWebUIEndpoint",
+            "at": "src/IdentityServer/Config.cs:39"
+          },
+          {
+            "name": "StaffWebUIEndpoint",
+            "at": "src/IdentityServer/Config.cs:55"
+          }
+        ]
+      },
+      "port": 7275,
+      "port_in": "src/IdentityServer/Properties/launchSettings.json:9",
+      "declared_in": "src/IdentityServer/Properties/launchSettings.json:3",
+      "has": "\"SelfHost\"",
+      "what": "IDE launch profile SelfHost for IdentityServer."
     }
   ],
   "environment": [

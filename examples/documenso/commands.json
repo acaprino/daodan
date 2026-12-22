@@ -2755,6 +2755,40 @@
       "why": "The testing compose file builds the image and starts it with its database and mail catcher, and no script or document calls it.",
       "what": "Starts the whole system in containers.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "docker",
+        "push",
+        "--all-tags",
+        "documenso/documenso-$BUILD_PLATFORM"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:70",
+      "has": "docker push --all-tags",
+      "what": "Publish platform tags to Docker Hub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "docker",
+        "push",
+        "--all-tags",
+        "ghcr.io/documenso/documenso-$BUILD_PLATFORM"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:75",
+      "has": "docker push --all-tags",
+      "what": "Publish platform tags to GHCR.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -7293,8 +7327,8 @@
     {
       "class": "other_kind",
       "unit": "@documenso/root",
-      "what": "docker/buildx-and-push.sh, the pushes and manifests of publish.yml, the branch push of deploy.yml, the pull requests of the translation workflows.",
-      "why": "Release and publication."
+      "what": "docker/buildx-and-push.sh, manifest assembly in publish.yml, the branch push of deploy.yml and translation pull requests.",
+      "why": "Additional orchestration, repository updates and pull requests."
     },
     {
       "class": "port_not_declared",

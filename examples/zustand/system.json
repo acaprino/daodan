@@ -117,6 +117,81 @@
     "examples/starter"
    ],
    "inside": "Zustand"
+  },
+  {
+   "name": "npm registry",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Publish the release package from dist",
+   "mode": "pnpm publish",
+   "what": "Publish the release package from dist",
+   "proof": [
+    {
+     "at": ".github/workflows/publish.yml:24",
+     "has": "registry.npmjs.org"
+    }
+   ]
+  },
+  {
+   "name": "Redux DevTools",
+   "type": "applicazione",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "Inspect actions and restore store state",
+   "mode": "Optional browser extension",
+   "what": "Inspect actions and restore store state",
+   "proof": [
+    {
+     "at": "src/middleware/devtools.ts:253",
+     "has": "__REDUX_DEVTOOLS_EXTENSION__"
+    }
+   ]
+  },
+  {
+   "name": "Tailwind Play CDN",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Load the styling script for the starter",
+   "mode": "HTTPS script tag",
+   "what": "Load the styling script for the starter",
+   "proof": [
+    {
+     "at": "examples/starter/index.html:9",
+     "has": "cdn.tailwindcss.com"
+    }
+   ]
+  },
+  {
+   "name": "Release workflow",
+   "type": "funzionalità",
+   "inside": "Zustand",
+   "members": [
+    ".github/workflows/publish.yml"
+   ],
+   "what": "Build and publish releases from dist.",
+   "proof": [
+    {
+     "at": ".github/workflows/publish.yml:5",
+     "has": "[published]"
+    }
+   ]
+  },
+  {
+   "name": "DevTools middleware",
+   "type": "funzionalità",
+   "inside": "Zustand",
+   "members": [
+    "src/middleware/devtools.ts"
+   ],
+   "what": "Forward store updates to the optional browser extension.",
+   "proof": [
+    {
+     "at": "src/middleware/devtools.ts:253",
+     "has": "window.__REDUX_DEVTOOLS_EXTENSION__"
+    }
+   ]
   }
  ],
  "flows": [
@@ -180,7 +255,8 @@
    "nodes": [
     "Application developer",
     "Persistence middleware",
-    "Application storage"
+    "Application storage",
+    "Vanilla store"
    ],
    "entries": [
     {
@@ -191,8 +267,8 @@
    ],
    "effects": [
     {
-     "node": "Application storage",
-     "what": "Reuses the stored state across store creation."
+     "node": "Vanilla store",
+     "what": "The store holds the restored state."
     }
    ],
    "arrows": [
@@ -219,35 +295,38 @@
      "data": "Read state on hydration",
      "cite": "src/middleware/persist.ts:259",
      "has": "storage.getItem.bind(storage)"
+    },
+    {
+     "from": "Persistence middleware",
+     "to": "Vanilla store",
+     "kind": "scrive",
+     "data": "Replace current state after merging the stored snapshot",
+     "cite": "src/middleware/persist.ts:296",
+     "has": "set(stateFromStorage as S, true)"
     }
    ]
   },
   {
-   "name": "Start a local browser example",
+   "name": "Start the Vite demo",
    "area": "esercizio",
    "types": [
     "funzionale"
    ],
    "nodes": [
     "Application developer",
-    "Vite demo",
-    "Vite starter"
+    "Vite demo"
    ],
    "entries": [
     {
      "node": "Application developer",
      "kind": "avvio di un processo",
-     "what": "Chooses one of the checked-in Vite examples."
+     "what": "Start the demo server."
     }
    ],
    "effects": [
     {
      "node": "Vite demo",
      "what": "Serves the independent demo for the browser."
-    },
-    {
-     "node": "Vite starter",
-     "what": "Serves the starter and its counter component."
     }
    ],
    "arrows": [
@@ -258,7 +337,34 @@
      "data": "Start the large demo development server",
      "cite": "examples/demo/package.json:7",
      "has": "vite"
-    },
+    }
+   ]
+  },
+  {
+   "name": "Start the Vite starter",
+   "area": "esercizio",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application developer",
+    "Vite starter",
+    "Tailwind Play CDN"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "avvio di un processo",
+     "what": "Start the counter example."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vite starter",
+     "what": "Serves the starter and its counter component."
+    }
+   ],
+   "arrows": [
     {
      "from": "Application developer",
      "to": "Vite starter",
@@ -268,12 +374,149 @@
      "has": "pnpm dev"
     },
     {
+     "from": "Vite starter",
+     "to": "Tailwind Play CDN",
+     "kind": "chiama",
+     "data": "Load Tailwind in the browser",
+     "cite": "examples/starter/index.html:9",
+     "has": "cdn.tailwindcss.com"
+    }
+   ]
+  },
+  {
+   "name": "Increment the starter counter",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application developer",
+    "Vite starter"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Click the increment button."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vite starter",
+     "what": "Display the updated count."
+    }
+   ],
+   "arrows": [
+    {
      "from": "Application developer",
      "to": "Vite starter",
      "kind": "chiama",
      "data": "Increment the starter counter with its subscribed handler",
      "cite": "examples/starter/src/index.tsx:28",
      "has": "onClick={inc}"
+    }
+   ]
+  },
+  {
+   "name": "Publish a release to npm",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Release workflow",
+    "Zustand",
+    "npm registry"
+   ],
+   "entries": [
+    {
+     "node": "Release workflow",
+     "kind": "evento del repository",
+     "what": "A release is published."
+    }
+   ],
+   "effects": [
+    {
+     "node": "npm registry",
+     "what": "Receives the built package from dist."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Release workflow",
+     "to": "Zustand",
+     "kind": "attiva",
+     "data": "Build the distribution",
+     "cite": ".github/workflows/publish.yml:27",
+     "has": "pnpm run build"
+    },
+    {
+     "from": "Zustand",
+     "to": "npm registry",
+     "kind": "invia",
+     "data": "Publish dist to npm",
+     "cite": ".github/workflows/publish.yml:28",
+     "has": "pnpm publish --no-git-checks"
+    }
+   ]
+  },
+  {
+   "name": "Inspect an update with Redux DevTools",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Application developer",
+    "DevTools middleware",
+    "Vanilla store",
+    "Redux DevTools"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Update an instrumented store while recording."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Redux DevTools",
+     "what": "Receives the action and current state."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "DevTools middleware",
+     "kind": "chiama",
+     "data": "Invoke the wrapped setter",
+     "cite": "src/middleware/devtools.ts:267",
+     "has": "api.setState ="
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "Vanilla store",
+     "kind": "chiama",
+     "data": "Update the store",
+     "cite": "src/middleware/devtools.ts:268",
+     "has": "set(state, replace"
+    },
+    {
+     "from": "Vanilla store",
+     "to": "DevTools middleware",
+     "kind": "legge",
+     "data": "Read the updated state",
+     "cite": "src/middleware/devtools.ts:282",
+     "has": "get()"
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "Redux DevTools",
+     "kind": "invia",
+     "data": "Send the action and state for the untracked store",
+     "cite": "src/middleware/devtools.ts:282",
+     "has": "connection?.send(action, get())"
     }
    ]
   }
@@ -297,7 +540,7 @@
   },
   {
    "name": "integrazioni esterne",
-   "present": false
+   "present": true
   },
   {
    "name": "comunicazioni",

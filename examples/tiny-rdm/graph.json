@@ -2946,12 +2946,12 @@
     },
     {
       "caller": "frontend/src/components/dialogs/AboutDialog.vue:13",
-      "to": "github",
+      "to": "GitHub",
       "what": "opens the repository in the system browser"
     },
     {
       "caller": "frontend/src/components/sidebar/Ribbon.vue:112",
-      "to": "github",
+      "to": "GitHub",
       "what": "opens the issue tracker"
     },
     {
@@ -2966,42 +2966,42 @@
     },
     {
       "caller": ".github/workflows/release-linux.yaml:172",
-      "to": "github",
+      "to": "GitHub Releases",
       "what": "uploads the deb and AppImage to the release"
     },
     {
       "caller": ".github/workflows/release-linux-webkit2-41.yaml:131",
-      "to": "github",
+      "to": "GitHub Releases",
       "what": "uploads the webkit2_41 deb to the release"
     },
     {
       "caller": ".github/workflows/release-macos.yaml:129",
-      "to": "github",
+      "to": "GitHub Releases",
       "what": "uploads the dmg to the release"
     },
     {
       "caller": ".github/workflows/release-windows.yaml:95",
-      "to": "github",
+      "to": "GitHub Releases",
       "what": "uploads the portable zip to the release"
     },
     {
       "caller": ".github/workflows/release-windows.yaml:122",
-      "to": "github",
+      "to": "GitHub Releases",
       "what": "uploads the signed installer to the release"
     },
     {
       "caller": ".github/workflows/docker-publish.yml:62",
-      "to": "github",
+      "to": "GitHub Container Registry",
       "what": "pushes the image to ghcr.io"
     },
     {
       "caller": ".github/workflows/release-linux.yaml:127",
-      "to": "github",
+      "to": "GitHub Releases",
       "what": "downloads linuxdeploy from its releases"
     },
     {
       "caller": ".github/workflows/release-macos.yaml:98",
-      "to": "github",
+      "to": "GitHub",
       "what": "checks out create-dmg/create-dmg"
     },
     {

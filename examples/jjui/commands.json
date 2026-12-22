@@ -901,6 +901,22 @@
       "what": "Starts jjui under a headless Delve debug server with debug.log enabled.",
       "note": "dlv is not in go.mod and must be installed separately.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:40",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Publish the release assets on GitHub.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1372,7 +1388,7 @@
     {
       "class": "other_kind",
       "unit": "github.com/idursun/jjui",
-      "what": "declared lint, dependency-update, and release commands: go fmt ./... and go mod tidy (.github/workflows/go.yml:19-20, Taskfile.yml:50,60), go get -u ./... and task nix:update-vendor-hash (Taskfile.yml:29-34, 65-74; nix/utils.nix:5), and zip/action-gh-release (.github/workflows/release.yml:38-40)",
+      "what": "declared lint, dependency-update, and release commands: go fmt ./... and go mod tidy (.github/workflows/go.yml:19-20, Taskfile.yml:50,60), go get -u ./... and task nix:update-vendor-hash (Taskfile.yml:29-34, 65-74; nix/utils.nix:5), and zip (.github/workflows/release.yml:38)",
       "why": "formatting, dependency maintenance, and release packaging are outside the five command kinds"
     },
     {

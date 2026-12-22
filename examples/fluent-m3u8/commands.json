@@ -484,6 +484,70 @@
       "what": "Starts the PySide6 desktop application under debugpy listening on port 5678.",
       "note": "debugpy is not declared in requirements.txt and must be installed separately.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": ".",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v2"
+      },
+      "declared_in": ".github/workflows/release.yml:75",
+      "has": "softprops/action-gh-release@v2",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Attach the Windows archive and installer to the tagged GitHub release."
+    },
+    {
+      "unit": ".",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v2"
+      },
+      "declared_in": ".github/workflows/release.yml:149",
+      "has": "softprops/action-gh-release@v2",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Attach the macOS DMG to the tagged GitHub release."
+    },
+    {
+      "unit": ".",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v2"
+      },
+      "declared_in": ".github/workflows/release.yml:214",
+      "has": "softprops/action-gh-release@v2",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Attach the macOS 13 x86_64 DMG to the tagged GitHub release."
+    },
+    {
+      "unit": ".",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v2"
+      },
+      "declared_in": ".github/workflows/release.yml:274",
+      "has": "softprops/action-gh-release@v2",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Attach the Linux archive to the tagged GitHub release."
     }
   ],
   "environment": [
@@ -574,8 +638,8 @@
     {
       "class": "other_kind",
       "unit": ".",
-      "what": "release packaging, archive creation, and macOS Homebrew OpenSSL workarounds in CI: hdiutil create (.github/workflows/build-macOS-Apple.yml:60, build-macOS-Intel.yml:64, release.yml:135, 211), Compress-Archive (release.yml:62, 270), Minionguyjpro/Inno-Setup-Action on Fluent-M3U8.iss (build-Windows.yml:57, release.yml:70), softprops/action-gh-release@v2 (release.yml:75, 149, 214, 274), and brew remove/install openssl@3 (build-macOS-Intel.yml:18, 40, release.yml:165, 187)",
-      "why": "release artifact packaging, GitHub release publishing, and runner workaround steps outside the five command kinds"
+      "what": "release packaging, archive creation, and macOS Homebrew OpenSSL workarounds in CI: hdiutil create (.github/workflows/build-macOS-Apple.yml:60, build-macOS-Intel.yml:64, release.yml:135, 211), Compress-Archive (release.yml:62, 270), Minionguyjpro/Inno-Setup-Action on Fluent-M3U8.iss (build-Windows.yml:57, release.yml:70), and brew remove/install openssl@3 (build-macOS-Intel.yml:18, 40, release.yml:165, 187)",
+      "why": "Release artifact packaging and runner workarounds."
     },
     {
       "class": "outside_repository",

@@ -457,6 +457,38 @@
       "has": "\"name\": \"flutter-wonders-app (release mode)\"",
       "what": "Launches Wonderous in VS Code release mode.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "wonders",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "wlixcc/SFTP-Deploy-Action@v1.2.4"
+      },
+      "declared_in": ".github/workflows/build_and_deploy_web_staging.yml:36",
+      "has": "wlixcc/SFTP-Deploy-Action@v1.2.4",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Upload build/web by SFTP to staging after rewriting the base href."
+    },
+    {
+      "unit": "wonders",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "wlixcc/SFTP-Deploy-Action@v1.2.4"
+      },
+      "declared_in": ".github/workflows/build_and_deploy_web_production.yml:28",
+      "has": "wlixcc/SFTP-Deploy-Action@v1.2.4",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Upload build/web by SFTP to production after rewriting the base href."
     }
   ],
   "environment": [
@@ -743,8 +775,8 @@
     {
       "class": "other_kind",
       "unit": "wonders",
-      "what": "SDK setup commands in README.md:29-30 (flutter channel stable, flutter upgrade), splash removal comment in flutter_native_splash.yaml:7 (flutter pub run flutter_native_splash:remove), and SFTP release deployment steps in .github/workflows/build_and_deploy_web_staging.yml:33-43 and .github/workflows/build_and_deploy_web_production.yml:25-35",
-      "why": "SDK management, asset teardown, and SFTP release deployment fall outside the five command kinds."
+      "what": "SDK setup commands in README.md:29-30 (flutter channel stable, flutter upgrade), splash removal comment in flutter_native_splash.yaml:7 (flutter pub run flutter_native_splash:remove)",
+      "why": "SDK management and asset teardown."
     }
   ]
 }

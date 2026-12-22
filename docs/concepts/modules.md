@@ -341,7 +341,8 @@ lists `modules`, each a build unit with `name`, `root`, `tool`, `manifest`, the 
 
 The classification constraints, which the product only flags, are errors in a reference. A case's `commands.json`
 (`daodan/real-commands-expected/v1`) lists the commands of each unit with the kinds `tests`, `starts`, `builds`,
-`prepares` and `debug`; a declared command has the grade `dichiarato` (declared), a proposal `proposto`.
+`prepares`, `debug` and `deploys`. A declared command has the grade `dichiarato` (declared), a proposal `proposto`.
+The corpus accepts `deploys` only for declared workflows and scripts. It grants no permission to run them.
 
 ## Structural limits
 

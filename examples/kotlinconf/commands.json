@@ -718,6 +718,22 @@
       "why": "The project declares no debug configuration: the backend starts with the task run of Gradle's application plugin, a JavaExec, and for the JVM the documented convention is JDWP, which Gradle opens with --debug-jvm.",
       "what": "Starts the backend suspended, waiting for a JDWP debugger.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ":app:webApp",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/web-deploy.yml:56",
+      "has": "actions/deploy-pages@v5",
+      "what": "Publish the generated site to GitHub Pages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

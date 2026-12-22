@@ -1326,6 +1326,242 @@
       "note": "Image WORKDIR is /home/kuma (extra/uptime-kuma-push/Dockerfile:13).",
       "what": "Starts the standalone Go push heartbeat client inside the push container image.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "docker-latest-warning",
+      "kind": "deploys",
+      "root": "extra/docker-latest-warning",
+      "argv": [
+        "npm",
+        "run",
+        "multi-build-and-push"
+      ],
+      "declared_in": "extra/docker-latest-warning/package.json:6",
+      "has": "multi-build-and-push",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Push the multi-platform latest and 1 images to Docker Hub."
+    },
+    {
+      "unit": "extra/uptime-kuma-push",
+      "kind": "deploys",
+      "root": "extra/uptime-kuma-push",
+      "argv": [
+        "npm",
+        "run",
+        "build-docker"
+      ],
+      "declared_in": "extra/uptime-kuma-push/package.json:3",
+      "has": "build-docker",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Build binaries and push the multi-platform push image to Docker Hub."
+    },
+    {
+      "unit": "uptime-kuma",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build-docker-builder-go"
+      ],
+      "declared_in": "package.json:41",
+      "has": "\"build-docker-builder-go\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Push the multi-platform Go builder image."
+    },
+    {
+      "unit": "uptime-kuma",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build-docker-pr-test"
+      ],
+      "declared_in": "package.json:43",
+      "has": "\"build-docker-pr-test\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Push the PR test image."
+    },
+    {
+      "unit": "uptime-kuma",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "upload-artifacts"
+      ],
+      "declared_in": "package.json:44",
+      "has": "\"upload-artifacts\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Upload release artifacts."
+    },
+    {
+      "unit": "uptime-kuma",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "upload-artifacts-beta"
+      ],
+      "declared_in": "package.json:45",
+      "has": "\"upload-artifacts-beta\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Upload beta artifacts."
+    },
+    {
+      "unit": "uptime-kuma",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release-final"
+      ],
+      "declared_in": "package.json:57",
+      "has": "\"release-final\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Run the final release workflow."
+    },
+    {
+      "unit": "uptime-kuma",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release-beta"
+      ],
+      "declared_in": "package.json:58",
+      "has": "\"release-beta\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Run the beta release workflow."
+    },
+    {
+      "unit": "uptime-kuma",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release-nightly"
+      ],
+      "declared_in": "package.json:59",
+      "has": "\"release-nightly\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Push nightly images for regular and rootless targets."
+    },
+    {
+      "unit": "uptime-kuma",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "deploy-demo-server"
+      ],
+      "declared_in": "package.json:63",
+      "has": "\"deploy-demo-server\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Connect to the demo host by SSH and install the selected version without restarting it.",
+      "needs": {
+        "env": [
+          {
+            "name": "UPTIME_KUMA_DEMO_HOST",
+            "at": "extra/deploy-demo-server.js:16"
+          },
+          {
+            "name": "UPTIME_KUMA_DEMO_PORT",
+            "at": "extra/deploy-demo-server.js:17"
+          },
+          {
+            "name": "UPTIME_KUMA_DEMO_USERNAME",
+            "at": "extra/deploy-demo-server.js:18"
+          },
+          {
+            "name": "UPTIME_KUMA_DEMO_PRIVATE_KEY_PATH",
+            "at": "extra/deploy-demo-server.js:19"
+          },
+          {
+            "name": "UPTIME_KUMA_DEMO_CWD",
+            "at": "extra/deploy-demo-server.js:22"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "uptime-kuma",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "create-release"
+      ],
+      "declared_in": "package.json:68",
+      "has": "\"create-release\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Create a draft release with the generated changelog."
+    },
+    {
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "uptime-kuma",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "simple-dns-server"
+      ],
+      "declared_in": "package.json:52",
+      "has": "node extra/simple-dns-server.js",
+      "what": "Start the UDP DNS test server.",
+      "port": 5300,
+      "port_in": "extra/simple-dns-server.js:133"
+    },
+    {
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "uptime-kuma",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "simple-mqtt-server"
+      ],
+      "declared_in": "package.json:53",
+      "has": "node extra/simple-mqtt-server.js",
+      "what": "Start the MQTT test broker.",
+      "port": 10000,
+      "port_in": "extra/simple-mqtt-server.js:28"
     }
   ],
   "environment": [
@@ -2924,7 +3160,7 @@
       "class": "other_kind",
       "unit": "uptime-kuma",
       "what": "Non-lifecycle root npm scripts are omitted from commands",
-      "why": "package.json declares lint, lint:js, lint:js-prod, lint-fix:js, lint:style, lint-fix:style, lint:prod, fmt, audit, coverage:report, coverage, playwright-codegen, playwright-show-report, build-docker-builder-go, build-docker-pr-test, upload-artifacts, upload-artifacts-beta, mark-as-nightly, reset-password, remove-2fa, simple-dns-server, simple-mqtt-server, simple-mongo, simple-postgres, simple-mariadb, release-final, release-beta, release-nightly, git-remove-tag, start-pr-test, deploy-demo-server, reset-migrate-aggregate-table-state, generate-changelog, and create-release."
+      "why": "package.json declares lint, lint:js, lint:js-prod, lint-fix:js, lint:style, lint-fix:style, lint:prod, fmt, audit, coverage:report, coverage, playwright-codegen, playwright-show-report, mark-as-nightly, reset-password, remove-2fa, simple-mongo, simple-postgres, simple-mariadb, git-remove-tag, start-pr-test, reset-migrate-aggregate-table-state, generate-changelog."
     },
     {
       "class": "secret_in_source",
@@ -2945,12 +3181,6 @@
       "why": "package.json:38 runs vite preview --host without --port and vite.config.mjs only configures server.port (3000), not preview.port."
     },
     {
-      "class": "other_kind",
-      "unit": "docker-latest-warning",
-      "what": "Release push script multi-build-and-push omitted",
-      "why": "extra/docker-latest-warning/package.json:6 is a multi-arch image push command."
-    },
-    {
       "class": "no_tests",
       "unit": "extra/uptime-kuma-push",
       "what": "Go push agent has no test files",
@@ -2961,12 +3191,6 @@
       "unit": "extra/uptime-kuma-push",
       "what": "No debug configuration for extra/uptime-kuma-push",
       "why": "No delve or IDE debug configuration declared."
-    },
-    {
-      "class": "other_kind",
-      "unit": "extra/uptime-kuma-push",
-      "what": "Release push script build-docker omitted",
-      "why": "extra/uptime-kuma-push/package.json:3 pushes multi-arch Docker images to Docker Hub."
     }
   ]
 }

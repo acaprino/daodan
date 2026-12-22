@@ -1338,6 +1338,22 @@
       },
       "what": "The valgrind invocation inside scripts/run_valgrind.sh that checks ./htop for memory and descriptor leaks.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "htop",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_release.yml:34",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Publish the release assets on GitHub.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

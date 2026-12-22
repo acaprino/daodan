@@ -2807,6 +2807,26 @@
         "yazi-build/build.rs::main",
         "yazi-build/src/dest.rs::deb"
       ]
+    },
+    {
+      "name": "Dynamic Lua HTTP target",
+      "type": "servizio o API",
+      "declared_in": [
+        "yazi-binding/src/http/transport.rs:24"
+      ],
+      "used_by": [
+        "yazi-binding/src/http/transport.rs"
+      ]
+    },
+    {
+      "name": "Dynamic Lua Unix socket HTTP target",
+      "type": "servizio o API",
+      "declared_in": [
+        "yazi-binding/src/http/transport.rs:29"
+      ],
+      "used_by": [
+        "yazi-binding/src/http/transport.rs"
+      ]
     }
   ],
   "entry_points": {

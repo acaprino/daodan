@@ -12,8 +12,7 @@ file is never edited by hand. `analyses.daodan_version` says `reference`, and `c
 by reading the source and not yet confirmed by the owner.
 
 Aligned with `docs/specs/project-file.md` («Project file») and `docs/architecture/steps/08-assemble-graph.md`:
-- Nodes, edges, flows, variants, steps and gaps are stored; `technical_records` stays empty (reserved for `identity_match`),
-  and `commands`, `environment`, `logins`, `entry_points`, `config`, `areas` and `packages` remain in the JSON references.
+- Reference registers are read-only technical records. A declaration is never a stated command or a choice.
 - No `simbolo` nodes are created outside flow endpoints: symbol citations (`path::Symbol`) attach to their `file` node and
   keep `symbol` in `evidence`.
 - Unconfirmed drafts use node status `dedotto` (`incompleto` for unseen) and edge grade `dichiarato` (never `confermato`).
@@ -253,7 +252,10 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
 
     for flow in system["flows"]:
         ref = f"flow:{flow['name']}"
-        rest = {key: value for key, value in flow.items() if key not in ("name", "arrows", "entries", "effects")}
+        # The envelope selects the first entry. Keep every typed endpoint on the flow.
+        rest = {key: value for key, value in flow.items() if key not in ("name", "arrows")}
+        if flow.get("entries"):
+            rest["entry_kind"] = flow["entries"][0].get("kind")
         rows.add(ref, "flow", {"name": flow["name"], "feature_id": None, "attributes": {"identity": {"producer": PROVENANCE,
                                                                                                   "key": ref}, **rest}})
         endpoints = []
@@ -280,7 +282,10 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
             rows.add(f"{ref}#step:{order}", "step", {"variant_id": f"{ref}#variant", "display_order": order,
                                                      "label": arrow["data"]}, edges=[edge], transitions=[])
 
+        connected: set[int] = set()
+
         def link(prev_idx: int, next_idx: int) -> None:
+            connected.update((prev_idx, next_idx))
             entry = {"to_step_id": f"{ref}#step:{next_idx}"}
             trans = rows.rows[f"{ref}#step:{prev_idx}"]["transitions"]
             if entry not in trans:
@@ -289,10 +294,18 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
         for order, arrow in enumerate(arrows):
             start, end = starts[order], ends[order]
             if arrow["kind"] == "legge":
-                prev = next((i for i in range(order - 1, -1, -1) if ends[i] == start and arrows[i]["kind"] == "scrive"), None)
-                if prev is not None:
-                    link(prev, order)
-                elif not any(starts[j] == end for j in range(order + 1, len(arrows))):
+                # A read may itself feed another read (storage -> cache -> reader). Independent inputs
+                # to that cache all contribute since the last write.
+                fed = False
+                for i in range(order - 1, -1, -1):
+                    if ends[i] == start and arrows[i]["kind"] in ("legge", "scrive"):
+                        link(i, order)
+                        fed = True
+                        if arrows[i]["kind"] == "scrive":
+                            break
+                if fed:
+                    continue
+                if not any(starts[j] == end for j in range(order + 1, len(arrows))):
                     # Terminal read (e.g. read-only query): attach to latest control step that reached the reader.
                     prev_reader = next((i for i in range(order - 1, -1, -1)
                                         if ends[i] == end and arrows[i]["kind"] != "legge"), None)
@@ -300,8 +313,9 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
                         link(prev_reader, order)
                 continue
             prev_ctl = next((i for i in range(order - 1, -1, -1) if ends[i] == start and arrows[i]["kind"] != "legge"), None)
-            since = prev_ctl + 1 if prev_ctl is not None else 0
-            feeders = [i for i in range(since, order) if ends[i] == start and arrows[i]["kind"] == "legge"]
+            # Inputs read before the request reached the consumer also feed its first emission.
+            feeders = [i for i in range(order) if ends[i] == start and arrows[i]["kind"] == "legge"
+                       and (i not in connected or prev_ctl is None or i > prev_ctl)]
             preds = ([prev_ctl] if prev_ctl is not None else []) + feeders
             if not preds:
                 # Sequential emission from the same actor/node when no prior step ended there (e.g. multi-step entry).
@@ -311,6 +325,21 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
                     preds = [prev_same]
             for prev in preds:
                 link(prev, order)
+
+        # A map can describe several independent activities (e.g. multiple writers to a single store).
+        # Preserve these as separate starts of the walk. Never manufacture causality from display order.
+        # The declared functional entries above remain the only ones in the flow attributes.
+        declared = {ep["node_id"] for ep in endpoints if ep["role"] == "entry"}
+        for order, arrow in enumerate(arrows):
+            if len(arrows) == 1 or order in connected or starts[order] in declared:
+                continue
+            endpoints.append({"role": "entry", "node_id": starts[order],
+                              "description": "Independent step, trigger unknown"})
+            declared.add(starts[order])
+            rows.add(f"gap:{ref}:trigger:{order}", "gap", {
+                "subject_id": ref, "description": f"Trigger of {arrow['data']}",
+                "cause": "The map cites this activity without a causal link to the other steps.",
+                "remedy": "Verify the trigger or separate the activity into its own flow."}, [arrow["cite"]])
     return keys
 
 
@@ -391,7 +420,7 @@ def _graph(
         ukey = module_taxonomy.unit_key(raw_name, norm_root, module.get("tool"), all_units=all_modules)
         key = f"module:{ukey}"
         reg_ids: list[str] = []
-        libraries: list[str] = []
+        libraries = list(module.get("libraries") or ())
         graph_techs: list[dict] = []
         seen_reg: set[str] = set()
         langs = tuple(module.get("languages") or ())
@@ -404,9 +433,12 @@ def _graph(
                     reg_ids.append(ident)
                     if _tech_category(entry) in GRAPH_TECH_CATEGORIES:
                         graph_techs.append(entry)
-            elif isinstance(technology, str) and technology:
+            elif isinstance(technology, str) and technology and technology not in libraries:
                 libraries.append(technology)
         rest = {k: value for k, value in module.items() if k not in ("name", "technologies", "libraries")}
+        for field in ("category", "kind"):
+            if field in rest:
+                rest[f"module_{field}"] = rest.pop(field)
         if reg_ids:
             rest["technologies"] = reg_ids
         if libraries:
@@ -476,6 +508,11 @@ def _graph(
             catalog=reg,
             attributes={k: value for k, value in external.items() if k not in ("registry", "name")},
             evidence=_as_list(external.get("declared_in")))
+        # The functional map and the technical graph may cite different declarations of one service.
+        service = rows.rows[key]["fields"]
+        if reg and not service["catalog_id"]:
+            service["catalog_id"] = reg
+        rows.add(key, "node", service, _as_list(external.get("declared_in")))
         aliases = [external.get("name"), label]
         if reg and graph_reg_counts[reg] == 1 and sys_reg_counts[reg] <= 1:
             aliases.append(reg)
@@ -507,7 +544,7 @@ def _graph(
                     if not in_tree:
                         source = rows.place(user, folders)
             if source is not None:
-                rows.edge(source, key, "uses", at=[user] if "::" in str(user) else ())
+                rows.edge(source, key, "uses", at=[user] if "::" in str(user) else _as_list(external.get("declared_in")))
 
     for name, store in graph["stores"].items():
         rest = {k: value for k, value in store.items() if k not in ("reads", "writes")}
@@ -600,6 +637,45 @@ def _graph(
     return module_entries
 
 
+def _reference_data(value):
+    """Keep declarations and locations. Omit pasted lines, literal settings and account names at every depth."""
+    if isinstance(value, list):
+        return [_reference_data(item) for item in value]
+    if not isinstance(value, dict):
+        return value
+    return {key: sorted(item) if key == "env" and isinstance(item, dict) else _reference_data(item)
+            for key, item in value.items() if key not in {"has", "value", "default", "user", "password", "secrets"}}
+
+
+def _registers(rows: Rows, system: dict, graph: dict, commands: dict, modules: list) -> None:
+    """One stable record per register, including empty ones. Preserve alternatives and their source order."""
+    from daodan.core import secret_mask
+
+    stack = []
+    for _, key, _ in modules:
+        attrs = rows.rows[key]["fields"]["attributes"]
+        stack.append({"unit": key.removeprefix("module:"),
+                      **{k: attrs[k] for k in ("manifest", "languages", "tool", "toolchains", "technologies", "libraries")
+                         if k in attrs}})
+    registers = {
+        "technologies": stack, "externals": graph.get("externals", []),
+        "entry_points": graph.get("entry_points", {}), "config": graph.get("config", []),
+        "areas": system.get("areas", []), "packages": system.get("packages", []),
+        **{name: commands.get(name, []) for name in ("commands", "environment", "logins", "gaps")},
+    }
+    # The same offline scanner used for data entering the App. Fail closed if it cannot check a register.
+    checked = secret_mask.tool_result({"registers": _reference_data(registers)})
+    if "registers" not in checked:
+        raise ValueError("could not mask the reference registers")
+    for name, items in checked["registers"].items():
+        key = f"reference:{name}"
+        payload = {"identity": {"producer": PROVENANCE, "key": key}, "section": name, "items": items}
+        places = (real_references.COMMAND_PLACES if name in ("commands", "environment", "logins", "gaps")
+                  else {"at", "declared_in", "manifest"})
+        rows.add(key, "record", {"kind": "reference", "payload": payload},
+                 real_references._places(items, places=places))
+
+
 def rows_of(
     source: dict,
     system: dict,
@@ -618,6 +694,7 @@ def rows_of(
     keys = _system(rows, system, graph["stores"], folders, strict=strict)
     module_entries = _graph(rows, graph, system, keys, folders, files=files, strict=strict)
     _assign_root_files(rows, module_entries)
+    _registers(rows, system, graph, commands, module_entries)
     for name, gaps in (("system", system["gaps"]), ("graph", graph["gaps"]), ("commands", commands.get("gaps", []))):
         for number, gap in enumerate(gaps):
             gap = gap if isinstance(gap, dict) else {"what": str(gap)}

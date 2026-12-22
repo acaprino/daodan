@@ -1069,7 +1069,7 @@
   "external_calls": [
     {
       "caller": ".github/workflows/main.yml:21",
-      "to": "github",
+      "to": "GitHub",
       "what": "checks out the repository with actions/checkout@v7"
     },
     {
@@ -1109,17 +1109,17 @@
     },
     {
       "caller": "documentation/examples/pagination.js:6",
-      "to": "github",
+      "to": "GitHub REST API",
       "what": "pages through GET https://api.github.com/repos/sindresorhus/got/commits"
     },
     {
       "caller": "documentation/examples/gh-got.js:16",
-      "to": "github",
+      "to": "GitHub REST API",
       "what": "instance whose prefixUrl is https://api.github.com"
     },
     {
       "caller": "test/cache.ts:1113",
-      "to": "github",
+      "to": "GitHub REST API",
       "what": "GET of api.github.com/repos/octocat/Spoon-Knife in a test marked test.skip"
     },
     {

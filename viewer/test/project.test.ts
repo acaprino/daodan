@@ -4,7 +4,7 @@ import { createModel } from '../app/model.ts';
 import {
   analysisNameOf, answerLogRow, answerRow, commandLogRow, answersKey, canReleaseName, confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, fieldRow, historyOf, KEEPS, objectQuery, objectRow, openConflicts, pathError,
   confirmable, fieldLabel, provenanceText, recordDraft, recordedText, recordEditBody, recordFacts, recordFields, recordMatches, recordName, recordsQuery,
-  recordValue, releaseBody, revisionRow, sentValue, valueText,
+  recordValue, referenceFacts, referenceSection, releaseBody, revisionRow, sentValue, valueText,
 } from '../app/project.ts';
 import type { Conflict, ProjectRecord, FieldEntry, NetworkAnswer, ObjectEntry, Project, Revision } from '../app/project.ts';
 import { openedRevision } from '../app/snapshot.ts';
@@ -78,6 +78,22 @@ const node: ProjectRecord = {
   id: 'o11', kind: 'map_node', key: 'map_node:n1', provenance: 'model', sources: {}, fields: {},
   payload: { id: 'n1', name: 'Pagamenti', type: 'funzionalità', members: [], present: true, arrows: [{ from: 'a' }] },
 };
+
+test('the example registers keep each command, nested source and entry point searchable without a command choice', () => {
+  const record = { ...card, kind: 'reference', key: 'reference:commands', payload: { section: 'commands', items: [
+    { kind: 'deploys', grade: 'dichiarato', argv: ['npm', 'publish'] }, { kind: 'debug', launcher: { tool: 'IDE' } },
+  ] } };
+  assert.equal(recordsQuery('reference'), '/api/app/project/records?kind=reference');
+  assert.equal(referenceSection(record, 'Comandi').rows.length, 2);
+  assert.equal(referenceSection(record, 'ide').rows.length, 1);
+  const found = referenceSection(record, 'PUBLISH');
+  assert.equal(found.total, 2);
+  assert.equal(found.rows.length, 1);
+  assert.deepEqual(referenceFacts(found.rows[0]!).at(-1), { name: 'Argomenti', value: 'npm publish' });
+  assert.deepEqual(referenceSection({ ...record, payload: { section: 'entry_points', items: { route: [{ at: 'app.py:3' }] } } },
+    'app.py').rows, [{ group: 'route', at: 'app.py:3' }]);
+  assert.equal(referenceSection({ ...record, payload: { section: 'gaps', items: [] } }, '').total, 0);
+});
 
 test('a record says what the assistant wrote, who wrote it and who confirmed or wrote each field, beside it', () => {
   assert.deepEqual([recordName(card), recordName(review), recordName(node)], ['run · src/a.py', 'v2-abc', 'Pagamenti']);

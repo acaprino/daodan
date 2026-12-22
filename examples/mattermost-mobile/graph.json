@@ -831,7 +831,7 @@
       ]
     },
     {
-      "name": "Identity provider (SAML, GitLab, Google, Entra ID, OpenID)",
+      "name": "Identity provider",
       "type": "autenticazione",
       "declared_in": [
         "app/constants/sso.ts"
@@ -6212,13 +6212,7 @@
     },
     {
       "caller": "app/screens/sso/sso_authentication.tsx:75",
-      "to": [
-        "Identity provider (SAML",
-        "GitLab",
-        "Google",
-        "Entra ID",
-        "OpenID)"
-      ],
+      "to": "Identity provider",
       "what": "browser session on the server's login address, which redirects to the provider"
     },
     {

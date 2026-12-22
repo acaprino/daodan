@@ -1809,6 +1809,25 @@
       "what": "Installs the compared router libraries for the router benchmark.",
       "note": "bun.lock pins versions outside the ranges of package.json (express, find-my-way, koa-router, memoirist, rou3), so a frozen install is expected to refuse it.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "npm",
+        "stage",
+        "publish",
+        "--provenance",
+        "--access",
+        "public"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:41",
+      "has": "npm stage publish --provenance --access public",
+      "what": "Stage Hono on npm with provenance.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

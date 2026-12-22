@@ -1591,6 +1591,25 @@
       "also_in": [
         ".github/workflows/studio-publish.yml:302"
       ]
+    },
+    {
+      "unit": "@beekeeperstudio/ui-kit",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "@beekeeperstudio/ui-kit",
+        "publish",
+        "--access",
+        "public"
+      ],
+      "declared_in": ".github/workflows/ui-kit-publish.yml:31",
+      "has": "pnpm -F @beekeeperstudio/ui-kit publish --access public",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish the public UI Kit package after its tests and build."
     }
   ],
   "environment": [

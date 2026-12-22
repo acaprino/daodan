@@ -726,6 +726,38 @@
       "has": "sudo apt-get install -y ripgrep",
       "what": "Install ripgrep before extracting the minimum supported Rust version.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:150",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Publish the release assets on GitHub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "katyo/publish-crates@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-crate.yaml:28",
+      "has": "katyo/publish-crates@v2",
+      "what": "Publish the tagged Rust crate.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1084,8 +1116,8 @@
     {
       "class": "other_kind",
       "unit": "bandwhich",
-      "what": "format, lint, crate release, PR changelog check, and downstream install commands",
-      "why": "cargo fmt --all -- --check (.github/workflows/ci.yaml:47) and cargo fmt -- --check (CONTRIBUTING.md:9) check formatting; ${{ matrix.cargo }} clippy --all-targets --target ${{ matrix.target }} -- -D warnings (.github/workflows/ci.yaml:160) runs lint; katyo/publish-crates@v2 (.github/workflows/publish-crate.yaml:28) publishes to crates.io; .github/workflows/require-changelog-for-PRs.yml validates CHANGELOG.md; INSTALL.md lists downstream package-manager installs (pacman, cave, nix-env, xbps-install, dnf, brew, port, pkg, cargo install bandwhich)."
+      "what": "format, lint, PR changelog check, and downstream install commands",
+      "why": "cargo fmt --all -- --check (.github/workflows/ci.yaml:47) and cargo fmt -- --check (CONTRIBUTING.md:9) check formatting; ${{ matrix.cargo }} clippy --all-targets --target ${{ matrix.target }} -- -D warnings (.github/workflows/ci.yaml:160) runs lint; .github/workflows/require-changelog-for-PRs.yml validates CHANGELOG.md; INSTALL.md lists downstream package-manager installs (pacman, cave, nix-env, xbps-install, dnf, brew, port, pkg, cargo install bandwhich)."
     },
     {
       "class": "not_established",

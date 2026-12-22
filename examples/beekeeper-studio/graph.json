@@ -914,6 +914,34 @@
       "name": "Test database compose definitions",
       "at": "docker-compose.yml:29",
       "note": "25+ Docker database services used for integration and Playwright E2E test suites"
+    },
+    {
+      "name": "Electron: Main",
+      "at": ".vscode/launch.json:5",
+      "keys": [
+        "node",
+        "launch",
+        "dist_electron",
+        "--remote-debugging-port=9223"
+      ],
+      "note": "The electron-debug task still expects vue-cli-service (.vscode/tasks.json:13). The current electron:serve uses esbuild and Vite (apps/studio/package.json:28)."
+    },
+    {
+      "name": "Electron: Renderer",
+      "at": ".vscode/launch.json:23",
+      "keys": [
+        "chrome",
+        "attach",
+        "port: 9223"
+      ]
+    },
+    {
+      "name": "Electron: All",
+      "at": ".vscode/launch.json:38",
+      "keys": [
+        "Electron: Main",
+        "Electron: Renderer"
+      ]
     }
   ],
   "gaps": [

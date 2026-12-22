@@ -126,7 +126,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
+      "kind": "deploys",
       "unit": "de.codecentric:spring-boot-admin",
       "root": ".",
       "argv": [
@@ -162,7 +162,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
+      "kind": "deploys",
       "unit": "de.codecentric:spring-boot-admin",
       "root": ".",
       "argv": [

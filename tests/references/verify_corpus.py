@@ -135,6 +135,8 @@ def check_l1_sqlite(
             committed_at = src.get("git_committed_at") or ""
             if not committed_at.endswith("Z"):
                 errors.append(f"{case} [L1]: git_committed_at {committed_at!r} is not UTC (Z)")
+            if project_file.command_log(db) or project_file.choice_kept(db) is not None:
+                errors.append(f"{case} [L1]: reference contains stated commands or an execution choice")
             env = project_rows.to_envelope(db)
             if env.get("schema") != "daodan/visual@1":
                 errors.append(f"{case} [L1]: unexpected envelope schema {env.get('schema')!r}")
@@ -161,7 +163,7 @@ def check_l1_sqlite(
                 expected_rows = project_files.rows_of(
                     source, system, graph, commands or {}, sync_folders, files=sync_blobs, strict=True
                 )
-                all_kinds = ("node", "edge", "flow", "variant", "step", "gap")
+                all_kinds = project_file.COLUMNS
                 ids = {r["key"]: str(uuid.uuid5(project_files.NAMESPACE, f"{case}:{r['key']}")) for r in expected_rows}
                 assigned = project_rows.assign(expected_rows, ids)
                 id_to_key = {ids[r["key"]]: r["key"] for r in expected_rows if r["kind"] in all_kinds}

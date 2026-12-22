@@ -3490,22 +3490,22 @@
  "external_calls": [
   {
    "caller": "src/api/push.rs:62",
-   "to": "bitwarden",
+   "to": "Bitwarden identity service",
    "what": "token from the Bitwarden identity service for the push relay"
   },
   {
    "caller": "src/api/push.rs:119",
-   "to": "bitwarden",
+   "to": "Bitwarden push relay",
    "what": "push relay device registration"
   },
   {
    "caller": "src/api/push.rs:149",
-   "to": "bitwarden",
+   "to": "Bitwarden push relay",
    "what": "push relay device removal"
   },
   {
    "caller": "src/api/push.rs:293",
-   "to": "bitwarden",
+   "to": "Bitwarden push relay",
    "what": "push relay notification"
   },
   {

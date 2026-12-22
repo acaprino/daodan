@@ -968,6 +968,22 @@
       ],
       "what": "Serves the built static VitePress documentation bundle locally for preview.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "halloy",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pages.yml:69",
+      "has": "actions/deploy-pages@v5",
+      "what": "Publish the generated site to GitHub Pages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

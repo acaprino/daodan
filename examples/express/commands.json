@@ -1373,6 +1373,24 @@
           }
         ]
       }
+    },
+    {
+      "kind": "deploys",
+      "unit": "express",
+      "root": ".",
+      "argv": [
+        "npm",
+        "stage",
+        "publish",
+        "--tag",
+        "$NPM_DIST_TAG"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:78",
+      "has": "npm stage publish --tag",
+      "what": "Stage the package with the workflow distribution tag.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

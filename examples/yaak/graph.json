@@ -4337,6 +4337,16 @@
         "plugins-external/mcp-server"
       ],
       "name": "External MCP server"
+    },
+    {
+      "name": "npm registry",
+      "type": "servizio o API",
+      "declared_in": [
+        "npm/cli/install.js:64"
+      ],
+      "used_by": [
+        "npm/cli/install.js"
+      ]
     }
   ],
   "entry_points": {

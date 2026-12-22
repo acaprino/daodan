@@ -2612,6 +2612,156 @@
       "what": "Generate a new SQL migration from changes to the Drizzle schema.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@karakeep/cli",
+      "root": "apps/cli",
+      "argv": [
+        "pnpm",
+        "publish",
+        "--access",
+        "public",
+        "--no-git-checks"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cli.yml:35",
+      "has": "pnpm publish --access public --no-git-checks",
+      "what": "Publish the cli package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@karakeep/cli",
+      "root": "apps/cli",
+      "argv": [
+        "pnpm",
+        "publish",
+        "--access",
+        "public",
+        "--no-git-checks",
+        "--tag",
+        "canary"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cli.yml:40",
+      "has": "pnpm publish --access public --no-git-checks --tag canary",
+      "what": "Publish the cli package with the canary tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@karakeep/mcp",
+      "root": "apps/mcp",
+      "argv": [
+        "pnpm",
+        "publish",
+        "--access",
+        "public",
+        "--no-git-checks"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mcp.yml:27",
+      "has": "pnpm publish --access public --no-git-checks",
+      "what": "Publish the mcp package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@karakeep/sdk",
+      "root": "packages/sdk",
+      "argv": [
+        "pnpm",
+        "publish",
+        "--access",
+        "public",
+        "--no-git-checks"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sdk.yml:27",
+      "has": "pnpm publish --access public --no-git-checks",
+      "what": "Publish the sdk package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@karakeep/mobile",
+      "root": "apps/mobile",
+      "argv": [
+        "eas",
+        "submit",
+        "--platform",
+        "android",
+        "--profile",
+        "production",
+        "--path",
+        "${{ github.workspace }}/app-release.aab",
+        "--non-interactive"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/android.yml:54",
+      "has": "eas submit --platform android --profile production --path ${{ github.workspace }}/app-release.aab --non-interactive",
+      "what": "Submit the Android build to internal testing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@karakeep/mobile",
+      "root": "apps/mobile",
+      "argv": [
+        "eas",
+        "submit",
+        "--platform",
+        "ios",
+        "--profile",
+        "production",
+        "--path",
+        "${{ github.workspace }}/app-release.ipa",
+        "--non-interactive"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:43",
+      "has": "eas submit --platform ios --profile production --path ${{ github.workspace }}/app-release.ipa --non-interactive",
+      "what": "Submit the iOS build to TestFlight.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "kubernetes",
+      "argv": [
+        "make",
+        "deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "kubernetes/Makefile:17",
+      "has": "deploy: $(OUTPUT_FILE)",
+      "what": "Apply the generated manifest to the selected Kubernetes cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@karakeep/docs",
+      "root": "docs",
+      "argv": [
+        "pnpm",
+        "run",
+        "deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/package.json:10",
+      "has": "docusaurus deploy",
+      "what": "Publish documentation with Docusaurus.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -7977,8 +8127,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Release steps: npm publish of the CLI, MCP server and SDK (.github/workflows/cli.yml:35, mcp.yml:27, sdk.yml:27), eas submit (android.yml:54, ios.yml:43), the karakeep-chrome image (chrome.yml:62) and kubectl apply of kubernetes/ (kubernetes/Makefile:18).",
-      "why": "Publishing and deployment, outside the five kinds."
+      "what": "The Chrome image step (.github/workflows/chrome.yml:62) loads a local image at line 70.",
+      "why": "This step alone is not evidence of publication."
     },
     {
       "class": "other_kind",
@@ -8115,8 +8265,8 @@
     {
       "class": "other_kind",
       "unit": "@karakeep/docs",
-      "what": "docusaurus deploy, swizzle, clear, write-translations, write-heading-ids and gen-api (docs/package.json:9-16).",
-      "why": "Publishing and authoring helpers of the documentation site."
+      "what": "Docusaurus swizzle, clear, write-translations, write-heading-ids and gen-api (docs/package.json:9-16).",
+      "why": "Authoring and cleaning documentation."
     },
     {
       "class": "port_not_declared",
